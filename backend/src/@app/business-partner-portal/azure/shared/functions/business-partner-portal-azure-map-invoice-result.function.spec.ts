@@ -71,7 +71,7 @@ const fullInvoice = (): BusinessPartnerPortalAzureAnalyzeResult => ({
 describe('businessPartnerPortalAzureMapInvoiceResult', () => {
   describe('header', () => {
     it('maps every header field', () => {
-      const { header } = businessPartnerPortalAzureMapInvoiceResult(fullInvoice(), []);
+      const { header } = businessPartnerPortalAzureMapInvoiceResult(fullInvoice(), [], null);
 
       expect(header).toEqual({
         supplierTaxId: 'XX00000001',
@@ -108,7 +108,7 @@ describe('businessPartnerPortalAzureMapInvoiceResult', () => {
       delete result.documents![0]!.fields!.CurrencyCode;
       result.documents![0]!.fields!.InvoiceTotal = money(121, 'USD');
 
-      expect(businessPartnerPortalAzureMapInvoiceResult(result, []).header.currencyCode).toBe(
+      expect(businessPartnerPortalAzureMapInvoiceResult(result, [], null).header.currencyCode).toBe(
         'USD',
       );
     });
@@ -130,7 +130,7 @@ describe('businessPartnerPortalAzureMapInvoiceResult', () => {
         });
 
         expect(
-          businessPartnerPortalAzureMapInvoiceResult(result, []).header.supplierAddress,
+          businessPartnerPortalAzureMapInvoiceResult(result, [], null).header.supplierAddress,
         ).toEqual({
           addressLine1: '1 Fictitious Street',
           addressLine2: 'Floor 2',
@@ -150,7 +150,7 @@ describe('businessPartnerPortalAzureMapInvoiceResult', () => {
         });
 
         expect(
-          businessPartnerPortalAzureMapInvoiceResult(result, []).header.supplierAddress,
+          businessPartnerPortalAzureMapInvoiceResult(result, [], null).header.supplierAddress,
         ).toEqual({
           addressLine1: '12 Calle Ficticia',
           addressLine2: null,
@@ -162,7 +162,7 @@ describe('businessPartnerPortalAzureMapInvoiceResult', () => {
       });
 
       it('is null as a whole when the provider read no VendorAddress', () => {
-        const { header } = businessPartnerPortalAzureMapInvoiceResult(fullInvoice(), []);
+        const { header } = businessPartnerPortalAzureMapInvoiceResult(fullInvoice(), [], null);
 
         expect(header.supplierAddress).toBeNull();
         expect(header.invoiceNumber).toBe('FCT-0001');
@@ -173,7 +173,7 @@ describe('businessPartnerPortalAzureMapInvoiceResult', () => {
       const result = fullInvoice();
       delete result.documents![0]!.fields!.VendorTaxId;
 
-      const { header } = businessPartnerPortalAzureMapInvoiceResult(result, []);
+      const { header } = businessPartnerPortalAzureMapInvoiceResult(result, [], null);
 
       expect(header.supplierTaxId).toBeNull();
       expect(header.invoiceNumber).toBe('FCT-0001');
@@ -201,6 +201,7 @@ describe('businessPartnerPortalAzureMapInvoiceResult', () => {
         const { header } = businessPartnerPortalAzureMapInvoiceResult(
           withoutVendorTaxId(footerContent),
           [],
+          null,
         );
 
         expect(header.supplierTaxId).toBe('B70000039');
@@ -211,12 +212,15 @@ describe('businessPartnerPortalAzureMapInvoiceResult', () => {
         const only = 'Cliente CIF: A70000021';
 
         expect(
-          businessPartnerPortalAzureMapInvoiceResult(withoutVendorTaxId(only), []).header
+          businessPartnerPortalAzureMapInvoiceResult(withoutVendorTaxId(only), [], null).header
             .supplierTaxId,
         ).toBeNull();
         expect(
-          businessPartnerPortalAzureMapInvoiceResult(withoutVendorTaxId(only, 'ESA70000021'), [])
-            .header.supplierTaxId,
+          businessPartnerPortalAzureMapInvoiceResult(
+            withoutVendorTaxId(only, 'ESA70000021'),
+            [],
+            null,
+          ).header.supplierTaxId,
         ).toBeNull();
       });
 
@@ -224,6 +228,7 @@ describe('businessPartnerPortalAzureMapInvoiceResult', () => {
         const { header } = businessPartnerPortalAzureMapInvoiceResult(
           withoutVendorTaxId('Factura 2026/0001'),
           [],
+          null,
         );
 
         expect(header.supplierTaxId).toBeNull();
@@ -234,16 +239,51 @@ describe('businessPartnerPortalAzureMapInvoiceResult', () => {
         const { header } = businessPartnerPortalAzureMapInvoiceResult(
           withoutVendorTaxId(`${footerContent} Matriz CIF A12345674`),
           [],
+          null,
         );
 
         expect(header.supplierTaxId).toBeNull();
+      });
+
+      it('discards the legal entity tin and takes the supplier id, with a null confidence', () => {
+        // Invoice 2026/000312: no VendorTaxId nor CustomerTaxId; the text carries both CIFs.
+        const result = fullInvoice();
+        delete result.documents![0]!.fields!.VendorTaxId;
+        delete result.documents![0]!.fields!.CustomerTaxId;
+        result.content = 'Español S.A.\nA70000021\nESA70000054\nC/ VILLAMARÍ Nº 110';
+
+        const { header } = businessPartnerPortalAzureMapInvoiceResult(result, [], 'A70000021');
+
+        expect(header.supplierTaxId).toBe('A70000054');
+        expect(header.confidence.supplierTaxId).toBeNull();
+      });
+
+      it('stays null when the legal entity tin is unknown and two ids remain', () => {
+        const result = fullInvoice();
+        delete result.documents![0]!.fields!.VendorTaxId;
+        delete result.documents![0]!.fields!.CustomerTaxId;
+        result.content = 'Español S.A.\nA70000021\nESA70000054';
+
+        const { header } = businessPartnerPortalAzureMapInvoiceResult(result, [], null);
+
+        expect(header.supplierTaxId).toBeNull();
+      });
+
+      it('does not consult the text when VendorTaxId was read, whatever the legal entity tin', () => {
+        const result = fullInvoice();
+        result.content = 'A70000021\nESA70000054';
+
+        const { header } = businessPartnerPortalAzureMapInvoiceResult(result, [], 'A70000021');
+
+        expect(header.supplierTaxId).toBe('XX00000001');
+        expect(header.confidence.supplierTaxId).toBe(0.9);
       });
 
       it('ignores the text when VendorTaxId has a value', () => {
         const result = fullInvoice();
         result.content = 'Pie C.I.F.B70000039';
 
-        const { header } = businessPartnerPortalAzureMapInvoiceResult(result, []);
+        const { header } = businessPartnerPortalAzureMapInvoiceResult(result, [], null);
 
         expect(header.supplierTaxId).toBe('XX00000001');
         expect(header.confidence.supplierTaxId).toBe(0.9);
@@ -251,7 +291,7 @@ describe('businessPartnerPortalAzureMapInvoiceResult', () => {
     });
 
     it('returns null everywhere, and empty collections, for an empty analysis', () => {
-      const mapped = businessPartnerPortalAzureMapInvoiceResult({}, ['Anything']);
+      const mapped = businessPartnerPortalAzureMapInvoiceResult({}, ['Anything'], null);
 
       const { confidence, ...headerValues } = mapped.header;
 
@@ -266,7 +306,7 @@ describe('businessPartnerPortalAzureMapInvoiceResult', () => {
 
   describe('lines', () => {
     it('maps description, quantity, unit price, amount and tax rate, with null for the unread', () => {
-      const { lines } = businessPartnerPortalAzureMapInvoiceResult(fullInvoice(), []);
+      const { lines } = businessPartnerPortalAzureMapInvoiceResult(fullInvoice(), [], null);
 
       expect(lines).toEqual([
         {
@@ -304,7 +344,7 @@ describe('businessPartnerPortalAzureMapInvoiceResult', () => {
       const result = fullInvoice();
       result.documents![0]!.fields!.Items = { valueArray: [item({})] };
 
-      expect(businessPartnerPortalAzureMapInvoiceResult(result, []).lines).toEqual([
+      expect(businessPartnerPortalAzureMapInvoiceResult(result, [], null).lines).toEqual([
         {
           description: null,
           quantity: null,
@@ -325,7 +365,7 @@ describe('businessPartnerPortalAzureMapInvoiceResult', () => {
 
   describe('taxes', () => {
     it('maps a two-rate breakdown with a null taxable amount (Azure never sends NetAmount)', () => {
-      const { taxes } = businessPartnerPortalAzureMapInvoiceResult(fullInvoice(), []);
+      const { taxes } = businessPartnerPortalAzureMapInvoiceResult(fullInvoice(), [], null);
 
       expect(taxes).toEqual([
         {
@@ -355,14 +395,16 @@ describe('businessPartnerPortalAzureMapInvoiceResult', () => {
         valueArray: [item({ Rate: text(rateText), Amount: money(5) })],
       };
 
-      expect(businessPartnerPortalAzureMapInvoiceResult(result, []).taxes[0]!.rate).toBe(expected);
+      expect(businessPartnerPortalAzureMapInvoiceResult(result, [], null).taxes[0]!.rate).toBe(
+        expected,
+      );
     });
 
     it('returns a null rate for an entry without Rate, keeping its amount', () => {
       const result = fullInvoice();
       result.documents![0]!.fields!.TaxDetails = { valueArray: [item({ Amount: money(5) })] };
 
-      expect(businessPartnerPortalAzureMapInvoiceResult(result, []).taxes).toEqual([
+      expect(businessPartnerPortalAzureMapInvoiceResult(result, [], null).taxes).toEqual([
         {
           rate: null,
           taxableAmount: null,
@@ -425,7 +467,7 @@ describe('businessPartnerPortalAzureMapInvoiceResult', () => {
     });
 
     it('copies the confidence of each header field unrounded, with one for the whole address', () => {
-      const { header } = businessPartnerPortalAzureMapInvoiceResult(distinctInvoice(), []);
+      const { header } = businessPartnerPortalAzureMapInvoiceResult(distinctInvoice(), [], null);
 
       expect(header.confidence).toEqual({
         supplierTaxId: 0.11,
@@ -448,7 +490,7 @@ describe('businessPartnerPortalAzureMapInvoiceResult', () => {
       delete result.documents![0]!.fields!.CurrencyCode;
       result.documents![0]!.fields!.InvoiceTotal = withConfidence(money(121, 'USD'), 0.23);
 
-      const { header } = businessPartnerPortalAzureMapInvoiceResult(result, []);
+      const { header } = businessPartnerPortalAzureMapInvoiceResult(result, [], null);
 
       expect(header.currencyCode).toBe('USD');
       expect(header.confidence.currencyCode).toBe(0.23);
@@ -462,7 +504,7 @@ describe('businessPartnerPortalAzureMapInvoiceResult', () => {
         0.23,
       );
 
-      const { header } = businessPartnerPortalAzureMapInvoiceResult(result, []);
+      const { header } = businessPartnerPortalAzureMapInvoiceResult(result, [], null);
 
       expect(header.currencyCode).toBeNull();
       expect(header.confidence.currencyCode).toBeNull();
@@ -472,7 +514,7 @@ describe('businessPartnerPortalAzureMapInvoiceResult', () => {
       const result = distinctInvoice();
       delete result.documents![0]!.fields!.VendorAddress;
 
-      const { header } = businessPartnerPortalAzureMapInvoiceResult(result, []);
+      const { header } = businessPartnerPortalAzureMapInvoiceResult(result, [], null);
 
       expect(header.supplierAddress).toBeNull();
       expect(header.confidence.supplierAddress).toBeNull();
@@ -485,7 +527,7 @@ describe('businessPartnerPortalAzureMapInvoiceResult', () => {
         valueString: 'XX00000001',
       };
 
-      const { header } = businessPartnerPortalAzureMapInvoiceResult(result, []);
+      const { header } = businessPartnerPortalAzureMapInvoiceResult(result, [], null);
 
       expect(header.supplierTaxId).toBe('XX00000001');
       expect(header.confidence.supplierTaxId).toBeNull();
@@ -496,14 +538,14 @@ describe('businessPartnerPortalAzureMapInvoiceResult', () => {
       const result = distinctInvoice();
       delete result.documents![0]!.fields!.DueDate;
 
-      const { header } = businessPartnerPortalAzureMapInvoiceResult(result, []);
+      const { header } = businessPartnerPortalAzureMapInvoiceResult(result, [], null);
 
       expect(header.dueDate).toBeNull();
       expect(header.confidence.dueDate).toBeNull();
     });
 
     it('copies the confidence of each line field, including the quantity', () => {
-      const { lines } = businessPartnerPortalAzureMapInvoiceResult(distinctInvoice(), []);
+      const { lines } = businessPartnerPortalAzureMapInvoiceResult(distinctInvoice(), [], null);
 
       expect(lines[0]!.confidence).toEqual({
         description: 0.31,
@@ -518,7 +560,7 @@ describe('businessPartnerPortalAzureMapInvoiceResult', () => {
       const result = distinctInvoice();
       delete result.documents![0]!.fields!.Items!.valueArray![0]!.valueObject!.Quantity;
 
-      const { lines } = businessPartnerPortalAzureMapInvoiceResult(result, []);
+      const { lines } = businessPartnerPortalAzureMapInvoiceResult(result, [], null);
 
       expect(lines[0]!.quantity).toBeNull();
       expect(lines[0]!.confidence.quantity).toBeNull();
@@ -532,14 +574,14 @@ describe('businessPartnerPortalAzureMapInvoiceResult', () => {
         0.35,
       );
 
-      const { lines } = businessPartnerPortalAzureMapInvoiceResult(result, []);
+      const { lines } = businessPartnerPortalAzureMapInvoiceResult(result, [], null);
 
       expect(lines[0]!.taxRate).toBeNull();
       expect(lines[0]!.confidence.taxRate).toBeNull();
     });
 
     it('copies the confidence of each tax field and keeps the taxable amount null', () => {
-      const { taxes } = businessPartnerPortalAzureMapInvoiceResult(distinctInvoice(), []);
+      const { taxes } = businessPartnerPortalAzureMapInvoiceResult(distinctInvoice(), [], null);
 
       expect(taxes[0]!.confidence).toEqual({ rate: 0.41, taxableAmount: null, taxAmount: 0.42 });
     });
@@ -551,7 +593,7 @@ describe('businessPartnerPortalAzureMapInvoiceResult', () => {
         0.41,
       );
 
-      const { taxes } = businessPartnerPortalAzureMapInvoiceResult(result, []);
+      const { taxes } = businessPartnerPortalAzureMapInvoiceResult(result, [], null);
 
       expect(taxes[0]!.rate).toBeNull();
       expect(taxes[0]!.confidence.rate).toBeNull();
@@ -577,7 +619,7 @@ describe('businessPartnerPortalAzureMapInvoiceResult', () => {
         }),
       );
 
-      const { lines, taxes } = businessPartnerPortalAzureMapInvoiceResult(result, []);
+      const { lines, taxes } = businessPartnerPortalAzureMapInvoiceResult(result, [], null);
 
       expect(lines.map(({ confidence }) => confidence)).toEqual([
         { description: 0.31, quantity: 0.32, unitPrice: 0.33, amount: 0.34, taxRate: 0.35 },
@@ -601,11 +643,11 @@ describe('businessPartnerPortalAzureMapInvoiceResult', () => {
     };
 
     it('returns the requested fields with content in request order, at any confidence, and omits the empty one', () => {
-      const { extraFields } = businessPartnerPortalAzureMapInvoiceResult(withExtras(), [
-        'ReservationNumber',
-        'Missing',
-        'Fabricated',
-      ]);
+      const { extraFields } = businessPartnerPortalAzureMapInvoiceResult(
+        withExtras(),
+        ['ReservationNumber', 'Missing', 'Fabricated'],
+        null,
+      );
 
       expect(extraFields).toEqual([
         { name: 'ReservationNumber', value: 'R-4567', confidence: 0.96 },
@@ -618,12 +660,14 @@ describe('businessPartnerPortalAzureMapInvoiceResult', () => {
       result.documents![0]!.fields!.ReservationNumber = { content: '  ', confidence: 0.5 };
 
       expect(
-        businessPartnerPortalAzureMapInvoiceResult(result, ['ReservationNumber']).extraFields,
+        businessPartnerPortalAzureMapInvoiceResult(result, ['ReservationNumber'], null).extraFields,
       ).toEqual([]);
     });
 
     it('does not return fields that were not requested', () => {
-      expect(businessPartnerPortalAzureMapInvoiceResult(withExtras(), []).extraFields).toEqual([]);
+      expect(
+        businessPartnerPortalAzureMapInvoiceResult(withExtras(), [], null).extraFields,
+      ).toEqual([]);
     });
   });
 
@@ -645,7 +689,7 @@ describe('businessPartnerPortalAzureMapInvoiceResult', () => {
         ],
       };
 
-      expect(businessPartnerPortalAzureMapInvoiceResult(result, []).tables).toEqual([
+      expect(businessPartnerPortalAzureMapInvoiceResult(result, [], null).tables).toEqual([
         {
           pageNumbers: [1, 2],
           columnCount: 3,
@@ -662,9 +706,9 @@ describe('businessPartnerPortalAzureMapInvoiceResult', () => {
         tables: [{ columnCount: 1, cells: [{ rowIndex: 0, columnIndex: 0, content: 'only' }] }],
       };
 
-      expect(businessPartnerPortalAzureMapInvoiceResult(result, []).tables[0]!.pageNumbers).toEqual(
-        [],
-      );
+      expect(
+        businessPartnerPortalAzureMapInvoiceResult(result, [], null).tables[0]!.pageNumbers,
+      ).toEqual([]);
     });
   });
 });

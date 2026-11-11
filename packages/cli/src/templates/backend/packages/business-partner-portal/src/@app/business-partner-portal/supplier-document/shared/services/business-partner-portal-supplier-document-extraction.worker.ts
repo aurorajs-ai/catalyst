@@ -4,6 +4,7 @@ import {
   BusinessPartnerPortalSupplierDocumentClassificationEnum,
   BusinessPartnerPortalSupplierDocumentStatusEnum,
 } from '@api/graphql.js';
+import { BusinessPartnerPortalFindLegalEntityByIdService } from '@app/business-partner-portal/legal-entity/application/find/business-partner-portal-find-legal-entity-by-id.service.js';
 import {
   BusinessPartnerPortalInvoiceOcrInvalidRequestError,
   BusinessPartnerPortalInvoiceOcrService,
@@ -99,6 +100,7 @@ export class BusinessPartnerPortalSupplierDocumentExtractionWorker extends Worke
     private readonly invoiceCompletion: BusinessPartnerPortalPurchaseInvoiceExtractionCompletionService,
     @Inject(TOOLS_CUSTOM_FIELD_DEFINITION_READER)
     private readonly customFieldDefinitions: IToolsCustomFieldDefinitionReader,
+    private readonly findLegalEntityService: BusinessPartnerPortalFindLegalEntityByIdService,
   ) {
     super();
   }
@@ -145,11 +147,13 @@ export class BusinessPartnerPortalSupplierDocumentExtractionWorker extends Worke
     });
 
     const content = await this.fileManager.readFile(file);
+    const legalEntityTin = await this.readLegalEntityTin(document.legalEntityId);
     let result;
     try {
       result = await this.ocr.analyze({
         content,
         extraFieldNames: config.extraFieldNames,
+        legalEntityTin,
       });
     } catch (error) {
       if (error instanceof BusinessPartnerPortalInvoiceOcrInvalidRequestError) {
@@ -318,6 +322,22 @@ export class BusinessPartnerPortalSupplierDocumentExtractionWorker extends Worke
       containerName: file.containerName,
       visibility: file.visibility,
     };
+  }
+
+  /**
+   * Tin of the legal entity the document belongs to, for the OCR to rule it out as the supplier's.
+   * Null when the document has no legal entity or it no longer exists: the OCR runs anyway.
+   *
+   * @rule BR-BPP-SUPPLIER-DOCUMENT-025
+   */
+  private async readLegalEntityTin(
+    legalEntityId: string | null | undefined,
+  ): Promise<string | null> {
+    if (!legalEntityId) return null;
+
+    const legalEntity = await this.findLegalEntityService.main(legalEntityId);
+
+    return legalEntity?.tin ?? null;
   }
 
   private async readConfig(): Promise<ExtractionConfig> {

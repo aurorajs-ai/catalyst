@@ -1,6 +1,9 @@
 export interface BusinessPartnerPortalInvoiceOcrInput {
   content: Buffer;
   extraFieldNames: readonly string[];
+  // Tin of the legal entity the document belongs to; null when the document has none or it no
+  // longer exists. It is OUR id, so it is never the supplier's.
+  legalEntityTin: string | null;
 }
 
 export interface BusinessPartnerPortalInvoiceOcrClassification {

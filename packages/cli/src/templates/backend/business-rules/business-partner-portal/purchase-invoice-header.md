@@ -1745,7 +1745,7 @@ Cada fila de `extractedData` —la cabecera, cada línea, cada impuesto de líne
 | 10 | Constantes y claves ajenas (`discountAmount`, `paidAmount`, `legalEntityId`, `positionNumber`, descuentos) | `null` |
 | 11 | Filas que se insertan en la factura (cabecera, líneas, impuestos, desglose) | No llevan la clave `confidence` |
 | 12 | Factura con instantánea anterior a esta regla | `extractedData` no tiene `confidence`; quien lo lea debe contemplarlo |
-| 13 | El OCR no leyó `VendorTaxId` y el proveedor se toma del texto del documento (BR-BPP-SUPPLIER-DOCUMENT-023) | `supplierTaxId` lleva el id hallado y su confianza es `null` |
+| 13 | El OCR no leyó `VendorTaxId` y el proveedor se toma del texto del documento (BR-BPP-SUPPLIER-DOCUMENT-025) | `supplierTaxId` lleva el id hallado y su confianza es `null` |
 
 ### Tests
 
