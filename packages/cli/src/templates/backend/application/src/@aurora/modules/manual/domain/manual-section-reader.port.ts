@@ -12,6 +12,8 @@ export interface ManualReadAction {
   kind: 'open' | 'create';
   tourId?: string;
   label: string;
+  /** Fields the assistant may fill when it opens this action, with the values each accepts. */
+  prefill: { field: string; options: string[] }[];
 }
 
 export interface ManualReadSection {

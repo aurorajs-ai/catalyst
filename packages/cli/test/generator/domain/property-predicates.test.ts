@@ -3,6 +3,7 @@ import { expect } from 'chai';
 import type { Property } from '../../../src/generator/domain/model.js';
 
 import {
+  getAssistedFieldKind,
   isAutoIncrement,
   isBinary,
   isCreateOnly,
@@ -386,6 +387,43 @@ describe('property-predicates', () => {
         type: 'relationship',
       });
       expect(isDrizzleManyToManyRelation(prop)).to.be.false;
+    });
+  });
+
+  describe('getAssistedFieldKind', () => {
+    const MANY_TO_ONE = {
+      aggregateName: 'Owner',
+      avoidConstraint: false,
+      field: 'owner',
+      modulePath: 'app/owner',
+      type: 'many-to-one',
+    } as const;
+
+    it('classifies a single-value enum as enum', () => {
+      expect(getAssistedFieldKind(makeProperty({ enumOptions: ['A'], type: 'enum' }))).to.equal('enum');
+    });
+
+    it('classifies a boolean as boolean', () => {
+      expect(getAssistedFieldKind(makeProperty({ type: 'boolean' }))).to.equal('boolean');
+    });
+
+    it('classifies any property that carries a relationship as relation, even when its column is an id', () => {
+      expect(getAssistedFieldKind(makeProperty({ relationship: MANY_TO_ONE, type: 'id' }))).to.equal('relation');
+      expect(getAssistedFieldKind(makeProperty({ relationship: MANY_TO_ONE, type: 'relationship' }))).to.equal('relation');
+    });
+
+    it('classifies varchar, char and text as text', () => {
+      for (const type of ['varchar', 'char', 'text'] as const) {
+        expect(getAssistedFieldKind(makeProperty({ type })), type).to.equal('text');
+      }
+    });
+
+    it('classifies everything else as other, including an array of enum values', () => {
+      expect(getAssistedFieldKind(makeProperty({ type: 'int' }))).to.equal('other');
+      expect(getAssistedFieldKind(makeProperty({ type: 'date' }))).to.equal('other');
+      expect(
+        getAssistedFieldKind(makeProperty({ arrayOptions: { enumOptions: ['A'], type: 'enum' }, type: 'array' })),
+      ).to.equal('other');
     });
   });
 });

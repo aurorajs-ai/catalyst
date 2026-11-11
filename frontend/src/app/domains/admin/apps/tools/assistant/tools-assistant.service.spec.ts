@@ -2,13 +2,14 @@ import '@angular/compiler';
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
-import { CurrentAccountService } from '@aurora/modules/authentication';
 import {
-  GuidedActionRunner,
-  ManualHelpService,
-  manualSearchQuery,
-  TourRunnerService,
-} from '@aurora/modules/manual';
+  AssistedFormService,
+  type AssistedFormPatchResult,
+  type AssistedFormSnapshot,
+} from '@aurora/modules/assisted-form';
+import { CurrentAccountService } from '@aurora/modules/authentication';
+import { GuidedActionRunner } from '@aurora/modules/guided-action';
+import { ManualHelpService, manualSearchQuery, TourRunnerService } from '@aurora/modules/manual';
 import { TranslocoService } from '@jsverse/transloco';
 import {
   ToolsAssistantConversationFeedbackEnum as Feedback,
@@ -33,6 +34,7 @@ const ACTION: ToolsGuidedAction = {
   route: '/iam/account',
   kind: 'open',
   tourId: 'iam.account.list',
+  prefill: [],
 };
 
 const ANSWER = {
@@ -41,9 +43,65 @@ const ANSWER = {
   coverage: 'ANSWERED',
   citations: [{ sectionId: 'iam.account.intro', chapterId: 'iam.account', title: 'Accounts' }],
   actions: [ACTION],
+  formWrites: [] as { field: string; value: string }[],
+  focusField: null as string | null,
 };
 
+/** The open form the chat sees: a labelled enum with translated options. */
+const SNAPSHOT: AssistedFormSnapshot = {
+  formId: 'tools.job',
+  mode: 'new',
+  fields: [
+    {
+      name: 'priority',
+      label: 'Priority',
+      kind: 'enum',
+      options: [
+        { value: 'NORMAL', label: 'Normal' },
+        { value: 'EXPRESS', label: 'Express' },
+      ],
+      value: 'NORMAL',
+      isMasked: false,
+      isDisabled: false,
+      isRequired: true,
+      isEmpty: false,
+      errors: [],
+    },
+    {
+      name: 'isUrgent',
+      label: 'Urgent',
+      kind: 'boolean',
+      options: [
+        { value: 'true', label: 'Yes' },
+        { value: 'false', label: 'No' },
+      ],
+      value: false,
+      isMasked: false,
+      isDisabled: false,
+      isRequired: false,
+      isEmpty: false,
+      errors: [],
+    },
+  ],
+};
+
+/** The snapshot the registry reports once a patch wrote `values` (field name to typed value). */
+const withValues = (values: Record<string, string | boolean>): AssistedFormSnapshot => ({
+  ...SNAPSHOT,
+  fields: SNAPSHOT.fields.map((field) =>
+    field.name in values ? { ...field, value: values[field.name] } : field,
+  ),
+});
+
 interface Options {
+  /** What the registry reports: the snapshot of the open form, `null` when none is open. */
+  snapshot?: AssistedFormSnapshot | null;
+  /** What the registry reports after `patch()` ran: the values really written. Defaults to `snapshot`. */
+  snapshotAfterPatch?: AssistedFormSnapshot | null;
+  patchResult?: AssistedFormPatchResult | null;
+  /** Runs once the question is on its way and before its answer arrives (the form can change meanwhile). */
+  beforeAnswer?: () => void;
+  answer?: Partial<typeof ANSWER>;
   /** Current router url, query string and fragment included. */
   url?: string;
   permitted?: boolean;
@@ -70,16 +128,39 @@ function setup(options: Options = {}) {
     (request: {
       mutation: unknown;
       variables: { payload: Record<string, unknown> };
-    }): Observable<unknown> =>
-      request.mutation === askAssistantAssistantUsageMutation
-        ? of({ data: { toolsAskAssistantAssistantUsage: ANSWER } })
-        : of({ data: { toolsRateAssistantAnswerAssistantConversation: true } }),
+    }): Observable<unknown> => {
+      if (request.mutation !== askAssistantAssistantUsageMutation) {
+        return of({ data: { toolsRateAssistantAnswerAssistantConversation: true } });
+      }
+      options.beforeAnswer?.();
+      return of({ data: { toolsAskAssistantAssistantUsage: { ...ANSWER, ...options.answer } } });
+    },
   );
   const run = vi.fn(
     (_action: unknown, _options?: { withTour?: boolean; onTourCompleted?: () => void }) =>
       Promise.resolve(true),
   );
   const openHelp = vi.fn();
+  let isPatched = false;
+  const assistedForm = {
+    registration: (options.snapshot ? { formId: options.snapshot.formId } : null) as {
+      formId: string;
+    } | null,
+    currentRegistration() {
+      return this.registration;
+    },
+    snapshot: vi.fn(() =>
+      isPatched
+        ? (options.snapshotAfterPatch ?? options.snapshot ?? null)
+        : (options.snapshot ?? null),
+    ),
+    patch: vi.fn(() => {
+      isPatched = true;
+      return options.patchResult ?? null;
+    }),
+    focus: vi.fn(() => true),
+    clearHighlight: vi.fn(),
+  };
 
   TestBed.configureTestingModule({
     providers: [
@@ -91,7 +172,15 @@ function setup(options: Options = {}) {
           hasPermission: (key: string) => permitted() && key === 'tools.assistant.ask',
         },
       },
-      { provide: TranslocoService, useValue: { getActiveLang: () => 'en' } },
+      {
+        provide: TranslocoService,
+        useValue: {
+          getActiveLang: () => 'en',
+          translate: (key: string, params?: Record<string, string>) =>
+            params ? `${key}|${Object.values(params).join('|')}` : key,
+        },
+      },
+      { provide: AssistedFormService, useValue: assistedForm },
       { provide: Router, useValue: { url: options.url ?? '/tools/key-value' } },
       { provide: ManualHelpService, useValue: { openHelp } },
       { provide: GuidedActionRunner, useValue: { run } },
@@ -107,6 +196,7 @@ function setup(options: Options = {}) {
     mutate,
     run,
     openHelp,
+    assistedForm,
   };
 }
 
@@ -377,6 +467,220 @@ describe('ToolsAssistantService', () => {
     });
   });
 
+  describe('inside an open form', () => {
+    const askPayload = (mutate: ReturnType<typeof setup>['mutate']) =>
+      mutationsOf(mutate, askAssistantAssistantUsageMutation)[0][0].variables.payload;
+
+    it('clears the highlight before sending the question', () => {
+      const { service, assistedForm, mutate } = setup({ snapshot: SNAPSHOT });
+
+      service.ask('q');
+
+      expect(assistedForm.clearHighlight).toHaveBeenCalledTimes(1);
+      expect(assistedForm.clearHighlight.mock.invocationCallOrder[0]).toBeLessThan(
+        mutate.mock.invocationCallOrder[0],
+      );
+    });
+
+    it('sends the snapshot of the open form with the question', () => {
+      const { service, mutate } = setup({ snapshot: SNAPSHOT });
+
+      service.ask('q');
+
+      expect(askPayload(mutate)['form']).toEqual(SNAPSHOT);
+    });
+
+    it('omits the form entirely when no form is open', () => {
+      const { service, mutate } = setup({ snapshot: null });
+
+      service.ask('q');
+
+      expect(Object.keys(askPayload(mutate))).not.toContain('form');
+    });
+
+    it('patches the writes of the answer, then announces each written field with its option label', () => {
+      const { service, assistedForm } = setup({
+        snapshot: SNAPSHOT,
+        answer: {
+          formWrites: [
+            { field: 'priority', value: 'EXPRESS' },
+            { field: 'isUrgent', value: 'true' },
+          ],
+        },
+        patchResult: { written: ['priority', 'isUrgent'], dropped: [] },
+        snapshotAfterPatch: withValues({ priority: 'EXPRESS', isUrgent: true }),
+      });
+
+      service.ask('make it express and urgent');
+
+      expect(assistedForm.patch).toHaveBeenCalledExactlyOnceWith([
+        { field: 'priority', value: 'EXPRESS' },
+        { field: 'isUrgent', value: 'true' },
+      ]);
+      expect(service.messages()[1].announcements).toEqual([
+        'tools.assistant.FieldWritten|Priority|Express',
+        'tools.assistant.FieldWritten|Urgent|Yes',
+      ]);
+    });
+
+    it('never announces a value the registry dropped', () => {
+      const { service } = setup({
+        snapshot: SNAPSHOT,
+        answer: {
+          formWrites: [
+            { field: 'priority', value: 'URGENT' },
+            { field: 'isUrgent', value: 'true' },
+          ],
+        },
+        patchResult: { written: ['isUrgent'], dropped: ['priority'] },
+        snapshotAfterPatch: withValues({ isUrgent: true }),
+      });
+
+      service.ask('make it urgent');
+
+      expect(service.messages()[1].announcements).toEqual([
+        'tools.assistant.FieldWritten|Urgent|Yes',
+      ]);
+    });
+
+    it('announces the value the form holds when the model proposed another one for the same field', () => {
+      const { service } = setup({
+        snapshot: SNAPSHOT,
+        answer: {
+          formWrites: [
+            { field: 'priority', value: 'EXPRESS' },
+            { field: 'priority', value: 'urgent' },
+          ],
+        },
+        patchResult: { written: ['priority'], dropped: ['priority'] },
+        snapshotAfterPatch: withValues({ priority: 'EXPRESS' }),
+      });
+
+      service.ask('make it express');
+
+      expect(service.messages()[1].announcements).toEqual([
+        'tools.assistant.FieldWritten|Priority|Express',
+      ]);
+    });
+
+    it('never patches nor announces when the answer only explains', () => {
+      const { service, assistedForm } = setup({
+        snapshot: SNAPSHOT,
+        answer: { formWrites: [] },
+        patchResult: { written: ['priority'], dropped: [] },
+      });
+
+      service.ask('what does priority mean?');
+
+      expect(assistedForm.patch).not.toHaveBeenCalled();
+      expect(service.messages()[1].announcements).toEqual([]);
+    });
+
+    it('announces nothing when the registry reports no open form any more', () => {
+      const { service } = setup({
+        snapshot: SNAPSHOT,
+        answer: { formWrites: [{ field: 'priority', value: 'EXPRESS' }] },
+        patchResult: null,
+      });
+
+      service.ask('make it express');
+
+      expect(service.messages()[1].announcements).toEqual([]);
+    });
+
+    describe('when the form changed while the answer was on its way', () => {
+      const answer = {
+        formWrites: [{ field: 'priority', value: 'EXPRESS' }],
+        focusField: 'isUrgent',
+      };
+      const patchResult = { written: ['priority'], dropped: [] };
+
+      /** The form of the registry changes after the question left and before the answer arrives. */
+      const setupWithFormChange = (change: { formId: string } | null) => {
+        let context!: ReturnType<typeof setup>;
+        context = setup({
+          snapshot: SNAPSHOT,
+          answer,
+          patchResult,
+          beforeAnswer: () => (context.assistedForm.registration = change),
+        });
+        return context;
+      };
+
+      it('writes, focuses and announces nothing when another form is open when the answer arrives', () => {
+        const { service, assistedForm } = setupWithFormChange({ formId: 'tools.other' });
+
+        service.ask('make it express');
+
+        expect(assistedForm.patch).not.toHaveBeenCalled();
+        expect(assistedForm.focus).not.toHaveBeenCalled();
+        expect(service.messages()[1].announcements).toEqual([]);
+        expect(service.messages()[1].text).toBe(ANSWER.answer);
+      });
+
+      it('treats another record of the same formId as another form', () => {
+        const { service, assistedForm } = setupWithFormChange({ formId: SNAPSHOT.formId });
+
+        service.ask('make it express');
+
+        expect(assistedForm.patch).not.toHaveBeenCalled();
+        expect(assistedForm.focus).not.toHaveBeenCalled();
+      });
+
+      it('writes nothing when the form was closed before the answer', () => {
+        const { service, assistedForm } = setupWithFormChange(null);
+
+        service.ask('make it express');
+
+        expect(assistedForm.patch).not.toHaveBeenCalled();
+        expect(assistedForm.focus).not.toHaveBeenCalled();
+      });
+
+      it('applies the answer when the same form is still open', () => {
+        const { service, assistedForm } = setup({
+          snapshot: SNAPSHOT,
+          answer,
+          patchResult,
+          snapshotAfterPatch: withValues({ priority: 'EXPRESS' }),
+        });
+
+        service.ask('make it express');
+
+        expect(assistedForm.patch).toHaveBeenCalledOnce();
+        expect(assistedForm.focus).toHaveBeenCalledExactlyOnceWith('isUrgent');
+        expect(service.messages()[1].announcements).toEqual([
+          'tools.assistant.FieldWritten|Priority|Express',
+        ]);
+      });
+    });
+
+    it('focuses the field of the answer after writing', () => {
+      const { service, assistedForm } = setup({
+        snapshot: SNAPSHOT,
+        answer: {
+          formWrites: [{ field: 'priority', value: 'EXPRESS' }],
+          focusField: 'isUrgent',
+        },
+        patchResult: { written: ['priority'], dropped: [] },
+      });
+
+      service.ask('q');
+
+      expect(assistedForm.focus).toHaveBeenCalledExactlyOnceWith('isUrgent');
+      expect(assistedForm.focus.mock.invocationCallOrder[0]).toBeGreaterThan(
+        assistedForm.patch.mock.invocationCallOrder[0],
+      );
+    });
+
+    it('does not focus anything when the answer names no field', () => {
+      const { service, assistedForm } = setup({ snapshot: SNAPSHOT });
+
+      service.ask('q');
+
+      expect(assistedForm.focus).not.toHaveBeenCalled();
+    });
+  });
+
   describe('rating', () => {
     it('sends USEFUL without a reason and records the rating', () => {
       const { service, mutate } = setup();
@@ -479,6 +783,16 @@ describe('ToolsAssistantService', () => {
         [declared, true],
         [declared, false],
       ]);
+    });
+
+    it('passes the prefill of the action to the runner', async () => {
+      const { service, run } = setup();
+      service.ask('q');
+      const prefill = [{ field: 'priority', value: 'EXPRESS' }];
+
+      await service.runAction('turn-1', { ...ACTION, kind: 'create', prefill }, false);
+
+      expect(run.mock.calls[0][1]).toMatchObject({ prefill });
     });
 
     it('reports the opened action on the turn only when the runner resolves true', async () => {

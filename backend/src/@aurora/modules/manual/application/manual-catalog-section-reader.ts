@@ -15,8 +15,8 @@ const INTRO_SLUG = 'intro';
  * Serves the sections of the compiled manual, filtered by the principal's permissions. After the
  * searched sections it adds, one hop, the targets of their links (D16 of `add-help-center-assistant`).
  *
- * @rule BR-TOOLS-ASSISTANT-USAGE-002 — each section carries only the actions whose screen
- *   permission the principal holds.
+ * @rule BR-TOOLS-ASSISTANT-USAGE-004 — each section carries only the actions whose screen
+ *   permission the principal holds, each with the fields the assistant may prefill.
  */
 @Injectable()
 export class ManualCatalogSectionReader extends ManualSectionReader {
@@ -46,7 +46,7 @@ export class ManualCatalogSectionReader extends ManualSectionReader {
       linkedFrom,
       actions: section.actions
         .filter((declared) => isManualChapterAllowed(declared, permissions))
-        .map(({ permission: _permission, prefill: _prefill, ...offered }) => offered),
+        .map(({ permission: _permission, ...offered }) => offered),
     });
 
     const targetsOf = (link: ManualSectionRecord['links'][number]): ManualSectionRecord[] => {

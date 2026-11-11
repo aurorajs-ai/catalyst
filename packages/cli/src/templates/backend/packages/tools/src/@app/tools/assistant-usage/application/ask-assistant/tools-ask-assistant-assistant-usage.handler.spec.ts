@@ -32,20 +32,55 @@ const principal = {
   roleIds: [ROLE_ID],
   permissions: ['purchase.invoice.get'],
 };
-const payload = {
+const payload: {
+  lang: string;
+  conversationId: string;
+  question: string;
+  sectionIds: string[];
+  form?: unknown;
+} = {
   lang: 'en',
   conversationId: CONVERSATION_ID,
   question: QUESTION,
   sectionIds: ['sec-1', 'sec-2'],
 };
 
+const PRIORITY_PREFILL = { field: 'priority', options: ['NORMAL', 'EXPRESS'] };
+
 const action = (id: string, overrides: Record<string, unknown> = {}) => ({
   id,
   route: `/invoices/${id}`,
   kind: 'open' as const,
   label: `Label ${id}`,
+  prefill: [] as { field: string; options: string[] }[],
   ...overrides,
 });
+
+const formField = (overrides: Record<string, unknown> = {}) => ({
+  name: 'priority',
+  label: 'Priority (snapshot-marker-9913)',
+  kind: 'enum',
+  options: [
+    { value: 'NORMAL', label: 'Normal' },
+    { value: 'EXPRESS', label: 'Express' },
+  ],
+  value: 'NORMAL',
+  isMasked: false,
+  isDisabled: false,
+  isRequired: true,
+  isEmpty: false,
+  errors: [] as string[],
+  ...overrides,
+});
+
+const form = {
+  formId: 'billing.invoice',
+  mode: 'new',
+  fields: [
+    formField(),
+    formField({ name: 'isUrgent', label: 'Urgent', kind: 'boolean', options: [], value: false }),
+  ],
+};
 
 const sections = [
   {
@@ -56,7 +91,7 @@ const sections = [
     screen: 'Invoice list',
     route: '/billing/invoice',
     linkedFrom: null,
-    actions: [action('act-1', { kind: 'create', tourId: 'tour-1' })],
+    actions: [action('act-1', { kind: 'create', tourId: 'tour-1', prefill: [PRIORITY_PREFILL] })],
   },
   {
     id: 'sec-2',
@@ -66,7 +101,10 @@ const sections = [
     screen: null,
     route: null,
     linkedFrom: 'sec-1',
-    actions: [action('act-1', { kind: 'create', tourId: 'tour-1' }), action('act-2')],
+    actions: [
+      action('act-1', { kind: 'create', tourId: 'tour-1', prefill: [PRIORITY_PREFILL] }),
+      action('act-2'),
+    ],
   },
 ];
 
@@ -74,7 +112,9 @@ const modelOutput = (overrides: Record<string, unknown> = {}) => ({
   answer: ANSWER,
   coverage: 'ANSWERED',
   citedSectionIds: ['sec-1'],
-  chosenActions: [{ actionId: 'act-1' }],
+  chosenActions: [{ actionId: 'act-1', prefill: [] }],
+  formWrites: [],
+  focusFields: [],
   usage: { inputTokens: 120, outputTokens: 30 },
   ...overrides,
 });
@@ -99,7 +139,7 @@ describe('ToolsAskAssistantAssistantUsageHandler', () => {
   };
 
   const ask = (overrides: Partial<typeof payload> = {}) =>
-    handler.main({ ...payload, ...overrides }, principal, { timezone: 'UTC' });
+    handler.main({ ...payload, ...overrides } as never, principal, { timezone: 'UTC' });
 
   beforeEach(async () => {
     vi.clearAllMocks();
@@ -297,9 +337,10 @@ describe('ToolsAskAssistantAssistantUsageHandler', () => {
           },
         ],
         actions: [
-          { id: 'act-1', label: 'Label act-1', kind: 'create' },
-          { id: 'act-2', label: 'Label act-2', kind: 'open' },
+          { id: 'act-1', label: 'Label act-1', kind: 'create', prefill: [PRIORITY_PREFILL] },
+          { id: 'act-2', label: 'Label act-2', kind: 'open', prefill: [] },
         ],
+        form: null,
         previousTurns: [],
       });
     });
@@ -338,13 +379,18 @@ describe('ToolsAskAssistantAssistantUsageHandler', () => {
             route: '/invoices/act-1',
             kind: 'create',
             tourId: 'tour-1',
+            prefill: [],
           },
         ],
+        formWrites: [],
+        focusField: null,
       });
     });
 
     it('gives a null tour to an action that declares none', async () => {
-      model.ask.mockResolvedValue(modelOutput({ chosenActions: [{ actionId: 'act-2' }] }));
+      model.ask.mockResolvedValue(
+        modelOutput({ chosenActions: [{ actionId: 'act-2', prefill: [] }] }),
+      );
 
       const result = await ask();
 
@@ -355,6 +401,7 @@ describe('ToolsAskAssistantAssistantUsageHandler', () => {
           route: '/invoices/act-2',
           kind: 'open',
           tourId: null,
+          prefill: [],
         },
       ]);
     });
@@ -373,9 +420,9 @@ describe('ToolsAskAssistantAssistantUsageHandler', () => {
       model.ask.mockResolvedValue(
         modelOutput({
           chosenActions: [
-            { actionId: 'forbidden-act' },
-            { actionId: 'act-2' },
-            { actionId: 'act-2' },
+            { actionId: 'forbidden-act', prefill: [] },
+            { actionId: 'act-2', prefill: [] },
+            { actionId: 'act-2', prefill: [] },
           ],
         }),
       );
@@ -388,12 +435,149 @@ describe('ToolsAskAssistantAssistantUsageHandler', () => {
 
     it('never offers an action the reader filtered out for the principal', async () => {
       reader.read.mockResolvedValue([{ ...sections[0], actions: [] }]);
-      model.ask.mockResolvedValue(modelOutput({ chosenActions: [{ actionId: 'act-1' }] }));
+      model.ask.mockResolvedValue(
+        modelOutput({ chosenActions: [{ actionId: 'act-1', prefill: [] }] }),
+      );
 
       const result = await ask();
 
       expect(model.ask.mock.calls[0][0].actions).toEqual([]);
       expect(result.actions).toEqual([]);
+    });
+  });
+
+  describe('action prefill', () => {
+    const chosen = (prefill: { field: string; value: string }[]) =>
+      modelOutput({ chosenActions: [{ actionId: 'act-1', prefill }] });
+
+    it('keeps the values of the fields the action declares and drops the others, still returning the action', async () => {
+      model.ask.mockResolvedValue(
+        chosen([
+          { field: 'priority', value: 'EXPRESS' },
+          { field: 'reference', value: 'A-1' },
+        ]),
+      );
+
+      const result = await ask();
+
+      expect(result.actions).toHaveLength(1);
+      expect(result.actions[0].prefill).toEqual([{ field: 'priority', value: 'EXPRESS' }]);
+    });
+
+    it('drops every value of an action that declares no prefill field, and keeps the action', async () => {
+      model.ask.mockResolvedValue(
+        modelOutput({
+          chosenActions: [
+            { actionId: 'act-2', prefill: [{ field: 'priority', value: 'EXPRESS' }] },
+          ],
+        }),
+      );
+
+      const result = await ask();
+
+      expect(result.actions.map((item) => item.actionId)).toEqual(['act-2']);
+      expect(result.actions[0].prefill).toEqual([]);
+    });
+
+    it('does not check the value itself: the open form does it when it writes', async () => {
+      model.ask.mockResolvedValue(chosen([{ field: 'priority', value: 'NOT-AN-OPTION' }]));
+
+      const result = await ask();
+
+      expect(result.actions[0].prefill).toEqual([{ field: 'priority', value: 'NOT-AN-OPTION' }]);
+    });
+  });
+
+  describe('the form snapshot', () => {
+    it('sends the snapshot to the model, and null when the question carries none', async () => {
+      await ask({ form });
+      await ask();
+
+      expect(model.ask.mock.calls[0][0].form).toEqual(form);
+      expect(model.ask.mock.calls[1][0].form).toBeNull();
+    });
+
+    it('keeps a write and a focus on a field of the snapshot', async () => {
+      model.ask.mockResolvedValue(
+        modelOutput({
+          formWrites: [{ field: 'priority', value: 'EXPRESS' }],
+          focusFields: ['isUrgent'],
+        }),
+      );
+
+      const result = await ask({ form });
+
+      expect(result.formWrites).toEqual([{ field: 'priority', value: 'EXPRESS' }]);
+      expect(result.focusField).toBe('isUrgent');
+    });
+
+    it('drops writes and focus for a field the snapshot does not hold', async () => {
+      model.ask.mockResolvedValue(
+        modelOutput({
+          formWrites: [
+            { field: 'reference', value: 'A-1' },
+            { field: 'priority', value: 'EXPRESS' },
+          ],
+          focusFields: ['reference', 'isUrgent'],
+        }),
+      );
+
+      const result = await ask({ form });
+
+      expect(result.formWrites).toEqual([{ field: 'priority', value: 'EXPRESS' }]);
+      expect(result.focusField).toBe('isUrgent');
+    });
+
+    it('drops writes and focus when the question carried no snapshot', async () => {
+      model.ask.mockResolvedValue(
+        modelOutput({
+          formWrites: [{ field: 'priority', value: 'EXPRESS' }],
+          focusFields: ['priority'],
+        }),
+      );
+
+      const result = await ask();
+
+      expect(result.formWrites).toEqual([]);
+      expect(result.focusField).toBeNull();
+    });
+
+    it.each([
+      ['a string', 'priority'],
+      ['fields that are not a list', { formId: 'a', mode: 'new', fields: {} }],
+      ['a missing formId', { mode: 'new', fields: [] }],
+      ['a field without a name', { ...form, fields: [formField({ name: undefined })] }],
+      ['a field flag that is not a boolean', { ...form, fields: [formField({ isMasked: 'no' })] }],
+      [
+        'a disabled flag that is not a boolean',
+        { ...form, fields: [formField({ isDisabled: 1 })] },
+      ],
+      ['an option that is not an object', { ...form, fields: [formField({ options: ['A'] })] }],
+      ['an error that is not a string', { ...form, fields: [formField({ errors: [1] })] }],
+    ])('refuses %s before the quota and the model', async (_label, invalid) => {
+      const error = await rejection(ask({ form: invalid }));
+
+      expect(error.getStatus()).toBe(400);
+      expect(error.getResponse()).toMatchObject({
+        translation: 'tools.error.assistantInvalidInput',
+      });
+      expect(quota.check).not.toHaveBeenCalled();
+      expect(model.ask).not.toHaveBeenCalled();
+      expect(turns.main).not.toHaveBeenCalled();
+    });
+
+    it('stores and logs nothing of the snapshot', async () => {
+      model.ask.mockResolvedValue(
+        modelOutput({ formWrites: [{ field: 'priority', value: 'EXPRESS' }] }),
+      );
+
+      await ask({ form });
+
+      expect(JSON.stringify(turns.main.mock.calls)).not.toContain('snapshot-marker-9913');
+      expect(JSON.stringify(logSpies.flatMap((spy) => spy.mock.calls))).not.toContain(
+        'snapshot-marker-9913',
+      );
+      expect(Object.keys(turns.main.mock.calls[0][0])).not.toContain('form');
     });
   });
 
@@ -450,7 +634,10 @@ describe('ToolsAskAssistantAssistantUsageHandler', () => {
   describe('the stored turn', () => {
     it('keeps the question, the answer, the coverage, the ids, the tokens and the offered actions', async () => {
       model.ask.mockResolvedValue(
-        modelOutput({ citedSectionIds: ['sec-1', 'invented'], chosenActions: [{ actionId: 'x' }] }),
+        modelOutput({
+          citedSectionIds: ['sec-1', 'invented'],
+          chosenActions: [{ actionId: 'x', prefill: [] }],
+        }),
       );
 
       const result = await ask();

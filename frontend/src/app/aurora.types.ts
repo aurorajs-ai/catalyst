@@ -12176,6 +12176,7 @@ export type StorageAccountFileManagerFileUploadedInput = {
 
 export type ToolsAskAssistantInput = {
   conversationId: Scalars['ID']['input'];
+  form?: InputMaybe<ToolsAssistantFormSnapshotInput>;
   lang: Scalars['GraphQLString']['input'];
   question: Scalars['GraphQLString']['input'];
   sectionIds: Array<Scalars['GraphQLString']['input']>;
@@ -12186,6 +12187,7 @@ export type ToolsAssistantAction = {
   actionId: Scalars['GraphQLString']['output'];
   kind: Scalars['GraphQLString']['output'];
   label: Scalars['GraphQLString']['output'];
+  prefill: Array<ToolsAssistantFieldValue>;
   route: Scalars['GraphQLString']['output'];
   tourId?: Maybe<Scalars['GraphQLString']['output']>;
 };
@@ -12196,6 +12198,8 @@ export type ToolsAssistantAnswer = {
   answer: Scalars['GraphQLString']['output'];
   citations: Array<ToolsAssistantCitation>;
   coverage: ToolsAssistantConversationCoverageEnum;
+  focusField?: Maybe<Scalars['GraphQLString']['output']>;
+  formWrites: Array<ToolsAssistantFieldValue>;
   turnId: Scalars['ID']['output'];
 };
 
@@ -12266,6 +12270,36 @@ export enum ToolsAssistantConversationFeedbackReasonEnum {
   MISSING_INFO = 'MISSING_INFO',
   UNCLEAR = 'UNCLEAR',
 }
+
+export type ToolsAssistantFieldValue = {
+  __typename?: 'ToolsAssistantFieldValue';
+  field: Scalars['GraphQLString']['output'];
+  value: Scalars['GraphQLString']['output'];
+};
+
+export type ToolsAssistantFormFieldInput = {
+  errors: Array<Scalars['GraphQLString']['input']>;
+  isDisabled: Scalars['Boolean']['input'];
+  isEmpty: Scalars['Boolean']['input'];
+  isMasked: Scalars['Boolean']['input'];
+  isRequired: Scalars['Boolean']['input'];
+  kind: Scalars['GraphQLString']['input'];
+  label: Scalars['GraphQLString']['input'];
+  name: Scalars['GraphQLString']['input'];
+  options: Array<ToolsAssistantFormOptionInput>;
+  value?: InputMaybe<Scalars['JSON']['input']>;
+};
+
+export type ToolsAssistantFormOptionInput = {
+  label: Scalars['GraphQLString']['input'];
+  value: Scalars['GraphQLString']['input'];
+};
+
+export type ToolsAssistantFormSnapshotInput = {
+  fields: Array<ToolsAssistantFormFieldInput>;
+  formId: Scalars['GraphQLString']['input'];
+  mode: Scalars['GraphQLString']['input'];
+};
 
 export type ToolsAssistantStatus = {
   __typename?: 'ToolsAssistantStatus';
@@ -37854,6 +37888,7 @@ export type ToolsAskAssistantAssistantUsageMutation = {
     turnId: string;
     answer: string;
     coverage: ToolsAssistantConversationCoverageEnum;
+    focusField?: string | null;
     citations: Array<{
       __typename?: 'ToolsAssistantCitation';
       sectionId: string;
@@ -37867,7 +37902,9 @@ export type ToolsAskAssistantAssistantUsageMutation = {
       route: string;
       kind: string;
       tourId?: string | null;
+      prefill: Array<{ __typename?: 'ToolsAssistantFieldValue'; field: string; value: string }>;
     }>;
+    formWrites: Array<{ __typename?: 'ToolsAssistantFieldValue'; field: string; value: string }>;
   };
 };
 

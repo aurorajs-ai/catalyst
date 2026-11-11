@@ -1,12 +1,12 @@
 import { computed, inject, Service, signal, type Signal } from '@angular/core';
 import { Router } from '@angular/router';
-import { CurrentAccountService } from '@aurora/modules/authentication';
 import {
-  GuidedActionRunner,
-  ManualHelpService,
-  manualSearchQuery,
-  TourRunnerService,
-} from '@aurora/modules/manual';
+  AssistedFormService,
+  type AssistedFormRegistrationToken,
+} from '@aurora/modules/assisted-form';
+import { CurrentAccountService } from '@aurora/modules/authentication';
+import { GuidedActionRunner } from '@aurora/modules/guided-action';
+import { ManualHelpService, manualSearchQuery, TourRunnerService } from '@aurora/modules/manual';
 import { TranslocoService } from '@jsverse/transloco';
 import {
   ToolsAssistantConversationFeedbackEnum,
@@ -29,7 +29,7 @@ import {
 /** An action the backend already validated against the screen declarations (D8). */
 export type ToolsGuidedAction = Pick<
   ToolsAssistantAction,
-  'actionId' | 'label' | 'route' | 'kind' | 'tourId'
+  'actionId' | 'label' | 'route' | 'kind' | 'tourId' | 'prefill'
 >;
 
 /** Permission that grants the assistant (backend `@Auth('tools.assistant.ask')`). */
@@ -50,6 +50,8 @@ export interface ToolsAssistantMessage {
   turnId: string | null;
   citations: ToolsAssistantCitation[];
   actions: ToolsGuidedAction[];
+  /** One line per field the assistant wrote into the open form, built from what was really written. */
+  announcements: string[];
   rating: ToolsAssistantRating | null;
   /** A rating is on its way: the controls must not send a second one. */
   isRating: boolean;
@@ -79,6 +81,7 @@ export class ToolsAssistantService {
   private readonly manualHelp = inject(ManualHelpService);
   private readonly tours = inject(TourRunnerService);
   private readonly runner = inject(GuidedActionRunner);
+  private readonly assistedForm = inject(AssistedFormService);
 
   private readonly _isStatusOn = signal(false);
   private readonly _isOpen = signal(false);
@@ -158,8 +161,11 @@ export class ToolsAssistantService {
     if (!question || this._isPending()) return;
 
     const lang = this.transloco.getActiveLang();
+    this.assistedForm.clearHighlight();
     this._messages.update((messages) => [...messages, this.newMessage('user', question)]);
     this._isPending.set(true);
+    // The form the question was sent from: its answer may only act on that same registration.
+    let sentFrom: AssistedFormRegistrationToken | null = null;
     this._steps.set([
       { key: 'ReadingManual', status: 'running' },
       { key: 'WritingAnswer', status: 'pending' },
@@ -187,14 +193,23 @@ export class ToolsAssistantService {
             { key: 'WritingAnswer', status: 'running' },
           ]),
         ),
-        switchMap((sectionIds) =>
-          this.apollo.mutate({
+        switchMap((sectionIds) => {
+          // Taken when the question is sent, not when it was typed: the manual search is async.
+          const snapshot = this.assistedForm.snapshot();
+          sentFrom = this.assistedForm.currentRegistration();
+          return this.apollo.mutate({
             mutation: askAssistantAssistantUsageMutation,
             variables: {
-              payload: { lang, conversationId: this.conversationId, question, sectionIds },
+              payload: {
+                lang,
+                conversationId: this.conversationId,
+                question,
+                sectionIds,
+                ...(snapshot ? { form: snapshot } : {}),
+              },
             },
-          }),
-        ),
+          });
+        }),
         finalize(() => {
           this._isPending.set(false);
           this._steps.set([]);
@@ -203,7 +218,7 @@ export class ToolsAssistantService {
       .subscribe({
         next: (result) => {
           const answer = result.data?.toolsAskAssistantAssistantUsage;
-          if (answer) this.pushAnswer(answer);
+          if (answer) this.pushAnswer(answer, sentFrom);
         },
         error: () => undefined,
       });
@@ -233,8 +248,9 @@ export class ToolsAssistantService {
    * finishes it. `withTour` is the user's choice: the guide control asks for the tour, the main
    * one does not. The reports are the reporting channel (D14), not a business write.
    *
-   * @rule BR-TOOLS-ASSISTANT-USAGE-002 — it navigates and reports; the only mutations it sends are
-   *   the two turn reports, never a save of the screen it opens (case 11).
+   * @rule BR-TOOLS-ASSISTANT-USAGE-004 — it navigates, hands the action's prefill to the runner and
+   *   reports; the only mutations it sends are the two turn reports, never a save of the screen it
+   *   opens (case 11).
    */
   async runAction(turnId: string, action: ToolsGuidedAction, withTour: boolean): Promise<void> {
     this._steps.set([
@@ -246,6 +262,7 @@ export class ToolsAssistantService {
         { id: action.actionId, route: action.route, kind: action.kind, tourId: action.tourId },
         {
           withTour,
+          prefill: action.prefill,
           onTourCompleted: () =>
             this.reportAction({
               id: turnId,
@@ -303,7 +320,26 @@ export class ToolsAssistantService {
       });
   }
 
-  private pushAnswer(answer: ToolsAssistantAnswer): void {
+  /**
+   * The writes of the answer go through the registry's validated patch; the announcement is built
+   * from what it really wrote, never from the model's text, so a dropped value is never announced.
+   * When the form the question was sent from is no longer the open one (the user moved to another
+   * form, or another record of the same one), the answer is shown as text only: nothing is written,
+   * focused or announced.
+   *
+   * @rule BR-TOOLS-ASSISTANT-USAGE-005 — writes only through `patch()`, announces only what it
+   *   reports as written, and never saves.
+   */
+  private pushAnswer(
+    answer: ToolsAssistantAnswer,
+    sentFrom: AssistedFormRegistrationToken | null,
+  ): void {
+    const isSameForm = sentFrom !== null && this.assistedForm.currentRegistration() === sentFrom;
+    const result =
+      isSameForm && answer.formWrites.length > 0
+        ? this.assistedForm.patch(answer.formWrites)
+        : null;
+    const announcements = result ? this.announceWrites(result.written) : [];
     this._messages.update((messages) => [
       ...messages,
       {
@@ -311,8 +347,28 @@ export class ToolsAssistantService {
         turnId: answer.turnId,
         citations: answer.citations,
         actions: answer.actions,
+        announcements,
       },
     ]);
+    if (isSameForm && answer.focusField) this.assistedForm.focus(answer.focusField);
+  }
+
+  /**
+   * «Priority: Express»: the field label and the option label, read from the registry after the
+   * patch. The form holds what `patch()` really wrote, so the model's list of writes (which may
+   * repeat a field with different values) is never the source.
+   */
+  private announceWrites(written: readonly string[]): string[] {
+    const form = this.assistedForm.snapshot();
+    return written.map((name) => {
+      const field = form?.fields.find((candidate) => candidate.name === name);
+      const value = String(field?.value ?? '');
+      const option = field?.options.find((candidate) => candidate.value === value);
+      return this.transloco.translate('tools.assistant.FieldWritten', {
+        field: field?.label ?? name,
+        value: option?.label ?? value,
+      });
+    });
   }
 
   private patchTurn(turnId: string, patch: Partial<ToolsAssistantMessage>): void {
@@ -329,6 +385,7 @@ export class ToolsAssistantService {
       turnId: null,
       citations: [],
       actions: [],
+      announcements: [],
       rating: null,
       isRating: false,
     };
