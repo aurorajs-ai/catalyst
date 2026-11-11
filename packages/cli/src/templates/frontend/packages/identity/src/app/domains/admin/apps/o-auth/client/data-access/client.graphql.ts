@@ -30,7 +30,6 @@ export const oAuthClientFields: TypedDocumentNode<OAuthClientFieldsFragment, unk
       code
       name
       tokenEndpointAuthMethod
-      isMaster
     }
     scopeOptions
     name

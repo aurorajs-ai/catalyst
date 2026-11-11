@@ -43,11 +43,6 @@ export const OAuthApplicationFieldSchema: FieldSchema[] = [
     maxLength: 255,
   },
   {
-    name: 'isMaster',
-    type: 'boolean',
-    nullable: false,
-  },
-  {
     name: 'clients',
     type: 'relation',
     cardinality: 'many',

@@ -51,13 +51,6 @@ export class OAuthApplicationDto {
   secret?: string;
 
   @ApiProperty({
-    type: Boolean,
-    description:
-      'Indicates whether this is a master application with elevated privileges. Master applications typically have access to all scopes and bypass certain restrictions.',
-  })
-  isMaster: boolean;
-
-  @ApiProperty({
     type: () => [OAuthClientDto],
     description:
       'Many-to-many relationship with OAuth clients. An application can have multiple clients representing different grant types or deployment environments.',

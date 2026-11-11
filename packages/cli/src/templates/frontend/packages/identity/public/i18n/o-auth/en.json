@@ -19,7 +19,6 @@
     "Clients": "Clients",
     "Code": "Code",
     "Errors.SecretRequired": "A confidential application (client secret) requires a secret. Enter one or switch the method to None.",
-    "IsMaster": "IsMaster",
     "Name": "Name",
     "NoApplicationsFound": "No applications found.",
     "RowId": "RowId",

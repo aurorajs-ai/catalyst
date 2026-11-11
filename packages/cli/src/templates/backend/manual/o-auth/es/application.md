@@ -15,8 +15,7 @@ Esta pantalla sigue el funcionamiento común de las listas y los formularios: co
 3. Escribe el **Nombre** (obligatorio, hasta 128 caracteres).
 4. Elige el **Método de autenticación del endpoint de token** (obligatorio). Consulta la tabla de la sección siguiente.
 5. Si elegiste **Secreto de cliente (HTTP Basic)**, escribe un **Secreto** o pulsa **Generar contraseña** para que la pantalla proponga uno. Anótalo en ese momento: después no se vuelve a mostrar.
-6. Activa **Maestro** solo si se trata de un registro maestro del sistema (consulta más abajo).
-7. Pulsa **Crear**.
+6. Pulsa **Crear**.
 
 La aplicación aparece en la lista. La columna **Clients** muestra los clientes vinculados; una aplicación recién creada no tiene ninguno hasta que se vincula desde la pantalla de [Clientes](/manual/o-auth.client).
 
@@ -44,10 +43,6 @@ Desde ese momento la aplicación se puede usar con la dirección de retorno y el
 
 La aplicación solo puede identificarse con el método que declaras aquí: si presenta el otro, o un secreto incorrecto, se rechaza. El secreto nunca se muestra después de guardarlo, y al editar una aplicación el campo **Secreto** no aparece.
 
-## Qué significa Maestro
-
-**Maestro** marca el registro como uno de los que vienen de serie con el sistema, como la aplicación **Aurora**. Activarlo no concede permisos adicionales. No elimines los registros maestros de serie: el inicio de sesión del propio panel depende de ellos.
-
 ## Editar o eliminar una aplicación
 
-Usa el menú de tres puntos de la fila: consulta [Actuar sobre una fila](/manual/general.02-listados#general.02-listados.actuar-sobre-una-fila) y [Eliminar una fila](/manual/general.02-listados#general.02-listados.eliminar-una-fila). Elimina una aplicación solo cuando ya no se use.
+Usa el menú de tres puntos de la fila: consulta [Actuar sobre una fila](/manual/general.02-listados#general.02-listados.actuar-sobre-una-fila) y [Eliminar una fila](/manual/general.02-listados#general.02-listados.eliminar-una-fila). Elimina una aplicación solo cuando ya no se use. No elimines la aplicación **Aurora** que viene de serie con el sistema: el inicio de sesión del propio panel depende de ella.

@@ -15,8 +15,7 @@ This screen follows the common behavior of lists and forms: see [Lists](/manual/
 3. Type the **Name** (required, up to 128 characters).
 4. Choose the **Token endpoint auth method** (required). See the table in the next section.
 5. If you chose **Client secret (HTTP Basic)**, type a **Secret**, or click **Generate password** so the screen proposes one. Note it down right then: it is never shown again.
-6. Turn on **IsMaster** only for a master record of the system (see below).
-7. Click **Create**.
+6. Click **Create**.
 
 The application appears in the list. The **Clients** column shows the linked clients; a newly created application has none until it is linked from the [Clients](/manual/o-auth.client) screen.
 
@@ -44,10 +43,6 @@ From then on the application can be used with the client's return address and gr
 
 The application can only identify itself with the method you declare here: if it presents the other one, or a wrong secret, it is rejected. The secret is never shown after it is saved, and when you edit an application the **Secret** field does not appear.
 
-## What IsMaster means
-
-**IsMaster** marks the record as one of those shipped with the system, such as the **Aurora** application. Turning it on does not grant extra permissions. Do not delete the master records shipped with the system: the panel's own sign-in depends on them.
-
 ## Edit or delete an application
 
-Use the three-dot menu of the row: see [Act on a row](/manual/general.02-listados#general.02-listados.act-on-a-row) and [Delete a row](/manual/general.02-listados#general.02-listados.delete-a-row). Delete an application only when it is no longer used.
+Use the three-dot menu of the row: see [Act on a row](/manual/general.02-listados#general.02-listados.act-on-a-row) and [Delete a row](/manual/general.02-listados#general.02-listados.delete-a-row). Delete an application only when it is no longer used. Do not delete the **Aurora** application shipped with the system: the panel's own sign-in depends on it.

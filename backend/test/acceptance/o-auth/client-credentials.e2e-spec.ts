@@ -102,8 +102,8 @@ describe('o-auth — client credentials grant (e2e)', () => {
     const secretHash = options.method === 'NONE' ? null : bcrypt.hashSync(SECRET, 10);
 
     await db.execute(sql`
-      INSERT INTO o_auth_application (id, code, name, token_endpoint_auth_method, secret, is_master, created_at)
-      VALUES (${applicationId}, ${code}, ${`E2E CC ${options.label}`}, ${options.method}, ${secretHash}, false, NOW())
+      INSERT INTO o_auth_application (id, code, name, token_endpoint_auth_method, secret, created_at)
+      VALUES (${applicationId}, ${code}, ${`E2E CC ${options.label}`}, ${options.method}, ${secretHash}, NOW())
     `);
     await db.execute(sql`
       INSERT INTO o_auth_client (id, grant_type, name, is_master, is_active, created_at)
