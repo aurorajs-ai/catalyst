@@ -4,7 +4,7 @@ title: Grafo de dependencias del tablero (generado, no editar)
 status: To Do
 assignee: []
 created_date: 2026-09-17 10:53
-updated_date: '2026-11-11T09:41:00Z'
+updated_date: '2026-11-11T10:11:00Z'
 labels:
   - tier:minor
   - lane:frontier
@@ -40,4 +40,5 @@ LISTAS — sin dependencias abiertas
   T-385 [In Progress] - Aceptar revisión de una factura con documento dudoso que el paso 2 no puede confirmar
 EN ESPERA
   T-341 [To Do] - Instalar el portal de proveedores en la aplicación de IAG7 y desplegarlo en su VM de Azure  espera a: T-341.1
+  T-386 [To Do] - El formulario embebido de un módulo con hasAssistant: true se registra en el asistente  espera a: T-371
 <!-- SECTION:DESCRIPTION:END -->

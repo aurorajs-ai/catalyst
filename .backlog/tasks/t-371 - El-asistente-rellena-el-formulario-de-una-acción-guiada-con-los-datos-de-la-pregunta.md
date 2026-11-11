@@ -6,7 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-11-05T20:23:00Z'
-updated_date: '2026-11-10T23:24:00Z'
+updated_date: '2026-11-11T10:08:00Z'
 labels:
   - tier:complex
   - lane:frontier
@@ -55,11 +55,11 @@ Files to touch:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Un formulario generado con hasAssistant: true se registra en AssistedFormService y el asistente recibe su foto sin el valor de password, encrypted ni campos con hasAssistant: false
-- [ ] #2 El asistente escribe un selector de opciones fijas cuando el usuario lo pide, lo resalta y lo anuncia; nunca escribe texto ni relaciones y nunca guarda
-- [ ] #3 El asistente pone el foco o resalta el campo que explica, y el resaltado se quita con las cuatro condiciones acordadas
-- [ ] #4 Al proponer una acción, solo se rellenan campos de su prefill; el backend valida la lista y AssistedFormService descarta un valor que no está entre las opciones del formulario
-- [ ] #5 La paleta de comandos no usa el relleno
+- [x] #1 Un formulario generado con hasAssistant: true se registra en AssistedFormService y el asistente recibe su foto sin el valor de password, encrypted ni campos con hasAssistant: false
+- [x] #2 El asistente escribe un selector de opciones fijas cuando el usuario lo pide, lo resalta y lo anuncia; nunca escribe texto ni relaciones y nunca guarda
+- [x] #3 El asistente pone el foco o resalta el campo que explica, y el resaltado se quita con las cuatro condiciones acordadas
+- [x] #4 Al proponer una acción, solo se rellenan campos de su prefill; el backend valida la lista y AssistedFormService descarta un valor que no está entre las opciones del formulario
+- [x] #5 La paleta de comandos no usa el relleno
 - [ ] #6 BR-TOOLS-ASSISTANT-USAGE-002 derogada y las dos reglas nuevas escritas; procesos de tools revisados con /processes:check — sin cambios | actualizados <ids>
 <!-- AC:END -->
 
@@ -90,6 +90,16 @@ Decisiones:
 9. Reglas: derogar BR-TOOLS-ASSISTANT-USAGE-002 (su 'como máximo navega, abre y lanza el recorrido' deja de ser cierto) y crear dos reglas nuevas.
 
 Medido en el navegador (localhost:4200, iam/tenant en diálogo): el clic en el chat cae en cdk-overlay-backdrop, el diálogo se cierra y se pierde lo escrito; el foco por código en el chat sí funciona con el diálogo abierto. Lo resuelve T-378.
+
+## Evidencia de los criterios (2026-11-11, rama task/T-371)
+
+- #1: plantilla __module_name__-form.component.ts.eta (registro en el constructor solo con hasAssistant: true; isMasked = isMaskedReadProperty || hasAssistant: false); tests assisted-form-registration.test.ts («registers the form…», «marks password, encrypted and hasAssistant: false properties as masked»); assisted-form.service.spec.ts «carries no value or options for masked fields»; el turno guardado no lleva la foto (handler spec).
+- #2: assisted-form.service.ts patch() solo escribe enum/boolean no enmascarados ni desactivados, con opción exacta, y marca el campo como modificado; tests «never writes text, relation or masked fields», «a disabled field is dropped»; el chat anuncia desde el valor real del formulario («announces the value the form holds…»); sin ruta de guardado («sends no mutation and no query»).
+- #3: focus() con focusBoundControl() y primer descendiente tabulable (medido en el navegador, spike D4); las cuatro condiciones de retirada y «is not removed by the passing of time» en assisted-form.service.spec.ts.
+- #4: compile.ts computePrefill { field, options } (9 tests «guided actions prefill»); handler «keeps the values of the fields the action declares and drops the others»; patch() «drops a value outside the options»; runner «waits for the form to register, then patches it».
+- #5: command-palette.component.ts llama runner.run(action) sin prefill (spec: run.mock.calls[0][1] undefined).
+- Puertas: conformidad con la spec 73/77 + 4 parciales corregidos; /security-review sin altas (límite de tamaño de la foto descartado por el dueño); judgment-day APPROVED en ronda 2; /code-review high revisado; tests: back tools 663, manual 91, compile 86, front @aurora/modules 786, asistente 84, cli 5148, packager 510; ng build OK; Prettier limpio.
+- Seguimiento: T-386 (formulario embebido).
 <!-- SECTION:NOTES:END -->
 
 ## Comments
