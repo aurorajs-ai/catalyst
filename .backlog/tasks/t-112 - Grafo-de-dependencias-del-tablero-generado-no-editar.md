@@ -4,7 +4,7 @@ title: Grafo de dependencias del tablero (generado, no editar)
 status: To Do
 assignee: []
 created_date: 2026-09-17 10:53
-updated_date: '2026-11-11T11:51:00Z'
+updated_date: '2026-11-11T12:01:00Z'
 labels:
   - tier:minor
   - lane:frontier
@@ -39,4 +39,5 @@ LISTAS — sin dependencias abiertas
   T-388 [In Progress] - Cambiar el secret de una aplicación OAuth desde el panel
 EN ESPERA
   T-341 [To Do] - Instalar el portal de proveedores en la aplicación de IAG7 y desplegarlo en su VM de Azure  espera a: T-341.1
+  T-389 [To Do] - Retirar el campo isMaster de las aplicaciones OAuth  espera a: T-388
 <!-- SECTION:DESCRIPTION:END -->
