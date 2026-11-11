@@ -355,6 +355,7 @@ Con cada pregunta hecha desde un formulario abierto, el chat envía una foto del
 ### Implementa
 
 - `packages/cli/src/templates/codegen/frontend/module/__module_name__/features/__module_name__-form.component.ts.eta:284` — marca como enmascarado todo `password`, `encrypted` o `hasAssistant: false` al registrar el formulario (caso 3).
+- `packages/cli/src/templates/codegen/frontend/module/__module_name__/features/__module_name__-form-embed.component.ts.eta:274` — el mismo enmascarado al registrar el formulario embebido (caso 3).
 - `frontend/src/@aurora/modules/assisted-form/assisted-form.service.ts:79-97` — `register`: un registro nuevo retira el resaltado; al cerrarse el formulario vigente se retira y se libera el hueco (casos 14, 17).
 - `frontend/src/@aurora/modules/assisted-form/assisted-form.service.ts:108-118` y `:177-200` — `snapshot`: valores, errores, obligatorio, vacío y deshabilitado; un campo enmascarado va sin valor y con `options: []` (casos 1, 3, 4).
 - `frontend/src/@aurora/modules/assisted-form/assisted-form.service.ts:127-151` — `patch`: solo `enum` o `boolean`, no enmascarados ni deshabilitados, con opción exacta; marca el campo sucio y lo resalta (casos 10, 12, 13).
@@ -371,6 +372,7 @@ Con cada pregunta hecha desde un formulario abierto, el chat envía una foto del
 ### Tests
 
 - `packages/cli/test/codegen/frontend/assisted-form-registration.test.ts:'marks password, encrypted and hasAssistant: false properties as masked, and nothing else'`
+- `packages/cli/test/codegen/frontend/assisted-form-registration.test.ts:'declares the same descriptors as the normal form, masked ones included'`
 - `frontend/src/@aurora/modules/assisted-form/assisted-form.service.spec.ts:'reports mode, live values, translated labels, options, errors and empty required fields'`
 - `frontend/src/@aurora/modules/assisted-form/assisted-form.service.spec.ts:'reports a disabled field as disabled and an enabled one as enabled'`
 - `frontend/src/@aurora/modules/assisted-form/assisted-form.service.spec.ts:'carries no value or options for masked fields, whatever the user typed'`
