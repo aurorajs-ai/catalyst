@@ -34,6 +34,7 @@ const ACTION: ToolsGuidedAction = {
   route: '/iam/account',
   kind: 'open',
   tourId: 'iam.account.list',
+  detailMode: 'view',
   prefill: [],
 };
 
@@ -778,6 +779,7 @@ describe('ToolsAssistantService', () => {
         route: ACTION.route,
         kind: ACTION.kind,
         tourId: ACTION.tourId,
+        detailMode: ACTION.detailMode,
       };
       expect(run.mock.calls.map(([action, options]) => [action, options?.withTour])).toEqual([
         [declared, true],

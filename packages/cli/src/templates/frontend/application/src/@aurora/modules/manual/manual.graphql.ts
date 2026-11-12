@@ -42,6 +42,7 @@ export const manualIndexQuery: TypedDocumentNode<
         kind
         label
         tourId
+        detailMode
       }
       tour {
         id

@@ -39,15 +39,23 @@ describe('manual.graphql', () => {
     expect(String(actions.type)).toBe('[ManualIndexAction!]!');
   });
 
-  it('describes a ManualIndexAction with id, route, kind, label and an optional tourId, and no permission', () => {
+  it('describes a ManualIndexAction with id, route, kind, label and an optional tourId and detailMode, and no permission', () => {
     const actionType = schema.getType('ManualIndexAction') as GraphQLObjectType;
     const fields = actionType.getFields();
 
-    expect(Object.keys(fields).sort()).toEqual(['id', 'kind', 'label', 'route', 'tourId']);
+    expect(Object.keys(fields).sort()).toEqual([
+      'detailMode',
+      'id',
+      'kind',
+      'label',
+      'route',
+      'tourId',
+    ]);
     expect(String(fields.id.type)).toBe('ID!');
     expect(String(fields.route.type)).toBe('String!');
     expect(String(fields.kind.type)).toBe('String!');
     expect(String(fields.label.type)).toBe('String!');
     expect(String(fields.tourId.type)).toBe('String');
+    expect(String(fields.detailMode.type)).toBe('String');
   });
 });

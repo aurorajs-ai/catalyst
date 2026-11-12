@@ -91,7 +91,14 @@ const sections = [
     screen: 'Invoice list',
     route: '/billing/invoice',
     linkedFrom: null,
-    actions: [action('act-1', { kind: 'create', tourId: 'tour-1', prefill: [PRIORITY_PREFILL] })],
+    actions: [
+      action('act-1', {
+        kind: 'create',
+        tourId: 'tour-1',
+        detailMode: 'dialog',
+        prefill: [PRIORITY_PREFILL],
+      }),
+    ],
   },
   {
     id: 'sec-2',
@@ -102,7 +109,12 @@ const sections = [
     route: null,
     linkedFrom: 'sec-1',
     actions: [
-      action('act-1', { kind: 'create', tourId: 'tour-1', prefill: [PRIORITY_PREFILL] }),
+      action('act-1', {
+        kind: 'create',
+        tourId: 'tour-1',
+        detailMode: 'dialog',
+        prefill: [PRIORITY_PREFILL],
+      }),
       action('act-2'),
     ],
   },
@@ -379,6 +391,7 @@ describe('ToolsAskAssistantAssistantUsageHandler', () => {
             route: '/invoices/act-1',
             kind: 'create',
             tourId: 'tour-1',
+            detailMode: 'dialog',
             prefill: [],
           },
         ],
@@ -401,6 +414,7 @@ describe('ToolsAskAssistantAssistantUsageHandler', () => {
           route: '/invoices/act-2',
           kind: 'open',
           tourId: null,
+          detailMode: null,
           prefill: [],
         },
       ]);
