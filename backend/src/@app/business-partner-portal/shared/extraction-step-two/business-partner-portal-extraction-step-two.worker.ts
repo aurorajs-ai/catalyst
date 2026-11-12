@@ -18,9 +18,9 @@ import {
   businessPartnerPortalCheckExtractionStepTwoOperations,
   businessPartnerPortalDropRejectedAnswerValues,
 } from './business-partner-portal-check-extraction-step-two-operations.function.js';
-import { BusinessPartnerPortalExtractionDoubtReaderService } from './business-partner-portal-extraction-doubt-reader.service.js';
 import { BusinessPartnerPortalExtractionStepTwoContextService } from './business-partner-portal-extraction-step-two-context.service.js';
 import { BusinessPartnerPortalExtractionStepTwoCustomValuesRejectedError } from './business-partner-portal-extraction-step-two-custom-values-rejected.error.js';
+import { BusinessPartnerPortalExtractionStepTwoFailureIssuesService } from './business-partner-portal-extraction-step-two-failure-issues.service.js';
 import type { BusinessPartnerPortalExtractionStepTwoJobPayload } from './business-partner-portal-extraction-step-two-job.types.js';
 import { BusinessPartnerPortalExtractionStepTwoWriterService } from './business-partner-portal-extraction-step-two-writer.service.js';
 import { BusinessPartnerPortalExtractionStepTwoService } from './business-partner-portal-extraction-step-two.service.js';
@@ -92,7 +92,7 @@ export class BusinessPartnerPortalExtractionStepTwoWorker extends WorkerHost {
     private readonly writer: BusinessPartnerPortalExtractionStepTwoWriterService,
     private readonly stateMover: BusinessPartnerPortalPurchaseInvoiceHeaderStateMoverService,
     private readonly createTraceService: BusinessPartnerPortalCreatePurchaseInvoiceTraceService,
-    private readonly doubtReader: BusinessPartnerPortalExtractionDoubtReaderService,
+    private readonly failureIssues: BusinessPartnerPortalExtractionStepTwoFailureIssuesService,
   ) {
     super();
   }
@@ -340,24 +340,13 @@ export class BusinessPartnerPortalExtractionStepTwoWorker extends WorkerHost {
     this.logger.error(
       `Step 2 of purchase invoice ${invoiceId} failed (${step}): ${errorOf(error).message}`,
     );
-    const issues = (await this.isDoubtUnresolved(invoiceId))
-      ? [ISSUE.EXTENDING_FAILED, ISSUE.DOUBTFUL_DOCUMENT]
-      : [ISSUE.EXTENDING_FAILED];
-
     await this.stateMover.moveTo(
       invoiceId,
       STATE.IN_REVIEW,
       undefined,
       (handlerMeta) => this.recordHandlerError(invoiceId, step, error, handlerMeta),
-      { issueChanges: { add: issues } },
+      { issueChanges: { add: await this.failureIssues.main(invoiceId) } },
     );
-  }
-
-  private async isDoubtUnresolved(invoiceId: string): Promise<boolean> {
-    const { isDoubtful } = await this.doubtReader.main(invoiceId);
-    const invoice = await this.findInvoiceService.main(invoiceId);
-
-    return isDoubtful && !invoice.isDoubtResolved;
   }
 
   private async isWaitingForStepTwo(invoiceId: string): Promise<boolean> {
