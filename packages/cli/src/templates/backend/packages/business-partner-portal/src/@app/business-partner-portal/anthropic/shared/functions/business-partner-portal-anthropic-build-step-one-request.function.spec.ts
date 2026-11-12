@@ -111,6 +111,6 @@ describe('businessPartnerPortalAnthropicBuildStepOneRequest', () => {
   });
 
   it('exposes the prompt version that every reading records', () => {
-    expect(BUSINESS_PARTNER_PORTAL_ANTHROPIC_STEP_ONE_PROMPT_VERSION).toMatch(/^step-one@\d+$/);
+    expect(BUSINESS_PARTNER_PORTAL_ANTHROPIC_STEP_ONE_PROMPT_VERSION).toMatch(/^step-one-v\d+$/);
   });
 });

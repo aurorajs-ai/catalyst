@@ -96,7 +96,7 @@ describe('businessPartnerPortalAnthropicBuildStepTwoRequest', () => {
     });
   });
 
-  it.each(['image/png', 'image/jpeg', 'image/webp'] as const)(
+  it.each(['image/png', 'image/jpeg', 'image/webp', 'image/gif'] as const)(
     'sends %s as a base64 image block with the declared media type',
     (mediaType) => {
       expect(userContent(build({}, mediaType))[0]).toEqual({
@@ -115,6 +115,10 @@ describe('businessPartnerPortalAnthropicBuildStepTwoRequest', () => {
       expect(() => build({}, mediaType)).toThrow(`"${mediaType}"`);
     },
   );
+
+  it('names the GIF among the accepted types, like step 1 does', () => {
+    expect(() => build({}, 'image/tiff')).toThrow('GIF');
+  });
 
   it('lists every requested field with its scope and code', () => {
     const text = userText(build());
@@ -404,8 +408,19 @@ describe('businessPartnerPortalAnthropicBuildStepTwoRequest', () => {
       ]);
     });
 
+    it('tells the model to name a line field as lines[N].code, N being the positionNumber', () => {
+      expect(String(withReview().system)).toContain('lines[N].positionTotal');
+      expect(
+        JSON.stringify(BUSINESS_PARTNER_PORTAL_ANTHROPIC_STEP_TWO_ANSWER_JSON_SCHEMA),
+      ).toContain('lines[N].code');
+    });
+
+    it('bumps the prompt version when the naming of a line field changes', () => {
+      expect(BUSINESS_PARTNER_PORTAL_ANTHROPIC_STEP_TWO_PROMPT_VERSION).toBe('step-two-v3');
+    });
+
     it('carries a versioned prompt identifier', () => {
-      expect(BUSINESS_PARTNER_PORTAL_ANTHROPIC_STEP_TWO_PROMPT_VERSION).toMatch(/^step-two@\d+$/);
+      expect(BUSINESS_PARTNER_PORTAL_ANTHROPIC_STEP_TWO_PROMPT_VERSION).toMatch(/^step-two-v\d+$/);
     });
   });
 });

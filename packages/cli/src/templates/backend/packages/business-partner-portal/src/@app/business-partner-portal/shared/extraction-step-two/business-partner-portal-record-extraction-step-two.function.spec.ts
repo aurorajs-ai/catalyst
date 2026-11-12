@@ -15,7 +15,9 @@ const snapshot = (): BusinessPartnerPortalExtractionStepTwoSnapshot => ({
     reasons: [{ code: 'TOTALS_MISMATCH', taxBase: 1, taxAmount: 2, total: 9 }],
     review: null,
   },
-  readings: [{ step: 'STEP_ONE', model: 'haiku', promptVersion: 'step-one@3', replacedFields: [] }],
+  readings: [
+    { step: 'STEP_ONE', model: 'haiku', promptVersion: 'step-one-v3', replacedFields: [] },
+  ],
 });
 
 const read = (
@@ -44,7 +46,7 @@ const review = (
   ...overrides,
 });
 
-const READING = { model: 'sonnet-dated', promptVersion: 'step-two@1' };
+const READING = { model: 'sonnet-dated', promptVersion: 'step-two-v1' };
 
 describe('businessPartnerPortalRecordExtractionStepTwo', () => {
   it('stores the review without its values: actions, reconciled and humanReviewReason', () => {
@@ -110,7 +112,7 @@ describe('businessPartnerPortalRecordExtractionStepTwo', () => {
       {
         step: 'STEP_TWO',
         model: 'sonnet-dated',
-        promptVersion: 'step-two@1',
+        promptVersion: 'step-two-v1',
         replacedFields: ['subtotal', 'positions[2].positionTotal'],
       },
     ]);

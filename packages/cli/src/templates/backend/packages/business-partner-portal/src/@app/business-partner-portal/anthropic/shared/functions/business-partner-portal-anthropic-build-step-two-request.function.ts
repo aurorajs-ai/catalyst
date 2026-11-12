@@ -14,9 +14,9 @@ import { BUSINESS_PARTNER_PORTAL_ANTHROPIC_STEP_TWO_ANSWER_JSON_SCHEMA } from '.
  * Identifies the prompt and the schema of step 2. Every reading records it, so a change of either
  * one MUST bump it (BR-BPP-PURCHASE-INVOICE-HEADER-069).
  */
-export const BUSINESS_PARTNER_PORTAL_ANTHROPIC_STEP_TWO_PROMPT_VERSION = 'step-two@2';
+export const BUSINESS_PARTNER_PORTAL_ANTHROPIC_STEP_TWO_PROMPT_VERSION = 'step-two-v3';
 
-type ImageMediaType = 'image/png' | 'image/jpeg' | 'image/webp';
+type ImageMediaType = 'image/png' | 'image/jpeg' | 'image/webp' | 'image/gif';
 
 const VALUE_TYPE_LABEL: Record<BusinessPartnerPortalExtractionStepTwoValueType, string> = {
   TEXT: 'text',
@@ -59,6 +59,7 @@ const DOUBT_REVIEW_PROMPT = [
   '- Each action declares its operation: add or subtract over the figures it used with their result, or none when it does no arithmetic. The code checks it.',
   '- review.fields holds only the values that change, for header fields, for the listed positions and for the tax breakdown rows of the first reading. Never add or remove a position or a row.',
   '- A tax breakdown row is numbered from 1 in the order of taxBreakdowns in the first reading; set its percentage, base or amount in review.fields.taxBreakdowns and name it in the field of the action as taxBreakdowns[N].base, taxBreakdowns[N].amount or taxBreakdowns[N].percentage (N is the row number).',
+  '- Name a line field of the action as lines[N].positionTotal (the code of the field after the dot), N being the positionNumber of the listed position; a header field is named by its code alone.',
   '- A commission or discount with its own tax counts only its net amount in the tax base; its tax reduces the tax amount.',
   '- The total equals what the invoice charges even when the document says it was already collected or paid.',
   '- A printed box labelled "Total" may show the amount before a discount or the sum of the bases: derive the meaning, not the label.',
@@ -107,12 +108,17 @@ function documentBlock(
   }
 
   throw new BusinessPartnerPortalExtractionStepTwoUnrecoverableError(
-    `The Anthropic provider reads PDF, PNG, JPEG and WebP documents; received "${document.mediaType}".`,
+    `The Anthropic provider reads PDF, PNG, JPEG, WebP and GIF documents; received "${document.mediaType}".`,
   );
 }
 
 function isImageMediaType(mediaType: string): mediaType is ImageMediaType {
-  return mediaType === 'image/png' || mediaType === 'image/jpeg' || mediaType === 'image/webp';
+  return (
+    mediaType === 'image/png' ||
+    mediaType === 'image/jpeg' ||
+    mediaType === 'image/webp' ||
+    mediaType === 'image/gif'
+  );
 }
 
 function userText({
