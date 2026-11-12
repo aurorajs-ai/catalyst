@@ -66,11 +66,11 @@ import { KilogramsInputDirective } from '../directives/kilograms-input.directive
       </div>
 
       <div
-        class="mt-2 flex gap-2"
+        class="mt-2 flex flex-row gap-2"
         hlmDialogFooter
       >
         <button
-          class="h-12 flex-1"
+          class="h-14 flex-1 text-lg md:h-12 md:text-sm"
           hlmBtn
           variant="outline"
           (click)="cancel()"
@@ -78,7 +78,7 @@ import { KilogramsInputDirective } from '../directives/kilograms-input.directive
           {{ t('Cancel') }}
         </button>
         <button
-          class="h-12 flex-1"
+          class="h-14 flex-1 text-lg md:h-12 md:text-sm"
           [disabled]="!isValid()"
           hlmBtn
           (click)="confirm()"
