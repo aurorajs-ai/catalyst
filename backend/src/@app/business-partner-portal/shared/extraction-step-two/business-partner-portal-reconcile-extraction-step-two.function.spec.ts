@@ -1156,6 +1156,45 @@ describe('businessPartnerPortalReconcileExtractionStepTwo', () => {
       expect(result.writes.header.fixed).toEqual({ subtotal: 250 });
     });
 
+    it('applies the review value when the profile asked the header field but answered null', () => {
+      const result = reconcileReview(reviewFields(), {
+        requestedFields: [headerFixed('subtotal')],
+        answer: answer({ header: [{ code: 'subtotal', value: null }] }),
+      });
+
+      expect(result.entries).toHaveLength(1);
+      expect(result.entries[0]).toMatchObject({ code: 'subtotal', outcome: 'REPLACED' });
+      expect(result.writes.header.fixed).toEqual({ subtotal: 261 });
+    });
+
+    it('applies the review value when the profile asked the header field but gave no entry for it', () => {
+      const result = reconcileReview(reviewFields(), {
+        requestedFields: [headerFixed('subtotal')],
+        answer: answer({ header: [] }),
+      });
+
+      expect(result.entries).toHaveLength(1);
+      expect(result.writes.header.fixed).toEqual({ subtotal: 261 });
+    });
+
+    it('applies the review value to a line the profile asked but answered null', () => {
+      const result = reconcileReview(
+        answer({
+          lines: [{ positionNumber: 1, fields: [{ code: 'positionTotal', value: '261' }] }],
+        }),
+        {
+          requestedFields: [lineFixed('positionTotal')],
+          answer: answer({
+            lines: [{ positionNumber: 1, fields: [{ code: 'positionTotal', value: null }] }],
+          }),
+        },
+      );
+
+      expect(result.writes.positions).toEqual([
+        { positionId: 'pos-1', positionNumber: 1, fixed: { positionTotal: 261 }, custom: {} },
+      ]);
+    });
+
     it('changes nothing without a review', () => {
       const result = reconcileReview(null);
 
