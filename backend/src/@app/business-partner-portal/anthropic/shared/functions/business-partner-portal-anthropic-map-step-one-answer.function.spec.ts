@@ -67,6 +67,29 @@ describe('businessPartnerPortalAnthropicMapStepOneAnswer', () => {
     expect(result.header.supplierAddress).toBeNull();
   });
 
+  it('reads an empty text as null, the way the schema asks the model to say "not shown"', () => {
+    const result = map(
+      answer({
+        classification: { isInvoice: true, needsReview: false, reviewReason: '' },
+        header: {
+          ...answer().header,
+          invoiceNumber: '',
+          invoiceDate: '',
+          currencyCode: '',
+          supplierAddress: { ...answer().header.supplierAddress, addressLine2: '' },
+        },
+        extraFields: [{ name: 'agencyCode', value: '' }],
+      }),
+    );
+
+    expect(result.classification.reviewReason).toBeNull();
+    expect(result.header.invoiceNumber).toBeNull();
+    expect(result.header.invoiceDate).toBeNull();
+    expect(result.header.currencyCode).toBeNull();
+    expect(result.header.supplierAddress?.addressLine2).toBeNull();
+    expect(result.extraFields).toEqual([]);
+  });
+
   it('reads an address whose parts are all null as no address', () => {
     const empty = {
       addressLine1: null,

@@ -1,7 +1,9 @@
-const TEXT_OR_NULL = { anyOf: [{ type: 'string' }, { type: 'null' }] };
+// A text the document does not show is "", not null: the API rejects a schema with more than 16
+// union-typed parameters, and the texts alone are 17. The answer mapper reads "" as null.
+const TEXT = { type: 'string' };
 const NUMBER_OR_NULL = { anyOf: [{ type: 'number' }, { type: 'null' }] };
 
-const text = (description: string) => ({ ...TEXT_OR_NULL, description });
+const text = (description: string) => ({ ...TEXT, description });
 const amount = (description: string) => ({ ...NUMBER_OR_NULL, description });
 
 function objectOf(properties: Record<string, unknown>): Record<string, unknown> {
@@ -28,7 +30,7 @@ export const BUSINESS_PARTNER_PORTAL_ANTHROPIC_STEP_ONE_ANSWER_JSON_SCHEMA: Reco
       description:
         'true when the printed figures do not reconcile or a value cannot be determined with confidence',
     },
-    reviewReason: text('Why a person should review it; null when needsReview is false'),
+    reviewReason: text('Why a person should review it; "" when needsReview is false'),
   }),
   header: objectOf({
     supplierTaxId: text('Tax id of the legal issuer of the invoice, as printed'),
@@ -36,11 +38,11 @@ export const BUSINESS_PARTNER_PORTAL_ANTHROPIC_STEP_ONE_ANSWER_JSON_SCHEMA: Reco
     supplierAddress: {
       anyOf: [
         objectOf({
-          addressLine1: TEXT_OR_NULL,
-          addressLine2: TEXT_OR_NULL,
-          city: TEXT_OR_NULL,
-          postalCode: TEXT_OR_NULL,
-          province: TEXT_OR_NULL,
+          addressLine1: TEXT,
+          addressLine2: TEXT,
+          city: TEXT,
+          postalCode: TEXT,
+          province: TEXT,
           country: text('The country as printed; no code conversion'),
         }),
         { type: 'null' },
@@ -50,7 +52,7 @@ export const BUSINESS_PARTNER_PORTAL_ANTHROPIC_STEP_ONE_ANSWER_JSON_SCHEMA: Reco
     invoiceNumber: text('The invoice number as printed'),
     invoiceDate: text('YYYY-MM-DD'),
     dueDate: text('YYYY-MM-DD'),
-    paymentTerms: TEXT_OR_NULL,
+    paymentTerms: TEXT,
     currencyCode: text('ISO 4217 code'),
     subtotal: amount('Taxable base of the whole invoice, after any discount or commission'),
     totalTax: amount('Total tax of the invoice'),
@@ -88,7 +90,7 @@ export const BUSINESS_PARTNER_PORTAL_ANTHROPIC_STEP_ONE_ANSWER_JSON_SCHEMA: Reco
     description: 'One entry per requested extra field',
     items: objectOf({
       name: { type: 'string', description: 'Exactly one of the requested field names' },
-      value: text('As printed; null when the document does not show it'),
+      value: text('As printed; "" when the document does not show it'),
     }),
   },
 });
