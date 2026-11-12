@@ -222,6 +222,13 @@ aggregateProperties:
     readOnly: true
     description: |
       True once a user forced the invoice out of the DUPLICATE state through the force-duplicate operation, confirming that the supplier tax id plus supplier invoice number it shares with another invoice is not a real duplicate. While it is true the duplicate check of the identification pipeline skips the invoice, otherwise forcing it back to EXTRACTED would send it to DUPLICATE again. readOnly: no generic create or update can write it, only the force-duplicate operation sets it. Defaults to false.
+  - name: isDoubtResolved
+    type: boolean
+    nullable: false
+    defaultValue: false
+    readOnly: true
+    description: |
+      True once a person accepted the review of an invoice the extraction found doubtful, closing the doubt for good. While it is false and the source document is classified DOUBTFUL the invoice is doubtful: it always ends in IN_REVIEW with DOUBTFUL_DOCUMENT and is never resolved by the business rules table. With it true, no later return to the flow asks for the doubt review again or puts DOUBTFUL_DOCUMENT back. readOnly: no generic create or update can write it, only the accept-review operation sets it, in the same movement that leaves IN_REVIEW. Defaults to false.
   - name: issues
     type: array
     arrayOptions:
@@ -265,7 +272,7 @@ aggregateProperties:
     nullable: false
     defaultValue: 0
     description: |
-      Sum of all line items before taxes and discounts. Calculated automatically from invoice lines (sum of line subtotals). Stored in the invoice currency. Required field, defaults to 0.00 for new invoices. Used as base for tax calculations and for expense categorization. Represents the gross cost of goods/services received.
+      Taxable base of the invoice, after any discount or commission: the sum of the net amount (positionTotal) of the lines that carry no pass-through tax. A global discount or commission is a line of its own with a negative amount, so it lowers this sum; the header has no discount field. Calculated by the server in the review (the client never sends it) and, on extraction, read from the document. Stored in the invoice currency. Required field, defaults to 0.00 for new invoices. Base for the tax calculations.
   - name: taxAmount
     type: decimal
     decimals:
@@ -281,15 +288,6 @@ aggregateProperties:
     defaultValue: false
     description: |
       True when the amounts of the tax breakdown rows are stored as entered (manual mode) instead of being derived from the taxable base and the percentage (automatic mode). The review screen switches it per invoice; the extraction pipeline sets it to true because the breakdown amounts it stores are the ones printed on the paper invoice. Defaults to false for any invoice created outside the extraction.
-  - name: discountAmount
-    type: decimal
-    decimals:
-      - 12
-      - 2
-    nullable: false
-    defaultValue: 0
-    description: |
-      Total discount amount applied by the supplier. Can include line-level discounts and invoice-level discounts (early payment, volume, promotional). Stored in the invoice currency. Required field, defaults to 0.00. Reduces the total amount owed to supplier. Important for cost analysis and supplier performance evaluation.
   - name: totalAmount
     type: decimal
     decimals:
@@ -300,7 +298,7 @@ aggregateProperties:
     index: index
     indexName: bpp_pur_inv_hdr_total_amount
     description: |
-      Final total amount owed to the supplier. Calculated as: subtotal + taxAmount - discountAmount. Stored in the invoice currency. Required field, defaults to 0.00. This is the amount we must pay. Used in accounts payable, payment processing, cash flow planning, and expense reporting. Indexed for filtering and sorting.
+      Total the invoice charges, which is the amount we must pay: subtotal + taxAmount, where taxAmount adds each tax breakdown row with its sign (a credit line contributes negatively and its withholding positively) and a pass-through row adds its base as is. A discount or commission is already a negative line inside subtotal and its tax, so nothing else is subtracted. Calculated by the server in the review; on extraction, read from the document. Stored in the invoice currency. Required field, defaults to 0.00. Used in accounts payable, payment processing, cash flow planning, and expense reporting. Indexed for filtering and sorting.
   - name: paidAmount
     type: decimal
     decimals:
@@ -420,7 +418,7 @@ aggregateProperties:
     nullable: true
     readOnly: true
     description: |
-      Structured snapshot of what the extraction pipeline read from the document, with the shape { header, positions[], taxBreakdowns[], extraFields[] } in Aurora field names (each position carries its taxes). Each of those rows (the header, every position, every position tax and every tax breakdown) also carries a sibling `confidence` object with one key per value of the row: the OCR confidence (0 to 1) of a value copied from the OCR, or null when the OCR gave none or the value was computed, deduced or set without reading it. `extraFields` lists the extra fields the OCR returned, each as { name (the custom field key), value as read, confidence as given by the provider }, an empty list when there were none; it is absent from snapshots written before it existed, which read as having no step 1 value for any custom field. A value the second extraction step replaces is updated here with a null confidence, since a model answer is not an OCR confidence, and a header custom field it fills gets a new `extraFields` entry. Written only by the pipeline, in the same transaction that creates the invoice, and never by the human review (readOnly: no generic create or update can write it). It is a deliberate snapshot: it is never synchronized with later edits, so it keeps what was read after the reviewer corrects the invoice. Distinct from supplier-document.ocrData, the write-once raw OCR response, and from meta, the fallback for non-standard fields. The review screen reads it to compare the tax identification number read with the supplier master's. NULL for invoices extracted before this column existed or not created by the pipeline.
+      Structured snapshot of what the extraction pipeline read from the document, with the shape { header, positions[], taxBreakdowns[], extraFields[], doubt, readings[] } in Aurora field names (each position carries its taxes). It carries no confidence of any kind. `extraFields` lists the extra fields the model returned, each as { name (the custom field key), value as read }, an empty list when there were none; it is absent from snapshots written before it existed, which read as having no step 1 value for any custom field. `doubt` is { reasons[], review }: `reasons` are the doubts the extraction found (MODEL_NEEDS_REVIEW, KEY_FIELD_MISSING, TOTALS_MISMATCH and, after step 2, OPERATION_INVALID and NOT_RECONCILED) and `review` is null until step 2 reviews a doubtful invoice, then holds its actions, whether it reconciled and why a person still has to look. `readings` has one entry per model reading { step, model, promptVersion, replacedFields }: the first one is step 1. A value the second extraction step replaces is updated here, and a header custom field it fills gets a new `extraFields` entry. Written only by the pipeline, in the same transaction that creates the invoice and by the later pipeline steps, and never by the human review (readOnly: no generic create or update can write it). It is a deliberate snapshot: it is never synchronized with later edits, so it keeps what was read after the reviewer corrects the invoice. Distinct from supplier-document.ocrData, the write-once raw model response, and from meta, the fallback for non-standard fields. The review screen reads it to compare the tax identification number read with the supplier master's and to show the doubt. NULL for invoices extracted before this column existed or not created by the pipeline.
   - name: meta
     type: jsonb
     nullable: true

@@ -42,7 +42,6 @@ export const businessPartnerPortalSupplierDocumentTable = pgTable(
     externalCompanyCode: varchar('external_company_code', { length: 16 }),
     externalProcessingStatus: varchar('external_processing_status', { length: 64 }),
     purchaseInvoiceHeaderId: uuid('purchase_invoice_header_id'),
-    ocrConfidenceScore: numeric('ocr_confidence_score', { precision: 5, scale: 2 }),
     ocrData: jsonb('ocr_data'),
     sentForProcessingAt: timestamp('sent_for_processing_at', {
       mode: 'string',
