@@ -57,7 +57,7 @@ describe('businessPartnerPortalAnthropicBuildStepOneRequest', () => {
     });
   });
 
-  it.each(['image/png', 'image/jpeg', 'image/webp'])('sends %s as a base64 image block', (type) => {
+  it.each(['image/png', 'image/jpeg', 'image/webp', 'image/gif'])('sends %s as a base64 image block', (type) => {
     const [block] = firstUserBlocks(build(type));
 
     expect(block).toEqual({

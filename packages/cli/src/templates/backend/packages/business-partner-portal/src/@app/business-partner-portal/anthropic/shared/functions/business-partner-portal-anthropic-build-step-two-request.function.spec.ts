@@ -96,7 +96,7 @@ describe('businessPartnerPortalAnthropicBuildStepTwoRequest', () => {
     });
   });
 
-  it.each(['image/png', 'image/jpeg', 'image/webp'] as const)(
+  it.each(['image/png', 'image/jpeg', 'image/webp', 'image/gif'] as const)(
     'sends %s as a base64 image block with the declared media type',
     (mediaType) => {
       expect(userContent(build({}, mediaType))[0]).toEqual({
