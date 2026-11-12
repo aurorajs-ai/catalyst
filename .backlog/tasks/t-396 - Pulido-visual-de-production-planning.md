@@ -4,7 +4,7 @@ title: Pulido visual de production-planning
 status: In Progress
 assignee: []
 created_date: '2026-11-12T21:38:00Z'
-updated_date: '2026-11-12T22:29:00Z'
+updated_date: '2026-11-12T22:36:00Z'
 labels:
   - tier:minor
   - lane:frontier
@@ -26,19 +26,22 @@ Test command: pnpm --filter aurora-front test --include=src/app/domains/admin/ap
 Files to touch:
 - frontend/src/app/domains/admin/apps/production-planning/
 - packages/cli/src/templates/frontend/packages/production-planning/
+- frontend/public/i18n/production-planning/
+- frontend/src/@aurora/modules/command-palette/command-palette-trigger.component.ts
+- packages/cli/src/templates/frontend/application/src/@aurora/modules/command-palette/command-palette-trigger.component.ts
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Cada retoque aceptado está anotado en las notas con su commit
+- [x] #1 Cada retoque aceptado está anotado en las notas con su commit
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Scoped tests pass with the command declared in the task
-- [ ] #2 Prettier and barrels lint pass on the diff
-- [ ] #3 Every acceptance criterion is checked with evidence
-- [ ] #4 PR opened to main or to the parent branch
+- [x] #1 Scoped tests pass with the command declared in the task
+- [x] #2 Prettier and barrels lint pass on the diff
+- [x] #3 Every acceptance criterion is checked with evidence
+- [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
 
 ## Implementation Notes
@@ -77,4 +80,12 @@ baf724cfa — Tarjetas de eventos (en curso y terminadas): ritmo vertical de 4 p
 4414b991b — Diálogo del peso (móvil): los botones Cancelar y Continuar pasan de 22 px a 56 px de alto con texto de 18 px, uno al lado del otro (pie flex-row, misma causa que 9347bb2df). Desde md vuelven los tamaños de escritorio.
 
 265243afa — Tarjetas de eventos reorganizadas en 4 bloques por relevancia: (1) proceso + chip del tipo de parada (terminadas) o del estado (en curso); (2) producto, código · lote y sala · equipo, en un ng-template compartido; (3) duración, peso y fin en tres columnas con etiqueta (terminadas) o contador centrado de 30 px y botones de 56 px (en curso); (4) observaciones. Se quita el chip «Finalizado» (toda tarjeta terminada es DONE). Nueva clave i18n dashboard.Duration. Se elimina formatEventPositionContext y sus 4 tests (sin uso). Tests de production-dashboard: 41/41. La tarjeta en curso no se vio en el navegador: no había eventos en curso.
+
+4077557fb — Cabecera global (fuera de production-planning, aceptado en sesión): en el móvil (< 640 px) el botón de búsqueda de la paleta de comandos pierde fondo, borde y sombra y queda solo la lupa, como los otros iconos de la cabecera; escritorio sin cambios. Incluye la plantilla de aplicación del CLI. No visto a 375 px en el navegador: verificada solo la presencia de las reglas CSS.
+
+d7c80c797 — Detalle del lote: la fila «Estado» lleva el icono lucideActivity, con la misma clase que producto, salas y peso.
+
+Cierre de la sesión: tests del Test command 27 ficheros / 311 tests en verde; Prettier --check limpio en los 11 ficheros del frontend; hr:lint-barrels sin violaciones en cada commit; publish.mjs regenerado sin drift (git status limpio). AC #1: cada retoque aceptado tiene su línea con hash en estas notas. Fuente del overlay borrada del navegador (annotate-src).
+
+PR abierto: https://github.com/avvale/aurora-catalyst/pull/704 (18 commits sobre main).
 <!-- SECTION:NOTES:END -->
