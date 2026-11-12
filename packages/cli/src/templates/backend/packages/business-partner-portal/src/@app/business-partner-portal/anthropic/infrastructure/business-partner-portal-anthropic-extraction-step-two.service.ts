@@ -16,7 +16,9 @@ import { Inject, Injectable } from '@nestjs/common';
 import {
   BUSINESS_PARTNER_PORTAL_ANTHROPIC_STEP_TWO_PROMPT_VERSION,
   businessPartnerPortalAnthropicBuildStepTwoRequest,
+  businessPartnerPortalAnthropicIsNonBlankString,
   businessPartnerPortalAnthropicMapStepTwoAnswer,
+  businessPartnerPortalAnthropicReadKeyValue,
   businessPartnerPortalResolveAnthropicApiKey,
 } from '../shared/index.js';
 
@@ -49,7 +51,7 @@ export class BusinessPartnerPortalAnthropicExtractionStepTwoService extends Busi
     // Both keys are read on every call so an operator's change applies to the next invoice.
     const model = await this.readKey(
       BusinessPartnerKeysEnum.BUSINESS_PARTNER_PORTAL_EXTRACTION_STEP_TWO_MODEL,
-      isNonBlankString,
+      businessPartnerPortalAnthropicIsNonBlankString,
       'a non-blank text',
     );
     const batchMode = await this.readKey(
@@ -123,27 +125,14 @@ export class BusinessPartnerPortalAnthropicExtractionStepTwoService extends Busi
     isValid: (value: unknown) => value is T,
     expected: string,
   ): Promise<T> {
-    // A failure to read propagates untouched: the database may be back on the next attempt.
-    const value = await this.keyValueConfig.getKeyValue(key);
-
-    if (value === null || value === undefined) {
-      throw new BusinessPartnerPortalExtractionStepTwoUnrecoverableError(
-        `Key-value "${key}" has no value; set it in the key-value configuration.`,
-      );
-    }
-
-    if (!isValid(value)) {
-      throw new BusinessPartnerPortalExtractionStepTwoUnrecoverableError(
-        `Key-value "${key}" must be ${expected}.`,
-      );
-    }
-
-    return value;
+    return await businessPartnerPortalAnthropicReadKeyValue(
+      this.keyValueConfig,
+      key,
+      isValid,
+      expected,
+      (message) => new BusinessPartnerPortalExtractionStepTwoUnrecoverableError(message),
+    );
   }
-}
-
-function isNonBlankString(value: unknown): value is string {
-  return typeof value === 'string' && value.trim().length > 0;
 }
 
 function isBoolean(value: unknown): value is boolean {
