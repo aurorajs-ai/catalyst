@@ -28,6 +28,7 @@
     "EventDeleted": "Evento borrado",
     "Finish": "Finalizar",
     "Weight": "Peso",
+    "Duration": "Duración",
     "End": "Fin",
     "NoEvents": "Sin eventos",
     "NoEventsHint": "Selecciona un lote y crea un nuevo evento",

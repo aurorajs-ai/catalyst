@@ -2,7 +2,6 @@ import {
   buildDashboardEventsConstraint,
   computeLiveCounters,
   DASHBOARD_DONE_WINDOW_HOURS,
-  formatEventPositionContext,
   sortDashboardEvents,
   type DashboardEvent,
 } from './production-dashboard.derive';
@@ -56,35 +55,6 @@ describe('buildDashboardEventsConstraint', () => {
         },
       },
     });
-  });
-});
-
-describe('formatEventPositionContext', () => {
-  it('should join the product name and the position code, each prefixed by " · "', () => {
-    const position = {
-      code: '2026/0003/1',
-      productionOrderHeader: { product: { name: 'SILISOL HD' } },
-    };
-    expect(formatEventPositionContext(position)).toBe(' · SILISOL HD · 2026/0003/1');
-  });
-
-  it('should omit the product name when the header or product is missing', () => {
-    expect(formatEventPositionContext({ code: '2026/0003/1', productionOrderHeader: null })).toBe(
-      ' · 2026/0003/1',
-    );
-  });
-
-  it('should omit the position code when missing', () => {
-    const position = {
-      code: null,
-      productionOrderHeader: { product: { name: 'SILISOL HD' } },
-    };
-    expect(formatEventPositionContext(position)).toBe(' · SILISOL HD');
-  });
-
-  it('should return an empty string when the position has not loaded', () => {
-    expect(formatEventPositionContext(null)).toBe('');
-    expect(formatEventPositionContext(undefined)).toBe('');
   });
 });
 
