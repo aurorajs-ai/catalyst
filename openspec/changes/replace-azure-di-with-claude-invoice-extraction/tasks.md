@@ -165,16 +165,16 @@ drops the tags of the rules this change derogates (design D12).
 
 ## 8. Frontend
 
-- [ ] 8.1 Test first: `purchase-invoice-header/data-access/purchase-invoice-review.derive.spec.ts`
+- [x] 8.1 Test first: `purchase-invoice-header/data-access/purchase-invoice-review.derive.spec.ts`
   cases for the latest `EXTRACTION_STEP_TWO_RECONCILED` trace selection and `DOUBT_REASON` warning
   extraction; a spec for the new `ui/purchase-invoice-doubt-panel.component.ts` (reasons listed, actions
   with operation and evidence, `INVALID_ARITHMETIC` marked, no actions without trace). Verify: they fail
   with `npx ng test --include='src/app/domains/admin/apps/business-partner-portal/purchase-invoice-header/**/*.spec.ts' --watch=false`.
-- [ ] 8.2 Implement the derive functions, the presentational panel (Spartan `hlmCard`/`hlmAlert`, per
+- [x] 8.2 Implement the derive functions, the presentational panel (Spartan `hlmCard`/`hlmAlert`, per
   `layout-design-system`) and its use in the form container while `DOUBTFUL_DOCUMENT` is held, replacing
   the `doubtful-field` alerts and the `DoubtfulField` i18n; add es/en keys for reason codes, action kinds
   and outcomes. Verify: 8.1 passes.
-- [ ] 8.3 Remove `ocrConfidenceScore` (supplier-document list, form, GraphQL) and header
+- [x] 8.3 Remove `ocrConfidenceScore` (supplier-document list, form, GraphQL) and header
   `discountAmount` (GraphQL documents, i18n) left after regen; add `doubtAcceptedAt` to the invoice
   fragment only if a component reads it. Verify: `pnpm --filter aurora-front build` succeeds and the
   BPP frontend specs pass.

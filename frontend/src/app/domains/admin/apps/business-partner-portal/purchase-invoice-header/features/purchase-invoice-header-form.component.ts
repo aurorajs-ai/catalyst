@@ -2,7 +2,6 @@
  * @aurora-catalyst-generated
  * @source cliter/business-partner-portal/purchase-invoice-header.module.yaml
  */
-import { DecimalPipe } from '@angular/common';
 import {
   Component,
   computed,
@@ -68,6 +67,7 @@ import {
 import {
   addPosition,
   buildReviewModel,
+  doubtReasonsOf,
   groupReviewWarnings,
   legalEntityOptionOf,
   mergePreviewIntoView,
@@ -77,6 +77,7 @@ import {
   removeUnmatchedTax,
   selectLegalEntity,
   selectSupplier,
+  reconciliationOf,
   setPositionTaxes,
   supplierOptionOf,
   taxOptionsOf,
@@ -97,6 +98,7 @@ import {
   readSuppliersOfLegalEntity,
 } from '../data-access/purchase-invoice-review.fetcher';
 import { PurchaseInvoiceBreakdown } from '../ui/purchase-invoice-breakdown.component';
+import { PurchaseInvoiceDoubtPanel } from '../ui/purchase-invoice-doubt-panel.component';
 import {
   PurchaseInvoiceLinesGrid,
   type LineMove,
@@ -154,7 +156,6 @@ const hasText = (value: unknown): boolean => typeof value === 'number' && Number
     RouterLink,
     TranslocoDirective,
     ValidationMessagePipe,
-    DecimalPipe,
     HlmAlertImports,
     HlmCardImports,
     HlmFieldImports,
@@ -169,6 +170,7 @@ const hasText = (value: unknown): boolean => typeof value === 'number' && Number
     CustomFieldCaptureForm,
     PurchaseInvoiceLinesGrid,
     PurchaseInvoiceBreakdown,
+    PurchaseInvoiceDoubtPanel,
     PurchaseInvoiceTinVerdict,
   ],
   providers: [provideIcons({ lucideInfo }), provideTranslocoScope('business-partner-portal')],
@@ -181,20 +183,11 @@ const hasText = (value: unknown): boolean => typeof value === 'number' && Number
           [supplierTin]="view().supplierTin"
         />
 
-        @for (warning of doubtfulFields(); track warning.field) {
-          <div
-            data-testid="doubtful-field"
-            hlmAlert
-          >
-            <p hlmAlertDescription>
-              {{
-                t('business-partner-portal.purchase-invoice-header.DoubtfulField', {
-                  field: t('business-partner-portal.purchase-invoice-header.' + warning.fieldKey),
-                  confidence: warning.confidence | number: '1.2-2',
-                })
-              }}
-            </p>
-          </div>
+        @if (isDoubtful()) {
+          <au-purchase-invoice-doubt-panel
+            [reasons]="doubtReasons()"
+            [reconciliation]="reconciliation()"
+          />
         }
 
         <!-- Keyed on the STORED invoice: picking a supplier in the selector must not hide what the
@@ -768,20 +761,14 @@ export class PurchaseInvoiceHeaderFormComponent {
       legalEntityTin: header?.legalEntityTin ?? '',
     };
   });
-  /** The key fields that made the document doubtful, from the live preview. */
-  protected readonly doubtfulFields = computed(() =>
-    this.view()
-      .warnings.invoice.filter(({ code }) => code === 'DOUBTFUL_FIELD')
-      .map(({ detail }) => {
-        const { field, confidence } = (detail ?? {}) as { field?: string; confidence?: number };
-
-        return {
-          field: field ?? '',
-          fieldKey: `${(field ?? '').charAt(0).toUpperCase()}${(field ?? '').slice(1)}`,
-          confidence: confidence ?? 0,
-        };
-      }),
+  /** The invoice holds the doubt issue: the doubt panel replaces the old confidence alerts. */
+  protected readonly isDoubtful = computed(() =>
+    (this.initial()?.issues ?? []).includes('DOUBTFUL_DOCUMENT'),
   );
+  /** The reasons of the doubt check, from the live preview (never computed here). */
+  protected readonly doubtReasons = computed(() => doubtReasonsOf(this.view().warnings.invoice));
+  /** The latest step 2 reconciliation, from the traces the screen already loaded. */
+  protected readonly reconciliation = computed(() => reconciliationOf(this.initial()?.traces));
 
   // suppliers: only the ones assigned to the legal entity, plus the current one wherever it is
   private readonly storedSupplier = computed<ReviewSelectOption | null>(() => {

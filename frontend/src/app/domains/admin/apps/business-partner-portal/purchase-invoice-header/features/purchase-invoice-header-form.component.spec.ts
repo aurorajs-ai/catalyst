@@ -572,40 +572,112 @@ describe('PurchaseInvoiceHeaderFormComponent', () => {
       expect(warning.textContent).not.toContain('OLD-READ');
     });
 
-    it('shows the fields that caused the doubt with their confidence from the preview', async () => {
+    const doubtWarning = {
+      code: 'DOUBT_REASON',
+      rowKind: null,
+      rowId: null,
+      detail: {
+        code: 'TOTALS_DO_NOT_RECONCILE',
+        subtotal: 221.21,
+        taxAmount: 40.15,
+        totalAmount: 235.54,
+        difference: 25.82,
+      },
+    };
+    const reconciliationTrace = {
+      id: 't-rec',
+      rowId: 7,
+      eventType: 'EXTRACTION_STEP_TWO_RECONCILED',
+      createdAt: '2026-09-02T10:00:00.000Z',
+      detail: {
+        model: 'claude-sonnet-5-5',
+        promptVersion: 'step-two-2',
+        reconciled: true,
+        humanReviewReason: null,
+        actions: [
+          {
+            field: 'subtotal',
+            kind: 'correct',
+            from: 221.21,
+            to: 195.39,
+            operation: { operands: [221.21, 25.82], operator: 'subtract', result: 195.39 },
+            evidence: ['Descuento 25.82'],
+            explanation: 'A discount was not deducted',
+            outcome: 'APPLIED',
+          },
+        ],
+      },
+    };
+    const doubtfulInvoice = (traces: unknown[] = []) =>
+      invoice({
+        issues: ['DOUBTFUL_DOCUMENT'],
+        traces,
+      } as Partial<BusinessPartnerPortalPurchaseInvoiceHeader>);
+
+    it('shows the doubt panel with the reasons of the preview and the actions of the latest reconciliation while the invoice holds DOUBTFUL_DOCUMENT', async () => {
       vi.useFakeTimers();
       const { fixture } = setup({
         mode: 'view',
-        preview: previewOf({
-          warnings: [
-            {
-              code: 'DOUBTFUL_FIELD',
-              rowKind: null,
-              rowId: null,
-              detail: { field: 'invoiceDate', confidence: 0.672 },
-            },
-            {
-              code: 'DOUBTFUL_FIELD',
-              rowKind: null,
-              rowId: null,
-              detail: { field: 'supplierInvoiceNumber', confidence: 0.437 },
-            },
-          ] as never,
-        }),
+        invoice: doubtfulInvoice([reconciliationTrace]),
+        preview: previewOf({ warnings: [doubtWarning] as never }),
       });
       await tick(fixture, 1000);
 
-      const warnings = fixture.nativeElement.querySelectorAll('[data-testid="doubtful-field"]');
-      expect(warnings).toHaveLength(2);
-      expect(warnings[0].textContent).toContain('Invoice Date');
-      expect(warnings[0].textContent).toContain('0.67');
-      expect(warnings[1].textContent).toContain('Supplier Invoice Number');
-      expect(warnings[1].textContent).toContain('0.44');
+      const panel = el(fixture, 'doubt-panel');
+      expect(panel).not.toBeNull();
+      expect(fixture.nativeElement.querySelectorAll('[data-testid="doubt-reason"]')).toHaveLength(1);
+      expect(panel?.textContent).toContain('25.82');
+      expect(fixture.nativeElement.querySelectorAll('[data-testid="reconciliation-action"]')).toHaveLength(1);
+      expect(panel?.textContent).toContain('221.21 − 25.82 = 195.39');
     });
 
-    it('shows no doubt warning when the preview carries none', async () => {
+    it('shows the panel in edit mode too', async () => {
       vi.useFakeTimers();
-      const { fixture } = setup({ mode: 'view' });
+      const { fixture } = setup({
+        mode: 'edit',
+        invoice: doubtfulInvoice([reconciliationTrace]),
+        preview: previewOf({ warnings: [doubtWarning] as never }),
+      });
+      await tick(fixture, 1000);
+
+      expect(el(fixture, 'doubt-panel')).not.toBeNull();
+    });
+
+    it('shows the reasons and no action while the invoice has no reconciliation trace', async () => {
+      vi.useFakeTimers();
+      const { fixture } = setup({
+        mode: 'view',
+        invoice: doubtfulInvoice([]),
+        preview: previewOf({ warnings: [doubtWarning] as never }),
+      });
+      await tick(fixture, 1000);
+
+      expect(fixture.nativeElement.querySelectorAll('[data-testid="doubt-reason"]')).toHaveLength(1);
+      expect(el(fixture, 'reconciliation-action')).toBeNull();
+    });
+
+    it('shows no doubt panel when the invoice does not hold DOUBTFUL_DOCUMENT, whatever the preview says', async () => {
+      vi.useFakeTimers();
+      const { fixture } = setup({
+        mode: 'view',
+        invoice: invoice({
+          issues: ['TAX_ERROR'],
+          traces: [reconciliationTrace],
+        } as Partial<BusinessPartnerPortalPurchaseInvoiceHeader>),
+        preview: previewOf({ warnings: [doubtWarning] as never }),
+      });
+      await tick(fixture, 1000);
+
+      expect(el(fixture, 'doubt-panel')).toBeNull();
+    });
+
+    it('shows no confidence-based doubtful field alert any more', async () => {
+      vi.useFakeTimers();
+      const { fixture } = setup({
+        mode: 'view',
+        invoice: doubtfulInvoice([]),
+        preview: previewOf({ warnings: [doubtWarning] as never }),
+      });
       await tick(fixture, 1000);
 
       expect(el(fixture, 'doubtful-field')).toBeNull();
