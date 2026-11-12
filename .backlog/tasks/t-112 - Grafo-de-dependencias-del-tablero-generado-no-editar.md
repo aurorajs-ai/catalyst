@@ -4,7 +4,7 @@ title: Grafo de dependencias del tablero (generado, no editar)
 status: To Do
 assignee: []
 created_date: 2026-09-17 10:53
-updated_date: '2026-11-12T21:48:00Z'
+updated_date: '2026-11-12T22:33:00Z'
 labels:
   - tier:minor
   - lane:frontier
@@ -41,4 +41,5 @@ LISTAS — sin dependencias abiertas
   T-396 [In Progress] - Pulido visual de production-planning
 EN ESPERA
   T-341 [To Do] - Instalar el portal de proveedores en la aplicación de IAG7 y desplegarlo en su VM de Azure  espera a: T-341.1
+  T-397 [To Do] - Ordenar alfabéticamente y hacer buscables los selects de proceso y sala del formulario de nuevo evento  espera a: T-396
 <!-- SECTION:DESCRIPTION:END -->
