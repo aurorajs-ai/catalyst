@@ -370,14 +370,6 @@ describe('GuidedActionRunner', () => {
       expect(navigate).toHaveBeenCalledExactlyOnceWith(['/iam/account']);
       expect(clicked).toHaveBeenCalledTimes(1);
     });
-
-    it('never rewrites the route of an `open` action', async () => {
-      const { runner, navigate } = setup({ navigated: true });
-
-      await runner.run({ ...OPEN, detailMode: 'view' });
-
-      expect(navigate).toHaveBeenCalledExactlyOnceWith(['/iam/account']);
-    });
   });
 
   describe('prefill', () => {

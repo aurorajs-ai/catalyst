@@ -66,7 +66,7 @@ export class GuidedActionRunner {
   async run(action: GuidedAction, options: GuidedActionRunOptions = {}): Promise<boolean> {
     // The module declares (`front.detailMode`) whether its form is a page of its own: go straight to
     // it, so the list never renders for nothing. Any other value keeps the list-then-click path.
-    const opensOwnPage = action.kind === 'create' && action.detailMode === 'view';
+    const opensOwnPage = action.detailMode === 'view';
     const target = opensOwnPage ? `${action.route}/new` : action.route;
 
     // `navigate` resolves `false` both for a refused navigation and for a same-URL one (ignored by
