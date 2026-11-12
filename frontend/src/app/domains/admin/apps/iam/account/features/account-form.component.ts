@@ -951,7 +951,7 @@ export class AccountFormComponent {
           kind: 'boolean',
           labelKey: 'iam.account.AddChildTenants',
           options: [{ value: 'true' }, { value: 'false' }],
-          isMasked: false,
+          isMasked: true,
         },
         { name: 'tags', kind: 'other', labelKey: 'iam.account.Tags', isMasked: false },
         { name: 'scopes', kind: 'other', labelKey: 'iam.account.Scopes', isMasked: false },
