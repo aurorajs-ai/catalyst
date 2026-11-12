@@ -137,9 +137,19 @@ export class BusinessPartnerPortalExtractionStepTwoWorker extends WorkerHost {
       throw new Error('The step 2 answer carries no doubt review although one was asked.');
     }
 
-    const checked = answer.review
-      ? businessPartnerPortalCheckExtractionStepTwoOperations(answer.review)
-      : null;
+    // The review is only ever applied when one was asked (BR-BPP-PURCHASE-INVOICE-HEADER-070): the
+    // schema allows it on every call, so an unrequested one is dropped before it reaches the
+    // reconciliation, the snapshot or the trace.
+    if (answer.review && !context.request.doubtReview) {
+      this.logger.warn(
+        `The step 2 answer of purchase invoice ${invoiceId} carries a doubt review that was not asked — ignoring it.`,
+      );
+    }
+
+    const checked =
+      answer.review && context.request.doubtReview
+        ? businessPartnerPortalCheckExtractionStepTwoOperations(answer.review)
+        : null;
     const reconciled = businessPartnerPortalReconcileExtractionStepTwo({
       requestedFields: context.requestedFields,
       current: context.current,
