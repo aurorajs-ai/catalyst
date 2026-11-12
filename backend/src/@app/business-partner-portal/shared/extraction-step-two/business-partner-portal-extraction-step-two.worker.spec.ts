@@ -436,6 +436,67 @@ describe('BusinessPartnerPortalExtractionStepTwoWorker', () => {
       expect(movedWith().invoiceChanges.stepTwoDiscrepancies).toHaveLength(1);
       expect(writer.main.mock.calls[0]![3]).toEqual({ review: null, isSnapshotChanged: false });
     });
+
+    describe('when the answer carries a review that was not asked (BR-BPP-PURCHASE-INVOICE-HEADER-070)', () => {
+      const UNREQUESTED_REVIEW = {
+        fields: { header: [{ code: 'totalAmount', value: '999' }], lines: [], taxBreakdowns: [] },
+        actions: [
+          {
+            field: 'totalAmount',
+            kind: 'correct',
+            from: '300',
+            to: '999',
+            evidence: ['Total 999.00'],
+            explanation: 'Unrequested',
+            operation: { operands: [900, 99], operator: 'add', result: 999 },
+          },
+        ],
+        reconciled: true,
+        humanReviewReason: null,
+      };
+      const profileOnly = () =>
+        contextService.main.mockResolvedValue(
+          context({
+            current: {
+              header: { fixed: { invoiceDate: '2026-10-01', totalAmount: 300 }, custom: {} },
+              positions: [],
+            },
+          }),
+        );
+
+      const expectReviewIgnored = () => {
+        const [, reconciliation, , record] = writer.main.mock.calls[0]!;
+        expect(reconciliation.writes.header.fixed).not.toHaveProperty('totalAmount');
+        expect(reconciliation.snapshot.header.totalAmount).toBeUndefined();
+        expect(reconciliation.snapshot.doubt.review).toBeNull();
+        expect(record.review).toBeNull();
+        expect(sequence).toEqual(['write', 'move:EXTRACTED']);
+      };
+
+      it('ignores it on a direct answer: nothing of it is applied or recorded', async () => {
+        profileOnly();
+        stepTwo.submit.mockResolvedValue({
+          status: 'completed',
+          answer: { header: [], lines: [], review: UNREQUESTED_REVIEW },
+        });
+
+        await worker.process(job() as never, 'token');
+
+        expectReviewIgnored();
+      });
+
+      it('ignores it on a collected batch too', async () => {
+        profileOnly();
+        stepTwo.collect.mockResolvedValue({
+          status: 'completed',
+          answer: { header: [], lines: [], review: UNREQUESTED_REVIEW },
+        });
+
+        await worker.process(job({ invoiceId: 'inv-1', ref: 'msgbatch_1' }) as never, 'token');
+
+        expectReviewIgnored();
+      });
+    });
   });
 
   describe('a direct answer', () => {
