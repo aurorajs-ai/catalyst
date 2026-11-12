@@ -214,7 +214,7 @@ import { EventListComponent } from './event-list.component';
         <!-- LEFT: batch list -->
         @if (batchListOpen()) {
           <div class="hidden w-80 shrink-0 flex-col border-r md:flex">
-            <div class="flex items-center gap-2 p-3">
+            <div class="flex items-center gap-2 p-3 pb-0">
               <button
                 hlmBtn
                 variant="ghost"
