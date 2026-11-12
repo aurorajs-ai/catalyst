@@ -4,7 +4,10 @@ import {
 } from '@api/graphql.js';
 import type { BusinessPartnerPortalDoubtReason } from './business-partner-portal-extraction-doubt.types.js';
 import type { BusinessPartnerPortalExtractionStepTwoFieldRead } from './business-partner-portal-extraction-step-two-reconciliation.types.js';
-import type { BusinessPartnerPortalExtractionStepTwoSnapshot } from './business-partner-portal-extraction-step-two-values.types.js';
+import type {
+  BusinessPartnerPortalExtractionStepTwoAskedField,
+  BusinessPartnerPortalExtractionStepTwoSnapshot,
+} from './business-partner-portal-extraction-step-two-values.types.js';
 import type { BusinessPartnerPortalExtractionStepTwoReviewAnswer } from './business-partner-portal-extraction-step-two.types.js';
 import { businessPartnerPortalRecordExtractionStepTwo } from './business-partner-portal-record-extraction-step-two.function.js';
 
@@ -54,6 +57,7 @@ describe('businessPartnerPortalRecordExtractionStepTwo', () => {
       snapshot: snapshot(),
       review: review({ reconciled: true }),
       invalidOperationReasons: [],
+      askedFields: [],
       reading: READING,
       entries: [],
     });
@@ -68,16 +72,19 @@ describe('businessPartnerPortalRecordExtractionStepTwo', () => {
   it('adds OPERATION_INVALID and, when it did not reconcile, NOT_RECONCILED to the reasons', () => {
     const invalid: BusinessPartnerPortalDoubtReason = {
       code: 'OPERATION_INVALID',
+      cause: 'OPERATION_FALSE',
       field: 'subtotal',
       operands: [1],
       operator: 'add',
       result: 2,
+      value: 3,
     };
 
     const result = businessPartnerPortalRecordExtractionStepTwo({
       snapshot: snapshot(),
       review: review({ reconciled: false, humanReviewReason: 'Missing the advance' }),
       invalidOperationReasons: [invalid],
+      askedFields: [],
       reading: READING,
       entries: [],
     });
@@ -98,6 +105,7 @@ describe('businessPartnerPortalRecordExtractionStepTwo', () => {
       snapshot: snapshot(),
       review: null,
       invalidOperationReasons: [],
+      askedFields: [],
       reading: READING,
       entries: [
         read({}),
@@ -125,6 +133,7 @@ describe('businessPartnerPortalRecordExtractionStepTwo', () => {
       snapshot: snapshot(),
       review: null,
       invalidOperationReasons: [],
+      askedFields: [],
       reading: READING,
       entries: [],
       breakdownEntries: [
@@ -160,6 +169,7 @@ describe('businessPartnerPortalRecordExtractionStepTwo', () => {
         snapshot: input,
         review: null,
         invalidOperationReasons: [],
+        askedFields: [],
         reading: null,
         entries: [],
       }),
@@ -172,6 +182,7 @@ describe('businessPartnerPortalRecordExtractionStepTwo', () => {
         snapshot: null,
         review: review(),
         invalidOperationReasons: [],
+        askedFields: [],
         reading: READING,
         entries: [],
       }),
@@ -186,6 +197,7 @@ describe('businessPartnerPortalRecordExtractionStepTwo', () => {
       snapshot: old,
       review: review(),
       invalidOperationReasons: [],
+      askedFields: [],
       reading: READING,
       entries: [],
     });
@@ -193,5 +205,59 @@ describe('businessPartnerPortalRecordExtractionStepTwo', () => {
     expect(old).toEqual(before);
     expect(result?.doubt?.review?.reconciled).toBe(true);
     expect(result?.readings).toHaveLength(1);
+  });
+  describe('the requests it records for the next run', () => {
+    const asked = (
+      overrides: Partial<BusinessPartnerPortalExtractionStepTwoAskedField> = {},
+    ): BusinessPartnerPortalExtractionStepTwoAskedField => ({
+      scope: Scope.HEADER,
+      origin: Origin.CUSTOM,
+      code: 'agencyCode',
+      dictionaryContext: 'Agency code',
+      profileContext: null,
+      admittedValues: [],
+      ...overrides,
+    });
+    const record = (
+      input: Partial<Parameters<typeof businessPartnerPortalRecordExtractionStepTwo>[0]>,
+    ) =>
+      businessPartnerPortalRecordExtractionStepTwo({
+        snapshot: snapshot(),
+        review: null,
+        invalidOperationReasons: [],
+        askedFields: [],
+        reading: READING,
+        entries: [],
+        ...input,
+      });
+
+    it('stores the fields the run asked under stepTwo.requested', () => {
+      const result = record({ askedFields: [asked(), asked({ code: 'costCenter' })] });
+
+      expect(result?.stepTwo).toEqual({ requested: [asked(), asked({ code: 'costCenter' })] });
+    });
+
+    it('keeps what earlier runs asked and adds the new requests without repeating one', () => {
+      const earlier = { ...snapshot(), stepTwo: { requested: [asked()] } };
+
+      const result = record({
+        snapshot: earlier,
+        askedFields: [asked(), asked({ profileContext: 'Top right' })],
+      });
+
+      expect(result?.stepTwo?.requested).toEqual([asked(), asked({ profileContext: 'Top right' })]);
+    });
+
+    it('records nothing when the model was not called, so a failed run asks the same again', () => {
+      const result = record({ reading: null, askedFields: [asked()] });
+
+      expect(result?.stepTwo).toBeUndefined();
+    });
+
+    it('records only what the run asked, never the profile it did not ask', () => {
+      const result = record({ askedFields: [] });
+
+      expect(result?.stepTwo).toBeUndefined();
+    });
   });
 });

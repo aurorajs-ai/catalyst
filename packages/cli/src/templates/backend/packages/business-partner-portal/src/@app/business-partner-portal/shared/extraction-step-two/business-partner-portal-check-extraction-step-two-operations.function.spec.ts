@@ -18,14 +18,45 @@ const action = (
   ...overrides,
 });
 
+/** A figure copied as printed: `none` with the printed figure as its single operand. */
+const printed = (field: string, figure: number): BusinessPartnerPortalDoubtReviewAction =>
+  action({
+    field,
+    kind: 'confirm',
+    operation: { operands: [figure], operator: 'none', result: figure },
+  });
+
+// One action per numeric value of the default review, each of them backing its value.
+const BACKING_ACTIONS = [
+  action(),
+  printed('totalAmount', 290),
+  printed('lines[1].positionTotal', 261),
+  printed('lines[2].positionTotal', 10),
+  printed('taxBreakdowns[1].base', 169.87),
+  printed('taxBreakdowns[1].amount', 35.67),
+];
+
+/** The actions that back every default value, with `replacing` taking the place of the ones it names. */
+const backing = (
+  ...replacing: BusinessPartnerPortalDoubtReviewAction[]
+): BusinessPartnerPortalDoubtReviewAction[] => [
+  ...BACKING_ACTIONS.filter(({ field }) => !replacing.some((other) => other.field === field)),
+  ...replacing,
+];
+
+/** The backing actions of every default value except those of `fields`. */
+const backingWithout = (...fields: string[]): BusinessPartnerPortalDoubtReviewAction[] =>
+  BACKING_ACTIONS.filter(({ field }) => !fields.includes(field));
+
 const review = (
   actions: BusinessPartnerPortalDoubtReviewAction[],
+  header: { code: string; value: string | null }[] = [
+    { code: 'subtotal', value: '261' },
+    { code: 'totalAmount', value: '290' },
+  ],
 ): BusinessPartnerPortalExtractionStepTwoReviewAnswer => ({
   fields: {
-    header: [
-      { code: 'subtotal', value: '261' },
-      { code: 'totalAmount', value: '290' },
-    ],
+    header,
     lines: [
       { positionNumber: 1, fields: [{ code: 'positionTotal', value: '261' }] },
       { positionNumber: 2, fields: [{ code: 'positionTotal', value: '10' }] },
@@ -45,120 +76,343 @@ const review = (
   humanReviewReason: null,
 });
 
+const headerCodes = (result: { review: BusinessPartnerPortalExtractionStepTwoReviewAnswer }) =>
+  result.review.fields.header.map(({ code }) => code);
+
+const check = businessPartnerPortalCheckExtractionStepTwoOperations;
+
 describe('businessPartnerPortalCheckExtractionStepTwoOperations', () => {
-  it('accepts a subtraction: the first operand minus the rest equals the result', () => {
-    const result = businessPartnerPortalCheckExtractionStepTwoOperations(review([action()]));
+  it('applies every numeric value an action backs: the operation holds and the value is its result', () => {
+    const result = check(review(backing()));
 
     expect(result.reasons).toEqual([]);
-    expect(result.review.fields.header).toHaveLength(2);
+    expect([...result.rejectedFields]).toEqual([]);
+    expect(result.review.fields).toEqual(review([]).fields);
   });
 
   it('accepts a sum', () => {
-    const result = businessPartnerPortalCheckExtractionStepTwoOperations(
-      review([
-        action({ operation: { operands: [191.21, 30, 21.34], operator: 'add', result: 242.55 } }),
+    const result = check(
+      review(
+        backing(
+          action({
+            operation: { operands: [191.21, 30, 21.34], operator: 'add', result: 242.55 },
+          }),
+        ),
+        [
+          { code: 'subtotal', value: '242.55' },
+          { code: 'totalAmount', value: '290' },
+        ],
+      ),
+    );
+
+    expect(result.reasons).toEqual([]);
+    expect(headerCodes(result)).toEqual(['subtotal', 'totalAmount']);
+  });
+
+  it('tolerates half a cent in the operation and no more', () => {
+    const withResult = (result: number) =>
+      check(
+        review(backing(action({ operation: { operands: [10, 5], operator: 'add', result } })), [
+          { code: 'subtotal', value: String(result) },
+          { code: 'totalAmount', value: '290' },
+        ]),
+      );
+
+    expect(withResult(15.005).reasons).toEqual([]);
+    expect(withResult(15.006).reasons).toHaveLength(1);
+  });
+
+  describe('a false operation', () => {
+    it('does not apply the value and reports OPERATION_FALSE with the operation; the action stays', () => {
+      const wrong = action({
+        operation: { operands: [290, 29], operator: 'subtract', result: 300 },
+      });
+
+      const result = check(review(backing(wrong)));
+
+      expect(result.reasons).toEqual([
+        {
+          code: 'OPERATION_INVALID',
+          cause: 'OPERATION_FALSE',
+          field: 'subtotal',
+          operands: [290, 29],
+          operator: 'subtract',
+          result: 300,
+          value: 261,
+        },
+      ]);
+      expect(headerCodes(result)).toEqual(['totalAmount']);
+      // The action itself stays: it is the history of what the model claimed.
+      expect(result.review.actions).toContainEqual(wrong);
+      expect(result.review.fields.lines).toHaveLength(2);
+    });
+
+    it('drops a tax breakdown row field named taxBreakdowns[N].code', () => {
+      const wrong = action({
+        field: 'taxBreakdowns[1].base',
+        operation: { operands: [200, 30], operator: 'subtract', result: 1 },
+      });
+
+      const result = check(review(backing(wrong)));
+
+      expect(result.reasons).toHaveLength(1);
+      expect(result.review.fields.taxBreakdowns).toEqual([
+        { breakdownNumber: 1, fields: [{ code: 'amount', value: '35.67' }] },
+      ]);
+      expect(result.review.fields.header).toHaveLength(2);
+    });
+
+    it('drops a line field named lines[N].code', () => {
+      const wrong = action({
+        field: 'lines[1].positionTotal',
+        operation: { operands: [290, 29], operator: 'subtract', result: 1 },
+      });
+
+      const result = check(review(backing(wrong)));
+
+      expect(result.reasons).toHaveLength(1);
+      expect(result.review.fields.lines).toEqual([
+        { positionNumber: 1, fields: [] },
+        { positionNumber: 2, fields: [{ code: 'positionTotal', value: '10' }] },
+      ]);
+      expect(result.review.fields.header).toHaveLength(2);
+    });
+
+    it('reports the rejected field names', () => {
+      const wrong = action({
+        field: 'lines[2].positionTotal',
+        operation: { operands: [1, 1], operator: 'add', result: 5 },
+      });
+
+      const result = check(review(backing(wrong)));
+
+      expect([...result.rejectedFields]).toEqual(['lines[2].positionTotal']);
+    });
+
+    it('is also a none that does not hold: two operands, or one that is not the result', () => {
+      const twoOperands = action({
+        operation: { operands: [261, 1], operator: 'none', result: 261 },
+      });
+      const otherFigure = action({
+        field: 'totalAmount',
+        operation: { operands: [289], operator: 'none', result: 290 },
+      });
+
+      const result = check(review(backing(twoOperands, otherFigure)));
+
+      expect(result.reasons.map(({ field, cause }) => [field, cause])).toEqual([
+        ['subtotal', 'OPERATION_FALSE'],
+        ['totalAmount', 'OPERATION_FALSE'],
+      ]);
+      expect(headerCodes(result)).toEqual([]);
+    });
+
+    it('is not rescued by a later action that holds: any false operation rejects the field', () => {
+      const wrong = action({
+        operation: { operands: [290, 29], operator: 'subtract', result: 300 },
+      });
+
+      const result = check(review([...backing(wrong), printed('subtotal', 261)]));
+
+      expect(result.reasons.map(({ cause }) => cause)).toEqual(['OPERATION_FALSE']);
+      expect(headerCodes(result)).toEqual(['totalAmount']);
+    });
+  });
+
+  describe('a value that is not the result of its operation', () => {
+    it('is not applied and reports VALUE_NOT_RESULT with the operation and the value written', () => {
+      const result = check(
+        review(backing(), [
+          { code: 'subtotal', value: '262' },
+          { code: 'totalAmount', value: '290' },
+        ]),
+      );
+
+      expect(result.reasons).toEqual([
+        {
+          code: 'OPERATION_INVALID',
+          cause: 'VALUE_NOT_RESULT',
+          field: 'subtotal',
+          operands: [290, 29],
+          operator: 'subtract',
+          result: 261,
+          value: 262,
+        },
+      ]);
+      expect([...result.rejectedFields]).toEqual(['subtotal']);
+      expect(headerCodes(result)).toEqual(['totalAmount']);
+    });
+
+    it('tolerates half a cent between the value and the result and no more', () => {
+      const withValue = (value: string) =>
+        check(
+          review(backing(), [
+            { code: 'subtotal', value },
+            { code: 'totalAmount', value: '290' },
+          ]),
+        );
+
+      expect(withValue('261.005').reasons).toEqual([]);
+      expect(withValue('261.006').reasons).toHaveLength(1);
+    });
+
+    it('applies to a none: the printed figure is the result, and the value is another number', () => {
+      const result = check(
+        review(backing(), [
+          { code: 'subtotal', value: '261' },
+          { code: 'totalAmount', value: '291' },
+        ]),
+      );
+
+      expect(result.reasons).toEqual([
+        expect.objectContaining({
+          cause: 'VALUE_NOT_RESULT',
+          field: 'totalAmount',
+          operator: 'none',
+          operands: [290],
+          result: 290,
+          value: 291,
+        }),
+      ]);
+    });
+  });
+
+  describe('a numeric value no action names', () => {
+    it('is not applied and reports NO_OPERATION with the value and no operation', () => {
+      const result = check(review(backingWithout('totalAmount')));
+
+      expect(result.reasons).toEqual([
+        {
+          code: 'OPERATION_INVALID',
+          cause: 'NO_OPERATION',
+          field: 'totalAmount',
+          operands: [],
+          operator: null,
+          result: null,
+          value: 290,
+        },
+      ]);
+      expect(headerCodes(result)).toEqual(['subtotal']);
+      expect([...result.rejectedFields]).toEqual(['totalAmount']);
+    });
+
+    it('is checked on lines and tax breakdown rows too', () => {
+      const result = check(
+        review(backingWithout('lines[2].positionTotal', 'taxBreakdowns[1].base')),
+      );
+
+      expect(result.reasons.map(({ field, cause }) => [field, cause])).toEqual([
+        ['lines[2].positionTotal', 'NO_OPERATION'],
+        ['taxBreakdowns[1].base', 'NO_OPERATION'],
+      ]);
+      expect(result.review.fields.lines[1]!.fields).toEqual([]);
+      expect(result.review.fields.taxBreakdowns[0]!.fields).toEqual([
+        { code: 'amount', value: '35.67' },
+      ]);
+    });
+
+    it('is not backed by the action of a line that shares its code: the header field needs its own', () => {
+      const result = check(
+        review([...backingWithout('totalAmount'), printed('lines[1].totalAmount', 290)]),
+      );
+
+      expect(result.reasons.map(({ field }) => field)).toEqual(['totalAmount']);
+    });
+  });
+
+  describe('several actions naming the same field', () => {
+    const first = action({ operation: { operands: [300, 39], operator: 'subtract', result: 261 } });
+
+    it('back the value with the LAST one: its operation holds and its result is the value', () => {
+      const last = action({
+        operation: { operands: [290, 29], operator: 'subtract', result: 261 },
+      });
+
+      const result = check(review([...backingWithout('subtotal'), first, last]));
+
+      expect(result.reasons).toEqual([]);
+      expect(headerCodes(result)).toEqual(['subtotal', 'totalAmount']);
+    });
+
+    it('do not back a value that equals the result of an earlier one only', () => {
+      const last = action({
+        operation: { operands: [300, 40], operator: 'subtract', result: 260 },
+      });
+
+      const result = check(review([...backingWithout('subtotal'), first, last]));
+
+      expect(result.reasons).toEqual([
+        expect.objectContaining({
+          cause: 'VALUE_NOT_RESULT',
+          field: 'subtotal',
+          result: 260,
+          value: 261,
+        }),
+      ]);
+    });
+  });
+
+  describe('values that are not numeric', () => {
+    it('keep today behavior: applied with no action, or with a none that does no arithmetic', () => {
+      const result = check(
+        review(
+          [
+            ...backing(),
+            action({
+              field: 'supplierInvoiceNumber',
+              kind: 'confirm',
+              operation: { operands: [], operator: 'none', result: 0 },
+            }),
+          ],
+          [
+            { code: 'subtotal', value: '261' },
+            { code: 'totalAmount', value: '290' },
+            { code: 'supplierInvoiceNumber', value: 'A-1' },
+            { code: 'invoiceDate', value: '2026-11-12' },
+          ],
+        ),
+      );
+
+      expect(result.reasons).toEqual([]);
+      expect(headerCodes(result)).toEqual([
+        'subtotal',
+        'totalAmount',
+        'supplierInvoiceNumber',
+        'invoiceDate',
+      ]);
+    });
+
+    it('are still rejected when their action has a false add or subtract', () => {
+      const wrong = action({
+        field: 'supplierInvoiceNumber',
+        operation: { operands: [1, 1], operator: 'add', result: 5 },
+      });
+
+      const result = check(
+        review([...backing(), wrong], [{ code: 'supplierInvoiceNumber', value: 'A-1' }]),
+      );
+
+      expect(result.reasons.map(({ cause }) => cause)).toEqual(['OPERATION_FALSE']);
+      expect(headerCodes(result)).toEqual([]);
+    });
+  });
+
+  it('does not report a numeric value the review leaves empty: there is nothing to apply', () => {
+    const result = check(
+      review(backingWithout('totalAmount'), [
+        { code: 'subtotal', value: '261' },
+        { code: 'totalAmount', value: null },
       ]),
     );
 
     expect(result.reasons).toEqual([]);
   });
 
-  it('tolerates half a cent and no more', () => {
-    const near = action({ operation: { operands: [10, 5], operator: 'add', result: 15.005 } });
-    const far = action({ operation: { operands: [10, 5], operator: 'add', result: 15.006 } });
-
-    expect(businessPartnerPortalCheckExtractionStepTwoOperations(review([near])).reasons).toEqual(
-      [],
-    );
-    expect(
-      businessPartnerPortalCheckExtractionStepTwoOperations(review([far])).reasons,
-    ).toHaveLength(1);
-  });
-
-  it('rejects a false operation: the value is not applied and OPERATION_INVALID is reported', () => {
-    const wrong = action({ operation: { operands: [290, 29], operator: 'subtract', result: 300 } });
-
-    const result = businessPartnerPortalCheckExtractionStepTwoOperations(review([wrong]));
-
-    expect(result.reasons).toEqual([
-      {
-        code: 'OPERATION_INVALID',
-        field: 'subtotal',
-        operands: [290, 29],
-        operator: 'subtract',
-        result: 300,
-      },
-    ]);
-    expect(result.review.fields.header.map(({ code }) => code)).toEqual(['totalAmount']);
-    // The action itself stays: it is the history of what the model claimed.
-    expect(result.review.actions).toEqual([wrong]);
-    expect(result.review.fields.lines).toHaveLength(2);
-  });
-
-  it('drops the value of a tax breakdown row field named taxBreakdowns[N].code when its operation is false', () => {
-    const wrong = action({
-      field: 'taxBreakdowns[1].base',
-      operation: { operands: [200, 30], operator: 'subtract', result: 1 },
-    });
-
-    const result = businessPartnerPortalCheckExtractionStepTwoOperations(review([wrong]));
-
-    expect(result.reasons).toHaveLength(1);
-    expect(result.review.fields.taxBreakdowns).toEqual([
-      { breakdownNumber: 1, fields: [{ code: 'amount', value: '35.67' }] },
-    ]);
-    expect(result.review.fields.header).toHaveLength(2);
-  });
-
-  it('drops the value of a line field named lines[N].code when its operation is false', () => {
-    const wrong = action({
-      field: 'lines[1].positionTotal',
-      operation: { operands: [290, 29], operator: 'subtract', result: 1 },
-    });
-
-    const result = businessPartnerPortalCheckExtractionStepTwoOperations(review([wrong]));
-
-    expect(result.reasons).toHaveLength(1);
-    expect(result.review.fields.lines).toEqual([
-      { positionNumber: 1, fields: [] },
-      { positionNumber: 2, fields: [{ code: 'positionTotal', value: '10' }] },
-    ]);
-    expect(result.review.fields.header).toHaveLength(2);
-  });
-
-  it('keeps a line value whose operation is true', () => {
-    const result = businessPartnerPortalCheckExtractionStepTwoOperations(
-      review([action({ field: 'lines[1].positionTotal' })]),
-    );
-
-    expect(result.review.fields.lines[0]!.fields).toHaveLength(1);
-  });
-
-  it('reports the rejected field names', () => {
-    const wrong = action({
-      field: 'lines[2].positionTotal',
-      operation: { operands: [1, 1], operator: 'add', result: 5 },
-    });
-
-    const result = businessPartnerPortalCheckExtractionStepTwoOperations(review([wrong]));
-
-    expect([...result.rejectedFields]).toEqual(['lines[2].positionTotal']);
-  });
-
-  it('does not check an action whose operator is none', () => {
-    const none = action({ operation: { operands: [], operator: 'none', result: 0 } });
-
-    const result = businessPartnerPortalCheckExtractionStepTwoOperations(review([none]));
-
-    expect(result.reasons).toEqual([]);
-    expect(result.review.fields.header).toHaveLength(2);
-  });
-
   it('does not mutate its input', () => {
     const input = review([action({ operation: { operands: [1, 1], operator: 'add', result: 5 } })]);
     const before = structuredClone(input);
 
-    businessPartnerPortalCheckExtractionStepTwoOperations(input);
+    check(input);
 
     expect(input).toEqual(before);
   });

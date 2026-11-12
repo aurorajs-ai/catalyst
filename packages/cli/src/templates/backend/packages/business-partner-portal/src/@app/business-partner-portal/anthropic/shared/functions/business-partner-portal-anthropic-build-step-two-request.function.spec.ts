@@ -415,8 +415,25 @@ describe('businessPartnerPortalAnthropicBuildStepTwoRequest', () => {
       ).toContain('lines[N].code');
     });
 
-    it('bumps the prompt version when the naming of a line field changes', () => {
-      expect(BUSINESS_PARTNER_PORTAL_ANTHROPIC_STEP_TWO_PROMPT_VERSION).toBe('step-two-v3');
+    it('tells the model that every numeric value it changes is the result of one action, and none carries the printed figure', () => {
+      const system = String(withReview().system);
+
+      expect(system).toContain('for every numeric value you set in review.fields');
+      expect(system).toContain('the result of its operation is exactly that value');
+      expect(system).toContain('none carries the figure copied as printed as its single operand');
+      expect(system).not.toContain('or none when it does no arithmetic');
+    });
+
+    it('describes the operation contract in the schema: the result is the value and none has one operand', () => {
+      const schema = JSON.stringify(BUSINESS_PARTNER_PORTAL_ANTHROPIC_STEP_TWO_ANSWER_JSON_SCHEMA);
+
+      expect(schema).toContain('none: exactly one operand, the figure copied as printed');
+      expect(schema).toContain('the numeric value this action sets in review.fields');
+      expect(schema).not.toContain('none: no arithmetic');
+    });
+
+    it('bumps the prompt version when the operation contract changes', () => {
+      expect(BUSINESS_PARTNER_PORTAL_ANTHROPIC_STEP_TWO_PROMPT_VERSION).toBe('step-two-v4');
     });
 
     it('carries a versioned prompt identifier', () => {

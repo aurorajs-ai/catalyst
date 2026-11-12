@@ -714,3 +714,40 @@ const AMOUNT_FORMAT = new Intl.NumberFormat('es-ES', {
 export function formatAmount(value: number | null | undefined): string {
   return value == null ? '' : AMOUNT_FORMAT.format(value);
 }
+
+const OPERATOR_SIGN: Record<string, string> = { add: '+', subtract: '−' };
+
+/**
+ * The arithmetic of a step 2 action as the reviewer reads it: `191,21 − 21,34 = 169,87`. A `none`
+ * whose single operand displays as its result copies a printed figure, so it reads as that figure
+ * alone (`isPrintedFigure`); any other `none` is a rejected operation and reads with every operand
+ * and its result, like a false add or subtract. Empty text when the operation cannot be shown.
+ * Display only: the code already checked the arithmetic, and the formatted texts are compared, not
+ * the backend tolerance.
+ *
+ * @rule BR-BPP-PURCHASE-INVOICE-HEADER-073
+ */
+export function describeDoubtOperation(
+  operator: string,
+  operands: readonly string[],
+  result: number | string,
+): { text: string; isPrintedFigure: boolean } {
+  const figures = operands.map((operand) =>
+    Number.isFinite(Number(operand)) ? formatAmount(Number(operand)) : operand,
+  );
+  const resultText = formatAmount(Number(result));
+
+  if (operator === 'none') {
+    return figures.length === 1 && figures[0] === resultText
+      ? { text: figures[0], isPrintedFigure: true }
+      : { text: [...figures, `= ${resultText}`].join(' '), isPrintedFigure: false };
+  }
+
+  const sign = OPERATOR_SIGN[operator];
+
+  if (!sign || figures.length === 0) {
+    return { text: '', isPrintedFigure: false };
+  }
+
+  return { text: `${figures.join(` ${sign} `)} = ${resultText}`, isPrintedFigure: false };
+}

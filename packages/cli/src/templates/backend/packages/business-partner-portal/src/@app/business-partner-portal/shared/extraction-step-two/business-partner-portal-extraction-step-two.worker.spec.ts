@@ -62,8 +62,21 @@ describe('BusinessPartnerPortalExtractionStepTwoWorker', () => {
     },
     customFields: {},
     isDoubtUnresolved: false,
+    stepTwoDiscrepancies: [],
     ...overrides,
   });
+
+  // What `headerField('invoiceDate')` records: the request only, never `choices` or `isRequired`.
+  const ASKED_INVOICE_DATE = {
+    scope: Scope.HEADER,
+    origin: Origin.FIXED,
+    code: 'invoiceDate',
+    dictionaryContext: null,
+    profileContext: null,
+    admittedValues: [],
+  };
+
+  const READ_BY = { model: 'sonnet-dated', promptVersion: 'step-two-v4' };
 
   const job = (data: Record<string, unknown> = { invoiceId: 'inv-1' }, opts: object = {}) => ({
     data,
@@ -253,11 +266,47 @@ describe('BusinessPartnerPortalExtractionStepTwoWorker', () => {
       expect(reconciliation.writes.header.fixed).toEqual({});
       expect(reconciliation.snapshot.doubt.reasons).toContainEqual({
         code: 'OPERATION_INVALID',
+        cause: 'OPERATION_FALSE',
         field: 'subtotal',
         operands: [290, 29],
         operator: 'subtract',
         result: 999,
+        value: 261,
       });
+    });
+
+    it('does not apply a value that is not the result of its true operation, and records why', async () => {
+      doubtful();
+      reviewed({
+        ...REVIEW,
+        fields: { ...REVIEW.fields, header: [{ code: 'subtotal', value: '262' }] },
+      });
+
+      await worker.process(job() as never, 'token');
+
+      const [, reconciliation] = writer.main.mock.calls[0]!;
+      expect(reconciliation.writes.header.fixed).toEqual({});
+      expect(reconciliation.snapshot.doubt.reasons).toContainEqual(
+        expect.objectContaining({
+          code: 'OPERATION_INVALID',
+          cause: 'VALUE_NOT_RESULT',
+          field: 'subtotal',
+          value: 262,
+        }),
+      );
+    });
+
+    it('does not apply a numeric value no action names, and records why', async () => {
+      doubtful();
+      reviewed({ ...REVIEW, actions: [] });
+
+      await worker.process(job() as never, 'token');
+
+      const [, reconciliation] = writer.main.mock.calls[0]!;
+      expect(reconciliation.writes.header.fixed).toEqual({});
+      expect(reconciliation.snapshot.doubt.reasons).toContainEqual(
+        expect.objectContaining({ cause: 'NO_OPERATION', field: 'subtotal', value: 261 }),
+      );
     });
 
     it('stores the review and a STEP_TWO reading with the fields it replaced in the snapshot', async () => {
@@ -515,7 +564,7 @@ describe('BusinessPartnerPortalExtractionStepTwoWorker', () => {
         status: 'completed',
         answer: { header: [], lines: [], review: null },
       });
-      const running = job({ invoiceId: 'inv-1', ref: 'msgbatch_1' });
+      const running = job({ invoiceId: 'inv-1', ref: 'msgbatch_1', asked: [ASKED_INVOICE_DATE] });
 
       await expect(worker.process(running as never, 'token')).rejects.toThrow('doubt review');
 
@@ -538,7 +587,10 @@ describe('BusinessPartnerPortalExtractionStepTwoWorker', () => {
         reading: { model: 'batch-model', promptVersion: 'step-two-v0' },
       });
 
-      await worker.process(job({ invoiceId: 'inv-1', ref: 'msgbatch_1' }) as never, 'token');
+      await worker.process(
+        job({ invoiceId: 'inv-1', ref: 'msgbatch_1', asked: [ASKED_INVOICE_DATE] }) as never,
+        'token',
+      );
 
       const [, reconciliation] = writer.main.mock.calls[0]!;
       expect(reconciliation.snapshot.readings.at(-1)).toMatchObject({
@@ -613,7 +665,10 @@ describe('BusinessPartnerPortalExtractionStepTwoWorker', () => {
           answer: { header: [], lines: [], review: UNREQUESTED_REVIEW },
         });
 
-        await worker.process(job({ invoiceId: 'inv-1', ref: 'msgbatch_1' }) as never, 'token');
+        await worker.process(
+          job({ invoiceId: 'inv-1', ref: 'msgbatch_1', asked: [ASKED_INVOICE_DATE] }) as never,
+          'token',
+        );
 
         expectReviewIgnored();
       });
@@ -720,6 +775,85 @@ describe('BusinessPartnerPortalExtractionStepTwoWorker', () => {
       ]);
     });
 
+    it('records in the snapshot the requests this run asked, and nothing of the profile it did not ask', async () => {
+      stepTwo.submit.mockResolvedValue({
+        status: 'completed',
+        answer: { header: [], lines: [] },
+        reading: READ_BY,
+      });
+
+      await worker.process(job() as never, 'token');
+
+      const [, reconciliation] = writer.main.mock.calls[0]!;
+      expect(reconciliation.snapshot.stepTwo).toEqual({ requested: [ASKED_INVOICE_DATE] });
+    });
+
+    it('adds the new requests to what an earlier run asked', async () => {
+      const earlier = { ...ASKED_INVOICE_DATE, code: 'dueDate' };
+      const base = context();
+      contextService.main.mockResolvedValue(
+        context({ snapshot: { ...base.snapshot, stepTwo: { requested: [earlier] } } }),
+      );
+      stepTwo.submit.mockResolvedValue({
+        status: 'completed',
+        answer: { header: [], lines: [] },
+        reading: READ_BY,
+      });
+
+      await worker.process(job() as never, 'token');
+
+      const [, reconciliation] = writer.main.mock.calls[0]!;
+      expect(reconciliation.snapshot.stepTwo.requested).toEqual([earlier, ASKED_INVOICE_DATE]);
+    });
+
+    it('records nothing when it has nothing to ask: no model call, no new request in the snapshot', async () => {
+      contextService.main.mockResolvedValue(context({ requestedFields: [] }));
+
+      await worker.process(job() as never, 'token');
+
+      const [, reconciliation] = writer.main.mock.calls[0]!;
+      expect(stepTwo.submit).not.toHaveBeenCalled();
+      expect(reconciliation.snapshot.stepTwo).toBeUndefined();
+    });
+
+    it('keeps the discrepancies of the fields it did not read and replaces those it read', async () => {
+      const unread = {
+        scope: Scope.HEADER,
+        origin: Origin.CUSTOM,
+        code: 'agencyCode',
+        positionId: null,
+      };
+      const readAgain = { ...unread, origin: Origin.FIXED, code: 'invoiceDate' };
+      contextService.main.mockResolvedValue(
+        context({ stepTwoDiscrepancies: [unread, { ...readAgain, code: 'invoiceDate' }] }),
+      );
+      stepTwo.submit.mockResolvedValue({
+        status: 'completed',
+        answer: { header: [{ code: 'invoiceDate', value: '2026-10-01' }], lines: [] },
+      });
+
+      await worker.process(job() as never, 'token');
+
+      // The date now equals what the invoice holds: its discrepancy goes; the unread one stays.
+      expect(movedWith().invoiceChanges.stepTwoDiscrepancies).toEqual([unread]);
+    });
+
+    it('keeps every stored discrepancy when it asks nothing', async () => {
+      const stored = {
+        scope: Scope.HEADER,
+        origin: Origin.CUSTOM,
+        code: 'agencyCode',
+        positionId: null,
+      };
+      contextService.main.mockResolvedValue(
+        context({ requestedFields: [], stepTwoDiscrepancies: [stored] }),
+      );
+
+      await worker.process(job() as never, 'token');
+
+      expect(movedWith().invoiceChanges.stepTwoDiscrepancies).toEqual([stored]);
+    });
+
     it('does not call the model when there is nothing to read, and still moves to EXTRACTED', async () => {
       contextService.main.mockResolvedValue(context({ requestedFields: [] }));
 
@@ -739,7 +873,11 @@ describe('BusinessPartnerPortalExtractionStepTwoWorker', () => {
         DelayedError,
       );
 
-      expect(running.updateData).toHaveBeenCalledWith({ invoiceId: 'inv-1', ref: 'msgbatch_1' });
+      expect(running.updateData).toHaveBeenCalledWith({
+        invoiceId: 'inv-1',
+        ref: 'msgbatch_1',
+        asked: [ASKED_INVOICE_DATE],
+      });
       expect(running.moveToDelayed).toHaveBeenCalledTimes(1);
       const [timestamp, token] = running.moveToDelayed.mock.calls[0]! as unknown as [
         number,
@@ -757,21 +895,27 @@ describe('BusinessPartnerPortalExtractionStepTwoWorker', () => {
       stepTwo.collect.mockResolvedValue({ status: 'pending', ref: 'msgbatch_1' });
 
       await expect(
-        worker.process(job({ invoiceId: 'inv-1', ref: 'msgbatch_1' }) as never, 'token'),
+        worker.process(
+          job({ invoiceId: 'inv-1', ref: 'msgbatch_1', asked: [ASKED_INVOICE_DATE] }) as never,
+          'token',
+        ),
       ).rejects.toBeInstanceOf(DelayedError);
 
       expect(contextService.main).not.toHaveBeenCalled();
     });
 
     it('builds the context only once the batch result is completed', async () => {
-      await worker.process(job({ invoiceId: 'inv-1', ref: 'msgbatch_1' }) as never, 'token');
+      await worker.process(
+        job({ invoiceId: 'inv-1', ref: 'msgbatch_1', asked: [ASKED_INVOICE_DATE] }) as never,
+        'token',
+      );
 
       expect(contextService.main).toHaveBeenCalledWith('inv-1');
     });
 
     it('drops the ref from the job data when collect throws, so the next attempt submits again', async () => {
       stepTwo.collect.mockRejectedValue(new Error('batch ended: expired'));
-      const running = job({ invoiceId: 'inv-1', ref: 'msgbatch_1' });
+      const running = job({ invoiceId: 'inv-1', ref: 'msgbatch_1', asked: [ASKED_INVOICE_DATE] });
 
       await expect(worker.process(running as never, 'token')).rejects.toThrow('batch ended');
 
@@ -786,18 +930,86 @@ describe('BusinessPartnerPortalExtractionStepTwoWorker', () => {
     });
 
     it('collects with the stored ref on a later pass, without submitting again', async () => {
-      await worker.process(job({ invoiceId: 'inv-1', ref: 'msgbatch_1' }) as never, 'token');
+      await worker.process(
+        job({ invoiceId: 'inv-1', ref: 'msgbatch_1', asked: [ASKED_INVOICE_DATE] }) as never,
+        'token',
+      );
 
       expect(stepTwo.collect).toHaveBeenCalledWith('msgbatch_1');
       expect(stepTwo.submit).not.toHaveBeenCalled();
       expect(sequence).toEqual(['write', 'move:EXTRACTED']);
     });
 
+    it('keeps what the submit asked in the job data while the batch is still processing', async () => {
+      stepTwo.collect.mockResolvedValue({ status: 'pending', ref: 'msgbatch_1' });
+      const running = job({ invoiceId: 'inv-1', ref: 'msgbatch_1', asked: [ASKED_INVOICE_DATE] });
+
+      await expect(worker.process(running as never, 'token')).rejects.toBeInstanceOf(DelayedError);
+
+      expect(running.updateData).toHaveBeenCalledWith({
+        invoiceId: 'inv-1',
+        ref: 'msgbatch_1',
+        asked: [ASKED_INVOICE_DATE],
+      });
+    });
+
+    it('records what the submit asked, not the profile as it is when the batch is collected', async () => {
+      // A field was added to the profile while the batch waited: the rebuilt context has it, the
+      // answer does not, and it must not be recorded as read.
+      const added = headerField('dueDate');
+      contextService.main.mockResolvedValue(
+        context({ requestedFields: [headerField('invoiceDate'), added] }),
+      );
+      stepTwo.collect.mockResolvedValue({
+        status: 'completed',
+        answer: { header: [], lines: [] },
+        reading: READ_BY,
+      });
+
+      await worker.process(
+        job({ invoiceId: 'inv-1', ref: 'msgbatch_1', asked: [ASKED_INVOICE_DATE] }) as never,
+        'token',
+      );
+
+      const [, reconciliation] = writer.main.mock.calls[0]!;
+      expect(reconciliation.snapshot.stepTwo).toEqual({ requested: [ASKED_INVOICE_DATE] });
+      expect(reconciliation.entries.map((entry: { code: string }) => entry.code)).toEqual([
+        'invoiceDate',
+      ]);
+    });
+
+    it('reconciles a field whose context changed while the batch waited, and records the request the batch made', async () => {
+      stepTwo.collect.mockResolvedValue({
+        status: 'completed',
+        answer: { header: [{ code: 'invoiceDate', value: '2026-10-02' }], lines: [] },
+        reading: READ_BY,
+      });
+      contextService.main.mockResolvedValue(
+        context({ requestedFields: [{ ...headerField('invoiceDate'), profileContext: 'New' }] }),
+      );
+
+      await worker.process(
+        job({ invoiceId: 'inv-1', ref: 'msgbatch_1', asked: [ASKED_INVOICE_DATE] }) as never,
+        'token',
+      );
+
+      const [, reconciliation] = writer.main.mock.calls[0]!;
+      // The answer is reconciled: the current profile still governs what can be written.
+      expect(reconciliation.entries.map((entry: { code: string }) => entry.code)).toEqual([
+        'invoiceDate',
+      ]);
+      // The request recorded is the old one, so the next return to the flow asks the new context.
+      expect(reconciliation.snapshot.stepTwo).toEqual({ requested: [ASKED_INVOICE_DATE] });
+    });
+
     it('defers again while the batch is still processing', async () => {
       stepTwo.collect.mockResolvedValue({ status: 'pending', ref: 'msgbatch_1' });
 
       await expect(
-        worker.process(job({ invoiceId: 'inv-1', ref: 'msgbatch_1' }) as never, 'token'),
+        worker.process(
+          job({ invoiceId: 'inv-1', ref: 'msgbatch_1', asked: [ASKED_INVOICE_DATE] }) as never,
+          'token',
+        ),
       ).rejects.toBeInstanceOf(DelayedError);
       expect(writer.main).not.toHaveBeenCalled();
     });
