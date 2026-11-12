@@ -31,13 +31,23 @@ import type { DashboardPosition, DashboardRoom } from '../data-access/production
     >
       <hlm-sheet-content
         *hlmSheetPortal="let ctx"
-        class="flex w-full flex-col sm:max-w-md"
+        class="flex w-full flex-col sm:max-w-md [&>button]:size-10 md:[&>button]:size-8 [&>button_ng-icon]:text-2xl! md:[&>button_ng-icon]:text-base!"
       >
         <ng-container *transloco="let t; scope: 'production-planning'">
           <hlm-sheet-header>
-            <h2 hlmSheetTitle>{{ t('production-planning.dashboard.BatchDetail') }}</h2>
+            <h2
+              class="text-3xl md:text-sm"
+              hlmSheetTitle
+            >
+              {{ t('production-planning.dashboard.BatchDetail') }}
+            </h2>
             @if (batch(); as batch) {
-              <p hlmSheetDescription>{{ batch.code }}</p>
+              <p
+                class="text-lg md:text-sm"
+                hlmSheetDescription
+              >
+                {{ batch.code }}
+              </p>
             }
           </hlm-sheet-header>
 
