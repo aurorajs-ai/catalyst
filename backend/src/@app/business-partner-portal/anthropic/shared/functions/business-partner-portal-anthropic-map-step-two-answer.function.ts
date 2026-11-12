@@ -3,6 +3,14 @@ import type {
   BusinessPartnerPortalExtractionStepTwoAnswerField,
   BusinessPartnerPortalExtractionStepTwoAnswerLine,
 } from '@app/business-partner-portal/shared/index.js';
+import {
+  BUSINESS_PARTNER_PORTAL_DOUBT_REVIEW_ACTION_KIND,
+  BUSINESS_PARTNER_PORTAL_DOUBT_REVIEW_OPERATOR,
+  type BusinessPartnerPortalDoubtReviewAction,
+  type BusinessPartnerPortalDoubtReviewActionKind,
+  type BusinessPartnerPortalDoubtReviewOperator,
+  type BusinessPartnerPortalExtractionStepTwoReviewAnswer,
+} from '@app/business-partner-portal/shared/index.js';
 
 const MISMATCH = 'The Anthropic answer does not match the expected shape';
 
@@ -25,10 +33,90 @@ export function businessPartnerPortalAnthropicMapStepTwoAnswer(
     throw new Error(`${MISMATCH}: header and lines must be lists.`);
   }
 
-  return {
+  const answer: BusinessPartnerPortalExtractionStepTwoAnswer = {
     header: json.header.map(toField),
     lines: json.lines.map(toLine),
   };
+
+  // The review is left out when none was asked, so a profile-only answer keeps its shape.
+  return json.review === undefined || json.review === null
+    ? answer
+    : { ...answer, review: toReview(json.review) };
+}
+
+function toReview(entry: unknown): BusinessPartnerPortalExtractionStepTwoReviewAnswer {
+  if (
+    !isRecord(entry) ||
+    !isRecord(entry.fields) ||
+    !Array.isArray(entry.fields.header) ||
+    !Array.isArray(entry.fields.lines) ||
+    !Array.isArray(entry.actions) ||
+    typeof entry.reconciled !== 'boolean' ||
+    !isNullableText(entry.humanReviewReason)
+  ) {
+    throw new Error(
+      `${MISMATCH}: a review needs fields, a list of actions, reconciled and humanReviewReason.`,
+    );
+  }
+
+  return {
+    fields: { header: entry.fields.header.map(toField), lines: entry.fields.lines.map(toLine) },
+    actions: entry.actions.map(toAction),
+    reconciled: entry.reconciled,
+    humanReviewReason: entry.humanReviewReason,
+  };
+}
+
+const ACTION_KINDS: readonly string[] = Object.values(
+  BUSINESS_PARTNER_PORTAL_DOUBT_REVIEW_ACTION_KIND,
+);
+const OPERATORS: readonly string[] = Object.values(BUSINESS_PARTNER_PORTAL_DOUBT_REVIEW_OPERATOR);
+
+const isActionKind = (value: unknown): value is BusinessPartnerPortalDoubtReviewActionKind =>
+  typeof value === 'string' && ACTION_KINDS.includes(value);
+
+const isOperator = (value: unknown): value is BusinessPartnerPortalDoubtReviewOperator =>
+  typeof value === 'string' && OPERATORS.includes(value);
+
+const isNullableText = (value: unknown): value is string | null =>
+  value === null || typeof value === 'string';
+
+function toAction(entry: unknown): BusinessPartnerPortalDoubtReviewAction {
+  if (
+    !isRecord(entry) ||
+    typeof entry.field !== 'string' ||
+    !isActionKind(entry.kind) ||
+    !isNullableText(entry.from) ||
+    !isNullableText(entry.to) ||
+    !isListOfTexts(entry.evidence) ||
+    typeof entry.explanation !== 'string' ||
+    !isRecord(entry.operation) ||
+    !isOperator(entry.operation.operator) ||
+    !isListOfNumbers(entry.operation.operands) ||
+    typeof entry.operation.result !== 'number'
+  ) {
+    throw new Error(
+      `${MISMATCH}: an action needs a field, a known kind, from, to, a list of evidence texts, an explanation and an operation.`,
+    );
+  }
+
+  return {
+    field: entry.field,
+    kind: entry.kind,
+    from: entry.from,
+    to: entry.to,
+    evidence: entry.evidence,
+    explanation: entry.explanation,
+    operation: {
+      operands: entry.operation.operands,
+      operator: entry.operation.operator,
+      result: entry.operation.result,
+    },
+  };
+}
+
+function isListOfNumbers(value: unknown): value is number[] {
+  return Array.isArray(value) && value.every((item): item is number => typeof item === 'number');
 }
 
 function toField(entry: unknown): BusinessPartnerPortalExtractionStepTwoAnswerField {

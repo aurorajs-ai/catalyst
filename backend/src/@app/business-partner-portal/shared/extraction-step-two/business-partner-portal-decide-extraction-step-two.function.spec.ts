@@ -5,10 +5,7 @@ import {
 import type { BusinessPartnerPortalPurchaseInvoiceExtractedData } from '../purchase-invoice-extraction/business-partner-portal-map-invoice-ocr-result-to-purchase-invoice.function.js';
 import type { BusinessPartnerPortalEffectiveExtractionField } from '../services/business-partner-portal-extraction-profile.merge.js';
 import { businessPartnerPortalDecideExtractionStepTwo } from './business-partner-portal-decide-extraction-step-two.function.js';
-import type {
-  BusinessPartnerPortalExtractionStepTwoDictionaryField,
-  BusinessPartnerPortalExtractionStepTwoSnapshot,
-} from './business-partner-portal-extraction-step-two-values.types.js';
+import type { BusinessPartnerPortalExtractionStepTwoSnapshot } from './business-partner-portal-extraction-step-two-values.types.js';
 
 // Type-level proof, never executed: the real snapshot is assignable to the loose shape the pure
 // functions read, so the services of the next batches can pass it without a cast.
@@ -16,14 +13,6 @@ const assignableSnapshot = (
   real: BusinessPartnerPortalPurchaseInvoiceExtractedData,
 ): BusinessPartnerPortalExtractionStepTwoSnapshot => real;
 void assignableSnapshot;
-
-const dictionary: BusinessPartnerPortalExtractionStepTwoDictionaryField[] = [
-  { scope: Scope.HEADER, origin: Origin.FIXED, code: 'invoiceDate', context: 'Date of issue' },
-  { scope: Scope.HEADER, origin: Origin.FIXED, code: 'supplierInvoiceNumber', context: null },
-  { scope: Scope.HEADER, origin: Origin.CUSTOM, code: 'agencyCode', context: 'Agency code' },
-  { scope: Scope.LINE, origin: Origin.FIXED, code: 'description', context: 'Line text' },
-  { scope: Scope.LINE, origin: Origin.CUSTOM, code: 'locator', context: 'Booking locator' },
-];
 
 const profileField = (
   overrides: Partial<BusinessPartnerPortalEffectiveExtractionField> = {},
@@ -57,8 +46,9 @@ const decide = (
 ) =>
   businessPartnerPortalDecideExtractionStepTwo({
     profile: [],
-    dictionary,
     extractedData: snapshot(),
+    isDoubtful: false,
+    isDoubtResolved: false,
     ...overrides,
   });
 
@@ -134,48 +124,88 @@ describe('businessPartnerPortalDecideExtractionStepTwo', () => {
     it('does not mutate its inputs', () => {
       const profile = [profileField()];
       const extractedData = snapshot();
-      const before = structuredClone({ profile, extractedData, dictionary });
+      const before = structuredClone({ profile, extractedData });
 
       decide({ profile, extractedData });
 
-      expect({ profile, extractedData, dictionary }).toEqual(before);
+      expect({ profile, extractedData }).toEqual(before);
     });
   });
 
-  describe('doubtful document', () => {
-    it('requests a doubt-causing field', () => {
-      const decision = decide({ doubtCausingCodes: ['invoiceDate'] });
-
-      expect(decision.isNeeded).toBe(true);
-      expect(decision.requestedFields).toEqual([
-        expect.objectContaining({
-          scope: Scope.HEADER,
-          origin: Origin.FIXED,
-          code: 'invoiceDate',
-          dictionaryContext: 'Date of issue',
-        }),
-      ]);
-      expect(decision.reasons).toEqual([
-        {
-          kind: 'DOUBT_CAUSE',
-          scope: Scope.HEADER,
-          origin: Origin.FIXED,
-          code: 'invoiceDate',
-        },
-      ]);
-    });
-
-    it('asks a field once when the profile and the doubt both name it', () => {
-      const decision = decide({
-        profile: [profileField({ code: 'invoiceDate', origin: Origin.FIXED })],
-        doubtCausingCodes: ['invoiceDate'],
+  describe('doubtful invoice', () => {
+    const reasons = [{ code: 'KEY_FIELD_MISSING', field: 'totalAmount' }] as const;
+    const doubtfulSnapshot = (review: unknown = null) =>
+      snapshot({
+        taxBreakdowns: [{ percentage: 21, base: 100, amount: 21 }],
+        doubt: { reasons: [...reasons], review: review as never },
       });
 
-      expect(decision.requestedFields.map((field) => field.code)).toEqual(['invoiceDate']);
+    it('is always needed, even with an empty profile', () => {
+      const decision = decide({ isDoubtful: true, extractedData: doubtfulSnapshot() });
+
+      expect(decision.isNeeded).toBe(true);
+      expect(decision.isDoubtUnresolved).toBe(true);
+      expect(decision.requestedFields).toEqual([]);
     });
 
-    it('requests nothing extra for a non-doubtful invoice', () => {
-      expect(decide({ doubtCausingCodes: [] }).isNeeded).toBe(false);
+    it('asks the doubt review when the stored review is null, with the reasons and the step 1 reading', () => {
+      const decision = decide({ isDoubtful: true, extractedData: doubtfulSnapshot() });
+
+      expect(decision.doubtReview).toEqual({
+        reasons,
+        stepOneReading: {
+          header: { invoiceDate: '2026-10-01', supplierInvoiceNumber: 'F-1', taxAmount: 21 },
+          positions: [{ positionNumber: 1, description: 'Flight' }],
+          taxBreakdowns: [{ percentage: 21, base: 100, amount: 21 }],
+          extraFields: [],
+        },
+      });
+    });
+
+    it('does not ask the doubt review again once the snapshot holds one', () => {
+      const review = { actions: [], reconciled: true, humanReviewReason: null };
+      const decision = decide({ isDoubtful: true, extractedData: doubtfulSnapshot(review) });
+
+      expect(decision.doubtReview).toBeNull();
+      expect(decision.isNeeded).toBe(true);
+      expect(decision.isDoubtUnresolved).toBe(true);
+    });
+
+    it('treats isDoubtResolved as not doubtful: nothing to review and nothing needed', () => {
+      const decision = decide({
+        isDoubtful: true,
+        isDoubtResolved: true,
+        extractedData: doubtfulSnapshot(),
+      });
+
+      expect(decision.isDoubtUnresolved).toBe(false);
+      expect(decision.doubtReview).toBeNull();
+      expect(decision.isNeeded).toBe(false);
+    });
+
+    it('asks the profile fields and the doubt review together', () => {
+      const decision = decide({
+        isDoubtful: true,
+        profile: [profileField()],
+        extractedData: doubtfulSnapshot(),
+      });
+
+      expect(decision.requestedFields.map((field) => field.code)).toEqual(['agencyCode']);
+      expect(decision.doubtReview).not.toBeNull();
+    });
+
+    it('has no review to ask for a doubtful invoice without a snapshot, but is still needed', () => {
+      const decision = decide({ isDoubtful: true, extractedData: null });
+
+      expect(decision.isNeeded).toBe(true);
+      expect(decision.doubtReview).toBeNull();
+    });
+
+    it('is not doubtful when the document is not', () => {
+      const decision = decide({ isDoubtful: false, extractedData: doubtfulSnapshot() });
+
+      expect(decision.isDoubtUnresolved).toBe(false);
+      expect(decision.doubtReview).toBeNull();
     });
   });
 });

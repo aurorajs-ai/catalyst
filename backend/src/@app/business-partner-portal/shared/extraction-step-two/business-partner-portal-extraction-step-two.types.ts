@@ -1,4 +1,8 @@
 import type { BusinessPartnerPortalExtractionFieldScopeEnum } from '@api/graphql.js';
+import type {
+  BusinessPartnerPortalDoubtReview,
+  BusinessPartnerPortalDoubtReviewRequest,
+} from './business-partner-portal-extraction-doubt.types.js';
 import type { BusinessPartnerPortalExtractionStepTwoValueType } from './business-partner-portal-extraction-step-two-values.types.js';
 
 /** The original document the model reads, as stored. */
@@ -51,6 +55,8 @@ export interface BusinessPartnerPortalExtractionStepTwoRequest {
   document: BusinessPartnerPortalExtractionStepTwoDocument;
   requestedFields: BusinessPartnerPortalExtractionStepTwoRequestedField[];
   positions: BusinessPartnerPortalExtractionStepTwoPosition[];
+  /** Set when the invoice is doubtful and its doubt was not reviewed yet; the same call reads the fields. */
+  doubtReview: BusinessPartnerPortalDoubtReviewRequest | null;
 }
 
 /**
@@ -71,6 +77,22 @@ export interface BusinessPartnerPortalExtractionStepTwoAnswerLine {
 export interface BusinessPartnerPortalExtractionStepTwoAnswer {
   header: BusinessPartnerPortalExtractionStepTwoAnswerField[];
   lines: BusinessPartnerPortalExtractionStepTwoAnswerLine[];
+  /** Null or absent when no doubt review was asked. */
+  review?: BusinessPartnerPortalExtractionStepTwoReviewAnswer | null;
+}
+
+/**
+ * What the model answered to the doubt review: the corrected values (same shape as the answer to
+ * the profile fields, only for fields that exist), and what it did and concluded.
+ */
+export interface BusinessPartnerPortalExtractionStepTwoReviewAnswer extends BusinessPartnerPortalDoubtReview {
+  fields: BusinessPartnerPortalExtractionStepTwoAnswer;
+}
+
+/** Which model answered and with which prompt (BR-BPP-PURCHASE-INVOICE-HEADER-069). */
+export interface BusinessPartnerPortalExtractionStepTwoReading {
+  model: string;
+  promptVersion: string;
 }
 
 export const BUSINESS_PARTNER_PORTAL_EXTRACTION_STEP_TWO_STATUS = {
@@ -86,5 +108,7 @@ export type BusinessPartnerPortalExtractionStepTwoResult =
   | {
       status: typeof BUSINESS_PARTNER_PORTAL_EXTRACTION_STEP_TWO_STATUS.COMPLETED;
       answer: BusinessPartnerPortalExtractionStepTwoAnswer;
+      /** Absent when the model was not called (nothing to read). */
+      reading?: BusinessPartnerPortalExtractionStepTwoReading;
     }
   | { status: typeof BUSINESS_PARTNER_PORTAL_EXTRACTION_STEP_TWO_STATUS.PENDING; ref: string };

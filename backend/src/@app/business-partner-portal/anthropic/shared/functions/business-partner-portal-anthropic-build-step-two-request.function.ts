@@ -10,6 +10,12 @@ import {
 
 import { BUSINESS_PARTNER_PORTAL_ANTHROPIC_STEP_TWO_ANSWER_JSON_SCHEMA } from '../types/index.js';
 
+/**
+ * Identifies the prompt and the schema of step 2. Every reading records it, so a change of either
+ * one MUST bump it (BR-BPP-PURCHASE-INVOICE-HEADER-069).
+ */
+export const BUSINESS_PARTNER_PORTAL_ANTHROPIC_STEP_TWO_PROMPT_VERSION = 'step-two@1';
+
 type ImageMediaType = 'image/png' | 'image/jpeg' | 'image/webp';
 
 const VALUE_TYPE_LABEL: Record<BusinessPartnerPortalExtractionStepTwoValueType, string> = {
@@ -40,6 +46,22 @@ const SYSTEM_PROMPT = [
   'A field marked HEADER is answered once. A field marked LINE is answered for every listed position, matched by its positionNumber.',
   'When admitted values are listed, prefer one of them, but answer what is printed if none matches.',
   'When option codes are listed for a field, answer only with those codes, exactly as written: one code, or a list of codes when a list is asked for. Use null when none applies.',
+  'review must be null unless a doubt review is asked below the requested fields.',
+].join('\n');
+
+// Added only when the request asks for a doubt review, so the other calls keep their cached prefix.
+const DOUBT_REVIEW_PROMPT = [
+  'The code found that the first reading of this invoice does not reconcile, or the first model asked for review. A doubt review is asked: validate every value of the first reading against the document, then make the figures reconcile so that the tax base plus the tax amount equal the total.',
+  'Hard rules for the review:',
+  '- Never invent a figure. Every amount you use must be printed on the document or be in the first reading. You may sum or subtract printed figures, discard a printed figure that does not belong to this invoice, or move it to another field.',
+  '- Every action quotes in evidence the exact fragments of the document that justify it, one fragment per item, never joined with separators or ellipses, and explains it in one sentence.',
+  '- Record a confirm action for each key field (supplierInvoiceNumber, invoiceDate, totalAmount) you verified without change.',
+  '- Each action declares its operation: add or subtract over the figures it used with their result, or none when it does no arithmetic. The code checks it.',
+  '- review.fields holds only the values that change, for header fields and for the listed positions. Never add or remove a position.',
+  '- A commission or discount with its own tax counts only its net amount in the tax base; its tax reduces the tax amount.',
+  '- The total equals what the invoice charges even when the document says it was already collected or paid.',
+  '- A printed box labelled "Total" may show the amount before a discount or the sum of the bases: derive the meaning, not the label.',
+  '- If the figures cannot reconcile with printed figures and a documented reason, set reconciled to false and explain in humanReviewReason what is missing. Never force the result.',
 ].join('\n');
 
 // One request shape for both modes: the direct call and the single request of a batch.
@@ -49,15 +71,13 @@ export function businessPartnerPortalAnthropicBuildStepTwoRequest(
 ): Anthropic.MessageCreateParamsNonStreaming {
   return {
     model,
-    max_tokens: 16000,
-    system: SYSTEM_PROMPT,
+    // The measured review ran with this budget; the profile-only call keeps its smaller one.
+    max_tokens: request.doubtReview ? 32000 : 16000,
+    system: request.doubtReview ? `${SYSTEM_PROMPT}\n${DOUBT_REVIEW_PROMPT}` : SYSTEM_PROMPT,
     messages: [
       {
         role: 'user',
-        content: [
-          documentBlock(request.document),
-          { type: 'text', text: userText(request.requestedFields, request.positions) },
-        ],
+        content: [documentBlock(request.document), { type: 'text', text: userText(request) }],
       },
     ],
     // Thinking is left at the model default: Claude Sonnet 5.5 rejects `{ type: 'disabled' }`.
@@ -66,7 +86,8 @@ export function businessPartnerPortalAnthropicBuildStepTwoRequest(
         type: 'json_schema',
         schema: BUSINESS_PARTNER_PORTAL_ANTHROPIC_STEP_TWO_ANSWER_JSON_SCHEMA,
       },
-      effort: 'low',
+      // `high` is the value the doubt review was measured with; the profile-only call stays at `low`.
+      effort: request.doubtReview ? 'high' : 'low',
     },
   };
 }
@@ -93,18 +114,27 @@ function isImageMediaType(mediaType: string): mediaType is ImageMediaType {
   return mediaType === 'image/png' || mediaType === 'image/jpeg' || mediaType === 'image/webp';
 }
 
-function userText(
-  fields: readonly BusinessPartnerPortalExtractionStepTwoRequestedField[],
-  positions: readonly BusinessPartnerPortalExtractionStepTwoPosition[],
-): string {
+function userText({
+  requestedFields,
+  positions,
+  doubtReview,
+}: BusinessPartnerPortalExtractionStepTwoRequest): string {
   return [
     'Read the attached invoice and answer the fields below.',
     '',
     'Requested fields:',
-    ...fields.flatMap(fieldLines),
+    ...(requestedFields.length === 0 ? ['- none'] : requestedFields.flatMap(fieldLines)),
     '',
     'Positions already stored for this invoice (use positionNumber to answer the LINE fields):',
     ...(positions.length === 0 ? ['- none'] : positions.map(positionLine)),
+    ...(doubtReview
+      ? [
+          '',
+          'Doubt review:',
+          `Reasons the invoice is doubtful: ${JSON.stringify(doubtReview.reasons)}`,
+          `First reading: ${JSON.stringify(doubtReview.stepOneReading)}`,
+        ]
+      : []),
   ].join('\n');
 }
 

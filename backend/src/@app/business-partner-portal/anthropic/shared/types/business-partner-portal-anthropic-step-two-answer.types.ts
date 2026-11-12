@@ -20,6 +20,83 @@ const FIELD_ARRAY = {
   },
 };
 
+const LINES_ARRAY = {
+  type: 'array',
+  description:
+    'One entry per listed position, with one field entry per requested LINE field of that position',
+  items: {
+    type: 'object',
+    additionalProperties: false,
+    required: ['positionNumber', 'fields'],
+    properties: {
+      positionNumber: { type: 'integer', description: 'The positionNumber of a listed line' },
+      fields: FIELD_ARRAY,
+    },
+  },
+};
+
+const NULLABLE_TEXT = { anyOf: [{ type: 'string' }, { type: 'null' }] };
+
+// What the model did to each value of the first reading. `operation` makes every figure it
+// produces checkable by code; the evidence is a list of literal fragments, never joined with
+// separators, because the reviewer looks each one up in the document.
+const REVIEW_ACTION = {
+  type: 'object',
+  additionalProperties: false,
+  required: ['field', 'kind', 'from', 'to', 'evidence', 'explanation', 'operation'],
+  properties: {
+    field: { type: 'string', description: 'The code of the header field the action is about' },
+    kind: { type: 'string', enum: ['confirm', 'correct', 'discard', 'reclassify'] },
+    from: { ...NULLABLE_TEXT, description: 'The value of the first reading, null when none' },
+    to: { ...NULLABLE_TEXT, description: 'The value after the action, null when discarded' },
+    evidence: {
+      type: 'array',
+      description: 'Literal fragments of the document that justify the action, one per item',
+      items: { type: 'string' },
+    },
+    explanation: { type: 'string', description: 'One sentence explaining the action' },
+    operation: {
+      type: 'object',
+      additionalProperties: false,
+      required: ['operands', 'operator', 'result'],
+      properties: {
+        operands: { type: 'array', items: { type: 'number' } },
+        operator: {
+          type: 'string',
+          enum: ['add', 'subtract', 'none'],
+          description:
+            'add: the operands sum to the result. subtract: the first operand minus the rest equals the result. none: no arithmetic',
+        },
+        result: { type: 'number', description: 'The result of the operation, 0 when none' },
+      },
+    },
+  },
+};
+
+const REVIEW_OBJECT = {
+  type: 'object',
+  additionalProperties: false,
+  required: ['fields', 'actions', 'reconciled', 'humanReviewReason'],
+  properties: {
+    fields: {
+      type: 'object',
+      additionalProperties: false,
+      required: ['header', 'lines'],
+      description: 'The values after the review, only for fields that exist, never new ones',
+      properties: {
+        header: { ...FIELD_ARRAY, description: 'One entry per header field the review sets' },
+        lines: LINES_ARRAY,
+      },
+    },
+    actions: { type: 'array', items: REVIEW_ACTION },
+    reconciled: { type: 'boolean' },
+    humanReviewReason: {
+      ...NULLABLE_TEXT,
+      description: 'What is missing when reconciled is false, otherwise null',
+    },
+  },
+};
+
 // The answer the model must return. It is a plain JSON schema, not a validator: what comes back
 // is narrowed by the answer mapper with type guards. Structured output rejects `minimum` and
 // friends, so nothing here constrains ranges.
@@ -29,25 +106,16 @@ export const BUSINESS_PARTNER_PORTAL_ANTHROPIC_STEP_TWO_ANSWER_JSON_SCHEMA: Reco
 > = {
   type: 'object',
   additionalProperties: false,
-  required: ['header', 'lines'],
+  required: ['header', 'lines', 'review'],
   properties: {
     header: {
       ...FIELD_ARRAY,
       description: 'One entry per requested HEADER field',
     },
-    lines: {
-      type: 'array',
-      description:
-        'One entry per listed position, with one field entry per requested LINE field of that position',
-      items: {
-        type: 'object',
-        additionalProperties: false,
-        required: ['positionNumber', 'fields'],
-        properties: {
-          positionNumber: { type: 'integer', description: 'The positionNumber of a listed line' },
-          fields: FIELD_ARRAY,
-        },
-      },
+    lines: LINES_ARRAY,
+    review: {
+      description: 'The doubt review when one is asked; null otherwise',
+      anyOf: [{ type: 'null' }, REVIEW_OBJECT],
     },
   },
 };

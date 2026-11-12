@@ -253,18 +253,16 @@ describe('BusinessPartnerPortalPurchaseInvoiceExtractionCompletionService', () =
         invoiceId: INVOICE_ID,
         fromStateCode: 'RECEIVED',
         origin: 'IDENTIFICATION',
-        isDoubtful: false,
       });
     });
 
-    it('routes a doubtful document too, telling the routine it is doubtful: the supplier decides where it goes', async () => {
+    it('routes a doubtful document like any other: the step 2 decision reads the doubt from stored data', async () => {
       await complete({ isDoubtful: true });
 
       expect(routingService.main).toHaveBeenCalledWith({
         invoiceId: INVOICE_ID,
         fromStateCode: 'RECEIVED',
         origin: 'IDENTIFICATION',
-        isDoubtful: true,
       });
       expect(stateMover.moveTo).not.toHaveBeenCalled();
     });

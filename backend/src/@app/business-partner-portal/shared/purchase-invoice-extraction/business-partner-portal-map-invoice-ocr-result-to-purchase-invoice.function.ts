@@ -4,7 +4,10 @@ import type {
   BusinessPartnerPortalCreatePurchaseInvoicePositionTaxInput,
   BusinessPartnerPortalCreatePurchaseInvoiceTaxBreakdownInput,
 } from '@api/graphql.js';
-import type { BusinessPartnerPortalDoubtReason } from '../extraction-step-two/business-partner-portal-extraction-doubt.types.js';
+import type {
+  BusinessPartnerPortalDoubtReason,
+  BusinessPartnerPortalExtractedDoubt,
+} from '../extraction-step-two/business-partner-portal-extraction-doubt.types.js';
 import type {
   BusinessPartnerPortalInvoiceOcrExtraField,
   BusinessPartnerPortalInvoiceOcrResult,
@@ -96,10 +99,7 @@ export interface BusinessPartnerPortalPurchaseInvoiceExtractedData {
    * having no step 1 value for any custom field.
    */
   extraFields: BusinessPartnerPortalInvoiceOcrExtraField[];
-  doubt: {
-    reasons: BusinessPartnerPortalDoubtReason[];
-    review: Record<string, unknown> | null;
-  };
+  doubt: BusinessPartnerPortalExtractedDoubt;
   readings: BusinessPartnerPortalExtractionReading[];
 }
 

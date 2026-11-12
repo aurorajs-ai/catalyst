@@ -1,5 +1,7 @@
 import type { BusinessPartnerPortalInvoiceOcrExtraField } from '../invoice-ocr/business-partner-portal-invoice-ocr.types.js';
+import type { BusinessPartnerPortalExtractionReading } from '../purchase-invoice-extraction/business-partner-portal-map-invoice-ocr-result-to-purchase-invoice.function.js';
 import type { BusinessPartnerPortalExtractionProfileField } from '../services/business-partner-portal-extraction-profile.merge.js';
+import type { BusinessPartnerPortalExtractedDoubt } from './business-partner-portal-extraction-doubt.types.js';
 
 /** The part of a dictionary row step 2 reads: it identifies a field and carries its context. */
 export type BusinessPartnerPortalExtractionStepTwoDictionaryField =
@@ -20,6 +22,10 @@ export interface BusinessPartnerPortalExtractionStepTwoSnapshot {
   header: BusinessPartnerPortalExtractionStepTwoSnapshotHeader;
   positions: BusinessPartnerPortalExtractionStepTwoSnapshotPosition[];
   extraFields?: BusinessPartnerPortalInvoiceOcrExtraField[];
+  taxBreakdowns?: Record<string, unknown>[];
+  /** Why the invoice is doubtful and the step 2 review of it; absent in an older snapshot. */
+  doubt?: BusinessPartnerPortalExtractedDoubt;
+  readings?: BusinessPartnerPortalExtractionReading[];
 }
 
 /**
