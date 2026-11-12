@@ -690,14 +690,88 @@ describe('BusinessPartnerPortalExtractionStepTwoWorker', () => {
         });
       });
 
-      it('uses the stored reconciliation flag, not the one of the rebuilt context', async () => {
-        contextService.main.mockResolvedValue(
-          context({ isDoubtOpen: true, isReconciliationRequested: true }),
-        );
+      describe('and the reconciliation', () => {
+        const totals = { subtotal: 221.21, taxAmount: 40.15, totalAmount: 1535.54 };
+        const reconciliationAnswer = () =>
+          stepTwo.collect.mockResolvedValue({
+            status: 'completed',
+            answer: {
+              header: [{ code: 'invoiceDate', value: '2026-10-02' }],
+              lines: [],
+              reconciliation: {
+                actions: [
+                  {
+                    field: 'totalAmount',
+                    kind: 'correct',
+                    from: 1535.54,
+                    to: 235.54,
+                    operation: { operands: [1535.54, 1300], operator: 'subtract', result: 235.54 },
+                    evidence: ['Advance D24/26 1300.00'],
+                    explanation: 'Advance already invoiced',
+                  },
+                ],
+                reconciled: true,
+                humanReviewReason: null,
+                values: { totalAmount: 235.54 },
+              },
+            },
+            reader: { model: 'claude-fictitious-model', promptVersion: 'step-two-2' },
+          });
+        // The doubt opened while the batch was pending: the rebuilt context asks the reconciliation.
+        const rebuilt = (overrides: Record<string, unknown> = {}) =>
+          contextService.main.mockResolvedValue(
+            context({
+              isDoubtOpen: true,
+              isReconciliationRequested: true,
+              current: {
+                header: { fixed: { invoiceDate: '2026-10-01', ...totals }, custom: {} },
+                positions: [],
+              },
+              snapshot: {
+                header: { invoiceDate: '2026-10-01', ...totals },
+                positions: [],
+                extraFields: [],
+                doubtReasons: [],
+              },
+              ...overrides,
+            }),
+          );
+        const plan = () => writer.main.mock.calls[0]!;
 
-        await worker.process(batchJob() as never, 'token');
+        it('does not apply a reconciliation the batch did not ask, whatever the rebuilt context says', async () => {
+          rebuilt();
+          reconciliationAnswer();
 
-        expect(writer.main.mock.calls[0]![1].snapshot.stepTwo.isReconciled).toBe(false);
+          await worker.process(batchJob({ isReconciliationRequested: false }) as never, 'token');
+
+          expect(plan()[1].writes.header.fixed).toEqual({ invoiceDate: '2026-10-02' });
+          expect(plan()[1].snapshot.header.totalAmount).toBe(1535.54);
+          expect(plan()[3].reconciled).toBeNull();
+          expect(plan()[1].snapshot.stepTwo.isReconciled).toBe(false);
+        });
+
+        it('does not record as read a reconciled field the batch did not ask', async () => {
+          rebuilt({ reconciledFields: [headerField('totalAmount')] });
+
+          await worker.process(batchJob({ isReconciliationRequested: false }) as never, 'token');
+
+          expect(plan()[1].snapshot.stepTwo.readFields).toEqual(asked);
+        });
+
+        it('evaluates the reconciliation and records its fields as read when the batch asked it', async () => {
+          rebuilt({ reconciledFields: [headerField('totalAmount')] });
+          reconciliationAnswer();
+
+          await worker.process(batchJob({ isReconciliationRequested: true }) as never, 'token');
+
+          expect(plan()[1].snapshot.stepTwo.readFields).toEqual([
+            ...asked,
+            { scope: Scope.HEADER, origin: Origin.FIXED, code: 'totalAmount' },
+          ]);
+          expect(plan()[1].writes.header.fixed.totalAmount).toBe(235.54);
+          expect(plan()[3].reconciled.actions[0].outcome).toBe('APPLIED');
+          expect(plan()[1].snapshot.stepTwo.isReconciled).toBe(true);
+        });
       });
     });
   });
