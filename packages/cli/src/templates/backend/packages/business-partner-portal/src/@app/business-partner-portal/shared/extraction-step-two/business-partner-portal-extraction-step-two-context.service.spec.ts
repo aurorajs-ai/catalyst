@@ -291,7 +291,12 @@ describe('BusinessPartnerPortalExtractionStepTwoContextService', () => {
 
   describe('the reconciliation request', () => {
     const stepOneSnapshot = {
-      header: { subtotal: 221.21, taxAmount: 40.15, totalAmount: 235.54, confidence: { subtotal: 0.4 } },
+      header: {
+        subtotal: 221.21,
+        taxAmount: 40.15,
+        totalAmount: 235.54,
+        confidence: { subtotal: 0.4 },
+      },
       positions: [
         { position: { positionNumber: 1, description: 'Rental' }, taxes: [{ percentage: 21 }] },
         { position: { positionNumber: 2, description: 'Fuel' } },

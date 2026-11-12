@@ -121,7 +121,10 @@ describe('BusinessPartnerPortalExtractionStepTwoDecisionService', () => {
     ['a header that is not an object', { header: 'x', positions: [] }],
     ['positions that are not a list', { header: {}, positions: {} }],
     ['a position without its row', { header: {}, positions: [{}] }],
-    ['a step 2 record without its flag', { header: {}, positions: [], stepTwo: { readFields: [] } }],
+    [
+      'a step 2 record without its flag',
+      { header: {}, positions: [], stepTwo: { readFields: [] } },
+    ],
   ])('fails visibly on %s', async (_label, extractedData) => {
     findInvoiceService.main.mockResolvedValue({ id: 'inv-1', extractedData });
 

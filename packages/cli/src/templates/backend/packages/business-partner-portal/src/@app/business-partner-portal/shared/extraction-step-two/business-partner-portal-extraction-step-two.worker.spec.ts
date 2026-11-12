@@ -85,12 +85,20 @@ describe('BusinessPartnerPortalExtractionStepTwoWorker', () => {
     contextService.main.mockResolvedValue(context());
     stepTwo.submit.mockResolvedValue({
       status: 'completed',
-      answer: { header: [{ code: 'invoiceDate', value: '2026-10-02' }], lines: [], reconciliation: null },
+      answer: {
+        header: [{ code: 'invoiceDate', value: '2026-10-02' }],
+        lines: [],
+        reconciliation: null,
+      },
       reader: { model: 'claude-fictitious-model', promptVersion: 'step-two-2' },
     });
     stepTwo.collect.mockResolvedValue({
       status: 'completed',
-      answer: { header: [{ code: 'invoiceDate', value: '2026-10-02' }], lines: [], reconciliation: null },
+      answer: {
+        header: [{ code: 'invoiceDate', value: '2026-10-02' }],
+        lines: [],
+        reconciliation: null,
+      },
       reader: { model: 'claude-fictitious-model', promptVersion: 'step-two-2' },
     });
     writer.main.mockImplementation(async () => {
@@ -245,23 +253,29 @@ describe('BusinessPartnerPortalExtractionStepTwoWorker', () => {
       expect(writtenPlan()[1].writes.header.fixed).toEqual({ totalAmount: 235.54 });
     });
 
-    it.each([true, false])('ends in IN_REVIEW with DOUBTFUL_DOCUMENT when the model answers reconciled: %s', async (reconciled) => {
-      openDoubt();
-      answerWith(reconciliation({ reconciled }));
+    it.each([true, false])(
+      'ends in IN_REVIEW with DOUBTFUL_DOCUMENT when the model answers reconciled: %s',
+      async (reconciled) => {
+        openDoubt();
+        answerWith(reconciliation({ reconciled }));
 
-      await worker.process(job() as never, 'token');
+        await worker.process(job() as never, 'token');
 
-      expect(stateMover.moveTo.mock.calls.at(-1)![1]).toBe('IN_REVIEW');
-      expect(movedWith().issueChanges).toEqual({ add: ['DOUBTFUL_DOCUMENT'] });
-      expect(writtenPlan()[1].writes.header.fixed).toEqual({ totalAmount: 235.54 });
-    });
+        expect(stateMover.moveTo.mock.calls.at(-1)![1]).toBe('IN_REVIEW');
+        expect(movedWith().issueChanges).toEqual({ add: ['DOUBTFUL_DOCUMENT'] });
+        expect(writtenPlan()[1].writes.header.fixed).toEqual({ totalAmount: 235.54 });
+      },
+    );
 
     it('does not apply an action whose arithmetic fails, and still ends in review', async () => {
       openDoubt();
       answerWith(
         reconciliation({
           actions: [
-            action({ to: 236.54, operation: { operands: [1535.54, 1300], operator: 'subtract', result: 236.54 } }),
+            action({
+              to: 236.54,
+              operation: { operands: [1535.54, 1300], operator: 'subtract', result: 236.54 },
+            }),
           ],
         }),
       );
@@ -275,7 +289,10 @@ describe('BusinessPartnerPortalExtractionStepTwoWorker', () => {
 
     it('keeps a figure a person changed after step 1 (the stored value is compared with the snapshot)', async () => {
       openDoubt({
-        current: { header: { fixed: { ...totals, totalAmount: '1500.00' }, custom: {} }, positions: [] },
+        current: {
+          header: { fixed: { ...totals, totalAmount: '1500.00' }, custom: {} },
+          positions: [],
+        },
       });
       answerWith(reconciliation());
 
@@ -341,13 +358,9 @@ describe('BusinessPartnerPortalExtractionStepTwoWorker', () => {
 
       expect(stepTwo.submit).not.toHaveBeenCalled();
       expect(writer.main).not.toHaveBeenCalled();
-      expect(stateMover.moveTo).toHaveBeenCalledWith(
-        'inv-1',
-        'IN_REVIEW',
-        undefined,
-        undefined,
-        { issueChanges: { add: ['DOUBTFUL_DOCUMENT'] } },
-      );
+      expect(stateMover.moveTo).toHaveBeenCalledWith('inv-1', 'IN_REVIEW', undefined, undefined, {
+        issueChanges: { add: ['DOUBTFUL_DOCUMENT'] },
+      });
     });
 
     it('asks only the profile fields, not the reconciliation, once it was made, and keeps isReconciled true', async () => {
@@ -378,7 +391,11 @@ describe('BusinessPartnerPortalExtractionStepTwoWorker', () => {
           header: { fixed: { ...totals, invoiceDate: '2026-10-01' }, custom: {} },
           positions: [],
         },
-        snapshot: { header: { ...totals, invoiceDate: '2026-10-01' }, positions: [], extraFields: [] },
+        snapshot: {
+          header: { ...totals, invoiceDate: '2026-10-01' },
+          positions: [],
+          extraFields: [],
+        },
       });
       answerWith(reconciliation(), [{ code: 'invoiceDate', value: '2026-10-02' }]);
 
@@ -547,7 +564,13 @@ describe('BusinessPartnerPortalExtractionStepTwoWorker', () => {
       expect(stepTwo.submit).not.toHaveBeenCalled();
       expect(writer.main).not.toHaveBeenCalled();
       expect(sequence).toEqual(['move:EXTRACTED']);
-      expect(stateMover.moveTo).toHaveBeenCalledWith('inv-1', 'EXTRACTED', undefined, undefined, undefined);
+      expect(stateMover.moveTo).toHaveBeenCalledWith(
+        'inv-1',
+        'EXTRACTED',
+        undefined,
+        undefined,
+        undefined,
+      );
     });
   });
 

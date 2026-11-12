@@ -390,7 +390,9 @@ describe('BusinessPartnerPortalExtractionStepTwoWriterService', () => {
   it('does not swallow a failure of the column writes', async () => {
     updateHeaderService.main.mockRejectedValue(new Error('update failed'));
 
-    await expect(service.main('inv-1', reconciliation(), txMeta, run())).rejects.toThrow('update failed');
+    await expect(service.main('inv-1', reconciliation(), txMeta, run())).rejects.toThrow(
+      'update failed',
+    );
     expect(valueStore.saveByKey).not.toHaveBeenCalled();
   });
 });

@@ -3,13 +3,13 @@ import {
   BusinessPartnerPortalExtractionFieldScopeEnum,
 } from '@api/graphql.js';
 import type { BusinessPartnerPortalEffectiveExtractionField } from '../services/business-partner-portal-extraction-profile.merge.js';
-import { BUSINESS_PARTNER_PORTAL_EXTRACTION_STEP_TWO_RECONCILED_FIELDS } from './business-partner-portal-extraction-step-two-reconciled-fields.constant.js';
 import {
   BUSINESS_PARTNER_PORTAL_EXTRACTION_STEP_TWO_REASON_KIND,
   type BusinessPartnerPortalExtractionStepTwoDecision,
   type BusinessPartnerPortalExtractionStepTwoDecisionField,
   type BusinessPartnerPortalExtractionStepTwoReason,
 } from './business-partner-portal-extraction-step-two-decision.types.js';
+import { BUSINESS_PARTNER_PORTAL_EXTRACTION_STEP_TWO_RECONCILED_FIELDS } from './business-partner-portal-extraction-step-two-reconciled-fields.constant.js';
 import type { BusinessPartnerPortalExtractionStepTwoSnapshot } from './business-partner-portal-extraction-step-two-values.types.js';
 
 const RECONCILED_CODES: readonly string[] =

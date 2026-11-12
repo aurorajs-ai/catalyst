@@ -181,19 +181,19 @@ describe('BusinessPartnerPortalAnthropicInvoiceOcrService', () => {
       expect(sdk.stream).not.toHaveBeenCalled();
     });
 
-    it.each([['blank text', '  '], ['a number', 42]])(
-      'fails without a call when the model key is %s',
-      async (_label, value) => {
-        values[MODEL_KEY] = value;
+    it.each([
+      ['blank text', '  '],
+      ['a number', 42],
+    ])('fails without a call when the model key is %s', async (_label, value) => {
+      values[MODEL_KEY] = value;
 
-        const error = await rejection(service().analyze(input()));
+      const error = await rejection(service().analyze(input()));
 
-        expect((error as BusinessPartnerPortalInvoiceOcrUnrecoverableError).code).toBe(
-          'CONFIG_INVALID',
-        );
-        expect(sdk.stream).not.toHaveBeenCalled();
-      },
-    );
+      expect((error as BusinessPartnerPortalInvoiceOcrUnrecoverableError).code).toBe(
+        'CONFIG_INVALID',
+      );
+      expect(sdk.stream).not.toHaveBeenCalled();
+    });
 
     it('checks the stop reason before the content: a refusal is MODEL_REFUSED', async () => {
       sdk.finalMessage.mockResolvedValue(message({ stop_reason: 'refusal', content: [] }));

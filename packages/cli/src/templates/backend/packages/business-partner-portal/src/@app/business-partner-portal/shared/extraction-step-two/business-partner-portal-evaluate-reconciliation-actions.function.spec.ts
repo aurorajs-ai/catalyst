@@ -44,7 +44,15 @@ const outcomes = (actions: Action[], current?: Record<string, unknown>): string[
 describe('businessPartnerPortalEvaluateReconciliationActions', () => {
   describe('CONFIRMED', () => {
     it('confirms without writing anything', () => {
-      const result = evaluate([action({ kind: 'confirm', from: 'F-1', to: 'F-1', field: 'supplierInvoiceNumber', operation: null })]);
+      const result = evaluate([
+        action({
+          kind: 'confirm',
+          from: 'F-1',
+          to: 'F-1',
+          field: 'supplierInvoiceNumber',
+          operation: null,
+        }),
+      ]);
 
       expect(result.actions[0]!.outcome).toBe('CONFIRMED');
       expect(result.changes).toEqual({});
@@ -88,7 +96,9 @@ describe('businessPartnerPortalEvaluateReconciliationActions', () => {
 
     it('subtracts every operand after the first', () => {
       const result = evaluate([
-        action({ operation: { operands: [1535.54, 1000, 300], operator: 'subtract', result: 235.54 } }),
+        action({
+          operation: { operands: [1535.54, 1000, 300], operator: 'subtract', result: 235.54 },
+        }),
       ]);
 
       expect(result.actions[0]!.outcome).toBe('APPLIED');
@@ -97,7 +107,10 @@ describe('businessPartnerPortalEvaluateReconciliationActions', () => {
     it('accepts a result one cent off the arithmetic', () => {
       // 1535.54 - 1300 = 235.54: the declared 235.55 is one cent away.
       const result = evaluate([
-        action({ to: 235.55, operation: { operands: [1535.54, 1300], operator: 'subtract', result: 235.55 } }),
+        action({
+          to: 235.55,
+          operation: { operands: [1535.54, 1300], operator: 'subtract', result: 235.55 },
+        }),
       ]);
 
       expect(result.actions[0]!.outcome).toBe('APPLIED');
@@ -105,7 +118,10 @@ describe('businessPartnerPortalEvaluateReconciliationActions', () => {
 
     it('rejects a result two cents off the arithmetic', () => {
       const result = evaluate([
-        action({ to: 235.56, operation: { operands: [1535.54, 1300], operator: 'subtract', result: 235.56 } }),
+        action({
+          to: 235.56,
+          operation: { operands: [1535.54, 1300], operator: 'subtract', result: 235.56 },
+        }),
       ]);
 
       expect(result.actions[0]!.outcome).toBe('INVALID_ARITHMETIC');
@@ -114,7 +130,10 @@ describe('businessPartnerPortalEvaluateReconciliationActions', () => {
 
     it('rejects a result that is a whole unit off', () => {
       const result = evaluate([
-        action({ to: 236.54, operation: { operands: [1535.54, 1300], operator: 'subtract', result: 236.54 } }),
+        action({
+          to: 236.54,
+          operation: { operands: [1535.54, 1300], operator: 'subtract', result: 236.54 },
+        }),
       ]);
 
       expect(result.actions[0]!.outcome).toBe('INVALID_ARITHMETIC');
@@ -137,16 +156,22 @@ describe('businessPartnerPortalEvaluateReconciliationActions', () => {
   });
 
   describe('amount fields need an operation that explains them', () => {
-    it.each(['subtotal', 'taxAmount', 'totalAmount'])('rejects a %s action without operation', (field) => {
-      const result = evaluate([action({ field, operation: null })]);
+    it.each(['subtotal', 'taxAmount', 'totalAmount'])(
+      'rejects a %s action without operation',
+      (field) => {
+        const result = evaluate([action({ field, operation: null })]);
 
-      expect(result.actions[0]!.outcome).toBe('INVALID_ARITHMETIC');
-      expect(result.changes).toEqual({});
-    });
+        expect(result.actions[0]!.outcome).toBe('INVALID_ARITHMETIC');
+        expect(result.changes).toEqual({});
+      },
+    );
 
     it('rejects an amount whose `to` differs from the result of its operation by more than a cent', () => {
       const result = evaluate([
-        action({ to: 300, operation: { operands: [1535.54, 1300], operator: 'subtract', result: 235.54 } }),
+        action({
+          to: 300,
+          operation: { operands: [1535.54, 1300], operator: 'subtract', result: 235.54 },
+        }),
       ]);
 
       expect(result.actions[0]!.outcome).toBe('INVALID_ARITHMETIC');
@@ -199,7 +224,10 @@ describe('businessPartnerPortalEvaluateReconciliationActions', () => {
 
     it('does not write an amount that is not a number', () => {
       const result = evaluate([
-        action({ to: '235.54', operation: { operands: [1535.54, 1300], operator: 'subtract', result: 235.54 } }),
+        action({
+          to: '235.54',
+          operation: { operands: [1535.54, 1300], operator: 'subtract', result: 235.54 },
+        }),
       ]);
 
       expect(result.actions[0]!.outcome).toBe('UNREADABLE');
@@ -236,7 +264,12 @@ describe('businessPartnerPortalEvaluateReconciliationActions', () => {
 
     it('does not decide on `from`: the model may quote it wrongly', () => {
       const result = evaluate([
-        action({ field: 'supplierInvoiceNumber', from: 'SOMETHING ELSE', to: 'F-2', operation: null }),
+        action({
+          field: 'supplierInvoiceNumber',
+          from: 'SOMETHING ELSE',
+          to: 'F-2',
+          operation: null,
+        }),
       ]);
 
       expect(result.actions[0]!.outcome).toBe('APPLIED');
@@ -297,7 +330,10 @@ describe('businessPartnerPortalEvaluateReconciliationActions', () => {
   });
 
   it('returns each action as answered, plus its outcome, in the order answered', () => {
-    const answered = [action(), action({ kind: 'confirm', field: 'currencyCode', from: 'EUR', to: 'EUR', operation: null })];
+    const answered = [
+      action(),
+      action({ kind: 'confirm', field: 'currencyCode', from: 'EUR', to: 'EUR', operation: null }),
+    ];
 
     const result = evaluate(answered);
 
@@ -309,7 +345,10 @@ describe('businessPartnerPortalEvaluateReconciliationActions', () => {
 
   it('rounds an amount to cents when it writes it', () => {
     const result = evaluate([
-      action({ to: 235.544, operation: { operands: [1535.544, 1300], operator: 'subtract', result: 235.544 } }),
+      action({
+        to: 235.544,
+        operation: { operands: [1535.544, 1300], operator: 'subtract', result: 235.544 },
+      }),
     ]);
 
     expect(result.changes).toEqual({ totalAmount: 235.54 });

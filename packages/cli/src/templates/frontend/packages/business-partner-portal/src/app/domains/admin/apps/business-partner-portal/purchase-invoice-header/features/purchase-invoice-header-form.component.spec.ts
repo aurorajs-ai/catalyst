@@ -625,9 +625,13 @@ describe('PurchaseInvoiceHeaderFormComponent', () => {
 
       const panel = el(fixture, 'doubt-panel');
       expect(panel).not.toBeNull();
-      expect(fixture.nativeElement.querySelectorAll('[data-testid="doubt-reason"]')).toHaveLength(1);
+      expect(fixture.nativeElement.querySelectorAll('[data-testid="doubt-reason"]')).toHaveLength(
+        1,
+      );
       expect(panel?.textContent).toContain('25.82');
-      expect(fixture.nativeElement.querySelectorAll('[data-testid="reconciliation-action"]')).toHaveLength(1);
+      expect(
+        fixture.nativeElement.querySelectorAll('[data-testid="reconciliation-action"]'),
+      ).toHaveLength(1);
       expect(panel?.textContent).toContain('221.21 − 25.82 = 195.39');
     });
 
@@ -652,7 +656,9 @@ describe('PurchaseInvoiceHeaderFormComponent', () => {
       });
       await tick(fixture, 1000);
 
-      expect(fixture.nativeElement.querySelectorAll('[data-testid="doubt-reason"]')).toHaveLength(1);
+      expect(fixture.nativeElement.querySelectorAll('[data-testid="doubt-reason"]')).toHaveLength(
+        1,
+      );
       expect(el(fixture, 'reconciliation-action')).toBeNull();
     });
 

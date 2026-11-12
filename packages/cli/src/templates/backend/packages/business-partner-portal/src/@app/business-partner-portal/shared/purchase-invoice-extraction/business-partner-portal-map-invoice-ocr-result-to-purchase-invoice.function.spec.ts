@@ -517,9 +517,7 @@ describe('businessPartnerPortalMapInvoiceOcrResultToPurchaseInvoice', () => {
               taxRate,
             },
           ],
-          taxes: [
-            { rate: 10, taxableAmount: 237.27, taxAmount: 23.73 },
-          ],
+          taxes: [{ rate: 10, taxableAmount: 237.27, taxAmount: 23.73 }],
         }),
         { legalEntityId: 'le-1', totalAmountTolerance: tolerance },
       );
@@ -724,9 +722,7 @@ describe('businessPartnerPortalMapInvoiceOcrResultToPurchaseInvoice', () => {
         ocrResult({
           header: { ...ocrResult().header, subtotal: 237.27, totalTax: 23.73, total: 261 },
           lines,
-          taxes: [
-            { rate: null, taxableAmount: null, taxAmount: 23.73 },
-          ],
+          taxes: [{ rate: null, taxableAmount: null, taxAmount: 23.73 }],
         }),
         { legalEntityId: 'le-1', totalAmountTolerance: 0.01, taxRateDeduction },
       );
@@ -797,9 +793,7 @@ describe('businessPartnerPortalMapInvoiceOcrResultToPurchaseInvoice', () => {
               taxRate: null,
             },
           ],
-          taxes: [
-            { rate: null, taxableAmount: null, taxAmount: 23.73 },
-          ],
+          taxes: [{ rate: null, taxableAmount: null, taxAmount: 23.73 }],
         }),
         { legalEntityId: 'le-1', totalAmountTolerance: 5, taxRateDeduction: deduction },
       );
@@ -837,9 +831,7 @@ describe('businessPartnerPortalMapInvoiceOcrResultToPurchaseInvoice', () => {
     it('does not touch the OCR result it maps', () => {
       const result = ocrResult({
         lines: inclusiveLines,
-        taxes: [
-          { rate: null, taxableAmount: null, taxAmount: 23.73 },
-        ],
+        taxes: [{ rate: null, taxableAmount: null, taxAmount: 23.73 }],
       });
       const before = structuredClone(result);
 
@@ -886,7 +878,13 @@ describe('businessPartnerPortalMapInvoiceOcrResultToPurchaseInvoice', () => {
           lines: [
             { description: 'Rental', quantity: 1, unitPrice: 191.21, amount: 191.21, taxRate: 21 },
             { description: 'Fuel', quantity: 1, unitPrice: 30, amount: 30, taxRate: 0 },
-            { description: 'Agency commission', quantity: null, unitPrice: null, amount: -21.34, taxRate: 21 },
+            {
+              description: 'Agency commission',
+              quantity: null,
+              unitPrice: null,
+              amount: -21.34,
+              taxRate: 21,
+            },
           ],
           taxes: [
             { rate: 21, taxableAmount: 169.87, taxAmount: 35.67 },
@@ -896,7 +894,11 @@ describe('businessPartnerPortalMapInvoiceOcrResultToPurchaseInvoice', () => {
         { legalEntityId: 'le-1', totalAmountTolerance: 0.01 },
       );
 
-      expect(mapped.header).toMatchObject({ subtotal: 199.87, taxAmount: 35.67, totalAmount: 235.54 });
+      expect(mapped.header).toMatchObject({
+        subtotal: 199.87,
+        taxAmount: 35.67,
+        totalAmount: 235.54,
+      });
       expect(mapped.positions.map(({ position }) => position.positionTotal)).toEqual([
         191.21, 30, -21.34,
       ]);

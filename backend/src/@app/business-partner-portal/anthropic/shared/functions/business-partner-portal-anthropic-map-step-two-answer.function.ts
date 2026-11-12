@@ -54,9 +54,7 @@ function toReconciliation(
     typeof value.reconciled !== 'boolean' ||
     !isRecord(value.values)
   ) {
-    throw new Error(
-      `${MISMATCH}: the reconciliation needs actions, a reconciled flag and values.`,
-    );
+    throw new Error(`${MISMATCH}: the reconciliation needs actions, a reconciled flag and values.`);
   }
 
   return {
@@ -135,9 +133,7 @@ function readTextOrNull(value: unknown, name: string): string | null {
   throw new Error(`${MISMATCH}: "${name}" must be text or null.`);
 }
 
-function isActionKind(
-  value: string,
-): value is BusinessPartnerPortalExtractionStepTwoActionKind {
+function isActionKind(value: string): value is BusinessPartnerPortalExtractionStepTwoActionKind {
   return ACTION_KINDS.includes(value);
 }
 

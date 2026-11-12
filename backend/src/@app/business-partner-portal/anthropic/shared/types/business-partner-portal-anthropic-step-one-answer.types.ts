@@ -15,7 +15,10 @@ const SUPPLIER_ADDRESS = {
         city: TEXT_OR_NULL,
         postalCode: TEXT_OR_NULL,
         province: TEXT_OR_NULL,
-        country: { ...TEXT_OR_NULL, description: 'The country as printed, not converted to a code' },
+        country: {
+          ...TEXT_OR_NULL,
+          description: 'The country as printed, not converted to a code',
+        },
       },
     },
     { type: 'null' },

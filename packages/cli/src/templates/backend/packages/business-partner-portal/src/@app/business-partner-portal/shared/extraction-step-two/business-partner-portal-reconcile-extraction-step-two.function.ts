@@ -369,10 +369,7 @@ function applyToSnapshot(
     if (entry) {
       entry.value = text;
     } else {
-      snapshot.extraFields = [
-        ...(snapshot.extraFields ?? []),
-        { name: field.code, value: text },
-      ];
+      snapshot.extraFields = [...(snapshot.extraFields ?? []), { name: field.code, value: text }];
     }
     return;
   }

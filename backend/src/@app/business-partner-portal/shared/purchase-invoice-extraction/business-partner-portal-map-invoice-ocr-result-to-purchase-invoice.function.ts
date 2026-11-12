@@ -9,8 +9,8 @@ import type {
   BusinessPartnerPortalInvoiceOcrResult,
 } from '../invoice-ocr/business-partner-portal-invoice-ocr.types.js';
 import { businessPartnerPortalRoundAmount } from '../purchase-invoice-tax-validation/business-partner-portal-round-amount.function.js';
-import type { BusinessPartnerPortalExtractionDoubtReason } from './business-partner-portal-extraction-doubt.types.js';
 import type { BusinessPartnerPortalDeducedBreakdownTaxRate } from './business-partner-portal-deduce-breakdown-tax-rate.function.js';
+import type { BusinessPartnerPortalExtractionDoubtReason } from './business-partner-portal-extraction-doubt.types.js';
 import { businessPartnerPortalReconcileInvoiceLineAmounts } from './business-partner-portal-reconcile-invoice-line-amounts.function.js';
 
 // Column length of purchase-invoice-position.description.
@@ -246,7 +246,10 @@ export function businessPartnerPortalMapInvoiceOcrResultToPurchaseInvoice(
             : [],
     };
 
-    snapshotPositions.push({ position: row.position, taxes: row.taxes.map((positionTax) => ({ ...positionTax })) });
+    snapshotPositions.push({
+      position: row.position,
+      taxes: row.taxes.map((positionTax) => ({ ...positionTax })),
+    });
 
     return row;
   });

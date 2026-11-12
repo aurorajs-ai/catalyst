@@ -385,7 +385,10 @@ describe('businessPartnerPortalAnthropicBuildStepTwoRequest', () => {
         'humanReviewReason',
         'values',
       ]);
-      expect(action.properties.evidence).toMatchObject({ type: 'array', items: { type: 'string' } });
+      expect(action.properties.evidence).toMatchObject({
+        type: 'array',
+        items: { type: 'string' },
+      });
       expect(action.properties.kind.enum).toEqual(['confirm', 'correct', 'discard', 'reclassify']);
       expect(JSON.stringify(action.properties.operation)).toContain('"operator"');
       expect(action.properties.operation.anyOf[0].properties.operator.enum).toEqual([

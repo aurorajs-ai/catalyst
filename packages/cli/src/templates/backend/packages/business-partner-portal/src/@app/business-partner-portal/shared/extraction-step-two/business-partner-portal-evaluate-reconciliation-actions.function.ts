@@ -1,13 +1,13 @@
 import {
-  BUSINESS_PARTNER_PORTAL_EXTRACTION_STEP_TWO_RECONCILED_AMOUNT_FIELDS,
-  BUSINESS_PARTNER_PORTAL_EXTRACTION_STEP_TWO_RECONCILED_FIELDS,
-} from './business-partner-portal-extraction-step-two-reconciled-fields.constant.js';
-import {
   BUSINESS_PARTNER_PORTAL_EXTRACTION_STEP_TWO_FIXED_TEXT_CONSTRAINTS,
   BUSINESS_PARTNER_PORTAL_EXTRACTION_STEP_TWO_FIXED_VALUE_TYPES,
   businessPartnerPortalConvertExtractionAnswer,
   businessPartnerPortalToComparableExtractionValue,
 } from './business-partner-portal-extraction-step-two-field-values.function.js';
+import {
+  BUSINESS_PARTNER_PORTAL_EXTRACTION_STEP_TWO_RECONCILED_AMOUNT_FIELDS,
+  BUSINESS_PARTNER_PORTAL_EXTRACTION_STEP_TWO_RECONCILED_FIELDS,
+} from './business-partner-portal-extraction-step-two-reconciled-fields.constant.js';
 import {
   BUSINESS_PARTNER_PORTAL_EXTRACTION_STEP_TWO_ACTION_OUTCOME as OUTCOME,
   type BusinessPartnerPortalExtractionStepTwoActionEvaluation,
@@ -25,7 +25,8 @@ const RECONCILED_FIELDS: readonly string[] =
 const AMOUNT_FIELDS: readonly string[] =
   BUSINESS_PARTNER_PORTAL_EXTRACTION_STEP_TWO_RECONCILED_AMOUNT_FIELDS;
 const HEADER_TYPES = BUSINESS_PARTNER_PORTAL_EXTRACTION_STEP_TWO_FIXED_VALUE_TYPES.HEADER;
-const HEADER_TEXT_CONSTRAINTS = BUSINESS_PARTNER_PORTAL_EXTRACTION_STEP_TWO_FIXED_TEXT_CONSTRAINTS.HEADER;
+const HEADER_TEXT_CONSTRAINTS =
+  BUSINESS_PARTNER_PORTAL_EXTRACTION_STEP_TWO_FIXED_TEXT_CONSTRAINTS.HEADER;
 
 // One cent of rounding, the tolerance of the doubt check too. Compared in integer cents.
 const TOLERANCE_CENTS = 1;

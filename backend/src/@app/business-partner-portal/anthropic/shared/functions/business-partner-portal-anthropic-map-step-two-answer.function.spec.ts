@@ -158,14 +158,60 @@ describe('businessPartnerPortalAnthropicMapStepTwoAnswer', () => {
     });
 
     it.each([
-      ['actions that are not a list', { actions: {}, reconciled: true, humanReviewReason: null, values }],
+      [
+        'actions that are not a list',
+        { actions: {}, reconciled: true, humanReviewReason: null, values },
+      ],
       ['a missing reconciled flag', { actions: [], humanReviewReason: null, values }],
-      ['values that are not an object', { actions: [], reconciled: true, humanReviewReason: null, values: [] }],
-      ['an action without field', { actions: [{ ...action, field: undefined }], reconciled: true, humanReviewReason: null, values }],
-      ['an action kind that does not exist', { actions: [{ ...action, kind: 'invent' }], reconciled: true, humanReviewReason: null, values }],
-      ['evidence that is not a list of texts', { actions: [{ ...action, evidence: 'Total' }], reconciled: true, humanReviewReason: null, values }],
-      ['an operator that does not exist', { actions: [{ ...action, operation: { operands: [1], operator: 'multiply', result: 1 } }], reconciled: true, humanReviewReason: null, values }],
-      ['operands that are not numbers', { actions: [{ ...action, operation: { operands: ['1'], operator: 'add', result: 1 } }], reconciled: true, humanReviewReason: null, values }],
+      [
+        'values that are not an object',
+        { actions: [], reconciled: true, humanReviewReason: null, values: [] },
+      ],
+      [
+        'an action without field',
+        {
+          actions: [{ ...action, field: undefined }],
+          reconciled: true,
+          humanReviewReason: null,
+          values,
+        },
+      ],
+      [
+        'an action kind that does not exist',
+        {
+          actions: [{ ...action, kind: 'invent' }],
+          reconciled: true,
+          humanReviewReason: null,
+          values,
+        },
+      ],
+      [
+        'evidence that is not a list of texts',
+        {
+          actions: [{ ...action, evidence: 'Total' }],
+          reconciled: true,
+          humanReviewReason: null,
+          values,
+        },
+      ],
+      [
+        'an operator that does not exist',
+        {
+          actions: [{ ...action, operation: { operands: [1], operator: 'multiply', result: 1 } }],
+          reconciled: true,
+          humanReviewReason: null,
+          values,
+        },
+      ],
+      [
+        'operands that are not numbers',
+        {
+          actions: [{ ...action, operation: { operands: ['1'], operator: 'add', result: 1 } }],
+          reconciled: true,
+          humanReviewReason: null,
+          values,
+        },
+      ],
     ])('rejects %s', (_label, reconciliation) => {
       expect(() =>
         businessPartnerPortalAnthropicMapStepTwoAnswer(answered(reconciliation)),

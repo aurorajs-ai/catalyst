@@ -4,6 +4,7 @@ import {
   BusinessPartnerPortalPurchaseInvoiceTraceEventTypeEnum as TraceEventType,
   BusinessPartnerPortalPurchaseInvoiceReviewWarningCodeEnum as WarningCode,
 } from '@api/graphql.js';
+import type { BusinessPartnerPortalExtractionDoubtReason } from '@app/business-partner-portal/shared/purchase-invoice-extraction/business-partner-portal-extraction-doubt.types.js';
 import {
   businessPartnerPortalTinKeys,
   businessPartnerPortalTinsMatch,
@@ -12,7 +13,6 @@ import {
   businessPartnerPortalPurchaseInvoiceTaxContribution,
   businessPartnerPortalValidatePurchaseInvoiceTaxes,
 } from '@app/business-partner-portal/shared/purchase-invoice-tax-validation/business-partner-portal-purchase-invoice-tax-rules.function.js';
-import type { BusinessPartnerPortalExtractionDoubtReason } from '@app/business-partner-portal/shared/purchase-invoice-extraction/business-partner-portal-extraction-doubt.types.js';
 import { businessPartnerPortalRoundAmount as round } from '@app/business-partner-portal/shared/purchase-invoice-tax-validation/business-partner-portal-round-amount.function.js';
 import type { BusinessPartnerPortalPurchaseTax } from '@bridges/business-partner-portal/purchase-tax/index.js';
 

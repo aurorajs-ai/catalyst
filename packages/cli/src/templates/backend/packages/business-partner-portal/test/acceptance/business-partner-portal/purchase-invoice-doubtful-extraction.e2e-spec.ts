@@ -26,14 +26,14 @@
  */
 import { BusinessPartnerPortalAcceptReviewPurchaseInvoiceHeaderHandler } from '@app/business-partner-portal/purchase-invoice-header/application/accept-review/business-partner-portal-accept-review-purchase-invoice-header.handler.js';
 import { BusinessPartnerPortalReprocessPurchaseInvoiceHeaderHandler } from '@app/business-partner-portal/purchase-invoice-header/application/reprocess/business-partner-portal-reprocess-purchase-invoice-header.handler.js';
+import { BusinessPartnerPortalExtractionStepTwoWorker } from '@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-extraction-step-two.worker.js';
 import {
   BusinessPartnerPortalExtractionStepTwoService,
   BusinessPartnerPortalInvoiceOcrService,
 } from '@app/business-partner-portal/shared/index.js';
-import { BusinessPartnerPortalExtractionStepTwoWorker } from '@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-extraction-step-two.worker.js';
 import { BusinessPartnerPortalSupplierDocumentExtractionWorker } from '@app/business-partner-portal/supplier-document/shared/services/business-partner-portal-supplier-document-extraction.worker.js';
-import { STORAGE_ACCOUNT_FILE_MANAGER } from '@bridges/storage-account/file-manager/index.js';
 import { DRIZZLE_CONNECTION } from '@aurorajs.dev/core-back';
+import { STORAGE_ACCOUNT_FILE_MANAGER } from '@bridges/storage-account/file-manager/index.js';
 import { INestApplication } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import { sql } from 'drizzle-orm';
@@ -71,9 +71,7 @@ const DOUBTFUL_READING = {
     totalTax: 40.15,
     total: 235.54,
   },
-  lines: [
-    { description: 'Rental', quantity: 1, unitPrice: 221.21, amount: 221.21, taxRate: 21 },
-  ],
+  lines: [{ description: 'Rental', quantity: 1, unitPrice: 221.21, amount: 221.21, taxRate: 21 }],
   taxes: [{ rate: 21, taxableAmount: 221.21, taxAmount: 40.15 }],
   extraFields: [],
   reader: { model: 'e2e-stub-model', promptVersion: 'e2e' },
@@ -173,7 +171,9 @@ describe('business-partner-portal — doubtful extraction, reconciliation and ac
       const snapshot = await snapshotOf(invoiceId);
       if (snapshot.state === wanted) return snapshot;
       if (Date.now() - startedAt > 20_000) {
-        throw new Error(`Invoice ${invoiceId} stayed in ${String(snapshot.state)}, wanted ${wanted}`);
+        throw new Error(
+          `Invoice ${invoiceId} stayed in ${String(snapshot.state)}, wanted ${wanted}`,
+        );
       }
       if (snapshot.state === 'EXTENDING' && !kicked && Date.now() - startedAt > 2_000) {
         kicked = true;

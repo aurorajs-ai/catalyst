@@ -46,9 +46,7 @@ describe('businessPartnerPortalCheckExtractionDoubt', () => {
   it('reports MODEL_REQUESTED_REVIEW without a reason when the model gave none', () => {
     const reasons = businessPartnerPortalCheckExtractionDoubt(reading({}, { needsReview: true }));
 
-    expect(reasons).toEqual([
-      { code: 'MODEL_REQUESTED_REVIEW', detail: { reviewReason: null } },
-    ]);
+    expect(reasons).toEqual([{ code: 'MODEL_REQUESTED_REVIEW', detail: { reviewReason: null } }]);
   });
 
   it.each([null, '', '   '])('reports MISSING_INVOICE_NUMBER for %j', (invoiceNumber) => {

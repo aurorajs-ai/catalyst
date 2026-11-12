@@ -162,7 +162,10 @@ describe('BusinessPartnerPortalPurchaseInvoiceExtractionRoutingService', () => {
     const doubtOpen = () =>
       stepTwoDecisionService.main.mockImplementation(async () => {
         sequence.push('decide');
-        return { decision: { isNeeded: true, isDoubtOpen: true, requestedFields: [] }, snapshot: null };
+        return {
+          decision: { isNeeded: true, isDoubtOpen: true, requestedFields: [] },
+          snapshot: null,
+        };
       });
     const route = () =>
       service.main({ invoiceId: INVOICE_ID, fromStateCode: 'RECEIVED', origin: 'IDENTIFICATION' });

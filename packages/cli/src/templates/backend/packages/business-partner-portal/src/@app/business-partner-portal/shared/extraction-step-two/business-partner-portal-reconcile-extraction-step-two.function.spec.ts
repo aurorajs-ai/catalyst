@@ -400,8 +400,7 @@ describe('businessPartnerPortalReconcileExtractionStepTwo', () => {
     const withCurrent = (stored: unknown, extracted: string | null) => ({
       requestedFields: [cabin],
       snapshot: snapshot({
-        extraFields:
-          extracted === null ? [] : [{ name: 'cabinClass', value: extracted }],
+        extraFields: extracted === null ? [] : [{ name: 'cabinClass', value: extracted }],
       }),
       current: current({ header: { fixed: {}, custom: { cabinClass: stored } } }),
     });
@@ -429,9 +428,7 @@ describe('businessPartnerPortalReconcileExtractionStepTwo', () => {
 
       expect(result.writes.header.custom).toEqual({ cabinClass: 'opt-eco' });
       expect(result.entries[0]).toMatchObject({ outcome: 'REPLACED', isDiscrepant: false });
-      expect(result.snapshot?.extraFields).toEqual([
-        { name: 'cabinClass', value: 'ECONOMY' },
-      ]);
+      expect(result.snapshot?.extraFields).toEqual([{ name: 'cabinClass', value: 'ECONOMY' }]);
     });
 
     it('compares in code space: the stored option id equals the answered code, so it is EQUAL', () => {
@@ -515,8 +512,7 @@ describe('businessPartnerPortalReconcileExtractionStepTwo', () => {
     const withCurrent = (stored: unknown, extracted: string | null) => ({
       requestedFields: [services],
       snapshot: snapshot({
-        extraFields:
-          extracted === null ? [] : [{ name: 'services', value: extracted }],
+        extraFields: extracted === null ? [] : [{ name: 'services', value: extracted }],
       }),
       current: current({ header: { fixed: {}, custom: { services: stored } } }),
     });
@@ -577,9 +573,7 @@ describe('businessPartnerPortalReconcileExtractionStepTwo', () => {
 
       expect(result.writes.header.custom).toEqual({ services: ['opt-bag', 'opt-meal'] });
       expect(result.entries[0]).toMatchObject({ outcome: 'REPLACED', isDiscrepant: true });
-      expect(result.snapshot?.extraFields).toEqual([
-        { name: 'services', value: 'BAGGAGE,MEAL' },
-      ]);
+      expect(result.snapshot?.extraFields).toEqual([{ name: 'services', value: 'BAGGAGE,MEAL' }]);
     });
 
     it('keeps a reviewer set', () => {
@@ -827,9 +821,7 @@ describe('businessPartnerPortalReconcileExtractionStepTwo', () => {
         answer: headerAnswer('agencyCode', 'BCN02'),
       });
 
-      expect(result.snapshot?.extraFields).toEqual([
-        { name: 'agencyCode', value: 'BCN02' },
-      ]);
+      expect(result.snapshot?.extraFields).toEqual([{ name: 'agencyCode', value: 'BCN02' }]);
     });
 
     it('adds an entry for a header custom field step 1 did not read', () => {
@@ -840,9 +832,7 @@ describe('businessPartnerPortalReconcileExtractionStepTwo', () => {
         answer: headerAnswer('agencyCode', 'BCN02'),
       });
 
-      expect(result.snapshot?.extraFields).toEqual([
-        { name: 'agencyCode', value: 'BCN02' },
-      ]);
+      expect(result.snapshot?.extraFields).toEqual([{ name: 'agencyCode', value: 'BCN02' }]);
     });
 
     it('creates extraFields on a snapshot written before it existed, only when it adds an entry', () => {
@@ -855,9 +845,7 @@ describe('businessPartnerPortalReconcileExtractionStepTwo', () => {
       });
       const untouched = reconcile({ snapshot: legacy, answer: answer() });
 
-      expect(added.snapshot?.extraFields).toEqual([
-        { name: 'agencyCode', value: 'BCN02' },
-      ]);
+      expect(added.snapshot?.extraFields).toEqual([{ name: 'agencyCode', value: 'BCN02' }]);
       expect(untouched.snapshot).not.toHaveProperty('extraFields');
     });
 

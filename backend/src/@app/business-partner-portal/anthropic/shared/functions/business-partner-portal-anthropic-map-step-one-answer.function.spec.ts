@@ -41,7 +41,11 @@ describe('businessPartnerPortalAnthropicMapStepOneAnswer', () => {
   it('maps the classification, header, lines and tax breakdown, keeping the values as read', () => {
     const result = map(answer());
 
-    expect(result.classification).toEqual({ isInvoice: true, needsReview: false, reviewReason: null });
+    expect(result.classification).toEqual({
+      isInvoice: true,
+      needsReview: false,
+      reviewReason: null,
+    });
     expect(result.header.supplierTaxId).toBe('ESB12345678');
     expect(result.header.supplierAddress?.city).toBe('Madrid');
     expect(result.header.subtotal).toBe(100);
@@ -107,7 +111,11 @@ describe('businessPartnerPortalAnthropicMapStepOneAnswer', () => {
   it('carries the review request and its reason', () => {
     const result = map(
       answer({
-        classification: { isInvoice: true, needsReview: true, reviewReason: 'Totals do not add up' },
+        classification: {
+          isInvoice: true,
+          needsReview: true,
+          reviewReason: 'Totals do not add up',
+        },
       }),
     );
 
@@ -121,7 +129,10 @@ describe('businessPartnerPortalAnthropicMapStepOneAnswer', () => {
   it.each([
     ['text that is not JSON', 'not json'],
     ['an answer without lines', JSON.stringify({ ...answer(), lines: undefined })],
-    ['a classification without isInvoice', JSON.stringify(answer({ classification: { needsReview: false } }))],
+    [
+      'a classification without isInvoice',
+      JSON.stringify(answer({ classification: { needsReview: false } })),
+    ],
     ['a text amount', JSON.stringify(answer({ lines: [{ amount: '10', description: 'x' }] }))],
   ])('rejects %s with a code retrying cannot fix', (_label, text) => {
     let thrown: unknown;

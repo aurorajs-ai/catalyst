@@ -131,8 +131,8 @@ const FIELD_LABEL_KEY = 'business-partner-portal.purchase-invoice-header.';
                       </span>
                       <span
                         data-testid="action-outcome"
-                        hlmBadge
                         [variant]="action.outcome === 'APPLIED' ? 'default' : 'secondary'"
+                        hlmBadge
                       >
                         {{
                           t(

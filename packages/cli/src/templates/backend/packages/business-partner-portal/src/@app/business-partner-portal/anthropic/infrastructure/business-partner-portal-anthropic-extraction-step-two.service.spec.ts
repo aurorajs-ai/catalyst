@@ -225,7 +225,11 @@ describe('BusinessPartnerPortalAnthropicExtractionStepTwoService', () => {
 
       const result = await service().submit({
         ...request(),
-        reconciliation: { stepOneReading: { header: {}, positions: [], taxBreakdowns: [] }, doubtReasons: [], fieldContexts: [] },
+        reconciliation: {
+          stepOneReading: { header: {}, positions: [], taxBreakdowns: [] },
+          doubtReasons: [],
+          fieldContexts: [],
+        },
       });
 
       expect(result).toMatchObject({ status: 'completed', answer: { reconciliation } });
@@ -352,7 +356,9 @@ describe('BusinessPartnerPortalAnthropicExtractionStepTwoService', () => {
     });
 
     it('raises a plain, retriable error when the answer is not valid JSON', async () => {
-      sdk.finalMessage.mockResolvedValue(message({ content: [{ type: 'text', text: 'not json' }] }));
+      sdk.finalMessage.mockResolvedValue(
+        message({ content: [{ type: 'text', text: 'not json' }] }),
+      );
 
       const error = await rejection(service().submit(request()));
 

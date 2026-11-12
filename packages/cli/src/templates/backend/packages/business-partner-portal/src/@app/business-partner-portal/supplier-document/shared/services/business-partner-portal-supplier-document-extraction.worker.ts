@@ -35,9 +35,7 @@ import type { BusinessPartnerPortalSupplierDocumentExtractionJobPayload } from '
 const ERROR_CODE_OCR_FAILED = 'OCR_FAILED';
 
 type ExtractionErrorCode =
-  | BusinessPartnerPortalInvoiceOcrErrorCode
-  | 'DOCUMENT_NOT_FOUND'
-  | 'FILE_MISSING';
+  BusinessPartnerPortalInvoiceOcrErrorCode | 'DOCUMENT_NOT_FOUND' | 'FILE_MISSING';
 
 /**
  * A failure that retrying cannot fix (missing configuration, a refused or cut model answer, a
@@ -155,7 +153,10 @@ export class BusinessPartnerPortalSupplierDocumentExtractionWorker extends Worke
     }
 
     const doubtReasons = businessPartnerPortalCheckExtractionDoubt(result);
-    const { classification, status } = this.classify(result.classification.isInvoice, doubtReasons.length);
+    const { classification, status } = this.classify(
+      result.classification.isInvoice,
+      doubtReasons.length,
+    );
 
     // The OCR can take long: an operator may have rejected or validated the document meanwhile.
     const current = await this.findByIdService.main(documentId);

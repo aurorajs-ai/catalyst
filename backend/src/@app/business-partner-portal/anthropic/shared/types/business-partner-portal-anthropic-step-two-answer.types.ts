@@ -84,7 +84,9 @@ const RECONCILIATION_SCHEMA = {
       type: 'object',
       additionalProperties: false,
       required: RECONCILED_VALUES,
-      properties: Object.fromEntries(RECONCILED_VALUES.map((field) => [field, TEXT_OR_NUMBER_OR_NULL])),
+      properties: Object.fromEntries(
+        RECONCILED_VALUES.map((field) => [field, TEXT_OR_NUMBER_OR_NULL]),
+      ),
       description: 'The reconciled value of each field',
     },
   },
@@ -128,7 +130,8 @@ function buildAnswerSchema(isReconciliationRequested: boolean): Record<string, u
 }
 
 /** The answer of a request without reconciliation. */
-export const BUSINESS_PARTNER_PORTAL_ANTHROPIC_STEP_TWO_ANSWER_JSON_SCHEMA = buildAnswerSchema(false);
+export const BUSINESS_PARTNER_PORTAL_ANTHROPIC_STEP_TWO_ANSWER_JSON_SCHEMA =
+  buildAnswerSchema(false);
 
 /** The answer schema of a request: with the reconciliation block only when it is requested. */
 export function businessPartnerPortalAnthropicStepTwoAnswerJsonSchema(

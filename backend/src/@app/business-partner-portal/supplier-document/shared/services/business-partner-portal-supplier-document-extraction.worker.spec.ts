@@ -159,25 +159,32 @@ describe('BusinessPartnerPortalSupplierDocumentExtractionWorker', () => {
     });
 
     it.each([
-      ['not an invoice, even with totals that do not add up', { isInvoice: false, header: { total: 5 } }, 'NOT_INVOICE', 'DISCARDED'],
+      [
+        'not an invoice, even with totals that do not add up',
+        { isInvoice: false, header: { total: 5 } },
+        'NOT_INVOICE',
+        'DISCARDED',
+      ],
       ['a clean invoice', {}, 'INVOICE', 'PROCESSED'],
-      ['the model asked for review', { needsReview: true, reviewReason: 'Advance' }, 'DOUBTFUL', 'PROCESSED'],
+      [
+        'the model asked for review',
+        { needsReview: true, reviewReason: 'Advance' },
+        'DOUBTFUL',
+        'PROCESSED',
+      ],
       ['no invoice number', { header: { invoiceNumber: null } }, 'DOUBTFUL', 'PROCESSED'],
       ['no invoice date', { header: { invoiceDate: null } }, 'DOUBTFUL', 'PROCESSED'],
       ['no total', { header: { total: null } }, 'DOUBTFUL', 'PROCESSED'],
       ['totals two cents apart', { header: { total: 121.02 } }, 'DOUBTFUL', 'PROCESSED'],
       ['totals one cent apart', { header: { total: 121.01 } }, 'INVOICE', 'PROCESSED'],
-    ])(
-      '%s -> classification %s, status %s',
-      async (_label, overrides, classification, status) => {
-        ocr.analyze.mockResolvedValue(ocrResult(overrides));
+    ])('%s -> classification %s, status %s', async (_label, overrides, classification, status) => {
+      ocr.analyze.mockResolvedValue(ocrResult(overrides));
 
-        await worker.extract(DOCUMENT_ID);
+      await worker.extract(DOCUMENT_ID);
 
-        expect(documentOutcome()).toMatchObject({ classification, status });
-        expect(invoiceCreator.main).toHaveBeenCalledTimes(classification === 'NOT_INVOICE' ? 0 : 1);
-      },
-    );
+      expect(documentOutcome()).toMatchObject({ classification, status });
+      expect(invoiceCreator.main).toHaveBeenCalledTimes(classification === 'NOT_INVOICE' ? 0 : 1);
+    });
 
     it('hands the reasons of the doubt to the invoice creator, none for a clean invoice', async () => {
       ocr.analyze.mockResolvedValue(ocrResult({ header: { invoiceNumber: null, total: null } }));

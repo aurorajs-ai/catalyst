@@ -57,14 +57,17 @@ describe('businessPartnerPortalAnthropicBuildStepOneRequest', () => {
     });
   });
 
-  it.each(['image/png', 'image/jpeg', 'image/webp', 'image/gif'])('sends %s as a base64 image block', (type) => {
-    const [block] = firstUserBlocks(build(type));
+  it.each(['image/png', 'image/jpeg', 'image/webp', 'image/gif'])(
+    'sends %s as a base64 image block',
+    (type) => {
+      const [block] = firstUserBlocks(build(type));
 
-    expect(block).toEqual({
-      type: 'image',
-      source: { type: 'base64', media_type: type, data: CONTENT.toString('base64') },
-    });
-  });
+      expect(block).toEqual({
+        type: 'image',
+        source: { type: 'base64', media_type: type, data: CONTENT.toString('base64') },
+      });
+    },
+  );
 
   it('rejects a media type the provider cannot read with a code retrying cannot fix', () => {
     expect(() => build('text/plain')).toThrow(BusinessPartnerPortalInvoiceOcrUnrecoverableError);

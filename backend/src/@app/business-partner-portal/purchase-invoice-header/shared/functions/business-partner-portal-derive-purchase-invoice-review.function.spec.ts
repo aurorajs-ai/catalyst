@@ -754,7 +754,12 @@ describe('businessPartnerPortalDerivePurchaseInvoiceReview', () => {
           doubtReasons: [
             {
               code: 'TOTALS_DO_NOT_RECONCILE',
-              detail: { subtotal: 221.21, taxAmount: 40.15, totalAmount: 235.54, difference: 25.82 },
+              detail: {
+                subtotal: 221.21,
+                taxAmount: 40.15,
+                totalAmount: 235.54,
+                difference: 25.82,
+              },
             },
             { code: 'MODEL_REQUESTED_REVIEW', detail: { reviewReason: 'Advance deducted' } },
             { code: 'MISSING_INVOICE_NUMBER', detail: {} },

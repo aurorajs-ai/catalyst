@@ -102,7 +102,10 @@ export class BusinessPartnerPortalAnthropicExtractionStepTwoService extends Busi
       status: BUSINESS_PARTNER_PORTAL_EXTRACTION_STEP_TWO_STATUS.COMPLETED,
       answer: businessPartnerPortalAnthropicMapStepTwoAnswer(textBlock.text),
       // The model that answered, so a collected batch is traced like a direct call.
-      reader: { model: message.model, promptVersion: BUSINESS_PARTNER_PORTAL_STEP_TWO_PROMPT_VERSION },
+      reader: {
+        model: message.model,
+        promptVersion: BUSINESS_PARTNER_PORTAL_STEP_TWO_PROMPT_VERSION,
+      },
     };
   }
 

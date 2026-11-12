@@ -795,9 +795,7 @@ export function reconciliationOf(
   traces: ReadonlyArray<InvoiceTrace | null> | null | undefined,
 ): ReconciliationView | null {
   const latest = (traces ?? [])
-    .filter(
-      (trace): trace is InvoiceTrace => trace?.eventType === 'EXTRACTION_STEP_TWO_RECONCILED',
-    )
+    .filter((trace): trace is InvoiceTrace => trace?.eventType === 'EXTRACTION_STEP_TWO_RECONCILED')
     .reduce<InvoiceTrace | null>((best, trace) => {
       if (!best) return trace;
       const byTime = String(trace.createdAt ?? '').localeCompare(String(best.createdAt ?? ''));
