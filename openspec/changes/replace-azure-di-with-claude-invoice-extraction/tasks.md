@@ -139,14 +139,14 @@ drops the tags of the rules this change derogates (design D12).
 
 ## 6. Removal of Azure, confidence, thresholds and header discount
 
-- [ ] 6.1 Delete `BPP/azure/**` and `BPP/business-partner-portal-azure-sdk-isolation.spec.ts`; remove
+- [x] 6.1 Delete `BPP/azure/**` and `BPP/business-partner-portal-azure-sdk-isolation.spec.ts`; remove
   `@azure-rest/ai-document-intelligence` from `backend/package.json` and run `pnpm install` to update
   `pnpm-lock.yaml`; remove `AZURE_DOCUMENT_INTELLIGENCE_*` from
   `cliter/packages/business-partner-portal.yaml`. Verify: `git grep -n "ai-document-intelligence\|AZURE_DOCUMENT_INTELLIGENCE" -- backend cliter packages scripts` is empty outside archived changes.
-- [ ] 6.2 Seed: remove the three threshold entries, add `documentExtraction.model` = `claude-haiku-5-5`
+- [x] 6.2 Seed: remove the three threshold entries, add `documentExtraction.model` = `claude-haiku-5-5`
   (test first in `business-partner-portal.seed.spec.ts`); remove the three enum members. Verify: seed
   spec passes and `git grep -n "discardThreshold\|doubtThreshold\|confidenceThreshold" -- backend/src` is empty.
-- [ ] 6.3 Remove every remaining reader/writer of `ocrConfidenceScore` and header `discountAmount` in
+- [x] 6.3 Remove every remaining reader/writer of `ocrConfidenceScore` and header `discountAmount` in
   hand-written backend code and i18n (`backend/src/i18n/`); line `discountPercent`/`discountAmount` stay
   at 0. Update the load-test stand-in `backend/test/load/business-partner-portal/simulated-invoice-ocr.service.ts`
   to the new result shape. Verify: `pnpm --filter aurora-back build` succeeds and the BPP unit suite

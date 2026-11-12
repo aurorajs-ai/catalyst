@@ -84,7 +84,6 @@ const catalogTax = (id: string, percentage: number) => ({
 
 const documentOutcome = {
   ocrData: { analyzeResult: {} },
-  ocrConfidenceScore: 90,
   classification: BusinessPartnerPortalSupplierDocumentClassificationEnum.INVOICE,
   status: 'PROCESSED',
   processedAt: new Date('2026-09-01T10:00:00Z'),
