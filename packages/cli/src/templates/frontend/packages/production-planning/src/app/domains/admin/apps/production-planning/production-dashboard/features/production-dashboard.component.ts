@@ -104,7 +104,7 @@ import { EventListComponent } from './event-list.component';
           (click)="batchSheetOpen.set(true)"
         >
           <ng-icon name="lucidePanelLeftOpen" />
-          <span class="truncate text-xs">
+          <span class="truncate text-sm">
             {{ selectedBatch()?.code ?? t('production-planning.dashboard.Batches') }}
           </span>
         </button>
@@ -140,28 +140,30 @@ import { EventListComponent } from './event-list.component';
         <div class="flex-1 overflow-y-auto">
           @for (position of filteredPositions(); track position.id) {
             <button
-              class="hover:bg-muted/60 flex w-full items-center gap-3 border-b px-4 py-4 text-left"
+              class="hover:bg-muted/60 flex w-full flex-wrap items-center gap-x-3 gap-y-1 border-b px-4 py-4 text-left md:flex-nowrap md:gap-3"
               [class.bg-muted]="selectedBatch()?.id === position.id"
               (click)="selectBatch(position)"
             >
+              <!-- Below md the weight and the status share a top row so the code and the product get the full width instead of truncating at phone widths -->
               <span
-                class="bg-muted text-muted-foreground flex size-14 shrink-0 items-center justify-center rounded-full text-center text-xs font-semibold"
+                class="text-muted-foreground md:bg-muted order-1 text-sm font-semibold md:order-none md:flex md:size-14 md:shrink-0 md:items-center md:justify-center md:rounded-full md:text-center md:text-xs"
               >
                 {{ position.totalEstimatedWeight | gramsToKg }} kg
               </span>
-              <span class="min-w-0 flex-1">
+              <span class="order-3 min-w-0 basis-full md:order-none md:flex-1 md:basis-auto">
                 <span class="block truncate text-base font-semibold">{{ position.code }}</span>
                 <span class="text-muted-foreground block truncate text-sm">
                   {{ position.productionOrderHeader?.product?.name }}
                 </span>
                 @if (position.batch) {
-                  <span class="text-muted-foreground block truncate text-xs">
+                  <span class="text-muted-foreground block truncate text-sm">
                     {{ t('production-planning.dashboard.Batch') }}: {{ position.batch }}
                   </span>
                 }
               </span>
               @if (position.status) {
                 <au-status-badge
+                  class="order-2 ml-auto md:order-none md:ml-0"
                   [status]="position.status"
                   [colors]="statusColors"
                   prefix="production-planning.production-order-position.Status"
@@ -198,7 +200,7 @@ import { EventListComponent } from './event-list.component';
         <!-- LEFT: batch list -->
         @if (batchListOpen()) {
           <div class="hidden w-80 shrink-0 flex-col border-r md:flex">
-            <div class="flex items-center gap-2 border-b p-3">
+            <div class="flex items-center gap-2 p-3">
               <button
                 hlmBtn
                 variant="ghost"
@@ -223,7 +225,7 @@ import { EventListComponent } from './event-list.component';
         </div>
       </div>
 
-      <!-- Batch list sheet (mobile) -->
+      <!-- Batch list sheet (mobile). The dividers use a lighter colour: in the dark theme --border is almost the sheet's --popover background and the lines vanish -->
       <hlm-sheet
         [state]="batchSheetOpen() ? 'open' : 'closed'"
         side="left"
@@ -231,9 +233,9 @@ import { EventListComponent } from './event-list.component';
       >
         <hlm-sheet-content
           *hlmSheetPortal="let ctx"
-          class="flex w-full flex-col gap-0 p-0"
+          class="[&_.border-b]:border-foreground/10 flex w-full flex-col gap-0 p-0"
         >
-          <hlm-sheet-header class="border-b">
+          <hlm-sheet-header>
             <h2 hlmSheetTitle>{{ t('production-planning.dashboard.Batches') }}</h2>
           </hlm-sheet-header>
           <ng-container [ngTemplateOutlet]="batchList" />

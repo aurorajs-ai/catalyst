@@ -57,26 +57,26 @@ import type { DashboardPositionEvent } from '../data-access/production-dashboard
             >
               <div class="flex items-start justify-between gap-2 border-b pb-2">
                 <div class="flex min-w-0 flex-col">
-                  <span class="text-base font-bold md:text-lg">
+                  <span class="text-lg font-bold">
                     {{ event.process?.name }}
                     @if (eventPositionContext(event); as context) {
-                      <span class="text-muted-foreground text-sm font-normal md:text-base">
+                      <span class="text-muted-foreground text-base font-normal">
                         {{ context }}
                       </span>
                     }
                   </span>
                   @if (event.room) {
-                    <span class="text-muted-foreground text-xs md:text-sm">
+                    <span class="text-muted-foreground text-sm">
                       {{ t('production-planning.dashboard.Room') }}: {{ event.room.name }}
                     </span>
                   }
                   @if (event.equipment) {
-                    <span class="text-muted-foreground text-xs md:text-sm">
+                    <span class="text-muted-foreground text-sm">
                       {{ t('production-planning.dashboard.Equipment') }}: {{ event.equipment.name }}
                     </span>
                   }
                   @if (event.productionOrderPosition?.batch; as lot) {
-                    <span class="text-muted-foreground text-xs md:text-sm">
+                    <span class="text-muted-foreground text-sm">
                       {{ t('production-planning.dashboard.Batch') }}: {{ lot }}
                     </span>
                   }
@@ -87,14 +87,14 @@ import type { DashboardPositionEvent } from '../data-access/production-dashboard
                     [colors]="statusColors"
                     prefix="production-planning.production-order-position-event.Status"
                   />
-                  <span class="text-primary font-mono text-xl font-bold tabular-nums md:text-2xl">
+                  <span class="text-primary font-mono text-2xl font-bold tabular-nums">
                     {{ counterDisplay()[event.id] || '00:00:00' }}
                   </span>
                 </div>
               </div>
               <div class="flex gap-2">
                 <button
-                  class="h-12 flex-1 text-base md:h-14 md:text-lg"
+                  class="h-12 flex-1 text-lg md:h-14"
                   hlmBtn
                   (click)="finishRequested.emit(event)"
                 >
@@ -105,7 +105,7 @@ import type { DashboardPositionEvent } from '../data-access/production-dashboard
                   {{ t('production-planning.dashboard.Finish') }}
                 </button>
                 <button
-                  class="h-12 px-4 text-base md:h-14 md:px-6 md:text-lg"
+                  class="h-12 px-4 text-lg md:h-14 md:px-6"
                   hlmBtn
                   variant="destructive"
                   (click)="deleteRequested.emit(event)"
@@ -123,26 +123,26 @@ import type { DashboardPositionEvent } from '../data-access/production-dashboard
             <div class="bg-muted/40 flex flex-col gap-2 rounded-xl border p-4 md:p-5">
               <div class="flex items-center justify-between gap-2">
                 <div class="flex min-w-0 flex-col">
-                  <span class="text-muted-foreground text-base font-medium md:text-lg">
+                  <span class="text-muted-foreground text-lg font-medium">
                     {{ event.process?.name }}
                     @if (eventPositionContext(event); as context) {
-                      <span class="text-muted-foreground text-sm font-normal md:text-base">
+                      <span class="text-muted-foreground text-base font-normal">
                         {{ context }}
                       </span>
                     }
                   </span>
                   @if (event.room) {
-                    <span class="text-muted-foreground text-xs md:text-sm">
+                    <span class="text-muted-foreground text-sm">
                       {{ t('production-planning.dashboard.Room') }}: {{ event.room.name }}
                     </span>
                   }
                   @if (event.equipment) {
-                    <span class="text-muted-foreground text-xs md:text-sm">
+                    <span class="text-muted-foreground text-sm">
                       {{ t('production-planning.dashboard.Equipment') }}: {{ event.equipment.name }}
                     </span>
                   }
                   @if (event.productionOrderPosition?.batch; as lot) {
-                    <span class="text-muted-foreground text-xs md:text-sm">
+                    <span class="text-muted-foreground text-sm">
                       {{ t('production-planning.dashboard.Batch') }}: {{ lot }}
                     </span>
                   }
@@ -153,7 +153,7 @@ import type { DashboardPositionEvent } from '../data-access/production-dashboard
                     [colors]="statusColors"
                     prefix="production-planning.production-order-position-event.Status"
                   />
-                  <span class="text-muted-foreground font-mono text-base tabular-nums md:text-lg">
+                  <span class="text-muted-foreground font-mono text-lg tabular-nums">
                     {{ event.totalDuration | secondsToHms }}
                   </span>
                 </div>
