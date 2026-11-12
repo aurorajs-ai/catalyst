@@ -1969,7 +1969,6 @@ Cada fila de `extractedData` —la cabecera, cada línea, cada impuesto de líne
 ### Implementa
 
 - `backend/src/@app/business-partner-portal/shared/invoice-ocr/business-partner-portal-invoice-ocr.types.ts:13` — el tipo de confianza se deriva de las claves de cada entidad (cabecera, línea, impuesto)
-- `backend/src/@app/business-partner-portal/azure/shared/functions/business-partner-portal-azure-map-invoice-result.function.ts:86` — copia la confianza de cada campo con `readConfidence`, `null` si falta o si no hay valor
 - `backend/src/@app/business-partner-portal/shared/purchase-invoice-extraction/business-partner-portal-map-invoice-ocr-result-to-purchase-invoice.function.ts:201` — confianza de la cabecera por clave de Aurora
 - `backend/src/@app/business-partner-portal/shared/purchase-invoice-extraction/business-partner-portal-map-invoice-ocr-result-to-purchase-invoice.function.ts:265` — confianza de cada línea y de sus impuestos
 - `backend/src/@app/business-partner-portal/shared/purchase-invoice-extraction/business-partner-portal-map-invoice-ocr-result-to-purchase-invoice.function.ts:298` — confianza del desglose, `null` en porcentaje y base deducidos
@@ -5285,8 +5284,6 @@ rutina compartida ──decisión──► EXTENDING ──trabajo──► EXTR
 - `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-extraction-step-two-producer.service.ts:48` — encolado; un fallo lleva a `IN_REVIEW` con `EXTENDING_FAILED` (`failVisibly`, l.66)
 - `backend/src/@app/business-partner-portal/purchase-invoice-header/application/transition/business-partner-portal-transition-purchase-invoice-header.handler.ts:94` — guarda de la transición manual a `EXTENDING`: exige `EXTENDING_FAILED` (l.94-105) y quita solo ese issue (l.109-110)
 - `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-state-entered.service.ts:73` — entrar en `EXTENDING` encola el trabajo
-- `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-find-doubt-causing-fields.function.ts` — `businessPartnerPortalFindDoubtCausingFields`: campos causantes recalculados desde `extractedData` y `doubtThreshold`
-- `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-is-doubt-unresolved.function.ts` — `businessPartnerPortalIsDoubtUnresolved`: la duda sigue en pie si un campo causante es `NOT_FOUND`, `REPLACED` discrepante o no tiene entrada
 
 ### Tests
 

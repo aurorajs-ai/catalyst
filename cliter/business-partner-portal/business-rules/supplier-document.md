@@ -508,8 +508,6 @@ El job lee en cada ejecución tres claves de key-value: `businessPartnerPortal.d
 - `backend/src/@app/business-partner-portal/supplier-document/shared/services/business-partner-portal-supplier-document-extraction.worker.ts:304` — `readKey()`: `CONFIG_MISSING` / `CONFIG_INVALID` (también si la lectura lanza) con `UnrecoverableError`
 - `backend/src/@app/business-partner-portal/supplier-document/shared/services/business-partner-portal-supplier-document-extraction.worker.ts:284` — `readConfig()`: las tres claves, leídas en cada job
 - `backend/src/@api/business-partner-portal/shared/types/business-partner-portal.types.ts` — `BusinessPartnerKeysEnum` con las tres claves
-- `backend/src/@app/business-partner-portal/shared/invoice-ocr/business-partner-portal-invoice-ocr-invalid-request.error.ts` — error agnóstico del puerto de OCR que el adaptador lanza y el job traduce a `CONFIG_INVALID`
-- `backend/src/@app/business-partner-portal/azure/infrastructure/business-partner-portal-azure-invoice-ocr.service.ts:38` — el adaptador de Azure lo lanza con más de 20 campos extra
 
 ### Tests
 
@@ -719,7 +717,6 @@ La clasificación es la de BR-BPP-SUPPLIER-DOCUMENT-006 (confianza del OCR frent
 - `backend/src/@app/business-partner-portal/shared/purchase-invoice-extraction/business-partner-portal-purchase-invoice-create-from-extraction.service.ts` — `main()`: lee la tolerancia de la sociedad y escribe la traza en la transacción única
 - `backend/src/@app/business-partner-portal/supplier-document/shared/services/business-partner-portal-supplier-document-extraction.worker.ts` — `extract()`: resultado del documento, rama `NOT_INVOICE` y entrega al creador de la factura
 - `backend/src/@app/business-partner-portal/supplier-document/shared/services/business-partner-portal-supplier-document-extraction.worker.ts` — `classify()`: regla de descarte y de duda
-- `backend/src/@app/business-partner-portal/azure/shared/functions/business-partner-portal-azure-map-invoice-result.function.ts` — `readAddress()`: `VendorAddress` de Azure al objeto `supplierAddress` del puerto
 - `backend/src/@app/business-partner-portal/shared/invoice-ocr/business-partner-portal-invoice-ocr.types.ts` — `supplierAddress` en la cabecera normalizada del puerto OCR (`NULL` en conjunto si no hay dirección)
 
 ### Tests
@@ -971,7 +968,6 @@ La clasificación es la de BR-BPP-SUPPLIER-DOCUMENT-006 (confianza del OCR frent
 - `backend/src/@app/business-partner-portal/shared/purchase-invoice-extraction/business-partner-portal-purchase-invoice-create-from-extraction.service.ts` — `main()`: lee la tolerancia de la sociedad y escribe la traza en la transacción única
 - `backend/src/@app/business-partner-portal/supplier-document/shared/services/business-partner-portal-supplier-document-extraction.worker.ts` — `extract()`: resultado del documento, rama `NOT_INVOICE` y entrega al creador de la factura
 - `backend/src/@app/business-partner-portal/supplier-document/shared/services/business-partner-portal-supplier-document-extraction.worker.ts` — `classify()`: regla de descarte y de duda
-- `backend/src/@app/business-partner-portal/azure/shared/functions/business-partner-portal-azure-map-invoice-result.function.ts` — `readAddress()`: `VendorAddress` de Azure al objeto `supplierAddress` del puerto
 - `backend/src/@app/business-partner-portal/shared/invoice-ocr/business-partner-portal-invoice-ocr.types.ts` — `supplierAddress` en la cabecera normalizada del puerto OCR (`NULL` en conjunto si no hay dirección)
 
 ### Tests
@@ -1132,7 +1128,6 @@ La clasificación es la de BR-BPP-SUPPLIER-DOCUMENT-006 (confianza del OCR frent
 - `backend/src/@app/business-partner-portal/shared/purchase-invoice-extraction/business-partner-portal-purchase-invoice-create-from-extraction.service.ts:57` — `main()`: la transacción única
 - `backend/src/@app/business-partner-portal/shared/purchase-invoice-extraction/business-partner-portal-map-invoice-ocr-result-to-purchase-invoice.function.ts:44` — `toCountryCode`: solo un código de dos letras, en mayúsculas
 - `backend/src/@app/business-partner-portal/shared/purchase-invoice-extraction/business-partner-portal-map-invoice-ocr-result-to-purchase-invoice.function.ts:67` — dirección del proveedor a las seis columnas, recortada
-- `backend/src/@app/business-partner-portal/azure/shared/functions/business-partner-portal-azure-map-invoice-result.function.ts:135` — `readAddress()`: `VendorAddress` de Azure al objeto `supplierAddress` del puerto
 - `backend/src/@app/business-partner-portal/shared/invoice-ocr/business-partner-portal-invoice-ocr.types.ts:12` — `supplierAddress` en la cabecera normalizada del puerto OCR (`NULL` en conjunto si no hay dirección)
 
 ### Tests
@@ -1203,8 +1198,6 @@ El job lee en cada ejecución dos claves de key-value: `businessPartnerPortal.do
 - `backend/src/@app/business-partner-portal/supplier-document/shared/services/business-partner-portal-supplier-document-extraction.worker.ts:340` — `readExtraFieldNames()`: las `key` de las definiciones activas de cabecera y línea, sin duplicados
 - `backend/src/@bridges/tools/custom-field/ports/tools-custom-field-definition-reader.port.ts` — `listActiveDefinitions()`: las definiciones activas de un `entityType`, ordenadas por `sort` y `key`
 - `backend/src/@api/business-partner-portal/shared/types/business-partner-portal.types.ts` — `BusinessPartnerKeysEnum` con las claves de configuración
-- `backend/src/@app/business-partner-portal/shared/invoice-ocr/business-partner-portal-invoice-ocr-invalid-request.error.ts` — error agnóstico del puerto de OCR que el adaptador lanza y el job traduce a `CONFIG_INVALID`
-- `backend/src/@app/business-partner-portal/azure/infrastructure/business-partner-portal-azure-invoice-ocr.service.ts:38` — el adaptador de Azure lo lanza con más de 20 campos extra
 
 ### Tests
 
@@ -1512,10 +1505,6 @@ La clasificación es la de BR-BPP-SUPPLIER-DOCUMENT-006 (confianza del OCR frent
 - `backend/src/@app/business-partner-portal/shared/purchase-invoice-extraction/business-partner-portal-purchase-invoice-create-from-extraction.service.ts` — `main()`: lee la tolerancia de la sociedad y escribe la traza en la transacción única
 - `backend/src/@app/business-partner-portal/supplier-document/shared/services/business-partner-portal-supplier-document-extraction.worker.ts` — `extract()`: resultado del documento, rama `NOT_INVOICE` y entrega al creador de la factura
 - `backend/src/@app/business-partner-portal/supplier-document/shared/services/business-partner-portal-supplier-document-extraction.worker.ts` — `classify()`: regla de descarte y de duda
-- `backend/src/@app/business-partner-portal/azure/shared/functions/business-partner-portal-azure-map-invoice-result.function.ts` — `readAddress()`: `VendorAddress` de Azure al objeto `supplierAddress` del puerto
-- `backend/src/@app/business-partner-portal/azure/shared/functions/business-partner-portal-azure-map-invoice-result.function.ts` — `mapHeader()`: `supplierTaxId` es `VendorTaxId`; solo si Azure no lo leyó, se toma del texto completo del documento con la función siguiente, con confianza `null`
-- `backend/src/@app/business-partner-portal/azure/shared/functions/business-partner-portal-azure-tax-id-from-content.function.ts` — `businessPartnerPortalAzureTaxIdFromContent()`: busca CIF, NIF o NIE en `analyzeResult.content`, descarta el del cliente (`businessPartnerPortalTinsMatch`) y devuelve el id solo si queda exactamente uno distinto
-- `backend/src/@app/business-partner-portal/azure/shared/types/business-partner-portal-azure-analyze-result.types.ts` — `content` en la respuesta de Azure
 - `backend/src/@app/business-partner-portal/shared/invoice-ocr/business-partner-portal-invoice-ocr.types.ts` — `supplierAddress` en la cabecera normalizada del puerto OCR (`NULL` en conjunto si no hay dirección)
 
 ### Tests
@@ -1655,10 +1644,6 @@ La clasificación es la de BR-BPP-SUPPLIER-DOCUMENT-006 (confianza del OCR frent
 - `backend/src/@app/business-partner-portal/shared/purchase-invoice-extraction/business-partner-portal-purchase-invoice-create-from-extraction.service.ts` — `main()`: lee la tolerancia de la sociedad y escribe la traza en la transacción única
 - `backend/src/@app/business-partner-portal/supplier-document/shared/services/business-partner-portal-supplier-document-extraction.worker.ts` — `extract()`: resultado del documento, rama `NOT_INVOICE` y entrega al creador de la factura
 - `backend/src/@app/business-partner-portal/supplier-document/shared/services/business-partner-portal-supplier-document-extraction.worker.ts` — `classify()`: regla de descarte y de duda
-- `backend/src/@app/business-partner-portal/azure/shared/functions/business-partner-portal-azure-map-invoice-result.function.ts` — `readAddress()`: `VendorAddress` de Azure al objeto `supplierAddress` del puerto
-- `backend/src/@app/business-partner-portal/azure/shared/functions/business-partner-portal-azure-map-invoice-result.function.ts` — `mapHeader()`: `supplierTaxId` es `VendorTaxId`; solo si Azure no lo leyó, se toma del texto completo del documento con la función siguiente, con confianza `null`
-- `backend/src/@app/business-partner-portal/azure/shared/functions/business-partner-portal-azure-tax-id-from-content.function.ts` — `businessPartnerPortalAzureTaxIdFromContent()`: busca CIF, NIF o NIE en `analyzeResult.content`, descarta el del cliente (`businessPartnerPortalTinsMatch`) y devuelve el id solo si queda exactamente uno distinto
-- `backend/src/@app/business-partner-portal/azure/shared/types/business-partner-portal-azure-analyze-result.types.ts` — `content` en la respuesta de Azure
 - `backend/src/@app/business-partner-portal/shared/invoice-ocr/business-partner-portal-invoice-ocr.types.ts` — `supplierAddress` en la cabecera normalizada del puerto OCR (`NULL` en conjunto si no hay dirección)
 
 ### Tests
@@ -1802,12 +1787,7 @@ La clasificación es la de BR-BPP-SUPPLIER-DOCUMENT-006 (confianza del OCR frent
 - `backend/src/@app/business-partner-portal/supplier-document/shared/services/business-partner-portal-supplier-document-extraction.worker.ts` — `extract()`: resultado del documento, rama `NOT_INVOICE` y entrega al creador de la factura
 - `backend/src/@app/business-partner-portal/supplier-document/shared/services/business-partner-portal-supplier-document-extraction.worker.ts` — `classify()`: regla de descarte y de duda
 - `backend/src/@app/business-partner-portal/supplier-document/shared/services/business-partner-portal-supplier-document-extraction.worker.ts` — `readLegalEntityTin()`: lee el `tin` de la sociedad del documento antes de llamar al OCR; `null` si el documento no tiene sociedad o esta no existe
-- `backend/src/@app/business-partner-portal/azure/shared/functions/business-partner-portal-azure-map-invoice-result.function.ts` — `readAddress()`: `VendorAddress` de Azure al objeto `supplierAddress` del puerto
-- `backend/src/@app/business-partner-portal/azure/shared/functions/business-partner-portal-azure-map-invoice-result.function.ts` — `mapHeader()`: `supplierTaxId` es `VendorTaxId`; solo si Azure no lo leyó, se toma del texto completo del documento con la función siguiente (descartando el `customerTaxId` leído y el `legalEntityTin`), con confianza `null`
-- `backend/src/@app/business-partner-portal/azure/shared/functions/business-partner-portal-azure-tax-id-from-content.function.ts` — `businessPartnerPortalAzureTaxIdFromContent()`: busca CIF, NIF o NIE en `analyzeResult.content`, descarta los ids recibidos —el del cliente y el de la sociedad— (`businessPartnerPortalTinsMatch`) y devuelve el id solo si queda exactamente uno distinto
-- `backend/src/@app/business-partner-portal/azure/shared/types/business-partner-portal-azure-analyze-result.types.ts` — `content` en la respuesta de Azure
 - `backend/src/@app/business-partner-portal/shared/invoice-ocr/business-partner-portal-invoice-ocr.types.ts` — `supplierAddress` en la cabecera normalizada del puerto OCR (`NULL` en conjunto si no hay dirección) y `legalEntityTin` en su entrada
-- `backend/src/@app/business-partner-portal/azure/infrastructure/business-partner-portal-azure-invoice-ocr.service.ts` — `analyze()`: pasa `legalEntityTin` al mapeo del resultado
 
 ### Tests
 

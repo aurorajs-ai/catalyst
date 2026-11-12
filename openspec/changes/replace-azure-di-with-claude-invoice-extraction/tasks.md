@@ -181,9 +181,9 @@ drops the tags of the rules this change derogates (design D12).
 
 ## 9. Docs, rules, context and processes
 
-- [ ] 9.1 Update `cliter/business-partner-portal/CONTEXT.md` (step 1 with Claude, no Azure, doubt check,
+- [x] 9.1 Update `cliter/business-partner-portal/CONTEXT.md` (step 1 with Claude, no Azure, doubt check,
   reconciliation, `doubtAcceptedAt`, keys) as present state only. Verify: `git grep -n -i azure cliter/business-partner-portal/CONTEXT.md` is empty.
-- [ ] 9.2 Run `pnpm br:validate:citations` and `pnpm br:validate`. Verify: no orphan citation to a
+- [x] 9.2 Run `pnpm br:validate:citations` and `pnpm br:validate`. Verify: no orphan citation to a
   removed function and no warning introduced by this change.
 
 ## 10. Packager mirror
