@@ -4,7 +4,7 @@ title: Pulido visual de production-planning
 status: In Progress
 assignee: []
 created_date: '2026-11-12T21:38:00Z'
-updated_date: '2026-11-12T21:59:00Z'
+updated_date: '2026-11-12T22:16:00Z'
 labels:
   - tier:minor
   - lane:frontier
@@ -59,4 +59,16 @@ c9d678f09 — Panel del operario: en la columna de lotes del escritorio, el huec
 0325c0490 — Panel del operario: en la columna de lotes del escritorio, el estado pasa a la línea del código (código a la izquierda, estado a la derecha); el producto y el lote usan todo el ancho. En el móvil sigue en la fila del peso.
 
 8fa3f1b54 — Panel del operario: en el panel lateral de lotes (móvil), el botón de cerrar pasa de 32 px a 40 px y la X de 16 px a 24 px; solo en este panel, el componente compartido hlm-sheet-content no cambia.
+
+dfa1b849b — Panel del operario: en el detalle del lote (móvil), el título pasa a 30 px, el código a 18 px y el botón de cerrar a 40 px con la X de 24 px, igual que el panel de lotes; desde md vuelven los tamaños anteriores.
+
+875c8db5e — Panel del operario: los iconos del detalle del lote (producto, salas, peso) llevan shrink-0; el del producto se encogía a 17 px y se cortaba por la derecha cuando el nombre ocupaba dos líneas.
+
+Fuera de alcance: el orden alfabético de procesos y salas y los selects con búsqueda del formulario «Nuevo evento» pasan a T-397 (Medium, vía directa).
+
+b7450f4a9 — Panel del operario: el detalle del lote ya no repite el código del lote en la cabecera (estaba también en el bloque central grande); la cabecera ocupa menos alto.
+
+e654eda23 — Panel del operario: en el formulario «Nuevo evento» (móvil), el título pasa a 30 px, la descripción a 18 px y el botón de cerrar a 40 px con la X de 24 px, igual que los otros paneles; desde md vuelven los tamaños anteriores.
+
+9347bb2df — Diálogo de finalizar evento (móvil): los botones Cancelar y Confirmar pasan de 30 px a 56 px de alto con texto de 18 px, uno al lado del otro. Causa: el pie de hlmDialogFooter va en columna en el móvil y flex-1 encogía la altura; ahora el pie es flex-row. Desde md vuelven los tamaños de escritorio.
 <!-- SECTION:NOTES:END -->
