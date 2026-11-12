@@ -352,6 +352,90 @@ describe('businessPartnerPortalCheckExtractionStepTwoOperations', () => {
     });
   });
 
+  describe('a field the review names more than once', () => {
+    const subtotal = (...values: string[]) => values.map((value) => ({ code: 'subtotal', value }));
+
+    it('rejects the field when an unbacked value comes before the backed one, and drops every entry', () => {
+      const result = check(
+        review(backing(), [...subtotal('999', '261'), { code: 'totalAmount', value: '290' }]),
+      );
+
+      expect(result.reasons).toEqual([
+        expect.objectContaining({ cause: 'VALUE_NOT_RESULT', field: 'subtotal', value: 999 }),
+      ]);
+      expect([...result.rejectedFields]).toEqual(['subtotal']);
+      expect(headerCodes(result)).toEqual(['totalAmount']);
+    });
+
+    it('rejects the field when the backed value comes first and the unbacked one second', () => {
+      const result = check(
+        review(backing(), [...subtotal('261', '999'), { code: 'totalAmount', value: '290' }]),
+      );
+
+      expect(result.reasons).toEqual([
+        expect.objectContaining({ cause: 'VALUE_NOT_RESULT', field: 'subtotal', value: 999 }),
+      ]);
+      expect(headerCodes(result)).toEqual(['totalAmount']);
+    });
+
+    it('does not reject the same backed value listed twice, and reports no reason', () => {
+      const result = check(review(backing(), subtotal('261', '261')));
+
+      expect(result.reasons).toEqual([]);
+      expect(headerCodes(result)).toEqual(['subtotal', 'subtotal']);
+    });
+
+    it('rejects a line listed twice with the same position and code and different values', () => {
+      const input = review(backing());
+      input.fields.lines = [
+        { positionNumber: 1, fields: [{ code: 'positionTotal', value: '5' }] },
+        { positionNumber: 1, fields: [{ code: 'positionTotal', value: '261' }] },
+      ];
+
+      const result = check(input);
+
+      expect(result.reasons).toEqual([
+        expect.objectContaining({
+          cause: 'VALUE_NOT_RESULT',
+          field: 'lines[1].positionTotal',
+          value: 5,
+        }),
+      ]);
+      expect(result.review.fields.lines.flatMap(({ fields }) => fields)).toEqual([]);
+    });
+
+    it('rejects a tax breakdown row listed twice with different values', () => {
+      const input = review(backing());
+      input.fields.taxBreakdowns = [
+        { breakdownNumber: 1, fields: [{ code: 'base', value: '1' }] },
+        { breakdownNumber: 1, fields: [{ code: 'base', value: '169.87' }] },
+      ];
+
+      const result = check(input);
+
+      expect(result.reasons).toEqual([
+        expect.objectContaining({
+          cause: 'VALUE_NOT_RESULT',
+          field: 'taxBreakdowns[1].base',
+          value: 1,
+        }),
+      ]);
+      expect(result.review.fields.taxBreakdowns.flatMap(({ fields }) => fields)).toEqual([]);
+    });
+
+    it('shows in a false-operation reason a value the review really carried for that field', () => {
+      const wrong = action({
+        operation: { operands: [290, 29], operator: 'subtract', result: 300 },
+      });
+
+      const result = check(review(backing(wrong), subtotal('261', '262')));
+
+      expect(result.reasons).toEqual([
+        expect.objectContaining({ cause: 'OPERATION_FALSE', field: 'subtotal', value: 261 }),
+      ]);
+    });
+  });
+
   describe('values that are not numeric', () => {
     it('keep today behavior: applied with no action, or with a none that does no arithmetic', () => {
       const result = check(
