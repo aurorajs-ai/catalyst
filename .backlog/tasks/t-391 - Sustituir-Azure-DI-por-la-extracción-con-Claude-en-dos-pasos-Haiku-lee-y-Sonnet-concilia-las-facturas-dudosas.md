@@ -3,10 +3,10 @@ id: T-391
 title: >-
   Sustituir Azure DI por la extracción con Claude en dos pasos: Haiku lee y
   Sonnet concilia las facturas dudosas
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-11-12T00:21:00Z'
-updated_date: '2026-11-12T11:59:00Z'
+updated_date: '2026-11-12T12:20:00Z'
 labels:
   - tier:complex
   - lane:frontier
@@ -231,3 +231,15 @@ La comparación ciega de #695 y #696 dejó tres huecos verificados en esta rama.
 
 Tests: backend del portal 2404/2404; frontend del portal 429/429; packager 511/511; generador 5164.
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-11-12T12:20:00Z
+
+---
+
+PR mergeado: tarea completada.
+
+---
+<!-- COMMENTS:END -->
