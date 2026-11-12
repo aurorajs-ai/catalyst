@@ -259,7 +259,7 @@ import { EventListComponent } from './event-list.component';
       >
         <hlm-sheet-content
           *hlmSheetPortal="let ctx"
-          class="[&_.border-b]:border-foreground/10 flex w-full flex-col gap-0 p-0"
+          class="[&_.border-b]:border-foreground/10 flex w-full flex-col gap-0 p-0 [&>button]:size-10 [&>button_ng-icon]:text-2xl!"
         >
           <hlm-sheet-header class="pb-0.5 md:pb-4">
             <h2
