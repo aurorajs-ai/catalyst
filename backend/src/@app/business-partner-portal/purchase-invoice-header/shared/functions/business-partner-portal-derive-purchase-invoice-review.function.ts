@@ -4,6 +4,11 @@ import {
   BusinessPartnerPortalPurchaseInvoiceTraceEventTypeEnum as TraceEventType,
   BusinessPartnerPortalPurchaseInvoiceReviewWarningCodeEnum as WarningCode,
 } from '@api/graphql.js';
+import type {
+  BusinessPartnerPortalDoubtReason,
+  BusinessPartnerPortalDoubtReviewAction,
+  BusinessPartnerPortalExtractedDoubt,
+} from '@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-extraction-doubt.types.js';
 import {
   businessPartnerPortalTinKeys,
   businessPartnerPortalTinsMatch,
@@ -80,8 +85,8 @@ export interface BusinessPartnerPortalDerivePurchaseInvoiceReviewInput {
    * id of the legal entity master; null when absent.
    */
   customerTin: { hasLegalEntity: boolean; read: string | null; master: string | null };
-  /** The key fields of a doubtful document read under the doubt threshold; empty for any other. */
-  doubtFields: { field: string; confidence: number }[];
+  /** Why the invoice is doubtful and the step 2 review of it, from the extraction snapshot. */
+  doubt: BusinessPartnerPortalExtractedDoubt;
 }
 
 export interface BusinessPartnerPortalDerivedPositionTax {
@@ -236,9 +241,9 @@ function findUnassignedReadBreakdowns(
  *
  * @rule BR-BPP-PURCHASE-INVOICE-HEADER-003
  * @rule BR-BPP-PURCHASE-INVOICE-HEADER-011
- * @rule BR-BPP-PURCHASE-INVOICE-HEADER-020
+ * @rule BR-BPP-PURCHASE-INVOICE-HEADER-074
  * @rule BR-BPP-PURCHASE-INVOICE-HEADER-018
- * @rule BR-BPP-PURCHASE-INVOICE-HEADER-064
+ * @rule BR-BPP-PURCHASE-INVOICE-HEADER-073
  */
 export function businessPartnerPortalDerivePurchaseInvoiceReview(
   input: BusinessPartnerPortalDerivePurchaseInvoiceReviewInput,
@@ -456,12 +461,21 @@ export function businessPartnerPortalDerivePurchaseInvoiceReview(
     });
   }
 
-  for (const { field, confidence } of input.doubtFields) {
+  for (const reason of input.doubt.reasons) {
     warnings.push({
-      code: WarningCode.DOUBTFUL_FIELD,
+      code: WarningCode.DOUBT_REASON,
       rowKind: null,
       rowId: null,
-      detail: { field, confidence },
+      detail: doubtReasonDetail(reason),
+    });
+  }
+
+  for (const action of input.doubt.review?.actions ?? []) {
+    warnings.push({
+      code: WarningCode.DOUBT_ACTION,
+      rowKind: null,
+      rowId: null,
+      detail: doubtActionDetail(action),
     });
   }
 
@@ -484,5 +498,31 @@ export function businessPartnerPortalDerivePurchaseInvoiceReview(
       readTin: customerReadTin,
       masterTin: hasLegalEntity ? legalEntityTin : null,
     },
+  };
+}
+
+// A warning detail holds scalars and lists of texts: the operands travel as texts.
+function doubtReasonDetail(
+  reason: BusinessPartnerPortalDoubtReason,
+): BusinessPartnerPortalDerivedWarning['detail'] {
+  const { code, ...figures } = reason;
+
+  if ('operands' in figures) {
+    return { reason: code, ...figures, operands: figures.operands.map(String) };
+  }
+
+  return { reason: code, ...figures };
+}
+
+function doubtActionDetail(
+  action: BusinessPartnerPortalDoubtReviewAction,
+): BusinessPartnerPortalDerivedWarning['detail'] {
+  const { operation, ...rest } = action;
+
+  return {
+    ...rest,
+    operator: operation.operator,
+    operands: operation.operands.map(String),
+    result: operation.result,
   };
 }
