@@ -121,7 +121,6 @@ export const businessPartnerPortalSupplierDocumentFields: TypedDocumentNode<
       stateId
       subtotal
       taxAmount
-      discountAmount
       totalAmount
       paidAmount
       currencyCode
@@ -131,7 +130,6 @@ export const businessPartnerPortalSupplierDocumentFields: TypedDocumentNode<
       approvalNotes
       meta
     }
-    ocrConfidenceScore
     ocrData
     sentForProcessingAt
     processedAt

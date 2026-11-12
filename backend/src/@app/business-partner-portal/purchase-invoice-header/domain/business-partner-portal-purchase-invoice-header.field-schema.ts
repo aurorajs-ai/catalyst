@@ -200,6 +200,12 @@ export const BusinessPartnerPortalPurchaseInvoiceHeaderFieldSchema: FieldSchema[
     readOnly: true,
   },
   {
+    name: 'isDoubtResolved',
+    type: 'boolean',
+    nullable: false,
+    readOnly: true,
+  },
+  {
     name: 'issues',
     type: 'array',
     nullable: false,
@@ -227,12 +233,6 @@ export const BusinessPartnerPortalPurchaseInvoiceHeaderFieldSchema: FieldSchema[
     name: 'hasManualTaxAmounts',
     type: 'boolean',
     nullable: false,
-  },
-  {
-    name: 'discountAmount',
-    type: 'decimal',
-    nullable: false,
-    decimals: [12, 2],
   },
   {
     name: 'totalAmount',

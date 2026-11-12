@@ -39,7 +39,7 @@ const baseInput = (
   catalog: [VAT_21, VAT_10, IRPF_15, PASS_THROUGH],
   supplierTin: { read: null, master: null },
   customerTin: { hasLegalEntity: true, read: null, master: null },
-  doubtFields: [],
+  doubt: { reasons: [], review: null },
   ...overrides,
 });
 
@@ -747,37 +747,142 @@ describe('businessPartnerPortalDerivePurchaseInvoiceReview', () => {
     });
   });
 
-  describe('doubtful fields', () => {
-    it('raises one DOUBTFUL_FIELD warning per field, with its confidence and no row', () => {
+  describe('the doubt', () => {
+    const doubt = (
+      overrides: Partial<
+        Parameters<typeof businessPartnerPortalDerivePurchaseInvoiceReview>[0]['doubt']
+      > = {},
+    ) => ({ reasons: [], review: null, ...overrides });
+
+    it('raises one DOUBT_REASON per reason, with its figures and no row', () => {
       const result = businessPartnerPortalDerivePurchaseInvoiceReview(
         baseInput({
-          doubtFields: [
-            { field: 'supplierInvoiceNumber', confidence: 0.437 },
-            { field: 'invoiceDate', confidence: 0.672 },
-          ],
+          doubt: doubt({
+            reasons: [
+              { code: 'MODEL_NEEDS_REVIEW', reviewReason: 'Totals do not add up' },
+              { code: 'KEY_FIELD_MISSING', field: 'invoiceDate' },
+              { code: 'TOTALS_MISMATCH', taxBase: 199.87, taxAmount: 35.67, total: 235.54 },
+              {
+                code: 'OPERATION_INVALID',
+                cause: 'OPERATION_FALSE',
+                field: 'subtotal',
+                operands: [290, 29],
+                operator: 'subtract',
+                result: 300,
+                value: 261,
+              },
+              { code: 'NOT_RECONCILED', humanReviewReason: null },
+            ],
+          }),
         }),
       );
 
       expect(result.warnings).toEqual([
         {
-          code: EventType.DOUBTFUL_FIELD,
+          code: EventType.DOUBT_REASON,
           rowKind: null,
           rowId: null,
-          detail: { field: 'supplierInvoiceNumber', confidence: 0.437 },
+          detail: { reason: 'MODEL_NEEDS_REVIEW', reviewReason: 'Totals do not add up' },
         },
         {
-          code: EventType.DOUBTFUL_FIELD,
+          code: EventType.DOUBT_REASON,
           rowKind: null,
           rowId: null,
-          detail: { field: 'invoiceDate', confidence: 0.672 },
+          detail: { reason: 'KEY_FIELD_MISSING', field: 'invoiceDate' },
+        },
+        {
+          code: EventType.DOUBT_REASON,
+          rowKind: null,
+          rowId: null,
+          detail: { reason: 'TOTALS_MISMATCH', taxBase: 199.87, taxAmount: 35.67, total: 235.54 },
+        },
+        {
+          code: EventType.DOUBT_REASON,
+          rowKind: null,
+          rowId: null,
+          detail: {
+            reason: 'OPERATION_INVALID',
+            cause: 'OPERATION_FALSE',
+            field: 'subtotal',
+            operands: ['290', '29'],
+            operator: 'subtract',
+            result: 300,
+            value: 261,
+          },
+        },
+        {
+          code: EventType.DOUBT_REASON,
+          rowKind: null,
+          rowId: null,
+          detail: { reason: 'NOT_RECONCILED', humanReviewReason: null },
         },
       ]);
     });
 
-    it('raises none when no field is doubtful', () => {
+    it('raises one DOUBT_ACTION per action of the step 2 review, with its evidence and operation', () => {
+      const result = businessPartnerPortalDerivePurchaseInvoiceReview(
+        baseInput({
+          doubt: doubt({
+            review: {
+              reconciled: true,
+              humanReviewReason: null,
+              actions: [
+                {
+                  field: 'subtotal',
+                  kind: 'correct',
+                  from: '300',
+                  to: '261',
+                  evidence: ['Total 290.00', 'IVA -29.00'],
+                  explanation: 'Commission deducted',
+                  operation: { operands: [290, 29], operator: 'subtract', result: 261 },
+                },
+              ],
+            },
+          }),
+        }),
+      );
+
+      expect(result.warnings).toEqual([
+        {
+          code: EventType.DOUBT_ACTION,
+          rowKind: null,
+          rowId: null,
+          detail: {
+            field: 'subtotal',
+            kind: 'correct',
+            from: '300',
+            to: '261',
+            evidence: ['Total 290.00', 'IVA -29.00'],
+            explanation: 'Commission deducted',
+            operator: 'subtract',
+            operands: ['290', '29'],
+            result: 261,
+          },
+        },
+      ]);
+    });
+
+    it('raises none for an invoice without doubt, and never the old DOUBTFUL_FIELD', () => {
       const result = businessPartnerPortalDerivePurchaseInvoiceReview(baseInput());
 
-      expect(codes(result)).not.toContain(EventType.DOUBTFUL_FIELD);
+      expect(codes(result)).not.toContain(EventType.DOUBT_REASON);
+      expect(codes(result)).not.toContain(EventType.DOUBT_ACTION);
+      expect(Object.keys(EventType)).not.toContain('DOUBTFUL_FIELD');
+    });
+
+    it('leaves the totals as the lines and the breakdown give them (BR-BPP-PURCHASE-INVOICE-HEADER-018)', () => {
+      const withDoubt = businessPartnerPortalDerivePurchaseInvoiceReview(
+        baseInput({
+          doubt: doubt({ reasons: [{ code: 'KEY_FIELD_MISSING', field: 'invoiceDate' }] }),
+        }),
+      );
+      const without = businessPartnerPortalDerivePurchaseInvoiceReview(baseInput());
+
+      expect({ s: withDoubt.subtotal, t: withDoubt.taxAmount, a: withDoubt.totalAmount }).toEqual({
+        s: without.subtotal,
+        t: without.taxAmount,
+        a: without.totalAmount,
+      });
     });
   });
 });

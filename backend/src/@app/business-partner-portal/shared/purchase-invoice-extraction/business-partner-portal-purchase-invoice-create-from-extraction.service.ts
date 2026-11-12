@@ -34,6 +34,7 @@ import {
   TOOLS_CUSTOM_FIELD_DEFINITION_READER,
 } from '@bridges/tools/custom-field/index.js';
 import { Inject, Injectable } from '@nestjs/common';
+import type { BusinessPartnerPortalDoubtReason } from '../extraction-step-two/business-partner-portal-extraction-doubt.types.js';
 import type { BusinessPartnerPortalInvoiceOcrResult } from '../invoice-ocr/business-partner-portal-invoice-ocr.types.js';
 import {
   businessPartnerPortalDeduceBreakdownTaxRate,
@@ -55,6 +56,8 @@ export interface BusinessPartnerPortalPurchaseInvoiceCreateFromExtractionInput {
    */
   documentOutcome: Omit<BusinessPartnerPortalUpdateSupplierDocumentByIdInput, 'id'>;
   result: BusinessPartnerPortalInvoiceOcrResult;
+  /** Why the extraction found the invoice doubtful (empty when it did not); kept in `extractedData.doubt`. */
+  doubtReasons: BusinessPartnerPortalDoubtReason[];
 }
 
 /**
@@ -85,7 +88,8 @@ export interface BusinessPartnerPortalPurchaseInvoiceCreateFromExtractionInput {
  * @rule BR-BPP-SUPPLIER-DOCUMENT-023
  * @rule BR-BPP-SUPPLIER-DOCUMENT-016
  * @rule BR-BPP-SUPPLIER-DOCUMENT-017
- * @rule BR-BPP-PURCHASE-INVOICE-HEADER-030
+ * @rule BR-BPP-PURCHASE-INVOICE-HEADER-068
+ * @rule BR-BPP-PURCHASE-INVOICE-HEADER-069
  */
 @Injectable()
 export class BusinessPartnerPortalPurchaseInvoiceCreateFromExtractionService {
@@ -112,6 +116,7 @@ export class BusinessPartnerPortalPurchaseInvoiceCreateFromExtractionService {
     legalEntityId,
     documentOutcome,
     result,
+    doubtReasons,
   }: BusinessPartnerPortalPurchaseInvoiceCreateFromExtractionInput): Promise<string> {
     const invoiceId = uuid();
     const legalEntity = legalEntityId
@@ -154,6 +159,7 @@ export class BusinessPartnerPortalPurchaseInvoiceCreateFromExtractionService {
       totalAmountTolerance,
       taxRateDeduction,
       encryptedFieldKeys,
+      doubtReasons,
     });
 
     await this.db.transaction(async (tx) => {

@@ -84,7 +84,6 @@ export interface InvoiceRow {
   issues: string[];
   subtotal: string;
   taxAmount: string;
-  discountAmount: string;
   totalAmount: string;
   paidAmount: string;
   currencyCode: string;
@@ -299,7 +298,6 @@ export function buildInvoiceDataset(options: InvoiceDatasetOptions): InvoiceData
       issues: [],
       subtotal: money(subtotalCents),
       taxAmount: money(taxCents),
-      discountAmount: '0.00',
       totalAmount: money(subtotalCents + taxCents),
       paidAmount: '0.00',
       currencyCode: 'EUR',

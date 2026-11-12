@@ -1,0 +1,130 @@
+import {
+  BusinessPartnerPortalInvoiceOcrInvalidRequestError,
+  type BusinessPartnerPortalInvoiceOcrInput,
+} from '@app/business-partner-portal/shared/index.js';
+
+import { BUSINESS_PARTNER_PORTAL_ANTHROPIC_STEP_ONE_ANSWER_JSON_SCHEMA } from '../types/index.js';
+import {
+  BUSINESS_PARTNER_PORTAL_ANTHROPIC_STEP_ONE_PROMPT_VERSION,
+  businessPartnerPortalAnthropicBuildStepOneRequest,
+} from './business-partner-portal-anthropic-build-step-one-request.function.js';
+
+const CONTENT = Buffer.from('%PDF-1.7 fictitious bytes');
+const MODEL = 'claude-fictitious-model';
+
+const input = (
+  overrides: Partial<BusinessPartnerPortalInvoiceOcrInput> = {},
+): BusinessPartnerPortalInvoiceOcrInput => ({
+  content: CONTENT,
+  mediaType: 'application/pdf',
+  extraFieldNames: [],
+  legalEntityTin: null,
+  ...overrides,
+});
+
+const build = (overrides: Partial<BusinessPartnerPortalInvoiceOcrInput> = {}) =>
+  businessPartnerPortalAnthropicBuildStepOneRequest(input(overrides), MODEL);
+
+const userContent = (built: ReturnType<typeof build>) => {
+  const [message] = built.messages;
+  if (!message || typeof message.content === 'string') {
+    throw new Error('Expected one user message with content blocks');
+  }
+  return message.content;
+};
+
+const userText = (built: ReturnType<typeof build>): string => {
+  const block = userContent(built)[1];
+  if (!block || block.type !== 'text') {
+    throw new Error('Expected a text block after the document');
+  }
+  return block.text;
+};
+
+describe('businessPartnerPortalAnthropicBuildStepOneRequest', () => {
+  it('sends a PDF as a base64 document block first, with the requested model', () => {
+    const built = build();
+
+    expect(built.model).toBe(MODEL);
+    expect(userContent(built)[0]).toEqual({
+      type: 'document',
+      source: { type: 'base64', media_type: 'application/pdf', data: CONTENT.toString('base64') },
+    });
+  });
+
+  it.each(['image/png', 'image/jpeg', 'image/webp', 'image/gif'])(
+    'sends %s as an image block',
+    (mediaType) => {
+      expect(userContent(build({ mediaType }))[0]).toEqual({
+        type: 'image',
+        source: { type: 'base64', media_type: mediaType, data: CONTENT.toString('base64') },
+      });
+    },
+  );
+
+  it('rejects a media type the provider cannot read before any call', () => {
+    expect(() => build({ mediaType: 'application/zip' })).toThrow(
+      BusinessPartnerPortalInvoiceOcrInvalidRequestError,
+    );
+  });
+
+  it('asks the measured structured output: schema, high effort and the large token budget', () => {
+    const built = build();
+
+    expect(built.output_config).toEqual({
+      format: {
+        type: 'json_schema',
+        schema: BUSINESS_PARTNER_PORTAL_ANTHROPIC_STEP_ONE_ANSWER_JSON_SCHEMA,
+      },
+      effort: 'high',
+    });
+    expect(built.max_tokens).toBe(32000);
+  });
+
+  it('asks for a global commission or discount as a negative line with its own tax', () => {
+    const system = String(build().system);
+
+    expect(system).toMatch(/negative/i);
+    expect(system).toMatch(/commission/i);
+  });
+
+  it('keeps the system prompt fixed whatever the document, so it can be cached', () => {
+    expect(build({ extraFieldNames: ['locator'], legalEntityTin: 'B1' }).system).toBe(
+      build().system,
+    );
+  });
+
+  it('lists the extra fields to look for', () => {
+    const text = userText(build({ extraFieldNames: ['agencyCode', 'locator'] }));
+
+    expect(text).toContain('agencyCode');
+    expect(text).toContain('locator');
+  });
+
+  it('says there are no extra fields when none is asked', () => {
+    expect(userText(build())).toMatch(/no extra fields/i);
+  });
+
+  it('gives the tax id of our own company so it is never read as the supplier', () => {
+    expect(userText(build({ legalEntityTin: 'A87654321' }))).toContain('A87654321');
+    expect(userText(build({ legalEntityTin: null }))).not.toMatch(/our company/i);
+  });
+
+  it('asks for the kind of each tax summary row, so a withholding or surcharge is not a base', () => {
+    const system = String(build().system);
+
+    expect(system).toContain('WITHHOLDING');
+    expect(system).toContain('EQUIVALENCE_SURCHARGE');
+    expect(JSON.stringify(BUSINESS_PARTNER_PORTAL_ANTHROPIC_STEP_ONE_ANSWER_JSON_SCHEMA)).toContain(
+      '"enum":["TAX","WITHHOLDING","EQUIVALENCE_SURCHARGE"]',
+    );
+  });
+
+  it('bumps the prompt version when the tax rows gain their kind', () => {
+    expect(BUSINESS_PARTNER_PORTAL_ANTHROPIC_STEP_ONE_PROMPT_VERSION).toBe('step-one-v4');
+  });
+
+  it('exposes the prompt version that every reading records', () => {
+    expect(BUSINESS_PARTNER_PORTAL_ANTHROPIC_STEP_ONE_PROMPT_VERSION).toMatch(/^step-one-v\d+$/);
+  });
+});

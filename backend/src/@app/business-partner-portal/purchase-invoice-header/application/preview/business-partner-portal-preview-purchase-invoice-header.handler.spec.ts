@@ -37,7 +37,7 @@ describe('BusinessPartnerPortalPreviewPurchaseInvoiceHeaderHandler', () => {
     readBreakdowns: [],
     supplierTin: { read: 'B-READ', master: 'B-OTHER' },
     customerTin: { hasLegalEntity: true, read: null, master: null },
-    doubtFields: [],
+    doubt: { reasons: [], review: null },
     ...overrides,
   });
 

@@ -5,6 +5,7 @@ import {
 } from '@api/graphql.js';
 import { BusinessPartnerPortalUpdatePurchaseInvoiceHeaderByIdService } from '@app/business-partner-portal/purchase-invoice-header/application/update/business-partner-portal-update-purchase-invoice-header-by-id.service.js';
 import { BusinessPartnerPortalUpdatePurchaseInvoicePositionByIdService } from '@app/business-partner-portal/purchase-invoice-position/application/update/business-partner-portal-update-purchase-invoice-position-by-id.service.js';
+import { BusinessPartnerPortalUpdatePurchaseInvoiceTaxBreakdownByIdService } from '@app/business-partner-portal/purchase-invoice-tax-breakdown/application/update/business-partner-portal-update-purchase-invoice-tax-breakdown-by-id.service.js';
 import { BusinessPartnerPortalCreatePurchaseInvoiceTraceService } from '@app/business-partner-portal/purchase-invoice-trace/application/create/business-partner-portal-create-purchase-invoice-trace.service.js';
 import { TOOLS_CUSTOM_FIELD_VALUE_STORE } from '@bridges/tools/custom-field/index.js';
 import {
@@ -25,6 +26,7 @@ describe('BusinessPartnerPortalExtractionStepTwoWriterService', () => {
   const txMeta = { repositoryOptions: { transaction: tx } };
   const updateHeaderService = { main: vi.fn() };
   const updatePositionService = { main: vi.fn() };
+  const updateBreakdownService = { main: vi.fn() };
   const valueStore = { saveByKey: vi.fn() };
   const createTraceService = { main: vi.fn() };
   let service: BusinessPartnerPortalExtractionStepTwoWriterService;
@@ -36,7 +38,6 @@ describe('BusinessPartnerPortalExtractionStepTwoWriterService', () => {
     positionId: null,
     positionNumber: null,
     stepOneValue: 'old',
-    stepOneConfidence: 0.5,
     stepTwoValue: 'new',
     discardedValues: [],
     outcome: 'REPLACED' as const,
@@ -56,14 +57,17 @@ describe('BusinessPartnerPortalExtractionStepTwoWriterService', () => {
           custom: { locator: 'ABC123' },
         },
       ],
+      taxBreakdowns: [],
     },
     snapshot: {
-      header: { invoiceDate: '2026-10-02', confidence: { invoiceDate: null } },
+      header: { invoiceDate: '2026-10-02' },
       positions: [],
       extraFields: [],
     },
     entries: [entry('invoiceDate')],
     droppedLines: [{ positionNumber: 7, code: 'locator', value: 'ZZZ' }],
+    breakdownEntries: [],
+    droppedTaxBreakdowns: [],
     ...overrides,
   });
 
@@ -98,6 +102,10 @@ describe('BusinessPartnerPortalExtractionStepTwoWriterService', () => {
         {
           provide: BusinessPartnerPortalUpdatePurchaseInvoicePositionByIdService,
           useValue: updatePositionService,
+        },
+        {
+          provide: BusinessPartnerPortalUpdatePurchaseInvoiceTaxBreakdownByIdService,
+          useValue: updateBreakdownService,
         },
         { provide: TOOLS_CUSTOM_FIELD_VALUE_STORE, useValue: valueStore },
         {
@@ -172,16 +180,18 @@ describe('BusinessPartnerPortalExtractionStepTwoWriterService', () => {
       eventType:
         BusinessPartnerPortalPurchaseInvoiceTraceEventTypeEnum.EXTRACTION_STEP_TWO_FIELDS_READ,
       accountId: null,
-      detail: { fields: plan.entries, droppedLines: plan.droppedLines },
+      detail: { fields: plan.entries, droppedLines: plan.droppedLines, review: null },
     });
     expect(meta.repositoryOptions.transaction).toBe(tx);
   });
 
   describe('nothing replaced', () => {
     const nothing = reconciliation({
-      writes: { header: { fixed: {}, custom: {} }, positions: [] },
+      writes: { header: { fixed: {}, custom: {} }, positions: [], taxBreakdowns: [] },
       entries: [{ ...entry('invoiceDate'), outcome: 'NOT_FOUND' as const, isDiscrepant: false }],
       droppedLines: [],
+      breakdownEntries: [],
+      droppedTaxBreakdowns: [],
     });
 
     it('writes no column and no custom value, and leaves the snapshot alone', async () => {
@@ -200,12 +210,106 @@ describe('BusinessPartnerPortalExtractionStepTwoWriterService', () => {
     });
   });
 
+  describe('tax breakdown rows', () => {
+    const withBreakdown = () =>
+      reconciliation({
+        writes: {
+          header: { fixed: {}, custom: {} },
+          positions: [],
+          taxBreakdowns: [{ breakdownId: 'brk-1', breakdownNumber: 1, fixed: { base: 169.87 } }],
+        },
+        breakdownEntries: [
+          {
+            breakdownId: 'brk-1',
+            breakdownNumber: 1,
+            code: 'base',
+            stepOneValue: 200,
+            stepTwoValue: 169.87,
+            outcome: 'REPLACED',
+            isDiscrepant: true,
+          },
+        ],
+        droppedTaxBreakdowns: [{ breakdownNumber: 9, code: 'base', value: '1' }],
+      });
+
+    it('writes the replaced columns of a row by its id through the generated update service, on the transaction', async () => {
+      await service.main('inv-1', withBreakdown(), txMeta);
+
+      const [payload, constraint, meta] = updateBreakdownService.main.mock.calls[0]!;
+      expect(payload).toEqual({ id: 'brk-1', base: 169.87 });
+      expect(constraint).toBeUndefined();
+      expect(meta.repositoryOptions.transaction).toBe(tx);
+    });
+
+    it('writes no row when none was replaced', async () => {
+      await service.main('inv-1', reconciliation(), txMeta);
+
+      expect(updateBreakdownService.main).not.toHaveBeenCalled();
+    });
+
+    it('puts the breakdown entries and the dropped rows in the trace', async () => {
+      const plan = withBreakdown();
+
+      await service.main('inv-1', plan, txMeta);
+
+      expect(createTraceService.main.mock.calls[0]![0].detail).toMatchObject({
+        taxBreakdowns: plan.breakdownEntries,
+        droppedTaxBreakdowns: plan.droppedTaxBreakdowns,
+      });
+    });
+  });
+
+  describe('the record of the step 2 call', () => {
+    const REVIEW = {
+      actions: [],
+      reconciled: false,
+      humanReviewReason: 'Missing the advance',
+      rejected: [],
+    };
+    const nothing = () =>
+      reconciliation({
+        writes: { header: { fixed: {}, custom: {} }, positions: [], taxBreakdowns: [] },
+        entries: [{ ...entry('invoiceDate'), outcome: 'NOT_FOUND' as const, isDiscrepant: false }],
+        droppedLines: [],
+        breakdownEntries: [],
+        droppedTaxBreakdowns: [],
+      });
+
+    it('writes the snapshot even when no value was replaced, once the model was called: it holds the reading and the review', async () => {
+      const plan = nothing();
+
+      await service.main('inv-1', plan, txMeta, { review: REVIEW, isSnapshotChanged: true });
+
+      expect(updateHeaderService.main).toHaveBeenCalledTimes(1);
+      expect(updateHeaderService.main.mock.calls[0]![0]).toEqual({
+        id: 'inv-1',
+        extractedData: plan.snapshot,
+      });
+    });
+
+    it('does not write the snapshot when the model was not called and nothing was replaced', async () => {
+      await service.main('inv-1', nothing(), txMeta, { review: null, isSnapshotChanged: false });
+
+      expect(updateHeaderService.main).not.toHaveBeenCalled();
+    });
+
+    it('puts the review, with the actions whose operation was rejected, in the trace: it is the history', async () => {
+      await service.main('inv-1', nothing(), txMeta, { review: REVIEW, isSnapshotChanged: true });
+
+      expect(createTraceService.main.mock.calls[0]![0].detail.review).toEqual(REVIEW);
+    });
+  });
+
   it('writes the snapshot only when a value was replaced, and never without a snapshot', async () => {
     await service.main(
       'inv-1',
       reconciliation({
         snapshot: null,
-        writes: { header: { fixed: { subtotal: 5 }, custom: {} }, positions: [] },
+        writes: {
+          header: { fixed: { subtotal: 5 }, custom: {} },
+          positions: [],
+          taxBreakdowns: [],
+        },
       }),
       txMeta,
     );

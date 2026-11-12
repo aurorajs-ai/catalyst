@@ -37,7 +37,7 @@ Al añadir una fila en el nivel de sociedad o de proveedor, el formulario se rel
 
 ## Entender la segunda lectura de la factura
 
-La extracción de una factura tiene dos pasos. En el primero, la plataforma lee el documento y rellena la factura. El paso 2 es opcional: una segunda lectura, automática, que vuelve sobre los campos del perfil de la factura y sobre los campos que el primer paso leyó con poca seguridad.
+La extracción de una factura tiene dos pasos. En el primero, la plataforma lee el documento y rellena la factura. El paso 2 es una segunda lectura, automática, en una sola llamada: vuelve sobre los campos del perfil de la factura y, si la factura es dudosa, revisa la duda y propone correcciones.
 
 El paso 2 usa el perfil de esta pantalla, el de la sociedad y el del proveedor, tal como se explica arriba. Por eso un buen **Contexto** y unos buenos **Valores admitidos** mejoran lo que el paso 2 devuelve. Esto es lo que ve la persona que revisa:
 

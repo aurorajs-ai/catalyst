@@ -40,7 +40,6 @@ describe('BusinessPartnerPortalCreatePurchaseInvoiceHeaderHandler', () => {
     invoiceDate: '2026-09-01',
     subtotal: 0,
     taxAmount: 0,
-    discountAmount: 0,
     totalAmount: 0,
     paidAmount: 0,
     currencyCode: 'EUR',

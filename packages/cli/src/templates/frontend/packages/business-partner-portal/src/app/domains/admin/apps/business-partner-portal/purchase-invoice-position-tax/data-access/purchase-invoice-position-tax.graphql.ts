@@ -32,7 +32,6 @@ export const businessPartnerPortalPurchaseInvoicePositionTaxFields: TypedDocumen
       quantity
       unitPrice
       discountPercent
-      discountAmount
       subtotal
       positionTotal
       expenseCategory

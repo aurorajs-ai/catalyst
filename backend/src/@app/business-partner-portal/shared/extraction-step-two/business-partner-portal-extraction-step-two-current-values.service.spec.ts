@@ -1,5 +1,6 @@
 import { BusinessPartnerPortalFindPurchaseInvoiceHeaderByIdService } from '@app/business-partner-portal/purchase-invoice-header/application/find/business-partner-portal-find-purchase-invoice-header-by-id.service.js';
 import { BusinessPartnerPortalGetPurchaseInvoicePositionsService } from '@app/business-partner-portal/purchase-invoice-position/application/get/business-partner-portal-get-purchase-invoice-positions.service.js';
+import { BusinessPartnerPortalGetPurchaseInvoiceTaxBreakdownsService } from '@app/business-partner-portal/purchase-invoice-tax-breakdown/application/get/business-partner-portal-get-purchase-invoice-tax-breakdowns.service.js';
 import { TOOLS_CUSTOM_FIELD_VALUE_STORE } from '@bridges/tools/custom-field/index.js';
 import { Test } from '@nestjs/testing';
 import { BusinessPartnerPortalExtractionStepTwoCurrentValuesService } from './business-partner-portal-extraction-step-two-current-values.service.js';
@@ -7,6 +8,7 @@ import { BusinessPartnerPortalExtractionStepTwoCurrentValuesService } from './bu
 describe('BusinessPartnerPortalExtractionStepTwoCurrentValuesService', () => {
   const findInvoiceService = { main: vi.fn() };
   const getPositionsService = { main: vi.fn() };
+  const getBreakdownsService = { main: vi.fn() };
   const valueStore = { readByKey: vi.fn() };
   const handlerMeta = { repositoryOptions: { transaction: 'TX' } };
   let service: BusinessPartnerPortalExtractionStepTwoCurrentValuesService;
@@ -21,6 +23,10 @@ describe('BusinessPartnerPortalExtractionStepTwoCurrentValuesService', () => {
     getPositionsService.main.mockResolvedValue([
       { id: 'pos-1', positionNumber: 1, description: 'Flight', quantity: '2.00' },
       { id: 'pos-2', positionNumber: 2, description: 'Hotel', quantity: '1.00' },
+    ]);
+    getBreakdownsService.main.mockResolvedValue([
+      { id: 'brk-a', percentage: '21.00', base: '100.00', amount: '21.00' },
+      { id: 'brk-b', percentage: '0.00', base: '30.00', amount: '0.00' },
     ]);
     valueStore.readByKey.mockImplementation(async (entityType: string, itemId: string) => {
       if (entityType === 'BusinessPartnerPortalPurchaseInvoiceHeader')
@@ -39,6 +45,10 @@ describe('BusinessPartnerPortalExtractionStepTwoCurrentValuesService', () => {
           provide: BusinessPartnerPortalGetPurchaseInvoicePositionsService,
           useValue: getPositionsService,
         },
+        {
+          provide: BusinessPartnerPortalGetPurchaseInvoiceTaxBreakdownsService,
+          useValue: getBreakdownsService,
+        },
         { provide: TOOLS_CUSTOM_FIELD_VALUE_STORE, useValue: valueStore },
       ],
     }).compile();
@@ -54,6 +64,31 @@ describe('BusinessPartnerPortalExtractionStepTwoCurrentValuesService', () => {
       invoiceDate: '2026-10-01',
     });
     expect(current.header.custom).toEqual({ agencyCode: 'MAD01' });
+  });
+
+  it('reads the stored tax breakdown rows in the order they were read, numbered from 1', async () => {
+    const current = await service.main('inv-1', handlerMeta as never);
+
+    expect(getBreakdownsService.main).toHaveBeenCalledWith(
+      {
+        where: { purchaseInvoiceHeaderId: { eq: 'inv-1' } },
+        order: [{ field: 'rowId', dir: 'asc' }],
+      },
+      undefined,
+      handlerMeta,
+    );
+    expect(current.taxBreakdowns).toEqual([
+      {
+        id: 'brk-a',
+        breakdownNumber: 1,
+        fixed: { percentage: '21.00', base: '100.00', amount: '21.00' },
+      },
+      {
+        id: 'brk-b',
+        breakdownNumber: 2,
+        fixed: { percentage: '0.00', base: '30.00', amount: '0.00' },
+      },
+    ]);
   });
 
   it('reads every stored position with its own columns and custom values', async () => {

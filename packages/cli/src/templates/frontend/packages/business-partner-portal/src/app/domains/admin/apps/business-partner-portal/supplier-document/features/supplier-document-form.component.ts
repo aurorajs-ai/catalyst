@@ -440,23 +440,6 @@ import {
           }
         </hlm-field>
 
-        <hlm-field class="col-span-12 md:col-span-4">
-          <label hlmFieldLabel>
-            {{ t('business-partner-portal.supplier-document.OcrConfidenceScore') }}
-          </label>
-          <input
-            id="ocrConfidenceScore"
-            type="number"
-            [formField]="signalForm.ocrConfidenceScore"
-            step="0.01"
-            hlmInput
-          />
-          @for (error of signalForm.ocrConfidenceScore().errors(); track error.kind) {
-            <hlm-field-error [validator]="error.kind">
-              {{ error | validationMessage }}
-            </hlm-field-error>
-          }
-        </hlm-field>
         <hlm-field class="col-span-12 md:col-span-3">
           <label hlmFieldLabel>
             {{ t('business-partner-portal.supplier-document.SentForProcessingAt') }}
@@ -688,7 +671,6 @@ export class SupplierDocumentFormComponent {
     externalCompanyCode: string;
     externalProcessingStatus: string;
     purchaseInvoiceHeaderId: string | null;
-    ocrConfidenceScore: number | null;
     ocrData: string | null;
     sentForProcessingAt: string | null;
     processedAt: string | null;
@@ -723,7 +705,6 @@ export class SupplierDocumentFormComponent {
       externalCompanyCode: init?.externalCompanyCode ?? '',
       externalProcessingStatus: init?.externalProcessingStatus ?? '',
       purchaseInvoiceHeaderId: init?.purchaseInvoiceHeaderId ?? null,
-      ocrConfidenceScore: init?.ocrConfidenceScore ?? null,
       ocrData: init?.ocrData ?? null,
       sentForProcessingAt: init?.sentForProcessingAt ?? null,
       processedAt: init?.processedAt ?? null,
