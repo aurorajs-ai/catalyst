@@ -1,4 +1,4 @@
-import { DatePipe } from '@angular/common';
+import { DatePipe, NgTemplateOutlet } from '@angular/common';
 import { Component, computed, effect, input, output, signal, type OnDestroy } from '@angular/core';
 import { StatusBadge } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
@@ -14,7 +14,6 @@ import {
 } from '../../shared';
 import {
   computeLiveCounters,
-  formatEventPositionContext,
   sortDashboardEvents,
 } from '../data-access/production-dashboard.derive';
 import type { DashboardPositionEvent } from '../data-access/production-dashboard.types';
@@ -35,6 +34,7 @@ import type { DashboardPositionEvent } from '../data-access/production-dashboard
   ],
   imports: [
     DatePipe,
+    NgTemplateOutlet,
     TranslocoDirective,
     NgIcon,
     HlmButtonImports,
@@ -48,141 +48,144 @@ import type { DashboardPositionEvent } from '../data-access/production-dashboard
       *transloco="let t; scope: 'production-planning'"
       class="flex flex-col gap-3 p-3 md:gap-4 md:p-4"
     >
+      <!-- Which batch and where: the list mixes the events of every live batch of the operator -->
+      <ng-template
+        #positionContext
+        let-event
+      >
+        <div class="flex min-w-0 flex-col gap-1">
+          @if (event.productionOrderPosition?.productionOrderHeader?.product?.name; as product) {
+            <span class="text-base leading-tight font-medium">{{ product }}</span>
+          }
+          @if (event.productionOrderPosition; as position) {
+            <span class="text-muted-foreground text-sm tabular-nums">
+              {{ position.code }}
+              @if (position.batch) {
+                · {{ t('production-planning.dashboard.Batch') }} {{ position.batch }}
+              }
+            </span>
+          }
+          @if (event.room || event.equipment) {
+            <span class="text-muted-foreground text-sm">
+              @if (event.room) {
+                {{ t('production-planning.dashboard.Room') }} {{ event.room.name }}
+              }
+              @if (event.room && event.equipment) {
+                ·
+              }
+              @if (event.equipment) {
+                {{ t('production-planning.dashboard.Equipment') }} {{ event.equipment.name }}
+              }
+            </span>
+          }
+        </div>
+      </ng-template>
+
       @if (sortedEvents().length > 0) {
         @for (event of sortedEvents(); track event.id) {
           @if (event.status === 'IN_PROGRESS') {
-            <!-- Live event card -->
+            <!-- Live event card: what + status, which batch, then the counter and the actions -->
             <div
               class="border-primary/40 bg-card flex flex-col gap-3 rounded-xl border-2 p-4 shadow-sm md:p-5"
             >
-              <div class="flex items-start justify-between gap-2 border-b pb-2">
-                <div class="flex min-w-0 flex-col gap-1">
-                  <span class="text-lg leading-tight font-bold">
-                    {{ event.process?.name }}
-                    @if (eventPositionContext(event); as context) {
-                      <span class="text-muted-foreground text-base font-normal">
-                        {{ context }}
-                      </span>
-                    }
-                  </span>
-                  @if (event.room) {
-                    <span class="text-muted-foreground text-sm">
-                      {{ t('production-planning.dashboard.Room') }}: {{ event.room.name }}
-                    </span>
-                  }
-                  @if (event.equipment) {
-                    <span class="text-muted-foreground text-sm">
-                      {{ t('production-planning.dashboard.Equipment') }}: {{ event.equipment.name }}
-                    </span>
-                  }
-                  @if (event.productionOrderPosition?.batch; as lot) {
-                    <span class="text-muted-foreground text-sm">
-                      {{ t('production-planning.dashboard.Batch') }}: {{ lot }}
-                    </span>
-                  }
-                </div>
-                <div class="flex flex-col items-end gap-1">
-                  <au-status-badge
-                    [status]="event.status"
-                    [colors]="statusColors"
-                    prefix="production-planning.production-order-position-event.Status"
-                  />
-                  <span class="text-primary font-mono text-2xl font-bold tabular-nums">
-                    {{ counterDisplay()[event.id] || '00:00:00' }}
-                  </span>
-                </div>
+              <div class="flex items-start justify-between gap-3">
+                <span class="min-w-0 text-lg leading-tight font-semibold">
+                  {{ event.process?.name }}
+                </span>
+                <au-status-badge
+                  class="shrink-0"
+                  [status]="event.status"
+                  [colors]="statusColors"
+                  prefix="production-planning.production-order-position-event.Status"
+                />
               </div>
-              <div class="flex gap-2">
-                <button
-                  class="h-12 flex-1 text-lg md:h-14"
-                  hlmBtn
-                  (click)="finishRequested.emit(event)"
-                >
-                  <ng-icon
-                    name="lucideCircleCheck"
-                    class="mr-2"
-                  />
-                  {{ t('production-planning.dashboard.Finish') }}
-                </button>
-                <button
-                  class="h-12 px-4 text-lg md:h-14 md:px-6"
-                  hlmBtn
-                  variant="destructive"
-                  (click)="deleteRequested.emit(event)"
-                >
-                  <ng-icon
-                    name="lucideTrash2"
-                    class="mr-2"
-                  />
-                  {{ t('Delete') }}
-                </button>
+              <ng-container *ngTemplateOutlet="positionContext; context: { $implicit: event }" />
+              <div class="flex flex-col gap-3 border-t pt-3">
+                <span class="text-primary text-center font-mono text-3xl font-bold tabular-nums">
+                  {{ counterDisplay()[event.id] || '00:00:00' }}
+                </span>
+                <div class="flex gap-2">
+                  <button
+                    class="h-14 flex-1 text-lg"
+                    hlmBtn
+                    (click)="finishRequested.emit(event)"
+                  >
+                    <ng-icon
+                      name="lucideCircleCheck"
+                      class="mr-2"
+                    />
+                    {{ t('production-planning.dashboard.Finish') }}
+                  </button>
+                  <button
+                    class="h-14 px-4 text-lg md:px-6"
+                    hlmBtn
+                    variant="destructive"
+                    (click)="deleteRequested.emit(event)"
+                  >
+                    <ng-icon
+                      name="lucideTrash2"
+                      class="mr-2"
+                    />
+                    {{ t('Delete') }}
+                  </button>
+                </div>
               </div>
             </div>
           } @else {
-            <!-- Terminated event card -->
+            <!-- Terminated event card: the status is always DONE, so the chip shows how it stopped -->
             <div class="bg-muted/40 flex flex-col gap-3 rounded-xl border p-4 md:p-5">
-              <div class="flex items-start justify-between gap-2">
-                <div class="flex min-w-0 flex-col gap-1">
-                  <span class="text-muted-foreground text-lg leading-tight font-medium">
-                    {{ event.process?.name }}
-                    @if (eventPositionContext(event); as context) {
-                      <span class="text-muted-foreground text-base font-normal">
-                        {{ context }}
-                      </span>
-                    }
-                  </span>
-                  @if (event.room) {
-                    <span class="text-muted-foreground text-sm">
-                      {{ t('production-planning.dashboard.Room') }}: {{ event.room.name }}
-                    </span>
-                  }
-                  @if (event.equipment) {
-                    <span class="text-muted-foreground text-sm">
-                      {{ t('production-planning.dashboard.Equipment') }}: {{ event.equipment.name }}
-                    </span>
-                  }
-                  @if (event.productionOrderPosition?.batch; as lot) {
-                    <span class="text-muted-foreground text-sm">
-                      {{ t('production-planning.dashboard.Batch') }}: {{ lot }}
-                    </span>
-                  }
-                </div>
-                <div class="flex flex-col items-end gap-1">
-                  <au-status-badge
-                    [status]="event.status"
-                    [colors]="statusColors"
-                    prefix="production-planning.production-order-position-event.Status"
-                  />
-                  <span class="text-muted-foreground font-mono text-lg tabular-nums">
-                    {{ event.totalDuration | secondsToHms }}
-                  </span>
-                </div>
-              </div>
-              <div class="text-muted-foreground flex flex-col items-start gap-2 text-sm">
-                <div class="flex flex-wrap gap-x-4 gap-y-1">
-                  @if (event.totalWeight) {
-                    <span>
-                      {{ t('production-planning.dashboard.Weight') }}:
-                      {{ event.totalWeight | gramsToKg }} kg
-                    </span>
-                  }
-                  @if (event.endAt) {
-                    <span>
-                      {{ t('production-planning.dashboard.End') }}:
-                      {{ event.endAt | date: 'dd/MM/yyyy HH:mm' }}
-                    </span>
-                  }
-                </div>
+              <div class="flex items-start justify-between gap-3">
+                <span class="min-w-0 text-lg leading-tight font-semibold">
+                  {{ event.process?.name }}
+                </span>
                 @if (event.typeStop) {
                   <au-status-badge
+                    class="shrink-0"
                     [status]="event.typeStop"
                     [colors]="typeStopColors"
                     prefix="production-planning.production-order-position-event.TypeStop"
                   />
                 }
               </div>
+              <ng-container *ngTemplateOutlet="positionContext; context: { $implicit: event }" />
+              <dl class="grid grid-cols-3 gap-2 border-t pt-3">
+                <div class="flex flex-col gap-0.5">
+                  <dt class="text-muted-foreground text-xs tracking-wide uppercase">
+                    {{ t('production-planning.dashboard.Duration') }}
+                  </dt>
+                  <dd class="text-base font-medium tabular-nums">
+                    {{ event.totalDuration | secondsToHms }}
+                  </dd>
+                </div>
+                <div class="flex flex-col gap-0.5">
+                  <dt class="text-muted-foreground text-xs tracking-wide uppercase">
+                    {{ t('production-planning.dashboard.Weight') }}
+                  </dt>
+                  <dd class="text-base font-medium tabular-nums">
+                    @if (event.totalWeight) {
+                      {{ event.totalWeight | gramsToKg }} kg
+                    } @else {
+                      —
+                    }
+                  </dd>
+                </div>
+                <div class="flex flex-col gap-0.5">
+                  <dt class="text-muted-foreground text-xs tracking-wide uppercase">
+                    {{ t('production-planning.dashboard.End') }}
+                  </dt>
+                  <dd class="text-base font-medium tabular-nums">
+                    @if (event.endAt) {
+                      {{ event.endAt | date: 'dd/MM HH:mm' }}
+                    } @else {
+                      —
+                    }
+                  </dd>
+                </div>
+              </dl>
               @if (event.observations) {
-                <p class="text-muted-foreground text-sm italic">"{{ event.observations }}"</p>
+                <p class="text-muted-foreground border-t pt-3 text-sm italic">
+                  "{{ event.observations }}"
+                </p>
               }
             </div>
           }
@@ -213,11 +216,6 @@ export class EventListComponent implements OnDestroy {
   protected readonly typeStopColors = PRODUCTION_EVENT_TYPE_STOP_COLORS;
 
   protected readonly sortedEvents = computed(() => sortDashboardEvents(this.events()));
-
-  // product name + position code appended to the process name in every card title, e.g. " · SILISOL HD · 2026/0003/1"
-  protected eventPositionContext(event: DashboardPositionEvent): string {
-    return formatEventPositionContext(event.productionOrderPosition);
-  }
 
   /** Map eventId -> HH:MM:SS, refreshed by ONE shared interval for all live events. */
   protected readonly counterDisplay = signal<Record<string, string>>({});
