@@ -113,7 +113,7 @@ type Theme = 'light' | 'dark' | 'system';
         @if (isImpersonating()) {
           <ng-container *transloco="let t">
             <button
-              class="relative text-amber-600"
+              class="relative mr-2 text-amber-600"
               [hlmTooltip]="t('navigation.Impersonation.Tooltip')"
               position="bottom"
               hlmBtn
