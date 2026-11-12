@@ -9,6 +9,7 @@ import { BusinessPartnerPortalCreatePurchaseInvoiceTraceService } from '@app/bus
 import { BadRequestException } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import { DelayedError, UnrecoverableError } from 'bullmq';
+import { BusinessPartnerPortalExtractionDoubtReaderService } from './business-partner-portal-extraction-doubt-reader.service.js';
 import { BusinessPartnerPortalExtractionStepTwoContextService } from './business-partner-portal-extraction-step-two-context.service.js';
 import { BusinessPartnerPortalExtractionStepTwoCustomValuesRejectedError } from './business-partner-portal-extraction-step-two-custom-values-rejected.error.js';
 import { BusinessPartnerPortalExtractionStepTwoEmptyService } from './business-partner-portal-extraction-step-two-empty.service.js';
@@ -25,6 +26,7 @@ describe('BusinessPartnerPortalExtractionStepTwoWorker', () => {
   const stateMover = { moveTo: vi.fn() };
   const txMeta = { repositoryOptions: { transaction: { marker: 'MOVE_TX' } } };
   const createTraceService = { main: vi.fn() };
+  const doubtReader = { main: vi.fn() };
   let sequence: string[];
   let worker: BusinessPartnerPortalExtractionStepTwoWorker;
 
@@ -85,6 +87,7 @@ describe('BusinessPartnerPortalExtractionStepTwoWorker', () => {
     sequence = [];
     inState('EXTENDING');
     contextService.main.mockResolvedValue(context());
+    doubtReader.main.mockResolvedValue({ isDoubtful: false });
     stepTwo.submit.mockResolvedValue({
       status: 'completed',
       answer: { header: [{ code: 'invoiceDate', value: '2026-10-02' }], lines: [] },
@@ -119,6 +122,7 @@ describe('BusinessPartnerPortalExtractionStepTwoWorker', () => {
           useValue: findInvoiceService,
         },
         { provide: BusinessPartnerPortalExtractionStepTwoContextService, useValue: contextService },
+        { provide: BusinessPartnerPortalExtractionDoubtReaderService, useValue: doubtReader },
         { provide: BusinessPartnerPortalExtractionStepTwoService, useValue: stepTwo },
         { provide: BusinessPartnerPortalExtractionStepTwoWriterService, useValue: writer },
         {
@@ -889,6 +893,21 @@ describe('BusinessPartnerPortalExtractionStepTwoWorker', () => {
       expect(movedWith()).toEqual({ issueChanges: { add: ['EXTENDING_FAILED'] } });
     });
 
+    it('adds DOUBTFUL_DOCUMENT too when the invoice is doubtful and unresolved', async () => {
+      doubtReader.main.mockResolvedValue({ isDoubtful: true });
+      findInvoiceService.main.mockResolvedValue({
+        id: 'inv-1',
+        state: { code: 'EXTENDING' },
+        isDoubtResolved: false,
+      });
+
+      await worker.process(job() as never, 'token');
+
+      expect(movedWith()).toEqual({
+        issueChanges: { add: ['EXTENDING_FAILED', 'DOUBTFUL_DOCUMENT'] },
+      });
+    });
+
     it('lets the error surface when the move fails: the invoice is still in EXTENDING, so the retry handles it', async () => {
       stateMover.moveTo
         .mockImplementationOnce(async (_id, _code, _meta, inTransaction) => {
@@ -935,6 +954,54 @@ describe('BusinessPartnerPortalExtractionStepTwoWorker', () => {
         { issueChanges: { add: ['EXTENDING_FAILED'] } },
       );
       expect(sequence).toEqual(['trace', 'move:IN_REVIEW']);
+    });
+
+    describe('a doubtful invoice (BR-BPP-PURCHASE-INVOICE-HEADER-070)', () => {
+      const doubtfulInvoice = (isDoubtResolved: boolean) => {
+        doubtReader.main.mockResolvedValue({ isDoubtful: true });
+        findInvoiceService.main.mockResolvedValue({
+          id: 'inv-1',
+          state: { code: 'EXTENDING' },
+          isDoubtResolved,
+        });
+      };
+
+      it('keeps DOUBTFUL_DOCUMENT next to EXTENDING_FAILED, so the review can be accepted', async () => {
+        doubtfulInvoice(false);
+
+        await worker.onWorkerFailed(failed(5) as never, new Error('overloaded'));
+
+        expect(stateMover.moveTo).toHaveBeenCalledWith(
+          'inv-1',
+          'IN_REVIEW',
+          undefined,
+          expect.any(Function),
+          { issueChanges: { add: ['EXTENDING_FAILED', 'DOUBTFUL_DOCUMENT'] } },
+        );
+      });
+
+      it('adds it on an unrecoverable error too', async () => {
+        doubtfulInvoice(false);
+
+        await worker.onWorkerFailed(
+          failed(1) as never,
+          new BusinessPartnerPortalExtractionStepTwoUnrecoverableError('refused'),
+        );
+
+        expect(stateMover.moveTo.mock.calls.at(-1)![4]).toEqual({
+          issueChanges: { add: ['EXTENDING_FAILED', 'DOUBTFUL_DOCUMENT'] },
+        });
+      });
+
+      it('adds nothing but EXTENDING_FAILED once the doubt is resolved', async () => {
+        doubtfulInvoice(true);
+
+        await worker.onWorkerFailed(failed(5) as never, new Error('overloaded'));
+
+        expect(stateMover.moveTo.mock.calls.at(-1)![4]).toEqual({
+          issueChanges: { add: ['EXTENDING_FAILED'] },
+        });
+      });
     });
 
     it('fails at once on an unrecoverable error, whatever the attempts made', async () => {
