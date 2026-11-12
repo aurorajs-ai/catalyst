@@ -4,6 +4,7 @@ import { BusinessPartnerPortalCreatePurchaseInvoiceTraceService } from '@app/bus
 import { BUSINESS_PARTNER_PORTAL_EXTRACTION_STEP_TWO_QUEUE } from '@config/bullmq/index.js';
 import { getQueueToken } from '@nestjs/bullmq';
 import { Test } from '@nestjs/testing';
+import { BusinessPartnerPortalExtractionStepTwoFailureIssuesService } from './business-partner-portal-extraction-step-two-failure-issues.service.js';
 import {
   BUSINESS_PARTNER_PORTAL_EXTRACTION_STEP_TWO_JOB_NAME,
   BusinessPartnerPortalExtractionStepTwoProducerService,
@@ -14,6 +15,7 @@ describe('BusinessPartnerPortalExtractionStepTwoProducerService', () => {
   const queue = { add: vi.fn() };
   const createTraceService = { main: vi.fn() };
   const stateMover = { moveTo: vi.fn() };
+  const failureIssues = { main: vi.fn() };
   let service: BusinessPartnerPortalExtractionStepTwoProducerService;
 
   beforeEach(async () => {
@@ -23,6 +25,7 @@ describe('BusinessPartnerPortalExtractionStepTwoProducerService', () => {
     queue.add.mockResolvedValue(undefined);
     createTraceService.main.mockResolvedValue(undefined);
     stateMover.moveTo.mockResolvedValue(undefined);
+    failureIssues.main.mockResolvedValue(['EXTENDING_FAILED']);
 
     const moduleRef = await Test.createTestingModule({
       providers: [
@@ -38,6 +41,10 @@ describe('BusinessPartnerPortalExtractionStepTwoProducerService', () => {
         {
           provide: BusinessPartnerPortalPurchaseInvoiceHeaderStateMoverService,
           useValue: stateMover,
+        },
+        {
+          provide: BusinessPartnerPortalExtractionStepTwoFailureIssuesService,
+          useValue: failureIssues,
         },
       ],
     }).compile();
@@ -108,6 +115,17 @@ describe('BusinessPartnerPortalExtractionStepTwoProducerService', () => {
 
       expect(stateMover.moveTo).toHaveBeenCalledWith('inv-1', 'IN_REVIEW', undefined, undefined, {
         issueChanges: { add: ['EXTENDING_FAILED'] },
+      });
+    });
+
+    it('adds the issues of a failed step 2, DOUBTFUL_DOCUMENT included for an unresolved doubtful invoice (BR-BPP-PURCHASE-INVOICE-HEADER-070)', async () => {
+      failureIssues.main.mockResolvedValue(['EXTENDING_FAILED', 'DOUBTFUL_DOCUMENT']);
+
+      await service.enqueue('inv-1');
+
+      expect(failureIssues.main).toHaveBeenCalledWith('inv-1');
+      expect(stateMover.moveTo).toHaveBeenCalledWith('inv-1', 'IN_REVIEW', undefined, undefined, {
+        issueChanges: { add: ['EXTENDING_FAILED', 'DOUBTFUL_DOCUMENT'] },
       });
     });
 
