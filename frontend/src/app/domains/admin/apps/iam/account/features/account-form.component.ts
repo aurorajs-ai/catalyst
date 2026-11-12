@@ -924,7 +924,8 @@ export class AccountFormComponent {
   constructor() {
     // Hand-registered with the assisted-form registry: this form is excluded from codegen, so the
     // generator never emits the call that `hasAssistant: true` produces for generated forms.
-    // `mode` goes in as the signal; reading the input here would throw NG0950.
+    // `mode` goes in as the signal: read here it would still be the 'new' default, before the
+    // host binds the real value.
     inject(AssistedFormService).register({
       formId: 'iam.account',
       mode: this.mode,
