@@ -1,6 +1,7 @@
 // Leaf paths, like the other invoice services the identification pipeline reaches: a barrel import
 // would close the require cycle documented in shared/purchase-invoice-extraction/index.ts.
 import { BusinessPartnerPortalFindPurchaseInvoiceHeaderByIdService } from '@app/business-partner-portal/purchase-invoice-header/application/find/business-partner-portal-find-purchase-invoice-header-by-id.service.js';
+import type { BusinessPartnerPortalPurchaseInvoiceStepTwoDiscrepancy } from '@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-step-two-discrepancy.types.js';
 import type { HandlerMeta } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';
 import { BusinessPartnerPortalExtractionProfileService } from '../services/business-partner-portal-extraction-profile.service.js';
@@ -13,6 +14,8 @@ export interface BusinessPartnerPortalExtractionStepTwoDecisionResult {
   decision: BusinessPartnerPortalExtractionStepTwoDecision;
   /** The stored `extractedData` the decision read; null for an invoice that has none. */
   snapshot: BusinessPartnerPortalExtractionStepTwoSnapshot | null;
+  /** The discrepancies the invoice stores: a run that reads part of the profile keeps the rest. */
+  stepTwoDiscrepancies: BusinessPartnerPortalPurchaseInvoiceStepTwoDiscrepancy[];
 }
 
 /**
@@ -51,6 +54,7 @@ export class BusinessPartnerPortalExtractionStepTwoDecisionService {
         isDoubtResolved: invoice.isDoubtResolved,
       }),
       snapshot,
+      stepTwoDiscrepancies: invoice.stepTwoDiscrepancies,
     };
   }
 }
@@ -84,6 +88,8 @@ function isSnapshot(value: unknown): value is BusinessPartnerPortalExtractionSte
     isRecord(value.header) &&
     Array.isArray(value.positions) &&
     value.positions.every((entry) => isRecord(entry) && isRecord(entry.position)) &&
-    (value.extraFields === undefined || Array.isArray(value.extraFields))
+    (value.extraFields === undefined || Array.isArray(value.extraFields)) &&
+    (value.stepTwo === undefined ||
+      (isRecord(value.stepTwo) && Array.isArray(value.stepTwo.requested)))
   );
 }

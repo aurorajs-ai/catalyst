@@ -764,10 +764,12 @@ describe('businessPartnerPortalDerivePurchaseInvoiceReview', () => {
               { code: 'TOTALS_MISMATCH', taxBase: 199.87, taxAmount: 35.67, total: 235.54 },
               {
                 code: 'OPERATION_INVALID',
+                cause: 'OPERATION_FALSE',
                 field: 'subtotal',
                 operands: [290, 29],
                 operator: 'subtract',
                 result: 300,
+                value: 261,
               },
               { code: 'NOT_RECONCILED', humanReviewReason: null },
             ],
@@ -800,10 +802,12 @@ describe('businessPartnerPortalDerivePurchaseInvoiceReview', () => {
           rowId: null,
           detail: {
             reason: 'OPERATION_INVALID',
+            cause: 'OPERATION_FALSE',
             field: 'subtotal',
             operands: ['290', '29'],
             operator: 'subtract',
             result: 300,
+            value: 261,
           },
         },
         {

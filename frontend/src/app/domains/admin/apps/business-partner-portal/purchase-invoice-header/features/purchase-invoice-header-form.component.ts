@@ -67,6 +67,8 @@ import {
 import {
   addPosition,
   buildReviewModel,
+  describeDoubtOperation,
+  formatAmount,
   groupReviewWarnings,
   legalEntityOptionOf,
   mergePreviewIntoView,
@@ -213,6 +215,25 @@ const hasText = (value: unknown): boolean => typeof value === 'number' && Number
                 })
               }}
             </p>
+            @if (action.operation; as operation) {
+              <p
+                data-testid="doubt-action-operation"
+                hlmAlertDescription
+              >
+                {{
+                  operation.isPrintedFigure
+                    ? t(
+                        'business-partner-portal.purchase-invoice-header.DoubtActionPrintedFigure',
+                        {
+                          figure: operation.text,
+                        }
+                      )
+                    : t('business-partner-portal.purchase-invoice-header.DoubtActionOperation', {
+                        operation: operation.text,
+                      })
+                }}
+              </p>
+            }
             <p hlmAlertDescription>{{ action.explanation }}</p>
             @for (line of action.evidence; track $index) {
               <p
@@ -801,18 +822,41 @@ export class PurchaseInvoiceHeaderFormComponent {
     this.view()
       .warnings.invoice.filter(({ code }) => code === 'DOUBT_REASON')
       .map(({ detail }) => {
-        const { reason, operands, ...figures } = (detail ?? {}) as Record<string, unknown> & {
+        const { reason, operands, cause, ...figures } = (detail ?? {}) as Record<
+          string,
+          unknown
+        > & {
           reason?: string;
           operands?: string[];
+          cause?: string;
         };
+        const listed = operands ?? [];
 
         return {
-          code: reason ?? '',
-          params: { ...figures, operands: (operands ?? []).join(', ') },
+          // An invalid operation reads differently by cause: its own key per case.
+          code: reason === 'OPERATION_INVALID' ? `OPERATION_INVALID_${cause}` : (reason ?? ''),
+          params: {
+            ...figures,
+            operands: listed.join(', '),
+            operation:
+              describeDoubtOperation(
+                String(figures['operator'] ?? ''),
+                listed,
+                Number(figures['result']),
+              ).text || listed.join(', '),
+            ...(typeof figures['value'] === 'number'
+              ? { value: formatAmount(figures['value']) }
+              : {}),
+          },
         };
       }),
   );
-  /** Each correction step 2 proposed, from the live preview, with the text that backs it. */
+  /**
+   * Each correction step 2 proposed, from the live preview, with its operation and the text that
+   * backs it.
+   *
+   * @rule BR-BPP-PURCHASE-INVOICE-HEADER-073
+   */
   protected readonly doubtActions = computed(() =>
     this.view()
       .warnings.invoice.filter(({ code }) => code === 'DOUBT_ACTION')
@@ -824,7 +868,15 @@ export class PurchaseInvoiceHeaderFormComponent {
           to: string;
           evidence: string[];
           explanation: string;
+          operator: string;
+          operands: string[];
+          result: number;
         }>;
+        const operation = describeDoubtOperation(
+          action.operator ?? '',
+          action.operands ?? [],
+          action.result ?? 0,
+        );
 
         return {
           field: action.field ?? '',
@@ -833,6 +885,7 @@ export class PurchaseInvoiceHeaderFormComponent {
           to: action.to ?? '',
           evidence: action.evidence ?? [],
           explanation: action.explanation ?? '',
+          operation: operation.text ? operation : null,
         };
       }),
   );

@@ -16,6 +16,20 @@ export const BUSINESS_PARTNER_PORTAL_DOUBT_REASON = {
   NOT_RECONCILED: 'NOT_RECONCILED',
 } as const;
 
+/**
+ * Why a numeric value of the doubt review was not applied (`OPERATION_INVALID`): the operation of
+ * its action does not hold, it holds but its result is another number than the value written, or no
+ * action names the field.
+ */
+export const BUSINESS_PARTNER_PORTAL_OPERATION_INVALID_CAUSE = {
+  OPERATION_FALSE: 'OPERATION_FALSE',
+  VALUE_NOT_RESULT: 'VALUE_NOT_RESULT',
+  NO_OPERATION: 'NO_OPERATION',
+} as const;
+
+export type BusinessPartnerPortalOperationInvalidCause =
+  (typeof BUSINESS_PARTNER_PORTAL_OPERATION_INVALID_CAUSE)[keyof typeof BUSINESS_PARTNER_PORTAL_OPERATION_INVALID_CAUSE];
+
 export type BusinessPartnerPortalDoubtReasonCode =
   (typeof BUSINESS_PARTNER_PORTAL_DOUBT_REASON)[keyof typeof BUSINESS_PARTNER_PORTAL_DOUBT_REASON];
 
@@ -30,10 +44,14 @@ export type BusinessPartnerPortalDoubtReason =
   | { code: 'TOTALS_MISMATCH'; taxBase: number; taxAmount: number; total: number }
   | {
       code: 'OPERATION_INVALID';
+      cause: BusinessPartnerPortalOperationInvalidCause;
       field: string;
+      /** The operation of the action that should back the value; empty and null without one. */
       operands: number[];
-      operator: string;
-      result: number;
+      operator: string | null;
+      result: number | null;
+      /** The numeric value the review wrote and the code did not apply; null when it wrote none. */
+      value: number | null;
     }
   | { code: 'NOT_RECONCILED'; humanReviewReason: string | null };
 
@@ -49,7 +67,8 @@ export type BusinessPartnerPortalDoubtReviewActionKind =
 
 /**
  * How the code checks the arithmetic of an action: `add` (the operands sum to the result),
- * `subtract` (the first operand minus the rest equals the result) or `none` (nothing to check).
+ * `subtract` (the first operand minus the rest equals the result) or `none` (the single operand is
+ * the figure copied as printed, so it equals the result).
  */
 export const BUSINESS_PARTNER_PORTAL_DOUBT_REVIEW_OPERATOR = {
   ADD: 'add',
