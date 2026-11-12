@@ -3,7 +3,6 @@ import {
   BusinessPartnerPortalExtractionFieldOriginEnum as Origin,
   BusinessPartnerPortalExtractionFieldScopeEnum as Scope,
 } from '@api/graphql.js';
-import { BusinessPartnerPortalGetExtractionFieldsService } from '@app/business-partner-portal/extraction-field/application/get/business-partner-portal-get-extraction-fields.service.js';
 import { BusinessPartnerPortalFindPurchaseInvoiceHeaderByIdService } from '@app/business-partner-portal/purchase-invoice-header/application/find/business-partner-portal-find-purchase-invoice-header-by-id.service.js';
 import { BusinessPartnerPortalGetSupplierDocumentsService } from '@app/business-partner-portal/supplier-document/application/get/business-partner-portal-get-supplier-documents.service.js';
 import { Test } from '@nestjs/testing';
@@ -14,7 +13,6 @@ import { BusinessPartnerPortalExtractionStepTwoDecisionService } from './busines
 describe('BusinessPartnerPortalExtractionStepTwoDecisionService', () => {
   const findInvoiceService = { main: vi.fn() };
   const profileService = { main: vi.fn() };
-  const getFieldsService = { main: vi.fn() };
   const getSupplierDocumentsService = { main: vi.fn() };
   const handlerMeta = { repositoryOptions: { transaction: 'TX' } };
   let service: BusinessPartnerPortalExtractionStepTwoDecisionService;
@@ -27,11 +25,12 @@ describe('BusinessPartnerPortalExtractionStepTwoDecisionService', () => {
 
   beforeEach(async () => {
     vi.clearAllMocks();
-    findInvoiceService.main.mockResolvedValue({ id: 'inv-1', extractedData: snapshot });
+    findInvoiceService.main.mockResolvedValue({
+      id: 'inv-1',
+      extractedData: snapshot,
+      isDoubtResolved: false,
+    });
     profileService.main.mockResolvedValue([]);
-    getFieldsService.main.mockResolvedValue([
-      { scope: Scope.HEADER, origin: Origin.FIXED, code: 'invoiceDate', context: 'Date of issue' },
-    ]);
     getSupplierDocumentsService.main.mockResolvedValue([
       { classification: BusinessPartnerPortalSupplierDocumentClassificationEnum.INVOICE },
     ]);
@@ -45,7 +44,6 @@ describe('BusinessPartnerPortalExtractionStepTwoDecisionService', () => {
           useValue: findInvoiceService,
         },
         { provide: BusinessPartnerPortalExtractionProfileService, useValue: profileService },
-        { provide: BusinessPartnerPortalGetExtractionFieldsService, useValue: getFieldsService },
         {
           provide: BusinessPartnerPortalGetSupplierDocumentsService,
           useValue: getSupplierDocumentsService,
@@ -56,7 +54,7 @@ describe('BusinessPartnerPortalExtractionStepTwoDecisionService', () => {
     service = moduleRef.get(BusinessPartnerPortalExtractionStepTwoDecisionService);
   });
 
-  it('feeds the effective profile, the dictionary and the stored snapshot to the decision', async () => {
+  it('feeds the effective profile and the stored snapshot to the decision', async () => {
     profileService.main.mockResolvedValue([
       {
         extractionFieldId: 'f-0',
@@ -91,6 +89,8 @@ describe('BusinessPartnerPortalExtractionStepTwoDecisionService', () => {
       isNeeded: false,
       requestedFields: [],
       reasons: [],
+      isDoubtUnresolved: false,
+      doubtReview: null,
     });
   });
 
@@ -112,7 +112,11 @@ describe('BusinessPartnerPortalExtractionStepTwoDecisionService', () => {
   });
 
   it('treats an invoice with no snapshot as having none', async () => {
-    findInvoiceService.main.mockResolvedValue({ id: 'inv-1', extractedData: null });
+    findInvoiceService.main.mockResolvedValue({
+      id: 'inv-1',
+      extractedData: null,
+      isDoubtResolved: false,
+    });
 
     const result = await service.main('inv-1');
 
@@ -128,21 +132,38 @@ describe('BusinessPartnerPortalExtractionStepTwoDecisionService', () => {
   });
 
   describe('doubtful document', () => {
-    // Until the doubt reasons replace the confidences (step 10), a doubtful document blames no field.
-    it('is not needed by the doubt alone: no field is named without a confidence', async () => {
+    const doubtful = () =>
       getSupplierDocumentsService.main.mockResolvedValue([
         { classification: BusinessPartnerPortalSupplierDocumentClassificationEnum.DOUBTFUL },
       ]);
 
-      const { decision, doubtCausingCodes } = await service.main('inv-1');
+    it('is needed by the doubt alone and asks the doubt review', async () => {
+      doubtful();
+
+      const { decision } = await service.main('inv-1');
 
       expect(getSupplierDocumentsService.main).toHaveBeenCalledWith(
         { where: { purchaseInvoiceHeaderId: { eq: 'inv-1' } }, limit: 1 },
         undefined,
         undefined,
       );
-      expect(doubtCausingCodes).toEqual([]);
+      expect(decision.isNeeded).toBe(true);
+      expect(decision.isDoubtUnresolved).toBe(true);
+      expect(decision.doubtReview).not.toBeNull();
+    });
+
+    it('is no longer doubtful once the invoice is marked isDoubtResolved', async () => {
+      doubtful();
+      findInvoiceService.main.mockResolvedValue({
+        id: 'inv-1',
+        extractedData: snapshot,
+        isDoubtResolved: true,
+      });
+
+      const { decision } = await service.main('inv-1');
+
       expect(decision.isNeeded).toBe(false);
+      expect(decision.doubtReview).toBeNull();
     });
   });
 });

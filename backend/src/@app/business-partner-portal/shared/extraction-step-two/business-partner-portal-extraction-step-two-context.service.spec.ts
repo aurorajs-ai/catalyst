@@ -32,7 +32,7 @@ describe('BusinessPartnerPortalExtractionStepTwoContextService', () => {
     ...extra,
   });
 
-  const snapshot = { header: { confidence: {} }, positions: [], extraFields: [] };
+  const snapshot = { header: {}, positions: [], extraFields: [] };
 
   beforeEach(async () => {
     vi.clearAllMocks();
@@ -46,6 +46,8 @@ describe('BusinessPartnerPortalExtractionStepTwoContextService', () => {
           field(Scope.LINE, Origin.CUSTOM, 'services'),
         ],
         reasons: [],
+        isDoubtUnresolved: false,
+        doubtReview: null,
       },
       snapshot,
     });
@@ -207,6 +209,8 @@ describe('BusinessPartnerPortalExtractionStepTwoContextService', () => {
           field(Scope.HEADER, Origin.CUSTOM, 'unknownCustom'),
         ],
         reasons: [],
+        isDoubtUnresolved: false,
+        doubtReview: null,
       },
       snapshot,
     });
@@ -265,28 +269,51 @@ describe('BusinessPartnerPortalExtractionStepTwoContextService', () => {
     expect(context.requestedFields).toBe(context.request.requestedFields);
   });
 
-  it('hands over the doubt-causing codes of the decision, so the worker judges them on the same data', async () => {
-    decisionService.main.mockResolvedValue({
-      ...(await decisionService.main()),
-      doubtCausingCodes: ['totalAmount'],
+  describe('doubtful invoice', () => {
+    const doubtReview = { reasons: [], stepOneReading: { header: {} } };
+    const doubtful = (requestedFields: unknown[], review: unknown = doubtReview) =>
+      decisionService.main.mockResolvedValue({
+        decision: {
+          isNeeded: true,
+          requestedFields,
+          reasons: [],
+          isDoubtUnresolved: true,
+          doubtReview: review,
+        },
+        snapshot,
+      });
+
+    it('puts the doubt review in the request, next to the profile fields', async () => {
+      const { request, requestedFields } = await service.main('inv-1');
+      expect(request.doubtReview).toBeNull();
+      expect(requestedFields.length).toBeGreaterThan(0);
+
+      doubtful([field(Scope.HEADER, Origin.FIXED, 'invoiceDate')]);
+      const context = await service.main('inv-1');
+
+      expect(context.request.doubtReview).toBe(doubtReview);
+      expect(context.request.requestedFields).toHaveLength(1);
+      expect(context.isDoubtUnresolved).toBe(true);
     });
 
-    expect((await service.main('inv-1')).doubtCausingCodes).toEqual(['totalAmount']);
-  });
+    it('reads the document even without a profile field when a review is asked', async () => {
+      doubtful([]);
 
-  it('reads nothing from storage nor the definitions when there is nothing to request', async () => {
-    decisionService.main.mockResolvedValue({
-      decision: { isNeeded: false, requestedFields: [], reasons: [] },
-      snapshot,
-      doubtCausingCodes: ['totalAmount'],
+      const context = await service.main('inv-1');
+
+      expect(fileManager.readFile).toHaveBeenCalled();
+      expect(context.request.document.mediaType).toBe('application/pdf');
     });
 
-    const context = await service.main('inv-1');
+    it('reads nothing when the doubt is unresolved but already reviewed and no field is asked', async () => {
+      doubtful([], null);
 
-    expect(context.requestedFields).toEqual([]);
-    expect(context.doubtCausingCodes).toEqual(['totalAmount']);
-    expect(fileManager.readFile).not.toHaveBeenCalled();
-    expect(definitionReader.listActiveDefinitions).not.toHaveBeenCalled();
+      const context = await service.main('inv-1');
+
+      expect(context.isDoubtUnresolved).toBe(true);
+      expect(context.request.doubtReview).toBeNull();
+      expect(fileManager.readFile).not.toHaveBeenCalled();
+    });
   });
 
   it.each([

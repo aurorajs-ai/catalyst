@@ -29,14 +29,14 @@ describe('BusinessPartnerPortalExtractionDoubtReaderService', () => {
   });
 
   it('reads the 1:1 supplier document of the invoice and is doubtful when it is DOUBTFUL', async () => {
-    const result = await service.main('inv-1', null, handlerMeta);
+    const result = await service.main('inv-1', handlerMeta);
 
     expect(getSupplierDocumentsService.main).toHaveBeenCalledWith(
       { where: { purchaseInvoiceHeaderId: { eq: 'inv-1' } }, limit: 1 },
       undefined,
       handlerMeta,
     );
-    expect(result).toEqual({ isDoubtful: true, fields: [] });
+    expect(result).toEqual({ isDoubtful: true });
   });
 
   it.each([Classification.INVOICE, undefined])(
@@ -44,9 +44,9 @@ describe('BusinessPartnerPortalExtractionDoubtReaderService', () => {
     async (classification) => {
       classifiedAs(classification);
 
-      const result = await service.main('inv-1', null);
+      const result = await service.main('inv-1');
 
-      expect(result).toEqual({ isDoubtful: false, fields: [] });
+      expect(result).toEqual({ isDoubtful: false });
     },
   );
 });

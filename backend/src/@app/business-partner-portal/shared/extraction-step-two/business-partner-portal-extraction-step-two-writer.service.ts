@@ -11,6 +11,10 @@ import {
 } from '@bridges/tools/custom-field/index.js';
 import { HttpException, Inject, Injectable } from '@nestjs/common';
 import { BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_CUSTOM_FIELD_ENTITY_TYPE } from '../purchase-invoice-extraction/business-partner-portal-purchase-invoice-custom-field-entity-type.constant.js';
+import type {
+  BusinessPartnerPortalDoubtReason,
+  BusinessPartnerPortalDoubtReview,
+} from './business-partner-portal-extraction-doubt.types.js';
 import { BusinessPartnerPortalExtractionStepTwoCustomValuesRejectedError } from './business-partner-portal-extraction-step-two-custom-values-rejected.error.js';
 import {
   BUSINESS_PARTNER_PORTAL_EXTRACTION_STEP_TWO_OUTCOME,
@@ -18,6 +22,20 @@ import {
 } from './business-partner-portal-extraction-step-two-reconciliation.types.js';
 
 const ENTITY_TYPE = BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_CUSTOM_FIELD_ENTITY_TYPE;
+
+/**
+ * What the step 2 call did besides replacing values. `review` is the doubt review with the actions
+ * whose operation the code rejected (`rejected`); `isSnapshotChanged` is true once the model was
+ * called, because the snapshot then holds its reading.
+ */
+export interface BusinessPartnerPortalExtractionStepTwoRecord {
+  review:
+    | (BusinessPartnerPortalDoubtReview & {
+        rejected: BusinessPartnerPortalDoubtReason[];
+      })
+    | null;
+  isSnapshotChanged: boolean;
+}
 
 /**
  * Applies a step 2 reconciliation on the transaction of the caller: the replaced columns (through
@@ -35,7 +53,8 @@ const ENTITY_TYPE = BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_CUSTOM_FIELD_ENTITY
  * untouched and the job retries it.
  *
  * @rule BR-BPP-PURCHASE-INVOICE-HEADER-017
- * @rule BR-BPP-PURCHASE-INVOICE-HEADER-030
+ * @rule BR-BPP-PURCHASE-INVOICE-HEADER-069
+ * @rule BR-BPP-PURCHASE-INVOICE-HEADER-071
  */
 @Injectable()
 export class BusinessPartnerPortalExtractionStepTwoWriterService {
@@ -51,20 +70,25 @@ export class BusinessPartnerPortalExtractionStepTwoWriterService {
     invoiceId: string,
     reconciliation: BusinessPartnerPortalExtractionStepTwoReconciliation,
     handlerMeta: HandlerMeta,
+    record: BusinessPartnerPortalExtractionStepTwoRecord = {
+      review: null,
+      isSnapshotChanged: false,
+    },
   ): Promise<void> {
     const repositoryOptions: RepositoryOptions = handlerMeta.repositoryOptions!;
     const { writes, snapshot, entries, droppedLines } = reconciliation;
     const hasReplaced = entries.some(
       (entry) => entry.outcome === BUSINESS_PARTNER_PORTAL_EXTRACTION_STEP_TWO_OUTCOME.REPLACED,
     );
+    const isSnapshotWritten = (hasReplaced || record.isSnapshotChanged) && snapshot !== null;
 
-    if (Object.keys(writes.header.fixed).length > 0 || (hasReplaced && snapshot)) {
+    if (Object.keys(writes.header.fixed).length > 0 || isSnapshotWritten) {
       // `Object.assign`: the values are typed by the pure reconciliation (a number for a number
       // column, a `YYYY-MM-DD` text for a date), which no static type can express by code.
       const payload = Object.assign(
         { id: invoiceId },
         writes.header.fixed,
-        hasReplaced && snapshot ? { extractedData: snapshot } : {},
+        isSnapshotWritten ? { extractedData: snapshot } : {},
       );
       await this.updateHeaderService.main(payload, undefined, handlerMeta);
     }
@@ -106,7 +130,7 @@ export class BusinessPartnerPortalExtractionStepTwoWriterService {
         eventType:
           BusinessPartnerPortalPurchaseInvoiceTraceEventTypeEnum.EXTRACTION_STEP_TWO_FIELDS_READ,
         accountId: null,
-        detail: { fields: entries, droppedLines },
+        detail: { fields: entries, droppedLines, review: record.review },
       },
       handlerMeta,
     );

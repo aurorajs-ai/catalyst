@@ -36,7 +36,6 @@ describe('BusinessPartnerPortalExtractionStepTwoWriterService', () => {
     positionId: null,
     positionNumber: null,
     stepOneValue: 'old',
-    stepOneConfidence: 0.5,
     stepTwoValue: 'new',
     discardedValues: [],
     outcome: 'REPLACED' as const,
@@ -58,7 +57,7 @@ describe('BusinessPartnerPortalExtractionStepTwoWriterService', () => {
       ],
     },
     snapshot: {
-      header: { invoiceDate: '2026-10-02', confidence: { invoiceDate: null } },
+      header: { invoiceDate: '2026-10-02' },
       positions: [],
       extraFields: [],
     },
@@ -172,7 +171,7 @@ describe('BusinessPartnerPortalExtractionStepTwoWriterService', () => {
       eventType:
         BusinessPartnerPortalPurchaseInvoiceTraceEventTypeEnum.EXTRACTION_STEP_TWO_FIELDS_READ,
       accountId: null,
-      detail: { fields: plan.entries, droppedLines: plan.droppedLines },
+      detail: { fields: plan.entries, droppedLines: plan.droppedLines, review: null },
     });
     expect(meta.repositoryOptions.transaction).toBe(tx);
   });
@@ -197,6 +196,45 @@ describe('BusinessPartnerPortalExtractionStepTwoWriterService', () => {
 
       expect(createTraceService.main).toHaveBeenCalledTimes(1);
       expect(sequence).toEqual(['trace']);
+    });
+  });
+
+  describe('the record of the step 2 call', () => {
+    const REVIEW = {
+      actions: [],
+      reconciled: false,
+      humanReviewReason: 'Missing the advance',
+      rejected: [],
+    };
+    const nothing = () =>
+      reconciliation({
+        writes: { header: { fixed: {}, custom: {} }, positions: [] },
+        entries: [{ ...entry('invoiceDate'), outcome: 'NOT_FOUND' as const, isDiscrepant: false }],
+        droppedLines: [],
+      });
+
+    it('writes the snapshot even when no value was replaced, once the model was called: it holds the reading and the review', async () => {
+      const plan = nothing();
+
+      await service.main('inv-1', plan, txMeta, { review: REVIEW, isSnapshotChanged: true });
+
+      expect(updateHeaderService.main).toHaveBeenCalledTimes(1);
+      expect(updateHeaderService.main.mock.calls[0]![0]).toEqual({
+        id: 'inv-1',
+        extractedData: plan.snapshot,
+      });
+    });
+
+    it('does not write the snapshot when the model was not called and nothing was replaced', async () => {
+      await service.main('inv-1', nothing(), txMeta, { review: null, isSnapshotChanged: false });
+
+      expect(updateHeaderService.main).not.toHaveBeenCalled();
+    });
+
+    it('puts the review, with the actions whose operation was rejected, in the trace: it is the history', async () => {
+      await service.main('inv-1', nothing(), txMeta, { review: REVIEW, isSnapshotChanged: true });
+
+      expect(createTraceService.main.mock.calls[0]![0].detail.review).toEqual(REVIEW);
     });
   });
 

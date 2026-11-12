@@ -1,3 +1,4 @@
+export * from './business-partner-portal-check-extraction-step-two-operations.function.js';
 export * from './business-partner-portal-check-required-extraction-fields.function.js';
 export * from './business-partner-portal-decide-extraction-step-two.function.js';
 export * from './business-partner-portal-extraction-doubt.types.js';
@@ -9,5 +10,5 @@ export * from './business-partner-portal-extraction-step-two-unrecoverable.error
 export * from './business-partner-portal-extraction-step-two-values.types.js';
 export * from './business-partner-portal-extraction-step-two.service.js';
 export * from './business-partner-portal-extraction-step-two.types.js';
-export * from './business-partner-portal-is-doubt-unresolved.function.js';
 export * from './business-partner-portal-reconcile-extraction-step-two.function.js';
+export * from './business-partner-portal-record-extraction-step-two.function.js';

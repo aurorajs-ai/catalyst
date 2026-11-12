@@ -1,0 +1,100 @@
+import { businessPartnerPortalCheckExtractionStepTwoOperations } from './business-partner-portal-check-extraction-step-two-operations.function.js';
+import type { BusinessPartnerPortalDoubtReviewAction } from './business-partner-portal-extraction-doubt.types.js';
+import type { BusinessPartnerPortalExtractionStepTwoReviewAnswer } from './business-partner-portal-extraction-step-two.types.js';
+
+const action = (
+  overrides: Partial<BusinessPartnerPortalDoubtReviewAction> = {},
+): BusinessPartnerPortalDoubtReviewAction => ({
+  field: 'subtotal',
+  kind: 'correct',
+  from: '300',
+  to: '261',
+  evidence: ['Total 290.00', 'IVA -29.00'],
+  explanation: 'The commission is deducted',
+  operation: { operands: [290, 29], operator: 'subtract', result: 261 },
+  ...overrides,
+});
+
+const review = (
+  actions: BusinessPartnerPortalDoubtReviewAction[],
+): BusinessPartnerPortalExtractionStepTwoReviewAnswer => ({
+  fields: {
+    header: [
+      { code: 'subtotal', value: '261' },
+      { code: 'totalAmount', value: '290' },
+    ],
+    lines: [{ positionNumber: 1, fields: [{ code: 'positionTotal', value: '261' }] }],
+  },
+  actions,
+  reconciled: true,
+  humanReviewReason: null,
+});
+
+describe('businessPartnerPortalCheckExtractionStepTwoOperations', () => {
+  it('accepts a subtraction: the first operand minus the rest equals the result', () => {
+    const result = businessPartnerPortalCheckExtractionStepTwoOperations(review([action()]));
+
+    expect(result.reasons).toEqual([]);
+    expect(result.review.fields.header).toHaveLength(2);
+  });
+
+  it('accepts a sum', () => {
+    const result = businessPartnerPortalCheckExtractionStepTwoOperations(
+      review([
+        action({ operation: { operands: [191.21, 30, 21.34], operator: 'add', result: 242.55 } }),
+      ]),
+    );
+
+    expect(result.reasons).toEqual([]);
+  });
+
+  it('tolerates half a cent and no more', () => {
+    const near = action({ operation: { operands: [10, 5], operator: 'add', result: 15.005 } });
+    const far = action({ operation: { operands: [10, 5], operator: 'add', result: 15.006 } });
+
+    expect(businessPartnerPortalCheckExtractionStepTwoOperations(review([near])).reasons).toEqual(
+      [],
+    );
+    expect(
+      businessPartnerPortalCheckExtractionStepTwoOperations(review([far])).reasons,
+    ).toHaveLength(1);
+  });
+
+  it('rejects a false operation: the value is not applied and OPERATION_INVALID is reported', () => {
+    const wrong = action({ operation: { operands: [290, 29], operator: 'subtract', result: 300 } });
+
+    const result = businessPartnerPortalCheckExtractionStepTwoOperations(review([wrong]));
+
+    expect(result.reasons).toEqual([
+      {
+        code: 'OPERATION_INVALID',
+        field: 'subtotal',
+        operands: [290, 29],
+        operator: 'subtract',
+        result: 300,
+      },
+    ]);
+    expect(result.review.fields.header.map(({ code }) => code)).toEqual(['totalAmount']);
+    // The action itself stays: it is the history of what the model claimed.
+    expect(result.review.actions).toEqual([wrong]);
+    expect(result.review.fields.lines).toHaveLength(1);
+  });
+
+  it('does not check an action whose operator is none', () => {
+    const none = action({ operation: { operands: [], operator: 'none', result: 0 } });
+
+    const result = businessPartnerPortalCheckExtractionStepTwoOperations(review([none]));
+
+    expect(result.reasons).toEqual([]);
+    expect(result.review.fields.header).toHaveLength(2);
+  });
+
+  it('does not mutate its input', () => {
+    const input = review([action({ operation: { operands: [1, 1], operator: 'add', result: 5 } })]);
+    const before = structuredClone(input);
+
+    businessPartnerPortalCheckExtractionStepTwoOperations(input);
+
+    expect(input).toEqual(before);
+  });
+});

@@ -1,40 +1,37 @@
-import {
-  BusinessPartnerPortalExtractionFieldOriginEnum,
-  BusinessPartnerPortalExtractionFieldScopeEnum,
-} from '@api/graphql.js';
 import type { BusinessPartnerPortalEffectiveExtractionField } from '../services/business-partner-portal-extraction-profile.merge.js';
+import type { BusinessPartnerPortalDoubtReviewRequest } from './business-partner-portal-extraction-doubt.types.js';
 import {
   BUSINESS_PARTNER_PORTAL_EXTRACTION_STEP_TWO_REASON_KIND,
   type BusinessPartnerPortalExtractionStepTwoDecision,
   type BusinessPartnerPortalExtractionStepTwoDecisionField,
   type BusinessPartnerPortalExtractionStepTwoReason,
 } from './business-partner-portal-extraction-step-two-decision.types.js';
-import type {
-  BusinessPartnerPortalExtractionStepTwoDictionaryField,
-  BusinessPartnerPortalExtractionStepTwoSnapshot,
-} from './business-partner-portal-extraction-step-two-values.types.js';
+import type { BusinessPartnerPortalExtractionStepTwoSnapshot } from './business-partner-portal-extraction-step-two-values.types.js';
 
 /**
- * Decides which fields step 2 reads and why. A field is requested when the effective profile
- * declares it, or when it is one of the header fixed fields that caused the doubt of a doubtful
- * document (`doubtCausingCodes`). There is no confidence trigger: no confidence is stored.
+ * Decides what step 2 reads and why. Step 2 is needed when the effective profile declares fields
+ * or when the invoice is doubtful and nobody resolved the doubt (`isDoubtResolved`): a doubtful
+ * invoice always goes through step 2 and always ends in review. The doubt review is asked only
+ * while `extractedData.doubt.review` is null, so the reconciliation runs once per invoice. There is
+ * no confidence trigger: no confidence is stored.
  * Pure: the caller decides whether the origin allows step 2 at all.
  *
  * @rule BR-BPP-PARTNER-EXTRACTION-FIELD-001
- * @rule BR-BPP-PURCHASE-INVOICE-HEADER-061
+ * @rule BR-BPP-PURCHASE-INVOICE-HEADER-070
  */
 export function businessPartnerPortalDecideExtractionStepTwo(input: {
   profile: readonly BusinessPartnerPortalEffectiveExtractionField[];
-  dictionary: readonly BusinessPartnerPortalExtractionStepTwoDictionaryField[];
   extractedData: BusinessPartnerPortalExtractionStepTwoSnapshot | null;
-  /** The codes of the header fixed fields behind a doubtful document; empty when it is not doubtful. */
-  doubtCausingCodes?: readonly string[];
+  /** The linked document was classified `DOUBTFUL`. */
+  isDoubtful: boolean;
+  /** A person accepted the review of the doubt: the invoice is no longer doubtful. */
+  isDoubtResolved: boolean;
 }): BusinessPartnerPortalExtractionStepTwoDecision {
-  const requested = new Map<string, BusinessPartnerPortalExtractionStepTwoDecisionField>();
+  const requestedFields: BusinessPartnerPortalExtractionStepTwoDecisionField[] = [];
   const reasons: BusinessPartnerPortalExtractionStepTwoReason[] = [];
 
   for (const field of input.profile) {
-    requested.set(fieldKey(field), {
+    requestedFields.push({
       scope: field.scope,
       origin: field.origin,
       code: field.code,
@@ -52,51 +49,31 @@ export function businessPartnerPortalDecideExtractionStepTwo(input: {
     });
   }
 
-  for (const code of input.doubtCausingCodes ?? []) {
-    const doubtKey = fieldKey({
-      scope: BusinessPartnerPortalExtractionFieldScopeEnum.HEADER,
-      origin: BusinessPartnerPortalExtractionFieldOriginEnum.FIXED,
-      code,
-    });
-    const dictionaryField = input.dictionary.find((field) => fieldKey(field) === doubtKey);
+  const isDoubtUnresolved = input.isDoubtful && !input.isDoubtResolved;
 
-    // A key field the dictionary does not declare cannot be asked. The fixed header fields are
-    // seeded in the dictionary, so this does not happen in practice; when step 2 runs, a causing
-    // field without an entry keeps the doubt (see is-doubt-unresolved).
-    if (!dictionaryField) {
-      continue;
-    }
-
-    reasons.push({
-      kind: BUSINESS_PARTNER_PORTAL_EXTRACTION_STEP_TWO_REASON_KIND.DOUBT_CAUSE,
-      scope: dictionaryField.scope,
-      origin: dictionaryField.origin,
-      code: dictionaryField.code,
-    });
-
-    if (!requested.has(doubtKey)) {
-      requested.set(doubtKey, {
-        scope: dictionaryField.scope,
-        origin: dictionaryField.origin,
-        code: dictionaryField.code,
-        dictionaryContext: dictionaryField.context ?? null,
-        profileContext: null,
-        admittedValues: [],
-        choices: null,
-        isRequired: false,
-      });
-    }
-  }
-
-  const requestedFields = [...requested.values()];
-
-  return { isNeeded: requestedFields.length > 0, requestedFields, reasons };
+  return {
+    isNeeded: requestedFields.length > 0 || isDoubtUnresolved,
+    requestedFields,
+    reasons,
+    isDoubtUnresolved,
+    doubtReview: isDoubtUnresolved ? doubtReviewOf(input.extractedData) : null,
+  };
 }
 
-function fieldKey(field: {
-  scope: BusinessPartnerPortalExtractionFieldScopeEnum;
-  origin: BusinessPartnerPortalExtractionFieldOriginEnum;
-  code: string;
-}): string {
-  return `${field.scope}:${field.origin}:${field.code}`;
+function doubtReviewOf(
+  snapshot: BusinessPartnerPortalExtractionStepTwoSnapshot | null,
+): BusinessPartnerPortalDoubtReviewRequest | null {
+  if (!snapshot || (snapshot.doubt?.review ?? null) !== null) {
+    return null;
+  }
+
+  return {
+    reasons: [...(snapshot.doubt?.reasons ?? [])],
+    stepOneReading: {
+      header: snapshot.header,
+      positions: snapshot.positions.map(({ position }) => position),
+      taxBreakdowns: snapshot.taxBreakdowns ?? [],
+      extraFields: snapshot.extraFields ?? [],
+    },
+  };
 }

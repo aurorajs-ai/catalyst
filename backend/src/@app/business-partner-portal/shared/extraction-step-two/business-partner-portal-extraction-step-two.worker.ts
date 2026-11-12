@@ -14,6 +14,7 @@ import {
 import { OnWorkerEvent, Processor, WorkerHost } from '@nestjs/bullmq';
 import { Injectable, Logger } from '@nestjs/common';
 import { DelayedError, Job, UnrecoverableError } from 'bullmq';
+import { businessPartnerPortalCheckExtractionStepTwoOperations } from './business-partner-portal-check-extraction-step-two-operations.function.js';
 import { BusinessPartnerPortalExtractionStepTwoContextService } from './business-partner-portal-extraction-step-two-context.service.js';
 import { BusinessPartnerPortalExtractionStepTwoCustomValuesRejectedError } from './business-partner-portal-extraction-step-two-custom-values-rejected.error.js';
 import type { BusinessPartnerPortalExtractionStepTwoJobPayload } from './business-partner-portal-extraction-step-two-job.types.js';
@@ -22,11 +23,12 @@ import { BusinessPartnerPortalExtractionStepTwoService } from './business-partne
 import {
   BUSINESS_PARTNER_PORTAL_EXTRACTION_STEP_TWO_STATUS,
   type BusinessPartnerPortalExtractionStepTwoAnswer,
+  type BusinessPartnerPortalExtractionStepTwoReading,
   type BusinessPartnerPortalExtractionStepTwoRequest,
   type BusinessPartnerPortalExtractionStepTwoResult,
 } from './business-partner-portal-extraction-step-two.types.js';
-import { businessPartnerPortalIsDoubtUnresolved } from './business-partner-portal-is-doubt-unresolved.function.js';
 import { businessPartnerPortalReconcileExtractionStepTwo } from './business-partner-portal-reconcile-extraction-step-two.function.js';
+import { businessPartnerPortalRecordExtractionStepTwo } from './business-partner-portal-record-extraction-step-two.function.js';
 
 const STATE = BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_HEADER_STATE;
 
@@ -46,12 +48,14 @@ const errorOf = (error: unknown): { name: string; message: string } =>
 
 /**
  * The step 2 job of an invoice waiting in `EXTENDING`. On every attempt it rebuilds its context from
- * persisted data, asks the step 2 port for the answer (or collects a pending batch), reconciles it
- * and, in one transaction, writes it, replaces `stepTwoDiscrepancies` with the discrepant fields and
- * moves the invoice to `EXTRACTED`, whose entry enqueues the processing job. It sets no issue: a
- * discrepancy is invoice data the business table reads. The one exception is a doubtful invoice
- * (its document was classified `DOUBTFUL`): when the model did not find, or contradicts, a field that
- * caused the doubt, the same transaction moves it to `IN_REVIEW` with `DOUBTFUL_DOCUMENT` instead.
+ * persisted data, makes ONE call to the step 2 port (or collects a pending batch) that reads the
+ * profile fields and, for a doubtful invoice, reviews the doubt; checks the arithmetic of the review,
+ * reconciles the values through the same rules as the profile ones and, in one transaction, writes
+ * them, records the review and the reading in `extractedData`, replaces `stepTwoDiscrepancies` with
+ * the discrepant fields and moves the invoice. A doubtful invoice (its document is `DOUBTFUL` and
+ * nobody resolved it) always ends in `IN_REVIEW` with `DOUBTFUL_DOCUMENT`, whatever the model
+ * concluded; any other one goes to `EXTRACTED`, whose entry enqueues the processing job. It sets no
+ * other issue: a discrepancy is invoice data the business table reads.
  *
  * - A batch still processing defers the job (`moveToDelayed` + `DelayedError`): BullMQ records no
  *   failure and the next pass collects with the ref the job kept.
@@ -66,8 +70,9 @@ const errorOf = (error: unknown): { name: string; message: string } =>
  * `process()` and `onWorkerFailed()` are public so tests call them without a BullMQ worker.
  *
  * @rule BR-BPP-PURCHASE-INVOICE-HEADER-017
- * @rule BR-BPP-PURCHASE-INVOICE-HEADER-061
- * @rule BR-BPP-SUPPLIER-DOCUMENT-024
+ * @rule BR-BPP-PURCHASE-INVOICE-HEADER-069
+ * @rule BR-BPP-PURCHASE-INVOICE-HEADER-070
+ * @rule BR-BPP-PURCHASE-INVOICE-HEADER-071
  */
 @Injectable()
 @Processor(BUSINESS_PARTNER_PORTAL_EXTRACTION_STEP_TWO_QUEUE, {
@@ -101,6 +106,7 @@ export class BusinessPartnerPortalExtractionStepTwoWorker extends WorkerHost {
     // A pending batch is polled before anything else: the context (document download, profile,
     // definitions, per-position reads) is built only when there is an answer to reconcile.
     let answer: BusinessPartnerPortalExtractionStepTwoAnswer;
+    let reading: BusinessPartnerPortalExtractionStepTwoReading | null;
     let context: Awaited<ReturnType<BusinessPartnerPortalExtractionStepTwoContextService['main']>>;
 
     if (ref) {
@@ -111,31 +117,59 @@ export class BusinessPartnerPortalExtractionStepTwoWorker extends WorkerHost {
       }
 
       answer = collected.answer;
+      reading = collected.reading ?? null;
       context = await this.contextService.main(invoiceId);
     } else {
       context = await this.contextService.main(invoiceId);
-      const result = await this.submit(context.request, context.requestedFields.length > 0);
+      const result = await this.submit(context);
 
       if (result.status === BUSINESS_PARTNER_PORTAL_EXTRACTION_STEP_TWO_STATUS.PENDING) {
         return await this.deferUntilNextPoll(job, token, result.ref);
       }
 
       answer = result.answer;
+      reading = result.reading ?? null;
     }
 
-    const reconciliation = businessPartnerPortalReconcileExtractionStepTwo({
+    // An answer without the review that was asked is malformed: failing retries the call, and no
+    // invoice is moved to review with its doubt silently unreviewed.
+    if (context.request.doubtReview && !answer.review) {
+      throw new Error('The step 2 answer carries no doubt review although one was asked.');
+    }
+
+    const checked = answer.review
+      ? businessPartnerPortalCheckExtractionStepTwoOperations(answer.review)
+      : null;
+    const reconciled = businessPartnerPortalReconcileExtractionStepTwo({
       requestedFields: context.requestedFields,
       current: context.current,
       snapshot: context.snapshot,
       answer,
+      review: checked?.review.fields ?? null,
       customFields: context.customFields,
     });
-
-    // Decided on the reconciliation in memory, never on the trace.
-    const isDoubtUnresolved = businessPartnerPortalIsDoubtUnresolved(
-      reconciliation.entries,
-      context.doubtCausingCodes,
-    );
+    const reconciliation = {
+      ...reconciled,
+      snapshot: businessPartnerPortalRecordExtractionStepTwo({
+        snapshot: reconciled.snapshot,
+        review: checked?.review ?? null,
+        invalidOperationReasons: checked?.reasons ?? [],
+        reading,
+        entries: reconciled.entries,
+      }),
+    };
+    const record = {
+      review: checked
+        ? {
+            actions: checked.review.actions,
+            reconciled: checked.review.reconciled,
+            humanReviewReason: checked.review.humanReviewReason,
+            rejected: checked.reasons,
+          }
+        : null,
+      isSnapshotChanged: reading !== null,
+    };
+    const { isDoubtUnresolved } = context;
 
     try {
       // The system moves the invoice: automatic mode, so no role is checked. The writes run inside
@@ -145,7 +179,7 @@ export class BusinessPartnerPortalExtractionStepTwoWorker extends WorkerHost {
         invoiceId,
         isDoubtUnresolved ? STATE.IN_REVIEW : STATE.EXTRACTED,
         undefined,
-        (handlerMeta) => this.writer.main(invoiceId, reconciliation, handlerMeta),
+        (handlerMeta) => this.writer.main(invoiceId, reconciliation, handlerMeta, record),
         {
           ...(isDoubtUnresolved ? { issueChanges: { add: [ISSUE.DOUBTFUL_DOCUMENT] } } : {}),
           invoiceChanges: {
@@ -223,12 +257,16 @@ export class BusinessPartnerPortalExtractionStepTwoWorker extends WorkerHost {
     }
   }
 
-  private async submit(
-    request: BusinessPartnerPortalExtractionStepTwoRequest,
-    hasFieldsToRead: boolean,
-  ): Promise<BusinessPartnerPortalExtractionStepTwoResult> {
-    // With nothing to read there is nothing to ask: the model is never called for an empty list.
-    if (!hasFieldsToRead) {
+  private async submit({
+    request,
+    requestedFields,
+  }: {
+    request: BusinessPartnerPortalExtractionStepTwoRequest;
+    requestedFields: readonly unknown[];
+  }): Promise<BusinessPartnerPortalExtractionStepTwoResult> {
+    // With nothing to read and no doubt to review there is nothing to ask: the model is never
+    // called for an empty list.
+    if (requestedFields.length === 0 && !request.doubtReview) {
       return {
         status: BUSINESS_PARTNER_PORTAL_EXTRACTION_STEP_TWO_STATUS.COMPLETED,
         answer: EMPTY_ANSWER,
