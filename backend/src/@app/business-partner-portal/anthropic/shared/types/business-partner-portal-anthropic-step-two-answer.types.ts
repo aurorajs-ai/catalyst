@@ -87,9 +87,13 @@ const REVIEW_ACTION = {
           type: 'string',
           enum: ['add', 'subtract', 'none'],
           description:
-            'add: the operands sum to the result. subtract: the first operand minus the rest equals the result. none: no arithmetic',
+            'add: the operands sum to the result. subtract: the first operand minus the rest equals the result. none: exactly one operand, the figure copied as printed, equal to the result',
         },
-        result: { type: 'number', description: 'The result of the operation, 0 when none' },
+        result: {
+          type: 'number',
+          description:
+            'The result of the operation: the numeric value this action sets in review.fields, or the printed figure for none',
+        },
       },
     },
   },

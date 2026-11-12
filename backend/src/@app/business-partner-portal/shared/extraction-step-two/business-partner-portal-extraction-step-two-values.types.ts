@@ -1,3 +1,7 @@
+import type {
+  BusinessPartnerPortalExtractionFieldOriginEnum,
+  BusinessPartnerPortalExtractionFieldScopeEnum,
+} from '@api/graphql.js';
 import type { BusinessPartnerPortalInvoiceOcrExtraField } from '../invoice-ocr/business-partner-portal-invoice-ocr.types.js';
 import type { BusinessPartnerPortalExtractionReading } from '../purchase-invoice-extraction/business-partner-portal-map-invoice-ocr-result-to-purchase-invoice.function.js';
 import type { BusinessPartnerPortalExtractionProfileField } from '../services/business-partner-portal-extraction-profile.merge.js';
@@ -14,6 +18,24 @@ export interface BusinessPartnerPortalExtractionStepTwoSnapshotPosition {
 }
 
 /**
+ * One profile field a successful step 2 run asked the model, with everything that makes the
+ * request the same or another one: a field whose context or admitted values changed is asked again.
+ */
+export interface BusinessPartnerPortalExtractionStepTwoAskedField {
+  scope: BusinessPartnerPortalExtractionFieldScopeEnum;
+  origin: BusinessPartnerPortalExtractionFieldOriginEnum;
+  code: string;
+  dictionaryContext: string | null;
+  profileContext: string | null;
+  admittedValues: string[];
+}
+
+/** What step 2 keeps in the snapshot between runs: the requests it already made. */
+export interface BusinessPartnerPortalExtractionStepTwoRecordedRuns {
+  requested: BusinessPartnerPortalExtractionStepTwoAskedField[];
+}
+
+/**
  * The part of the `extractedData` snapshot the pure step 2 functions read, loose on purpose so the
  * real snapshot (`BusinessPartnerPortalPurchaseInvoiceExtractedData`) is assignable to it. A
  * snapshot written before `extraFields` existed has none.
@@ -26,6 +48,8 @@ export interface BusinessPartnerPortalExtractionStepTwoSnapshot {
   /** Why the invoice is doubtful and the step 2 review of it; absent in an older snapshot. */
   doubt?: BusinessPartnerPortalExtractedDoubt;
   readings?: BusinessPartnerPortalExtractionReading[];
+  /** The requests the successful step 2 runs made; absent before any run. Written only by the pipeline. */
+  stepTwo?: BusinessPartnerPortalExtractionStepTwoRecordedRuns;
 }
 
 /**

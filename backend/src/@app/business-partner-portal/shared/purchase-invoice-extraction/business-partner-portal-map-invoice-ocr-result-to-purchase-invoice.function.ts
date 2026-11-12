@@ -8,6 +8,7 @@ import type {
   BusinessPartnerPortalDoubtReason,
   BusinessPartnerPortalExtractedDoubt,
 } from '../extraction-step-two/business-partner-portal-extraction-doubt.types.js';
+import type { BusinessPartnerPortalExtractionStepTwoRecordedRuns } from '../extraction-step-two/business-partner-portal-extraction-step-two-values.types.js';
 import type {
   BusinessPartnerPortalInvoiceOcrExtraField,
   BusinessPartnerPortalInvoiceOcrResult,
@@ -101,6 +102,8 @@ export interface BusinessPartnerPortalPurchaseInvoiceExtractedData {
   extraFields: BusinessPartnerPortalInvoiceOcrExtraField[];
   doubt: BusinessPartnerPortalExtractedDoubt;
   readings: BusinessPartnerPortalExtractionReading[];
+  /** The requests the successful step 2 runs made; absent until one ran. */
+  stepTwo?: BusinessPartnerPortalExtractionStepTwoRecordedRuns;
 }
 
 /** What a tax-inclusive conversion of the line amounts changed: the data of its trace. */
