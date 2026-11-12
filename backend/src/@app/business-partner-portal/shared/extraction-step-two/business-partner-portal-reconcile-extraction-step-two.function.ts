@@ -15,10 +15,13 @@ import {
 import {
   BUSINESS_PARTNER_PORTAL_EXTRACTION_STEP_TWO_OUTCOME as OUTCOME,
   type BusinessPartnerPortalExtractionStepTwoDroppedLine,
+  type BusinessPartnerPortalExtractionStepTwoDroppedTaxBreakdown,
   type BusinessPartnerPortalExtractionStepTwoFieldRead,
   type BusinessPartnerPortalExtractionStepTwoOutcome,
   type BusinessPartnerPortalExtractionStepTwoPositionWrites,
   type BusinessPartnerPortalExtractionStepTwoReconciliation,
+  type BusinessPartnerPortalExtractionStepTwoTaxBreakdownRead,
+  type BusinessPartnerPortalExtractionStepTwoTaxBreakdownWrites,
 } from './business-partner-portal-extraction-step-two-reconciliation.types.js';
 import {
   BUSINESS_PARTNER_PORTAL_EXTRACTION_STEP_TWO_VALUE_TYPE as VALUE_TYPE,
@@ -30,6 +33,7 @@ import {
 import type {
   BusinessPartnerPortalExtractionStepTwoAnswer,
   BusinessPartnerPortalExtractionStepTwoAnswerField,
+  BusinessPartnerPortalExtractionStepTwoReviewFields,
 } from './business-partner-portal-extraction-step-two.types.js';
 
 const { HEADER, LINE } = BusinessPartnerPortalExtractionFieldScopeEnum;
@@ -89,7 +93,7 @@ export function businessPartnerPortalReconcileExtractionStepTwo(input: {
    * kept and a value is replaced only when it still equals what step 1 extracted. A profile
    * answer for the same field wins. Null or absent when no review was asked.
    */
-  review?: BusinessPartnerPortalExtractionStepTwoAnswer | null;
+  review?: BusinessPartnerPortalExtractionStepTwoReviewFields | null;
   /** The definition of each custom field, keyed `SCOPE:code`; one not listed is `UNSUPPORTED`; an ENCRYPTED one is `ENCRYPTED`. */
   customFields: Readonly<
     Record<string, BusinessPartnerPortalExtractionStepTwoCustomFieldDefinition>
@@ -97,6 +101,7 @@ export function businessPartnerPortalReconcileExtractionStepTwo(input: {
 }): BusinessPartnerPortalExtractionStepTwoReconciliation {
   const { current } = input;
   const { requestedFields, answer } = withReview(input);
+  const breakdowns = reconcileTaxBreakdowns(input.review ?? null, current, input.snapshot);
   const snapshot = input.snapshot ? structuredClone(input.snapshot) : null;
   const entries: BusinessPartnerPortalExtractionStepTwoFieldRead[] = [];
   const headerWrites: BusinessPartnerPortalExtractionStepTwoValues = { fixed: {}, custom: {} };
@@ -172,11 +177,26 @@ export function businessPartnerPortalReconcileExtractionStepTwo(input: {
     }
   }
 
+  if (snapshot?.taxBreakdowns) {
+    for (const { breakdownNumber, code, snapshotValue } of breakdowns.replaced) {
+      const row = snapshot.taxBreakdowns[breakdownNumber - 1];
+      if (row) {
+        row[code] = snapshotValue;
+      }
+    }
+  }
+
   return {
-    writes: { header: headerWrites, positions: [...positionWrites.values()] },
+    writes: {
+      header: headerWrites,
+      positions: [...positionWrites.values()],
+      taxBreakdowns: breakdowns.writes,
+    },
     snapshot,
     entries,
     droppedLines: droppedLinesOf(requestedFields, current, answer, input.customFields),
+    breakdownEntries: breakdowns.entries,
+    droppedTaxBreakdowns: breakdowns.dropped,
   };
 }
 
@@ -188,7 +208,7 @@ export function businessPartnerPortalReconcileExtractionStepTwo(input: {
 function withReview(input: {
   requestedFields: readonly BusinessPartnerPortalExtractionStepTwoDecisionField[];
   answer: BusinessPartnerPortalExtractionStepTwoAnswer;
-  review?: BusinessPartnerPortalExtractionStepTwoAnswer | null;
+  review?: BusinessPartnerPortalExtractionStepTwoReviewFields | null;
 }): {
   requestedFields: readonly BusinessPartnerPortalExtractionStepTwoDecisionField[];
   answer: BusinessPartnerPortalExtractionStepTwoAnswer;
@@ -261,6 +281,79 @@ function withReview(input: {
   }
 
   return { requestedFields, answer: { ...input.answer, header, lines } };
+}
+
+const BREAKDOWN_NUMBER_CODES = ['percentage', 'base', 'amount'];
+
+const BREAKDOWN_DEFINITION: BusinessPartnerPortalExtractionStepTwoCustomFieldDefinition = {
+  type: VALUE_TYPE.NUMBER,
+  options: [],
+};
+
+/**
+ * Reads the tax breakdown values of the doubt review with the same rules as any other field: a
+ * value replaces the stored one only while that still equals what step 1 extracted (the snapshot
+ * row of the same number), a human correction is kept, an unreadable answer is `NOT_FOUND`. Only
+ * rows that exist receive a value; an answer for another one is listed, never applied.
+ */
+function reconcileTaxBreakdowns(
+  review: BusinessPartnerPortalExtractionStepTwoReviewFields | null,
+  current: BusinessPartnerPortalExtractionStepTwoCurrentValues,
+  snapshot: BusinessPartnerPortalExtractionStepTwoSnapshot | null,
+): {
+  writes: BusinessPartnerPortalExtractionStepTwoTaxBreakdownWrites[];
+  entries: BusinessPartnerPortalExtractionStepTwoTaxBreakdownRead[];
+  dropped: BusinessPartnerPortalExtractionStepTwoDroppedTaxBreakdown[];
+  replaced: { breakdownNumber: number; code: string; snapshotValue: TypedValue }[];
+} {
+  const writes = new Map<string, BusinessPartnerPortalExtractionStepTwoTaxBreakdownWrites>();
+  const entries: BusinessPartnerPortalExtractionStepTwoTaxBreakdownRead[] = [];
+  const dropped: BusinessPartnerPortalExtractionStepTwoDroppedTaxBreakdown[] = [];
+  const replaced: { breakdownNumber: number; code: string; snapshotValue: TypedValue }[] = [];
+
+  for (const { breakdownNumber, fields } of review?.taxBreakdowns ?? []) {
+    const row = current.taxBreakdowns.find(
+      (candidate) => candidate.breakdownNumber === breakdownNumber,
+    );
+
+    for (const { code, value } of fields) {
+      if (!BREAKDOWN_NUMBER_CODES.includes(code)) {
+        continue;
+      }
+
+      if (!row) {
+        dropped.push({ breakdownNumber, code, value });
+        continue;
+      }
+
+      const rawAnswer = businessPartnerPortalIsEmptyExtractionValue(value) ? null : value;
+      const extracted = snapshot?.taxBreakdowns?.[breakdownNumber - 1]?.[code];
+      const decision = decide(BREAKDOWN_DEFINITION, row.fixed[code], extracted, rawAnswer);
+
+      entries.push({
+        breakdownId: row.id,
+        breakdownNumber,
+        code,
+        stepOneValue: extracted ?? null,
+        stepTwoValue: typeof decision.stepTwoValue === 'number' ? decision.stepTwoValue : null,
+        outcome: decision.outcome,
+        isDiscrepant: decision.isDiscrepant,
+      });
+
+      if (decision.outcome === OUTCOME.REPLACED && typeof decision.newValue === 'number') {
+        const rowWrites = writes.get(row.id) ?? {
+          breakdownId: row.id,
+          breakdownNumber,
+          fixed: {},
+        };
+        rowWrites.fixed[code] = decision.newValue;
+        writes.set(row.id, rowWrites);
+        replaced.push({ breakdownNumber, code, snapshotValue: decision.snapshotValue });
+      }
+    }
+  }
+
+  return { writes: [...writes.values()], entries, dropped, replaced };
 }
 
 interface FieldDecision {

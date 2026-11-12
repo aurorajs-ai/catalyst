@@ -14,7 +14,7 @@ import { BUSINESS_PARTNER_PORTAL_ANTHROPIC_STEP_TWO_ANSWER_JSON_SCHEMA } from '.
  * Identifies the prompt and the schema of step 2. Every reading records it, so a change of either
  * one MUST bump it (BR-BPP-PURCHASE-INVOICE-HEADER-069).
  */
-export const BUSINESS_PARTNER_PORTAL_ANTHROPIC_STEP_TWO_PROMPT_VERSION = 'step-two@1';
+export const BUSINESS_PARTNER_PORTAL_ANTHROPIC_STEP_TWO_PROMPT_VERSION = 'step-two@2';
 
 type ImageMediaType = 'image/png' | 'image/jpeg' | 'image/webp';
 
@@ -57,7 +57,8 @@ const DOUBT_REVIEW_PROMPT = [
   '- Every action quotes in evidence the exact fragments of the document that justify it, one fragment per item, never joined with separators or ellipses, and explains it in one sentence.',
   '- Record a confirm action for each key field (supplierInvoiceNumber, invoiceDate, totalAmount) you verified without change.',
   '- Each action declares its operation: add or subtract over the figures it used with their result, or none when it does no arithmetic. The code checks it.',
-  '- review.fields holds only the values that change, for header fields and for the listed positions. Never add or remove a position.',
+  '- review.fields holds only the values that change, for header fields, for the listed positions and for the tax breakdown rows of the first reading. Never add or remove a position or a row.',
+  '- A tax breakdown row is numbered from 1 in the order of taxBreakdowns in the first reading; set its percentage, base or amount in review.fields.taxBreakdowns and name it in the field of the action as taxBreakdowns[N].base, taxBreakdowns[N].amount or taxBreakdowns[N].percentage (N is the row number).',
   '- A commission or discount with its own tax counts only its net amount in the tax base; its tax reduces the tax amount.',
   '- The total equals what the invoice charges even when the document says it was already collected or paid.',
   '- A printed box labelled "Total" may show the amount before a discount or the sum of the bases: derive the meaning, not the label.',

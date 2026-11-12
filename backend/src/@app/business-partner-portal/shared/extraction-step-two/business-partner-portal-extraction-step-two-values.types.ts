@@ -79,8 +79,20 @@ export interface BusinessPartnerPortalExtractionStepTwoCurrentPosition extends B
   positionNumber: number;
 }
 
+/**
+ * A stored tax breakdown row. `breakdownNumber` is its 1-based place in the order the rows were
+ * stored, which is the order of `extractedData.taxBreakdowns` and the one the model is told.
+ */
+export interface BusinessPartnerPortalExtractionStepTwoCurrentTaxBreakdown {
+  id: string;
+  breakdownNumber: number;
+  /** `percentage`, `base` and `amount` as stored (a decimal is a text). */
+  fixed: Record<string, unknown>;
+}
+
 /** What the invoice holds NOW (columns and custom values as stored), read by the caller. */
 export interface BusinessPartnerPortalExtractionStepTwoCurrentValues {
   header: BusinessPartnerPortalExtractionStepTwoValues;
   positions: BusinessPartnerPortalExtractionStepTwoCurrentPosition[];
+  taxBreakdowns: BusinessPartnerPortalExtractionStepTwoCurrentTaxBreakdown[];
 }

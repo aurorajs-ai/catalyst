@@ -11,7 +11,7 @@ const OPERATION_TOLERANCE = 0.005;
 const FLOAT_NOISE = 1e-9;
 
 export interface BusinessPartnerPortalCheckedExtractionStepTwoReview {
-  /** The review without the header values of the actions whose operation is false. */
+  /** The review without the header and tax breakdown values of the actions whose operation is false. */
   review: BusinessPartnerPortalExtractionStepTwoReviewAnswer;
   /** One `OPERATION_INVALID` per rejected action. */
   reasons: Extract<BusinessPartnerPortalDoubtReason, { code: 'OPERATION_INVALID' }>[];
@@ -52,10 +52,21 @@ export function businessPartnerPortalCheckExtractionStepTwoOperations(
       fields: {
         ...review.fields,
         header: review.fields.header.filter(({ code }) => !rejectedFields.has(code)),
+        taxBreakdowns: review.fields.taxBreakdowns.map(({ breakdownNumber, fields }) => ({
+          breakdownNumber,
+          fields: fields.filter(
+            ({ code }) => !rejectedFields.has(breakdownFieldName(breakdownNumber, code)),
+          ),
+        })),
       },
     },
     reasons,
   };
+}
+
+/** How an action names a field of a tax breakdown row: `taxBreakdowns[1].base`. */
+export function breakdownFieldName(breakdownNumber: number, code: string): string {
+  return `taxBreakdowns[${breakdownNumber}].${code}`;
 }
 
 function isOperationTrue({

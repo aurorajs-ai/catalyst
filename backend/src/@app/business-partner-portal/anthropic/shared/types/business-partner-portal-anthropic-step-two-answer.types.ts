@@ -35,6 +35,24 @@ const LINES_ARRAY = {
   },
 };
 
+const TAX_BREAKDOWNS_ARRAY = {
+  type: 'array',
+  description:
+    'One entry per tax breakdown row of the first reading whose values change, by its number counted from 1 in the order of taxBreakdowns of the first reading',
+  items: {
+    type: 'object',
+    additionalProperties: false,
+    required: ['breakdownNumber', 'fields'],
+    properties: {
+      breakdownNumber: { type: 'integer', description: 'The number of an existing row' },
+      fields: {
+        ...FIELD_ARRAY,
+        description: 'One entry per value that changes: code percentage, base or amount',
+      },
+    },
+  },
+};
+
 const NULLABLE_TEXT = { anyOf: [{ type: 'string' }, { type: 'null' }] };
 
 // What the model did to each value of the first reading. `operation` makes every figure it
@@ -81,11 +99,12 @@ const REVIEW_OBJECT = {
     fields: {
       type: 'object',
       additionalProperties: false,
-      required: ['header', 'lines'],
+      required: ['header', 'lines', 'taxBreakdowns'],
       description: 'The values after the review, only for fields that exist, never new ones',
       properties: {
         header: { ...FIELD_ARRAY, description: 'One entry per header field the review sets' },
         lines: LINES_ARRAY,
+        taxBreakdowns: TAX_BREAKDOWNS_ARRAY,
       },
     },
     actions: { type: 'array', items: REVIEW_ACTION },

@@ -49,10 +49,37 @@ export interface BusinessPartnerPortalExtractionStepTwoPositionWrites extends Bu
   positionNumber: number;
 }
 
+/** The columns of a stored tax breakdown row to write, typed. */
+export interface BusinessPartnerPortalExtractionStepTwoTaxBreakdownWrites {
+  breakdownId: string;
+  breakdownNumber: number;
+  fixed: Record<string, number>;
+}
+
 /** The values to write, by code, typed: fixed ones through the invoice, custom ones through the store. */
 export interface BusinessPartnerPortalExtractionStepTwoWrites {
   header: BusinessPartnerPortalExtractionStepTwoValues;
   positions: BusinessPartnerPortalExtractionStepTwoPositionWrites[];
+  taxBreakdowns: BusinessPartnerPortalExtractionStepTwoTaxBreakdownWrites[];
+}
+
+/** One entry of the trace for a field of a stored tax breakdown row the doubt review set. */
+export interface BusinessPartnerPortalExtractionStepTwoTaxBreakdownRead {
+  breakdownId: string;
+  breakdownNumber: number;
+  code: string;
+  stepOneValue: unknown;
+  stepTwoValue: number | null;
+  outcome: BusinessPartnerPortalExtractionStepTwoOutcome;
+  /** True only when the extracted value and the step 2 value both exist and differ. */
+  isDiscrepant: boolean;
+}
+
+/** An answer for a tax breakdown row the invoice does not have: never applied, only traced. */
+export interface BusinessPartnerPortalExtractionStepTwoDroppedTaxBreakdown {
+  breakdownNumber: number;
+  code: string;
+  value: string | string[] | null;
 }
 
 export interface BusinessPartnerPortalExtractionStepTwoReconciliation {
@@ -61,4 +88,7 @@ export interface BusinessPartnerPortalExtractionStepTwoReconciliation {
   snapshot: BusinessPartnerPortalExtractionStepTwoSnapshot | null;
   entries: BusinessPartnerPortalExtractionStepTwoFieldRead[];
   droppedLines: BusinessPartnerPortalExtractionStepTwoDroppedLine[];
+  /** The tax breakdown fields the doubt review set, row by row; empty without a review. */
+  breakdownEntries: BusinessPartnerPortalExtractionStepTwoTaxBreakdownRead[];
+  droppedTaxBreakdowns: BusinessPartnerPortalExtractionStepTwoDroppedTaxBreakdown[];
 }

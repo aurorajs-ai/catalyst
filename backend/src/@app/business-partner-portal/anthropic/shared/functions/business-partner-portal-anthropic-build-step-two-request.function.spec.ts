@@ -389,6 +389,21 @@ describe('businessPartnerPortalAnthropicBuildStepTwoRequest', () => {
       ]);
     });
 
+    it('numbers the tax breakdown rows of the first reading and lets the review set their values', () => {
+      expect(String(withReview().system)).toContain('taxBreakdowns[N].base');
+      const schema = BUSINESS_PARTNER_PORTAL_ANTHROPIC_STEP_TWO_ANSWER_JSON_SCHEMA as {
+        properties: {
+          review: { anyOf: [unknown, { properties: { fields: { required: string[] } } }] };
+        };
+      };
+
+      expect(schema.properties.review.anyOf[1].properties.fields.required).toEqual([
+        'header',
+        'lines',
+        'taxBreakdowns',
+      ]);
+    });
+
     it('carries a versioned prompt identifier', () => {
       expect(BUSINESS_PARTNER_PORTAL_ANTHROPIC_STEP_TWO_PROMPT_VERSION).toMatch(/^step-two@\d+$/);
     });

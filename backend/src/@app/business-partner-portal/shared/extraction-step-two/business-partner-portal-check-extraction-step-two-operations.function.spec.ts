@@ -24,6 +24,15 @@ const review = (
       { code: 'totalAmount', value: '290' },
     ],
     lines: [{ positionNumber: 1, fields: [{ code: 'positionTotal', value: '261' }] }],
+    taxBreakdowns: [
+      {
+        breakdownNumber: 1,
+        fields: [
+          { code: 'base', value: '169.87' },
+          { code: 'amount', value: '35.67' },
+        ],
+      },
+    ],
   },
   actions,
   reconciled: true,
@@ -78,6 +87,21 @@ describe('businessPartnerPortalCheckExtractionStepTwoOperations', () => {
     // The action itself stays: it is the history of what the model claimed.
     expect(result.review.actions).toEqual([wrong]);
     expect(result.review.fields.lines).toHaveLength(1);
+  });
+
+  it('drops the value of a tax breakdown row field named taxBreakdowns[N].code when its operation is false', () => {
+    const wrong = action({
+      field: 'taxBreakdowns[1].base',
+      operation: { operands: [200, 30], operator: 'subtract', result: 1 },
+    });
+
+    const result = businessPartnerPortalCheckExtractionStepTwoOperations(review([wrong]));
+
+    expect(result.reasons).toHaveLength(1);
+    expect(result.review.fields.taxBreakdowns).toEqual([
+      { breakdownNumber: 1, fields: [{ code: 'amount', value: '35.67' }] },
+    ]);
+    expect(result.review.fields.header).toHaveLength(2);
   });
 
   it('does not check an action whose operator is none', () => {
