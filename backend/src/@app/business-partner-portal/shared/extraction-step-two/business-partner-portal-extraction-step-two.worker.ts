@@ -211,13 +211,13 @@ export class BusinessPartnerPortalExtractionStepTwoWorker extends WorkerHost {
       const collected = await this.collect(job, ref);
 
       if (collected.status === BUSINESS_PARTNER_PORTAL_EXTRACTION_STEP_TWO_STATUS.PENDING) {
-        return await this.deferUntilNextPoll(job, token, collected.ref);
+        return await this.deferUntilNextPoll(job, token, { ...job.data, ref: collected.ref });
       }
 
       return {
         answer: collected.answer,
         reader: collected.reader,
-        context: await this.contextService.main(invoiceId),
+        context: this.restrictToAsked(job.data, await this.contextService.main(invoiceId)),
       };
     }
 
@@ -232,10 +232,43 @@ export class BusinessPartnerPortalExtractionStepTwoWorker extends WorkerHost {
     const result = await this.stepTwo.submit(context.request);
 
     if (result.status === BUSINESS_PARTNER_PORTAL_EXTRACTION_STEP_TWO_STATUS.PENDING) {
-      return await this.deferUntilNextPoll(job, token, result.ref);
+      return await this.deferUntilNextPoll(job, token, {
+        invoiceId,
+        ref: result.ref,
+        askedFields: context.requestedFields.map(({ scope, origin, code }) => ({
+          scope,
+          origin,
+          code,
+        })),
+        isReconciliationRequested: context.isReconciliationRequested,
+      });
     }
 
     return { answer: result.answer, reader: result.reader, context };
+  }
+
+  // The context is rebuilt after a batch that may have waited up to 24 h: a profile field added
+  // meanwhile was never asked, so it is neither reconciled nor recorded as read, and the next return
+  // to the flow asks it. A job without the asked fields (submitted before they were stored) keeps
+  // the rebuilt context as is.
+  private restrictToAsked(
+    { askedFields, isReconciliationRequested }: BusinessPartnerPortalExtractionStepTwoJobPayload,
+    context: StepTwoContext,
+  ): StepTwoContext {
+    if (!askedFields) {
+      return context;
+    }
+
+    const keyOf = ({ scope, origin, code }: BusinessPartnerPortalExtractionStepTwoReadField) =>
+      `${scope}:${origin}:${code}`;
+    const asked = new Set(askedFields.map(keyOf));
+
+    return {
+      ...context,
+      requestedFields: context.requestedFields.filter((field) => asked.has(keyOf(field))),
+      isReconciliationRequested: isReconciliationRequested === true,
+      reconciledFields: isReconciliationRequested === true ? context.reconciledFields : [],
+    };
   }
 
   // Nothing to read and no reconciliation to make: only the move is written. An open doubt still
@@ -335,13 +368,13 @@ export class BusinessPartnerPortalExtractionStepTwoWorker extends WorkerHost {
     }
   }
 
-  // The ref is the job's own progress, not invoice context.
+  // The ref and what the batch asked are the job's own progress, not invoice context.
   private async deferUntilNextPoll(
     job: Job<BusinessPartnerPortalExtractionStepTwoJobPayload>,
     token: string | undefined,
-    ref: string,
+    data: BusinessPartnerPortalExtractionStepTwoJobPayload,
   ): Promise<never> {
-    await job.updateData({ invoiceId: job.data.invoiceId, ref });
+    await job.updateData(data);
     await job.moveToDelayed(Date.now() + BATCH_POLL_DELAY_MS, token);
     throw new DelayedError();
   }

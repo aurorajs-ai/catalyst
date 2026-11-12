@@ -560,7 +560,12 @@ describe('BusinessPartnerPortalExtractionStepTwoWorker', () => {
         DelayedError,
       );
 
-      expect(running.updateData).toHaveBeenCalledWith({ invoiceId: 'inv-1', ref: 'msgbatch_1' });
+      expect(running.updateData).toHaveBeenCalledWith({
+        invoiceId: 'inv-1',
+        ref: 'msgbatch_1',
+        askedFields: [{ scope: Scope.HEADER, origin: Origin.FIXED, code: 'invoiceDate' }],
+        isReconciliationRequested: false,
+      });
       expect(running.moveToDelayed).toHaveBeenCalledTimes(1);
       const [timestamp, token] = running.moveToDelayed.mock.calls[0]! as unknown as [
         number,
@@ -621,6 +626,79 @@ describe('BusinessPartnerPortalExtractionStepTwoWorker', () => {
         worker.process(job({ invoiceId: 'inv-1', ref: 'msgbatch_1' }) as never, 'token'),
       ).rejects.toBeInstanceOf(DelayedError);
       expect(writer.main).not.toHaveBeenCalled();
+    });
+
+    describe('the fields the batch asked', () => {
+      const asked = [{ scope: Scope.HEADER, origin: Origin.FIXED, code: 'invoiceDate' }];
+      const batchJob = (extra: Record<string, unknown> = {}) =>
+        job({
+          invoiceId: 'inv-1',
+          ref: 'msgbatch_1',
+          askedFields: asked,
+          isReconciliationRequested: false,
+          ...extra,
+        });
+      // The profile gained currencyCode while the batch was pending.
+      const rebuiltWithExtraField = () =>
+        contextService.main.mockResolvedValue(
+          context({ requestedFields: [headerField('invoiceDate'), headerField('currencyCode')] }),
+        );
+
+      it('records as read only the asked fields, not one the profile gained while pending', async () => {
+        rebuiltWithExtraField();
+
+        await worker.process(batchJob() as never, 'token');
+
+        expect(writer.main.mock.calls[0]![1].snapshot.stepTwo.readFields).toEqual(asked);
+      });
+
+      it('does not reconcile nor trace NOT_FOUND a field the batch did not ask', async () => {
+        rebuiltWithExtraField();
+
+        await worker.process(batchJob() as never, 'token');
+
+        expect(
+          writer.main.mock.calls[0]![1].entries.map((entry: { code: string }) => entry.code),
+        ).toEqual(['invoiceDate']);
+      });
+
+      it('keeps the rebuilt context for a job submitted before the asked fields were stored', async () => {
+        rebuiltWithExtraField();
+
+        await worker.process(job({ invoiceId: 'inv-1', ref: 'msgbatch_1' }) as never, 'token');
+
+        expect(
+          writer.main.mock.calls[0]![1].snapshot.stepTwo.readFields.map(
+            (field: { code: string }) => field.code,
+          ),
+        ).toEqual(['invoiceDate', 'currencyCode']);
+      });
+
+      it('keeps the asked fields when the batch is still processing', async () => {
+        stepTwo.collect.mockResolvedValue({ status: 'pending', ref: 'msgbatch_1' });
+        const running = batchJob();
+
+        await expect(worker.process(running as never, 'token')).rejects.toBeInstanceOf(
+          DelayedError,
+        );
+
+        expect(running.updateData).toHaveBeenCalledWith({
+          invoiceId: 'inv-1',
+          ref: 'msgbatch_1',
+          askedFields: asked,
+          isReconciliationRequested: false,
+        });
+      });
+
+      it('uses the stored reconciliation flag, not the one of the rebuilt context', async () => {
+        contextService.main.mockResolvedValue(
+          context({ isDoubtOpen: true, isReconciliationRequested: true }),
+        );
+
+        await worker.process(batchJob() as never, 'token');
+
+        expect(writer.main.mock.calls[0]![1].snapshot.stepTwo.isReconciled).toBe(false);
+      });
     });
   });
 
