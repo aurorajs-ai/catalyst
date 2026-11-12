@@ -193,11 +193,11 @@ drops the tags of the rules this change derogates (design D12).
 
 ## 11. Verification gates
 
-- [ ] 11.1 SPEC CONFORMITY, fresh context, read-only verifier (Read/Grep/Glob plus scoped test runs,
+- [x] 11.1 SPEC CONFORMITY, fresh context, read-only verifier (Read/Grep/Glob plus scoped test runs,
   never editing): walk every requirement and scenario of the six delta specs and classify each as
   implemented, partial or missing with file:line and the covering test. Checked boxes are not evidence.
   Any partial or missing item returns to its group before 11.2.
-- [ ] 11.2 `/security-review` over the change's diff in fresh context (secrets/env: `ANTHROPIC_API_KEY`,
+- [x] 11.2 `/security-review` over the change's diff in fresh context (secrets/env: `ANTHROPIC_API_KEY`,
   removal of Azure variables; uploaded documents sent to an external API; key-value deletion migration).
   Fix confirmed findings before 11.3.
 - [ ] 11.3 `judgment-day` with two blind judges in fresh context, the orchestrator verifying every
