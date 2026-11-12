@@ -1,7 +1,7 @@
 /**
  * Boots the full `AppModule` for the load specs, with the three pieces that would call the network
  * replaced by simulated ones — through `overrideProvider`, never by touching the product bindings:
- * - the OCR port (Azure adapter) and the extraction step two port (Anthropic adapter), each with a
+ * - the OCR port (Anthropic step 1 adapter) and the extraction step two port (Anthropic adapter), each with a
  *   configurable latency;
  * - the storage file manager, because the extraction worker reads the document's file through it
  *   and a load document has no real file: the fake returns a few fixed bytes.

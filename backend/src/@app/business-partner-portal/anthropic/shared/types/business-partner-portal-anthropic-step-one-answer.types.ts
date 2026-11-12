@@ -1,4 +1,6 @@
 const TEXT_OR_NULL = { anyOf: [{ type: 'string' }, { type: 'null' }] };
+// `format: 'date'` is supported by structured output: the model cannot answer another date format.
+const DATE_OR_NULL = { anyOf: [{ type: 'string', format: 'date' }, { type: 'null' }] };
 const NUMBER_OR_NULL = { anyOf: [{ type: 'number' }, { type: 'null' }] };
 
 const SUPPLIER_ADDRESS = {
@@ -26,8 +28,8 @@ const HEADER_PROPERTIES = {
   supplierAddress: SUPPLIER_ADDRESS,
   customerTaxId: TEXT_OR_NULL,
   invoiceNumber: TEXT_OR_NULL,
-  invoiceDate: { ...TEXT_OR_NULL, description: 'YYYY-MM-DD' },
-  dueDate: { ...TEXT_OR_NULL, description: 'YYYY-MM-DD' },
+  invoiceDate: DATE_OR_NULL,
+  dueDate: DATE_OR_NULL,
   paymentTerms: TEXT_OR_NULL,
   currencyCode: { ...TEXT_OR_NULL, description: 'ISO 4217 code' },
   subtotal: { ...NUMBER_OR_NULL, description: 'Sum of the taxable bases of taxBreakdown' },

@@ -4,7 +4,7 @@
 
 The system SHALL seed the fixed fields the extraction reads from the document, each with `origin` `FIXED` and an empty context, using the Aurora (persisted) field name as `code`.
 
-The `HEADER` fixed fields SHALL be exactly: `supplierLegalName`, `supplierTin`, `supplierAddressLine1`, `supplierAddressLine2`, `supplierCity`, `supplierPostalCode`, `supplierProvince`, `supplierCountryCode`, `legalEntityTin`, `supplierInvoiceNumber`, `invoiceDate`, `dueDate`, `currencyCode`, `subtotal`, `taxAmount`, `totalAmount`.
+The `HEADER` fixed fields SHALL be exactly: `supplierLegalName`, `supplierTin`, `supplierAddressLine1`, `supplierAddressLine2`, `supplierCity`, `supplierPostalCode`, `supplierProvince`, `supplierCountryCode`, `legalEntityTin`, `supplierInvoiceNumber`, `originalSupplierInvoiceNumber`, `invoiceDate`, `dueDate`, `currencyCode`, `subtotal`, `taxAmount`, `totalAmount`.
 
 The `LINE` fixed fields SHALL be exactly: `description`, `quantity`, `unitPrice`, `positionTotal`.
 
@@ -13,7 +13,7 @@ Values that the pipeline computes, resolves or sets as constants (`paidAmount`, 
 #### Scenario: First boot with an empty dictionary
 
 - **WHEN** the application boots and the dictionary has no row
-- **THEN** it holds 16 `HEADER` and 4 `LINE` rows with `origin` `FIXED`, the codes listed above and an empty context
+- **THEN** it holds 17 `HEADER` and 4 `LINE` rows with `origin` `FIXED`, the codes listed above and an empty context
 - **AND** the rows are written atomically: either all of them or none
 
 #### Scenario: Computed values are not seeded

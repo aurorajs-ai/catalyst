@@ -108,6 +108,16 @@ describe('businessPartnerPortalAnthropicBuildStepOneRequest', () => {
     expect(schema).toContain('reviewReason');
   });
 
+  it('constrains every date of the answer to an ISO calendar date, so the schema never lets another format through', () => {
+    const schema = (build().output_config?.format as { schema: Record<string, any> }).schema;
+    const header = schema.properties.header.properties;
+
+    for (const field of ['invoiceDate', 'dueDate']) {
+      expect(header[field].anyOf).toContainEqual({ type: 'string', format: 'date' });
+      expect(header[field].anyOf).toContainEqual({ type: 'null' });
+    }
+  });
+
   it('instructs the model to read a commission as a negative line and keep the printed summary', () => {
     const system = String(build().system);
 

@@ -20,8 +20,7 @@ export interface BusinessPartnerPortalExtractionStepTwoChoices {
 
 /**
  * One field step 2 must look for, with everything that tells the model where and how it is
- * printed. A field requested only because its step 1 confidence was low has no profile context and
- * no admitted values.
+ * printed. The fields come from the effective profile of the invoice.
  */
 export interface BusinessPartnerPortalExtractionStepTwoRequestedField {
   scope: BusinessPartnerPortalExtractionFieldScopeEnum;
