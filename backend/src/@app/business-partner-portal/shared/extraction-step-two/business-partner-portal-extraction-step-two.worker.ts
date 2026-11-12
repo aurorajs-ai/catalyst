@@ -18,6 +18,7 @@ import {
   businessPartnerPortalCheckExtractionStepTwoOperations,
   businessPartnerPortalDropRejectedAnswerValues,
 } from './business-partner-portal-check-extraction-step-two-operations.function.js';
+import { BusinessPartnerPortalExtractionDoubtReaderService } from './business-partner-portal-extraction-doubt-reader.service.js';
 import { BusinessPartnerPortalExtractionStepTwoContextService } from './business-partner-portal-extraction-step-two-context.service.js';
 import { BusinessPartnerPortalExtractionStepTwoCustomValuesRejectedError } from './business-partner-portal-extraction-step-two-custom-values-rejected.error.js';
 import type { BusinessPartnerPortalExtractionStepTwoJobPayload } from './business-partner-portal-extraction-step-two-job.types.js';
@@ -91,6 +92,7 @@ export class BusinessPartnerPortalExtractionStepTwoWorker extends WorkerHost {
     private readonly writer: BusinessPartnerPortalExtractionStepTwoWriterService,
     private readonly stateMover: BusinessPartnerPortalPurchaseInvoiceHeaderStateMoverService,
     private readonly createTraceService: BusinessPartnerPortalCreatePurchaseInvoiceTraceService,
+    private readonly doubtReader: BusinessPartnerPortalExtractionDoubtReaderService,
   ) {
     super();
   }
@@ -99,7 +101,7 @@ export class BusinessPartnerPortalExtractionStepTwoWorker extends WorkerHost {
     job: Job<BusinessPartnerPortalExtractionStepTwoJobPayload>,
     token?: string,
   ): Promise<void> {
-    const { invoiceId, ref } = job.data;
+    const { invoiceId } = job.data;
 
     if (!(await this.isWaitingForStepTwo(invoiceId))) {
       this.logger.log(`Purchase invoice ${invoiceId} is not waiting for step 2 — skipping.`);
@@ -331,18 +333,31 @@ export class BusinessPartnerPortalExtractionStepTwoWorker extends WorkerHost {
   }
 
   // The failure is traced inside the transaction of the move, so a failed move leaves no trace
-  // behind and the retry finds the invoice still in EXTENDING.
+  // behind and the retry finds the invoice still in EXTENDING. A doubtful invoice nobody resolved
+  // keeps `DOUBTFUL_DOCUMENT` next to `EXTENDING_FAILED`, so its review can still be accepted
+  // (BR-BPP-PURCHASE-INVOICE-HEADER-070).
   private async sendToReview(invoiceId: string, step: string, error: unknown): Promise<void> {
     this.logger.error(
       `Step 2 of purchase invoice ${invoiceId} failed (${step}): ${errorOf(error).message}`,
     );
+    const issues = (await this.isDoubtUnresolved(invoiceId))
+      ? [ISSUE.EXTENDING_FAILED, ISSUE.DOUBTFUL_DOCUMENT]
+      : [ISSUE.EXTENDING_FAILED];
+
     await this.stateMover.moveTo(
       invoiceId,
       STATE.IN_REVIEW,
       undefined,
       (handlerMeta) => this.recordHandlerError(invoiceId, step, error, handlerMeta),
-      { issueChanges: { add: [ISSUE.EXTENDING_FAILED] } },
+      { issueChanges: { add: issues } },
     );
+  }
+
+  private async isDoubtUnresolved(invoiceId: string): Promise<boolean> {
+    const { isDoubtful } = await this.doubtReader.main(invoiceId);
+    const invoice = await this.findInvoiceService.main(invoiceId);
+
+    return isDoubtful && !invoice.isDoubtResolved;
   }
 
   private async isWaitingForStepTwo(invoiceId: string): Promise<boolean> {
