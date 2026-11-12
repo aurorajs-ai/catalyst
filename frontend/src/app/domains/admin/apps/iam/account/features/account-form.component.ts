@@ -39,6 +39,7 @@ import {
   validateAsync,
 } from '@angular/forms/signals';
 import {
+  AssistedFormService,
   AsyncMultipleSearchSelect,
   AuroraPasswordInput,
   CurrentAccountService,
@@ -921,6 +922,50 @@ export class AccountFormComponent {
   // ─── Auto-select effects ─────────────────────────────────────────────────
 
   constructor() {
+    // Hand-registered with the assisted-form registry: this form is excluded from codegen, so the
+    // generator never emits the call that `hasAssistant: true` produces for generated forms.
+    // `mode` goes in as the signal: read here it would still be the 'new' default, before the
+    // host binds the real value.
+    inject(AssistedFormService).register({
+      formId: 'iam.account',
+      mode: this.mode,
+      form: this.signalForm,
+      fields: [
+        {
+          name: 'type',
+          kind: 'enum',
+          labelKey: 'iam.account.Type',
+          options: [
+            { value: 'USER', labelKey: 'iam.account.Type.USER' },
+            { value: 'SERVICE', labelKey: 'iam.account.Type.SERVICE' },
+          ],
+          isMasked: false,
+        },
+        { name: 'code', kind: 'text', labelKey: 'iam.account.Code', isMasked: false },
+        { name: 'clientId', kind: 'relation', labelKey: 'iam.account.Client', isMasked: false },
+        { name: 'email', kind: 'text', labelKey: 'iam.account.Email', isMasked: false },
+        { name: 'username', kind: 'text', labelKey: 'iam.account.Username', isMasked: false },
+        { name: 'tenantIds', kind: 'relation', labelKey: 'iam.account.Tenants', isMasked: false },
+        {
+          name: 'hasAddChildTenants',
+          kind: 'boolean',
+          labelKey: 'iam.account.AddChildTenants',
+          options: [{ value: 'true' }, { value: 'false' }],
+          isMasked: true,
+        },
+        { name: 'tags', kind: 'other', labelKey: 'iam.account.Tags', isMasked: false },
+        { name: 'scopes', kind: 'other', labelKey: 'iam.account.Scopes', isMasked: false },
+        { name: 'roleIds', kind: 'relation', labelKey: 'iam.account.Roles', isMasked: false },
+        {
+          name: 'isActive',
+          kind: 'boolean',
+          labelKey: 'iam.account.IsActive',
+          options: [{ value: 'true' }, { value: 'false' }],
+          isMasked: false,
+        },
+      ],
+    });
+
     // Auto-select single tenant in new mode
     effect(() => {
       const tenants = this.tenantSeed();

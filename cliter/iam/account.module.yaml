@@ -6,6 +6,7 @@ aggregateName: IamAccount
 hasOAuth: true
 hasTenant: false
 hasAuditing: true
+hasAssistant: true
 description: |
   Core authentication and authorization module managing user and service accounts. Accounts represent authenticated entities in the system with assigned roles and permissions. Supports multi-tenancy, OAuth 2.0 integration, and denormalized permission structures for fast authorization checks. Each account can be of type USER (person) or SERVICE (API integration) and must be associated with an OAuth client. Related modules: iam/user (personal info), iam/role (permissions), iam/tenant (organizations).
 front:
@@ -121,6 +122,7 @@ aggregateProperties:
     type: boolean
     nullable: false
     defaultValue: false
+    hasAssistant: false
     example: true
     description: |
       Controls whether dTenants is widened to include descendant tenants of the account's direct tenant associations. When true, every recalculation of dTenants (account create, account update, and the token-issuance refresh) unions the direct tenants with their current descendants in the tenant tree; when false, dTenants holds only the direct associations. Persisted so that the token-issuance refresh - which has no other way to know the caller's original intent - can honor the same choice made when the account was created or last updated. Defaults to false, preserving today's behavior of no expansion unless explicitly requested.
