@@ -237,7 +237,7 @@ import { EventListComponent } from './event-list.component';
           *hlmSheetPortal="let ctx"
           class="[&_.border-b]:border-foreground/10 flex w-full flex-col gap-0 p-0"
         >
-          <hlm-sheet-header>
+          <hlm-sheet-header class="pb-0.5 md:pb-4">
             <h2
               class="text-3xl md:text-sm"
               hlmSheetTitle
