@@ -238,7 +238,12 @@ import { EventListComponent } from './event-list.component';
           class="[&_.border-b]:border-foreground/10 flex w-full flex-col gap-0 p-0"
         >
           <hlm-sheet-header>
-            <h2 hlmSheetTitle>{{ t('production-planning.dashboard.Batches') }}</h2>
+            <h2
+              class="text-3xl md:text-sm"
+              hlmSheetTitle
+            >
+              {{ t('production-planning.dashboard.Batches') }}
+            </h2>
           </hlm-sheet-header>
           <ng-container [ngTemplateOutlet]="batchList" />
         </hlm-sheet-content>
