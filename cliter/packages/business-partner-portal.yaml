@@ -9,8 +9,6 @@ requires:
   - fiscal
   - sap-integration
 env:
-  AZURE_DOCUMENT_INTELLIGENCE_ENDPOINT: null
-  AZURE_DOCUMENT_INTELLIGENCE_KEY: null
   ANTHROPIC_API_KEY: null
 backend:
   modules: [business-partner-portal]

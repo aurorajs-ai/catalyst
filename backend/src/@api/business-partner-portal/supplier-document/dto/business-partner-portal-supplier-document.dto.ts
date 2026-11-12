@@ -103,7 +103,7 @@ export class BusinessPartnerPortalSupplierDocumentDto {
   @ApiProperty({
     enum: BusinessPartnerPortalSupplierDocumentClassificationEnum,
     description:
-      'Verdict of the extraction job about whether the document is an invoice. INVOICE: classified as an invoice with enough confidence for the invoice creation flow to proceed. DOUBTFUL: classified as an invoice but with confidence below the doubt threshold, so the invoice created from it needs human review. NOT_INVOICE: not an invoice, or confidence below the discard threshold; the document ends in status DISCARDED. Both thresholds are runtime configuration (key-value), not constants. NULL until the extraction job has classified the document. Set by the extraction job together with ocrData; read by the invoice creation step.',
+      'Verdict of the extraction job about whether the document is an invoice. INVOICE: classified as an invoice whose reading passed the doubt check, so the invoice creation flow proceeds. DOUBTFUL: classified as an invoice but the doubt check tripped (the model asked for review, the number, date or total is missing, or base + tax differ from the total by more than a cent), so the invoice created from it needs human review. NOT_INVOICE: the model answered isInvoice = false; the document ends in status DISCARDED. No confidence is involved. NULL until the extraction job has classified the document. Set by the extraction job together with ocrData; read by the invoice creation step.',
   })
   classification?: BusinessPartnerPortalSupplierDocumentClassificationEnum;
 
@@ -184,13 +184,6 @@ export class BusinessPartnerPortalSupplierDocumentDto {
       'Foreign key to the purchase invoice header created from this document after processing. NULL until processing completes and invoice is created in our system. Establishes the link between uploaded document and registered invoice. Allows supplier to navigate from their upload to the resulting invoice record. Set when status transitions to LINKED.',
   })
   purchaseInvoiceHeader?: WrapperType<BusinessPartnerPortalPurchaseInvoiceHeaderDto>;
-
-  @ApiProperty({
-    type: Number,
-    description:
-      'Overall OCR confidence score from the processing system (0.00 to 100.00). Indicates reliability of extracted data. NULL until OCR completes. Low scores may trigger manual review. Used for quality metrics and processing decisions. Display as percentage in UI. Scores below threshold (e.g., 80%) may require manual verification.',
-  })
-  ocrConfidenceScore?: number;
 
   @ApiProperty({
     type: Object,
