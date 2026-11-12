@@ -47,7 +47,7 @@ const ocrResult = (): BusinessPartnerPortalInvoiceOcrResult => ({
   ],
   taxes: [{ rate: 21, taxableAmount: 100, taxAmount: 21 }],
   extraFields: [],
-  reading: { model: 'claude-haiku-5-5-20260101', promptVersion: 'step-one@3' },
+  reading: { model: 'claude-haiku-5-5-20260101', promptVersion: 'step-one-v3' },
   rawResponse: {},
 });
 
@@ -224,7 +224,7 @@ describe('BusinessPartnerPortalPurchaseInvoiceCreateFromExtractionService', () =
         {
           step: 'STEP_ONE',
           model: 'claude-haiku-5-5-20260101',
-          promptVersion: 'step-one@3',
+          promptVersion: 'step-one-v3',
           replacedFields: [],
         },
       ]);

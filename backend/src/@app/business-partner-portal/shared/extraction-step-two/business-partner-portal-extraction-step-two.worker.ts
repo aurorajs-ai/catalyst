@@ -14,7 +14,10 @@ import {
 import { OnWorkerEvent, Processor, WorkerHost } from '@nestjs/bullmq';
 import { Injectable, Logger } from '@nestjs/common';
 import { DelayedError, Job, UnrecoverableError } from 'bullmq';
-import { businessPartnerPortalCheckExtractionStepTwoOperations } from './business-partner-portal-check-extraction-step-two-operations.function.js';
+import {
+  businessPartnerPortalCheckExtractionStepTwoOperations,
+  businessPartnerPortalDropRejectedAnswerValues,
+} from './business-partner-portal-check-extraction-step-two-operations.function.js';
 import { BusinessPartnerPortalExtractionStepTwoContextService } from './business-partner-portal-extraction-step-two-context.service.js';
 import { BusinessPartnerPortalExtractionStepTwoCustomValuesRejectedError } from './business-partner-portal-extraction-step-two-custom-values-rejected.error.js';
 import type { BusinessPartnerPortalExtractionStepTwoJobPayload } from './business-partner-portal-extraction-step-two-job.types.js';
@@ -103,53 +106,26 @@ export class BusinessPartnerPortalExtractionStepTwoWorker extends WorkerHost {
       return;
     }
 
-    // A pending batch is polled before anything else: the context (document download, profile,
-    // definitions, per-position reads) is built only when there is an answer to reconcile.
-    let answer: BusinessPartnerPortalExtractionStepTwoAnswer;
-    let reading: BusinessPartnerPortalExtractionStepTwoReading | null;
-    let context: Awaited<ReturnType<BusinessPartnerPortalExtractionStepTwoContextService['main']>>;
-
-    if (ref) {
-      const collected = await this.collect(job, ref);
-
-      if (collected.status === BUSINESS_PARTNER_PORTAL_EXTRACTION_STEP_TWO_STATUS.PENDING) {
-        return await this.deferUntilNextPoll(job, token, collected.ref);
-      }
-
-      answer = collected.answer;
-      reading = collected.reading ?? null;
-      context = await this.contextService.main(invoiceId);
-    } else {
-      context = await this.contextService.main(invoiceId);
-      const result = await this.submit(context);
-
-      if (result.status === BUSINESS_PARTNER_PORTAL_EXTRACTION_STEP_TWO_STATUS.PENDING) {
-        return await this.deferUntilNextPoll(job, token, result.ref);
-      }
-
-      answer = result.answer;
-      reading = result.reading ?? null;
-    }
-
-    // An answer without the review that was asked is malformed: failing retries the call, and no
-    // invoice is moved to review with its doubt silently unreviewed.
-    if (context.request.doubtReview && !answer.review) {
-      throw new Error('The step 2 answer carries no doubt review although one was asked.');
-    }
+    const { answer: profileAnswer, reading, context } = await this.obtainAnswer(job, token);
 
     // The review is only ever applied when one was asked (BR-BPP-PURCHASE-INVOICE-HEADER-070): the
     // schema allows it on every call, so an unrequested one is dropped before it reaches the
     // reconciliation, the snapshot or the trace.
-    if (answer.review && !context.request.doubtReview) {
+    if (profileAnswer.review && !context.request.doubtReview) {
       this.logger.warn(
         `The step 2 answer of purchase invoice ${invoiceId} carries a doubt review that was not asked — ignoring it.`,
       );
     }
 
     const checked =
-      answer.review && context.request.doubtReview
-        ? businessPartnerPortalCheckExtractionStepTwoOperations(answer.review)
+      profileAnswer.review && context.request.doubtReview
+        ? businessPartnerPortalCheckExtractionStepTwoOperations(profileAnswer.review)
         : null;
+    // A rejected action leaves its field untouched: the profile answer for the same field is not
+    // applied either (BR-BPP-PURCHASE-INVOICE-HEADER-071).
+    const answer = checked
+      ? businessPartnerPortalDropRejectedAnswerValues(profileAnswer, checked.rejectedFields)
+      : profileAnswer;
     const reconciled = businessPartnerPortalReconcileExtractionStepTwo({
       requestedFields: context.requestedFields,
       current: context.current,
@@ -252,6 +228,62 @@ export class BusinessPartnerPortalExtractionStepTwoWorker extends WorkerHost {
         `Could not record the step 2 failure of purchase invoice ${invoiceId}: ${errorOf(writeError).message}`,
       );
     }
+  }
+
+  /**
+   * Obtains the step 2 answer of the invoice: collects a pending batch (the context is built only
+   * once there is an answer to reconcile) or builds the context and submits; a batch still
+   * processing defers the job instead. An answer without the doubt review that was asked is
+   * malformed: the ref is dropped (a collected batch that ended can never succeed) and the attempt
+   * fails, so the retry submits a new request (BR-BPP-PURCHASE-INVOICE-HEADER-070) and no invoice
+   * is moved to review with its doubt silently unreviewed.
+   */
+  private async obtainAnswer(
+    job: Job<BusinessPartnerPortalExtractionStepTwoJobPayload>,
+    token: string | undefined,
+  ): Promise<{
+    answer: BusinessPartnerPortalExtractionStepTwoAnswer;
+    reading: BusinessPartnerPortalExtractionStepTwoReading | null;
+    context: Awaited<ReturnType<BusinessPartnerPortalExtractionStepTwoContextService['main']>>;
+  }> {
+    const { invoiceId, ref } = job.data;
+    let obtained: Pick<
+      Extract<
+        BusinessPartnerPortalExtractionStepTwoResult,
+        { status: typeof BUSINESS_PARTNER_PORTAL_EXTRACTION_STEP_TWO_STATUS.COMPLETED }
+      >,
+      'answer' | 'reading'
+    >;
+    let context: Awaited<ReturnType<BusinessPartnerPortalExtractionStepTwoContextService['main']>>;
+
+    if (ref) {
+      const collected = await this.collect(job, ref);
+
+      if (collected.status === BUSINESS_PARTNER_PORTAL_EXTRACTION_STEP_TWO_STATUS.PENDING) {
+        return await this.deferUntilNextPoll(job, token, collected.ref);
+      }
+
+      obtained = collected;
+      context = await this.contextService.main(invoiceId);
+    } else {
+      context = await this.contextService.main(invoiceId);
+      const result = await this.submit(context);
+
+      if (result.status === BUSINESS_PARTNER_PORTAL_EXTRACTION_STEP_TWO_STATUS.PENDING) {
+        return await this.deferUntilNextPoll(job, token, result.ref);
+      }
+
+      obtained = result;
+    }
+
+    if (context.request.doubtReview && !obtained.answer.review) {
+      if (ref) {
+        await job.updateData({ invoiceId });
+      }
+      throw new Error('The step 2 answer carries no doubt review although one was asked.');
+    }
+
+    return { answer: obtained.answer, reading: obtained.reading ?? null, context };
   }
 
   // A collect that throws (batch errored, expired or canceled, or an answer the mapper rejects)

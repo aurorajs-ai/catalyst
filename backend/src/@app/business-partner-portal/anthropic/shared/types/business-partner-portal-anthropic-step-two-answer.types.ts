@@ -63,7 +63,11 @@ const REVIEW_ACTION = {
   additionalProperties: false,
   required: ['field', 'kind', 'from', 'to', 'evidence', 'explanation', 'operation'],
   properties: {
-    field: { type: 'string', description: 'The code of the header field the action is about' },
+    field: {
+      type: 'string',
+      description:
+        'A header field by its code; a line field as lines[N].code (N is the positionNumber); a tax breakdown field as taxBreakdowns[N].code (N is the row number)',
+    },
     kind: { type: 'string', enum: ['confirm', 'correct', 'discard', 'reclassify'] },
     from: { ...NULLABLE_TEXT, description: 'The value of the first reading, null when none' },
     to: { ...NULLABLE_TEXT, description: 'The value after the action, null when discarded' },

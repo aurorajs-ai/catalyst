@@ -58,7 +58,7 @@ const ocrResult = (
   lines: [],
   taxes: overrides.taxes ?? [{ rate: 21, taxableAmount: 100, taxAmount: 21 }],
   extraFields: [],
-  reading: { model: 'claude-fictitious', promptVersion: 'step-one@3' },
+  reading: { model: 'claude-fictitious', promptVersion: 'step-one-v3' },
   rawResponse: RAW_RESPONSE,
 });
 
