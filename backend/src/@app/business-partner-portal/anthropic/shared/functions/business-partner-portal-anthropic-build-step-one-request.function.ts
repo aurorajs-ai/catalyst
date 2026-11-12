@@ -10,7 +10,7 @@ import { BUSINESS_PARTNER_PORTAL_ANTHROPIC_STEP_ONE_ANSWER_JSON_SCHEMA } from '.
  * Identifies the prompt and the schema of step 1. Every reading records it, so a change of either
  * one MUST bump it (BR-BPP-PURCHASE-INVOICE-HEADER-069).
  */
-export const BUSINESS_PARTNER_PORTAL_ANTHROPIC_STEP_ONE_PROMPT_VERSION = 'step-one@3';
+export const BUSINESS_PARTNER_PORTAL_ANTHROPIC_STEP_ONE_PROMPT_VERSION = 'step-one-v3';
 
 type ImageMediaType = 'image/png' | 'image/jpeg' | 'image/webp' | 'image/gif';
 

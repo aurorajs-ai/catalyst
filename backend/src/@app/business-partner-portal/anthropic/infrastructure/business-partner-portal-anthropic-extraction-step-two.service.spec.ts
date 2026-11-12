@@ -34,7 +34,7 @@ const ANSWER = {
   header: [{ code: 'agencyCode', value: 'MAD01' }],
   lines: [{ positionNumber: 1, fields: [{ code: 'locator', value: 'XK29QZ' }] }],
 };
-const PROMPT_VERSION = 'step-two@2';
+const PROMPT_VERSION = 'step-two-v3';
 const MAPPED_ANSWER = {
   status: 'completed',
   reading: { model: MODEL, promptVersion: PROMPT_VERSION },
@@ -236,6 +236,14 @@ describe('BusinessPartnerPortalAnthropicExtractionStepTwoService', () => {
 
       expect(sdk.batchCreate.mock.calls[0]![0].requests[0].custom_id).toBe(PROMPT_VERSION);
     });
+
+    it('uses a custom id the Message Batches API accepts', async () => {
+      await service().submit(request());
+
+      expect(sdk.batchCreate.mock.calls[0]![0].requests[0].custom_id).toMatch(
+        /^[a-zA-Z0-9_-]{1,64}$/,
+      );
+    });
   });
 
   describe('collect', () => {
@@ -258,13 +266,13 @@ describe('BusinessPartnerPortalAnthropicExtractionStepTwoService', () => {
     it('reads the prompt version of the collected reading from the custom id, not from the code', async () => {
       sdk.batchResults.mockResolvedValue(
         resultsOf({
-          custom_id: 'step-two@0',
+          custom_id: 'step-two-v0',
           result: { type: 'succeeded', message: message({ model: 'claude-batch-model' }) },
         }),
       );
 
       await expect(service().collect(BATCH_ID)).resolves.toMatchObject({
-        reading: { model: 'claude-batch-model', promptVersion: 'step-two@0' },
+        reading: { model: 'claude-batch-model', promptVersion: 'step-two-v0' },
       });
     });
 

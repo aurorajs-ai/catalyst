@@ -1,4 +1,7 @@
-import { businessPartnerPortalCheckExtractionStepTwoOperations } from './business-partner-portal-check-extraction-step-two-operations.function.js';
+import {
+  businessPartnerPortalCheckExtractionStepTwoOperations,
+  businessPartnerPortalDropRejectedAnswerValues,
+} from './business-partner-portal-check-extraction-step-two-operations.function.js';
 import type { BusinessPartnerPortalDoubtReviewAction } from './business-partner-portal-extraction-doubt.types.js';
 import type { BusinessPartnerPortalExtractionStepTwoReviewAnswer } from './business-partner-portal-extraction-step-two.types.js';
 
@@ -23,7 +26,10 @@ const review = (
       { code: 'subtotal', value: '261' },
       { code: 'totalAmount', value: '290' },
     ],
-    lines: [{ positionNumber: 1, fields: [{ code: 'positionTotal', value: '261' }] }],
+    lines: [
+      { positionNumber: 1, fields: [{ code: 'positionTotal', value: '261' }] },
+      { positionNumber: 2, fields: [{ code: 'positionTotal', value: '10' }] },
+    ],
     taxBreakdowns: [
       {
         breakdownNumber: 1,
@@ -86,7 +92,7 @@ describe('businessPartnerPortalCheckExtractionStepTwoOperations', () => {
     expect(result.review.fields.header.map(({ code }) => code)).toEqual(['totalAmount']);
     // The action itself stays: it is the history of what the model claimed.
     expect(result.review.actions).toEqual([wrong]);
-    expect(result.review.fields.lines).toHaveLength(1);
+    expect(result.review.fields.lines).toHaveLength(2);
   });
 
   it('drops the value of a tax breakdown row field named taxBreakdowns[N].code when its operation is false', () => {
@@ -102,6 +108,41 @@ describe('businessPartnerPortalCheckExtractionStepTwoOperations', () => {
       { breakdownNumber: 1, fields: [{ code: 'amount', value: '35.67' }] },
     ]);
     expect(result.review.fields.header).toHaveLength(2);
+  });
+
+  it('drops the value of a line field named lines[N].code when its operation is false', () => {
+    const wrong = action({
+      field: 'lines[1].positionTotal',
+      operation: { operands: [290, 29], operator: 'subtract', result: 1 },
+    });
+
+    const result = businessPartnerPortalCheckExtractionStepTwoOperations(review([wrong]));
+
+    expect(result.reasons).toHaveLength(1);
+    expect(result.review.fields.lines).toEqual([
+      { positionNumber: 1, fields: [] },
+      { positionNumber: 2, fields: [{ code: 'positionTotal', value: '10' }] },
+    ]);
+    expect(result.review.fields.header).toHaveLength(2);
+  });
+
+  it('keeps a line value whose operation is true', () => {
+    const result = businessPartnerPortalCheckExtractionStepTwoOperations(
+      review([action({ field: 'lines[1].positionTotal' })]),
+    );
+
+    expect(result.review.fields.lines[0]!.fields).toHaveLength(1);
+  });
+
+  it('reports the rejected field names', () => {
+    const wrong = action({
+      field: 'lines[2].positionTotal',
+      operation: { operands: [1, 1], operator: 'add', result: 5 },
+    });
+
+    const result = businessPartnerPortalCheckExtractionStepTwoOperations(review([wrong]));
+
+    expect([...result.rejectedFields]).toEqual(['lines[2].positionTotal']);
   });
 
   it('does not check an action whose operator is none', () => {
@@ -120,5 +161,35 @@ describe('businessPartnerPortalCheckExtractionStepTwoOperations', () => {
     businessPartnerPortalCheckExtractionStepTwoOperations(input);
 
     expect(input).toEqual(before);
+  });
+});
+
+describe('businessPartnerPortalDropRejectedAnswerValues', () => {
+  const answer = {
+    header: [
+      { code: 'subtotal', value: '1' },
+      { code: 'supplierInvoiceNumber', value: 'A-1' },
+    ],
+    lines: [
+      { positionNumber: 1, fields: [{ code: 'positionTotal', value: '7' }] },
+      { positionNumber: 2, fields: [{ code: 'positionTotal', value: '8' }] },
+    ],
+  };
+
+  it('drops the profile answer of the header and line fields whose action was rejected', () => {
+    const result = businessPartnerPortalDropRejectedAnswerValues(
+      answer,
+      new Set(['subtotal', 'lines[2].positionTotal']),
+    );
+
+    expect(result.header).toEqual([{ code: 'supplierInvoiceNumber', value: 'A-1' }]);
+    expect(result.lines).toEqual([
+      { positionNumber: 1, fields: [{ code: 'positionTotal', value: '7' }] },
+      { positionNumber: 2, fields: [] },
+    ]);
+  });
+
+  it('returns the same answer when nothing was rejected', () => {
+    expect(businessPartnerPortalDropRejectedAnswerValues(answer, new Set())).toEqual(answer);
   });
 });
