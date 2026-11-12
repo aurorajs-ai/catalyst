@@ -1,9 +1,10 @@
 import type Anthropic from '@anthropic-ai/sdk';
 
-type ImageMediaType = 'image/png' | 'image/jpeg' | 'image/webp';
+const IMAGE_MEDIA_TYPES: readonly string[] = ['image/png', 'image/jpeg', 'image/webp', 'image/gif'];
+type ImageMediaType = 'image/png' | 'image/jpeg' | 'image/webp' | 'image/gif';
 
 /**
- * The block that hands a stored document to the model: a PDF as a document, a PNG, JPEG or WebP as
+ * The block that hands a stored document to the model: a PDF as a document, a PNG, JPEG, WebP or GIF as
  * an image. Null for any other media type, so each step reports it with its own unrecoverable error.
  */
 export function businessPartnerPortalAnthropicBuildDocumentBlock(
@@ -24,5 +25,5 @@ export function businessPartnerPortalAnthropicBuildDocumentBlock(
 }
 
 function isImageMediaType(mediaType: string): mediaType is ImageMediaType {
-  return mediaType === 'image/png' || mediaType === 'image/jpeg' || mediaType === 'image/webp';
+  return IMAGE_MEDIA_TYPES.includes(mediaType);
 }
