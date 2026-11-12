@@ -4,7 +4,7 @@ title: La acción guiada abre el alta sin pasar por el listado
 status: In Progress
 assignee: []
 created_date: '2026-11-12T20:18:00Z'
-updated_date: '2026-11-12T20:18:00Z'
+updated_date: '2026-11-12T20:28:00Z'
 labels:
   - tier:medium
   - lane:frontier
@@ -37,16 +37,37 @@ Files to touch:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 La acción create compilada declara si el alta se abre en página propia o en diálogo, leído del YAML del módulo (front.detailMode)
-- [ ] #2 En página propia, el runner navega directamente a <ruta>/new sin renderizar el listado y aplica el prefill
-- [ ] #3 En diálogo, el comportamiento actual no cambia (navega al listado y pulsa el control de crear)
-- [ ] #4 Procesos y reglas de negocio de tools revisados: procesos con /processes:check, reglas con /business-rules:check — sin cambios | actualizados <ids>
+- [x] #1 La acción create compilada declara si el alta se abre en página propia o en diálogo, leído del YAML del módulo (front.detailMode)
+- [x] #2 En página propia, el runner navega directamente a <ruta>/new sin renderizar el listado y aplica el prefill
+- [x] #3 En diálogo, el comportamiento actual no cambia (navega al listado y pulsa el control de crear)
+- [x] #4 Procesos y reglas de negocio de tools revisados: procesos con /processes:check, reglas con /business-rules:check — sin cambios | actualizados <ids>
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Scoped tests pass with the command declared in the task
-- [ ] #2 Prettier and barrels lint pass on the diff
-- [ ] #3 Every acceptance criterion is checked with evidence
-- [ ] #4 PR opened to main or to the parent branch
+- [x] #1 Scoped tests pass with the command declared in the task
+- [x] #2 Prettier and barrels lint pass on the diff
+- [x] #3 Every acceptance criterion is checked with evidence
+- [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Evidencia de los criterios:
+- AC1: scripts/manual/compile.ts computeDetailMode (front.detailMode; ausente = view, como schema-loader.ts:736); tests en compile.test.ts.
+- AC2: guided-action-runner.service.ts run() navega a <ruta>/new con detailMode view y aplica el prefill; specs del describe «detail mode».
+- AC3: dialog o null mantienen listado + clic (specs dialog y null).
+- AC4: procesos de tools — sin cambios (processes:validate OK, ningún recorrido cambia); reglas de tools — sin cambios (BR-TOOLS-ASSISTANT-USAGE-004 se cumple y está citada en run()).
+
+## Registro de ejecución
+
+- **Modo:** supervisada — sesión interactiva; cambio del framework (@aurora, manual del backend, compilador)
+- **Resultado del intento 1:** Done
+- **Rondas de corrección:** 1 — revisor: code-review
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** 0 — tipo: ninguna
+- **Fallos de entorno:** ninguno
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #703
+<!-- SECTION:NOTES:END -->
