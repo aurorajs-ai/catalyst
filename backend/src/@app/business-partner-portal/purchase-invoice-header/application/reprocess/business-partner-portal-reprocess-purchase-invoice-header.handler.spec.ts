@@ -128,6 +128,32 @@ describe('BusinessPartnerPortalReprocessPurchaseInvoiceHeaderHandler', () => {
       );
     });
 
+    it('sends an invoice in review with an open doubt through the routine too: the routine decides EXTENDING and step 2 sets DOUBTFUL_DOCUMENT again', async () => {
+      invoiceIn('IN_REVIEW', ['DOUBTFUL_DOCUMENT', 'TAX_ERROR']);
+
+      await reprocess();
+
+      expect(routingService.main).toHaveBeenCalledTimes(1);
+      expect(routingService.main.mock.calls[0][0]).toMatchObject({
+        fromStateCode: 'IN_REVIEW',
+        origin: 'RE_IDENTIFICATION',
+      });
+      // The reprocess clears the doubt issue as any manual entry does; it is step 2, which ends an
+      // invoice whose doubt is still open in review, that puts it back.
+      expect(routingService.main.mock.calls[0][0].changes.issueChanges.remove).toContain(
+        'DOUBTFUL_DOCUMENT',
+      );
+    });
+
+    it('never opens nor closes the doubt: no change of a reprocess carries doubtAcceptedAt', async () => {
+      invoiceIn('IN_REVIEW', ['DOUBTFUL_DOCUMENT']);
+
+      await reprocess();
+
+      const { changes } = routingService.main.mock.calls[0][0];
+      expect(changes.invoiceChanges).not.toHaveProperty('doubtAcceptedAt');
+    });
+
     it('returns the invoice the routine left', async () => {
       invoiceIn('IN_REVIEW');
 

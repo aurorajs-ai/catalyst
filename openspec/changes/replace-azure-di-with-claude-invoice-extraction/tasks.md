@@ -118,23 +118,23 @@ drops the tags of the rules this change derogates (design D12).
 
 ## 5. Routing, accept review, reprocess and preview
 
-- [ ] 5.1 Test first: update `...-extraction-routing.service.spec.ts` and
+- [x] 5.1 Test first: update `...-extraction-routing.service.spec.ts` and
   `...-extraction-completion.service.spec.ts`: a doubtful invoice without a concluded supplier moves to
   `EXTENDING` (no supplier issue, no direct `IN_REVIEW`); doubt open with nothing new → `EXTENDING`;
   nothing to read and not doubtful → `EXTRACTED`; failed save → `IN_REVIEW` + `EXTRACTION_FAILED`
   unchanged. Verify: it fails.
-- [ ] 5.2 Implement the routing change. Keep the BR-BPP-PURCHASE-INVOICE-HEADER-040 and -056 tags;
+- [x] 5.2 Implement the routing change. Keep the BR-BPP-PURCHASE-INVOICE-HEADER-040 and -056 tags;
   drop -062 and SD-024. Verify: 5.1 passes.
-- [ ] 5.3 Test first: update the accept-review handler spec: `doubtAcceptedAt` is set in the move's
+- [x] 5.3 Test first: update the accept-review handler spec: `doubtAcceptedAt` is set in the move's
   `invoiceChanges`; preconditions unchanged; refused outside the doubt with `doubtAcceptedAt` untouched;
   the generic transition handler spec asserts it never sets `doubtAcceptedAt`. Verify: it fails.
-- [ ] 5.4 Implement it in the accept-review handler (HR-FLOWS-001: same composite handler). Cite
+- [x] 5.4 Implement it in the accept-review handler (HR-FLOWS-001: same composite handler). Cite
   BR-BPP-PURCHASE-INVOICE-HEADER-052; drop -067. Verify: 5.3 passes.
-- [ ] 5.5 Test first: update the reprocess handler spec (doubt open and reconciled → `EXTENDING`, then
+- [x] 5.5 Test first: update the reprocess handler spec (doubt open and reconciled → `EXTENDING`, then
   the job without a model call → `IN_REVIEW`; accepted doubt with nothing new → `EXTRACTED`) and the
   preview spec (`DOUBT_REASON` per stored reason while the doubt is open; none once accepted; no
   `DOUBTFUL_FIELD`). Verify: both fail.
-- [ ] 5.6 Implement the preview warning and adjust reprocess only if 5.5 needs it. Cite
+- [x] 5.6 Implement the preview warning and adjust reprocess only if 5.5 needs it. Cite
   BR-BPP-PURCHASE-INVOICE-HEADER-018 and -056; drop -064. Verify: 5.5 passes.
 
 ## 6. Removal of Azure, confidence, thresholds and header discount

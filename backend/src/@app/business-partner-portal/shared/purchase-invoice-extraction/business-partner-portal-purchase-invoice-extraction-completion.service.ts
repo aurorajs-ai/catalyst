@@ -25,7 +25,7 @@ const STATE = BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_HEADER_STATE;
 
 export interface BusinessPartnerPortalPurchaseInvoiceExtractionCompletionInput {
   invoiceId: string;
-  /** The source document was classified DOUBTFUL: the routing decides on the supplier. */
+  /** The source document was classified DOUBTFUL: a failed extraction keeps the doubt issue. */
   isDoubtful: boolean;
   /** `extraFields` of the OCR result. */
   extraFields: BusinessPartnerPortalInvoiceOcrExtraField[];
@@ -40,8 +40,8 @@ export interface BusinessPartnerPortalPurchaseInvoiceExtractionCompletionInput {
  * the "purchase invoice extracted" event is emitted and awaited (client extensions complete their fields in its
  * listeners). A failed save or listener moves the invoice from `RECEIVED` to `IN_REVIEW` with
  * `EXTRACTION_FAILED` (plus `DOUBTFUL_DOCUMENT` when the document was doubtful). Otherwise the routing
- * identifies the supplier and moves to `EXTENDING` when step 2 is needed or to `EXTRACTED`; a doubtful
- * document whose supplier is not concluded goes to `IN_REVIEW` with `DOUBTFUL_DOCUMENT` instead.
+ * identifies the supplier and moves to `EXTENDING` when step 2 is needed (a doubtful invoice always
+ * needs it) or to `EXTRACTED`.
  *
  * Every listener of the event is invoked and awaited with `Promise.allSettled`, not `emitAsync`
  * (which rejects at the FIRST failing listener while the others still run, so the flow would
@@ -52,9 +52,6 @@ export interface BusinessPartnerPortalPurchaseInvoiceExtractionCompletionInput {
  * A value the store rejects (a text that is not a number, an option id the OCR cannot know) is
  * handled like a failing listener: traced, and the invoice goes to review. The values of the
  * POSITION definitions are not saved here: a line value is the extension's job (PRD F5).
- *
- * @rule BR-BPP-PURCHASE-INVOICE-HEADER-062
- * @rule BR-BPP-SUPPLIER-DOCUMENT-024
  */
 @Injectable()
 export class BusinessPartnerPortalPurchaseInvoiceExtractionCompletionService {
@@ -121,13 +118,12 @@ export class BusinessPartnerPortalPurchaseInvoiceExtractionCompletionService {
       return;
     }
 
-    // Identifies, decides step 2 and moves to EXTENDING or EXTRACTED; a doubtful document without
-    // a concluded supplier goes to IN_REVIEW instead.
+    // Identifies, decides step 2 and moves to EXTENDING or EXTRACTED; a doubtful invoice always goes
+    // through EXTENDING, where step 2 ends it in IN_REVIEW.
     await this.routingService.main({
       invoiceId,
       fromStateCode: STATE.RECEIVED,
       origin: BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_IDENTIFICATION_ORIGIN.IDENTIFICATION,
-      isDoubtful,
     });
   }
 

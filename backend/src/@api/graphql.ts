@@ -122,7 +122,7 @@ export enum BusinessPartnerPortalPurchaseInvoiceReviewWarningCodeEnum {
     CUSTOMER_TIN_WITHOUT_LEGAL_ENTITY = "CUSTOMER_TIN_WITHOUT_LEGAL_ENTITY",
     UNASSIGNED_READ_TAX_BREAKDOWN = "UNASSIGNED_READ_TAX_BREAKDOWN",
     LEGAL_ENTITY_TIN_MISMATCH = "LEGAL_ENTITY_TIN_MISMATCH",
-    DOUBTFUL_FIELD = "DOUBTFUL_FIELD"
+    DOUBT_REASON = "DOUBT_REASON"
 }
 
 export enum BusinessPartnerPortalPurchaseInvoiceHeaderPreviewLegalEntityTinVerdictEnum {

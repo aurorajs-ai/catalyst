@@ -29,8 +29,9 @@ const STATE_FIELD = BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_HEADER_STATE_FIELD;
 
 /**
  * A reviewer accepts the review of an invoice whose document is doubtful: it moves from `IN_REVIEW`
- * to `EXTRACTED` with the changes of every manual entry (which remove `DOUBTFUL_DOCUMENT`), and runs
- * no check itself; the next `PROCESSING` runs all of them.
+ * to `EXTRACTED` with the changes of every manual entry (which remove `DOUBTFUL_DOCUMENT`) and stamps
+ * `doubtAcceptedAt`, in the same move, recording that a person resolved the doubt. It runs no check
+ * itself; the next `PROCESSING` runs all of them.
  *
  * Only an invoice in `IN_REVIEW` that holds `DOUBTFUL_DOCUMENT`, does not hold `EXTRACTION_FAILED`
  * and has a supplier assigned can be accepted; anything else is a 409.
@@ -38,7 +39,6 @@ const STATE_FIELD = BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_HEADER_STATE_FIELD;
  * Two keys protect it: the `acceptReview` permission on the endpoint and the roles the state
  * machine checks on the manual `IN_REVIEW -> EXTRACTED` transition.
  *
- * @rule BR-BPP-PURCHASE-INVOICE-HEADER-067
  * @rule BR-BPP-PURCHASE-INVOICE-HEADER-052
  */
 @Injectable()
@@ -101,7 +101,9 @@ export class BusinessPartnerPortalAcceptReviewPurchaseInvoiceHeaderHandler {
       isAutomatic: false,
       account: handlerMeta?.currentAccount ?? null,
       handlerMeta,
-      invoiceChanges: reprocess.invoiceChanges,
+      // The doubt closes with the acceptance, in the same move: afterwards no return to the flow asks
+      // for the reconciliation nor sends the invoice back to review for doubt.
+      invoiceChanges: { ...reprocess.invoiceChanges, doubtAcceptedAt: new Date().toISOString() },
       issueChanges: reprocess.issueChanges,
     });
 

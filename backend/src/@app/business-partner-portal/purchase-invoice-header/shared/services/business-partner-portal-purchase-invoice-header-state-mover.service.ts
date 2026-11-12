@@ -31,6 +31,8 @@ export interface BusinessPartnerPortalPurchaseInvoiceHeaderMoveChanges {
   isDuplicateForced?: boolean;
   issues?: string[];
   stepTwoDiscrepancies?: BusinessPartnerPortalPurchaseInvoiceStepTwoDiscrepancy[];
+  /** Set only by accept review: the instant a person resolved the doubt of the invoice. */
+  doubtAcceptedAt?: string;
 }
 
 export interface BusinessPartnerPortalPurchaseInvoiceHeaderStateMoverInput {
