@@ -70,7 +70,7 @@ After the upload the system reads each document on its own: there is nothing els
 1. **Uploaded**: the document waits for its turn.
 2. **Processing**: the system is reading it.
 3. The result depends on what the system concludes:
-   - It is an invoice: the purchase invoice is created with its lines and taxes and the document is linked to it (**Linked**). It disappears from this list and the invoice appears in [Purchase invoices](/manual/business-partner-portal.purchase-invoice-header). If the system doubts that it is an invoice, the classification is **Doubtful** and the invoice is left for review.
+   - It is an invoice: the purchase invoice is created with its lines and taxes and the document is linked to it (**Linked**). It disappears from this list and the invoice appears in [Purchase invoices](/manual/business-partner-portal.purchase-invoice-header). If a key piece of data is missing, the figures do not add up or the reading asks for a review, the classification is **Doubtful** and the invoice is left for review, with the reasons for the doubt.
    - It is not an invoice: the document moves to **Discarded**, with the **Not Invoice** classification, and stays in this list.
    - It could not be read: it moves to **Error**, with its **Error Code** and **Error Message**.
 
@@ -108,7 +108,7 @@ The notice "Document recovered successfully" confirms it. The document returns t
 3. Change the data you need in the **Supplier Document details** form.
 4. Click **Save**.
 
-The form gathers the document data: **Business Partner**, **Legal Entity**, **Reception Channel**, **Document Number**, **Document Type**, **Status**, **Classification**, the supplier invoice data (**Supplier Invoice Number**, **Supplier Invoice Date**, **Supplier Invoice Amount** and **Currency**), the linked **Purchase Invoice**, the **OCR Confidence Score**, the dates of the handling, **Error Code**, **Error Message**, **Retry Count**, **Notes**, **Supplier Notes**, **Rejection Notes** and the **Archived** switch. **Reception Channel**, **Status** and **Retry Count** are required, and **Currency** takes a three-letter code.
+The form gathers the document data: **Business Partner**, **Legal Entity**, **Reception Channel**, **Document Number**, **Document Type**, **Status**, **Classification**, the supplier invoice data (**Supplier Invoice Number**, **Supplier Invoice Date**, **Supplier Invoice Amount** and **Currency**), the linked **Purchase Invoice**, the dates of the handling, **Error Code**, **Error Message**, **Retry Count**, **Notes**, **Supplier Notes**, **Rejection Notes** and the **Archived** switch. **Reception Channel**, **Status** and **Retry Count** are required, and **Currency** takes a three-letter code.
 
 **Notes** is for internal use: the supplier does not see it. **Supplier Notes** is visible to the supplier.
 

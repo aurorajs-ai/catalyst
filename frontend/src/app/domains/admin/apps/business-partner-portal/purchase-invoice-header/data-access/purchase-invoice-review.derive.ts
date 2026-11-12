@@ -537,7 +537,7 @@ export type ReviewFlowAction = 'REPROCESS' | 'ACCEPT_DUPLICATE' | 'ACCEPT_REVIEW
  *
  * @rule BR-BPP-PURCHASE-INVOICE-HEADER-042
  * @rule BR-BPP-PURCHASE-INVOICE-HEADER-056
- * @rule BR-BPP-PURCHASE-INVOICE-HEADER-067
+ * @rule BR-BPP-PURCHASE-INVOICE-HEADER-075
  */
 export function flowActionsOf(
   invoice: BusinessPartnerPortalPurchaseInvoiceHeader | null | undefined,
