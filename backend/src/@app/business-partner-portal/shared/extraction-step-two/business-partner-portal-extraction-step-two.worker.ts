@@ -109,7 +109,7 @@ export class BusinessPartnerPortalExtractionStepTwoWorker extends WorkerHost {
     job: Job<BusinessPartnerPortalExtractionStepTwoJobPayload>,
     token?: string,
   ): Promise<void> {
-    const { invoiceId, ref } = job.data;
+    const { invoiceId } = job.data;
 
     if (!(await this.isWaitingForStepTwo(invoiceId))) {
       this.logger.log(`Purchase invoice ${invoiceId} is not waiting for step 2 — skipping.`);
