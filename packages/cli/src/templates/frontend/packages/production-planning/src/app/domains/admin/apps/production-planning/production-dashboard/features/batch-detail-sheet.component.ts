@@ -41,14 +41,6 @@ import type { DashboardPosition, DashboardRoom } from '../data-access/production
             >
               {{ t('production-planning.dashboard.BatchDetail') }}
             </h2>
-            @if (batch(); as batch) {
-              <p
-                class="text-lg md:text-sm"
-                hlmSheetDescription
-              >
-                {{ batch.code }}
-              </p>
-            }
           </hlm-sheet-header>
 
           @if (batch(); as batch) {
