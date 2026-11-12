@@ -122,7 +122,8 @@ export enum BusinessPartnerPortalPurchaseInvoiceReviewWarningCodeEnum {
     CUSTOMER_TIN_WITHOUT_LEGAL_ENTITY = "CUSTOMER_TIN_WITHOUT_LEGAL_ENTITY",
     UNASSIGNED_READ_TAX_BREAKDOWN = "UNASSIGNED_READ_TAX_BREAKDOWN",
     LEGAL_ENTITY_TIN_MISMATCH = "LEGAL_ENTITY_TIN_MISMATCH",
-    DOUBTFUL_FIELD = "DOUBTFUL_FIELD"
+    DOUBT_REASON = "DOUBT_REASON",
+    DOUBT_ACTION = "DOUBT_ACTION"
 }
 
 export enum BusinessPartnerPortalPurchaseInvoiceHeaderPreviewLegalEntityTinVerdictEnum {
@@ -1418,7 +1419,6 @@ export interface BusinessPartnerPortalCreatePurchaseInvoiceHeaderInput {
     subtotal: GraphQLFloat;
     taxAmount: GraphQLFloat;
     hasManualTaxAmounts: GraphQLBoolean;
-    discountAmount: GraphQLFloat;
     totalAmount: GraphQLFloat;
     paidAmount: GraphQLFloat;
     currencyCode?: Nullable<GraphQLString>;
@@ -1457,7 +1457,6 @@ export interface BusinessPartnerPortalUpdatePurchaseInvoiceHeaderByIdInput {
     subtotal?: Nullable<GraphQLFloat>;
     taxAmount?: Nullable<GraphQLFloat>;
     hasManualTaxAmounts?: Nullable<GraphQLBoolean>;
-    discountAmount?: Nullable<GraphQLFloat>;
     totalAmount?: Nullable<GraphQLFloat>;
     paidAmount?: Nullable<GraphQLFloat>;
     currencyCode?: Nullable<GraphQLString>;
@@ -1571,7 +1570,6 @@ export interface BusinessPartnerPortalUpdatePurchaseInvoiceHeadersInput {
     subtotal?: Nullable<GraphQLFloat>;
     taxAmount?: Nullable<GraphQLFloat>;
     hasManualTaxAmounts?: Nullable<GraphQLBoolean>;
-    discountAmount?: Nullable<GraphQLFloat>;
     totalAmount?: Nullable<GraphQLFloat>;
     paidAmount?: Nullable<GraphQLFloat>;
     currencyCode?: Nullable<GraphQLString>;
@@ -1743,7 +1741,6 @@ export interface BusinessPartnerPortalCreateSupplierDocumentInput {
     externalCompanyCode?: Nullable<GraphQLString>;
     externalProcessingStatus?: Nullable<GraphQLString>;
     purchaseInvoiceHeaderId?: Nullable<string>;
-    ocrConfidenceScore?: Nullable<GraphQLFloat>;
     ocrData?: Nullable<JSON>;
     sentForProcessingAt?: Nullable<GraphQLISODateTime>;
     processedAt?: Nullable<GraphQLISODateTime>;
@@ -1777,7 +1774,6 @@ export interface BusinessPartnerPortalUpdateSupplierDocumentByIdInput {
     externalCompanyCode?: Nullable<GraphQLString>;
     externalProcessingStatus?: Nullable<GraphQLString>;
     purchaseInvoiceHeaderId?: Nullable<string>;
-    ocrConfidenceScore?: Nullable<GraphQLFloat>;
     ocrData?: Nullable<JSON>;
     sentForProcessingAt?: Nullable<GraphQLISODateTime>;
     processedAt?: Nullable<GraphQLISODateTime>;
@@ -1837,7 +1833,6 @@ export interface BusinessPartnerPortalUpdateSupplierDocumentsInput {
     externalCompanyCode?: Nullable<GraphQLString>;
     externalProcessingStatus?: Nullable<GraphQLString>;
     purchaseInvoiceHeaderId?: Nullable<string>;
-    ocrConfidenceScore?: Nullable<GraphQLFloat>;
     ocrData?: Nullable<JSON>;
     sentForProcessingAt?: Nullable<GraphQLISODateTime>;
     processedAt?: Nullable<GraphQLISODateTime>;
@@ -5493,12 +5488,12 @@ export interface BusinessPartnerPortalPurchaseInvoiceHeader {
     erpStatusId?: Nullable<string>;
     erpStatus?: Nullable<AutomationStateMachineState>;
     isDuplicateForced: GraphQLBoolean;
+    isDoubtResolved: GraphQLBoolean;
     issues: GraphQLString[];
     stepTwoDiscrepancies: JSON;
     subtotal: GraphQLFloat;
     taxAmount: GraphQLFloat;
     hasManualTaxAmounts: GraphQLBoolean;
-    discountAmount: GraphQLFloat;
     totalAmount: GraphQLFloat;
     paidAmount: GraphQLFloat;
     currencyCode?: Nullable<GraphQLString>;
@@ -5705,7 +5700,6 @@ export interface BusinessPartnerPortalSupplierDocument {
     externalProcessingStatus?: Nullable<GraphQLString>;
     purchaseInvoiceHeaderId?: Nullable<string>;
     purchaseInvoiceHeader?: Nullable<BusinessPartnerPortalPurchaseInvoiceHeader>;
-    ocrConfidenceScore?: Nullable<GraphQLFloat>;
     ocrData?: Nullable<JSON>;
     sentForProcessingAt?: Nullable<GraphQLISODateTime>;
     processedAt?: Nullable<GraphQLISODateTime>;

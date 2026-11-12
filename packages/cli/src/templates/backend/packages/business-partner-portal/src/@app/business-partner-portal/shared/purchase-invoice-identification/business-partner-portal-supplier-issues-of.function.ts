@@ -12,7 +12,6 @@ import type { BusinessPartnerPortalPurchaseInvoiceIdentificationOutcome } from '
  * `SUPPLIER_TIN_MISMATCH` is derived from `tinMismatch`, not from the status, so it also appears
  * next to `SEVERAL_SUPPLIERS`.
  *
- * @rule BR-BPP-PURCHASE-INVOICE-HEADER-062
  */
 export function businessPartnerPortalSupplierIssuesOf(
   supplier: BusinessPartnerPortalPurchaseInvoiceIdentificationOutcome['supplier'],

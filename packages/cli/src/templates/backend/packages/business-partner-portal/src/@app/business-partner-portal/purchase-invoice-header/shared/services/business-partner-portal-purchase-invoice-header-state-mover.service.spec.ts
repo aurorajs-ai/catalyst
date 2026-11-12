@@ -140,6 +140,21 @@ describe('BusinessPartnerPortalPurchaseInvoiceHeaderStateMoverService', () => {
     expect(meta.repositoryOptions.transaction).toBe(tx);
   });
 
+  it('writes isDoubtResolved with the state, like isDuplicateForced', async () => {
+    await service.main({
+      invoiceId: INVOICE_ID,
+      toStateId: TARGET_STATE_ID,
+      isAutomatic: false,
+      invoiceChanges: { isDoubtResolved: true },
+    });
+
+    expect(updateByIdService.main.mock.calls[0][0]).toEqual({
+      id: INVOICE_ID,
+      stateId: TARGET_STATE_ID,
+      isDoubtResolved: true,
+    });
+  });
+
   describe('in-transaction callback', () => {
     it('runs with the transaction of the move, after the port and the state write and before the commit', async () => {
       const inTransaction = vi.fn(

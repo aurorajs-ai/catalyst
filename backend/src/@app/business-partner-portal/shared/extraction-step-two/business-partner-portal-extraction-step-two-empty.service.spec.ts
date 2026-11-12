@@ -27,6 +27,7 @@ const request = (
       valueType: 'TEXT',
     },
   ],
+  doubtReview: null,
   positions: [
     {
       positionNumber: 1,

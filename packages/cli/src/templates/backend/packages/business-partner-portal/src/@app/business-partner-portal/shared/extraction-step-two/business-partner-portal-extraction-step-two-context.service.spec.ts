@@ -32,7 +32,13 @@ describe('BusinessPartnerPortalExtractionStepTwoContextService', () => {
     ...extra,
   });
 
-  const snapshot = { header: { confidence: {} }, positions: [], extraFields: [] };
+  const snapshot = { header: {}, positions: [], extraFields: [] };
+  const STORED_DISCREPANCY = {
+    scope: Scope.HEADER,
+    origin: Origin.FIXED,
+    code: 'invoiceDate',
+    positionId: null,
+  };
 
   beforeEach(async () => {
     vi.clearAllMocks();
@@ -46,8 +52,11 @@ describe('BusinessPartnerPortalExtractionStepTwoContextService', () => {
           field(Scope.LINE, Origin.CUSTOM, 'services'),
         ],
         reasons: [],
+        isDoubtUnresolved: false,
+        doubtReview: null,
       },
       snapshot,
+      stepTwoDiscrepancies: [STORED_DISCREPANCY],
     });
     currentValuesService.main.mockResolvedValue({
       header: { fixed: { invoiceDate: '2026-10-01' }, custom: {} },
@@ -207,6 +216,8 @@ describe('BusinessPartnerPortalExtractionStepTwoContextService', () => {
           field(Scope.HEADER, Origin.CUSTOM, 'unknownCustom'),
         ],
         reasons: [],
+        isDoubtUnresolved: false,
+        doubtReview: null,
       },
       snapshot,
     });
@@ -265,28 +276,68 @@ describe('BusinessPartnerPortalExtractionStepTwoContextService', () => {
     expect(context.requestedFields).toBe(context.request.requestedFields);
   });
 
-  it('hands over the doubt-causing codes of the decision, so the worker judges them on the same data', async () => {
+  it('carries the discrepancies the invoice stores, also when there is nothing to ask', async () => {
     decisionService.main.mockResolvedValue({
-      ...(await decisionService.main()),
-      doubtCausingCodes: ['totalAmount'],
+      decision: {
+        isNeeded: false,
+        requestedFields: [],
+        reasons: [],
+        isDoubtUnresolved: false,
+        doubtReview: null,
+      },
+      snapshot,
+      stepTwoDiscrepancies: [STORED_DISCREPANCY],
     });
 
-    expect((await service.main('inv-1')).doubtCausingCodes).toEqual(['totalAmount']);
+    expect((await service.main('inv-1')).stepTwoDiscrepancies).toEqual([STORED_DISCREPANCY]);
+    expect((await service.main('inv-1')).request.requestedFields).toEqual([]);
   });
 
-  it('reads nothing from storage nor the definitions when there is nothing to request', async () => {
-    decisionService.main.mockResolvedValue({
-      decision: { isNeeded: false, requestedFields: [], reasons: [] },
-      snapshot,
-      doubtCausingCodes: ['totalAmount'],
+  describe('doubtful invoice', () => {
+    const doubtReview = { reasons: [], stepOneReading: { header: {} } };
+    const doubtful = (requestedFields: unknown[], review: unknown = doubtReview) =>
+      decisionService.main.mockResolvedValue({
+        decision: {
+          isNeeded: true,
+          requestedFields,
+          reasons: [],
+          isDoubtUnresolved: true,
+          doubtReview: review,
+        },
+        snapshot,
+      });
+
+    it('puts the doubt review in the request, next to the profile fields', async () => {
+      const { request, requestedFields } = await service.main('inv-1');
+      expect(request.doubtReview).toBeNull();
+      expect(requestedFields.length).toBeGreaterThan(0);
+
+      doubtful([field(Scope.HEADER, Origin.FIXED, 'invoiceDate')]);
+      const context = await service.main('inv-1');
+
+      expect(context.request.doubtReview).toBe(doubtReview);
+      expect(context.request.requestedFields).toHaveLength(1);
+      expect(context.isDoubtUnresolved).toBe(true);
     });
 
-    const context = await service.main('inv-1');
+    it('reads the document even without a profile field when a review is asked', async () => {
+      doubtful([]);
 
-    expect(context.requestedFields).toEqual([]);
-    expect(context.doubtCausingCodes).toEqual(['totalAmount']);
-    expect(fileManager.readFile).not.toHaveBeenCalled();
-    expect(definitionReader.listActiveDefinitions).not.toHaveBeenCalled();
+      const context = await service.main('inv-1');
+
+      expect(fileManager.readFile).toHaveBeenCalled();
+      expect(context.request.document.mediaType).toBe('application/pdf');
+    });
+
+    it('reads nothing when the doubt is unresolved but already reviewed and no field is asked', async () => {
+      doubtful([], null);
+
+      const context = await service.main('inv-1');
+
+      expect(context.isDoubtUnresolved).toBe(true);
+      expect(context.request.doubtReview).toBeNull();
+      expect(fileManager.readFile).not.toHaveBeenCalled();
+    });
   });
 
   it.each([

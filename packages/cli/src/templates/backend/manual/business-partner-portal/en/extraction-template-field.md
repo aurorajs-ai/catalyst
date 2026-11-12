@@ -37,7 +37,7 @@ When you add a row at the company or supplier level, the form is filled with the
 
 ## Understand the second reading of the invoice
 
-The extraction of an invoice has two steps. In the first, the platform reads the document and fills in the invoice. Step 2 is optional: an automatic second reading that goes back over the fields of the invoice's profile and over the fields the first step read with little certainty.
+The extraction of an invoice has two steps. In the first, the platform reads the document and fills in the invoice. Step 2 is an automatic second reading, made in a single call: it goes back over the fields of the invoice's profile and, if the invoice is doubtful, reviews the doubt and proposes corrections.
 
 Step 2 uses the profile of this screen, the company's and the supplier's, as explained above. That is why a good **Context** and good **Admitted values** improve what step 2 returns. This is what the reviewer sees:
 

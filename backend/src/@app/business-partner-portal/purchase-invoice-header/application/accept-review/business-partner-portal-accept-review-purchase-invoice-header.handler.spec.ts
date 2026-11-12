@@ -78,10 +78,19 @@ describe('BusinessPartnerPortalAcceptReviewPurchaseInvoiceHeaderHandler', () => 
         toStateId: EXTRACTED_STATE_ID,
         isAutomatic: false,
         account,
-        invoiceChanges: businessPartnerPortalReprocessChanges().invoiceChanges,
+        invoiceChanges: {
+          ...businessPartnerPortalReprocessChanges().invoiceChanges,
+          isDoubtResolved: true,
+        },
         issueChanges: businessPartnerPortalReprocessChanges().issueChanges,
       }),
     );
+  });
+
+  it('marks the doubt resolved in the same move: no later return to the flow asks the doubt review again', async () => {
+    await accept();
+
+    expect(stateMover.main.mock.calls[0]![0].invoiceChanges.isDoubtResolved).toBe(true);
   });
 
   it.each([

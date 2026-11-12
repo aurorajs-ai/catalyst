@@ -136,7 +136,6 @@ describe('business-partner-portal — download the supplier document of an invoi
               subtotal: 100,
               taxAmount: 21,
               hasManualTaxAmounts: false,
-              discountAmount: 0,
               totalAmount: 121,
               paidAmount: 0,
               currencyCode: 'EUR',

@@ -2,6 +2,7 @@ import type {
   BusinessPartnerPortalExtractionFieldOriginEnum,
   BusinessPartnerPortalExtractionFieldScopeEnum,
 } from '@api/graphql.js';
+import type { BusinessPartnerPortalDoubtReviewRequest } from './business-partner-portal-extraction-doubt.types.js';
 import type { BusinessPartnerPortalExtractionStepTwoRequestedField } from './business-partner-portal-extraction-step-two.types.js';
 
 /**
@@ -18,8 +19,6 @@ export interface BusinessPartnerPortalExtractionStepTwoDecisionField extends Omi
 
 export const BUSINESS_PARTNER_PORTAL_EXTRACTION_STEP_TWO_REASON_KIND = {
   PROFILE_FIELD: 'PROFILE_FIELD',
-  LOW_CONFIDENCE: 'LOW_CONFIDENCE',
-  DOUBT_CAUSE: 'DOUBT_CAUSE',
 } as const;
 
 interface BusinessPartnerPortalExtractionStepTwoReasonBase {
@@ -32,24 +31,16 @@ export interface BusinessPartnerPortalExtractionStepTwoProfileFieldReason extend
   kind: typeof BUSINESS_PARTNER_PORTAL_EXTRACTION_STEP_TWO_REASON_KIND.PROFILE_FIELD;
 }
 
-export interface BusinessPartnerPortalExtractionStepTwoLowConfidenceReason extends BusinessPartnerPortalExtractionStepTwoReasonBase {
-  kind: typeof BUSINESS_PARTNER_PORTAL_EXTRACTION_STEP_TWO_REASON_KIND.LOW_CONFIDENCE;
-  /** The lowest step 1 confidence of the field (a LINE field is read on every position). */
-  confidence: number;
-}
-
-/** A key field of a doubtful document: asked whatever its confidence is against the step 2 threshold. */
-export interface BusinessPartnerPortalExtractionStepTwoDoubtCauseReason extends BusinessPartnerPortalExtractionStepTwoReasonBase {
-  kind: typeof BUSINESS_PARTNER_PORTAL_EXTRACTION_STEP_TWO_REASON_KIND.DOUBT_CAUSE;
-}
-
 export type BusinessPartnerPortalExtractionStepTwoReason =
-  | BusinessPartnerPortalExtractionStepTwoProfileFieldReason
-  | BusinessPartnerPortalExtractionStepTwoLowConfidenceReason
-  | BusinessPartnerPortalExtractionStepTwoDoubtCauseReason;
+  BusinessPartnerPortalExtractionStepTwoProfileFieldReason;
 
 export interface BusinessPartnerPortalExtractionStepTwoDecision {
+  /** Profile fields to read, or a doubtful invoice that has not been resolved. */
   isNeeded: boolean;
   requestedFields: BusinessPartnerPortalExtractionStepTwoDecisionField[];
   reasons: BusinessPartnerPortalExtractionStepTwoReason[];
+  /** The document is doubtful and nobody resolved the doubt: it always ends in review. */
+  isDoubtUnresolved: boolean;
+  /** Set only when the doubt review is still to be asked (`extractedData.doubt.review` is null). */
+  doubtReview: BusinessPartnerPortalDoubtReviewRequest | null;
 }

@@ -169,7 +169,6 @@ describe('business-partner-portal — purchase invoice review: preview and save 
         subtotal: 100,
         taxAmount: 21,
         hasManualTaxAmounts: false,
-        discountAmount: 0,
         totalAmount: 121,
         paidAmount: 0,
         currencyCode: 'EUR',
@@ -521,6 +520,60 @@ describe('business-partner-portal — purchase invoice review: preview and save 
       expect(
         (preview.warnings as Row[]).find(({ code }) => code === 'TOTAL_AMOUNT_MISMATCH')?.detail,
       ).toMatchObject({ expectedAmount: 176, readAmount: 121 });
+    });
+
+    it('warns with one DOUBT_REASON per reason and one DOUBT_ACTION per action stored in the snapshot, never from the trace', async () => {
+      const id = await createInvoice();
+      const doubt = {
+        reasons: [
+          { code: 'KEY_FIELD_MISSING', field: 'invoiceDate' },
+          { code: 'NOT_RECONCILED', humanReviewReason: 'Missing the advance' },
+        ],
+        review: {
+          reconciled: false,
+          humanReviewReason: 'Missing the advance',
+          actions: [
+            {
+              field: 'subtotal',
+              kind: 'correct',
+              from: '300',
+              to: '261',
+              evidence: ['Total 290.00'],
+              explanation: 'Commission deducted',
+              operation: { operands: [290, 29], operator: 'subtract', result: 261 },
+            },
+          ],
+        },
+      };
+      await db.execute(
+        sql.raw(
+          `UPDATE ${HEADER_TABLE} SET extracted_data = '${JSON.stringify({
+            header: { totalAmount: 176 },
+            positions: [],
+            taxBreakdowns: [],
+            doubt,
+          })}'::jsonb WHERE id = '${id}'`,
+        ),
+      );
+
+      const res = await graphql(PREVIEW, { payload: previewPayload(id) });
+
+      expect(res.body.errors).toBeUndefined();
+      const warnings = res.body.data.businessPartnerPortalPreviewPurchaseInvoiceHeader
+        .warnings as Row[];
+      expect(
+        warnings.filter(({ code }) => code === 'DOUBT_REASON').map(({ detail }) => detail),
+      ).toEqual([
+        { reason: 'KEY_FIELD_MISSING', field: 'invoiceDate' },
+        { reason: 'NOT_RECONCILED', humanReviewReason: 'Missing the advance' },
+      ]);
+      expect(warnings.find(({ code }) => code === 'DOUBT_ACTION')?.detail).toMatchObject({
+        field: 'subtotal',
+        kind: 'correct',
+        evidence: ['Total 290.00'],
+        operator: 'subtract',
+      });
+      expect(warnings.map(({ code }) => code)).not.toContain('DOUBTFUL_FIELD');
     });
 
     it('derives amounts, breakdown and warnings over GraphQL and writes nothing', async () => {

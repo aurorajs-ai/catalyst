@@ -136,7 +136,6 @@ describe('business-partner-portal — invoice state history and trace (e2e)', ()
           subtotal: 100,
           taxAmount: 21,
           hasManualTaxAmounts: false,
-          discountAmount: 0,
           totalAmount: 121,
           paidAmount: 0,
           currencyCode: 'EUR',

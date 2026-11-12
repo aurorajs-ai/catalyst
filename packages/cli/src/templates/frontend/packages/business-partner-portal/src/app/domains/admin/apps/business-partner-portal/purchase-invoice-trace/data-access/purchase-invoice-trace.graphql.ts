@@ -45,7 +45,6 @@ export const businessPartnerPortalPurchaseInvoiceTraceFields: TypedDocumentNode<
       dueDate
       subtotal
       taxAmount
-      discountAmount
       totalAmount
       paidAmount
       currencyCode

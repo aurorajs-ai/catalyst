@@ -14,21 +14,34 @@ import {
 import { OnWorkerEvent, Processor, WorkerHost } from '@nestjs/bullmq';
 import { Injectable, Logger } from '@nestjs/common';
 import { DelayedError, Job, UnrecoverableError } from 'bullmq';
+import {
+  businessPartnerPortalCheckExtractionStepTwoOperations,
+  businessPartnerPortalDropRejectedAnswerValues,
+} from './business-partner-portal-check-extraction-step-two-operations.function.js';
+import { businessPartnerPortalToAskedExtractionField } from './business-partner-portal-decide-extraction-step-two.function.js';
 import { BusinessPartnerPortalExtractionStepTwoContextService } from './business-partner-portal-extraction-step-two-context.service.js';
 import { BusinessPartnerPortalExtractionStepTwoCustomValuesRejectedError } from './business-partner-portal-extraction-step-two-custom-values-rejected.error.js';
+import { BusinessPartnerPortalExtractionStepTwoFailureIssuesService } from './business-partner-portal-extraction-step-two-failure-issues.service.js';
 import type { BusinessPartnerPortalExtractionStepTwoJobPayload } from './business-partner-portal-extraction-step-two-job.types.js';
+import type { BusinessPartnerPortalExtractionStepTwoAskedField } from './business-partner-portal-extraction-step-two-values.types.js';
 import { BusinessPartnerPortalExtractionStepTwoWriterService } from './business-partner-portal-extraction-step-two-writer.service.js';
 import { BusinessPartnerPortalExtractionStepTwoService } from './business-partner-portal-extraction-step-two.service.js';
 import {
   BUSINESS_PARTNER_PORTAL_EXTRACTION_STEP_TWO_STATUS,
   type BusinessPartnerPortalExtractionStepTwoAnswer,
+  type BusinessPartnerPortalExtractionStepTwoReading,
   type BusinessPartnerPortalExtractionStepTwoRequest,
   type BusinessPartnerPortalExtractionStepTwoResult,
 } from './business-partner-portal-extraction-step-two.types.js';
-import { businessPartnerPortalIsDoubtUnresolved } from './business-partner-portal-is-doubt-unresolved.function.js';
+import { businessPartnerPortalMergeExtractionStepTwoDiscrepancies } from './business-partner-portal-merge-extraction-step-two-discrepancies.function.js';
 import { businessPartnerPortalReconcileExtractionStepTwo } from './business-partner-portal-reconcile-extraction-step-two.function.js';
+import { businessPartnerPortalRecordExtractionStepTwo } from './business-partner-portal-record-extraction-step-two.function.js';
 
 const STATE = BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_HEADER_STATE;
+
+type StepTwoContext = Awaited<
+  ReturnType<BusinessPartnerPortalExtractionStepTwoContextService['main']>
+>;
 
 export const BUSINESS_PARTNER_PORTAL_EXTRACTION_STEP_TWO_STEP = 'EXTRACTION_STEP_TWO';
 export const BUSINESS_PARTNER_PORTAL_EXTRACTION_STEP_TWO_CUSTOM_VALUES_STEP =
@@ -46,12 +59,14 @@ const errorOf = (error: unknown): { name: string; message: string } =>
 
 /**
  * The step 2 job of an invoice waiting in `EXTENDING`. On every attempt it rebuilds its context from
- * persisted data, asks the step 2 port for the answer (or collects a pending batch), reconciles it
- * and, in one transaction, writes it, replaces `stepTwoDiscrepancies` with the discrepant fields and
- * moves the invoice to `EXTRACTED`, whose entry enqueues the processing job. It sets no issue: a
- * discrepancy is invoice data the business table reads. The one exception is a doubtful invoice
- * (its document was classified `DOUBTFUL`): when the model did not find, or contradicts, a field that
- * caused the doubt, the same transaction moves it to `IN_REVIEW` with `DOUBTFUL_DOCUMENT` instead.
+ * persisted data, makes ONE call to the step 2 port (or collects a pending batch) that reads the
+ * profile fields and, for a doubtful invoice, reviews the doubt; checks the arithmetic of the review,
+ * reconciles the values through the same rules as the profile ones and, in one transaction, writes
+ * them, records the review and the reading in `extractedData`, merges the discrepant fields it read
+ * into `stepTwoDiscrepancies` (the entries of the fields it did not read stay) and moves the invoice. A doubtful invoice (its document is `DOUBTFUL` and
+ * nobody resolved it) always ends in `IN_REVIEW` with `DOUBTFUL_DOCUMENT`, whatever the model
+ * concluded; any other one goes to `EXTRACTED`, whose entry enqueues the processing job. It sets no
+ * other issue: a discrepancy is invoice data the business table reads.
  *
  * - A batch still processing defers the job (`moveToDelayed` + `DelayedError`): BullMQ records no
  *   failure and the next pass collects with the ref the job kept.
@@ -66,8 +81,10 @@ const errorOf = (error: unknown): { name: string; message: string } =>
  * `process()` and `onWorkerFailed()` are public so tests call them without a BullMQ worker.
  *
  * @rule BR-BPP-PURCHASE-INVOICE-HEADER-017
- * @rule BR-BPP-PURCHASE-INVOICE-HEADER-061
- * @rule BR-BPP-SUPPLIER-DOCUMENT-024
+ * @rule BR-BPP-PURCHASE-INVOICE-HEADER-069
+ * @rule BR-BPP-PURCHASE-INVOICE-HEADER-070
+ * @rule BR-BPP-PURCHASE-INVOICE-HEADER-071
+ * @rule BR-BPP-PURCHASE-INVOICE-HEADER-076
  */
 @Injectable()
 @Processor(BUSINESS_PARTNER_PORTAL_EXTRACTION_STEP_TWO_QUEUE, {
@@ -83,6 +100,7 @@ export class BusinessPartnerPortalExtractionStepTwoWorker extends WorkerHost {
     private readonly writer: BusinessPartnerPortalExtractionStepTwoWriterService,
     private readonly stateMover: BusinessPartnerPortalPurchaseInvoiceHeaderStateMoverService,
     private readonly createTraceService: BusinessPartnerPortalCreatePurchaseInvoiceTraceService,
+    private readonly failureIssues: BusinessPartnerPortalExtractionStepTwoFailureIssuesService,
   ) {
     super();
   }
@@ -91,51 +109,23 @@ export class BusinessPartnerPortalExtractionStepTwoWorker extends WorkerHost {
     job: Job<BusinessPartnerPortalExtractionStepTwoJobPayload>,
     token?: string,
   ): Promise<void> {
-    const { invoiceId, ref } = job.data;
+    const { invoiceId } = job.data;
 
     if (!(await this.isWaitingForStepTwo(invoiceId))) {
       this.logger.log(`Purchase invoice ${invoiceId} is not waiting for step 2 — skipping.`);
       return;
     }
 
-    // A pending batch is polled before anything else: the context (document download, profile,
-    // definitions, per-position reads) is built only when there is an answer to reconcile.
-    let answer: BusinessPartnerPortalExtractionStepTwoAnswer;
-    let context: Awaited<ReturnType<BusinessPartnerPortalExtractionStepTwoContextService['main']>>;
+    const { answer: profileAnswer, reading, context, asked } = await this.obtainAnswer(job, token);
 
-    if (ref) {
-      const collected = await this.collect(job, ref);
-
-      if (collected.status === BUSINESS_PARTNER_PORTAL_EXTRACTION_STEP_TWO_STATUS.PENDING) {
-        return await this.deferUntilNextPoll(job, token, collected.ref);
-      }
-
-      answer = collected.answer;
-      context = await this.contextService.main(invoiceId);
-    } else {
-      context = await this.contextService.main(invoiceId);
-      const result = await this.submit(context.request, context.requestedFields.length > 0);
-
-      if (result.status === BUSINESS_PARTNER_PORTAL_EXTRACTION_STEP_TWO_STATUS.PENDING) {
-        return await this.deferUntilNextPoll(job, token, result.ref);
-      }
-
-      answer = result.answer;
-    }
-
-    const reconciliation = businessPartnerPortalReconcileExtractionStepTwo({
-      requestedFields: context.requestedFields,
-      current: context.current,
-      snapshot: context.snapshot,
-      answer,
-      customFields: context.customFields,
+    const { reconciliation, record } = this.outcomeOfAnswer({
+      invoiceId,
+      answer: profileAnswer,
+      reading,
+      context,
+      asked,
     });
-
-    // Decided on the reconciliation in memory, never on the trace.
-    const isDoubtUnresolved = businessPartnerPortalIsDoubtUnresolved(
-      reconciliation.entries,
-      context.doubtCausingCodes,
-    );
+    const { isDoubtUnresolved } = context;
 
     try {
       // The system moves the invoice: automatic mode, so no role is checked. The writes run inside
@@ -145,13 +135,14 @@ export class BusinessPartnerPortalExtractionStepTwoWorker extends WorkerHost {
         invoiceId,
         isDoubtUnresolved ? STATE.IN_REVIEW : STATE.EXTRACTED,
         undefined,
-        (handlerMeta) => this.writer.main(invoiceId, reconciliation, handlerMeta),
+        (handlerMeta) => this.writer.main(invoiceId, reconciliation, handlerMeta, record),
         {
           ...(isDoubtUnresolved ? { issueChanges: { add: [ISSUE.DOUBTFUL_DOCUMENT] } } : {}),
           invoiceChanges: {
-            stepTwoDiscrepancies: reconciliation.entries
-              .filter(({ isDiscrepant }) => isDiscrepant)
-              .map(({ scope, origin, code, positionId }) => ({ scope, origin, code, positionId })),
+            stepTwoDiscrepancies: businessPartnerPortalMergeExtractionStepTwoDiscrepancies({
+              previous: context.stepTwoDiscrepancies,
+              entries: reconciliation.entries,
+            }),
           },
         },
       );
@@ -167,6 +158,77 @@ export class BusinessPartnerPortalExtractionStepTwoWorker extends WorkerHost {
 
       throw error;
     }
+  }
+
+  /**
+   * The outcome of a step 2 answer, before anything is written: drops the review when none was
+   * asked, checks the arithmetic of the one that was, drops the profile values of the rejected
+   * fields, reconciles, and builds the snapshot and the trace record. Writes nothing.
+   */
+  private outcomeOfAnswer({
+    invoiceId,
+    answer: profileAnswer,
+    reading,
+    context,
+    asked,
+  }: {
+    invoiceId: string;
+    answer: BusinessPartnerPortalExtractionStepTwoAnswer;
+    reading: BusinessPartnerPortalExtractionStepTwoReading | null;
+    context: StepTwoContext;
+    asked: BusinessPartnerPortalExtractionStepTwoAskedField[];
+  }) {
+    // The review is only ever applied when one was asked (BR-BPP-PURCHASE-INVOICE-HEADER-070): the
+    // schema allows it on every call, so an unrequested one is dropped before it reaches the
+    // reconciliation, the snapshot or the trace.
+    if (profileAnswer.review && !context.request.doubtReview) {
+      this.logger.warn(
+        `The step 2 answer of purchase invoice ${invoiceId} carries a doubt review that was not asked — ignoring it.`,
+      );
+    }
+
+    const checked =
+      profileAnswer.review && context.request.doubtReview
+        ? businessPartnerPortalCheckExtractionStepTwoOperations(profileAnswer.review)
+        : null;
+    // A rejected action leaves its field untouched: the profile answer for the same field is not
+    // applied either (BR-BPP-PURCHASE-INVOICE-HEADER-071).
+    const answer = checked
+      ? businessPartnerPortalDropRejectedAnswerValues(profileAnswer, checked.rejectedFields)
+      : profileAnswer;
+    const reconciled = businessPartnerPortalReconcileExtractionStepTwo({
+      requestedFields: context.requestedFields,
+      current: context.current,
+      snapshot: context.snapshot,
+      answer,
+      review: checked?.review.fields ?? null,
+      customFields: context.customFields,
+    });
+    const reconciliation = {
+      ...reconciled,
+      snapshot: businessPartnerPortalRecordExtractionStepTwo({
+        snapshot: reconciled.snapshot,
+        review: checked?.review ?? null,
+        invalidOperationReasons: checked?.reasons ?? [],
+        askedFields: asked,
+        reading,
+        entries: reconciled.entries,
+        breakdownEntries: reconciled.breakdownEntries,
+      }),
+    };
+    const record = {
+      review: checked
+        ? {
+            actions: checked.review.actions,
+            reconciled: checked.review.reconciled,
+            humanReviewReason: checked.review.humanReviewReason,
+            rejected: checked.reasons,
+          }
+        : null,
+      isSnapshotChanged: reading !== null,
+    };
+
+    return { reconciliation, record };
   }
 
   /**
@@ -209,6 +271,91 @@ export class BusinessPartnerPortalExtractionStepTwoWorker extends WorkerHost {
     }
   }
 
+  /**
+   * Obtains the step 2 answer of the invoice: collects a pending batch (the context is built only
+   * once there is an answer to reconcile) or builds the context and submits; a batch still
+   * processing defers the job instead. An answer without the doubt review that was asked is
+   * malformed: the ref is dropped (a collected batch that ended can never succeed) and the attempt
+   * fails, so the retry submits a new request (BR-BPP-PURCHASE-INVOICE-HEADER-070) and no invoice
+   * is moved to review with its doubt silently unreviewed.
+   *
+   * `asked` is what the run really asked: the requested fields of the context at submit time, and
+   * what it records. A batch carries it in the job data, because the context rebuilt at collect time
+   * reflects the profile as it is then, which a field added while the batch waited would make look
+   * asked. At collect time only the fields the batch asked (by scope, origin and code) are reconciled.
+   */
+  private async obtainAnswer(
+    job: Job<BusinessPartnerPortalExtractionStepTwoJobPayload>,
+    token: string | undefined,
+  ): Promise<{
+    answer: BusinessPartnerPortalExtractionStepTwoAnswer;
+    reading: BusinessPartnerPortalExtractionStepTwoReading | null;
+    context: StepTwoContext;
+    asked: BusinessPartnerPortalExtractionStepTwoAskedField[];
+  }> {
+    const { invoiceId, ref } = job.data;
+    let obtained: Pick<
+      Extract<
+        BusinessPartnerPortalExtractionStepTwoResult,
+        { status: typeof BUSINESS_PARTNER_PORTAL_EXTRACTION_STEP_TWO_STATUS.COMPLETED }
+      >,
+      'answer' | 'reading'
+    >;
+    let context: StepTwoContext;
+    let asked: BusinessPartnerPortalExtractionStepTwoAskedField[];
+
+    if (ref) {
+      asked = job.data.asked;
+      const collected = await this.collect(job, ref);
+
+      if (collected.status === BUSINESS_PARTNER_PORTAL_EXTRACTION_STEP_TWO_STATUS.PENDING) {
+        return await this.deferUntilNextPoll(job, token, collected.ref, asked);
+      }
+
+      obtained = collected;
+      context = this.onlyAsked(await this.contextService.main(invoiceId), asked);
+    } else {
+      context = await this.contextService.main(invoiceId);
+      asked = context.requestedFields.map(businessPartnerPortalToAskedExtractionField);
+      const result = await this.submit(context);
+
+      if (result.status === BUSINESS_PARTNER_PORTAL_EXTRACTION_STEP_TWO_STATUS.PENDING) {
+        return await this.deferUntilNextPoll(job, token, result.ref, asked);
+      }
+
+      obtained = result;
+    }
+
+    if (context.request.doubtReview && !obtained.answer.review) {
+      if (ref) {
+        await job.updateData({ invoiceId });
+      }
+      throw new Error('The step 2 answer carries no doubt review although one was asked.');
+    }
+
+    return { answer: obtained.answer, reading: obtained.reading ?? null, context, asked };
+  }
+
+  // The context rebuilt when a batch is collected may list fields the batch never asked (added to
+  // the profile while it waited): only the fields the batch asked were answered, so only those are
+  // reconciled and traced. Identity is scope, origin and code, not the whole request: a field the
+  // batch asked whose context changed meanwhile is still reconciled (the current profile governs
+  // what can be written) and is recorded with the request the batch made, so the next return to the
+  // flow asks the changed one.
+  private onlyAsked(
+    context: StepTwoContext,
+    asked: readonly BusinessPartnerPortalExtractionStepTwoAskedField[],
+  ): StepTwoContext {
+    const identity = ({ scope, origin, code }: BusinessPartnerPortalExtractionStepTwoAskedField) =>
+      `${scope}:${origin}:${code}`;
+    const askedFields = new Set(asked.map(identity));
+    const requestedFields = context.requestedFields.filter((field) =>
+      askedFields.has(identity(field)),
+    );
+
+    return { ...context, requestedFields, request: { ...context.request, requestedFields } };
+  }
+
   // A collect that throws (batch errored, expired or canceled, or an answer the mapper rejects)
   // leaves a ref that can never succeed: it is dropped before rethrowing, so the retry submits again.
   private async collect(
@@ -223,12 +370,16 @@ export class BusinessPartnerPortalExtractionStepTwoWorker extends WorkerHost {
     }
   }
 
-  private async submit(
-    request: BusinessPartnerPortalExtractionStepTwoRequest,
-    hasFieldsToRead: boolean,
-  ): Promise<BusinessPartnerPortalExtractionStepTwoResult> {
-    // With nothing to read there is nothing to ask: the model is never called for an empty list.
-    if (!hasFieldsToRead) {
+  private async submit({
+    request,
+    requestedFields,
+  }: {
+    request: BusinessPartnerPortalExtractionStepTwoRequest;
+    requestedFields: readonly unknown[];
+  }): Promise<BusinessPartnerPortalExtractionStepTwoResult> {
+    // With nothing to read and no doubt to review there is nothing to ask: the model is never
+    // called for an empty list.
+    if (requestedFields.length === 0 && !request.doubtReview) {
       return {
         status: BUSINESS_PARTNER_PORTAL_EXTRACTION_STEP_TWO_STATUS.COMPLETED,
         answer: EMPTY_ANSWER,
@@ -238,19 +389,22 @@ export class BusinessPartnerPortalExtractionStepTwoWorker extends WorkerHost {
     return await this.stepTwo.submit(request);
   }
 
-  // The ref is the job's own progress, not invoice context.
+  // The ref and what was asked are the job's own progress, not invoice context.
   private async deferUntilNextPoll(
     job: Job<BusinessPartnerPortalExtractionStepTwoJobPayload>,
     token: string | undefined,
     ref: string,
+    asked: BusinessPartnerPortalExtractionStepTwoAskedField[],
   ): Promise<never> {
-    await job.updateData({ invoiceId: job.data.invoiceId, ref });
+    await job.updateData({ invoiceId: job.data.invoiceId, ref, asked });
     await job.moveToDelayed(Date.now() + BATCH_POLL_DELAY_MS, token);
     throw new DelayedError();
   }
 
   // The failure is traced inside the transaction of the move, so a failed move leaves no trace
-  // behind and the retry finds the invoice still in EXTENDING.
+  // behind and the retry finds the invoice still in EXTENDING. A doubtful invoice nobody resolved
+  // keeps `DOUBTFUL_DOCUMENT` next to `EXTENDING_FAILED`, so its review can still be accepted
+  // (BR-BPP-PURCHASE-INVOICE-HEADER-070).
   private async sendToReview(invoiceId: string, step: string, error: unknown): Promise<void> {
     this.logger.error(
       `Step 2 of purchase invoice ${invoiceId} failed (${step}): ${errorOf(error).message}`,
@@ -260,7 +414,7 @@ export class BusinessPartnerPortalExtractionStepTwoWorker extends WorkerHost {
       STATE.IN_REVIEW,
       undefined,
       (handlerMeta) => this.recordHandlerError(invoiceId, step, error, handlerMeta),
-      { issueChanges: { add: [ISSUE.EXTENDING_FAILED] } },
+      { issueChanges: { add: await this.failureIssues.main(invoiceId) } },
     );
   }
 

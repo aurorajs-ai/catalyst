@@ -129,6 +129,10 @@ type BusinessPartnerPortalPurchaseInvoiceHeader {
   """
   isDuplicateForced: GraphQLBoolean!
   """
+  True once a person accepted the review of an invoice the extraction found doubtful, closing the doubt for good. While it is false and the source document is classified DOUBTFUL the invoice is doubtful: it always ends in IN_REVIEW with DOUBTFUL_DOCUMENT and is never resolved by the business rules table. With it true, no later return to the flow asks for the doubt review again or puts DOUBTFUL_DOCUMENT back. readOnly: no generic create or update can write it, only the accept-review operation sets it, in the same movement that leaves IN_REVIEW. Defaults to false.
+  """
+  isDoubtResolved: GraphQLBoolean!
+  """
   Reasons why the invoice is in its current state, one code per reason; the state (stateId) says where the invoice is, the issues say why. Each code belongs to one state: IN_REVIEW (SUPPLIER_TIN_MISMATCH, CUSTOMER_TIN_WITHOUT_LEGAL_ENTITY, SEVERAL_SUPPLIERS, REQUIRED_FIELDS_MISSING, TAX_ERROR, DOUBTFUL_DOCUMENT, EXTRACTION_FAILED, EXTENDING_FAILED, RULE_REVIEW, WITHOUT_SUPPLIER, DUPLICATED), BLOCKED (HELD), SENT (ARCHIVE_FAILED) and ERROR (TIMEOUT, SEND_ERP_ERROR). Each check of the flow sets and clears its own codes; DOUBTFUL_DOCUMENT, EXTRACTION_FAILED and EXTENDING_FAILED are cleared only by a person with the manual transition to EXTRACTED (which also clears TIMEOUT and SEND_ERP_ERROR when it leaves ERROR) or, for EXTENDING_FAILED, with the manual repeat IN_REVIEW -> EXTENDING. readOnly: only the portal code writes it, with typed constants. Filter with { issues: { contains: [...] } }. Empty list by default.
   """
   issues: [GraphQLString!]!
@@ -137,7 +141,7 @@ type BusinessPartnerPortalPurchaseInvoiceHeader {
   """
   stepTwoDiscrepancies: JSON!
   """
-  Sum of all line items before taxes and discounts. Calculated automatically from invoice lines (sum of line subtotals). Stored in the invoice currency. Required field, defaults to 0.00 for new invoices. Used as base for tax calculations and for expense categorization. Represents the gross cost of goods/services received.
+  Taxable base of the invoice, after any discount or commission: the sum of the net amount (positionTotal) of the lines that carry no pass-through tax. A global discount or commission is a line of its own with a negative amount, so it lowers this sum; the header has no discount field. Calculated by the server in the review (the client never sends it) and, on extraction, read from the document. Stored in the invoice currency. Required field, defaults to 0.00 for new invoices. Base for the tax calculations.
   """
   subtotal: GraphQLFloat!
   """
@@ -149,11 +153,7 @@ type BusinessPartnerPortalPurchaseInvoiceHeader {
   """
   hasManualTaxAmounts: GraphQLBoolean!
   """
-  Total discount amount applied by the supplier. Can include line-level discounts and invoice-level discounts (early payment, volume, promotional). Stored in the invoice currency. Required field, defaults to 0.00. Reduces the total amount owed to supplier. Important for cost analysis and supplier performance evaluation.
-  """
-  discountAmount: GraphQLFloat!
-  """
-  Final total amount owed to the supplier. Calculated as: subtotal + taxAmount - discountAmount. Stored in the invoice currency. Required field, defaults to 0.00. This is the amount we must pay. Used in accounts payable, payment processing, cash flow planning, and expense reporting. Indexed for filtering and sorting.
+  Total the invoice charges, which is the amount we must pay: subtotal + taxAmount, where taxAmount adds each tax breakdown row with its sign (a credit line contributes negatively and its withholding positively) and a pass-through row adds its base as is. A discount or commission is already a negative line inside subtotal and its tax, so nothing else is subtracted. Calculated by the server in the review; on extraction, read from the document. Stored in the invoice currency. Required field, defaults to 0.00. Used in accounts payable, payment processing, cash flow planning, and expense reporting. Indexed for filtering and sorting.
   """
   totalAmount: GraphQLFloat!
   """
@@ -206,7 +206,7 @@ type BusinessPartnerPortalPurchaseInvoiceHeader {
   """
   supplierDocument: BusinessPartnerPortalSupplierDocument
   """
-  Structured snapshot of what the extraction pipeline read from the document, with the shape { header, positions[], taxBreakdowns[], extraFields[] } in Aurora field names (each position carries its taxes). Each of those rows (the header, every position, every position tax and every tax breakdown) also carries a sibling `confidence` object with one key per value of the row: the OCR confidence (0 to 1) of a value copied from the OCR, or null when the OCR gave none or the value was computed, deduced or set without reading it. `extraFields` lists the extra fields the OCR returned, each as { name (the custom field key), value as read, confidence as given by the provider }, an empty list when there were none; it is absent from snapshots written before it existed, which read as having no step 1 value for any custom field. A value the second extraction step replaces is updated here with a null confidence, since a model answer is not an OCR confidence, and a header custom field it fills gets a new `extraFields` entry. Written only by the pipeline, in the same transaction that creates the invoice, and never by the human review (readOnly: no generic create or update can write it). It is a deliberate snapshot: it is never synchronized with later edits, so it keeps what was read after the reviewer corrects the invoice. Distinct from supplier-document.ocrData, the write-once raw OCR response, and from meta, the fallback for non-standard fields. The review screen reads it to compare the tax identification number read with the supplier master's. NULL for invoices extracted before this column existed or not created by the pipeline.
+  Structured snapshot of what the extraction pipeline read from the document, with the shape { header, positions[], taxBreakdowns[], extraFields[], doubt, readings[], stepTwo } in Aurora field names (each position carries its taxes). It carries no confidence of any kind. `extraFields` lists the extra fields the model returned, each as { name (the custom field key), value as read }, an empty list when there were none; it is absent from snapshots written before it existed, which read as having no step 1 value for any custom field. `doubt` is { reasons[], review }: `reasons` are the doubts the extraction found (MODEL_NEEDS_REVIEW, KEY_FIELD_MISSING, TOTALS_MISMATCH and, after step 2, OPERATION_INVALID and NOT_RECONCILED) and `review` is null until step 2 reviews a doubtful invoice, then holds its actions, whether it reconciled and why a person still has to look. `readings` has one entry per model reading { step, model, promptVersion, replacedFields }: the first one is step 1. `stepTwo` is { requested[] }: the profile field requests the successful step 2 runs made, each as { scope, origin, code, dictionaryContext, profileContext, admittedValues }, so a later run asks the model only for a request that is not in the list; it is absent until a run asks a profile field. A value the second extraction step replaces is updated here, and a header custom field it fills gets a new `extraFields` entry. Written only by the pipeline, in the same transaction that creates the invoice and by the later pipeline steps, and never by the human review (readOnly: no generic create or update can write it). It is a deliberate snapshot: it is never synchronized with later edits, so it keeps what was read after the reviewer corrects the invoice. Distinct from supplier-document.ocrData, the write-once raw model response, and from meta, the fallback for non-standard fields. The review screen reads it to compare the tax identification number read with the supplier master's and to show the doubt. NULL for invoices extracted before this column existed or not created by the pipeline.
   """
   extractedData: JSON
   """
@@ -273,7 +273,6 @@ input BusinessPartnerPortalCreatePurchaseInvoiceHeaderInput {
   subtotal: GraphQLFloat!
   taxAmount: GraphQLFloat!
   hasManualTaxAmounts: GraphQLBoolean!
-  discountAmount: GraphQLFloat!
   totalAmount: GraphQLFloat!
   paidAmount: GraphQLFloat!
   currencyCode: GraphQLString
@@ -312,7 +311,6 @@ input BusinessPartnerPortalUpdatePurchaseInvoiceHeaderByIdInput {
   subtotal: GraphQLFloat
   taxAmount: GraphQLFloat
   hasManualTaxAmounts: GraphQLBoolean
-  discountAmount: GraphQLFloat
   totalAmount: GraphQLFloat
   paidAmount: GraphQLFloat
   currencyCode: GraphQLString
@@ -513,10 +511,11 @@ type BusinessPartnerPortalPurchaseInvoiceHeaderPreviewUnassignedReadTaxBreakdown
 """
 The findings the review derivation can emit. The first six keep the name of the trace event type
 that records the same finding when the pipeline writes it; UNASSIGNED_READ_TAX_BREAKDOWN and
-LEGAL_ENTITY_TIN_MISMATCH and DOUBTFUL_FIELD are findings that exist only in the preview: some read
-breakdown rows are explained by no derived row, the customer tax id read differs from the one of the
-legal entity, and a key field of a doubtful document was read under the doubt threshold (its detail
-carries the field and its confidence).
+LEGAL_ENTITY_TIN_MISMATCH, DOUBT_REASON and DOUBT_ACTION are findings that exist only in the preview:
+some read breakdown rows are explained by no derived row, the customer tax id read differs from the
+one of the legal entity, each reason the invoice is doubtful carries a DOUBT_REASON (its detail has
+the reason code and its figures) and each action of the step 2 doubt review a DOUBT_ACTION (its
+detail has the field, the kind, the values, the literal evidence, the explanation and the operation).
 """
 enum BusinessPartnerPortalPurchaseInvoiceReviewWarningCodeEnum {
   TAX_UNMATCHED
@@ -527,7 +526,8 @@ enum BusinessPartnerPortalPurchaseInvoiceReviewWarningCodeEnum {
   CUSTOMER_TIN_WITHOUT_LEGAL_ENTITY
   UNASSIGNED_READ_TAX_BREAKDOWN
   LEGAL_ENTITY_TIN_MISMATCH
-  DOUBTFUL_FIELD
+  DOUBT_REASON
+  DOUBT_ACTION
 }
 
 """
@@ -614,7 +614,6 @@ input BusinessPartnerPortalUpdatePurchaseInvoiceHeadersInput {
   subtotal: GraphQLFloat
   taxAmount: GraphQLFloat
   hasManualTaxAmounts: GraphQLBoolean
-  discountAmount: GraphQLFloat
   totalAmount: GraphQLFloat
   paidAmount: GraphQLFloat
   currencyCode: GraphQLString

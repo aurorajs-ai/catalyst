@@ -5,6 +5,7 @@ import {
 } from '@api/graphql.js';
 // Leaf paths, like the other invoice services the identification pipeline reaches: a barrel import
 // would close the require cycle documented in shared/purchase-invoice-extraction/index.ts.
+import type { BusinessPartnerPortalPurchaseInvoiceStepTwoDiscrepancy } from '@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-step-two-discrepancy.types.js';
 import { BusinessPartnerPortalGetSupplierDocumentsService } from '@app/business-partner-portal/supplier-document/application/get/business-partner-portal-get-supplier-documents.service.js';
 import type { HandlerMeta } from '@aurorajs.dev/core-back';
 import {
@@ -54,7 +55,7 @@ const VALUE_TYPE_OF_DEFINITION: Record<
 
 /** Everything one attempt of the step 2 job works from, all of it read from persisted data. */
 export interface BusinessPartnerPortalExtractionStepTwoContext {
-  /** What the model receives. With no requested field the document is not even read. */
+  /** What the model receives. With no requested field and no doubt review the document is not even read. */
   request: BusinessPartnerPortalExtractionStepTwoRequest;
   /** The fields to read, with their choices set; the same list as `request.requestedFields`. */
   requestedFields: (BusinessPartnerPortalExtractionStepTwoDecisionField &
@@ -63,8 +64,10 @@ export interface BusinessPartnerPortalExtractionStepTwoContext {
   snapshot: BusinessPartnerPortalExtractionStepTwoSnapshot | null;
   /** The active custom field definitions, keyed `SCOPE:code`. */
   customFields: Record<string, BusinessPartnerPortalExtractionStepTwoCustomFieldDefinition>;
-  /** The header fixed fields behind the doubt of a doubtful invoice; empty for any other one. */
-  doubtCausingCodes: string[];
+  /** The document is doubtful and nobody resolved it: the invoice ends in review whatever step 2 reads. */
+  isDoubtUnresolved: boolean;
+  /** The discrepancies the invoice stores now: the run merges its own reads into them. */
+  stepTwoDiscrepancies: BusinessPartnerPortalPurchaseInvoiceStepTwoDiscrepancy[];
 }
 
 /**
@@ -74,6 +77,7 @@ export interface BusinessPartnerPortalExtractionStepTwoContext {
  * enqueued the job, so a reprocess after a restart sees the invoice as it is stored now.
  *
  * @rule BR-BPP-PARTNER-EXTRACTION-FIELD-001
+ * @rule BR-BPP-PURCHASE-INVOICE-HEADER-070
  */
 @Injectable()
 export class BusinessPartnerPortalExtractionStepTwoContextService {
@@ -90,24 +94,27 @@ export class BusinessPartnerPortalExtractionStepTwoContextService {
     invoiceId: string,
     handlerMeta?: HandlerMeta,
   ): Promise<BusinessPartnerPortalExtractionStepTwoContext> {
-    const { decision, snapshot, doubtCausingCodes } = await this.decisionService.main(
+    const { decision, snapshot, stepTwoDiscrepancies } = await this.decisionService.main(
       invoiceId,
       handlerMeta,
     );
+    const { isDoubtUnresolved, doubtReview } = decision;
     const current = await this.currentValuesService.main(invoiceId, handlerMeta);
 
-    if (decision.requestedFields.length === 0) {
+    if (decision.requestedFields.length === 0 && !doubtReview) {
       return {
         request: {
           document: { content: Buffer.alloc(0), mediaType: '' },
           requestedFields: [],
           positions: [],
+          doubtReview: null,
         },
         requestedFields: [],
         current,
         snapshot,
         customFields: {},
-        doubtCausingCodes,
+        isDoubtUnresolved,
+        stepTwoDiscrepancies,
       };
     }
 
@@ -131,12 +138,14 @@ export class BusinessPartnerPortalExtractionStepTwoContextService {
             positionTotal: Number(position.fixed.positionTotal),
           }),
         ),
+        doubtReview,
       },
       requestedFields,
       current,
       snapshot,
       customFields: Object.fromEntries(customFields),
-      doubtCausingCodes,
+      isDoubtUnresolved,
+      stepTwoDiscrepancies,
     };
   }
 

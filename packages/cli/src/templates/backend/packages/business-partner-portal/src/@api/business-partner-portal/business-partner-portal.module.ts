@@ -105,6 +105,7 @@ import { BusinessPartnerPortalExtractionDoubtReaderService } from '@app/business
 import { BusinessPartnerPortalExtractionStepTwoContextService } from '@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-extraction-step-two-context.service.js';
 import { BusinessPartnerPortalExtractionStepTwoCurrentValuesService } from '@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-extraction-step-two-current-values.service.js';
 import { BusinessPartnerPortalExtractionStepTwoDecisionService } from '@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-extraction-step-two-decision.service.js';
+import { BusinessPartnerPortalExtractionStepTwoFailureIssuesService } from '@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-extraction-step-two-failure-issues.service.js';
 import { BusinessPartnerPortalExtractionStepTwoProducerService } from '@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-extraction-step-two-producer.service.js';
 import { BusinessPartnerPortalExtractionStepTwoWriterService } from '@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-extraction-step-two-writer.service.js';
 import { BusinessPartnerPortalExtractionStepTwoWorker } from '@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-extraction-step-two.worker.js';
@@ -280,6 +281,7 @@ import {
     // worker, which ends in EXTRACTED. The required-fields check is one of the checks of PROCESSING.
     BusinessPartnerPortalExtractionStepTwoProducerService,
     BusinessPartnerPortalExtractionDoubtReaderService,
+    BusinessPartnerPortalExtractionStepTwoFailureIssuesService,
     BusinessPartnerPortalExtractionStepTwoDecisionService,
     BusinessPartnerPortalExtractionStepTwoCurrentValuesService,
     BusinessPartnerPortalExtractionStepTwoContextService,

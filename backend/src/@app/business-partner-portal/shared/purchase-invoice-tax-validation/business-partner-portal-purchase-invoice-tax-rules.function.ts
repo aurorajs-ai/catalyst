@@ -140,7 +140,7 @@ function candidatesOf(
  * absolute amount and any other tax adds as read. Exported so the review derivation signs its totals
  * with the same rule as the validation.
  *
- * @rule BR-BPP-PURCHASE-INVOICE-HEADER-020
+ * @rule BR-BPP-PURCHASE-INVOICE-HEADER-074
  */
 export function businessPartnerPortalPurchaseInvoiceTaxContribution(
   amount: number | null,
@@ -187,13 +187,11 @@ export function businessPartnerPortalPurchaseInvoiceTaxContribution(
  * from the catalog) adds its amount as read, so a negative amount subtracts. An invoice without
  * breakdown rows uses the header `taxAmount`, as read, as the tax term. A pass-through expense is
  * just an added row: it sits outside the subtotal.
- * The header discount is not part of the sums: the extraction does not fill it and the printed
- * subtotal already carries it.
  *
  * Amounts are rounded to cents before every comparison.
  *
  * @rule BR-BPP-PURCHASE-INVOICE-HEADER-011
- * @rule BR-BPP-PURCHASE-INVOICE-HEADER-020
+ * @rule BR-BPP-PURCHASE-INVOICE-HEADER-074
  * @rule BR-BPP-PURCHASE-INVOICE-HEADER-045
  */
 export function businessPartnerPortalValidatePurchaseInvoiceTaxes(

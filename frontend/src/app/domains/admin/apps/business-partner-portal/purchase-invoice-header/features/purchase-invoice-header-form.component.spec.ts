@@ -572,35 +572,214 @@ describe('PurchaseInvoiceHeaderFormComponent', () => {
       expect(warning.textContent).not.toContain('OLD-READ');
     });
 
-    it('shows the fields that caused the doubt with their confidence from the preview', async () => {
+    it('shows each reason the document is doubtful with its figures from the preview', async () => {
       vi.useFakeTimers();
       const { fixture } = setup({
         mode: 'view',
         preview: previewOf({
           warnings: [
             {
-              code: 'DOUBTFUL_FIELD',
+              code: 'DOUBT_REASON',
               rowKind: null,
               rowId: null,
-              detail: { field: 'invoiceDate', confidence: 0.672 },
+              detail: { reason: 'KEY_FIELD_MISSING', field: 'invoiceDate' },
             },
             {
-              code: 'DOUBTFUL_FIELD',
+              code: 'DOUBT_REASON',
               rowKind: null,
               rowId: null,
-              detail: { field: 'supplierInvoiceNumber', confidence: 0.437 },
+              detail: { reason: 'TOTALS_MISMATCH', taxBase: 100, taxAmount: 21, total: 130 },
+            },
+            {
+              code: 'DOUBT_REASON',
+              rowKind: null,
+              rowId: null,
+              detail: {
+                reason: 'OPERATION_INVALID',
+                cause: 'OPERATION_FALSE',
+                field: 'lines[1].positionTotal',
+                operands: ['290', '29'],
+                operator: 'subtract',
+                result: 300,
+                value: 261,
+              },
+            },
+            {
+              code: 'DOUBT_REASON',
+              rowKind: null,
+              rowId: null,
+              detail: {
+                reason: 'OPERATION_INVALID',
+                cause: 'VALUE_NOT_RESULT',
+                field: 'subtotal',
+                operands: ['290', '29'],
+                operator: 'subtract',
+                result: 261,
+                value: 262,
+              },
+            },
+            {
+              code: 'DOUBT_REASON',
+              rowKind: null,
+              rowId: null,
+              detail: {
+                reason: 'OPERATION_INVALID',
+                cause: 'NO_OPERATION',
+                field: 'totalAmount',
+                operands: [],
+                operator: null,
+                result: null,
+                value: 290,
+              },
             },
           ] as never,
         }),
       });
       await tick(fixture, 1000);
 
-      const warnings = fixture.nativeElement.querySelectorAll('[data-testid="doubtful-field"]');
-      expect(warnings).toHaveLength(2);
-      expect(warnings[0].textContent).toContain('Invoice Date');
-      expect(warnings[0].textContent).toContain('0.67');
-      expect(warnings[1].textContent).toContain('Supplier Invoice Number');
-      expect(warnings[1].textContent).toContain('0.44');
+      const reasons = fixture.nativeElement.querySelectorAll('[data-testid="doubt-reason"]');
+      expect(reasons).toHaveLength(5);
+      expect(reasons[0].textContent).toContain('invoiceDate');
+      expect(reasons[1].textContent).toContain('100');
+      expect(reasons[1].textContent).toContain('21');
+      expect(reasons[1].textContent).toContain('130');
+      // The three ways a numeric value is not applied read differently: a false operation, a value
+      // that is not its result, and a value no operation backs.
+      expect(reasons[2].textContent).toContain('lines[1].positionTotal');
+      expect(reasons[2].textContent).toContain('does not hold');
+      expect(reasons[2].textContent).toContain('290,00 − 29,00 = 300,00');
+      expect(reasons[3].textContent).toContain('subtotal');
+      expect(reasons[3].textContent).toContain('262,00');
+      expect(reasons[3].textContent).toContain('not the result');
+      expect(reasons[3].textContent).toContain('290,00 − 29,00 = 261,00');
+      expect(reasons[4].textContent).toContain('totalAmount');
+      expect(reasons[4].textContent).toContain('290,00');
+      expect(reasons[4].textContent).toContain('no operation backs');
+    });
+
+    it('shows each step 2 action with its kind, values, evidence and explanation', async () => {
+      vi.useFakeTimers();
+      const { fixture } = setup({
+        mode: 'view',
+        preview: previewOf({
+          warnings: [
+            {
+              code: 'DOUBT_ACTION',
+              rowKind: null,
+              rowId: null,
+              detail: {
+                field: 'taxBreakdowns[0].base',
+                kind: 'correct',
+                from: '100',
+                to: '110',
+                evidence: ['Base imponible 110,00', 'Total 133,10'],
+                explanation: 'The base printed on the document is 110',
+                operator: 'subtract',
+                operands: ['133.10', '23.10'],
+                result: 110,
+              },
+            },
+          ] as never,
+        }),
+      });
+      await tick(fixture, 1000);
+
+      const actions = fixture.nativeElement.querySelectorAll('[data-testid="doubt-action"]');
+      expect(actions).toHaveLength(1);
+      const text = actions[0].textContent;
+      expect(text).toContain('taxBreakdowns[0].base');
+      expect(text).toContain('Correct');
+      expect(text).toContain('100');
+      expect(text).toContain('110');
+      expect(text).toContain('The base printed on the document is 110');
+      // Next to its from/to: the operation the code checked.
+      expect(
+        actions[0].querySelector('[data-testid="doubt-action-operation"]').textContent,
+      ).toContain('133,10 − 23,10 = 110,00');
+      const evidence = actions[0].querySelectorAll('[data-testid="doubt-action-evidence"]');
+      expect(evidence).toHaveLength(2);
+      expect(evidence[0].textContent).toContain('Base imponible 110,00');
+      expect(evidence[1].textContent).toContain('Total 133,10');
+    });
+
+    it('shows the printed figure a none action copied, instead of an arithmetic', async () => {
+      vi.useFakeTimers();
+      const { fixture } = setup({
+        mode: 'view',
+        preview: previewOf({
+          warnings: [
+            {
+              code: 'DOUBT_ACTION',
+              rowKind: null,
+              rowId: null,
+              detail: {
+                field: 'taxBreakdowns[1].amount',
+                kind: 'confirm',
+                from: '35.67',
+                to: '35.67',
+                evidence: ['IVA 35,67'],
+                explanation: 'Printed as is',
+                operator: 'none',
+                operands: ['35.67'],
+                result: 35.67,
+              },
+            },
+          ] as never,
+        }),
+      });
+      await tick(fixture, 1000);
+
+      const operation = el(fixture, 'doubt-action-operation')!;
+      expect(operation.textContent).toContain('Printed figure');
+      expect(operation.textContent).toContain('35,67');
+      expect(operation.textContent).not.toContain('=');
+    });
+
+    it('shows a none that does not hold as an operation with its result, not as a printed figure', async () => {
+      vi.useFakeTimers();
+      const { fixture } = setup({
+        mode: 'view',
+        preview: previewOf({
+          warnings: [
+            {
+              code: 'DOUBT_ACTION',
+              rowKind: null,
+              rowId: null,
+              detail: {
+                field: 'totalAmount',
+                kind: 'confirm',
+                from: '290',
+                to: '290',
+                evidence: ['Total 290,00'],
+                explanation: 'Printed as is',
+                operator: 'none',
+                operands: ['289'],
+                result: 290,
+              },
+            },
+            {
+              code: 'DOUBT_REASON',
+              rowKind: null,
+              rowId: null,
+              detail: {
+                reason: 'OPERATION_INVALID',
+                cause: 'OPERATION_FALSE',
+                field: 'totalAmount',
+                operands: ['289'],
+                operator: 'none',
+                result: 290,
+                value: 290,
+              },
+            },
+          ] as never,
+        }),
+      });
+      await tick(fixture, 1000);
+
+      const operation = el(fixture, 'doubt-action-operation')!;
+      expect(operation.textContent).toContain('289,00 = 290,00');
+      expect(operation.textContent).not.toContain('Printed figure');
+      expect(el(fixture, 'doubt-reason')!.textContent).toContain('289,00 = 290,00');
     });
 
     it('shows no doubt warning when the preview carries none', async () => {
@@ -608,7 +787,8 @@ describe('PurchaseInvoiceHeaderFormComponent', () => {
       const { fixture } = setup({ mode: 'view' });
       await tick(fixture, 1000);
 
-      expect(el(fixture, 'doubtful-field')).toBeNull();
+      expect(el(fixture, 'doubt-reason')).toBeNull();
+      expect(el(fixture, 'doubt-action')).toBeNull();
     });
 
     it('shows no verdict from the trace while the preview says there is none', async () => {

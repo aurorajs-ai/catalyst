@@ -2,7 +2,6 @@
  * @aurora-catalyst-generated
  * @source cliter/business-partner-portal/purchase-invoice-header.module.yaml
  */
-import { DecimalPipe } from '@angular/common';
 import {
   Component,
   computed,
@@ -68,6 +67,8 @@ import {
 import {
   addPosition,
   buildReviewModel,
+  describeDoubtOperation,
+  formatAmount,
   groupReviewWarnings,
   legalEntityOptionOf,
   mergePreviewIntoView,
@@ -154,7 +155,6 @@ const hasText = (value: unknown): boolean => typeof value === 'number' && Number
     RouterLink,
     TranslocoDirective,
     ValidationMessagePipe,
-    DecimalPipe,
     HlmAlertImports,
     HlmCardImports,
     HlmFieldImports,
@@ -181,19 +181,68 @@ const hasText = (value: unknown): boolean => typeof value === 'number' && Number
           [supplierTin]="view().supplierTin"
         />
 
-        @for (warning of doubtfulFields(); track warning.field) {
+        <!-- The review is informative: it shows what made the document doubtful and what step 2
+             proposed, with the literal text it relied on, and changes nothing by itself. -->
+        @for (reason of doubtReasons(); track $index) {
           <div
-            data-testid="doubtful-field"
+            data-testid="doubt-reason"
             hlmAlert
           >
             <p hlmAlertDescription>
               {{
-                t('business-partner-portal.purchase-invoice-header.DoubtfulField', {
-                  field: t('business-partner-portal.purchase-invoice-header.' + warning.fieldKey),
-                  confidence: warning.confidence | number: '1.2-2',
+                t(
+                  'business-partner-portal.purchase-invoice-header.DoubtReason.' + reason.code,
+                  reason.params
+                )
+              }}
+            </p>
+          </div>
+        }
+        @for (action of doubtActions(); track $index) {
+          <div
+            data-testid="doubt-action"
+            hlmAlert
+          >
+            <p hlmAlertDescription>
+              {{
+                t('business-partner-portal.purchase-invoice-header.DoubtAction', {
+                  kind: t(
+                    'business-partner-portal.purchase-invoice-header.DoubtActionKind.' + action.kind
+                  ),
+                  field: action.field,
+                  from: action.from,
+                  to: action.to,
                 })
               }}
             </p>
+            @if (action.operation; as operation) {
+              <p
+                data-testid="doubt-action-operation"
+                hlmAlertDescription
+              >
+                {{
+                  operation.isPrintedFigure
+                    ? t(
+                        'business-partner-portal.purchase-invoice-header.DoubtActionPrintedFigure',
+                        {
+                          figure: operation.text,
+                        }
+                      )
+                    : t('business-partner-portal.purchase-invoice-header.DoubtActionOperation', {
+                        operation: operation.text,
+                      })
+                }}
+              </p>
+            }
+            <p hlmAlertDescription>{{ action.explanation }}</p>
+            @for (line of action.evidence; track $index) {
+              <p
+                data-testid="doubt-action-evidence"
+                class="text-muted-foreground font-mono text-xs"
+              >
+                {{ line }}
+              </p>
+            }
           </div>
         }
 
@@ -768,17 +817,75 @@ export class PurchaseInvoiceHeaderFormComponent {
       legalEntityTin: header?.legalEntityTin ?? '',
     };
   });
-  /** The key fields that made the document doubtful, from the live preview. */
-  protected readonly doubtfulFields = computed(() =>
+  /** Each reason the document is doubtful, from the live preview: the code and its figures. */
+  protected readonly doubtReasons = computed(() =>
     this.view()
-      .warnings.invoice.filter(({ code }) => code === 'DOUBTFUL_FIELD')
+      .warnings.invoice.filter(({ code }) => code === 'DOUBT_REASON')
       .map(({ detail }) => {
-        const { field, confidence } = (detail ?? {}) as { field?: string; confidence?: number };
+        const { reason, operands, cause, ...figures } = (detail ?? {}) as Record<
+          string,
+          unknown
+        > & {
+          reason?: string;
+          operands?: string[];
+          cause?: string;
+        };
+        const listed = operands ?? [];
 
         return {
-          field: field ?? '',
-          fieldKey: `${(field ?? '').charAt(0).toUpperCase()}${(field ?? '').slice(1)}`,
-          confidence: confidence ?? 0,
+          // An invalid operation reads differently by cause: its own key per case.
+          code: reason === 'OPERATION_INVALID' ? `OPERATION_INVALID_${cause}` : (reason ?? ''),
+          params: {
+            ...figures,
+            operands: listed.join(', '),
+            operation:
+              describeDoubtOperation(
+                String(figures['operator'] ?? ''),
+                listed,
+                Number(figures['result']),
+              ).text || listed.join(', '),
+            ...(typeof figures['value'] === 'number'
+              ? { value: formatAmount(figures['value']) }
+              : {}),
+          },
+        };
+      }),
+  );
+  /**
+   * Each correction step 2 proposed, from the live preview, with its operation and the text that
+   * backs it.
+   *
+   * @rule BR-BPP-PURCHASE-INVOICE-HEADER-073
+   */
+  protected readonly doubtActions = computed(() =>
+    this.view()
+      .warnings.invoice.filter(({ code }) => code === 'DOUBT_ACTION')
+      .map(({ detail }) => {
+        const action = (detail ?? {}) as Partial<{
+          field: string;
+          kind: string;
+          from: string;
+          to: string;
+          evidence: string[];
+          explanation: string;
+          operator: string;
+          operands: string[];
+          result: number;
+        }>;
+        const operation = describeDoubtOperation(
+          action.operator ?? '',
+          action.operands ?? [],
+          action.result ?? 0,
+        );
+
+        return {
+          field: action.field ?? '',
+          kind: action.kind ?? '',
+          from: action.from ?? '',
+          to: action.to ?? '',
+          evidence: action.evidence ?? [],
+          explanation: action.explanation ?? '',
+          operation: operation.text ? operation : null,
         };
       }),
   );

@@ -23,7 +23,11 @@ const profileField = (
 const values = (
   header: BusinessPartnerPortalExtractionStepTwoCurrentValues['header'] = { fixed: {}, custom: {} },
   positions: BusinessPartnerPortalExtractionStepTwoCurrentValues['positions'] = [],
-): BusinessPartnerPortalExtractionStepTwoCurrentValues => ({ header, positions });
+): BusinessPartnerPortalExtractionStepTwoCurrentValues => ({
+  header,
+  positions,
+  taxBreakdowns: [],
+});
 
 const position = (
   positionNumber: number,
