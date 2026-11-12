@@ -13,6 +13,7 @@ import { BusinessPartnerPortalExtractionDoubtReaderService } from './business-pa
 import { BusinessPartnerPortalExtractionStepTwoContextService } from './business-partner-portal-extraction-step-two-context.service.js';
 import { BusinessPartnerPortalExtractionStepTwoCustomValuesRejectedError } from './business-partner-portal-extraction-step-two-custom-values-rejected.error.js';
 import { BusinessPartnerPortalExtractionStepTwoEmptyService } from './business-partner-portal-extraction-step-two-empty.service.js';
+import { BusinessPartnerPortalExtractionStepTwoFailureIssuesService } from './business-partner-portal-extraction-step-two-failure-issues.service.js';
 import { BusinessPartnerPortalExtractionStepTwoUnrecoverableError } from './business-partner-portal-extraction-step-two-unrecoverable.error.js';
 import { BusinessPartnerPortalExtractionStepTwoWriterService } from './business-partner-portal-extraction-step-two-writer.service.js';
 import { BusinessPartnerPortalExtractionStepTwoService } from './business-partner-portal-extraction-step-two.service.js';
@@ -123,6 +124,7 @@ describe('BusinessPartnerPortalExtractionStepTwoWorker', () => {
         },
         { provide: BusinessPartnerPortalExtractionStepTwoContextService, useValue: contextService },
         { provide: BusinessPartnerPortalExtractionDoubtReaderService, useValue: doubtReader },
+        BusinessPartnerPortalExtractionStepTwoFailureIssuesService,
         { provide: BusinessPartnerPortalExtractionStepTwoService, useValue: stepTwo },
         { provide: BusinessPartnerPortalExtractionStepTwoWriterService, useValue: writer },
         {
