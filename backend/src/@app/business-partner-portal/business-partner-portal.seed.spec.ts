@@ -18,16 +18,31 @@ describe('business-partner-portal seed key-values', () => {
     expect(new Set(keyValues.map((keyValue) => keyValue.key)).size).toBe(keyValues.length);
   });
 
-  describe('step 2 keys', () => {
-    it('seeds the confidence threshold as a NUMBER with no value, which turns the trigger off', () => {
-      expect(entryOf('businessPartnerPortal.extractionStepTwo.confidenceThreshold')).toMatchObject({
-        type: ToolsKeyValueTypeEnum.NUMBER,
-        value: null,
+  describe('step 1 key', () => {
+    it('seeds the model as a STRING with the measured Haiku model', () => {
+      expect(entryOf('businessPartnerPortal.extractionStepOne.model')).toMatchObject({
+        type: ToolsKeyValueTypeEnum.STRING,
+        value: 'claude-haiku-5-5',
         isActive: true,
-        description: expect.stringContaining('confidence'),
+        description: expect.stringContaining('model'),
       });
+      expect(
+        entryOf(BusinessPartnerKeysEnum.BUSINESS_PARTNER_PORTAL_EXTRACTION_STEP_ONE_MODEL),
+      ).toBeDefined();
     });
+  });
 
+  describe('confidence thresholds are gone (BR-BPP-SUPPLIER-DOCUMENT-026)', () => {
+    it.each([
+      'businessPartnerPortal.documentExtraction.discardThreshold',
+      'businessPartnerPortal.documentExtraction.doubtThreshold',
+      'businessPartnerPortal.extractionStepTwo.confidenceThreshold',
+    ])('does not seed %s', (key) => {
+      expect(entryOf(key)).toBeUndefined();
+    });
+  });
+
+  describe('step 2 keys', () => {
     it('seeds the model as a STRING', () => {
       expect(entryOf('businessPartnerPortal.extractionStepTwo.model')).toMatchObject({
         type: ToolsKeyValueTypeEnum.STRING,
@@ -52,11 +67,6 @@ describe('business-partner-portal seed key-values', () => {
       ).toBeDefined();
       expect(
         entryOf(BusinessPartnerKeysEnum.BUSINESS_PARTNER_PORTAL_EXTRACTION_STEP_TWO_BATCH_MODE),
-      ).toBeDefined();
-      expect(
-        entryOf(
-          BusinessPartnerKeysEnum.BUSINESS_PARTNER_PORTAL_EXTRACTION_STEP_TWO_CONFIDENCE_THRESHOLD,
-        ),
       ).toBeDefined();
     });
   });

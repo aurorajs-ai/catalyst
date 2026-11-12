@@ -46,14 +46,8 @@ const snapshot = (
     invoiceDate: '2026-10-01',
     supplierInvoiceNumber: 'F-1',
     taxAmount: 21,
-    confidence: { invoiceDate: 0.95, supplierInvoiceNumber: 0.9, taxAmount: 0.3 },
   },
-  positions: [
-    {
-      position: { positionNumber: 1, description: 'Flight' },
-      confidence: { positionNumber: null, description: 0.9 },
-    },
-  ],
+  positions: [{ position: { positionNumber: 1, description: 'Flight' } }],
   extraFields: [],
   ...overrides,
 });
@@ -65,7 +59,6 @@ const decide = (
     profile: [],
     dictionary,
     extractedData: snapshot(),
-    confidenceThreshold: 0.8,
     ...overrides,
   });
 
@@ -95,197 +88,21 @@ describe('businessPartnerPortalDecideExtractionStepTwo', () => {
       ]);
     });
 
-    it('runs on the profile alone when the threshold is null', () => {
-      const decision = decide({
-        profile: [profileField()],
-        confidenceThreshold: null,
-        extractedData: snapshot({
-          header: { invoiceDate: '2026-10-01', confidence: { invoiceDate: 0.1 } },
-        }),
-      });
+    it('runs on the profile alone: nothing else triggers it without a doubt', () => {
+      const decision = decide({ profile: [profileField()] });
 
       expect(decision.requestedFields.map((field) => field.code)).toEqual(['agencyCode']);
     });
   });
 
-  describe('low-confidence trigger', () => {
-    const lowInvoiceDate = snapshot({
-      header: {
-        invoiceDate: '2026-10-01',
-        supplierInvoiceNumber: 'F-1',
-        confidence: { invoiceDate: 0.6, supplierInvoiceNumber: 0.9 },
-      },
-    });
-
-    it('is needed with an empty profile when a dictionary field with a value is under the threshold', () => {
-      expect(decide({ extractedData: lowInvoiceDate }).isNeeded).toBe(true);
-    });
-
-    it('requests a low-confidence field outside the profile with its dictionary context only', () => {
-      expect(decide({ extractedData: lowInvoiceDate }).requestedFields).toEqual([
-        {
-          scope: Scope.HEADER,
-          origin: Origin.FIXED,
-          code: 'invoiceDate',
-          dictionaryContext: 'Date of issue',
-          profileContext: null,
-          admittedValues: [],
-          choices: null,
-          isRequired: false,
-        },
-      ]);
-    });
-
-    it('is not needed when every confidence is at or above the threshold', () => {
-      const decision = decide({
-        extractedData: snapshot({
-          header: {
-            invoiceDate: '2026-10-01',
-            confidence: { invoiceDate: 0.8, supplierInvoiceNumber: 0.9 },
-          },
-        }),
-      });
-
-      expect(decision).toEqual({ isNeeded: false, requestedFields: [], reasons: [] });
-    });
-
-    it('is not needed with a null threshold, whatever the confidences are', () => {
-      expect(decide({ extractedData: lowInvoiceDate, confidenceThreshold: null }).isNeeded).toBe(
-        false,
-      );
-    });
-
-    it('ignores a field without a value, even with a low confidence', () => {
-      const decision = decide({
-        extractedData: snapshot({
-          header: { invoiceDate: null, confidence: { invoiceDate: 0.1 } },
-        }),
-      });
-
-      expect(decision.isNeeded).toBe(false);
-    });
-
-    it('ignores a field with no confidence: a computed value was not read', () => {
-      const decision = decide({
-        extractedData: snapshot({
-          header: { invoiceDate: '2026-10-01', confidence: { invoiceDate: null } },
-        }),
-      });
-
-      expect(decision.isNeeded).toBe(false);
-    });
-
-    it('ignores a low-confidence field that is not in the dictionary, such as a tax amount', () => {
-      const decision = decide({
-        extractedData: snapshot({
-          header: { taxAmount: 21, confidence: { taxAmount: 0.1 } },
-        }),
-      });
-
-      expect(decision.isNeeded).toBe(false);
-    });
-
-    it('treats a header custom field read by the OCR as a dictionary field with its own confidence', () => {
-      const decision = decide({
-        extractedData: snapshot({
-          extraFields: [{ name: 'agencyCode', value: 'MAD01', confidence: 0.42 }],
-        }),
-      });
-
-      expect(decision.requestedFields).toEqual([
-        expect.objectContaining({
-          scope: Scope.HEADER,
-          origin: Origin.CUSTOM,
-          code: 'agencyCode',
-          dictionaryContext: 'Agency code',
-        }),
-      ]);
-    });
-
-    it('ignores an OCR extra field the dictionary does not hold, and one without a value', () => {
-      const decision = decide({
-        extractedData: snapshot({
-          extraFields: [
-            { name: 'unknownField', value: 'x', confidence: 0.1 },
-            { name: 'agencyCode', value: '  ', confidence: 0.1 },
-          ],
-        }),
-      });
-
-      expect(decision.isNeeded).toBe(false);
-    });
-
-    it('reads a snapshot written before extraFields existed as having none', () => {
-      const { extraFields: _omitted, ...withoutExtraFields } = snapshot();
-
-      expect(decide({ extractedData: withoutExtraFields }).isNeeded).toBe(false);
-    });
-
-    it('works without any snapshot', () => {
+  describe('no confidence trigger', () => {
+    it('is not needed with an empty profile and no doubt, whatever the snapshot holds', () => {
+      expect(decide().isNeeded).toBe(false);
       expect(decide({ extractedData: null }).isNeeded).toBe(false);
-      expect(decide({ extractedData: null, profile: [profileField()] }).isNeeded).toBe(true);
-    });
-
-    it('requests a LINE code once, whichever positions are low, and keeps the lowest confidence', () => {
-      const decision = decide({
-        extractedData: snapshot({
-          positions: [
-            {
-              position: { positionNumber: 1, description: 'Flight' },
-              confidence: { description: 0.7 },
-            },
-            {
-              position: { positionNumber: 2, description: 'Hotel' },
-              confidence: { description: 0.5 },
-            },
-            {
-              position: { positionNumber: 3, description: 'Taxi' },
-              confidence: { description: 0.99 },
-            },
-          ],
-        }),
-      });
-
-      expect(decision.requestedFields).toHaveLength(1);
-      expect(decision.requestedFields[0]).toMatchObject({ scope: Scope.LINE, code: 'description' });
-      expect(decision.reasons).toEqual([
-        {
-          kind: 'LOW_CONFIDENCE',
-          scope: Scope.LINE,
-          origin: Origin.FIXED,
-          code: 'description',
-          confidence: 0.5,
-        },
-      ]);
     });
   });
 
   describe('combination and reasons', () => {
-    it('lets the profile row win over the low-confidence one for the same field, and reports both reasons', () => {
-      const decision = decide({
-        profile: [
-          profileField({
-            scope: Scope.HEADER,
-            origin: Origin.FIXED,
-            code: 'invoiceDate',
-            dictionaryContext: 'Date of issue',
-            profileContext: 'Next to the logo',
-          }),
-        ],
-        extractedData: snapshot({
-          header: { invoiceDate: '2026-10-01', confidence: { invoiceDate: 0.6 } },
-        }),
-      });
-
-      expect(decision.requestedFields).toEqual([
-        expect.objectContaining({ code: 'invoiceDate', profileContext: 'Next to the logo' }),
-      ]);
-      expect(decision.reasons.map((reason) => reason.kind).sort()).toEqual([
-        'LOW_CONFIDENCE',
-        'PROFILE_FIELD',
-      ]);
-    });
-
     it('requests a FIXED and a CUSTOM field of the same scope and code as two fields', () => {
       const decision = decide({
         profile: [
@@ -325,31 +142,8 @@ describe('businessPartnerPortalDecideExtractionStepTwo', () => {
     });
   });
 
-  describe('threshold validation', () => {
-    it.each([
-      ['a text', '0.8'],
-      ['NaN', Number.NaN],
-      ['a negative number', -0.1],
-      ['a number above 1', 1.1],
-      ['a boolean', true],
-    ])('fails visibly with %s', (_label, threshold) => {
-      expect(() => decide({ confidenceThreshold: threshold })).toThrow(
-        'businessPartnerPortal.extractionStepTwo.confidenceThreshold',
-      );
-    });
-
-    it.each([0, 0.5, 1])('accepts %s', (threshold) => {
-      expect(() => decide({ confidenceThreshold: threshold })).not.toThrow();
-    });
-
-    it('reads a missing value as null: the trigger is off', () => {
-      expect(decide({ confidenceThreshold: undefined }).isNeeded).toBe(false);
-    });
-  });
-
   describe('doubtful document', () => {
-    it('requests a doubt-causing field even when its confidence is above the step 2 threshold', () => {
-      // invoiceDate 0.95 is above the 0.8 step 2 threshold: only the doubt can request it.
+    it('requests a doubt-causing field', () => {
       const decision = decide({ doubtCausingCodes: ['invoiceDate'] });
 
       expect(decision.isNeeded).toBe(true);
@@ -371,18 +165,9 @@ describe('businessPartnerPortalDecideExtractionStepTwo', () => {
       ]);
     });
 
-    it('requests it even with the step 2 trigger off (null threshold)', () => {
-      const decision = decide({ doubtCausingCodes: ['invoiceDate'], confidenceThreshold: null });
-
-      expect(decision.requestedFields.map((field) => field.code)).toEqual(['invoiceDate']);
-    });
-
-    it('asks a field once when the profile, the low confidence and the doubt all name it', () => {
+    it('asks a field once when the profile and the doubt both name it', () => {
       const decision = decide({
         profile: [profileField({ code: 'invoiceDate', origin: Origin.FIXED })],
-        extractedData: snapshot({
-          header: { invoiceDate: '2026-10-01', confidence: { invoiceDate: 0.1 } },
-        }),
         doubtCausingCodes: ['invoiceDate'],
       });
 

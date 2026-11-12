@@ -3,6 +3,7 @@ import { SimulatedInvoiceOcrService } from './simulated-invoice-ocr.service.js';
 
 const input = {
   content: Buffer.from('fake'),
+  mediaType: 'application/pdf',
   extraFieldNames: [] as string[],
   legalEntityTin: null,
 };
@@ -32,12 +33,14 @@ describe('SimulatedInvoiceOcrService', () => {
     expect(settled).toHaveBeenCalledTimes(1);
   });
 
-  it('answers with a confident INVOICE classification so the document becomes an invoice', async () => {
+  it('answers an INVOICE classification that asks for no review, so the document becomes a plain invoice', async () => {
     const result = await new SimulatedInvoiceOcrService(0).analyze(input);
 
-    expect(result.classification.isInvoice).toBe(true);
-    expect(result.classification.confidence).toBeGreaterThanOrEqual(0.9);
-    expect(result.classification.confidence).toBeLessThanOrEqual(1);
+    expect(result.classification).toEqual({
+      isInvoice: true,
+      needsReview: false,
+      reviewReason: null,
+    });
   });
 
   it('answers a coherent document: lines add up to the subtotal and subtotal plus tax to the total', async () => {
@@ -62,13 +65,6 @@ describe('SimulatedInvoiceOcrService', () => {
     );
 
     expect(new Set(numbers).size).toBe(50);
-  });
-
-  it('keeps the confidence map complete: one entry per header value field', async () => {
-    const { header } = await new SimulatedInvoiceOcrService(0).analyze(input);
-    const valueFields = Object.keys(header).filter((key) => key !== 'confidence');
-
-    expect(Object.keys(header.confidence).sort()).toEqual(valueFields.sort());
   });
 
   it('marks its raw response as simulated', async () => {

@@ -204,7 +204,6 @@ describe('business-partner-portal — SAP reports the ERP status of an invoice (
               subtotal: 100,
               taxAmount: 21,
               hasManualTaxAmounts: false,
-              discountAmount: 0,
               totalAmount: 121,
               paidAmount: 0,
               currencyCode: 'EUR',

@@ -127,51 +127,13 @@ describe('BusinessPartnerPortalPurchaseInvoiceReviewContextService', () => {
   });
 
   describe('the fields that caused the doubt', () => {
-    const snapshot = {
-      header: {
-        confidence: { supplierInvoiceNumber: 0.437, invoiceDate: 0.672, totalAmount: 0.99 },
-      },
-      positions: [],
-    };
-
-    it('hands the stored confidences of the invoice to the doubt reader and exposes its fields', async () => {
-      findInvoiceService.main.mockResolvedValue(invoice({ extractedData: snapshot }));
-      doubtReader.main.mockResolvedValue({
-        isDoubtful: true,
-        threshold: 0.8,
-        fields: [{ field: 'invoiceDate', confidence: 0.672 }],
-      });
+    it('exposes the fields of the doubt reader (none until the doubt reasons replace the confidences)', async () => {
+      doubtReader.main.mockResolvedValue({ isDoubtful: true, fields: [] });
 
       const context = await service.load(invoiceId, {}, handlerMeta as any);
-
-      expect(doubtReader.main).toHaveBeenCalledWith(
-        invoiceId,
-        expect.objectContaining({ header: { confidence: snapshot.header.confidence } }),
-        handlerMeta,
-      );
-      expect(context.doubtFields).toEqual([{ field: 'invoiceDate', confidence: 0.672 }]);
-    });
-
-    it('has no doubtful field for an invoice that is not doubtful', async () => {
-      const context = await service.load(invoiceId, {}, handlerMeta as any);
-
-      expect(context.doubtFields).toEqual([]);
-    });
-
-    it('has no doubtful field, and does not fail, when the doubt threshold is not configured', async () => {
-      doubtReader.main.mockResolvedValue({ isDoubtful: true, threshold: null, fields: [] });
-
-      const context = await service.load(invoiceId, {}, handlerMeta as any);
-
-      expect(context.doubtFields).toEqual([]);
-    });
-
-    it('reads no doubt from an invoice without confidences, whatever its classification', async () => {
-      findInvoiceService.main.mockResolvedValue(invoice({ extractedData: { header: {} } }));
-
-      await service.load(invoiceId, {}, handlerMeta as any);
 
       expect(doubtReader.main).toHaveBeenCalledWith(invoiceId, null, handlerMeta);
+      expect(context.doubtFields).toEqual([]);
     });
   });
 

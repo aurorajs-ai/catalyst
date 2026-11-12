@@ -97,15 +97,16 @@ describe('buildInvoiceDataset', () => {
     }
   });
 
-  it('varies the amounts and keeps subtotal + tax - discount = total with two decimals', () => {
+  it('varies the amounts and keeps subtotal + tax = total with two decimals', () => {
     const totals = dataset.invoices.map((invoice) => Number(invoice.totalAmount));
 
     expect(Math.max(...totals) / Math.min(...totals)).toBeGreaterThan(50);
     for (const invoice of dataset.invoices) {
       expect(invoice.totalAmount).toMatch(/^\d+\.\d{2}$/);
-      expect(
-        Number(invoice.subtotal) + Number(invoice.taxAmount) - Number(invoice.discountAmount),
-      ).toBeCloseTo(Number(invoice.totalAmount), 2);
+      expect(Number(invoice.subtotal) + Number(invoice.taxAmount)).toBeCloseTo(
+        Number(invoice.totalAmount),
+        2,
+      );
     }
   });
 

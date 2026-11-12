@@ -169,7 +169,6 @@ describe('business-partner-portal — purchase invoice review: preview and save 
         subtotal: 100,
         taxAmount: 21,
         hasManualTaxAmounts: false,
-        discountAmount: 0,
         totalAmount: 121,
         paidAmount: 0,
         currencyCode: 'EUR',

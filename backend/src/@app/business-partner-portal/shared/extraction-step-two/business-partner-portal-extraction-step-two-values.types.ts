@@ -5,18 +5,10 @@ import type { BusinessPartnerPortalExtractionProfileField } from '../services/bu
 export type BusinessPartnerPortalExtractionStepTwoDictionaryField =
   BusinessPartnerPortalExtractionProfileField;
 
-export type BusinessPartnerPortalExtractionStepTwoConfidence = Record<string, number | null>;
-
-export interface BusinessPartnerPortalExtractionStepTwoSnapshotHeader extends Record<
-  string,
-  unknown
-> {
-  confidence: BusinessPartnerPortalExtractionStepTwoConfidence;
-}
+export type BusinessPartnerPortalExtractionStepTwoSnapshotHeader = Record<string, unknown>;
 
 export interface BusinessPartnerPortalExtractionStepTwoSnapshotPosition {
   position: Record<string, unknown>;
-  confidence: BusinessPartnerPortalExtractionStepTwoConfidence;
 }
 
 /**
