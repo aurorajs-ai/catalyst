@@ -6,7 +6,7 @@ title: >-
 status: To Do
 assignee: []
 created_date: '2026-11-02T09:19:00Z'
-updated_date: '2026-11-11T12:14:00Z'
+updated_date: '2026-11-12T14:21:00Z'
 labels:
   - tier:complex
   - lane:frontier
@@ -56,6 +56,30 @@ Files to touch: .backlog/docs/doc-10 - Línea-base-de-estadísticas-del-harness.
 
 <!-- SECTION:NOTES:BEGIN -->
 Criterio 1 (línea base): doc-10, sección «Medición del 2026-11-02 — calidad por vía», commit en task/T-351, PR #611 en borrador. Script en doc-10 § Método «Calidad por vía (T-351)». Cifra a igualar o batir: solución Complex por SDD 0,32 arreglos por 1.000 líneas escritas a mano; solución Medium directa 0,61. El PR #611 se fusiona solo al final: al fusionarlo, el reconciliador pasa T-351 a Done.
+
+## Comparación A/B: T-391 (doc-14, PR #695) frente a T-392 (SDD, PR #696) — 2026-11-12
+
+Mismo trabajo (doc-15: extracción de facturas con Claude en dos pasos y retirada de Azure) hecho por las dos vías desde la misma base (`41000d803`). Juicio ciego: un paquete anónimo por brazo, cuatro jueces (dos por brazo, modelo opus), cada juez ve un solo brazo; cada hallazgo grave verificado contra el código.
+
+| Medida | T-391 (doc-14) | T-392 (SDD) |
+| --- | --- | --- |
+| CI | 8/8 | 8/8 |
+| Ficheros revisables | 137 | 123 |
+| Señales de complejidad en funciones tocadas | 12 (8 nuevas o peores) | 7 (2 nuevas o peores) |
+| Sesión activa / reloj | ~2,24 h / 7,09 h | ~2,21 h / 7,79 h |
+| Coste estimado (API equivalente) | 82–92 $ (sin el plan) | 88–97 $ |
+| Preguntas al propietario | 3 | 2 |
+| Rondas de judgment-day | 3 (+ `/code-review high` y `/security-review`) | 3 |
+| Conformidad con doc-15 (16 puntos) | 13 presentes, 3 parciales | 15 presentes, 1 parcial |
+| Documentación | catálogo de reglas actualizado en la PR | cambio OpenSpec de 1.645 líneas; 9 reglas pendientes de promote |
+
+**Hallazgos graves verificados de T-392:** el paso 2 solo corrige los totales de cabecera y un guardado los vuelve a derivar de las líneas, así que la corrección no llega a SAP sin editar las líneas a mano; una factura dudosa cuyo paso 2 falla no se puede aceptar; un test e2e de «Aceptar revisión» no comprueba la llegada a `PROCESSING`.
+
+**Hallazgos graves verificados de T-391:** la comprobación aritmética no ataba el valor escrito al resultado de la operación; Reprocesar volvía a pedir al modelo todo el perfil; la pantalla de revisión no mostraba la operación de cada acción.
+
+**Decisión del propietario:** se fusiona #695 (los defectos de T-392 rompen el flujo; los de T-391 se corrigen dentro de su diseño). #695 corrigió sus tres huecos antes del merge, con tres rondas más de juez y un hallazgo de la revisión de seguridad automática (un campo repetido en la revisión). #696 se cerró sin fusionar; su rama `task/T-392` sigue en el remoto y T-392 sigue en `In Progress`.
+
+**Límites:** la calidad de los tests no se comparó en profundidad; los hallazgos se verificaron leyendo código, no ejecutándolo; el coste de T-391 no incluye su plan ni la ronda de corrección posterior a la comparación.
 <!-- SECTION:NOTES:END -->
 
 ## Comments
