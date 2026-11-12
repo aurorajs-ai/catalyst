@@ -6,7 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-11-12T00:21:00Z'
-updated_date: '2026-11-12T07:32:00Z'
+updated_date: '2026-11-12T11:59:00Z'
 labels:
   - tier:complex
   - lane:frontier
@@ -208,4 +208,26 @@ Ficheros principales.
 1. ¿Arreglo los seis hallazgos graves verificados de la ronda 1? → Sí, los seis.
 2. ¿Qué hago con el custom_id del batch, que lleva @ y no se pudo verificar contra la documentación? → Formato seguro: versiones de prompt sin @.
 3. ¿Arreglo en T-391 la base duplicada por las filas de IRPF y recargo? → Arreglarlo en T-391.
+
+## Arreglos tras la comparación A/B (2026-11-12)
+
+La comparación ciega de #695 y #696 dejó tres huecos verificados en esta rama. Los tres están corregidos en #695 (commits `eb94a0085`, `cc413a3be` y sus espejos).
+
+- **Comprobación aritmética:** un valor numérico de la revisión del paso 2 solo se aplica si la última acción que nombra su campo se cumple y su resultado es ese valor. Un importe sin operación se rechaza. `OPERATION_INVALID` lleva su causa (`OPERATION_FALSE`, `VALUE_NOT_RESULT`, `NO_OPERATION`).
+- **Reprocesar:** el paso 2 guarda en `extractedData.stepTwo.requested` las peticiones de perfil que hizo cada ejecución correcta y solo pide al modelo una petición que no esté ahí. La lista `stepTwoDiscrepancies` se fusiona con la anterior (regla nueva BR-BPP-PURCHASE-INVOICE-HEADER-076).
+- **Pantalla de revisión:** cada acción del paso 2 muestra su operación.
+
+### Rondas de judgment-day de este arreglo
+
+- **Ronda 1 (un juez ciego + `/code-review medium`, diff completo).** 17 hallazgos: 6 verificados y corregidos (un `none` rechazado no mostraba su resultado; un test del lote que no podía fallar; `asked ?? []` como red silenciosa; `process` con dos responsabilidades; un comentario falso sobre la clave de petición; la regla 070 desfasada). 3 refutados y el resto teóricos.
+- **Ronda 2 (un juez, solo la corrección).** Los 6 resueltos. Un hallazgo nuevo: la regla 073 citaba el nombre antiguo de una función. Corregido.
+- **Revisión de seguridad automática del commit.** Un hallazgo verificado: un campo repetido en la revisión se comprobaba por su último valor y se aplicaba por el primero. Corregido en `cc413a3be` (regla 071, caso 6g).
+- **Ronda 3 (un juez, solo ese arreglo).** Resuelto, sin otro camino para una cifra sin respaldo. JUDGMENT: APPROVED. El juez informó `skill_resolution: fallback-footer`.
+
+### Consecuencias de diseño documentadas, sin corregir
+
+- Una línea que una persona añade después del paso 2 no recibe del modelo los campos de línea ya pedidos (regla 070, caso 29).
+- Si el contexto de un campo cambia mientras un lote espera, la respuesta se aplica y queda registrada la petición antigua (regla 070, caso 30).
+
+Tests: backend del portal 2404/2404; frontend del portal 429/429; packager 511/511; generador 5164.
 <!-- SECTION:NOTES:END -->
