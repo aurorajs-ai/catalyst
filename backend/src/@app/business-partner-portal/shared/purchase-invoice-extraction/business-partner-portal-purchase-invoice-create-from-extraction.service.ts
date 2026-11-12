@@ -39,6 +39,7 @@ import {
   businessPartnerPortalDeduceBreakdownTaxRate,
   businessPartnerPortalReadDeducibleBreakdown,
 } from './business-partner-portal-deduce-breakdown-tax-rate.function.js';
+import type { BusinessPartnerPortalExtractionDoubtReason } from './business-partner-portal-extraction-doubt.types.js';
 import { businessPartnerPortalMapInvoiceOcrResultToPurchaseInvoice } from './business-partner-portal-map-invoice-ocr-result-to-purchase-invoice.function.js';
 import { BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_CUSTOM_FIELD_ENTITY_TYPE } from './business-partner-portal-purchase-invoice-custom-field-entity-type.constant.js';
 
@@ -55,6 +56,8 @@ export interface BusinessPartnerPortalPurchaseInvoiceCreateFromExtractionInput {
    */
   documentOutcome: Omit<BusinessPartnerPortalUpdateSupplierDocumentByIdInput, 'id'>;
   result: BusinessPartnerPortalInvoiceOcrResult;
+  /** The reasons of the doubt check, stored in the snapshot; empty for an invoice that is not doubtful. */
+  doubtReasons: readonly BusinessPartnerPortalExtractionDoubtReason[];
 }
 
 /**
@@ -112,6 +115,7 @@ export class BusinessPartnerPortalPurchaseInvoiceCreateFromExtractionService {
     legalEntityId,
     documentOutcome,
     result,
+    doubtReasons,
   }: BusinessPartnerPortalPurchaseInvoiceCreateFromExtractionInput): Promise<string> {
     const invoiceId = uuid();
     const legalEntity = legalEntityId
@@ -154,6 +158,7 @@ export class BusinessPartnerPortalPurchaseInvoiceCreateFromExtractionService {
       totalAmountTolerance,
       taxRateDeduction,
       encryptedFieldKeys,
+      doubtReasons,
     });
 
     await this.db.transaction(async (tx) => {

@@ -59,13 +59,13 @@ drops the tags of the rules this change derogates (design D12).
 
 ## 3. Doubt check and supplier-document extraction
 
-- [ ] 3.1 Test first: `BPP/shared/purchase-invoice-extraction/business-partner-portal-check-extraction-doubt.function.spec.ts`:
+- [x] 3.1 Test first: `BPP/shared/purchase-invoice-extraction/business-partner-portal-check-extraction-doubt.function.spec.ts`:
   each reason (`MODEL_REQUESTED_REVIEW` with the review reason, `MISSING_INVOICE_NUMBER`,
   `MISSING_INVOICE_DATE`, `MISSING_TOTAL`, `TOTALS_DO_NOT_RECONCILE` with amounts and difference), a
   1-cent difference is not doubtful and a 2-cent one is, null subtotal or tax counts as 0, a clean
   invoice has no reason. Verify: it fails.
-- [ ] 3.2 Implement the pure doubt check (design D4). Verify: 3.1 passes.
-- [ ] 3.3 Test first: update `...-map-invoice-ocr-result-to-purchase-invoice.function.spec.ts` (no
+- [x] 3.2 Implement the pure doubt check (design D4). Verify: 3.1 passes.
+- [x] 3.3 Test first: update `...-map-invoice-ocr-result-to-purchase-invoice.function.spec.ts` (no
   confidence in the snapshot, `extraFields {name,value}`, `doubtReasons` stored, no header
   `discountAmount`, Europcar negative commission line gives base 199.87, tax 35.67, total 235.54, line
   amount reconciliation and breakdown-rate deduction unchanged) and
@@ -73,7 +73,7 @@ drops the tags of the rules this change derogates (design D12).
   `DOUBTFUL`, `INVOICE` by the doubt check; `ocrData = {reader, reading}`; no `ocrConfidenceScore`; no
   CIF from the text; the unrecoverable port error → document `ERROR` with its code and no retry; other
   errors retried). Verify: both fail.
-- [ ] 3.4 Implement the mapper and worker changes; drop `readLegalEntityTin`. Cite
+- [x] 3.4 Implement the mapper and worker changes; drop `readLegalEntityTin`. Cite
   BR-BPP-SUPPLIER-DOCUMENT-005, -007, -016 and BR-BPP-PURCHASE-INVOICE-HEADER-017 where those
   functions implement them; drop the SD-014, SD-024/-025, -023 and -030 tags. Verify: 3.3 passes.
 - [ ] 3.5 Relax the snapshot types and `isSnapshot` guard so `confidence` is not required and old

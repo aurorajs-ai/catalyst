@@ -23,7 +23,7 @@ export const BusinessPartnerPortalOnPurchaseInvoiceExtracted = (): MethodDecorat
 
 export interface BusinessPartnerPortalPurchaseInvoiceExtractedPayload {
   purchaseInvoiceHeaderId: string;
-  /** The configured extra fields the OCR found, with the value and confidence it read. */
+  /** The configured extra fields the OCR found, with the value it read. */
   extraFields: BusinessPartnerPortalInvoiceOcrExtraField[];
   /** The configured extra field names the OCR did NOT find. */
   missingExtraFieldNames: string[];

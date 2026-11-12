@@ -1,9 +1,11 @@
-import { BusinessPartnerKeysEnum } from '@api/business-partner-portal/shared/types/index.js';
 import {
   BusinessPartnerPortalSupplierDocumentClassificationEnum,
   BusinessPartnerPortalSupplierDocumentStatusEnum,
 } from '@api/graphql.js';
-import { BusinessPartnerPortalInvoiceOcrInvalidRequestError } from '@app/business-partner-portal/shared/invoice-ocr/index.js';
+import {
+  BUSINESS_PARTNER_PORTAL_INVOICE_OCR_ERROR_CODE,
+  BusinessPartnerPortalInvoiceOcrUnrecoverableError,
+} from '@app/business-partner-portal/shared/invoice-ocr/index.js';
 import { UnrecoverableError } from 'bullmq';
 
 import {
@@ -11,17 +13,14 @@ import {
   BusinessPartnerPortalSupplierDocumentExtractionWorker,
 } from './business-partner-portal-supplier-document-extraction.worker.js';
 
-const DISCARD_KEY =
-  BusinessPartnerKeysEnum.BUSINESS_PARTNER_PORTAL_DOCUMENT_EXTRACTION_DISCARD_THRESHOLD;
-const DOUBT_KEY =
-  BusinessPartnerKeysEnum.BUSINESS_PARTNER_PORTAL_DOCUMENT_EXTRACTION_DOUBT_THRESHOLD;
 const HEADER_ENTITY_TYPE = 'BusinessPartnerPortalPurchaseInvoiceHeader';
 const POSITION_ENTITY_TYPE = 'BusinessPartnerPortalPurchaseInvoicePosition';
 
 const DOCUMENT_ID = 'f47ac10b-58cc-4372-a567-0e02b2c3d479';
 const INVOICE_ID = '33333333-3333-4333-8333-333333333333';
 const FILE_BYTES = Buffer.from('%PDF-1.7 fake');
-const RAW_RESPONSE = { analyzeResult: { content: 'fake' } };
+const READING = { fictitious: 'reading' };
+const READER = { model: 'claude-fictitious-model', promptVersion: 'step-one-3' };
 
 const storedDocument = (overrides: Record<string, unknown> = {}) => ({
   id: DOCUMENT_ID,
@@ -29,6 +28,7 @@ const storedDocument = (overrides: Record<string, unknown> = {}) => ({
   ocrData: null,
   file: {
     filename: 'doc.pdf',
+    mimetype: 'application/pdf',
     relativePathSegments: ['business-partner-portal', 'supplier-document'],
     containerName: undefined,
     visibility: 'private',
@@ -36,10 +36,31 @@ const storedDocument = (overrides: Record<string, unknown> = {}) => ({
   ...overrides,
 });
 
-const ocrResult = (isInvoice: boolean, confidence: number) => ({
-  classification: { isInvoice, confidence },
+// A clean read: the doubt check finds nothing unless a test overrides a part of it.
+const ocrResult = (
+  overrides: {
+    isInvoice?: boolean;
+    needsReview?: boolean;
+    reviewReason?: string | null;
+    header?: Record<string, unknown>;
+  } = {},
+) => ({
+  classification: {
+    isInvoice: overrides.isInvoice ?? true,
+    needsReview: overrides.needsReview ?? false,
+    reviewReason: overrides.reviewReason ?? null,
+  },
+  header: {
+    invoiceNumber: 'F-1',
+    invoiceDate: '2026-10-01',
+    subtotal: 100,
+    totalTax: 21,
+    total: 121,
+    ...overrides.header,
+  },
   extraFields: [],
-  rawResponse: RAW_RESPONSE,
+  reader: READER,
+  reading: READING,
 });
 
 describe('BusinessPartnerPortalSupplierDocumentExtractionWorker', () => {
@@ -47,14 +68,11 @@ describe('BusinessPartnerPortalSupplierDocumentExtractionWorker', () => {
   const updateByIdService = { main: vi.fn() };
   const fileManager = { readFile: vi.fn() };
   const ocr = { analyze: vi.fn() };
-  const keyValueConfig = { getKeyValue: vi.fn() };
   const customFieldDefinitions = { listActiveDefinitions: vi.fn() };
   // Active definition keys by entity type: what the operator configured as custom fields.
   let definitionKeys: Record<string, string[]>;
   const invoiceCreator = { main: vi.fn() };
   const completion = { main: vi.fn() };
-  const findLegalEntityService = { main: vi.fn() };
-  let config: Record<string, unknown>;
   let worker: BusinessPartnerPortalSupplierDocumentExtractionWorker;
   let stored: ReturnType<typeof storedDocument>;
 
@@ -75,39 +93,32 @@ describe('BusinessPartnerPortalSupplierDocumentExtractionWorker', () => {
 
   beforeEach(() => {
     vi.clearAllMocks();
-    config = { [DISCARD_KEY]: 0.3, [DOUBT_KEY]: 0.7 };
     definitionKeys = { [HEADER_ENTITY_TYPE]: ['PO Number'], [POSITION_ENTITY_TYPE]: [] };
     customFieldDefinitions.listActiveDefinitions.mockImplementation(async (entityType: string) =>
       (definitionKeys[entityType] ?? []).map((key) => ({ id: `id-${key}`, key })),
     );
-    keyValueConfig.getKeyValue.mockImplementation(async (key: string) => config[key] ?? null);
     stored = storedDocument();
     findByIdService.main.mockImplementation(async () => stored);
     updateByIdService.main.mockImplementation(async (payload: { status?: string }) => {
       applyWrite(payload);
     });
     fileManager.readFile.mockResolvedValue(FILE_BYTES);
-    ocr.analyze.mockResolvedValue(ocrResult(true, 0.95));
+    ocr.analyze.mockResolvedValue(ocrResult());
     invoiceCreator.main.mockResolvedValue(INVOICE_ID);
     completion.main.mockResolvedValue(undefined);
-    findLegalEntityService.main.mockResolvedValue(null);
     worker = new BusinessPartnerPortalSupplierDocumentExtractionWorker(
       findByIdService as never,
       updateByIdService as never,
       fileManager as never,
       ocr as never,
-      keyValueConfig as never,
       invoiceCreator as never,
       completion as never,
       customFieldDefinitions as never,
-      findLegalEntityService as never,
     );
   });
 
-  describe('classification', () => {
-    it('marks PROCESSING first and hands the INVOICE outcome (ocrData, 0..100 score, classification, final status) to the invoice creator, not to a separate write', async () => {
-      ocr.analyze.mockResolvedValue(ocrResult(true, 0.87654));
-
+  describe('classification (the doubt check, no thresholds)', () => {
+    it('marks PROCESSING first and hands the INVOICE outcome (reader and reading as ocrData, classification, final status) to the invoice creator, not to a separate write', async () => {
       await worker.extract(DOCUMENT_ID);
 
       expect(writes()).toHaveLength(1);
@@ -117,8 +128,7 @@ describe('BusinessPartnerPortalSupplierDocumentExtractionWorker', () => {
         sentForProcessingAt: expect.any(Date),
       });
       expect(documentOutcome()).toEqual({
-        ocrData: RAW_RESPONSE,
-        ocrConfidenceScore: 87.65,
+        ocrData: { reader: READER, reading: READING },
         classification: BusinessPartnerPortalSupplierDocumentClassificationEnum.INVOICE,
         status: BusinessPartnerPortalSupplierDocumentStatusEnum.PROCESSED,
         processedAt: expect.any(Date),
@@ -128,7 +138,7 @@ describe('BusinessPartnerPortalSupplierDocumentExtractionWorker', () => {
     });
 
     it('stores a NOT_INVOICE outcome in ONE plain write and creates no invoice', async () => {
-      ocr.analyze.mockResolvedValue(ocrResult(false, 0.87654));
+      ocr.analyze.mockResolvedValue(ocrResult({ isInvoice: false }));
 
       await worker.extract(DOCUMENT_ID);
 
@@ -137,8 +147,7 @@ describe('BusinessPartnerPortalSupplierDocumentExtractionWorker', () => {
       expect(processing).toMatchObject({ status: 'PROCESSING' });
       expect(final).toEqual({
         id: DOCUMENT_ID,
-        ocrData: RAW_RESPONSE,
-        ocrConfidenceScore: 87.65,
+        ocrData: { reader: READER, reading: READING },
         classification: BusinessPartnerPortalSupplierDocumentClassificationEnum.NOT_INVOICE,
         status: BusinessPartnerPortalSupplierDocumentStatusEnum.DISCARDED,
         processedAt: expect.any(Date),
@@ -150,17 +159,18 @@ describe('BusinessPartnerPortalSupplierDocumentExtractionWorker', () => {
     });
 
     it.each([
-      // [isInvoice, confidence, classification, status]
-      [false, 0.99, 'NOT_INVOICE', 'DISCARDED'],
-      [true, 0.29, 'NOT_INVOICE', 'DISCARDED'],
-      [true, 0.3, 'DOUBTFUL', 'PROCESSED'],
-      [true, 0.69, 'DOUBTFUL', 'PROCESSED'],
-      [true, 0.7, 'INVOICE', 'PROCESSED'],
-      [true, 1, 'INVOICE', 'PROCESSED'],
+      ['not an invoice, even with totals that do not add up', { isInvoice: false, header: { total: 5 } }, 'NOT_INVOICE', 'DISCARDED'],
+      ['a clean invoice', {}, 'INVOICE', 'PROCESSED'],
+      ['the model asked for review', { needsReview: true, reviewReason: 'Advance' }, 'DOUBTFUL', 'PROCESSED'],
+      ['no invoice number', { header: { invoiceNumber: null } }, 'DOUBTFUL', 'PROCESSED'],
+      ['no invoice date', { header: { invoiceDate: null } }, 'DOUBTFUL', 'PROCESSED'],
+      ['no total', { header: { total: null } }, 'DOUBTFUL', 'PROCESSED'],
+      ['totals two cents apart', { header: { total: 121.02 } }, 'DOUBTFUL', 'PROCESSED'],
+      ['totals one cent apart', { header: { total: 121.01 } }, 'INVOICE', 'PROCESSED'],
     ])(
-      'isInvoice=%s confidence=%s -> classification %s, status %s',
-      async (isInvoice, confidence, classification, status) => {
-        ocr.analyze.mockResolvedValue(ocrResult(isInvoice, confidence));
+      '%s -> classification %s, status %s',
+      async (_label, overrides, classification, status) => {
+        ocr.analyze.mockResolvedValue(ocrResult(overrides));
 
         await worker.extract(DOCUMENT_ID);
 
@@ -169,24 +179,50 @@ describe('BusinessPartnerPortalSupplierDocumentExtractionWorker', () => {
       },
     );
 
-    it('still stores the original response of a discarded document', async () => {
-      ocr.analyze.mockResolvedValue(ocrResult(false, 0.9));
+    it('hands the reasons of the doubt to the invoice creator, none for a clean invoice', async () => {
+      ocr.analyze.mockResolvedValue(ocrResult({ header: { invoiceNumber: null, total: null } }));
 
       await worker.extract(DOCUMENT_ID);
 
-      expect(documentOutcome()).toMatchObject({ ocrData: RAW_RESPONSE, ocrConfidenceScore: 90 });
+      const reasons = invoiceCreator.main.mock.calls[0][0].doubtReasons;
+      expect(reasons.map((reason: { code: string }) => reason.code)).toEqual([
+        'MISSING_INVOICE_NUMBER',
+        'MISSING_TOTAL',
+      ]);
+
+      invoiceCreator.main.mockClear();
+      stored = storedDocument();
+      ocr.analyze.mockResolvedValue(ocrResult());
+
+      await worker.extract(DOCUMENT_ID);
+
+      expect(invoiceCreator.main.mock.calls[0][0].doubtReasons).toEqual([]);
+    });
+
+    it('still stores the reading of a discarded document', async () => {
+      ocr.analyze.mockResolvedValue(ocrResult({ isInvoice: false }));
+
+      await worker.extract(DOCUMENT_ID);
+
+      expect(documentOutcome()).toMatchObject({ ocrData: { reader: READER, reading: READING } });
+    });
+
+    it('stores no confidence score', async () => {
+      await worker.extract(DOCUMENT_ID);
+
+      expect(documentOutcome()).not.toHaveProperty('ocrConfidenceScore');
     });
   });
 
   describe('purchase invoice creation (INVOICE and DOUBTFUL)', () => {
-    const result = (confidence: number) => ({
-      ...ocrResult(true, confidence),
-      extraFields: [{ name: 'PO Number', value: 'PO-9', confidence: 0.8 }],
+    const result = (overrides: Parameters<typeof ocrResult>[0] = {}) => ({
+      ...ocrResult(overrides),
+      extraFields: [{ name: 'PO Number', value: 'PO-9' }],
     });
 
     it('creates the invoice of an INVOICE document from the in-memory OCR result and the document legal entity', async () => {
       stored = storedDocument({ legalEntityId: 'le-1' });
-      ocr.analyze.mockResolvedValue(result(0.95));
+      ocr.analyze.mockResolvedValue(result());
 
       await worker.extract(DOCUMENT_ID);
 
@@ -195,7 +231,8 @@ describe('BusinessPartnerPortalSupplierDocumentExtractionWorker', () => {
         documentId: DOCUMENT_ID,
         legalEntityId: 'le-1',
         documentOutcome: expect.objectContaining({ classification: 'INVOICE' }),
-        result: result(0.95),
+        result: result(),
+        doubtReasons: [],
       });
     });
 
@@ -208,7 +245,7 @@ describe('BusinessPartnerPortalSupplierDocumentExtractionWorker', () => {
     });
 
     it('creates the invoice of a DOUBTFUL document and tells the completion to leave it in review', async () => {
-      ocr.analyze.mockResolvedValue(result(0.5));
+      ocr.analyze.mockResolvedValue(result({ needsReview: true, reviewReason: 'Advance' }));
 
       await worker.extract(DOCUMENT_ID);
 
@@ -228,7 +265,7 @@ describe('BusinessPartnerPortalSupplierDocumentExtractionWorker', () => {
         order.push('completed');
       });
       definitionKeys[HEADER_ENTITY_TYPE] = ['PO Number', 'Delivery Note'];
-      ocr.analyze.mockResolvedValue(result(0.95));
+      ocr.analyze.mockResolvedValue(result());
 
       await worker.extract(DOCUMENT_ID);
 
@@ -236,7 +273,7 @@ describe('BusinessPartnerPortalSupplierDocumentExtractionWorker', () => {
       expect(completion.main).toHaveBeenCalledWith({
         invoiceId: INVOICE_ID,
         isDoubtful: false,
-        extraFields: [{ name: 'PO Number', value: 'PO-9', confidence: 0.8 }],
+        extraFields: [{ name: 'PO Number', value: 'PO-9' }],
         configuredExtraFieldNames: ['PO Number', 'Delivery Note'],
       });
     });
@@ -262,8 +299,8 @@ describe('BusinessPartnerPortalSupplierDocumentExtractionWorker', () => {
 
       expect(ocr.analyze).toHaveBeenCalledWith({
         content: FILE_BYTES,
+        mediaType: 'application/pdf',
         extraFieldNames: ['PO Number', 'Delivery Note', 'Locator'],
-        legalEntityTin: null,
       });
     });
 
@@ -282,8 +319,8 @@ describe('BusinessPartnerPortalSupplierDocumentExtractionWorker', () => {
 
       expect(ocr.analyze).toHaveBeenCalledWith({
         content: FILE_BYTES,
+        mediaType: 'application/pdf',
         extraFieldNames: [],
-        legalEntityTin: null,
       });
       expect(invoiceCreator.main).toHaveBeenCalledTimes(1);
     });
@@ -297,17 +334,9 @@ describe('BusinessPartnerPortalSupplierDocumentExtractionWorker', () => {
 
       expect(ocr.analyze).toHaveBeenLastCalledWith({
         content: FILE_BYTES,
+        mediaType: 'application/pdf',
         extraFieldNames: ['PO Number', 'Locator'],
-        legalEntityTin: null,
       });
-    });
-
-    it('never reads the extra field names from key-value', async () => {
-      await worker.extract(DOCUMENT_ID);
-
-      const keys = keyValueConfig.getKeyValue.mock.calls.map(([key]) => key);
-      expect(keys).toHaveLength(2);
-      expect(keys).toEqual(expect.arrayContaining([DISCARD_KEY, DOUBT_KEY]));
     });
 
     it('lets a failed definition read propagate as a retryable error, before any OCR call or write', async () => {
@@ -320,121 +349,65 @@ describe('BusinessPartnerPortalSupplierDocumentExtractionWorker', () => {
       expect(ocr.analyze).not.toHaveBeenCalled();
       expect(updateByIdService.main).not.toHaveBeenCalled();
     });
+  });
 
-    it('reads the configuration on every job, so a changed threshold applies to the next one', async () => {
-      ocr.analyze.mockResolvedValue(ocrResult(true, 0.5));
-
+  describe('no thresholds and no legal entity tin (doc-15 decisions 1 and 2)', () => {
+    it('classifies from the document alone: the OCR input carries only the content, its media type and the extra field names', async () => {
       await worker.extract(DOCUMENT_ID);
-      expect(documentOutcome()).toMatchObject({ classification: 'DOUBTFUL' });
 
-      config[DOUBT_KEY] = 0.4;
-      invoiceCreator.main.mockClear();
-      stored = storedDocument(); // a second document: the first one is already PROCESSED
-      await worker.extract(DOCUMENT_ID);
-      expect(documentOutcome()).toMatchObject({ classification: 'INVOICE' });
+      expect(invoiceCreator.main).toHaveBeenCalledTimes(1);
+      expect(Object.keys(ocr.analyze.mock.calls[0][0]).sort()).toEqual([
+        'content',
+        'extraFieldNames',
+        'mediaType',
+      ]);
     });
+  });
 
-    it.each([DISCARD_KEY, DOUBT_KEY])(
-      'a key without value (%s) fails with an unrecoverable CONFIG_MISSING naming the key, before any OCR call or write',
-      async (key) => {
-        delete config[key];
+  describe('unrecoverable failures of the OCR port', () => {
+    it.each(Object.values(BUSINESS_PARTNER_PORTAL_INVOICE_OCR_ERROR_CODE))(
+      'maps %s to an unrecoverable extraction error with the same code, so the document goes to ERROR with it and no retry',
+      async (code) => {
+        ocr.analyze.mockRejectedValue(
+          new BusinessPartnerPortalInvoiceOcrUnrecoverableError(code, `cause of ${code}`),
+        );
 
         const error = await worker.extract(DOCUMENT_ID).catch((e: unknown) => e);
 
         expect(error).toBeInstanceOf(UnrecoverableError);
         expect(error).toBeInstanceOf(BusinessPartnerPortalSupplierDocumentExtractionError);
-        expect(error).toMatchObject({ code: 'CONFIG_MISSING' });
-        expect((error as Error).message).toContain(key);
-        expect(ocr.analyze).not.toHaveBeenCalled();
-        expect(fileManager.readFile).not.toHaveBeenCalled();
-        expect(updateByIdService.main).not.toHaveBeenCalled();
+        expect(error).toMatchObject({ code });
+        expect((error as Error).message).toContain(`cause of ${code}`);
+        expect(invoiceCreator.main).not.toHaveBeenCalled();
       },
     );
 
-    it.each([
-      [DISCARD_KEY, 1.5],
-      [DISCARD_KEY, -0.1],
-      [DOUBT_KEY, 'high'],
-      [DOUBT_KEY, Number.NaN],
-    ])(
-      'an invalid value for %s (%j) fails with an unrecoverable CONFIG_INVALID',
-      async (key, value) => {
-        config[key] = value;
+    it('lets any other OCR error propagate untouched so the job retries it', async () => {
+      const apiError = Object.assign(new Error('rate limited'), { status: 429 });
+      ocr.analyze.mockRejectedValue(apiError);
 
-        const error = await worker.extract(DOCUMENT_ID).catch((e: unknown) => e);
+      const error = await worker.extract(DOCUMENT_ID).catch((e: unknown) => e);
 
-        expect(error).toBeInstanceOf(UnrecoverableError);
-        expect(error).toMatchObject({ code: 'CONFIG_INVALID' });
-        expect((error as Error).message).toContain(key);
-        expect(ocr.analyze).not.toHaveBeenCalled();
-      },
-    );
-  });
+      expect(error).toBe(apiError);
+      expect(error).not.toBeInstanceOf(UnrecoverableError);
+    });
 
-  describe('legal entity tin handed to the OCR (BR-BPP-SUPPLIER-DOCUMENT-025)', () => {
-    const LEGAL_ENTITY_ID = '44444444-4444-4444-8444-444444444444';
-
-    it('passes the tin of the document legal entity', async () => {
-      stored = storedDocument({ legalEntityId: LEGAL_ENTITY_ID });
-      findLegalEntityService.main.mockResolvedValue({ id: LEGAL_ENTITY_ID, tin: 'A84523505' });
-
-      await worker.extract(DOCUMENT_ID);
-
-      expect(findLegalEntityService.main).toHaveBeenCalledWith(LEGAL_ENTITY_ID);
-      expect(ocr.analyze).toHaveBeenCalledWith(
-        expect.objectContaining({ legalEntityTin: 'A84523505' }),
+    it('records the OCR failure code on the document when the job fails', async () => {
+      const error = new BusinessPartnerPortalSupplierDocumentExtractionError(
+        'MODEL_REFUSED',
+        'The model refused',
       );
-    });
 
-    it('passes null, without reading any legal entity, when the document has none', async () => {
-      stored = storedDocument({ legalEntityId: null });
-      findLegalEntityService.main.mockResolvedValue({ id: 'other', tin: 'A84523505' });
+      await worker.onWorkerFailed(
+        { data: { documentId: DOCUMENT_ID }, attemptsMade: 1, opts: { attempts: 5 } } as never,
+        error,
+      );
 
-      await worker.extract(DOCUMENT_ID);
-
-      expect(findLegalEntityService.main).not.toHaveBeenCalled();
-      expect(ocr.analyze).toHaveBeenCalledWith(expect.objectContaining({ legalEntityTin: null }));
-    });
-
-    it('passes null and still runs the OCR when the legal entity no longer exists', async () => {
-      stored = storedDocument({ legalEntityId: LEGAL_ENTITY_ID });
-      findLegalEntityService.main.mockResolvedValue(null);
-
-      await worker.extract(DOCUMENT_ID);
-
-      expect(ocr.analyze).toHaveBeenCalledTimes(1);
-      expect(ocr.analyze).toHaveBeenCalledWith(expect.objectContaining({ legalEntityTin: null }));
-      expect(invoiceCreator.main).toHaveBeenCalledTimes(1);
-    });
-  });
-
-  describe('configuration read failures', () => {
-    it('turns an error thrown while reading a key into an unrecoverable CONFIG_INVALID naming the key', async () => {
-      keyValueConfig.getKeyValue.mockImplementation(async (key: string) => {
-        if (key === DOUBT_KEY) throw new SyntaxError('Unexpected token } in JSON');
-        return config[key] ?? null;
+      expect(writes()[0]).toMatchObject({
+        status: 'ERROR',
+        errorCode: 'MODEL_REFUSED',
+        errorMessage: 'The model refused',
       });
-
-      const error = await worker.extract(DOCUMENT_ID).catch((e: unknown) => e);
-
-      expect(error).toBeInstanceOf(UnrecoverableError);
-      expect(error).toMatchObject({ code: 'CONFIG_INVALID' });
-      expect((error as Error).message).toContain(DOUBT_KEY);
-      expect(ocr.analyze).not.toHaveBeenCalled();
-      expect(updateByIdService.main).not.toHaveBeenCalled();
-    });
-
-    it('maps an invalid-request error of the OCR port to an unrecoverable CONFIG_INVALID', async () => {
-      ocr.analyze.mockRejectedValue(
-        new BusinessPartnerPortalInvoiceOcrInvalidRequestError('too many extra fields'),
-      );
-
-      const error = await worker.extract(DOCUMENT_ID).catch((e: unknown) => e);
-
-      expect(error).toBeInstanceOf(UnrecoverableError);
-      expect(error).toMatchObject({ code: 'CONFIG_INVALID' });
-      expect((error as Error).message).toContain('too many extra fields');
-      expect((error as Error).message).toContain('custom field definitions');
     });
   });
 
@@ -543,7 +516,7 @@ describe('BusinessPartnerPortalSupplierDocumentExtractionWorker', () => {
     });
 
     it('lets an OCR failure propagate as a retryable error', async () => {
-      ocr.analyze.mockRejectedValue(new Error('Azure Document Intelligence analysis failed'));
+      ocr.analyze.mockRejectedValue(new Error('Anthropic analysis failed'));
 
       const error = await worker.extract(DOCUMENT_ID).catch((e: unknown) => e);
 
@@ -579,13 +552,13 @@ describe('BusinessPartnerPortalSupplierDocumentExtractionWorker', () => {
     });
 
     it('records errorCode, message, retryCount and lastRetryAt but leaves the status alone while retries remain', async () => {
-      await worker.onWorkerFailed(job(2), new Error('Azure timeout'));
+      await worker.onWorkerFailed(job(2), new Error('API timeout'));
 
       expect(writes()).toEqual([
         {
           id: DOCUMENT_ID,
           errorCode: 'OCR_FAILED',
-          errorMessage: 'Azure timeout',
+          errorMessage: 'API timeout',
           retryCount: 2,
           lastRetryAt: new Date('2026-10-05T10:00:00.000Z'),
         },
@@ -593,7 +566,7 @@ describe('BusinessPartnerPortalSupplierDocumentExtractionWorker', () => {
     });
 
     it('sets ERROR and processedAt when the attempts are exhausted', async () => {
-      await worker.onWorkerFailed(job(5), new Error('Azure timeout'));
+      await worker.onWorkerFailed(job(5), new Error('API timeout'));
 
       expect(writes()[0]).toMatchObject({
         status: BusinessPartnerPortalSupplierDocumentStatusEnum.ERROR,
@@ -614,7 +587,7 @@ describe('BusinessPartnerPortalSupplierDocumentExtractionWorker', () => {
     it('sets ERROR immediately for an unrecoverable error, with its own errorCode', async () => {
       const error = new BusinessPartnerPortalSupplierDocumentExtractionError(
         'CONFIG_MISSING',
-        `Key-value "${DISCARD_KEY}" has no value`,
+        'Key-value "businessPartnerPortal.documentExtraction.model" has no value',
       );
 
       await worker.onWorkerFailed(job(1), error);
@@ -622,7 +595,7 @@ describe('BusinessPartnerPortalSupplierDocumentExtractionWorker', () => {
       expect(writes()[0]).toMatchObject({
         status: 'ERROR',
         errorCode: 'CONFIG_MISSING',
-        errorMessage: `Key-value "${DISCARD_KEY}" has no value`,
+        errorMessage: 'Key-value "businessPartnerPortal.documentExtraction.model" has no value',
         retryCount: 1,
       });
     });
