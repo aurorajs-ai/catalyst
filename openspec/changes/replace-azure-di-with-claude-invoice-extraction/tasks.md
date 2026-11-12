@@ -203,7 +203,7 @@ drops the tags of the rules this change derogates (design D12).
 - [x] 11.3 `judgment-day` with two blind judges in fresh context, the orchestrator verifying every
   severe finding, fixes, one scoped re-judge; add `/code-review high` because the diff touches
   `packages/` (mirror). Judges check test quality: each new test must fail when its logic is broken.
-- [ ] 11.4 Open the pull request to `main` as a DRAFT, after ticking every acceptance criterion of
+- [x] 11.4 Open the pull request to `main` as a DRAFT, after ticking every acceptance criterion of
   Backlog task T-392 with its evidence.
 
 ## 12. After archive
