@@ -47,7 +47,6 @@ export const businessPartnerPortalPurchaseInvoiceTaxBreakdownFields: TypedDocume
       subtotal
       taxAmount
       hasManualTaxAmounts
-      discountAmount
       totalAmount
       paidAmount
       currencyCode

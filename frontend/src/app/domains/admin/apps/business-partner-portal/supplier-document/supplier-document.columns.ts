@@ -258,18 +258,6 @@ export const getSupplierDocumentStandaloneColumns = (properties?: {
       ),
     },
     {
-      accessorKey: 'ocrConfidenceScore',
-      id: 'ocrConfidenceScore',
-      size: 170,
-      label: () =>
-        translator?.translate('business-partner-portal.supplier-document.OcrConfidenceScore') ??
-        'OcrConfidenceScore',
-      sortable: true,
-      filterable: true,
-      exportable: true,
-      cell: (info) => `${info.getValue<string>() ?? ''}`,
-    },
-    {
       accessorKey: 'sentForProcessingAt',
       id: 'sentForProcessingAt',
       size: 260,
