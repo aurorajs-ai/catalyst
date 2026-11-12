@@ -162,12 +162,6 @@ export const BusinessPartnerPortalSupplierDocumentFieldSchema: FieldSchema[] = [
     target: () => BusinessPartnerPortalPurchaseInvoiceHeaderFieldSchema,
   },
   {
-    name: 'ocrConfidenceScore',
-    type: 'decimal',
-    nullable: true,
-    decimals: [5, 2],
-  },
-  {
     name: 'ocrData',
     type: 'jsonb',
     nullable: true,

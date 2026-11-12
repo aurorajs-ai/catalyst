@@ -9,8 +9,7 @@ import { BusinessPartnerPortalGetPurchaseInvoicePositionTaxesService } from '@ap
 import { BusinessPartnerPortalGetPurchaseInvoicePositionsService } from '@app/business-partner-portal/purchase-invoice-position/application/get/business-partner-portal-get-purchase-invoice-positions.service.js';
 import { BusinessPartnerPortalGetPurchaseInvoiceTaxBreakdownsService } from '@app/business-partner-portal/purchase-invoice-tax-breakdown/application/get/business-partner-portal-get-purchase-invoice-tax-breakdowns.service.js';
 import { BusinessPartnerPortalGetPurchaseInvoiceTracesService } from '@app/business-partner-portal/purchase-invoice-trace/application/get/business-partner-portal-get-purchase-invoice-traces.service.js';
-import { BusinessPartnerPortalExtractionDoubtReaderService } from '@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-extraction-doubt-reader.service.js';
-import type { BusinessPartnerPortalExtractionStepTwoSnapshot } from '@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-extraction-step-two-values.types.js';
+import type { BusinessPartnerPortalExtractedDoubt } from '@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-extraction-doubt.types.js';
 import type { BusinessPartnerPortalPurchaseInvoiceExtractedData } from '@app/business-partner-portal/shared/purchase-invoice-extraction/index.js';
 import { HandlerMeta } from '@aurorajs.dev/core-back';
 import {
@@ -40,7 +39,7 @@ export interface BusinessPartnerPortalPurchaseInvoiceReviewContext {
   readBreakdowns: BusinessPartnerPortalDerivePurchaseInvoiceReviewInput['readBreakdowns'];
   supplierTin: BusinessPartnerPortalDerivePurchaseInvoiceReviewInput['supplierTin'];
   customerTin: BusinessPartnerPortalDerivePurchaseInvoiceReviewInput['customerTin'];
-  doubtFields: BusinessPartnerPortalDerivePurchaseInvoiceReviewInput['doubtFields'];
+  doubt: BusinessPartnerPortalExtractedDoubt;
 }
 
 /**
@@ -62,11 +61,10 @@ export interface BusinessPartnerPortalPurchaseInvoiceReviewContext {
  * the reviewer selects one. While there is none there is no country to look the catalog up in and
  * no tolerances: an empty catalog and zero tolerances.
  *
- * `doubtFields` are the key fields of a doubtful document read under the doubt threshold (none when
- * the document is not doubtful or the threshold is not configured).
+ * `doubt` is the reasons the invoice is doubtful and the step 2 review of it, read from the snapshot.
  *
  * @rule BR-BPP-PURCHASE-INVOICE-HEADER-003
- * @rule BR-BPP-PURCHASE-INVOICE-HEADER-064
+ * @rule BR-BPP-PURCHASE-INVOICE-HEADER-073
  */
 @Injectable()
 export class BusinessPartnerPortalPurchaseInvoiceReviewContextService {
@@ -78,7 +76,6 @@ export class BusinessPartnerPortalPurchaseInvoiceReviewContextService {
     private readonly getPositionTaxesService: BusinessPartnerPortalGetPurchaseInvoicePositionTaxesService,
     private readonly getBreakdownsService: BusinessPartnerPortalGetPurchaseInvoiceTaxBreakdownsService,
     private readonly getTracesService: BusinessPartnerPortalGetPurchaseInvoiceTracesService,
-    private readonly doubtReader: BusinessPartnerPortalExtractionDoubtReaderService,
     @Inject(BUSINESS_PARTNER_PORTAL_PURCHASE_TAX_READER)
     private readonly taxReader: IBusinessPartnerPortalPurchaseTaxReader,
   ) {}
@@ -109,7 +106,6 @@ export class BusinessPartnerPortalPurchaseInvoiceReviewContextService {
       masterTin,
       readTin,
       customerReadTin,
-      doubt,
     ] = await Promise.all([
       this.loadLegalEntity(effectiveLegalEntityId, handlerMeta),
       this.loadStoredRows(invoiceId, handlerMeta),
@@ -120,7 +116,6 @@ export class BusinessPartnerPortalPurchaseInvoiceReviewContextService {
         : null,
       this.readSupplierTin(invoice, handlerMeta),
       this.readCustomerTin(invoice, handlerMeta),
-      this.doubtReader.main(invoice.id, this.readConfidenceSnapshot(invoice), handlerMeta),
     ]);
 
     return {
@@ -136,22 +131,27 @@ export class BusinessPartnerPortalPurchaseInvoiceReviewContextService {
         read: customerReadTin,
         master: legalEntityTin,
       },
-      doubtFields: doubt.fields,
+      doubt: this.readDoubt(invoice),
     };
   }
 
   /**
-   * The confidences of the extraction, the only part of the snapshot the doubt reads. A snapshot
-   * without them reads as none: the preview never fails for it, unlike the step 2 decision.
+   * Why the invoice is doubtful and what the step 2 review did, from `extractedData.doubt` (the
+   * snapshot, never the trace). An invoice without a snapshot, or with one written before the doubt
+   * existed, has neither.
    */
-  private readConfidenceSnapshot(
+  private readDoubt(
     invoice: BusinessPartnerPortalPurchaseInvoiceHeader,
-  ): BusinessPartnerPortalExtractionStepTwoSnapshot | null {
+  ): BusinessPartnerPortalExtractedDoubt {
     const snapshot =
       invoice.extractedData as Partial<BusinessPartnerPortalPurchaseInvoiceExtractedData> | null;
-    const confidence = snapshot?.header?.confidence;
+    const doubt = snapshot?.doubt;
 
-    return confidence ? { header: { confidence }, positions: [] } : null;
+    if (!doubt || typeof doubt !== 'object' || !Array.isArray(doubt.reasons)) {
+      return { reasons: [], review: null };
+    }
+
+    return { reasons: doubt.reasons, review: doubt.review ?? null };
   }
 
   /** Never the stored `totalAmount`: a save overwrites it with the derived one. */

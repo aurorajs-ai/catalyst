@@ -31,7 +31,7 @@ The state tells you which phase the invoice is in. Names and colors are defined 
 | State | Initial color | What it means | What you can do |
 | --- | --- | --- | --- |
 | Received | Gray | The invoice has just come in and is being read. | Wait. |
-| Extending | Turquoise | A second reading of the document is under way to complete data. | Wait. |
+| Extending | Turquoise | A second reading of the document is under way to complete data and, on a doubtful invoice, to review the doubt. | Wait. |
 | Extracted | Light blue | Reading is finished and the invoice waits its turn to be checked. | Wait. |
 | Processing | Indigo | The application is checking supplier, legal entity, required fields, duplicates and taxes. | Wait. |
 | In review | Amber | Something needs a person. The issues say what. | Correct, **Reprocess** or **Accept duplicate**. |
@@ -75,7 +75,7 @@ The state says where the invoice is and the **Issues** say why it is there. They
 | Required Fields Missing | A field required by the extraction profile of the supplier is empty (see [Extraction template](/manual/business-partner-portal.extraction-template-field)). | Check the **Trace**, complete the data in **Modify**, save and click **Reprocess**. |
 | Tax Error | A tax read is not in the catalog, matches several taxes, or the amounts do not add up. | Check the lines and the breakdown: choose the right taxes in **Select taxes**, save and click **Reprocess**. |
 | Duplicated | An earlier invoice already exists with the same supplier tax id and the same supplier invoice number. | If the number or the supplier is wrong, fix it, save and click **Reprocess**. If it really must go on, click **Accept duplicate**. |
-| Doubtful Document | The application doubted that the document is an invoice. | Look at the document. If it is not an invoice, delete the invoice. If it is, fix what is needed and click **Reprocess**. If you have already checked the key data against the document and the invoice has a supplier, you can click **Accept review** (see [Accept the review of a doubtful document](/manual/business-partner-portal.purchase-invoice-header#business-partner-portal.purchase-invoice-header.accept-the-review-of-a-doubtful-document)). |
+| Doubtful Document | The application doubted the reading: a key piece of data (number, date or total amount) is missing, the figures do not add up or the reading asked for a review. A second reading proposes corrections. | Look at the reasons and the proposed actions (see [Review the reasons for the doubt](/manual/business-partner-portal.purchase-invoice-header#business-partner-portal.purchase-invoice-header.review-the-reasons-for-the-doubt)) and at the document. If it is not an invoice, delete the invoice. If it is, fix what is needed and click **Reprocess**. If you have already checked the key data against the document and the invoice has a supplier, you can click **Accept review** (see [Accept the review of a doubtful document](/manual/business-partner-portal.purchase-invoice-header#business-partner-portal.purchase-invoice-header.accept-the-review-of-a-doubtful-document)). |
 | Extraction Failed | Reading the invoice, or saving one of its values, failed. | Check the **Trace**, fix the data and click **Reprocess**. |
 | Extending Failed | The second reading of the document could not be completed. | Click **Reprocess**: it repeats only that second reading. |
 | Rule Review | A configured rule sent the invoice to review. | Review the invoice and click **Reprocess** when it is ready. If the rule makes no sense, whoever administers the [rules](/manual/automation.rules-engine-definition) can adjust it. |
@@ -188,6 +188,21 @@ The **Accept duplicate** button only appears on an invoice in review with the **
 
 "Duplicate accepted" appears: the invoice goes back into the flow and the next duplicate check does not flag it again. You need a role authorized on that transition, as with **Reprocess**.
 
+## Review the reasons for the doubt
+
+An invoice with the **Doubtful Document** issue shows, on the review screen, a panel with:
+
+- **Reasons**: one per cause of the doubt. For example: the reading asked for a review, a key piece of data could not be read, the totals do not add up (with the tax base, the tax amount and the total that were read) or a proposed operation does not hold.
+- **Proposed actions**: what the second reading did with each piece of data. Each one shows its type (**Confirm**, **Correct**, **Discard** or **Reclassify**), the field, the previous and the new value, an explanation and the literal fragments of the document it relies on.
+
+1. Read each reason and each proposed action.
+2. Look up in the document the fragments each action quotes and check that they say what the action claims. The application checks the arithmetic operations, not the fragments: that is up to you.
+3. Fix in **Modify** whatever is not correct and save.
+
+The panel is informative only: it changes nothing by itself and does not stop you from saving. The values the second reading proposed that passed the arithmetic check are already applied to the invoice, except those you had corrected earlier, which are kept; the panel shows the previous and the new value so you can undo whatever you do not agree with. The second reading never creates or deletes lines or tax breakdown rows. Each invoice is reviewed only once.
+
+A discount or commission that applies to the whole invoice is read as one more line, with a negative amount and its own tax; the invoice has no separate discount field.
+
 ## Accept the review of a doubtful document
 
 The **Accept review** button only appears on an invoice in review with the **Doubtful Document** issue, without **Extraction Failed** and with a **Supplier** assigned. If the invoice was left without a supplier (**Several Suppliers**, **Without Supplier** or **Supplier Tin Mismatch**), choose the supplier in **Modify** first and save.
@@ -197,7 +212,7 @@ The **Accept review** button only appears on an invoice in review with the **Dou
 3. Tick the box of each of the three values when it matches the document. The dialog's **Accept review** button stays disabled until you tick all three.
 4. Click **Accept review** to confirm or **Cancel** to leave it. If you fix something in **Modify**, open the dialog again: the boxes start empty every time.
 
-"Review accepted" appears: the invoice goes back into the flow without the **Doubtful Document** issue and every check runs again, so it can return to review for another reason. You need the permission of this action and a role authorized on that transition, as with **Reprocess**.
+"Review accepted" appears: the invoice goes back into the flow without the **Doubtful Document** issue and every check runs again, so it can return to review for another reason. The doubt is closed: even if you click **Reprocess** later, the invoice does not return to review for that reason. You need the permission of this action and a role authorized on that transition, as with **Reprocess**.
 
 ## Release a hold
 

@@ -7,7 +7,10 @@ import {
 } from '@app/business-partner-portal/shared/index.js';
 
 import { BUSINESS_PARTNER_PORTAL_ANTHROPIC_STEP_TWO_ANSWER_JSON_SCHEMA } from '../types/index.js';
-import { businessPartnerPortalAnthropicBuildStepTwoRequest } from './business-partner-portal-anthropic-build-step-two-request.function.js';
+import {
+  BUSINESS_PARTNER_PORTAL_ANTHROPIC_STEP_TWO_PROMPT_VERSION,
+  businessPartnerPortalAnthropicBuildStepTwoRequest,
+} from './business-partner-portal-anthropic-build-step-two-request.function.js';
 
 const CONTENT = Buffer.from('fictitious document bytes');
 const MODEL = 'claude-fictitious-model';
@@ -56,6 +59,7 @@ const request = (
     },
     { positionNumber: 2, description: 'Hotel', quantity: 1, unitPrice: 120, positionTotal: 120 },
   ],
+  doubtReview: null,
   ...overrides,
 });
 
@@ -297,7 +301,7 @@ describe('businessPartnerPortalAnthropicBuildStepTwoRequest', () => {
       properties: { lines: { items: { required: string[] } } };
     };
 
-    expect(schema.required).toEqual(['header', 'lines']);
+    expect(schema.required).toEqual(['header', 'lines', 'review']);
     expect(schema.properties.lines.items.required).toEqual(['positionNumber', 'fields']);
   });
 
@@ -308,5 +312,100 @@ describe('businessPartnerPortalAnthropicBuildStepTwoRequest', () => {
     businessPartnerPortalAnthropicBuildStepTwoRequest(received, MODEL);
 
     expect({ ...received, document: undefined }).toEqual(snapshot);
+  });
+  describe('doubt review', () => {
+    const doubtReview = {
+      reasons: [{ code: 'TOTALS_MISMATCH', taxBase: 199.87, taxAmount: 35.67, total: 235.54 }],
+      stepOneReading: { header: { totalAmount: 235.54 }, positions: [], taxBreakdowns: [] },
+    } as const;
+    const withReview = () =>
+      build({ doubtReview: { ...doubtReview, reasons: [...doubtReview.reasons] } });
+
+    it('names the reasons and the step 1 reading in the user text', () => {
+      const text = userText(withReview());
+
+      expect(text).toContain('Doubt review');
+      expect(text).toContain('TOTALS_MISMATCH');
+      expect(text).toContain(JSON.stringify(doubtReview.stepOneReading));
+    });
+
+    it('asks for no review when the request has none, and says the review must then be null', () => {
+      expect(userText(build())).not.toContain('Doubt review');
+      expect(String(build().system)).toContain('review must be null');
+    });
+
+    it('teaches the review rules in the system prompt only as hard rules about printed figures', () => {
+      const system = String(withReview().system);
+
+      expect(system).toContain('Never invent a figure');
+      expect(system).toContain('evidence');
+      expect(system).toContain('reconciled');
+    });
+
+    it('reads at high effort with a doubt review and at low effort with profile fields only', () => {
+      expect(withReview().output_config?.effort).toBe('high');
+      expect(build().output_config?.effort).toBe('low');
+    });
+
+    it('describes review as null or an object with fields, actions with evidence and operation', () => {
+      const schema = BUSINESS_PARTNER_PORTAL_ANTHROPIC_STEP_TWO_ANSWER_JSON_SCHEMA as {
+        properties: {
+          review: {
+            anyOf: [
+              { type: 'null' },
+              {
+                required: string[];
+                properties: {
+                  actions: {
+                    items: {
+                      required: string[];
+                      properties: { kind: { enum: string[] } };
+                    };
+                  };
+                };
+              },
+            ];
+          };
+        };
+      };
+      const [nullBranch, object] = schema.properties.review.anyOf;
+
+      expect(nullBranch).toEqual({ type: 'null' });
+      expect(object.required).toEqual(['fields', 'actions', 'reconciled', 'humanReviewReason']);
+      expect(object.properties.actions.items.required).toEqual([
+        'field',
+        'kind',
+        'from',
+        'to',
+        'evidence',
+        'explanation',
+        'operation',
+      ]);
+      expect(object.properties.actions.items.properties.kind.enum).toEqual([
+        'confirm',
+        'correct',
+        'discard',
+        'reclassify',
+      ]);
+    });
+
+    it('numbers the tax breakdown rows of the first reading and lets the review set their values', () => {
+      expect(String(withReview().system)).toContain('taxBreakdowns[N].base');
+      const schema = BUSINESS_PARTNER_PORTAL_ANTHROPIC_STEP_TWO_ANSWER_JSON_SCHEMA as {
+        properties: {
+          review: { anyOf: [unknown, { properties: { fields: { required: string[] } } }] };
+        };
+      };
+
+      expect(schema.properties.review.anyOf[1].properties.fields.required).toEqual([
+        'header',
+        'lines',
+        'taxBreakdowns',
+      ]);
+    });
+
+    it('carries a versioned prompt identifier', () => {
+      expect(BUSINESS_PARTNER_PORTAL_ANTHROPIC_STEP_TWO_PROMPT_VERSION).toMatch(/^step-two@\d+$/);
+    });
   });
 });

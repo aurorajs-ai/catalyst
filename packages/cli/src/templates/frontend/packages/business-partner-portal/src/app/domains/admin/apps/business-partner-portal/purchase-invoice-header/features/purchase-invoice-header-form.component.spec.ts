@@ -572,35 +572,91 @@ describe('PurchaseInvoiceHeaderFormComponent', () => {
       expect(warning.textContent).not.toContain('OLD-READ');
     });
 
-    it('shows the fields that caused the doubt with their confidence from the preview', async () => {
+    it('shows each reason the document is doubtful with its figures from the preview', async () => {
       vi.useFakeTimers();
       const { fixture } = setup({
         mode: 'view',
         preview: previewOf({
           warnings: [
             {
-              code: 'DOUBTFUL_FIELD',
+              code: 'DOUBT_REASON',
               rowKind: null,
               rowId: null,
-              detail: { field: 'invoiceDate', confidence: 0.672 },
+              detail: { reason: 'KEY_FIELD_MISSING', field: 'invoiceDate' },
             },
             {
-              code: 'DOUBTFUL_FIELD',
+              code: 'DOUBT_REASON',
               rowKind: null,
               rowId: null,
-              detail: { field: 'supplierInvoiceNumber', confidence: 0.437 },
+              detail: { reason: 'TOTALS_MISMATCH', taxBase: 100, taxAmount: 21, total: 130 },
+            },
+            {
+              code: 'DOUBT_REASON',
+              rowKind: null,
+              rowId: null,
+              detail: {
+                reason: 'OPERATION_INVALID',
+                field: 'positions[0].positionTotal',
+                operands: ['2', '10'],
+                operator: 'MULTIPLY',
+                result: '25',
+              },
             },
           ] as never,
         }),
       });
       await tick(fixture, 1000);
 
-      const warnings = fixture.nativeElement.querySelectorAll('[data-testid="doubtful-field"]');
-      expect(warnings).toHaveLength(2);
-      expect(warnings[0].textContent).toContain('Invoice Date');
-      expect(warnings[0].textContent).toContain('0.67');
-      expect(warnings[1].textContent).toContain('Supplier Invoice Number');
-      expect(warnings[1].textContent).toContain('0.44');
+      const reasons = fixture.nativeElement.querySelectorAll('[data-testid="doubt-reason"]');
+      expect(reasons).toHaveLength(3);
+      expect(reasons[0].textContent).toContain('invoiceDate');
+      expect(reasons[1].textContent).toContain('100');
+      expect(reasons[1].textContent).toContain('21');
+      expect(reasons[1].textContent).toContain('130');
+      expect(reasons[2].textContent).toContain('positions[0].positionTotal');
+      expect(reasons[2].textContent).toContain('2, 10');
+      expect(reasons[2].textContent).toContain('25');
+    });
+
+    it('shows each step 2 action with its kind, values, evidence and explanation', async () => {
+      vi.useFakeTimers();
+      const { fixture } = setup({
+        mode: 'view',
+        preview: previewOf({
+          warnings: [
+            {
+              code: 'DOUBT_ACTION',
+              rowKind: null,
+              rowId: null,
+              detail: {
+                field: 'taxBreakdowns[0].base',
+                kind: 'correct',
+                from: '100',
+                to: '110',
+                evidence: ['Base imponible 110,00', 'Total 133,10'],
+                explanation: 'The base printed on the document is 110',
+                operator: 'SUBTRACT',
+                operands: ['133.10', '23.10'],
+                result: '110',
+              },
+            },
+          ] as never,
+        }),
+      });
+      await tick(fixture, 1000);
+
+      const actions = fixture.nativeElement.querySelectorAll('[data-testid="doubt-action"]');
+      expect(actions).toHaveLength(1);
+      const text = actions[0].textContent;
+      expect(text).toContain('taxBreakdowns[0].base');
+      expect(text).toContain('Correct');
+      expect(text).toContain('100');
+      expect(text).toContain('110');
+      expect(text).toContain('The base printed on the document is 110');
+      const evidence = actions[0].querySelectorAll('[data-testid="doubt-action-evidence"]');
+      expect(evidence).toHaveLength(2);
+      expect(evidence[0].textContent).toContain('Base imponible 110,00');
+      expect(evidence[1].textContent).toContain('Total 133,10');
     });
 
     it('shows no doubt warning when the preview carries none', async () => {
@@ -608,7 +664,8 @@ describe('PurchaseInvoiceHeaderFormComponent', () => {
       const { fixture } = setup({ mode: 'view' });
       await tick(fixture, 1000);
 
-      expect(el(fixture, 'doubtful-field')).toBeNull();
+      expect(el(fixture, 'doubt-reason')).toBeNull();
+      expect(el(fixture, 'doubt-action')).toBeNull();
     });
 
     it('shows no verdict from the trace while the preview says there is none', async () => {

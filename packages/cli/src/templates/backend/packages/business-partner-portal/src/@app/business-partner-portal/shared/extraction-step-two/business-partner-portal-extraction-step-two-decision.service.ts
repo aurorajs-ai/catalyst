@@ -1,14 +1,8 @@
-import { BusinessPartnerKeysEnum } from '@api/business-partner-portal/shared/types/index.js';
 // Leaf paths, like the other invoice services the identification pipeline reaches: a barrel import
 // would close the require cycle documented in shared/purchase-invoice-extraction/index.ts.
-import { BusinessPartnerPortalGetExtractionFieldsService } from '@app/business-partner-portal/extraction-field/application/get/business-partner-portal-get-extraction-fields.service.js';
 import { BusinessPartnerPortalFindPurchaseInvoiceHeaderByIdService } from '@app/business-partner-portal/purchase-invoice-header/application/find/business-partner-portal-find-purchase-invoice-header-by-id.service.js';
 import type { HandlerMeta } from '@aurorajs.dev/core-back';
-import {
-  IToolsKeyValueConfig,
-  TOOLS_KEY_VALUE_CONFIG,
-} from '@bridges/tools/key-value/ports/index.js';
-import { Inject, Injectable } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import { BusinessPartnerPortalExtractionProfileService } from '../services/business-partner-portal-extraction-profile.service.js';
 import { businessPartnerPortalDecideExtractionStepTwo } from './business-partner-portal-decide-extraction-step-two.function.js';
 import { BusinessPartnerPortalExtractionDoubtReaderService } from './business-partner-portal-extraction-doubt-reader.service.js';
@@ -19,34 +13,25 @@ export interface BusinessPartnerPortalExtractionStepTwoDecisionResult {
   decision: BusinessPartnerPortalExtractionStepTwoDecision;
   /** The stored `extractedData` the decision read; null for an invoice that has none. */
   snapshot: BusinessPartnerPortalExtractionStepTwoSnapshot | null;
-  /**
-   * The header fixed fields behind the doubt of a doubtful invoice (`supplier-document` classified
-   * `DOUBTFUL`), recomputed now from the stored confidences; empty for any other invoice.
-   */
-  doubtCausingCodes: string[];
 }
 
 /**
- * Gathers what the step 2 decision needs from persisted data (the effective profile, the whole
- * dictionary, the stored snapshot and the key-value threshold) and applies the pure decision. Used
- * twice with the same inputs: by the shared extraction routing routine, to decide whether the
- * invoice goes to `EXTENDING` (step 2 needed) or `EXTRACTED`, and by the step 2 context service,
- * to rebuild the fields the job must read on every attempt. An invoice whose linked document was
- * classified `DOUBTFUL` also asks for the fields that caused the doubt (BR-BPP-SUPPLIER-DOCUMENT-024),
- * whatever their confidence is against the step 2 threshold.
+ * Gathers what the step 2 decision needs from persisted data (the effective profile, the stored
+ * snapshot, whether the linked document is `DOUBTFUL` and the invoice's `isDoubtResolved`) and
+ * applies the pure decision. Used twice with the same inputs: by the shared extraction routing
+ * routine, to decide whether the invoice goes to `EXTENDING` (step 2 needed) or `EXTRACTED`, and
+ * by the step 2 context service, to rebuild what the job must read on every attempt.
  *
  * @rule BR-BPP-PARTNER-EXTRACTION-FIELD-001
- * @rule BR-BPP-PURCHASE-INVOICE-HEADER-061
- * @rule BR-BPP-SUPPLIER-DOCUMENT-024
+ * @rule BR-BPP-PURCHASE-INVOICE-HEADER-070
+ * @rule BR-BPP-PURCHASE-INVOICE-HEADER-075
  */
 @Injectable()
 export class BusinessPartnerPortalExtractionStepTwoDecisionService {
   constructor(
     private readonly findInvoiceService: BusinessPartnerPortalFindPurchaseInvoiceHeaderByIdService,
     private readonly profileService: BusinessPartnerPortalExtractionProfileService,
-    private readonly getExtractionFieldsService: BusinessPartnerPortalGetExtractionFieldsService,
     private readonly doubtReader: BusinessPartnerPortalExtractionDoubtReaderService,
-    @Inject(TOOLS_KEY_VALUE_CONFIG) private readonly keyValueConfig: IToolsKeyValueConfig,
   ) {}
 
   async main(
@@ -56,53 +41,22 @@ export class BusinessPartnerPortalExtractionStepTwoDecisionService {
     const invoice = await this.findInvoiceService.main(invoiceId, {}, handlerMeta);
     const snapshot = toSnapshot(invoice.extractedData, invoiceId);
     const profile = await this.profileService.main(invoiceId, handlerMeta);
-    const dictionary = await this.getExtractionFieldsService.main(
-      undefined,
-      undefined,
-      handlerMeta,
-    );
-    const confidenceThreshold = await this.keyValueConfig.getKeyValue(
-      BusinessPartnerKeysEnum.BUSINESS_PARTNER_PORTAL_EXTRACTION_STEP_TWO_CONFIDENCE_THRESHOLD,
-    );
-
-    const doubtCausingCodes = await this.findDoubtCausingCodes(invoiceId, snapshot, handlerMeta);
+    const { isDoubtful } = await this.doubtReader.main(invoiceId, handlerMeta);
 
     return {
       decision: businessPartnerPortalDecideExtractionStepTwo({
         profile,
-        dictionary,
         extractedData: snapshot,
-        confidenceThreshold,
-        doubtCausingCodes,
+        isDoubtful,
+        isDoubtResolved: invoice.isDoubtResolved,
       }),
       snapshot,
-      doubtCausingCodes,
     };
-  }
-
-  private async findDoubtCausingCodes(
-    invoiceId: string,
-    snapshot: BusinessPartnerPortalExtractionStepTwoSnapshot | null,
-    handlerMeta?: HandlerMeta,
-  ): Promise<string[]> {
-    const { isDoubtful, threshold, fields } = await this.doubtReader.main(
-      invoiceId,
-      snapshot,
-      handlerMeta,
-    );
-
-    if (isDoubtful && threshold === null) {
-      throw new Error(
-        `Key-value "${BusinessPartnerKeysEnum.BUSINESS_PARTNER_PORTAL_DOCUMENT_EXTRACTION_DOUBT_THRESHOLD}" must be a number to decide a doubtful invoice.`,
-      );
-    }
-
-    return fields.map(({ field }) => field);
   }
 }
 
 // `extractedData` is jsonb: narrowed here with a guard, never cast. A malformed one fails visibly
-// instead of being read as "no snapshot", which would silently disable the low-confidence trigger.
+// instead of being read as "no snapshot".
 function toSnapshot(
   value: unknown,
   invoiceId: string,
@@ -128,11 +82,8 @@ function isSnapshot(value: unknown): value is BusinessPartnerPortalExtractionSte
   return (
     isRecord(value) &&
     isRecord(value.header) &&
-    isRecord(value.header.confidence) &&
     Array.isArray(value.positions) &&
-    value.positions.every(
-      (entry) => isRecord(entry) && isRecord(entry.position) && isRecord(entry.confidence),
-    ) &&
+    value.positions.every((entry) => isRecord(entry) && isRecord(entry.position)) &&
     (value.extraFields === undefined || Array.isArray(value.extraFields))
   );
 }

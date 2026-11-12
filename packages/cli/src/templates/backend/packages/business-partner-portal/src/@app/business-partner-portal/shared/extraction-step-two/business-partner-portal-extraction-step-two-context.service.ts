@@ -54,7 +54,7 @@ const VALUE_TYPE_OF_DEFINITION: Record<
 
 /** Everything one attempt of the step 2 job works from, all of it read from persisted data. */
 export interface BusinessPartnerPortalExtractionStepTwoContext {
-  /** What the model receives. With no requested field the document is not even read. */
+  /** What the model receives. With no requested field and no doubt review the document is not even read. */
   request: BusinessPartnerPortalExtractionStepTwoRequest;
   /** The fields to read, with their choices set; the same list as `request.requestedFields`. */
   requestedFields: (BusinessPartnerPortalExtractionStepTwoDecisionField &
@@ -63,8 +63,8 @@ export interface BusinessPartnerPortalExtractionStepTwoContext {
   snapshot: BusinessPartnerPortalExtractionStepTwoSnapshot | null;
   /** The active custom field definitions, keyed `SCOPE:code`. */
   customFields: Record<string, BusinessPartnerPortalExtractionStepTwoCustomFieldDefinition>;
-  /** The header fixed fields behind the doubt of a doubtful invoice; empty for any other one. */
-  doubtCausingCodes: string[];
+  /** The document is doubtful and nobody resolved it: the invoice ends in review whatever step 2 reads. */
+  isDoubtUnresolved: boolean;
 }
 
 /**
@@ -74,6 +74,7 @@ export interface BusinessPartnerPortalExtractionStepTwoContext {
  * enqueued the job, so a reprocess after a restart sees the invoice as it is stored now.
  *
  * @rule BR-BPP-PARTNER-EXTRACTION-FIELD-001
+ * @rule BR-BPP-PURCHASE-INVOICE-HEADER-070
  */
 @Injectable()
 export class BusinessPartnerPortalExtractionStepTwoContextService {
@@ -90,24 +91,23 @@ export class BusinessPartnerPortalExtractionStepTwoContextService {
     invoiceId: string,
     handlerMeta?: HandlerMeta,
   ): Promise<BusinessPartnerPortalExtractionStepTwoContext> {
-    const { decision, snapshot, doubtCausingCodes } = await this.decisionService.main(
-      invoiceId,
-      handlerMeta,
-    );
+    const { decision, snapshot } = await this.decisionService.main(invoiceId, handlerMeta);
+    const { isDoubtUnresolved, doubtReview } = decision;
     const current = await this.currentValuesService.main(invoiceId, handlerMeta);
 
-    if (decision.requestedFields.length === 0) {
+    if (decision.requestedFields.length === 0 && !doubtReview) {
       return {
         request: {
           document: { content: Buffer.alloc(0), mediaType: '' },
           requestedFields: [],
           positions: [],
+          doubtReview: null,
         },
         requestedFields: [],
         current,
         snapshot,
         customFields: {},
-        doubtCausingCodes,
+        isDoubtUnresolved,
       };
     }
 
@@ -131,12 +131,13 @@ export class BusinessPartnerPortalExtractionStepTwoContextService {
             positionTotal: Number(position.fixed.positionTotal),
           }),
         ),
+        doubtReview,
       },
       requestedFields,
       current,
       snapshot,
       customFields: Object.fromEntries(customFields),
-      doubtCausingCodes,
+      isDoubtUnresolved,
     };
   }
 

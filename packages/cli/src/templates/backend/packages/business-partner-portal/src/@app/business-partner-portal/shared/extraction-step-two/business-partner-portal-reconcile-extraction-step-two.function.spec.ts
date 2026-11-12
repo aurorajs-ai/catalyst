@@ -37,19 +37,16 @@ const snapshot = (
   header: {
     invoiceDate: '2026-10-01',
     supplierInvoiceNumber: 'F-1',
-    confidence: { invoiceDate: 0.6, supplierInvoiceNumber: 0.9 },
   },
   positions: [
     {
       position: { positionNumber: 1, description: 'Flight', quantity: 1 },
-      confidence: { description: 0.5, quantity: 0.9 },
     },
     {
       position: { positionNumber: 2, description: 'Hotel', quantity: 2 },
-      confidence: { description: 0.9, quantity: 0.9 },
     },
   ],
-  extraFields: [{ name: 'agencyCode', value: 'MAD01', confidence: 0.42 }],
+  extraFields: [{ name: 'agencyCode', value: 'MAD01' }],
   ...overrides,
 });
 
@@ -74,6 +71,7 @@ const current = (
       custom: { locator: 'OLD' },
     },
   ],
+  taxBreakdowns: [],
   ...overrides,
 });
 
@@ -133,7 +131,6 @@ describe('businessPartnerPortalReconcileExtractionStepTwo', () => {
           positionId: null,
           positionNumber: null,
           stepOneValue: '2026-10-01',
-          stepOneConfidence: 0.6,
           stepTwoValue: '2026-10-02',
           discardedValues: [],
           outcome: 'REPLACED',
@@ -240,7 +237,7 @@ describe('businessPartnerPortalReconcileExtractionStepTwo', () => {
         requestedFields: [headerFixed('subtotal')],
         current: current({ header: { fixed: { subtotal: '100.00' }, custom: {} } }),
         snapshot: snapshot({
-          header: { subtotal: 100, confidence: { subtotal: 0.7 } },
+          header: { subtotal: 100 },
         }),
         answer: headerAnswer('subtotal', '100'),
       });
@@ -252,7 +249,7 @@ describe('businessPartnerPortalReconcileExtractionStepTwo', () => {
       const result = reconcile({
         requestedFields: [headerFixed('subtotal')],
         current: current({ header: { fixed: { subtotal: 100 }, custom: {} } }),
-        snapshot: snapshot({ header: { subtotal: 100, confidence: { subtotal: 0.7 } } }),
+        snapshot: snapshot({ header: { subtotal: 100 } }),
         answer: headerAnswer('subtotal', '120.5'),
       });
 
@@ -295,7 +292,6 @@ describe('businessPartnerPortalReconcileExtractionStepTwo', () => {
       expect(result.entries[0]).toMatchObject({
         outcome: 'REPLACED',
         stepOneValue: null,
-        stepOneConfidence: null,
         isDiscrepant: false,
       });
     });
@@ -322,7 +318,6 @@ describe('businessPartnerPortalReconcileExtractionStepTwo', () => {
       expect(result.entries[0]).toMatchObject({
         origin: Origin.CUSTOM,
         stepOneValue: 'MAD01',
-        stepOneConfidence: 0.42,
         outcome: 'REPLACED',
         isDiscrepant: true,
       });
@@ -406,8 +401,7 @@ describe('businessPartnerPortalReconcileExtractionStepTwo', () => {
     const withCurrent = (stored: unknown, extracted: string | null) => ({
       requestedFields: [cabin],
       snapshot: snapshot({
-        extraFields:
-          extracted === null ? [] : [{ name: 'cabinClass', value: extracted, confidence: 0.4 }],
+        extraFields: extracted === null ? [] : [{ name: 'cabinClass', value: extracted }],
       }),
       current: current({ header: { fixed: {}, custom: { cabinClass: stored } } }),
     });
@@ -427,7 +421,7 @@ describe('businessPartnerPortalReconcileExtractionStepTwo', () => {
       });
     });
 
-    it('fills an empty SELECT field and takes the code into the snapshot with a null confidence', () => {
+    it('fills an empty SELECT field and takes the code into the snapshot ', () => {
       const result = reconcile({
         ...withCurrent(null, null),
         answer: headerAnswer('cabinClass', 'ECONOMY'),
@@ -435,9 +429,7 @@ describe('businessPartnerPortalReconcileExtractionStepTwo', () => {
 
       expect(result.writes.header.custom).toEqual({ cabinClass: 'opt-eco' });
       expect(result.entries[0]).toMatchObject({ outcome: 'REPLACED', isDiscrepant: false });
-      expect(result.snapshot?.extraFields).toEqual([
-        { name: 'cabinClass', value: 'ECONOMY', confidence: null },
-      ]);
+      expect(result.snapshot?.extraFields).toEqual([{ name: 'cabinClass', value: 'ECONOMY' }]);
     });
 
     it('compares in code space: the stored option id equals the answered code, so it is EQUAL', () => {
@@ -521,8 +513,7 @@ describe('businessPartnerPortalReconcileExtractionStepTwo', () => {
     const withCurrent = (stored: unknown, extracted: string | null) => ({
       requestedFields: [services],
       snapshot: snapshot({
-        extraFields:
-          extracted === null ? [] : [{ name: 'services', value: extracted, confidence: 0.4 }],
+        extraFields: extracted === null ? [] : [{ name: 'services', value: extracted }],
       }),
       current: current({ header: { fixed: {}, custom: { services: stored } } }),
     });
@@ -583,9 +574,7 @@ describe('businessPartnerPortalReconcileExtractionStepTwo', () => {
 
       expect(result.writes.header.custom).toEqual({ services: ['opt-bag', 'opt-meal'] });
       expect(result.entries[0]).toMatchObject({ outcome: 'REPLACED', isDiscrepant: true });
-      expect(result.snapshot?.extraFields).toEqual([
-        { name: 'services', value: 'BAGGAGE,MEAL', confidence: null },
-      ]);
+      expect(result.snapshot?.extraFields).toEqual([{ name: 'services', value: 'BAGGAGE,MEAL' }]);
     });
 
     it('keeps a reviewer set', () => {
@@ -624,7 +613,7 @@ describe('businessPartnerPortalReconcileExtractionStepTwo', () => {
         const result = reconcile({
           requestedFields: [requested],
           snapshot: snapshot({
-            extraFields: [{ name: requested.code, value: String(extracted), confidence: 0.3 }],
+            extraFields: [{ name: requested.code, value: String(extracted) }],
           }),
           current: current({
             header: isFixed
@@ -680,7 +669,6 @@ describe('businessPartnerPortalReconcileExtractionStepTwo', () => {
       expect(result.entries[0]).toMatchObject({
         positionNumber: 1,
         stepOneValue: 'Flight',
-        stepOneConfidence: 0.5,
       });
     });
 
@@ -736,7 +724,6 @@ describe('businessPartnerPortalReconcileExtractionStepTwo', () => {
       ]);
       expect(result.entries[1]).toMatchObject({
         stepOneValue: null,
-        stepOneConfidence: null,
         isDiscrepant: false,
       });
     });
@@ -797,7 +784,7 @@ describe('businessPartnerPortalReconcileExtractionStepTwo', () => {
   });
 
   describe('snapshot', () => {
-    it('takes a replaced fixed value with a null confidence and leaves the others alone', () => {
+    it('takes a replaced fixed value  and leaves the others alone', () => {
       const original = snapshot();
       const result = reconcile({
         requestedFields: [headerFixed('invoiceDate'), lineFixed('description')],
@@ -813,11 +800,9 @@ describe('businessPartnerPortalReconcileExtractionStepTwo', () => {
       expect(result.snapshot?.header).toMatchObject({
         invoiceDate: '2026-10-02',
         supplierInvoiceNumber: 'F-1',
-        confidence: { invoiceDate: null, supplierInvoiceNumber: 0.9 },
       });
       expect(result.snapshot?.positions[0]).toMatchObject({
         position: { description: 'Flight MAD-BCN', quantity: 1 },
-        confidence: { description: null, quantity: 0.9 },
       });
       expect(result.snapshot?.positions[1]).toEqual(original.positions[1]);
     });
@@ -831,15 +816,13 @@ describe('businessPartnerPortalReconcileExtractionStepTwo', () => {
       expect(original).toEqual(before);
     });
 
-    it('updates the entry of a header custom field with a null confidence', () => {
+    it('updates the entry of a header custom field ', () => {
       const result = reconcile({
         requestedFields: [headerCustom('agencyCode')],
         answer: headerAnswer('agencyCode', 'BCN02'),
       });
 
-      expect(result.snapshot?.extraFields).toEqual([
-        { name: 'agencyCode', value: 'BCN02', confidence: null },
-      ]);
+      expect(result.snapshot?.extraFields).toEqual([{ name: 'agencyCode', value: 'BCN02' }]);
     });
 
     it('adds an entry for a header custom field step 1 did not read', () => {
@@ -850,9 +833,7 @@ describe('businessPartnerPortalReconcileExtractionStepTwo', () => {
         answer: headerAnswer('agencyCode', 'BCN02'),
       });
 
-      expect(result.snapshot?.extraFields).toEqual([
-        { name: 'agencyCode', value: 'BCN02', confidence: null },
-      ]);
+      expect(result.snapshot?.extraFields).toEqual([{ name: 'agencyCode', value: 'BCN02' }]);
     });
 
     it('creates extraFields on a snapshot written before it existed, only when it adds an entry', () => {
@@ -865,9 +846,7 @@ describe('businessPartnerPortalReconcileExtractionStepTwo', () => {
       });
       const untouched = reconcile({ snapshot: legacy, answer: answer() });
 
-      expect(added.snapshot?.extraFields).toEqual([
-        { name: 'agencyCode', value: 'BCN02', confidence: null },
-      ]);
+      expect(added.snapshot?.extraFields).toEqual([{ name: 'agencyCode', value: 'BCN02' }]);
       expect(untouched.snapshot).not.toHaveProperty('extraFields');
     });
 
@@ -912,6 +891,7 @@ describe('businessPartnerPortalReconcileExtractionStepTwo', () => {
     expect(result.writes).toEqual({
       header: { fixed: {}, custom: {} },
       positions: [],
+      taxBreakdowns: [],
     });
     expect(result.entries.map((entry) => entry.outcome)).toEqual([
       'NOT_FOUND',
@@ -938,7 +918,6 @@ describe('businessPartnerPortalReconcileExtractionStepTwo', () => {
         'positionId',
         'positionNumber',
         'scope',
-        'stepOneConfidence',
         'stepOneValue',
         'stepTwoValue',
       ].sort(),
@@ -950,7 +929,7 @@ describe('businessPartnerPortalReconcileExtractionStepTwo', () => {
     const withStored = (code: string, stored: string) => ({
       requestedFields: [headerFixed(code)],
       snapshot: snapshot({
-        header: { [code]: stored, confidence: { [code]: 0.5 } },
+        header: { [code]: stored },
       }),
       current: current({ header: { fixed: { [code]: stored }, custom: {} } }),
     });
@@ -1036,7 +1015,7 @@ describe('businessPartnerPortalReconcileExtractionStepTwo', () => {
       reconcile({
         requestedFields: [headerCustom('secret')],
         snapshot: snapshot({
-          extraFields: [{ name: 'secret', value: 'plain-1', confidence: 0.9 }],
+          extraFields: [{ name: 'secret', value: 'plain-1' }],
         }),
         current: current({ header: { fixed: {}, custom: { secret: 'plain-1' } } }),
         answer: headerAnswer('secret', 'plain-2'),
@@ -1077,9 +1056,250 @@ describe('businessPartnerPortalReconcileExtractionStepTwo', () => {
         { positionNumber: 7, code: 'locator', value: 'ABC' },
       ]);
     });
+  });
 
-    it('keeps the confidence of step 1, which is not a secret', () => {
-      expect(request().entries[0]!.stepOneConfidence).toBe(0.9);
+  describe('values of the doubt review', () => {
+    const reviewCurrent = () =>
+      current({
+        header: { fixed: { subtotal: 300, totalAmount: 290 }, custom: {} },
+        positions: [{ id: 'pos-1', positionNumber: 1, fixed: { positionTotal: 300 }, custom: {} }],
+      });
+    const reviewSnapshot = () =>
+      snapshot({
+        header: { subtotal: 300, totalAmount: 290 },
+        positions: [{ position: { positionNumber: 1, positionTotal: 300 } }],
+      });
+    const reviewFields = (overrides: Partial<BusinessPartnerPortalExtractionStepTwoAnswer> = {}) =>
+      answer({ header: [{ code: 'subtotal', value: '261' }], ...overrides });
+    const reconcileReview = (
+      review: BusinessPartnerPortalExtractionStepTwoAnswer | null,
+      overrides: Partial<
+        Parameters<typeof businessPartnerPortalReconcileExtractionStepTwo>[0]
+      > = {},
+    ) =>
+      reconcile({
+        requestedFields: [],
+        current: reviewCurrent(),
+        snapshot: reviewSnapshot(),
+        review: review ? { ...review, taxBreakdowns: [] } : null,
+        ...overrides,
+      });
+
+    it('REPLACES a header value through the same rules and puts it in the snapshot', () => {
+      const result = reconcileReview(reviewFields());
+
+      expect(result.writes.header.fixed).toEqual({ subtotal: 261 });
+      expect(result.snapshot?.header.subtotal).toBe(261);
+      expect(result.entries).toEqual([
+        expect.objectContaining({
+          scope: Scope.HEADER,
+          origin: Origin.FIXED,
+          code: 'subtotal',
+          stepOneValue: 300,
+          stepTwoValue: 261,
+          outcome: 'REPLACED',
+          isDiscrepant: true,
+        }),
+      ]);
+    });
+
+    it('KEEPS a human correction of a value the review wants to replace', () => {
+      const result = reconcileReview(reviewFields(), {
+        current: current({
+          header: { fixed: { subtotal: 280, totalAmount: 290 }, custom: {} },
+          positions: [],
+        }),
+      });
+
+      expect(result.entries[0]?.outcome).toBe('KEPT_HUMAN_CORRECTION');
+      expect(result.writes.header.fixed).toEqual({});
+    });
+
+    it('applies a line value to the stored position of that number', () => {
+      const result = reconcileReview(
+        answer({
+          lines: [{ positionNumber: 1, fields: [{ code: 'positionTotal', value: '261' }] }],
+        }),
+      );
+
+      expect(result.writes.positions).toEqual([
+        { positionId: 'pos-1', positionNumber: 1, fixed: { positionTotal: 261 }, custom: {} },
+      ]);
+      expect(result.snapshot?.positions[0]?.position.positionTotal).toBe(261);
+    });
+
+    it('never creates a position: the value for a missing one is only listed', () => {
+      const result = reconcileReview(
+        answer({ lines: [{ positionNumber: 9, fields: [{ code: 'positionTotal', value: '5' }] }] }),
+      );
+
+      expect(result.writes.positions).toEqual([]);
+      expect(result.droppedLines).toEqual([
+        { positionNumber: 9, code: 'positionTotal', value: '5' },
+      ]);
+    });
+
+    it('ignores a code that is not a fixed field of the invoice', () => {
+      const result = reconcileReview(answer({ header: [{ code: 'invented', value: '1' }] }));
+
+      expect(result.entries).toEqual([]);
+      expect(result.writes.header.fixed).toEqual({});
+    });
+
+    it('lets the profile answer win when both name the same field', () => {
+      const result = reconcileReview(reviewFields(), {
+        requestedFields: [headerFixed('subtotal')],
+        answer: answer({ header: [{ code: 'subtotal', value: '250' }] }),
+      });
+
+      expect(result.entries).toHaveLength(1);
+      expect(result.writes.header.fixed).toEqual({ subtotal: 250 });
+    });
+
+    it('changes nothing without a review', () => {
+      const result = reconcileReview(null);
+
+      expect(result.entries).toEqual([]);
+      expect(result.writes.header.fixed).toEqual({});
+    });
+  });
+  describe('tax breakdown rows of the doubt review', () => {
+    const breakdownCurrent = () =>
+      current({
+        taxBreakdowns: [
+          {
+            id: 'brk-1',
+            breakdownNumber: 1,
+            fixed: { percentage: '21.00', base: '200.00', amount: '35.67' },
+          },
+          {
+            id: 'brk-2',
+            breakdownNumber: 2,
+            fixed: { percentage: '0.00', base: '30.00', amount: '0.00' },
+          },
+        ],
+      });
+    const breakdownSnapshot = () =>
+      snapshot({
+        taxBreakdowns: [
+          { percentage: 21, base: 200, amount: 35.67 },
+          { percentage: 0, base: 30, amount: 0 },
+        ],
+      });
+    const reviewOf = (
+      taxBreakdowns: {
+        breakdownNumber: number;
+        fields: { code: string; value: string | null }[];
+      }[],
+    ) => ({ ...answer(), taxBreakdowns });
+    const reconcileBreakdowns = (
+      taxBreakdowns: {
+        breakdownNumber: number;
+        fields: { code: string; value: string | null }[];
+      }[],
+      overrides: Partial<
+        Parameters<typeof businessPartnerPortalReconcileExtractionStepTwo>[0]
+      > = {},
+    ) =>
+      reconcile({
+        requestedFields: [],
+        current: breakdownCurrent(),
+        snapshot: breakdownSnapshot(),
+        review: reviewOf(taxBreakdowns),
+        ...overrides,
+      });
+
+    it('REPLACES a field of an existing row when it still equals what step 1 read, in the writes and the snapshot', () => {
+      const result = reconcileBreakdowns([
+        { breakdownNumber: 1, fields: [{ code: 'base', value: '169.87' }] },
+      ]);
+
+      expect(result.writes.taxBreakdowns).toEqual([
+        { breakdownId: 'brk-1', breakdownNumber: 1, fixed: { base: 169.87 } },
+      ]);
+      expect(result.snapshot?.taxBreakdowns?.[0]).toEqual({
+        percentage: 21,
+        base: 169.87,
+        amount: 35.67,
+      });
+      expect(result.breakdownEntries).toEqual([
+        {
+          breakdownId: 'brk-1',
+          breakdownNumber: 1,
+          code: 'base',
+          stepOneValue: 200,
+          stepTwoValue: 169.87,
+          outcome: 'REPLACED',
+          isDiscrepant: true,
+        },
+      ]);
+    });
+
+    it('KEEPS a human correction: the stored value no longer equals what step 1 read', () => {
+      const result = reconcileBreakdowns(
+        [{ breakdownNumber: 1, fields: [{ code: 'base', value: '169.87' }] }],
+        {
+          current: current({
+            taxBreakdowns: [
+              {
+                id: 'brk-1',
+                breakdownNumber: 1,
+                fixed: { percentage: '21.00', base: '180.00', amount: '35.67' },
+              },
+            ],
+          }),
+        },
+      );
+
+      expect(result.breakdownEntries[0]?.outcome).toBe('KEPT_HUMAN_CORRECTION');
+      expect(result.writes.taxBreakdowns).toEqual([]);
+      expect(result.snapshot?.taxBreakdowns?.[0]?.base).toBe(200);
+    });
+
+    it('is EQUAL, writing nothing, when the row already holds the value', () => {
+      const result = reconcileBreakdowns([
+        { breakdownNumber: 1, fields: [{ code: 'amount', value: '35.67' }] },
+      ]);
+
+      expect(result.breakdownEntries[0]?.outcome).toBe('EQUAL');
+      expect(result.writes.taxBreakdowns).toEqual([]);
+    });
+
+    it('does not write an answer that is not a number: NOT_FOUND', () => {
+      const result = reconcileBreakdowns([
+        { breakdownNumber: 1, fields: [{ code: 'base', value: 'about 170' }] },
+      ]);
+
+      expect(result.breakdownEntries[0]?.outcome).toBe('NOT_FOUND');
+      expect(result.writes.taxBreakdowns).toEqual([]);
+    });
+
+    it('never creates a row: an answer for a row that does not exist is only listed', () => {
+      const result = reconcileBreakdowns([
+        { breakdownNumber: 9, fields: [{ code: 'base', value: '5' }] },
+      ]);
+
+      expect(result.writes.taxBreakdowns).toEqual([]);
+      expect(result.breakdownEntries).toEqual([]);
+      expect(result.droppedTaxBreakdowns).toEqual([
+        { breakdownNumber: 9, code: 'base', value: '5' },
+      ]);
+    });
+
+    it('ignores a code that is not percentage, base or amount', () => {
+      const result = reconcileBreakdowns([
+        { breakdownNumber: 1, fields: [{ code: 'label', value: 'x' }] },
+      ]);
+
+      expect(result.breakdownEntries).toEqual([]);
+      expect(result.droppedTaxBreakdowns).toEqual([]);
+    });
+
+    it('does not touch the stored rows or the snapshot without a review', () => {
+      const result = reconcile({ requestedFields: [], current: breakdownCurrent(), review: null });
+
+      expect(result.writes.taxBreakdowns).toEqual([]);
+      expect(result.breakdownEntries).toEqual([]);
     });
   });
 });

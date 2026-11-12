@@ -60,7 +60,7 @@ describe('business-partner-portal extraction-field fixed seed data', () => {
     const header = codesOf('HEADER');
     const line = codesOf('LINE');
 
-    for (const excluded of ['discountAmount', 'paidAmount', 'legalEntityId']) {
+    for (const excluded of ['paidAmount', 'legalEntityId']) {
       expect(header).not.toContain(excluded);
     }
     for (const excluded of ['positionNumber', 'discountPercent', 'discountAmount', 'subtotal']) {

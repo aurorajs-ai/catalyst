@@ -44,16 +44,21 @@ describe('BusinessPartnerPortalExtractionStepTwoWorker', () => {
       document: { content: Buffer.from('%PDF'), mediaType: 'application/pdf' },
       requestedFields: [],
       positions: [],
+      doubtReview: null,
     },
     requestedFields: [headerField('invoiceDate')],
     current: { header: { fixed: { invoiceDate: '2026-10-01' }, custom: {} }, positions: [] },
     snapshot: {
-      header: { invoiceDate: '2026-10-01', confidence: { invoiceDate: 0.6 } },
+      header: { invoiceDate: '2026-10-01', subtotal: 300 },
       positions: [],
       extraFields: [],
+      doubt: { reasons: [{ code: 'MODEL_NEEDS_REVIEW', reviewReason: 'x' }], review: null },
+      readings: [
+        { step: 'STEP_ONE', model: 'haiku', promptVersion: 'step-one@3', replacedFields: [] },
+      ],
     },
     customFields: {},
-    doubtCausingCodes: [],
+    isDoubtUnresolved: false,
     ...overrides,
   });
 
@@ -154,27 +159,51 @@ describe('BusinessPartnerPortalExtractionStepTwoWorker', () => {
   });
 
   describe('a doubtful invoice (the document was classified DOUBTFUL)', () => {
-    const doubtful = () =>
-      contextService.main.mockResolvedValue(context({ doubtCausingCodes: ['invoiceDate'] }));
-    const answerWith = (value: string | null) =>
+    const REVIEW = {
+      fields: { header: [{ code: 'subtotal', value: '261' }], lines: [], taxBreakdowns: [] },
+      actions: [
+        {
+          field: 'subtotal',
+          kind: 'correct',
+          from: '300',
+          to: '261',
+          evidence: ['Total 290.00'],
+          explanation: 'Commission deducted',
+          operation: { operands: [290, 29], operator: 'subtract', result: 261 },
+        },
+      ],
+      reconciled: true,
+      humanReviewReason: null,
+    };
+    const READING = { model: 'sonnet-dated', promptVersion: 'step-two@1' };
+    const doubtful = (overrides: Record<string, unknown> = {}, requestedFields = []) =>
+      contextService.main.mockResolvedValue(
+        context({
+          isDoubtUnresolved: true,
+          requestedFields,
+          current: {
+            header: { fixed: { invoiceDate: '2026-10-01', subtotal: 300 }, custom: {} },
+            positions: [],
+          },
+          request: {
+            document: { content: Buffer.from('%PDF'), mediaType: 'application/pdf' },
+            requestedFields: [],
+            positions: [],
+            doubtReview: { reasons: [], stepOneReading: {} },
+          },
+          ...overrides,
+        }),
+      );
+    const reviewed = (review: unknown = REVIEW) =>
       stepTwo.submit.mockResolvedValue({
         status: 'completed',
-        answer: { header: value === null ? [] : [{ code: 'invoiceDate', value }], lines: [] },
+        answer: { header: [], lines: [], review },
+        reading: READING,
       });
 
-    it('goes to EXTRACTED when the model confirms every causing field (EQUAL)', async () => {
+    it('always ends in IN_REVIEW with DOUBTFUL_DOCUMENT, in the same move as the writes, even when the review reconciled', async () => {
       doubtful();
-      answerWith('2026-10-01');
-
-      await worker.process(job() as never, 'token');
-
-      expect(sequence).toEqual(['write', 'move:EXTRACTED']);
-      expect(movedWith().issueChanges).toBeUndefined();
-    });
-
-    it('goes to IN_REVIEW holding DOUBTFUL_DOCUMENT when a causing field is discrepant, in the same move as the writes and the discrepancy list', async () => {
-      doubtful();
-      answerWith('2026-10-02');
+      reviewed();
 
       await worker.process(job() as never, 'token');
 
@@ -184,41 +213,217 @@ describe('BusinessPartnerPortalExtractionStepTwoWorker', () => {
         'IN_REVIEW',
         undefined,
         expect.any(Function),
-        expect.objectContaining({
-          issueChanges: { add: ['DOUBTFUL_DOCUMENT'] },
-          invoiceChanges: {
-            stepTwoDiscrepancies: [
-              { scope: Scope.HEADER, origin: Origin.FIXED, code: 'invoiceDate', positionId: null },
-            ],
-          },
-        }),
+        expect.objectContaining({ issueChanges: { add: ['DOUBTFUL_DOCUMENT'] } }),
       );
       expect(writer.main.mock.calls[0]![2]).toBe(txMeta);
     });
 
-    it('goes to IN_REVIEW holding DOUBTFUL_DOCUMENT when the model did not find a causing field (NOT_FOUND)', async () => {
+    it('applies the values of the review through the reconciliation', async () => {
       doubtful();
-      answerWith(null);
+      reviewed();
 
       await worker.process(job() as never, 'token');
 
-      expect(sequence).toEqual(['write', 'move:IN_REVIEW']);
-      expect(movedWith().issueChanges).toEqual({ add: ['DOUBTFUL_DOCUMENT'] });
+      const [, reconciliation] = writer.main.mock.calls[0]!;
+      expect(reconciliation.writes.header.fixed).toEqual({ subtotal: 261 });
+      expect(reconciliation.snapshot.header.subtotal).toBe(261);
     });
 
-    it('counts a person correction (KEPT_HUMAN_CORRECTION) without discrepancy as confirmed', async () => {
-      contextService.main.mockResolvedValue(
-        context({
-          doubtCausingCodes: ['invoiceDate'],
-          current: { header: { fixed: { invoiceDate: '2026-10-05' }, custom: {} }, positions: [] },
-        }),
-      );
-      // The model agrees with what the OCR read; a person changed the value afterwards.
-      answerWith('2026-10-01');
+    it('does not apply a value whose operation is false, and records OPERATION_INVALID', async () => {
+      doubtful();
+      reviewed({
+        ...REVIEW,
+        actions: [
+          {
+            ...REVIEW.actions[0],
+            operation: { operands: [290, 29], operator: 'subtract', result: 999 },
+          },
+        ],
+      });
 
       await worker.process(job() as never, 'token');
 
-      expect(stateMover.moveTo.mock.calls.at(-1)![1]).toBe('EXTRACTED');
+      const [, reconciliation] = writer.main.mock.calls[0]!;
+      expect(reconciliation.writes.header.fixed).toEqual({});
+      expect(reconciliation.snapshot.doubt.reasons).toContainEqual({
+        code: 'OPERATION_INVALID',
+        field: 'subtotal',
+        operands: [290, 29],
+        operator: 'subtract',
+        result: 999,
+      });
+    });
+
+    it('stores the review and a STEP_TWO reading with the fields it replaced in the snapshot', async () => {
+      doubtful();
+      reviewed();
+
+      await worker.process(job() as never, 'token');
+
+      const [, reconciliation, , record] = writer.main.mock.calls[0]!;
+      expect(reconciliation.snapshot.doubt.review).toEqual({
+        actions: REVIEW.actions,
+        reconciled: true,
+        humanReviewReason: null,
+      });
+      expect(reconciliation.snapshot.readings.at(-1)).toEqual({
+        step: 'STEP_TWO',
+        model: 'sonnet-dated',
+        promptVersion: 'step-two@1',
+        replacedFields: ['subtotal'],
+      });
+      expect(record).toEqual({
+        review: {
+          actions: REVIEW.actions,
+          reconciled: true,
+          humanReviewReason: null,
+          rejected: [],
+        },
+        isSnapshotChanged: true,
+      });
+    });
+
+    it('applies a tax breakdown value to the existing row and lists it in the reading', async () => {
+      doubtful({
+        current: {
+          header: { fixed: { invoiceDate: '2026-10-01', subtotal: 300 }, custom: {} },
+          positions: [],
+          taxBreakdowns: [
+            {
+              id: 'brk-1',
+              breakdownNumber: 1,
+              fixed: { percentage: '21.00', base: '200.00', amount: '35.67' },
+            },
+          ],
+        },
+        snapshot: {
+          header: { subtotal: 300 },
+          positions: [],
+          taxBreakdowns: [{ percentage: 21, base: 200, amount: 35.67 }],
+        },
+      });
+      reviewed({
+        ...REVIEW,
+        fields: {
+          header: [],
+          lines: [],
+          taxBreakdowns: [{ breakdownNumber: 1, fields: [{ code: 'base', value: '169.87' }] }],
+        },
+        actions: [
+          {
+            ...REVIEW.actions[0],
+            field: 'taxBreakdowns[1].base',
+            operation: { operands: [200, 30.13], operator: 'subtract', result: 169.87 },
+          },
+        ],
+      });
+
+      await worker.process(job() as never, 'token');
+
+      const [, reconciliation] = writer.main.mock.calls[0]!;
+      expect(reconciliation.writes.taxBreakdowns).toEqual([
+        { breakdownId: 'brk-1', breakdownNumber: 1, fixed: { base: 169.87 } },
+      ]);
+      expect(reconciliation.snapshot.readings.at(-1).replacedFields).toEqual([
+        'taxBreakdowns[1].base',
+      ]);
+    });
+
+    it('does not apply a tax breakdown value whose operation is false', async () => {
+      doubtful({
+        current: {
+          header: { fixed: { subtotal: 300 }, custom: {} },
+          positions: [],
+          taxBreakdowns: [{ id: 'brk-1', breakdownNumber: 1, fixed: { base: '200.00' } }],
+        },
+        snapshot: { header: {}, positions: [], taxBreakdowns: [{ base: 200 }] },
+      });
+      reviewed({
+        ...REVIEW,
+        fields: {
+          header: [],
+          lines: [],
+          taxBreakdowns: [{ breakdownNumber: 1, fields: [{ code: 'base', value: '1' }] }],
+        },
+        actions: [
+          {
+            ...REVIEW.actions[0],
+            field: 'taxBreakdowns[1].base',
+            operation: { operands: [200, 30], operator: 'subtract', result: 1 },
+          },
+        ],
+      });
+
+      await worker.process(job() as never, 'token');
+
+      expect(writer.main.mock.calls[0]![1].writes.taxBreakdowns).toEqual([]);
+    });
+
+    it('reads the profile fields and the review in the one call it makes', async () => {
+      doubtful({ requestedFields: [headerField('invoiceDate')] });
+      stepTwo.submit.mockResolvedValue({
+        status: 'completed',
+        answer: {
+          header: [{ code: 'invoiceDate', value: '2026-10-02' }],
+          lines: [],
+          review: REVIEW,
+        },
+        reading: READING,
+      });
+
+      await worker.process(job() as never, 'token');
+
+      expect(stepTwo.submit).toHaveBeenCalledTimes(1);
+      const [, reconciliation] = writer.main.mock.calls[0]!;
+      expect(reconciliation.writes.header.fixed).toEqual({
+        invoiceDate: '2026-10-02',
+        subtotal: 261,
+      });
+    });
+
+    it('does not call the model for a doubt already reviewed with no profile field, and still ends in review', async () => {
+      doubtful({
+        request: {
+          document: { content: Buffer.alloc(0), mediaType: '' },
+          requestedFields: [],
+          positions: [],
+          doubtReview: null,
+        },
+      });
+
+      await worker.process(job() as never, 'token');
+
+      expect(stepTwo.submit).not.toHaveBeenCalled();
+      expect(sequence).toEqual(['write', 'move:IN_REVIEW']);
+      expect(movedWith().issueChanges).toEqual({ add: ['DOUBTFUL_DOCUMENT'] });
+      expect(writer.main.mock.calls[0]![3]).toEqual({ review: null, isSnapshotChanged: false });
+    });
+
+    it('fails, writing nothing, when a review was asked and the answer has none: the retry asks again', async () => {
+      doubtful();
+      reviewed(null);
+
+      await expect(worker.process(job() as never, 'token')).rejects.toThrow('doubt review');
+
+      expect(writer.main).not.toHaveBeenCalled();
+      expect(stateMover.moveTo).not.toHaveBeenCalled();
+    });
+
+    it('records the reading of a collected batch the same way', async () => {
+      doubtful();
+      stepTwo.collect.mockResolvedValue({
+        status: 'completed',
+        answer: { header: [], lines: [], review: REVIEW },
+        reading: { model: 'batch-model', promptVersion: 'step-two@0' },
+      });
+
+      await worker.process(job({ invoiceId: 'inv-1', ref: 'msgbatch_1' }) as never, 'token');
+
+      const [, reconciliation] = writer.main.mock.calls[0]!;
+      expect(reconciliation.snapshot.readings.at(-1)).toMatchObject({
+        model: 'batch-model',
+        promptVersion: 'step-two@0',
+      });
     });
   });
 
@@ -229,6 +434,7 @@ describe('BusinessPartnerPortalExtractionStepTwoWorker', () => {
       expect(sequence).toEqual(['write', 'move:EXTRACTED']);
       expect(movedWith().issueChanges).toBeUndefined();
       expect(movedWith().invoiceChanges.stepTwoDiscrepancies).toHaveLength(1);
+      expect(writer.main.mock.calls[0]![3]).toEqual({ review: null, isSnapshotChanged: false });
     });
   });
 
@@ -309,13 +515,8 @@ describe('BusinessPartnerPortalExtractionStepTwoWorker', () => {
             ],
           },
           snapshot: {
-            header: { confidence: {} },
-            positions: [
-              {
-                position: { positionNumber: 1, description: 'Flight' },
-                confidence: { description: 0.5 },
-              },
-            ],
+            header: {},
+            positions: [{ position: { positionNumber: 1, description: 'Flight' } }],
             extraFields: [],
           },
         }),

@@ -4,7 +4,8 @@
 
 Portal de proveedores. Recibe las facturas de compra que los proveedores envian a cada sociedad
 (por buzon de correo, por alta manual en el back office o por subida del propio proveedor), las lee
-con extraccion automatica (OCR y, opcionalmente, un segundo paso con un modelo), las identifica contra
+con extraccion automatica en dos pasos con modelos de Anthropic (el paso 1 lee y clasifica el documento;
+el paso 2 revisa la duda de una factura dudosa y lee los campos del perfil), las identifica contra
 los maestros de proveedores y sociedades, las somete a controles y a una tabla de reglas de negocio, las
 deja a revision de una persona cuando hace falta y las envia al ERP de la instalacion y al archivo de la
 sociedad. Los proveedores y las sociedades se mantienen en el portal; el ERP origen (SAP S/4) alimenta el
@@ -167,9 +168,11 @@ Transiciones de la configuracion inicial (`...state-machine.registration.ts:145-
   los controles de `PROCESSING`: eso lo hace el job que encola la entrada en `EXTRACTED`. Reintentar un
   envio fallido es reprocesar la factura entera (BR-BPP-PURCHASE-INVOICE-HEADER-050).
 - **Aceptar revision** es una sola operacion (`accept-review`, mutacion GraphQL y endpoint REST, permiso propio
-  `businessPartnerPortal.purchaseInvoiceHeader.acceptReview`; BR-BPP-PURCHASE-INVOICE-HEADER-067). Mueve a mano a
+  `businessPartnerPortal.purchaseInvoiceHeader.acceptReview`; BR-BPP-PURCHASE-INVOICE-HEADER-075). Mueve a mano a
   `EXTRACTED` una factura en `IN_REVIEW` con `DOUBTFUL_DOCUMENT`, sin `EXTRACTION_FAILED` y con proveedor asignado;
   cualquier otra recibe 409. Como Reprocesar, no corre controles: los corre el `PROCESSING` que encola la entrada.
+  Escribe `isDoubtResolved = true` en el mismo movimiento: con la marca, ninguna vuelta posterior al flujo
+  pide la revision de la duda ni pone `DOUBTFUL_DOCUMENT`.
 - **Barrido de facturas atascadas**: cron horario del scheduler
   `business-partner-portal-purchase-invoice-timeout.scheduler.ts` (BR-BPP-PURCHASE-INVOICE-HEADER-055).
   Gotcha: una factura que ninguna regla de negocio mueve se queda en `PROCESSING` hasta que el barrido
@@ -185,7 +188,7 @@ Transiciones de la configuracion inicial (`...state-machine.registration.ts:145-
 ### Purchase Invoice Extraction
 
 De cada `supplier-document` que el job de extraccion clasifica como `INVOICE` o `DOUBTFUL` nace una
-factura (BR-BPP-SUPPLIER-DOCUMENT-018): una sola transaccion escribe el resultado del documento, la
+factura (BR-BPP-SUPPLIER-DOCUMENT-027): una sola transaccion escribe el resultado del documento, la
 cabecera, sus lineas con los impuestos leidos, el desglose de impuestos y el vinculo 1:1
 (`purchaseInvoiceHeaderId`, BR-BPP-SUPPLIER-DOCUMENT-003). Un documento `NOT_INVOICE` no genera factura.
 
@@ -193,6 +196,18 @@ cabecera, sus lineas con los impuestos leidos, el desglose de impuestos y el vin
   son nullable porque el OCR puede no leerlos: el proveedor se resuelve despues por `supplierTin`, y
   una fecha o moneda ausente se completa en revision. `fiscalPositionId`, `paymentMethodId` y los
   datos `supplier*` que el OCR no devuelve quedan a `NULL`; ningun impuesto se casa con el catalogo.
+- **Paso 1 y clasificacion**: un modelo de Anthropic lee el documento (PDF o imagen) y lo clasifica, sin
+  confianza ni umbrales (BR-BPP-SUPPLIER-DOCUMENT-027): `NOT_INVOICE` solo si responde `isInvoice = false`;
+  `DOUBTFUL` solo si salta la comprobacion de duda (el modelo pide revision, falta el numero, la fecha o el
+  total, o la diferencia entre base mas cuota y total supera 0,01); `INVOICE` en otro caso. El modelo es la
+  clave `businessPartnerPortal.extractionStepOne.model` (semilla `claude-haiku-5-5`), que el adaptador lee
+  en cada llamada: sin valor, con una negativa del modelo o con una respuesta cortada el job falla con
+  `CONFIG_INVALID` y sin reintentos (BR-BPP-SUPPLIER-DOCUMENT-026). `ANTHROPIC_API_KEY` es obligatoria en
+  el arranque. No se guarda ninguna confianza (BR-BPP-PURCHASE-INVOICE-HEADER-068): `extractedData` lleva
+  los motivos de duda y una entrada por lectura de un modelo con su modelo y la version de su prompt
+  (`step-one@3`, `step-two@2`; BR-BPP-PURCHASE-INVOICE-HEADER-069).
+- **Descuentos y comisiones globales**: el modelo los lee como una linea mas, con importe negativo, la
+  descripcion impresa y su impuesto (BR-BPP-SUPPLIER-DOCUMENT-029); la cabecera no tiene descuento.
 - `invoiceNumber` (numero interno, `readOnly`) lo genera un trigger `BEFORE INSERT` sobre una
   secuencia (BR-BPP-PURCHASE-INVOICE-HEADER-001).
 - La factura nace en `RECEIVED`. Tras confirmar la transaccion se guardan, por `key`, los valores extraidos
@@ -203,9 +218,9 @@ cabecera, sus lineas con los impuestos leidos, el desglose de impuestos y el vin
   `Promise.allSettled`); las extensiones de cliente lo escuchan con el decorador
   `BusinessPartnerPortalOnPurchaseInvoiceExtracted` (`suppressErrors: false`) para completar campos no
   estandar. El destino de la factura al terminar (`IN_REVIEW`, `EXTENDING` o `EXTRACTED`) lo fija
-  BR-BPP-PURCHASE-INVOICE-HEADER-044; un fallo del guardado de los valores o de un oyente deja la traza
+  BR-BPP-PURCHASE-INVOICE-HEADER-072 (una factura dudosa va siempre a `EXTENDING`, con o sin proveedor); un fallo del guardado de los valores o de un oyente deja la traza
   `EXTRACTION_HANDLER_ERROR` (no es un fallo del OCR, que se queda en el documento: `ERROR`, `OCR_FAILED`).
-- La direccion del proveedor leida por el OCR (`VendorAddress` de Azure) se escribe en
+- La direccion del proveedor que lee el modelo se escribe en
   `supplierAddressLine1/2`, `supplierCity`, `supplierPostalCode`, `supplierProvince` y
   `supplierCountryCode`, cada campo cortado a la longitud de su columna; `supplierCountryCode` se escribe
   solo con exactamente dos letras (en mayusculas). Al asignar un proveedor con una direccion `BILLING`
@@ -264,43 +279,70 @@ campo.
 
 ### Extraction Step 2
 
-Paso opcional que corre en `EXTENDING`, antes del procesamiento: un modelo lee los campos del perfil
-efectivo de la factura y los campos del diccionario con valor cuya confianza del paso 1 queda por debajo
-del umbral (BR-BPP-PURCHASE-INVOICE-HEADER-046). Es un puerto propio del portal
+Segunda lectura del documento por un modelo (Sonnet) que corre en `EXTENDING`, antes del procesamiento.
+Hace una sola llamada que cubre dos cosas: leer los campos del perfil efectivo de la factura y, si la
+factura es dudosa y nadie ha resuelto la duda, revisarla (BR-BPP-PURCHASE-INVOICE-HEADER-070). No hay
+disparador por confianza: no se guarda ninguna. Es un puerto propio del portal
 (`BusinessPartnerPortalExtractionStepTwoService`) con dos adaptadores: el de Anthropic (salida
 estructurada y modo lote opcional) y uno vacio que no responde nada y deja los valores del paso 1. El
-punto de composicion `@config/business-partner-portal` cablea el de Anthropic, que lee `ANTHROPIC_API_KEY`
-del `.env` cifrado con SOPS y hace fallar el arranque sin ella.
+punto de composicion `@config/business-partner-portal` cablea el de Anthropic tanto para el paso 2 como
+para el paso 1 (`BusinessPartnerPortalInvoiceOcrService`); los dos leen `ANTHROPIC_API_KEY` del `.env`
+cifrado con SOPS y el arranque falla sin ella. Anthropic es el unico proveedor de lectura: no existe
+adaptador, SDK, variable de entorno ni respaldo por texto de Azure.
 
 - **Cuando hace falta**: se decide al terminar la extraccion, en `RECEIVED`, y de nuevo cada vez que una
   factura `IN_REVIEW` o `ERROR` vuelve al flujo por la liberacion de un proveedor o por reprocesar, siempre
-  tras la identificacion (el perfil lee las filas del proveedor solo si la factura lo tiene). El umbral es
-  la clave `businessPartnerPortal.extractionStepTwo.confidenceThreshold` (nula = ese disparador apagado).
-  `PROCESSING` y la transicion manual generica a `EXTRACTED` nunca llaman al modelo. Las claves
-  `.model` y `.batchMode` se leen en cada intento.
+  tras la identificacion (el perfil lee las filas del proveedor solo si la factura lo tiene). Hace falta si
+  el perfil efectivo tiene algun campo o si la factura es dudosa sin resolver (su documento es `DOUBTFUL`
+  e `isDoubtResolved` es falso): una factura dudosa pasa siempre por `EXTENDING`, tenga o no proveedor.
+  `PROCESSING` y la transicion manual generica a `EXTRACTED` nunca llaman al modelo. Las claves `.model`
+  y `.batchMode` se leen en cada intento.
 - **El job** (cola `business-partner-portal-extraction-step-two`) se encola despues de confirmar el
   movimiento a `EXTENDING`, desde el servicio de entrada en estado, y lleva solo el id de la factura. En
-  cada intento arma el contexto desde lo guardado (documento, instantanea, cabecera, posiciones, valores
-  personalizados, perfil y opciones activas). En modo lote se aplaza con `DelayedError` sin registrar
+  cada intento arma el contexto desde lo guardado (documento, instantanea, cabecera, posiciones, filas del
+  desglose, valores personalizados, perfil y opciones activas) y llama al modelo solo si hay algo que
+  leer: campos de perfil o una revision pendiente. En modo lote se aplaza con `DelayedError` sin registrar
   fallo. Un fallo del modelo se reintenta con espera exponencial (`BPP_EXTRACTION_STEP_TWO_MAX_ATTEMPTS`,
   `BPP_EXTRACTION_STEP_TWO_BACKOFF_MS`, leidas en `@config/bullmq/business-partner-portal-queue.module.ts`);
-  el resultado de agotar los intentos o de un error irrecuperable (rechazo, respuesta cortada, modelo sin
-  configurar) esta en BR-BPP-PURCHASE-INVOICE-HEADER-046, con la traza `EXTRACTION_HANDLER_ERROR`.
-- **Conciliacion**: el valor del paso 2 solo sustituye al actual mientras siga igual al que extrajo el
-  pipeline (BR-BPP-PURCHASE-INVOICE-HEADER-046). Cada ejecucion deja una traza
-  `EXTRACTION_STEP_TWO_FIELDS_READ` con, por campo (y posicion), el valor y la confianza del paso 1, el del
-  paso 2, el resultado (`KEPT_HUMAN_CORRECTION`, `NOT_FOUND`...) e `isDiscrepant`. Un campo `SELECT` se
-  escribe como el id de la opcion activa cuyo codigo es la respuesta; un `MULTISELECT` conserva los
-  codigos validos, descarta el resto y lo registra.
+  agotar los intentos o un error irrecuperable (rechazo, respuesta cortada, modelo sin configurar) deja la
+  factura en `IN_REVIEW` con `EXTENDING_FAILED` y la traza `EXTRACTION_HANDLER_ERROR`.
+- **Revision de la duda** (BR-BPP-PURCHASE-INVOICE-HEADER-071): la peticion lleva los motivos de duda y la
+  lectura del paso 1; la respuesta trae los valores revisados, las acciones (`confirm`, `correct`,
+  `discard` o `reclassify`, cada una con evidencia literal del documento y una operacion aritmetica),
+  `reconciled` y `humanReviewReason`. El codigo solo comprueba la aritmetica de cada operacion (`add` o
+  `subtract`, con medio centimo de tolerancia): un valor con operacion falsa no se aplica y deja el motivo
+  `OPERATION_INVALID`. Las evidencias no se verifican en codigo: las ve la persona junto al documento. La
+  revision se pide una sola vez por factura, mientras `extractedData.doubt.review` es nulo, y solo la
+  repeticion tras `EXTENDING_FAILED` (que no llego a guardarla) la vuelve a pedir. Esfuerzo `high` con
+  revision de la duda y `low` solo con perfil.
+- **Conciliacion**: el valor del paso 2, del perfil o de la revision, solo sustituye al actual mientras
+  siga igual al que extrajo el pipeline (BR-BPP-PURCHASE-INVOICE-HEADER-070). Rige tambien para las filas
+  del desglose que existen, identificadas por `breakdownNumber` (desde 1, en el orden guardado) y solo en
+  `base`, `amount` y `percentage`; una respuesta para una fila o una linea que no existe se lista como
+  descartada (`droppedTaxBreakdowns`, `droppedLines`) y el paso 2 nunca crea ni borra filas. Cada
+  ejecucion deja una traza `EXTRACTION_STEP_TWO_FIELDS_READ` con, por campo (y posicion), el valor del
+  paso 1, el del paso 2, el resultado (`KEPT_HUMAN_CORRECTION`, `NOT_FOUND`...) e `isDiscrepant`, mas la
+  revision con sus acciones, las filas del desglose y las descartadas. Un campo `SELECT` se escribe como el
+  id de la opcion activa cuyo codigo es la respuesta; un `MULTISELECT` conserva los codigos validos,
+  descarta el resto y lo registra.
+- **Resultado**: una factura dudosa sin resolver termina SIEMPRE en `IN_REVIEW` con `DOUBTFUL_DOCUMENT`,
+  cualquiera que sea la conclusion del modelo (tambien con `reconciled = true`), y ninguna regla de la
+  tabla de negocio la resuelve; cualquier otra termina en `EXTRACTED`. Solo aceptar la revision
+  (BR-BPP-PURCHASE-INVOICE-HEADER-075) pone `isDoubtResolved = true`.
+- **Historial**: `extractedData.doubt` guarda los motivos de duda y, tras el paso 2, la revision y los
+  motivos que esta anade (`OPERATION_INVALID`, `NOT_RECONCILED`); `extractedData.readings` guarda una
+  entrada por lectura de un modelo con su modelo, la version de su prompt y los campos que sustituyo
+  (BR-BPP-PURCHASE-INVOICE-HEADER-069). En modo lote la version del prompt del paso 2 viaja en el
+  `custom_id` de la peticion.
 - **Discrepancias**: la columna `stepTwoDiscrepancies` (jsonb, `readOnly`, no nula, `[]` por defecto)
   guarda `{ scope, origin, code, positionId }` por campo y posicion (`positionId` nulo en un campo de
   cabecera) y sin valores; los campos `DISCREPANCY_*` de la tabla de negocio la leen
   (BR-BPP-PURCHASE-INVOICE-HEADER-048).
 - **Escritura**: columnas, valores personalizados, instantanea, discrepancias, traza y el movimiento a
-  `EXTRACTED` se confirman en una sola transaccion. Si el almacen de valores personalizados rechaza la
-  escritura no se reintenta: se registra `EXTRACTION_HANDLER_ERROR` con el paso
+  `EXTRACTED` o a `IN_REVIEW` se confirman en una sola transaccion. Si el almacen de valores personalizados
+  rechaza la escritura no se reintenta: se registra `EXTRACTION_HANDLER_ERROR` con el paso
   `EXTRACTION_STEP_TWO_CUSTOM_FIELD_VALUES`; un encolado fallido se registra con el paso
-  `EXTRACTION_STEP_TWO_ENQUEUE`. En ambos casos la factura queda como dice BR-BPP-PURCHASE-INVOICE-HEADER-046.
+  `EXTRACTION_STEP_TWO_ENQUEUE`. En ambos casos la factura queda en `IN_REVIEW` con `EXTENDING_FAILED`.
 
 ### Purchase Invoice Sending
 
@@ -436,7 +478,7 @@ espanol. Ademas de **Guardar**, en solo lectura ofrece estos botones, cada uno v
 | -------------------------------------------- | --------------------------------------------------------------------------- |
 | **Reprocesar** / **Reprocess**               | la operacion `reprocess` (BR-BPP-PURCHASE-INVOICE-HEADER-056)               |
 | **Aceptar duplicada** / **Accept duplicate** | la operacion `force-duplicate` (BR-BPP-PURCHASE-INVOICE-HEADER-042)         |
-| **Aceptar revision** / **Accept review**     | la operacion `accept-review`, solo en `IN_REVIEW` con `DOUBTFUL_DOCUMENT`, sin `EXTRACTION_FAILED` y con proveedor asignado (BR-BPP-PURCHASE-INVOICE-HEADER-067) |
+| **Aceptar revision** / **Accept review**     | la operacion `accept-review`, solo en `IN_REVIEW` con `DOUBTFUL_DOCUMENT`, sin `EXTRACTION_FAILED` y con proveedor asignado (BR-BPP-PURCHASE-INVOICE-HEADER-075) |
 | **Liberar retención** / **Release hold**     | la operacion `release-hold` (BR-BPP-PURCHASE-INVOICE-HEADER-054)            |
 
 La pantalla no decide el estado destino ni comprueba roles ni permisos: cada operacion la protege el
@@ -455,10 +497,12 @@ guardarlo.
 Operaciones propias de la cabecera (`additionalApis`; el frontend no calcula ningun importe):
 
 - `preview` (solo lectura): devuelve la derivacion completa de importes, avisos y veredictos de CIF
-  (BR-BPP-PURCHASE-INVOICE-HEADER-018, -003 y -020) y las filas del desglose leidas que ninguna fila
+  (BR-BPP-PURCHASE-INVOICE-HEADER-018, -003 y -074) y las filas del desglose leidas que ninguna fila
   derivada explica («cuota leida sin asignar»: orientacion, no suman en ningun total).
-  Tambien avisa, por cada campo clave leido bajo el umbral de duda, del campo y su confianza
-  (`DOUBTFUL_FIELD`, BR-BPP-PURCHASE-INVOICE-HEADER-064): es informativo, no bloquea nada.
+  Tambien avisa, sin fila asociada, de cada motivo de duda guardado en `extractedData.doubt` (`DOUBT_REASON`)
+  y de cada accion del paso 2 con su evidencia (`DOUBT_ACTION`, BR-BPP-PURCHASE-INVOICE-HEADER-073): es
+  informativo, no bloquea nada. La pantalla los muestra en un panel de motivos y de acciones propuestas, con
+  los fragmentos literales del documento en los que se apoya cada accion.
 - `save`: BR-BPP-PURCHASE-INVOICE-HEADER-057 (una sola transaccion; solo guarda) y, para la copia del
   maestro, BR-BPP-PURCHASE-INVOICE-HEADER-063.
 - `download-supplier-document` (permiso propio `...downloadSupplierDocument`): descarga del documento origen.
@@ -473,13 +517,24 @@ escritura (la extraccion escribe por servicios).
 
 Derivados en el servidor (preview y save comparten la misma funcion pura; ver
 BR-BPP-PURCHASE-INVOICE-HEADER-018 para las formulas de cuota, desglose, subtotal y total, y
-BR-BPP-PURCHASE-INVOICE-HEADER-011 y -020 para las tolerancias de aviso).
+BR-BPP-PURCHASE-INVOICE-HEADER-011 y -074 para las tolerancias de aviso):
+
+- `subtotal` = suma del importe neto (`positionTotal`) de las lineas que no llevan un impuesto
+  `PASS_THROUGH`. Es la base imponible tras cualquier descuento o comision: un descuento o una comision
+  global es una linea propia con importe negativo (BR-BPP-SUPPLIER-DOCUMENT-029), asi que rebaja esta suma.
+- `taxAmount` = suma de la aportacion de cada fila del desglose: un impuesto aporta `signo(base) x |cuota|`,
+  una retencion `-signo(base) x |cuota|` y un suplido (`PASS_THROUGH`) su base tal cual.
+- `totalAmount` = `subtotal` + `taxAmount`. La cabecera no tiene descuento (`discountAmount` no existe), asi
+  que no se resta nada mas.
+- En la extraccion estos tres importes se copian tal como el modelo los leyo del documento; el guardado de
+  la revision los vuelve a derivar y el descuadre del total leido solo avisa.
 
 ### Line Item Calculations
 
 - En el mapeo de la extraccion, `subtotal` de una linea = `quantity` x `unitPrice` redondeado (el importe
-  impreso cuando falta alguno de los dos); `discountPercent` y `discountAmount` arrancan en 0 y
-  `positionTotal` sale de la conciliacion con los totales leidos (BR-BPP-SUPPLIER-DOCUMENT-018)
+  impreso cuando falta alguno de los dos); `discountPercent` y `discountAmount` valen siempre 0 (un
+  descuento de linea queda en `positionTotal` y un descuento o comision global es una linea con importe
+  negativo) y `positionTotal` sale de la conciliacion con los totales leidos (BR-BPP-SUPPLIER-DOCUMENT-027)
   (`business-partner-portal-map-invoice-ocr-result-to-purchase-invoice.function.ts:258-270`). No existe
   `netSubtotal`.
 - The taxes of a line are child records (`purchase-invoice-position-tax`), several per line, each with the
@@ -530,10 +585,10 @@ Transiciones que el codigo escribe hoy:
 | Camino                                   | Quien                                                              | Regla / evidencia |
 | ---------------------------------------- | ------------------------------------------------------------------ | ----------------- |
 | alta, ingesta o subida a `UPLOADED`      | servicio de recepcion (`upload-files`, ingesta de buzon, portal)   | BR-BPP-SUPPLIER-DOCUMENT-009 |
-| `UPLOADED` a `PROCESSING`                | job de extraccion (`...extraction.worker.ts:143`)                  | BR-BPP-SUPPLIER-DOCUMENT-007 |
-| `PROCESSING` a `DISCARDED`               | job de extraccion, documento `NOT_INVOICE` (`classify`, `...extraction.worker.ts:274-285`) | BR-BPP-SUPPLIER-DOCUMENT-018 |
-| `PROCESSING` a `LINKED`                  | job de extraccion, documento `INVOICE` o `DOUBTFUL`: factura y vinculo en la misma transaccion | BR-BPP-SUPPLIER-DOCUMENT-018 |
-| `PROCESSING` a `ERROR`                   | job de extraccion al agotar intentos (`...extraction.worker.ts:252`) | BR-BPP-SUPPLIER-DOCUMENT-007 |
+| `UPLOADED` a `PROCESSING`                | job de extraccion (`...extraction.worker.ts:143`)                  | BR-BPP-SUPPLIER-DOCUMENT-028 |
+| `PROCESSING` a `DISCARDED`               | job de extraccion, documento `NOT_INVOICE` (`classify`, `...extraction.worker.ts:274-285`) | BR-BPP-SUPPLIER-DOCUMENT-027 |
+| `PROCESSING` a `LINKED`                  | job de extraccion, documento `INVOICE` o `DOUBTFUL`: factura y vinculo en la misma transaccion | BR-BPP-SUPPLIER-DOCUMENT-027 |
+| `PROCESSING` a `ERROR`                   | job de extraccion al agotar intentos (`...extraction.worker.ts:252`) | BR-BPP-SUPPLIER-DOCUMENT-028 |
 | `UPLOADED` a `VALIDATED`                 | operacion `validate` (back office)                                 | BR-BPP-SUPPLIER-DOCUMENT-001 |
 | a `REJECTED`                             | operacion `reject` (back office)                                   | sin regla (ver informe) |
 | `REJECTED` a `UPLOADED`                  | operacion `recover` (back office)                                  | BR-BPP-SUPPLIER-DOCUMENT-002 |
@@ -565,14 +620,15 @@ solo encola al crear, BR-BPP-SUPPLIER-DOCUMENT-009; `recover` actualiza el estad
      canonica del tipo validado
    - fileHash (SHA-256) para detectar duplicados en la ingesta de buzon
 
-2. EXTRACCION (OCR en el propio portal, cola `business-partner-portal-document-extraction`)
-   - lee el fichero, llama al puerto de OCR (adaptador de Azure), clasifica
-     (INVOICE / DOUBTFUL / NOT_INVOICE) y guarda ocrData, ocrConfidenceScore y classification
+2. EXTRACCION (paso 1: un modelo de Anthropic desde el propio portal, cola `business-partner-portal-document-extraction`)
+   - lee el fichero, llama al puerto de OCR (adaptador de Anthropic, con el modelo de la clave
+     `businessPartnerPortal.extractionStepOne.model`), clasifica (INVOICE / DOUBTFUL / NOT_INVOICE) sin
+     confianza ni umbrales y guarda ocrData y classification
    - ocrData es la extraccion ORIGINAL, de escritura unica (BR-BPP-SUPPLIER-DOCUMENT-005)
 
 3. CREACION PURCHASE INVOICE
    - en la misma transaccion: factura, lineas, impuestos, desglose, vinculo
-     purchaseInvoiceHeaderId y estado LINKED con linkedAt (BR-BPP-SUPPLIER-DOCUMENT-018)
+     purchaseInvoiceHeaderId y estado LINKED con linkedAt (BR-BPP-SUPPLIER-DOCUMENT-027)
 ```
 
 Las columnas `externalDocumentId`, `externalCompanyCode`, `externalProcessingStatus` y `sentForProcessingAt`
@@ -582,7 +638,7 @@ codigo.
 
 #### Reintentos
 
-Los reintentos de la extraccion (BR-BPP-SUPPLIER-DOCUMENT-007) se configuran con
+Los reintentos de la extraccion (BR-BPP-SUPPLIER-DOCUMENT-028) se configuran con
 `BPP_DOCUMENT_EXTRACTION_MAX_ATTEMPTS` y `BPP_DOCUMENT_EXTRACTION_BACKOFF_MS` (por defecto 5 y 2000, en
 `@config/bullmq/business-partner-portal-queue.module.ts:121-124`). `retryCount` y `lastRetryAt` los escribe
 el manejador de fallo del job (`...extraction.worker.ts:247-249`); no existe un limite de 3 intentos ni una

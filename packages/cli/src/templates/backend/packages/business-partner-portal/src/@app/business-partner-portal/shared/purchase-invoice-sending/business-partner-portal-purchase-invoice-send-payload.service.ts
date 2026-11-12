@@ -49,7 +49,7 @@ interface TaxRow {
  * An invoice without `supplierInvoiceNumber` or `invoiceDate` cannot form the key of the target
  * system, so the build fails with a non-retryable failure before anything else is read.
  *
- * @rule BR-BPP-PURCHASE-INVOICE-HEADER-020
+ * @rule BR-BPP-PURCHASE-INVOICE-HEADER-074
  */
 @Injectable()
 export class BusinessPartnerPortalPurchaseInvoiceSendPayloadService {

@@ -138,7 +138,7 @@ export const businessPartnerPortalPurchaseInvoiceHeaderFields: TypedDocumentNode
     subtotal
     taxAmount
     hasManualTaxAmounts
-    discountAmount
+    isDoubtResolved
     totalAmount
     paidAmount
     currencyCode
@@ -179,7 +179,6 @@ export const businessPartnerPortalPurchaseInvoiceHeaderFields: TypedDocumentNode
       externalDocumentId
       externalCompanyCode
       externalProcessingStatus
-      ocrConfidenceScore
       ocrData
       sentForProcessingAt
       processedAt

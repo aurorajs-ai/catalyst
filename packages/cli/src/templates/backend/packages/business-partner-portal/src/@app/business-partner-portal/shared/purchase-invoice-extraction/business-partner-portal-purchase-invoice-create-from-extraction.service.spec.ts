@@ -5,6 +5,7 @@ import {
   ToolsCustomFieldDefinitionTypeEnum,
 } from '@api/graphql.js';
 import { BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_HEADER_ENTITY_TYPE } from '@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-state-machine.registration.js';
+import type { BusinessPartnerPortalDoubtReason } from '../extraction-step-two/business-partner-portal-extraction-doubt.types.js';
 import type { BusinessPartnerPortalInvoiceOcrResult } from '../invoice-ocr/business-partner-portal-invoice-ocr.types.js';
 import { BusinessPartnerPortalPurchaseInvoiceCreateFromExtractionService } from './business-partner-portal-purchase-invoice-create-from-extraction.service.js';
 
@@ -12,35 +13,8 @@ const DOCUMENT_ID = 'f47ac10b-58cc-4372-a567-0e02b2c3d479';
 const LINKED_AT = new Date('2026-09-01T10:05:00Z');
 const RECEIVED_STATE_ID = '11111111-1111-4111-8111-111111111111';
 
-const NO_HEADER_CONFIDENCE = {
-  supplierTaxId: null,
-  supplierName: null,
-  supplierAddress: null,
-  customerTaxId: null,
-  invoiceNumber: null,
-  invoiceDate: null,
-  dueDate: null,
-  paymentTerms: null,
-  currencyCode: null,
-  subtotal: null,
-  totalTax: null,
-  total: null,
-};
-const NO_LINE_CONFIDENCE = {
-  description: null,
-  quantity: null,
-  unitPrice: null,
-  amount: null,
-  taxRate: null,
-};
-const NO_TAX_CONFIDENCE = {
-  rate: null,
-  taxableAmount: null,
-  taxAmount: null,
-};
-
 const ocrResult = (): BusinessPartnerPortalInvoiceOcrResult => ({
-  classification: { isInvoice: true, confidence: 0.9 },
+  classification: { isInvoice: true, needsReview: false, reviewReason: null },
   header: {
     supplierTaxId: 'B12345678',
     supplierName: 'ACME SL',
@@ -54,7 +28,6 @@ const ocrResult = (): BusinessPartnerPortalInvoiceOcrResult => ({
     subtotal: 100,
     totalTax: 21,
     total: 121,
-    confidence: NO_HEADER_CONFIDENCE,
   },
   lines: [
     {
@@ -63,7 +36,6 @@ const ocrResult = (): BusinessPartnerPortalInvoiceOcrResult => ({
       unitPrice: 10,
       amount: 20,
       taxRate: 21,
-      confidence: NO_LINE_CONFIDENCE,
     },
     {
       description: 'Service',
@@ -71,12 +43,11 @@ const ocrResult = (): BusinessPartnerPortalInvoiceOcrResult => ({
       unitPrice: 80,
       amount: 80,
       taxRate: null,
-      confidence: NO_LINE_CONFIDENCE,
     },
   ],
-  taxes: [{ rate: 21, taxableAmount: 100, taxAmount: 21, confidence: NO_TAX_CONFIDENCE }],
+  taxes: [{ rate: 21, taxableAmount: 100, taxAmount: 21 }],
   extraFields: [],
-  tables: [],
+  reading: { model: 'claude-haiku-5-5-20260101', promptVersion: 'step-one@3' },
   rawResponse: {},
 });
 
@@ -91,7 +62,6 @@ const taxInclusiveOcrResult = (total = 220): BusinessPartnerPortalInvoiceOcrResu
       unitPrice: 110,
       amount: 110,
       taxRate: 10,
-      confidence: NO_LINE_CONFIDENCE,
     },
     {
       description: 'Breakfast',
@@ -99,10 +69,9 @@ const taxInclusiveOcrResult = (total = 220): BusinessPartnerPortalInvoiceOcrResu
       unitPrice: null,
       amount: 110,
       taxRate: 10,
-      confidence: NO_LINE_CONFIDENCE,
     },
   ],
-  taxes: [{ rate: 10, taxableAmount: 200, taxAmount: 20, confidence: NO_TAX_CONFIDENCE }],
+  taxes: [{ rate: 10, taxableAmount: 200, taxAmount: 20 }],
 });
 
 const catalogTax = (id: string, percentage: number) => ({
@@ -116,7 +85,6 @@ const catalogTax = (id: string, percentage: number) => ({
 
 const documentOutcome = {
   ocrData: { analyzeResult: {} },
-  ocrConfidenceScore: 90,
   classification: BusinessPartnerPortalSupplierDocumentClassificationEnum.INVOICE,
   status: 'PROCESSED',
   processedAt: new Date('2026-09-01T10:00:00Z'),
@@ -171,12 +139,17 @@ describe('BusinessPartnerPortalPurchaseInvoiceCreateFromExtractionService', () =
 
   let service: BusinessPartnerPortalPurchaseInvoiceCreateFromExtractionService;
 
-  const run = (result = ocrResult(), legalEntityId: string | null = 'le-1') =>
+  const run = (
+    result = ocrResult(),
+    legalEntityId: string | null = 'le-1',
+    doubtReasons: BusinessPartnerPortalDoubtReason[] = [],
+  ) =>
     service.main({
       documentId: DOCUMENT_ID,
       legalEntityId,
       documentOutcome: documentOutcome as never,
       result,
+      doubtReasons,
     });
 
   afterEach(() => {
@@ -235,10 +208,33 @@ describe('BusinessPartnerPortalPurchaseInvoiceCreateFromExtractionService', () =
     );
   });
 
+  describe('the doubt and the reading kept in the snapshot (BR-BPP-PURCHASE-INVOICE-HEADER-069)', () => {
+    it('stores the doubt reasons the extraction found, with no review yet', async () => {
+      const reasons: BusinessPartnerPortalDoubtReason[] = [
+        { code: 'TOTALS_MISMATCH', taxBase: 100, taxAmount: 21, total: 130 },
+      ];
+
+      await run(ocrResult(), 'le-1', reasons);
+
+      const header = calls.find((call) => call.name === 'header')!.payload as {
+        extractedData: { doubt: unknown; readings: unknown[] };
+      };
+      expect(header.extractedData.doubt).toEqual({ reasons, review: null });
+      expect(header.extractedData.readings).toEqual([
+        {
+          step: 'STEP_ONE',
+          model: 'claude-haiku-5-5-20260101',
+          promptVersion: 'step-one@3',
+          replacedFields: [],
+        },
+      ]);
+    });
+  });
+
   describe('the extra fields kept in the snapshot', () => {
     const extraFields = [
-      { name: 'agencyCode', value: 'MAD01', confidence: 0.4 },
-      { name: 'taxSecret', value: 'S-123', confidence: 0.9 },
+      { name: 'agencyCode', value: 'MAD01' },
+      { name: 'taxSecret', value: 'S-123' },
     ];
 
     it('leave out the ones of an ENCRYPTED header definition, so no plaintext of them is stored', async () => {
@@ -468,7 +464,6 @@ describe('BusinessPartnerPortalPurchaseInvoiceCreateFromExtractionService', () =
           unitPrice: null,
           amount: 200,
           taxRate: null,
-          confidence: NO_LINE_CONFIDENCE,
         },
         {
           description: 'Breakfast',
@@ -476,10 +471,9 @@ describe('BusinessPartnerPortalPurchaseInvoiceCreateFromExtractionService', () =
           unitPrice: null,
           amount: 61,
           taxRate: null,
-          confidence: NO_LINE_CONFIDENCE,
         },
       ],
-      taxes: [{ rate: null, taxableAmount: null, taxAmount: 23.73, confidence: NO_TAX_CONFIDENCE }],
+      taxes: [{ rate: null, taxableAmount: null, taxAmount: 23.73 }],
       ...overrides,
     });
     const breakdown = () => calls.find((call) => call.name === 'taxBreakdown')!.payload;
@@ -518,12 +512,7 @@ describe('BusinessPartnerPortalPurchaseInvoiceCreateFromExtractionService', () =
         extractedData: { taxBreakdowns: unknown[] };
       };
       expect(header.extractedData.taxBreakdowns).toEqual([
-        {
-          percentage: 10,
-          base: 237.27,
-          amount: 23.73,
-          confidence: { percentage: null, base: null, amount: null },
-        },
+        { percentage: 10, base: 237.27, amount: 23.73 },
       ]);
       const document = calls.find((call) => call.name === 'document')!.payload;
       expect(document.ocrData).toEqual(documentOutcome.ocrData);
@@ -583,7 +572,7 @@ describe('BusinessPartnerPortalPurchaseInvoiceCreateFromExtractionService', () =
         corvelaOcrResult({
           header: { ...corvelaOcrResult().header, subtotal: 100, totalTax: 7, total: 107 },
           lines: [],
-          taxes: [{ rate: null, taxableAmount: null, taxAmount: 7, confidence: NO_TAX_CONFIDENCE }],
+          taxes: [{ rate: null, taxableAmount: null, taxAmount: 7 }],
         }),
       );
 

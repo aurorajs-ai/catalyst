@@ -14,14 +14,23 @@ import {
 import { Inject, Injectable } from '@nestjs/common';
 
 import {
+  BUSINESS_PARTNER_PORTAL_ANTHROPIC_STEP_TWO_PROMPT_VERSION,
   businessPartnerPortalAnthropicBuildStepTwoRequest,
   businessPartnerPortalAnthropicMapStepTwoAnswer,
   businessPartnerPortalResolveAnthropicApiKey,
 } from '../shared/index.js';
 
-// A batch holds one request, so any fixed id identifies it.
-const BATCH_REQUEST_CUSTOM_ID = 'step-two';
+// A batch holds one request. Its id carries the prompt version, so the reading of a collected batch
+// records the prompt that asked it even when the code changed while the batch was processing.
+const BATCH_REQUEST_CUSTOM_ID = BUSINESS_PARTNER_PORTAL_ANTHROPIC_STEP_TWO_PROMPT_VERSION;
 
+/**
+ * Step 2 of the extraction: one call reads the profile fields and, for a doubtful invoice, reviews
+ * the doubt. Each result carries the model that answered and the prompt version that asked.
+ *
+ * @rule BR-BPP-PURCHASE-INVOICE-HEADER-069
+ * @rule BR-BPP-PURCHASE-INVOICE-HEADER-070
+ */
 @Injectable()
 export class BusinessPartnerPortalAnthropicExtractionStepTwoService extends BusinessPartnerPortalExtractionStepTwoService {
   private readonly client: Anthropic;
@@ -59,7 +68,10 @@ export class BusinessPartnerPortalAnthropicExtractionStepTwoService extends Busi
       return { status: BUSINESS_PARTNER_PORTAL_EXTRACTION_STEP_TWO_STATUS.PENDING, ref: batch.id };
     }
 
-    return this.toResult(await this.client.messages.create(params));
+    // Streamed: a doubt review asks for a token budget the SDK refuses in a non-streaming request.
+    const message = await this.client.messages.stream(params).finalMessage();
+
+    return this.toResult(message, BUSINESS_PARTNER_PORTAL_ANTHROPIC_STEP_TWO_PROMPT_VERSION);
   }
 
   async collect(ref: string): Promise<BusinessPartnerPortalExtractionStepTwoResult> {
@@ -77,13 +89,16 @@ export class BusinessPartnerPortalAnthropicExtractionStepTwoService extends Busi
         );
       }
 
-      return this.toResult(entry.result.message);
+      return this.toResult(entry.result.message, entry.custom_id);
     }
 
     throw new Error(`Anthropic batch ${ref} ended without a result for the invoice.`);
   }
 
-  private toResult(message: Anthropic.Message): BusinessPartnerPortalExtractionStepTwoResult {
+  private toResult(
+    message: Anthropic.Message,
+    promptVersion: string,
+  ): BusinessPartnerPortalExtractionStepTwoResult {
     // A refusal and a cut-off answer come back the same on every retry: retrying only burns attempts.
     if (message.stop_reason === 'refusal' || message.stop_reason === 'max_tokens') {
       throw new BusinessPartnerPortalExtractionStepTwoUnrecoverableError(
@@ -99,6 +114,7 @@ export class BusinessPartnerPortalAnthropicExtractionStepTwoService extends Busi
     return {
       status: BUSINESS_PARTNER_PORTAL_EXTRACTION_STEP_TWO_STATUS.COMPLETED,
       answer: businessPartnerPortalAnthropicMapStepTwoAnswer(textBlock.text),
+      reading: { model: message.model, promptVersion },
     };
   }
 
