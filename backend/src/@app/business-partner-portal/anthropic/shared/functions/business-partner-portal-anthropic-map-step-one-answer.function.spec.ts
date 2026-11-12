@@ -142,6 +142,50 @@ describe('businessPartnerPortalAnthropicMapStepOneAnswer', () => {
     expect(result.taxes[0]!.kind).toBe(kind);
   });
 
+  describe('values that would fail the header insert (HR-ACL-001: narrowed at the boundary)', () => {
+    const header = (overrides: Record<string, unknown>) =>
+      map(answer({ header: { ...answer().header, ...overrides } })).header;
+
+    it.each(['N/A', '2024-02-30', '31/01/2026', '2026-1-5', '2026-13-01', ''])(
+      'turns the date %j into null',
+      (date) => {
+        const mapped = header({ invoiceDate: date, dueDate: date });
+
+        expect(mapped.invoiceDate).toBeNull();
+        expect(mapped.dueDate).toBeNull();
+      },
+    );
+
+    it('keeps a real calendar date, leap days included', () => {
+      expect(header({ invoiceDate: '2024-02-29', dueDate: '2026-12-31' })).toMatchObject({
+        invoiceDate: '2024-02-29',
+        dueDate: '2026-12-31',
+      });
+    });
+
+    it.each(['EURO', 'E', '€', '', 'E1R'])('turns the currency %j into null', (code) => {
+      expect(header({ currencyCode: code }).currencyCode).toBeNull();
+    });
+
+    it('keeps a three-letter currency, upper-cased', () => {
+      expect(header({ currencyCode: 'usd' }).currencyCode).toBe('USD');
+    });
+
+    it('cuts the texts to the length of their columns', () => {
+      const mapped = header({
+        supplierName: 'n'.repeat(300),
+        supplierTaxId: 't'.repeat(100),
+        customerTaxId: 'c'.repeat(100),
+        invoiceNumber: 'i'.repeat(100),
+      });
+
+      expect(mapped.supplierName).toHaveLength(255);
+      expect(mapped.supplierTaxId).toHaveLength(64);
+      expect(mapped.customerTaxId).toHaveLength(64);
+      expect(mapped.invoiceNumber).toHaveLength(64);
+    });
+  });
+
   it('rejects text that is not JSON', () => {
     expect(() => businessPartnerPortalAnthropicMapStepOneAnswer('not json')).toThrow(
       'The Anthropic answer is not valid JSON.',

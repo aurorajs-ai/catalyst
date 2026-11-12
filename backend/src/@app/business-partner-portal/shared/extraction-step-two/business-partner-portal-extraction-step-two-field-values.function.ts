@@ -42,7 +42,7 @@ export const BUSINESS_PARTNER_PORTAL_EXTRACTION_STEP_TWO_FIXED_VALUE_TYPES: Reco
   },
 };
 
-const toCurrencyCode = (text: string): string | null =>
+export const businessPartnerPortalToCurrencyCode = (text: string): string | null =>
   /^[A-Za-z]{3}$/.test(text) ? text.toUpperCase() : null;
 
 /**
@@ -67,7 +67,7 @@ export const BUSINESS_PARTNER_PORTAL_EXTRACTION_STEP_TWO_FIXED_TEXT_CONSTRAINTS:
     legalEntityTin: { maxLength: 64 },
     supplierInvoiceNumber: { maxLength: 64 },
     originalSupplierInvoiceNumber: { maxLength: 64 },
-    currencyCode: { maxLength: 3, normalize: toCurrencyCode },
+    currencyCode: { maxLength: 3, normalize: businessPartnerPortalToCurrencyCode },
   },
   LINE: {
     description: { maxLength: 510 },
@@ -149,7 +149,7 @@ export function businessPartnerPortalConvertExtractionAnswer(
     return { isConverted: true, value: Number(trimmed) };
   }
 
-  if (type === VALUE_TYPE.DATE && isCalendarDay(trimmed)) {
+  if (type === VALUE_TYPE.DATE && businessPartnerPortalIsCalendarDay(trimmed)) {
     return { isConverted: true, value: trimmed };
   }
 
@@ -237,7 +237,7 @@ export function businessPartnerPortalResolveOptionAnswer(
     : { isResolved: false, discarded };
 }
 
-function isCalendarDay(text: string): boolean {
+export function businessPartnerPortalIsCalendarDay(text: string): boolean {
   const parts = /^(\d{4})-(\d{2})-(\d{2})$/.exec(text);
   if (!parts) {
     return false;
