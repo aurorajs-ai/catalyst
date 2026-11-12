@@ -28,7 +28,7 @@ drops the tags of the rules this change derogates (design D12).
 - [x] 1.4 `pnpm db:generate --name delete-extraction-threshold-key-values --custom` and fill
   `migration.sql` with `DELETE FROM tools_key_value WHERE key IN ('businessPartnerPortal.documentExtraction.discardThreshold', 'businessPartnerPortal.documentExtraction.doubtThreshold', 'businessPartnerPortal.extractionStepTwo.confidenceThreshold');`.
   Verify: `pnpm db:check` exits 0.
-- [ ] 1.5 Apply both migrations to the `_sdd` database copy (never the shared database). Verify: the two
+- [x] 1.5 Apply both migrations to the `_sdd` database copy (never the shared database). Verify: the two
   columns are gone, `doubt_accepted_at` exists and the three key-value rows are absent.
 
 ## 2. Backend step 1: Claude reads the document
@@ -154,7 +154,7 @@ drops the tags of the rules this change derogates (design D12).
 
 ## 7. End-to-end acceptance
 
-- [ ] 7.1 Write `backend/test/acceptance/business-partner-portal/purchase-invoice-doubtful-extraction.e2e-spec.ts`
+- [x] 7.1 Write `backend/test/acceptance/business-partner-portal/purchase-invoice-doubtful-extraction.e2e-spec.ts`
   with the OCR and step 2 ports overridden by stubs: a doubtful extraction (totals off) → step 2
   reconciliation → `IN_REVIEW` + `DOUBTFUL_DOCUMENT` with the applied values and the reconciliation trace
   → accept review → `EXTRACTED`/`PROCESSING` with `doubtAcceptedAt` set; and a reprocess of a reconciled,
