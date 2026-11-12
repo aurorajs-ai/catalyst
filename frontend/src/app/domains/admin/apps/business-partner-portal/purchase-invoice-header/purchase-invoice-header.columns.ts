@@ -430,18 +430,6 @@ export const getPurchaseInvoiceHeaderStandaloneColumns = (properties?: {
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },
     {
-      accessorKey: 'discountAmount',
-      id: 'discountAmount',
-      size: 180,
-      label: () =>
-        translator?.translate('business-partner-portal.purchase-invoice-header.DiscountAmount') ??
-        'DiscountAmount',
-      sortable: true,
-      filterable: true,
-      exportable: true,
-      cell: (info) => `${info.getValue<string>() ?? ''}`,
-    },
-    {
       accessorKey: 'totalAmount',
       id: 'totalAmount',
       size: 130,
