@@ -2,7 +2,13 @@ import { Component, computed, input, output } from '@angular/core';
 import { StatusBadge } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
-import { lucideDoorOpen, lucidePackage, lucidePlus, lucideScale } from '@ng-icons/lucide';
+import {
+  lucideActivity,
+  lucideDoorOpen,
+  lucidePackage,
+  lucidePlus,
+  lucideScale,
+} from '@ng-icons/lucide';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmSheetImports } from '@spartan-ng/helm/sheet';
 import { GramsToKgPipe, PRODUCTION_ORDER_STATUS_COLORS } from '../../shared';
@@ -13,7 +19,7 @@ import type { DashboardPosition, DashboardRoom } from '../data-access/production
   selector: 'production-planning-batch-detail-sheet',
   providers: [
     provideTranslocoScope('production-planning'),
-    provideIcons({ lucidePackage, lucideDoorOpen, lucideScale, lucidePlus }),
+    provideIcons({ lucidePackage, lucideDoorOpen, lucideScale, lucideActivity, lucidePlus }),
   ],
   imports: [
     TranslocoDirective,
@@ -97,6 +103,10 @@ import type { DashboardPosition, DashboardRoom } from '../data-access/production
               </div>
 
               <div class="flex items-center gap-4">
+                <ng-icon
+                  name="lucideActivity"
+                  class="text-muted-foreground shrink-0 text-xl"
+                />
                 <div>
                   <p class="text-muted-foreground mb-1 text-sm">
                     {{ t('production-planning.dashboard.Status') }}
