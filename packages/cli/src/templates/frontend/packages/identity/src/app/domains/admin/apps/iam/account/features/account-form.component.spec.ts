@@ -1,7 +1,12 @@
 import '@angular/compiler';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import { AsyncMultipleSearchSelect, CurrentAccountService, MultipleSearchSelect } from '@aurora';
+import {
+  AssistedFormService,
+  AsyncMultipleSearchSelect,
+  CurrentAccountService,
+  MultipleSearchSelect,
+} from '@aurora';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { toast } from '@spartan-ng/brain/sonner';
 // TestBed.tick() flushes Angular's zoneless scheduler (effects, computed); no zone required.
@@ -206,6 +211,26 @@ describe('AccountFormComponent (Signal Forms)', () => {
       setField(() => component.signalForm.type, IamAccountTypeEnum.SERVICE);
       setField(() => component.signalForm.username, 'svc-user');
       expect(component.signalForm.type().errors()).toHaveLength(0);
+    });
+  });
+
+  // ─── Assisted form registration (T-394) ──────────────────────────────────
+
+  describe('Assisted form registration', () => {
+    it('registers with the assistant exposing the account type with its options', () => {
+      const snapshot = TestBed.inject(AssistedFormService).snapshot();
+      expect(snapshot?.formId).toBe('iam.account');
+      const type = snapshot?.fields.find((field) => field.name === 'type');
+      expect(type?.kind).toBe('enum');
+      expect(type?.options.map((option) => option.value)).toEqual(['USER', 'SERVICE']);
+    });
+
+    it('lets the assistant preselect SERVICE through the registry', () => {
+      const assisted = TestBed.inject(AssistedFormService);
+      assisted.patch([{ field: 'type', value: 'SERVICE' }]);
+      TestBed.tick();
+      fixture.detectChanges();
+      expect(component.signalForm.type().value()).toBe(IamAccountTypeEnum.SERVICE);
     });
   });
 
