@@ -228,6 +228,8 @@ describe('AccountFormComponent (Signal Forms)', () => {
     it('lets the assistant preselect SERVICE through the registry', () => {
       const assisted = TestBed.inject(AssistedFormService);
       assisted.patch([{ field: 'type', value: 'SERVICE' }]);
+      TestBed.tick();
+      fixture.detectChanges();
       expect(component.signalForm.type().value()).toBe(IamAccountTypeEnum.SERVICE);
     });
   });
