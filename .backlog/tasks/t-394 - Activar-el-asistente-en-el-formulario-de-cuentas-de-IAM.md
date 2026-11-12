@@ -1,10 +1,10 @@
 ---
 id: T-394
 title: Activar el asistente en el formulario de cuentas de IAM
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-11-12T19:10:00Z'
-updated_date: '2026-11-12T19:32:00Z'
+updated_date: '2026-11-12T20:20:00Z'
 labels:
   - tier:medium
   - lane:frontier
@@ -69,3 +69,15 @@ Evidencia de los criterios:
 
 DoD 1 sin marcar: el comando declarado (iam/account/**) da 1 fallo previo ajeno al cambio (account-profile-dialog › initials), que también falla en main; account-form.component.spec.ts pasa 74/74.
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-11-12T20:20:00Z
+
+---
+
+PR mergeado: tarea completada.
+
+---
+<!-- COMMENTS:END -->
