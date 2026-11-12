@@ -14,8 +14,8 @@ import {
 import { OnWorkerEvent, Processor, WorkerHost } from '@nestjs/bullmq';
 import { Injectable, Logger } from '@nestjs/common';
 import { DelayedError, Job, UnrecoverableError } from 'bullmq';
-import { BusinessPartnerPortalExtractionStepTwoContextService } from './business-partner-portal-extraction-step-two-context.service.js';
 import { businessPartnerPortalEvaluateReconciliationActions } from './business-partner-portal-evaluate-reconciliation-actions.function.js';
+import { BusinessPartnerPortalExtractionStepTwoContextService } from './business-partner-portal-extraction-step-two-context.service.js';
 import { BusinessPartnerPortalExtractionStepTwoCustomValuesRejectedError } from './business-partner-portal-extraction-step-two-custom-values-rejected.error.js';
 import type { BusinessPartnerPortalExtractionStepTwoJobPayload } from './business-partner-portal-extraction-step-two-job.types.js';
 import type { BusinessPartnerPortalExtractionStepTwoReconciliation } from './business-partner-portal-extraction-step-two-reconciliation.types.js';
@@ -44,6 +44,16 @@ export const BUSINESS_PARTNER_PORTAL_EXTRACTION_STEP_TWO_CUSTOM_VALUES_STEP =
 
 // How long a job waits before it asks the provider again for a batch that was still processing.
 const BATCH_POLL_DELAY_MS = 5 * 60 * 1000;
+
+type StepTwoContext = Awaited<
+  ReturnType<BusinessPartnerPortalExtractionStepTwoContextService['main']>
+>;
+
+interface StepTwoObtained {
+  answer: BusinessPartnerPortalExtractionStepTwoAnswer;
+  reader: BusinessPartnerPortalExtractionStepTwoReader;
+  context: StepTwoContext;
+}
 
 const errorOf = (error: unknown): { name: string; message: string } =>
   error instanceof Error
@@ -106,40 +116,14 @@ export class BusinessPartnerPortalExtractionStepTwoWorker extends WorkerHost {
       return;
     }
 
-    // A pending batch is polled before anything else: the context (document download, profile,
-    // definitions, per-position reads) is built only when there is an answer to reconcile.
-    let answer: BusinessPartnerPortalExtractionStepTwoAnswer;
-    let reader: BusinessPartnerPortalExtractionStepTwoReader;
-    let context: Awaited<ReturnType<BusinessPartnerPortalExtractionStepTwoContextService['main']>>;
+    const obtained = await this.obtainAnswer(job, token);
 
-    if (ref) {
-      const collected = await this.collect(job, ref);
-
-      if (collected.status === BUSINESS_PARTNER_PORTAL_EXTRACTION_STEP_TWO_STATUS.PENDING) {
-        return await this.deferUntilNextPoll(job, token, collected.ref);
-      }
-
-      answer = collected.answer;
-      reader = collected.reader;
-      context = await this.contextService.main(invoiceId);
-    } else {
-      context = await this.contextService.main(invoiceId);
-
-      // With nothing to ask there is nothing to call: the model is never called for an empty list.
-      if (context.requestedFields.length === 0 && !context.isReconciliationRequested) {
-        await this.moveWithoutModel(invoiceId, context.isDoubtOpen);
-        return;
-      }
-
-      const result = await this.stepTwo.submit(context.request);
-
-      if (result.status === BUSINESS_PARTNER_PORTAL_EXTRACTION_STEP_TWO_STATUS.PENDING) {
-        return await this.deferUntilNextPoll(job, token, result.ref);
-      }
-
-      answer = result.answer;
-      reader = result.reader;
+    // Nothing was asked and the invoice is already moved.
+    if (!obtained) {
+      return;
     }
+
+    const { answer, reader, context } = obtained;
 
     const reconciliation = businessPartnerPortalReconcileExtractionStepTwo({
       requestedFields: context.requestedFields,
@@ -214,6 +198,46 @@ export class BusinessPartnerPortalExtractionStepTwoWorker extends WorkerHost {
     }
   }
 
+  // A pending batch is polled before anything else: the context (document download, profile,
+  // definitions, per-position reads) is built only when there is an answer to reconcile. A pending
+  // batch defers the job (it throws); null means there was nothing to ask and the invoice is moved.
+  private async obtainAnswer(
+    job: Job<BusinessPartnerPortalExtractionStepTwoJobPayload>,
+    token: string | undefined,
+  ): Promise<StepTwoObtained | null> {
+    const { invoiceId, ref } = job.data;
+
+    if (ref) {
+      const collected = await this.collect(job, ref);
+
+      if (collected.status === BUSINESS_PARTNER_PORTAL_EXTRACTION_STEP_TWO_STATUS.PENDING) {
+        return await this.deferUntilNextPoll(job, token, collected.ref);
+      }
+
+      return {
+        answer: collected.answer,
+        reader: collected.reader,
+        context: await this.contextService.main(invoiceId),
+      };
+    }
+
+    const context = await this.contextService.main(invoiceId);
+
+    // With nothing to ask there is nothing to call: the model is never called for an empty list.
+    if (context.requestedFields.length === 0 && !context.isReconciliationRequested) {
+      await this.moveWithoutModel(invoiceId, context.isDoubtOpen);
+      return null;
+    }
+
+    const result = await this.stepTwo.submit(context.request);
+
+    if (result.status === BUSINESS_PARTNER_PORTAL_EXTRACTION_STEP_TWO_STATUS.PENDING) {
+      return await this.deferUntilNextPoll(job, token, result.ref);
+    }
+
+    return { answer: result.answer, reader: result.reader, context };
+  }
+
   // Nothing to read and no reconciliation to make: only the move is written. An open doubt still
   // ends in review, so a return to the flow never skips the person who has to accept it.
   private async moveWithoutModel(invoiceId: string, isDoubtOpen: boolean): Promise<void> {
@@ -229,7 +253,7 @@ export class BusinessPartnerPortalExtractionStepTwoWorker extends WorkerHost {
   // The fields this run requested, plus what earlier runs requested, plus the profile fields the
   // reconciliation read in their place: none of them is requested again.
   private readFieldsAfter(
-    context: Awaited<ReturnType<BusinessPartnerPortalExtractionStepTwoContextService['main']>>,
+    context: StepTwoContext,
   ): BusinessPartnerPortalExtractionStepTwoReadField[] {
     const known = new Map<string, BusinessPartnerPortalExtractionStepTwoReadField>();
     const add = ({ scope, origin, code }: BusinessPartnerPortalExtractionStepTwoReadField) =>
