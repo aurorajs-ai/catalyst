@@ -202,7 +202,7 @@ export function businessPartnerPortalReconcileExtractionStepTwo(input: {
 
 /**
  * Adds the fields of the review to the requested ones and its values to the answer, only for fixed
- * fields the invoice has and the profile did not ask: the review sets values, it never adds a
+ * fields the invoice has and the profile did not answer with a value: the review sets values, it never adds a
  * field. Returns the same inputs when there is no review.
  */
 function withReview(input: {
@@ -238,17 +238,29 @@ function withReview(input: {
     choices: null,
     isRequired: false,
   });
-  const header = [...input.answer.header];
+  // The profile answer wins only when it carries a value: a null one gives way to the review.
+  const hasValue = (
+    fields: readonly BusinessPartnerPortalExtractionStepTwoAnswerField[],
+    code: string,
+  ) =>
+    fields.some(
+      (field) => field.code === code && !businessPartnerPortalIsEmptyExtractionValue(field.value),
+    );
+  let header = [...input.answer.header];
   const lines = input.answer.lines.map((line) => ({ ...line, fields: [...line.fields] }));
 
   for (const entry of review.header) {
     if (
-      BUSINESS_PARTNER_PORTAL_EXTRACTION_STEP_TWO_FIXED_VALUE_TYPES.HEADER[entry.code] &&
-      !isRequested(HEADER, entry.code)
+      !BUSINESS_PARTNER_PORTAL_EXTRACTION_STEP_TWO_FIXED_VALUE_TYPES.HEADER[entry.code] ||
+      hasValue(header, entry.code)
     ) {
-      requestedFields.push(reviewField(HEADER, entry.code));
-      header.push(entry);
+      continue;
     }
+
+    if (!isRequested(HEADER, entry.code)) {
+      requestedFields.push(reviewField(HEADER, entry.code));
+    }
+    header = [...header.filter((candidate) => candidate.code !== entry.code), entry];
   }
 
   for (const line of review.lines) {
@@ -257,15 +269,17 @@ function withReview(input: {
         continue;
       }
 
-      // A line field the profile asked keeps its own answer for that position.
+      // A line field the profile answered with a value keeps its own answer for that position.
       const profileLine = lines.find(
         (candidate) => candidate.positionNumber === line.positionNumber,
       );
-      if (
-        isRequested(LINE, entry.code) &&
-        profileLine?.fields.some((candidate) => candidate.code === entry.code)
-      ) {
+      if (profileLine && hasValue(profileLine.fields, entry.code)) {
         continue;
+      }
+      if (profileLine) {
+        profileLine.fields = profileLine.fields.filter(
+          (candidate) => candidate.code !== entry.code,
+        );
       }
 
       if (!isRequested(LINE, entry.code)) {
