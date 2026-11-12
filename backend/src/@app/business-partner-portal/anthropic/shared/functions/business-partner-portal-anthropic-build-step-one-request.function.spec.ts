@@ -120,8 +120,17 @@ describe('businessPartnerPortalAnthropicBuildStepOneRequest', () => {
     );
   });
 
-  it('bumps the prompt version when the tax rows gain their kind', () => {
-    expect(BUSINESS_PARTNER_PORTAL_ANTHROPIC_STEP_ONE_PROMPT_VERSION).toBe('step-one-v4');
+  it('bumps the prompt version when the texts answer "" instead of null', () => {
+    expect(BUSINESS_PARTNER_PORTAL_ANTHROPIC_STEP_ONE_PROMPT_VERSION).toBe('step-one-v5');
+  });
+
+  // The API rejects a schema with more than 16 parameters that use anyOf or a type array (400).
+  it('keeps the union-typed parameters of the schema within the limit of the API', () => {
+    const unions = JSON.stringify(
+      BUSINESS_PARTNER_PORTAL_ANTHROPIC_STEP_ONE_ANSWER_JSON_SCHEMA,
+    ).match(/"anyOf"|"type":\[/g);
+
+    expect(unions?.length ?? 0).toBeLessThanOrEqual(16);
   });
 
   it('exposes the prompt version that every reading records', () => {

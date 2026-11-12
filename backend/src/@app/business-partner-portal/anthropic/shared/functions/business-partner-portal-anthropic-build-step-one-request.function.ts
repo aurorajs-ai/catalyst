@@ -11,12 +11,12 @@ import { businessPartnerPortalAnthropicBuildDocumentBlock } from './business-par
  * Identifies the prompt and the schema of step 1. Every reading records it, so a change of either
  * one MUST bump it (BR-BPP-PURCHASE-INVOICE-HEADER-069).
  */
-export const BUSINESS_PARTNER_PORTAL_ANTHROPIC_STEP_ONE_PROMPT_VERSION = 'step-one-v4';
+export const BUSINESS_PARTNER_PORTAL_ANTHROPIC_STEP_ONE_PROMPT_VERSION = 'step-one-v5';
 
 // Fixed and first in the request, so every document shares the same cacheable prefix.
 const SYSTEM_PROMPT = [
   'You read supplier invoices for an accounts-payable team and answer only with the requested JSON.',
-  'Read every page. Copy texts and identifiers exactly as printed. Never invent a value: use null when the document does not show it.',
+  'Read every page. Copy texts and identifiers exactly as printed. Never invent a value: when the document does not show it, answer "" for a text and null for a number.',
   'Numbers use a dot as decimal separator and no thousands separator. Dates are YYYY-MM-DD.',
   'classification.isInvoice is false only when the document is not an invoice or credit note of a supplier.',
   'lines has one entry per printed line. A global discount or commission deducted from the invoice is one more entry of lines: its description as printed, a NEGATIVE amount and unitPrice, quantity 1 and the tax rate that applies to it. Never put a discount in a separate field.',
@@ -73,7 +73,7 @@ function userText(input: BusinessPartnerPortalInvoiceOcrInput): string {
     '',
     input.extraFieldNames.length === 0
       ? 'There are no extra fields to look for: answer extraFields with an empty list.'
-      : `Extra fields to look for (answer one entry per name, null when not shown): ${input.extraFieldNames.join(', ')}`,
+      : `Extra fields to look for (answer one entry per name, "" when not shown): ${input.extraFieldNames.join(', ')}`,
     ...(input.legalEntityTin
       ? [
           '',
