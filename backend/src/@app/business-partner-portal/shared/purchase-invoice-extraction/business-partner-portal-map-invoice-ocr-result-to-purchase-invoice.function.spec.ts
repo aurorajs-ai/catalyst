@@ -22,7 +22,7 @@ const ocrResult = (
   lines: [],
   taxes: [],
   extraFields: [],
-  reading: { model: 'claude-haiku-5-5-20260101', promptVersion: 'step-one-v3' },
+  reading: { model: 'claude-haiku-5-5-20260101', promptVersion: 'step-one-v4' },
   rawResponse: {},
   ...overrides,
 });
@@ -356,7 +356,7 @@ describe('businessPartnerPortalMapInvoiceOcrResultToPurchaseInvoice', () => {
               taxRate: null,
             },
           ],
-          taxes: [{ rate: 21, taxableAmount: 20, taxAmount: 4.2 }],
+          taxes: [{ kind: 'TAX', rate: 21, taxableAmount: 20, taxAmount: 4.2 }],
         }),
         { legalEntityId: 'le-1', totalAmountTolerance: 0.01 },
       );
@@ -400,7 +400,7 @@ describe('businessPartnerPortalMapInvoiceOcrResultToPurchaseInvoice', () => {
           {
             step: 'STEP_ONE',
             model: 'claude-haiku-5-5-20260101',
-            promptVersion: 'step-one-v3',
+            promptVersion: 'step-one-v4',
             replacedFields: [],
           },
         ],
@@ -466,7 +466,7 @@ describe('businessPartnerPortalMapInvoiceOcrResultToPurchaseInvoice', () => {
       expect(readings[0]).toMatchObject({
         step: 'STEP_ONE',
         model: 'claude-haiku-5-5-20260101',
-        promptVersion: 'step-one-v3',
+        promptVersion: 'step-one-v4',
       });
     });
 
@@ -512,7 +512,7 @@ describe('businessPartnerPortalMapInvoiceOcrResultToPurchaseInvoice', () => {
               taxRate,
             },
           ],
-          taxes: [{ rate: 10, taxableAmount: 237.27, taxAmount: 23.73 }],
+          taxes: [{ kind: 'TAX', rate: 10, taxableAmount: 237.27, taxAmount: 23.73 }],
         }),
         { legalEntityId: 'le-1', totalAmountTolerance: tolerance },
       );
@@ -717,7 +717,7 @@ describe('businessPartnerPortalMapInvoiceOcrResultToPurchaseInvoice', () => {
               taxRate: 10,
             },
           ],
-          taxes: [{ rate: 10, taxableAmount: 237.27, taxAmount: 23.73 }],
+          taxes: [{ kind: 'TAX', rate: 10, taxableAmount: 237.27, taxAmount: 23.73 }],
         }),
         { legalEntityId: 'le-1', totalAmountTolerance: 0.01 },
       );
@@ -768,7 +768,7 @@ describe('businessPartnerPortalMapInvoiceOcrResultToPurchaseInvoice', () => {
         ocrResult({
           header: { ...ocrResult().header, subtotal: 237.27, totalTax: 23.73, total: 261 },
           lines,
-          taxes: [{ rate: null, taxableAmount: null, taxAmount: 23.73 }],
+          taxes: [{ kind: 'TAX', rate: null, taxableAmount: null, taxAmount: 23.73 }],
         }),
         { legalEntityId: 'le-1', totalAmountTolerance: 0.01, taxRateDeduction },
       );
@@ -839,7 +839,7 @@ describe('businessPartnerPortalMapInvoiceOcrResultToPurchaseInvoice', () => {
               taxRate: null,
             },
           ],
-          taxes: [{ rate: null, taxableAmount: null, taxAmount: 23.73 }],
+          taxes: [{ kind: 'TAX', rate: null, taxableAmount: null, taxAmount: 23.73 }],
         }),
         { legalEntityId: 'le-1', totalAmountTolerance: 5, taxRateDeduction: deduction },
       );
@@ -877,7 +877,7 @@ describe('businessPartnerPortalMapInvoiceOcrResultToPurchaseInvoice', () => {
     it('does not touch the OCR result it maps', () => {
       const result = ocrResult({
         lines: inclusiveLines,
-        taxes: [{ rate: null, taxableAmount: null, taxAmount: 23.73 }],
+        taxes: [{ kind: 'TAX', rate: null, taxableAmount: null, taxAmount: 23.73 }],
       });
       const before = structuredClone(result);
 
@@ -896,8 +896,8 @@ describe('businessPartnerPortalMapInvoiceOcrResultToPurchaseInvoice', () => {
       const { taxBreakdowns } = businessPartnerPortalMapInvoiceOcrResultToPurchaseInvoice(
         ocrResult({
           taxes: [
-            { rate: 21, taxableAmount: 100, taxAmount: 21 },
-            { rate: null, taxableAmount: null, taxAmount: null },
+            { kind: 'TAX', rate: 21, taxableAmount: 100, taxAmount: 21 },
+            { kind: 'TAX', rate: null, taxableAmount: null, taxAmount: null },
           ],
         }),
         { legalEntityId: null, totalAmountTolerance: 0.01 },

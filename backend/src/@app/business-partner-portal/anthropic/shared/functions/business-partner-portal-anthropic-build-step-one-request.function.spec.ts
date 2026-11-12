@@ -110,6 +110,20 @@ describe('businessPartnerPortalAnthropicBuildStepOneRequest', () => {
     expect(userText(build({ legalEntityTin: null }))).not.toMatch(/our company/i);
   });
 
+  it('asks for the kind of each tax summary row, so a withholding or surcharge is not a base', () => {
+    const system = String(build().system);
+
+    expect(system).toContain('WITHHOLDING');
+    expect(system).toContain('EQUIVALENCE_SURCHARGE');
+    expect(JSON.stringify(BUSINESS_PARTNER_PORTAL_ANTHROPIC_STEP_ONE_ANSWER_JSON_SCHEMA)).toContain(
+      '"enum":["TAX","WITHHOLDING","EQUIVALENCE_SURCHARGE"]',
+    );
+  });
+
+  it('bumps the prompt version when the tax rows gain their kind', () => {
+    expect(BUSINESS_PARTNER_PORTAL_ANTHROPIC_STEP_ONE_PROMPT_VERSION).toBe('step-one-v4');
+  });
+
   it('exposes the prompt version that every reading records', () => {
     expect(BUSINESS_PARTNER_PORTAL_ANTHROPIC_STEP_ONE_PROMPT_VERSION).toMatch(/^step-one-v\d+$/);
   });

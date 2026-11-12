@@ -199,13 +199,14 @@ cabecera, sus lineas con los impuestos leidos, el desglose de impuestos y el vin
 - **Paso 1 y clasificacion**: un modelo de Anthropic lee el documento (PDF o imagen) y lo clasifica, sin
   confianza ni umbrales (BR-BPP-SUPPLIER-DOCUMENT-027): `NOT_INVOICE` solo si responde `isInvoice = false`;
   `DOUBTFUL` solo si salta la comprobacion de duda (el modelo pide revision, falta el numero, la fecha o el
-  total, o la diferencia entre base mas cuota y total supera 0,01); `INVOICE` en otro caso. El modelo es la
+  total, o la diferencia entre base mas cuota y total supera 0,01; la base suma solo las filas `TAX` del resumen
+  de impuestos, porque las de retencion y recargo de equivalencia repiten esa base); `INVOICE` en otro caso. El modelo es la
   clave `businessPartnerPortal.extractionStepOne.model` (semilla `claude-haiku-5-5`), que el adaptador lee
   en cada llamada: sin valor, con una negativa del modelo o con una respuesta cortada el job falla con
   `CONFIG_INVALID` y sin reintentos (BR-BPP-SUPPLIER-DOCUMENT-026). `ANTHROPIC_API_KEY` es obligatoria en
   el arranque. No se guarda ninguna confianza (BR-BPP-PURCHASE-INVOICE-HEADER-068): `extractedData` lleva
   los motivos de duda y una entrada por lectura de un modelo con su modelo y la version de su prompt
-  (`step-one-v3`, `step-two-v3`; BR-BPP-PURCHASE-INVOICE-HEADER-069).
+  (`step-one-v4`, `step-two-v3`; BR-BPP-PURCHASE-INVOICE-HEADER-069).
 - **Descuentos y comisiones globales**: el modelo los lee como una linea mas, con importe negativo, la
   descripcion impresa y su impuesto (BR-BPP-SUPPLIER-DOCUMENT-029); la cabecera no tiene descuento.
 - `invoiceNumber` (numero interno, `readOnly`) lo genera un trigger `BEFORE INSERT` sobre una
