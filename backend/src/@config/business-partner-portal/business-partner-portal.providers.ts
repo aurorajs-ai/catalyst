@@ -1,5 +1,7 @@
-import { BusinessPartnerPortalAnthropicExtractionStepTwoService } from '@app/business-partner-portal/anthropic/index.js';
-import { BusinessPartnerPortalAzureInvoiceOcrService } from '@app/business-partner-portal/azure/index.js';
+import {
+  BusinessPartnerPortalAnthropicExtractionStepTwoService,
+  BusinessPartnerPortalAnthropicInvoiceOcrService,
+} from '@app/business-partner-portal/anthropic/index.js';
 import {
   BusinessPartnerPortalExtractionStepTwoService,
   BusinessPartnerPortalInvoiceOcrService,
@@ -13,8 +15,8 @@ import { Provider } from '@nestjs/common';
 // Composition point: the ONLY file that binds the portal ports to a concrete provider. The
 // choice is a project decision made here in code (no env read, no ternary); the BC core and
 // `BusinessPartnerPortalModule` only spread the array.
-// - OCR (step 1): Azure is the wired provider, so its adapter is constructed at boot and fails
-//   closed when its credentials are missing.
+// - OCR (step 1): Anthropic is the wired provider (the model comes from key-value), so its adapter
+//   is constructed at boot and fails closed without `ANTHROPIC_API_KEY`, the same key as step 2.
 // - Extraction step 2: Anthropic is the wired provider, so its adapter fails closed at boot without
 //   `ANTHROPIC_API_KEY`. A project without step 2 binds `BusinessPartnerPortalExtractionStepTwoEmptyService`
 //   (from `@app/business-partner-portal/shared/extraction-step-two/index.js`) instead and needs no key.
@@ -37,7 +39,7 @@ import { Provider } from '@nestjs/common';
 export const businessPartnerPortalProviderBindings: Provider[] = [
   {
     provide: BusinessPartnerPortalInvoiceOcrService,
-    useClass: BusinessPartnerPortalAzureInvoiceOcrService,
+    useClass: BusinessPartnerPortalAnthropicInvoiceOcrService,
   },
   {
     provide: BusinessPartnerPortalExtractionStepTwoService,

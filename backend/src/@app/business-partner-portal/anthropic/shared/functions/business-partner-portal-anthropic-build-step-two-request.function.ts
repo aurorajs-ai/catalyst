@@ -9,8 +9,7 @@ import {
 } from '@app/business-partner-portal/shared/index.js';
 
 import { BUSINESS_PARTNER_PORTAL_ANTHROPIC_STEP_TWO_ANSWER_JSON_SCHEMA } from '../types/index.js';
-
-type ImageMediaType = 'image/png' | 'image/jpeg' | 'image/webp';
+import { businessPartnerPortalAnthropicBuildDocumentBlock } from './business-partner-portal-anthropic-build-document-block.function.js';
 
 const VALUE_TYPE_LABEL: Record<BusinessPartnerPortalExtractionStepTwoValueType, string> = {
   TEXT: 'text',
@@ -74,23 +73,18 @@ export function businessPartnerPortalAnthropicBuildStepTwoRequest(
 function documentBlock(
   document: BusinessPartnerPortalExtractionStepTwoDocument,
 ): Anthropic.DocumentBlockParam | Anthropic.ImageBlockParam {
-  const data = document.content.toString('base64');
-
-  if (document.mediaType === 'application/pdf') {
-    return { type: 'document', source: { type: 'base64', media_type: 'application/pdf', data } };
-  }
-
-  if (isImageMediaType(document.mediaType)) {
-    return { type: 'image', source: { type: 'base64', media_type: document.mediaType, data } };
-  }
-
-  throw new BusinessPartnerPortalExtractionStepTwoUnrecoverableError(
-    `The Anthropic provider reads PDF, PNG, JPEG and WebP documents; received "${document.mediaType}".`,
+  const block = businessPartnerPortalAnthropicBuildDocumentBlock(
+    document.content,
+    document.mediaType,
   );
-}
 
-function isImageMediaType(mediaType: string): mediaType is ImageMediaType {
-  return mediaType === 'image/png' || mediaType === 'image/jpeg' || mediaType === 'image/webp';
+  if (!block) {
+    throw new BusinessPartnerPortalExtractionStepTwoUnrecoverableError(
+      `The Anthropic provider reads PDF, PNG, JPEG and WebP documents; received "${document.mediaType}".`,
+    );
+  }
+
+  return block;
 }
 
 function userText(

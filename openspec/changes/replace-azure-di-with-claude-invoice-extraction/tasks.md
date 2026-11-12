@@ -33,25 +33,25 @@ drops the tags of the rules this change derogates (design D12).
 
 ## 2. Backend step 1: Claude reads the document
 
-- [ ] 2.1 Test first: update the port types specs and write
+- [x] 2.1 Test first: update the port types specs and write
   `anthropic/shared/functions/business-partner-portal-anthropic-build-step-one-request.function.spec.ts`
   (model, `max_tokens: 32000`, `output_config` with JSON schema and `effort: 'high'`, PDF document block,
   PNG/JPEG/WebP image block, unsupported type rejected, extra-field names listed, schema with no
   `discountAmount`) and `...-anthropic-map-step-one-answer.function.spec.ts` (values mapped, null kept,
   unrequested extra field dropped, empty extra field omitted, invalid shape rejected). Verify: both
   fail.
-- [ ] 2.2 Implement: new port result types in `BPP/shared/invoice-ocr/` (design D1: classification,
+- [x] 2.2 Implement: new port result types in `BPP/shared/invoice-ocr/` (design D1: classification,
   `extraFields {name,value}`, `reader`, `reading`, input `{content, mediaType, extraFieldNames}`, no
   confidence/tables/rawResponse), the provider-neutral unrecoverable error with its codes, the prompt
   `step-one-3` text and version constant (design D3), the request builder (extract the document block
   shared with step 2) and the answer mapper (HR-ACL-001: no `as unknown as`). Verify: 2.1 specs pass.
-- [ ] 2.3 Test first: `anthropic/infrastructure/business-partner-portal-anthropic-invoice-ocr.service.spec.ts`
+- [x] 2.3 Test first: `anthropic/infrastructure/business-partner-portal-anthropic-invoice-ocr.service.spec.ts`
   with the SDK client stubbed: reads `businessPartnerPortal.documentExtraction.model` on every call,
   calls `messages.stream(...).finalMessage()`, checks `stop_reason` before content (`refusal` →
   `MODEL_REFUSED`, `max_tokens` → `ANSWER_TRUNCATED`), missing key → `CONFIG_MISSING` without a call,
   API 429/5xx rethrown as retriable, reader holds model and prompt version, missing
   `ANTHROPIC_API_KEY` fails construction naming the variable. Verify: it fails.
-- [ ] 2.4 Implement the adapter, add `BUSINESS_PARTNER_PORTAL_DOCUMENT_EXTRACTION_MODEL` to
+- [x] 2.4 Implement the adapter, add `BUSINESS_PARTNER_PORTAL_DOCUMENT_EXTRACTION_MODEL` to
   `BusinessPartnerKeysEnum`, export it from the `anthropic` sub-barrel only (HR-BARRELS-002/005), and
   bind it in `@config/business-partner-portal/business-partner-portal.providers.ts` (update its spec).
   Verify: 2.3 and the providers spec pass, and `business-partner-portal-anthropic-sdk-isolation.spec.ts`
