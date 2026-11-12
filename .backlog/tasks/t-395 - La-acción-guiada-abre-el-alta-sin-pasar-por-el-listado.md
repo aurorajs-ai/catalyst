@@ -1,10 +1,10 @@
 ---
 id: T-395
 title: La acción guiada abre el alta sin pasar por el listado
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-11-12T20:18:00Z'
-updated_date: '2026-11-12T20:28:00Z'
+updated_date: '2026-11-12T20:45:00Z'
 labels:
   - tier:medium
   - lane:frontier
@@ -71,3 +71,15 @@ Evidencia de los criterios:
 - **Tiempo de ciclo:** desconocido
 - **Fuente:** PR #703
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-11-12T20:45:00Z
+
+---
+
+PR mergeado: tarea completada.
+
+---
+<!-- COMMENTS:END -->
