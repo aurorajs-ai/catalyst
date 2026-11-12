@@ -1,7 +1,6 @@
 import type Anthropic from '@anthropic-ai/sdk';
 import {
   BusinessPartnerPortalExtractionStepTwoUnrecoverableError,
-  type BusinessPartnerPortalExtractionStepTwoDocument,
   type BusinessPartnerPortalExtractionStepTwoPosition,
   type BusinessPartnerPortalExtractionStepTwoRequest,
   type BusinessPartnerPortalExtractionStepTwoRequestedField,
@@ -9,14 +8,13 @@ import {
 } from '@app/business-partner-portal/shared/index.js';
 
 import { BUSINESS_PARTNER_PORTAL_ANTHROPIC_STEP_TWO_ANSWER_JSON_SCHEMA } from '../types/index.js';
+import { businessPartnerPortalAnthropicBuildDocumentBlock } from './business-partner-portal-anthropic-build-document-block.function.js';
 
 /**
  * Identifies the prompt and the schema of step 2. Every reading records it, so a change of either
  * one MUST bump it (BR-BPP-PURCHASE-INVOICE-HEADER-069).
  */
 export const BUSINESS_PARTNER_PORTAL_ANTHROPIC_STEP_TWO_PROMPT_VERSION = 'step-two-v3';
-
-type ImageMediaType = 'image/png' | 'image/jpeg' | 'image/webp' | 'image/gif';
 
 const VALUE_TYPE_LABEL: Record<BusinessPartnerPortalExtractionStepTwoValueType, string> = {
   TEXT: 'text',
@@ -79,7 +77,14 @@ export function businessPartnerPortalAnthropicBuildStepTwoRequest(
     messages: [
       {
         role: 'user',
-        content: [documentBlock(request.document), { type: 'text', text: userText(request) }],
+        content: [
+          businessPartnerPortalAnthropicBuildDocumentBlock(
+            request.document.content,
+            request.document.mediaType,
+            (message) => new BusinessPartnerPortalExtractionStepTwoUnrecoverableError(message),
+          ),
+          { type: 'text', text: userText(request) },
+        ],
       },
     ],
     // Thinking is left at the model default: Claude Sonnet 5.5 rejects `{ type: 'disabled' }`.
@@ -92,33 +97,6 @@ export function businessPartnerPortalAnthropicBuildStepTwoRequest(
       effort: request.doubtReview ? 'high' : 'low',
     },
   };
-}
-
-function documentBlock(
-  document: BusinessPartnerPortalExtractionStepTwoDocument,
-): Anthropic.DocumentBlockParam | Anthropic.ImageBlockParam {
-  const data = document.content.toString('base64');
-
-  if (document.mediaType === 'application/pdf') {
-    return { type: 'document', source: { type: 'base64', media_type: 'application/pdf', data } };
-  }
-
-  if (isImageMediaType(document.mediaType)) {
-    return { type: 'image', source: { type: 'base64', media_type: document.mediaType, data } };
-  }
-
-  throw new BusinessPartnerPortalExtractionStepTwoUnrecoverableError(
-    `The Anthropic provider reads PDF, PNG, JPEG, WebP and GIF documents; received "${document.mediaType}".`,
-  );
-}
-
-function isImageMediaType(mediaType: string): mediaType is ImageMediaType {
-  return (
-    mediaType === 'image/png' ||
-    mediaType === 'image/jpeg' ||
-    mediaType === 'image/webp' ||
-    mediaType === 'image/gif'
-  );
 }
 
 function userText({

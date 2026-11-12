@@ -89,7 +89,6 @@ export interface BusinessPartnerPortalPurchaseInvoiceCreateFromExtractionInput {
  * @rule BR-BPP-SUPPLIER-DOCUMENT-016
  * @rule BR-BPP-SUPPLIER-DOCUMENT-017
  * @rule BR-BPP-PURCHASE-INVOICE-HEADER-068
- * @rule BR-BPP-PURCHASE-INVOICE-HEADER-068
  * @rule BR-BPP-PURCHASE-INVOICE-HEADER-069
  */
 @Injectable()
