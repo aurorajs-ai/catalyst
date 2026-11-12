@@ -5,14 +5,13 @@ import {
 } from '@app/business-partner-portal/shared/index.js';
 
 import { BUSINESS_PARTNER_PORTAL_ANTHROPIC_STEP_ONE_ANSWER_JSON_SCHEMA } from '../types/index.js';
+import { businessPartnerPortalAnthropicBuildDocumentBlock } from './business-partner-portal-anthropic-build-document-block.function.js';
 
 /**
  * Identifies the prompt and the schema of step 1. Every reading records it, so a change of either
  * one MUST bump it (BR-BPP-PURCHASE-INVOICE-HEADER-069).
  */
 export const BUSINESS_PARTNER_PORTAL_ANTHROPIC_STEP_ONE_PROMPT_VERSION = 'step-one-v4';
-
-type ImageMediaType = 'image/png' | 'image/jpeg' | 'image/webp' | 'image/gif';
 
 // Fixed and first in the request, so every document shares the same cacheable prefix.
 const SYSTEM_PROMPT = [
@@ -49,7 +48,11 @@ export function businessPartnerPortalAnthropicBuildStepOneRequest(
       {
         role: 'user',
         content: [
-          documentBlock(input.content, input.mediaType),
+          businessPartnerPortalAnthropicBuildDocumentBlock(
+            input.content,
+            input.mediaType,
+            (message) => new BusinessPartnerPortalInvoiceOcrInvalidRequestError(message),
+          ),
           { type: 'text', text: userText(input) },
         ],
       },
@@ -62,34 +65,6 @@ export function businessPartnerPortalAnthropicBuildStepOneRequest(
       effort: 'high',
     },
   };
-}
-
-function documentBlock(
-  content: Buffer,
-  mediaType: string,
-): Anthropic.DocumentBlockParam | Anthropic.ImageBlockParam {
-  const data = content.toString('base64');
-
-  if (mediaType === 'application/pdf') {
-    return { type: 'document', source: { type: 'base64', media_type: 'application/pdf', data } };
-  }
-
-  if (isImageMediaType(mediaType)) {
-    return { type: 'image', source: { type: 'base64', media_type: mediaType, data } };
-  }
-
-  throw new BusinessPartnerPortalInvoiceOcrInvalidRequestError(
-    `The Anthropic provider reads PDF, PNG, JPEG, WebP and GIF documents; received "${mediaType}".`,
-  );
-}
-
-function isImageMediaType(mediaType: string): mediaType is ImageMediaType {
-  return (
-    mediaType === 'image/png' ||
-    mediaType === 'image/jpeg' ||
-    mediaType === 'image/webp' ||
-    mediaType === 'image/gif'
-  );
 }
 
 function userText(input: BusinessPartnerPortalInvoiceOcrInput): string {
