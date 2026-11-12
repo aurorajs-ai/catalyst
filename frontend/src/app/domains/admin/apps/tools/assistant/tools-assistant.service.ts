@@ -29,7 +29,7 @@ import {
 /** An action the backend already validated against the screen declarations (D8). */
 export type ToolsGuidedAction = Pick<
   ToolsAssistantAction,
-  'actionId' | 'label' | 'route' | 'kind' | 'tourId' | 'prefill'
+  'actionId' | 'label' | 'route' | 'kind' | 'tourId' | 'detailMode' | 'prefill'
 >;
 
 /** Permission that grants the assistant (backend `@Auth('tools.assistant.ask')`). */
@@ -259,7 +259,13 @@ export class ToolsAssistantService {
     ]);
     try {
       const arrived = await this.runner.run(
-        { id: action.actionId, route: action.route, kind: action.kind, tourId: action.tourId },
+        {
+          id: action.actionId,
+          route: action.route,
+          kind: action.kind,
+          tourId: action.tourId,
+          detailMode: action.detailMode,
+        },
         {
           withTour,
           prefill: action.prefill,

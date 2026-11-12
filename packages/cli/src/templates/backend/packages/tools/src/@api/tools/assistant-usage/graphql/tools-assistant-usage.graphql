@@ -113,6 +113,7 @@ type ToolsAssistantAction {
   route: GraphQLString!
   kind: GraphQLString!
   tourId: GraphQLString
+  detailMode: GraphQLString
   prefill: [ToolsAssistantFieldValue!]!
 }
 

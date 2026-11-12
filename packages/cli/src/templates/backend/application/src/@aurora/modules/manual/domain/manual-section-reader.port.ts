@@ -14,6 +14,8 @@ export interface ManualReadAction {
   label: string;
   /** Fields the assistant may fill when it opens this action, with the values each accepts. */
   prefill: { field: string; options: string[] }[];
+  /** How the creation form opens; absent when the action declares none. */
+  detailMode?: 'view' | 'dialog';
 }
 
 export interface ManualReadSection {

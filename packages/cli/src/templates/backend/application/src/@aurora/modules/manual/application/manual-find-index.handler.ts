@@ -33,12 +33,13 @@ export class ManualFindIndexHandler {
         title,
         route,
         tour,
-        actions: actions.map(({ id, route, kind, tourId, label }) => ({
+        actions: actions.map(({ id, route, kind, tourId, label, detailMode }) => ({
           id,
           route,
           kind,
           tourId,
           label,
+          detailMode,
         })),
       }));
   }

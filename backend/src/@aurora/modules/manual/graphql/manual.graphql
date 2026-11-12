@@ -45,6 +45,10 @@ type ManualIndexAction {
   Id of the guided tour the action may start; null when it declares none.
   """
   tourId: String
+  """
+  How the creation form opens: `view` (its own page) or `dialog`; null when the action declares none.
+  """
+  detailMode: String
 }
 
 type ManualIndexChapter {

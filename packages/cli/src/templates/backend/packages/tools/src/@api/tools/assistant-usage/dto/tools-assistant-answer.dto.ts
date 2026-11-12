@@ -18,6 +18,7 @@ export class ToolsAssistantActionDto {
   @ApiProperty({ type: String }) route: string;
   @ApiProperty({ enum: ['open', 'create'] }) kind: 'open' | 'create';
   @ApiProperty({ type: String, nullable: true }) tourId: string | null;
+  @ApiProperty({ enum: ['view', 'dialog'], nullable: true }) detailMode: 'view' | 'dialog' | null;
   @ApiProperty({ type: [ToolsAssistantFieldValueDto] }) prefill: ToolsAssistantFieldValueDto[];
 }
 

@@ -319,7 +319,7 @@ only by the manual. A screen without declaration offers nothing; nothing is infe
 - Each action reaches the sections of the chapter whose `route` equals the action's `route`.
 - A declared action also appears in the command palette (groups Actions and "On this screen"), not only in the assistant. The palette is described in `frontend/src/@aurora/modules/command-palette/README.md`: four groups (actions, go to, manual, assistant) and two ports (`CommandPaletteNavigation`, `CommandPaletteAssistant`).
 - Belongs: actions that open a screen or its creation form, and the tour to start.
-- Does not belong: prefill values, actions that write, delete or approve, free-text values, record
+- Does not belong: prefill values, the detail mode, actions that write, delete or approve, free-text values, record
   ids. A `prefill` key in the catalog fails the compile.
 
 ### What the CLI generates
@@ -338,6 +338,15 @@ screen does not wait for a person to write it:
 - It creates the file when missing, never an `.origin`, and leaves a file marked `# ignored file`
   untouched. It does not remove the entry of a deleted module: the compile then fails naming the
   action and the route, and the fix is deleting that entry.
+
+### `detailMode`
+
+The compile also writes `detailMode` on a `create` action whose route has a module YAML: `dialog`
+when the module declares `front.detailMode: dialog`, `view` otherwise (the generator's default, a
+form in its own page at `<route>/new`). A person never declares it, and a `detailMode` key in the
+catalog fails the compile. It is absent for an `open` action and for a route with no module YAML.
+The runner goes straight to `<route>/new` for `view`; for `dialog` or no value it opens the list and
+activates its create control.
 
 ### `prefill`
 

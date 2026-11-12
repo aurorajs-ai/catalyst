@@ -123,6 +123,7 @@ export const askAssistantAssistantUsageMutation: TypedDocumentNode<
         route
         kind
         tourId
+        detailMode
         prefill {
           field
           value
