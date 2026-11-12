@@ -14,7 +14,6 @@ const INVOICE_ID = '22222222-2222-4222-8222-222222222222';
 const field = (name: string, value = 'v'): BusinessPartnerPortalInvoiceOcrExtraField => ({
   name,
   value,
-  confidence: 0.8,
 });
 
 describe('BusinessPartnerPortalPurchaseInvoiceExtractionCompletionService', () => {
@@ -91,7 +90,7 @@ describe('BusinessPartnerPortalPurchaseInvoiceExtractionCompletionService', () =
       expect(received).toEqual([
         {
           purchaseInvoiceHeaderId: INVOICE_ID,
-          extraFields: [{ name: 'PO Number', value: 'PO-9', confidence: 0.8 }],
+          extraFields: [{ name: 'PO Number', value: 'PO-9' }],
           missingExtraFieldNames: ['Delivery Note', 'Cost Center'],
         },
       ]);

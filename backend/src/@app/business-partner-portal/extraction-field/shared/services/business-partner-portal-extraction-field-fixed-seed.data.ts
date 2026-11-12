@@ -1,8 +1,8 @@
 /**
  * Fixed rows of the extraction field dictionary: the header and line fields the invoice mapping
  * READS FROM THE DOCUMENT (17 HEADER, 4 LINE). Values the pipeline computes or resolves
- * (`discountAmount`, `paidAmount`, `legalEntityId`, `positionNumber`, `discountPercent`, the line
- * `subtotal`) are left out on purpose: the document has nothing to read for them.
+ * (`paidAmount`, `legalEntityId`, `positionNumber`, `discountPercent`, `discountAmount` of a line, the
+ * line `subtotal`) are left out on purpose: the document has nothing to read for them.
  *
  * Consumed exclusively by `BusinessPartnerPortalExtractionFieldFixedSeeder`. `code` is the Aurora
  * (persisted) name of the field, typed as a key of the create input of the header or the position,

@@ -1,4 +1,3 @@
-import { BusinessPartnerKeysEnum } from '@api/business-partner-portal/shared/types/index.js';
 import {
   BusinessPartnerPortalSupplierDocument,
   BusinessPartnerPortalSupplierDocumentClassificationEnum,
@@ -9,6 +8,7 @@ import {
   BusinessPartnerPortalInvoiceOcrInvalidRequestError,
   BusinessPartnerPortalInvoiceOcrService,
 } from '@app/business-partner-portal/shared/invoice-ocr/index.js';
+import { businessPartnerPortalAssessExtractionDoubt } from '@app/business-partner-portal/shared/purchase-invoice-extraction/business-partner-portal-assess-extraction-doubt.function.js';
 import { BusinessPartnerPortalPurchaseInvoiceCreateFromExtractionService } from '@app/business-partner-portal/shared/purchase-invoice-extraction/business-partner-portal-purchase-invoice-create-from-extraction.service.js';
 import { BusinessPartnerPortalPurchaseInvoiceExtractionCompletionService } from '@app/business-partner-portal/shared/purchase-invoice-extraction/business-partner-portal-purchase-invoice-extraction-completion.service.js';
 import { BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_CUSTOM_FIELD_ENTITY_TYPE } from '@app/business-partner-portal/shared/purchase-invoice-extraction/index.js';
@@ -23,10 +23,6 @@ import {
   TOOLS_CUSTOM_FIELD_DEFINITION_READER,
 } from '@bridges/tools/custom-field/index.js';
 import {
-  IToolsKeyValueConfig,
-  TOOLS_KEY_VALUE_CONFIG,
-} from '@bridges/tools/key-value/ports/index.js';
-import {
   BUSINESS_PARTNER_PORTAL_DOCUMENT_EXTRACTION_CONCURRENCY,
   BUSINESS_PARTNER_PORTAL_DOCUMENT_EXTRACTION_QUEUE,
 } from '@config/bullmq/index.js';
@@ -38,11 +34,10 @@ import type { BusinessPartnerPortalSupplierDocumentExtractionJobPayload } from '
 
 const ERROR_CODE_OCR_FAILED = 'OCR_FAILED';
 
-type ExtractionErrorCode =
-  'CONFIG_MISSING' | 'CONFIG_INVALID' | 'DOCUMENT_NOT_FOUND' | 'FILE_MISSING';
+type ExtractionErrorCode = 'CONFIG_INVALID' | 'DOCUMENT_NOT_FOUND' | 'FILE_MISSING';
 
 /**
- * A failure that retrying cannot fix (missing configuration, missing document or file): BullMQ
+ * A failure that retrying cannot fix (invalid configuration, missing document or file): BullMQ
  * fails the job at once instead of burning the remaining attempts.
  */
 export class BusinessPartnerPortalSupplierDocumentExtractionError extends UnrecoverableError {
@@ -54,27 +49,21 @@ export class BusinessPartnerPortalSupplierDocumentExtractionError extends Unreco
   }
 }
 
-interface ExtractionConfig {
-  discardThreshold: number;
-  doubtThreshold: number;
-  extraFieldNames: string[];
-}
-
-const isUnitInterval = (value: unknown): value is number =>
-  typeof value === 'number' && Number.isFinite(value) && value >= 0 && value <= 1;
-
 /**
- * Extraction job of a received supplier-document: reads the stored file, runs the OCR port,
- * classifies the document against the key-value thresholds and persists the outcome.
+ * Extraction job of a received supplier-document: reads the stored file, runs the OCR port (a
+ * Claude model, step 1), classifies the document and persists the outcome. The model alone decides
+ * NOT_INVOICE (`isInvoice = false`); an invoice is DOUBTFUL only when the doubt check trips (the
+ * model asked for review, a key field is missing or the figures do not add up), and INVOICE
+ * otherwise. No confidence is read or stored.
  * A document classified INVOICE or DOUBTFUL also gives birth to its purchase invoice, in the same
  * transaction as its outcome; the "purchase invoice extracted" flow runs after that commit.
  * A NOT_INVOICE document only gets its outcome written.
  *
- * The two thresholds are read from key-value on every job (it caches them and invalidates on
- * update), so an operator's change applies to the next job without a restart. The extra fields the
- * OCR is asked for are the `key`s of the ACTIVE custom field definitions of the invoice header and
- * position, read on every job too: the portal names no field, the client's definitions decide.
- * With no definition the list is empty, which is valid.
+ * The job reads no key-value: the OCR adapter reads the step 1 model on every call and, without
+ * one, rejects the request, which fails the job with `CONFIG_INVALID` and no retries. The extra
+ * fields the OCR is asked for are the `key`s of the ACTIVE custom field definitions of the invoice
+ * header and position, read on every job: the portal names no field, the client's definitions
+ * decide. With no definition the list is empty, which is valid.
  *
  * `extract()` and `onWorkerFailed()` are public so tests call them without a BullMQ worker.
  *
@@ -82,6 +71,9 @@ const isUnitInterval = (value: unknown): value is number =>
  * @rule BR-BPP-SUPPLIER-DOCUMENT-007
  * @rule BR-BPP-SUPPLIER-DOCUMENT-012
  * @rule BR-BPP-SUPPLIER-DOCUMENT-014
+ * @rule BR-BPP-SUPPLIER-DOCUMENT-026
+ * @rule BR-BPP-SUPPLIER-DOCUMENT-027
+ * @rule BR-BPP-SUPPLIER-DOCUMENT-028
  */
 @Injectable()
 @Processor(BUSINESS_PARTNER_PORTAL_DOCUMENT_EXTRACTION_QUEUE, {
@@ -95,7 +87,6 @@ export class BusinessPartnerPortalSupplierDocumentExtractionWorker extends Worke
     private readonly updateByIdService: BusinessPartnerPortalUpdateSupplierDocumentByIdService,
     @Inject(STORAGE_ACCOUNT_FILE_MANAGER) private readonly fileManager: IStorageAccountFileManager,
     private readonly ocr: BusinessPartnerPortalInvoiceOcrService,
-    @Inject(TOOLS_KEY_VALUE_CONFIG) private readonly keyValueConfig: IToolsKeyValueConfig,
     private readonly invoiceCreator: BusinessPartnerPortalPurchaseInvoiceCreateFromExtractionService,
     private readonly invoiceCompletion: BusinessPartnerPortalPurchaseInvoiceExtractionCompletionService,
     @Inject(TOOLS_CUSTOM_FIELD_DEFINITION_READER)
@@ -137,7 +128,7 @@ export class BusinessPartnerPortalSupplierDocumentExtractionWorker extends Worke
       return;
     }
 
-    const config = await this.readConfig();
+    const extraFieldNames = await this.readExtraFieldNames();
     const file = this.storedFileOf(document);
 
     await this.updateByIdService.main({
@@ -146,27 +137,32 @@ export class BusinessPartnerPortalSupplierDocumentExtractionWorker extends Worke
       sentForProcessingAt: new Date(),
     });
 
-    const content = await this.fileManager.readFile(file);
+    const { mimetype, ...descriptor } = file;
+    const content = await this.fileManager.readFile(descriptor);
     const legalEntityTin = await this.readLegalEntityTin(document.legalEntityId);
     let result;
     try {
       result = await this.ocr.analyze({
         content,
-        extraFieldNames: config.extraFieldNames,
+        mediaType: mimetype,
+        extraFieldNames,
         legalEntityTin,
       });
     } catch (error) {
       if (error instanceof BusinessPartnerPortalInvoiceOcrInvalidRequestError) {
         throw new BusinessPartnerPortalSupplierDocumentExtractionError(
           'CONFIG_INVALID',
-          `Extra fields (custom field definitions of the invoice header and position): ${error.message}`,
+          error.message,
         );
       }
       throw error;
     }
 
-    const { isInvoice, confidence } = result.classification;
-    const { classification, status } = this.classify(isInvoice, confidence, config);
+    const doubt = businessPartnerPortalAssessExtractionDoubt(result);
+    const { classification, status } = this.classify(
+      result.classification.isInvoice,
+      doubt.isDoubtful,
+    );
 
     // The OCR can take long: an operator may have rejected or validated the document meanwhile.
     const current = await this.findByIdService.main(documentId);
@@ -180,8 +176,6 @@ export class BusinessPartnerPortalSupplierDocumentExtractionWorker extends Worke
 
     const documentOutcome = {
       ocrData: result.rawResponse,
-      // The column is decimal(5,2) on a 0..100 scale.
-      ocrConfidenceScore: Math.round(confidence * 10000) / 100,
       classification,
       status,
       processedAt: new Date(),
@@ -201,6 +195,7 @@ export class BusinessPartnerPortalSupplierDocumentExtractionWorker extends Worke
       legalEntityId: document.legalEntityId ?? null,
       documentOutcome,
       result,
+      doubtReasons: doubt.reasons,
     });
 
     await this.invoiceCompletion.main({
@@ -208,7 +203,7 @@ export class BusinessPartnerPortalSupplierDocumentExtractionWorker extends Worke
       isDoubtful:
         classification === BusinessPartnerPortalSupplierDocumentClassificationEnum.DOUBTFUL,
       extraFields: result.extraFields,
-      configuredExtraFieldNames: config.extraFieldNames,
+      configuredExtraFieldNames: extraFieldNames,
     });
   }
 
@@ -274,13 +269,12 @@ export class BusinessPartnerPortalSupplierDocumentExtractionWorker extends Worke
 
   private classify(
     isInvoice: boolean,
-    confidence: number,
-    { discardThreshold, doubtThreshold }: ExtractionConfig,
+    isDoubtful: boolean,
   ): {
     classification: BusinessPartnerPortalSupplierDocumentClassificationEnum;
     status: BusinessPartnerPortalSupplierDocumentStatusEnum;
   } {
-    if (!isInvoice || confidence < discardThreshold) {
+    if (!isInvoice) {
       return {
         classification: BusinessPartnerPortalSupplierDocumentClassificationEnum.NOT_INVOICE,
         status: BusinessPartnerPortalSupplierDocumentStatusEnum.DISCARDED,
@@ -288,22 +282,23 @@ export class BusinessPartnerPortalSupplierDocumentExtractionWorker extends Worke
     }
 
     return {
-      classification:
-        confidence < doubtThreshold
-          ? BusinessPartnerPortalSupplierDocumentClassificationEnum.DOUBTFUL
-          : BusinessPartnerPortalSupplierDocumentClassificationEnum.INVOICE,
+      classification: isDoubtful
+        ? BusinessPartnerPortalSupplierDocumentClassificationEnum.DOUBTFUL
+        : BusinessPartnerPortalSupplierDocumentClassificationEnum.INVOICE,
       status: BusinessPartnerPortalSupplierDocumentStatusEnum.PROCESSED,
     };
   }
 
   private storedFileOf(document: BusinessPartnerPortalSupplierDocument): {
     filename: string;
+    mimetype: string;
     relativePathSegments: string[];
     containerName?: string;
     visibility?: 'public' | 'private';
   } {
     const file = document.file as {
       filename: string;
+      mimetype: string;
       relativePathSegments: string[];
       containerName?: string;
       visibility?: 'public' | 'private';
@@ -318,6 +313,7 @@ export class BusinessPartnerPortalSupplierDocumentExtractionWorker extends Worke
 
     return {
       filename: file.filename,
+      mimetype: file.mimetype,
       relativePathSegments: file.relativePathSegments,
       containerName: file.containerName,
       visibility: file.visibility,
@@ -340,22 +336,6 @@ export class BusinessPartnerPortalSupplierDocumentExtractionWorker extends Worke
     return legalEntity?.tin ?? null;
   }
 
-  private async readConfig(): Promise<ExtractionConfig> {
-    return {
-      discardThreshold: await this.readKey(
-        BusinessPartnerKeysEnum.BUSINESS_PARTNER_PORTAL_DOCUMENT_EXTRACTION_DISCARD_THRESHOLD,
-        isUnitInterval,
-        'a number between 0 and 1',
-      ),
-      doubtThreshold: await this.readKey(
-        BusinessPartnerKeysEnum.BUSINESS_PARTNER_PORTAL_DOCUMENT_EXTRACTION_DOUBT_THRESHOLD,
-        isUnitInterval,
-        'a number between 0 and 1',
-      ),
-      extraFieldNames: await this.readExtraFieldNames(),
-    };
-  }
-
   /**
    * Header definitions first, then position ones, deduplicated: a key defined on both asks the OCR
    * once. A definition created after a job started applies to the next job, not to this one.
@@ -368,37 +348,5 @@ export class BusinessPartnerPortalSupplierDocumentExtractionWorker extends Worke
     const position = await this.customFieldDefinitions.listActiveDefinitions(POSITION);
 
     return [...new Set([...header, ...position].map((definition) => definition.key))];
-  }
-
-  private async readKey<T>(
-    key: BusinessPartnerKeysEnum,
-    isValid: (value: unknown) => value is T,
-    expected: string,
-  ): Promise<T> {
-    let value: unknown;
-    try {
-      value = await this.keyValueConfig.getKeyValue(key);
-    } catch (error) {
-      throw new BusinessPartnerPortalSupplierDocumentExtractionError(
-        'CONFIG_INVALID',
-        `Key-value "${key}" could not be read: ${(error as Error).message}`,
-      );
-    }
-
-    if (value === null || value === undefined) {
-      throw new BusinessPartnerPortalSupplierDocumentExtractionError(
-        'CONFIG_MISSING',
-        `Key-value "${key}" has no value; set it in the key-value configuration`,
-      );
-    }
-
-    if (!isValid(value)) {
-      throw new BusinessPartnerPortalSupplierDocumentExtractionError(
-        'CONFIG_INVALID',
-        `Key-value "${key}" must be ${expected}`,
-      );
-    }
-
-    return value;
   }
 }

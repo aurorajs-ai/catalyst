@@ -328,14 +328,12 @@ function headerStepOne(
 
   if (field.origin === CUSTOM) {
     const extraField = snapshot.extraFields?.find((candidate) => candidate.name === field.code);
-    return extraField
-      ? { value: extraField.value, confidence: extraField.confidence }
-      : NOTHING_EXTRACTED;
+    return extraField ? { value: extraField.value, confidence: null } : NOTHING_EXTRACTED;
   }
 
   return {
     value: snapshot.header[field.code],
-    confidence: snapshot.header.confidence[field.code] ?? null,
+    confidence: null,
   };
 }
 
@@ -356,7 +354,7 @@ function lineStepOne(
   return snapshotPosition
     ? {
         value: snapshotPosition.position[field.code],
-        confidence: snapshotPosition.confidence[field.code] ?? null,
+        confidence: null,
       }
     : NOTHING_EXTRACTED;
 }
@@ -374,7 +372,6 @@ function applyToSnapshot(
 
   if (field.scope === HEADER && field.origin === FIXED) {
     snapshot.header[field.code] = value;
-    snapshot.header.confidence[field.code] = null;
     return;
   }
 
@@ -384,12 +381,8 @@ function applyToSnapshot(
 
     if (entry) {
       entry.value = text;
-      entry.confidence = null;
     } else {
-      snapshot.extraFields = [
-        ...(snapshot.extraFields ?? []),
-        { name: field.code, value: text, confidence: null },
-      ];
+      snapshot.extraFields = [...(snapshot.extraFields ?? []), { name: field.code, value: text }];
     }
     return;
   }
@@ -402,7 +395,6 @@ function applyToSnapshot(
 
     if (snapshotPosition) {
       snapshotPosition.position[field.code] = value;
-      snapshotPosition.confidence[field.code] = null;
     }
   }
 }

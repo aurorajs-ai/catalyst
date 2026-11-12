@@ -37,19 +37,16 @@ const snapshot = (
   header: {
     invoiceDate: '2026-10-01',
     supplierInvoiceNumber: 'F-1',
-    confidence: { invoiceDate: 0.6, supplierInvoiceNumber: 0.9 },
   },
   positions: [
     {
       position: { positionNumber: 1, description: 'Flight', quantity: 1 },
-      confidence: { description: 0.5, quantity: 0.9 },
     },
     {
       position: { positionNumber: 2, description: 'Hotel', quantity: 2 },
-      confidence: { description: 0.9, quantity: 0.9 },
     },
   ],
-  extraFields: [{ name: 'agencyCode', value: 'MAD01', confidence: 0.42 }],
+  extraFields: [{ name: 'agencyCode', value: 'MAD01' }],
   ...overrides,
 });
 
@@ -133,7 +130,7 @@ describe('businessPartnerPortalReconcileExtractionStepTwo', () => {
           positionId: null,
           positionNumber: null,
           stepOneValue: '2026-10-01',
-          stepOneConfidence: 0.6,
+          stepOneConfidence: null,
           stepTwoValue: '2026-10-02',
           discardedValues: [],
           outcome: 'REPLACED',
@@ -240,7 +237,7 @@ describe('businessPartnerPortalReconcileExtractionStepTwo', () => {
         requestedFields: [headerFixed('subtotal')],
         current: current({ header: { fixed: { subtotal: '100.00' }, custom: {} } }),
         snapshot: snapshot({
-          header: { subtotal: 100, confidence: { subtotal: 0.7 } },
+          header: { subtotal: 100 },
         }),
         answer: headerAnswer('subtotal', '100'),
       });
@@ -252,7 +249,7 @@ describe('businessPartnerPortalReconcileExtractionStepTwo', () => {
       const result = reconcile({
         requestedFields: [headerFixed('subtotal')],
         current: current({ header: { fixed: { subtotal: 100 }, custom: {} } }),
-        snapshot: snapshot({ header: { subtotal: 100, confidence: { subtotal: 0.7 } } }),
+        snapshot: snapshot({ header: { subtotal: 100 } }),
         answer: headerAnswer('subtotal', '120.5'),
       });
 
@@ -322,7 +319,7 @@ describe('businessPartnerPortalReconcileExtractionStepTwo', () => {
       expect(result.entries[0]).toMatchObject({
         origin: Origin.CUSTOM,
         stepOneValue: 'MAD01',
-        stepOneConfidence: 0.42,
+        stepOneConfidence: null,
         outcome: 'REPLACED',
         isDiscrepant: true,
       });
@@ -406,8 +403,7 @@ describe('businessPartnerPortalReconcileExtractionStepTwo', () => {
     const withCurrent = (stored: unknown, extracted: string | null) => ({
       requestedFields: [cabin],
       snapshot: snapshot({
-        extraFields:
-          extracted === null ? [] : [{ name: 'cabinClass', value: extracted, confidence: 0.4 }],
+        extraFields: extracted === null ? [] : [{ name: 'cabinClass', value: extracted }],
       }),
       current: current({ header: { fixed: {}, custom: { cabinClass: stored } } }),
     });
@@ -435,9 +431,7 @@ describe('businessPartnerPortalReconcileExtractionStepTwo', () => {
 
       expect(result.writes.header.custom).toEqual({ cabinClass: 'opt-eco' });
       expect(result.entries[0]).toMatchObject({ outcome: 'REPLACED', isDiscrepant: false });
-      expect(result.snapshot?.extraFields).toEqual([
-        { name: 'cabinClass', value: 'ECONOMY', confidence: null },
-      ]);
+      expect(result.snapshot?.extraFields).toEqual([{ name: 'cabinClass', value: 'ECONOMY' }]);
     });
 
     it('compares in code space: the stored option id equals the answered code, so it is EQUAL', () => {
@@ -521,8 +515,7 @@ describe('businessPartnerPortalReconcileExtractionStepTwo', () => {
     const withCurrent = (stored: unknown, extracted: string | null) => ({
       requestedFields: [services],
       snapshot: snapshot({
-        extraFields:
-          extracted === null ? [] : [{ name: 'services', value: extracted, confidence: 0.4 }],
+        extraFields: extracted === null ? [] : [{ name: 'services', value: extracted }],
       }),
       current: current({ header: { fixed: {}, custom: { services: stored } } }),
     });
@@ -583,9 +576,7 @@ describe('businessPartnerPortalReconcileExtractionStepTwo', () => {
 
       expect(result.writes.header.custom).toEqual({ services: ['opt-bag', 'opt-meal'] });
       expect(result.entries[0]).toMatchObject({ outcome: 'REPLACED', isDiscrepant: true });
-      expect(result.snapshot?.extraFields).toEqual([
-        { name: 'services', value: 'BAGGAGE,MEAL', confidence: null },
-      ]);
+      expect(result.snapshot?.extraFields).toEqual([{ name: 'services', value: 'BAGGAGE,MEAL' }]);
     });
 
     it('keeps a reviewer set', () => {
@@ -624,7 +615,7 @@ describe('businessPartnerPortalReconcileExtractionStepTwo', () => {
         const result = reconcile({
           requestedFields: [requested],
           snapshot: snapshot({
-            extraFields: [{ name: requested.code, value: String(extracted), confidence: 0.3 }],
+            extraFields: [{ name: requested.code, value: String(extracted) }],
           }),
           current: current({
             header: isFixed
@@ -680,7 +671,7 @@ describe('businessPartnerPortalReconcileExtractionStepTwo', () => {
       expect(result.entries[0]).toMatchObject({
         positionNumber: 1,
         stepOneValue: 'Flight',
-        stepOneConfidence: 0.5,
+        stepOneConfidence: null,
       });
     });
 
@@ -813,11 +804,9 @@ describe('businessPartnerPortalReconcileExtractionStepTwo', () => {
       expect(result.snapshot?.header).toMatchObject({
         invoiceDate: '2026-10-02',
         supplierInvoiceNumber: 'F-1',
-        confidence: { invoiceDate: null, supplierInvoiceNumber: 0.9 },
       });
       expect(result.snapshot?.positions[0]).toMatchObject({
         position: { description: 'Flight MAD-BCN', quantity: 1 },
-        confidence: { description: null, quantity: 0.9 },
       });
       expect(result.snapshot?.positions[1]).toEqual(original.positions[1]);
     });
@@ -837,9 +826,7 @@ describe('businessPartnerPortalReconcileExtractionStepTwo', () => {
         answer: headerAnswer('agencyCode', 'BCN02'),
       });
 
-      expect(result.snapshot?.extraFields).toEqual([
-        { name: 'agencyCode', value: 'BCN02', confidence: null },
-      ]);
+      expect(result.snapshot?.extraFields).toEqual([{ name: 'agencyCode', value: 'BCN02' }]);
     });
 
     it('adds an entry for a header custom field step 1 did not read', () => {
@@ -850,9 +837,7 @@ describe('businessPartnerPortalReconcileExtractionStepTwo', () => {
         answer: headerAnswer('agencyCode', 'BCN02'),
       });
 
-      expect(result.snapshot?.extraFields).toEqual([
-        { name: 'agencyCode', value: 'BCN02', confidence: null },
-      ]);
+      expect(result.snapshot?.extraFields).toEqual([{ name: 'agencyCode', value: 'BCN02' }]);
     });
 
     it('creates extraFields on a snapshot written before it existed, only when it adds an entry', () => {
@@ -865,9 +850,7 @@ describe('businessPartnerPortalReconcileExtractionStepTwo', () => {
       });
       const untouched = reconcile({ snapshot: legacy, answer: answer() });
 
-      expect(added.snapshot?.extraFields).toEqual([
-        { name: 'agencyCode', value: 'BCN02', confidence: null },
-      ]);
+      expect(added.snapshot?.extraFields).toEqual([{ name: 'agencyCode', value: 'BCN02' }]);
       expect(untouched.snapshot).not.toHaveProperty('extraFields');
     });
 
@@ -950,7 +933,7 @@ describe('businessPartnerPortalReconcileExtractionStepTwo', () => {
     const withStored = (code: string, stored: string) => ({
       requestedFields: [headerFixed(code)],
       snapshot: snapshot({
-        header: { [code]: stored, confidence: { [code]: 0.5 } },
+        header: { [code]: stored },
       }),
       current: current({ header: { fixed: { [code]: stored }, custom: {} } }),
     });
@@ -1036,7 +1019,7 @@ describe('businessPartnerPortalReconcileExtractionStepTwo', () => {
       reconcile({
         requestedFields: [headerCustom('secret')],
         snapshot: snapshot({
-          extraFields: [{ name: 'secret', value: 'plain-1', confidence: 0.9 }],
+          extraFields: [{ name: 'secret', value: 'plain-1' }],
         }),
         current: current({ header: { fixed: {}, custom: { secret: 'plain-1' } } }),
         answer: headerAnswer('secret', 'plain-2'),
@@ -1076,10 +1059,6 @@ describe('businessPartnerPortalReconcileExtractionStepTwo', () => {
         { positionNumber: 7, code: 'secret', value: null },
         { positionNumber: 7, code: 'locator', value: 'ABC' },
       ]);
-    });
-
-    it('keeps the confidence of step 1, which is not a secret', () => {
-      expect(request().entries[0]!.stepOneConfidence).toBe(0.9);
     });
   });
 });

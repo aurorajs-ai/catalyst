@@ -10,7 +10,6 @@ import { BusinessPartnerPortalGetPurchaseInvoicePositionsService } from '@app/bu
 import { BusinessPartnerPortalGetPurchaseInvoiceTaxBreakdownsService } from '@app/business-partner-portal/purchase-invoice-tax-breakdown/application/get/business-partner-portal-get-purchase-invoice-tax-breakdowns.service.js';
 import { BusinessPartnerPortalGetPurchaseInvoiceTracesService } from '@app/business-partner-portal/purchase-invoice-trace/application/get/business-partner-portal-get-purchase-invoice-traces.service.js';
 import { BusinessPartnerPortalExtractionDoubtReaderService } from '@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-extraction-doubt-reader.service.js';
-import type { BusinessPartnerPortalExtractionStepTwoSnapshot } from '@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-extraction-step-two-values.types.js';
 import type { BusinessPartnerPortalPurchaseInvoiceExtractedData } from '@app/business-partner-portal/shared/purchase-invoice-extraction/index.js';
 import { HandlerMeta } from '@aurorajs.dev/core-back';
 import {
@@ -120,7 +119,7 @@ export class BusinessPartnerPortalPurchaseInvoiceReviewContextService {
         : null,
       this.readSupplierTin(invoice, handlerMeta),
       this.readCustomerTin(invoice, handlerMeta),
-      this.doubtReader.main(invoice.id, this.readConfidenceSnapshot(invoice), handlerMeta),
+      this.doubtReader.main(invoice.id, null, handlerMeta),
     ]);
 
     return {
@@ -138,20 +137,6 @@ export class BusinessPartnerPortalPurchaseInvoiceReviewContextService {
       },
       doubtFields: doubt.fields,
     };
-  }
-
-  /**
-   * The confidences of the extraction, the only part of the snapshot the doubt reads. A snapshot
-   * without them reads as none: the preview never fails for it, unlike the step 2 decision.
-   */
-  private readConfidenceSnapshot(
-    invoice: BusinessPartnerPortalPurchaseInvoiceHeader,
-  ): BusinessPartnerPortalExtractionStepTwoSnapshot | null {
-    const snapshot =
-      invoice.extractedData as Partial<BusinessPartnerPortalPurchaseInvoiceExtractedData> | null;
-    const confidence = snapshot?.header?.confidence;
-
-    return confidence ? { header: { confidence }, positions: [] } : null;
   }
 
   /** Never the stored `totalAmount`: a save overwrites it with the derived one. */

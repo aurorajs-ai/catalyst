@@ -5,8 +5,6 @@ import {
   type BusinessPartnerPortalReadDeducibleBreakdownInput,
 } from './business-partner-portal-deduce-breakdown-tax-rate.function.js';
 
-const NO_CONFIDENCE = { rate: null, taxableAmount: null, taxAmount: null };
-
 const tax = (
   id: string,
   percentage: number,
@@ -36,7 +34,7 @@ const catalog = [
 const reading = (
   overrides: Partial<BusinessPartnerPortalReadDeducibleBreakdownInput> = {},
 ): BusinessPartnerPortalReadDeducibleBreakdownInput => ({
-  taxes: [{ rate: null, taxableAmount: null, taxAmount: 23.73, confidence: NO_CONFIDENCE }],
+  taxes: [{ rate: null, taxableAmount: null, taxAmount: 23.73 }],
   subtotal: 237.27,
   total: 261,
   tolerance: 0.01,
@@ -66,7 +64,7 @@ const single = (
   taxAmount: number | null,
   rate: number | null = null,
   base: number | null = null,
-) => [{ rate, taxableAmount: base, taxAmount, confidence: NO_CONFIDENCE }];
+) => [{ rate, taxableAmount: base, taxAmount }];
 
 describe('businessPartnerPortalReadDeducibleBreakdown', () => {
   it('returns the figures of a single row with only the tax amount that add up', () => {
@@ -90,7 +88,6 @@ describe('businessPartnerPortalReadDeducibleBreakdown', () => {
         rate: null,
         taxableAmount: null,
         taxAmount: 11.865,
-        confidence: NO_CONFIDENCE,
       };
 
       expect(
