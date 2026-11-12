@@ -70,7 +70,7 @@ Tras la subida el sistema lee cada documento por su cuenta: no hace falta pulsar
 1. **Uploaded**: el documento espera su turno.
 2. **Processing**: el sistema lo está leyendo.
 3. El resultado depende de lo que el sistema concluya:
-   - Es una factura: se crea la factura de compra con sus líneas e impuestos y el documento queda enlazado a ella (**Linked**). Desaparece de esta lista y la factura aparece en [Facturas de compra](/manual/business-partner-portal.purchase-invoice-header). Si el sistema duda de que sea una factura, la clasificación es **Dudosa** y la factura queda para revisión.
+   - Es una factura: se crea la factura de compra con sus líneas e impuestos y el documento queda enlazado a ella (**Linked**). Desaparece de esta lista y la factura aparece en [Facturas de compra](/manual/business-partner-portal.purchase-invoice-header). Si falta un dato clave, las cifras no cuadran o la lectura pide revisión, la clasificación es **Dudosa** y la factura queda para revisión, con los motivos de la duda.
    - No es una factura: el documento pasa a **Descartado**, con la clasificación **No es factura**, y se queda en esta lista.
    - No se pudo leer: pasa a **Error**, con su **Código de error** y **Mensaje de error**.
 
@@ -108,7 +108,7 @@ El aviso «Documento recuperado correctamente» confirma la acción. El document
 3. Cambia los datos que necesites en el formulario **Detalles del documento**.
 4. Pulsa **Guardar**.
 
-El formulario reúne los datos del documento: **Partner**, **Sociedad**, **Canal de recepción**, **Número de documento**, **Tipo de documento**, **Estado**, **Clasificación**, los datos de la factura del proveedor (**Número de factura del proveedor**, **Fecha de la factura del proveedor**, **Importe de la factura del proveedor** y **Moneda**), la **Factura de compra** asociada, la **Confianza del OCR**, las fechas de la tramitación, **Código de error**, **Mensaje de error**, **Reintentos**, **Notas**, **Notas del proveedor**, **Motivo de rechazo** y el interruptor **Archivado**. **Canal de recepción**, **Estado** y **Reintentos** son obligatorios, y **Moneda** lleva un código de tres letras.
+El formulario reúne los datos del documento: **Partner**, **Sociedad**, **Canal de recepción**, **Número de documento**, **Tipo de documento**, **Estado**, **Clasificación**, los datos de la factura del proveedor (**Número de factura del proveedor**, **Fecha de la factura del proveedor**, **Importe de la factura del proveedor** y **Moneda**), la **Factura de compra** asociada, las fechas de la tramitación, **Código de error**, **Mensaje de error**, **Reintentos**, **Notas**, **Notas del proveedor**, **Motivo de rechazo** y el interruptor **Archivado**. **Canal de recepción**, **Estado** y **Reintentos** son obligatorios, y **Moneda** lleva un código de tres letras.
 
 **Notas** es de uso interno: el proveedor no la ve. **Notas del proveedor** sí es visible para el proveedor.
 
