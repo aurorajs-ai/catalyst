@@ -4,7 +4,7 @@ title: Pulido visual de production-planning
 status: In Progress
 assignee: []
 created_date: '2026-11-12T21:38:00Z'
-updated_date: '2026-11-12T22:16:00Z'
+updated_date: '2026-11-12T22:29:00Z'
 labels:
   - tier:minor
   - lane:frontier
@@ -71,4 +71,10 @@ b7450f4a9 — Panel del operario: el detalle del lote ya no repite el código de
 e654eda23 — Panel del operario: en el formulario «Nuevo evento» (móvil), el título pasa a 30 px, la descripción a 18 px y el botón de cerrar a 40 px con la X de 24 px, igual que los otros paneles; desde md vuelven los tamaños anteriores.
 
 9347bb2df — Diálogo de finalizar evento (móvil): los botones Cancelar y Confirmar pasan de 30 px a 56 px de alto con texto de 18 px, uno al lado del otro. Causa: el pie de hlmDialogFooter va en columna en el móvil y flex-1 encogía la altura; ahora el pie es flex-row. Desde md vuelven los tamaños de escritorio.
+
+baf724cfa — Tarjetas de eventos (en curso y terminadas): ritmo vertical de 4 px dentro de un bloque y 12 px entre bloques; título con leading-tight; el chip de estado se alinea arriba con el título. Móvil y escritorio.
+
+4414b991b — Diálogo del peso (móvil): los botones Cancelar y Continuar pasan de 22 px a 56 px de alto con texto de 18 px, uno al lado del otro (pie flex-row, misma causa que 9347bb2df). Desde md vuelven los tamaños de escritorio.
+
+265243afa — Tarjetas de eventos reorganizadas en 4 bloques por relevancia: (1) proceso + chip del tipo de parada (terminadas) o del estado (en curso); (2) producto, código · lote y sala · equipo, en un ng-template compartido; (3) duración, peso y fin en tres columnas con etiqueta (terminadas) o contador centrado de 30 px y botones de 56 px (en curso); (4) observaciones. Se quita el chip «Finalizado» (toda tarjeta terminada es DONE). Nueva clave i18n dashboard.Duration. Se elimina formatEventPositionContext y sus 4 tests (sin uso). Tests de production-dashboard: 41/41. La tarjeta en curso no se vio en el navegador: no había eventos en curso.
 <!-- SECTION:NOTES:END -->
