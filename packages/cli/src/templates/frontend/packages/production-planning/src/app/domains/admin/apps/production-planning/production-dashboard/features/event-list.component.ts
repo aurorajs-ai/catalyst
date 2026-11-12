@@ -56,8 +56,8 @@ import type { DashboardPositionEvent } from '../data-access/production-dashboard
               class="border-primary/40 bg-card flex flex-col gap-3 rounded-xl border-2 p-4 shadow-sm md:p-5"
             >
               <div class="flex items-start justify-between gap-2 border-b pb-2">
-                <div class="flex min-w-0 flex-col">
-                  <span class="text-lg font-bold">
+                <div class="flex min-w-0 flex-col gap-1">
+                  <span class="text-lg leading-tight font-bold">
                     {{ event.process?.name }}
                     @if (eventPositionContext(event); as context) {
                       <span class="text-muted-foreground text-base font-normal">
@@ -120,10 +120,10 @@ import type { DashboardPositionEvent } from '../data-access/production-dashboard
             </div>
           } @else {
             <!-- Terminated event card -->
-            <div class="bg-muted/40 flex flex-col gap-2 rounded-xl border p-4 md:p-5">
-              <div class="flex items-center justify-between gap-2">
-                <div class="flex min-w-0 flex-col">
-                  <span class="text-muted-foreground text-lg font-medium">
+            <div class="bg-muted/40 flex flex-col gap-3 rounded-xl border p-4 md:p-5">
+              <div class="flex items-start justify-between gap-2">
+                <div class="flex min-w-0 flex-col gap-1">
+                  <span class="text-muted-foreground text-lg leading-tight font-medium">
                     {{ event.process?.name }}
                     @if (eventPositionContext(event); as context) {
                       <span class="text-muted-foreground text-base font-normal">
@@ -158,7 +158,7 @@ import type { DashboardPositionEvent } from '../data-access/production-dashboard
                   </span>
                 </div>
               </div>
-              <div class="text-muted-foreground flex flex-col items-start gap-1 text-sm">
+              <div class="text-muted-foreground flex flex-col items-start gap-2 text-sm">
                 <div class="flex flex-wrap gap-x-4 gap-y-1">
                   @if (event.totalWeight) {
                     <span>
