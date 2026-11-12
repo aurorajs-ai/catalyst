@@ -63,7 +63,7 @@ import type { DashboardPosition, DashboardRoom } from '../data-access/production
               <div class="flex items-center gap-4">
                 <ng-icon
                   name="lucidePackage"
-                  class="text-muted-foreground text-xl"
+                  class="text-muted-foreground shrink-0 text-xl"
                 />
                 <div>
                   <p class="text-muted-foreground text-sm">
@@ -81,7 +81,7 @@ import type { DashboardPosition, DashboardRoom } from '../data-access/production
               <div class="flex items-center gap-4">
                 <ng-icon
                   name="lucideDoorOpen"
-                  class="text-muted-foreground text-xl"
+                  class="text-muted-foreground shrink-0 text-xl"
                 />
                 <div>
                   <p class="text-muted-foreground text-sm">
@@ -94,7 +94,7 @@ import type { DashboardPosition, DashboardRoom } from '../data-access/production
               <div class="flex items-center gap-4">
                 <ng-icon
                   name="lucideScale"
-                  class="text-muted-foreground text-xl"
+                  class="text-muted-foreground shrink-0 text-xl"
                 />
                 <div>
                   <p class="text-muted-foreground text-sm">
