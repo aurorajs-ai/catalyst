@@ -50,6 +50,7 @@ export const BusinessPartnerPortalPurchaseInvoiceTraceFieldSchema: FieldSchema[]
       'PDF_FORWARD_FAILED',
       'EXTRACTION_STEP_TWO_REQUESTED',
       'EXTRACTION_STEP_TWO_FIELDS_READ',
+      'EXTRACTION_STEP_TWO_RECONCILED',
       'REQUIRED_EXTRACTION_FIELDS_MISSING',
       'SENT_TO_ERP',
       'SEND_FAILED',

@@ -1,0 +1,1 @@
+DELETE FROM tools_key_value WHERE key IN ('businessPartnerPortal.documentExtraction.discardThreshold', 'businessPartnerPortal.documentExtraction.doubtThreshold', 'businessPartnerPortal.extractionStepTwo.confidenceThreshold');

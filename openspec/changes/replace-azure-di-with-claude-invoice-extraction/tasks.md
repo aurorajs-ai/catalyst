@@ -9,23 +9,23 @@ drops the tags of the rules this change derogates (design D12).
 
 ## 1. Schema, regeneration and migrations
 
-- [ ] 1.1 Edit the YAMLs with `catalyst-schema`: remove `ocrConfidenceScore` from
+- [x] 1.1 Edit the YAMLs with `catalyst-schema`: remove `ocrConfidenceScore` from
   `cliter/business-partner-portal/supplier-document.module.yaml`; in `purchase-invoice-header.module.yaml`
   remove `discountAmount`, add `doubtAcceptedAt` (nullable date-time, not in create/update inputs), and
   fix the `totalAmount` description (no discount term) and the `extractedData` description (no
   confidence; lists `extraFields`, `doubtReasons`, `stepTwo`); add `EXTRACTION_STEP_TWO_RECONCILED` to
   the `eventType` options of `purchase-invoice-trace.module.yaml`. Verify: `git diff cliter/` shows only
   these edits.
-- [ ] 1.2 `pnpm cli:build`, then `node packages/cli/bin/run.js generate back module --name=business-partner-portal/<m> --force`
+- [x] 1.2 `pnpm cli:build`, then `node packages/cli/bin/run.js generate back module --name=business-partner-portal/<m> --force`
   and `generate front module` for `supplier-document`, `purchase-invoice-header` and
   `purchase-invoice-trace`. Reconcile every `.origin` hunk by hunk with `catalyst origin diff/accept/reject <file>`
   (HR-CODEGEN-001), revert regen changes to `business-partner-portal.seed.ts`,
   `business-partner-portal.navigation.ts` and `business-partner-portal-icons.providers.ts`. Verify: no
   `.origin` file remains and `git diff` holds only the three properties and the enum option.
-- [ ] 1.3 `pnpm db:generate --name purchase-invoice-doubt-accepted`. Verify: the migration drops
+- [x] 1.3 `pnpm db:generate --name purchase-invoice-doubt-accepted`. Verify: the migration drops
   `supplier_document.ocr_confidence_score` and `purchase_invoice_header.discount_amount`, adds
   `purchase_invoice_header.doubt_accepted_at`, and `pnpm db:check` exits 0.
-- [ ] 1.4 `pnpm db:generate --name delete-extraction-threshold-key-values --custom` and fill
+- [x] 1.4 `pnpm db:generate --name delete-extraction-threshold-key-values --custom` and fill
   `migration.sql` with `DELETE FROM tools_key_value WHERE key IN ('businessPartnerPortal.documentExtraction.discardThreshold', 'businessPartnerPortal.documentExtraction.doubtThreshold', 'businessPartnerPortal.extractionStepTwo.confidenceThreshold');`.
   Verify: `pnpm db:check` exits 0.
 - [ ] 1.5 Apply both migrations to the `_sdd` database copy (never the shared database). Verify: the two

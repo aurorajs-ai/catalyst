@@ -149,6 +149,7 @@ export enum BusinessPartnerPortalPurchaseInvoiceTraceEventTypeEnum {
     PDF_FORWARD_FAILED = "PDF_FORWARD_FAILED",
     EXTRACTION_STEP_TWO_REQUESTED = "EXTRACTION_STEP_TWO_REQUESTED",
     EXTRACTION_STEP_TWO_FIELDS_READ = "EXTRACTION_STEP_TWO_FIELDS_READ",
+    EXTRACTION_STEP_TWO_RECONCILED = "EXTRACTION_STEP_TWO_RECONCILED",
     REQUIRED_EXTRACTION_FIELDS_MISSING = "REQUIRED_EXTRACTION_FIELDS_MISSING",
     SENT_TO_ERP = "SENT_TO_ERP",
     SEND_FAILED = "SEND_FAILED",
@@ -1418,7 +1419,6 @@ export interface BusinessPartnerPortalCreatePurchaseInvoiceHeaderInput {
     subtotal: GraphQLFloat;
     taxAmount: GraphQLFloat;
     hasManualTaxAmounts: GraphQLBoolean;
-    discountAmount: GraphQLFloat;
     totalAmount: GraphQLFloat;
     paidAmount: GraphQLFloat;
     currencyCode?: Nullable<GraphQLString>;
@@ -1457,7 +1457,6 @@ export interface BusinessPartnerPortalUpdatePurchaseInvoiceHeaderByIdInput {
     subtotal?: Nullable<GraphQLFloat>;
     taxAmount?: Nullable<GraphQLFloat>;
     hasManualTaxAmounts?: Nullable<GraphQLBoolean>;
-    discountAmount?: Nullable<GraphQLFloat>;
     totalAmount?: Nullable<GraphQLFloat>;
     paidAmount?: Nullable<GraphQLFloat>;
     currencyCode?: Nullable<GraphQLString>;
@@ -1571,7 +1570,6 @@ export interface BusinessPartnerPortalUpdatePurchaseInvoiceHeadersInput {
     subtotal?: Nullable<GraphQLFloat>;
     taxAmount?: Nullable<GraphQLFloat>;
     hasManualTaxAmounts?: Nullable<GraphQLBoolean>;
-    discountAmount?: Nullable<GraphQLFloat>;
     totalAmount?: Nullable<GraphQLFloat>;
     paidAmount?: Nullable<GraphQLFloat>;
     currencyCode?: Nullable<GraphQLString>;
@@ -1743,7 +1741,6 @@ export interface BusinessPartnerPortalCreateSupplierDocumentInput {
     externalCompanyCode?: Nullable<GraphQLString>;
     externalProcessingStatus?: Nullable<GraphQLString>;
     purchaseInvoiceHeaderId?: Nullable<string>;
-    ocrConfidenceScore?: Nullable<GraphQLFloat>;
     ocrData?: Nullable<JSON>;
     sentForProcessingAt?: Nullable<GraphQLISODateTime>;
     processedAt?: Nullable<GraphQLISODateTime>;
@@ -1777,7 +1774,6 @@ export interface BusinessPartnerPortalUpdateSupplierDocumentByIdInput {
     externalCompanyCode?: Nullable<GraphQLString>;
     externalProcessingStatus?: Nullable<GraphQLString>;
     purchaseInvoiceHeaderId?: Nullable<string>;
-    ocrConfidenceScore?: Nullable<GraphQLFloat>;
     ocrData?: Nullable<JSON>;
     sentForProcessingAt?: Nullable<GraphQLISODateTime>;
     processedAt?: Nullable<GraphQLISODateTime>;
@@ -1837,7 +1833,6 @@ export interface BusinessPartnerPortalUpdateSupplierDocumentsInput {
     externalCompanyCode?: Nullable<GraphQLString>;
     externalProcessingStatus?: Nullable<GraphQLString>;
     purchaseInvoiceHeaderId?: Nullable<string>;
-    ocrConfidenceScore?: Nullable<GraphQLFloat>;
     ocrData?: Nullable<JSON>;
     sentForProcessingAt?: Nullable<GraphQLISODateTime>;
     processedAt?: Nullable<GraphQLISODateTime>;
@@ -5498,7 +5493,6 @@ export interface BusinessPartnerPortalPurchaseInvoiceHeader {
     subtotal: GraphQLFloat;
     taxAmount: GraphQLFloat;
     hasManualTaxAmounts: GraphQLBoolean;
-    discountAmount: GraphQLFloat;
     totalAmount: GraphQLFloat;
     paidAmount: GraphQLFloat;
     currencyCode?: Nullable<GraphQLString>;
@@ -5513,6 +5507,7 @@ export interface BusinessPartnerPortalPurchaseInvoiceHeader {
     traces?: Nullable<Nullable<BusinessPartnerPortalPurchaseInvoiceTrace>[]>;
     stateHistories?: Nullable<Nullable<AutomationStateMachineHistory>[]>;
     supplierDocument?: Nullable<BusinessPartnerPortalSupplierDocument>;
+    doubtAcceptedAt?: Nullable<GraphQLISODateTime>;
     extractedData?: Nullable<JSON>;
     meta?: Nullable<JSON>;
     createdAt?: Nullable<GraphQLISODateTime>;
@@ -5705,7 +5700,6 @@ export interface BusinessPartnerPortalSupplierDocument {
     externalProcessingStatus?: Nullable<GraphQLString>;
     purchaseInvoiceHeaderId?: Nullable<string>;
     purchaseInvoiceHeader?: Nullable<BusinessPartnerPortalPurchaseInvoiceHeader>;
-    ocrConfidenceScore?: Nullable<GraphQLFloat>;
     ocrData?: Nullable<JSON>;
     sentForProcessingAt?: Nullable<GraphQLISODateTime>;
     processedAt?: Nullable<GraphQLISODateTime>;

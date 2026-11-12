@@ -211,14 +211,6 @@ aggregateProperties:
       Foreign key to the purchase invoice header created from this document after processing. NULL until processing completes and invoice is created in our system. Establishes the link between uploaded document and registered invoice. Allows supplier to navigate from their upload to the resulting invoice record. Set when status transitions to LINKED.
     widget:
       type: search-select
-  - name: ocrConfidenceScore
-    type: decimal
-    decimals:
-      - 5
-      - 2
-    nullable: true
-    description: |
-      Overall OCR confidence score from the processing system (0.00 to 100.00). Indicates reliability of extracted data. NULL until OCR completes. Low scores may trigger manual review. Used for quality metrics and processing decisions. Display as percentage in UI. Scores below threshold (e.g., 80%) may require manual verification.
   - name: ocrData
     type: jsonb
     nullable: true

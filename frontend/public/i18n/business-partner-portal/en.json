@@ -544,6 +544,7 @@
     "EventType.TAX_RATE_DEDUCED": "Tax Rate Deduced",
     "EventType.EXTRACTION_STEP_TWO_REQUESTED": "Extraction step two requested",
     "EventType.EXTRACTION_STEP_TWO_FIELDS_READ": "Extraction step two fields read",
+    "EventType.EXTRACTION_STEP_TWO_RECONCILED": "Step 2 reconciliation",
     "EventType.REQUIRED_EXTRACTION_FIELDS_MISSING": "Required extraction fields missing",
     "EventType.SENT_TO_ERP": "Sent to ERP",
     "EventType.SEND_FAILED": "ERP send failed",

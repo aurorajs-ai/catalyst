@@ -544,6 +544,7 @@
     "EventType.TAX_RATE_DEDUCED": "Porcentaje de impuesto deducido",
     "EventType.EXTRACTION_STEP_TWO_REQUESTED": "Segundo paso de extracción solicitado",
     "EventType.EXTRACTION_STEP_TWO_FIELDS_READ": "Campos leídos en el segundo paso de extracción",
+    "EventType.EXTRACTION_STEP_TWO_RECONCILED": "Conciliación del paso 2",
     "EventType.REQUIRED_EXTRACTION_FIELDS_MISSING": "Faltan campos obligatorios de extracción",
     "EventType.SENT_TO_ERP": "Enviada al ERP",
     "EventType.SEND_FAILED": "Envío al ERP fallido",

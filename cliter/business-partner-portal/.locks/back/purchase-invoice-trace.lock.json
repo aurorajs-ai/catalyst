@@ -45,7 +45,7 @@
       "path": "backend/src/@app/business-partner-portal/purchase-invoice-trace/application/paginate/business-partner-portal-paginate-purchase-invoice-traces.service.ts"
     },
     {
-      "integrity": "sha1:59e14c606c03906462cd81b9dc3482c4caf37e3b",
+      "integrity": "sha1:4cef80cdeebdea71170bfb83f87d91de906bd639",
       "path": "backend/src/@app/business-partner-portal/purchase-invoice-trace/domain/business-partner-portal-purchase-invoice-trace.field-schema.ts"
     },
     {
@@ -89,23 +89,23 @@
       "path": "backend/src/@api/business-partner-portal/purchase-invoice-trace/controllers/business-partner-portal-paginate-purchase-invoice-traces.controller.ts"
     },
     {
-      "integrity": "sha1:b4aaf23b55f3a0d98f146bc0eaea1946e1477047",
+      "integrity": "sha1:15e6789369bbdf2f72f0367af16b961fe1eaa763",
       "path": "backend/src/@api/business-partner-portal/purchase-invoice-trace/dto/business-partner-portal-purchase-invoice-trace.dto.ts"
     },
     {
-      "integrity": "sha1:ef1e004cba2cfa6a2ea24279d546c262b5972085",
+      "integrity": "sha1:5cc55a47c7723763b815e7c1a139f2aa0aa3f2cf",
       "path": "backend/src/@api/business-partner-portal/purchase-invoice-trace/dto/business-partner-portal-update-purchase-invoice-traces.dto.ts"
     },
     {
-      "integrity": "sha1:1a9f0ac1a5ec20a3791feea1fbe44243da69c2f8",
+      "integrity": "sha1:8edc71882a16429c381f69192e023852fffb41dd",
       "path": "backend/src/@api/business-partner-portal/purchase-invoice-trace/dto/index.ts"
     },
     {
-      "integrity": "sha1:9a28cfc25bd7451381094a97f5abd0a11a4f3575",
+      "integrity": "sha1:c899fa0ba116745862fb9c5b16c745235ddf4e42",
       "path": "backend/src/@api/business-partner-portal/purchase-invoice-trace/graphql/business-partner-portal-purchase-invoice-trace.graphql"
     },
     {
-      "integrity": "sha1:c03838d98a15da38d502fa36f9d848fa66bed2da",
+      "integrity": "sha1:efddbc21ef7a7a364275c7901ca192884532967d",
       "path": "backend/src/@api/business-partner-portal/purchase-invoice-trace/index.ts"
     },
     {
@@ -123,6 +123,10 @@
     {
       "integrity": "sha1:6f7a459cf1d22879d0962c635111a34749ce49a7",
       "path": "backend/src/@api/business-partner-portal/purchase-invoice-trace/resolvers/business-partner-portal-paginate-purchase-invoice-traces.resolver.ts"
+    },
+    {
+      "integrity": "sha1:8dc670663dd36a2c56a281d8e52a22158dbac6eb",
+      "path": "backend/src/@api/business-partner-portal/purchase-invoice-trace/dto/business-partner-portal-update-purchase-invoice-trace-by-id.dto.ts"
     }
   ],
   "version": "0.2.0"

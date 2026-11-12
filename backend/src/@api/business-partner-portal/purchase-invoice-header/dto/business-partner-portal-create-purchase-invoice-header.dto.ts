@@ -182,14 +182,7 @@ export class BusinessPartnerPortalCreatePurchaseInvoiceHeaderDto {
   @ApiProperty({
     type: Number,
     description:
-      'Total discount amount applied by the supplier. Can include line-level discounts and invoice-level discounts (early payment, volume, promotional). Stored in the invoice currency. Required field, defaults to 0.00. Reduces the total amount owed to supplier. Important for cost analysis and supplier performance evaluation.',
-  })
-  discountAmount: number;
-
-  @ApiProperty({
-    type: Number,
-    description:
-      'Final total amount owed to the supplier. Calculated as: subtotal + taxAmount - discountAmount. Stored in the invoice currency. Required field, defaults to 0.00. This is the amount we must pay. Used in accounts payable, payment processing, cash flow planning, and expense reporting. Indexed for filtering and sorting.',
+      'Final total amount owed to the supplier. Calculated as: subtotal + taxAmount. A global discount or commission is not a header amount: it is a line with a negative amount and its own tax. Stored in the invoice currency. Required field, defaults to 0.00. This is the amount we must pay. Used in accounts payable, payment processing, cash flow planning, and expense reporting. Indexed for filtering and sorting.',
   })
   totalAmount: number;
 
