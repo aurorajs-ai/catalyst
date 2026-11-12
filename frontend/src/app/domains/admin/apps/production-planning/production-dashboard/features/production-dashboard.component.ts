@@ -126,10 +126,10 @@ import { EventListComponent } from './event-list.component';
           <div class="relative">
             <ng-icon
               name="lucideSearch"
-              class="text-muted-foreground absolute top-1/2 left-2.5 -translate-y-1/2 text-sm"
+              class="text-muted-foreground absolute top-1/2 left-2.5 -translate-y-1/2 text-base md:text-sm"
             />
             <input
-              class="pl-8"
+              class="h-11 pl-8 text-lg md:h-9 md:text-sm"
               [placeholder]="t('production-planning.dashboard.SearchBatch')"
               [value]="searchQuery()"
               hlmInput
