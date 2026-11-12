@@ -15,7 +15,9 @@ import { Inject, Injectable } from '@nestjs/common';
 import {
   BUSINESS_PARTNER_PORTAL_ANTHROPIC_STEP_ONE_PROMPT_VERSION,
   businessPartnerPortalAnthropicBuildStepOneRequest,
+  businessPartnerPortalAnthropicIsNonBlankString,
   businessPartnerPortalAnthropicMapStepOneAnswer,
+  businessPartnerPortalAnthropicReadKeyValue,
   businessPartnerPortalResolveAnthropicApiKey,
 } from '../shared/index.js';
 
@@ -71,16 +73,12 @@ export class BusinessPartnerPortalAnthropicInvoiceOcrService extends BusinessPar
   }
 
   private async readModel(): Promise<string> {
-    const key = BusinessPartnerKeysEnum.BUSINESS_PARTNER_PORTAL_EXTRACTION_STEP_ONE_MODEL;
-    // A failure to read propagates untouched: the database may be back on the next attempt.
-    const value = await this.keyValueConfig.getKeyValue(key);
-
-    if (typeof value !== 'string' || value.trim().length === 0) {
-      throw new BusinessPartnerPortalInvoiceOcrInvalidRequestError(
-        `Key-value "${key}" must be a non-blank text with the model of extraction step 1; set it in the key-value configuration.`,
-      );
-    }
-
-    return value;
+    return await businessPartnerPortalAnthropicReadKeyValue(
+      this.keyValueConfig,
+      BusinessPartnerKeysEnum.BUSINESS_PARTNER_PORTAL_EXTRACTION_STEP_ONE_MODEL,
+      businessPartnerPortalAnthropicIsNonBlankString,
+      'a non-blank text',
+      (message) => new BusinessPartnerPortalInvoiceOcrInvalidRequestError(message),
+    );
   }
 }

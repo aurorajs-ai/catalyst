@@ -1,9 +1,16 @@
 import {
+  BUSINESS_PARTNER_PORTAL_EXTRACTION_STEP_TWO_FIXED_TEXT_CONSTRAINTS,
   BUSINESS_PARTNER_PORTAL_INVOICE_OCR_TAX_KIND,
   type BusinessPartnerPortalInvoiceOcrAddress,
   type BusinessPartnerPortalInvoiceOcrResult,
   type BusinessPartnerPortalInvoiceOcrTaxKind,
+  businessPartnerPortalCutTo,
+  businessPartnerPortalIsCalendarDay,
+  businessPartnerPortalToCurrencyCode,
 } from '@app/business-partner-portal/shared/index.js';
+
+// The columns these texts end up in (the same limits step 2 enforces on its answers).
+const COLUMN = BUSINESS_PARTNER_PORTAL_EXTRACTION_STEP_TWO_FIXED_TEXT_CONSTRAINTS.HEADER;
 
 const MISMATCH = 'The Anthropic answer does not match the expected shape';
 
@@ -45,15 +52,15 @@ export function businessPartnerPortalAnthropicMapStepOneAnswer(text: string): St
       reviewReason: readText(classification, 'reviewReason'),
     },
     header: {
-      supplierTaxId: readText(header, 'supplierTaxId'),
-      supplierName: readText(header, 'supplierName'),
+      supplierTaxId: readColumnText(header, 'supplierTaxId', COLUMN.supplierTin),
+      supplierName: readColumnText(header, 'supplierName', COLUMN.supplierLegalName),
       supplierAddress: toAddress(header.supplierAddress),
-      customerTaxId: readText(header, 'customerTaxId'),
-      invoiceNumber: readText(header, 'invoiceNumber'),
-      invoiceDate: readText(header, 'invoiceDate'),
-      dueDate: readText(header, 'dueDate'),
+      customerTaxId: readColumnText(header, 'customerTaxId', COLUMN.legalEntityTin),
+      invoiceNumber: readColumnText(header, 'invoiceNumber', COLUMN.supplierInvoiceNumber),
+      invoiceDate: readDate(header, 'invoiceDate'),
+      dueDate: readDate(header, 'dueDate'),
       paymentTerms: readText(header, 'paymentTerms'),
-      currencyCode: readText(header, 'currencyCode'),
+      currencyCode: readCurrency(header, 'currencyCode'),
       subtotal: readNumber(header, 'subtotal'),
       totalTax: readNumber(header, 'totalTax'),
       total: readNumber(header, 'total'),
@@ -140,6 +147,28 @@ function readText(entry: Record<string, unknown>, key: string): string | null {
   }
 
   return value;
+}
+
+// A text longer than its column would fail the whole header insert on every retry: it is cut here.
+function readColumnText(
+  entry: Record<string, unknown>,
+  key: string,
+  { maxLength }: { maxLength: number },
+): string | null {
+  return businessPartnerPortalCutTo(readText(entry, key), maxLength);
+}
+
+// Anything but a real `YYYY-MM-DD` day is not a date: it would fail the insert, so it is read as none.
+function readDate(entry: Record<string, unknown>, key: string): string | null {
+  const value = readText(entry, key);
+
+  return value !== null && businessPartnerPortalIsCalendarDay(value) ? value : null;
+}
+
+function readCurrency(entry: Record<string, unknown>, key: string): string | null {
+  const value = readText(entry, key);
+
+  return value === null ? null : businessPartnerPortalToCurrencyCode(value);
 }
 
 function readNumber(entry: Record<string, unknown>, key: string): number | null {

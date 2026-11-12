@@ -129,8 +129,10 @@ const CITY_MAX_LENGTH = 128;
 const POSTAL_CODE_MAX_LENGTH = 64;
 const PROVINCE_MAX_LENGTH = 128;
 
-const cutTo = (value: string | null | undefined, maxLength: number): string | null =>
-  value == null ? null : value.slice(0, maxLength);
+export const businessPartnerPortalCutTo = (
+  value: string | null | undefined,
+  maxLength: number,
+): string | null => (value == null ? null : value.slice(0, maxLength));
 
 // Only an alpha-2 code is stored: the OCR returns the country as read, and a guessed code would be
 // worse than none. Step 2 reads its country answer with the same rule.
@@ -198,11 +200,17 @@ export function businessPartnerPortalMapInvoiceOcrResultToPurchaseInvoice(
   const headerFields: WrittenHeaderFields = {
     supplierLegalName: header.supplierName,
     supplierTin: header.supplierTaxId,
-    supplierAddressLine1: cutTo(address?.addressLine1, ADDRESS_LINE_MAX_LENGTH),
-    supplierAddressLine2: cutTo(address?.addressLine2, ADDRESS_LINE_MAX_LENGTH),
-    supplierCity: cutTo(address?.city, CITY_MAX_LENGTH),
-    supplierPostalCode: cutTo(address?.postalCode, POSTAL_CODE_MAX_LENGTH),
-    supplierProvince: cutTo(address?.province, PROVINCE_MAX_LENGTH),
+    supplierAddressLine1: businessPartnerPortalCutTo(
+      address?.addressLine1,
+      ADDRESS_LINE_MAX_LENGTH,
+    ),
+    supplierAddressLine2: businessPartnerPortalCutTo(
+      address?.addressLine2,
+      ADDRESS_LINE_MAX_LENGTH,
+    ),
+    supplierCity: businessPartnerPortalCutTo(address?.city, CITY_MAX_LENGTH),
+    supplierPostalCode: businessPartnerPortalCutTo(address?.postalCode, POSTAL_CODE_MAX_LENGTH),
+    supplierProvince: businessPartnerPortalCutTo(address?.province, PROVINCE_MAX_LENGTH),
     supplierCountryCode: businessPartnerPortalToCountryCode(address?.country),
     legalEntityTin: header.customerTaxId,
     supplierInvoiceNumber: header.invoiceNumber,
