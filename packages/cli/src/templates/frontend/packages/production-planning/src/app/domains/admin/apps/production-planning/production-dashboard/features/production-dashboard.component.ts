@@ -146,17 +146,19 @@ import { EventListComponent } from './event-list.component';
             >
               <!-- Below md the weight and the status share a top row so the code and the product get the full width instead of truncating at phone widths -->
               <span
-                class="text-muted-foreground md:bg-muted order-1 text-sm font-semibold md:order-none md:flex md:size-14 md:shrink-0 md:items-center md:justify-center md:rounded-full md:text-center md:text-xs"
+                class="text-muted-foreground md:bg-muted order-1 text-base font-semibold md:order-none md:flex md:size-14 md:shrink-0 md:items-center md:justify-center md:rounded-full md:text-center md:text-xs"
               >
                 {{ position.totalEstimatedWeight | gramsToKg }} kg
               </span>
               <span class="order-3 min-w-0 basis-full md:order-none md:flex-1 md:basis-auto">
-                <span class="block truncate text-base font-semibold">{{ position.code }}</span>
-                <span class="text-muted-foreground block truncate text-sm">
+                <span class="block truncate text-lg font-semibold md:text-base">
+                  {{ position.code }}
+                </span>
+                <span class="text-muted-foreground block truncate text-base md:text-sm">
                   {{ position.productionOrderHeader?.product?.name }}
                 </span>
                 @if (position.batch) {
-                  <span class="text-muted-foreground block truncate text-sm">
+                  <span class="text-muted-foreground block truncate text-base md:text-sm">
                     {{ t('production-planning.dashboard.Batch') }}: {{ position.batch }}
                   </span>
                 }
