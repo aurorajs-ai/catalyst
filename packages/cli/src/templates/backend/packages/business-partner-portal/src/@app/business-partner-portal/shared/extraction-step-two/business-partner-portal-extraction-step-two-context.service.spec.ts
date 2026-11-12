@@ -33,6 +33,12 @@ describe('BusinessPartnerPortalExtractionStepTwoContextService', () => {
   });
 
   const snapshot = { header: {}, positions: [], extraFields: [] };
+  const STORED_DISCREPANCY = {
+    scope: Scope.HEADER,
+    origin: Origin.FIXED,
+    code: 'invoiceDate',
+    positionId: null,
+  };
 
   beforeEach(async () => {
     vi.clearAllMocks();
@@ -50,6 +56,7 @@ describe('BusinessPartnerPortalExtractionStepTwoContextService', () => {
         doubtReview: null,
       },
       snapshot,
+      stepTwoDiscrepancies: [STORED_DISCREPANCY],
     });
     currentValuesService.main.mockResolvedValue({
       header: { fixed: { invoiceDate: '2026-10-01' }, custom: {} },
@@ -267,6 +274,23 @@ describe('BusinessPartnerPortalExtractionStepTwoContextService', () => {
     expect(context.snapshot).toBe(snapshot);
     expect(context.current.header.fixed).toEqual({ invoiceDate: '2026-10-01' });
     expect(context.requestedFields).toBe(context.request.requestedFields);
+  });
+
+  it('carries the discrepancies the invoice stores, also when there is nothing to ask', async () => {
+    decisionService.main.mockResolvedValue({
+      decision: {
+        isNeeded: false,
+        requestedFields: [],
+        reasons: [],
+        isDoubtUnresolved: false,
+        doubtReview: null,
+      },
+      snapshot,
+      stepTwoDiscrepancies: [STORED_DISCREPANCY],
+    });
+
+    expect((await service.main('inv-1')).stepTwoDiscrepancies).toEqual([STORED_DISCREPANCY]);
+    expect((await service.main('inv-1')).request.requestedFields).toEqual([]);
   });
 
   describe('doubtful invoice', () => {

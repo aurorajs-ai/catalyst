@@ -206,7 +206,7 @@ cabecera, sus lineas con los impuestos leidos, el desglose de impuestos y el vin
   `CONFIG_INVALID` y sin reintentos (BR-BPP-SUPPLIER-DOCUMENT-026). `ANTHROPIC_API_KEY` es obligatoria en
   el arranque. No se guarda ninguna confianza (BR-BPP-PURCHASE-INVOICE-HEADER-068): `extractedData` lleva
   los motivos de duda y una entrada por lectura de un modelo con su modelo y la version de su prompt
-  (`step-one-v4`, `step-two-v3`; BR-BPP-PURCHASE-INVOICE-HEADER-069).
+  (`step-one-v4`, `step-two-v4`; BR-BPP-PURCHASE-INVOICE-HEADER-069).
 - **Descuentos y comisiones globales**: el modelo los lee como una linea mas, con importe negativo, la
   descripcion impresa y su impuesto (BR-BPP-SUPPLIER-DOCUMENT-029); la cabecera no tiene descuento.
 - `invoiceNumber` (numero interno, `readOnly`) lo genera un trigger `BEFORE INSERT` sobre una
@@ -294,25 +294,33 @@ adaptador, SDK, variable de entorno ni respaldo por texto de Azure.
 - **Cuando hace falta**: se decide al terminar la extraccion, en `RECEIVED`, y de nuevo cada vez que una
   factura `IN_REVIEW` o `ERROR` vuelve al flujo por la liberacion de un proveedor o por reprocesar, siempre
   tras la identificacion (el perfil lee las filas del proveedor solo si la factura lo tiene). Hace falta si
-  el perfil efectivo tiene algun campo o si la factura es dudosa sin resolver (su documento es `DOUBTFUL`
-  e `isDoubtResolved` es falso): una factura dudosa pasa siempre por `EXTENDING`, tenga o no proveedor.
+  el perfil efectivo tiene algun campo que ningun paso 2 terminado bien haya pedido ya con la misma
+  peticion, o si la factura es dudosa sin resolver (su documento es `DOUBTFUL` e `isDoubtResolved` es
+  falso): una factura dudosa pasa siempre por `EXTENDING`, tenga o no proveedor. La misma peticion es la
+  que coincide en ambito, origen, codigo, contexto del diccionario, contexto del perfil y valores
+  admitidos, de modo que Reprocesar una factura cuyo perfil no cambio no llama al modelo
+  (BR-BPP-PURCHASE-INVOICE-HEADER-070).
   `PROCESSING` y la transicion manual generica a `EXTRACTED` nunca llaman al modelo. Las claves `.model`
   y `.batchMode` se leen en cada intento.
 - **El job** (cola `business-partner-portal-extraction-step-two`) se encola despues de confirmar el
   movimiento a `EXTENDING`, desde el servicio de entrada en estado, y lleva solo el id de la factura. En
   cada intento arma el contexto desde lo guardado (documento, instantanea, cabecera, posiciones, filas del
   desglose, valores personalizados, perfil y opciones activas) y llama al modelo solo si hay algo que
-  leer: campos de perfil o una revision pendiente. En modo lote se aplaza con `DelayedError` sin registrar
-  fallo. Un fallo del modelo se reintenta con espera exponencial (`BPP_EXTRACTION_STEP_TWO_MAX_ATTEMPTS`,
+  leer: campos de perfil sin pedir o una revision pendiente. En modo lote se aplaza con `DelayedError` sin
+  registrar fallo, y lo pedido al enviar viaja con la referencia del lote: al recoger solo se concilia lo
+  que el envio pidio, no el perfil de ese momento. Un fallo del modelo se reintenta con espera exponencial (`BPP_EXTRACTION_STEP_TWO_MAX_ATTEMPTS`,
   `BPP_EXTRACTION_STEP_TWO_BACKOFF_MS`, leidas en `@config/bullmq/business-partner-portal-queue.module.ts`);
   agotar los intentos o un error irrecuperable (rechazo, respuesta cortada, modelo sin configurar) deja la
   factura en `IN_REVIEW` con `EXTENDING_FAILED` y la traza `EXTRACTION_HANDLER_ERROR`.
 - **Revision de la duda** (BR-BPP-PURCHASE-INVOICE-HEADER-071): la peticion lleva los motivos de duda y la
   lectura del paso 1; la respuesta trae los valores revisados, las acciones (`confirm`, `correct`,
   `discard` o `reclassify`, cada una con evidencia literal del documento y una operacion aritmetica),
-  `reconciled` y `humanReviewReason`. El codigo solo comprueba la aritmetica de cada operacion (`add` o
-  `subtract`, con medio centimo de tolerancia): un valor con operacion falsa no se aplica y deja el motivo
-  `OPERATION_INVALID`. Las evidencias no se verifican en codigo: las ve la persona junto al documento. La
+  `reconciled` y `humanReviewReason`. El codigo solo comprueba la aritmetica (con medio centimo de
+  tolerancia): un valor numerico solo se aplica si una accion que nombra su campo tiene una operacion que se
+  cumple (`add` o `subtract` sobre sus operandos, o `none` con un unico operando, la cifra impresa) y su
+  resultado es ese valor; si no, no se aplica y deja el motivo `OPERATION_INVALID` (operacion falsa, valor
+  que no es el resultado, o ninguna operacion que lo respalde). Con varias acciones sobre un campo respalda
+  la ultima. Las evidencias no se verifican en codigo: las ve la persona junto al documento. La
   revision se pide una sola vez por factura, mientras `extractedData.doubt.review` es nulo, y solo la
   repeticion tras `EXTENDING_FAILED` (que no llego a guardarla) la vuelve a pedir. Esfuerzo `high` con
   revision de la duda y `low` solo con perfil.
@@ -332,13 +340,15 @@ adaptador, SDK, variable de entorno ni respaldo por texto de Azure.
   (BR-BPP-PURCHASE-INVOICE-HEADER-075) pone `isDoubtResolved = true`.
 - **Historial**: `extractedData.doubt` guarda los motivos de duda y, tras el paso 2, la revision y los
   motivos que esta anade (`OPERATION_INVALID`, `NOT_RECONCILED`); `extractedData.readings` guarda una
-  entrada por lectura de un modelo con su modelo, la version de su prompt y los campos que sustituyo
-  (BR-BPP-PURCHASE-INVOICE-HEADER-069). En modo lote la version del prompt del paso 2 viaja en el
+  entrada por lectura de un modelo con su modelo, la version de su prompt y los campos que sustituyo, y
+  `extractedData.stepTwo.requested` las peticiones de campos de perfil que hicieron los pasos 2 terminados
+  bien (BR-BPP-PURCHASE-INVOICE-HEADER-069). En modo lote la version del prompt del paso 2 viaja en el
   `custom_id` de la peticion.
 - **Discrepancias**: la columna `stepTwoDiscrepancies` (jsonb, `readOnly`, no nula, `[]` por defecto)
   guarda `{ scope, origin, code, positionId }` por campo y posicion (`positionId` nulo en un campo de
   cabecera) y sin valores; los campos `DISCREPANCY_*` de la tabla de negocio la leen
-  (BR-BPP-PURCHASE-INVOICE-HEADER-048).
+  (BR-BPP-PURCHASE-INVOICE-HEADER-048). Un paso 2 que lee solo parte del perfil sustituye las entradas de los
+  campos que lee y conserva las de los demas (BR-BPP-PURCHASE-INVOICE-HEADER-076).
 - **Escritura**: columnas, valores personalizados, instantanea, discrepancias, traza y el movimiento a
   `EXTRACTED` o a `IN_REVIEW` se confirman en una sola transaccion. Si el almacen de valores personalizados
   rechaza la escritura no se reintenta: se registra `EXTRACTION_HANDLER_ERROR` con el paso
@@ -503,7 +513,8 @@ Operaciones propias de la cabecera (`additionalApis`; el frontend no calcula nin
   Tambien avisa, sin fila asociada, de cada motivo de duda guardado en `extractedData.doubt` (`DOUBT_REASON`)
   y de cada accion del paso 2 con su evidencia (`DOUBT_ACTION`, BR-BPP-PURCHASE-INVOICE-HEADER-073): es
   informativo, no bloquea nada. La pantalla los muestra en un panel de motivos y de acciones propuestas, con
-  los fragmentos literales del documento en los que se apoya cada accion.
+  su operacion junto al de/a (`191,21 − 21,34 = 169,87`; la cifra impresa en un `none`) y los fragmentos
+  literales del documento en los que se apoya cada accion.
 - `save`: BR-BPP-PURCHASE-INVOICE-HEADER-057 (una sola transaccion; solo guarda) y, para la copia del
   maestro, BR-BPP-PURCHASE-INVOICE-HEADER-063.
 - `download-supplier-document` (permiso propio `...downloadSupplierDocument`): descarga del documento origen.

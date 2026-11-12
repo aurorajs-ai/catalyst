@@ -84,6 +84,65 @@ describe('BusinessPartnerPortalExtractionStepTwoDecisionService', () => {
     expect((await service.main('inv-1')).snapshot).toBe(snapshot);
   });
 
+  it('returns the discrepancies the invoice stores, so a run that reads part of the profile keeps the rest', async () => {
+    const discrepancy = { scope: Scope.HEADER, origin: Origin.CUSTOM, code: 'a', positionId: null };
+    findInvoiceService.main.mockResolvedValue({
+      id: 'inv-1',
+      extractedData: snapshot,
+      isDoubtResolved: false,
+      stepTwoDiscrepancies: [discrepancy],
+    });
+
+    expect((await service.main('inv-1')).stepTwoDiscrepancies).toEqual([discrepancy]);
+  });
+
+  it('asks only what the stored snapshot says no successful run asked yet', async () => {
+    const field = (code: string) => ({
+      extractionFieldId: `f-${code}`,
+      scope: Scope.HEADER,
+      origin: Origin.CUSTOM,
+      code,
+      dictionaryContext: null,
+      profileContext: 'Top right',
+      isRequired: false,
+      admittedValues: [],
+    });
+    findInvoiceService.main.mockResolvedValue({
+      id: 'inv-1',
+      extractedData: {
+        ...snapshot,
+        stepTwo: {
+          requested: [
+            {
+              scope: Scope.HEADER,
+              origin: Origin.CUSTOM,
+              code: 'asked',
+              dictionaryContext: null,
+              profileContext: 'Top right',
+              admittedValues: [],
+            },
+          ],
+        },
+      },
+      isDoubtResolved: false,
+    });
+    profileService.main.mockResolvedValue([field('asked'), field('added')]);
+
+    const { decision } = await service.main('inv-1');
+
+    expect(decision.requestedFields.map(({ code }) => code)).toEqual(['added']);
+  });
+
+  it('fails visibly on a stepTwo record that is not a list of requests, instead of re-asking everything', async () => {
+    findInvoiceService.main.mockResolvedValue({
+      id: 'inv-1',
+      extractedData: { ...snapshot, stepTwo: { requested: 'all' } },
+      isDoubtResolved: false,
+    });
+
+    await expect(service.main('inv-1')).rejects.toThrow('does not have its expected shape');
+  });
+
   it('is not needed when the profile is empty', async () => {
     expect((await service.main('inv-1')).decision).toEqual({
       isNeeded: false,

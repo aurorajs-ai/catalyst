@@ -5,7 +5,10 @@ import {
 import type { BusinessPartnerPortalPurchaseInvoiceExtractedData } from '../purchase-invoice-extraction/business-partner-portal-map-invoice-ocr-result-to-purchase-invoice.function.js';
 import type { BusinessPartnerPortalEffectiveExtractionField } from '../services/business-partner-portal-extraction-profile.merge.js';
 import { businessPartnerPortalDecideExtractionStepTwo } from './business-partner-portal-decide-extraction-step-two.function.js';
-import type { BusinessPartnerPortalExtractionStepTwoSnapshot } from './business-partner-portal-extraction-step-two-values.types.js';
+import type {
+  BusinessPartnerPortalExtractionStepTwoAskedField,
+  BusinessPartnerPortalExtractionStepTwoSnapshot,
+} from './business-partner-portal-extraction-step-two-values.types.js';
 
 // Type-level proof, never executed: the real snapshot is assignable to the loose shape the pure
 // functions read, so the services of the next batches can pass it without a cast.
@@ -82,6 +85,92 @@ describe('businessPartnerPortalDecideExtractionStepTwo', () => {
       const decision = decide({ profile: [profileField()] });
 
       expect(decision.requestedFields.map((field) => field.code)).toEqual(['agencyCode']);
+    });
+  });
+
+  describe('what earlier successful runs already asked', () => {
+    // What a successful run records for `profileField()`: the request, not just the field name.
+    const asked = (
+      overrides: Partial<BusinessPartnerPortalExtractionStepTwoAskedField> = {},
+    ): BusinessPartnerPortalExtractionStepTwoAskedField => ({
+      scope: Scope.HEADER,
+      origin: Origin.CUSTOM,
+      code: 'agencyCode',
+      dictionaryContext: 'Agency code',
+      profileContext: 'Top right',
+      admittedValues: ['MAD01', 'BCN02'],
+      ...overrides,
+    });
+    const afterRun = (...requested: BusinessPartnerPortalExtractionStepTwoAskedField[]) =>
+      snapshot({ stepTwo: { requested } });
+
+    it('does not ask an unchanged field again, and the invoice needs no step 2', () => {
+      const decision = decide({ profile: [profileField()], extractedData: afterRun(asked()) });
+
+      expect(decision.requestedFields).toEqual([]);
+      expect(decision.reasons).toEqual([]);
+      expect(decision.isNeeded).toBe(false);
+    });
+
+    it('asks only the field added to the profile', () => {
+      const decision = decide({
+        profile: [profileField(), profileField({ code: 'costCenter' })],
+        extractedData: afterRun(asked()),
+      });
+
+      expect(decision.requestedFields.map(({ code }) => code)).toEqual(['costCenter']);
+      expect(decision.isNeeded).toBe(true);
+    });
+
+    it.each<[string, Partial<BusinessPartnerPortalEffectiveExtractionField>]>([
+      ['dictionary context', { dictionaryContext: 'Agency' }],
+      ['profile context', { profileContext: 'Bottom left' }],
+      ['admitted values', { admittedValues: ['MAD01'] }],
+      ['scope', { scope: Scope.LINE }],
+      ['origin', { origin: Origin.FIXED }],
+    ])('asks a field again when its %s changed', (_label, change) => {
+      const decision = decide({
+        profile: [profileField(change)],
+        extractedData: afterRun(asked()),
+      });
+
+      expect(decision.requestedFields.map(({ code }) => code)).toEqual(['agencyCode']);
+    });
+
+    it('asks the fields of a different supplier profile: same code, another context', () => {
+      const decision = decide({
+        profile: [profileField({ profileContext: 'Footer of the supplier B invoice' })],
+        extractedData: afterRun(asked()),
+      });
+
+      expect(decision.requestedFields).toHaveLength(1);
+    });
+
+    it('asks nothing for a field the profile no longer has and keeps asking the others', () => {
+      const decision = decide({
+        profile: [profileField({ code: 'costCenter' })],
+        extractedData: afterRun(asked()),
+      });
+
+      expect(decision.requestedFields.map(({ code }) => code)).toEqual(['costCenter']);
+    });
+
+    it('keeps an open doubt needed even when nothing new is asked', () => {
+      const decision = decide({
+        profile: [profileField()],
+        isDoubtful: true,
+        extractedData: snapshot({
+          stepTwo: { requested: [asked()] },
+          doubt: {
+            reasons: [],
+            review: { actions: [], reconciled: true, humanReviewReason: null },
+          },
+        }),
+      });
+
+      expect(decision.requestedFields).toEqual([]);
+      expect(decision.doubtReview).toBeNull();
+      expect(decision.isNeeded).toBe(true);
     });
   });
 

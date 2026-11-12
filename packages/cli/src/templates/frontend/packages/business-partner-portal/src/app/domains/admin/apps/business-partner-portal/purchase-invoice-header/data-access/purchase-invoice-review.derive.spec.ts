@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 import {
   addPosition,
   buildReviewModel,
+  describeDoubtOperation,
   flowActionsOf,
   formatAmount,
   groupReviewWarnings,
@@ -920,5 +921,60 @@ describe('formatAmount', () => {
   it('writes nothing for an amount that is not there', () => {
     expect(formatAmount(null)).toBe('');
     expect(formatAmount(undefined)).toBe('');
+  });
+});
+
+describe('describeDoubtOperation', () => {
+  it.each([
+    ['subtract', ['191.21', '21.34'], 169.87, '191,21 − 21,34 = 169,87'],
+    ['subtract', ['191.21', '30', '21.34'], 139.87, '191,21 − 30,00 − 21,34 = 139,87'],
+    ['add', ['169.87', '30'], 199.87, '169,87 + 30,00 = 199,87'],
+  ])(
+    'writes %s over %j as the operation the reviewer checks',
+    (operator, operands, result, text) => {
+      expect(describeDoubtOperation(operator, operands, result)).toEqual({
+        text,
+        isPrintedFigure: false,
+      });
+    },
+  );
+
+  it('writes only the printed figure for a none whose operand displays as its result', () => {
+    expect(describeDoubtOperation('none', ['35.67'], 35.67)).toEqual({
+      text: '35,67',
+      isPrintedFigure: true,
+    });
+  });
+
+  it('writes the operand and the result of a none that does not hold, and is not a printed figure', () => {
+    expect(describeDoubtOperation('none', ['289'], 290)).toEqual({
+      text: '289,00 = 290,00',
+      isPrintedFigure: false,
+    });
+  });
+
+  it('writes every operand and the result of a none with another number of operands', () => {
+    expect(describeDoubtOperation('none', ['261', '1'], 261)).toEqual({
+      text: '261,00 1,00 = 261,00',
+      isPrintedFigure: false,
+    });
+    expect(describeDoubtOperation('none', [], 6)).toEqual({
+      text: '= 6,00',
+      isPrintedFigure: false,
+    });
+  });
+
+  it('keeps an operand that is not a number as written, instead of NaN', () => {
+    expect(describeDoubtOperation('add', ['1.5', 'x'], 2).text).toBe('1,50 + x = 2,00');
+  });
+
+  it.each([
+    ['an add with no operand', 'add', []],
+    ['an operator it does not know', 'multiply', ['2', '3']],
+  ])('writes nothing for %s', (_label, operator, operands) => {
+    expect(describeDoubtOperation(operator, operands, 6)).toEqual({
+      text: '',
+      isPrintedFigure: false,
+    });
   });
 });

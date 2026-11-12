@@ -5,6 +5,7 @@ import {
 } from '@api/graphql.js';
 // Leaf paths, like the other invoice services the identification pipeline reaches: a barrel import
 // would close the require cycle documented in shared/purchase-invoice-extraction/index.ts.
+import type { BusinessPartnerPortalPurchaseInvoiceStepTwoDiscrepancy } from '@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-step-two-discrepancy.types.js';
 import { BusinessPartnerPortalGetSupplierDocumentsService } from '@app/business-partner-portal/supplier-document/application/get/business-partner-portal-get-supplier-documents.service.js';
 import type { HandlerMeta } from '@aurorajs.dev/core-back';
 import {
@@ -65,6 +66,8 @@ export interface BusinessPartnerPortalExtractionStepTwoContext {
   customFields: Record<string, BusinessPartnerPortalExtractionStepTwoCustomFieldDefinition>;
   /** The document is doubtful and nobody resolved it: the invoice ends in review whatever step 2 reads. */
   isDoubtUnresolved: boolean;
+  /** The discrepancies the invoice stores now: the run merges its own reads into them. */
+  stepTwoDiscrepancies: BusinessPartnerPortalPurchaseInvoiceStepTwoDiscrepancy[];
 }
 
 /**
@@ -91,7 +94,10 @@ export class BusinessPartnerPortalExtractionStepTwoContextService {
     invoiceId: string,
     handlerMeta?: HandlerMeta,
   ): Promise<BusinessPartnerPortalExtractionStepTwoContext> {
-    const { decision, snapshot } = await this.decisionService.main(invoiceId, handlerMeta);
+    const { decision, snapshot, stepTwoDiscrepancies } = await this.decisionService.main(
+      invoiceId,
+      handlerMeta,
+    );
     const { isDoubtUnresolved, doubtReview } = decision;
     const current = await this.currentValuesService.main(invoiceId, handlerMeta);
 
@@ -108,6 +114,7 @@ export class BusinessPartnerPortalExtractionStepTwoContextService {
         snapshot,
         customFields: {},
         isDoubtUnresolved,
+        stepTwoDiscrepancies,
       };
     }
 
@@ -138,6 +145,7 @@ export class BusinessPartnerPortalExtractionStepTwoContextService {
       snapshot,
       customFields: Object.fromEntries(customFields),
       isDoubtUnresolved,
+      stepTwoDiscrepancies,
     };
   }
 
