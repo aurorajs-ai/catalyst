@@ -31,6 +31,7 @@ import {
 } from './business-partner-portal-extraction-step-two-values.types.js';
 import type {
   BusinessPartnerPortalExtractionStepTwoPosition,
+  BusinessPartnerPortalExtractionStepTwoReconciliationRequest,
   BusinessPartnerPortalExtractionStepTwoRequest,
   BusinessPartnerPortalExtractionStepTwoRequestedField,
 } from './business-partner-portal-extraction-step-two.types.js';
@@ -63,8 +64,12 @@ export interface BusinessPartnerPortalExtractionStepTwoContext {
   snapshot: BusinessPartnerPortalExtractionStepTwoSnapshot | null;
   /** The active custom field definitions, keyed `SCOPE:code`. */
   customFields: Record<string, BusinessPartnerPortalExtractionStepTwoCustomFieldDefinition>;
-  /** The header fixed fields behind the doubt of a doubtful invoice; empty for any other one. */
-  doubtCausingCodes: string[];
+  /** The doubt is open: the document is doubtful and nobody accepted it. */
+  isDoubtOpen: boolean;
+  /** The reconciliation is asked: the doubt is open and no successful run made it. */
+  isReconciliationRequested: boolean;
+  /** The profile fields folded into the reconciliation; a run that makes it records them as requested. */
+  reconciledFields: BusinessPartnerPortalExtractionStepTwoDecisionField[];
 }
 
 /**
@@ -90,24 +95,26 @@ export class BusinessPartnerPortalExtractionStepTwoContextService {
     invoiceId: string,
     handlerMeta?: HandlerMeta,
   ): Promise<BusinessPartnerPortalExtractionStepTwoContext> {
-    const { decision, snapshot, doubtCausingCodes } = await this.decisionService.main(
-      invoiceId,
-      handlerMeta,
-    );
+    const { decision, snapshot } = await this.decisionService.main(invoiceId, handlerMeta);
     const current = await this.currentValuesService.main(invoiceId, handlerMeta);
+    const { isDoubtOpen, isReconciliationRequested, reconciledFields } = decision;
 
-    if (decision.requestedFields.length === 0) {
+    // With nothing to ask the document is not even read.
+    if (decision.requestedFields.length === 0 && !isReconciliationRequested) {
       return {
         request: {
           document: { content: Buffer.alloc(0), mediaType: '' },
           requestedFields: [],
           positions: [],
+          reconciliation: null,
         },
         requestedFields: [],
         current,
         snapshot,
         customFields: {},
-        doubtCausingCodes,
+        isDoubtOpen,
+        isReconciliationRequested,
+        reconciledFields,
       };
     }
 
@@ -131,12 +138,41 @@ export class BusinessPartnerPortalExtractionStepTwoContextService {
             positionTotal: Number(position.fixed.positionTotal),
           }),
         ),
+        reconciliation: isReconciliationRequested
+          ? this.reconciliationRequestOf(snapshot, reconciledFields)
+          : null,
       },
       requestedFields,
       current,
       snapshot,
       customFields: Object.fromEntries(customFields),
-      doubtCausingCodes,
+      isDoubtOpen,
+      isReconciliationRequested,
+      reconciledFields,
+    };
+  }
+
+  /**
+   * What step 1 read, taken from the stored snapshot so an invoice read before this change works
+   * too, plus the doubt reasons it stored and the profile context of each field being reconciled.
+   */
+  private reconciliationRequestOf(
+    snapshot: BusinessPartnerPortalExtractionStepTwoSnapshot | null,
+    reconciledFields: BusinessPartnerPortalExtractionStepTwoDecisionField[],
+  ): BusinessPartnerPortalExtractionStepTwoReconciliationRequest {
+    return {
+      stepOneReading: {
+        header: snapshot?.header ?? {},
+        positions: (snapshot?.positions ?? []).map(({ position, taxes }) => ({ position, taxes })),
+        taxBreakdowns: snapshot?.taxBreakdowns ?? [],
+      },
+      doubtReasons: snapshot?.doubtReasons ?? [],
+      fieldContexts: reconciledFields.map((field) => ({
+        code: field.code,
+        dictionaryContext: field.dictionaryContext,
+        profileContext: field.profileContext,
+        admittedValues: field.admittedValues,
+      })),
     };
   }
 

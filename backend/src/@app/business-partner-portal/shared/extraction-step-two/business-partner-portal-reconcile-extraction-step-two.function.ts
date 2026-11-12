@@ -41,10 +41,9 @@ type RawAnswer = string | string[] | null;
 
 interface StepOneValue {
   value: unknown;
-  confidence: number | null;
 }
 
-const NOTHING_EXTRACTED: StepOneValue = { value: null, confidence: null };
+const NOTHING_EXTRACTED: StepOneValue = { value: null };
 
 const UNSUPPORTED_DEFINITION: BusinessPartnerPortalExtractionStepTwoCustomFieldDefinition = {
   type: VALUE_TYPE.UNSUPPORTED,
@@ -71,13 +70,10 @@ const UNSUPPORTED_DEFINITION: BusinessPartnerPortalExtractionStepTwoCustomFieldD
  * MULTISELECT. An unknown type is `UNSUPPORTED` (raw answer traced). An ENCRYPTED one is never
  * written and its trace entry carries no value at all, neither the step 1 nor the step 2 text.
  *
- * It returns the typed writes, a copy of the snapshot with each replaced value and a null
- * confidence (a model answer is not an OCR confidence), the trace entries and the answers for
- * positions the invoice does not have. It never creates a position and mutates nothing it receives.
+ * It returns the typed writes, a copy of the snapshot with each replaced value, the trace entries
+ * and the answers for positions the invoice does not have. It never creates a position and mutates nothing it receives.
  *
  * @rule BR-BPP-PURCHASE-INVOICE-HEADER-017
- * @rule BR-BPP-PURCHASE-INVOICE-HEADER-023
- * @rule BR-BPP-PURCHASE-INVOICE-HEADER-030
  * @rule BR-BPP-PURCHASE-INVOICE-HEADER-046
  */
 export function businessPartnerPortalReconcileExtractionStepTwo(input: {
@@ -117,7 +113,6 @@ export function businessPartnerPortalReconcileExtractionStepTwo(input: {
       positionId: target.positionId,
       positionNumber: target.positionNumber,
       stepOneValue: isEncrypted ? null : (stepOne.value ?? null),
-      stepOneConfidence: stepOne.confidence,
       stepTwoValue: decision.stepTwoValue,
       discardedValues: decision.discardedValues,
       outcome: decision.outcome,
@@ -328,15 +323,10 @@ function headerStepOne(
 
   if (field.origin === CUSTOM) {
     const extraField = snapshot.extraFields?.find((candidate) => candidate.name === field.code);
-    return extraField
-      ? { value: extraField.value, confidence: extraField.confidence }
-      : NOTHING_EXTRACTED;
+    return extraField ? { value: extraField.value } : NOTHING_EXTRACTED;
   }
 
-  return {
-    value: snapshot.header[field.code],
-    confidence: snapshot.header.confidence[field.code] ?? null,
-  };
+  return { value: snapshot.header[field.code] };
 }
 
 function lineStepOne(
@@ -353,15 +343,10 @@ function lineStepOne(
     (candidate) => candidate.position.positionNumber === positionNumber,
   );
 
-  return snapshotPosition
-    ? {
-        value: snapshotPosition.position[field.code],
-        confidence: snapshotPosition.confidence[field.code] ?? null,
-      }
-    : NOTHING_EXTRACTED;
+  return snapshotPosition ? { value: snapshotPosition.position[field.code] } : NOTHING_EXTRACTED;
 }
 
-// The snapshot is the copy this function owns: a replaced value goes in with a null confidence.
+// The snapshot is the copy this function owns: a replaced value goes into it.
 function applyToSnapshot(
   snapshot: BusinessPartnerPortalExtractionStepTwoSnapshot | null,
   field: BusinessPartnerPortalExtractionStepTwoDecisionField,
@@ -374,7 +359,6 @@ function applyToSnapshot(
 
   if (field.scope === HEADER && field.origin === FIXED) {
     snapshot.header[field.code] = value;
-    snapshot.header.confidence[field.code] = null;
     return;
   }
 
@@ -384,11 +368,10 @@ function applyToSnapshot(
 
     if (entry) {
       entry.value = text;
-      entry.confidence = null;
     } else {
       snapshot.extraFields = [
         ...(snapshot.extraFields ?? []),
-        { name: field.code, value: text, confidence: null },
+        { name: field.code, value: text },
       ];
     }
     return;
@@ -402,7 +385,6 @@ function applyToSnapshot(
 
     if (snapshotPosition) {
       snapshotPosition.position[field.code] = value;
-      snapshotPosition.confidence[field.code] = null;
     }
   }
 }

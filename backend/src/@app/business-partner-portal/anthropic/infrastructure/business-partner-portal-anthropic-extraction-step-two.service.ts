@@ -14,6 +14,7 @@ import {
 import { Inject, Injectable } from '@nestjs/common';
 
 import {
+  BUSINESS_PARTNER_PORTAL_STEP_TWO_PROMPT_VERSION,
   businessPartnerPortalAnthropicBuildStepTwoRequest,
   businessPartnerPortalAnthropicMapStepTwoAnswer,
   businessPartnerPortalResolveAnthropicApiKey,
@@ -59,7 +60,8 @@ export class BusinessPartnerPortalAnthropicExtractionStepTwoService extends Busi
       return { status: BUSINESS_PARTNER_PORTAL_EXTRACTION_STEP_TWO_STATUS.PENDING, ref: batch.id };
     }
 
-    return this.toResult(await this.client.messages.create(params));
+    // 32 000 output tokens need a streamed call; the final message is the complete answer.
+    return this.toResult(await this.client.messages.stream(params).finalMessage());
   }
 
   async collect(ref: string): Promise<BusinessPartnerPortalExtractionStepTwoResult> {
@@ -99,6 +101,8 @@ export class BusinessPartnerPortalAnthropicExtractionStepTwoService extends Busi
     return {
       status: BUSINESS_PARTNER_PORTAL_EXTRACTION_STEP_TWO_STATUS.COMPLETED,
       answer: businessPartnerPortalAnthropicMapStepTwoAnswer(textBlock.text),
+      // The model that answered, so a collected batch is traced like a direct call.
+      reader: { model: message.model, promptVersion: BUSINESS_PARTNER_PORTAL_STEP_TWO_PROMPT_VERSION },
     };
   }
 

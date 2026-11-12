@@ -8,7 +8,7 @@ import {
 /**
  * The adapter of a project without step 2: it answers nothing, so every step 1 value stays. It
  * takes the same job path as a real adapter, which gives the same states and traces (every field
- * `NOT_FOUND`) and needs no API key.
+ * `NOT_FOUND`), makes no reconciliation and needs no API key.
  */
 @Injectable()
 export class BusinessPartnerPortalExtractionStepTwoEmptyService extends BusinessPartnerPortalExtractionStepTwoService {
@@ -24,7 +24,9 @@ export class BusinessPartnerPortalExtractionStepTwoEmptyService extends Business
   private emptyAnswer(): BusinessPartnerPortalExtractionStepTwoResult {
     return {
       status: BUSINESS_PARTNER_PORTAL_EXTRACTION_STEP_TWO_STATUS.COMPLETED,
-      answer: { header: [], lines: [] },
+      answer: { header: [], lines: [], reconciliation: null },
+      // No model reads anything here: the trace of a run says so instead of naming one.
+      reader: { model: 'none', promptVersion: 'none' },
     };
   }
 }

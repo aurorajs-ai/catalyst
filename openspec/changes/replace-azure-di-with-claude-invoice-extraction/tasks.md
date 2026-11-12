@@ -76,44 +76,44 @@ drops the tags of the rules this change derogates (design D12).
 - [x] 3.4 Implement the mapper and worker changes; drop `readLegalEntityTin`. Cite
   BR-BPP-SUPPLIER-DOCUMENT-005, -007, -016 and BR-BPP-PURCHASE-INVOICE-HEADER-017 where those
   functions implement them; drop the SD-014, SD-024/-025, -023 and -030 tags. Verify: 3.3 passes.
-- [ ] 3.5 Relax the snapshot types and `isSnapshot` guard so `confidence` is not required and old
+- [x] 3.5 Relax the snapshot types and `isSnapshot` guard so `confidence` is not required and old
   confidence keys are ignored (test first in the decision service spec: an old snapshot with
   confidences and a new one without both read). Cite BR-BPP-PURCHASE-INVOICE-HEADER-017. Verify: spec
   passes.
 
 ## 4. Step 2: decision, reconciliation and worker
 
-- [ ] 4.1 Test first: rewrite `BPP/shared/extraction-step-two/business-partner-portal-decide-extraction-step-two.function.spec.ts`:
+- [x] 4.1 Test first: rewrite `BPP/shared/extraction-step-two/business-partner-portal-decide-extraction-step-two.function.spec.ts`:
   profile fields not in `stepTwo.readFields` only; reconciliation only while the doubt is open and not
   reconciled; the seven reconciled fields leave the profile request and go to the reconciliation
   context; doubt open with nothing new still needs step 2; accepted doubt never requests reconciliation;
   no threshold. Verify: it fails.
-- [ ] 4.2 Implement the decision function and decision service (reason kinds `PROFILE_FIELD`,
+- [x] 4.2 Implement the decision function and decision service (reason kinds `PROFILE_FIELD`,
   `DOUBTFUL`; doubt open = document `DOUBTFUL` and `doubtAcceptedAt` null; no `confidenceThreshold`
   read); delete `find-doubt-causing-fields` and `is-doubt-unresolved` with their specs; simplify the
   doubt reader to the classification. Drop the -061/-064 tags. Verify: 4.1 passes.
-- [ ] 4.3 Test first: `...-evaluate-reconciliation-actions.function.spec.ts`: `CONFIRMED`; `add`,
+- [x] 4.3 Test first: `...-evaluate-reconciliation-actions.function.spec.ts`: `CONFIRMED`; `add`,
   `subtract`, `none` within 1 cent; a 1-cent-off result; amount field without operation; `to` ≠ result;
   `KEPT_HUMAN_CORRECTION`; `SUPERSEDED` then `APPLIED`; `NOT_APPLICABLE`; `UNREADABLE` (bad currency,
   too-long text); applied even with `reconciled: false`. Verify: it fails.
-- [ ] 4.4 Implement the pure evaluation (design D8). Verify: 4.3 passes.
-- [ ] 4.5 Test first: extend `anthropic/shared/functions/...-build-step-two-request.function.spec.ts`
+- [x] 4.4 Implement the pure evaluation (design D8). Verify: 4.3 passes.
+- [x] 4.5 Test first: extend `anthropic/shared/functions/...-build-step-two-request.function.spec.ts`
   (reconciliation block only when requested, step 1 reading from the snapshot, doubt reasons, field
   contexts, `effort: 'high'`, `max_tokens: 32000`, prompt `step-two-2` with negative-line and
   `subtotal + taxAmount = totalAmount` rules, evidence as list, operation object) and
   `...-map-step-two-answer.function.spec.ts` (reconciliation parsed, invalid shape rejected), and
   `...-anthropic-extraction-step-two.service.spec.ts` (direct mode streams and checks `stop_reason`;
   batch mode sends the same params). Verify: they fail.
-- [ ] 4.6 Implement the request, answer and adapter changes, the step 2 port types, the prompt version
+- [x] 4.6 Implement the request, answer and adapter changes, the step 2 port types, the prompt version
   constant and the empty adapter's `reconciliation: null`. Verify: 4.5 passes.
-- [ ] 4.7 Test first: update `...-extraction-step-two.worker.spec.ts`: no call with nothing to ask
+- [x] 4.7 Test first: update `...-extraction-step-two.worker.spec.ts`: no call with nothing to ask
   (doubt open → `IN_REVIEW` + `DOUBTFUL_DOCUMENT`); doubtful run applies valid actions to header and
   snapshot, writes `EXTRACTION_STEP_TWO_RECONCILED` (model, prompt version, outcomes) and
   `stepTwo.{readFields,isReconciled}` in the move transaction and ends in `IN_REVIEW` +
   `DOUBTFUL_DOCUMENT` whether `reconciled` is true or false; non-doubtful ends in `EXTRACTED`;
   `stepTwoDiscrepancies` only from profile fields; `FIELDS_READ` trace has model and prompt version and
   no `stepOneConfidence`; a failed run writes nothing and leaves `isReconciled` false. Verify: it fails.
-- [ ] 4.8 Implement the worker changes. Cite BR-BPP-PURCHASE-INVOICE-HEADER-017 and -048; drop the
+- [x] 4.8 Implement the worker changes. Cite BR-BPP-PURCHASE-INVOICE-HEADER-017 and -048; drop the
   -061 tag. Verify: 4.7 passes.
 
 ## 5. Routing, accept review, reprocess and preview

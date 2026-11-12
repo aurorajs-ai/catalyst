@@ -1,7 +1,13 @@
 import type {
+  BusinessPartnerPortalExtractionStepTwoActionKind,
   BusinessPartnerPortalExtractionStepTwoAnswer,
   BusinessPartnerPortalExtractionStepTwoAnswerField,
   BusinessPartnerPortalExtractionStepTwoAnswerLine,
+  BusinessPartnerPortalExtractionStepTwoOperation,
+  BusinessPartnerPortalExtractionStepTwoOperator,
+  BusinessPartnerPortalExtractionStepTwoReconciledValue,
+  BusinessPartnerPortalExtractionStepTwoReconciliationAction,
+  BusinessPartnerPortalExtractionStepTwoReconciliationAnswer,
 } from '@app/business-partner-portal/shared/index.js';
 
 const MISMATCH = 'The Anthropic answer does not match the expected shape';
@@ -28,7 +34,115 @@ export function businessPartnerPortalAnthropicMapStepTwoAnswer(
   return {
     header: json.header.map(toField),
     lines: json.lines.map(toLine),
+    reconciliation: toReconciliation(json.reconciliation),
   };
+}
+
+const ACTION_KINDS: readonly string[] = ['confirm', 'correct', 'discard', 'reclassify'];
+const OPERATORS: readonly string[] = ['add', 'subtract', 'none'];
+
+function toReconciliation(
+  value: unknown,
+): BusinessPartnerPortalExtractionStepTwoReconciliationAnswer | null {
+  if (value === undefined || value === null) {
+    return null;
+  }
+
+  if (
+    !isRecord(value) ||
+    !Array.isArray(value.actions) ||
+    typeof value.reconciled !== 'boolean' ||
+    !isRecord(value.values)
+  ) {
+    throw new Error(
+      `${MISMATCH}: the reconciliation needs actions, a reconciled flag and values.`,
+    );
+  }
+
+  return {
+    actions: value.actions.map(toAction),
+    reconciled: value.reconciled,
+    humanReviewReason: readTextOrNull(value.humanReviewReason, 'humanReviewReason'),
+    values: Object.fromEntries(
+      Object.entries(value.values).map(([field, fieldValue]) => [
+        field,
+        toReconciledValue(fieldValue, field),
+      ]),
+    ),
+  };
+}
+
+function toAction(entry: unknown): BusinessPartnerPortalExtractionStepTwoReconciliationAction {
+  if (
+    !isRecord(entry) ||
+    typeof entry.field !== 'string' ||
+    typeof entry.kind !== 'string' ||
+    !isActionKind(entry.kind) ||
+    typeof entry.explanation !== 'string' ||
+    !isListOfTexts(entry.evidence)
+  ) {
+    throw new Error(
+      `${MISMATCH}: an action needs a field, a known kind, a list of evidence texts and an explanation.`,
+    );
+  }
+
+  return {
+    field: entry.field,
+    kind: entry.kind,
+    from: toReconciledValue(entry.from, 'from'),
+    to: toReconciledValue(entry.to, 'to'),
+    operation: toOperation(entry.operation),
+    evidence: entry.evidence,
+    explanation: entry.explanation,
+  };
+}
+
+function toOperation(value: unknown): BusinessPartnerPortalExtractionStepTwoOperation | null {
+  if (value === undefined || value === null) {
+    return null;
+  }
+
+  if (
+    !isRecord(value) ||
+    !Array.isArray(value.operands) ||
+    !value.operands.every((operand): operand is number => typeof operand === 'number') ||
+    typeof value.operator !== 'string' ||
+    !isOperator(value.operator) ||
+    typeof value.result !== 'number'
+  ) {
+    throw new Error(
+      `${MISMATCH}: an operation needs numeric operands, a known operator and a numeric result.`,
+    );
+  }
+
+  return { operands: value.operands, operator: value.operator, result: value.result };
+}
+
+function toReconciledValue(
+  value: unknown,
+  name: string,
+): BusinessPartnerPortalExtractionStepTwoReconciledValue {
+  if (value === undefined || value === null) return null;
+  if (typeof value === 'string' || typeof value === 'number') return value;
+
+  throw new Error(`${MISMATCH}: "${name}" must be a text, a number or null.`);
+}
+
+function readTextOrNull(value: unknown, name: string): string | null {
+  if (value === undefined || value === null) return null;
+  if (typeof value === 'string') return value;
+
+  throw new Error(`${MISMATCH}: "${name}" must be text or null.`);
+}
+
+function isActionKind(
+  value: string,
+): value is BusinessPartnerPortalExtractionStepTwoActionKind {
+  return ACTION_KINDS.includes(value);
+}
+
+function isOperator(value: string): value is BusinessPartnerPortalExtractionStepTwoOperator {
+  return OPERATORS.includes(value);
 }
 
 function toField(entry: unknown): BusinessPartnerPortalExtractionStepTwoAnswerField {
