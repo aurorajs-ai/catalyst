@@ -129,6 +129,13 @@ import { type BusinessPartnerPortalPurchaseInvoiceTrace } from '@src/src/app/aur
                   t('business-partner-portal.purchase-invoice-trace.EventType.PDF_FORWARD_FAILED')
                 }}
               </hlm-select-item>
+              <hlm-select-item value="EXTRACTION_STEP_TWO_RECONCILED">
+                {{
+                  t(
+                    'business-partner-portal.purchase-invoice-trace.EventType.EXTRACTION_STEP_TWO_RECONCILED'
+                  )
+                }}
+              </hlm-select-item>
             </hlm-select-content>
           </hlm-select>
           @for (error of signalForm.eventType().errors(); track error.kind) {

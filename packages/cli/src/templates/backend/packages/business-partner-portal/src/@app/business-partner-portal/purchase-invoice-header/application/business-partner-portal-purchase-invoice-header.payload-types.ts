@@ -22,6 +22,7 @@ export type BusinessPartnerPortalCreatePurchaseInvoiceHeaderPayload =
     isDuplicateForced?: boolean;
     issues?: string[];
     stepTwoDiscrepancies?: any;
+    doubtAcceptedAt?: string;
     extractedData?: any;
   };
 
@@ -33,6 +34,7 @@ export type BusinessPartnerPortalUpdatePurchaseInvoiceHeaderByIdPayload =
     isDuplicateForced?: boolean;
     issues?: string[];
     stepTwoDiscrepancies?: any;
+    doubtAcceptedAt?: string;
     extractedData?: any;
   };
 
@@ -44,5 +46,6 @@ export type BusinessPartnerPortalUpdatePurchaseInvoiceHeadersPayload =
     isDuplicateForced?: boolean;
     issues?: string[];
     stepTwoDiscrepancies?: any;
+    doubtAcceptedAt?: string;
     extractedData?: any;
   };

@@ -36,6 +36,7 @@ const request = (
       positionTotal: 80,
     },
   ],
+  reconciliation: null,
   ...overrides,
 });
 
@@ -47,21 +48,24 @@ describe('BusinessPartnerPortalExtractionStepTwoEmptyService', () => {
   it('answers completed with no header value and no line value, whatever it is asked', async () => {
     await expect(service.submit(request())).resolves.toEqual({
       status: 'completed',
-      answer: { header: [], lines: [] },
+      answer: { header: [], lines: [], reconciliation: null },
+      reader: { model: 'none', promptVersion: 'none' },
     });
   });
 
   it('answers the same for a request with no field and no position', async () => {
     await expect(service.submit(request({ requestedFields: [], positions: [] }))).resolves.toEqual({
       status: 'completed',
-      answer: { header: [], lines: [] },
+      answer: { header: [], lines: [], reconciliation: null },
+      reader: { model: 'none', promptVersion: 'none' },
     });
   });
 
   it('never defers: it has no batch to collect, so a collect also answers completed and empty', async () => {
     await expect(service.collect('any-ref')).resolves.toEqual({
       status: 'completed',
-      answer: { header: [], lines: [] },
+      answer: { header: [], lines: [], reconciliation: null },
+      reader: { model: 'none', promptVersion: 'none' },
     });
   });
 });

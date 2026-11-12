@@ -537,7 +537,6 @@ export type ReviewFlowAction = 'REPROCESS' | 'ACCEPT_DUPLICATE' | 'ACCEPT_REVIEW
  *
  * @rule BR-BPP-PURCHASE-INVOICE-HEADER-042
  * @rule BR-BPP-PURCHASE-INVOICE-HEADER-056
- * @rule BR-BPP-PURCHASE-INVOICE-HEADER-067
  */
 export function flowActionsOf(
   invoice: BusinessPartnerPortalPurchaseInvoiceHeader | null | undefined,
@@ -713,4 +712,139 @@ const AMOUNT_FORMAT = new Intl.NumberFormat('es-ES', {
 /** Display only: the figure was derived by the backend, this just writes it. */
 export function formatAmount(value: number | null | undefined): string {
   return value == null ? '' : AMOUNT_FORMAT.format(value);
+}
+
+/** A reason why the invoice is doubtful, as the preview reports it (`DOUBT_REASON` warning). */
+export interface DoubtReasonView {
+  code: string;
+  detail: Record<string, unknown>;
+}
+
+/** The operation a reconciliation action declared: the code checked it before applying the action. */
+export interface ReconciliationOperationView {
+  operands: number[];
+  operator: string;
+  result: number;
+}
+
+export interface ReconciliationActionView {
+  field: string;
+  kind: string;
+  from: string | number | null;
+  to: string | number | null;
+  operation: ReconciliationOperationView | null;
+  evidence: string[];
+  explanation: string;
+  outcome: string;
+}
+
+/** The latest step 2 reconciliation of the invoice, read from its trace. */
+export interface ReconciliationView {
+  model: string | null;
+  promptVersion: string | null;
+  reconciled: boolean;
+  humanReviewReason: string | null;
+  actions: ReconciliationActionView[];
+}
+
+type InvoiceTrace = NonNullable<
+  NonNullable<BusinessPartnerPortalPurchaseInvoiceHeader['traces']>[number]
+>;
+
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === 'object' && value !== null && !Array.isArray(value);
+
+const textOrNull = (value: unknown): string | null => (typeof value === 'string' ? value : null);
+
+const scalarOrNull = (value: unknown): string | number | null =>
+  typeof value === 'string' || typeof value === 'number' ? value : null;
+
+function toOperation(value: unknown): ReconciliationOperationView | null {
+  if (!isRecord(value) || !Array.isArray(value['operands'])) return null;
+
+  return {
+    operands: value['operands'].filter((operand): operand is number => typeof operand === 'number'),
+    operator: textOrNull(value['operator']) ?? 'none',
+    result: typeof value['result'] === 'number' ? value['result'] : 0,
+  };
+}
+
+function toAction(value: unknown): ReconciliationActionView | null {
+  if (!isRecord(value) || typeof value['field'] !== 'string') return null;
+
+  return {
+    field: value['field'],
+    kind: textOrNull(value['kind']) ?? '',
+    from: scalarOrNull(value['from']),
+    to: scalarOrNull(value['to']),
+    operation: toOperation(value['operation']),
+    evidence: Array.isArray(value['evidence'])
+      ? value['evidence'].filter((item): item is string => typeof item === 'string')
+      : [],
+    explanation: textOrNull(value['explanation']) ?? '',
+    outcome: textOrNull(value['outcome']) ?? '',
+  };
+}
+
+/**
+ * The actions of the latest `EXTRACTION_STEP_TWO_RECONCILED` trace of the already loaded traces
+ * (latest by time, then by row id), or null when there is none. The screen only shows it: it never
+ * reads the trace to decide anything and never computes an amount.
+ */
+export function reconciliationOf(
+  traces: ReadonlyArray<InvoiceTrace | null> | null | undefined,
+): ReconciliationView | null {
+  const latest = (traces ?? [])
+    .filter(
+      (trace): trace is InvoiceTrace => trace?.eventType === 'EXTRACTION_STEP_TWO_RECONCILED',
+    )
+    .reduce<InvoiceTrace | null>((best, trace) => {
+      if (!best) return trace;
+      const byTime = String(trace.createdAt ?? '').localeCompare(String(best.createdAt ?? ''));
+
+      return byTime > 0 || (byTime === 0 && (trace.rowId ?? 0) > (best.rowId ?? 0)) ? trace : best;
+    }, null);
+
+  if (!latest) return null;
+
+  const detail = isRecord(latest.detail) ? latest.detail : {};
+
+  return {
+    model: textOrNull(detail['model']),
+    promptVersion: textOrNull(detail['promptVersion']),
+    reconciled: detail['reconciled'] === true,
+    humanReviewReason: textOrNull(detail['humanReviewReason']),
+    actions: (Array.isArray(detail['actions']) ? detail['actions'] : [])
+      .map(toAction)
+      .filter((action): action is ReconciliationActionView => action !== null),
+  };
+}
+
+const OPERATOR_SIGN: Record<string, string> = { add: '+', subtract: '−' };
+
+/** `a − b = r`: the arithmetic of an action as the reviewer reads it. Empty without an operation. */
+export function formatReconciliationOperation(
+  operation: ReconciliationOperationView | null,
+): string {
+  if (!operation) return '';
+
+  const sign = OPERATOR_SIGN[operation.operator] ?? '';
+
+  return `${operation.operands.join(` ${sign} `)} = ${operation.result}`;
+}
+
+/** The `DOUBT_REASON` warnings of the preview: each with its reason code and its figures. */
+export function doubtReasonsOf(
+  warnings: ReadonlyArray<PurchaseInvoiceReviewWarning>,
+): DoubtReasonView[] {
+  const reasons: DoubtReasonView[] = [];
+
+  for (const warning of warnings) {
+    if (warning.code !== 'DOUBT_REASON' || !isRecord(warning.detail)) continue;
+
+    const { code, ...detail } = warning.detail;
+    if (typeof code === 'string') reasons.push({ code, detail });
+  }
+
+  return reasons;
 }

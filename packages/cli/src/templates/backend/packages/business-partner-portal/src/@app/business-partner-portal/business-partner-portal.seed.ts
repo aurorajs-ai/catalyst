@@ -836,34 +836,13 @@ export const keyValues = [
     description: 'OAuth client ID for the business partner portal',
   },
   {
-    id: '35068fd9-efdd-48e5-bc41-6efa71081d77',
-    key: BusinessPartnerKeysEnum.BUSINESS_PARTNER_PORTAL_DOCUMENT_EXTRACTION_DISCARD_THRESHOLD,
-    type: ToolsKeyValueTypeEnum.NUMBER,
-    value: null,
+    id: 'ea8c0047-bb15-4e2b-9c00-1e819a1428d1',
+    key: BusinessPartnerKeysEnum.BUSINESS_PARTNER_PORTAL_DOCUMENT_EXTRACTION_MODEL,
+    type: ToolsKeyValueTypeEnum.STRING,
+    value: 'claude-haiku-5-5',
     isCached: true,
     isActive: true,
-    description:
-      'Classification confidence (0 to 1) below which a received document is discarded as not being an invoice',
-  },
-  {
-    id: '6fc3a24b-45a4-4043-b191-a912ec06929e',
-    key: BusinessPartnerKeysEnum.BUSINESS_PARTNER_PORTAL_DOCUMENT_EXTRACTION_DOUBT_THRESHOLD,
-    type: ToolsKeyValueTypeEnum.NUMBER,
-    value: null,
-    isCached: true,
-    isActive: true,
-    description:
-      'Classification confidence (0 to 1) below which a document classified as an invoice is flagged as doubtful',
-  },
-  {
-    id: 'b940dbe0-9b93-4920-bd7f-369e59c97140',
-    key: BusinessPartnerKeysEnum.BUSINESS_PARTNER_PORTAL_EXTRACTION_STEP_TWO_CONFIDENCE_THRESHOLD,
-    type: ToolsKeyValueTypeEnum.NUMBER,
-    value: null,
-    isCached: true,
-    isActive: true,
-    description:
-      'Step 1 confidence (0 to 1) below which a field that holds a value is read again by extraction step 2. Empty turns this trigger off: step 2 then runs only when the effective extraction profile has fields',
+    description: 'Anthropic model that reads the document in extraction step 1',
   },
   {
     id: 'aa0bbf90-3bd6-48e2-84eb-f697f2723702',

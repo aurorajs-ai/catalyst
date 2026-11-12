@@ -186,13 +186,6 @@ export class BusinessPartnerPortalSupplierDocumentDto {
   purchaseInvoiceHeader?: WrapperType<BusinessPartnerPortalPurchaseInvoiceHeaderDto>;
 
   @ApiProperty({
-    type: Number,
-    description:
-      'Overall OCR confidence score from the processing system (0.00 to 100.00). Indicates reliability of extracted data. NULL until OCR completes. Low scores may trigger manual review. Used for quality metrics and processing decisions. Display as percentage in UI. Scores below threshold (e.g., 80%) may require manual verification.',
-  })
-  ocrConfidenceScore?: number;
-
-  @ApiProperty({
     type: Object,
     description:
       'The ORIGINAL OCR extraction results from the processing system, in JSON format. Contains structured data extracted from the document: invoice number, date, line items, amounts, vendor info, tax details, etc. NULL until OCR completes. Write-once: once a value is persisted here, it is never modified afterward — the update-by-id handler rejects a second write that differs from the stored value (an identical echo is accepted). Used to create the purchase invoice and for displaying the extracted data to the supplier for verification. Schema depends on processing system configuration.',

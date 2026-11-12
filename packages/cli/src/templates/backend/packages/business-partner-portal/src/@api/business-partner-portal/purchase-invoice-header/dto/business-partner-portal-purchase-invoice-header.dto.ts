@@ -271,14 +271,7 @@ export class BusinessPartnerPortalPurchaseInvoiceHeaderDto {
   @ApiProperty({
     type: Number,
     description:
-      'Total discount amount applied by the supplier. Can include line-level discounts and invoice-level discounts (early payment, volume, promotional). Stored in the invoice currency. Required field, defaults to 0.00. Reduces the total amount owed to supplier. Important for cost analysis and supplier performance evaluation.',
-  })
-  discountAmount: number;
-
-  @ApiProperty({
-    type: Number,
-    description:
-      'Final total amount owed to the supplier. Calculated as: subtotal + taxAmount - discountAmount. Stored in the invoice currency. Required field, defaults to 0.00. This is the amount we must pay. Used in accounts payable, payment processing, cash flow planning, and expense reporting. Indexed for filtering and sorting.',
+      'Final total amount owed to the supplier. Calculated as: subtotal + taxAmount. A global discount or commission is not a header amount: it is a line with a negative amount and its own tax. Stored in the invoice currency. Required field, defaults to 0.00. This is the amount we must pay. Used in accounts payable, payment processing, cash flow planning, and expense reporting. Indexed for filtering and sorting.',
   })
   totalAmount: number;
 
@@ -374,9 +367,16 @@ export class BusinessPartnerPortalPurchaseInvoiceHeaderDto {
   supplierDocument?: WrapperType<BusinessPartnerPortalSupplierDocumentDto>;
 
   @ApiProperty({
+    type: String,
+    description:
+      'Instant at which a person accepted the review of a doubtful invoice (the document was classified DOUBTFUL by the extraction). NULL while the doubt is open or when the invoice was never doubtful. Set only by the accept-review operation, in the transaction of its manual move to EXTRACTED; the generic manual transition never sets it. Once it is set, no return to the flow requests the step 2 reconciliation nor sends the invoice back to review for doubt. readOnly: no generic create or update can write it.',
+  })
+  doubtAcceptedAt?: string;
+
+  @ApiProperty({
     type: Object,
     description:
-      "Structured snapshot of what the extraction pipeline read from the document, with the shape { header, positions[], taxBreakdowns[], extraFields[] } in Aurora field names (each position carries its taxes). Each of those rows (the header, every position, every position tax and every tax breakdown) also carries a sibling `confidence` object with one key per value of the row: the OCR confidence (0 to 1) of a value copied from the OCR, or null when the OCR gave none or the value was computed, deduced or set without reading it. `extraFields` lists the extra fields the OCR returned, each as { name (the custom field key), value as read, confidence as given by the provider }, an empty list when there were none; it is absent from snapshots written before it existed, which read as having no step 1 value for any custom field. A value the second extraction step replaces is updated here with a null confidence, since a model answer is not an OCR confidence, and a header custom field it fills gets a new `extraFields` entry. Written only by the pipeline, in the same transaction that creates the invoice, and never by the human review (readOnly: no generic create or update can write it). It is a deliberate snapshot: it is never synchronized with later edits, so it keeps what was read after the reviewer corrects the invoice. Distinct from supplier-document.ocrData, the write-once raw OCR response, and from meta, the fallback for non-standard fields. The review screen reads it to compare the tax identification number read with the supplier master's. NULL for invoices extracted before this column existed or not created by the pipeline.",
+      "Structured snapshot of what the extraction pipeline read from the document, with the shape { header, positions[], taxBreakdowns[], extraFields[], doubtReasons[], stepTwo } in Aurora field names (each position carries its taxes), with no confidence. `extraFields` lists the extra fields step 1 returned, each as { name (the custom field key), value as read }, an empty list when there were none; it is absent from snapshots written before it existed, which read as having no step 1 value for any custom field. `doubtReasons` lists the reasons of the doubt check, each { code, detail }, empty for an invoice that is not doubtful. `stepTwo` is { readFields[], isReconciled }: the fields a successful step 2 run requested and whether it made the reconciliation; it is absent until step 2 succeeds once. A value the second extraction step replaces or reconciles is updated here, and a header custom field it fills gets a new `extraFields` entry. A snapshot written before confidence was removed keeps its `confidence` keys and every reader ignores them. Written only by the pipeline, in the same transaction that creates the invoice (and by step 2 in the transaction of its move), and never by the human review (readOnly: no generic create or update can write it). It is a deliberate snapshot: it is never synchronized with later edits, so it keeps what was read after the reviewer corrects the invoice. Distinct from supplier-document.ocrData, the write-once record of the reading, and from meta, the fallback for non-standard fields. The review screen reads it to compare the tax identification number read with the supplier master's. NULL for invoices extracted before this column existed or not created by the pipeline.",
   })
   extractedData?: any;
 

@@ -4,14 +4,17 @@ import { describe, expect, it } from 'vitest';
 import {
   addPosition,
   buildReviewModel,
+  doubtReasonsOf,
   flowActionsOf,
   formatAmount,
+  formatReconciliationOperation,
   groupReviewWarnings,
   isInvoiceEditable,
   legalEntityOptionOf,
   mergePreviewIntoView,
   movePosition,
   reconcileBreakdowns,
+  reconciliationOf,
   removePosition,
   removeUnmatchedTax,
   selectLegalEntity,
@@ -920,5 +923,144 @@ describe('formatAmount', () => {
   it('writes nothing for an amount that is not there', () => {
     expect(formatAmount(null)).toBe('');
     expect(formatAmount(undefined)).toBe('');
+  });
+});
+
+describe('reconciliationOf (the latest step 2 reconciliation)', () => {
+  const action = (overrides: Record<string, unknown> = {}) => ({
+    field: 'totalAmount',
+    kind: 'correct',
+    from: 1535.54,
+    to: 235.54,
+    operation: { operands: [1535.54, 1300], operator: 'subtract', result: 235.54 },
+    evidence: ['Advance D24/26 1300.00'],
+    explanation: 'Advance already invoiced',
+    outcome: 'APPLIED',
+    ...overrides,
+  });
+  const trace = (
+    rowId: number,
+    createdAt: string,
+    detail: unknown,
+    eventType = 'EXTRACTION_STEP_TWO_RECONCILED',
+  ) => ({ id: `t-${rowId}`, rowId, eventType, createdAt, detail }) as never;
+
+  it('is null without a reconciliation trace, whatever other traces there are', () => {
+    expect(reconciliationOf([])).toBeNull();
+    expect(reconciliationOf(undefined)).toBeNull();
+    expect(
+      reconciliationOf([
+        trace(1, '2026-11-01T10:00:00.000Z', {}, 'EXTRACTION_STEP_TWO_FIELDS_READ'),
+      ]),
+    ).toBeNull();
+  });
+
+  it('maps the model, the prompt version, the flags and every action with its outcome', () => {
+    const result = reconciliationOf([
+      trace(1, '2026-11-01T10:00:00.000Z', {
+        model: 'claude-sonnet-5-5',
+        promptVersion: 'step-two-2',
+        reconciled: false,
+        humanReviewReason: 'The tax summary is incomplete',
+        values: {},
+        actions: [action(), action({ field: 'taxAmount', outcome: 'INVALID_ARITHMETIC' })],
+      }),
+    ]);
+
+    expect(result).toMatchObject({
+      model: 'claude-sonnet-5-5',
+      promptVersion: 'step-two-2',
+      reconciled: false,
+      humanReviewReason: 'The tax summary is incomplete',
+    });
+    expect(result!.actions.map(({ field, outcome }) => [field, outcome])).toEqual([
+      ['totalAmount', 'APPLIED'],
+      ['taxAmount', 'INVALID_ARITHMETIC'],
+    ]);
+    expect(result!.actions[0]).toMatchObject({
+      kind: 'correct',
+      from: 1535.54,
+      to: 235.54,
+      evidence: ['Advance D24/26 1300.00'],
+      explanation: 'Advance already invoiced',
+      operation: { operands: [1535.54, 1300], operator: 'subtract', result: 235.54 },
+    });
+  });
+
+  it('takes the latest trace by time, then by row id, not the first one in the list', () => {
+    const older = trace(2, '2026-11-01T10:00:00.000Z', { reconciled: false, actions: [action()] });
+    const newer = trace(1, '2026-11-02T10:00:00.000Z', { reconciled: true, actions: [] });
+    const sameTimeLaterRow = trace(5, '2026-11-02T10:00:00.000Z', {
+      reconciled: false,
+      actions: [action({ field: 'subtotal' })],
+    });
+
+    expect(reconciliationOf([newer, older])!.reconciled).toBe(true);
+    expect(reconciliationOf([older, newer, sameTimeLaterRow])!.actions[0]!.field).toBe('subtotal');
+  });
+
+  it('keeps an action without operation or evidence readable and drops what is not an action', () => {
+    const result = reconciliationOf([
+      trace(1, '2026-11-01T10:00:00.000Z', {
+        reconciled: true,
+        actions: [action({ operation: null, evidence: undefined }), 'junk', null],
+      }),
+    ]);
+
+    expect(result!.actions).toHaveLength(1);
+    expect(result!.actions[0]!.operation).toBeNull();
+    expect(result!.actions[0]!.evidence).toEqual([]);
+  });
+
+  it('reads a trace with no detail as a reconciliation without actions', () => {
+    expect(reconciliationOf([trace(1, '2026-11-01T10:00:00.000Z', null)])).toMatchObject({
+      reconciled: false,
+      actions: [],
+    });
+  });
+});
+
+describe('formatReconciliationOperation', () => {
+  it.each([
+    [
+      { operands: [1535.54, 1300], operator: 'subtract', result: 235.54 },
+      '1535.54 − 1300 = 235.54',
+    ],
+    [{ operands: [169.87, 30], operator: 'add', result: 199.87 }, '169.87 + 30 = 199.87'],
+    [{ operands: [35.67], operator: 'none', result: 35.67 }, '35.67 = 35.67'],
+  ])('writes %j as %s', (operation, expected) => {
+    expect(formatReconciliationOperation(operation as never)).toBe(expected);
+  });
+
+  it('is empty without an operation', () => {
+    expect(formatReconciliationOperation(null)).toBe('');
+  });
+});
+
+describe('doubtReasonsOf (the DOUBT_REASON warnings of the preview)', () => {
+  const warning = (code: string, detail: unknown) =>
+    ({ code, rowKind: null, rowId: null, detail }) as never;
+
+  it('returns one reason per DOUBT_REASON warning, with its code and its figures', () => {
+    const reasons = doubtReasonsOf([
+      warning('DOUBT_REASON', {
+        code: 'TOTALS_DO_NOT_RECONCILE',
+        subtotal: 221.21,
+        difference: 25.82,
+      }),
+      warning('TOTAL_AMOUNT_MISMATCH', { expectedAmount: 1 }),
+      warning('DOUBT_REASON', { code: 'MODEL_REQUESTED_REVIEW', reviewReason: 'Advance' }),
+    ]);
+
+    expect(reasons).toEqual([
+      { code: 'TOTALS_DO_NOT_RECONCILE', detail: { subtotal: 221.21, difference: 25.82 } },
+      { code: 'MODEL_REQUESTED_REVIEW', detail: { reviewReason: 'Advance' } },
+    ]);
+  });
+
+  it('is empty when no warning is a doubt reason, and ignores one without a code', () => {
+    expect(doubtReasonsOf([warning('TAX_UNMATCHED', {})])).toEqual([]);
+    expect(doubtReasonsOf([warning('DOUBT_REASON', {})])).toEqual([]);
+    expect(doubtReasonsOf([warning('DOUBT_REASON', null)])).toEqual([]);
   });
 });

@@ -10,8 +10,10 @@ import { BusinessPartnerPortalGetPurchaseInvoicePositionsService } from '@app/bu
 import { BusinessPartnerPortalGetPurchaseInvoiceTaxBreakdownsService } from '@app/business-partner-portal/purchase-invoice-tax-breakdown/application/get/business-partner-portal-get-purchase-invoice-tax-breakdowns.service.js';
 import { BusinessPartnerPortalGetPurchaseInvoiceTracesService } from '@app/business-partner-portal/purchase-invoice-trace/application/get/business-partner-portal-get-purchase-invoice-traces.service.js';
 import { BusinessPartnerPortalExtractionDoubtReaderService } from '@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-extraction-doubt-reader.service.js';
-import type { BusinessPartnerPortalExtractionStepTwoSnapshot } from '@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-extraction-step-two-values.types.js';
-import type { BusinessPartnerPortalPurchaseInvoiceExtractedData } from '@app/business-partner-portal/shared/purchase-invoice-extraction/index.js';
+import type {
+  BusinessPartnerPortalExtractionDoubtReason,
+  BusinessPartnerPortalPurchaseInvoiceExtractedData,
+} from '@app/business-partner-portal/shared/purchase-invoice-extraction/index.js';
 import { HandlerMeta } from '@aurorajs.dev/core-back';
 import {
   BUSINESS_PARTNER_PORTAL_PURCHASE_TAX_READER,
@@ -40,7 +42,7 @@ export interface BusinessPartnerPortalPurchaseInvoiceReviewContext {
   readBreakdowns: BusinessPartnerPortalDerivePurchaseInvoiceReviewInput['readBreakdowns'];
   supplierTin: BusinessPartnerPortalDerivePurchaseInvoiceReviewInput['supplierTin'];
   customerTin: BusinessPartnerPortalDerivePurchaseInvoiceReviewInput['customerTin'];
-  doubtFields: BusinessPartnerPortalDerivePurchaseInvoiceReviewInput['doubtFields'];
+  doubtReasons: BusinessPartnerPortalDerivePurchaseInvoiceReviewInput['doubtReasons'];
 }
 
 /**
@@ -62,11 +64,11 @@ export interface BusinessPartnerPortalPurchaseInvoiceReviewContext {
  * the reviewer selects one. While there is none there is no country to look the catalog up in and
  * no tolerances: an empty catalog and zero tolerances.
  *
- * `doubtFields` are the key fields of a doubtful document read under the doubt threshold (none when
- * the document is not doubtful or the threshold is not configured).
+ * `doubtReasons` are the reasons of the doubt check stored in the snapshot, while the invoice's doubt
+ * is open (its document is `DOUBTFUL` and `doubtAcceptedAt` is null); none otherwise.
  *
  * @rule BR-BPP-PURCHASE-INVOICE-HEADER-003
- * @rule BR-BPP-PURCHASE-INVOICE-HEADER-064
+ * @rule BR-BPP-PURCHASE-INVOICE-HEADER-018
  */
 @Injectable()
 export class BusinessPartnerPortalPurchaseInvoiceReviewContextService {
@@ -109,7 +111,7 @@ export class BusinessPartnerPortalPurchaseInvoiceReviewContextService {
       masterTin,
       readTin,
       customerReadTin,
-      doubt,
+      { isDoubtful },
     ] = await Promise.all([
       this.loadLegalEntity(effectiveLegalEntityId, handlerMeta),
       this.loadStoredRows(invoiceId, handlerMeta),
@@ -120,7 +122,7 @@ export class BusinessPartnerPortalPurchaseInvoiceReviewContextService {
         : null,
       this.readSupplierTin(invoice, handlerMeta),
       this.readCustomerTin(invoice, handlerMeta),
-      this.doubtReader.main(invoice.id, this.readConfidenceSnapshot(invoice), handlerMeta),
+      this.doubtReader.main(invoice.id, handlerMeta),
     ]);
 
     return {
@@ -136,22 +138,21 @@ export class BusinessPartnerPortalPurchaseInvoiceReviewContextService {
         read: customerReadTin,
         master: legalEntityTin,
       },
-      doubtFields: doubt.fields,
+      doubtReasons: isDoubtful && !invoice.doubtAcceptedAt ? this.readDoubtReasons(invoice) : [],
     };
   }
 
   /**
-   * The confidences of the extraction, the only part of the snapshot the doubt reads. A snapshot
-   * without them reads as none: the preview never fails for it, unlike the step 2 decision.
+   * The reasons of the doubt check, kept in `extractedData.doubtReasons`. A snapshot written before
+   * they existed has none: the preview never fails for it.
    */
-  private readConfidenceSnapshot(
+  private readDoubtReasons(
     invoice: BusinessPartnerPortalPurchaseInvoiceHeader,
-  ): BusinessPartnerPortalExtractionStepTwoSnapshot | null {
+  ): BusinessPartnerPortalExtractionDoubtReason[] {
     const snapshot =
       invoice.extractedData as Partial<BusinessPartnerPortalPurchaseInvoiceExtractedData> | null;
-    const confidence = snapshot?.header?.confidence;
 
-    return confidence ? { header: { confidence }, positions: [] } : null;
+    return snapshot?.doubtReasons ?? [];
   }
 
   /** Never the stored `totalAmount`: a save overwrites it with the derived one. */

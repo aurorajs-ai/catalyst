@@ -1,33 +1,52 @@
+import type {
+  BusinessPartnerPortalExtractionFieldOriginEnum,
+  BusinessPartnerPortalExtractionFieldScopeEnum,
+} from '@api/graphql.js';
 import type { BusinessPartnerPortalInvoiceOcrExtraField } from '../invoice-ocr/business-partner-portal-invoice-ocr.types.js';
+import type { BusinessPartnerPortalExtractionDoubtReason } from '../purchase-invoice-extraction/business-partner-portal-extraction-doubt.types.js';
 import type { BusinessPartnerPortalExtractionProfileField } from '../services/business-partner-portal-extraction-profile.merge.js';
 
 /** The part of a dictionary row step 2 reads: it identifies a field and carries its context. */
 export type BusinessPartnerPortalExtractionStepTwoDictionaryField =
   BusinessPartnerPortalExtractionProfileField;
 
-export type BusinessPartnerPortalExtractionStepTwoConfidence = Record<string, number | null>;
-
-export interface BusinessPartnerPortalExtractionStepTwoSnapshotHeader extends Record<
-  string,
-  unknown
-> {
-  confidence: BusinessPartnerPortalExtractionStepTwoConfidence;
-}
+/** The step 1 values of the header, in Aurora field names. A snapshot from before confidence was removed also carries `confidence` keys, which nobody reads. */
+export type BusinessPartnerPortalExtractionStepTwoSnapshotHeader = Record<string, unknown>;
 
 export interface BusinessPartnerPortalExtractionStepTwoSnapshotPosition {
   position: Record<string, unknown>;
-  confidence: BusinessPartnerPortalExtractionStepTwoConfidence;
+  /** The taxes step 1 read for the line. */
+  taxes?: Record<string, unknown>[];
+}
+
+/** A field step 2 already requested for the invoice, as `extractedData.stepTwo.readFields` stores it. */
+export interface BusinessPartnerPortalExtractionStepTwoReadField {
+  scope: BusinessPartnerPortalExtractionFieldScopeEnum;
+  origin: BusinessPartnerPortalExtractionFieldOriginEnum;
+  code: string;
+}
+
+/**
+ * What a successful step 2 run records in the snapshot: the fields it requested and whether it made
+ * the reconciliation. Absent until step 2 succeeds once.
+ */
+export interface BusinessPartnerPortalExtractionStepTwoRecord {
+  readFields: BusinessPartnerPortalExtractionStepTwoReadField[];
+  isReconciled: boolean;
 }
 
 /**
  * The part of the `extractedData` snapshot the pure step 2 functions read, loose on purpose so the
  * real snapshot (`BusinessPartnerPortalPurchaseInvoiceExtractedData`) is assignable to it. A
- * snapshot written before `extraFields` existed has none.
+ * snapshot written before `extraFields`, `doubtReasons` or `stepTwo` existed has none of them.
  */
 export interface BusinessPartnerPortalExtractionStepTwoSnapshot {
   header: BusinessPartnerPortalExtractionStepTwoSnapshotHeader;
   positions: BusinessPartnerPortalExtractionStepTwoSnapshotPosition[];
+  taxBreakdowns?: Record<string, unknown>[];
   extraFields?: BusinessPartnerPortalInvoiceOcrExtraField[];
+  doubtReasons?: BusinessPartnerPortalExtractionDoubtReason[];
+  stepTwo?: BusinessPartnerPortalExtractionStepTwoRecord;
 }
 
 /**

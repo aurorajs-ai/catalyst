@@ -7,7 +7,10 @@ import {
 } from '@app/business-partner-portal/shared/index.js';
 
 import { BUSINESS_PARTNER_PORTAL_ANTHROPIC_STEP_TWO_ANSWER_JSON_SCHEMA } from '../types/index.js';
-import { businessPartnerPortalAnthropicBuildStepTwoRequest } from './business-partner-portal-anthropic-build-step-two-request.function.js';
+import {
+  BUSINESS_PARTNER_PORTAL_STEP_TWO_PROMPT_VERSION,
+  businessPartnerPortalAnthropicBuildStepTwoRequest,
+} from './business-partner-portal-anthropic-build-step-two-request.function.js';
 
 const CONTENT = Buffer.from('fictitious document bytes');
 const MODEL = 'claude-fictitious-model';
@@ -56,6 +59,7 @@ const request = (
     },
     { positionNumber: 2, description: 'Hotel', quantity: 1, unitPrice: 120, positionTotal: 120 },
   ],
+  reconciliation: null,
   ...overrides,
 });
 
@@ -299,6 +303,112 @@ describe('businessPartnerPortalAnthropicBuildStepTwoRequest', () => {
 
     expect(schema.required).toEqual(['header', 'lines']);
     expect(schema.properties.lines.items.required).toEqual(['positionNumber', 'fields']);
+  });
+
+  describe('call parameters', () => {
+    it('uses the measured parameters: 32 000 output tokens and a high effort', () => {
+      const built = build();
+
+      expect(built.max_tokens).toBe(32000);
+      expect(built.output_config?.effort).toBe('high');
+    });
+
+    it('names the prompt version', () => {
+      expect(BUSINESS_PARTNER_PORTAL_STEP_TWO_PROMPT_VERSION).toBe('step-two-2');
+    });
+  });
+
+  describe('reconciliation', () => {
+    const reconciliation = {
+      stepOneReading: {
+        header: { subtotal: 221.21, taxAmount: 40.15, totalAmount: 235.54 },
+        positions: [
+          { position: { positionNumber: 1, description: 'Rental' }, taxes: [{ percentage: 21 }] },
+        ],
+        taxBreakdowns: [{ percentage: 21, base: 221.21, amount: 40.15 }],
+      },
+      doubtReasons: [
+        {
+          code: 'TOTALS_DO_NOT_RECONCILE' as const,
+          detail: { subtotal: 221.21, taxAmount: 40.15, totalAmount: 235.54, difference: 25.82 },
+        },
+      ],
+      fieldContexts: [
+        {
+          code: 'totalAmount',
+          dictionaryContext: 'Amount the invoice charges',
+          profileContext: 'Bottom right box',
+          admittedValues: [],
+        },
+      ],
+    };
+    const schemaOf = (built: ReturnType<typeof build>) =>
+      (built.output_config?.format as { schema: Record<string, any> }).schema;
+
+    it('adds nothing about the reconciliation when it is not requested', () => {
+      const built = build();
+
+      expect(userText(built)).not.toMatch(/reconcil/i);
+      expect(String(built.system)).not.toMatch(/reconcil/i);
+      expect(schemaOf(built).properties.reconciliation).toBeUndefined();
+      expect(schemaOf(built).required).toEqual(['header', 'lines']);
+    });
+
+    it('carries the step 1 reading from the snapshot, the doubt reasons and the field contexts', () => {
+      const text = userText(build({ reconciliation }));
+
+      expect(text).toContain('"totalAmount":235.54');
+      expect(text).toContain('"taxBreakdowns"');
+      expect(text).toContain('"difference":25.82');
+      expect(text).toContain('TOTALS_DO_NOT_RECONCILE');
+      expect(text).toContain('Amount the invoice charges');
+      expect(text).toContain('Bottom right box');
+    });
+
+    it('asks the model to make subtotal + taxAmount = totalAmount and to read a commission as a negative line', () => {
+      const system = String(build({ reconciliation }).system);
+
+      expect(system).toContain('subtotal + taxAmount = totalAmount');
+      expect(system).toContain('negative line');
+      expect(system).toContain('Never invent a figure');
+      expect(system).toContain('reconciled to false');
+    });
+
+    it('puts the reconciliation in the answer schema with evidence as a list and the operation as an object', () => {
+      const schema = schemaOf(build({ reconciliation }));
+      const action = schema.properties.reconciliation.properties.actions.items;
+
+      expect(schema.required).toEqual(['header', 'lines', 'reconciliation']);
+      expect(schema.properties.reconciliation.required).toEqual([
+        'actions',
+        'reconciled',
+        'humanReviewReason',
+        'values',
+      ]);
+      expect(action.properties.evidence).toMatchObject({ type: 'array', items: { type: 'string' } });
+      expect(action.properties.kind.enum).toEqual(['confirm', 'correct', 'discard', 'reclassify']);
+      expect(JSON.stringify(action.properties.operation)).toContain('"operator"');
+      expect(action.properties.operation.anyOf[0].properties.operator.enum).toEqual([
+        'add',
+        'subtract',
+        'none',
+      ]);
+      expect(Object.keys(schema.properties.reconciliation.properties.values.properties)).toEqual([
+        'supplierInvoiceNumber',
+        'invoiceDate',
+        'supplierTin',
+        'currencyCode',
+        'subtotal',
+        'taxAmount',
+        'totalAmount',
+      ]);
+    });
+
+    it('does not put the profile context of a reconciled field in the profile field list', () => {
+      const text = userText(build({ reconciliation }));
+
+      expect(text.match(/Bottom right box/g)).toHaveLength(1);
+    });
   });
 
   it('does not touch the request it receives', () => {

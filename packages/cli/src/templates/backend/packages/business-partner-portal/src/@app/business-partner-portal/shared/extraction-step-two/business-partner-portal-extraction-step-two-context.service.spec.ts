@@ -32,7 +32,12 @@ describe('BusinessPartnerPortalExtractionStepTwoContextService', () => {
     ...extra,
   });
 
-  const snapshot = { header: { confidence: {} }, positions: [], extraFields: [] };
+  const snapshot = { header: {}, positions: [], extraFields: [] };
+  const closedDoubt = {
+    isReconciliationRequested: false,
+    isDoubtOpen: false,
+    reconciledFields: [],
+  };
 
   beforeEach(async () => {
     vi.clearAllMocks();
@@ -46,6 +51,7 @@ describe('BusinessPartnerPortalExtractionStepTwoContextService', () => {
           field(Scope.LINE, Origin.CUSTOM, 'services'),
         ],
         reasons: [],
+        ...closedDoubt,
       },
       snapshot,
     });
@@ -207,6 +213,7 @@ describe('BusinessPartnerPortalExtractionStepTwoContextService', () => {
           field(Scope.HEADER, Origin.CUSTOM, 'unknownCustom'),
         ],
         reasons: [],
+        ...closedDoubt,
       },
       snapshot,
     });
@@ -265,26 +272,138 @@ describe('BusinessPartnerPortalExtractionStepTwoContextService', () => {
     expect(context.requestedFields).toBe(context.request.requestedFields);
   });
 
-  it('hands over the doubt-causing codes of the decision, so the worker judges them on the same data', async () => {
+  it('hands over the doubt state of the decision, so the worker judges on the same data', async () => {
     decisionService.main.mockResolvedValue({
-      ...(await decisionService.main()),
-      doubtCausingCodes: ['totalAmount'],
+      decision: {
+        ...(await decisionService.main()).decision,
+        isDoubtOpen: true,
+        isReconciliationRequested: false,
+      },
+      snapshot,
     });
 
-    expect((await service.main('inv-1')).doubtCausingCodes).toEqual(['totalAmount']);
+    const context = await service.main('inv-1');
+
+    expect(context.isDoubtOpen).toBe(true);
+    expect(context.isReconciliationRequested).toBe(false);
+    expect(context.request.reconciliation).toBeNull();
   });
 
-  it('reads nothing from storage nor the definitions when there is nothing to request', async () => {
+  describe('the reconciliation request', () => {
+    const stepOneSnapshot = {
+      header: { subtotal: 221.21, taxAmount: 40.15, totalAmount: 235.54, confidence: { subtotal: 0.4 } },
+      positions: [
+        { position: { positionNumber: 1, description: 'Rental' }, taxes: [{ percentage: 21 }] },
+        { position: { positionNumber: 2, description: 'Fuel' } },
+      ],
+      taxBreakdowns: [{ percentage: 21, base: 221.21, amount: 40.15 }],
+      extraFields: [],
+      doubtReasons: [{ code: 'TOTALS_DO_NOT_RECONCILE', detail: { difference: 25.82 } }],
+    };
+
+    beforeEach(() => {
+      decisionService.main.mockResolvedValue({
+        decision: {
+          isNeeded: true,
+          requestedFields: [field(Scope.HEADER, Origin.CUSTOM, 'agencyCode')],
+          isDoubtOpen: true,
+          isReconciliationRequested: true,
+          reconciledFields: [
+            field(Scope.HEADER, Origin.FIXED, 'totalAmount', {
+              dictionaryContext: 'Amount charged',
+              profileContext: 'Bottom right',
+              admittedValues: [],
+            }),
+          ],
+          reasons: [],
+        },
+        snapshot: stepOneSnapshot,
+      });
+    });
+
+    it('carries the step 1 reading of the snapshot, its doubt reasons and the context of the folded fields', async () => {
+      const { request } = await service.main('inv-1');
+
+      expect(request.reconciliation).toEqual({
+        stepOneReading: {
+          header: stepOneSnapshot.header,
+          positions: [
+            { position: stepOneSnapshot.positions[0]!.position, taxes: [{ percentage: 21 }] },
+            { position: stepOneSnapshot.positions[1]!.position, taxes: undefined },
+          ],
+          taxBreakdowns: stepOneSnapshot.taxBreakdowns,
+        },
+        doubtReasons: stepOneSnapshot.doubtReasons,
+        fieldContexts: [
+          {
+            code: 'totalAmount',
+            dictionaryContext: 'Amount charged',
+            profileContext: 'Bottom right',
+            admittedValues: [],
+          },
+        ],
+      });
+    });
+
+    it('does not list the folded field as a profile field', async () => {
+      const { request, requestedFields } = await service.main('inv-1');
+
+      expect(request.requestedFields.map(({ code }) => code)).toEqual(['agencyCode']);
+      expect(requestedFields.map(({ code }) => code)).toEqual(['agencyCode']);
+    });
+
+    it('reads the document and the definitions even with no profile field to ask', async () => {
+      decisionService.main.mockResolvedValue({
+        decision: {
+          isNeeded: true,
+          requestedFields: [],
+          isDoubtOpen: true,
+          isReconciliationRequested: true,
+          reconciledFields: [],
+          reasons: [],
+        },
+        snapshot: stepOneSnapshot,
+      });
+
+      const context = await service.main('inv-1');
+
+      expect(fileManager.readFile).toHaveBeenCalledTimes(1);
+      expect(context.request.requestedFields).toEqual([]);
+      expect(context.request.reconciliation).not.toBeNull();
+    });
+
+    it('reads an invoice without snapshot as having read nothing', async () => {
+      decisionService.main.mockResolvedValue({
+        decision: { ...(await decisionService.main()).decision },
+        snapshot: null,
+      });
+
+      const { request } = await service.main('inv-1');
+
+      expect(request.reconciliation).toMatchObject({
+        stepOneReading: { header: {}, positions: [], taxBreakdowns: [] },
+        doubtReasons: [],
+      });
+    });
+  });
+
+  it('reads nothing from storage nor the definitions when there is nothing to ask', async () => {
     decisionService.main.mockResolvedValue({
-      decision: { isNeeded: false, requestedFields: [], reasons: [] },
+      decision: {
+        isNeeded: false,
+        requestedFields: [],
+        reasons: [],
+        isDoubtOpen: true,
+        isReconciliationRequested: false,
+        reconciledFields: [],
+      },
       snapshot,
-      doubtCausingCodes: ['totalAmount'],
     });
 
     const context = await service.main('inv-1');
 
     expect(context.requestedFields).toEqual([]);
-    expect(context.doubtCausingCodes).toEqual(['totalAmount']);
+    expect(context.isDoubtOpen).toBe(true);
     expect(fileManager.readFile).not.toHaveBeenCalled();
     expect(definitionReader.listActiveDefinitions).not.toHaveBeenCalled();
   });

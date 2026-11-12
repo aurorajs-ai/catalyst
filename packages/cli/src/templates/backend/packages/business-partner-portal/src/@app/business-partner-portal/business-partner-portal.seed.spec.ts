@@ -18,14 +18,34 @@ describe('business-partner-portal seed key-values', () => {
     expect(new Set(keyValues.map((keyValue) => keyValue.key)).size).toBe(keyValues.length);
   });
 
-  describe('step 2 keys', () => {
-    it('seeds the confidence threshold as a NUMBER with no value, which turns the trigger off', () => {
-      expect(entryOf('businessPartnerPortal.extractionStepTwo.confidenceThreshold')).toMatchObject({
-        type: ToolsKeyValueTypeEnum.NUMBER,
-        value: null,
+  describe('step 1 key', () => {
+    it('seeds the document extraction model as a STRING holding the measured Haiku model', () => {
+      expect(entryOf('businessPartnerPortal.documentExtraction.model')).toMatchObject({
+        type: ToolsKeyValueTypeEnum.STRING,
+        value: 'claude-haiku-5-5',
+        isCached: true,
         isActive: true,
-        description: expect.stringContaining('confidence'),
+        description: expect.stringContaining('model'),
       });
+    });
+
+    it('is reachable through its enum member', () => {
+      expect(
+        entryOf(BusinessPartnerKeysEnum.BUSINESS_PARTNER_PORTAL_DOCUMENT_EXTRACTION_MODEL),
+      ).toBeDefined();
+    });
+  });
+
+  describe('step 2 keys', () => {
+    it('seeds no threshold key: the doubt comes from the code check and the model, not from a confidence', () => {
+      for (const key of [
+        'businessPartnerPortal.documentExtraction.discardThreshold',
+        'businessPartnerPortal.documentExtraction.doubtThreshold',
+        'businessPartnerPortal.extractionStepTwo.confidenceThreshold',
+      ]) {
+        expect(entryOf(key)).toBeUndefined();
+      }
+      expect(JSON.stringify(Object.keys(BusinessPartnerKeysEnum))).not.toContain('THRESHOLD_');
     });
 
     it('seeds the model as a STRING', () => {
@@ -52,11 +72,6 @@ describe('business-partner-portal seed key-values', () => {
       ).toBeDefined();
       expect(
         entryOf(BusinessPartnerKeysEnum.BUSINESS_PARTNER_PORTAL_EXTRACTION_STEP_TWO_BATCH_MODE),
-      ).toBeDefined();
-      expect(
-        entryOf(
-          BusinessPartnerKeysEnum.BUSINESS_PARTNER_PORTAL_EXTRACTION_STEP_TWO_CONFIDENCE_THRESHOLD,
-        ),
       ).toBeDefined();
     });
   });

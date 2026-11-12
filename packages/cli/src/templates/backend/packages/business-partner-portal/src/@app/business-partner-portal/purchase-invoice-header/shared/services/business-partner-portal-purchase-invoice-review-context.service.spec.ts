@@ -85,7 +85,7 @@ describe('BusinessPartnerPortalPurchaseInvoiceReviewContextService', () => {
     ]);
     getTracesService.main.mockResolvedValue([]);
     taxReader.findActivePurchaseTaxesByCountry.mockResolvedValue(CATALOG);
-    doubtReader.main.mockResolvedValue({ isDoubtful: false, threshold: null, fields: [] });
+    doubtReader.main.mockResolvedValue({ isDoubtful: false });
 
     const moduleRef = await Test.createTestingModule({
       providers: [
@@ -126,52 +126,56 @@ describe('BusinessPartnerPortalPurchaseInvoiceReviewContextService', () => {
     service = moduleRef.get(BusinessPartnerPortalPurchaseInvoiceReviewContextService);
   });
 
-  describe('the fields that caused the doubt', () => {
-    const snapshot = {
-      header: {
-        confidence: { supplierInvoiceNumber: 0.437, invoiceDate: 0.672, totalAmount: 0.99 },
+  describe('the doubt reasons', () => {
+    const reasons = [
+      {
+        code: 'TOTALS_DO_NOT_RECONCILE',
+        detail: { subtotal: 221.21, taxAmount: 40.15, totalAmount: 235.54, difference: 25.82 },
       },
-      positions: [],
-    };
+    ];
+    const snapshot = { header: {}, positions: [], doubtReasons: reasons };
 
-    it('hands the stored confidences of the invoice to the doubt reader and exposes its fields', async () => {
-      findInvoiceService.main.mockResolvedValue(invoice({ extractedData: snapshot }));
-      doubtReader.main.mockResolvedValue({
-        isDoubtful: true,
-        threshold: 0.8,
-        fields: [{ field: 'invoiceDate', confidence: 0.672 }],
-      });
-
-      const context = await service.load(invoiceId, {}, handlerMeta as any);
-
-      expect(doubtReader.main).toHaveBeenCalledWith(
-        invoiceId,
-        expect.objectContaining({ header: { confidence: snapshot.header.confidence } }),
-        handlerMeta,
+    it('exposes the reasons stored in the snapshot while the doubt is open, asking the reader with the handler meta', async () => {
+      findInvoiceService.main.mockResolvedValue(
+        invoice({ extractedData: snapshot, doubtAcceptedAt: null }),
       );
-      expect(context.doubtFields).toEqual([{ field: 'invoiceDate', confidence: 0.672 }]);
-    });
-
-    it('has no doubtful field for an invoice that is not doubtful', async () => {
-      const context = await service.load(invoiceId, {}, handlerMeta as any);
-
-      expect(context.doubtFields).toEqual([]);
-    });
-
-    it('has no doubtful field, and does not fail, when the doubt threshold is not configured', async () => {
-      doubtReader.main.mockResolvedValue({ isDoubtful: true, threshold: null, fields: [] });
+      doubtReader.main.mockResolvedValue({ isDoubtful: true });
 
       const context = await service.load(invoiceId, {}, handlerMeta as any);
 
-      expect(context.doubtFields).toEqual([]);
+      expect(doubtReader.main).toHaveBeenCalledWith(invoiceId, handlerMeta);
+      expect(context.doubtReasons).toEqual(reasons);
     });
 
-    it('reads no doubt from an invoice without confidences, whatever its classification', async () => {
-      findInvoiceService.main.mockResolvedValue(invoice({ extractedData: { header: {} } }));
+    it('exposes none once the doubt was accepted, even with a DOUBTFUL document', async () => {
+      findInvoiceService.main.mockResolvedValue(
+        invoice({ extractedData: snapshot, doubtAcceptedAt: '2026-11-01T10:00:00.000Z' }),
+      );
+      doubtReader.main.mockResolvedValue({ isDoubtful: true });
 
-      await service.load(invoiceId, {}, handlerMeta as any);
+      const context = await service.load(invoiceId, {}, handlerMeta as any);
 
-      expect(doubtReader.main).toHaveBeenCalledWith(invoiceId, null, handlerMeta);
+      expect(context.doubtReasons).toEqual([]);
+    });
+
+    it('exposes none for an invoice that is not doubtful', async () => {
+      findInvoiceService.main.mockResolvedValue(invoice({ extractedData: snapshot }));
+
+      const context = await service.load(invoiceId, {}, handlerMeta as any);
+
+      expect(context.doubtReasons).toEqual([]);
+    });
+
+    it('exposes none, without failing, for an open doubt whose snapshot predates the reasons or the snapshot', async () => {
+      doubtReader.main.mockResolvedValue({ isDoubtful: true });
+
+      findInvoiceService.main.mockResolvedValue(
+        invoice({ extractedData: { header: { confidence: { invoiceDate: 0.3 } }, positions: [] } }),
+      );
+      expect((await service.load(invoiceId, {}, handlerMeta as any)).doubtReasons).toEqual([]);
+
+      findInvoiceService.main.mockResolvedValue(invoice({ extractedData: null }));
+      expect((await service.load(invoiceId, {}, handlerMeta as any)).doubtReasons).toEqual([]);
     });
   });
 

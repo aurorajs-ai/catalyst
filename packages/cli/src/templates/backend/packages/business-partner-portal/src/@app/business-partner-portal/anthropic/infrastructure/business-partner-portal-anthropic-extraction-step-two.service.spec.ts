@@ -13,7 +13,8 @@ import { BusinessPartnerPortalAnthropicExtractionStepTwoService } from './busine
 // No network is reached.
 const sdk = vi.hoisted(() => ({
   client: vi.fn(),
-  create: vi.fn(),
+  stream: vi.fn(),
+  finalMessage: vi.fn(),
   batchCreate: vi.fn(),
   batchRetrieve: vi.fn(),
   batchResults: vi.fn(),
@@ -33,12 +34,15 @@ const ANSWER = {
   header: [{ code: 'agencyCode', value: 'MAD01' }],
   lines: [{ positionNumber: 1, fields: [{ code: 'locator', value: 'XK29QZ' }] }],
 };
+const READER = { model: MODEL, promptVersion: 'step-two-2' };
 const MAPPED_ANSWER = {
   status: 'completed',
   answer: {
     header: [{ code: 'agencyCode', value: 'MAD01' }],
     lines: [{ positionNumber: 1, fields: [{ code: 'locator', value: 'XK29QZ' }] }],
+    reconciliation: null,
   },
+  reader: READER,
 };
 
 const message = (overrides: Record<string, unknown> = {}): Record<string, unknown> => ({
@@ -80,6 +84,7 @@ const request = (): BusinessPartnerPortalExtractionStepTwoRequest => ({
   positions: [
     { positionNumber: 1, description: 'Flight', quantity: 1, unitPrice: 80, positionTotal: 80 },
   ],
+  reconciliation: null,
 });
 
 describe('BusinessPartnerPortalAnthropicExtractionStepTwoService', () => {
@@ -112,7 +117,7 @@ describe('BusinessPartnerPortalAnthropicExtractionStepTwoService', () => {
     sdk.client.mockImplementation(function () {
       return {
         messages: {
-          create: sdk.create,
+          stream: sdk.stream,
           batches: {
             create: sdk.batchCreate,
             retrieve: sdk.batchRetrieve,
@@ -121,7 +126,8 @@ describe('BusinessPartnerPortalAnthropicExtractionStepTwoService', () => {
         },
       };
     });
-    sdk.create.mockResolvedValue(message());
+    sdk.stream.mockReturnValue({ finalMessage: sdk.finalMessage });
+    sdk.finalMessage.mockResolvedValue(message());
     sdk.batchCreate.mockResolvedValue({ id: BATCH_ID, processing_status: 'in_progress' });
     sdk.batchRetrieve.mockResolvedValue({ id: BATCH_ID, processing_status: 'ended' });
     sdk.batchResults.mockResolvedValue(resultsOf(entry({ type: 'succeeded', message: message() })));
@@ -154,20 +160,82 @@ describe('BusinessPartnerPortalAnthropicExtractionStepTwoService', () => {
   describe('direct mode', () => {
     it('returns completed with the answer mapped to the port', async () => {
       await expect(service().submit(request())).resolves.toEqual(MAPPED_ANSWER);
-      expect(sdk.create).toHaveBeenCalledTimes(1);
+      expect(sdk.stream).toHaveBeenCalledTimes(1);
+      expect(sdk.finalMessage).toHaveBeenCalledTimes(1);
       expect(sdk.batchCreate).not.toHaveBeenCalled();
     });
 
     it('sends the model of the key-value and the built request', async () => {
       await service().submit(request());
 
-      const params = sdk.create.mock.calls[0]![0];
+      const params = sdk.stream.mock.calls[0]![0];
       expect(params.model).toBe(MODEL);
       expect(params.output_config.format.type).toBe('json_schema');
     });
 
+    it('streams the call and reads the final message, with 32 000 tokens and a high effort', async () => {
+      await service().submit(request());
+
+      const params = sdk.stream.mock.calls[0]![0];
+      expect(params.max_tokens).toBe(32000);
+      expect(params.output_config.effort).toBe('high');
+      expect(sdk.finalMessage).toHaveBeenCalledTimes(1);
+    });
+
+    it('checks the stop reason before it reads the content: a cut answer that would parse is still a failure', async () => {
+      sdk.finalMessage.mockResolvedValue(message({ stop_reason: 'max_tokens' }));
+
+      const error = await rejection(service().submit(request()));
+
+      expect(error).toBeInstanceOf(BusinessPartnerPortalExtractionStepTwoUnrecoverableError);
+    });
+
+    it('returns the model that answered and the prompt version as the reader', async () => {
+      sdk.finalMessage.mockResolvedValue(message({ model: 'claude-sonnet-5-5-20261001' }));
+
+      const result = await service().submit(request());
+
+      expect(result).toMatchObject({
+        reader: { model: 'claude-sonnet-5-5-20261001', promptVersion: 'step-two-2' },
+      });
+    });
+
+    it('maps the reconciliation of the answer when it is requested', async () => {
+      const reconciliation = {
+        actions: [
+          {
+            field: 'totalAmount',
+            kind: 'correct',
+            from: 1535.54,
+            to: 235.54,
+            operation: { operands: [1535.54, 1300], operator: 'subtract', result: 235.54 },
+            evidence: ['Advance D24/26 1300.00'],
+            explanation: 'Advance already invoiced',
+          },
+        ],
+        reconciled: true,
+        humanReviewReason: null,
+        values: { totalAmount: 235.54 },
+      };
+      sdk.finalMessage.mockResolvedValue(
+        message({
+          content: [{ type: 'text', text: JSON.stringify({ ...ANSWER, reconciliation }) }],
+        }),
+      );
+
+      const result = await service().submit({
+        ...request(),
+        reconciliation: { stepOneReading: { header: {}, positions: [], taxBreakdowns: [] }, doubtReasons: [], fieldContexts: [] },
+      });
+
+      expect(result).toMatchObject({ status: 'completed', answer: { reconciliation } });
+      expect(sdk.stream.mock.calls[0]![0].output_config.format.schema.required).toContain(
+        'reconciliation',
+      );
+    });
+
     it('keeps a field the model answered with null as a null value', async () => {
-      sdk.create.mockResolvedValue(
+      sdk.finalMessage.mockResolvedValue(
         message({
           content: [
             {
@@ -180,7 +248,8 @@ describe('BusinessPartnerPortalAnthropicExtractionStepTwoService', () => {
 
       await expect(service().submit(request())).resolves.toEqual({
         status: 'completed',
-        answer: { header: [{ code: 'agencyCode', value: null }], lines: [] },
+        answer: { header: [{ code: 'agencyCode', value: null }], lines: [], reconciliation: null },
+        reader: READER,
       });
     });
   });
@@ -196,11 +265,20 @@ describe('BusinessPartnerPortalAnthropicExtractionStepTwoService', () => {
         ref: BATCH_ID,
       });
 
-      expect(sdk.create).not.toHaveBeenCalled();
+      expect(sdk.stream).not.toHaveBeenCalled();
       expect(sdk.batchCreate).toHaveBeenCalledTimes(1);
       const [{ requests }] = sdk.batchCreate.mock.calls[0]!;
       expect(requests).toHaveLength(1);
       expect(requests[0].params.model).toBe(MODEL);
+    });
+    it('sends the same parameters as the direct call: a batch cannot stream, but nothing else differs', async () => {
+      await service().submit(request());
+      await service().submit({ ...request() });
+      const direct = sdk.batchCreate.mock.calls[0]![0].requests[0].params;
+
+      expect(direct.max_tokens).toBe(32000);
+      expect(direct.output_config.effort).toBe('high');
+      expect(direct.output_config.format.type).toBe('json_schema');
     });
   });
 
@@ -253,7 +331,7 @@ describe('BusinessPartnerPortalAnthropicExtractionStepTwoService', () => {
     it.each(['refusal', 'max_tokens'])(
       'raises the unrecoverable error when the stop reason is %s',
       async (stopReason) => {
-        sdk.create.mockResolvedValue(message({ stop_reason: stopReason }));
+        sdk.finalMessage.mockResolvedValue(message({ stop_reason: stopReason }));
 
         const error = await rejection(service().submit(request()));
 
@@ -274,7 +352,7 @@ describe('BusinessPartnerPortalAnthropicExtractionStepTwoService', () => {
     });
 
     it('raises a plain, retriable error when the answer is not valid JSON', async () => {
-      sdk.create.mockResolvedValue(message({ content: [{ type: 'text', text: 'not json' }] }));
+      sdk.finalMessage.mockResolvedValue(message({ content: [{ type: 'text', text: 'not json' }] }));
 
       const error = await rejection(service().submit(request()));
 
@@ -283,7 +361,7 @@ describe('BusinessPartnerPortalAnthropicExtractionStepTwoService', () => {
     });
 
     it('raises a plain, retriable error when the answer carries no text block', async () => {
-      sdk.create.mockResolvedValue(message({ content: [] }));
+      sdk.finalMessage.mockResolvedValue(message({ content: [] }));
 
       const error = await rejection(service().submit(request()));
 
@@ -299,8 +377,8 @@ describe('BusinessPartnerPortalAnthropicExtractionStepTwoService', () => {
       values[MODEL_KEY] = 'claude-other-model';
       await adapter.submit(request());
 
-      expect(sdk.create.mock.calls[0]![0].model).toBe(MODEL);
-      expect(sdk.create.mock.calls[1]![0].model).toBe('claude-other-model');
+      expect(sdk.stream.mock.calls[0]![0].model).toBe(MODEL);
+      expect(sdk.stream.mock.calls[1]![0].model).toBe('claude-other-model');
     });
 
     it('reads the batch mode on every submit, so a change applies without a restart', async () => {
@@ -309,7 +387,8 @@ describe('BusinessPartnerPortalAnthropicExtractionStepTwoService', () => {
       values[BATCH_MODE_KEY] = true;
       await adapter.submit(request());
 
-      expect(sdk.create).toHaveBeenCalledTimes(1);
+      expect(sdk.stream).toHaveBeenCalledTimes(1);
+      expect(sdk.finalMessage).toHaveBeenCalledTimes(1);
       expect(sdk.batchCreate).toHaveBeenCalledTimes(1);
     });
 
@@ -327,7 +406,7 @@ describe('BusinessPartnerPortalAnthropicExtractionStepTwoService', () => {
 
       expect(error).toBeInstanceOf(BusinessPartnerPortalExtractionStepTwoUnrecoverableError);
       expect(error.message).toContain(key);
-      expect(sdk.create).not.toHaveBeenCalled();
+      expect(sdk.stream).not.toHaveBeenCalled();
       expect(sdk.batchCreate).not.toHaveBeenCalled();
     });
 
@@ -342,7 +421,7 @@ describe('BusinessPartnerPortalAnthropicExtractionStepTwoService', () => {
   });
 
   it('never puts the API key in an error message', async () => {
-    sdk.create.mockResolvedValue(message({ stop_reason: 'refusal' }));
+    sdk.finalMessage.mockResolvedValue(message({ stop_reason: 'refusal' }));
 
     const error = await rejection(service().submit(request()));
 

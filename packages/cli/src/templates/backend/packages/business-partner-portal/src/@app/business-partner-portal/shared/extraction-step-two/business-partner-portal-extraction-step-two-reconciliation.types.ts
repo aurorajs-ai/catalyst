@@ -29,7 +29,6 @@ export interface BusinessPartnerPortalExtractionStepTwoFieldRead {
   positionId: string | null;
   positionNumber: number | null;
   stepOneValue: unknown;
-  stepOneConfidence: number | null;
   stepTwoValue: string | number | boolean | string[] | null;
   /** The codes of a MULTISELECT answer that match no active option: kept out of the value, recorded here. */
   discardedValues: string[];
@@ -58,7 +57,7 @@ export interface BusinessPartnerPortalExtractionStepTwoWrites {
 
 export interface BusinessPartnerPortalExtractionStepTwoReconciliation {
   writes: BusinessPartnerPortalExtractionStepTwoWrites;
-  /** A copy of the snapshot with each replaced value and a null confidence; null without a snapshot. */
+  /** A copy of the snapshot with each replaced value; null without a snapshot. */
   snapshot: BusinessPartnerPortalExtractionStepTwoSnapshot | null;
   entries: BusinessPartnerPortalExtractionStepTwoFieldRead[];
   droppedLines: BusinessPartnerPortalExtractionStepTwoDroppedLine[];

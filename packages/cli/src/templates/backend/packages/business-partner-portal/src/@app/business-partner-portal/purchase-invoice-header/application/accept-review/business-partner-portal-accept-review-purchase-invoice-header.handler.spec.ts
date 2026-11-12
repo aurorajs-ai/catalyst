@@ -38,8 +38,12 @@ describe('BusinessPartnerPortalAcceptReviewPurchaseInvoiceHeaderHandler', () => 
   const accept = (meta: object = { currentAccount: account }) =>
     handler.main({ id: INVOICE_ID }, meta as never);
 
+  const ACCEPTED_AT = '2026-11-12T10:15:00.000Z';
+
   beforeEach(async () => {
     vi.clearAllMocks();
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date(ACCEPTED_AT));
     findByIdService.main.mockResolvedValue(acceptableInvoice);
     stateReader.findStateByCode.mockImplementation(
       async (_entityType: string, _field: string, code: string) => ({
@@ -67,6 +71,10 @@ describe('BusinessPartnerPortalAcceptReviewPurchaseInvoiceHeaderHandler', () => 
     handler = moduleRef.get(BusinessPartnerPortalAcceptReviewPurchaseInvoiceHeaderHandler);
   });
 
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
   it('moves an IN_REVIEW doubtful invoice with a supplier to EXTRACTED in MANUAL mode with the current account and the changes of every manual entry', async () => {
     const result = await accept();
 
@@ -78,9 +86,29 @@ describe('BusinessPartnerPortalAcceptReviewPurchaseInvoiceHeaderHandler', () => 
         toStateId: EXTRACTED_STATE_ID,
         isAutomatic: false,
         account,
-        invoiceChanges: businessPartnerPortalReprocessChanges().invoiceChanges,
+        invoiceChanges: {
+          ...businessPartnerPortalReprocessChanges().invoiceChanges,
+          doubtAcceptedAt: ACCEPTED_AT,
+        },
         issueChanges: businessPartnerPortalReprocessChanges().issueChanges,
       }),
+    );
+  });
+
+  it('stamps doubtAcceptedAt with the time of the move, in the same move, so the doubt closes with the acceptance', async () => {
+    await accept();
+
+    expect(stateMover.main.mock.calls[0]![0].invoiceChanges.doubtAcceptedAt).toBe(ACCEPTED_AT);
+    expect(stateMover.main).toHaveBeenCalledTimes(1);
+  });
+
+  it('stamps it again on a second acceptance of another doubt: the time is read per call', async () => {
+    await accept();
+    vi.setSystemTime(new Date('2026-11-13T08:00:00.000Z'));
+    await accept();
+
+    expect(stateMover.main.mock.calls[1]![0].invoiceChanges.doubtAcceptedAt).toBe(
+      '2026-11-13T08:00:00.000Z',
     );
   });
 
@@ -99,6 +127,14 @@ describe('BusinessPartnerPortalAcceptReviewPurchaseInvoiceHeaderHandler', () => 
       statusCode: 409,
       translation: 'business-partner-portal.error.purchaseInvoiceReviewNotAcceptable',
     });
+    expect(stateMover.main).not.toHaveBeenCalled();
+  });
+
+  it('refuses outside the doubt without touching doubtAcceptedAt: no move, so nothing is written', async () => {
+    findByIdService.main.mockResolvedValue({ ...acceptableInvoice, issues: ['TAX_ERROR'] });
+
+    await expect(accept()).rejects.toBeInstanceOf(ConflictException);
+
     expect(stateMover.main).not.toHaveBeenCalled();
   });
 

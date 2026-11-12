@@ -39,7 +39,7 @@ const baseInput = (
   catalog: [VAT_21, VAT_10, IRPF_15, PASS_THROUGH],
   supplierTin: { read: null, master: null },
   customerTin: { hasLegalEntity: true, read: null, master: null },
-  doubtFields: [],
+  doubtReasons: [],
   ...overrides,
 });
 
@@ -747,37 +747,62 @@ describe('businessPartnerPortalDerivePurchaseInvoiceReview', () => {
     });
   });
 
-  describe('doubtful fields', () => {
-    it('raises one DOUBTFUL_FIELD warning per field, with its confidence and no row', () => {
+  describe('doubt reasons', () => {
+    it('raises one DOUBT_REASON warning per reason, with its code and its detail and no row', () => {
       const result = businessPartnerPortalDerivePurchaseInvoiceReview(
         baseInput({
-          doubtFields: [
-            { field: 'supplierInvoiceNumber', confidence: 0.437 },
-            { field: 'invoiceDate', confidence: 0.672 },
+          doubtReasons: [
+            {
+              code: 'TOTALS_DO_NOT_RECONCILE',
+              detail: { subtotal: 221.21, taxAmount: 40.15, totalAmount: 235.54, difference: 25.82 },
+            },
+            { code: 'MODEL_REQUESTED_REVIEW', detail: { reviewReason: 'Advance deducted' } },
+            { code: 'MISSING_INVOICE_NUMBER', detail: {} },
           ],
         }),
       );
 
       expect(result.warnings).toEqual([
         {
-          code: EventType.DOUBTFUL_FIELD,
+          code: EventType.DOUBT_REASON,
           rowKind: null,
           rowId: null,
-          detail: { field: 'supplierInvoiceNumber', confidence: 0.437 },
+          detail: {
+            code: 'TOTALS_DO_NOT_RECONCILE',
+            subtotal: 221.21,
+            taxAmount: 40.15,
+            totalAmount: 235.54,
+            difference: 25.82,
+          },
         },
         {
-          code: EventType.DOUBTFUL_FIELD,
+          code: EventType.DOUBT_REASON,
           rowKind: null,
           rowId: null,
-          detail: { field: 'invoiceDate', confidence: 0.672 },
+          detail: { code: 'MODEL_REQUESTED_REVIEW', reviewReason: 'Advance deducted' },
+        },
+        {
+          code: EventType.DOUBT_REASON,
+          rowKind: null,
+          rowId: null,
+          detail: { code: 'MISSING_INVOICE_NUMBER' },
         },
       ]);
     });
 
-    it('raises none when no field is doubtful', () => {
+    it('raises none when there is no reason', () => {
       const result = businessPartnerPortalDerivePurchaseInvoiceReview(baseInput());
 
-      expect(codes(result)).not.toContain(EventType.DOUBTFUL_FIELD);
+      expect(codes(result)).not.toContain(EventType.DOUBT_REASON);
+    });
+
+    it('never raises a warning based on a confidence', () => {
+      const result = businessPartnerPortalDerivePurchaseInvoiceReview(
+        baseInput({ doubtReasons: [{ code: 'MISSING_TOTAL', detail: {} }] }),
+      );
+
+      expect(JSON.stringify(result.warnings)).not.toContain('confidence');
+      expect((EventType as Record<string, string>).DOUBTFUL_FIELD).toBeUndefined();
     });
   });
 });

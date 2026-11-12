@@ -22,6 +22,7 @@ describe('businessPartnerPortalAnthropicMapStepTwoAnswer', () => {
         { positionNumber: 1, fields: [{ code: 'locator', value: 'XK29QZ' }] },
         { positionNumber: 2, fields: [{ code: 'locator', value: null }] },
       ],
+      reconciliation: null,
     });
   });
 
@@ -34,6 +35,7 @@ describe('businessPartnerPortalAnthropicMapStepTwoAnswer', () => {
     expect(businessPartnerPortalAnthropicMapStepTwoAnswer(text)).toEqual({
       header: [{ code: 'services', value: ['BAGGAGE', 'MEAL'] }],
       lines: [{ positionNumber: 1, fields: [{ code: 'services', value: [] }] }],
+      reconciliation: null,
     });
   });
 
@@ -46,13 +48,14 @@ describe('businessPartnerPortalAnthropicMapStepTwoAnswer', () => {
     expect(businessPartnerPortalAnthropicMapStepTwoAnswer(text)).toEqual({
       header: [{ code: 'agencyCode', value: null }],
       lines: [{ positionNumber: 1, fields: [{ code: 'locator', value: null }] }],
+      reconciliation: null,
     });
   });
 
   it('accepts an answer with no header entry and no line', () => {
     expect(
       businessPartnerPortalAnthropicMapStepTwoAnswer(JSON.stringify({ header: [], lines: [] })),
-    ).toEqual({ header: [], lines: [] });
+    ).toEqual({ header: [], lines: [], reconciliation: null });
   });
 
   it('rejects text that is not JSON', () => {
@@ -87,5 +90,86 @@ describe('businessPartnerPortalAnthropicMapStepTwoAnswer', () => {
     expect(() => businessPartnerPortalAnthropicMapStepTwoAnswer(JSON.stringify(answer))).toThrow(
       'does not match',
     );
+  });
+  describe('reconciliation', () => {
+    const answered = (reconciliation: unknown) =>
+      JSON.stringify({ header: [], lines: [], reconciliation });
+
+    const action = {
+      field: 'totalAmount',
+      kind: 'correct',
+      from: 1535.54,
+      to: 235.54,
+      operation: { operands: [1535.54, 1300], operator: 'subtract', result: 235.54 },
+      evidence: ['Total 1535.54', 'Advance D24/26 1300.00'],
+      explanation: '1300.00 is an advance already invoiced',
+    };
+    const values = {
+      supplierInvoiceNumber: 'F-1',
+      invoiceDate: '2026-10-01',
+      supplierTin: null,
+      currencyCode: 'EUR',
+      subtotal: 195,
+      taxAmount: 40.54,
+      totalAmount: 235.54,
+    };
+
+    it('parses the actions with their operation, evidence list and explanation', () => {
+      const result = businessPartnerPortalAnthropicMapStepTwoAnswer(
+        answered({ actions: [action], reconciled: true, humanReviewReason: null, values }),
+      );
+
+      expect(result.reconciliation).toEqual({
+        actions: [action],
+        reconciled: true,
+        humanReviewReason: null,
+        values,
+      });
+    });
+
+    it('keeps an action without operation as null and an amount `from` or `to` of any scalar type', () => {
+      const confirm = {
+        field: 'supplierInvoiceNumber',
+        kind: 'confirm',
+        from: 'F-1',
+        to: 'F-1',
+        operation: null,
+        evidence: [],
+        explanation: 'Printed top right',
+      };
+
+      const result = businessPartnerPortalAnthropicMapStepTwoAnswer(
+        answered({ actions: [confirm], reconciled: false, humanReviewReason: 'Missing', values }),
+      );
+
+      expect(result.reconciliation?.actions[0]).toEqual(confirm);
+      expect(result.reconciliation?.reconciled).toBe(false);
+      expect(result.reconciliation?.humanReviewReason).toBe('Missing');
+    });
+
+    it('reads an absent or null reconciliation as none', () => {
+      expect(
+        businessPartnerPortalAnthropicMapStepTwoAnswer(JSON.stringify({ header: [], lines: [] }))
+          .reconciliation,
+      ).toBeNull();
+      expect(
+        businessPartnerPortalAnthropicMapStepTwoAnswer(answered(null)).reconciliation,
+      ).toBeNull();
+    });
+
+    it.each([
+      ['actions that are not a list', { actions: {}, reconciled: true, humanReviewReason: null, values }],
+      ['a missing reconciled flag', { actions: [], humanReviewReason: null, values }],
+      ['values that are not an object', { actions: [], reconciled: true, humanReviewReason: null, values: [] }],
+      ['an action without field', { actions: [{ ...action, field: undefined }], reconciled: true, humanReviewReason: null, values }],
+      ['an action kind that does not exist', { actions: [{ ...action, kind: 'invent' }], reconciled: true, humanReviewReason: null, values }],
+      ['evidence that is not a list of texts', { actions: [{ ...action, evidence: 'Total' }], reconciled: true, humanReviewReason: null, values }],
+      ['an operator that does not exist', { actions: [{ ...action, operation: { operands: [1], operator: 'multiply', result: 1 } }], reconciled: true, humanReviewReason: null, values }],
+      ['operands that are not numbers', { actions: [{ ...action, operation: { operands: ['1'], operator: 'add', result: 1 } }], reconciled: true, humanReviewReason: null, values }],
+    ])('rejects %s', (_label, reconciliation) => {
+      expect(() =>
+        businessPartnerPortalAnthropicMapStepTwoAnswer(answered(reconciliation)),
+      ).toThrow('does not match the expected shape');
+    });
   });
 });

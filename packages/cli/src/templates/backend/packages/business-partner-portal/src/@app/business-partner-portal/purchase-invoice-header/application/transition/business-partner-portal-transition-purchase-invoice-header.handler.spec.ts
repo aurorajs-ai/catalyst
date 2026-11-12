@@ -223,6 +223,13 @@ describe('BusinessPartnerPortalTransitionPurchaseInvoiceHeaderHandler', () => {
       expect(meta.repositoryOptions.transaction).toBe(tx);
     });
 
+    it('never sets doubtAcceptedAt: only accept review closes the doubt, the generic move stays literal', async () => {
+      await toExtracted();
+
+      const [persisted] = updateByIdService.main.mock.calls[0];
+      expect(persisted).not.toHaveProperty('doubtAcceptedAt');
+    });
+
     it('runs no check itself: it only moves, and entering EXTRACTED enqueues the processing job', async () => {
       await toExtracted();
 

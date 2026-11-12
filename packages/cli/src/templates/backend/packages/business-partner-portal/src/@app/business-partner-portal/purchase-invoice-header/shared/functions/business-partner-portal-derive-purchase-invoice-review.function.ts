@@ -12,6 +12,7 @@ import {
   businessPartnerPortalPurchaseInvoiceTaxContribution,
   businessPartnerPortalValidatePurchaseInvoiceTaxes,
 } from '@app/business-partner-portal/shared/purchase-invoice-tax-validation/business-partner-portal-purchase-invoice-tax-rules.function.js';
+import type { BusinessPartnerPortalExtractionDoubtReason } from '@app/business-partner-portal/shared/purchase-invoice-extraction/business-partner-portal-extraction-doubt.types.js';
 import { businessPartnerPortalRoundAmount as round } from '@app/business-partner-portal/shared/purchase-invoice-tax-validation/business-partner-portal-round-amount.function.js';
 import type { BusinessPartnerPortalPurchaseTax } from '@bridges/business-partner-portal/purchase-tax/index.js';
 
@@ -80,8 +81,8 @@ export interface BusinessPartnerPortalDerivePurchaseInvoiceReviewInput {
    * id of the legal entity master; null when absent.
    */
   customerTin: { hasLegalEntity: boolean; read: string | null; master: string | null };
-  /** The key fields of a doubtful document read under the doubt threshold; empty for any other. */
-  doubtFields: { field: string; confidence: number }[];
+  /** The reasons of the doubt check while the invoice's doubt is open; empty otherwise. */
+  doubtReasons: readonly BusinessPartnerPortalExtractionDoubtReason[];
 }
 
 export interface BusinessPartnerPortalDerivedPositionTax {
@@ -238,7 +239,6 @@ function findUnassignedReadBreakdowns(
  * @rule BR-BPP-PURCHASE-INVOICE-HEADER-011
  * @rule BR-BPP-PURCHASE-INVOICE-HEADER-020
  * @rule BR-BPP-PURCHASE-INVOICE-HEADER-018
- * @rule BR-BPP-PURCHASE-INVOICE-HEADER-064
  */
 export function businessPartnerPortalDerivePurchaseInvoiceReview(
   input: BusinessPartnerPortalDerivePurchaseInvoiceReviewInput,
@@ -456,12 +456,12 @@ export function businessPartnerPortalDerivePurchaseInvoiceReview(
     });
   }
 
-  for (const { field, confidence } of input.doubtFields) {
+  for (const { code, detail } of input.doubtReasons) {
     warnings.push({
-      code: WarningCode.DOUBTFUL_FIELD,
+      code: WarningCode.DOUBT_REASON,
       rowKind: null,
       rowId: null,
-      detail: { field, confidence },
+      detail: { code, ...detail },
     });
   }
 

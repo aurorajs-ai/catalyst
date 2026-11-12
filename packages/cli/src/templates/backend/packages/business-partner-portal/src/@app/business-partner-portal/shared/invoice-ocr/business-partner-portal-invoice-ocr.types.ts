@@ -1,21 +1,17 @@
 export interface BusinessPartnerPortalInvoiceOcrInput {
   content: Buffer;
+  // Decides how the document reaches the provider (a PDF or an image).
+  mediaType: string;
   extraFieldNames: readonly string[];
-  // Tin of the legal entity the document belongs to; null when the document has none or it no
-  // longer exists. It is OUR id, so it is never the supplier's.
-  legalEntityTin: string | null;
 }
 
+// What the model concluded about the document. The consumer's doubt check decides the final
+// classification; `needsReview` and `reviewReason` are one of its inputs.
 export interface BusinessPartnerPortalInvoiceOcrClassification {
   isInvoice: boolean;
-  confidence: number;
+  needsReview: boolean;
+  reviewReason: string | null;
 }
-
-// One key per value field of the entity, so a value field added without its confidence does not
-// compile. 0..1 as the provider gives it; null when the provider gave none.
-export type BusinessPartnerPortalInvoiceOcrConfidence<TEntity> = {
-  [TKey in Exclude<keyof TEntity, 'confidence'>]: number | null;
-};
 
 // Each value is the text the provider read: the country is NOT converted to any code here.
 export interface BusinessPartnerPortalInvoiceOcrAddress {
@@ -41,7 +37,6 @@ export interface BusinessPartnerPortalInvoiceOcrHeader {
   subtotal: number | null;
   totalTax: number | null;
   total: number | null;
-  confidence: BusinessPartnerPortalInvoiceOcrConfidence<BusinessPartnerPortalInvoiceOcrHeader>;
 }
 
 export interface BusinessPartnerPortalInvoiceOcrLine {
@@ -50,31 +45,23 @@ export interface BusinessPartnerPortalInvoiceOcrLine {
   unitPrice: number | null;
   amount: number | null;
   taxRate: number | null;
-  confidence: BusinessPartnerPortalInvoiceOcrConfidence<BusinessPartnerPortalInvoiceOcrLine>;
 }
 
 export interface BusinessPartnerPortalInvoiceOcrTax {
   rate: number | null;
   taxableAmount: number | null;
   taxAmount: number | null;
-  confidence: BusinessPartnerPortalInvoiceOcrConfidence<BusinessPartnerPortalInvoiceOcrTax>;
 }
 
 export interface BusinessPartnerPortalInvoiceOcrExtraField {
   name: string;
   value: string;
-  confidence: number;
 }
 
-export interface BusinessPartnerPortalInvoiceOcrTableRow {
-  isHeader: boolean;
-  cells: string[];
-}
-
-export interface BusinessPartnerPortalInvoiceOcrTable {
-  pageNumbers: number[];
-  columnCount: number;
-  rows: BusinessPartnerPortalInvoiceOcrTableRow[];
+// The model and the prompt version that produced a reading, so a new prompt can be measured later.
+export interface BusinessPartnerPortalInvoiceOcrReader {
+  model: string;
+  promptVersion: string;
 }
 
 export interface BusinessPartnerPortalInvoiceOcrResult {
@@ -83,7 +70,7 @@ export interface BusinessPartnerPortalInvoiceOcrResult {
   lines: BusinessPartnerPortalInvoiceOcrLine[];
   taxes: BusinessPartnerPortalInvoiceOcrTax[];
   extraFields: BusinessPartnerPortalInvoiceOcrExtraField[];
-  tables: BusinessPartnerPortalInvoiceOcrTable[];
-  // Opaque JSON: the provider's complete response, kept for the consumer to persist.
-  rawResponse: Record<string, unknown>;
+  reader: BusinessPartnerPortalInvoiceOcrReader;
+  // Opaque JSON: the model's parsed answer, kept for the consumer to persist.
+  reading: Record<string, unknown>;
 }

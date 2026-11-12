@@ -44,16 +44,19 @@ describe('BusinessPartnerPortalExtractionStepTwoWorker', () => {
       document: { content: Buffer.from('%PDF'), mediaType: 'application/pdf' },
       requestedFields: [],
       positions: [],
+      reconciliation: null,
     },
     requestedFields: [headerField('invoiceDate')],
     current: { header: { fixed: { invoiceDate: '2026-10-01' }, custom: {} }, positions: [] },
     snapshot: {
-      header: { invoiceDate: '2026-10-01', confidence: { invoiceDate: 0.6 } },
+      header: { invoiceDate: '2026-10-01' },
       positions: [],
       extraFields: [],
     },
     customFields: {},
-    doubtCausingCodes: [],
+    isDoubtOpen: false,
+    isReconciliationRequested: false,
+    reconciledFields: [],
     ...overrides,
   });
 
@@ -82,11 +85,13 @@ describe('BusinessPartnerPortalExtractionStepTwoWorker', () => {
     contextService.main.mockResolvedValue(context());
     stepTwo.submit.mockResolvedValue({
       status: 'completed',
-      answer: { header: [{ code: 'invoiceDate', value: '2026-10-02' }], lines: [] },
+      answer: { header: [{ code: 'invoiceDate', value: '2026-10-02' }], lines: [], reconciliation: null },
+      reader: { model: 'claude-fictitious-model', promptVersion: 'step-two-2' },
     });
     stepTwo.collect.mockResolvedValue({
       status: 'completed',
-      answer: { header: [{ code: 'invoiceDate', value: '2026-10-02' }], lines: [] },
+      answer: { header: [{ code: 'invoiceDate', value: '2026-10-02' }], lines: [], reconciliation: null },
+      reader: { model: 'claude-fictitious-model', promptVersion: 'step-two-2' },
     });
     writer.main.mockImplementation(async () => {
       sequence.push('write');
@@ -153,82 +158,282 @@ describe('BusinessPartnerPortalExtractionStepTwoWorker', () => {
     });
   });
 
-  describe('a doubtful invoice (the document was classified DOUBTFUL)', () => {
-    const doubtful = () =>
-      contextService.main.mockResolvedValue(context({ doubtCausingCodes: ['invoiceDate'] }));
-    const answerWith = (value: string | null) =>
-      stepTwo.submit.mockResolvedValue({
-        status: 'completed',
-        answer: { header: value === null ? [] : [{ code: 'invoiceDate', value }], lines: [] },
-      });
-
-    it('goes to EXTRACTED when the model confirms every causing field (EQUAL)', async () => {
-      doubtful();
-      answerWith('2026-10-01');
-
-      await worker.process(job() as never, 'token');
-
-      expect(sequence).toEqual(['write', 'move:EXTRACTED']);
-      expect(movedWith().issueChanges).toBeUndefined();
+  describe('a doubtful invoice whose doubt is open', () => {
+    const totals = { subtotal: 221.21, taxAmount: 40.15, totalAmount: 1535.54 };
+    const action = (overrides: Record<string, unknown> = {}) => ({
+      field: 'totalAmount',
+      kind: 'correct',
+      from: 1535.54,
+      to: 235.54,
+      operation: { operands: [1535.54, 1300], operator: 'subtract', result: 235.54 },
+      evidence: ['Advance D24/26 1300.00'],
+      explanation: 'Advance already invoiced',
+      ...overrides,
     });
-
-    it('goes to IN_REVIEW holding DOUBTFUL_DOCUMENT when a causing field is discrepant, in the same move as the writes and the discrepancy list', async () => {
-      doubtful();
-      answerWith('2026-10-02');
-
-      await worker.process(job() as never, 'token');
-
-      expect(sequence).toEqual(['write', 'move:IN_REVIEW']);
-      expect(stateMover.moveTo).toHaveBeenCalledWith(
-        'inv-1',
-        'IN_REVIEW',
-        undefined,
-        expect.any(Function),
-        expect.objectContaining({
-          issueChanges: { add: ['DOUBTFUL_DOCUMENT'] },
-          invoiceChanges: {
-            stepTwoDiscrepancies: [
-              { scope: Scope.HEADER, origin: Origin.FIXED, code: 'invoiceDate', positionId: null },
-            ],
-          },
+    const openDoubt = (overrides: Record<string, unknown> = {}) =>
+      contextService.main.mockResolvedValue(
+        context({
+          requestedFields: [],
+          isDoubtOpen: true,
+          isReconciliationRequested: true,
+          current: { header: { fixed: { ...totals }, custom: {} }, positions: [] },
+          snapshot: { header: { ...totals }, positions: [], extraFields: [], doubtReasons: [] },
+          ...overrides,
         }),
       );
-      expect(writer.main.mock.calls[0]![2]).toBe(txMeta);
+    const answerWith = (reconciliation: unknown, header: unknown[] = []) =>
+      stepTwo.submit.mockResolvedValue({
+        status: 'completed',
+        answer: { header, lines: [], reconciliation },
+        reader: { model: 'claude-fictitious-model', promptVersion: 'step-two-2' },
+      });
+    const reconciliation = (overrides: Record<string, unknown> = {}) => ({
+      actions: [action()],
+      reconciled: true,
+      humanReviewReason: null,
+      values: { totalAmount: 235.54 },
+      ...overrides,
     });
+    const writtenPlan = () => writer.main.mock.calls[0]!;
 
-    it('goes to IN_REVIEW holding DOUBTFUL_DOCUMENT when the model did not find a causing field (NOT_FOUND)', async () => {
-      doubtful();
-      answerWith(null);
+    it('asks the model for the reconciliation even with no profile field, and ends in IN_REVIEW holding DOUBTFUL_DOCUMENT', async () => {
+      openDoubt();
+      answerWith(reconciliation());
 
       await worker.process(job() as never, 'token');
 
+      expect(stepTwo.submit).toHaveBeenCalledTimes(1);
       expect(sequence).toEqual(['write', 'move:IN_REVIEW']);
       expect(movedWith().issueChanges).toEqual({ add: ['DOUBTFUL_DOCUMENT'] });
     });
 
-    it('counts a person correction (KEPT_HUMAN_CORRECTION) without discrepancy as confirmed', async () => {
-      contextService.main.mockResolvedValue(
-        context({
-          doubtCausingCodes: ['invoiceDate'],
-          current: { header: { fixed: { invoiceDate: '2026-10-05' }, custom: {} }, positions: [] },
-        }),
-      );
-      // The model agrees with what the OCR read; a person changed the value afterwards.
-      answerWith('2026-10-01');
+    it('applies a valid action to the header columns and to the snapshot, in the transaction of the move', async () => {
+      openDoubt();
+      answerWith(reconciliation());
 
       await worker.process(job() as never, 'token');
 
-      expect(stateMover.moveTo.mock.calls.at(-1)![1]).toBe('EXTRACTED');
+      const [, plan, meta] = writtenPlan();
+      expect(meta).toBe(txMeta);
+      expect(plan.writes.header.fixed).toEqual({ totalAmount: 235.54 });
+      expect(plan.snapshot.header.totalAmount).toBe(235.54);
+    });
+
+    it('hands the writer the actions with the outcome the code decided, the reader and the answered reasons', async () => {
+      openDoubt();
+      answerWith(
+        reconciliation({
+          reconciled: false,
+          humanReviewReason: 'The tax summary is incomplete',
+          actions: [action(), action({ field: 'taxAmount', to: 35.67, operation: null })],
+        }),
+      );
+
+      await worker.process(job() as never, 'token');
+
+      const run = writtenPlan()[3];
+      expect(run.reader).toEqual({ model: 'claude-fictitious-model', promptVersion: 'step-two-2' });
+      expect(run.reconciled).toMatchObject({
+        reconciled: false,
+        humanReviewReason: 'The tax summary is incomplete',
+        values: { totalAmount: 235.54 },
+      });
+      expect(run.reconciled.actions.map((item: { outcome: string }) => item.outcome)).toEqual([
+        'APPLIED',
+        'INVALID_ARITHMETIC',
+      ]);
+      expect(writtenPlan()[1].writes.header.fixed).toEqual({ totalAmount: 235.54 });
+    });
+
+    it.each([true, false])('ends in IN_REVIEW with DOUBTFUL_DOCUMENT when the model answers reconciled: %s', async (reconciled) => {
+      openDoubt();
+      answerWith(reconciliation({ reconciled }));
+
+      await worker.process(job() as never, 'token');
+
+      expect(stateMover.moveTo.mock.calls.at(-1)![1]).toBe('IN_REVIEW');
+      expect(movedWith().issueChanges).toEqual({ add: ['DOUBTFUL_DOCUMENT'] });
+      expect(writtenPlan()[1].writes.header.fixed).toEqual({ totalAmount: 235.54 });
+    });
+
+    it('does not apply an action whose arithmetic fails, and still ends in review', async () => {
+      openDoubt();
+      answerWith(
+        reconciliation({
+          actions: [
+            action({ to: 236.54, operation: { operands: [1535.54, 1300], operator: 'subtract', result: 236.54 } }),
+          ],
+        }),
+      );
+
+      await worker.process(job() as never, 'token');
+
+      expect(writtenPlan()[1].writes.header.fixed).toEqual({});
+      expect(writtenPlan()[1].snapshot.header.totalAmount).toBe(1535.54);
+      expect(writtenPlan()[3].reconciled.actions[0].outcome).toBe('INVALID_ARITHMETIC');
+    });
+
+    it('keeps a figure a person changed after step 1 (the stored value is compared with the snapshot)', async () => {
+      openDoubt({
+        current: { header: { fixed: { ...totals, totalAmount: '1500.00' }, custom: {} }, positions: [] },
+      });
+      answerWith(reconciliation());
+
+      await worker.process(job() as never, 'token');
+
+      expect(writtenPlan()[3].reconciled.actions[0].outcome).toBe('KEPT_HUMAN_CORRECTION');
+      expect(writtenPlan()[1].writes.header.fixed).toEqual({});
+    });
+
+    it('records in the snapshot that the reconciliation was made and which fields were requested, including the profile fields folded into it', async () => {
+      openDoubt({
+        requestedFields: [headerField('agencyCode', Origin.CUSTOM)],
+        reconciledFields: [headerField('totalAmount')],
+        snapshot: {
+          header: { ...totals },
+          positions: [],
+          extraFields: [],
+          stepTwo: {
+            readFields: [{ scope: Scope.HEADER, origin: Origin.CUSTOM, code: 'costCenter' }],
+            isReconciled: false,
+          },
+        },
+      });
+      answerWith(reconciliation(), [{ code: 'agencyCode', value: 'MAD01' }]);
+
+      await worker.process(job() as never, 'token');
+
+      expect(writtenPlan()[1].snapshot.stepTwo).toEqual({
+        readFields: [
+          { scope: Scope.HEADER, origin: Origin.CUSTOM, code: 'costCenter' },
+          { scope: Scope.HEADER, origin: Origin.CUSTOM, code: 'agencyCode' },
+          { scope: Scope.HEADER, origin: Origin.FIXED, code: 'totalAmount' },
+        ],
+        isReconciled: true,
+      });
+    });
+
+    it('does not count as reconciled a run whose adapter returned no reconciliation (the empty adapter)', async () => {
+      openDoubt();
+      const empty = new BusinessPartnerPortalExtractionStepTwoEmptyService();
+      stepTwo.submit.mockImplementation(() => empty.submit());
+
+      await worker.process(job() as never, 'token');
+
+      expect(writtenPlan()[1].snapshot.stepTwo.isReconciled).toBe(false);
+      expect(writtenPlan()[3].reconciled).toBeNull();
+      expect(stateMover.moveTo.mock.calls.at(-1)![1]).toBe('IN_REVIEW');
+      expect(writtenPlan()[1].writes.header.fixed).toEqual({});
+    });
+
+    it('does not call the model with nothing to ask: doubt open and already reconciled goes to IN_REVIEW with only the move written', async () => {
+      openDoubt({
+        isReconciliationRequested: false,
+        snapshot: {
+          header: { ...totals },
+          positions: [],
+          extraFields: [],
+          stepTwo: { readFields: [], isReconciled: true },
+        },
+      });
+
+      await worker.process(job() as never, 'token');
+
+      expect(stepTwo.submit).not.toHaveBeenCalled();
+      expect(writer.main).not.toHaveBeenCalled();
+      expect(stateMover.moveTo).toHaveBeenCalledWith(
+        'inv-1',
+        'IN_REVIEW',
+        undefined,
+        undefined,
+        { issueChanges: { add: ['DOUBTFUL_DOCUMENT'] } },
+      );
+    });
+
+    it('asks only the profile fields, not the reconciliation, once it was made, and keeps isReconciled true', async () => {
+      openDoubt({
+        isReconciliationRequested: false,
+        requestedFields: [headerField('agencyCode', Origin.CUSTOM)],
+        snapshot: {
+          header: { ...totals },
+          positions: [],
+          extraFields: [],
+          stepTwo: { readFields: [], isReconciled: true },
+        },
+      });
+      answerWith(null, [{ code: 'agencyCode', value: 'MAD01' }]);
+
+      await worker.process(job() as never, 'token');
+
+      expect(writtenPlan()[1].snapshot.stepTwo.isReconciled).toBe(true);
+      expect(writtenPlan()[3].reconciled).toBeNull();
+      expect(stateMover.moveTo.mock.calls.at(-1)![1]).toBe('IN_REVIEW');
+    });
+
+    it('lists as discrepancies only the profile fields, never a reconciled figure', async () => {
+      openDoubt({ requestedFields: [headerField('invoiceDate')] });
+      contextService.main.mockResolvedValue({
+        ...(await contextService.main()),
+        current: {
+          header: { fixed: { ...totals, invoiceDate: '2026-10-01' }, custom: {} },
+          positions: [],
+        },
+        snapshot: { header: { ...totals, invoiceDate: '2026-10-01' }, positions: [], extraFields: [] },
+      });
+      answerWith(reconciliation(), [{ code: 'invoiceDate', value: '2026-10-02' }]);
+
+      await worker.process(job() as never, 'token');
+
+      expect(movedWith().invoiceChanges.stepTwoDiscrepancies).toEqual([
+        { scope: Scope.HEADER, origin: Origin.FIXED, code: 'invoiceDate', positionId: null },
+      ]);
+    });
+
+    it('a failed run writes nothing and leaves the invoice in EXTENDING, so isReconciled stays false', async () => {
+      openDoubt();
+      stepTwo.submit.mockRejectedValue(new Error('rate limited'));
+
+      await expect(worker.process(job() as never, 'token')).rejects.toThrow('rate limited');
+
+      expect(writer.main).not.toHaveBeenCalled();
+      expect(stateMover.moveTo).not.toHaveBeenCalled();
     });
   });
 
   describe('a non-doubtful invoice', () => {
-    it('keeps going to EXTRACTED with a discrepancy, whatever the field: the business table decides', async () => {
+    it('ends in EXTRACTED with a discrepancy, whatever the field: the business table decides', async () => {
       await worker.process(job() as never, 'token');
 
       expect(sequence).toEqual(['write', 'move:EXTRACTED']);
       expect(movedWith().issueChanges).toBeUndefined();
       expect(movedWith().invoiceChanges.stepTwoDiscrepancies).toHaveLength(1);
+    });
+
+    it('ends in EXTRACTED when the doubt was accepted, even with the document DOUBTFUL', async () => {
+      contextService.main.mockResolvedValue(context({ isDoubtOpen: false }));
+
+      await worker.process(job() as never, 'token');
+
+      expect(stateMover.moveTo.mock.calls.at(-1)![1]).toBe('EXTRACTED');
+      expect(movedWith().issueChanges).toBeUndefined();
+    });
+
+    it('hands the writer the model and the prompt version of the call, and says fields were requested', async () => {
+      await worker.process(job() as never, 'token');
+
+      const run = writer.main.mock.calls[0]![3];
+      expect(run.reader).toEqual({ model: 'claude-fictitious-model', promptVersion: 'step-two-2' });
+      expect(run.hasRequestedFields).toBe(true);
+      expect(run.reconciled).toBeNull();
+    });
+
+    it('records the requested fields in the snapshot, with isReconciled false', async () => {
+      await worker.process(job() as never, 'token');
+
+      expect(writer.main.mock.calls[0]![1].snapshot.stepTwo).toEqual({
+        readFields: [{ scope: Scope.HEADER, origin: Origin.FIXED, code: 'invoiceDate' }],
+        isReconciled: false,
+      });
     });
   });
 
@@ -309,13 +514,8 @@ describe('BusinessPartnerPortalExtractionStepTwoWorker', () => {
             ],
           },
           snapshot: {
-            header: { confidence: {} },
-            positions: [
-              {
-                position: { positionNumber: 1, description: 'Flight' },
-                confidence: { description: 0.5 },
-              },
-            ],
+            header: {},
+            positions: [{ position: { positionNumber: 1, description: 'Flight' } }],
             extraFields: [],
           },
         }),
@@ -327,7 +527,9 @@ describe('BusinessPartnerPortalExtractionStepTwoWorker', () => {
           lines: [
             { positionNumber: 1, fields: [{ code: 'description', value: 'Flight MAD-BCN' }] },
           ],
+          reconciliation: null,
         },
+        reader: { model: 'claude-fictitious-model', promptVersion: 'step-two-2' },
       });
 
       await worker.process(job() as never, 'token');
@@ -337,13 +539,15 @@ describe('BusinessPartnerPortalExtractionStepTwoWorker', () => {
       ]);
     });
 
-    it('does not call the model when there is nothing to read, and still moves to EXTRACTED', async () => {
+    it('does not call the model when there is nothing to read, and writes only the move to EXTRACTED', async () => {
       contextService.main.mockResolvedValue(context({ requestedFields: [] }));
 
       await worker.process(job() as never, 'token');
 
       expect(stepTwo.submit).not.toHaveBeenCalled();
-      expect(sequence).toEqual(['write', 'move:EXTRACTED']);
+      expect(writer.main).not.toHaveBeenCalled();
+      expect(sequence).toEqual(['move:EXTRACTED']);
+      expect(stateMover.moveTo).toHaveBeenCalledWith('inv-1', 'EXTRACTED', undefined, undefined, undefined);
     });
   });
 

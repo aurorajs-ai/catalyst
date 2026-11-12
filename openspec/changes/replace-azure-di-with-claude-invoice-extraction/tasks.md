@@ -188,7 +188,7 @@ drops the tags of the rules this change derogates (design D12).
 
 ## 10. Packager mirror
 
-- [ ] 10.1 Run `pnpm br:generate`, then `node scripts/packager/publish.mjs`, and commit the regenerated
+- [x] 10.1 Run `pnpm br:generate`, then `node scripts/packager/publish.mjs`, and commit the regenerated
   `packages/cli/src/templates/**`. Verify: a second run leaves `git status --porcelain packages/cli/src/templates` empty and `pnpm test:packager` passes.
 
 ## 11. Verification gates

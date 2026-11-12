@@ -18,38 +18,38 @@ export interface BusinessPartnerPortalExtractionStepTwoDecisionField extends Omi
 
 export const BUSINESS_PARTNER_PORTAL_EXTRACTION_STEP_TWO_REASON_KIND = {
   PROFILE_FIELD: 'PROFILE_FIELD',
-  LOW_CONFIDENCE: 'LOW_CONFIDENCE',
-  DOUBT_CAUSE: 'DOUBT_CAUSE',
+  DOUBTFUL: 'DOUBTFUL',
 } as const;
 
-interface BusinessPartnerPortalExtractionStepTwoReasonBase {
+export interface BusinessPartnerPortalExtractionStepTwoProfileFieldReason {
+  kind: typeof BUSINESS_PARTNER_PORTAL_EXTRACTION_STEP_TWO_REASON_KIND.PROFILE_FIELD;
   scope: BusinessPartnerPortalExtractionFieldScopeEnum;
   origin: BusinessPartnerPortalExtractionFieldOriginEnum;
   code: string;
 }
 
-export interface BusinessPartnerPortalExtractionStepTwoProfileFieldReason extends BusinessPartnerPortalExtractionStepTwoReasonBase {
-  kind: typeof BUSINESS_PARTNER_PORTAL_EXTRACTION_STEP_TWO_REASON_KIND.PROFILE_FIELD;
-}
-
-export interface BusinessPartnerPortalExtractionStepTwoLowConfidenceReason extends BusinessPartnerPortalExtractionStepTwoReasonBase {
-  kind: typeof BUSINESS_PARTNER_PORTAL_EXTRACTION_STEP_TWO_REASON_KIND.LOW_CONFIDENCE;
-  /** The lowest step 1 confidence of the field (a LINE field is read on every position). */
-  confidence: number;
-}
-
-/** A key field of a doubtful document: asked whatever its confidence is against the step 2 threshold. */
-export interface BusinessPartnerPortalExtractionStepTwoDoubtCauseReason extends BusinessPartnerPortalExtractionStepTwoReasonBase {
-  kind: typeof BUSINESS_PARTNER_PORTAL_EXTRACTION_STEP_TWO_REASON_KIND.DOUBT_CAUSE;
+/** The invoice's doubt is open: the reconciliation is asked, or the invoice ends in review. */
+export interface BusinessPartnerPortalExtractionStepTwoDoubtfulReason {
+  kind: typeof BUSINESS_PARTNER_PORTAL_EXTRACTION_STEP_TWO_REASON_KIND.DOUBTFUL;
 }
 
 export type BusinessPartnerPortalExtractionStepTwoReason =
   | BusinessPartnerPortalExtractionStepTwoProfileFieldReason
-  | BusinessPartnerPortalExtractionStepTwoLowConfidenceReason
-  | BusinessPartnerPortalExtractionStepTwoDoubtCauseReason;
+  | BusinessPartnerPortalExtractionStepTwoDoubtfulReason;
 
 export interface BusinessPartnerPortalExtractionStepTwoDecision {
+  /** Fields to read, or an open doubt to reconcile or to send to review. */
   isNeeded: boolean;
+  /** The profile fields no successful run of this invoice requested yet. */
   requestedFields: BusinessPartnerPortalExtractionStepTwoDecisionField[];
+  /** The doubt is open and no successful run of this invoice made the reconciliation. */
+  isReconciliationRequested: boolean;
+  /** The document is doubtful and nobody accepted the doubt. */
+  isDoubtOpen: boolean;
+  /**
+   * The profile fields folded into the reconciliation: their context travels with it, and a run
+   * that makes it records them as requested.
+   */
+  reconciledFields: BusinessPartnerPortalExtractionStepTwoDecisionField[];
   reasons: BusinessPartnerPortalExtractionStepTwoReason[];
 }

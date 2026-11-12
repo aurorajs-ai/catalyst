@@ -229,12 +229,6 @@ export const BusinessPartnerPortalPurchaseInvoiceHeaderFieldSchema: FieldSchema[
     nullable: false,
   },
   {
-    name: 'discountAmount',
-    type: 'decimal',
-    nullable: false,
-    decimals: [12, 2],
-  },
-  {
     name: 'totalAmount',
     type: 'decimal',
     nullable: false,
@@ -314,6 +308,12 @@ export const BusinessPartnerPortalPurchaseInvoiceHeaderFieldSchema: FieldSchema[
     type: 'relation',
     cardinality: 'one',
     target: () => BusinessPartnerPortalSupplierDocumentFieldSchema,
+  },
+  {
+    name: 'doubtAcceptedAt',
+    type: 'dateTime',
+    nullable: true,
+    readOnly: true,
   },
   {
     name: 'extractedData',

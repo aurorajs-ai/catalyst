@@ -12,19 +12,37 @@ import {
 import { HttpException, Inject, Injectable } from '@nestjs/common';
 import { BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_CUSTOM_FIELD_ENTITY_TYPE } from '../purchase-invoice-extraction/business-partner-portal-purchase-invoice-custom-field-entity-type.constant.js';
 import { BusinessPartnerPortalExtractionStepTwoCustomValuesRejectedError } from './business-partner-portal-extraction-step-two-custom-values-rejected.error.js';
-import {
-  BUSINESS_PARTNER_PORTAL_EXTRACTION_STEP_TWO_OUTCOME,
-  type BusinessPartnerPortalExtractionStepTwoReconciliation,
-} from './business-partner-portal-extraction-step-two-reconciliation.types.js';
+import type { BusinessPartnerPortalExtractionStepTwoEvaluatedAction } from './business-partner-portal-extraction-step-two-reconciliation-actions.types.js';
+import type { BusinessPartnerPortalExtractionStepTwoReconciliation } from './business-partner-portal-extraction-step-two-reconciliation.types.js';
+import type {
+  BusinessPartnerPortalExtractionStepTwoReader,
+  BusinessPartnerPortalExtractionStepTwoReconciledValue,
+} from './business-partner-portal-extraction-step-two.types.js';
 
 const ENTITY_TYPE = BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_CUSTOM_FIELD_ENTITY_TYPE;
 
+/** What the run that is being written asked the model and what the model answered about the figures. */
+export interface BusinessPartnerPortalExtractionStepTwoRun {
+  reader: BusinessPartnerPortalExtractionStepTwoReader;
+  /** True when the model was asked for at least one profile field: only then is there a FIELDS_READ trace. */
+  hasRequestedFields: boolean;
+  /** The reconciliation of a doubtful invoice, with the outcome the code gave each action; null when none was made. */
+  reconciled: {
+    reconciled: boolean;
+    humanReviewReason: string | null;
+    values: Record<string, BusinessPartnerPortalExtractionStepTwoReconciledValue>;
+    actions: BusinessPartnerPortalExtractionStepTwoEvaluatedAction[];
+  } | null;
+}
+
 /**
- * Applies a step 2 reconciliation on the transaction of the caller: the replaced columns (through
- * the generated update services, which compute the delta), the replaced custom values (through the
- * value store), the snapshot and the `EXTRACTION_STEP_TWO_FIELDS_READ` trace commit together or not
- * at all. The worker passes the transaction of the move to `EXTRACTED`, so the writes and the move
- * share one fate. The trace is written last, so it only ever describes what was kept.
+ * Applies a step 2 run on the transaction of the caller: the replaced columns (through the
+ * generated update services, which compute the delta), the replaced custom values (through the
+ * value store), the snapshot (which also carries the step 2 record) and the traces
+ * (`EXTRACTION_STEP_TWO_FIELDS_READ` when fields were requested, `EXTRACTION_STEP_TWO_RECONCILED`
+ * when the figures were reconciled) commit together or not at all. The worker passes the transaction
+ * of the move, so the writes and the move share one fate. The traces are written last, so they only
+ * ever describe what was kept.
  *
  * The value store validates the RESULTING state of every custom field on each write: it rejects the
  * whole write when another definition marked required is still empty. That 4xx rejection (a
@@ -35,7 +53,6 @@ const ENTITY_TYPE = BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_CUSTOM_FIELD_ENTITY
  * untouched and the job retries it.
  *
  * @rule BR-BPP-PURCHASE-INVOICE-HEADER-017
- * @rule BR-BPP-PURCHASE-INVOICE-HEADER-030
  */
 @Injectable()
 export class BusinessPartnerPortalExtractionStepTwoWriterService {
@@ -51,20 +68,20 @@ export class BusinessPartnerPortalExtractionStepTwoWriterService {
     invoiceId: string,
     reconciliation: BusinessPartnerPortalExtractionStepTwoReconciliation,
     handlerMeta: HandlerMeta,
+    run: BusinessPartnerPortalExtractionStepTwoRun,
   ): Promise<void> {
     const repositoryOptions: RepositoryOptions = handlerMeta.repositoryOptions!;
     const { writes, snapshot, entries, droppedLines } = reconciliation;
-    const hasReplaced = entries.some(
-      (entry) => entry.outcome === BUSINESS_PARTNER_PORTAL_EXTRACTION_STEP_TWO_OUTCOME.REPLACED,
-    );
 
-    if (Object.keys(writes.header.fixed).length > 0 || (hasReplaced && snapshot)) {
+    // The snapshot is written on every run: it carries the step 2 record (the fields requested and
+    // whether the figures were reconciled). The update service writes only what changed.
+    if (Object.keys(writes.header.fixed).length > 0 || snapshot) {
       // `Object.assign`: the values are typed by the pure reconciliation (a number for a number
       // column, a `YYYY-MM-DD` text for a date), which no static type can express by code.
       const payload = Object.assign(
         { id: invoiceId },
         writes.header.fixed,
-        hasReplaced && snapshot ? { extractedData: snapshot } : {},
+        snapshot ? { extractedData: snapshot } : {},
       );
       await this.updateHeaderService.main(payload, undefined, handlerMeta);
     }
@@ -99,17 +116,33 @@ export class BusinessPartnerPortalExtractionStepTwoWriterService {
       }
     }
 
-    await this.createTraceService.main(
-      {
-        id: uuid(),
-        purchaseInvoiceHeaderId: invoiceId,
-        eventType:
-          BusinessPartnerPortalPurchaseInvoiceTraceEventTypeEnum.EXTRACTION_STEP_TWO_FIELDS_READ,
-        accountId: null,
-        detail: { fields: entries, droppedLines },
-      },
-      handlerMeta,
-    );
+    if (run.hasRequestedFields) {
+      await this.createTraceService.main(
+        {
+          id: uuid(),
+          purchaseInvoiceHeaderId: invoiceId,
+          eventType:
+            BusinessPartnerPortalPurchaseInvoiceTraceEventTypeEnum.EXTRACTION_STEP_TWO_FIELDS_READ,
+          accountId: null,
+          detail: { ...run.reader, fields: entries, droppedLines },
+        },
+        handlerMeta,
+      );
+    }
+
+    if (run.reconciled) {
+      await this.createTraceService.main(
+        {
+          id: uuid(),
+          purchaseInvoiceHeaderId: invoiceId,
+          eventType:
+            BusinessPartnerPortalPurchaseInvoiceTraceEventTypeEnum.EXTRACTION_STEP_TWO_RECONCILED,
+          accountId: null,
+          detail: { ...run.reader, ...run.reconciled },
+        },
+        handlerMeta,
+      );
+    }
   }
 
   private async saveCustomValues(
