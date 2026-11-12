@@ -137,9 +137,10 @@ function readBoolean(entry: Record<string, unknown>, key: string): boolean {
   return value;
 }
 
+// The schema asks for "" when the document does not show a text (no union types left for it).
 function readText(entry: Record<string, unknown>, key: string): string | null {
   const value = entry[key];
-  if (value === undefined || value === null) {
+  if (value === undefined || value === null || value === '') {
     return null;
   }
   if (typeof value !== 'string') {
