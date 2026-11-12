@@ -41,6 +41,13 @@ export const toolsNavigation: NavItem[] = [
         permission: 'tools.mailbox.access',
       },
       {
+        title: 'FileStorages',
+        translation: 'navigation.FileStorages',
+        url: '/tools/file-storage',
+        icon: 'lucideFolderOutput',
+        permission: 'tools.fileStorage.access',
+      },
+      {
         title: 'CustomFields',
         translation: 'navigation.CustomFields',
         url: '/tools/custom-field',
@@ -106,13 +113,6 @@ export const toolsNavigation: NavItem[] = [
             permission: 'tools.assistantConversation.access',
           },
         ],
-      },
-      {
-        title: 'FileStorages',
-        translation: 'navigation.FileStorages',
-        url: '/tools/file-storage',
-        icon: 'lucideFolderOutput',
-        permission: 'tools.fileStorage.access',
       },
     ],
   },
