@@ -6,6 +6,7 @@ const action = (
   permission: string | null,
   prefill: { field: string; options: string[] }[] = [],
   kind: 'open' | 'create' = 'open',
+  detailMode?: 'view' | 'dialog',
 ) => ({
   id,
   route: `/${id}`,
@@ -13,6 +14,7 @@ const action = (
   label: `Label ${id}`,
   permission,
   prefill,
+  ...(detailMode ? { detailMode } : {}),
 });
 
 const section = (
@@ -50,6 +52,7 @@ const language: ManualLanguage = {
           { field: 'isUrgent', options: ['true', 'false'] },
         ],
         'create',
+        'dialog',
       ),
     ]),
     section('roles', 'iam.role.get'),
@@ -99,6 +102,7 @@ describe('ManualCatalogSectionReader', () => {
         route: '/create-order',
         kind: 'create',
         label: 'Label create-order',
+        detailMode: 'dialog',
         prefill: [
           { field: 'priority', options: ['NORMAL', 'EXPRESS'] },
           { field: 'isUrgent', options: ['true', 'false'] },

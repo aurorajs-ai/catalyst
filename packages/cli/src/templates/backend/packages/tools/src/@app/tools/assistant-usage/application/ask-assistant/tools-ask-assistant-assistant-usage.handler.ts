@@ -75,6 +75,7 @@ export interface ToolsAskAssistantResult {
     route: string;
     kind: 'open' | 'create';
     tourId: string | null;
+    detailMode: 'view' | 'dialog' | null;
     prefill: ToolsAssistantModelFieldValue[];
   }[];
   formWrites: ToolsAssistantModelFieldValue[];
@@ -194,6 +195,7 @@ export class ToolsAskAssistantAssistantUsageHandler {
         route: action.route,
         kind: action.kind,
         tourId: action.tourId ?? null,
+        detailMode: action.detailMode ?? null,
         prefill,
       })),
       formWrites: output.formWrites.filter(({ field }) => snapshotFields.has(field)),

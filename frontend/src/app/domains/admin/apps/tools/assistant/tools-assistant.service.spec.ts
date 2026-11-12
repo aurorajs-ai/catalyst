@@ -34,6 +34,18 @@ const ACTION: ToolsGuidedAction = {
   route: '/iam/account',
   kind: 'open',
   tourId: 'iam.account.list',
+  detailMode: null,
+  prefill: [],
+};
+
+// The compile writes `detailMode` only on a `create` action.
+const CREATE_ACTION: ToolsGuidedAction = {
+  actionId: 'create-account',
+  label: 'Create an account',
+  route: '/iam/account',
+  kind: 'create',
+  tourId: 'general.form',
+  detailMode: 'view',
   prefill: [],
 };
 
@@ -770,14 +782,15 @@ describe('ToolsAssistantService', () => {
       const { service, run } = setup();
       service.ask('q');
 
-      await service.runAction('turn-1', ACTION, true);
-      await service.runAction('turn-1', ACTION, false);
+      await service.runAction('turn-1', CREATE_ACTION, true);
+      await service.runAction('turn-1', CREATE_ACTION, false);
 
       const declared = {
-        id: ACTION.actionId,
-        route: ACTION.route,
-        kind: ACTION.kind,
-        tourId: ACTION.tourId,
+        id: CREATE_ACTION.actionId,
+        route: CREATE_ACTION.route,
+        kind: CREATE_ACTION.kind,
+        tourId: CREATE_ACTION.tourId,
+        detailMode: CREATE_ACTION.detailMode,
       };
       expect(run.mock.calls.map(([action, options]) => [action, options?.withTour])).toEqual([
         [declared, true],

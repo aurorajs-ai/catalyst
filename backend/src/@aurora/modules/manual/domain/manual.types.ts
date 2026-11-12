@@ -14,6 +14,8 @@ export interface ManualActionRecord {
   permission: string | null;
   /** Fields the assistant may fill with the values each accepts, computed by the compile from the module YAML; empty when nothing is fillable. */
   prefill: ManualPrefillFieldRecord[];
+  /** How the creation form opens (`view`: its own page at `<route>/new`; `dialog`: over the list), read by the compile from `front.detailMode`; absent on `open` actions and on routes with no module YAML. */
+  detailMode?: 'view' | 'dialog';
 }
 
 /** Options are wire strings: the enum literals, or `'true'`/`'false'` for a boolean. */

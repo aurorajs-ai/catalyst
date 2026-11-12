@@ -14,7 +14,10 @@ import type { ManualIndexAction } from '../manual/manual.graphql';
 import { ManualService } from '../manual/manual.service';
 
 /** A declared guided action, as the manual index carries it. */
-export type GuidedAction = Pick<ManualIndexAction, 'id' | 'route' | 'kind' | 'tourId'>;
+export type GuidedAction = Pick<
+  ManualIndexAction,
+  'id' | 'route' | 'kind' | 'tourId' | 'detailMode'
+>;
 
 export interface GuidedActionRunOptions {
   /** Start the tour the declaration names once the screen is open. */
@@ -53,21 +56,27 @@ export class GuidedActionRunner {
   });
 
   /**
-   * Resolves `true` once the screen is open (and the form, for `create`), `false` when the
+   * Resolves `true` once the screen is open (and the form, for `create`; an own-page module is
+   * opened directly at `<route>/new`), `false` when the
    * navigation was refused. The tour, only with `withTour`, runs on its own afterwards.
    *
    * @rule BR-TOOLS-ASSISTANT-USAGE-004 — navigation, form opening and prefill only; nothing is
    *   saved.
    */
   async run(action: GuidedAction, options: GuidedActionRunOptions = {}): Promise<boolean> {
+    // The module declares (`front.detailMode`) whether its form is a page of its own: go straight to
+    // it, so the list never renders for nothing. Any other value keeps the list-then-click path.
+    const opensOwnPage = action.detailMode === 'view';
+    const target = opensOwnPage ? `${action.route}/new` : action.route;
+
     // `navigate` resolves `false` both for a refused navigation and for a same-URL one (ignored by
     // default), so being already on the screen is as good as having arrived.
-    if (!(await this.router.navigate([action.route])) && !this.isOnRoute(action.route)) {
+    if (!(await this.router.navigate([target])) && !this.isOnRoute(target)) {
       return false;
     }
 
     if (action.kind === 'create') {
-      await this.openCreation();
+      if (!opensOwnPage) await this.openCreation();
       if (options.prefill?.length) await this.prefillForm(action.id, options.prefill);
     }
 

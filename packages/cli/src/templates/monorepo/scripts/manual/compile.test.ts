@@ -1020,6 +1020,84 @@ export const navigationData = () => ({
     });
   });
 
+  describe('guided actions detail mode', () => {
+    const actionsPath = 'cliter/alpha/actions.yaml';
+    const modulePath = 'cliter/alpha/widget.module.yaml';
+
+    beforeEach(() => {
+      for (const lang of ['es', 'en']) {
+        write(`cliter/alpha/manual/${lang}/widget.md`, chapter('/alpha/widget', '# Widgets\n\n## Create\n\nText\n'));
+      }
+      write(
+        actionsPath,
+        [
+          '- { id: create-widget, route: /alpha/widget, kind: create, label: { es: Crear, en: Create } }',
+          '- { id: open-widgets, route: /alpha/widget, kind: open, label: { es: Abrir, en: Open } }',
+          '',
+        ].join('\n'),
+      );
+    });
+
+    const detailModeOf = async (lang: 'en' | 'es' = 'en', id = 'create-widget'): Promise<unknown> => {
+      const compiled = await compileManual(roots);
+      const action = compiled[lang].sections.flatMap((section) => section.actions).find((candidate) => candidate.id === id);
+      return action && 'detailMode' in action ? action.detailMode : undefined;
+    };
+
+    it('reads dialog from the module front config', async () => {
+      write(modulePath, 'moduleName: widget\nfront:\n  detailMode: dialog\n');
+
+      assert.equal(await detailModeOf(), 'dialog');
+    });
+
+    it('reads view when the module declares it', async () => {
+      write(modulePath, 'moduleName: widget\nfront:\n  detailMode: view\n');
+
+      assert.equal(await detailModeOf(), 'view');
+    });
+
+    it('falls back to view, the generator default, when the module declares no detail mode', async () => {
+      write(modulePath, 'moduleName: widget\nfront:\n  gender: M\n');
+      assert.equal(await detailModeOf(), 'view');
+
+      write(modulePath, 'moduleName: widget\n');
+      assert.equal(await detailModeOf(), 'view');
+    });
+
+    it('declares nothing for a create action whose route has no module YAML', async () => {
+      assert.equal(await detailModeOf(), undefined);
+    });
+
+    it('declares nothing for an open action even when the module declares a mode', async () => {
+      write(modulePath, 'moduleName: widget\nfront:\n  detailMode: dialog\n');
+
+      assert.equal(await detailModeOf('en', 'open-widgets'), undefined);
+    });
+
+    it('carries the mode in every language and in the index output', async () => {
+      write(modulePath, 'moduleName: widget\nfront:\n  detailMode: dialog\n');
+
+      const compiled = await compileManual(roots);
+
+      for (const lang of ['es', 'en'] as const) {
+        const created = compiled[lang].index.find((entry) => entry.id === 'alpha.widget')?.actions.find((action) => action.id === 'create-widget');
+        assert.equal(created?.detailMode, 'dialog');
+      }
+    });
+
+    it('still fails when the catalog declares a detailMode key', async () => {
+      write(
+        actionsPath,
+        '- { id: create-widget, route: /alpha/widget, kind: create, label: { es: X, en: X }, detailMode: dialog }\n',
+      );
+
+      await assert.rejects(
+        compileManual(roots),
+        (error: Error) => /actions\.yaml/.test(error.message) && error.message.includes('detailMode'),
+      );
+    });
+  });
+
   describe('general tours', () => {
     const LIST_TOUR = [
       'screen: list',

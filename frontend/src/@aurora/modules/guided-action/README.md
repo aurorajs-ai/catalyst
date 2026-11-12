@@ -9,6 +9,10 @@ shows actions: the assistant chat and the command palette.
   form for `create`, optionally starts the declared tour, and, for an action that carries a
   `prefill`, writes the values the assistant proposed into the open form through the `assisted-form`
   registry.
+- A `create` action carries `detailMode`, read by the manual compile from the module's
+  `front.detailMode`: `view` (the form is a page of its own) makes the runner navigate straight to
+  `<route>/new`, without rendering the list; `dialog`, or no value (a screen with no module YAML),
+  navigates to the list and activates its create control.
 - The wait for the form to register is bounded; when nothing registers the runner writes nothing and
   logs one warning with the action id.
 

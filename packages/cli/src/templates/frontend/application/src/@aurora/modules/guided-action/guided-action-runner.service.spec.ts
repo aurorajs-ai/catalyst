@@ -303,6 +303,75 @@ describe('GuidedActionRunner', () => {
     expect(apollo.query).not.toHaveBeenCalled();
     expect(apollo.watchQuery).not.toHaveBeenCalled();
   });
+  describe('detail mode', () => {
+    const OWN_PAGE: GuidedAction = { ...CREATE, detailMode: 'view' };
+    const DIALOG: GuidedAction = { ...CREATE, detailMode: 'dialog' };
+
+    it('navigates straight to the creation route of an own-page module, without the list or its control', async () => {
+      const { clicked } = mountMainAction('a');
+      const { runner, navigate } = setup({ navigated: true });
+
+      expect(await runner.run(OWN_PAGE)).toBe(true);
+
+      expect(navigate).toHaveBeenCalledExactlyOnceWith(['/iam/account/new']);
+      expect(clicked).not.toHaveBeenCalled();
+    });
+
+    it('starts the tour after arriving at the creation route', async () => {
+      const { runner, order } = setup({ navigated: true });
+
+      await runner.run(OWN_PAGE, { withTour: true });
+
+      expect(order).toEqual(['navigate', 'tour']);
+    });
+
+    it('applies the prefill on the creation route once the form registers', async () => {
+      const { runner, patch, isFormOpen, navigate } = setup({ navigated: true });
+      const PREFILL = [{ field: 'priority', value: 'EXPRESS' }];
+
+      const done = runner.run(OWN_PAGE, { prefill: PREFILL });
+      await flush();
+      expect(patch).not.toHaveBeenCalled();
+      isFormOpen.set(true);
+      await done;
+
+      expect(navigate).toHaveBeenCalledExactlyOnceWith(['/iam/account/new']);
+      expect(patch).toHaveBeenCalledExactlyOnceWith(PREFILL);
+    });
+
+    it('is already there when the router ignores a navigation to the creation route', async () => {
+      const { runner } = setup({ navigated: false, alreadyOnRoute: true });
+
+      expect(await runner.run(OWN_PAGE)).toBe(true);
+    });
+
+    it('resolves false when the navigation to the creation route is refused', async () => {
+      const { runner } = setup({ navigated: false, alreadyOnRoute: false });
+
+      expect(await runner.run(OWN_PAGE, { withTour: true })).toBe(false);
+    });
+
+    it('keeps navigating to the list and clicking the control for a dialog module', async () => {
+      const { clicked } = mountMainAction('button');
+      const { runner, navigate } = setup({ navigated: true });
+
+      await runner.run(DIALOG);
+
+      expect(navigate).toHaveBeenCalledExactlyOnceWith(['/iam/account']);
+      expect(clicked).toHaveBeenCalledTimes(1);
+    });
+
+    it("keeps today's behavior for a null detail mode (a screen with no module YAML)", async () => {
+      const { clicked } = mountMainAction('button');
+      const { runner, navigate } = setup({ navigated: true });
+
+      await runner.run({ ...CREATE, detailMode: null });
+
+      expect(navigate).toHaveBeenCalledExactlyOnceWith(['/iam/account']);
+      expect(clicked).toHaveBeenCalledTimes(1);
+    });
+  });
+
   describe('prefill', () => {
     const PREFILL = [{ field: 'priority', value: 'EXPRESS' }];
 
