@@ -151,85 +151,53 @@ describe('BusinessPartnerPortalPurchaseInvoiceExtractionRoutingService', () => {
     expect(stateMover.moveToIfIn).not.toHaveBeenCalled();
   });
 
-  describe('doubtful document', () => {
-    const route = () =>
-      service.main({
-        invoiceId: INVOICE_ID,
-        fromStateCode: 'RECEIVED',
-        origin: 'IDENTIFICATION',
-        isDoubtful: true,
-      });
-    const MISMATCH = { readTin: 'A78914223', supplierTin: 'B83910570' };
-    const identifiedAs = (status: string, tinMismatch: typeof MISMATCH | null = null) =>
+  describe('doubtful invoice', () => {
+    const identifiedAs = (status: string) =>
       identificationService.main.mockImplementation(async () => {
         sequence.push('identify');
-        return { supplier: { status, tinMismatch } };
+        return { supplier: { status, tinMismatch: null } };
       });
 
     it.each([
-      ['SEVERAL', null, ['SEVERAL_SUPPLIERS']],
-      ['NOT_FOUND', null, ['WITHOUT_SUPPLIER']],
-      ['TIN_MISMATCH', MISMATCH, ['SUPPLIER_TIN_MISMATCH']],
-      ['SEVERAL', MISMATCH, ['SEVERAL_SUPPLIERS', 'SUPPLIER_TIN_MISMATCH']],
+      'SEVERAL',
+      'NOT_FOUND',
+      'TIN_MISMATCH',
+      'ASSIGNED_BY_CHANNEL',
+      'ASSIGNED_BY_TIN',
+      'ASSIGNED_BY_RULE',
+      'KEPT',
     ])(
-      'goes to IN_REVIEW holding DOUBTFUL_DOCUMENT and the supplier issue, without deciding step 2, when the supplier is %s',
-      async (status, tinMismatch, supplierIssues) => {
-        identifiedAs(status, tinMismatch);
-
-        await route();
-
-        expect(sequence).toEqual(['identify', 'move']);
-        expect(stepTwoDecisionService.main).not.toHaveBeenCalled();
-        expect(stateMover.moveToIfIn).toHaveBeenCalledWith(INVOICE_ID, 'RECEIVED', 'IN_REVIEW', {
-          issueChanges: { add: ['DOUBTFUL_DOCUMENT', ...supplierIssues] },
-          account: undefined,
-        });
-      },
-    );
-
-    it.each(['ASSIGNED_BY_CHANNEL', 'ASSIGNED_BY_TIN', 'ASSIGNED_BY_RULE', 'KEPT'])(
-      'goes the usual way (EXTENDING when step 2 is needed) when the supplier is %s',
+      'goes to EXTENDING, whatever the supplier (%s), when the decision says step 2 is needed, with no supplier issue',
       async (status) => {
         identifiedAs(status);
         decide(true);
 
-        await route();
+        await service.main({
+          invoiceId: INVOICE_ID,
+          fromStateCode: 'RECEIVED',
+          origin: 'IDENTIFICATION',
+        });
 
+        expect(sequence).toEqual(['identify', 'decide', 'move']);
         expect(stateMover.moveToIfIn).toHaveBeenCalledWith(INVOICE_ID, 'RECEIVED', 'EXTENDING', {
           account: undefined,
         });
       },
     );
 
-    it('keeps the issue changes of the caller when it sends the invoice to review', async () => {
+    it('keeps the changes of the caller and adds no issue of its own', async () => {
       identifiedAs('NOT_FOUND');
+      decide(true);
 
       await service.main({
         invoiceId: INVOICE_ID,
         fromStateCode: 'RECEIVED',
         origin: 'IDENTIFICATION',
-        isDoubtful: true,
         changes: { issueChanges: { remove: ['WITHOUT_SUPPLIER' as const] } } as never,
       });
 
       expect(stateMover.moveToIfIn.mock.calls[0][3].issueChanges).toEqual({
         remove: ['WITHOUT_SUPPLIER'],
-        add: ['DOUBTFUL_DOCUMENT', 'WITHOUT_SUPPLIER'],
-      });
-    });
-
-    it('does not look at the supplier of a non-doubtful invoice', async () => {
-      identifiedAs('NOT_FOUND');
-
-      await service.main({
-        invoiceId: INVOICE_ID,
-        fromStateCode: 'RECEIVED',
-        origin: 'IDENTIFICATION',
-        isDoubtful: false,
-      });
-
-      expect(stateMover.moveToIfIn).toHaveBeenCalledWith(INVOICE_ID, 'RECEIVED', 'EXTRACTED', {
-        account: undefined,
       });
     });
   });

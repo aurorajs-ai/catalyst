@@ -76,7 +76,7 @@ export class BusinessPartnerPortalSavePurchaseInvoiceHeaderHandler {
    * transaction handle: reading it inside would take a second pooled connection.
    *
    * @rule BR-BPP-PURCHASE-INVOICE-HEADER-011
-   * @rule BR-BPP-PURCHASE-INVOICE-HEADER-020
+   * @rule BR-BPP-PURCHASE-INVOICE-HEADER-074
    * @rule BR-BPP-PURCHASE-INVOICE-HEADER-017
    * @rule BR-BPP-PURCHASE-INVOICE-HEADER-018
    */

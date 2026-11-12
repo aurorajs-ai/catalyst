@@ -4,7 +4,7 @@ bounded_contexts:
 aggregates:
   - business-partner-portal/purchase-invoice-header
   - business-partner-portal/business-partner
-last_updated: 2026-11-11
+last_updated: 2026-11-12
 keywords:
   - purchase invoice
   - factura de compra
@@ -1348,7 +1348,9 @@ Derogada el 2026-10-18 a partir del cambio archivado `openspec/changes/archive/2
 - **BR-BPP-SUPPLIER-DOCUMENT-005** — `ocrData` es la extracción cruda de escritura única; `extractedData` es otra columna, estructurada.
 - **BR-BPP-SUPPLIER-DOCUMENT-013** — la extracción copia los mismos valores a la factura y escribe esta instantánea.
 - **BR-BPP-PURCHASE-INVOICE-HEADER-018** — la derivación de la revisión lee de la instantánea el total leído y las filas leídas del desglose, y solo para avisar.
-- **BR-BPP-PURCHASE-INVOICE-HEADER-023** — cada fila de la instantánea lleva además la confianza del OCR por campo.
+- **BR-BPP-PURCHASE-INVOICE-HEADER-023** — derogada por BR-BPP-PURCHASE-INVOICE-HEADER-068: la instantánea ya no guarda confianza.
+- **BR-BPP-PURCHASE-INVOICE-HEADER-068** — la instantánea sin confianza, con `extraFields` como `{ name, value }`.
+- **BR-BPP-PURCHASE-INVOICE-HEADER-069** — extiende esta regla: la instantánea guarda también `doubt` (los motivos de duda y la revisión del paso 2) y `readings` (una entrada por lectura de un modelo, con su modelo y la versión de su prompt).
 
 ---
 
@@ -1545,7 +1547,7 @@ Derogada el 2026-10-24 a partir del cambio archivado `openspec/changes/archive/2
 
 | Campo     | Valor                                                                  |
 | --------- | ---------------------------------------------------------------------- |
-| Estado    | `active`                                                               |
+| Estado    | `derogated`                                                             |
 | Severidad | `blocking`                                                             |
 | Origen    | openspec/changes/archive/2026-10-13-purchase-invoice-tax-sign-and-grouped-selector/specs/business-partner-portal-purchase-invoice-tax-validation/spec.md (Backlog T-267) |
 | Trigger en | business-partner-portal/purchase-invoice-header (paso de validación de impuestos de BR-BPP-PURCHASE-INVOICE-HEADER-045; y la derivación de la revisión, que firma `taxAmount` y `totalAmount` con la misma aportación) |
@@ -1629,6 +1631,11 @@ El descuento de cabecera (`discountAmount`) no interviene: la extracción no lo 
 - **BR-BPP-PURCHASE-INVOICE-HEADER-045** — el casado con el catálogo decide la categoría de cada fila, y con ella el sentido de su signo.
 - **BR-BPP-PURCHASE-INVOICE-HEADER-011** — comprueba la cuota de cada fila con magnitudes; esta regla comprueba las sumas del documento.
 - **BR-BPP-PURCHASE-INVOICE-HEADER-018** — la derivación de la revisión firma `taxAmount` y `totalAmount` con la misma aportación y delega aquí el signo de cada fila.
+
+### Derogación
+
+Derogada el 2026-11-12 por **BR-BPP-PURCHASE-INVOICE-HEADER-074** (Backlog T-391).
+Razón: se retira la frase sobre el descuento de cabecera (`discountAmount`), que ya no existe: un descuento o comisión global es una línea negativa. El resto del enunciado y los casos no cambian. La regla se conserva para las citas históricas.
 
 ---
 
@@ -1719,7 +1726,7 @@ Las tablas hijas de la factura (líneas, impuestos de línea, desglose de impues
 
 | Campo     | Valor                                                                  |
 | --------- | ---------------------------------------------------------------------- |
-| Estado    | `active`                                                               |
+| Estado    | `derogated`                                                             |
 | Severidad | `informational`                                                        |
 | Origen    | openspec/changes/archive/2026-10-15-add-bpp-ocr-field-confidence/proposal.md (Backlog T-273) |
 | Trigger en | business-partner-portal/supplier-document (la extracción crea la factura, BR-BPP-SUPPLIER-DOCUMENT-013) |
@@ -1767,6 +1774,11 @@ Cada fila de `extractedData` —la cabecera, cada línea, cada impuesto de líne
 - **BR-BPP-PURCHASE-INVOICE-HEADER-030** — extiende esta regla: la instantánea guarda también los campos extra del OCR con su confianza, y un valor que sustituye el paso 2 lleva confianza `null`.
 - **BR-BPP-SUPPLIER-DOCUMENT-016** — la deducción del desglose: porcentaje y base deducidos llevan confianza `null`.
 - **BR-BPP-SUPPLIER-DOCUMENT-018** — la conciliación de importes de línea: un total convertido lleva confianza `null`.
+
+### Derogación
+
+Derogada el 2026-11-12 por **BR-BPP-PURCHASE-INVOICE-HEADER-068** (Backlog T-391).
+Razón: la instantánea `extractedData` ya no guarda ninguna confianza: el modelo no la devuelve. La regla se conserva para las citas históricas.
 
 ---
 
@@ -2420,7 +2432,7 @@ Derogada el 2026-10-24 a partir del cambio archivado `openspec/changes/archive/2
 
 | Campo     | Valor                                                                  |
 | --------- | ---------------------------------------------------------------------- |
-| Estado    | `active`                                                               |
+| Estado    | `derogated`                                                             |
 | Severidad | `informational`                                                        |
 | Origen    | openspec/changes/archive/2026-10-19-add-portal-invoice-extraction-step-two/proposal.md (Backlog T-276) |
 | Trigger en | business-partner-portal/supplier-document (la extracción crea la factura, BR-BPP-SUPPLIER-DOCUMENT-013); business-partner-portal/purchase-invoice-header (el paso 2 sustituye un valor, BR-BPP-PURCHASE-INVOICE-HEADER-046) |
@@ -2472,6 +2484,11 @@ Derogada el 2026-10-24 a partir del cambio archivado `openspec/changes/archive/2
 - **BR-BPP-PURCHASE-INVOICE-HEADER-046** — la conciliación que decide qué valor sustituye y cuál se conserva; la baja confianza de los campos extra puede disparar el paso 2.
 - **BR-BPP-SUPPLIER-DOCUMENT-013** — la transacción que crea la factura y escribe la instantánea.
 - **BR-BPP-SUPPLIER-DOCUMENT-005** — `ocrData` sigue siendo la respuesta cruda de escritura única; `extraFields` es la copia estructurada de los campos extra.
+
+### Derogación
+
+Derogada el 2026-11-12 por **BR-BPP-PURCHASE-INVOICE-HEADER-068** (Backlog T-391).
+Razón: `extraFields` ya no lleva confianza: es una lista de `{ name, value }`. La regla se conserva para las citas históricas.
 
 ---
 
@@ -4618,7 +4635,7 @@ Razón: una factura dudosa con el proveedor sin concluir ya no va a `IN_REVIEW` 
 
 | Campo      | Valor |
 | ---------- | ----- |
-| Estado     | `active` |
+| Estado     | `derogated` |
 | Severidad  | `blocking` |
 | Origen     | Backlog T-364 (pasar por el modelo la factura dudosa con proveedor concluido); sustituye a BR-BPP-PURCHASE-INVOICE-HEADER-046 |
 | Trigger en | business-partner-portal/purchase-invoice-header (decisión en la rutina compartida; entrada en `EXTENDING`; transición manual `IN_REVIEW` → `EXTENDING`) |
@@ -4713,13 +4730,18 @@ rutina compartida ──decisión──► EXTENDING ──trabajo──► EXTR
 - **BR-BPP-SUPPLIER-DOCUMENT-024** — la clasificación `DOUBTFUL` que marca la factura dudosa.
 - **BR-BPP-PURCHASE-INVOICE-HEADER-046** — derogada; esta regla la sustituye.
 
+### Derogación
+
+Derogada el 2026-11-12 por **BR-BPP-PURCHASE-INVOICE-HEADER-070** (Backlog T-391).
+Razón: el disparador por confianza desaparece, el paso 2 concilia la duda en la misma llamada que lee el perfil y la factura dudosa sin resolver ya no puede salir a `EXTRACTED`. La regla se conserva para las citas históricas.
+
 ---
 
 ## BR-BPP-PURCHASE-INVOICE-HEADER-062 — Sustituye a -060: el final de la extracción, en `RECEIVED`, pasa a `IN_REVIEW` con `EXTRACTION_FAILED`; si no, enruta: una factura dudosa sin proveedor concluido va a `IN_REVIEW` con `DOUBTFUL_DOCUMENT` y la incidencia de su proveedor, sin pasar por el modelo, y el resto a `EXTENDING` o `EXTRACTED`
 
 | Campo      | Valor |
 | ---------- | ----- |
-| Estado     | `active` |
+| Estado     | `derogated` |
 | Severidad  | `blocking` |
 | Origen     | Backlog T-374 (la factura dudosa sin proveedor lleva también la incidencia de su proveedor); sustituye a BR-BPP-PURCHASE-INVOICE-HEADER-060 |
 | Trigger en | business-partner-portal/supplier-document (la extracción crea la factura); business-partner-portal/purchase-invoice-header (fin de la extracción en `RECEIVED`) |
@@ -4773,6 +4795,11 @@ Al terminar la extracción, con la factura en `RECEIVED`, se guardan los valores
 - **BR-BPP-SUPPLIER-DOCUMENT-024** — la clasificación `DOUBTFUL` que marca la factura dudosa.
 - **BR-BPP-PURCHASE-INVOICE-HEADER-052** — quién quita `DOUBTFUL_DOCUMENT` y `EXTRACTION_FAILED`.
 - **BR-BPP-PURCHASE-INVOICE-HEADER-060** — derogada; esta regla la sustituye.
+
+### Derogación
+
+Derogada el 2026-11-12 por **BR-BPP-PURCHASE-INVOICE-HEADER-072** (Backlog T-391).
+Razón: la factura dudosa sin proveedor concluido ya no salta el paso 2 ni lleva la incidencia de su proveedor: va siempre a `EXTENDING`. La regla se conserva para las citas históricas.
 
 ---
 
@@ -4853,7 +4880,7 @@ La dirección es la dirección `BILLING` activa del proveedor. Si hay una sola, 
 
 | Campo      | Valor |
 | ---------- | ----- |
-| Estado     | `active` |
+| Estado     | `derogated` |
 | Severidad  | `informational` |
 | Origen     | Backlog T-374 (el revisor de una factura dudosa no sabe por dónde empezar); extiende BR-BPP-PURCHASE-INVOICE-HEADER-018 |
 | Trigger en | business-partner-portal/purchase-invoice-header (operaciones de previsualización de la revisión) |
@@ -4891,6 +4918,11 @@ La previsualización de la revisión (la misma derivación de BR-BPP-PURCHASE-IN
 - **BR-BPP-PURCHASE-INVOICE-HEADER-018** — la derivación de la revisión que esta regla extiende con el aviso; sigue vigente.
 - **BR-BPP-PURCHASE-INVOICE-HEADER-061** — el paso 2 que lee el mismo umbral y los mismos campos causantes.
 - **BR-BPP-SUPPLIER-DOCUMENT-024** — la clasificación `DOUBTFUL` que es el predicado del aviso.
+
+### Derogación
+
+Derogada el 2026-11-12 por **BR-BPP-PURCHASE-INVOICE-HEADER-073** (Backlog T-391).
+Razón: el aviso `DOUBTFUL_FIELD` con la confianza de cada campo se sustituye por un aviso por motivo de duda (`DOUBT_REASON`) y por acción del paso 2 (`DOUBT_ACTION`). La regla se conserva para las citas históricas.
 
 ---
 
@@ -4987,7 +5019,7 @@ La operación `report-erp-status` es solo REST (sin GraphQL ni pantalla) y la ll
 
 | Campo      | Valor |
 | ---------- | ----- |
-| Estado     | `active` |
+| Estado     | `derogated` |
 | Severidad  | `blocking` |
 | Origen     | Backlog T-385 (el reproceso de una factura dudosa vuelve a `IN_REVIEW` cuando el paso 2 no confirma los campos y la pantalla no ofrece otra salida); extiende BR-BPP-PURCHASE-INVOICE-HEADER-052 |
 | Trigger en | business-partner-portal/purchase-invoice-header (operación `accept-review`, mutación `businessPartnerPortalAcceptReviewPurchaseInvoiceHeader`) |
@@ -5034,5 +5066,471 @@ Aceptar la revisión es una entrada manual a `EXTRACTED` (BR-BPP-PURCHASE-INVOIC
 - **BR-BPP-PURCHASE-INVOICE-HEADER-056** — Reprocesar, la otra salida de una factura dudosa.
 - **BR-BPP-PURCHASE-INVOICE-HEADER-059** — el resolver deja sin proveedor los resultados `SEVERAL`, `NOT_FOUND` y `TIN_MISMATCH`.
 - **BR-BPP-PURCHASE-INVOICE-HEADER-061** y **BR-BPP-PURCHASE-INVOICE-HEADER-062** — los tres caminos por los que una factura llega con `DOUBTFUL_DOCUMENT`.
+
+### Derogación
+
+Derogada el 2026-11-12 por **BR-BPP-PURCHASE-INVOICE-HEADER-075** (Backlog T-391).
+Razón: aceptar la revisión no guardaba que la duda estaba resuelta: el reproceso la volvía a pedir. La regla se conserva para las citas históricas.
+
+---
+
+## BR-BPP-PURCHASE-INVOICE-HEADER-068 — Sustituye a -023 y -030: `extractedData` guarda lo que el modelo leyó sin ninguna confianza, `extraFields` es una lista de `{ name, value }` y el paso 2 actualiza el valor que sustituye
+
+| Campo      | Valor |
+| ---------- | ----- |
+| Estado     | `active` |
+| Severidad  | `informational` |
+| Origen     | Backlog T-391 (extracción con Claude en dos pasos, sin confianza por campo); sustituye a BR-BPP-PURCHASE-INVOICE-HEADER-023 y BR-BPP-PURCHASE-INVOICE-HEADER-030 |
+| Trigger en | business-partner-portal/supplier-document (la extracción crea la factura, BR-BPP-SUPPLIER-DOCUMENT-027); business-partner-portal/purchase-invoice-header (el paso 2 sustituye un valor, BR-BPP-PURCHASE-INVOICE-HEADER-070) |
+| Efecto en  | business-partner-portal/purchase-invoice-header (`extractedData`) |
+
+### Enunciado
+
+`extractedData` guarda los valores tal como el modelo del paso 1 los leyó y el mapeo los dejó, con nombres de campo de Aurora, y NO guarda ninguna confianza: ni la cabecera, ni las líneas, ni sus impuestos, ni el desglose llevan un objeto `confidence`, y el modelo no devuelve ninguna. Incluye `extraFields`, la lista de los campos extra que el modelo devolvió, cada uno `{ name, value }` con `name` la `key` del campo personalizado y `value` el texto leído; un campo extra que el modelo no encontró no entra, y los de una definición `ENCRYPTED` de la cabecera tampoco, porque la instantánea es texto en claro y el almacén de valores los cifra al guardarlos por clave. Se escribe una vez, en la misma transacción que crea la factura, y la revisión humana nunca la modifica (BR-BPP-PURCHASE-INVOICE-HEADER-017). El único escritor posterior es el paso 2 (BR-BPP-PURCHASE-INVOICE-HEADER-070 y BR-BPP-PURCHASE-INVOICE-HEADER-071), que actualiza el valor que sustituye: un valor fijo de la cabecera, de una línea o de una fila del desglose, o un campo personalizado de cabecera (el valor nuevo en su entrada de `extraFields`, o una entrada nueva si el paso 1 no leyó ninguna, creando la lista si faltaba). Un campo personalizado de línea no entra en la instantánea. Una instantánea sin `extraFields` se lee como sin valor del paso 1 para todo campo personalizado.
+
+### Casos exhaustivos
+
+| # | Situación | Resultado |
+| - | --------- | --------- |
+| 1 | La extracción crea la factura | `extractedData.header`, `positions` (con sus impuestos) y `taxBreakdowns` sin ninguna clave `confidence` |
+| 2 | El modelo devuelve el campo extra `agencyCode` con valor `MAD01` | `extraFields` contiene `{ name: 'agencyCode', value: 'MAD01' }` |
+| 3 | El modelo no devuelve ningún campo extra, o no encuentra uno de los pedidos | `extraFields` es una lista vacía, o sin la entrada de ese campo |
+| 4 | Un campo extra pertenece a una definición `ENCRYPTED` de la cabecera | No entra en `extraFields`; el almacén de valores sí lo recibe por clave y lo cifra |
+| 5 | Un guardado de revisión corrige un campo | `extractedData` no cambia: la revisión nunca escribe la instantánea |
+| 6 | El paso 2 sustituye un campo personalizado de cabecera que el paso 1 había leído | Su entrada de `extraFields` lleva el valor nuevo |
+| 7 | El paso 2 sustituye un campo personalizado de cabecera que el paso 1 no leyó | Se añade una entrada `{ name, value }`; si no había `extraFields`, se crea la lista |
+| 8 | El paso 2 sustituye un valor fijo de cabecera, de línea o de una fila del desglose | La instantánea toma el valor nuevo; el resto no cambia |
+| 9 | El paso 2 rellena un campo personalizado de línea | La instantánea no cambia |
+| 10 | Instantánea sin `extraFields` | Cada campo personalizado cuenta como sin valor del paso 1: el valor extraído está vacío y no genera discrepancia |
+
+### Reglas relacionadas
+
+- **BR-BPP-PURCHASE-INVOICE-HEADER-023** — derogada por esta regla: la instantánea ya no guarda la confianza por campo.
+- **BR-BPP-PURCHASE-INVOICE-HEADER-030** — derogada por esta regla: `extraFields` ya no lleva confianza.
+- **BR-BPP-PURCHASE-INVOICE-HEADER-017** — la instantánea solo la escribe el pipeline; la extiende BR-BPP-PURCHASE-INVOICE-HEADER-069.
+- **BR-BPP-PURCHASE-INVOICE-HEADER-069** — los motivos de duda y las lecturas de cada modelo que acompañan a los valores.
+- **BR-BPP-SUPPLIER-DOCUMENT-005** — `ocrData` sigue siendo la respuesta cruda de escritura única; `extraFields` es la copia estructurada de los campos extra.
+
+---
+
+## BR-BPP-PURCHASE-INVOICE-HEADER-069 — Extiende -017: `extractedData.doubt` guarda los motivos de duda del paso 1 y la revisión del paso 2, y `extractedData.readings` una entrada por cada lectura de un modelo con su modelo y la versión de su prompt
+
+| Campo      | Valor |
+| ---------- | ----- |
+| Estado     | `active` |
+| Severidad  | `informational` |
+| Origen     | Backlog T-391 (una factura dudosa llega a revisión con las correcciones propuestas y su historial); extiende BR-BPP-PURCHASE-INVOICE-HEADER-017 |
+| Trigger en | business-partner-portal/supplier-document (la extracción crea la factura, BR-BPP-SUPPLIER-DOCUMENT-027); business-partner-portal/purchase-invoice-header (el paso 2, BR-BPP-PURCHASE-INVOICE-HEADER-070) |
+| Efecto en  | business-partner-portal/purchase-invoice-header (`extractedData.doubt`, `extractedData.readings`) |
+
+### Enunciado
+
+Además de `{ header, positions, taxBreakdowns, extraFields }` (BR-BPP-PURCHASE-INVOICE-HEADER-017 y BR-BPP-PURCHASE-INVOICE-HEADER-068), `extractedData` guarda `doubt` y `readings`, que solo escribe el pipeline. `doubt = { reasons, review }`: `reasons` lleva un motivo por cada causa de duda —`MODEL_NEEDS_REVIEW { reviewReason }`, `KEY_FIELD_MISSING { field }` y `TOTALS_MISMATCH { taxBase, taxAmount, total }`, que escribe la extracción (BR-BPP-SUPPLIER-DOCUMENT-027)— y `review` es nulo hasta que el paso 2 revisa la duda. Cuando la revisa, `review = { actions, reconciled, humanReviewReason }` (las acciones con su evidencia, BR-BPP-PURCHASE-INVOICE-HEADER-071) y `reasons` gana un `OPERATION_INVALID { field, operands, operator, result }` por cada acción cuya operación el código rechazó y un `NOT_RECONCILED { humanReviewReason }` si el modelo no pudo conciliar (`reconciled = false`). `readings` es la lista de lecturas de un modelo: cada entrada es `{ step, model, promptVersion, replacedFields }`. La primera es la del paso 1 (`STEP_ONE`, con `replacedFields` vacío); el paso 2 añade una entrada `STEP_TWO` cada vez que llama al modelo, con los campos que sustituyó: el código del campo de cabecera, `positions[N].código` para una línea y `taxBreakdowns[N].base`, `.amount` o `.percentage` para una fila del desglose. El modelo es el que el proveedor informa en su respuesta y la versión del prompt es la constante del adaptador (`step-one@3` y `step-two@2` hoy; cambiar el prompt o su esquema obliga a subirla); en modo batch la versión viaja en el `custom_id` de la petición (`step-two@<versión>`) y la recogida la lee de allí. Un paso 2 que no llama al modelo (nada que leer, o una duda ya revisada sin campos de perfil) no añade lectura ni cambia `doubt`. La revisión humana nunca escribe estas claves. Una instantánea sin `doubt` o sin `readings` se lee como sin motivos y sin acciones. Una vez la factura creada, la comparación entre lo que el modelo leyó y lo que la persona aceptó sale de `extractedData` y de los valores de la factura, no de la traza.
+
+### Casos exhaustivos
+
+| # | Situación | Resultado |
+| - | --------- | --------- |
+| 1 | La extracción crea una factura no dudosa | `doubt = { reasons: [], review: null }`; `readings` = la entrada `STEP_ONE` con el modelo y la versión del paso 1 |
+| 2 | La extracción crea una factura dudosa | `doubt.reasons` con un motivo por cada causa que saltó; `review` nulo |
+| 3 | El paso 2 revisa la duda | `doubt.review = { actions, reconciled, humanReviewReason }`; `reasons` suma un `OPERATION_INVALID` por acción rechazada y, con `reconciled = false`, un `NOT_RECONCILED` |
+| 4 | El paso 2 llama al modelo | Una entrada `STEP_TWO` en `readings` con el modelo, la versión y `replacedFields` |
+| 5 | El paso 2 sustituye el total de cabecera, el importe de la línea 2 y la base de la fila 1 del desglose | `replacedFields` = `totalAmount`, `positions[2].positionTotal`, `taxBreakdowns[1].base` |
+| 6 | El paso 2 no llama al modelo | `readings` y `doubt` no cambian |
+| 7 | El paso 2 va en batch | La petición lleva `custom_id` = la versión del prompt del paso 2; la lectura recogida lleva esa versión |
+| 8 | Instantánea sin `doubt` o sin `readings` | La revisión de la factura no tiene motivos ni acciones |
+| 9 | Un guardado de revisión | `extractedData` no cambia |
+
+### Tests
+
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-extraction/business-partner-portal-map-invoice-ocr-result-to-purchase-invoice.function.spec.ts:'review flags and extraction snapshot' > 'stores the doubt reasons the extraction found, with no review yet (BR-BPP-PURCHASE-INVOICE-HEADER-069)'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-extraction/business-partner-portal-map-invoice-ocr-result-to-purchase-invoice.function.spec.ts:'review flags and extraction snapshot' > 'records the step 1 reading first: the model that answered and the prompt version'`
+- `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-record-extraction-step-two.function.spec.ts`
+- `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-extraction-step-two.worker.spec.ts:'a doubtful invoice (the document was classified DOUBTFUL)' > 'stores the review and a STEP_TWO reading with the fields it replaced in the snapshot'`
+- `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-extraction-step-two.worker.spec.ts:'a doubtful invoice (the document was classified DOUBTFUL)' > 'records the reading of a collected batch the same way'`
+
+### Reglas relacionadas
+
+- **BR-BPP-PURCHASE-INVOICE-HEADER-017** — la instantánea que esta regla extiende con `doubt` y `readings`; sigue vigente.
+- **BR-BPP-PURCHASE-INVOICE-HEADER-068** — `extractedData` sin confianza.
+- **BR-BPP-PURCHASE-INVOICE-HEADER-070** y **BR-BPP-PURCHASE-INVOICE-HEADER-071** — el paso 2 que escribe la revisión y la lectura, y el contrato de las acciones.
+- **BR-BPP-PURCHASE-INVOICE-HEADER-073** — la previsualización de la revisión que muestra los motivos y las acciones.
+- **BR-BPP-SUPPLIER-DOCUMENT-027** — la extracción que escribe los motivos del paso 1.
+
+---
+
+## BR-BPP-PURCHASE-INVOICE-HEADER-070 — Sustituye a -061: el paso 2 se decide en cada retorno al flujo y hace falta si el perfil efectivo tiene campos o si la factura es dudosa sin resolver; hace una sola llamada que lee los campos del perfil y concilia la duda una vez; una factura dudosa sin resolver termina siempre en `IN_REVIEW` con `DOUBTFUL_DOCUMENT`
+
+| Campo      | Valor |
+| ---------- | ----- |
+| Estado     | `active` |
+| Severidad  | `blocking` |
+| Origen     | Backlog T-391 (el paso 2 concilia la duda en una sola llamada y ya no hay confianza); sustituye a BR-BPP-PURCHASE-INVOICE-HEADER-061 |
+| Trigger en | business-partner-portal/purchase-invoice-header (decisión en la rutina compartida; entrada en `EXTENDING`; transición manual `IN_REVIEW` → `EXTENDING`) |
+| Efecto en  | business-partner-portal/purchase-invoice-header (`stateId`, `issues`, `stepTwoDiscrepancies`, valores leídos, `extractedData`); business-partner-portal/purchase-invoice-position y purchase-invoice-tax-breakdown (valores que sustituye); business-partner-portal/purchase-invoice-trace (`EXTRACTION_STEP_TWO_FIELDS_READ`, `EXTRACTION_HANDLER_ERROR`) |
+
+### Enunciado
+
+El paso 2 (una segunda lectura del documento por un modelo, Sonnet) se decide con datos guardados cada vez que la rutina compartida devuelve la factura al flujo, y hace falta en dos casos: el perfil efectivo tiene algún campo, o la factura es dudosa sin resolver. No hay disparador por confianza: no se guarda ninguna (BR-BPP-PURCHASE-INVOICE-HEADER-068). Una factura es dudosa cuando el documento enlazado (1:1) tiene `classification = DOUBTFUL` (BR-BPP-SUPPLIER-DOCUMENT-027), y está sin resolver mientras `isDoubtResolved` es falso; solo aceptar la revisión lo pone a verdadero (BR-BPP-PURCHASE-INVOICE-HEADER-075). Entrar en `EXTENDING` encola el trabajo, que en cada intento recalcula desde datos guardados qué leer y hace UNA sola llamada al puerto del paso 2: lee los campos del perfil y, si la factura es dudosa sin resolver y `extractedData.doubt.review` es nulo, concilia además la duda (la petición lleva `doubtReview` con los motivos y la lectura del paso 1; la respuesta, `review` con `fields`, `actions`, `reconciled` y `humanReviewReason`). La revisión de la duda se pide solo mientras `review` es nulo: una vez guardada no se vuelve a pedir, y solo la repetición del paso 2 tras `EXTENDING_FAILED`, que no llegó a guardarla, la vuelve a pedir. El modelo se llama solo si hay algo que leer, campos de perfil o una revisión pendiente: con la duda ya revisada y sin campos de perfil el trabajo no llama al modelo. Una respuesta sin la revisión que se pidió falla el intento, que se reintenta, y no mueve la factura. Los valores de la revisión que pasan la comprobación de BR-BPP-PURCHASE-INVOICE-HEADER-071 entran por la misma conciliación que los del perfil: sustituyen solo un valor que sigue igual al extraído, conservan una corrección humana, nunca crean posiciones ni filas de desglose ni escriben un campo `ENCRYPTED`, y la respuesta de un campo de perfil gana a la de la revisión para el mismo campo. En una transacción el trabajo escribe lo leído, la traza y la lista `stepTwoDiscrepancies` (sustituyendo la anterior, sin valores), registra la revisión y la lectura en `extractedData` (BR-BPP-PURCHASE-INVOICE-HEADER-069) y mueve la factura: una factura dudosa sin resolver SIEMPRE a `IN_REVIEW` con `DOUBTFUL_DOCUMENT`, cualquiera que sea la conclusión del modelo, incluso con `reconciled = true`; cualquier otra a `EXTRACTED`, cuya entrada encola `PROCESSING`. Ninguna tabla de negocio la resuelve: no hay arista `IN_REVIEW` → `IN_REVIEW`, así que una factura dudosa sin resolver pasa siempre por `EXTENDING`, también cuando vuelve a la rutina compartida con Reprocesar. La decisión no lee la traza. Si el trabajo agota los intentos, el error no tiene remedio, el almacén rechaza los valores personalizados o falla el encolado, la factura pasa a `IN_REVIEW` con `EXTENDING_FAILED`, desde donde la transición manual `IN_REVIEW` → `EXTENDING`, permitida solo con ese issue, repite el paso 2. Ningún paso lee la traza.
+
+### Diagrama de cascada
+
+```
+rutina compartida ──decisión──► EXTENDING ──trabajo, una llamada──► EXTRACTED (stepTwoDiscrepancies)
+                                   │
+                                   ├─ factura dudosa sin resolver (haya o no campos de perfil)
+                                   │    ▼
+                                   │  IN_REVIEW + DOUBTFUL_DOCUMENT (mismas escrituras)
+                                   │
+                                   └─ fallo agotado / sin remedio / rechazo / encolado fallido
+                                        ▼
+                                   IN_REVIEW + EXTENDING_FAILED
+                                        │ transición manual (solo con el issue)
+                                        ▼
+                                   EXTENDING (quita EXTENDING_FAILED)
+```
+
+### Casos exhaustivos
+
+| # | Momento | Situación | Resultado |
+| - | ------- | --------- | --------- |
+| 1 | Decisión | El perfil efectivo tiene al menos un campo, obligatorio o no | `EXTENDING`; se piden los campos del perfil |
+| 2 | Decisión | Perfil vacío y factura no dudosa, o dudosa con `isDoubtResolved` | `EXTRACTED`: no hay disparador por confianza, sea cual sea la instantánea |
+| 3 | Decisión | Perfil vacío, factura dudosa sin resolver y `doubt.review` nulo | `EXTENDING`; se pide solo la revisión de la duda, con sus motivos y la lectura del paso 1 |
+| 4 | Decisión | Factura dudosa sin resolver con `doubt.review` ya guardado y perfil vacío | `EXTENDING` igualmente; no se vuelve a pedir la revisión |
+| 5 | Decisión | Factura dudosa sin resolver sin instantánea | `EXTENDING`; no hay revisión que pedir |
+| 6 | Trabajo | La factura ya no está en `EXTENDING` | No hace nada |
+| 7 | Trabajo | Campos de perfil y revisión pendiente | Una sola llamada que lee los dos |
+| 8 | Trabajo | La revisión da valores que pasan la comprobación | Entran por la conciliación, también en las filas del desglose que existen |
+| 9 | Trabajo | Nada que leer: perfil vacío y duda ya revisada, o factura no dudosa sin campos | No llama al modelo; la dudosa va a `IN_REVIEW` con `DOUBTFUL_DOCUMENT`, la otra a `EXTRACTED` |
+| 10 | Trabajo | Factura dudosa sin resolver, con cualquier respuesta, también `reconciled = true` | Las escrituras y el paso a `IN_REVIEW` con `DOUBTFUL_DOCUMENT` en la misma transacción |
+| 11 | Trabajo | Factura no dudosa, con discrepancias | `EXTRACTED`; la tabla de negocio decide con `stepTwoDiscrepancies` |
+| 12 | Trabajo | Se pidió la revisión y la respuesta no la trae | Falla el intento sin escribir nada; el reintento la vuelve a pedir |
+| 13 | Trabajo | Lote pendiente | Se aplaza sin registrar fallo y recoge después con la referencia guardada |
+| 14 | Trabajo | Fallo del modelo con intentos | Se reintenta con espera exponencial sin escribir nada |
+| 15 | Trabajo | Intentos agotados o error sin remedio | Traza `EXTRACTION_HANDLER_ERROR`; `EXTENDING` → `IN_REVIEW` con `EXTENDING_FAILED` |
+| 16 | Trabajo | El almacén rechaza los valores personalizados | No reintenta; traza y `IN_REVIEW` con `EXTENDING_FAILED`, sin pasar por `EXTRACTED` |
+| 17 | Encolado | Falla al entrar en `EXTENDING` | Traza del paso de encolado y `IN_REVIEW` con `EXTENDING_FAILED` |
+| 18 | Transición manual `IN_REVIEW` → `EXTENDING` | Con `EXTENDING_FAILED` | Se acepta, quita solo ese issue y encola un trabajo nuevo; si el fallo impidió guardar la revisión, se vuelve a pedir |
+| 19 | Transición manual a `EXTENDING` | Sin `EXTENDING_FAILED`, también desde `ERROR` | Se rechaza; a `EXTENDING` desde `ERROR` solo llega Reprocesar |
+| 20 | Reprocesar | Factura dudosa sin resolver, en `IN_REVIEW` sin `EXTENDING_FAILED` o en `ERROR` | La rutina compartida decide otra vez: `EXTENDING` y, sin pedir de nuevo la revisión ya guardada, vuelve a `IN_REVIEW` con `DOUBTFUL_DOCUMENT` |
+| 21 | Reprocesar | Factura dudosa con `isDoubtResolved` | Se decide como una no dudosa: `EXTENDING` solo si el perfil tiene campos, si no `EXTRACTED` |
+
+### Tests
+
+- `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-decide-extraction-step-two.function.spec.ts:'doubtful invoice' > 'is always needed, even with an empty profile'`
+- `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-decide-extraction-step-two.function.spec.ts:'doubtful invoice' > 'asks the doubt review when the stored review is null, with the reasons and the step 1 reading'`
+- `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-decide-extraction-step-two.function.spec.ts:'doubtful invoice' > 'does not ask the doubt review again once the snapshot holds one'`
+- `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-decide-extraction-step-two.function.spec.ts:'doubtful invoice' > 'treats isDoubtResolved as not doubtful: nothing to review and nothing needed'`
+- `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-decide-extraction-step-two.function.spec.ts:'no confidence trigger' > 'is not needed with an empty profile and no doubt, whatever the snapshot holds'`
+- `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-extraction-step-two.worker.spec.ts:'a doubtful invoice (the document was classified DOUBTFUL)' > 'always ends in IN_REVIEW with DOUBTFUL_DOCUMENT, in the same move as the writes, even when the review reconciled'`
+- `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-extraction-step-two.worker.spec.ts:'a doubtful invoice (the document was classified DOUBTFUL)' > 'reads the profile fields and the review in the one call it makes'`
+- `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-extraction-step-two.worker.spec.ts:'a doubtful invoice (the document was classified DOUBTFUL)' > 'does not call the model for a doubt already reviewed with no profile field, and still ends in review'`
+- `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-extraction-step-two.worker.spec.ts:'a doubtful invoice (the document was classified DOUBTFUL)' > 'fails, writing nothing, when a review was asked and the answer has none: the retry asks again'`
+- `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-extraction-step-two.worker.spec.ts:'a non-doubtful invoice' > 'keeps going to EXTRACTED with a discrepancy, whatever the field: the business table decides'`
+- `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-extraction-step-two.worker.spec.ts:'a model failure' > 'propagates, writing nothing, so BullMQ retries it with backoff'`
+
+### Reglas relacionadas
+
+- **BR-BPP-PURCHASE-INVOICE-HEADER-061** — derogada por esta regla: el disparador por confianza desaparece, la duda se concilia en la misma llamada y la factura dudosa ya no puede salir a `EXTRACTED`.
+- **BR-BPP-PARTNER-EXTRACTION-FIELD-001** — perfil efectivo que lee la decisión.
+- **BR-BPP-PURCHASE-INVOICE-HEADER-068** y **BR-BPP-PURCHASE-INVOICE-HEADER-069** — la instantánea que actualiza el paso 2 y la revisión y las lecturas que guarda.
+- **BR-BPP-PURCHASE-INVOICE-HEADER-071** — la comprobación de la revisión de la duda.
+- **BR-BPP-PURCHASE-INVOICE-HEADER-072** — el final de la extracción que lleva la factura a `EXTENDING`.
+- **BR-BPP-PURCHASE-INVOICE-HEADER-075** — aceptar la revisión marca la duda resuelta.
+- **BR-BPP-PURCHASE-INVOICE-HEADER-040** — la rutina compartida que decide el paso 2.
+- **BR-BPP-PURCHASE-INVOICE-HEADER-048** — la tabla de negocio lee `stepTwoDiscrepancies`.
+- **BR-BPP-PURCHASE-INVOICE-HEADER-056** — Reprocesar repite el paso 2 con `EXTENDING_FAILED`.
+- **BR-BPP-SUPPLIER-DOCUMENT-027** — la clasificación `DOUBTFUL` que marca la factura dudosa.
+
+---
+
+## BR-BPP-PURCHASE-INVOICE-HEADER-071 — Contrato de la revisión de la duda del paso 2: acciones con evidencia y operación; el código solo comprueba la aritmética, un valor con operación falsa no se aplica y deja `OPERATION_INVALID`, y el paso 2 nunca crea ni borra filas
+
+| Campo      | Valor |
+| ---------- | ----- |
+| Estado     | `active` |
+| Severidad  | `blocking` |
+| Origen     | Backlog T-391 (el modelo propone correcciones que una persona puede verificar contra el documento) |
+| Trigger en | business-partner-portal/purchase-invoice-header (trabajo del paso 2, BR-BPP-PURCHASE-INVOICE-HEADER-070) |
+| Efecto en  | business-partner-portal/purchase-invoice-header (`extractedData.doubt`, valores que sustituye); business-partner-portal/purchase-invoice-position y purchase-invoice-tax-breakdown (valores que sustituye); business-partner-portal/purchase-invoice-trace (`EXTRACTION_STEP_TWO_FIELDS_READ`) |
+
+### Enunciado
+
+La revisión que el modelo hace de una factura dudosa (BR-BPP-PURCHASE-INVOICE-HEADER-070) responde `fields` (los valores tras la revisión: `header`, `lines` por `positionNumber` y `taxBreakdowns` por `breakdownNumber`, solo de campos y filas que existen), `actions`, `reconciled` y `humanReviewReason`. Cada acción es `{ field, kind, from, to, evidence, explanation, operation }`: `kind` es `confirm`, `correct`, `discard` o `reclassify`; `evidence` es una lista de fragmentos literales del documento, uno por elemento; y `operation` es `{ operands, operator, result }` con `operator` `add` (los operandos suman el resultado), `subtract` (el primer operando menos el resto da el resultado) o `none` (no hay aritmética). El código comprueba una sola cosa: que `operator(operands) = result`, con tolerancia de medio céntimo (0,005), en las acciones cuyo operador no es `none`. Si es falsa, el valor de ese campo no se aplica (se quita de `fields`, también el de una fila del desglose) y la revisión queda con un motivo `OPERATION_INVALID` por esa acción (BR-BPP-PURCHASE-INVOICE-HEADER-069); la acción se conserva en el historial. Las evidencias no se verifican en código: las ve la persona junto al documento (BR-BPP-PURCHASE-INVOICE-HEADER-073). Los valores que pasan la comprobación se concilian como los de BR-BPP-PURCHASE-INVOICE-HEADER-070. Los valores de las filas del desglose se aplican solo a las filas que existen, identificadas por `breakdownNumber` (1 en adelante, en el orden en que están guardadas), y solo en `base`, `amount` y `percentage`; una acción nombra el campo de una fila como `taxBreakdowns[N].base`, y una respuesta para una fila que no existe se lista en `droppedTaxBreakdowns` de la traza y no se aplica (igual que `droppedLines` para una línea). El paso 2 nunca crea ni borra filas: un descarte o una reclasificación que necesitaría una fila nueva queda solo como acción. Toda acción queda en `extractedData.doubt.review` y en la traza `EXTRACTION_STEP_TWO_FIELDS_READ` (con las rechazadas), que además lleva `taxBreakdowns` y `droppedTaxBreakdowns`.
+
+### Casos exhaustivos
+
+| # | Situación | Resultado |
+| - | --------- | --------- |
+| 1 | Acción con `subtract` cuyos operandos restan el resultado | El valor se aplica por la conciliación |
+| 2 | Acción con `add` cuyos operandos suman el resultado | El valor se aplica por la conciliación |
+| 3 | Diferencia de 0,005 entre el cálculo y el resultado | Se acepta; con más de 0,005 se rechaza |
+| 4 | Acción con una operación falsa sobre un campo de cabecera | El valor no se aplica; motivo `OPERATION_INVALID` con `field`, `operands`, `operator` y `result`; la acción queda en el historial |
+| 5 | Acción con una operación falsa sobre `taxBreakdowns[2].base` | El valor de esa fila no se aplica |
+| 6 | Acción con operador `none` | No se comprueba; el valor, si lo hay, se concilia |
+| 7 | Valor para la fila 1 del desglose y la fila existe, y su valor sigue igual al extraído | Se sustituye y la traza lo lista; `replacedFields` lleva `taxBreakdowns[1].base` |
+| 8 | Valor para la fila 3 del desglose y la factura tiene dos filas | No se aplica; se lista en `droppedTaxBreakdowns` |
+| 9 | La persona corrigió antes el valor de una fila | Se conserva su corrección |
+| 10 | Una acción cuya evidencia no aparece en el documento | El código no lo detecta: la persona la ve junto al documento |
+| 11 | Un descarte o una reclasificación que necesita una fila nueva | Solo queda la acción; no se crea ni se borra ninguna fila |
+
+### Tests
+
+- `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-check-extraction-step-two-operations.function.spec.ts:'businessPartnerPortalCheckExtractionStepTwoOperations' > 'accepts a subtraction: the first operand minus the rest equals the result'`
+- `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-check-extraction-step-two-operations.function.spec.ts:'businessPartnerPortalCheckExtractionStepTwoOperations' > 'accepts a sum'`
+- `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-check-extraction-step-two-operations.function.spec.ts:'businessPartnerPortalCheckExtractionStepTwoOperations' > 'tolerates half a cent and no more'`
+- `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-check-extraction-step-two-operations.function.spec.ts:'businessPartnerPortalCheckExtractionStepTwoOperations' > 'rejects a false operation: the value is not applied and OPERATION_INVALID is reported'`
+- `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-check-extraction-step-two-operations.function.spec.ts:'businessPartnerPortalCheckExtractionStepTwoOperations' > 'drops the value of a tax breakdown row field named taxBreakdowns[N].code when its operation is false'`
+- `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-check-extraction-step-two-operations.function.spec.ts:'businessPartnerPortalCheckExtractionStepTwoOperations' > 'does not check an action whose operator is none'`
+- `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-extraction-step-two.worker.spec.ts:'a doubtful invoice (the document was classified DOUBTFUL)' > 'does not apply a value whose operation is false, and records OPERATION_INVALID'`
+- `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-extraction-step-two.worker.spec.ts:'a doubtful invoice (the document was classified DOUBTFUL)' > 'applies a tax breakdown value to the existing row and lists it in the reading'`
+
+### Reglas relacionadas
+
+- **BR-BPP-PURCHASE-INVOICE-HEADER-070** — el paso 2 que pide y aplica la revisión.
+- **BR-BPP-PURCHASE-INVOICE-HEADER-069** — `doubt.review` y los motivos `OPERATION_INVALID`.
+- **BR-BPP-PURCHASE-INVOICE-HEADER-073** — la previsualización muestra cada acción con su evidencia.
+- **BR-BPP-PURCHASE-INVOICE-HEADER-068** — los valores que sustituye la revisión entran en la instantánea.
+
+---
+
+## BR-BPP-PURCHASE-INVOICE-HEADER-072 — Sustituye a -062: el final de la extracción, en `RECEIVED`, pasa a `IN_REVIEW` con `EXTRACTION_FAILED` si falla un oyente o el guardado de valores; si no, enruta, y una factura dudosa va siempre a `EXTENDING` con o sin proveedor y sin incidencias de proveedor
+
+| Campo      | Valor |
+| ---------- | ----- |
+| Estado     | `active` |
+| Severidad  | `blocking` |
+| Origen     | Backlog T-391 (la factura dudosa pasa siempre por el paso 2); sustituye a BR-BPP-PURCHASE-INVOICE-HEADER-062 |
+| Trigger en | business-partner-portal/supplier-document (la extracción crea la factura); business-partner-portal/purchase-invoice-header (fin de la extracción en `RECEIVED`) |
+| Efecto en  | business-partner-portal/purchase-invoice-header (`stateId`, `issues`, valores personalizados de cabecera); business-partner-portal/purchase-invoice-trace (`EXTRACTION_HANDLER_ERROR`) |
+
+### Enunciado
+
+Al terminar la extracción, con la factura en `RECEIVED`, se guardan los valores extraídos de las definiciones activas de cabecera, se emite el evento «factura extraída» y se espera a todos sus oyentes. Si falló un oyente o el guardado de valores, la factura pasa de `RECEIVED` a `IN_REVIEW` con `EXTRACTION_FAILED` (más `DOUBTFUL_DOCUMENT` si el documento era dudoso), en un solo movimiento y sin identificar. Si no, la rutina compartida identifica al proveedor (CIF leído, desempate por nombre) y decide el paso 2 (BR-BPP-PURCHASE-INVOICE-HEADER-070): una factura no dudosa pasa a `EXTENDING` o `EXTRACTED` según la decisión; una factura dudosa (su documento se clasificó `DOUBTFUL`, BR-BPP-SUPPLIER-DOCUMENT-027) va SIEMPRE a `EXTENDING`, tenga o no proveedor concluido, y no recibe en este punto ninguna incidencia de proveedor (`SEVERAL_SUPPLIERS`, `WITHOUT_SUPPLIER` ni `SUPPLIER_TIN_MISMATCH`): el paso 2 la deja en `IN_REVIEW` con `DOUBTFUL_DOCUMENT`. La decisión del paso 2 no se escribe en la traza.
+
+### Casos exhaustivos
+
+| # | Documento | Oyentes y guardado de valores | Resultado |
+| - | --------- | ----------------------------- | --------- |
+| 1 | No dudoso | Todos bien | Rutina compartida desde `RECEIVED` con origen `IDENTIFICATION`: `EXTENDING` si hace falta el paso 2, `EXTRACTED` si no; sin traza |
+| 2 | Dudoso, con proveedor concluido o sin él (`SEVERAL`, `NOT_FOUND`, `TIN_MISMATCH`) | Todos bien | Rutina compartida desde `RECEIVED`: `EXTENDING`, sin incidencias de proveedor y sin `DOUBTFUL_DOCUMENT` en este punto |
+| 3 | No dudoso | Falla un oyente | Traza `EXTRACTION_HANDLER_ERROR` por oyente fallido, sin cuenta; `IN_REVIEW` con `EXTRACTION_FAILED` |
+| 4 | Dudoso | Falla un oyente | Un solo movimiento a `IN_REVIEW` con los dos issues, sin identificar |
+| 5 | Cualquiera | El almacén rechaza un valor, o no se pueden leer las definiciones | Traza con el paso; sigue con los oyentes y va a `IN_REVIEW` con `EXTRACTION_FAILED` (más `DOUBTFUL_DOCUMENT` si era dudoso), sin identificar |
+| 6 | Cualquiera | Un oyente lento | Se espera a todos antes de mover |
+| 7 | Cualquiera | El movimiento falla | Falla visiblemente: la factura no se queda en silencio en `RECEIVED` |
+
+### Tests
+
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-extraction/business-partner-portal-purchase-invoice-extraction-completion.service.spec.ts:'routing' > 'routes a doubtful document like any other: the step 2 decision reads the doubt from stored data'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-extraction/business-partner-portal-purchase-invoice-extraction-completion.service.spec.ts:'a failing handler' > 'leaves the invoice in review holding EXTRACTION_FAILED instead of losing it'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-extraction/business-partner-portal-purchase-invoice-extraction-completion.service.spec.ts:'a failing handler' > 'moves a doubtful invoice with a failing handler to review once, holding both issues'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-extraction/business-partner-portal-purchase-invoice-extraction-completion.service.spec.ts:'fails visibly when the mover cannot move the invoice, instead of leaving the invoice silently in RECEIVED'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-extraction/business-partner-portal-purchase-invoice-extraction-routing.service.spec.ts:'doubtful invoice' > 'keeps the changes of the caller and adds no issue of its own'`
+
+### Reglas relacionadas
+
+- **BR-BPP-PURCHASE-INVOICE-HEADER-062** — derogada por esta regla: la factura dudosa sin proveedor concluido ya no salta el paso 2 ni lleva la incidencia de su proveedor.
+- **BR-BPP-SUPPLIER-DOCUMENT-027** — crea la factura y confirma la transacción que precede a este flujo.
+- **BR-BPP-PURCHASE-INVOICE-HEADER-040** — la rutina compartida.
+- **BR-BPP-PURCHASE-INVOICE-HEADER-070** — el paso 2 que sigue y que deja la factura dudosa en `IN_REVIEW`.
+- **BR-BPP-PURCHASE-INVOICE-HEADER-052** — quién quita `DOUBTFUL_DOCUMENT` y `EXTRACTION_FAILED`.
+
+---
+
+## BR-BPP-PURCHASE-INVOICE-HEADER-073 — Sustituye a -064: la previsualización de la revisión devuelve un aviso `DOUBT_REASON` por cada motivo de duda guardado y un `DOUBT_ACTION` por cada acción del paso 2 con su evidencia; es informativo
+
+| Campo      | Valor |
+| ---------- | ----- |
+| Estado     | `active` |
+| Severidad  | `informational` |
+| Origen     | Backlog T-391 (el revisor ve por qué es dudosa la factura y qué corrigió el paso 2); sustituye a BR-BPP-PURCHASE-INVOICE-HEADER-064 |
+| Trigger en | business-partner-portal/purchase-invoice-header (operaciones de previsualización de la revisión) |
+| Efecto en  | business-partner-portal/purchase-invoice-header (avisos de la previsualización; no escribe nada) |
+
+### Enunciado
+
+La previsualización de la revisión (la misma derivación de BR-BPP-PURCHASE-INVOICE-HEADER-018) devuelve, sin fila asociada, un aviso `DOUBT_REASON` por cada motivo de `extractedData.doubt.reasons`, con `detail { reason, ...cifras }` (`reason` es el código del motivo y las cifras las de BR-BPP-PURCHASE-INVOICE-HEADER-069; los operandos de `OPERATION_INVALID` viajan como textos), y un aviso `DOUBT_ACTION` por cada acción de `extractedData.doubt.review`, con `detail { field, kind, from, to, evidence, explanation, operator, operands, result }`. Lee solo la instantánea, nunca la traza ni el documento, y sale igual después de aceptar la revisión. Una factura sin instantánea, o con una anterior a la duda, no lleva ninguno y la previsualización no falla. El aviso `DOUBTFUL_FIELD` ya no existe. Los avisos son informativos: no impiden guardar, no mueven la factura y no cambian sus issues; los importes derivados no cambian (BR-BPP-PURCHASE-INVOICE-HEADER-018). La pantalla muestra cada motivo con su texto traducido y cada acción con su tipo, el campo, de qué valor a cuál, la explicación y cada fragmento de evidencia literal; no aplica nada por sí sola.
+
+### Casos exhaustivos
+
+| # | Instantánea | Resultado |
+| - | ----------- | --------- |
+| 1 | `doubt.reasons` con uno o varios motivos | Un `DOUBT_REASON` por motivo, con su `reason` y sus cifras y sin fila |
+| 2 | Un motivo `OPERATION_INVALID` con operandos 10 y 5 | `detail.operands` = `['10', '5']` |
+| 3 | `doubt.review` con acciones | Un `DOUBT_ACTION` por acción, con `evidence`, `explanation` y la operación aplanada |
+| 4 | Sin motivos y sin revisión | Ningún aviso de duda; nunca `DOUBTFUL_FIELD` |
+| 5 | Sin instantánea, o con una sin `doubt` | Ningún aviso de duda; la previsualización responde igual |
+| 6 | Factura con la revisión ya aceptada | Los mismos avisos: salen de lo guardado |
+| 7 | Cualquiera de los casos anteriores | Los totales y los demás avisos no cambian |
+
+### Tests
+
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/functions/business-partner-portal-derive-purchase-invoice-review.function.spec.ts:'the doubt' > 'raises one DOUBT_REASON per reason, with its figures and no row'`
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/functions/business-partner-portal-derive-purchase-invoice-review.function.spec.ts:'the doubt' > 'raises one DOUBT_ACTION per action of the step 2 review, with its evidence and operation'`
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/functions/business-partner-portal-derive-purchase-invoice-review.function.spec.ts:'the doubt' > 'raises none for an invoice without doubt, and never the old DOUBTFUL_FIELD'`
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/functions/business-partner-portal-derive-purchase-invoice-review.function.spec.ts:'the doubt' > 'leaves the totals as the lines and the breakdown give them (BR-BPP-PURCHASE-INVOICE-HEADER-018)'`
+
+### Reglas relacionadas
+
+- **BR-BPP-PURCHASE-INVOICE-HEADER-064** — derogada por esta regla: el aviso por campo con su confianza se sustituye por el motivo y la acción.
+- **BR-BPP-PURCHASE-INVOICE-HEADER-018** — la derivación de la revisión que esta regla extiende con los avisos; sigue vigente.
+- **BR-BPP-PURCHASE-INVOICE-HEADER-069** — la instantánea de la que salen los avisos.
+- **BR-BPP-PURCHASE-INVOICE-HEADER-071** — el contrato de las acciones y su evidencia.
+
+---
+
+## BR-BPP-PURCHASE-INVOICE-HEADER-074 — Sustituye a -020: la suma de las líneas debe igualar el subtotal, y el subtotal más la aportación de cada fila del desglose (impuesto signo(base) × |cuota|, retención −signo(base) × |cuota|) debe igualar el total, dentro de la tolerancia de la sociedad; la cabecera no tiene descuento
+
+| Campo      | Valor |
+| ---------- | ----- |
+| Estado     | `active` |
+| Severidad  | `blocking` |
+| Origen     | Backlog T-391 (la cabecera ya no tiene descuento); sustituye a BR-BPP-PURCHASE-INVOICE-HEADER-020 |
+| Trigger en | business-partner-portal/purchase-invoice-header (paso de validación de impuestos de BR-BPP-PURCHASE-INVOICE-HEADER-045; y la derivación de la revisión, que firma `taxAmount` y `totalAmount` con la misma aportación) |
+| Efecto en  | business-partner-portal/purchase-invoice-trace (`TOTAL_AMOUNT_MISMATCH`); business-partner-portal/purchase-invoice-header (`stateId`, y `taxAmount` y `totalAmount` derivados) |
+
+### Enunciado
+
+
+Se comprueban dos sumas, ambas dentro de `legalEntity.totalAmountTolerance` (por defecto 0,10) tras redondear los importes a 2 decimales. Primera: la suma de los importes netos de las líneas (`positionTotal`) iguala el `subtotal` de la cabecera (`check = LINES_VS_SUBTOTAL`). Segunda: el `subtotal` más la aportación de cada fila del desglose iguala el `totalAmount` (`check = TOTAL`). Cualquier fallo manda la factura a revisión con motivo `TOTAL_AMOUNT_MISMATCH`, con el importe esperado, el leído y la tolerancia en el detalle de la traza; los dos fallos pueden darse a la vez, y con las demás reglas todos los motivos se registran juntos.
+
+La base de la fila da el signo y la cuota leída solo da la magnitud. Cuando el impuesto de la fila casó con el catálogo (BR-BPP-PURCHASE-INVOICE-HEADER-045) o es el `taxId` guardado y está en el catálogo activo, la fila aporta `signo(base) × |cuota|` si el impuesto no es una retención (`PASS_THROUGH` incluido) y `−signo(base) × |cuota|` si lo es (categoría `WITHHOLDING` o `RENTAL_WITHHOLDING`), sea cual sea el signo con el que se imprimió la cuota: una retención resta en una factura (base positiva) y suma en un abono (base negativa), y un impuesto impreso con el signo equivocado toma el de su base. Una fila sin impuesto del catálogo (sin casar, ambigua, o con un `taxId` guardado que ya no está en el catálogo activo) aporta su importe tal como se leyó, con su signo, sin firmarlo por la base: un importe negativo resta. Una fila con base nula o que redondea a cero no da signo y aporta como antes de este modelo: la retención resta su valor absoluto y cualquier otro impuesto suma el importe tal como se leyó (un suplido sin base suma su importe). Una fila sin importe aporta cero. Un suplido (`PASS_THROUGH`) es solo una fila que suma: queda fuera del subtotal porque este no lo incluye. Una factura sin filas de desglose usa el `taxAmount` de la cabecera, tal como se leyó (con su signo), como término de impuestos: esperado = `subtotal` + `taxAmount`. Una factura sin impuestos (`taxAmount` 0) exige subtotal igual a total. Con al menos una fila de desglose el `taxAmount` de la cabecera no interviene.
+
+La derivación de la revisión usa la misma función de aportación para calcular el `taxAmount` de la factura y, con él, el `totalAmount`, de modo que la previsualización, el guardado y la identificación no pueden discrepar en un signo. Un descuento o comisión global es una línea más con importe negativo y su impuesto (BR-BPP-SUPPLIER-DOCUMENT-029): no tiene término propio en estas sumas, y la factura no tiene descuento de cabecera.
+
+### Casos exhaustivos
+
+| # | Líneas | Subtotal | Desglose (base, cuota leída) | Total leído | Resultado |
+| - | ------ | -------- | ---------------------------- | ----------- | --------- |
+| 1 | 100 | 100 | Sin impuestos | 100 | Sin motivo |
+| 2 | 100 | 100 | Sin impuestos | 90 | `TOTAL_AMOUNT_MISMATCH` (`TOTAL`, esperado 100, leído 90) |
+| 3 | 60 + 30 | 100 | IVA 21 sobre 100 (21) | 121 | `TOTAL_AMOUNT_MISMATCH` (`LINES_VS_SUBTOTAL`, esperado 90, leído 100) |
+| 4 | 99,90 | 100 | IVA 21 (21) | 121 | Sin motivo: la diferencia 0,10 iguala la tolerancia |
+| 5 | 99,89 | 100 | IVA 21 (21) | 121 | `TOTAL_AMOUNT_MISMATCH` (`LINES_VS_SUBTOTAL`) |
+| 6 | 100 | 100 | IVA 21 (base 100, 21) y retención 15 casada (base 100, leída −15) | 106 | Sin motivo: la retención resta 15 |
+| 7 | 100 | 100 | IVA 21 (base 100, 21) y retención 15 casada (base 100, leída +15) | 106 | Sin motivo: el signo impreso no cuenta, la retención resta 15 |
+| 8 | 100 | 100 | IVA 21 (base 100, 21) y retención de alquiler 19 casada (base 100, leída +19) | 102 | Sin motivo |
+| 9 | 100 | 100 | IVA 21 (base 100, 21) y suplido 20 casado como `PASS_THROUGH`, sin base | 141 | Sin motivo: el suplido sin base suma lo leído |
+| 10 | 100 | 100 | Una fila sin casar o ambigua (base 100, leída −50) | 50 | Sin motivo: suma lo leído, con su signo, sin firmarlo por la base (la fila sí genera su `TAX_UNMATCHED` o `TAX_AMBIGUOUS`) |
+| 11 | 100 | 100 | IVA 21 (21) y retención 15 casada (base 100, leída −15) | 136 | `TOTAL_AMOUNT_MISMATCH` (`TOTAL`, esperado 106, leído 136) |
+| 12 | 100 | 100 | Sin desglose, `taxAmount` de cabecera 21 | 121 | Sin motivo |
+| 13 | 100 | 100 | Sin desglose, `taxAmount` de cabecera 21 | 130 | `TOTAL_AMOUNT_MISMATCH` (`TOTAL`, esperado 121, leído 130) |
+| 14 | −100 | −100 | IVA 21 casado (base −100, leída −21) y retención 15 casada (base −100, leída −15) | −106 | Sin motivo: el IVA aporta −21 y la retención +15 |
+| 15 | −100 | −100 | El mismo abono con la retención impresa +15 | −106 | Sin motivo: la magnitud es la misma y el signo lo da la base |
+| 16 | −100 | −100 | El mismo abono, con total leído −136 | −136 | `TOTAL_AMOUNT_MISMATCH` (`TOTAL`, esperado −106, leído −136): la retención se suma de vuelta |
+| 17 | 100 | 100 | IVA 21 con `taxId` guardado (base 100, leída −21) | 121 | Sin motivo: el impuesto impreso con el signo equivocado toma el de su base positiva |
+| 18 | 100 | 100 | IVA 21 con `taxId` guardado, sin base o con base que redondea a 0 (leída −21) | 79 | Sin motivo: sin signo de base suma lo leído |
+| 19 | 100 | 100 | Retención 15 con `taxId` guardado, sin base (leída 15) | 85 | Sin motivo: sin signo de base la retención resta su valor absoluto |
+| 20 | 100 | 100 | IVA 21 (base 100, 21) y fila con `taxId` guardado de una retención (base 100, leída 15) | 106 | Sin motivo: la categoría del impuesto guardado fija que la fila resta |
+| 21 | 100 | 100 | IVA 21 (base 100, 21) y fila con `taxId` guardado ausente del catálogo activo (base 100, leída 15) | 136 | Sin motivo: sin impuesto del catálogo suma lo leído |
+| 22 | 191,21 + 30 − 21,34 (comisión global como línea negativa) | 199,87 | IVA 21 (base 169,87, 35,67) y exento (base 30, 0) | 235,54 | Sin motivo: la comisión es una línea más y la suma cuadra |
+
+### Asunciones a verificar
+
+- Una retención sin casar con el catálogo suma su importe tal como se leyó: si el OCR la lee en positivo, la suma falla y la factura va a revisión. Es el fallo visible buscado; el revisor la casa con su impuesto y, desde ese momento, el signo lo fija la base.
+- Un impuesto del catálogo impreso con el signo equivocado respecto de su base ya no hace fallar la suma: la magnitud manda y el signo lo pone la base. Quien detecta una cuota de signo contrario a su base es el casado (BR-BPP-PURCHASE-INVOICE-HEADER-045), y solo para las filas sin `taxId`; esta suma no lo hace.
+- La suma de líneas usa `positionTotal` (neto de la línea como se imprime, también el de una línea de descuento o comisión global, que es negativa). Un descuento de una línea queda dentro de su `positionTotal` y el `subtotal` de la cabecera es la suma de las líneas.
+- Las filas de línea (`purchase-invoice-position-tax`) no aportan al total: el total se reconstruye solo con el desglose.
+
+### Tests
+
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-tax-validation/business-partner-portal-purchase-invoice-tax-rules.function.spec.ts:'businessPartnerPortalValidatePurchaseInvoiceTaxes' > 'rule 3: sums of the document' > 'accepts an invoice without taxes whose base equals its total'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-tax-validation/business-partner-portal-purchase-invoice-tax-rules.function.spec.ts:'businessPartnerPortalValidatePurchaseInvoiceTaxes' > 'rule 3: sums of the document' > 'uses the header tax amount as the tax term when the invoice has no breakdown rows'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-tax-validation/business-partner-portal-purchase-invoice-tax-rules.function.spec.ts:'businessPartnerPortalValidatePurchaseInvoiceTaxes' > 'rule 3: sums of the document' > 'ignores the header tax amount when the invoice has breakdown rows'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-tax-validation/business-partner-portal-purchase-invoice-tax-rules.function.spec.ts:'businessPartnerPortalValidatePurchaseInvoiceTaxes' > 'rule 3: sums of the document' > 'rejects an invoice without taxes whose total differs from its base'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-tax-validation/business-partner-portal-purchase-invoice-tax-rules.function.spec.ts:'businessPartnerPortalValidatePurchaseInvoiceTaxes' > 'rule 3: sums of the document' > 'rejects lines that do not add up to the subtotal'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-tax-validation/business-partner-portal-purchase-invoice-tax-rules.function.spec.ts:'businessPartnerPortalValidatePurchaseInvoiceTaxes' > 'rule 3: sums of the document' > 'accepts a difference inside the total tolerance and rejects one beyond it'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-tax-validation/business-partner-portal-purchase-invoice-tax-rules.function.spec.ts:'businessPartnerPortalValidatePurchaseInvoiceTaxes' > 'rule 3: sums of the document' > 'subtracts a withholding read as a negative amount'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-tax-validation/business-partner-portal-purchase-invoice-tax-rules.function.spec.ts:'businessPartnerPortalValidatePurchaseInvoiceTaxes' > 'rule 3: sums of the document' > 'subtracts a withholding read as a positive amount as well, on a positive base'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-tax-validation/business-partner-portal-purchase-invoice-tax-rules.function.spec.ts:'businessPartnerPortalValidatePurchaseInvoiceTaxes' > 'rule 3: sums of the document' > 'subtracts a rental withholding too'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-tax-validation/business-partner-portal-purchase-invoice-tax-rules.function.spec.ts:'businessPartnerPortalValidatePurchaseInvoiceTaxes' > 'rule 3: sums of the document' > 'adds a pass-through expense outside the base'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-tax-validation/business-partner-portal-purchase-invoice-tax-rules.function.spec.ts:'businessPartnerPortalValidatePurchaseInvoiceTaxes' > 'rule 3: sums of the document' > 'adds an unmatched row as read, so a negative amount subtracts'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-tax-validation/business-partner-portal-purchase-invoice-tax-rules.function.spec.ts:'businessPartnerPortalValidatePurchaseInvoiceTaxes' > 'rule 3: sums of the document' > 'adds an unmatched row with a base as read, not signed by its base'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-tax-validation/business-partner-portal-purchase-invoice-tax-rules.function.spec.ts:'businessPartnerPortalValidatePurchaseInvoiceTaxes' > 'rule 3: sums of the document' > 'adds a matched non-withholding tax as read when it has %s'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-tax-validation/business-partner-portal-purchase-invoice-tax-rules.function.spec.ts:'businessPartnerPortalValidatePurchaseInvoiceTaxes' > 'rule 3: sums of the document' > 'reports expected and read totals with the withholding subtracted'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-tax-validation/business-partner-portal-purchase-invoice-tax-rules.function.spec.ts:'businessPartnerPortalValidatePurchaseInvoiceTaxes' > 'rule 3: sums of the document' > 'sign of each breakdown row comes from its base' > 'accepts a credit note: VAT contributes -21 and the withholding +15'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-tax-validation/business-partner-portal-purchase-invoice-tax-rules.function.spec.ts:'businessPartnerPortalValidatePurchaseInvoiceTaxes' > 'rule 3: sums of the document' > 'sign of each breakdown row comes from its base' > 'accepts the same credit note with the withholding printed positive'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-tax-validation/business-partner-portal-purchase-invoice-tax-rules.function.spec.ts:'businessPartnerPortalValidatePurchaseInvoiceTaxes' > 'rule 3: sums of the document' > 'sign of each breakdown row comes from its base' > 'reports the expected credit-note total with the withholding added back'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-tax-validation/business-partner-portal-purchase-invoice-tax-rules.function.spec.ts:'businessPartnerPortalValidatePurchaseInvoiceTaxes' > 'rule 3: sums of the document' > 'sign of each breakdown row comes from its base' > 'signs a matched tax printed with the wrong sign by its positive base'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-tax-validation/business-partner-portal-purchase-invoice-tax-rules.function.spec.ts:'businessPartnerPortalValidatePurchaseInvoiceTaxes' > 'rule 3: sums of the document' > 'sign of each breakdown row comes from its base' > 'still subtracts the absolute amount of a matched withholding without base'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-tax-validation/business-partner-portal-purchase-invoice-tax-rules.function.spec.ts:'businessPartnerPortalValidatePurchaseInvoiceTaxes' > 'rule 3: sums of the document' > 'sign of each breakdown row comes from its base' > 'still adds a pass-through row without base'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-tax-validation/business-partner-portal-purchase-invoice-tax-rules.function.spec.ts:'businessPartnerPortalValidatePurchaseInvoiceTaxes' > 'stored taxId of a row (chosen by a reviewer or by an earlier run)' > 'takes the sign of the sums from the category of the stored tax'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-tax-validation/business-partner-portal-purchase-invoice-tax-rules.function.spec.ts:'businessPartnerPortalValidatePurchaseInvoiceTaxes' > 'stored taxId of a row (chosen by a reviewer or by an earlier run)' > 'adds the amount as read when the stored tax is not in the catalog'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-tax-validation/business-partner-portal-purchase-invoice-tax-rules.function.spec.ts:'businessPartnerPortalValidatePurchaseInvoiceTaxes' > 'all rules run' > 'collects every reason at once and never stops at the first'`
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/functions/business-partner-portal-derive-purchase-invoice-review.function.spec.ts:'businessPartnerPortalDerivePurchaseInvoiceReview' > 'totals' > 'subtracts a withholding from the signed tax amount'`
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/functions/business-partner-portal-derive-purchase-invoice-review.function.spec.ts:'businessPartnerPortalDerivePurchaseInvoiceReview' > 'totals' > 'signs a credit line by its base: VAT adds -21, the withholding adds +15'`
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/functions/business-partner-portal-derive-purchase-invoice-review.function.spec.ts:'businessPartnerPortalDerivePurchaseInvoiceReview' > 'totals' > 'nets a credit line against an invoice line carrying the same VAT'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-tax-validation/business-partner-portal-purchase-invoice-tax-rules.function.spec.ts:'rule 3: sums of the document' > 'adds up an invoice whose global commission is one more negative line with its own tax (Europcar)'`
+
+### Reglas relacionadas
+
+- **BR-BPP-PURCHASE-INVOICE-HEADER-020** — derogada por esta regla: misma redacción y mismos casos, sin la frase sobre el descuento de cabecera, que ya no existe.
+- **BR-BPP-PURCHASE-INVOICE-HEADER-012** — derogada antes por BR-BPP-PURCHASE-INVOICE-HEADER-020: la categoría del impuesto ya no decide sola el signo; lo decide el signo de la base.
+- **BR-BPP-PURCHASE-INVOICE-HEADER-045** — el casado con el catálogo decide la categoría de cada fila, y con ella el sentido de su signo.
+- **BR-BPP-PURCHASE-INVOICE-HEADER-011** — comprueba la cuota de cada fila con magnitudes; esta regla comprueba las sumas del documento.
+- **BR-BPP-PURCHASE-INVOICE-HEADER-018** — la derivación de la revisión firma `taxAmount` y `totalAmount` con la misma aportación y delega aquí el signo de cada fila.
+- **BR-BPP-SUPPLIER-DOCUMENT-029** — un descuento o comisión global es una línea negativa.
+
+---
+
+## BR-BPP-PURCHASE-INVOICE-HEADER-075 — Sustituye a -067: aceptar la revisión de una factura dudosa es una operación con permiso propio que, solo en `IN_REVIEW` con `DOUBTFUL_DOCUMENT`, sin `EXTRACTION_FAILED` y con proveedor asignado, la mueve a mano a `EXTRACTED` con los cambios de toda entrada manual y escribe `isDoubtResolved = true` en el mismo movimiento; la pantalla la ofrece solo en ese caso y exige confirmar número de factura del proveedor, fecha e importe total
+
+| Campo      | Valor |
+| ---------- | ----- |
+| Estado     | `active` |
+| Severidad  | `blocking` |
+| Origen     | Backlog T-391 (aceptar la revisión no guardaba la duda como resuelta y el reproceso la volvía a pedir); sustituye a BR-BPP-PURCHASE-INVOICE-HEADER-067; extiende BR-BPP-PURCHASE-INVOICE-HEADER-052 |
+| Trigger en | business-partner-portal/purchase-invoice-header (operación `accept-review`, mutación `businessPartnerPortalAcceptReviewPurchaseInvoiceHeader`) |
+| Efecto en  | business-partner-portal/purchase-invoice-header (`stateId`, `issues`, `stepTwoDiscrepancies`, `isDoubtResolved`, historial de estados) |
+
+### Enunciado
+
+Aceptar la revisión es una entrada manual a `EXTRACTED` (BR-BPP-PURCHASE-INVOICE-HEADER-052) con operación y permiso propios (`businessPartnerPortal.purchaseInvoiceHeader.acceptReview`, sembrado sin rol), al estilo de BR-BPP-PURCHASE-INVOICE-HEADER-042. Solo acepta una factura que, leída tal como está guardada, cumple las cuatro condiciones a la vez: está en `IN_REVIEW`, tiene el issue `DOUBTFUL_DOCUMENT`, no tiene `EXTRACTION_FAILED` y tiene `businessPartnerId` asignado. Cualquier otra responde 409 con la traducción `business-partner-portal.error.purchaseInvoiceReviewNotAcceptable` y no mueve nada; una factura inexistente responde 404. La condición de estado es necesaria porque la transición manual `ERROR` -> `EXTRACTED` también existe y dejaría pasar una factura en `ERROR`. La operación mueve la factura a `EXTRACTED` en modo manual con la cuenta actual (nunca tomada del payload), de modo que la máquina comprueba los roles de la transición `IN_REVIEW` -> `EXTRACTED` y rechaza al que no tenga rol. Aplica los cambios de toda entrada manual (`businessPartnerPortalReprocessChanges`: vacía `stepTwoDiscrepancies` y quita `DOUBTFUL_DOCUMENT`, `EXTRACTION_FAILED`, `EXTENDING_FAILED`, `TIMEOUT` y `SEND_ERP_ERROR`) en la misma transacción del movimiento y no ejecuta ningún control: al entrar en `EXTRACTED` se encola `PROCESSING` (BR-BPP-PURCHASE-INVOICE-HEADER-053), que ejecuta todos los controles; como la factura ya no lleva `DOUBTFUL_DOCUMENT`, no vuelve a `IN_REVIEW` por ese motivo. En ese mismo movimiento escribe `isDoubtResolved = true` (con los cambios del movimiento, como `isDuplicateForced`, nunca por la transición manual genérica): con la marca, ninguna vuelta posterior al flujo —Reprocesar incluido— pide de nuevo la revisión de la duda ni pone `DOUBTFUL_DOCUMENT`, porque la factura se decide como una no dudosa (BR-BPP-PURCHASE-INVOICE-HEADER-070). Una factura dudosa cuyo proveedor resolvió `SEVERAL`, `NOT_FOUND` o `TIN_MISMATCH` queda sin `businessPartnerId` (BR-BPP-PURCHASE-INVOICE-HEADER-059) y por tanto no se puede aceptar ni se le ofrece la acción. La pantalla ofrece «Aceptar revisión» solo en ese caso (después de Reprocesar y de Aceptar duplicada si aplica), y la abre en un diálogo modal que muestra el valor actual del número de factura del proveedor, la fecha de factura y el importe total, cada uno con su casilla: el botón de aceptar queda deshabilitado hasta marcar las tres, y las casillas se vacían cada vez que se abre el diálogo.
+
+### Casos exhaustivos
+
+| # | Estado | `DOUBTFUL_DOCUMENT` | `EXTRACTION_FAILED` | Proveedor asignado | Resultado |
+| - | ------ | ------------------- | ------------------- | ------------------ | --------- |
+| 1 | `IN_REVIEW` | Sí | No | Sí | Pasa a `EXTRACTED` en modo manual con la cuenta actual y con los cambios de toda entrada manual; no ejecuta controles |
+| 2 | `IN_REVIEW` | No | No | Sí | 409 `purchaseInvoiceReviewNotAcceptable`; no mueve nada |
+| 3 | `IN_REVIEW` | Sí | Sí | Sí | 409 `purchaseInvoiceReviewNotAcceptable`; no mueve nada |
+| 4 | `IN_REVIEW` | Sí | No | No | 409 `purchaseInvoiceReviewNotAcceptable`; no mueve nada |
+| 5 | Cualquier otro (por ejemplo `ERROR`) | Sí | No | Sí | 409 `purchaseInvoiceReviewNotAcceptable`; no mueve nada |
+| 6 | No existe la factura | — | — | — | 404 |
+| 7 | Cuenta sin rol en la transición `IN_REVIEW` -> `EXTRACTED` | Sí | No | Sí | La máquina rechaza el movimiento y el rechazo llega al llamante; nada cambia |
+| 8 | Cuenta sin el permiso `acceptReview` | Cualquiera | Cualquiera | Cualquiera | 403 en el endpoint; el handler no se ejecuta |
+| 9 | Aceptada (caso 1) | — | — | — | Queda `isDoubtResolved = true`; el siguiente `PROCESSING` ejecuta todos los controles y la factura puede volver a `IN_REVIEW` por otro motivo, no por `DOUBTFUL_DOCUMENT` |
+| 10 | El proveedor resolvió `SEVERAL`, `NOT_FOUND` o `TIN_MISMATCH` | Sí | No | No | Sin `businessPartnerId`: la pantalla no ofrece la acción y la operación responde 409 |
+| 11 | Diálogo abierto con 0, 1 o 2 campos confirmados | — | — | — | El botón de aceptar está deshabilitado |
+| 12 | Diálogo con los tres campos confirmados | — | — | — | El botón de aceptar ejecuta la operación, la pantalla relee la factura y muestra el aviso de éxito |
+| 13 | Diálogo cancelado o reabierto | — | — | — | Cancelar no ejecuta nada; al reabrir, las casillas están vacías |
+| 14 | Aceptada, y después Reprocesar desde `ERROR` o `IN_REVIEW` | — | — | — | La rutina compartida decide como para una factura no dudosa: no pide la revisión de la duda ni pone `DOUBTFUL_DOCUMENT` |
+| 15 | Entrada manual genérica a `EXTRACTED` (no la de aceptar la revisión) | — | — | — | No escribe `isDoubtResolved`: solo aceptar la revisión lo hace |
+
+### Tests
+
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/application/accept-review/business-partner-portal-accept-review-purchase-invoice-header.handler.spec.ts:'moves an IN_REVIEW doubtful invoice with a supplier to EXTRACTED in MANUAL mode with the current account and the changes of every manual entry'`
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/application/accept-review/business-partner-portal-accept-review-purchase-invoice-header.handler.spec.ts:'rejects with a 409 an invoice that %s: nothing is moved'`
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/application/accept-review/business-partner-portal-accept-review-purchase-invoice-header.handler.spec.ts:'lets the refusal of the move reach the caller (the manual transition checks the roles)'`
+- `backend/src/@api/business-partner-portal/purchase-invoice-header/controllers/business-partner-portal-accept-review-purchase-invoice-header.controller.spec.ts:'is protected by the own acceptReview permission, not the generic update one'`
+- `backend/src/@app/business-partner-portal/business-partner-portal.seed.spec.ts:'seeds the acceptReview permission of the purchase invoice with no role'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-identification/business-partner-portal-purchase-invoice-identification-resolve.service.spec.ts:'supplier left unassigned' > '%s leaves the invoice without a supplier'`
+- `frontend/src/app/domains/admin/apps/business-partner-portal/purchase-invoice-header/data-access/purchase-invoice-review.derive.spec.ts:'flowActionsOf' > 'Accept review'`
+- `frontend/src/app/domains/admin/apps/business-partner-portal/purchase-invoice-header/features/purchase-invoice-header-detail.component.spec.ts:'accept review' > 'keeps Accept disabled until the three fields are confirmed one by one'`
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/application/accept-review/business-partner-portal-accept-review-purchase-invoice-header.handler.spec.ts:'marks the doubt resolved in the same move: no later return to the flow asks the doubt review again'`
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-state-mover.service.spec.ts:'writes isDoubtResolved with the state, like isDuplicateForced'`
+
+### Reglas relacionadas
+
+- **BR-BPP-PURCHASE-INVOICE-HEADER-067** — derogada por esta regla: misma redacción, y además aceptar escribe `isDoubtResolved = true`.
+- **BR-BPP-PURCHASE-INVOICE-HEADER-052** — `DOUBTFUL_DOCUMENT` solo lo quita una persona, con Reprocesar o con toda entrada manual a `EXTRACTED`; esta regla añade esa entrada manual para la factura dudosa y no cambia el enunciado de aquella.
+- **BR-BPP-PURCHASE-INVOICE-HEADER-070** — la decisión del paso 2 lee `isDoubtResolved`: con la marca, la factura no es dudosa para el flujo.
+- **BR-BPP-PURCHASE-INVOICE-HEADER-042** — el patrón de aceptar una duplicada (operación y permiso propios, cambios de toda entrada manual, sin controles).
+- **BR-BPP-PURCHASE-INVOICE-HEADER-053** — entrar en `EXTRACTED` encola `PROCESSING`, que ejecuta los controles.
+- **BR-BPP-PURCHASE-INVOICE-HEADER-056** — Reprocesar, la otra salida de una factura dudosa.
+- **BR-BPP-PURCHASE-INVOICE-HEADER-059** — el resolver deja sin proveedor los resultados `SEVERAL`, `NOT_FOUND` y `TIN_MISMATCH`.
+- **BR-BPP-PURCHASE-INVOICE-HEADER-070** y **BR-BPP-PURCHASE-INVOICE-HEADER-072** — los caminos por los que una factura llega con `DOUBTFUL_DOCUMENT`.
 
 ---

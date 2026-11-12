@@ -1,22 +1,16 @@
 import type { BusinessPartnerPortalInvoiceOcrExtraField } from '../invoice-ocr/business-partner-portal-invoice-ocr.types.js';
+import type { BusinessPartnerPortalExtractionReading } from '../purchase-invoice-extraction/business-partner-portal-map-invoice-ocr-result-to-purchase-invoice.function.js';
 import type { BusinessPartnerPortalExtractionProfileField } from '../services/business-partner-portal-extraction-profile.merge.js';
+import type { BusinessPartnerPortalExtractedDoubt } from './business-partner-portal-extraction-doubt.types.js';
 
 /** The part of a dictionary row step 2 reads: it identifies a field and carries its context. */
 export type BusinessPartnerPortalExtractionStepTwoDictionaryField =
   BusinessPartnerPortalExtractionProfileField;
 
-export type BusinessPartnerPortalExtractionStepTwoConfidence = Record<string, number | null>;
-
-export interface BusinessPartnerPortalExtractionStepTwoSnapshotHeader extends Record<
-  string,
-  unknown
-> {
-  confidence: BusinessPartnerPortalExtractionStepTwoConfidence;
-}
+export type BusinessPartnerPortalExtractionStepTwoSnapshotHeader = Record<string, unknown>;
 
 export interface BusinessPartnerPortalExtractionStepTwoSnapshotPosition {
   position: Record<string, unknown>;
-  confidence: BusinessPartnerPortalExtractionStepTwoConfidence;
 }
 
 /**
@@ -28,6 +22,10 @@ export interface BusinessPartnerPortalExtractionStepTwoSnapshot {
   header: BusinessPartnerPortalExtractionStepTwoSnapshotHeader;
   positions: BusinessPartnerPortalExtractionStepTwoSnapshotPosition[];
   extraFields?: BusinessPartnerPortalInvoiceOcrExtraField[];
+  taxBreakdowns?: Record<string, unknown>[];
+  /** Why the invoice is doubtful and the step 2 review of it; absent in an older snapshot. */
+  doubt?: BusinessPartnerPortalExtractedDoubt;
+  readings?: BusinessPartnerPortalExtractionReading[];
 }
 
 /**
@@ -81,8 +79,20 @@ export interface BusinessPartnerPortalExtractionStepTwoCurrentPosition extends B
   positionNumber: number;
 }
 
+/**
+ * A stored tax breakdown row. `breakdownNumber` is its 1-based place in the order the rows were
+ * stored, which is the order of `extractedData.taxBreakdowns` and the one the model is told.
+ */
+export interface BusinessPartnerPortalExtractionStepTwoCurrentTaxBreakdown {
+  id: string;
+  breakdownNumber: number;
+  /** `percentage`, `base` and `amount` as stored (a decimal is a text). */
+  fixed: Record<string, unknown>;
+}
+
 /** What the invoice holds NOW (columns and custom values as stored), read by the caller. */
 export interface BusinessPartnerPortalExtractionStepTwoCurrentValues {
   header: BusinessPartnerPortalExtractionStepTwoValues;
   positions: BusinessPartnerPortalExtractionStepTwoCurrentPosition[];
+  taxBreakdowns: BusinessPartnerPortalExtractionStepTwoCurrentTaxBreakdown[];
 }

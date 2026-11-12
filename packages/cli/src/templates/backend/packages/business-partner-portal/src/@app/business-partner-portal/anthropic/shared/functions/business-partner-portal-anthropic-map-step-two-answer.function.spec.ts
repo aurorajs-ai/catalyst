@@ -88,4 +88,91 @@ describe('businessPartnerPortalAnthropicMapStepTwoAnswer', () => {
       'does not match',
     );
   });
+  describe('doubt review', () => {
+    const review = {
+      fields: {
+        header: [{ code: 'subtotal', value: '261' }],
+        lines: [{ positionNumber: 1, fields: [{ code: 'positionTotal', value: '261' }] }],
+        taxBreakdowns: [{ breakdownNumber: 1, fields: [{ code: 'base', value: '169.87' }] }],
+      },
+      actions: [
+        {
+          field: 'subtotal',
+          kind: 'correct',
+          from: '290',
+          to: '261',
+          evidence: ['Total 290.00', 'IVA -29.00'],
+          explanation: 'Commission deducted',
+          operation: { operands: [290, 29], operator: 'subtract', result: 261 },
+        },
+      ],
+      reconciled: true,
+      humanReviewReason: null,
+    };
+    const answer = (value: unknown) => JSON.stringify({ header: [], lines: [], review: value });
+
+    it('maps a review with its values, actions, reconciled and humanReviewReason', () => {
+      expect(businessPartnerPortalAnthropicMapStepTwoAnswer(answer(review)).review).toEqual(review);
+    });
+
+    it('leaves review out when the model answers null or omits it', () => {
+      expect(businessPartnerPortalAnthropicMapStepTwoAnswer(answer(null))).toEqual({
+        header: [],
+        lines: [],
+      });
+    });
+
+    it.each([
+      ['a review that is not an object', 'x'],
+      ['a review without fields', { ...review, fields: undefined }],
+      ['actions that are not a list', { ...review, actions: {} }],
+      [
+        'taxBreakdowns that are not a list',
+        { ...review, fields: { ...review.fields, taxBreakdowns: {} } },
+      ],
+      [
+        'a tax breakdown without an integer breakdownNumber',
+        {
+          ...review,
+          fields: { ...review.fields, taxBreakdowns: [{ breakdownNumber: 1.5, fields: [] }] },
+        },
+      ],
+      ['reconciled that is not a boolean', { ...review, reconciled: 'yes' }],
+      ['a humanReviewReason that is a number', { ...review, humanReviewReason: 3 }],
+      [
+        'an unknown action kind',
+        { ...review, actions: [{ ...review.actions[0], kind: 'invent' }] },
+      ],
+      [
+        'evidence that is not a list of texts',
+        { ...review, actions: [{ ...review.actions[0], evidence: [1] }] },
+      ],
+      [
+        'an unknown operator',
+        {
+          ...review,
+          actions: [
+            { ...review.actions[0], operation: { operands: [1], operator: 'multiply', result: 1 } },
+          ],
+        },
+      ],
+      [
+        'operands that are not numbers',
+        {
+          ...review,
+          actions: [
+            { ...review.actions[0], operation: { operands: ['1'], operator: 'add', result: 1 } },
+          ],
+        },
+      ],
+      [
+        'an action without operation',
+        { ...review, actions: [{ ...review.actions[0], operation: undefined }] },
+      ],
+    ])('rejects %s', (_label, value) => {
+      expect(() => businessPartnerPortalAnthropicMapStepTwoAnswer(answer(value))).toThrow(
+        'does not match',
+      );
+    });
+  });
 });
