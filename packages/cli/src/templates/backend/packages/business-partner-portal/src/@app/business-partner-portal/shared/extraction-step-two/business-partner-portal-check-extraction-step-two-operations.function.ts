@@ -46,6 +46,10 @@ export interface BusinessPartnerPortalCheckedExtractionStepTwoReview {
  * (a figure the model got wrong once is not trusted), and otherwise the LAST action naming it is
  * the one that backs the value, so the value must be its result and its operation must hold.
  *
+ * The review may name a field more than once (a repeated header code, position or row): EVERY
+ * entry is checked, and the field is rejected when any of them is not backed, because the
+ * reconciliation applies only one of them and cannot be trusted to pick the backed one.
+ *
  * A value that is not backed is not applied from any source (`rejectedFields` also drops the
  * profile answer, see `businessPartnerPortalDropRejectedAnswerValues`) and leaves one
  * `OPERATION_INVALID` whose `cause` says which of the three cases it is. Values that are not
@@ -125,8 +129,8 @@ export function lineFieldName(positionNumber: number, code: string): string {
 /** The numeric values the review wants to apply, by the name an action gives their field. */
 function numericValuesOf(
   review: BusinessPartnerPortalExtractionStepTwoReviewAnswer,
-): Map<string, number> {
-  const values = new Map<string, number>();
+): Map<string, number[]> {
+  const values = new Map<string, number[]>();
   const add = (field: string, text: string | string[] | null): void => {
     const converted =
       typeof text === 'string'
@@ -134,7 +138,12 @@ function numericValuesOf(
         : null;
 
     if (converted?.isConverted && typeof converted.value === 'number') {
-      values.set(field, converted.value);
+      // Every entry counts: the reconciliation applies one of them, and a repeated field is input
+      // the code does not trust. Equal values collapse, so the same figure listed twice is one.
+      const known = values.get(field) ?? [];
+      if (!known.includes(converted.value)) {
+        values.set(field, [...known, converted.value]);
+      }
     }
   };
 
@@ -162,12 +171,12 @@ function numericValuesOf(
 
 function falseAddOrSubtractReasons(
   actions: readonly BusinessPartnerPortalDoubtReviewAction[],
-  numericValues: ReadonlyMap<string, number>,
+  numericValues: ReadonlyMap<string, readonly number[]>,
 ): OperationInvalidReason[] {
   return actions
     .filter(({ operation }) => operation.operator !== OPERATOR.NONE && !isOperationTrue(operation))
     .map(({ field, operation }) =>
-      reasonOf(CAUSE.OPERATION_FALSE, field, operation, numericValues.get(field) ?? null),
+      reasonOf(CAUSE.OPERATION_FALSE, field, operation, numericValues.get(field)?.[0] ?? null),
     );
 }
 
@@ -178,24 +187,27 @@ function falseAddOrSubtractReasons(
  */
 function unbackedValueReasons(
   actions: readonly BusinessPartnerPortalDoubtReviewAction[],
-  numericValues: ReadonlyMap<string, number>,
+  numericValues: ReadonlyMap<string, readonly number[]>,
   rejectedFields: ReadonlySet<string>,
 ): OperationInvalidReason[] {
   const reasons: OperationInvalidReason[] = [];
 
-  for (const [field, value] of numericValues) {
+  for (const [field, values] of numericValues) {
     if (rejectedFields.has(field)) {
       continue;
     }
 
     const backing = actions.findLast((candidate) => candidate.field === field)?.operation;
 
-    if (!backing) {
-      reasons.push(reasonOf(CAUSE.NO_OPERATION, field, null, value));
-    } else if (!isOperationTrue(backing)) {
-      reasons.push(reasonOf(CAUSE.OPERATION_FALSE, field, backing, value));
-    } else if (!isWithinTolerance(backing.result, value)) {
-      reasons.push(reasonOf(CAUSE.VALUE_NOT_RESULT, field, backing, value));
+    // One reason per distinct unbacked value: the field is rejected when any of its entries is.
+    for (const value of values) {
+      if (!backing) {
+        reasons.push(reasonOf(CAUSE.NO_OPERATION, field, null, value));
+      } else if (!isOperationTrue(backing)) {
+        reasons.push(reasonOf(CAUSE.OPERATION_FALSE, field, backing, value));
+      } else if (!isWithinTolerance(backing.result, value)) {
+        reasons.push(reasonOf(CAUSE.VALUE_NOT_RESULT, field, backing, value));
+      }
     }
   }
 
