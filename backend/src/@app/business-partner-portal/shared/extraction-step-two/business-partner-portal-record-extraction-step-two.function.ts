@@ -1,3 +1,4 @@
+import { breakdownFieldName } from './business-partner-portal-check-extraction-step-two-operations.function.js';
 import {
   BUSINESS_PARTNER_PORTAL_DOUBT_REASON,
   type BusinessPartnerPortalDoubtReason,
@@ -5,6 +6,7 @@ import {
 import {
   BUSINESS_PARTNER_PORTAL_EXTRACTION_STEP_TWO_OUTCOME as OUTCOME,
   type BusinessPartnerPortalExtractionStepTwoFieldRead,
+  type BusinessPartnerPortalExtractionStepTwoTaxBreakdownRead,
 } from './business-partner-portal-extraction-step-two-reconciliation.types.js';
 import type { BusinessPartnerPortalExtractionStepTwoSnapshot } from './business-partner-portal-extraction-step-two-values.types.js';
 import type {
@@ -29,6 +31,7 @@ export function businessPartnerPortalRecordExtractionStepTwo(input: {
   invalidOperationReasons: readonly BusinessPartnerPortalDoubtReason[];
   reading: BusinessPartnerPortalExtractionStepTwoReading | null;
   entries: readonly BusinessPartnerPortalExtractionStepTwoFieldRead[];
+  breakdownEntries?: readonly BusinessPartnerPortalExtractionStepTwoTaxBreakdownRead[];
 }): BusinessPartnerPortalExtractionStepTwoSnapshot | null {
   if (!input.snapshot) {
     return null;
@@ -71,11 +74,16 @@ export function businessPartnerPortalRecordExtractionStepTwo(input: {
       step: 'STEP_TWO',
       model: input.reading.model,
       promptVersion: input.reading.promptVersion,
-      replacedFields: input.entries
-        .filter((entry) => entry.outcome === OUTCOME.REPLACED)
-        .map(({ code, positionNumber }) =>
-          positionNumber === null ? code : `positions[${positionNumber}].${code}`,
-        ),
+      replacedFields: [
+        ...input.entries
+          .filter((entry) => entry.outcome === OUTCOME.REPLACED)
+          .map(({ code, positionNumber }) =>
+            positionNumber === null ? code : `positions[${positionNumber}].${code}`,
+          ),
+        ...(input.breakdownEntries ?? [])
+          .filter((entry) => entry.outcome === OUTCOME.REPLACED)
+          .map(({ breakdownNumber, code }) => breakdownFieldName(breakdownNumber, code)),
+      ],
     },
   ];
 

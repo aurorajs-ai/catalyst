@@ -3,6 +3,7 @@ import { BusinessPartnerPortalPurchaseInvoiceTraceEventTypeEnum } from '@api/gra
 // would close the require cycle documented in shared/purchase-invoice-extraction/index.ts.
 import { BusinessPartnerPortalUpdatePurchaseInvoiceHeaderByIdService } from '@app/business-partner-portal/purchase-invoice-header/application/update/business-partner-portal-update-purchase-invoice-header-by-id.service.js';
 import { BusinessPartnerPortalUpdatePurchaseInvoicePositionByIdService } from '@app/business-partner-portal/purchase-invoice-position/application/update/business-partner-portal-update-purchase-invoice-position-by-id.service.js';
+import { BusinessPartnerPortalUpdatePurchaseInvoiceTaxBreakdownByIdService } from '@app/business-partner-portal/purchase-invoice-tax-breakdown/application/update/business-partner-portal-update-purchase-invoice-tax-breakdown-by-id.service.js';
 import { BusinessPartnerPortalCreatePurchaseInvoiceTraceService } from '@app/business-partner-portal/purchase-invoice-trace/application/create/business-partner-portal-create-purchase-invoice-trace.service.js';
 import { uuid, type HandlerMeta, type RepositoryOptions } from '@aurorajs.dev/core-back';
 import {
@@ -61,6 +62,7 @@ export class BusinessPartnerPortalExtractionStepTwoWriterService {
   constructor(
     private readonly updateHeaderService: BusinessPartnerPortalUpdatePurchaseInvoiceHeaderByIdService,
     private readonly updatePositionService: BusinessPartnerPortalUpdatePurchaseInvoicePositionByIdService,
+    private readonly updateBreakdownService: BusinessPartnerPortalUpdatePurchaseInvoiceTaxBreakdownByIdService,
     @Inject(TOOLS_CUSTOM_FIELD_VALUE_STORE)
     private readonly customFieldValues: IToolsCustomFieldValueStore,
     private readonly createTraceService: BusinessPartnerPortalCreatePurchaseInvoiceTraceService,
@@ -76,8 +78,9 @@ export class BusinessPartnerPortalExtractionStepTwoWriterService {
     },
   ): Promise<void> {
     const repositoryOptions: RepositoryOptions = handlerMeta.repositoryOptions!;
-    const { writes, snapshot, entries, droppedLines } = reconciliation;
-    const hasReplaced = entries.some(
+    const { writes, snapshot, entries, droppedLines, breakdownEntries, droppedTaxBreakdowns } =
+      reconciliation;
+    const hasReplaced = [...entries, ...breakdownEntries].some(
       (entry) => entry.outcome === BUSINESS_PARTNER_PORTAL_EXTRACTION_STEP_TWO_OUTCOME.REPLACED,
     );
     const isSnapshotWritten = (hasReplaced || record.isSnapshotChanged) && snapshot !== null;
@@ -101,6 +104,14 @@ export class BusinessPartnerPortalExtractionStepTwoWriterService {
           handlerMeta,
         );
       }
+    }
+
+    for (const row of writes.taxBreakdowns) {
+      await this.updateBreakdownService.main(
+        Object.assign({ id: row.breakdownId }, row.fixed),
+        undefined,
+        handlerMeta,
+      );
     }
 
     if (Object.keys(writes.header.custom).length > 0) {
@@ -130,7 +141,13 @@ export class BusinessPartnerPortalExtractionStepTwoWriterService {
         eventType:
           BusinessPartnerPortalPurchaseInvoiceTraceEventTypeEnum.EXTRACTION_STEP_TWO_FIELDS_READ,
         accountId: null,
-        detail: { fields: entries, droppedLines, review: record.review },
+        detail: {
+          fields: entries,
+          droppedLines,
+          taxBreakdowns: breakdownEntries,
+          droppedTaxBreakdowns,
+          review: record.review,
+        },
       },
       handlerMeta,
     );

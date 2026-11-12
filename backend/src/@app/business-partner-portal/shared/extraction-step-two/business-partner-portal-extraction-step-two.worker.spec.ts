@@ -160,7 +160,7 @@ describe('BusinessPartnerPortalExtractionStepTwoWorker', () => {
 
   describe('a doubtful invoice (the document was classified DOUBTFUL)', () => {
     const REVIEW = {
-      fields: { header: [{ code: 'subtotal', value: '261' }], lines: [] },
+      fields: { header: [{ code: 'subtotal', value: '261' }], lines: [], taxBreakdowns: [] },
       actions: [
         {
           field: 'subtotal',
@@ -281,6 +281,82 @@ describe('BusinessPartnerPortalExtractionStepTwoWorker', () => {
         },
         isSnapshotChanged: true,
       });
+    });
+
+    it('applies a tax breakdown value to the existing row and lists it in the reading', async () => {
+      doubtful({
+        current: {
+          header: { fixed: { invoiceDate: '2026-10-01', subtotal: 300 }, custom: {} },
+          positions: [],
+          taxBreakdowns: [
+            {
+              id: 'brk-1',
+              breakdownNumber: 1,
+              fixed: { percentage: '21.00', base: '200.00', amount: '35.67' },
+            },
+          ],
+        },
+        snapshot: {
+          header: { subtotal: 300 },
+          positions: [],
+          taxBreakdowns: [{ percentage: 21, base: 200, amount: 35.67 }],
+        },
+      });
+      reviewed({
+        ...REVIEW,
+        fields: {
+          header: [],
+          lines: [],
+          taxBreakdowns: [{ breakdownNumber: 1, fields: [{ code: 'base', value: '169.87' }] }],
+        },
+        actions: [
+          {
+            ...REVIEW.actions[0],
+            field: 'taxBreakdowns[1].base',
+            operation: { operands: [200, 30.13], operator: 'subtract', result: 169.87 },
+          },
+        ],
+      });
+
+      await worker.process(job() as never, 'token');
+
+      const [, reconciliation] = writer.main.mock.calls[0]!;
+      expect(reconciliation.writes.taxBreakdowns).toEqual([
+        { breakdownId: 'brk-1', breakdownNumber: 1, fixed: { base: 169.87 } },
+      ]);
+      expect(reconciliation.snapshot.readings.at(-1).replacedFields).toEqual([
+        'taxBreakdowns[1].base',
+      ]);
+    });
+
+    it('does not apply a tax breakdown value whose operation is false', async () => {
+      doubtful({
+        current: {
+          header: { fixed: { subtotal: 300 }, custom: {} },
+          positions: [],
+          taxBreakdowns: [{ id: 'brk-1', breakdownNumber: 1, fixed: { base: '200.00' } }],
+        },
+        snapshot: { header: {}, positions: [], taxBreakdowns: [{ base: 200 }] },
+      });
+      reviewed({
+        ...REVIEW,
+        fields: {
+          header: [],
+          lines: [],
+          taxBreakdowns: [{ breakdownNumber: 1, fields: [{ code: 'base', value: '1' }] }],
+        },
+        actions: [
+          {
+            ...REVIEW.actions[0],
+            field: 'taxBreakdowns[1].base',
+            operation: { operands: [200, 30], operator: 'subtract', result: 1 },
+          },
+        ],
+      });
+
+      await worker.process(job() as never, 'token');
+
+      expect(writer.main.mock.calls[0]![1].writes.taxBreakdowns).toEqual([]);
     });
 
     it('reads the profile fields and the review in the one call it makes', async () => {

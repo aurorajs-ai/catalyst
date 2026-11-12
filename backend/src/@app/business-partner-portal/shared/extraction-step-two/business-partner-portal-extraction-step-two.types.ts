@@ -81,12 +81,28 @@ export interface BusinessPartnerPortalExtractionStepTwoAnswer {
   review?: BusinessPartnerPortalExtractionStepTwoReviewAnswer | null;
 }
 
+/** The values of one tax breakdown row, by its 1-based number in the order the model was given. */
+export interface BusinessPartnerPortalExtractionStepTwoAnswerTaxBreakdown {
+  breakdownNumber: number;
+  /** `percentage`, `base` or `amount`, as text. */
+  fields: BusinessPartnerPortalExtractionStepTwoAnswerField[];
+}
+
 /**
- * What the model answered to the doubt review: the corrected values (same shape as the answer to
- * the profile fields, only for fields that exist), and what it did and concluded.
+ * The corrected values of the doubt review: the header and line ones have the shape of the answer
+ * to the profile fields, the tax breakdown ones are listed by row. Only rows and lines that exist
+ * receive a value.
+ */
+export interface BusinessPartnerPortalExtractionStepTwoReviewFields extends BusinessPartnerPortalExtractionStepTwoAnswer {
+  taxBreakdowns: BusinessPartnerPortalExtractionStepTwoAnswerTaxBreakdown[];
+}
+
+/**
+ * What the model answered to the doubt review: the corrected values, and what it did and
+ * concluded.
  */
 export interface BusinessPartnerPortalExtractionStepTwoReviewAnswer extends BusinessPartnerPortalDoubtReview {
-  fields: BusinessPartnerPortalExtractionStepTwoAnswer;
+  fields: BusinessPartnerPortalExtractionStepTwoReviewFields;
 }
 
 /** Which model answered and with which prompt (BR-BPP-PURCHASE-INVOICE-HEADER-069). */

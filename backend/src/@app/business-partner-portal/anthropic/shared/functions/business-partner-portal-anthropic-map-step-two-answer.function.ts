@@ -2,6 +2,7 @@ import type {
   BusinessPartnerPortalExtractionStepTwoAnswer,
   BusinessPartnerPortalExtractionStepTwoAnswerField,
   BusinessPartnerPortalExtractionStepTwoAnswerLine,
+  BusinessPartnerPortalExtractionStepTwoAnswerTaxBreakdown,
 } from '@app/business-partner-portal/shared/index.js';
 import {
   BUSINESS_PARTNER_PORTAL_DOUBT_REVIEW_ACTION_KIND,
@@ -50,17 +51,22 @@ function toReview(entry: unknown): BusinessPartnerPortalExtractionStepTwoReviewA
     !isRecord(entry.fields) ||
     !Array.isArray(entry.fields.header) ||
     !Array.isArray(entry.fields.lines) ||
+    !Array.isArray(entry.fields.taxBreakdowns) ||
     !Array.isArray(entry.actions) ||
     typeof entry.reconciled !== 'boolean' ||
     !isNullableText(entry.humanReviewReason)
   ) {
     throw new Error(
-      `${MISMATCH}: a review needs fields, a list of actions, reconciled and humanReviewReason.`,
+      `${MISMATCH}: a review needs fields (header, lines and taxBreakdowns), a list of actions, reconciled and humanReviewReason.`,
     );
   }
 
   return {
-    fields: { header: entry.fields.header.map(toField), lines: entry.fields.lines.map(toLine) },
+    fields: {
+      header: entry.fields.header.map(toField),
+      lines: entry.fields.lines.map(toLine),
+      taxBreakdowns: entry.fields.taxBreakdowns.map(toTaxBreakdown),
+    },
     actions: entry.actions.map(toAction),
     reconciled: entry.reconciled,
     humanReviewReason: entry.humanReviewReason,
@@ -152,6 +158,21 @@ function toLine(entry: unknown): BusinessPartnerPortalExtractionStepTwoAnswerLin
   }
 
   return { positionNumber: entry.positionNumber, fields: entry.fields.map(toField) };
+}
+
+function toTaxBreakdown(entry: unknown): BusinessPartnerPortalExtractionStepTwoAnswerTaxBreakdown {
+  if (
+    !isRecord(entry) ||
+    typeof entry.breakdownNumber !== 'number' ||
+    !Number.isInteger(entry.breakdownNumber) ||
+    !Array.isArray(entry.fields)
+  ) {
+    throw new Error(
+      `${MISMATCH}: a tax breakdown needs an integer breakdownNumber and a list of fields.`,
+    );
+  }
+
+  return { breakdownNumber: entry.breakdownNumber, fields: entry.fields.map(toField) };
 }
 
 function isListOfTexts(value: unknown): value is string[] {

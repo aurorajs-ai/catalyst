@@ -37,7 +37,7 @@ const read = (
 const review = (
   overrides: Partial<BusinessPartnerPortalExtractionStepTwoReviewAnswer> = {},
 ): BusinessPartnerPortalExtractionStepTwoReviewAnswer => ({
-  fields: { header: [], lines: [] },
+  fields: { header: [], lines: [], taxBreakdowns: [] },
   actions: [],
   reconciled: true,
   humanReviewReason: null,
@@ -116,6 +116,38 @@ describe('businessPartnerPortalRecordExtractionStepTwo', () => {
     ]);
     // No review was asked: the doubt block is untouched.
     expect(result?.doubt).toEqual(snapshot().doubt);
+  });
+
+  it('lists the replaced fields of a tax breakdown row as taxBreakdowns[N].code', () => {
+    const result = businessPartnerPortalRecordExtractionStepTwo({
+      snapshot: snapshot(),
+      review: null,
+      invalidOperationReasons: [],
+      reading: READING,
+      entries: [],
+      breakdownEntries: [
+        {
+          breakdownId: 'b1',
+          breakdownNumber: 1,
+          code: 'base',
+          stepOneValue: 200,
+          stepTwoValue: 169.87,
+          outcome: 'REPLACED',
+          isDiscrepant: true,
+        },
+        {
+          breakdownId: 'b2',
+          breakdownNumber: 2,
+          code: 'amount',
+          stepOneValue: 1,
+          stepTwoValue: 1,
+          outcome: 'EQUAL',
+          isDiscrepant: false,
+        },
+      ],
+    });
+
+    expect(result?.readings?.at(-1)?.replacedFields).toEqual(['taxBreakdowns[1].base']);
   });
 
   it('records nothing when the model was not called', () => {

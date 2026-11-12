@@ -156,6 +156,7 @@ export class BusinessPartnerPortalExtractionStepTwoWorker extends WorkerHost {
         invalidOperationReasons: checked?.reasons ?? [],
         reading,
         entries: reconciled.entries,
+        breakdownEntries: reconciled.breakdownEntries,
       }),
     };
     const record = {

@@ -71,6 +71,7 @@ const current = (
       custom: { locator: 'OLD' },
     },
   ],
+  taxBreakdowns: [],
   ...overrides,
 });
 
@@ -890,6 +891,7 @@ describe('businessPartnerPortalReconcileExtractionStepTwo', () => {
     expect(result.writes).toEqual({
       header: { fixed: {}, custom: {} },
       positions: [],
+      taxBreakdowns: [],
     });
     expect(result.entries.map((entry) => entry.outcome)).toEqual([
       'NOT_FOUND',
@@ -1079,7 +1081,7 @@ describe('businessPartnerPortalReconcileExtractionStepTwo', () => {
         requestedFields: [],
         current: reviewCurrent(),
         snapshot: reviewSnapshot(),
-        review,
+        review: review ? { ...review, taxBreakdowns: [] } : null,
         ...overrides,
       });
 
@@ -1159,6 +1161,145 @@ describe('businessPartnerPortalReconcileExtractionStepTwo', () => {
 
       expect(result.entries).toEqual([]);
       expect(result.writes.header.fixed).toEqual({});
+    });
+  });
+  describe('tax breakdown rows of the doubt review', () => {
+    const breakdownCurrent = () =>
+      current({
+        taxBreakdowns: [
+          {
+            id: 'brk-1',
+            breakdownNumber: 1,
+            fixed: { percentage: '21.00', base: '200.00', amount: '35.67' },
+          },
+          {
+            id: 'brk-2',
+            breakdownNumber: 2,
+            fixed: { percentage: '0.00', base: '30.00', amount: '0.00' },
+          },
+        ],
+      });
+    const breakdownSnapshot = () =>
+      snapshot({
+        taxBreakdowns: [
+          { percentage: 21, base: 200, amount: 35.67 },
+          { percentage: 0, base: 30, amount: 0 },
+        ],
+      });
+    const reviewOf = (
+      taxBreakdowns: {
+        breakdownNumber: number;
+        fields: { code: string; value: string | null }[];
+      }[],
+    ) => ({ ...answer(), taxBreakdowns });
+    const reconcileBreakdowns = (
+      taxBreakdowns: {
+        breakdownNumber: number;
+        fields: { code: string; value: string | null }[];
+      }[],
+      overrides: Partial<
+        Parameters<typeof businessPartnerPortalReconcileExtractionStepTwo>[0]
+      > = {},
+    ) =>
+      reconcile({
+        requestedFields: [],
+        current: breakdownCurrent(),
+        snapshot: breakdownSnapshot(),
+        review: reviewOf(taxBreakdowns),
+        ...overrides,
+      });
+
+    it('REPLACES a field of an existing row when it still equals what step 1 read, in the writes and the snapshot', () => {
+      const result = reconcileBreakdowns([
+        { breakdownNumber: 1, fields: [{ code: 'base', value: '169.87' }] },
+      ]);
+
+      expect(result.writes.taxBreakdowns).toEqual([
+        { breakdownId: 'brk-1', breakdownNumber: 1, fixed: { base: 169.87 } },
+      ]);
+      expect(result.snapshot?.taxBreakdowns?.[0]).toEqual({
+        percentage: 21,
+        base: 169.87,
+        amount: 35.67,
+      });
+      expect(result.breakdownEntries).toEqual([
+        {
+          breakdownId: 'brk-1',
+          breakdownNumber: 1,
+          code: 'base',
+          stepOneValue: 200,
+          stepTwoValue: 169.87,
+          outcome: 'REPLACED',
+          isDiscrepant: true,
+        },
+      ]);
+    });
+
+    it('KEEPS a human correction: the stored value no longer equals what step 1 read', () => {
+      const result = reconcileBreakdowns(
+        [{ breakdownNumber: 1, fields: [{ code: 'base', value: '169.87' }] }],
+        {
+          current: current({
+            taxBreakdowns: [
+              {
+                id: 'brk-1',
+                breakdownNumber: 1,
+                fixed: { percentage: '21.00', base: '180.00', amount: '35.67' },
+              },
+            ],
+          }),
+        },
+      );
+
+      expect(result.breakdownEntries[0]?.outcome).toBe('KEPT_HUMAN_CORRECTION');
+      expect(result.writes.taxBreakdowns).toEqual([]);
+      expect(result.snapshot?.taxBreakdowns?.[0]?.base).toBe(200);
+    });
+
+    it('is EQUAL, writing nothing, when the row already holds the value', () => {
+      const result = reconcileBreakdowns([
+        { breakdownNumber: 1, fields: [{ code: 'amount', value: '35.67' }] },
+      ]);
+
+      expect(result.breakdownEntries[0]?.outcome).toBe('EQUAL');
+      expect(result.writes.taxBreakdowns).toEqual([]);
+    });
+
+    it('does not write an answer that is not a number: NOT_FOUND', () => {
+      const result = reconcileBreakdowns([
+        { breakdownNumber: 1, fields: [{ code: 'base', value: 'about 170' }] },
+      ]);
+
+      expect(result.breakdownEntries[0]?.outcome).toBe('NOT_FOUND');
+      expect(result.writes.taxBreakdowns).toEqual([]);
+    });
+
+    it('never creates a row: an answer for a row that does not exist is only listed', () => {
+      const result = reconcileBreakdowns([
+        { breakdownNumber: 9, fields: [{ code: 'base', value: '5' }] },
+      ]);
+
+      expect(result.writes.taxBreakdowns).toEqual([]);
+      expect(result.breakdownEntries).toEqual([]);
+      expect(result.droppedTaxBreakdowns).toEqual([
+        { breakdownNumber: 9, code: 'base', value: '5' },
+      ]);
+    });
+
+    it('ignores a code that is not percentage, base or amount', () => {
+      const result = reconcileBreakdowns([
+        { breakdownNumber: 1, fields: [{ code: 'label', value: 'x' }] },
+      ]);
+
+      expect(result.breakdownEntries).toEqual([]);
+      expect(result.droppedTaxBreakdowns).toEqual([]);
+    });
+
+    it('does not touch the stored rows or the snapshot without a review', () => {
+      const result = reconcile({ requestedFields: [], current: breakdownCurrent(), review: null });
+
+      expect(result.writes.taxBreakdowns).toEqual([]);
+      expect(result.breakdownEntries).toEqual([]);
     });
   });
 });

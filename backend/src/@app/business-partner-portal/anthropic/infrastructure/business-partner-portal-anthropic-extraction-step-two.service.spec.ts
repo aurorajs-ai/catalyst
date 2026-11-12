@@ -34,7 +34,7 @@ const ANSWER = {
   header: [{ code: 'agencyCode', value: 'MAD01' }],
   lines: [{ positionNumber: 1, fields: [{ code: 'locator', value: 'XK29QZ' }] }],
 };
-const PROMPT_VERSION = 'step-two@1';
+const PROMPT_VERSION = 'step-two@2';
 const MAPPED_ANSWER = {
   status: 'completed',
   reading: { model: MODEL, promptVersion: PROMPT_VERSION },
