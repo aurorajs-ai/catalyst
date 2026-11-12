@@ -156,15 +156,26 @@ import { EventListComponent } from './event-list.component';
               [class.bg-muted]="selectedBatch()?.id === position.id"
               (click)="selectBatch(position)"
             >
-              <!-- Below md the weight and the status share a top row so the code and the product get the full width instead of truncating at phone widths -->
+              <!-- The status sits on the weight row below md and on the code row from md: either way the product and the batch keep the full width up to the right edge. Two badges, one per breakpoint, because no single flex order puts it in both places -->
               <span
                 class="text-muted-foreground md:bg-muted order-1 text-base font-semibold md:order-none md:flex md:size-14 md:shrink-0 md:items-center md:justify-center md:rounded-full md:text-center md:text-xs"
               >
                 {{ position.totalEstimatedWeight | gramsToKg }} kg
               </span>
               <span class="order-3 min-w-0 basis-full md:order-none md:flex-1 md:basis-auto">
-                <span class="block truncate text-lg font-semibold md:text-base">
-                  {{ position.code }}
+                <span class="flex items-center gap-2">
+                  <span class="min-w-0 flex-1 truncate text-lg font-semibold md:text-base">
+                    {{ position.code }}
+                  </span>
+                  @if (position.status) {
+                    <span class="hidden shrink-0 md:block">
+                      <au-status-badge
+                        [status]="position.status"
+                        [colors]="statusColors"
+                        prefix="production-planning.production-order-position.Status"
+                      />
+                    </span>
+                  }
                 </span>
                 <span class="text-muted-foreground block truncate text-base md:text-sm">
                   {{ position.productionOrderHeader?.product?.name }}
@@ -176,12 +187,13 @@ import { EventListComponent } from './event-list.component';
                 }
               </span>
               @if (position.status) {
-                <au-status-badge
-                  class="order-2 ml-auto md:order-none md:ml-0"
-                  [status]="position.status"
-                  [colors]="statusColors"
-                  prefix="production-planning.production-order-position.Status"
-                />
+                <span class="order-2 ml-auto md:hidden">
+                  <au-status-badge
+                    [status]="position.status"
+                    [colors]="statusColors"
+                    prefix="production-planning.production-order-position.Status"
+                  />
+                </span>
               }
             </button>
           } @empty {
