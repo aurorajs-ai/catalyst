@@ -45,9 +45,9 @@ const ocrResult = (): BusinessPartnerPortalInvoiceOcrResult => ({
       taxRate: null,
     },
   ],
-  taxes: [{ rate: 21, taxableAmount: 100, taxAmount: 21 }],
+  taxes: [{ kind: 'TAX', rate: 21, taxableAmount: 100, taxAmount: 21 }],
   extraFields: [],
-  reading: { model: 'claude-haiku-5-5-20260101', promptVersion: 'step-one-v3' },
+  reading: { model: 'claude-haiku-5-5-20260101', promptVersion: 'step-one-v4' },
   rawResponse: {},
 });
 
@@ -71,7 +71,7 @@ const taxInclusiveOcrResult = (total = 220): BusinessPartnerPortalInvoiceOcrResu
       taxRate: 10,
     },
   ],
-  taxes: [{ rate: 10, taxableAmount: 200, taxAmount: 20 }],
+  taxes: [{ kind: 'TAX', rate: 10, taxableAmount: 200, taxAmount: 20 }],
 });
 
 const catalogTax = (id: string, percentage: number) => ({
@@ -224,7 +224,7 @@ describe('BusinessPartnerPortalPurchaseInvoiceCreateFromExtractionService', () =
         {
           step: 'STEP_ONE',
           model: 'claude-haiku-5-5-20260101',
-          promptVersion: 'step-one-v3',
+          promptVersion: 'step-one-v4',
           replacedFields: [],
         },
       ]);
@@ -473,7 +473,7 @@ describe('BusinessPartnerPortalPurchaseInvoiceCreateFromExtractionService', () =
           taxRate: null,
         },
       ],
-      taxes: [{ rate: null, taxableAmount: null, taxAmount: 23.73 }],
+      taxes: [{ kind: 'TAX', rate: null, taxableAmount: null, taxAmount: 23.73 }],
       ...overrides,
     });
     const breakdown = () => calls.find((call) => call.name === 'taxBreakdown')!.payload;
@@ -572,7 +572,7 @@ describe('BusinessPartnerPortalPurchaseInvoiceCreateFromExtractionService', () =
         corvelaOcrResult({
           header: { ...corvelaOcrResult().header, subtotal: 100, totalTax: 7, total: 107 },
           lines: [],
-          taxes: [{ rate: null, taxableAmount: null, taxAmount: 7 }],
+          taxes: [{ kind: 'TAX', rate: null, taxableAmount: null, taxAmount: 7 }],
         }),
       );
 

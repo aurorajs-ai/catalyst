@@ -34,7 +34,7 @@ const catalog = [
 const reading = (
   overrides: Partial<BusinessPartnerPortalReadDeducibleBreakdownInput> = {},
 ): BusinessPartnerPortalReadDeducibleBreakdownInput => ({
-  taxes: [{ rate: null, taxableAmount: null, taxAmount: 23.73 }],
+  taxes: [{ kind: 'TAX', rate: null, taxableAmount: null, taxAmount: 23.73 }],
   subtotal: 237.27,
   total: 261,
   tolerance: 0.01,
@@ -64,7 +64,7 @@ const single = (
   taxAmount: number | null,
   rate: number | null = null,
   base: number | null = null,
-) => [{ rate, taxableAmount: base, taxAmount }];
+) => [{ kind: 'TAX' as const, rate, taxableAmount: base, taxAmount }];
 
 describe('businessPartnerPortalReadDeducibleBreakdown', () => {
   it('returns the figures of a single row with only the tax amount that add up', () => {
@@ -85,6 +85,7 @@ describe('businessPartnerPortalReadDeducibleBreakdown', () => {
   describe('returns null', () => {
     it('with two breakdown rows', () => {
       const row = {
+        kind: 'TAX' as const,
         rate: null,
         taxableAmount: null,
         taxAmount: 11.865,

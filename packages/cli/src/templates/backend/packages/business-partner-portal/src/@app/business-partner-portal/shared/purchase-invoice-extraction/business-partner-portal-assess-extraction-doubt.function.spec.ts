@@ -21,7 +21,7 @@ const reading = (overrides: {
     total: 121,
     ...overrides.header,
   },
-  taxes: overrides.taxes ?? [{ taxableAmount: 100 }],
+  taxes: overrides.taxes ?? [{ kind: 'TAX', taxableAmount: 100 }],
 });
 
 describe('businessPartnerPortalAssessExtractionDoubt', () => {
@@ -83,7 +83,10 @@ describe('businessPartnerPortalAssessExtractionDoubt', () => {
     const result = businessPartnerPortalAssessExtractionDoubt(
       reading({
         header: { subtotal: 999, totalTax: 21, total: 121 },
-        taxes: [{ taxableAmount: 60 }, { taxableAmount: 40 }],
+        taxes: [
+          { kind: 'TAX', taxableAmount: 60 },
+          { kind: 'TAX', taxableAmount: 40 },
+        ],
       }),
     );
 
@@ -92,7 +95,7 @@ describe('businessPartnerPortalAssessExtractionDoubt', () => {
 
   it('falls back to the read subtotal when no breakdown row has a base', () => {
     const result = businessPartnerPortalAssessExtractionDoubt(
-      reading({ taxes: [{ taxableAmount: null }] }),
+      reading({ taxes: [{ kind: 'TAX', taxableAmount: null }] }),
     );
 
     expect(result.isDoubtful).toBe(false);
@@ -104,13 +107,74 @@ describe('businessPartnerPortalAssessExtractionDoubt', () => {
     expect(result.isDoubtful).toBe(false);
   });
 
+  it('does not count the base repeated by an IRPF withholding row: base 1000, VAT 210, IRPF -150, total 1060', () => {
+    const result = businessPartnerPortalAssessExtractionDoubt(
+      reading({
+        header: { subtotal: 1000, totalTax: 60, total: 1060 },
+        taxes: [
+          { kind: 'TAX', taxableAmount: 1000 },
+          { kind: 'WITHHOLDING', taxableAmount: 1000 },
+        ],
+      }),
+    );
+
+    expect(result).toEqual({ isDoubtful: false, reasons: [] });
+  });
+
+  it('does not count the base repeated by an equivalence surcharge row', () => {
+    const result = businessPartnerPortalAssessExtractionDoubt(
+      reading({
+        header: { subtotal: 1000, totalTax: 262, total: 1262 },
+        taxes: [
+          { kind: 'TAX', taxableAmount: 1000 },
+          { kind: 'EQUIVALENCE_SURCHARGE', taxableAmount: 1000 },
+        ],
+      }),
+    );
+
+    expect(result).toEqual({ isDoubtful: false, reasons: [] });
+  });
+
+  it('is still doubtful on a real mismatch next to a withholding row, with the tax base only', () => {
+    const result = businessPartnerPortalAssessExtractionDoubt(
+      reading({
+        header: { subtotal: 1000, totalTax: 60, total: 1100 },
+        taxes: [
+          { kind: 'TAX', taxableAmount: 1000 },
+          { kind: 'WITHHOLDING', taxableAmount: 1000 },
+        ],
+      }),
+    );
+
+    expect(result.reasons).toEqual([
+      { code: 'TOTALS_MISMATCH', taxBase: 1000, taxAmount: 60, total: 1100 },
+    ]);
+  });
+
+  it('falls back to the read subtotal when only non-tax rows carry a base', () => {
+    const result = businessPartnerPortalAssessExtractionDoubt(
+      reading({
+        header: { subtotal: 1000, totalTax: 60, total: 1060 },
+        taxes: [
+          { kind: 'TAX', taxableAmount: null },
+          { kind: 'WITHHOLDING', taxableAmount: 1000 },
+        ],
+      }),
+    );
+
+    expect(result.isDoubtful).toBe(false);
+  });
+
   it('is doubtful when the printed tax summary ignores a commission (Rodacar)', () => {
     // The printed summary leaves the negative commission line out: base 221.21 (191.21 + 30.00)
     // and tax 40.15, against a printed total of 235.54 that already includes the commission.
     const result = businessPartnerPortalAssessExtractionDoubt(
       reading({
         header: { subtotal: 199.87, totalTax: 40.15, total: 235.54 },
-        taxes: [{ taxableAmount: 191.21 }, { taxableAmount: 30 }],
+        taxes: [
+          { kind: 'TAX', taxableAmount: 191.21 },
+          { kind: 'TAX', taxableAmount: 30 },
+        ],
       }),
     );
 

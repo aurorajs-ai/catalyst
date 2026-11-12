@@ -24,7 +24,7 @@ const answer = (overrides: Record<string, unknown> = {}) => ({
     total: 121,
   },
   lines: [{ description: 'Room', quantity: 1, unitPrice: 100, amount: 100, taxRate: 21 }],
-  taxes: [{ rate: 21, taxableAmount: 100, taxAmount: 21 }],
+  taxes: [{ kind: 'TAX', rate: 21, taxableAmount: 100, taxAmount: 21 }],
   extraFields: [{ name: 'agencyCode', value: 'MAD01' }],
   ...overrides,
 });
@@ -50,7 +50,7 @@ describe('businessPartnerPortalAnthropicMapStepOneAnswer', () => {
     expect(result.lines).toEqual([
       { description: 'Room', quantity: 1, unitPrice: 100, amount: 100, taxRate: 21 },
     ]);
-    expect(result.taxes).toEqual([{ rate: 21, taxableAmount: 100, taxAmount: 21 }]);
+    expect(result.taxes).toEqual([{ kind: 'TAX', rate: 21, taxableAmount: 100, taxAmount: 21 }]);
     expect(result.extraFields).toEqual([{ name: 'agencyCode', value: 'MAD01' }]);
     expect(result.rawResponse).toEqual(answer());
   });
@@ -136,6 +136,12 @@ describe('businessPartnerPortalAnthropicMapStepOneAnswer', () => {
     });
   });
 
+  it.each(['TAX', 'WITHHOLDING', 'EQUIVALENCE_SURCHARGE'])('keeps the tax row kind %s', (kind) => {
+    const result = map(answer({ taxes: [{ kind, rate: 15, taxableAmount: 100, taxAmount: 15 }] }));
+
+    expect(result.taxes[0]!.kind).toBe(kind);
+  });
+
   it('rejects text that is not JSON', () => {
     expect(() => businessPartnerPortalAnthropicMapStepOneAnswer('not json')).toThrow(
       'The Anthropic answer is not valid JSON.',
@@ -152,6 +158,11 @@ describe('businessPartnerPortalAnthropicMapStepOneAnswer', () => {
     ['a missing header', { ...answer(), header: undefined }],
     ['lines that are not a list', answer({ lines: {} })],
     ['taxes that are not a list', answer({ taxes: null })],
+    [
+      'a tax row of an unknown kind',
+      answer({ taxes: [{ kind: 'SURTAX', rate: 1, taxableAmount: 1, taxAmount: 1 }] }),
+    ],
+    ['a tax row without a kind', answer({ taxes: [{ rate: 1, taxableAmount: 1, taxAmount: 1 }] })],
     ['an amount that is a text', answer({ header: { ...answer().header, total: '121' } })],
     ['a line without an object shape', answer({ lines: ['Room'] })],
     ['an extra field without a name', answer({ extraFields: [{ value: 'x' }] })],
