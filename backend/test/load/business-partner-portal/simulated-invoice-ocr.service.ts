@@ -71,6 +71,7 @@ export class SimulatedInvoiceOcrService extends BusinessPartnerPortalInvoiceOcrS
       })),
       taxes: [
         {
+          kind: 'TAX',
           rate: TAX_RATE,
           taxableAmount: subtotal,
           taxAmount: totalTax,
