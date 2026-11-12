@@ -6,7 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-11-12T00:21:00Z'
-updated_date: '2026-11-12T00:28:00Z'
+updated_date: '2026-11-12T07:32:00Z'
 labels:
   - tier:complex
   - lane:frontier
@@ -57,27 +57,27 @@ Files to touch:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 No queda código, SDK, variable de entorno ni respaldo por texto de Azure, y el arranque falla sin ANTHROPIC_API_KEY (CONTEXT.md «Extraction Step 2»)
-- [ ] #2 Sin valor en la clave del modelo del paso 1, el job falla con CONFIG_INVALID y sin reintentos (BR-BPP-SUPPLIER-DOCUMENT-026)
-- [ ] #3 Un documento es NOT_INVOICE solo si el modelo responde isInvoice = false, y es DOUBTFUL solo cuando salta la comprobación de duda (BR-BPP-SUPPLIER-DOCUMENT-027)
-- [ ] #4 No se guarda ninguna confianza y ocrConfidenceScore no existe (BR-BPP-PURCHASE-INVOICE-HEADER-068, BR-BPP-SUPPLIER-DOCUMENT-028)
-- [ ] #5 Un descuento o comisión global es una línea negativa con su impuesto, y la cabecera no tiene discountAmount (BR-BPP-SUPPLIER-DOCUMENT-029, BR-BPP-PURCHASE-INVOICE-HEADER-074)
-- [ ] #6 Cada lectura de un modelo guarda su modelo y su versión de prompt en extractedData.readings (BR-BPP-PURCHASE-INVOICE-HEADER-069)
-- [ ] #7 Una factura dudosa sin resolver hace una sola llamada del paso 2, que también lee los campos del perfil; la duda se concilia una vez por factura; la factura termina siempre en IN_REVIEW con DOUBTFUL_DOCUMENT y la tabla de negocio nunca la resuelve (BR-BPP-PURCHASE-INVOICE-HEADER-070)
-- [ ] #8 Un valor del paso 2 con una operación falsa no se aplica y añade OPERATION_INVALID; toda acción queda en el historial (BR-BPP-PURCHASE-INVOICE-HEADER-071)
-- [ ] #9 Al terminar la extracción, una factura dudosa va a EXTENDING tenga o no proveedor (BR-BPP-PURCHASE-INVOICE-HEADER-072)
-- [ ] #10 La revisión muestra cada motivo de duda y cada acción con su evidencia (BR-BPP-PURCHASE-INVOICE-HEADER-073)
-- [ ] #11 Aceptar la revisión guarda isDoubtResolved, y ninguna vuelta posterior al flujo devuelve la duda (BR-BPP-PURCHASE-INVOICE-HEADER-075)
-- [ ] #12 Las descripciones de subtotal y totalAmount en purchase-invoice-header.module.yaml dicen lo que el código calcula (CONTEXT.md «Invoice Calculations»)
-- [ ] #13 Procesos y reglas de negocio de business-partner-portal revisados: procesos con /processes:check, reglas con /business-rules:check — sin cambios | actualizados <ids>
+- [x] #1 No queda código, SDK, variable de entorno ni respaldo por texto de Azure, y el arranque falla sin ANTHROPIC_API_KEY (CONTEXT.md «Extraction Step 2»)
+- [x] #2 Sin valor en la clave del modelo del paso 1, el job falla con CONFIG_INVALID y sin reintentos (BR-BPP-SUPPLIER-DOCUMENT-026)
+- [x] #3 Un documento es NOT_INVOICE solo si el modelo responde isInvoice = false, y es DOUBTFUL solo cuando salta la comprobación de duda (BR-BPP-SUPPLIER-DOCUMENT-027)
+- [x] #4 No se guarda ninguna confianza y ocrConfidenceScore no existe (BR-BPP-PURCHASE-INVOICE-HEADER-068, BR-BPP-SUPPLIER-DOCUMENT-028)
+- [x] #5 Un descuento o comisión global es una línea negativa con su impuesto, y la cabecera no tiene discountAmount (BR-BPP-SUPPLIER-DOCUMENT-029, BR-BPP-PURCHASE-INVOICE-HEADER-074)
+- [x] #6 Cada lectura de un modelo guarda su modelo y su versión de prompt en extractedData.readings (BR-BPP-PURCHASE-INVOICE-HEADER-069)
+- [x] #7 Una factura dudosa sin resolver hace una sola llamada del paso 2, que también lee los campos del perfil; la duda se concilia una vez por factura; la factura termina siempre en IN_REVIEW con DOUBTFUL_DOCUMENT y la tabla de negocio nunca la resuelve (BR-BPP-PURCHASE-INVOICE-HEADER-070)
+- [x] #8 Un valor del paso 2 con una operación falsa no se aplica y añade OPERATION_INVALID; toda acción queda en el historial (BR-BPP-PURCHASE-INVOICE-HEADER-071)
+- [x] #9 Al terminar la extracción, una factura dudosa va a EXTENDING tenga o no proveedor (BR-BPP-PURCHASE-INVOICE-HEADER-072)
+- [x] #10 La revisión muestra cada motivo de duda y cada acción con su evidencia (BR-BPP-PURCHASE-INVOICE-HEADER-073)
+- [x] #11 Aceptar la revisión guarda isDoubtResolved, y ninguna vuelta posterior al flujo devuelve la duda (BR-BPP-PURCHASE-INVOICE-HEADER-075)
+- [x] #12 Las descripciones de subtotal y totalAmount en purchase-invoice-header.module.yaml dicen lo que el código calcula (CONTEXT.md «Invoice Calculations»)
+- [x] #13 Procesos y reglas de negocio de business-partner-portal revisados: procesos con /processes:check, reglas con /business-rules:check — sin cambios | actualizados <ids>
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Scoped tests pass with the command declared in the task
-- [ ] #2 Prettier and barrels lint pass on the diff
-- [ ] #3 Every acceptance criterion is checked with evidence
-- [ ] #4 PR opened to main or to the parent branch
+- [x] #1 Scoped tests pass with the command declared in the task
+- [x] #2 Prettier and barrels lint pass on the diff
+- [x] #3 Every acceptance criterion is checked with evidence
+- [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
 
 ## Implementation Plan
@@ -157,3 +157,55 @@ Ficheros principales.
 - Borrar: `@app/bpp/azure/` entero; `@app/bpp/business-partner-portal-azure-sdk-isolation.spec.ts`; `…-find-doubt-causing-fields.function.ts` y `…-is-doubt-unresolved.function.ts` con sus specs.
 - Ficheros nuevos, todos dentro de módulos que existen y con su spec: `anthropic/infrastructure/business-partner-portal-anthropic-invoice-ocr.service.ts`; `anthropic/shared/functions/…-build-step-one-request.function.ts` y `…-map-step-one-answer.function.ts`; `anthropic/shared/types/…-step-one-answer.types.ts`; `shared/purchase-invoice-extraction/business-partner-portal-assess-extraction-doubt.function.ts`; `shared/extraction-step-two/business-partner-portal-extraction-doubt.types.ts`; `shared/extraction-step-two/business-partner-portal-check-extraction-step-two-operations.function.ts`.
 <!-- SECTION:PLAN:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+## Registro de ejecución
+
+- **Modo:** supervisada — brazo A del experimento A/B (vía directa con plan, doc-14); la migración borra columnas y exige una copia de la base de datos
+- **Resultado del intento 1:** Done
+- **Rondas de corrección:** 3 — revisor: judgment-day
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** 3 — tipo: otra
+- **Fallos de entorno:** ninguno
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #695
+
+## Sesión
+
+- Inicio: 2026-11-12 01:28:33 CET
+- Fin: 2026-11-12 08:31:57 CET (PR #695 abierta en borrador)
+
+## Evidencia de los criterios
+
+- #1: carpeta azure/ y SDK eliminados; variables AZURE_DOCUMENT_INTELLIGENCE_* fuera de cliter/packages/business-partner-portal.yaml; CONTEXT.md «Extraction Step 2».
+- #2: business-partner-portal-anthropic-invoice-ocr.service.ts + spec; SUPPLIER-DOCUMENT-026.
+- #3: map-step-one-answer + assess-extraction-doubt + specs; SUPPLIER-DOCUMENT-027.
+- #4: migración 20261112005218_extraction-with-claude-drop-confidence; HEADER-068, SUPPLIER-DOCUMENT-028.
+- #5: discount_amount borrado; línea negativa con impuesto en el prompt step-one-v4 y en el mapeo; SUPPLIER-DOCUMENT-029, HEADER-074.
+- #6: extractedData.readings en los pasos 1 y 2 (step-one-v4, step-two-v3); HEADER-069.
+- #7: shared/extraction-step-two (decide, reconcile, worker, failure-issues.service); HEADER-070.
+- #8: check-extraction-step-two-operations + specs; HEADER-071.
+- #9: decide-extraction-step-two + spec; HEADER-072.
+- #10: avisos DOUBT_REASON y DOUBT_ACTION en derive-purchase-invoice-review y panel del formulario de cabecera; HEADER-073.
+- #11: accept-review escribe isDoubtResolved; guarda en processing.service; HEADER-075.
+- #12: descripciones de subtotal y totalAmount en purchase-invoice-header.module.yaml; CONTEXT.md «Invoice Calculations».
+- #13: /processes:check → actualizados business-partner-portal.review-supplier-invoice. /business-rules:check --branch → actualizados: derogadas SUPPLIER-DOCUMENT-007, -014, -025 y HEADER-020, -023, -030, -061, -062, -064, -067; extendida HEADER-017; nuevas SUPPLIER-DOCUMENT-026..029 y HEADER-068..075.
+- DoD #1: pnpm --filter aurora-back test business-partner-portal → 181 ficheros, 2495/2495; e2e sobre la copia _t391 con REDIS_DB=2 → 273/274 (el fallo de purchase-invoice-trace ya está en main desde 1d1a03bf6); frontend bpp 418/418.
+- DoD #2: Prettier pasa en el diff salvo backend/src/@api/graphql.ts (generado, ya sin formato en main); lint de barrels sin violaciones en los ficheros tocados.
+
+## Rondas de judgment-day
+
+- Ronda 1 (jueces A y B), hallazgos graves verificados: (1) CRÍTICO, se aplicaban valores de línea con una operación falsa y la respuesta del perfil para el mismo campo; (2) en modo batch no se volvía a pedir una revisión ausente; (3) bucle con un GIF dudoso; (4) un paso manual IN_REVIEW→EXTRACTED saltaba la duda; (5) process() del worker mezclaba dos responsabilidades; (7) custom_id con @ (no verificable, se cambió el formato por decisión del dueño); (8) las filas de IRPF y recargo de equivalencia duplicaban la base. Todos arreglados.
+- Ronda 2: los 8 puntos resueltos, 0 hallazgos graves. Aprobado.
+- /code-review high entre las rondas 2 y 3, hallazgos verificados: columnas tipadas del paso 1 sin validar; un paso 2 fallido no dejaba DOUBTFUL_DOCUMENT y accept-review devolvía 409 (también en el productor); valor de revisión de cabecera perdido cuando el perfil respondía null; duplicación; código muerto. Todos arreglados.
+- Ronda 3: los 5 puntos resueltos, 0 hallazgos. Aprobado.
+- /security-review: LOW-1, una revisión del paso 2 no pedida se aplicaba; arreglado en 4862e58fa.
+
+## Preguntas al dueño
+
+1. ¿Arreglo los seis hallazgos graves verificados de la ronda 1? → Sí, los seis.
+2. ¿Qué hago con el custom_id del batch, que lleva @ y no se pudo verificar contra la documentación? → Formato seguro: versiones de prompt sin @.
+3. ¿Arreglo en T-391 la base duplicada por las filas de IRPF y recargo? → Arreglarlo en T-391.
+<!-- SECTION:NOTES:END -->
