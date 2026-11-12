@@ -54,7 +54,7 @@ describe('BusinessPartnerPortalExtractionStepTwoWorker', () => {
       extraFields: [],
       doubt: { reasons: [{ code: 'MODEL_NEEDS_REVIEW', reviewReason: 'x' }], review: null },
       readings: [
-        { step: 'STEP_ONE', model: 'haiku', promptVersion: 'step-one@3', replacedFields: [] },
+        { step: 'STEP_ONE', model: 'haiku', promptVersion: 'step-one-v3', replacedFields: [] },
       ],
     },
     customFields: {},
@@ -175,7 +175,7 @@ describe('BusinessPartnerPortalExtractionStepTwoWorker', () => {
       reconciled: true,
       humanReviewReason: null,
     };
-    const READING = { model: 'sonnet-dated', promptVersion: 'step-two@1' };
+    const READING = { model: 'sonnet-dated', promptVersion: 'step-two-v1' };
     const doubtful = (overrides: Record<string, unknown> = {}, requestedFields = []) =>
       contextService.main.mockResolvedValue(
         context({
@@ -269,7 +269,7 @@ describe('BusinessPartnerPortalExtractionStepTwoWorker', () => {
       expect(reconciliation.snapshot.readings.at(-1)).toEqual({
         step: 'STEP_TWO',
         model: 'sonnet-dated',
-        promptVersion: 'step-two@1',
+        promptVersion: 'step-two-v1',
         replacedFields: ['subtotal'],
       });
       expect(record).toEqual({
@@ -359,6 +359,100 @@ describe('BusinessPartnerPortalExtractionStepTwoWorker', () => {
       expect(writer.main.mock.calls[0]![1].writes.taxBreakdowns).toEqual([]);
     });
 
+    describe('a line value with a false operation (BR-BPP-PURCHASE-INVOICE-HEADER-071)', () => {
+      const withLine = (requestedFields: unknown[] = []) =>
+        doubtful(
+          {
+            current: {
+              header: { fixed: { invoiceDate: '2026-10-01', subtotal: 300 }, custom: {} },
+              positions: [
+                { id: 'pos-1', positionNumber: 1, fixed: { positionTotal: '10.00' }, custom: {} },
+              ],
+            },
+            snapshot: {
+              header: { subtotal: 300 },
+              positions: [{ position: { positionNumber: 1, positionTotal: 10 } }],
+            },
+          },
+          requestedFields as never,
+        );
+      const lineReview = (operation: unknown) => ({
+        ...REVIEW,
+        fields: {
+          header: [],
+          lines: [{ positionNumber: 1, fields: [{ code: 'positionTotal', value: '99' }] }],
+          taxBreakdowns: [],
+        },
+        actions: [{ ...REVIEW.actions[0], field: 'lines[1].positionTotal', operation }],
+      });
+
+      it('applies a line value whose operation is true', async () => {
+        withLine();
+        reviewed(lineReview({ operands: [90, 9], operator: 'add', result: 99 }));
+
+        await worker.process(job() as never, 'token');
+
+        expect(writer.main.mock.calls[0]![1].writes.positions).toEqual([
+          expect.objectContaining({ positionId: 'pos-1', fixed: { positionTotal: 99 } }),
+        ]);
+      });
+
+      it('does not apply it when the operation is false, and records OPERATION_INVALID', async () => {
+        withLine();
+        reviewed(lineReview({ operands: [90, 9], operator: 'add', result: 1 }));
+
+        await worker.process(job() as never, 'token');
+
+        const [, reconciliation] = writer.main.mock.calls[0]!;
+        expect(reconciliation.writes.positions).toEqual([]);
+        expect(reconciliation.snapshot.doubt.reasons).toContainEqual(
+          expect.objectContaining({ code: 'OPERATION_INVALID', field: 'lines[1].positionTotal' }),
+        );
+      });
+
+      it('does not apply the profile answer for that same line field either', async () => {
+        withLine([{ ...headerField('positionTotal'), scope: Scope.LINE }]);
+        stepTwo.submit.mockResolvedValue({
+          status: 'completed',
+          answer: {
+            header: [],
+            lines: [{ positionNumber: 1, fields: [{ code: 'positionTotal', value: '55' }] }],
+            review: lineReview({ operands: [90, 9], operator: 'add', result: 1 }),
+          },
+          reading: READING,
+        });
+
+        await worker.process(job() as never, 'token');
+
+        expect(writer.main.mock.calls[0]![1].writes.positions).toEqual([]);
+      });
+    });
+
+    it('does not apply the profile answer for a header field whose review action was rejected', async () => {
+      doubtful({}, [headerField('subtotal')] as never);
+      stepTwo.submit.mockResolvedValue({
+        status: 'completed',
+        answer: {
+          header: [{ code: 'subtotal', value: '555' }],
+          lines: [],
+          review: {
+            ...REVIEW,
+            actions: [
+              {
+                ...REVIEW.actions[0],
+                operation: { operands: [290, 29], operator: 'subtract', result: 999 },
+              },
+            ],
+          },
+        },
+        reading: READING,
+      });
+
+      await worker.process(job() as never, 'token');
+
+      expect(writer.main.mock.calls[0]![1].writes.header.fixed).toEqual({});
+    });
+
     it('reads the profile fields and the review in the one call it makes', async () => {
       doubtful({ requestedFields: [headerField('invoiceDate')] });
       stepTwo.submit.mockResolvedValue({
@@ -409,12 +503,33 @@ describe('BusinessPartnerPortalExtractionStepTwoWorker', () => {
       expect(stateMover.moveTo).not.toHaveBeenCalled();
     });
 
+    it('drops the batch ref when the collected answer has no review although one was asked, so the retry asks again', async () => {
+      doubtful();
+      stepTwo.collect.mockResolvedValue({
+        status: 'completed',
+        answer: { header: [], lines: [], review: null },
+      });
+      const running = job({ invoiceId: 'inv-1', ref: 'msgbatch_1' });
+
+      await expect(worker.process(running as never, 'token')).rejects.toThrow('doubt review');
+
+      expect(running.updateData).toHaveBeenCalledWith({ invoiceId: 'inv-1' });
+
+      // BullMQ retries with the data the job holds now: a new request, not the same ended batch.
+      reviewed();
+      const retry = job(running.updateData.mock.calls[0]![0] as Record<string, unknown>);
+      await worker.process(retry as never, 'token');
+
+      expect(stepTwo.collect).toHaveBeenCalledTimes(1);
+      expect(stepTwo.submit).toHaveBeenCalledTimes(1);
+    });
+
     it('records the reading of a collected batch the same way', async () => {
       doubtful();
       stepTwo.collect.mockResolvedValue({
         status: 'completed',
         answer: { header: [], lines: [], review: REVIEW },
-        reading: { model: 'batch-model', promptVersion: 'step-two@0' },
+        reading: { model: 'batch-model', promptVersion: 'step-two-v0' },
       });
 
       await worker.process(job({ invoiceId: 'inv-1', ref: 'msgbatch_1' }) as never, 'token');
@@ -422,7 +537,7 @@ describe('BusinessPartnerPortalExtractionStepTwoWorker', () => {
       const [, reconciliation] = writer.main.mock.calls[0]!;
       expect(reconciliation.snapshot.readings.at(-1)).toMatchObject({
         model: 'batch-model',
-        promptVersion: 'step-two@0',
+        promptVersion: 'step-two-v0',
       });
     });
   });
@@ -435,6 +550,67 @@ describe('BusinessPartnerPortalExtractionStepTwoWorker', () => {
       expect(movedWith().issueChanges).toBeUndefined();
       expect(movedWith().invoiceChanges.stepTwoDiscrepancies).toHaveLength(1);
       expect(writer.main.mock.calls[0]![3]).toEqual({ review: null, isSnapshotChanged: false });
+    });
+
+    describe('when the answer carries a review that was not asked (BR-BPP-PURCHASE-INVOICE-HEADER-070)', () => {
+      const UNREQUESTED_REVIEW = {
+        fields: { header: [{ code: 'totalAmount', value: '999' }], lines: [], taxBreakdowns: [] },
+        actions: [
+          {
+            field: 'totalAmount',
+            kind: 'correct',
+            from: '300',
+            to: '999',
+            evidence: ['Total 999.00'],
+            explanation: 'Unrequested',
+            operation: { operands: [900, 99], operator: 'add', result: 999 },
+          },
+        ],
+        reconciled: true,
+        humanReviewReason: null,
+      };
+      const profileOnly = () =>
+        contextService.main.mockResolvedValue(
+          context({
+            current: {
+              header: { fixed: { invoiceDate: '2026-10-01', totalAmount: 300 }, custom: {} },
+              positions: [],
+            },
+          }),
+        );
+
+      const expectReviewIgnored = () => {
+        const [, reconciliation, , record] = writer.main.mock.calls[0]!;
+        expect(reconciliation.writes.header.fixed).not.toHaveProperty('totalAmount');
+        expect(reconciliation.snapshot.header.totalAmount).toBeUndefined();
+        expect(reconciliation.snapshot.doubt.review).toBeNull();
+        expect(record.review).toBeNull();
+        expect(sequence).toEqual(['write', 'move:EXTRACTED']);
+      };
+
+      it('ignores it on a direct answer: nothing of it is applied or recorded', async () => {
+        profileOnly();
+        stepTwo.submit.mockResolvedValue({
+          status: 'completed',
+          answer: { header: [], lines: [], review: UNREQUESTED_REVIEW },
+        });
+
+        await worker.process(job() as never, 'token');
+
+        expectReviewIgnored();
+      });
+
+      it('ignores it on a collected batch too', async () => {
+        profileOnly();
+        stepTwo.collect.mockResolvedValue({
+          status: 'completed',
+          answer: { header: [], lines: [], review: UNREQUESTED_REVIEW },
+        });
+
+        await worker.process(job({ invoiceId: 'inv-1', ref: 'msgbatch_1' }) as never, 'token');
+
+        expectReviewIgnored();
+      });
     });
   });
 

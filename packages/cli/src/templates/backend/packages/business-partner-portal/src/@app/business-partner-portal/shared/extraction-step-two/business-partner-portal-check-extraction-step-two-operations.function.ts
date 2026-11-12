@@ -4,15 +4,20 @@ import {
   type BusinessPartnerPortalDoubtReason,
   type BusinessPartnerPortalDoubtReviewOperation,
 } from './business-partner-portal-extraction-doubt.types.js';
-import type { BusinessPartnerPortalExtractionStepTwoReviewAnswer } from './business-partner-portal-extraction-step-two.types.js';
+import type {
+  BusinessPartnerPortalExtractionStepTwoAnswer,
+  BusinessPartnerPortalExtractionStepTwoReviewAnswer,
+} from './business-partner-portal-extraction-step-two.types.js';
 
 // Half a cent: the amounts are cent-rounded, so a printed figure never differs by more.
 const OPERATION_TOLERANCE = 0.005;
 const FLOAT_NOISE = 1e-9;
 
 export interface BusinessPartnerPortalCheckedExtractionStepTwoReview {
-  /** The review without the header and tax breakdown values of the actions whose operation is false. */
+  /** The review without the header, line and tax breakdown values of the actions whose operation is false. */
   review: BusinessPartnerPortalExtractionStepTwoReviewAnswer;
+  /** The field names of the rejected actions, as the actions name them. */
+  rejectedFields: ReadonlySet<string>;
   /** One `OPERATION_INVALID` per rejected action. */
   reasons: Extract<BusinessPartnerPortalDoubtReason, { code: 'OPERATION_INVALID' }>[];
 }
@@ -52,6 +57,12 @@ export function businessPartnerPortalCheckExtractionStepTwoOperations(
       fields: {
         ...review.fields,
         header: review.fields.header.filter(({ code }) => !rejectedFields.has(code)),
+        lines: review.fields.lines.map(({ positionNumber, fields }) => ({
+          positionNumber,
+          fields: fields.filter(
+            ({ code }) => !rejectedFields.has(lineFieldName(positionNumber, code)),
+          ),
+        })),
         taxBreakdowns: review.fields.taxBreakdowns.map(({ breakdownNumber, fields }) => ({
           breakdownNumber,
           fields: fields.filter(
@@ -60,13 +71,39 @@ export function businessPartnerPortalCheckExtractionStepTwoOperations(
         })),
       },
     },
+    rejectedFields,
     reasons,
+  };
+}
+
+/**
+ * Removes from the profile answer the values of the fields whose review action was rejected: the
+ * value of that field is not applied from any source.
+ *
+ * @rule BR-BPP-PURCHASE-INVOICE-HEADER-071
+ */
+export function businessPartnerPortalDropRejectedAnswerValues(
+  answer: BusinessPartnerPortalExtractionStepTwoAnswer,
+  rejectedFields: ReadonlySet<string>,
+): BusinessPartnerPortalExtractionStepTwoAnswer {
+  return {
+    ...answer,
+    header: answer.header.filter(({ code }) => !rejectedFields.has(code)),
+    lines: answer.lines.map(({ positionNumber, fields }) => ({
+      positionNumber,
+      fields: fields.filter(({ code }) => !rejectedFields.has(lineFieldName(positionNumber, code))),
+    })),
   };
 }
 
 /** How an action names a field of a tax breakdown row: `taxBreakdowns[1].base`. */
 export function breakdownFieldName(breakdownNumber: number, code: string): string {
   return `taxBreakdowns[${breakdownNumber}].${code}`;
+}
+
+/** How an action names a field of a stored line: `lines[2].positionTotal` (the positionNumber). */
+export function lineFieldName(positionNumber: number, code: string): string {
+  return `lines[${positionNumber}].${code}`;
 }
 
 function isOperationTrue({
