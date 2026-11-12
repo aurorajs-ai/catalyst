@@ -3,6 +3,7 @@ import { BusinessPartnerPortalUpdatePurchaseInvoiceHeaderByIdService } from '@ap
 import { BusinessPartnerPortalPurchaseInvoiceHeaderRulesEvaluationService } from '@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-rules-evaluation.service.js';
 import { BusinessPartnerPortalPurchaseInvoiceHeaderStateMoverService } from '@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-state-mover.service.js';
 import { Test } from '@nestjs/testing';
+import { BusinessPartnerPortalExtractionDoubtReaderService } from '../extraction-step-two/business-partner-portal-extraction-doubt-reader.service.js';
 import { BusinessPartnerPortalRequiredExtractionFieldsService } from '../extraction-step-two/business-partner-portal-required-extraction-fields.service.js';
 import { BusinessPartnerPortalPurchaseInvoiceDuplicateService } from '../purchase-invoice-identification/business-partner-portal-purchase-invoice-duplicate.service.js';
 import { BusinessPartnerPortalPurchaseInvoiceIdentificationVerdictService } from '../purchase-invoice-identification/business-partner-portal-purchase-invoice-identification-verdict.service.js';
@@ -24,6 +25,7 @@ describe('BusinessPartnerPortalPurchaseInvoiceProcessingService', () => {
   const duplicateService = { main: vi.fn() };
   const taxValidationService = { main: vi.fn() };
   const rulesEvaluationService = { main: vi.fn() };
+  const doubtReader = { main: vi.fn() };
   let sequence: string[];
   let service: BusinessPartnerPortalPurchaseInvoiceProcessingService;
 
@@ -77,6 +79,7 @@ describe('BusinessPartnerPortalPurchaseInvoiceProcessingService', () => {
       sequence.push('business-table');
       return { result: {}, isDeleted: false };
     });
+    doubtReader.main.mockResolvedValue({ isDoubtful: false });
     checksFind();
 
     const moduleRef = await Test.createTestingModule({
@@ -114,6 +117,7 @@ describe('BusinessPartnerPortalPurchaseInvoiceProcessingService', () => {
           provide: BusinessPartnerPortalPurchaseInvoiceTaxValidationService,
           useValue: taxValidationService,
         },
+        { provide: BusinessPartnerPortalExtractionDoubtReaderService, useValue: doubtReader },
         {
           provide: BusinessPartnerPortalPurchaseInvoiceHeaderRulesEvaluationService,
           useValue: rulesEvaluationService,
@@ -122,6 +126,41 @@ describe('BusinessPartnerPortalPurchaseInvoiceProcessingService', () => {
     }).compile();
 
     service = moduleRef.get(BusinessPartnerPortalPurchaseInvoiceProcessingService);
+  });
+
+  describe('a doubtful invoice nobody resolved (BR-BPP-PURCHASE-INVOICE-HEADER-070)', () => {
+    it('never runs the business table: it moves to IN_REVIEW with DOUBTFUL_DOCUMENT, also after a manual entry to EXTRACTED', async () => {
+      doubtReader.main.mockResolvedValue({ isDoubtful: true });
+      findInvoiceService.main.mockResolvedValue({
+        id: INVOICE_ID,
+        issues: [],
+        isDoubtResolved: false,
+      });
+
+      await service.main(INVOICE_ID);
+
+      expect(rulesEvaluationService.main).not.toHaveBeenCalled();
+      expect(stateMover.moveTo).toHaveBeenCalledWith(
+        INVOICE_ID,
+        'IN_REVIEW',
+        undefined,
+        undefined,
+        { issueChanges: { add: ['DOUBTFUL_DOCUMENT'] } },
+      );
+    });
+
+    it('goes on to the checks and the business table once the doubt is resolved', async () => {
+      doubtReader.main.mockResolvedValue({ isDoubtful: true });
+      findInvoiceService.main.mockResolvedValue({
+        id: INVOICE_ID,
+        issues: [],
+        isDoubtResolved: true,
+      });
+
+      await service.main(INVOICE_ID);
+
+      expect(rulesEvaluationService.main).toHaveBeenCalled();
+    });
   });
 
   describe('the claim', () => {
