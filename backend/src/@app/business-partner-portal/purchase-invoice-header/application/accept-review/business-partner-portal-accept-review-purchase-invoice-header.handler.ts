@@ -33,12 +33,13 @@ const STATE_FIELD = BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_HEADER_STATE_FIELD;
  * no check itself; the next `PROCESSING` runs all of them.
  *
  * Only an invoice in `IN_REVIEW` that holds `DOUBTFUL_DOCUMENT`, does not hold `EXTRACTION_FAILED`
- * and has a supplier assigned can be accepted; anything else is a 409.
+ * and has a supplier assigned can be accepted; anything else is a 409. Accepting also writes
+ * `isDoubtResolved = true` in the same move.
  *
  * Two keys protect it: the `acceptReview` permission on the endpoint and the roles the state
  * machine checks on the manual `IN_REVIEW -> EXTRACTED` transition.
  *
- * @rule BR-BPP-PURCHASE-INVOICE-HEADER-067
+ * @rule BR-BPP-PURCHASE-INVOICE-HEADER-075
  * @rule BR-BPP-PURCHASE-INVOICE-HEADER-052
  */
 @Injectable()
@@ -101,7 +102,9 @@ export class BusinessPartnerPortalAcceptReviewPurchaseInvoiceHeaderHandler {
       isAutomatic: false,
       account: handlerMeta?.currentAccount ?? null,
       handlerMeta,
-      invoiceChanges: reprocess.invoiceChanges,
+      // The same move marks the doubt as resolved by a person: no later return to the flow asks the
+      // doubt review again or sends the invoice back to review for it.
+      invoiceChanges: { ...reprocess.invoiceChanges, isDoubtResolved: true },
       issueChanges: reprocess.issueChanges,
     });
 

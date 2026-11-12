@@ -771,6 +771,30 @@ describe('businessPartnerPortalValidatePurchaseInvoiceTaxes', () => {
         })),
       });
 
+    it('adds up an invoice whose global commission is one more negative line with its own tax (Europcar)', () => {
+      const result = businessPartnerPortalValidatePurchaseInvoiceTaxes({
+        header: { subtotal: 199.87, totalAmount: 235.54, fiscalPositionId: null, taxAmount: 0 },
+        positions: [
+          { id: 'rental', positionTotal: 191.21, taxes: [] },
+          { id: 'fee', positionTotal: 30, taxes: [] },
+          { id: 'commission', positionTotal: -21.34, taxes: [] },
+        ],
+        breakdowns: [
+          { id: 'brk-21', percentage: 21, base: 169.87, amount: 35.67, taxId: null },
+          { id: 'brk-0', percentage: 0, base: 30, amount: 0, taxId: null },
+        ],
+        legalEntity: {
+          administrativeAreaLevel1Id: null,
+          sendWithUnmatchedTaxes: false,
+          rowAmountTolerance: 0.02,
+          totalAmountTolerance: 0.1,
+        },
+        catalog: [VAT_21, tax({ id: 'vat-0', percentage: 0 })],
+      });
+
+      expect(eventTypes(result)).not.toContain(EventType.TOTAL_AMOUNT_MISMATCH);
+    });
+
     it('accepts an invoice without taxes whose base equals its total', () => {
       const result = businessPartnerPortalValidatePurchaseInvoiceTaxes({
         ...withTotals(100, 100),

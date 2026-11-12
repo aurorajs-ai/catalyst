@@ -29,6 +29,8 @@ import type { BusinessPartnerPortalPurchaseInvoiceStepTwoDiscrepancy } from './b
 /** The invoice columns a move writes in its own transaction, next to `stateId`. */
 export interface BusinessPartnerPortalPurchaseInvoiceHeaderMoveChanges {
   isDuplicateForced?: boolean;
+  /** A person accepted the review of the doubt: set only by accepting it, never by a generic move. */
+  isDoubtResolved?: boolean;
   issues?: string[];
   stepTwoDiscrepancies?: BusinessPartnerPortalPurchaseInvoiceStepTwoDiscrepancy[];
 }

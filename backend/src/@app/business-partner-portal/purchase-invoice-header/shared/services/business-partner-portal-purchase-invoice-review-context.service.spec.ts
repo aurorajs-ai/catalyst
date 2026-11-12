@@ -5,7 +5,6 @@ import { BusinessPartnerPortalGetPurchaseInvoicePositionTaxesService } from '@ap
 import { BusinessPartnerPortalGetPurchaseInvoicePositionsService } from '@app/business-partner-portal/purchase-invoice-position/application/get/business-partner-portal-get-purchase-invoice-positions.service.js';
 import { BusinessPartnerPortalGetPurchaseInvoiceTaxBreakdownsService } from '@app/business-partner-portal/purchase-invoice-tax-breakdown/application/get/business-partner-portal-get-purchase-invoice-tax-breakdowns.service.js';
 import { BusinessPartnerPortalGetPurchaseInvoiceTracesService } from '@app/business-partner-portal/purchase-invoice-trace/application/get/business-partner-portal-get-purchase-invoice-traces.service.js';
-import { BusinessPartnerPortalExtractionDoubtReaderService } from '@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-extraction-doubt-reader.service.js';
 import { BUSINESS_PARTNER_PORTAL_PURCHASE_TAX_READER } from '@bridges/business-partner-portal/purchase-tax/index.js';
 import { Test } from '@nestjs/testing';
 import { BusinessPartnerPortalPurchaseInvoiceReviewContextService } from './business-partner-portal-purchase-invoice-review-context.service.js';
@@ -21,7 +20,6 @@ describe('BusinessPartnerPortalPurchaseInvoiceReviewContextService', () => {
   const getBreakdownsService = { main: vi.fn() };
   const getTracesService = { main: vi.fn() };
   const taxReader = { findActivePurchaseTaxesByCountry: vi.fn() };
-  const doubtReader = { main: vi.fn() };
 
   const handlerMeta = { timezone: 'UTC', repositoryOptions: { transaction: { marker: 'TX' } } };
   const invoiceId = 'inv-1';
@@ -85,7 +83,6 @@ describe('BusinessPartnerPortalPurchaseInvoiceReviewContextService', () => {
     ]);
     getTracesService.main.mockResolvedValue([]);
     taxReader.findActivePurchaseTaxesByCountry.mockResolvedValue(CATALOG);
-    doubtReader.main.mockResolvedValue({ isDoubtful: false, threshold: null, fields: [] });
 
     const moduleRef = await Test.createTestingModule({
       providers: [
@@ -119,21 +116,38 @@ describe('BusinessPartnerPortalPurchaseInvoiceReviewContextService', () => {
           useValue: getTracesService,
         },
         { provide: BUSINESS_PARTNER_PORTAL_PURCHASE_TAX_READER, useValue: taxReader },
-        { provide: BusinessPartnerPortalExtractionDoubtReaderService, useValue: doubtReader },
       ],
     }).compile();
 
     service = moduleRef.get(BusinessPartnerPortalPurchaseInvoiceReviewContextService);
   });
 
-  describe('the fields that caused the doubt', () => {
-    it('exposes the fields of the doubt reader (none until the doubt reasons replace the confidences)', async () => {
-      doubtReader.main.mockResolvedValue({ isDoubtful: true, fields: [] });
+  describe('the doubt', () => {
+    const REASONS = [{ code: 'KEY_FIELD_MISSING', field: 'totalAmount' }];
+    const REVIEW = { actions: [], reconciled: true, humanReviewReason: null };
+
+    it('reads the reasons and the review from the snapshot, never from the trace', async () => {
+      findInvoiceService.main.mockResolvedValue(
+        invoice({ extractedData: { header: {}, doubt: { reasons: REASONS, review: REVIEW } } }),
+      );
 
       const context = await service.load(invoiceId, {}, handlerMeta as any);
 
-      expect(doubtReader.main).toHaveBeenCalledWith(invoiceId, null, handlerMeta);
-      expect(context.doubtFields).toEqual([]);
+      expect(context.doubt).toEqual({ reasons: REASONS, review: REVIEW });
+      expect(getTracesService.main).not.toHaveBeenCalled();
+    });
+
+    it.each([
+      ['an invoice without snapshot', null],
+      ['a snapshot written before the doubt existed', { header: {} }],
+      ['a doubt block that is not an object', { header: {}, doubt: 'x' }],
+      ['reasons that are not a list', { header: {}, doubt: { reasons: 3, review: null } }],
+    ])('has no reasons and no review for %s', async (_label, extractedData) => {
+      findInvoiceService.main.mockResolvedValue(invoice({ extractedData }));
+
+      const context = await service.load(invoiceId, {}, handlerMeta as any);
+
+      expect(context.doubt).toEqual({ reasons: [], review: null });
     });
   });
 

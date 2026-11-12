@@ -68,9 +68,7 @@ export class BusinessPartnerPortalSupplierDocumentExtractionError extends Unreco
  * `extract()` and `onWorkerFailed()` are public so tests call them without a BullMQ worker.
  *
  * @rule BR-BPP-SUPPLIER-DOCUMENT-005
- * @rule BR-BPP-SUPPLIER-DOCUMENT-007
  * @rule BR-BPP-SUPPLIER-DOCUMENT-012
- * @rule BR-BPP-SUPPLIER-DOCUMENT-014
  * @rule BR-BPP-SUPPLIER-DOCUMENT-026
  * @rule BR-BPP-SUPPLIER-DOCUMENT-027
  * @rule BR-BPP-SUPPLIER-DOCUMENT-028
@@ -324,7 +322,7 @@ export class BusinessPartnerPortalSupplierDocumentExtractionWorker extends Worke
    * Tin of the legal entity the document belongs to, for the OCR to rule it out as the supplier's.
    * Null when the document has no legal entity or it no longer exists: the OCR runs anyway.
    *
-   * @rule BR-BPP-SUPPLIER-DOCUMENT-025
+   * @rule BR-BPP-SUPPLIER-DOCUMENT-027
    */
   private async readLegalEntityTin(
     legalEntityId: string | null | undefined,
@@ -340,7 +338,7 @@ export class BusinessPartnerPortalSupplierDocumentExtractionWorker extends Worke
    * Header definitions first, then position ones, deduplicated: a key defined on both asks the OCR
    * once. A definition created after a job started applies to the next job, not to this one.
    *
-   * @rule BR-BPP-SUPPLIER-DOCUMENT-014
+   * @rule BR-BPP-SUPPLIER-DOCUMENT-026
    */
   private async readExtraFieldNames(): Promise<string[]> {
     const { HEADER, POSITION } = BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_CUSTOM_FIELD_ENTITY_TYPE;
