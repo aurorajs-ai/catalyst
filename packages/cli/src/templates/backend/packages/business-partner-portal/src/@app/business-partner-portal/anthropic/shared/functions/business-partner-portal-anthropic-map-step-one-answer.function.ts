@@ -1,6 +1,8 @@
-import type {
-  BusinessPartnerPortalInvoiceOcrAddress,
-  BusinessPartnerPortalInvoiceOcrResult,
+import {
+  BUSINESS_PARTNER_PORTAL_INVOICE_OCR_TAX_KIND,
+  type BusinessPartnerPortalInvoiceOcrAddress,
+  type BusinessPartnerPortalInvoiceOcrResult,
+  type BusinessPartnerPortalInvoiceOcrTaxKind,
 } from '@app/business-partner-portal/shared/index.js';
 
 const MISMATCH = 'The Anthropic answer does not match the expected shape';
@@ -71,6 +73,7 @@ export function businessPartnerPortalAnthropicMapStepOneAnswer(text: string): St
       const entry = asEntry(tax, 'a tax row');
 
       return {
+        kind: readTaxKind(entry),
         rate: readNumber(entry, 'rate'),
         taxableAmount: readNumber(entry, 'taxableAmount'),
         taxAmount: readNumber(entry, 'taxAmount'),
@@ -104,6 +107,18 @@ function toAddress(value: unknown): BusinessPartnerPortalInvoiceOcrAddress | nul
   };
 
   return Object.values(address).every((part) => part === null) ? null : address;
+}
+
+function readTaxKind(entry: Record<string, unknown>): BusinessPartnerPortalInvoiceOcrTaxKind {
+  const { kind } = entry;
+  const known = Object.values(BUSINESS_PARTNER_PORTAL_INVOICE_OCR_TAX_KIND).find(
+    (candidate) => candidate === kind,
+  );
+  if (known === undefined) {
+    throw mismatch('"kind" of a tax row must be TAX, WITHHOLDING or EQUIVALENCE_SURCHARGE');
+  }
+
+  return known;
 }
 
 function readBoolean(entry: Record<string, unknown>, key: string): boolean {

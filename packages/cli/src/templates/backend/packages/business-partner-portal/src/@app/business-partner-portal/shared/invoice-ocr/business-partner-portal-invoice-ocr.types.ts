@@ -50,7 +50,21 @@ export interface BusinessPartnerPortalInvoiceOcrLine {
   taxRate: number | null;
 }
 
+// What a row of the printed tax summary is, in the vocabulary of the fiscal tax categories:
+// TAX is VAT, IGIC or IPSI (also 0%, exempt and non-taxable rows); WITHHOLDING is a withholding
+// such as IRPF; EQUIVALENCE_SURCHARGE is the recargo de equivalencia. A withholding or surcharge
+// row repeats the base of the tax row it applies to.
+export const BUSINESS_PARTNER_PORTAL_INVOICE_OCR_TAX_KIND = {
+  TAX: 'TAX',
+  WITHHOLDING: 'WITHHOLDING',
+  EQUIVALENCE_SURCHARGE: 'EQUIVALENCE_SURCHARGE',
+} as const;
+
+export type BusinessPartnerPortalInvoiceOcrTaxKind =
+  (typeof BUSINESS_PARTNER_PORTAL_INVOICE_OCR_TAX_KIND)[keyof typeof BUSINESS_PARTNER_PORTAL_INVOICE_OCR_TAX_KIND];
+
 export interface BusinessPartnerPortalInvoiceOcrTax {
+  kind: BusinessPartnerPortalInvoiceOcrTaxKind;
   rate: number | null;
   taxableAmount: number | null;
   taxAmount: number | null;

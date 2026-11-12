@@ -72,6 +72,12 @@ export const BUSINESS_PARTNER_PORTAL_ANTHROPIC_STEP_ONE_ANSWER_JSON_SCHEMA: Reco
     type: 'array',
     description: 'One entry per row of the printed tax summary, including 0% and exempt rows',
     items: objectOf({
+      kind: {
+        type: 'string',
+        enum: ['TAX', 'WITHHOLDING', 'EQUIVALENCE_SURCHARGE'],
+        description:
+          'TAX: VAT, IGIC or IPSI, also 0%, exempt and non-taxable rows. WITHHOLDING: a withholding such as IRPF. EQUIVALENCE_SURCHARGE: the recargo de equivalencia',
+      },
       rate: NUMBER_OR_NULL,
       taxableAmount: NUMBER_OR_NULL,
       taxAmount: NUMBER_OR_NULL,

@@ -54,7 +54,7 @@ describe('BusinessPartnerPortalExtractionStepTwoWorker', () => {
       extraFields: [],
       doubt: { reasons: [{ code: 'MODEL_NEEDS_REVIEW', reviewReason: 'x' }], review: null },
       readings: [
-        { step: 'STEP_ONE', model: 'haiku', promptVersion: 'step-one-v3', replacedFields: [] },
+        { step: 'STEP_ONE', model: 'haiku', promptVersion: 'step-one-v4', replacedFields: [] },
       ],
     },
     customFields: {},
