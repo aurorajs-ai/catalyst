@@ -200,7 +200,7 @@ drops the tags of the rules this change derogates (design D12).
 - [x] 11.2 `/security-review` over the change's diff in fresh context (secrets/env: `ANTHROPIC_API_KEY`,
   removal of Azure variables; uploaded documents sent to an external API; key-value deletion migration).
   Fix confirmed findings before 11.3.
-- [ ] 11.3 `judgment-day` with two blind judges in fresh context, the orchestrator verifying every
+- [x] 11.3 `judgment-day` with two blind judges in fresh context, the orchestrator verifying every
   severe finding, fixes, one scoped re-judge; add `/code-review high` because the diff touches
   `packages/` (mirror). Judges check test quality: each new test must fail when its logic is broken.
 - [ ] 11.4 Open the pull request to `main` as a DRAFT, after ticking every acceptance criterion of
