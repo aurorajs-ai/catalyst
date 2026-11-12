@@ -49,7 +49,16 @@ export interface ManualAction {
   permission: string | null;
   /** Fields the assistant may fill in the creation form, with the values each accepts, computed from the module YAML; empty when nothing is fillable. */
   prefill: ManualPrefillField[];
+  /**
+   * How the creation form opens, read from `front.detailMode` of the module YAML (`view` when it
+   * declares none, the generator's default): `view` is its own page at `<route>/new`, `dialog` a
+   * dialog over the list. Only on a `create` action whose route has a module YAML.
+   */
+  detailMode?: ManualDetailMode;
 }
+
+/** Values of `front.detailMode` in the module YAML. */
+export type ManualDetailMode = 'view' | 'dialog';
 
 /** A fillable field and its options as wire strings (`'true'`/`'false'` for a boolean). */
 export interface ManualPrefillField {
@@ -530,6 +539,27 @@ const ACTION_KINDS: readonly string[] = ['open', 'create'];
 const PREFILL_TYPES: readonly string[] = ['enum', 'boolean'];
 
 /**
+ * The module YAML behind `route` (`/<bc>/<module>` is `cliter/<bc>/<module>.module.yaml`); `null`
+ * for a route with no such file, such as a screen built by hand.
+ */
+const readModuleDefinition = (boundedContextsDir: string, route: string): Record<string, unknown> | null => {
+  const [boundedContext, moduleName] = route.split('/').filter(Boolean);
+  if (!boundedContext || !moduleName) return null;
+  const moduleFile = join(boundedContextsDir, boundedContext, `${moduleName}.module.yaml`);
+  if (!existsSync(moduleFile)) return null;
+  const definition: unknown = parseYaml(readFileSync(moduleFile, 'utf8'));
+  return isRecord(definition) ? definition : null;
+};
+
+/**
+ * Where the creation form of the module opens: `dialog` only when `front.detailMode` says so, and
+ * `view` otherwise, the default the CLI generates (`DETAIL_MODE.VIEW`); the compile infers nothing
+ * from the frontend router.
+ */
+const computeDetailMode = (definition: Record<string, unknown>): ManualDetailMode =>
+  isRecord(definition.front) && definition.front.detailMode === 'dialog' ? 'dialog' : 'view';
+
+/**
  * The fields the assistant may fill in the creation form of `route` (`/<bc>/<module>`), read from
  * `cliter/<bc>/<module>.module.yaml`: the `enum` and `boolean` properties, in declaration order, of a
  * module that declares `hasAssistant: true`, minus the read-only ones and those that declare
@@ -539,14 +569,8 @@ const PREFILL_TYPES: readonly string[] = ['enum', 'boolean'];
  * YAML. The flags are compared strictly: the CLI validates them as literal booleans when it loads
  * the module.
  */
-const computePrefill = (boundedContextsDir: string, route: string): ManualPrefillField[] => {
-  const [boundedContext, moduleName] = route.split('/').filter(Boolean);
-  if (!boundedContext || !moduleName) return [];
-  const moduleFile = join(boundedContextsDir, boundedContext, `${moduleName}.module.yaml`);
-  if (!existsSync(moduleFile)) return [];
-
-  const definition: unknown = parseYaml(readFileSync(moduleFile, 'utf8'));
-  if (!isRecord(definition) || definition.hasAssistant !== true) return [];
+const computePrefill = (definition: Record<string, unknown> | null): ManualPrefillField[] => {
+  if (!definition || definition.hasAssistant !== true) return [];
   const properties = Array.isArray(definition.aggregateProperties) ? definition.aggregateProperties : [];
 
   return properties
@@ -615,7 +639,9 @@ const readActions = (
       return fail(`${named} needs "tourId" to be a non-empty string`);
     }
     if (!isRecord(raw.label)) return fail(`${named} needs "label" to be a mapping of language to text`);
-    const prefill = raw.kind === 'create' ? computePrefill(boundedContextsDir, route) : [];
+    const definition = raw.kind === 'create' ? readModuleDefinition(boundedContextsDir, route) : null;
+    const prefill = computePrefill(definition);
+    const detailMode = definition ? computeDetailMode(definition) : undefined;
 
     for (const lang of langs) {
       const label = raw.label[lang];
@@ -633,6 +659,7 @@ const readActions = (
         label: label.trim(),
         permission: entry.permission,
         prefill: prefill.map((entry) => ({ field: entry.field, options: [...entry.options] })),
+        ...(detailMode ? { detailMode } : {}),
       });
     }
   });

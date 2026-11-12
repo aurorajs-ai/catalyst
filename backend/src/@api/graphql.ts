@@ -6904,6 +6904,7 @@ export interface ToolsAssistantAction {
     route: GraphQLString;
     kind: GraphQLString;
     tourId?: Nullable<GraphQLString>;
+    detailMode?: Nullable<GraphQLString>;
     prefill: ToolsAssistantFieldValue[];
 }
 
@@ -7118,6 +7119,7 @@ export interface ManualIndexAction {
     kind: string;
     label: string;
     tourId?: Nullable<string>;
+    detailMode?: Nullable<string>;
 }
 
 export interface ManualIndexChapter {

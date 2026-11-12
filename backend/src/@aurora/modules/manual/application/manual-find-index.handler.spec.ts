@@ -16,6 +16,7 @@ const ACTION: ManualActionRecord = {
   label: 'Create an account',
   permission: 'iam.account.get',
   prefill: [{ field: 'priority', options: ['NORMAL', 'EXPRESS'] }],
+  detailMode: 'view',
 };
 
 const entry = (
@@ -104,6 +105,7 @@ describe('ManualFindIndexHandler', () => {
           kind: 'create',
           tourId: 'accounts',
           label: 'Create an account',
+          detailMode: 'view',
         },
       ],
     });

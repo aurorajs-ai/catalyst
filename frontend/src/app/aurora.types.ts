@@ -4921,6 +4921,8 @@ export type ManualChapter = {
 
 export type ManualIndexAction = {
   __typename?: 'ManualIndexAction';
+  /** How the creation form opens: `view` (its own page) or `dialog`; null when the action declares none. */
+  detailMode?: Maybe<Scalars['String']['output']>;
   id: Scalars['ID']['output'];
   /** `open` (the screen) or `create` (the screen and its creation form). */
   kind: Scalars['String']['output'];
@@ -12174,6 +12176,7 @@ export type ToolsAskAssistantInput = {
 export type ToolsAssistantAction = {
   __typename?: 'ToolsAssistantAction';
   actionId: Scalars['GraphQLString']['output'];
+  detailMode?: Maybe<Scalars['GraphQLString']['output']>;
   kind: Scalars['GraphQLString']['output'];
   label: Scalars['GraphQLString']['output'];
   prefill: Array<ToolsAssistantFieldValue>;
@@ -13158,6 +13161,7 @@ export type ManualIndexQuery = {
       kind: string;
       label: string;
       tourId?: string | null;
+      detailMode?: string | null;
     }>;
     tour?: {
       __typename?: 'ManualTour';
@@ -37831,6 +37835,7 @@ export type ToolsAskAssistantAssistantUsageMutation = {
       route: string;
       kind: string;
       tourId?: string | null;
+      detailMode?: string | null;
       prefill: Array<{ __typename?: 'ToolsAssistantFieldValue'; field: string; value: string }>;
     }>;
     formWrites: Array<{ __typename?: 'ToolsAssistantFieldValue'; field: string; value: string }>;
