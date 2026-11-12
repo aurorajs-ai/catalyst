@@ -22,6 +22,7 @@ import {
   lucideSearch,
   lucideWifi,
   lucideWifiOff,
+  lucideX,
 } from '@ng-icons/lucide';
 import { toast } from '@spartan-ng/brain/sonner';
 import { HlmAlertDialog, HlmAlertDialogImports } from '@spartan-ng/helm/alert-dialog';
@@ -60,6 +61,7 @@ import { EventListComponent } from './event-list.component';
       lucideSearch,
       lucideWifi,
       lucideWifiOff,
+      lucideX,
     }),
   ],
   imports: [
@@ -129,12 +131,22 @@ import { EventListComponent } from './event-list.component';
               class="text-muted-foreground absolute top-1/2 left-2.5 -translate-y-1/2 text-base md:text-sm"
             />
             <input
-              class="h-11 pl-8 text-lg md:h-9 md:text-sm"
+              class="h-11 pr-9 pl-8 text-lg md:h-9 md:text-sm"
               [placeholder]="t('production-planning.dashboard.SearchBatch')"
               [value]="searchQuery()"
               hlmInput
               (input)="searchQuery.set($any($event.target).value)"
             />
+            @if (searchQuery()) {
+              <button
+                type="button"
+                class="bg-muted-foreground/30 text-foreground hover:bg-muted-foreground/50 absolute top-1/2 right-3 flex size-5 -translate-y-1/2 items-center justify-center rounded-full text-xs transition-colors"
+                [attr.aria-label]="t('ClearSearch')"
+                (click)="searchQuery.set('')"
+              >
+                <ng-icon name="lucideX" />
+              </button>
+            }
           </div>
         </div>
         <div class="flex-1 overflow-y-auto">
