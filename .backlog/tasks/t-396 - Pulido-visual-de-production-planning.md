@@ -1,10 +1,10 @@
 ---
 id: T-396
 title: Pulido visual de production-planning
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-11-12T21:38:00Z'
-updated_date: '2026-11-12T22:36:00Z'
+updated_date: '2026-11-13T06:00:00Z'
 labels:
   - tier:minor
   - lane:frontier
@@ -88,4 +88,27 @@ d7c80c797 — Detalle del lote: la fila «Estado» lleva el icono lucideActivity
 Cierre de la sesión: tests del Test command 27 ficheros / 311 tests en verde; Prettier --check limpio en los 11 ficheros del frontend; hr:lint-barrels sin violaciones en cada commit; publish.mjs regenerado sin drift (git status limpio). AC #1: cada retoque aceptado tiene su línea con hash en estas notas. Fuente del overlay borrada del navegador (annotate-src).
 
 PR abierto: https://github.com/avvale/aurora-catalyst/pull/704 (18 commits sobre main).
+
+## Registro de ejecución
+
+- **Modo:** supervisada — desconocido
+- **Resultado del intento 1:** desconocido
+- **Rondas de corrección:** desconocido — revisor: desconocido
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** desconocido — tipo: desconocido
+- **Fallos de entorno:** desconocido
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #704
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-11-13T06:00:00Z
+
+---
+
+PR mergeado: tarea completada.
+
+---
+<!-- COMMENTS:END -->
