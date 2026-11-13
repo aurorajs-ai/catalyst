@@ -90,7 +90,13 @@
     "NoOperatorsAvailable": "No operators available.",
     "DropOperatorsHere": "Drop operators here",
     "NoPositionsMatchYourSearch": "No batches match your search.",
-    "AlreadyAssigned": "This operator is already assigned to this batch."
+    "AlreadyAssigned": "This operator is already assigned to this batch.",
+    "ProcessWeightsOpen": "Show kg per process of batch {{code}} ({{percent}}% progress)",
+    "ProcessWeightsTitle": "Batch {{code}}",
+    "ProcessWeightsDescription": "Kilograms that went through each process.",
+    "ProcessWeightsLoading": "Loading...",
+    "ProcessWeightsError": "The kilograms per process could not be loaded.",
+    "ProcessWeightsEmpty": "No process has registered weight for this batch yet."
   },
   "process": {
     "IsEquipmentRequired": "Requires Equipment",
