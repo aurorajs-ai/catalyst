@@ -3,9 +3,10 @@ id: T-397
 title: >-
   Ordenar alfabéticamente y hacer buscables los selects de proceso y sala del
   formulario de nuevo evento
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-11-12T22:13:00Z'
+updated_date: '2026-11-13T17:19:00Z'
 labels:
   - tier:medium
   - lane:frontier
