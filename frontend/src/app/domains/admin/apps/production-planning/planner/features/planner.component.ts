@@ -23,6 +23,7 @@ import {
 import { toast } from '@spartan-ng/brain/sonner';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmCheckboxImports } from '@spartan-ng/helm/checkbox';
+import { HlmDialogService } from '@spartan-ng/helm/dialog';
 import { HlmInputImports } from '@spartan-ng/helm/input';
 import { HlmPopoverImports } from '@spartan-ng/helm/popover';
 import { GramsToKgPipe, PRODUCTION_ORDER_STATUS_COLORS, ProgressArc } from '../../shared';
@@ -40,6 +41,13 @@ import type {
   PlannerOperatorAccount,
   PlannerPositionRaw,
 } from '../data-access/planner.types';
+import {
+  PlannerProcessWeightsDialog,
+  type PlannerProcessWeightsDialogContext,
+} from './planner-process-weights-dialog.component';
+
+// explicit width: the overlay pane shrinks to content, so a max-width alone never widens it
+const PROCESS_WEIGHTS_DIALOG_CLASS = 'w-[min(92vw,28rem)] sm:max-w-none';
 
 function initials(name: string | null, surname: string | null, fallback: string): string {
   const a = (name ?? '').charAt(0);
@@ -281,10 +289,22 @@ function initials(name: string | null, surname: string | null, fallback: string)
                       <div>{{ position.productionOrderHeader.productionCenter?.name }}</div>
                     </div>
                   </div>
-                  <production-planning-progress-arc
-                    [value]="campaignProgress(position)"
-                    [size]="64"
-                  />
+                  <button
+                    type="button"
+                    class="focus-visible:ring-ring/50 grid size-16 shrink-0 cursor-pointer place-items-center rounded-full transition-shadow duration-300 outline-none hover:shadow-[0_0_8px_1px_color-mix(in_oklab,var(--foreground)_18%,transparent)] focus-visible:ring-[3px]"
+                    [attr.aria-label]="
+                      t('production-planning.planner.ProcessWeightsOpen', {
+                        code: position.code ?? '',
+                        percent: campaignProgress(position),
+                      })
+                    "
+                    (click)="openProcessWeights(position)"
+                  >
+                    <production-planning-progress-arc
+                      [value]="campaignProgress(position)"
+                      [size]="64"
+                    />
+                  </button>
                 </div>
 
                 <div
@@ -350,6 +370,7 @@ export default class PlannerComponent {
   private readonly route = inject(ActivatedRoute);
   private readonly assignment = inject(PlannerAssignmentService);
   private readonly transloco = inject(TranslocoService);
+  private readonly dialog = inject(HlmDialogService);
 
   protected readonly containerClass = listContainerClass('standalone');
   protected readonly poolContainerId = POOL_CONTAINER_ID;
@@ -409,6 +430,18 @@ export default class PlannerComponent {
       position.productionOrderHeader.totalProcessedWeight,
       position.productionOrderHeader.totalEstimatedWeight,
     );
+  }
+
+  protected openProcessWeights(position: PlannerPositionRaw): void {
+    const context: PlannerProcessWeightsDialogContext = {
+      positionId: position.id,
+      positionCode: position.code,
+      productName: position.productionOrderHeader.product?.name ?? null,
+    };
+    this.dialog.open(PlannerProcessWeightsDialog, {
+      contentClass: PROCESS_WEIGHTS_DIALOG_CLASS,
+      context,
+    });
   }
 
   protected toggleCenter(centerId: string): void {

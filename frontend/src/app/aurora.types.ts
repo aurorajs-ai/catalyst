@@ -33421,6 +33421,21 @@ export type ProductionPlanningGetPositionsForPlannerQuery = {
   } | null>;
 };
 
+export type ProductionPlanningGetPositionEventWeightsQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+export type ProductionPlanningGetPositionEventWeightsQuery = {
+  __typename?: 'Query';
+  objects: Array<{
+    __typename?: 'ProductionPlanningProductionOrderPositionEvent';
+    processId: string;
+    totalWeight?: number | null;
+    process?: { __typename?: 'ProductionPlanningProcess'; name: string } | null;
+  } | null>;
+};
+
 export type ProductionPlanningGetOperatorAccountsForPlannerQueryVariables = Exact<{
   [key: string]: never;
 }>;
