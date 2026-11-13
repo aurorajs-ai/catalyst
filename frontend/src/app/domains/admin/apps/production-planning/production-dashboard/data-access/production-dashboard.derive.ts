@@ -87,24 +87,3 @@ export function computeLiveCounters<T extends DashboardEvent>(
   }
   return result;
 }
-
-/** Minimal shape of `event.productionOrderPosition` needed for the card title — duck-typed so it stays testable without the full GraphQL type. */
-export interface DashboardEventPosition {
-  code?: string | null;
-  productionOrderHeader?: { product?: { name?: string | null } | null } | null;
-}
-
-/**
- * " · <product name> · <position code>" appended to the process name on
- * every card — each part loaded from the event's OWN position (BR-PROD-EVENT-002),
- * not the globally selected batch. Missing parts are dropped; an unloaded
- * position yields an empty string.
- */
-export function formatEventPositionContext(
-  position: DashboardEventPosition | null | undefined,
-): string {
-  return [position?.productionOrderHeader?.product?.name, position?.code]
-    .filter((part): part is string => !!part)
-    .map((part) => ` · ${part}`)
-    .join('');
-}

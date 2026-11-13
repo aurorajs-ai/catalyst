@@ -37,12 +37,20 @@ export interface NewEventSelection {
     >
       <hlm-sheet-content
         *hlmSheetPortal="let ctx"
-        class="flex w-full flex-col sm:max-w-md"
+        class="flex w-full flex-col sm:max-w-md [&>button]:size-10 md:[&>button]:size-8 [&>button_ng-icon]:text-2xl! md:[&>button_ng-icon]:text-base!"
       >
         <ng-container *transloco="let t; scope: 'production-planning'">
           <hlm-sheet-header>
-            <h2 hlmSheetTitle>{{ t('production-planning.dashboard.NewEvent') }}</h2>
-            <p hlmSheetDescription>
+            <h2
+              class="text-3xl md:text-sm"
+              hlmSheetTitle
+            >
+              {{ t('production-planning.dashboard.NewEvent') }}
+            </h2>
+            <p
+              class="text-lg md:text-sm"
+              hlmSheetDescription
+            >
               {{ t('production-planning.dashboard.NewEventDescription') }}
             </p>
           </hlm-sheet-header>
