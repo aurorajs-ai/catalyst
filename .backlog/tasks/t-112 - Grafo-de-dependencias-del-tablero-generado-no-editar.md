@@ -4,7 +4,7 @@ title: Grafo de dependencias del tablero (generado, no editar)
 status: To Do
 assignee: []
 created_date: 2026-09-17 10:53
-updated_date: '2026-11-12T22:33:00Z'
+updated_date: '2026-11-13T06:08:00Z'
 labels:
   - tier:minor
   - lane:frontier
@@ -38,8 +38,7 @@ LISTAS — sin dependencias abiertas
   T-360 [To Do] - front.displayField admite rutas anidadas para mostrar la razón social del partner
   T-392 [In Progress] - Extraer las facturas de proveedor con Claude en dos pasos (Haiku lee, Sonnet concilia) y retirar Azure Document Intelligence
   T-393 [To Do] - Migrar oclif a la versión mayor actual (oclif 6, @oclif/core 5)
-  T-396 [In Progress] - Pulido visual de production-planning
+  T-397 [To Do] - Ordenar alfabéticamente y hacer buscables los selects de proceso y sala del formulario de nuevo evento
 EN ESPERA
   T-341 [To Do] - Instalar el portal de proveedores en la aplicación de IAG7 y desplegarlo en su VM de Azure  espera a: T-341.1
-  T-397 [To Do] - Ordenar alfabéticamente y hacer buscables los selects de proceso y sala del formulario de nuevo evento  espera a: T-396
 <!-- SECTION:DESCRIPTION:END -->
