@@ -62,6 +62,8 @@ export class ProductionPlanningGetProcessesProductionOrderPositionHandler {
    * 2. Previous events exist and `position.equipments` is null/[]/absent → returns P ∪ N.
    * 3. Previous events exist and `position.equipments` has ≥1 equipment → returns P ∪ N ∪ E.
    *
+   * Every branch asks the database for the processes ordered by `name` ascending.
+   *
    * @rule BR-PROD-POSITION-006 — Composition of available processes for creating an event,
    * filtered by equipment assigned to the position (successor of derogated BR-PROD-POSITION-002).
    */
@@ -82,6 +84,7 @@ export class ProductionPlanningGetProcessesProductionOrderPositionHandler {
     if (previousEvents.length === 0) {
       return await this.getProcessesService.main({
         where: { id: { in: PROCESSES_NOT_REQUIRING_PRECEDING_PROCESS } },
+        order: [{ field: 'name', dir: 'asc' }],
       });
     }
 
@@ -104,6 +107,7 @@ export class ProductionPlanningGetProcessesProductionOrderPositionHandler {
       where: {
         or: [{ id: { in: idUnion } }, { isEquipmentRequired: { eq: false } }],
       },
+      order: [{ field: 'name', dir: 'asc' }],
     });
   }
 }
