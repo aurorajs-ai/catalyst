@@ -3,10 +3,10 @@ id: T-392
 title: >-
   Extraer las facturas de proveedor con Claude en dos pasos (Haiku lee, Sonnet
   concilia) y retirar Azure Document Intelligence
-status: In Progress
+status: Blocked
 assignee: []
 created_date: '2026-11-12T01:02:00Z'
-updated_date: '2026-11-12T08:37:00Z'
+updated_date: '2026-11-13T08:50:00Z'
 labels:
   - tier:complex
   - lane:frontier
@@ -123,3 +123,15 @@ Tests: backend 658 ficheros, 7970 correctos; frontend del portal 439 correctos; 
 - **Tiempo de ciclo:** desconocido
 - **Fuente:** PR #696
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-11-13T08:50:00Z
+
+---
+
+In Progress huérfano: sin lock en .backlog/.dispatch/locks/, sin slot en slots.json, sin carpeta de intento .backlog/.dispatch/T-392/, y con updated_date de hace 24.1h (umbral 24.0h). Si era una sesión interactiva viva, corrígelo a mano y refresca la tarea.
+
+---
+<!-- COMMENTS:END -->
