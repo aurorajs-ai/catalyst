@@ -3,10 +3,10 @@ id: T-398
 title: >-
   Planner: diálogo con los kg procesados por etapa al pulsar el progreso del
   lote
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-11-13T18:58:00Z'
-updated_date: '2026-11-13T19:29:00Z'
+updated_date: '2026-11-13T22:35:00Z'
 labels:
   - tier:medium
   - lane:frontier
@@ -90,3 +90,15 @@ Aplazado (sin incidente): queryGet (frontend/src/@aurora/modules/graphql/fetcher
 - **Tiempo de ciclo:** desconocido
 - **Fuente:** PR #706
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-11-13T22:35:00Z
+
+---
+
+PR mergeado: tarea completada.
+
+---
+<!-- COMMENTS:END -->
