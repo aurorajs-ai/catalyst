@@ -15,5 +15,7 @@ import type { DashboardRoom, ProductionDashboardResolvedData } from './productio
  */
 export const productionDashboardResolver: ResolveFn<ProductionDashboardResolvedData> = () =>
   forkJoin({
-    rooms: queryGet(getRoomsQuery, 'objects').pipe(map((rows) => rows as DashboardRoom[])),
+    rooms: queryGet(getRoomsQuery, 'objects', {
+      query: { order: [{ field: 'name', dir: 'asc' }] },
+    }).pipe(map((rows) => rows as DashboardRoom[])),
   });
