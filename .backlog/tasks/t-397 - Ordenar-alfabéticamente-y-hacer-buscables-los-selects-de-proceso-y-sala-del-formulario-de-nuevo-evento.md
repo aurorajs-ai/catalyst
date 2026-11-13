@@ -6,7 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-11-12T22:13:00Z'
-updated_date: '2026-11-13T18:01:00Z'
+updated_date: '2026-11-13T18:38:00Z'
 labels:
   - tier:medium
   - lane:frontier
@@ -42,17 +42,31 @@ Files to touch:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Las dos consultas de procesos del handler piden el orden por nombre ascendente en la base de datos, y un test lo comprueba
-- [ ] #2 La consulta de salas del resolver del panel pide el orden por nombre ascendente
-- [ ] #3 Los selects de proceso y de sala del formulario «Nuevo evento» tienen caja de búsqueda; al escribir «c» quedan solo las opciones cuyo nombre empieza por C, sin distinguir mayúsculas
-- [ ] #4 Los selects mantienen los tamaños táctiles actuales (alto de 56 px y texto text-lg); «Sin sala» es el valor vacío del select de sala (placeholder y botón de borrar), no una opción de la lista — decisión del propietario tras la revisión: una opción centinela rompe la búsqueda o la selección con Enter en Spartan
-- [ ] #5 Las copias espejo de packages/cli coinciden con el código (sin drift en publish.mjs)
+- [x] #1 Las dos consultas de procesos del handler piden el orden por nombre ascendente en la base de datos, y un test lo comprueba
+- [x] #2 La consulta de salas del resolver del panel pide el orden por nombre ascendente
+- [x] #3 Los selects de proceso y de sala del formulario «Nuevo evento» tienen caja de búsqueda; al escribir «c» quedan solo las opciones cuyo nombre empieza por C, sin distinguir mayúsculas
+- [x] #4 Los selects mantienen los tamaños táctiles actuales (alto de 56 px y texto text-lg); «Sin sala» es el valor vacío del select de sala (placeholder y botón de borrar), no una opción de la lista — decisión del propietario tras la revisión: una opción centinela rompe la búsqueda o la selección con Enter en Spartan
+- [x] #5 Las copias espejo de packages/cli coinciden con el código (sin drift en publish.mjs)
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Scoped tests pass with the command declared in the task
-- [ ] #2 Prettier and barrels lint pass on the diff
-- [ ] #3 Every acceptance criterion is checked with evidence
-- [ ] #4 PR opened to main or to the parent branch
+- [x] #1 Scoped tests pass with the command declared in the task
+- [x] #2 Prettier and barrels lint pass on the diff
+- [x] #3 Every acceptance criterion is checked with evidence
+- [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Evidencia de los criterios:
+- #1: el handler pasa order [{ field: 'name', dir: 'asc' }] en las dos llamadas a getProcessesService.main; el .handler.spec.ts lo comprueba en las tres ramas (fallan sin el orden). pnpm --filter aurora-back test get-processes/: 3 passed.
+- #2: production-dashboard.resolvers.ts pide las salas con query.order por name asc; production-dashboard.resolvers.spec.ts comprueba las variables de Apollo.
+- #3: proceso y sala son hlm-combobox con comboboxStartsWithFilter (collator sensitivity 'base'); event-form-sheet.component.spec.ts: «c» deja Charging/Cleaning y «an» deja solo Annex.
+- #4: inputs h-14 + [&_input]:text-lg, opciones min-h-14 text-lg; «Sin sala» es placeholder + botón de borrar (showClear, size-10 en móvil); tests de borrar → roomId null. Comprobación visual hecha por el propietario en el navegador.
+- #5: copias de packages/cli idénticas (cmp); node scripts/packager/publish.mjs sin drift.
+Verificación: judgment-day (1 juez, 4 rondas: sentinel de «Sin sala» escrito en la caja, test que lo ocultaba, Enter sobre «Sin sala», botón de borrar pequeño — todo resuelto) + /code-review medium. Frontend: 49 tests del panel en verde; tsc limpio; Prettier limpio en los ficheros tocados.
+
+PR: https://github.com/avvale/aurora-catalyst/pull/705
+<!-- SECTION:NOTES:END -->
