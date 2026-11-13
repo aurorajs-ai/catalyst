@@ -3,10 +3,10 @@ id: T-397
 title: >-
   Ordenar alfabéticamente y hacer buscables los selects de proceso y sala del
   formulario de nuevo evento
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-11-12T22:13:00Z'
-updated_date: '2026-11-13T18:55:00Z'
+updated_date: '2026-11-13T18:59:00Z'
 labels:
   - tier:medium
   - lane:frontier
@@ -81,3 +81,15 @@ PR: https://github.com/avvale/aurora-catalyst/pull/705
 - **Tiempo de ciclo:** desconocido
 - **Fuente:** PR #705
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-11-13T18:59:00Z
+
+---
+
+PR mergeado: tarea completada.
+
+---
+<!-- COMMENTS:END -->
