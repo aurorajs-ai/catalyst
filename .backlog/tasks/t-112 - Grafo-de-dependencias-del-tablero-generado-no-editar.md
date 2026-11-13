@@ -4,7 +4,7 @@ title: Grafo de dependencias del tablero (generado, no editar)
 status: To Do
 assignee: []
 created_date: 2026-09-17 10:53
-updated_date: '2026-11-13T17:28:00Z'
+updated_date: '2026-11-13T18:56:00Z'
 labels:
   - tier:minor
   - lane:frontier
@@ -36,7 +36,6 @@ LISTAS — sin dependencias abiertas
   T-341.1 [To Do] - Documentar las medidas del ENS de categoría media aplicadas al despliegue del portal en la VM de Azure de IAG7
   T-351 [To Do] - Experimento: vía directa con plan para las tareas de solución, frente a SDD y a la vía directa sin plan
   T-360 [To Do] - front.displayField admite rutas anidadas para mostrar la razón social del partner
-  T-392 [Blocked] - Extraer las facturas de proveedor con Claude en dos pasos (Haiku lee, Sonnet concilia) y retirar Azure Document Intelligence
   T-393 [To Do] - Migrar oclif a la versión mayor actual (oclif 6, @oclif/core 5)
   T-397 [In Progress] - Ordenar alfabéticamente y hacer buscables los selects de proceso y sala del formulario de nuevo evento
 EN ESPERA

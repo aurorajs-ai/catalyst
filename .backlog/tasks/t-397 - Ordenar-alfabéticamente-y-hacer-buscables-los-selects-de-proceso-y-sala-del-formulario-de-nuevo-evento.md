@@ -6,7 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-11-12T22:13:00Z'
-updated_date: '2026-11-13T18:38:00Z'
+updated_date: '2026-11-13T18:55:00Z'
 labels:
   - tier:medium
   - lane:frontier
@@ -69,4 +69,15 @@ Evidencia de los criterios:
 Verificación: judgment-day (1 juez, 4 rondas: sentinel de «Sin sala» escrito en la caja, test que lo ocultaba, Enter sobre «Sin sala», botón de borrar pequeño — todo resuelto) + /code-review medium. Frontend: 49 tests del panel en verde; tsc limpio; Prettier limpio en los ficheros tocados.
 
 PR: https://github.com/avvale/aurora-catalyst/pull/705
+
+## Registro de ejecución
+
+- **Modo:** supervisada — etiqueta mode:supervised de la tarea; trabajada en sesión interactiva
+- **Resultado del intento 1:** Done
+- **Rondas de corrección:** 4 — revisor: judgment-day
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** 3 — tipo: otra
+- **Fallos de entorno:** ninguno
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #705
 <!-- SECTION:NOTES:END -->
