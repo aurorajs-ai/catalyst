@@ -17,6 +17,7 @@ import { CommandPaletteService } from './command-palette.service';
       <button
         data-testid="command-palette-trigger"
         type="button"
+        class="max-sm:border-transparent! max-sm:bg-transparent! max-sm:shadow-none!"
         hlmBtn
         variant="outline"
         size="sm"

@@ -22,6 +22,7 @@ import {
   lucideSearch,
   lucideWifi,
   lucideWifiOff,
+  lucideX,
 } from '@ng-icons/lucide';
 import { toast } from '@spartan-ng/brain/sonner';
 import { HlmAlertDialog, HlmAlertDialogImports } from '@spartan-ng/helm/alert-dialog';
@@ -60,6 +61,7 @@ import { EventListComponent } from './event-list.component';
       lucideSearch,
       lucideWifi,
       lucideWifiOff,
+      lucideX,
     }),
   ],
   imports: [
@@ -126,15 +128,25 @@ import { EventListComponent } from './event-list.component';
           <div class="relative">
             <ng-icon
               name="lucideSearch"
-              class="text-muted-foreground absolute top-1/2 left-2.5 -translate-y-1/2 text-sm"
+              class="text-muted-foreground absolute top-1/2 left-2.5 -translate-y-1/2 text-base md:text-sm"
             />
             <input
-              class="pl-8"
+              class="h-11 pr-9 pl-8 text-lg md:h-9 md:text-sm"
               [placeholder]="t('production-planning.dashboard.SearchBatch')"
               [value]="searchQuery()"
               hlmInput
               (input)="searchQuery.set($any($event.target).value)"
             />
+            @if (searchQuery()) {
+              <button
+                type="button"
+                class="bg-muted-foreground/30 text-foreground hover:bg-muted-foreground/50 absolute top-1/2 right-3 flex size-5 -translate-y-1/2 items-center justify-center rounded-full text-xs transition-colors"
+                [attr.aria-label]="t('ClearSearch')"
+                (click)="searchQuery.set('')"
+              >
+                <ng-icon name="lucideX" />
+              </button>
+            }
           </div>
         </div>
         <div class="flex-1 overflow-y-auto">
@@ -144,30 +156,44 @@ import { EventListComponent } from './event-list.component';
               [class.bg-muted]="selectedBatch()?.id === position.id"
               (click)="selectBatch(position)"
             >
-              <!-- Below md the weight and the status share a top row so the code and the product get the full width instead of truncating at phone widths -->
+              <!-- The status sits on the weight row below md and on the code row from md: either way the product and the batch keep the full width up to the right edge. Two badges, one per breakpoint, because no single flex order puts it in both places -->
               <span
-                class="text-muted-foreground md:bg-muted order-1 text-sm font-semibold md:order-none md:flex md:size-14 md:shrink-0 md:items-center md:justify-center md:rounded-full md:text-center md:text-xs"
+                class="text-muted-foreground md:bg-muted order-1 text-base font-semibold md:order-none md:flex md:size-14 md:shrink-0 md:items-center md:justify-center md:rounded-full md:text-center md:text-xs"
               >
                 {{ position.totalEstimatedWeight | gramsToKg }} kg
               </span>
               <span class="order-3 min-w-0 basis-full md:order-none md:flex-1 md:basis-auto">
-                <span class="block truncate text-base font-semibold">{{ position.code }}</span>
-                <span class="text-muted-foreground block truncate text-sm">
+                <span class="flex items-center gap-2">
+                  <span class="min-w-0 flex-1 truncate text-lg font-semibold md:text-base">
+                    {{ position.code }}
+                  </span>
+                  @if (position.status) {
+                    <span class="hidden shrink-0 md:block">
+                      <au-status-badge
+                        [status]="position.status"
+                        [colors]="statusColors"
+                        prefix="production-planning.production-order-position.Status"
+                      />
+                    </span>
+                  }
+                </span>
+                <span class="text-muted-foreground block truncate text-base md:text-sm">
                   {{ position.productionOrderHeader?.product?.name }}
                 </span>
                 @if (position.batch) {
-                  <span class="text-muted-foreground block truncate text-sm">
+                  <span class="text-muted-foreground block truncate text-base md:text-sm">
                     {{ t('production-planning.dashboard.Batch') }}: {{ position.batch }}
                   </span>
                 }
               </span>
               @if (position.status) {
-                <au-status-badge
-                  class="order-2 ml-auto md:order-none md:ml-0"
-                  [status]="position.status"
-                  [colors]="statusColors"
-                  prefix="production-planning.production-order-position.Status"
-                />
+                <span class="order-2 ml-auto md:hidden">
+                  <au-status-badge
+                    [status]="position.status"
+                    [colors]="statusColors"
+                    prefix="production-planning.production-order-position.Status"
+                  />
+                </span>
               }
             </button>
           } @empty {
@@ -200,7 +226,7 @@ import { EventListComponent } from './event-list.component';
         <!-- LEFT: batch list -->
         @if (batchListOpen()) {
           <div class="hidden w-80 shrink-0 flex-col border-r md:flex">
-            <div class="flex items-center gap-2 p-3">
+            <div class="flex items-center gap-2 p-3 pb-0">
               <button
                 hlmBtn
                 variant="ghost"
@@ -233,10 +259,15 @@ import { EventListComponent } from './event-list.component';
       >
         <hlm-sheet-content
           *hlmSheetPortal="let ctx"
-          class="[&_.border-b]:border-foreground/10 flex w-full flex-col gap-0 p-0"
+          class="[&_.border-b]:border-foreground/10 flex w-full flex-col gap-0 p-0 [&>button]:size-10 [&>button_ng-icon]:text-2xl!"
         >
-          <hlm-sheet-header>
-            <h2 hlmSheetTitle>{{ t('production-planning.dashboard.Batches') }}</h2>
+          <hlm-sheet-header class="pb-0.5 md:pb-4">
+            <h2
+              class="text-3xl md:text-sm"
+              hlmSheetTitle
+            >
+              {{ t('production-planning.dashboard.Batches') }}
+            </h2>
           </hlm-sheet-header>
           <ng-container [ngTemplateOutlet]="batchList" />
         </hlm-sheet-content>

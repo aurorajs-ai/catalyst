@@ -28,6 +28,7 @@
     "EventDeleted": "Event deleted",
     "Finish": "Finish",
     "Weight": "Weight",
+    "Duration": "Duration",
     "End": "End",
     "NoEvents": "No events",
     "NoEventsHint": "Select a batch and create a new event",
