@@ -2,7 +2,9 @@ import { Component, computed, effect, inject, input, output, signal } from '@ang
 import { provideTranslocoScope, TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucidePlay } from '@ng-icons/lucide';
+import { comboboxStartsWithFilter } from '@spartan-ng/brain/combobox';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
+import { HlmComboboxImports } from '@spartan-ng/helm/combobox';
 import { HlmSelectImports } from '@spartan-ng/helm/select';
 import { HlmSheetImports } from '@spartan-ng/helm/sheet';
 import {
@@ -28,7 +30,14 @@ export interface NewEventSelection {
 @Component({
   selector: 'production-planning-event-form-sheet',
   providers: [provideTranslocoScope('production-planning'), provideIcons({ lucidePlay })],
-  imports: [TranslocoDirective, NgIcon, HlmButtonImports, HlmSelectImports, HlmSheetImports],
+  imports: [
+    TranslocoDirective,
+    NgIcon,
+    HlmButtonImports,
+    HlmComboboxImports,
+    HlmSelectImports,
+    HlmSheetImports,
+  ],
   template: `
     <hlm-sheet
       [state]="open() ? 'open' : 'closed'"
@@ -64,30 +73,34 @@ export interface NewEventSelection {
               >
                 {{ t('production-planning.dashboard.Process') }}
               </label>
-              <hlm-select
+              <hlm-combobox
+                [filter]="startsWithFilter"
+                [isItemEqualToValue]="sameId"
                 [itemToString]="processLabel"
-                [value]="processId() || null"
-                (valueChange)="selectProcess($any($event) ?? '')"
+                [value]="selectedProcess()"
+                (valueChange)="selectProcess($event?.id ?? '')"
               >
-                <hlm-select-trigger
-                  class="w-full text-lg data-[size=default]:h-14"
-                  buttonId="event-process"
-                >
-                  <hlm-select-value
-                    placeholder="{{ t('production-planning.dashboard.SelectProcess') }}"
-                  />
-                </hlm-select-trigger>
-                <hlm-select-content *hlmSelectPortal>
-                  @for (process of processes(); track process.id) {
-                    <hlm-select-item
-                      class="min-h-14 text-lg"
-                      [value]="process.id"
-                    >
-                      {{ process.name }}
-                    </hlm-select-item>
-                  }
-                </hlm-select-content>
-              </hlm-select>
+                <hlm-combobox-input
+                  class="h-14 [&_input]:text-lg"
+                  [inputId]="'event-process'"
+                  [placeholder]="t('production-planning.dashboard.SelectProcess')"
+                />
+                <hlm-combobox-content *hlmComboboxPortal>
+                  <hlm-combobox-empty>
+                    {{ t('production-planning.dashboard.NoResults') }}
+                  </hlm-combobox-empty>
+                  <div hlmComboboxList>
+                    @for (process of processes(); track process.id) {
+                      <hlm-combobox-item
+                        class="min-h-14 text-lg"
+                        [value]="process"
+                      >
+                        {{ process.name }}
+                      </hlm-combobox-item>
+                    }
+                  </div>
+                </hlm-combobox-content>
+              </hlm-combobox>
             </div>
 
             <!-- Room (optional) -->
@@ -98,34 +111,36 @@ export interface NewEventSelection {
               >
                 {{ t('production-planning.dashboard.Room') }}
               </label>
-              <hlm-select
+              <hlm-combobox
+                [filter]="startsWithFilter"
+                [isItemEqualToValue]="sameId"
                 [itemToString]="roomLabel"
-                [value]="roomId() ?? ''"
-                (valueChange)="roomId.set($any($event) || null)"
+                [value]="selectedRoom()"
+                (valueChange)="roomId.set($event?.id ?? null)"
               >
-                <hlm-select-trigger
-                  class="w-full text-lg data-[size=default]:h-14"
-                  buttonId="event-room"
-                >
-                  <hlm-select-value placeholder="{{ t('production-planning.dashboard.NoRoom') }}" />
-                </hlm-select-trigger>
-                <hlm-select-content *hlmSelectPortal>
-                  <hlm-select-item
-                    class="min-h-14 text-lg"
-                    value=""
-                  >
-                    {{ t('production-planning.dashboard.NoRoom') }}
-                  </hlm-select-item>
-                  @for (room of rooms(); track room.id) {
-                    <hlm-select-item
-                      class="min-h-14 text-lg"
-                      [value]="room.id"
-                    >
-                      {{ room.name }}
-                    </hlm-select-item>
-                  }
-                </hlm-select-content>
-              </hlm-select>
+                <hlm-combobox-input
+                  class="h-14 [&_[data-slot=combobox-clear]]:size-10 md:[&_[data-slot=combobox-clear]]:size-8 [&_[data-slot=combobox-clear]_ng-icon]:text-2xl! md:[&_[data-slot=combobox-clear]_ng-icon]:text-base! [&_input]:text-lg"
+                  [clearAriaLabel]="t('production-planning.dashboard.ClearRoom')"
+                  [inputId]="'event-room'"
+                  [placeholder]="t('production-planning.dashboard.NoRoom')"
+                  showClear
+                />
+                <hlm-combobox-content *hlmComboboxPortal>
+                  <hlm-combobox-empty>
+                    {{ t('production-planning.dashboard.NoResults') }}
+                  </hlm-combobox-empty>
+                  <div hlmComboboxList>
+                    @for (room of rooms(); track room.id) {
+                      <hlm-combobox-item
+                        class="min-h-14 text-lg"
+                        [value]="room"
+                      >
+                        {{ room.name }}
+                      </hlm-combobox-item>
+                    }
+                  </div>
+                </hlm-combobox-content>
+              </hlm-combobox>
             </div>
 
             <!-- Equipment (only with compatible snapshot equipments) -->
@@ -212,14 +227,27 @@ export class EventFormSheetComponent {
 
   protected readonly showEquipmentSelector = computed(() => this.filteredEquipments().length > 0);
 
-  // itemToString feeds the trigger label; the empty value is the "no room" / "no equipment" option
-  protected readonly processLabel = (id: string | null): string =>
-    this.processes().find((process) => process.id === id)?.name ?? '';
+  // Prefix match, case-insensitive (Spartan's default collator uses sensitivity 'base').
+  protected readonly startsWithFilter = comboboxStartsWithFilter;
+  protected readonly sameId = (a: { id: string }, b: { id: string } | null | undefined): boolean =>
+    a.id === b?.id;
 
-  protected readonly roomLabel = (id: string | null): string =>
-    id
-      ? (this.rooms().find((room) => room.id === id)?.name ?? '')
-      : this.transloco.translate('production-planning.dashboard.NoRoom');
+  protected readonly selectedProcess = computed(
+    () => this.processes().find((process) => process.id === this.processId()) ?? null,
+  );
+
+  // No room is the empty value (placeholder + clear button), never a list option: Spartan counts
+  // any object as a chosen value and would write a sentinel's label into the search input.
+  protected readonly selectedRoom = computed(
+    () => this.rooms().find((room) => room.id === this.roomId()) ?? null,
+  );
+
+  // For the comboboxes, itemToString sets the input text AND is what the prefix filter matches.
+  // The equipment select (hlm-select) still uses the empty value as its "no equipment" option.
+  protected readonly processLabel = (process: DashboardProcess | null): string =>
+    process?.name ?? '';
+
+  protected readonly roomLabel = (room: DashboardRoom | null): string => room?.name ?? '';
 
   protected readonly equipmentLabel = (id: string | null): string => {
     const entry = this.filteredEquipments().find((item) => item.equipmentId === id);

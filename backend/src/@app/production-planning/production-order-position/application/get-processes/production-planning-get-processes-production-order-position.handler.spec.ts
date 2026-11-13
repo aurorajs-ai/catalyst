@@ -1,7 +1,7 @@
-import { Test } from '@nestjs/testing';
 import { ProductionPlanningGetProcessesService } from '@app/production-planning/process/index.js';
-import { ProductionPlanningFindProductionOrderPositionByIdService } from '@app/production-planning/production-order-position/index.js';
 import { ProductionPlanningGetProductionOrderPositionEventsService } from '@app/production-planning/production-order-position-event/index.js';
+import { ProductionPlanningFindProductionOrderPositionByIdService } from '@app/production-planning/production-order-position/index.js';
+import { Test } from '@nestjs/testing';
 import { ProductionPlanningGetProcessesProductionOrderPositionHandler } from './production-planning-get-processes-production-order-position.handler.js';
 
 describe('ProductionPlanningGetProcessesProductionOrderPositionHandler', () => {
@@ -46,6 +46,7 @@ describe('ProductionPlanningGetProcessesProductionOrderPositionHandler', () => {
           ],
         },
       },
+      order: [{ field: 'name', dir: 'asc' }],
     });
     expect(findPositionByIdService.main).not.toHaveBeenCalled();
     expect(result).toEqual([{ id: '25ba9fdc-f748-4e03-bbb8-8d9596a6e2be' }]);
@@ -73,6 +74,7 @@ describe('ProductionPlanningGetProcessesProductionOrderPositionHandler', () => {
           { isEquipmentRequired: { eq: false } },
         ],
       },
+      order: [{ field: 'name', dir: 'asc' }],
     });
   });
 
@@ -112,6 +114,7 @@ describe('ProductionPlanningGetProcessesProductionOrderPositionHandler', () => {
           { isEquipmentRequired: { eq: false } },
         ],
       },
+      order: [{ field: 'name', dir: 'asc' }],
     });
   });
 });
