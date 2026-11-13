@@ -6,7 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-11-12T22:13:00Z'
-updated_date: '2026-11-13T17:19:00Z'
+updated_date: '2026-11-13T18:01:00Z'
 labels:
   - tier:medium
   - lane:frontier
@@ -45,7 +45,7 @@ Files to touch:
 - [ ] #1 Las dos consultas de procesos del handler piden el orden por nombre ascendente en la base de datos, y un test lo comprueba
 - [ ] #2 La consulta de salas del resolver del panel pide el orden por nombre ascendente
 - [ ] #3 Los selects de proceso y de sala del formulario «Nuevo evento» tienen caja de búsqueda; al escribir «c» quedan solo las opciones cuyo nombre empieza por C, sin distinguir mayúsculas
-- [ ] #4 Los selects mantienen los tamaños táctiles actuales (alto de 56 px y texto text-lg) y la opción «Sin sala» del select de sala
+- [ ] #4 Los selects mantienen los tamaños táctiles actuales (alto de 56 px y texto text-lg); «Sin sala» es el valor vacío del select de sala (placeholder y botón de borrar), no una opción de la lista — decisión del propietario tras la revisión: una opción centinela rompe la búsqueda o la selección con Enter en Spartan
 - [ ] #5 Las copias espejo de packages/cli coinciden con el código (sin drift en publish.mjs)
 <!-- AC:END -->
 
