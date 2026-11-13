@@ -90,7 +90,13 @@
     "NoOperatorsAvailable": "No hay operarios disponibles.",
     "DropOperatorsHere": "Suelta aquí los operarios",
     "NoPositionsMatchYourSearch": "Ningún lote coincide con tu búsqueda.",
-    "AlreadyAssigned": "Este operario ya está asignado a este lote."
+    "AlreadyAssigned": "Este operario ya está asignado a este lote.",
+    "ProcessWeightsOpen": "Ver kg por proceso del lote {{code}} (progreso {{percent}} %)",
+    "ProcessWeightsTitle": "Lote {{code}}",
+    "ProcessWeightsDescription": "Kilos que han pasado por cada proceso.",
+    "ProcessWeightsLoading": "Cargando...",
+    "ProcessWeightsError": "No se han podido cargar los kilos por proceso.",
+    "ProcessWeightsEmpty": "Ningún proceso tiene peso registrado para este lote todavía."
   },
   "process": {
     "IsEquipmentRequired": "Requiere equipo",
