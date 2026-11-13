@@ -52,6 +52,29 @@ export const getPositionsForPlannerQuery = gql`
   }
 `;
 
+/**
+ * Lazy query for the position process-weights dialog — never part of the board load. The `process`
+ * relation only comes back if the caller sends `constraint.relations.process` (see
+ * `PlannerProcessWeightsDialog`).
+ */
+export const getPositionEventWeightsQuery = gql`
+  query ProductionPlanningGetPositionEventWeights(
+    $query: QueryStatementInput
+    $constraint: QueryStatementInput
+  ) {
+    objects: productionPlanningGetProductionOrderPositionEvents(
+      query: $query
+      constraint: $constraint
+    ) {
+      processId
+      totalWeight
+      process {
+        name
+      }
+    }
+  }
+`;
+
 export const getOperatorAccountsQuery = gql`
   query ProductionPlanningGetOperatorAccountsForPlanner {
     productionPlanningGetOperatorAccountsProductionOrderPosition {
