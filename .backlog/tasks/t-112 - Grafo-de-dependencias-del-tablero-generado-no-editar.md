@@ -4,7 +4,7 @@ title: Grafo de dependencias del tablero (generado, no editar)
 status: To Do
 assignee: []
 created_date: 2026-09-17 10:53
-updated_date: '2026-11-13T22:43:00Z'
+updated_date: '2026-11-14T16:58:00Z'
 labels:
   - tier:minor
   - lane:frontier
@@ -37,6 +37,7 @@ LISTAS — sin dependencias abiertas
   T-351 [To Do] - Experimento: vía directa con plan para las tareas de solución, frente a SDD y a la vía directa sin plan
   T-360 [To Do] - front.displayField admite rutas anidadas para mostrar la razón social del partner
   T-393 [To Do] - Migrar oclif a la versión mayor actual (oclif 6, @oclif/core 5)
+  T-399 [In Progress] - Limpiar worktrees y ramas locales ya mergeados con pnpm worktree:prune
 EN ESPERA
   T-341 [To Do] - Instalar el portal de proveedores en la aplicación de IAG7 y desplegarlo en su VM de Azure  espera a: T-341.1
 <!-- SECTION:DESCRIPTION:END -->
