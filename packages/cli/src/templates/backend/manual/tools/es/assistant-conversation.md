@@ -1,0 +1,37 @@
+---
+route: /tools/assistant-conversation
+---
+
+# Conversaciones
+
+Esta pantalla guarda cada pregunta que se ha hecho al asistente de ayuda, con su respuesta y las señales que permiten juzgar si la respuesta sirvió. Quienes mantienen el manual la usan para encontrar lo que el manual no explica bien. Es una pantalla de solo lectura.
+
+## Consultar las conversaciones
+
+Abre **Conversaciones** en la sección **Asistente** del menú **Herramientas**. Para buscar, filtrar, ordenar, elegir columnas y exportar, consulta [Listados](/manual/general.02-listados).
+
+La lista muestra una fila por pregunta (un turno de la conversación). Si no hay datos, aparece el mensaje «No hay conversaciones almacenadas.»
+
+| Columna | Qué muestra |
+| --- | --- |
+| **ID de fila** | El número de orden del turno. |
+| **Idioma** | El idioma en el que se hizo la pregunta. |
+| **Pregunta** | El texto que escribió el usuario. |
+| **Respuesta** | El texto con el que contestó el asistente. |
+| **Cobertura** | Cuánto cubría el manual la pregunta: **Respondida**, **Parcial** o **No encontrada**. |
+| **Secciones enviadas** | Las secciones del manual que se entregaron al asistente para contestar. |
+| **Secciones citadas** | Las secciones del manual en las que se apoyó la respuesta. |
+| **Tokens de entrada** y **Tokens de salida** | Lo que costó el turno (consulta [Consumo](/manual/tools.assistant-usage)). |
+| **Acciones ofrecidas** | Las acciones guiadas que la respuesta propuso al usuario. |
+| **Acción abierta** | La acción que el usuario abrió, si abrió alguna. |
+| **Recorrido completado** | Si el usuario terminó el recorrido guiado de esa acción. |
+| **Valoración** | Lo que el usuario opinó de la respuesta: **Útil** o **No útil**. Está vacía mientras no la valora. |
+| **Motivo de la valoración** | Por qué no fue útil: **Falta información**, **Incorrecta** o **Poco clara**. |
+
+Para encontrar lo que falta en el manual, filtra por **Cobertura** igual a **No encontrada** o **Parcial**, o por **Valoración** igual a **No útil**.
+
+Ten en cuenta:
+
+- La pregunta y la respuesta pueden contener datos personales o de negocio que escribió el usuario. Trátalos con el cuidado que merecen. Solo accede a esta pantalla quien tiene permiso específico para leer las conversaciones.
+- Los turnos se eliminan de forma definitiva pasado el número de días de retención configurado, y ya no se pueden recuperar. Ese número se ajusta en [Claves-valor](/manual/tools.key-value).
+- En esta pantalla no se crean, editan ni eliminan filas: las anota el propio asistente a partir de lo que hacen los usuarios.
