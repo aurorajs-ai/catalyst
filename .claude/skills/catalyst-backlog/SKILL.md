@@ -281,6 +281,7 @@ path) is created with the acceptance criterion «Documentación técnica revisad
 `catalyst-docs-from-spec` (tarea y diff) — sin cambios | actualizada <PR de docs>». It has no archived
 change, so the skill reads the task and the diff of its pull request instead. A `path:sdd` task does
 not carry it: its `tasks.md` already holds that step.
+
 **One manual criterion per `bc:` label with screens.** A task labelled `bc:<bc>`, where `<bc>` has
 screens (a folder `frontend/src/app/domains/admin/apps/<bc>/`), is also created with the acceptance
 criterion «Manual de `<bc>` revisado con `catalyst-user-manual` (tarea, diff y capítulo) — sin cambios
