@@ -265,12 +265,12 @@ rules:
       security surface is NOT touched, do NOT add this task — the gate is
       surface-based, not per-change.
     - Only in the aurora-catalyst repository (the framework source, where the
-      sibling docs project `aurora-catalyst-docs` exists): if the change touches
-      the framework, the harness, the CLI or core — `packages/core-back/`,
+      sibling docs project `aurora-catalyst-docs` exists), when the change
+      touches the framework, the harness, the CLI or core (`packages/core-back/`,
       `packages/core-front/`, `packages/cli/`, `backend/src/@aurora/`,
       `frontend/src/@aurora/`, `.claude/`, `scripts/`, a `CLAUDE.md` or
-      `openspec/config.yaml` — include a final task AFTER `/opsx:archive`:
-      document the archived change with the `catalyst-docs-from-spec` skill of
-      the docs project, and record the outcome as `sin cambios` or the docs pull
+      `openspec/config.yaml`), include a final task AFTER `/opsx:archive` that
+      documents the archived change with the `catalyst-docs-from-spec` skill of
+      the docs project and records the outcome as `sin cambios` or the docs pull
       request number. A change that touches only bounded-context code gets no
-      such task: its documentation is the user manual.
+      such task, because its documentation is the user manual.
