@@ -274,6 +274,12 @@ and `bc:tools` carry two). It is ticked with its outcome before the pull request
 the dispatched close refuses the PR while it is unticked (`evaluateAcceptanceGate`). The process half
 is owned by the `catalyst-processes-guard` skill.
 
+**One manual criterion per `bc:` label with screens.** A task labelled `bc:<bc>`, where `<bc>` has
+screens (a folder `frontend/src/app/domains/admin/apps/<bc>/`), is also created with the acceptance
+criterion «Manual de `<bc>` revisado con `catalyst-user-manual` (tarea, diff y capítulo) — sin cambios
+| actualizado <capítulos>». It is ticked with its outcome before the pull request opens, on every
+path; the table «Judging whether a diff changes a chapter» of that skill decides the outcome.
+
 A **Complex task queued on `lane:local` is a dispatcher guard failure** (`Blocked`, not a silent
 downgrade) — never label a Complex task `lane:local` to "make it fit."
 
