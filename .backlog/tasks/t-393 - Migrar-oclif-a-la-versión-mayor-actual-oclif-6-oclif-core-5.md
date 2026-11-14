@@ -4,7 +4,7 @@ title: Migrar oclif a la versión mayor actual (oclif 6, @oclif/core 5)
 status: In Progress
 assignee: []
 created_date: '2026-11-12T11:17:00Z'
-updated_date: '2026-11-14T18:49:00Z'
+updated_date: '2026-11-14T20:37:00Z'
 labels:
   - tier:medium
   - lane:frontier
@@ -41,19 +41,63 @@ Files to touch:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Dependencias en su versión mayor actual: oclif ^6, @oclif/core ^5, @oclif/plugin-help ^7, @oclif/plugin-plugins ^7, @oclif/plugin-autocomplete ^4, @oclif/test ^5, eslint-config-oclif ^7
-- [ ] #2 engines.node de packages/cli/package.json declara >=22.0.0
-- [ ] #3 pnpm cli:build y pnpm cli:test pasan
-- [ ] #4 El prepack (oclif manifest y oclif readme --multi) genera el manifiesto y el README sin errores
-- [ ] #5 El binario empaquetado ejecuta catalyst --help y un catalyst generate de prueba
-- [ ] #6 La nota de la versión del CLI avisa del cambio incompatible: Node >= 22
-- [ ] #7 Procesos y reglas de negocio de cli revisados: procesos con /processes:check, reglas con /business-rules:check — sin cambios | actualizados <ids>
+- [x] #1 Dependencias en su versión mayor actual: oclif ^6, @oclif/core ^5, @oclif/plugin-help ^7, @oclif/plugin-plugins ^7, @oclif/plugin-autocomplete ^4, @oclif/test ^5 (eslint-config-oclif queda en ^6, ver comentario del 2026-11-14)
+- [x] #2 engines.node de packages/cli/package.json declara >=22.0.0
+- [x] #3 pnpm cli:build y pnpm cli:test pasan
+- [x] #4 El prepack (oclif manifest y oclif readme --multi) genera el manifiesto y el README sin errores
+- [x] #5 El binario empaquetado ejecuta catalyst --help y un catalyst generate de prueba
+- [x] #6 La nota de la versión del CLI avisa del cambio incompatible: Node >= 22
+- [x] #7 Procesos y reglas de negocio de cli revisados: procesos con /processes:check, reglas con /business-rules:check — sin cambios | actualizados <ids>
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Scoped tests pass with the command declared in the task
-- [ ] #2 Prettier and barrels lint pass on the diff
-- [ ] #3 Every acceptance criterion is checked with evidence
-- [ ] #4 PR opened to main or to the parent branch
+- [x] #1 Scoped tests pass with the command declared in the task
+- [x] #2 Prettier and barrels lint pass on the diff
+- [x] #3 Every acceptance criterion is checked with evidence
+- [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+## Registro de ejecución
+
+- **Modo:** supervisada — cambia packages/cli/package.json y pnpm-lock.yaml, que ningún carril del despachador puede escribir
+- **Resultado del intento 1:** Done
+- **Rondas de corrección:** 0 — revisor: ninguno
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** 1 — tipo: otra (decisión de alcance: eslint-config-oclif queda en ^6)
+- **Fallos de entorno:** ninguno
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #714
+<!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-11-14T20:28:00Z
+
+---
+
+2026-11-14 — Decisión del propietario (opción A): eslint-config-oclif queda en ^6 y ESLint en ^9. Motivo medido: eslint-config-oclif 7 depende de eslint-config-xo 0.58, que pide ESLint >=10.4 y TypeScript >=6; con ESLint 10 el lint del CLI pasa de 0 a 1535 errores (reglas de estilo nuevas, 535 corregibles con --fix). La corrección de seguridad está en @oclif/core; eslint-config-oclif es solo de desarrollo. Aplazado sin incidente detrás: salto a eslint-config-oclif ^7 (ESLint 10 + TypeScript 6 + reglas nuevas); punto de entrada: packages/cli/package.json y packages/cli/eslint.config.mjs.
+
+---
+
+created: 2026-11-14T20:37:00Z
+
+---
+
+Evidencia (2026-11-14, rama task/T-393, commit bff7f1e39, PR #714).
+#1 package.json: @oclif/core ^5.1.12, plugin-help ^7.0.7, plugin-plugins ^7.0.16, plugin-autocomplete ^4.0.6, oclif ^6.0.15, @oclif/test ^5.0.3; eslint-config-oclif ^6 por decisión del propietario.
+#2 engines.node >=22.0.0.
+#3 pnpm cli:build código 0; pnpm cli:test código 0, 5164 passing, lint 0 errores y 128 avisos (igual que la línea base).
+#4 pnpm --dir packages/cli run prepack código 0: wrote manifest; oclif readme --multi actualiza docs/{autocomplete,help,plugins}.md con los enlaces nuevos.
+#5 tarball de pnpm pack instalado con npm en el scratchpad: catalyst --help código 0; catalyst generate back module -n common/lang --no-review código 0 (solo tocó cliter/common/.locks/back/lang.lock.json, deriva previa de main, restaurado).
+#6 CHANGELOG.md [Unreleased] > Changed: BREAKING — the CLI requires Node.js >= 22; también packages/cli/CLAUDE.md.
+#7 sin cambios: no existe cliter/cli (ni processes.yaml ni reglas de negocio de cli).
+DoD #2: prettier --check avisa en CHANGELOG.md, CLAUDE.md y docs/*.md también en origin/main; tras formatear ambas versiones, la única diferencia es el texto nuevo. Sin ficheros .ts, no aplica barrels lint.
+Puertas: sin código escrito a mano (dependencias, lockfile y documentación), así que no corre judgment-day ni code-review; la superficie de seguridad no cambia.
+
+---
+<!-- COMMENTS:END -->
