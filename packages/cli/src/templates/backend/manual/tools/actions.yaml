@@ -21,3 +21,14 @@
   kind: create
   tourId: general.form
   label: { es: Crear un buzón, en: Create a mailbox }
+
+- id: create-assistant-usage-policy
+  route: /tools/assistant-usage-policy
+  kind: create
+  label: { es: Crear una política de uso, en: Create a usage policy }
+
+- id: create-file-storage
+  route: /tools/file-storage
+  kind: create
+  tourId: general.form
+  label: { es: Crear un almacenamiento de ficheros, en: Create a file storage }
