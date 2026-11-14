@@ -110,6 +110,9 @@ jobs:
       - name: Dev ports
         run: pnpm test:dev-ports
 
+      - name: Worktree prune
+        run: pnpm test:worktree
+
       - name: Cross-side contracts
         run: pnpm test:contracts
 

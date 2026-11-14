@@ -64,7 +64,9 @@
     "release:core-front": "tsx scripts/release-core-front.ts",
     "release:cli": "tsx scripts/release-cli.ts",
     "test:release-helpers": "node --import tsx --test \"scripts/release-helpers.test.ts\"",
-    "test:dev-ports": "node --import tsx --test \"scripts/dev-ports.test.ts\""
+    "test:dev-ports": "node --import tsx --test \"scripts/dev-ports.test.ts\"",
+    "test:worktree": "node --import tsx --test \"scripts/worktree/**/*.test.ts\"",
+    "worktree:prune": "tsx scripts/worktree/prune.ts"
   },
   "devDependencies": {
     "@commitlint/cli": "^21.0.2",
