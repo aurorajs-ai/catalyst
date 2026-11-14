@@ -413,8 +413,8 @@ block, `actions.yaml`) and ask, in this order:
 | Changes only internals: backend logic with no visible effect, performance, refactor, tests | No |
 
 When in doubt, the question is: «would a person who follows the chapter today fail, or miss a thing
-they can now do?». Yes → the chapter changes. Report the outcome as
-`sin cambios | actualizado <chapters>`.
+they can now do?». Yes → the chapter changes. Write the outcome on the task's criterion «Manual de
+`<bc>` revisado» (see `catalyst-backlog`) as `sin cambios | actualizado <chapters>`.
 
 ### After the edit
 
