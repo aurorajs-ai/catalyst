@@ -1,0 +1,65 @@
+# Assistant
+
+The assistant answers your questions about the application from the user manual and can take you to the screen where what you ask about is done. It appears on every screen when your account has access to it.
+
+## Open the assistant
+
+Press the round button in the bottom right corner (**Open the assistant**). A floating chat opens: the screen behind it stays available, so you can read and work at the same time.
+
+- Press **Minimize the assistant** to reduce it to the button. The conversation is kept.
+- Press **New conversation** to start over.
+- While a guided tour runs, the chat is hidden and comes back when the tour ends.
+
+If you do not see the button, your account has no access to the assistant or it is not enabled in your application.
+
+## Ask a question
+
+1. Type your question in **Ask a question**. `Shift + Enter` adds a line break.
+2. Press **Send question** or `Enter`.
+
+While it prepares the answer, the chat shows what it is doing: **Reading the manual**, **Writing the answer**. When the chat is empty, you can also press one of the example questions, such as **What can I do on this screen?**.
+
+The answer is based only on the manual. Below it, **In the manual:** lists the sections it relies on: press them to read them in the help panel. If the manual does not cover what you ask, the assistant tells you so instead of making up an answer.
+
+To rate an answer, press **Useful** or **Not useful**. With **Not useful** you are asked **What went wrong?** and you choose **Missing information**, **Incorrect** or **Unclear**.
+
+Each account has a monthly usage limit for the assistant. If you reach it, the application tells you and you can ask again next month.
+
+## Use the actions it offers
+
+When your question is solved by going to a screen, the answer includes an action, with its title and a button:
+
+- **Go to the screen** takes you to that screen. If the action is to create something, it also opens the empty creation form.
+- **With a guide**, when shown, does the same and starts the guided tour of the screen. It is optional: the main button never starts it.
+
+The assistant only offers screens your account can open. Nothing runs by itself: the action is carried out when you press the button.
+
+### Preselected options
+
+If you ask, for example, how to create something of a specific type, the assistant can open the form with that type already chosen. Below the answer, one line appears for each field filled in, in the format **Field: value**. Only fixed-option fields are preselected (a list of values or a yes/no); texts and related records are filled in by you. You can change any preselected value.
+
+The assistant never saves for you. Review the form and press **Create** or **Save** yourself, as explained in [Forms](/manual/general.03-formularios).
+
+## Ask with a form open
+
+With a form open, the assistant sees how it looks and can:
+
+- **Explain a field**: what it means, which values it accepts and why the form does not let you save. The field is highlighted or receives the focus.
+- **Choose a fixed-option value** when you ask for it, for example "set the type to Text". The field is highlighted and the chat announces the field and the value chosen. The highlight goes away when you change the value, ask another question or close the form.
+
+It does not type text or pick related records: you do that. It also cannot see what you typed in password or encrypted fields. And, as always, it does not save the form.
+
+## Search with the command palette
+
+The command palette is another way in. Open it with `Cmd K` (Mac) or `Ctrl K`, or with the **Search…** button in the header, and type what you want to do:
+
+| Group | What it offers |
+| --- | --- |
+| **Actions** | The same guided actions as the assistant: open a screen or its creation form |
+| **Go to** | The menu screens your account can access |
+| **Manual** | Manual sections that match what you typed |
+| **Assistant** | **Ask the assistant** with the text you typed |
+
+With no text, the palette shows **On this screen**: the manual chapter of the current screen and its actions. The palette actions open the screen or the empty form, with no guided tour and no preselected options.
+
+In short: the assistant answers from the manual, takes you to the screen and, if you want, preselects options; the rest, saving included, is yours to do.
