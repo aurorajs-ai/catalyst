@@ -48,6 +48,7 @@ on:
       - 'scripts/harness-rules/**'
       - 'scripts/manual/**'
       - 'scripts/processes/**'
+      - 'scripts/worktree/**'
       - '.envrc'
       - '.gitignore'
       - '.mcp.json'
