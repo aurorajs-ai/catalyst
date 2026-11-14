@@ -282,6 +282,12 @@ path) is created with the acceptance criterion «Documentación técnica revisad
 change, so the skill reads the task and the diff of its pull request instead. A `path:sdd` task does
 not carry it: its `tasks.md` already holds that step.
 
+**One manual criterion per `bc:` label with screens.** A task labelled `bc:<bc>`, where `<bc>` has
+screens (a folder `frontend/src/app/domains/admin/apps/<bc>/`), is also created with the acceptance
+criterion «Manual de `<bc>` revisado con `catalyst-user-manual` (tarea, diff y capítulo) — sin cambios
+| actualizado <capítulos>». It is ticked with its outcome before the pull request opens, on every
+path; the table «Judging whether a diff changes a chapter» of that skill decides the outcome.
+
 A **Complex task queued on `lane:local` is a dispatcher guard failure** (`Blocked`, not a silent
 downgrade) — never label a Complex task `lane:local` to "make it fit."
 
