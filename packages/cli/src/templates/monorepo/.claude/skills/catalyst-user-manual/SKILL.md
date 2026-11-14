@@ -369,7 +369,7 @@ dossier and this skill's path. Sub-agents write files; stage 2 ends with the cov
 | --- | --- | --- |
 | 1. Align the PRD | `/manual:reconcile-prd <prd-path>` | The PRD: what was built, what changed, what was not built |
 | 2. First manual | `/manual:write <bc> [lang]` | `cliter/<bc>/manual/<lang>/<module>.md`, plus its tour and video steps files, and `cliter/<bc>/actions.yaml` (the CLI may have seeded it) |
-| 3. Later changes | no command | The chapter, edited in the pull request of the feature (see "Keeping a chapter current") |
+| 3. Later changes | no command | The chapter, edited in the pull request of the feature from the task, the diff and the current chapter (see "Keeping a chapter current") |
 
 ## Keeping a chapter current
 
@@ -380,6 +380,43 @@ the change:
   chapter reaches an installed project with the package.
 - A project's own bounded context edits its chapter, with AI assistance, in the same pull request as
   the feature.
+
+### Sources of a later change
+
+Stage 3 does not use the dossier: it covers the whole bounded context, not what changed. It reads three
+sources, and the same trust order applies (the code wins):
+
+1. **The task** — description and acceptance criteria: the intent and what was decided. The criteria
+   are raw material for steps.
+2. **The diff of the branch** (`git diff origin/main...HEAD`) — what changed in fact. When it
+   disagrees with the task, the diff wins.
+3. **The current chapter** of each touched module — the target. Edit it; never rewrite it from zero.
+
+A change with no task (a Minor) has only the diff. A Minor does not change behavior, so its outcome is
+normally `sin cambios`.
+
+### Judging whether a diff changes a chapter
+
+Read the diff of the touched screens (the frontend module folder, its i18n files, the YAML `front:`
+block, `actions.yaml`) and ask, in this order:
+
+| The diff... | Changes the manual? |
+| --- | --- |
+| Adds or removes a screen, a menu entry or a user task (a button, a row action, a bulk action) | Yes: add or remove the chapter or its H2 |
+| Changes the steps of a task: a new mandatory field, a new confirmation, a different order | Yes: edit the steps |
+| Changes a visible outcome: a toast, a status a user sees, what the list shows after an action | Yes: edit the outcome |
+| Introduces a rule a user can trip over (a blocked action, a validation with its own message) | Yes: say it in the task where it happens |
+| Renames a label that the chapter quotes | Yes: update the quoted label |
+| Adds, removes or changes a guided action (`actions.yaml`, `prefill`, `detailMode`) | Yes: update `actions.yaml` beside the chapter |
+| Changes a step that a recorded video or a guided tour shows (`data-tour`, a moved control) | Yes: update the steps file or the tour, then run `pnpm manual:record` again |
+| Changes styling, spacing, colors, or a label the chapter does not quote | No |
+| Changes only internals: backend logic with no visible effect, performance, refactor, tests | No |
+
+When in doubt, the question is: «would a person who follows the chapter today fail, or miss a thing
+they can now do?». Yes → the chapter changes. Report the outcome as
+`sin cambios | actualizado <chapters>`.
+
+### After the edit
 
 The edit follows the same rules as a first chapter: if a video steps file changes, run
 `pnpm manual:record` again for that bounded context; then run `pnpm manual:compile`, so the process
