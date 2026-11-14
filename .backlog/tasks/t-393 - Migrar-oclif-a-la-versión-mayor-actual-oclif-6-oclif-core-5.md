@@ -1,9 +1,10 @@
 ---
 id: T-393
 title: Migrar oclif a la versión mayor actual (oclif 6, @oclif/core 5)
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-11-12T11:17:00Z'
+updated_date: '2026-11-14T18:49:00Z'
 labels:
   - tier:medium
   - lane:frontier
