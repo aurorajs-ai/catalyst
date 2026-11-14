@@ -41,6 +41,8 @@ async function copyMonorepo() {
       // The backend `prebuild` and `start:dev` call `manual:compile`, so the compiler must travel with it.
       'scripts/manual/**',
       'scripts/processes/**',
+      // `pnpm worktree:prune`: the Worktree Gate in the shipped `CLAUDE.md` points at it.
+      'scripts/worktree/**',
       '.envrc',
       '.gitignore',
       '.mcp.json',
