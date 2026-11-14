@@ -274,6 +274,13 @@ and `bc:tools` carry two). It is ticked with its outcome before the pull request
 the dispatched close refuses the PR while it is unticked (`evaluateAcceptanceGate`). The process half
 is owned by the `catalyst-processes-guard` skill.
 
+**One technical-documentation criterion on the direct path.** Only in the aurora-catalyst repository:
+a `tier:medium` task on `path:direct` whose work touches the framework, the harness, the CLI or core
+(the paths listed in the `openspec/config.yaml` tasks rule that schedules the same step on the SDD
+path) is created with the acceptance criterion «Documentación técnica revisada con
+`catalyst-docs-from-spec` (tarea y diff) — sin cambios | actualizada <PR de docs>». It has no archived
+change, so the skill reads the task and the diff of its pull request instead. A `path:sdd` task does
+not carry it: its `tasks.md` already holds that step.
 **One manual criterion per `bc:` label with screens.** A task labelled `bc:<bc>`, where `<bc>` has
 screens (a folder `frontend/src/app/domains/admin/apps/<bc>/`), is also created with the acceptance
 criterion «Manual de `<bc>` revisado con `catalyst-user-manual` (tarea, diff y capítulo) — sin cambios
