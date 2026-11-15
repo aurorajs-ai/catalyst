@@ -113,6 +113,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **BREAKING — the CLI requires Node.js >= 22.** `engines.node` moves from
+  `>=18.0.0` to `>=22.0.0` because the oclif family moves to its current major
+  versions, which drop Node 18 and 20: `@oclif/core` 5, `@oclif/plugin-help` 7,
+  `@oclif/plugin-plugins` 7, `@oclif/plugin-autocomplete` 4 (and, for
+  development, `oclif` 6 and `@oclif/test` 5). `@oclif/core` 5 carries the
+  PowerShell security fix of `@oclif/core` 4.13.4. Commands, flags and
+  generated output do not change. Upgrade Node before you upgrade the CLI.
 - **BREAKING — module files are `<module>.module.yaml`.** The CLI reads
   `cliter/<bc>/<module>.module.yaml` only; a `<module>.aurora.yaml` is skipped
   and `loadSchema` names the new file in its error. `catalyst upgrade` renames

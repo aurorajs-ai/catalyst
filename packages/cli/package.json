@@ -12,10 +12,10 @@
     "@inquirer/checkbox": "^5.1.0",
     "@inquirer/confirm": "^6.0.4",
     "@inquirer/select": "^5.0.4",
-    "@oclif/core": "^4",
-    "@oclif/plugin-autocomplete": "^3.2.40",
-    "@oclif/plugin-help": "^6",
-    "@oclif/plugin-plugins": "^5",
+    "@oclif/core": "^5.1.12",
+    "@oclif/plugin-autocomplete": "^4.0.6",
+    "@oclif/plugin-help": "^7.0.7",
+    "@oclif/plugin-plugins": "^7.0.16",
     "chalk": "^5.6.2",
     "diff": "^9.0.0",
     "dotenv": "^17.2.4",
@@ -32,7 +32,7 @@
   "devDependencies": {
     "@eslint/compat": "^1",
     "@oclif/prettier-config": "^0.2.1",
-    "@oclif/test": "^4",
+    "@oclif/test": "^5.0.3",
     "@types/chai": "^4",
     "@types/lodash-es": "^4.17.12",
     "@types/mocha": "^10",
@@ -43,7 +43,7 @@
     "eslint-config-oclif": "^6",
     "eslint-config-prettier": "^10",
     "mocha": "^11",
-    "oclif": "^4",
+    "oclif": "^6.0.15",
     "shx": "^0.3.3",
     "ts-node": "^10",
     "typedoc": "^0.28.19",
@@ -51,7 +51,7 @@
     "typescript": "^5"
   },
   "engines": {
-    "node": ">=18.0.0"
+    "node": ">=22.0.0"
   },
   "files": [
     "./ansible",
