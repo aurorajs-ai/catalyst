@@ -113,6 +113,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **Sheets commands: Google client stack upgraded, service account keys
+  only.** `googleapis` moves from 171 to 190 and `google-auth-library` from
+  10.5 to 11.3; both need Node.js >= 22, which the CLI already requires. The
+  upgrade drops the deprecated `rimraf@5` and `glob@10` from the install.
+  `GOOGLE_SERVICE_ACCOUNT` must now hold a key with `type: "service_account"`:
+  a credential of another type (`authorized_user`, `external_account`) fails at
+  authentication instead of being loaded. The variable and the README already
+  asked for a service account key.
 - **BREAKING — the CLI requires Node.js >= 22.** `engines.node` moves from
   `>=18.0.0` to `>=22.0.0` because the oclif family moves to its current major
   versions, which drop Node 18 and 20: `@oclif/core` 5, `@oclif/plugin-help` 7,
