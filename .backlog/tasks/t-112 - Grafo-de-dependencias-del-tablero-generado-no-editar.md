@@ -4,7 +4,7 @@ title: Grafo de dependencias del tablero (generado, no editar)
 status: To Do
 assignee: []
 created_date: 2026-09-17 10:53
-updated_date: '2026-11-15T11:03:00Z'
+updated_date: '2026-11-15T11:33:00Z'
 labels:
   - tier:minor
   - lane:frontier
@@ -36,10 +36,10 @@ LISTAS — sin dependencias abiertas
   T-341.1 [To Do] - Documentar las medidas del ENS de categoría media aplicadas al despliegue del portal en la VM de Azure de IAG7
   T-351 [To Do] - Experimento: vía directa con plan para las tareas de solución, frente a SDD y a la vía directa sin plan
   T-360 [To Do] - front.displayField admite rutas anidadas para mostrar la razón social del partner
-  T-400 [In Progress] - Mostrar la cuenta en los listados de Uso y Conversaciones del asistente
-  T-401 [To Do] - No generar menú de fila ni casilla de selección en listados sin acciones
+  T-401 [In Progress] - No generar menú de fila ni casilla de selección en listados sin acciones
   T-402 [To Do] - Dar entrada de menú al listado de informes o retirar su ruta
   T-404 [To Do] - Migrar OpenSpec a la versión 2.0 en catalyst y en el repo de docs
+  T-405 [In Progress] - Activar typescript/no-deprecated en el CLI y retirar sus usos obsoletos
 EN ESPERA
   T-341 [To Do] - Instalar el portal de proveedores en la aplicación de IAG7 y desplegarlo en su VM de Azure  espera a: T-341.1
 <!-- SECTION:DESCRIPTION:END -->

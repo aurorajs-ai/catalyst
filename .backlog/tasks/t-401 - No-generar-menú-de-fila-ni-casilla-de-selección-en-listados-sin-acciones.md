@@ -1,9 +1,10 @@
 ---
 id: T-401
 title: No generar menú de fila ni casilla de selección en listados sin acciones
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-11-14T20:39:00Z'
+updated_date: '2026-11-15T11:24:00Z'
 labels:
   - tier:medium
   - lane:frontier
