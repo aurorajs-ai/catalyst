@@ -15,7 +15,12 @@ import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
 import { randomUUID } from 'node:crypto';
 import { AppModule } from '../../../src/app.module.js';
 
-type UsageRow = { period: string; input_tokens: string | number; output_tokens: string | number };
+type UsageRow = {
+  period: string;
+  account_username: string | null;
+  input_tokens: string | number;
+  output_tokens: string | number;
+};
 
 describe('ToolsDrizzleAssistantUsageRepository.increment (e2e, real database)', () => {
   const accountId = randomUUID();
@@ -25,7 +30,7 @@ describe('ToolsDrizzleAssistantUsageRepository.increment (e2e, real database)', 
 
   const readRows = async (): Promise<UsageRow[]> => {
     const { rows } = await db.execute<UsageRow>(
-      sql`SELECT period, input_tokens, output_tokens FROM tools_assistant_usage WHERE account_id = ${accountId} ORDER BY period`,
+      sql`SELECT period, account_username, input_tokens, output_tokens FROM tools_assistant_usage WHERE account_id = ${accountId} ORDER BY period`,
     );
     return rows;
   };
@@ -51,8 +56,20 @@ describe('ToolsDrizzleAssistantUsageRepository.increment (e2e, real database)', 
 
   it('adds two concurrent records of the same account and period, neither overwrites the other', async () => {
     await Promise.all([
-      repository.increment({ accountId, period: '2026-10', inputTokens: 100, outputTokens: 10 }),
-      repository.increment({ accountId, period: '2026-10', inputTokens: 200, outputTokens: 20 }),
+      repository.increment({
+        accountId,
+        accountUsername: 'mlopez',
+        period: '2026-10',
+        inputTokens: 100,
+        outputTokens: 10,
+      }),
+      repository.increment({
+        accountId,
+        accountUsername: 'mlopez',
+        period: '2026-10',
+        inputTokens: 200,
+        outputTokens: 20,
+      }),
     ]);
 
     const rows = await readRows();
@@ -62,12 +79,42 @@ describe('ToolsDrizzleAssistantUsageRepository.increment (e2e, real database)', 
   });
 
   it('creates a new row for a new period and leaves the previous one unchanged', async () => {
-    await repository.increment({ accountId, period: '2026-11', inputTokens: 5, outputTokens: 7 });
+    await repository.increment({
+      accountId,
+      accountUsername: 'mlopez',
+      period: '2026-11',
+      inputTokens: 5,
+      outputTokens: 7,
+    });
 
     const rows = await readRows();
     expect(rows.map((row) => row.period)).toEqual(['2026-10', '2026-11']);
     expect(Number(rows[0].input_tokens)).toBe(300);
     expect(Number(rows[1].input_tokens)).toBe(5);
     expect(Number(rows[1].output_tokens)).toBe(7);
+  });
+
+  it('refreshes the username of the row on the next increment of the same account and period', async () => {
+    await repository.increment({
+      accountId,
+      accountUsername: 'mlopez',
+      period: '2026-12',
+      inputTokens: 1,
+      outputTokens: 1,
+    });
+    await repository.increment({
+      accountId,
+      accountUsername: 'maria.lopez',
+      period: '2026-12',
+      inputTokens: 2,
+      outputTokens: 2,
+    });
+
+    const rows = await readRows();
+    const december = rows.find((row) => row.period === '2026-12');
+    expect(december?.account_username).toBe('maria.lopez');
+    expect(Number(december?.input_tokens)).toBe(3);
+    // A previous month keeps the username it last saw.
+    expect(rows.find((row) => row.period === '2026-10')?.account_username).toBe('mlopez');
   });
 });

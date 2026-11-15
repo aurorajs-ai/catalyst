@@ -27,6 +27,7 @@ export const toolsAssistantUsageFields: TypedDocumentNode<
   fragment ToolsAssistantUsageFields on ToolsAssistantUsage {
     rowId
     accountId
+    accountUsername
     period
     inputTokens
     outputTokens
