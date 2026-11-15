@@ -30,7 +30,6 @@
     "yaml": "^2.8.2"
   },
   "devDependencies": {
-    "@eslint/compat": "^1",
     "@oclif/prettier-config": "^0.2.1",
     "@oclif/test": "^5.0.3",
     "@types/chai": "^4",
@@ -39,11 +38,10 @@
     "@types/node": "^18",
     "@types/uuid": "^10.0.0",
     "chai": "^4",
-    "eslint": "^9",
-    "eslint-config-oclif": "^6",
-    "eslint-config-prettier": "^10",
     "mocha": "^11",
     "oclif": "^6.0.15",
+    "oxlint": "^1.93.0",
+    "oxlint-tsgolint": "^7.0.2007",
     "shx": "^0.3.3",
     "ts-node": "^10",
     "typedoc": "^0.28.19",
@@ -112,7 +110,7 @@
   "scripts": {
     "build": "shx rm -rf dist && tsc -b && shx cp -r src/templates dist/",
     "docs:api": "typedoc",
-    "lint": "eslint",
+    "lint": "oxlint --type-aware --disable-nested-config src/ test/",
     "postpublish": "shx rm -f oclif.manifest.json",
     "posttest": "pnpm lint",
     "prepack": "pnpm run build && oclif manifest && oclif readme --multi",
