@@ -4,7 +4,7 @@ title: Migrar OpenSpec a la versión 2.0 en catalyst y en el repo de docs
 status: In Progress
 assignee: []
 created_date: '2026-11-15T10:39:00Z'
-updated_date: '2026-11-15T18:03:00Z'
+updated_date: '2026-11-15T21:47:00Z'
 labels:
   - tier:medium
   - lane:frontier
@@ -56,3 +56,11 @@ Files to touch:
 - [ ] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Paquete (5.3): hipótesis D6 confirmada, packager sin cambios (skills como ficheros regulares, sin enlaces simbólicos ni .agents/ en el espejo; commands/opsx eliminado; test:packager 513/0).
+
+Revisión de procesos y reglas (7.1): /processes:check → sin cambios; /business-rules:check → sin cambios (0 reglas impactadas; el diff no toca ningún BC).
+<!-- SECTION:NOTES:END -->
