@@ -335,7 +335,7 @@ export function buildBusinessRulesBlock(repoRoot: string, promptLower: string): 
   }
   lines.push('---');
   lines.push(
-    'Recordatorio: las reglas anteriores son **memoria + detector**, no enforcement. El código sigue siendo la verdad ejecutable. Si el cambio toca alguna de estas reglas, declara las acciones en `proposal.md` (sección "Business rules affected") y ejecuta `/business-rules:promote` tras `/opsx:archive`.',
+    'Recordatorio: las reglas anteriores son **memoria + detector**, no enforcement. El código sigue siendo la verdad ejecutable. Si el cambio toca alguna de estas reglas, declara las acciones en `proposal.md` (sección "Business rules affected") y ejecuta `/business-rules:promote` tras `/openspec-archive-change`.',
   );
 
   return lines.join('\n') + '\n';

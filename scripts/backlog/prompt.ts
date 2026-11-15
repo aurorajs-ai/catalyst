@@ -534,7 +534,7 @@ export function buildParentCloseAttemptPrompt(taskId: string, retry?: RetryConte
     '   si el diff toca la superficie de seguridad, y la verificación FINAL (`judgment-day` para',
     '   un change Complex) — sobre ese diff acumulado, no sobre un archivo aislado.',
     '4. Marca en `tasks.md` cada puerta con su evidencia (fichero:línea, el test que la cubre).',
-    '   Checked boxes sin evidencia no cuentan — igual que en `/opsx:apply`.',
+    '   Checked boxes sin evidencia no cuentan — igual que en `/openspec-apply-change`.',
     '',
     '**No hay implementación nueva, bajo ninguna circunstancia.** Si `judgment-day` o cualquier',
     'otra puerta encuentra un hallazgo confirmado, no lo arregles — arreglarlo ES implementación',
