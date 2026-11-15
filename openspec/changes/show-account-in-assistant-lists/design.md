@@ -46,7 +46,9 @@ See proposal.md — Why. Current state that shapes the approach:
 - Backfilling `accountUsername` on existing rows (no measured need; YAGNI).
 - Keeping old conversation turns in sync with a later username change.
 - Changing `front.displayField` of either module, adding an index on the new column, or exposing
-  the label anywhere other than the two lists and their API types.
+  the label anywhere other than the two lists, the generated detail forms and their API types. The
+  forms and the generated create/update input types carry the field as generator output; no
+  mutation consumes those inputs, so nothing can write it from a client.
 
 ## Decisions
 
