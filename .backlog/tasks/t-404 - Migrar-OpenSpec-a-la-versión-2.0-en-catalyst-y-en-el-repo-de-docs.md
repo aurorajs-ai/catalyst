@@ -1,9 +1,10 @@
 ---
 id: T-404
 title: Migrar OpenSpec a la versión 2.0 en catalyst y en el repo de docs
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-11-15T10:39:00Z'
+updated_date: '2026-11-15T18:03:00Z'
 labels:
   - tier:medium
   - lane:frontier
