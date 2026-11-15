@@ -1,10 +1,10 @@
 ---
 id: T-393
 title: Migrar oclif a la versión mayor actual (oclif 6, @oclif/core 5)
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-11-12T11:17:00Z'
-updated_date: '2026-11-14T20:37:00Z'
+updated_date: '2026-11-15T07:56:00Z'
 labels:
   - tier:medium
   - lane:frontier
@@ -98,6 +98,14 @@ Evidencia (2026-11-14, rama task/T-393, commit bff7f1e39, PR #714).
 #7 sin cambios: no existe cliter/cli (ni processes.yaml ni reglas de negocio de cli).
 DoD #2: prettier --check avisa en CHANGELOG.md, CLAUDE.md y docs/*.md también en origin/main; tras formatear ambas versiones, la única diferencia es el texto nuevo. Sin ficheros .ts, no aplica barrels lint.
 Puertas: sin código escrito a mano (dependencias, lockfile y documentación), así que no corre judgment-day ni code-review; la superficie de seguridad no cambia.
+
+---
+
+created: 2026-11-15T07:56:00Z
+
+---
+
+PR mergeado: tarea completada.
 
 ---
 <!-- COMMENTS:END -->
