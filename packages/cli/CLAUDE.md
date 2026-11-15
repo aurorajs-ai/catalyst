@@ -263,7 +263,7 @@ The `<form>` element carries `id="<mod>-form"` (embed variant: `<mod>-form-embed
 
 **Column width emission.** Every column carries explicit `size` (rigid) or `size + minSize` (elastic) so `<au-data-table>` triple-lock layout has stable widths. Without explicit values, TanStack injects `size: 150, minSize: 20`, collapsing every column to elastic-no-minimum and causing width jitter. Heuristic table lives in `src/generator/domain/column-width.ts`; reachable via `it.filters.getColumnSizingForProperty(property, options?)`.
 
-**Sticky pinning.** Runtime-composed `actions` and `select` columns are emitted unconditionally with `sticky: 'left'` (top-level property on `DataTableColumnDef<T>`, NOT `meta.sticky`).
+**Sticky pinning.** Runtime-composed `select` column is emitted unconditionally and `actions` only when the aggregate has a row action (`hasRowActions`), both with `sticky: 'left'` (top-level property on `DataTableColumnDef<T>`, NOT `meta.sticky`).
 
 **`front.dialogWidth`.** Controls the width of the create/edit dialog (`detailMode: dialog` only — inert in `view` mode, since no dialog is emitted there). Five named tokens — `sm | md | lg | xl | full` — each resolve to a definite, viewport-bounded Tailwind class of the shape `w-[min(<vw>,<cap>)]` via `getDialogWidthClass` (`src/generator/domain/dialog-width.ts`), reachable from templates as `it.filters.getDialogWidthClass(it.schema.front?.dialogWidth)`. Default `'md'` → `w-[min(92vw,42rem)]`. Named tokens (never raw CSS) are the guard rail: both operands of the `min()` formula are viewport- or absolute-defined, so the width can never become content-driven — the property that would let the dialog visibly resize as form contents change.
 

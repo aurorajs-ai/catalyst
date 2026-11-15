@@ -47,6 +47,8 @@
   // is gated independently. `deleteById` has its OWN independent gate
   // (deleteByIdExcluded, below) — the three gates are orthogonal.
   const updateByIdExcluded = it.filters.isOperationExcluded(it.schema, 'updateById', 'ui') || !detailAvailable;
+  /* No row action: no actions column and no cell import (same predicate as the planner and the barrel). */
+  const hasRowActions = it.filters.hasRowActions(it.schema);
 
   // harden-generator-emission-contract (section 5, follow-ups #6/#7):
   // `isDialog` alone used to gate BOTH the dead-Router import/injection and
@@ -240,7 +242,7 @@
       items: ['get' + modPascal + 'StandaloneColumns'].concat(supportsEmbed ? ['get' + modPascal + 'EmbedColumns'] : []),
       path: '../' + modKebab + '.columns',
     },
-    { items: [modPascal + 'ListActionsCell'], path: './' + modKebab + '-list-actions-cell.component' },
+    ...(hasRowActions ? [{ items: [modPascal + 'ListActionsCell'], path: './' + modKebab + '-list-actions-cell.component' }] : []),
   ];
   if (hasCustomFields) {
     importsArray.push({ items: ['toSignal'], path: '@angular/core/rxjs-interop' });
@@ -710,6 +712,7 @@ export default class <%= modPascal %>ListComponent<% if (supportsEmbed) { %> imp
 <% } -%>
 <% if (hasCustomFields) { -%>
   protected readonly columns = (): DataTableColumnDef<<%= aggregate %>>[] => [
+<% if (hasRowActions) { -%>
     {
       id: 'actions',
       sticky: 'left',
@@ -729,6 +732,7 @@ export default class <%= modPascal %>ListComponent<% if (supportsEmbed) { %> imp
           },
         }),
     },
+<% } -%>
     {
       id: 'select',
       sticky: 'left',
@@ -753,6 +757,7 @@ export default class <%= modPascal %>ListComponent<% if (supportsEmbed) { %> imp
   ];
 <% } else { -%>
   protected readonly columns: DataTableColumnDef<<%= aggregate %>>[] = [
+<% if (hasRowActions) { -%>
     {
       id: 'actions',
       sticky: 'left',
@@ -772,6 +777,7 @@ export default class <%= modPascal %>ListComponent<% if (supportsEmbed) { %> imp
           },
         }),
     },
+<% } -%>
     {
       id: 'select',
       sticky: 'left',

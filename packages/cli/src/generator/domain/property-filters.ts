@@ -1141,6 +1141,20 @@ export function isDetailAvailable(schema: ExcludedOperationsSource): boolean {
 }
 
 /**
+ * Whether the row actions menu has at least one entry: `deleteById`, or
+ * `updateById` with the detail side available (Edit opens it). The list
+ * template, the file planner and the features barrel share this predicate for
+ * the actions column, `<mod>-list-actions-cell.component.ts` and its export.
+ * The cell template keeps its own two gates to hide each item.
+ */
+export function hasRowActions(schema: ExcludedOperationsSource): boolean {
+  return (
+    !isOperationExcluded(schema, 'deleteById', 'ui') ||
+    (!isOperationExcluded(schema, 'updateById', 'ui') && isDetailAvailable(schema))
+  );
+}
+
+/**
  * Whether `<mod>-list.component.ts` is emitted. `<MOD>_LIST_CONFIG` omits
  * `queryPagination` when `paginate` is excluded from the `ui` layer, and
  * `useGraphqlList` requires it, so the list component would not compile. The
