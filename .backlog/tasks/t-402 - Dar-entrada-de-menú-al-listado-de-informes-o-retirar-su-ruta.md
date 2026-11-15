@@ -1,9 +1,10 @@
 ---
 id: T-402
 title: Dar entrada de menú al listado de informes o retirar su ruta
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-11-14T20:39:00Z'
+updated_date: '2026-11-15T11:27:00Z'
 labels:
   - tier:minor
   - lane:frontier
@@ -48,3 +49,9 @@ Files to touch:
 - [ ] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Decisión del responsable (2026-11-15): añadir entrada de menú «Informes» en el submenú «Report manager», junto a «Categorías» (url /reporting/report, permiso reporting.report.access). La ruta se mantiene: es la única pantalla que edita los metadatos de un informe.
+<!-- SECTION:NOTES:END -->
