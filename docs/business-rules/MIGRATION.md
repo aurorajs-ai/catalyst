@@ -39,7 +39,7 @@ Si falta cualquiera, el sistema NO aplica tal cual; necesitarías adaptarlo.
 Tiempo estimado: **15-20 minutos**.
 
 > El sistema NO incluye job nocturno automatizado para detección semántica.
-> Esa dimensión se cubre preventivamente en `/opsx:propose` (vía
+> Esa dimensión se cubre preventivamente en `/openspec-propose` (vía
 > `openspec/config.yaml`) e integrada en `/business-rules:audit` siguiendo
 > el patrón **script + LLM continuation** (script estructural + Claude
 > continúa la sesión con análisis pairwise).
@@ -271,7 +271,7 @@ pnpm br:validate
 Si todo verde, el sistema está instalado correctamente.
 
 > **No hay configuración externa adicional**. La detección de tensiones
-> semánticas se hace preventivamente en `/opsx:propose` y a demanda
+> semánticas se hace preventivamente en `/openspec-propose` y a demanda
 > invocando `/business-rules:audit` (script + Claude continúa la sesión
 > dentro de Claude Code).
 
@@ -283,7 +283,7 @@ El sistema NO incluye un job nocturno automatizado para detectar
 contradicciones semánticas entre reglas. La cobertura se hace en dos
 planos sin infraestructura externa:
 
-- **Preventivo (en cada cambio)**: `/opsx:propose` está extendido vía
+- **Preventivo (en cada cambio)**: `/openspec-propose` está extendido vía
   `openspec/config.yaml` para que Claude consulte el catálogo y detecte
   conflictos antes de archivar el cambio. Es la principal red de
   seguridad.
@@ -397,7 +397,7 @@ Para un repo que NO usa OpenSpec:
 
 - Salta el paso 6 (`openspec/config.yaml`).
 - Pierdes la inyección automática de business rules awareness en
-  `/opsx:propose`.
+  `/openspec-propose`.
 - El resto del sistema funciona igual: `:document`, `:promote` (lee
   `proposal.md` por path explícito o de un sistema equivalente),
   `:audit`, `:check`, hook UserPromptSubmit.
@@ -409,7 +409,7 @@ Para un repo en GitLab CI o equivalente:
 - Adapta `business-rules-check.yml` al CI tool del destino. Es un YAML
   simple (3 pasos: validate, generate+diff, validate-citations).
 - La detección de tensiones semánticas no depende del CI: se hace
-  preventivamente en `/opsx:propose` y on-demand vía Claude Code (ver
+  preventivamente en `/openspec-propose` y on-demand vía Claude Code (ver
   sección "Detección de tensiones semánticas on-demand" arriba).
 
 ---
