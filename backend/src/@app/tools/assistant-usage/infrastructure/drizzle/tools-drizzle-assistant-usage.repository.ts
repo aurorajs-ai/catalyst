@@ -48,6 +48,7 @@ export class ToolsDrizzleAssistantUsageRepository extends DrizzleCatalystReposit
    */
   async increment(usage: {
     accountId: string;
+    accountUsername: string;
     period: string;
     inputTokens: number;
     outputTokens: number;
@@ -59,6 +60,7 @@ export class ToolsDrizzleAssistantUsageRepository extends DrizzleCatalystReposit
       .values({
         id: randomUUID(),
         accountId: usage.accountId,
+        accountUsername: usage.accountUsername,
         period: usage.period,
         inputTokens: usage.inputTokens,
         outputTokens: usage.outputTokens,
@@ -68,6 +70,7 @@ export class ToolsDrizzleAssistantUsageRepository extends DrizzleCatalystReposit
       .onConflictDoUpdate({
         target: [toolsAssistantUsageTable.accountId, toolsAssistantUsageTable.period],
         set: {
+          accountUsername: sql`excluded.account_username`,
           inputTokens: sql`${toolsAssistantUsageTable.inputTokens} + excluded.input_tokens`,
           outputTokens: sql`${toolsAssistantUsageTable.outputTokens} + excluded.output_tokens`,
           updatedAt: now,

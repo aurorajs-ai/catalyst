@@ -28,6 +28,12 @@ export const ToolsAssistantUsageFieldSchema: FieldSchema[] = [
     maxLength: 36,
   },
   {
+    name: 'accountUsername',
+    type: 'varchar',
+    nullable: true,
+    maxLength: 128,
+  },
+  {
     name: 'period',
     type: 'varchar',
     nullable: false,

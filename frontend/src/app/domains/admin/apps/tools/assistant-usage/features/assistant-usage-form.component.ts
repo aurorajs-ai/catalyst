@@ -22,6 +22,21 @@ import { type ToolsAssistantUsage } from '@src/src/app/aurora.types';
         novalidate
         (submit)="$event.preventDefault(); submit()"
       >
+        <hlm-field class="col-span-12 md:col-span-12">
+          <label hlmFieldLabel>
+            {{ t('tools.assistant-usage.AccountUsername') }}
+          </label>
+          <input
+            id="accountUsername"
+            [formField]="signalForm.accountUsername"
+            hlmInput
+          />
+          @for (error of signalForm.accountUsername().errors(); track error.kind) {
+            <hlm-field-error [validator]="error.kind">
+              {{ error | validationMessage }}
+            </hlm-field-error>
+          }
+        </hlm-field>
         <hlm-field class="col-span-12 md:col-span-4">
           <label hlmFieldLabel>
             {{ t('tools.assistant-usage.Period') }}
@@ -121,6 +136,7 @@ export class AssistantUsageFormComponent {
   protected readonly model = linkedSignal<{
     id: string | null;
     accountId: string | null;
+    accountUsername: string;
     period: string;
     inputTokens: number | null;
     outputTokens: number | null;
@@ -129,6 +145,7 @@ export class AssistantUsageFormComponent {
     return {
       id: init?.id ?? null,
       accountId: init?.accountId ?? null,
+      accountUsername: init?.accountUsername ?? '',
       period: init?.period ?? '',
       inputTokens: init?.inputTokens ?? 0,
       outputTokens: init?.outputTokens ?? 0,
@@ -136,6 +153,7 @@ export class AssistantUsageFormComponent {
   });
 
   readonly signalForm = form(this.model, (path) => {
+    maxLength(path.accountUsername, 128);
     required(path.period);
     maxLength(path.period, 7);
     required(path.inputTokens);

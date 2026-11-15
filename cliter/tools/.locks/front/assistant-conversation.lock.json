@@ -21,7 +21,7 @@
       "path": "frontend/src/app/domains/admin/apps/tools/tools.types.ts"
     },
     {
-      "integrity": "sha1:b580c9f91dd22f59dfbb3d5fd63dbf98516fde3e",
+      "integrity": "sha1:af51812fbac2823f8b5b0a2b3d70e920a41579d1",
       "path": "frontend/src/app/domains/admin/apps/tools/assistant-conversation/assistant-conversation.columns.ts"
     },
     {
@@ -29,7 +29,7 @@
       "path": "frontend/src/app/domains/admin/apps/tools/assistant-conversation/data-access/assistant-conversation.detail-config.ts"
     },
     {
-      "integrity": "sha1:39afa08e3c66553a2562ca4dd9e80485295c0f0a",
+      "integrity": "sha1:b34c44d9ac5565eefc65b5bd4d7122fa8585e3ea",
       "path": "frontend/src/app/domains/admin/apps/tools/assistant-conversation/data-access/assistant-conversation.graphql.ts"
     },
     {
@@ -45,19 +45,19 @@
       "path": "frontend/src/app/domains/admin/apps/tools/assistant-conversation/data-access/index.ts"
     },
     {
-      "integrity": "sha1:a0db45d4fec9e840ddb44f4de3b101253088f0a3",
+      "integrity": "sha1:c2c824a0987ac24d2aaa5a79573c6f23ccba4b19",
       "path": "frontend/src/app/domains/admin/apps/tools/assistant-conversation/features/assistant-conversation-detail.component.ts"
     },
     {
-      "integrity": "sha1:f4f1e5e402b77e0cb01ccdf599e0dd5ac5e35094",
+      "integrity": "sha1:b6649782579148c3f9dbcdacb58c5e858d516204",
       "path": "frontend/src/app/domains/admin/apps/tools/assistant-conversation/features/assistant-conversation-form.component.ts"
     },
     {
-      "integrity": "sha1:8881dc33ac9e557789e617365073f6846dc24d9c",
+      "integrity": "sha1:40a0a403a16add7dde1d21a91008ff15b1e029ef",
       "path": "frontend/src/app/domains/admin/apps/tools/assistant-conversation/features/assistant-conversation-list-actions-cell.component.ts"
     },
     {
-      "integrity": "sha1:4a7c3f1a267bac8683638af06bfe67c624aca141",
+      "integrity": "sha1:de679008dd052f00a3db64e1556271d6b570d655",
       "path": "frontend/src/app/domains/admin/apps/tools/assistant-conversation/features/assistant-conversation-list.component.ts"
     },
     {
