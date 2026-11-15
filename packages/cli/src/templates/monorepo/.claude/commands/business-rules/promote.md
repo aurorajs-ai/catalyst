@@ -9,7 +9,7 @@ Skill: `.claude/skills/catalyst-business-rules-guard/SKILL.md` — read it befor
 
 Promote rules declared in an archived OpenSpec change into the business-rules catalog.
 
-This is the bridge between OpenSpec (where the change describes what rules are touched) and the catalog (where the rules live as reference material). Run it AFTER `/opsx:archive` for any change whose `proposal.md` includes a `## Business rules affected` section with declared actions.
+This is the bridge between OpenSpec (where the change describes what rules are touched) and the catalog (where the rules live as reference material). Run it AFTER `/openspec-archive-change` for any change whose `proposal.md` includes a `## Business rules affected` section with declared actions.
 
 ---
 

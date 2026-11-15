@@ -78,7 +78,7 @@ context: |
 
   ## How to consult the harness catalog when proposing a change
 
-  During `/opsx:propose`, in addition to the Business Rules procedure above, you
+  During `/openspec-propose`, in addition to the Business Rules procedure above, you
   MUST consult the harness catalog. Procedure:
 
   1. Identify the file paths this change is expected to touch (under
@@ -213,10 +213,9 @@ rules:
       ID and add only the spec-level acceptance scenarios.
 
   tasks:
-    - If the proposal's "Business rules affected" section declares any rule
-      change (deroga, extiende, or Nuevas), include a final task to invoke
-      `/business-rules:promote` after `/opsx:archive` to crystallize the changes
-      into the catalog.
+    # Measured with the migrate-openspec-to-v2 tasks.md: the SPEC CONFORMITY and
+    # FINAL verification tasks below are integration checks, which the OpenSpec
+    # 2.0 tasks guidance allows in the last group, so these rules stay as they are.
     - When an implementation task writes or changes code that implements an
       active rule (per the index's `byPath` lookup), that same task names the
       rule and adds its `@rule` JSDoc citation. Never schedule citations as a
@@ -264,13 +263,24 @@ rules:
       of tier; confirmed findings are fixed before that gate runs. If the
       security surface is NOT touched, do NOT add this task — the gate is
       surface-based, not per-change.
-    - Only in the aurora-catalyst repository (the framework source, where the
-      sibling docs project `aurora-catalyst-docs` exists), when the change
-      touches the framework, the harness, the CLI or core (`packages/core-back/`,
-      `packages/core-front/`, `packages/cli/`, `backend/src/@aurora/`,
-      `frontend/src/@aurora/`, `.claude/`, `scripts/`, a `CLAUDE.md` or
-      `openspec/config.yaml`), include a final task AFTER `/opsx:archive` that
-      documents the archived change with the `catalyst-docs-from-spec` skill of
-      the docs project and records the outcome as `sin cambios` or the docs pull
-      request number. A change that touches only bounded-context code gets no
-      such task, because its documentation is the user manual.
+
+# Post-archive steps: advisory guidance read by the archive skill, because the
+# tasks artifact tracks only work completable before archive.
+operations:
+  archive:
+    guidance:
+      - If the archived proposal's "Business rules affected" section declares any
+        rule change (deroga, extiende, or Nuevas), run `/business-rules:promote`
+        after archive to crystallize the changes into the catalog, and record the
+        promoted rule ids (or `sin cambios`) in the change's Backlog task, not in
+        `tasks.md`.
+      - Only in the aurora-catalyst repository (the framework source, where the
+        sibling docs project `aurora-catalyst-docs` exists), when the change
+        touches the framework, the harness, the CLI or core (`packages/core-back/`,
+        `packages/core-front/`, `packages/cli/`, `backend/src/@aurora/`,
+        `frontend/src/@aurora/`, `.claude/`, `scripts/`, a `CLAUDE.md` or
+        `openspec/config.yaml`), document the archived change with the
+        `catalyst-docs-from-spec` skill of the docs project and record the docs
+        pull request number (or `sin cambios`) in the change's Backlog task, not
+        in `tasks.md`. A change that touches only bounded-context code gets no
+        such step, because its documentation is the user manual.

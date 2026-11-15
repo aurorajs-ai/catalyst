@@ -12,7 +12,7 @@
  * It is added by Claude continuing the session when the audit is invoked
  * via the slash command /business-rules:audit (script + LLM continuation
  * pattern, same as /business-rules:promote). Detection of contradictions
- * is also covered preventively in /opsx:propose via openspec/config.yaml.
+ * is also covered preventively in /openspec-propose via openspec/config.yaml.
  *
  * Usage:
  *   The script is invoked from the slash command /business-rules:audit

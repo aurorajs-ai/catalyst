@@ -470,7 +470,7 @@ three fails, it goes to the task's notes, and it becomes a task only with an inc
 
 | Path | Creation point |
 | --- | --- |
-| SDD (`path:sdd`) | At `/opsx:propose` — the change references the task, and the proposal carries the task id |
+| SDD (`path:sdd`) | At `/openspec-propose` — the change references the task, and the proposal carries the task id |
 | Direct (`path:direct`), Medium | Before the first code change |
 
 A subtask (SDD decomposition, or a PRD piece) follows the same rule as its own path once
@@ -584,7 +584,7 @@ label with the user directly instead.
   `Blocked` asking a person to review the split before queueing; **in an interactive session**,
   the parent returns straight to `To Do` — the human already approved the split in conversation.
 - **The automated parent close (the bullet above) stops at the merged PR.** It runs the
-  verification gates and opens `task/<parentId>` -> `main`; it never runs `/opsx:archive`, syncs
+  verification gates and opens `task/<parentId>` -> `main`; it never runs `/openspec-archive-change`, syncs
   specs, or runs `/business-rules:promote` — those are a PERSON's step after the merge. This is the
   sixth manual responsibility on this board, beside: creating the task with its triage, moving it
   to `Queued`, reviewing and merging its PR, answering a `Blocked` question, and applying a pending
@@ -642,8 +642,8 @@ this wrapper reports.
 
 If the task's `References:` or description names an EXISTING OpenSpec change under
 `openspec/changes/<name>` — the usual case for a subtask of a split Complex task — `path:sdd` on
-that subtask means `/opsx:apply <name>` on its slice of that change's `tasks.md`, never a second
-`/opsx:propose`: the change already exists, and re-proposing it would fork the design the split
+that subtask means `/openspec-apply-change <name>` on its slice of that change's `tasks.md`, never a second
+`/openspec-propose`: the change already exists, and re-proposing it would fork the design the split
 already agreed on.
 
 After creating the subtasks this way, the worker reports `status: needs-guidance` with the split
