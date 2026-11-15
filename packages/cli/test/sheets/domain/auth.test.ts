@@ -93,4 +93,22 @@ describe('initializeSheetsApi', () => {
       'https://www.googleapis.com/auth/spreadsheets',
     ]);
   });
+
+  it('keeps the key id, projects and universe of the service account key', async () => {
+    const api = await init({
+      client_email: 'a@b.iam.gserviceaccount.com',
+      private_key: validPem,
+      private_key_id: 'key-id-1',
+      project_id: 'project-1',
+      quota_project_id: 'quota-project-1',
+      type: 'service_account',
+      universe_domain: 'example-universe.test',
+    });
+
+    const jwt = authOf(api) as JWT;
+    expect(jwt.keyId).to.equal('key-id-1');
+    expect(jwt.projectId).to.equal('project-1');
+    expect(jwt.quotaProjectId).to.equal('quota-project-1');
+    expect(jwt.universeDomain).to.equal('example-universe.test');
+  });
 });
