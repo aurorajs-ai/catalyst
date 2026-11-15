@@ -4,7 +4,7 @@ title: Migrar oclif a la versión mayor actual (oclif 6, @oclif/core 5)
 status: Done
 assignee: []
 created_date: '2026-11-12T11:17:00Z'
-updated_date: '2026-11-15T07:56:00Z'
+updated_date: '2026-11-15T08:53:00Z'
 labels:
   - tier:medium
   - lane:frontier
@@ -106,6 +106,14 @@ created: 2026-11-15T07:56:00Z
 ---
 
 PR mergeado: tarea completada.
+
+---
+
+created: 2026-11-15T08:53:00Z
+
+---
+
+Aplazado de eslint-config-oclif 7 sustituido por T-403 (2026-11-15): migrar el lint del CLI a oxlint, ya que ESLint 9 no tiene soporte y backend/core-back usan oxlint desde T-174.
 
 ---
 <!-- COMMENTS:END -->
