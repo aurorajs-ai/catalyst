@@ -14,7 +14,7 @@ La lista muestra una fila por cada cuenta y mes, con su **ID de fila**, la **Cue
 
 | Columna | Qué cuenta |
 | --- | --- |
-| **Cuenta** | El nombre de usuario de la cuenta que gastó los tokens. Muestra el nombre que la cuenta tenía en su última pregunta del mes, así que se actualiza si la cuenta cambia de nombre y vuelve a preguntar. Sigue visible aunque la cuenta se elimine. Si la fila no guarda el nombre, la celda aparece vacía hasta que la cuenta vuelva a preguntar. |
+| **Cuenta** | El nombre de usuario de la cuenta que gastó los tokens. Muestra el nombre que la cuenta tenía en su última pregunta del mes, así que se actualiza si la cuenta cambia de nombre y vuelve a preguntar. Sigue visible aunque la cuenta se elimine. Si la fila no guarda el nombre, la celda aparece vacía; la fila del mes en curso lo recibe en la siguiente pregunta de la cuenta. |
 | **Periodo** | El mes natural, escrito como año y mes (por ejemplo, `2026-10`). Cada mes empieza con el contador a cero. |
 | **Tokens de entrada** | Lo que el asistente ha leído para responder: la pregunta, el contexto y el texto del manual. |
 | **Tokens de salida** | Lo que el asistente ha escrito en sus respuestas. |

@@ -795,9 +795,11 @@ not read at boot, so a project that never turns the assistant on boots without i
 variable fails that question as a provider error, with no provider call and no usage recorded.
 
 **Write the ledger: the atomic `increment`.** `ToolsDrizzleAssistantUsageRepository.increment({
-accountId, period, inputTokens, outputTokens })` is a single `INSERT … ON CONFLICT (account_id,
-period) DO UPDATE` that adds to the counters, so concurrent records are both counted and a new period
-creates its row. It is the only writer; never update the row by read-modify-write.
+accountId, accountUsername, period, inputTokens, outputTokens })` is a single `INSERT … ON CONFLICT
+(account_id, period) DO UPDATE` that adds to the counters, so concurrent records are both counted and a
+new period creates its row. `accountUsername` is the token account's username, copied as the label of
+the usage list (no `iam` read): the conflict refreshes it, so only the current period's row follows a
+rename. It is the only writer; never update the row by read-modify-write.
 
 **Check the quota: `ToolsAssistantQuotaService`** (in `assistant-usage`, exported from
 `@app/tools/assistant-usage/index.js` with the module's services). `check({ accountId, roleIds })`
