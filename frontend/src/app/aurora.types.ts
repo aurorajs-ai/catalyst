@@ -12204,8 +12204,10 @@ export type ToolsAssistantCitation = {
 
 export type ToolsAssistantConversation = {
   __typename?: 'ToolsAssistantConversation';
-  /** Account that asked the question. A plain identifier with no relationship on purpose, like the usage ledger: `tools` takes no coupling to the `iam` account table. It is taken from the token, never from a client payload, and it scopes the turn updates: a turn of another account is treated as not found. */
+  /** Account that asked the question. A plain identifier with no relationship on purpose, like the usage ledger: `tools` takes no coupling to the `iam` account table. It is taken from the token, never from a client payload, and it scopes the turn updates: a turn of another account is treated as not found. The human-readable label lives in accountUsername. */
   accountId: Scalars['ID']['output'];
+  /** Snapshot of the username of the token's account, frozen when the turn is stored: a later rename does not change old turns, so a turn records who asked as they were called then. Username is the one human-readable value of an account that is never null (a SERVICE account has no email and no user). It is a copy, not a relationship, so `tools` reads nothing from `iam` and the label survives the deletion of the account. Turns stored before this property existed stay empty. Length matches `iam/account.username`. */
+  accountUsername?: Maybe<Scalars['GraphQLString']['output']>;
   /** Text the assistant answered. Same handling as the question: never logged, deleted with the turn. */
   answer: Scalars['GraphQLString']['output'];
   /** Ids of the sent sections the answer cites, always a subset of sentSectionIds. Value array without identity; a frozen record, not auto-synced with the manual. */
@@ -12300,8 +12302,10 @@ export type ToolsAssistantStatus = {
 
 export type ToolsAssistantUsage = {
   __typename?: 'ToolsAssistantUsage';
-  /** Account that spent the tokens. A plain identifier with no relationship on purpose: when an account is deleted its tokens keep counting toward the month's global total, and `tools` takes no coupling to the `iam` account table. Combined with period, forms the unique constraint that keeps one row per account and month, which the atomic increment relies on. */
+  /** Account that spent the tokens. A plain identifier with no relationship on purpose: when an account is deleted its tokens keep counting toward the month's global total, and `tools` takes no coupling to the `iam` account table. Combined with period, forms the unique constraint that keeps one row per account and month, which the atomic increment relies on. The human-readable label lives in accountUsername. */
   accountId: Scalars['ID']['output'];
+  /** Snapshot of the account's username, taken from the authenticated token and refreshed on every increment of the row, so the label follows a rename on the account's next question. Username is the one human-readable value of an account that is never null (a SERVICE account has no email and no user). It is a copy, not a relationship, so `tools` reads nothing from `iam` and the label survives the deletion of the account. Rows recorded before this property existed stay empty until the account asks again. Length matches `iam/account.username`. */
+  accountUsername?: Maybe<Scalars['GraphQLString']['output']>;
   /** Timestamp when the first usage of the period was recorded. Set automatically on creation. */
   createdAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
   /** Legacy deletion timestamp required by the module contract. Not used: usage rows are never deleted through the API. */
@@ -12341,6 +12345,7 @@ export type ToolsAssistantUsagePolicy = {
 
 export type ToolsCreateAssistantConversationInput = {
   accountId: Scalars['ID']['input'];
+  accountUsername?: InputMaybe<Scalars['GraphQLString']['input']>;
   answer: Scalars['GraphQLString']['input'];
   citedSectionIds: Array<Scalars['GraphQLString']['input']>;
   conversationId: Scalars['ID']['input'];
@@ -12360,6 +12365,7 @@ export type ToolsCreateAssistantConversationInput = {
 
 export type ToolsCreateAssistantUsageInput = {
   accountId: Scalars['ID']['input'];
+  accountUsername?: InputMaybe<Scalars['GraphQLString']['input']>;
   id: Scalars['ID']['input'];
   inputTokens: Scalars['GraphQLInt']['input'];
   outputTokens: Scalars['GraphQLInt']['input'];
@@ -12868,6 +12874,7 @@ export type ToolsTestUnsavedOutboundConnectionMailboxInput = {
 
 export type ToolsUpdateAssistantConversationByIdInput = {
   accountId?: InputMaybe<Scalars['ID']['input']>;
+  accountUsername?: InputMaybe<Scalars['GraphQLString']['input']>;
   answer?: InputMaybe<Scalars['GraphQLString']['input']>;
   citedSectionIds?: InputMaybe<Array<Scalars['GraphQLString']['input']>>;
   conversationId?: InputMaybe<Scalars['ID']['input']>;
@@ -12887,6 +12894,7 @@ export type ToolsUpdateAssistantConversationByIdInput = {
 
 export type ToolsUpdateAssistantConversationsInput = {
   accountId?: InputMaybe<Scalars['ID']['input']>;
+  accountUsername?: InputMaybe<Scalars['GraphQLString']['input']>;
   answer?: InputMaybe<Scalars['GraphQLString']['input']>;
   citedSectionIds?: InputMaybe<Array<Scalars['GraphQLString']['input']>>;
   conversationId?: InputMaybe<Scalars['ID']['input']>;
@@ -12906,6 +12914,7 @@ export type ToolsUpdateAssistantConversationsInput = {
 
 export type ToolsUpdateAssistantUsageByIdInput = {
   accountId?: InputMaybe<Scalars['ID']['input']>;
+  accountUsername?: InputMaybe<Scalars['GraphQLString']['input']>;
   id: Scalars['ID']['input'];
   inputTokens?: InputMaybe<Scalars['GraphQLInt']['input']>;
   outputTokens?: InputMaybe<Scalars['GraphQLInt']['input']>;
@@ -12926,6 +12935,7 @@ export type ToolsUpdateAssistantUsagePolicyByIdInput = {
 
 export type ToolsUpdateAssistantUsagesInput = {
   accountId?: InputMaybe<Scalars['ID']['input']>;
+  accountUsername?: InputMaybe<Scalars['GraphQLString']['input']>;
   id?: InputMaybe<Scalars['ID']['input']>;
   inputTokens?: InputMaybe<Scalars['GraphQLInt']['input']>;
   outputTokens?: InputMaybe<Scalars['GraphQLInt']['input']>;
@@ -37336,6 +37346,7 @@ export type ToolsAssistantConversationFieldsFragment = {
   __typename?: 'ToolsAssistantConversation';
   rowId: number;
   accountId: string;
+  accountUsername?: string | null;
   conversationId: string;
   lang: string;
   question: string;
@@ -37376,6 +37387,7 @@ export type ToolsGetAssistantConversationsQuery = {
     id: string;
     rowId: number;
     accountId: string;
+    accountUsername?: string | null;
     conversationId: string;
     lang: string;
     question: string;
@@ -37407,6 +37419,7 @@ export type ToolsFindAssistantConversationByIdQuery = {
     id: string;
     rowId: number;
     accountId: string;
+    accountUsername?: string | null;
     conversationId: string;
     lang: string;
     question: string;
@@ -37438,6 +37451,7 @@ export type ToolsFindAssistantConversationQuery = {
     id: string;
     rowId: number;
     accountId: string;
+    accountUsername?: string | null;
     conversationId: string;
     lang: string;
     question: string;
@@ -37738,6 +37752,7 @@ export type ToolsAssistantUsageFieldsFragment = {
   __typename?: 'ToolsAssistantUsage';
   rowId: number;
   accountId: string;
+  accountUsername?: string | null;
   period: string;
   inputTokens: number;
   outputTokens: number;
@@ -37767,6 +37782,7 @@ export type ToolsGetAssistantUsagesQuery = {
     id: string;
     rowId: number;
     accountId: string;
+    accountUsername?: string | null;
     period: string;
     inputTokens: number;
     outputTokens: number;
@@ -37787,6 +37803,7 @@ export type ToolsFindAssistantUsageByIdQuery = {
     id: string;
     rowId: number;
     accountId: string;
+    accountUsername?: string | null;
     period: string;
     inputTokens: number;
     outputTokens: number;
@@ -37807,6 +37824,7 @@ export type ToolsFindAssistantUsageQuery = {
     id: string;
     rowId: number;
     accountId: string;
+    accountUsername?: string | null;
     period: string;
     inputTokens: number;
     outputTokens: number;

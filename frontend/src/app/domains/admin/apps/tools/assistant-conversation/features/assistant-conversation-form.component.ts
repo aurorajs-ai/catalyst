@@ -34,6 +34,21 @@ import { type ToolsAssistantConversation } from '@src/src/app/aurora.types';
         novalidate
         (submit)="$event.preventDefault(); submit()"
       >
+        <hlm-field class="col-span-12 md:col-span-12">
+          <label hlmFieldLabel>
+            {{ t('tools.assistant-conversation.AccountUsername') }}
+          </label>
+          <input
+            id="accountUsername"
+            [formField]="signalForm.accountUsername"
+            hlmInput
+          />
+          @for (error of signalForm.accountUsername().errors(); track error.kind) {
+            <hlm-field-error [validator]="error.kind">
+              {{ error | validationMessage }}
+            </hlm-field-error>
+          }
+        </hlm-field>
         <hlm-field class="col-span-12 md:col-span-4">
           <label hlmFieldLabel>
             {{ t('tools.assistant-conversation.Lang') }}
@@ -325,6 +340,7 @@ export class AssistantConversationFormComponent {
   protected readonly model = linkedSignal<{
     id: string | null;
     accountId: string | null;
+    accountUsername: string;
     conversationId: string | null;
     lang: string;
     question: string;
@@ -344,6 +360,7 @@ export class AssistantConversationFormComponent {
     return {
       id: init?.id ?? null,
       accountId: init?.accountId ?? null,
+      accountUsername: init?.accountUsername ?? '',
       conversationId: init?.conversationId ?? null,
       lang: init?.lang ?? '',
       question: init?.question ?? '',
@@ -362,6 +379,7 @@ export class AssistantConversationFormComponent {
   });
 
   readonly signalForm = form(this.model, (path) => {
+    maxLength(path.accountUsername, 128);
     required(path.lang);
     maxLength(path.lang, 10);
     required(path.question);

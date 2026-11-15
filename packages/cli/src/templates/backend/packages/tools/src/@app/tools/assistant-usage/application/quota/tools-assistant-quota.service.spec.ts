@@ -10,6 +10,7 @@ import {
 } from './tools-assistant-quota.service.js';
 
 const ACCOUNT_ID = 'f47ac10b-58cc-4372-a567-0e02b2c3d479';
+const ACCOUNT_USERNAME = 'maria.lopez';
 const ROLE_A = '11111111-1111-4111-8111-111111111111';
 const ROLE_B = '22222222-2222-4222-8222-222222222222';
 
@@ -215,11 +216,15 @@ describe('ToolsAssistantQuotaService', () => {
   });
 
   describe('record', () => {
-    it('adds the tokens to the account and the current UTC month', async () => {
-      await service.record(ACCOUNT_ID, { inputTokens: 120, outputTokens: 30 });
+    it('adds the tokens and the username to the account and the current UTC month', async () => {
+      await service.record(
+        { id: ACCOUNT_ID, username: ACCOUNT_USERNAME },
+        { inputTokens: 120, outputTokens: 30 },
+      );
 
       expect(repository.increment).toHaveBeenCalledWith({
         accountId: ACCOUNT_ID,
+        accountUsername: ACCOUNT_USERNAME,
         period: '2026-10',
         inputTokens: 120,
         outputTokens: 30,

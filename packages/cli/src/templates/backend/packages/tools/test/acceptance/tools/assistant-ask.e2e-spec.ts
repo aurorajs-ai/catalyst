@@ -125,6 +125,7 @@ const fixtureManual = () => {
     kind: 'open',
     label: `Label ${id}`,
     permission,
+    prefill: [],
   });
   const section = (
     id: string,
@@ -325,6 +326,7 @@ describe('tools assistant — ask, usage and conversations (e2e, fake model)', (
   const turnRow = async (id: string) => {
     const { rows } = await db.execute<{
       account_id: string;
+      account_username: string | null;
       coverage: string;
       sent_section_ids: string[];
       cited_section_ids: string[];
@@ -337,6 +339,13 @@ describe('tools assistant — ask, usage and conversations (e2e, fake model)', (
     return rows[0];
   };
 
+  const accountUsername = async (accountId: string) => {
+    const { rows } = await db.execute<{ username: string }>(
+      sql`SELECT username FROM iam_account WHERE id = ${accountId}`,
+    );
+    return rows[0].username;
+  };
+
   const turnCount = async (accountId: string) => {
     const { rows } = await db.execute<{ total: string | number }>(
       sql`SELECT count(*) AS total FROM tools_assistant_conversation WHERE account_id = ${accountId}`,
@@ -346,10 +355,11 @@ describe('tools assistant — ask, usage and conversations (e2e, fake model)', (
 
   const usageRow = async (accountId: string) => {
     const { rows } = await db.execute<{
+      account_username: string | null;
       input_tokens: string | number;
       output_tokens: string | number;
     }>(
-      sql`SELECT input_tokens, output_tokens FROM tools_assistant_usage WHERE account_id = ${accountId} AND period = ${period()}`,
+      sql`SELECT account_username, input_tokens, output_tokens FROM tools_assistant_usage WHERE account_id = ${accountId} AND period = ${period()}`,
     );
     return rows[0];
   };
@@ -548,6 +558,11 @@ describe('tools assistant — ask, usage and conversations (e2e, fake model)', (
         });
         expect(Number(turn.input_tokens)).toBe(USAGE.inputTokens);
         expect(Number(turn.output_tokens)).toBe(USAGE.outputTokens);
+
+        // The label of both lists is the token account's username, copied when the call is written.
+        const username = await accountUsername(ASKER_ID);
+        expect(turn.account_username).toBe(username);
+        expect((await usageRow(ASKER_ID)).account_username).toBe(username);
       });
 
       it('offers everything to an account that holds the permissions', async () => {

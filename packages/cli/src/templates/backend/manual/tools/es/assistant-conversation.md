@@ -15,6 +15,7 @@ La lista muestra una fila por pregunta (un turno de la conversación). Si no hay
 | Columna | Qué muestra |
 | --- | --- |
 | **ID de fila** | El número de orden del turno. |
+| **Cuenta** | El nombre de usuario de la cuenta que hizo la pregunta. Cada turno conserva el nombre que la cuenta tenía cuando preguntó: si después cambia de nombre, los turnos anteriores no se modifican. Si un turno no guarda el nombre, la celda aparece vacía. |
 | **Idioma** | El idioma en el que se hizo la pregunta. |
 | **Pregunta** | El texto que escribió el usuario. |
 | **Respuesta** | El texto con el que contestó el asistente. |

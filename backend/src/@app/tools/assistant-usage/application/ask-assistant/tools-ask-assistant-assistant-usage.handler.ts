@@ -60,6 +60,7 @@ export interface ToolsAskAssistantPayload {
 /** Taken from the token by the transport, never from the payload. */
 export interface ToolsAskAssistantPrincipal {
   accountId: string;
+  accountUsername: string;
   roleIds: string[];
   permissions: string[];
 }
@@ -129,28 +130,35 @@ export class ToolsAskAssistantAssistantUsageHandler {
 
     const previousTurns = await this.readPreviousTurns(principal.accountId, payload.conversationId);
 
-    const output = await this.askModel(turnId, principal.accountId, {
-      question: payload.question,
-      lang: payload.lang,
-      sections: sections.map(({ id, title, text, screen, route, linkedFrom }) => ({
-        id,
-        title,
-        text,
-        screen,
-        route,
-        linkedFrom,
-      })),
-      actions: [...offeredActions.values()].map(({ id, label, kind, prefill }) => ({
-        id,
-        label,
-        kind,
-        prefill,
-      })),
-      form,
-      previousTurns,
-    });
+    const output = await this.askModel(
+      turnId,
+      { id: principal.accountId, username: principal.accountUsername },
+      {
+        question: payload.question,
+        lang: payload.lang,
+        sections: sections.map(({ id, title, text, screen, route, linkedFrom }) => ({
+          id,
+          title,
+          text,
+          screen,
+          route,
+          linkedFrom,
+        })),
+        actions: [...offeredActions.values()].map(({ id, label, kind, prefill }) => ({
+          id,
+          label,
+          kind,
+          prefill,
+        })),
+        form,
+        previousTurns,
+      },
+    );
 
-    await this.quota.record(principal.accountId, output.usage);
+    await this.quota.record(
+      { id: principal.accountId, username: principal.accountUsername },
+      output.usage,
+    );
 
     const sentSections = new Map(sections.map((section) => [section.id, section]));
     const citedSectionIds = unique(output.citedSectionIds).filter((id) => sentSections.has(id));
@@ -167,6 +175,7 @@ export class ToolsAskAssistantAssistantUsageHandler {
     const turn: ToolsCreateAssistantConversationInput = {
       id: turnId,
       accountId: principal.accountId,
+      accountUsername: principal.accountUsername,
       conversationId: payload.conversationId,
       lang: payload.lang,
       question: payload.question,
@@ -269,7 +278,7 @@ export class ToolsAskAssistantAssistantUsageHandler {
 
   private async askModel(
     turnId: string,
-    accountId: string,
+    account: { id: string; username: string },
     input: Parameters<ToolsAssistantModel['ask']>[0],
   ): Promise<ToolsAssistantModelOutput> {
     try {
@@ -278,7 +287,7 @@ export class ToolsAskAssistantAssistantUsageHandler {
       // Only an error that says the provider already spent tokens is billed; anything else spent none.
       const usage: ToolsAssistantModelUsage | undefined =
         error instanceof ToolsAssistantModelError ? error.usage : undefined;
-      if (usage) await this.quota.record(accountId, usage);
+      if (usage) await this.quota.record(account, usage);
 
       // Only the adapter's own errors carry a log-safe message; any other message may echo the question.
       const detail =

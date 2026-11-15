@@ -27,6 +27,7 @@ export const toolsAssistantConversationFields: TypedDocumentNode<
   fragment ToolsAssistantConversationFields on ToolsAssistantConversation {
     rowId
     accountId
+    accountUsername
     conversationId
     lang
     question

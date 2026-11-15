@@ -28,6 +28,12 @@ export const ToolsAssistantConversationFieldSchema: FieldSchema[] = [
     maxLength: 36,
   },
   {
+    name: 'accountUsername',
+    type: 'varchar',
+    nullable: true,
+    maxLength: 128,
+  },
+  {
     name: 'conversationId',
     type: 'id',
     nullable: false,

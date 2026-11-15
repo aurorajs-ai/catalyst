@@ -23,6 +23,19 @@ export const getAssistantUsageStandaloneColumns = (properties?: {
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },
     {
+      accessorKey: 'accountUsername',
+      id: 'accountUsername',
+      size: 300,
+      minSize: 160,
+      label: () =>
+        translator?.translate('tools.assistant-usage.AccountUsername') ?? 'AccountUsername',
+      sortable: true,
+      searchable: true,
+      filterable: true,
+      exportable: true,
+      cell: (info) => `${info.getValue<string>() ?? ''}`,
+    },
+    {
       accessorKey: 'period',
       id: 'period',
       size: 200,
