@@ -125,6 +125,7 @@ const fixtureManual = () => {
     kind: 'open',
     label: `Label ${id}`,
     permission,
+    prefill: [],
   });
   const section = (
     id: string,
