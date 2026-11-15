@@ -1,10 +1,10 @@
 ---
 id: T-402
 title: Dar entrada de menú al listado de informes o retirar su ruta
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-11-14T20:39:00Z'
-updated_date: '2026-11-15T11:38:00Z'
+updated_date: '2026-11-15T15:42:00Z'
 labels:
   - tier:minor
   - lane:frontier
@@ -62,4 +62,17 @@ Evidencia:
 - DoD1: ng test --include=src/app/domains/admin/apps/reporting/**/*.spec.ts: 14 ficheros, 255 tests en verde.
 - DoD2: prettier --check en verde sobre los ficheros front tocados; sin barrels nuevos.
 Hallazgos fuera de alcance: el formulario de reporte exige categoryId y selection sin campo para ninguno (report-form.component.ts:267,270): crear un reporte desde la pantalla no es posible; muchas etiquetas de reporting.report sin traducir en es.json/en.json; nav-user.spec.ts:83 rompe la compilación de tests del sidebar (TS7053, ajeno al diff).
+
+## Registro de ejecución
+
+- **Modo:** supervisada — la tarea exigía una decisión del responsable (entrada de menú o retirada de la ruta)
+- **Resultado del intento 1:** Done
+- **Rondas de corrección:** 1 — revisor: humano
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** 2 — tipo: otra
+- **Fallos de entorno:** ninguno
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #719
+
+Seguimiento: T-407 limita la edición a los campos que sobreviven al arranque y muestra selection en solo lectura.
 <!-- SECTION:NOTES:END -->
