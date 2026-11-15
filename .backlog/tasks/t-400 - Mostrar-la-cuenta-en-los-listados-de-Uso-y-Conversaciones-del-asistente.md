@@ -4,7 +4,7 @@ title: Mostrar la cuenta en los listados de Uso y Conversaciones del asistente
 status: In Progress
 assignee: []
 created_date: '2026-11-14T20:39:00Z'
-updated_date: '2026-11-14T20:40:00Z'
+updated_date: '2026-11-15T08:48:00Z'
 labels:
   - tier:complex
   - lane:frontier
@@ -37,7 +37,7 @@ Files to touch:
 <!-- AC:BEGIN -->
 - [ ] #1 El listado de Uso del asistente muestra la cuenta de cada fila
 - [ ] #2 El listado de Conversaciones del asistente muestra la cuenta de cada fila
-- [ ] #3 tools no importa código de iam: la lectura de la cuenta pasa por un port cross-BC
+- [ ] #3 tools no importa código de iam: la etiqueta de la cuenta procede del token (snapshot en la escritura), sin lectura cross-BC
 - [ ] #4 Procesos y reglas de negocio de `tools` revisados: procesos con `/processes:check`, reglas con `/business-rules:check` — sin cambios | actualizados <ids>
 - [ ] #5 Manual de `tools` revisado con `catalyst-user-manual` (tarea, diff y capítulo) — sin cambios | actualizado <capítulos>
 <!-- AC:END -->
