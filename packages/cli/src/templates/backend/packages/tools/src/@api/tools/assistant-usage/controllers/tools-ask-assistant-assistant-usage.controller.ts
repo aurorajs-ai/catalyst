@@ -32,6 +32,7 @@ export class ToolsAskAssistantAssistantUsageController {
       payload,
       {
         accountId: currentAccount.id,
+        accountUsername: currentAccount.username,
         roleIds: currentAccount.roles.map((role) => role.id),
         permissions: currentAccount.dPermissions.all,
       },

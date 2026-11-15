@@ -10,10 +10,11 @@ This screen shows the tokens each account has spent on the help assistant, month
 
 Open **Usage** in the **Assistant** section of the **Tools** menu. To search, filter, sort, choose columns and export, see [Lists](/manual/general.02-listados).
 
-The list shows one row per account and month, with its **Row ID**, the **Period**, the **Input tokens** and the **Output tokens**. When no usage is recorded, it shows "No usage recorded."
+The list shows one row per account and month, with its **Row ID**, the **Account**, the **Period**, the **Input tokens** and the **Output tokens**. When no usage is recorded, it shows "No usage recorded."
 
 | Column | What it counts |
 | --- | --- |
+| **Account** | The username of the account that spent the tokens. It shows the name the account had at its last question of the month, so it updates if the account is renamed and asks again. It stays visible even if the account is deleted. If the row does not store the name, the cell is empty; the row of the current month receives it at the next question of the account. |
 | **Period** | The calendar month, written as year and month (for example, `2026-10`). Each month starts with the counter at zero. |
 | **Input tokens** | What the assistant read to answer: the question, the context and the text of the manual. |
 | **Output tokens** | What the assistant wrote in its answers. |

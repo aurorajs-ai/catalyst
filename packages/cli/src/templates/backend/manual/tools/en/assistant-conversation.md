@@ -15,6 +15,7 @@ The list shows one row per question (a turn of the conversation). When there is 
 | Column | What it shows |
 | --- | --- |
 | **Row ID** | The order number of the turn. |
+| **Account** | The username of the account that asked the question. Each turn keeps the name the account had when it asked: if the account is renamed later, earlier turns do not change. If a turn does not store the name, the cell is empty. |
 | **Language** | The language in which the question was asked. |
 | **Question** | The text the user typed. |
 | **Answer** | The text the assistant answered with. |

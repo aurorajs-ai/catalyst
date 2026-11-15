@@ -250,7 +250,8 @@
     "AssistantUsage": "Usage",
     "AssistantUsageDetails": "Usage details",
     "AssistantUsageDetailsDescription": "Tokens an account spent on the assistant in a month.",
-    "NoAssistantUsagesFound": "No usage recorded."
+    "NoAssistantUsagesFound": "No usage recorded.",
+    "AccountUsername": "Account"
   },
   "assistant-conversation": {
     "RowId": "Row ID",
@@ -281,7 +282,8 @@
     "AssistantConversationDetailsDescription": "Question and answer of the assistant with its quality signals.",
     "NoAssistantConversationsFound": "No conversations stored.",
     "Feedback.NOT_USEFUL": "Not useful",
-    "FeedbackReason.MISSING_INFO": "Missing information"
+    "FeedbackReason.MISSING_INFO": "Missing information",
+    "AccountUsername": "Account"
   },
   "assistant": {
     "Launcher": "Open the assistant",
