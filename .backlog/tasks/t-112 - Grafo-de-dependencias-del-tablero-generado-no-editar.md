@@ -4,7 +4,7 @@ title: Grafo de dependencias del tablero (generado, no editar)
 status: To Do
 assignee: []
 created_date: 2026-09-17 10:53
-updated_date: '2026-11-15T09:18:00Z'
+updated_date: '2026-11-15T10:48:00Z'
 labels:
   - tier:minor
   - lane:frontier
@@ -40,6 +40,7 @@ LISTAS — sin dependencias abiertas
   T-401 [To Do] - No generar menú de fila ni casilla de selección en listados sin acciones
   T-402 [To Do] - Dar entrada de menú al listado de informes o retirar su ruta
   T-403 [In Progress] - Migrar el lint de packages/cli de ESLint a oxlint
+  T-404 [To Do] - Migrar OpenSpec a la versión 2.0 en catalyst y en el repo de docs
 EN ESPERA
   T-341 [To Do] - Instalar el portal de proveedores en la aplicación de IAG7 y desplegarlo en su VM de Azure  espera a: T-341.1
 <!-- SECTION:DESCRIPTION:END -->
