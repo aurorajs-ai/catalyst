@@ -4,8 +4,6 @@
  */
 import { type TypedDocumentNode } from '@apollo/client/core';
 import {
-  type ReportingCreateReportMutation,
-  type ReportingCreateReportMutationVariables,
   type ReportingDeleteReportByIdMutation,
   type ReportingDeleteReportByIdMutationVariables,
   type ReportingDeleteReportsMutation,
@@ -120,18 +118,6 @@ export const findQuery: TypedDocumentNode<
   query ReportingFindReport($query: QueryStatementInput, $constraint: QueryStatementInput) {
     object: reportingFindReport(query: $query, constraint: $constraint) {
       id
-      ...ReportingReportFields
-    }
-  }
-  ${reportingReportFields}
-`;
-
-export const createMutation: TypedDocumentNode<
-  ReportingCreateReportMutation,
-  ReportingCreateReportMutationVariables
-> = gql`
-  mutation ReportingCreateReport($payload: ReportingCreateReportInput!) {
-    reportingCreateReport(payload: $payload) {
       ...ReportingReportFields
     }
   }
