@@ -702,6 +702,10 @@ describe('ToolsAskAssistantAssistantUsageHandler', () => {
       });
 
       expect(turns.main.mock.calls[0][0].accountUsername).toBe(ACCOUNT_USERNAME);
+      expect(quota.record).toHaveBeenCalledWith(
+        { id: ACCOUNT_ID, username: ACCOUNT_USERNAME },
+        expect.anything(),
+      );
     });
   });
 
