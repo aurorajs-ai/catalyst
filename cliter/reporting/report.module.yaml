@@ -35,6 +35,7 @@ aggregateProperties:
     type: varchar
     maxLength: 128
     nullable: false
+    createOnly: true
     index: index
     description: |
       Key that matches a registered ReportCube (e.g. "reporting.pilot").
@@ -46,6 +47,7 @@ aggregateProperties:
     type: varchar
     maxLength: 256
     nullable: false
+    createOnly: true
     description: |
       Human-readable display name for the report (shown in the catalog card).
     widget:
@@ -94,16 +96,17 @@ aggregateProperties:
   - name: selection
     type: json
     nullable: false
+    createOnly: true
     description: |
       The cube instance (ReportSelection jsonb): which dimensions, measures, default
       filters and default sort to apply. Validated against the cube's whitelist at
       execution time (BR-REPORT / selection-whitelist). Stored as JSONB.
     widget:
       span: 12
-      type: monaco-editor
   - name: isSystem
     type: boolean
     nullable: false
+    createOnly: true
     defaultValue: false
     description: |
       When true, this is a seeded system report visible to all accounts with the
@@ -126,12 +129,14 @@ aggregateProperties:
     type: varchar
     maxLength: 16
     nullable: false
+    readOnly: true
     defaultValue: public
     description: |
       Controls who can see this report in the catalog:
         'public'  - visible to any account with reporting permission (subject to tenant scope).
         'account' - visible only to the owning accountId.
       System reports (isSystem=true) ignore this field and are always visible.
+      Written only by the system-report loader; no visibility rule reads it today.
     widget:
       span: 6
   - name: tenantId
@@ -148,19 +153,21 @@ aggregateProperties:
   - name: lastRunAt
     type: dateTime
     nullable: true
+    readOnly: true
     description: |
       Cached timestamp of the most recent successful execution. Updated asynchronously
       after each successful executeReport call (fire-and-forget). Used for the catalog
-      badge. MUST NOT block the response.
+      badge. MUST NOT block the response. Written only by the execution-cache handler.
     widget:
       span: 6
   - name: lastRowCount
     type: int
     nullable: true
+    readOnly: true
     description: |
       Cached count of rows returned by the most recent successful execution. Updated
       asynchronously alongside lastRunAt. Used for the catalog badge.
-      MUST NOT block the response.
+      MUST NOT block the response. Written only by the execution-cache handler.
     widget:
       span: 6
   - name: createdAt
@@ -257,3 +264,6 @@ excludedOperations:
   - sum
   - updateAndIncrement
   - upsert
+  - operation: create
+    layers:
+      - ui

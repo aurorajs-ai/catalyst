@@ -5,15 +5,15 @@
       "path": "frontend/src/app/domains/admin/apps/reporting/reporting.types.ts"
     },
     {
-      "integrity": "sha1:0fa7a15e995fcb654ae5356f196ab0c7a23049ab",
+      "integrity": "sha1:7eaf02a40401832beeda88ebe4c671f7fcd7c4cd",
       "path": "frontend/src/app/domains/admin/apps/reporting/report/report.columns.ts"
     },
     {
-      "integrity": "sha1:922566e90f8e6daa2c1c14d8d1248a70ea2df412",
+      "integrity": "sha1:9e3d5b56637540c67874f161a8322ed3619dc0eb",
       "path": "frontend/src/app/domains/admin/apps/reporting/report/data-access/report.detail-config.ts"
     },
     {
-      "integrity": "sha1:9ccabd63fd7c9872310edef4454c9eef5baa0f6d",
+      "integrity": "sha1:475584d532eab0d4e7b74c14fd21b6b8a328c166",
       "path": "frontend/src/app/domains/admin/apps/reporting/report/data-access/report.graphql.ts"
     },
     {
@@ -29,7 +29,7 @@
       "path": "frontend/src/app/domains/admin/apps/reporting/report/data-access/index.ts"
     },
     {
-      "integrity": "sha1:2de9f185e55c0cd027cc88c45383f43828bfef29",
+      "integrity": "sha1:6e30366a6af1eff9f8eb3c92237755575be7a6f6",
       "path": "frontend/src/app/domains/admin/apps/reporting/report/features/report-form.component.ts"
     },
     {
@@ -37,7 +37,7 @@
       "path": "frontend/src/app/domains/admin/apps/reporting/report/features/report-list-actions-cell.component.ts"
     },
     {
-      "integrity": "sha1:5e2d2b4060edd8856206600e3e3b32e52d2d4eee",
+      "integrity": "sha1:fbeb82c3249d8e9a841154bb3bc5f163ed2886fd",
       "path": "frontend/src/app/domains/admin/apps/reporting/report/features/report-list.component.ts"
     },
     {
