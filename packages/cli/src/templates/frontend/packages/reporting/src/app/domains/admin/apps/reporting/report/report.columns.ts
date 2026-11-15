@@ -103,7 +103,6 @@ export const getReportStandaloneColumns = (properties?: {
       minSize: 120,
       label: () => translator?.translate('reporting.report.Selection') ?? 'Selection',
       sortable: true,
-      searchable: true,
       filterable: true,
       exportable: true,
       cell: (info) => `${info.getValue<string>() ?? ''}`,

@@ -6,6 +6,11 @@
 export * from './domain/index.js';
 
 // 2 - export infrastructure
+export type {
+  ReportingCreateReportPayload,
+  ReportingUpdateReportByIdPayload,
+  ReportingUpdateReportsPayload,
+} from './application/reporting-report.payload-types.js';
 export { ReportingDrizzleReportRepository } from './infrastructure/drizzle/reporting-drizzle-report.repository.js';
 export { reportingReportTable } from './infrastructure/drizzle/reporting-drizzle-report.schema.js';
 

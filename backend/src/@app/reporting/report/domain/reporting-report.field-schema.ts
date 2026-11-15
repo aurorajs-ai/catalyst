@@ -23,6 +23,7 @@ export const ReportingReportFieldSchema: FieldSchema[] = [
     nullable: false,
     maxLength: 128,
     rules: { minLength: 1 },
+    createOnly: true,
   },
   {
     name: 'name',
@@ -30,6 +31,7 @@ export const ReportingReportFieldSchema: FieldSchema[] = [
     nullable: false,
     maxLength: 256,
     rules: { minLength: 1 },
+    createOnly: true,
   },
   {
     name: 'description',
@@ -64,11 +66,13 @@ export const ReportingReportFieldSchema: FieldSchema[] = [
     name: 'selection',
     type: 'json',
     nullable: false,
+    createOnly: true,
   },
   {
     name: 'isSystem',
     type: 'boolean',
     nullable: false,
+    createOnly: true,
   },
   {
     name: 'accountId',
@@ -82,6 +86,7 @@ export const ReportingReportFieldSchema: FieldSchema[] = [
     nullable: false,
     maxLength: 16,
     rules: { minLength: 1 },
+    readOnly: true,
   },
   {
     name: 'tenantId',
@@ -93,11 +98,13 @@ export const ReportingReportFieldSchema: FieldSchema[] = [
     name: 'lastRunAt',
     type: 'dateTime',
     nullable: true,
+    readOnly: true,
   },
   {
     name: 'lastRowCount',
     type: 'int',
     nullable: true,
+    readOnly: true,
   },
   {
     name: 'createdAt',

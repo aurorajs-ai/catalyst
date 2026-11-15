@@ -3386,46 +3386,29 @@ export interface ReportingCreateReportInput {
     selection: JSON;
     isSystem: GraphQLBoolean;
     accountId?: Nullable<string>;
-    visibility: GraphQLString;
     tenantId?: Nullable<string>;
-    lastRunAt?: Nullable<GraphQLISODateTime>;
-    lastRowCount?: Nullable<GraphQLInt>;
     favoriteIds?: Nullable<string[]>;
 }
 
 export interface ReportingUpdateReportByIdInput {
     id: string;
-    definitionKey?: Nullable<GraphQLString>;
-    name?: Nullable<GraphQLString>;
     description?: Nullable<GraphQLString>;
     categoryId?: Nullable<string>;
     owner?: Nullable<GraphQLString>;
     updateFrequency?: Nullable<GraphQLString>;
-    selection?: Nullable<JSON>;
-    isSystem?: Nullable<GraphQLBoolean>;
     accountId?: Nullable<string>;
-    visibility?: Nullable<GraphQLString>;
     tenantId?: Nullable<string>;
-    lastRunAt?: Nullable<GraphQLISODateTime>;
-    lastRowCount?: Nullable<GraphQLInt>;
     favoriteIds?: Nullable<string[]>;
 }
 
 export interface ReportingUpdateReportsInput {
     id?: Nullable<string>;
-    definitionKey?: Nullable<GraphQLString>;
-    name?: Nullable<GraphQLString>;
     description?: Nullable<GraphQLString>;
     categoryId?: Nullable<string>;
     owner?: Nullable<GraphQLString>;
     updateFrequency?: Nullable<GraphQLString>;
-    selection?: Nullable<JSON>;
-    isSystem?: Nullable<GraphQLBoolean>;
     accountId?: Nullable<string>;
-    visibility?: Nullable<GraphQLString>;
     tenantId?: Nullable<string>;
-    lastRunAt?: Nullable<GraphQLISODateTime>;
-    lastRowCount?: Nullable<GraphQLInt>;
     favoriteIds?: Nullable<string[]>;
 }
 
