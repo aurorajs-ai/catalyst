@@ -3686,6 +3686,7 @@ export interface StorageAccountFileManagerFileUploadedInput {
 export interface ToolsCreateAssistantConversationInput {
     id: string;
     accountId: string;
+    accountUsername?: Nullable<GraphQLString>;
     conversationId: string;
     lang: GraphQLString;
     question: GraphQLString;
@@ -3705,6 +3706,7 @@ export interface ToolsCreateAssistantConversationInput {
 export interface ToolsUpdateAssistantConversationByIdInput {
     id: string;
     accountId?: Nullable<string>;
+    accountUsername?: Nullable<GraphQLString>;
     conversationId?: Nullable<string>;
     lang?: Nullable<GraphQLString>;
     question?: Nullable<GraphQLString>;
@@ -3736,6 +3738,7 @@ export interface ToolsReportAssistantActionInput {
 export interface ToolsUpdateAssistantConversationsInput {
     id?: Nullable<string>;
     accountId?: Nullable<string>;
+    accountUsername?: Nullable<GraphQLString>;
     conversationId?: Nullable<string>;
     lang?: Nullable<GraphQLString>;
     question?: Nullable<GraphQLString>;
@@ -3773,6 +3776,7 @@ export interface ToolsUpdateAssistantUsagePoliciesInput {
 export interface ToolsCreateAssistantUsageInput {
     id: string;
     accountId: string;
+    accountUsername?: Nullable<GraphQLString>;
     period: GraphQLString;
     inputTokens: GraphQLInt;
     outputTokens: GraphQLInt;
@@ -3781,6 +3785,7 @@ export interface ToolsCreateAssistantUsageInput {
 export interface ToolsUpdateAssistantUsageByIdInput {
     id: string;
     accountId?: Nullable<string>;
+    accountUsername?: Nullable<GraphQLString>;
     period?: Nullable<GraphQLString>;
     inputTokens?: Nullable<GraphQLInt>;
     outputTokens?: Nullable<GraphQLInt>;
@@ -3789,6 +3794,7 @@ export interface ToolsUpdateAssistantUsageByIdInput {
 export interface ToolsUpdateAssistantUsagesInput {
     id?: Nullable<string>;
     accountId?: Nullable<string>;
+    accountUsername?: Nullable<GraphQLString>;
     period?: Nullable<GraphQLString>;
     inputTokens?: Nullable<GraphQLInt>;
     outputTokens?: Nullable<GraphQLInt>;
@@ -6845,6 +6851,7 @@ export interface ToolsAssistantConversation {
     id: string;
     rowId: GraphQLInt;
     accountId: string;
+    accountUsername?: Nullable<GraphQLString>;
     conversationId: string;
     lang: GraphQLString;
     question: GraphQLString;
@@ -6879,6 +6886,7 @@ export interface ToolsAssistantUsage {
     id: string;
     rowId: GraphQLInt;
     accountId: string;
+    accountUsername?: Nullable<GraphQLString>;
     period: GraphQLString;
     inputTokens: GraphQLInt;
     outputTokens: GraphQLInt;

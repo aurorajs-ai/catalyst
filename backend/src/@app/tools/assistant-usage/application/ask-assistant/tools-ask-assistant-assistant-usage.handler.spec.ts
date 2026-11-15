@@ -22,6 +22,7 @@ import {
 } from './tools-ask-assistant-assistant-usage.handler.js';
 
 const ACCOUNT_ID = 'f47ac10b-58cc-4372-a567-0e02b2c3d479';
+const ACCOUNT_USERNAME = 'maria.lopez';
 const ROLE_ID = '11111111-1111-4111-8111-111111111111';
 const CONVERSATION_ID = '0b9a5f4e-2f3c-4a3f-8d4e-9a1f1c2d3e4f';
 const QUESTION = 'How do I create an invoice? (question-marker-7731)';
@@ -29,6 +30,7 @@ const ANSWER = 'Press New in the invoices list. (answer-marker-5521)';
 
 const principal = {
   accountId: ACCOUNT_ID,
+  accountUsername: ACCOUNT_USERNAME,
   roleIds: [ROLE_ID],
   permissions: ['purchase.invoice.get'],
 };
@@ -599,7 +601,10 @@ describe('ToolsAskAssistantAssistantUsageHandler', () => {
     it('records the tokens of the call for the account', async () => {
       await ask();
 
-      expect(quota.record).toHaveBeenCalledWith(ACCOUNT_ID, { inputTokens: 120, outputTokens: 30 });
+      expect(quota.record).toHaveBeenCalledWith(
+        { id: ACCOUNT_ID, username: ACCOUNT_USERNAME },
+        { inputTokens: 120, outputTokens: 30 },
+      );
     });
 
     it('records the tokens also when the answer declines the question', async () => {
@@ -610,7 +615,10 @@ describe('ToolsAskAssistantAssistantUsageHandler', () => {
       const result = await ask();
 
       expect(result.coverage).toBe('NOT_FOUND');
-      expect(quota.record).toHaveBeenCalledWith(ACCOUNT_ID, { inputTokens: 120, outputTokens: 30 });
+      expect(quota.record).toHaveBeenCalledWith(
+        { id: ACCOUNT_ID, username: ACCOUNT_USERNAME },
+        { inputTokens: 120, outputTokens: 30 },
+      );
     });
 
     it('records nothing and stores nothing on a provider error without usage', async () => {
@@ -631,7 +639,10 @@ describe('ToolsAskAssistantAssistantUsageHandler', () => {
       const error = await rejection(ask());
 
       expect(error.getResponse()).toMatchObject({ translation: 'tools.error.assistantProvider' });
-      expect(quota.record).toHaveBeenCalledWith(ACCOUNT_ID, { inputTokens: 90, outputTokens: 12 });
+      expect(quota.record).toHaveBeenCalledWith(
+        { id: ACCOUNT_ID, username: ACCOUNT_USERNAME },
+        { inputTokens: 90, outputTokens: 12 },
+      );
       expect(turns.main).not.toHaveBeenCalled();
     });
 
@@ -660,6 +671,7 @@ describe('ToolsAskAssistantAssistantUsageHandler', () => {
         {
           id: result.turnId,
           accountId: ACCOUNT_ID,
+          accountUsername: ACCOUNT_USERNAME,
           conversationId: CONVERSATION_ID,
           lang: 'en',
           question: QUESTION,
@@ -682,6 +694,14 @@ describe('ToolsAskAssistantAssistantUsageHandler', () => {
       });
 
       expect(turns.main.mock.calls[0][0].accountId).toBe(ACCOUNT_ID);
+    });
+
+    it('stores the username of the token, never one named by the payload', async () => {
+      await handler.main({ ...payload, accountUsername: 'attacker' } as typeof payload, principal, {
+        timezone: 'UTC',
+      });
+
+      expect(turns.main.mock.calls[0][0].accountUsername).toBe(ACCOUNT_USERNAME);
     });
   });
 

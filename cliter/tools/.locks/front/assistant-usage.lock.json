@@ -21,7 +21,7 @@
       "path": "frontend/src/app/domains/admin/apps/tools/tools.types.ts"
     },
     {
-      "integrity": "sha1:ec47e09ad54e21083ebcb7a0aaa92e2bcafaf388",
+      "integrity": "sha1:57a4b0cf39911669ab704413418a6aebc140e673",
       "path": "frontend/src/app/domains/admin/apps/tools/assistant-usage/assistant-usage.columns.ts"
     },
     {
@@ -29,7 +29,7 @@
       "path": "frontend/src/app/domains/admin/apps/tools/assistant-usage/data-access/assistant-usage.detail-config.ts"
     },
     {
-      "integrity": "sha1:8346e85167675dfdc27c35c0e5900865426f313e",
+      "integrity": "sha1:72dd8ce453975e3eeda45258e0864c778173c80c",
       "path": "frontend/src/app/domains/admin/apps/tools/assistant-usage/data-access/assistant-usage.graphql.ts"
     },
     {
@@ -45,19 +45,19 @@
       "path": "frontend/src/app/domains/admin/apps/tools/assistant-usage/data-access/index.ts"
     },
     {
-      "integrity": "sha1:4d36b0721053efd2aed0f623adf4e3a7f558b6c4",
+      "integrity": "sha1:a34d2aeb8fec54f61d4382f01b113164caf21972",
       "path": "frontend/src/app/domains/admin/apps/tools/assistant-usage/features/assistant-usage-detail.component.ts"
     },
     {
-      "integrity": "sha1:0bd2070083baf5e35c0bf3161c3a96cf6d0b23d3",
+      "integrity": "sha1:ce7af45b61b8404b301ef8283a2a056ebea3b7b6",
       "path": "frontend/src/app/domains/admin/apps/tools/assistant-usage/features/assistant-usage-form.component.ts"
     },
     {
-      "integrity": "sha1:495ff9bd28040c5e08c625dc875f3061259387f6",
+      "integrity": "sha1:13dd16e6014842e235898a24d293dd147aba07ba",
       "path": "frontend/src/app/domains/admin/apps/tools/assistant-usage/features/assistant-usage-list-actions-cell.component.ts"
     },
     {
-      "integrity": "sha1:d5e04c2b271966a6c199fe410aa17e81bc05c3c1",
+      "integrity": "sha1:024ee4b293473c087f5f2df74156971db1daa537",
       "path": "frontend/src/app/domains/admin/apps/tools/assistant-usage/features/assistant-usage-list.component.ts"
     },
     {

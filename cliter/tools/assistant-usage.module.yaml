@@ -34,7 +34,13 @@ aggregateProperties:
       - accountId
       - period
     description: |
-      Account that spent the tokens. A plain identifier with no relationship on purpose: when an account is deleted its tokens keep counting toward the month's global total, and `tools` takes no coupling to the `iam` account table. Combined with period, forms the unique constraint that keeps one row per account and month, which the atomic increment relies on.
+      Account that spent the tokens. A plain identifier with no relationship on purpose: when an account is deleted its tokens keep counting toward the month's global total, and `tools` takes no coupling to the `iam` account table. Combined with period, forms the unique constraint that keeps one row per account and month, which the atomic increment relies on. The human-readable label lives in accountUsername.
+  - name: accountUsername
+    type: varchar
+    maxLength: 128
+    nullable: true
+    description: |
+      Snapshot of the account's username, taken from the authenticated token and refreshed on every increment of the row, so the label follows a rename on the account's next question. Username is the one human-readable value of an account that is never null (a SERVICE account has no email and no user). It is a copy, not a relationship, so `tools` reads nothing from `iam` and the label survives the deletion of the account. Rows recorded before this property existed stay empty until the account asks again. Length matches `iam/account.username`.
   - name: period
     type: varchar
     maxLength: 7
