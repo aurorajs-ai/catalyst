@@ -1,10 +1,10 @@
 ---
 id: T-400
 title: Mostrar la cuenta en los listados de Uso y Conversaciones del asistente
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-11-14T20:39:00Z'
-updated_date: '2026-11-15T10:55:00Z'
+updated_date: '2026-11-15T11:25:00Z'
 labels:
   - tier:complex
   - lane:frontier
@@ -64,3 +64,15 @@ Files to touch:
 - **Tiempo de ciclo:** desconocido
 - **Fuente:** PR #716
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-11-15T11:25:00Z
+
+---
+
+PR mergeado: tarea completada.
+
+---
+<!-- COMMENTS:END -->

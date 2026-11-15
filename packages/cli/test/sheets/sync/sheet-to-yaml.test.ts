@@ -1,4 +1,5 @@
 import { expect } from 'chai';
+import * as jsYaml from 'js-yaml';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -13,6 +14,7 @@ import {
 } from '../../../src/sheets/domain/types.js';
 import {
   mergeProperties,
+  normalizeYamlForComparison,
   pullBoundedContext,
   readModuleSheet,
   splitSheetRows,
@@ -944,5 +946,52 @@ describe('sheet-to-yaml', () => {
       expect(written).to.match(/^hasAssistant: true$/m);
       expect(written).to.match(/^\s+hasAssistant: false$/m);
     });
+  });
+});
+
+describe('normalizeYamlForComparison', () => {
+  // Code-unit order: digits < uppercase < '_' < lowercase. `localeCompare`
+  // would instead give _x, 10a, 1a, 2a, a, B, b.
+  const expectedOrder = ['10a', '1a', '2a', 'B', '_x', 'a', 'b'];
+
+  it('sorts mapping keys by code unit, at the top level and when nested', () => {
+    const normalized = normalizeYamlForComparison(
+      [
+        'b: 1',
+        'B: 2',
+        'a: 3',
+        '_x: 4',
+        '2a: 5',
+        '10a: 6',
+        '1a: 7',
+        'nested:',
+        '  b: 1',
+        '  B: 2',
+        '  a: 3',
+        '  _x: 4',
+        '  2a: 5',
+        '  10a: 6',
+        '  1a: 7',
+      ].join('\n'),
+    );
+
+    const parsed = jsYaml.load(normalized) as Record<string, unknown>;
+    expect(Object.keys(parsed)).to.deep.equal([...expectedOrder, 'nested']);
+    expect(Object.keys(parsed.nested as object)).to.deep.equal(expectedOrder);
+  });
+
+  it('keeps sequence order and yields the same text for differently ordered mappings', () => {
+    const left = normalizeYamlForComparison('z: [3, 1, 2]\nA:\n  y: 1\n  x: 2\n');
+    const right = normalizeYamlForComparison('A:\n  x: 2\n  y: 1\nz: [3, 1, 2]\n');
+
+    expect(left).to.equal(right);
+    const parsed = jsYaml.load(left) as { z: number[] };
+    expect(parsed.z).to.deep.equal([3, 1, 2]);
+    expect(Object.keys(parsed)).to.deep.equal(['A', 'z']);
+  });
+
+  it('returns the input untouched when it is not valid YAML', () => {
+    const invalid = 'a: [unclosed';
+    expect(normalizeYamlForComparison(invalid)).to.equal(invalid);
   });
 });

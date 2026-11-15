@@ -138,7 +138,6 @@ export async function pullBoundedContext(
           lineWidth: 500,
           noRefs: true,
           quoteStyle: 'double',
-          sortKeys: false,
         });
 
         yamlContent = convertArraysToInlineFormat(yamlContent);
@@ -721,14 +720,30 @@ function normalizeText(text: string | undefined): string {
   return text.replaceAll(/\s+/g, ' ').trim();
 }
 
-function normalizeYamlForComparison(content: string): string {
+function mappingKeyText(key: { kind: string; value?: unknown }): string {
+  return key.kind === 'scalar' ? String(key.value) : '';
+}
+
+export function normalizeYamlForComparison(content: string): string {
   try {
     const parsed = jsYaml.load(content);
     return jsYaml.dump(parsed, {
       indent: 2,
       lineWidth: -1,
       noRefs: true,
-      sortKeys: true,
+      // Same order as the deprecated `sortKeys: true`: code-unit comparison of
+      // the stringified key, non-scalar keys sorting as ''. NOT `localeCompare`.
+      transform(documents) {
+        jsYaml.visit(documents, (node) => {
+          if (node.kind !== 'mapping') return;
+          node.items.sort((a, b) => {
+            const x = mappingKeyText(a.key);
+            const y = mappingKeyText(b.key);
+            if (x < y) return -1;
+            return x > y ? 1 : 0;
+          });
+        });
+      },
     });
   } catch {
     return content;

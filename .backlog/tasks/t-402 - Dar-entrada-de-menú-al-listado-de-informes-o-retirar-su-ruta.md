@@ -1,9 +1,10 @@
 ---
 id: T-402
 title: Dar entrada de menú al listado de informes o retirar su ruta
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-11-14T20:39:00Z'
+updated_date: '2026-11-15T11:38:00Z'
 labels:
   - tier:minor
   - lane:frontier
@@ -35,16 +36,30 @@ Files to touch:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Decisión del responsable registrada en las notas: entrada de menú o retirada de la ruta
-- [ ] #2 Ninguna ruta de reporting queda sin entrada de navegación
-- [ ] #3 Procesos y reglas de negocio de `reporting` revisados: procesos con `/processes:check`, reglas con `/business-rules:check` — sin cambios | actualizados <ids>
-- [ ] #4 Manual de `reporting` revisado con `catalyst-user-manual` (tarea, diff y capítulo) — sin cambios | actualizado <capítulos>
+- [x] #1 Decisión del responsable registrada en las notas: entrada de menú o retirada de la ruta
+- [x] #2 Ninguna ruta de reporting queda sin entrada de navegación
+- [x] #3 Procesos y reglas de negocio de `reporting` revisados: procesos con `/processes:check`, reglas con `/business-rules:check` — sin cambios | actualizados <ids>
+- [x] #4 Manual de `reporting` revisado con `catalyst-user-manual` (tarea, diff y capítulo) — sin cambios | actualizado <capítulos>
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Scoped tests pass with the command declared in the task
-- [ ] #2 Prettier and barrels lint pass on the diff
-- [ ] #3 Every acceptance criterion is checked with evidence
+- [x] #1 Scoped tests pass with the command declared in the task
+- [x] #2 Prettier and barrels lint pass on the diff
+- [x] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Decisión del responsable (2026-11-15): añadir entrada de menú «Informes» en el submenú «Report manager», junto a «Categorías» (url /reporting/report, permiso reporting.report.access). La ruta se mantiene: es la única pantalla que edita los metadatos de un informe.
+
+Evidencia:
+- AC2: reporting.navigation.ts (copia y plantilla) enlaza '' (/reporting), report-category y report; las tres rutas de reporting.routes.ts tienen entrada. Etiqueta «Definiciones de reporte» / «Report definitions» (navigation.Reports y reporting.report.Title, copia y plantilla); icono lucideFileText registrado en reporting-icons.providers.ts.
+- AC3: processes — reporting no tiene processes.yaml: sin cambios. Reglas — br:check --working-tree marca BR-REPORT-CATEGORY-001/002 solo por ruta; el diff no toca color ni nombre de categoría: sin cambios.
+- AC4: manual actualizado — capítulo nuevo report.md (es, en) en cliter/reporting/manual y en la plantilla del CLI; manual:compile: 2 language(s), 794 section(s), exit 0.
+- DoD1: ng test --include=src/app/domains/admin/apps/reporting/**/*.spec.ts: 14 ficheros, 255 tests en verde.
+- DoD2: prettier --check en verde sobre los ficheros front tocados; sin barrels nuevos.
+Hallazgos fuera de alcance: el formulario de reporte exige categoryId y selection sin campo para ninguno (report-form.component.ts:267,270): crear un reporte desde la pantalla no es posible; muchas etiquetas de reporting.report sin traducir en es.json/en.json; nav-user.spec.ts:83 rompe la compilación de tests del sidebar (TS7053, ajeno al diff).
+<!-- SECTION:NOTES:END -->
