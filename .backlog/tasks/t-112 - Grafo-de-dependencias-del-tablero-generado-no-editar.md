@@ -4,7 +4,7 @@ title: Grafo de dependencias del tablero (generado, no editar)
 status: To Do
 assignee: []
 created_date: 2026-09-17 10:53
-updated_date: '2026-11-15T11:33:00Z'
+updated_date: '2026-11-15T11:43:00Z'
 labels:
   - tier:minor
   - lane:frontier
@@ -37,7 +37,7 @@ LISTAS — sin dependencias abiertas
   T-351 [To Do] - Experimento: vía directa con plan para las tareas de solución, frente a SDD y a la vía directa sin plan
   T-360 [To Do] - front.displayField admite rutas anidadas para mostrar la razón social del partner
   T-401 [In Progress] - No generar menú de fila ni casilla de selección en listados sin acciones
-  T-402 [To Do] - Dar entrada de menú al listado de informes o retirar su ruta
+  T-402 [In Progress] - Dar entrada de menú al listado de informes o retirar su ruta
   T-404 [To Do] - Migrar OpenSpec a la versión 2.0 en catalyst y en el repo de docs
   T-405 [In Progress] - Activar typescript/no-deprecated en el CLI y retirar sus usos obsoletos
 EN ESPERA
