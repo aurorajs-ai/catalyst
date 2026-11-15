@@ -110,7 +110,7 @@
   "scripts": {
     "build": "shx rm -rf dist && tsc -b && shx cp -r src/templates dist/",
     "docs:api": "typedoc",
-    "lint": "oxlint --type-aware --disable-nested-config src/ test/",
+    "lint": "oxlint --type-aware --disable-nested-config .",
     "postpublish": "shx rm -f oclif.manifest.json",
     "posttest": "pnpm lint",
     "prepack": "pnpm run build && oclif manifest && oclif readme --multi",
