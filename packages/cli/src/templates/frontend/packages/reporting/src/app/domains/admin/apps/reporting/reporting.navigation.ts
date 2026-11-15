@@ -22,6 +22,13 @@ export const reportingNavigation: NavItem[] = [
         icon: 'lucideTag',
         permission: 'reporting.reportCategory.access',
       },
+      {
+        title: 'Report definitions',
+        translation: 'navigation.Reports',
+        url: '/reporting/report',
+        icon: 'lucideFileText',
+        permission: 'reporting.report.access',
+      },
     ],
   },
 ];
