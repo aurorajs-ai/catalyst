@@ -3296,15 +3296,22 @@ Rationale: `<au-data-table>` distinguishes rigid (`isRigidColumn`) from elastic 
 
 ### Requirement: Sticky pinning emission for `actions` and `select` runtime columns
 
-The `<mod>-list.component.ts` template SHALL emit `sticky: 'left'` on the runtime-composed `actions` (size 50) and `select` (size 40) column entries inside the `columns` array literal that is passed to `usePaginatedDataTable`. The flag is unconditional — there is no schema attribute that disables it.
+The `<mod>-list.component.ts` template SHALL emit `sticky: 'left'` on the runtime-composed `actions` (size 50) and `select` (size 40) column entries inside the `columns` array literal that is passed to `usePaginatedDataTable`. The `select` column is unconditional. The `actions` column is emitted only when the aggregate has at least one row action: `deleteById` available in the `ui` layer, or `updateById` available together with `findById`. No schema attribute disables the sticky flag itself.
 
 This is the property the consumer-side `<au-data-table>` reads to anchor the column to the left edge under horizontal scroll, with cumulative offsets computed from preceding sticky columns on the same edge.
 
 #### Scenario: actions column is emitted sticky-left
 
-- **WHEN** the codegen emits `<mod>-list.component.ts` for any aggregate
+- **WHEN** the codegen emits `<mod>-list.component.ts` for an aggregate with at least one row action
 - **THEN** the `actions` column entry inside `protected readonly columns` contains `sticky: 'left'`
 - **AND** the entry retains `size: 50`, `enableHiding: false`, `enableSorting: false`
+
+#### Scenario: no actions column when the aggregate has no row action
+
+- **WHEN** `deleteById` is excluded from the `ui` layer and `updateById` is excluded too, or `updateById` is declared but `findById` is excluded
+- **THEN** `<mod>-list.component.ts` has no `actions` column entry and no list-actions-cell import
+- **AND** `<mod>-list-actions-cell.component.ts` is not emitted and the features barrel does not export it
+- **AND** the `select` column is still emitted
 
 #### Scenario: select column is emitted sticky-left
 
@@ -3828,7 +3835,7 @@ The generator SHALL emit `features/index.ts` for every module, in every `detailM
 #### Scenario: features barrel exports the named feature components
 
 - **WHEN** a module with `embedSupport: true` generates its `features/index.ts`
-- **THEN** it `export *`s the form, form-embed, and list-actions-cell components alongside the named-re-exported list (and detail in view mode)
+- **THEN** it `export *`s the form and form-embed components, and the list-actions-cell component when the aggregate has a row action, alongside the named-re-exported list (and detail in view mode)
 
 #### Scenario: lazy route imports and component export style are unaffected
 

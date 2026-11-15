@@ -53,15 +53,11 @@
       "path": "frontend/src/app/domains/admin/apps/automation/state-machine-history/features/state-machine-history-form.component.ts"
     },
     {
-      "integrity": "sha1:b362b8c33c47a2fe65365e320ede956e727165dd",
-      "path": "frontend/src/app/domains/admin/apps/automation/state-machine-history/features/state-machine-history-list-actions-cell.component.ts"
-    },
-    {
       "integrity": "sha1:8ff6c1768fb8be52372b066d9e77449a35376f7a",
       "path": "frontend/src/app/domains/admin/apps/automation/state-machine-history/features/state-machine-history-list.component.ts"
     },
     {
-      "integrity": "sha1:722d3120642594ad28bcc24924a27ab98a756c95",
+      "integrity": "sha1:8a4961656f598cfa84778d6afb30ec6ea469b77d",
       "path": "frontend/src/app/domains/admin/apps/automation/state-machine-history/features/index.ts"
     },
     {

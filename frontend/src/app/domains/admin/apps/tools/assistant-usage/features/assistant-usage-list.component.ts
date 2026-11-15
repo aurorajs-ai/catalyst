@@ -33,7 +33,6 @@ import { type ToolsAssistantUsage } from '@src/src/app/aurora.types';
 import { flexRenderComponent } from '@tanstack/angular-table';
 import { getAssistantUsageStandaloneColumns } from '../assistant-usage.columns';
 import { ASSISTANT_USAGE_LIST_CONFIG } from '../data-access/assistant-usage.list-config';
-import { AssistantUsageListActionsCell } from './assistant-usage-list-actions-cell.component';
 
 @Component({
   imports: [
@@ -119,18 +118,6 @@ export default class AssistantUsageListComponent {
   protected readonly toggleableColumns = () => getToggleableColumns(this.baseColumns);
   private readonly searchColumns = getSearchableColumnIds(this.baseColumns);
   protected readonly columns: DataTableColumnDef<ToolsAssistantUsage>[] = [
-    {
-      id: 'actions',
-      sticky: 'left',
-      size: 50,
-      enableHiding: false,
-      enableSorting: false,
-      header: '',
-      cell: () =>
-        flexRenderComponent(AssistantUsageListActionsCell, {
-          inputs: {},
-        }),
-    },
     {
       id: 'select',
       sticky: 'left',

@@ -9,7 +9,7 @@ if (it.filters.isListComponentEmitted(it.schema)) exportLines.push(`export { def
 if (it.filters.isDetailComponentEmitted(it.schema)) exportLines.push(`export { default as ${modPascal}DetailComponent } from './${modKebab}-detail.component';`);
 if (it.filters.isFormComponentEmitted(it.schema)) exportLines.push(`export * from './${modKebab}-form.component';`);
 if (supportsEmbed && it.filters.isAllowFile(`${modKebab}-form-embed.component.ts`, excluded)) exportLines.push(`export * from './${modKebab}-form-embed.component';`);
-if (it.filters.isAllowFile(`${modKebab}-list-actions-cell.component.ts`, excluded)) exportLines.push(`export * from './${modKebab}-list-actions-cell.component';`);
+if (it.filters.hasRowActions(it.schema) && it.filters.isAllowFile(`${modKebab}-list-actions-cell.component.ts`, excluded)) exportLines.push(`export * from './${modKebab}-list-actions-cell.component';`);
 if (exportLines.length === 0) exportLines.push('export {};');
 _%>
 /**
