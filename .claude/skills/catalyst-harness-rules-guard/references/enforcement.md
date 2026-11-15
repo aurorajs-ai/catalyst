@@ -15,7 +15,7 @@ nature of HR (constraints, not crystallized invariants).
 
 ```
               PROMPT-TIME                PROPOSE-TIME              WRITE-TIME
-          (UserPromptSubmit)            (/opsx:propose)            (PreToolUse)
+          (UserPromptSubmit)            (/openspec-propose)            (PreToolUse)
                   │                          │                         │
        inject-prompt-context.ts      openspec/config.yaml      architecture-checkpoint.ts
        (loads HR index, top-N,      (HR guidance folded into  (existing structural gate —
@@ -42,13 +42,13 @@ keyword), and injects the most relevant ones as a **SEPARATE labeled block** wit
 - If the HR index is absent or empty, the hook degrades cleanly to pure BR
   behavior (BR injection is byte-identical to before this change).
 
-### Layer 2 — Propose-time conflict detection (`/opsx:propose`)
+### Layer 2 — Propose-time conflict detection (`/openspec-propose`)
 
 `openspec/config.yaml` carries the Harness Rules guidance **folded into the
 `context:` block and the `rules.proposal` list** (the only keys OpenSpec injects
 into `openspec instructions`; an unknown top-level `harness_rules:` key would be
 silently ignored). The Business Rules `context`/`rules` are preserved verbatim.
-During `/opsx:propose` the agent:
+During `/openspec-propose` the agent:
 
 1. Loads `cliter/harness-rules-index.json`.
 2. Uses `byPath` to find active rules whose glob `pattern` matches the change's

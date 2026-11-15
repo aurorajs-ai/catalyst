@@ -6,7 +6,7 @@ description: >
   table for Agent calls. Trigger: BEFORE the FIRST Agent/Task call of every session, and
   again whenever a sub-agent report returns a fallback-* or missing contract field, or after
   a compaction. Applies to ALL code-touching delegations, including SDD phases
-  (/opsx:explore, /opsx:apply) and ad-hoc reviews.
+  (/openspec-explore, /openspec-apply-change) and ad-hoc reviews.
 license: MIT
 metadata:
   author: aurora
