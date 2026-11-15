@@ -33,6 +33,13 @@ Los cambios se ven en el [catálogo](/manual/reporting.report-catalog) la próxi
 
 Si cambias **DefinitionKey** por un valor que no corresponde a ninguna consulta de datos de la aplicación, la definición se borra, junto con sus favoritos, la próxima vez que se inicia la aplicación.
 
+En un reporte de sistema (**IsSystem** marcado), la aplicación vuelve a crear en cada inicio los reportes que trae, buscándolos por **DefinitionKey** y **Name**:
+
+- Si cambias su **Name**, en el siguiente inicio vuelve a aparecer el reporte con su nombre original y el renombrado se borra, junto con sus favoritos.
+- Si desmarcas **IsSystem**, en el siguiente inicio aparece otra vez el reporte de sistema y el editado queda como una copia.
+
+En un reporte de sistema, cambia solo **Description**, **Owner**, **UpdateFrequency** y **Visibility**.
+
 ## Eliminar una definición
 
 1. En la fila del reporte, abre el menú de acciones y elige **Eliminar**.

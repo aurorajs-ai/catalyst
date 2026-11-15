@@ -33,6 +33,13 @@ The changes show in the [catalog](/manual/reporting.report-catalog) the next tim
 
 If you change **DefinitionKey** to a value that matches no data query of the application, the definition is deleted, together with its favorites, the next time the application starts.
 
+For a system report (**IsSystem** checked), the application creates again at every start the reports it ships, and finds them by **DefinitionKey** and **Name**:
+
+- If you change its **Name**, at the next start the report comes back with its original name and the renamed one is deleted, together with its favorites.
+- If you clear **IsSystem**, at the next start the system report appears again and the edited one stays as a copy.
+
+For a system report, change only **Description**, **Owner**, **UpdateFrequency** and **Visibility**.
+
 ## Delete a definition
 
 1. In the row of the report, open the actions menu and choose **Delete**.
