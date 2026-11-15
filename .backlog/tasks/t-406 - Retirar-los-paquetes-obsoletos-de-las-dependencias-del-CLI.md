@@ -1,10 +1,10 @@
 ---
 id: T-406
 title: Retirar los paquetes obsoletos de las dependencias del CLI
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-11-15T11:47:00Z'
-updated_date: '2026-11-15T15:32:00Z'
+updated_date: '2026-11-15T16:11:00Z'
 labels:
   - tier:medium
   - lane:frontier
@@ -71,4 +71,27 @@ Files to touch:
 - AC 6: el README, CLAUDE.md y el sitio de docs no nombran versiones de estos paquetes. Entrada añadida en CHANGELOG.md [Unreleased] > Changed (subida de googleapis/google-auth-library y el rechazo de credenciales que no son service_account, que entró con T-405 sin entrada).
 - AC 7: sin cambios. No existe cliter/cli/ ni reglas BR-CLI en el índice.
 - Revisión: juez ciego sin hallazgos y con los 4 criterios técnicos presentes. /code-review medium: 6 hallazgos; 1 válido (CHANGELOG), corregido; 5 descartados sin incidente (versión exacta de google-auth-library heredada, engines de mocha 12 solo en desarrollo, @types/mocha 10, dependencias antiguas no obsoletas de shelljs 0.9, claves antiguas en .mocharc.json).
+
+## Registro de ejecución
+
+- **Modo:** supervisada — desconocido
+- **Resultado del intento 1:** desconocido
+- **Rondas de corrección:** desconocido — revisor: desconocido
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** desconocido — tipo: desconocido
+- **Fallos de entorno:** desconocido
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #721
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-11-15T16:11:00Z
+
+---
+
+PR mergeado: tarea completada.
+
+---
+<!-- COMMENTS:END -->
