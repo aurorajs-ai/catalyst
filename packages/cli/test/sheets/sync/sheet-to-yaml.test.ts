@@ -24,11 +24,9 @@ import {
 } from '../../../src/sheets/transformers/property-transformer.js';
 
 function fromSheet(cells: Record<string, string>): AuroraProperty {
-  return sheetRowToProperty({
-    ...(Object.fromEntries(
-      Object.entries(cells),
-    ) as unknown as Parameters<typeof sheetRowToProperty>[0]),
-  });
+  return sheetRowToProperty(
+    Object.fromEntries(Object.entries(cells)) as unknown as Parameters<typeof sheetRowToProperty>[0],
+  );
 }
 
 // Minimal fake of the `sheets_v4.Sheets` surface `readModuleSheet` calls: just

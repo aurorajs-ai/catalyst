@@ -151,6 +151,23 @@ ${entries}      {
 `;
 }
 
+const section = (
+  key: string,
+  boundedContexts: string[],
+  projectKey: string,
+): string =>
+  arrayProperty(
+    INDENT,
+    key,
+    [
+      ...boundedContexts.map(
+        (boundedContext) => `...${toCamelCase(boundedContext)}Navigation`,
+      ),
+      `...projectNavigation.${projectKey}`,
+    ],
+    ' satisfies NavItem[]',
+  );
+
 /** `navigation-data.ts`: each sidebar section and the icons of every navigation entry. */
 export function generateNavigationData(manifests: PackageManifest[]): string {
   const ordered = orderPackageManifests(manifests);
@@ -178,23 +195,6 @@ export function generateNavigationData(manifests: PackageManifest[]): string {
     imports.add(`./apps/${kebab}`, `${camel}Navigation`);
     imports.add(`./apps/${kebab}/${kebab}-icons.providers`, `${camel}Icons`);
   }
-
-  const section = (
-    key: string,
-    boundedContexts: string[],
-    projectKey: string,
-  ): string =>
-    arrayProperty(
-      INDENT,
-      key,
-      [
-        ...boundedContexts.map(
-          (boundedContext) => `...${toCamelCase(boundedContext)}Navigation`,
-        ),
-        `...projectNavigation.${projectKey}`,
-      ],
-      ' satisfies NavItem[]',
-    );
 
   const icons = [
     ...iconContexts.map(
