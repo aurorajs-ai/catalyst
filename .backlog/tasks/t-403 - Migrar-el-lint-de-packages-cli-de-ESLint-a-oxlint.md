@@ -1,10 +1,10 @@
 ---
 id: T-403
 title: Migrar el lint de packages/cli de ESLint a oxlint
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-11-15T08:53:00Z'
-updated_date: '2026-11-15T10:40:00Z'
+updated_date: '2026-11-15T10:56:00Z'
 labels:
   - tier:medium
   - lane:frontier
@@ -199,3 +199,15 @@ Evidencia: pnpm cli:test → 5164 passing; posttest oxlint --type-aware --disabl
 - **Tiempo de ciclo:** desconocido
 - **Fuente:** PR #715
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-11-15T10:56:00Z
+
+---
+
+PR mergeado: tarea completada.
+
+---
+<!-- COMMENTS:END -->
