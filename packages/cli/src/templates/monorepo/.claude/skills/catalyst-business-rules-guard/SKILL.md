@@ -36,7 +36,7 @@ Invoke this skill when:
   (look up `cliter/business-rules-index.json` by path or aggregate).
 - The user invokes `/business-rules:promote`, `/business-rules:document`,
   `/business-rules:audit`, or `/business-rules:check`.
-- During `/opsx:propose`, you detect the change affects an aggregate
+- During `/openspec-propose`, you detect the change affects an aggregate
   with rules and need to consult the "Business rules affected" section
   declared in `proposal.md`.
 
@@ -77,7 +77,7 @@ entry point (see "Anti-patterns" below).
    JSDoc of that function, in the same change, on every path. No lint or gate
    enforces it, and untouched code is not back-filled.
 10. **Modifying `openspec/`**: only `openspec/config.yaml` (where the
-    extension that injects business rules into `/opsx:propose` lives).
+    extension that injects business rules into `/openspec-propose` lives).
     Nothing else under `openspec/`.
 
 ## How to work with each route
@@ -119,9 +119,12 @@ detail (every component, every file, every flow), read
 8. **Treating the catalog as executable truth**. Executable truth is
    the code and the tests. The catalog is **memory** and **incoherence
    detector**.
-9. **Skipping `/business-rules:promote` after `/opsx:archive`** when the
-   `proposal.md` declared rule actions. If you don't promote, the
-   catalog goes out of sync with the spec just archived.
+9. **Skipping `/business-rules:promote` after `/openspec-archive-change`** when the
+   `proposal.md` declared rule actions. The archive guidance in
+   `openspec/config.yaml` (`operations.archive.guidance`) asks for it, and the
+   outcome (promoted rule ids or `sin cambios`) goes in the change's Backlog
+   task, never in `tasks.md`. If you don't promote, the catalog goes out of
+   sync with the spec just archived.
 10. **Auto-filling the body of new rules in `promote`**. The script
     automatically applies derogations, but new rules require human input
     (statement, exhaustive cases). The promote report indicates which
