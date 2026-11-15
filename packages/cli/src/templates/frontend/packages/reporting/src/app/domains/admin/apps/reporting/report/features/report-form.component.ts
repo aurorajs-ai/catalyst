@@ -151,7 +151,7 @@ import { type ReportingReport } from '@src/src/app/aurora.types';
             <pre
               aria-readonly="true"
               aria-label="selection"
-              class="bg-muted max-h-64 overflow-auto rounded-md p-4 text-xs"
+              class="bg-muted max-h-48 overflow-auto rounded-md p-4 text-xs"
               >{{ selectionText }}</pre>
           </div>
         }
