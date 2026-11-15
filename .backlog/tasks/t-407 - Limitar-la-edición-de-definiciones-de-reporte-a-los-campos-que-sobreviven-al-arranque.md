@@ -3,10 +3,10 @@ id: T-407
 title: >-
   Limitar la edición de definiciones de reporte a los campos que sobreviven al
   arranque
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-11-15T15:31:00Z'
-updated_date: '2026-11-15T16:19:00Z'
+updated_date: '2026-11-15T16:56:00Z'
 labels:
   - tier:medium
   - lane:frontier
@@ -100,3 +100,15 @@ Evidencia de cierre (PR #722):
 - **Tiempo de ciclo:** desconocido
 - **Fuente:** PR #722
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-11-15T16:56:00Z
+
+---
+
+PR mergeado: tarea completada.
+
+---
+<!-- COMMENTS:END -->
