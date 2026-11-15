@@ -33,7 +33,6 @@ import { type ToolsAssistantConversation } from '@src/src/app/aurora.types';
 import { flexRenderComponent } from '@tanstack/angular-table';
 import { getAssistantConversationStandaloneColumns } from '../assistant-conversation.columns';
 import { ASSISTANT_CONVERSATION_LIST_CONFIG } from '../data-access/assistant-conversation.list-config';
-import { AssistantConversationListActionsCell } from './assistant-conversation-list-actions-cell.component';
 
 @Component({
   imports: [
@@ -126,18 +125,6 @@ export default class AssistantConversationListComponent {
   protected readonly toggleableColumns = () => getToggleableColumns(this.baseColumns);
   private readonly searchColumns = getSearchableColumnIds(this.baseColumns);
   protected readonly columns: DataTableColumnDef<ToolsAssistantConversation>[] = [
-    {
-      id: 'actions',
-      sticky: 'left',
-      size: 50,
-      enableHiding: false,
-      enableSorting: false,
-      header: '',
-      cell: () =>
-        flexRenderComponent(AssistantConversationListActionsCell, {
-          inputs: {},
-        }),
-    },
     {
       id: 'select',
       sticky: 'left',

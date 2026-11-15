@@ -53,15 +53,11 @@
       "path": "frontend/src/app/domains/admin/apps/business-partner-portal/purchase-invoice-trace/features/purchase-invoice-trace-form.component.ts"
     },
     {
-      "integrity": "sha1:c0f6706c2b7697f07aef4c9a8393a980bd558d46",
-      "path": "frontend/src/app/domains/admin/apps/business-partner-portal/purchase-invoice-trace/features/purchase-invoice-trace-list-actions-cell.component.ts"
-    },
-    {
       "integrity": "sha1:c829e73520be38fef2f3b7e6e40a29c634af3642",
       "path": "frontend/src/app/domains/admin/apps/business-partner-portal/purchase-invoice-trace/features/purchase-invoice-trace-list.component.ts"
     },
     {
-      "integrity": "sha1:eaf5a89bd57ddd7aee8dd0c7b32a89970b916bd0",
+      "integrity": "sha1:ec03329518d08b94b6e31ae664cba787b9d5fd2b",
       "path": "frontend/src/app/domains/admin/apps/business-partner-portal/purchase-invoice-trace/features/index.ts"
     },
     {

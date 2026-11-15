@@ -26,6 +26,7 @@ import {
   getPivotFrontendKeptFiles,
   hasFormTabsProperties,
   hasI18nProperties,
+  hasRowActions,
   isAllowFile,
   isDetailAvailable,
   isDetailComponentEmitted,
@@ -208,6 +209,16 @@ export async function generateModuleFiles(
     options.excludedFiles = [
       ...(options.excludedFiles ?? []),
       `${modKebab}-list.component.ts`,
+    ];
+  }
+
+  // With neither row action the actions column is not emitted, so the cell
+  // component would be dead. The list template and the barrel consume the same
+  // predicate.
+  if (!hasRowActions(schema)) {
+    options.excludedFiles = [
+      ...(options.excludedFiles ?? []),
+      `${modKebab}-list-actions-cell.component.ts`,
     ];
   }
 
