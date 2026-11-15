@@ -11456,14 +11456,11 @@ export type ReportingCreateReportInput = {
   favoriteIds?: InputMaybe<Array<Scalars['ID']['input']>>;
   id: Scalars['ID']['input'];
   isSystem: Scalars['GraphQLBoolean']['input'];
-  lastRowCount?: InputMaybe<Scalars['GraphQLInt']['input']>;
-  lastRunAt?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
   name: Scalars['GraphQLString']['input'];
   owner?: InputMaybe<Scalars['GraphQLString']['input']>;
   selection: Scalars['JSON']['input'];
   tenantId?: InputMaybe<Scalars['ID']['input']>;
   updateFrequency?: InputMaybe<Scalars['GraphQLString']['input']>;
-  visibility: Scalars['GraphQLString']['input'];
 };
 
 /**
@@ -11510,9 +11507,9 @@ export type ReportingReport = {
   id: Scalars['ID']['output'];
   /** When true, this is a seeded system report visible to all accounts with thereporting-read permission, regardless of accountId. When false, visibilityis controlled by the `visibility` field. */
   isSystem: Scalars['GraphQLBoolean']['output'];
-  /** Cached count of rows returned by the most recent successful execution. Updatedasynchronously alongside lastRunAt. Used for the catalog badge.MUST NOT block the response. */
+  /** Cached count of rows returned by the most recent successful execution. Updatedasynchronously alongside lastRunAt. Used for the catalog badge.MUST NOT block the response. Written only by the execution-cache handler. */
   lastRowCount?: Maybe<Scalars['GraphQLInt']['output']>;
-  /** Cached timestamp of the most recent successful execution. Updated asynchronouslyafter each successful executeReport call (fire-and-forget). Used for the catalogbadge. MUST NOT block the response. */
+  /** Cached timestamp of the most recent successful execution. Updated asynchronouslyafter each successful executeReport call (fire-and-forget). Used for the catalogbadge. MUST NOT block the response. Written only by the execution-cache handler. */
   lastRunAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
   /** Human-readable display name for the report (shown in the catalog card). */
   name: Scalars['GraphQLString']['output'];
@@ -11528,7 +11525,7 @@ export type ReportingReport = {
   updateFrequency?: Maybe<Scalars['GraphQLString']['output']>;
   /** Timestamp of the last modification. */
   updatedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
-  /** Controls who can see this report in the catalog: 'public' - visible to any account with reporting permission (subject to tenant scope). 'account' - visible only to the owning accountId.System reports (isSystem=true) ignore this field and are always visible. */
+  /** Controls who can see this report in the catalog: 'public' - visible to any account with reporting permission (subject to tenant scope). 'account' - visible only to the owning accountId.System reports (isSystem=true) ignore this field and are always visible.Written only by the system-report loader; no visibility rule reads it today. */
   visibility: Scalars['GraphQLString']['output'];
 };
 
@@ -11671,19 +11668,12 @@ export type ReportingResultMeta = {
 export type ReportingUpdateReportByIdInput = {
   accountId?: InputMaybe<Scalars['ID']['input']>;
   categoryId?: InputMaybe<Scalars['ID']['input']>;
-  definitionKey?: InputMaybe<Scalars['GraphQLString']['input']>;
   description?: InputMaybe<Scalars['GraphQLString']['input']>;
   favoriteIds?: InputMaybe<Array<Scalars['ID']['input']>>;
   id: Scalars['ID']['input'];
-  isSystem?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
-  lastRowCount?: InputMaybe<Scalars['GraphQLInt']['input']>;
-  lastRunAt?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
-  name?: InputMaybe<Scalars['GraphQLString']['input']>;
   owner?: InputMaybe<Scalars['GraphQLString']['input']>;
-  selection?: InputMaybe<Scalars['JSON']['input']>;
   tenantId?: InputMaybe<Scalars['ID']['input']>;
   updateFrequency?: InputMaybe<Scalars['GraphQLString']['input']>;
-  visibility?: InputMaybe<Scalars['GraphQLString']['input']>;
 };
 
 export type ReportingUpdateReportCategoriesInput = {
@@ -11713,19 +11703,12 @@ export type ReportingUpdateReportsFavoritesInput = {
 export type ReportingUpdateReportsInput = {
   accountId?: InputMaybe<Scalars['ID']['input']>;
   categoryId?: InputMaybe<Scalars['ID']['input']>;
-  definitionKey?: InputMaybe<Scalars['GraphQLString']['input']>;
   description?: InputMaybe<Scalars['GraphQLString']['input']>;
   favoriteIds?: InputMaybe<Array<Scalars['ID']['input']>>;
   id?: InputMaybe<Scalars['ID']['input']>;
-  isSystem?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
-  lastRowCount?: InputMaybe<Scalars['GraphQLInt']['input']>;
-  lastRunAt?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
-  name?: InputMaybe<Scalars['GraphQLString']['input']>;
   owner?: InputMaybe<Scalars['GraphQLString']['input']>;
-  selection?: InputMaybe<Scalars['JSON']['input']>;
   tenantId?: InputMaybe<Scalars['ID']['input']>;
   updateFrequency?: InputMaybe<Scalars['GraphQLString']['input']>;
-  visibility?: InputMaybe<Scalars['GraphQLString']['input']>;
 };
 
 export type SapIntegrationCreateSapEventLogInput = {
@@ -35975,57 +35958,6 @@ export type ReportingFindReportQuery = {
   object?: {
     __typename?: 'ReportingReport';
     id: string;
-    rowId: number;
-    definitionKey: string;
-    name: string;
-    description?: string | null;
-    categoryId: string;
-    owner?: string | null;
-    updateFrequency?: string | null;
-    selection: any;
-    isSystem: boolean;
-    accountId?: string | null;
-    visibility: string;
-    tenantId?: string | null;
-    lastRunAt?: string | null;
-    lastRowCount?: number | null;
-    createdAt?: string | null;
-    updatedAt?: string | null;
-    category?: {
-      __typename?: 'ReportingReportCategory';
-      id: string;
-      rowId: number;
-      name: string;
-      color: string;
-    } | null;
-    favorites?: Array<{
-      __typename?: 'IamAccount';
-      id: string;
-      rowId: number;
-      type: IamAccountTypeEnum;
-      code?: string | null;
-      email?: string | null;
-      username: string;
-      isActive: boolean;
-      tags?: Array<string> | null;
-      scopes?: Array<string> | null;
-      dApplicationCodes: Array<string>;
-      dPermissions: any;
-      dTenants: Array<string>;
-      hasAddChildTenants: boolean;
-      meta?: any | null;
-    } | null> | null;
-  } | null;
-};
-
-export type ReportingCreateReportMutationVariables = Exact<{
-  payload: ReportingCreateReportInput;
-}>;
-
-export type ReportingCreateReportMutation = {
-  __typename?: 'Mutation';
-  reportingCreateReport?: {
-    __typename?: 'ReportingReport';
     rowId: number;
     definitionKey: string;
     name: string;

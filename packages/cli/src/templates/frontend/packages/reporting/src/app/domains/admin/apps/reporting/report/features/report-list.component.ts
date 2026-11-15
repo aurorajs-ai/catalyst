@@ -28,7 +28,7 @@ import {
 } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
-import { lucideBarChart2, lucidePlus } from '@ng-icons/lucide';
+import { lucideBarChart2 } from '@ng-icons/lucide';
 import { toast } from '@spartan-ng/brain/sonner';
 import { HlmAlertDialog, HlmAlertDialogImports } from '@spartan-ng/helm/alert-dialog';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
@@ -59,7 +59,7 @@ import { ReportListActionsCell } from './report-list-actions-cell.component';
     HlmSpinnerImports,
     ReportFormComponent,
   ],
-  providers: [provideIcons({ lucidePlus, lucideBarChart2 }), provideTranslocoScope('reporting')],
+  providers: [provideIcons({ lucideBarChart2 }), provideTranslocoScope('reporting')],
   host: { class: 'block' },
   template: `
     <div
@@ -84,20 +84,6 @@ import { ReportListActionsCell } from './report-list-actions-cell.component';
           (search)="paginated.setSearch($event)"
         />
         <div class="flex items-center gap-2">
-          <button
-            hlmBtn
-            size="sm"
-            data-tour="reporting.report.main-action"
-            (click)="onNew()"
-          >
-            <ng-icon
-              name="lucidePlus"
-              class="sm:mr-1"
-            />
-            <span class="hidden sm:inline">
-              {{ t('New.M') }} {{ t('reporting.report.Report') }}
-            </span>
-          </button>
           <au-table-filters
             [columns]="filterableColumns()"
             (filtersChange)="paginated.setFilters($event)"
@@ -276,12 +262,6 @@ export default class ReportListComponent {
   }
 
   // ─── methods ────────────────────────────────────────────────
-
-  onNew() {
-    this.dialogMode.set('new');
-    this.dialogInitial.set(null);
-    this.dialogOpen.set(true);
-  }
 
   async onEdit(report: ReportingReport) {
     const obj = await this.shell.fetchForEdit(report.id);

@@ -91,7 +91,7 @@ export class ReportingReportDto {
   @ApiProperty({
     type: String,
     description:
-      "Controls who can see this report in the catalog: 'public' - visible to any account with reporting permission (subject to tenant scope). 'account' - visible only to the owning accountId.System reports (isSystem=true) ignore this field and are always visible.",
+      "Controls who can see this report in the catalog: 'public' - visible to any account with reporting permission (subject to tenant scope). 'account' - visible only to the owning accountId.System reports (isSystem=true) ignore this field and are always visible.Written only by the system-report loader; no visibility rule reads it today.",
   })
   visibility: string;
 
@@ -105,14 +105,14 @@ export class ReportingReportDto {
   @ApiProperty({
     type: String,
     description:
-      'Cached timestamp of the most recent successful execution. Updated asynchronouslyafter each successful executeReport call (fire-and-forget). Used for the catalogbadge. MUST NOT block the response.',
+      'Cached timestamp of the most recent successful execution. Updated asynchronouslyafter each successful executeReport call (fire-and-forget). Used for the catalogbadge. MUST NOT block the response. Written only by the execution-cache handler.',
   })
   lastRunAt?: string;
 
   @ApiProperty({
     type: Number,
     description:
-      'Cached count of rows returned by the most recent successful execution. Updatedasynchronously alongside lastRunAt. Used for the catalog badge.MUST NOT block the response.',
+      'Cached count of rows returned by the most recent successful execution. Updatedasynchronously alongside lastRunAt. Used for the catalog badge.MUST NOT block the response. Written only by the execution-cache handler.',
   })
   lastRowCount?: number;
 
