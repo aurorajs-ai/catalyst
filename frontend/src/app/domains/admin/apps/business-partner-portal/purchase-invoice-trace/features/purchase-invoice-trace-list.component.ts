@@ -34,7 +34,6 @@ import { type BusinessPartnerPortalPurchaseInvoiceTrace } from '@src/src/app/aur
 import { flexRenderComponent } from '@tanstack/angular-table';
 import { PURCHASE_INVOICE_TRACE_LIST_CONFIG } from '../data-access/purchase-invoice-trace.list-config';
 import { getPurchaseInvoiceTraceStandaloneColumns } from '../purchase-invoice-trace.columns';
-import { PurchaseInvoiceTraceListActionsCell } from './purchase-invoice-trace-list-actions-cell.component';
 
 @Component({
   imports: [
@@ -125,18 +124,6 @@ export default class PurchaseInvoiceTraceListComponent {
   private readonly searchColumns = getSearchableColumnIds(this.baseColumns);
   private readonly relations = getRelationsNode(this.baseColumns);
   protected readonly columns: DataTableColumnDef<BusinessPartnerPortalPurchaseInvoiceTrace>[] = [
-    {
-      id: 'actions',
-      sticky: 'left',
-      size: 50,
-      enableHiding: false,
-      enableSorting: false,
-      header: '',
-      cell: () =>
-        flexRenderComponent(PurchaseInvoiceTraceListActionsCell, {
-          inputs: {},
-        }),
-    },
     {
       id: 'select',
       sticky: 'left',

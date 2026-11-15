@@ -34,7 +34,6 @@ import { type AutomationStateMachineHistory } from '@src/src/app/aurora.types';
 import { flexRenderComponent } from '@tanstack/angular-table';
 import { STATE_MACHINE_HISTORY_LIST_CONFIG } from '../data-access/state-machine-history.list-config';
 import { getStateMachineHistoryStandaloneColumns } from '../state-machine-history.columns';
-import { StateMachineHistoryListActionsCell } from './state-machine-history-list-actions-cell.component';
 
 @Component({
   imports: [
@@ -123,18 +122,6 @@ export default class StateMachineHistoryListComponent {
   private readonly searchColumns = getSearchableColumnIds(this.baseColumns);
   private readonly relations = getRelationsNode(this.baseColumns);
   protected readonly columns: DataTableColumnDef<AutomationStateMachineHistory>[] = [
-    {
-      id: 'actions',
-      sticky: 'left',
-      size: 50,
-      enableHiding: false,
-      enableSorting: false,
-      header: '',
-      cell: () =>
-        flexRenderComponent(StateMachineHistoryListActionsCell, {
-          inputs: {},
-        }),
-    },
     {
       id: 'select',
       sticky: 'left',

@@ -53,15 +53,11 @@
       "path": "frontend/src/app/domains/admin/apps/tools/assistant-conversation/features/assistant-conversation-form.component.ts"
     },
     {
-      "integrity": "sha1:40a0a403a16add7dde1d21a91008ff15b1e029ef",
-      "path": "frontend/src/app/domains/admin/apps/tools/assistant-conversation/features/assistant-conversation-list-actions-cell.component.ts"
-    },
-    {
-      "integrity": "sha1:de679008dd052f00a3db64e1556271d6b570d655",
+      "integrity": "sha1:7b8fd461bdd58990c7d095a2385b40216872beff",
       "path": "frontend/src/app/domains/admin/apps/tools/assistant-conversation/features/assistant-conversation-list.component.ts"
     },
     {
-      "integrity": "sha1:2b7abce1a2baad8db5c4af312b2e5f5b9b427c8b",
+      "integrity": "sha1:bdd04f5a26aa10025fb4ae38489d88c25ec85824",
       "path": "frontend/src/app/domains/admin/apps/tools/assistant-conversation/features/index.ts"
     },
     {

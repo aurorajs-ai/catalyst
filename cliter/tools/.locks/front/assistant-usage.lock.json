@@ -53,15 +53,11 @@
       "path": "frontend/src/app/domains/admin/apps/tools/assistant-usage/features/assistant-usage-form.component.ts"
     },
     {
-      "integrity": "sha1:13dd16e6014842e235898a24d293dd147aba07ba",
-      "path": "frontend/src/app/domains/admin/apps/tools/assistant-usage/features/assistant-usage-list-actions-cell.component.ts"
-    },
-    {
-      "integrity": "sha1:024ee4b293473c087f5f2df74156971db1daa537",
+      "integrity": "sha1:4f08e748d9d036abc37fb3cc75cd34d3d329e059",
       "path": "frontend/src/app/domains/admin/apps/tools/assistant-usage/features/assistant-usage-list.component.ts"
     },
     {
-      "integrity": "sha1:eb16d163713542b17f021376bc764aae2a3437f0",
+      "integrity": "sha1:38ae97ffd0772e85ec7a8325da3fed444efdccd7",
       "path": "frontend/src/app/domains/admin/apps/tools/assistant-usage/features/index.ts"
     },
     {

@@ -14,7 +14,7 @@
  *   Spec-Barrel-ListConfig:     module barrel re-exports data-access and features leaf barrels
  *   Spec-Features-Content:      features barrel exports list+detail as named, form/* as star
  *   Spec-Features-Detail:       detail component uses features sub-barrel for child embed
- *   Spec-Features-Named:        features barrel exports * form and list-actions-cell (always)
+ *   Spec-Features-Named:        features barrel exports * form and list-actions-cell (when the aggregate has a row action)
  *   Spec-Features-Dialog-Embed: features barrel in dialog+embedSupport exports form-embed
  *   Spec-Detail-Pivot-GraphQL:  detail component imports pivot GraphQL via the pivot data-access sub-barrel
  *   Spec-Detail-Pivot-GraphQL-CrossBC: same, for a pivot in another bounded context
@@ -300,7 +300,7 @@ describe('frontend codegen — cross-module barrel imports', () => {
             expect(out).to.not.include("export * from './tag-list.component';");
         });
 
-        it('[Spec-Features-Named] features barrel always exports * form and list-actions-cell', () => {
+        it('[Spec-Features-Named] features barrel exports * form and list-actions-cell when the aggregate has a row action', () => {
             // Scenario: WHEN iam/permission (view mode, no embedSupport) generates features/index.ts
             // THEN form component and list-actions-cell component are star-exported
             const out = withFixturesCwd(() => {
