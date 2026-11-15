@@ -396,7 +396,7 @@ describe('playbook vars', () => {
       const jail = (parse(readFileSync(file, 'utf8')) as Array<Record<string, unknown>>).find(
         (task) => task.name === 'Enable the sshd jail',
       );
-      const { content } = jail?.['ansible.builtin.copy'] as { content: string };
+      const { content } = jail!['ansible.builtin.copy'] as { content: string };
 
       expect(content).to.match(/^port = \{\{ ssh_port \}\}$/m);
     });

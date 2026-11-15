@@ -33,6 +33,9 @@ export interface PlaybookVars {
   ssh_port: number;
 }
 
+const identityOf = (environment: CoolifyServerTarget['environments'][number]): string =>
+  deployIdentity(environment.project.name, environment.name);
+
 function buildBackupVars(
   target: CoolifyServerTarget,
   destination: BackupDestination | undefined,
@@ -43,8 +46,6 @@ function buildBackupVars(
   const [first] = scheduled;
   const knownHosts =
     destination?.type === 'sftp' && first ? [{ line: destination.hostKey, project: first.project.name }] : [];
-  const identityOf = (environment: CoolifyServerTarget['environments'][number]): string =>
-    deployIdentity(environment.project.name, environment.name);
 
   /* eslint-disable camelcase -- Ansible variable names are snake_case */
   return {
