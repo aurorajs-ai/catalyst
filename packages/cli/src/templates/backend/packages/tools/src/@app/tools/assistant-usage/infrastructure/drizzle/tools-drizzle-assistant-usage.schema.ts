@@ -10,6 +10,7 @@ export const toolsAssistantUsageTable = pgTable(
     id: uuid('id').primaryKey(),
     rowId: bigint('row_id', { mode: 'number' }).generatedByDefaultAsIdentity().notNull(),
     accountId: uuid('account_id').notNull(),
+    accountUsername: varchar('account_username', { length: 128 }),
     period: varchar('period', { length: 7 }).notNull(),
     inputTokens: bigint('input_tokens', { mode: 'number' }).notNull().default(0),
     outputTokens: bigint('output_tokens', { mode: 'number' }).notNull().default(0),

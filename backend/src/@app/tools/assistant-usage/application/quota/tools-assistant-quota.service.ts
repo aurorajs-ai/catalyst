@@ -73,10 +73,15 @@ export class ToolsAssistantQuotaService {
    *   it answered or declined.
    */
   async record(
-    accountId: string,
+    account: { id: string; username: string },
     usage: { inputTokens: number; outputTokens: number },
   ): Promise<void> {
-    await this.repository.increment({ accountId, period: currentPeriod(), ...usage });
+    await this.repository.increment({
+      accountId: account.id,
+      accountUsername: account.username,
+      period: currentPeriod(),
+      ...usage,
+    });
   }
 
   private async monthTotal(period: string): Promise<number> {

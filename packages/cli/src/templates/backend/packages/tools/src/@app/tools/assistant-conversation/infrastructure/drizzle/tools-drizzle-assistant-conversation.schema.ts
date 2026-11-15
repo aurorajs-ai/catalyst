@@ -20,6 +20,7 @@ export const toolsAssistantConversationTable = pgTable(
     id: uuid('id').primaryKey(),
     rowId: bigint('row_id', { mode: 'number' }).generatedByDefaultAsIdentity().notNull(),
     accountId: uuid('account_id').notNull(),
+    accountUsername: varchar('account_username', { length: 128 }),
     conversationId: uuid('conversation_id').notNull(),
     lang: varchar('lang', { length: 10 }).notNull(),
     question: text('question').notNull(),

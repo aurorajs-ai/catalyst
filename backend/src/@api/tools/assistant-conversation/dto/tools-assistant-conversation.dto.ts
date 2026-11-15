@@ -27,9 +27,16 @@ export class ToolsAssistantConversationDto {
   @ApiProperty({
     type: String,
     description:
-      'Account that asked the question. A plain identifier with no relationship on purpose, like the usage ledger: `tools` takes no coupling to the `iam` account table. It is taken from the token, never from a client payload, and it scopes the turn updates: a turn of another account is treated as not found.',
+      'Account that asked the question. A plain identifier with no relationship on purpose, like the usage ledger: `tools` takes no coupling to the `iam` account table. It is taken from the token, never from a client payload, and it scopes the turn updates: a turn of another account is treated as not found. The human-readable label lives in accountUsername.',
   })
   accountId: string;
+
+  @ApiProperty({
+    type: String,
+    description:
+      "Snapshot of the username of the token's account, frozen when the turn is stored: a later rename does not change old turns, so a turn records who asked as they were called then. Username is the one human-readable value of an account that is never null (a SERVICE account has no email and no user). It is a copy, not a relationship, so `tools` reads nothing from `iam` and the label survives the deletion of the account. Turns stored before this property existed stay empty. Length matches `iam/account.username`.",
+  })
+  accountUsername?: string;
 
   @ApiProperty({
     type: String,

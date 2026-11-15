@@ -250,7 +250,8 @@
     "AssistantUsage": "Consumo",
     "AssistantUsageDetails": "Detalles del consumo",
     "AssistantUsageDetailsDescription": "Tokens que una cuenta ha gastado en el asistente durante un mes.",
-    "NoAssistantUsagesFound": "No hay consumo registrado."
+    "NoAssistantUsagesFound": "No hay consumo registrado.",
+    "AccountUsername": "Cuenta"
   },
   "assistant-conversation": {
     "RowId": "ID de fila",
@@ -281,7 +282,8 @@
     "AssistantConversationDetailsDescription": "Pregunta y respuesta del asistente con sus señales de calidad.",
     "NoAssistantConversationsFound": "No hay conversaciones almacenadas.",
     "Feedback.NOT_USEFUL": "No útil",
-    "FeedbackReason.MISSING_INFO": "Falta información"
+    "FeedbackReason.MISSING_INFO": "Falta información",
+    "AccountUsername": "Cuenta"
   },
   "assistant": {
     "Launcher": "Abrir el asistente",
