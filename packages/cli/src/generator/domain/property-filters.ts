@@ -163,7 +163,7 @@ export const hasIndexI18nProperties = (props: Property[]): boolean =>
   props?.some((p) => (p.index === 'index' || p.index === 'unique') && p.isI18n);
 
 export const hasPivotProperties = (props: Property[]): boolean =>
-  props?.some(isPivot);
+  props?.some((p) => isPivot(p));
 
 export const hasCompositePrimaryKeys = (props: Property[]): boolean =>
   props.filter((p) => p.primaryKey).length > 1;
@@ -186,18 +186,18 @@ export const hasDrizzleForeignKeyColumnProperties = (
 
 export const hasDrizzleManyToManyRelationProperties = (
   props: Property[],
-): boolean => props?.some(isDrizzleManyToManyRelation);
+): boolean => props?.some((p) => isDrizzleManyToManyRelation(p));
 
 export const hasDrizzleManyRelationProperties = (props: Property[]): boolean =>
-  props?.some(isDrizzleManyRelation);
+  props?.some((p) => isDrizzleManyRelation(p));
 
 export const hasDrizzleOneRelationInverseProperties = (
   props: Property[],
-): boolean => props?.some(isDrizzleOneRelationInverse);
+): boolean => props?.some((p) => isDrizzleOneRelationInverse(p));
 
 export const hasDrizzleOneRelationOwnerProperties = (
   props: Property[],
-): boolean => props?.some(isDrizzleOneRelationOwner);
+): boolean => props?.some((p) => isDrizzleOneRelationOwner(p));
 
 export const getI18nProperties = (props: Property[]): Property[] =>
   props?.filter((p) => p.isI18n);
@@ -438,7 +438,7 @@ export const isForeignKeyRelationshipProperty = (p: Property): boolean =>
 
 export const getWithForeignKeyRelationshipProperties = (
   props: Property[],
-) => props?.filter(isForeignKeyRelationshipProperty);
+) => props?.filter((p) => isForeignKeyRelationshipProperty(p));
 
 export const hasForeignKeyRelationshipProperties = (
   props: Property[],
