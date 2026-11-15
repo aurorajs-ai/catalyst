@@ -9,7 +9,8 @@ from the token, never from a client payload (implements BR-IAM-ACCOUNT-009, keep
 BR-TOOLS-ASSISTANT-USAGE-001 case 14). The `tools` bounded context SHALL obtain the label without
 reading the account directory of `iam`, at write time or at read time: the label is a copy stored in
 the entry. The usage screen SHALL show the username as a column of the list. Entries recorded before
-this capability existed SHALL keep an empty account label; none is filled in afterwards.
+this capability existed SHALL keep an empty account label until a later call of the same account in
+the same period writes it; entries of earlier periods stay empty.
 
 #### Scenario: A recorded call shows its account
 
