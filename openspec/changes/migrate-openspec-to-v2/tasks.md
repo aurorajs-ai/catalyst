@@ -34,7 +34,7 @@
 
 - [x] 5.1 Regenerate the mirror with `node scripts/packager/publish.mjs` (never by hand) and verify in `packages/cli/src/templates/monorepo/`: each `.claude/skills/openspec-*/` is a real directory with a regular `SKILL.md` equal to the source (`diff -r` against `.agents/skills/openspec-*`); `find packages/cli/src/templates/monorepo -type l` prints nothing; no `.agents/` exists; `.claude/commands/opsx/` no longer exists (spec `scaffold-harness-runtime`, AC #3)
 - [x] 5.2 After 4.5–4.8, regenerate the mirror again with `node scripts/packager/publish.mjs`; verify `pnpm test:packager` passes and `grep -rn "opsx:" packages/cli/src/templates/monorepo` returns nothing (AC #4, template side). The bare phrase `opsx` in the trigger line of the OpenSpec-generated `openspec-*` skills is not a command reference and is not edited (design D1)
-- [ ] 5.3 If any check of 5.1 or 5.2 fails, write the failing assertion in `scripts/packager/monorepo.test.mjs` first, see it fail, then fix `scripts/packager/monorepo.mjs` and rerun 5.1–5.2 (design D6, HR-ARTIFACTS-001); if every check passed, record "hypothesis held, packager unchanged" in task T-404
+- [x] 5.3 If any check of 5.1 or 5.2 fails, write the failing assertion in `scripts/packager/monorepo.test.mjs` first, see it fail, then fix `scripts/packager/monorepo.mjs` and rerun 5.1–5.2 (design D6, HR-ARTIFACTS-001); if every check passed, record "hypothesis held, packager unchanged" in task T-404
 
 ## 6. Docs repository (`/Users/carlos/Projects/aurora/docs`)
 
