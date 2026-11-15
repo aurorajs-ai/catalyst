@@ -6,7 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-11-15T15:31:00Z'
-updated_date: '2026-11-15T15:42:00Z'
+updated_date: '2026-11-15T15:55:00Z'
 labels:
   - tier:medium
   - lane:frontier
@@ -66,3 +66,14 @@ Files to touch:
 - [ ] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Decisiones del responsable (2026-11-15, sesión interactiva):
+- lastRunAt y lastRowCount: readOnly: true. El handler de la caché escribe por el servicio, que no pasa por @ApplySchema; precedente BR-IAM-USER-003.
+- visibility: readOnly: true. Ningún código decide con su valor (reporting-is-report-visible.function.ts:27-30); el cargador sigue escribiendo 'public'. No se elimina la columna.
+- Botón «Nuevo»: excludedOperations { operation: create, layers: [ui] }. La API de alta se mantiene.
+- selection: createOnly: true y un <pre> de solo lectura escrito a mano en el formulario (región AI customizations). Sin partial nuevo en el generador (artefacto arquitectónico, un solo consumidor).
+- name, definitionKey, isSystem: createOnly: true (criterio #1).
+<!-- SECTION:NOTES:END -->

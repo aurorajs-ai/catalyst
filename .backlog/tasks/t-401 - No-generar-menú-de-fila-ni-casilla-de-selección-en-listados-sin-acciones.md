@@ -1,10 +1,10 @@
 ---
 id: T-401
 title: No generar menú de fila en listados sin acciones
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-11-14T20:39:00Z'
-updated_date: '2026-11-15T12:01:00Z'
+updated_date: '2026-11-15T15:56:00Z'
 labels:
   - tier:medium
   - lane:frontier
@@ -62,4 +62,27 @@ Evidencia de los criterios (2026-11-15):
 - Verificación: judgment-day, un juez, APROBADO en ronda 2, y /code-review medium. 4 hallazgos corregidos, 2 refutados.
 
 PR: https://github.com/avvale/aurora-catalyst/pull/720
+
+## Registro de ejecución
+
+- **Modo:** supervisada — desconocido
+- **Resultado del intento 1:** desconocido
+- **Rondas de corrección:** desconocido — revisor: desconocido
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** desconocido — tipo: desconocido
+- **Fallos de entorno:** desconocido
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #720
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-11-15T15:56:00Z
+
+---
+
+PR mergeado: tarea completada.
+
+---
+<!-- COMMENTS:END -->

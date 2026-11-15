@@ -4,7 +4,7 @@ title: Grafo de dependencias del tablero (generado, no editar)
 status: To Do
 assignee: []
 created_date: 2026-09-17 10:53
-updated_date: '2026-11-15T15:51:00Z'
+updated_date: '2026-11-15T16:04:00Z'
 labels:
   - tier:minor
   - lane:frontier
@@ -36,7 +36,6 @@ LISTAS — sin dependencias abiertas
   T-341.1 [To Do] - Documentar las medidas del ENS de categoría media aplicadas al despliegue del portal en la VM de Azure de IAG7
   T-351 [To Do] - Experimento: vía directa con plan para las tareas de solución, frente a SDD y a la vía directa sin plan
   T-360 [To Do] - front.displayField admite rutas anidadas para mostrar la razón social del partner
-  T-401 [In Progress] - No generar menú de fila ni casilla de selección en listados sin acciones
   T-404 [To Do] - Migrar OpenSpec a la versión 2.0 en catalyst y en el repo de docs
   T-406 [In Progress] - Retirar los paquetes obsoletos de las dependencias del CLI
   T-407 [In Progress] - Limitar la edición de definiciones de reporte a los campos que sobreviven al arranque
