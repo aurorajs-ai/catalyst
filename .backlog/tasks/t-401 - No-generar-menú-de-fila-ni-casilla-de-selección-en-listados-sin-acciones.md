@@ -4,7 +4,7 @@ title: No generar menú de fila en listados sin acciones
 status: To Do
 assignee: []
 created_date: '2026-11-14T20:39:00Z'
-updated_date: '2026-11-15T12:00:00Z'
+updated_date: '2026-11-15T12:01:00Z'
 labels:
   - tier:medium
   - lane:frontier
@@ -42,7 +42,7 @@ Hecho cuando: el generador no emite la columna de acciones si no hay ninguna acc
 - [x] #1 Scoped tests pass with the command declared in the task
 - [x] #2 Prettier and barrels lint pass on the diff
 - [x] #3 Every acceptance criterion is checked with evidence
-- [ ] #4 PR opened to main or to the parent branch
+- [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
 
 ## Implementation Notes
@@ -60,4 +60,6 @@ Evidencia de los criterios (2026-11-15):
 - #7: assistant-usage y assistant-conversation regenerados sin columna de acciones. También state-machine-history y purchase-invoice-trace, con el mismo menú vacío (decisión del usuario). lacrem/shipment no se regenera: su celda tiene una acción «Ver» escrita a mano.
 - Espejo del packager regenerado con scripts/packager/publish.mjs. tsc del front limpio. Prettier del front limpio. hr:lint-barrels: 38 avisos previos, ninguno en rutas del diff. packages/cli no aplica Prettier (82 de 84 tests ya fallan su chequeo).
 - Verificación: judgment-day, un juez, APROBADO en ronda 2, y /code-review medium. 4 hallazgos corregidos, 2 refutados.
+
+PR: https://github.com/avvale/aurora-catalyst/pull/720
 <!-- SECTION:NOTES:END -->
