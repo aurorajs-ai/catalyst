@@ -1,5 +1,5 @@
 import { config as dotenvConfig } from 'dotenv';
-import { GoogleAuth } from 'google-auth-library';
+import { JWT, type JWTInput } from 'google-auth-library';
 import { google, sheets_v4 } from 'googleapis';
 
 import { createRateLimitSpinnerNotifier, createSheetsRetryConfig, type SheetsRetryOptions } from './retry.js';
@@ -51,12 +51,20 @@ export async function initializeSheetsApi(
 
   const credentials = JSON.parse(
     Buffer.from(base64Credentials, 'base64').toString(),
-  );
+  ) as JWTInput;
 
-  const auth = new GoogleAuth({
-    credentials,
-    scopes: SCOPES,
-  });
+  // Building the client by type, instead of handing the parsed JSON to
+  // GoogleAuth, stops a credential of another type from being loaded.
+  // `fromJSON` checks client_email and private_key and keeps the key id,
+  // projects and universe of the key, as the GoogleAuth path did.
+  if (credentials.type !== 'service_account') {
+    throw new Error(
+      'GOOGLE_SERVICE_ACCOUNT must hold a service account key (type "service_account").',
+    );
+  }
+
+  const auth = new JWT({ scopes: SCOPES });
+  auth.fromJSON(credentials);
 
   // The retry policy rides on the client options, so EVERY call of every
   // sheets command inherits it — no per-call wrapping in the sync layer.

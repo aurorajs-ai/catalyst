@@ -2,6 +2,7 @@
   // The rule set below is the eslint-config-oclif 6 set this package linted with before T-403,
   // translated rule by rule to its oxlint equivalent (inventory in the T-403 task notes). Rules
   // with no oxlint equivalent (perfectionist, mocha, most of `n/*`, camelcase, …) are gone.
+  // `typescript/no-deprecated` is the one rule added beyond that set (type-aware).
   "plugins": [
     "eslint",
     "typescript",
@@ -183,6 +184,7 @@
     "eslint/prefer-spread": "error",
     "typescript/ban-ts-comment": "error",
     "eslint/no-array-constructor": "error",
+    "typescript/no-deprecated": "error",
     "typescript/no-duplicate-enum-values": "error",
     "typescript/no-empty-object-type": "error",
     "typescript/no-explicit-any": "error",
