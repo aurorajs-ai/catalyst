@@ -4,7 +4,7 @@ title: Migrar el lint de packages/cli de ESLint a oxlint
 status: In Progress
 assignee: []
 created_date: '2026-11-15T08:53:00Z'
-updated_date: '2026-11-15T09:38:00Z'
+updated_date: '2026-11-15T10:40:00Z'
 labels:
   - tier:medium
   - lane:frontier
@@ -49,16 +49,16 @@ Files to touch:
 - [x] #4 Las excepciones actuales se conservan: ignores del espejo de plantillas (src/templates/{backend,frontend}/{application,packages}, src/templates/monorepo), camelcase en src/deploy/adapters y src/sheets, no-await-in-loop en src/sheets
 - [x] #5 pnpm cli:test pasa y su posttest ejecuta oxlint con 0 errores
 - [x] #6 packages/cli/CLAUDE.md describe el lint con oxlint
-- [ ] #7 Documentación técnica revisada con catalyst-docs-from-spec (tarea y diff) — sin cambios | actualizada <PR de docs>
-- [ ] #8 Procesos y reglas de negocio de cli revisados: procesos con /processes:check, reglas con /business-rules:check — sin cambios | actualizados <ids>
+- [x] #7 Documentación técnica revisada con catalyst-docs-from-spec (tarea y diff) — sin cambios | actualizada <PR de docs>
+- [x] #8 Procesos y reglas de negocio de cli revisados: procesos con /processes:check, reglas con /business-rules:check — sin cambios | actualizados <ids>
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
 - [x] #1 Scoped tests pass with the command declared in the task
-- [ ] #2 Prettier and barrels lint pass on the diff
-- [ ] #3 Every acceptance criterion is checked with evidence
-- [ ] #4 PR opened to main or to the parent branch
+- [x] #2 Prettier and barrels lint pass on the diff
+- [x] #3 Every acceptance criterion is checked with evidence
+- [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
 
 ## Implementation Notes
@@ -179,4 +179,23 @@ Mismo nombre en oxlint (unicorn/<regla>): catch-error-name, consistent-empty-arr
 - Prettier: el CLI no lo instala y 429 de 516 ficheros .ts no lo cumplen hoy; solo se formateó el fichero nuevo .oxlintrc.json.
 
 Evidencia: pnpm cli:test → 5164 passing; posttest oxlint --type-aware --disable-nested-config src/ test/ → 0 errores, 144 avisos (ESLint: 0 errores, 128 avisos).
+
+## Cierre T-403 (2026-11-15)
+
+- AC 7: sin cambios. catalyst-docs-from-spec modo B: el lint interno del CLI no cambia lo que ve o hace un desarrollador que usa Catalyst, y el sitio de docs no menciona ESLint del CLI (rg sin resultados en src/content/docs).
+- AC 8: sin cambios. No existe cliter/cli/ (ni processes.yaml ni business-rules) y no hay reglas BR-CLI en cliter/business-rules-index.json.
+- DoD 2: Prettier aplicado al fichero nuevo .oxlintrc.json; el CLI no instala Prettier y 429 de 516 ficheros .ts ya no lo cumplían, así que no se reformatean. pnpm hr:lint-barrels: 38 hallazgos previos, todos en frontend/, 0 en packages/cli.
+- Revisión: juez ciego judgment-day + /code-review medium. Verificados y corregidos: lint sobre . (ESLint cubría bin/ y scripts/) y unrs-resolver fuera de allowBuilds. Segunda ronda: aprobado. pnpm cli:test final: 5164 passing, oxlint 0 errores.
+- PR: https://github.com/avvale/aurora-catalyst/pull/715
+
+## Registro de ejecución
+
+- **Modo:** supervisada — cambia packages/cli/package.json y packages/cli/pnpm-lock.yaml, que ningún carril del despachador puede escribir
+- **Resultado del intento 1:** Done
+- **Rondas de corrección:** 1 — revisor: judgment-day
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** 3 — tipo: otra
+- **Fallos de entorno:** ninguno
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #715
 <!-- SECTION:NOTES:END -->
