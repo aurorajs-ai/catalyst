@@ -4,7 +4,7 @@ title: Migrar el lint de packages/cli de ESLint a oxlint
 status: In Progress
 assignee: []
 created_date: '2026-11-15T08:53:00Z'
-updated_date: '2026-11-15T08:59:00Z'
+updated_date: '2026-11-15T09:38:00Z'
 labels:
   - tier:medium
   - lane:frontier
@@ -43,19 +43,19 @@ Files to touch:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Inventario anotado en la tarea: cada regla de eslint-config-oclif 6 activa hoy en el CLI, con su equivalente en oxlint o «sin equivalente», antes de cambiar la configuración
-- [ ] #2 packages/cli ejecuta oxlint --type-aware con un .oxlintrc.json propio, como backend y packages/core-back
-- [ ] #3 eslint, eslint-config-oclif, eslint-config-prettier y @eslint/compat salen de devDependencies, y eslint.config.mjs se elimina
-- [ ] #4 Las excepciones actuales se conservan: ignores del espejo de plantillas (src/templates/{backend,frontend}/{application,packages}, src/templates/monorepo), camelcase en src/deploy/adapters y src/sheets, no-await-in-loop en src/sheets
-- [ ] #5 pnpm cli:test pasa y su posttest ejecuta oxlint con 0 errores
-- [ ] #6 packages/cli/CLAUDE.md describe el lint con oxlint
+- [x] #1 Inventario anotado en la tarea: cada regla de eslint-config-oclif 6 activa hoy en el CLI, con su equivalente en oxlint o «sin equivalente», antes de cambiar la configuración
+- [x] #2 packages/cli ejecuta oxlint --type-aware con un .oxlintrc.json propio, como backend y packages/core-back
+- [x] #3 eslint, eslint-config-oclif, eslint-config-prettier y @eslint/compat salen de devDependencies, y eslint.config.mjs se elimina
+- [x] #4 Las excepciones actuales se conservan: ignores del espejo de plantillas (src/templates/{backend,frontend}/{application,packages}, src/templates/monorepo), camelcase en src/deploy/adapters y src/sheets, no-await-in-loop en src/sheets
+- [x] #5 pnpm cli:test pasa y su posttest ejecuta oxlint con 0 errores
+- [x] #6 packages/cli/CLAUDE.md describe el lint con oxlint
 - [ ] #7 Documentación técnica revisada con catalyst-docs-from-spec (tarea y diff) — sin cambios | actualizada <PR de docs>
 - [ ] #8 Procesos y reglas de negocio de cli revisados: procesos con /processes:check, reglas con /business-rules:check — sin cambios | actualizados <ids>
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Scoped tests pass with the command declared in the task
+- [x] #1 Scoped tests pass with the command declared in the task
 - [ ] #2 Prettier and barrels lint pass on the diff
 - [ ] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
@@ -168,4 +168,15 @@ Mismo nombre en oxlint (unicorn/<regla>): catch-error-name, consistent-empty-arr
 - unicorn/no-for-loop → sin equivalente
 - unicorn/no-unnecessary-polyfills → sin equivalente
 - unicorn/prefer-switch → sin equivalente
+
+## Decisiones T-403 (2026-11-15)
+
+- Conjunto de reglas: paridad (opción A, decisión del propietario). .oxlintrc.json lista las reglas con equivalente; la categoría correctness queda apagada para que la lista sea el conjunto completo.
+- n/no-deprecated-api: sin equivalente (decisión del propietario). typescript/no-deprecated no es equivalente: vigila las APIs obsoletas de todas las librerías, no solo las de Node, y daba 3 errores fuera de alcance (GoogleAuth credentials en src/sheets/domain/auth.ts, sortKeys de js-yaml en src/sheets/sync/sheet-to-yaml.ts).
+- unicorn/consistent-function-scoping: apagada en test/. La versión de oxlint marca los helpers declarados dentro de un describe, que la regla de ESLint aceptaba.
+- camelcase y n/no-unsupported-features/node-builtins no tienen equivalente en oxlint: sus excepciones de src/deploy/adapters y src/sheets ya no hacen falta. no-await-in-loop sigue apagada en src/sheets.
+- pnpm lint usa --disable-nested-config: el espejo src/templates/backend/application/.oxlintrc.json carga jsPlugins que el CLI no instala.
+- Prettier: el CLI no lo instala y 429 de 516 ficheros .ts no lo cumplen hoy; solo se formateó el fichero nuevo .oxlintrc.json.
+
+Evidencia: pnpm cli:test → 5164 passing; posttest oxlint --type-aware --disable-nested-config src/ test/ → 0 errores, 144 avisos (ESLint: 0 errores, 128 avisos).
 <!-- SECTION:NOTES:END -->
