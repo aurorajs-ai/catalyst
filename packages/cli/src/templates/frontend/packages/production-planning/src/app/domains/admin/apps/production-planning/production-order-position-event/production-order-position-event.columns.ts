@@ -32,7 +32,7 @@ export const getProductionOrderPositionEventStandaloneColumns = (properties?: {
 
   return [
     // AI customization (T-412): column order set by the product owner, not the YAML declaration
-    // order — row id, lot, code, equipment, operator, weight, duration and kg/h first, then the rest
+    // order — row id, status, lot, code, equipment, operator, weight, duration and kg/h first, then the rest
     {
       accessorKey: 'rowId',
       id: 'rowId',
@@ -44,6 +44,26 @@ export const getProductionOrderPositionEventStandaloneColumns = (properties?: {
       filterable: true,
       exportable: true,
       cell: (info) => `${info.getValue<string>() ?? ''}`,
+    },
+    {
+      accessorKey: 'status',
+      id: 'status',
+      size: 120,
+      label: () =>
+        translator?.translate('production-planning.production-order-position-event.Status') ??
+        'Status',
+      sortable: true,
+      filterable: true,
+      exportable: true,
+      // #region customizations — same colored badge as the event detail header and the lot/campaign lists
+      cell: () =>
+        flexRenderComponent(StatusBadgeCell, {
+          inputs: {
+            colors: PRODUCTION_EVENT_STATUS_COLORS,
+            prefix: 'production-planning.production-order-position-event.Status',
+          },
+        }),
+      // #endregion customizations
     },
     {
       // #region AI customizations — batch of the parent lot (T-412); the list query already selects it
@@ -96,8 +116,9 @@ export const getProductionOrderPositionEventStandaloneColumns = (properties?: {
     {
       accessorFn: (row) => row.account?.email ?? '',
       id: 'account.email',
+      // #region AI customizations — rigid (no minSize), same reason as issueType.name below
       size: 220,
-      minSize: 140,
+      // #endregion
       relation: { association: 'account' },
       label: () =>
         translator?.translate('production-planning.production-order-position-event.Account') ??
@@ -166,30 +187,11 @@ export const getProductionOrderPositionEventStandaloneColumns = (properties?: {
       // #endregion
     },
     {
-      accessorKey: 'status',
-      id: 'status',
-      size: 120,
-      label: () =>
-        translator?.translate('production-planning.production-order-position-event.Status') ??
-        'Status',
-      sortable: true,
-      filterable: true,
-      exportable: true,
-      // #region customizations — same colored badge as the event detail header and the lot/campaign lists
-      cell: () =>
-        flexRenderComponent(StatusBadgeCell, {
-          inputs: {
-            colors: PRODUCTION_EVENT_STATUS_COLORS,
-            prefix: 'production-planning.production-order-position-event.Status',
-          },
-        }),
-      // #endregion customizations
-    },
-    {
       accessorFn: (row) => row.process?.name ?? '',
       id: 'process.name',
+      // #region AI customizations — rigid (no minSize), same reason as issueType.name below
       size: 220,
-      minSize: 140,
+      // #endregion
       relation: { association: 'process' },
       label: () =>
         translator?.translate('production-planning.production-order-position-event.Process') ??
