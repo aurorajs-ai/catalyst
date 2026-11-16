@@ -41,7 +41,7 @@
 - [x] 6.1 Create a worktree on its own branch in the docs repository, run `openspec update` there, and verify its `.agents/skills/openspec-*`, the `.claude/skills/openspec-*` symlinks resolve, and `.claude/commands/opsx/` is gone (AC #1)
 - [x] 6.2 Rename the `/opsx:*` mentions in `README.md`, `.claude/skills/catalyst-docs-from-spec/SKILL.md` (its trigger becomes the archive-guidance step, not a final `tasks.md` step) and the five page pairs under `src/content/docs/{es,en}/` (`guides/workflow/maintain-business-rules`, `concepts/workflow/business-rules-overview`, `concepts/workflow/governance-artifacts`, `concepts/workflow/business-rules-architecture`, `reference/harness/index`), rewriting the `config.yaml` description in `business-rules-architecture` to the present `rules` and `operations.archive.guidance`; verify `grep -rn opsx` outside `openspec/changes/archive/` returns nothing (CLAUDE.md included) and `pnpm verify` passes (AC #5)
 - [x] 6.3 Apply the 4.8 fix to the docs repository's own `.claude/scripts/generate-skills-index.ts` (a different copy, with no test file there); then regenerate its `.claude/skills/REGISTRY.md` with its own `catalyst-update-skill-registry` skill — never by hand — and its `CLAUDE.md` skills index by running the script; verify both list the five `openspec-*` skills, the index no longer lists the removed `opsx` commands, and neither contains `opsx:` (AC #6)
-- [ ] 6.4 Open the docs pull request to `main` and record its number in task T-404
+- [x] 6.4 Open the docs pull request to `main` and record its number in task T-404
 
 ## 7. Harness review
 
