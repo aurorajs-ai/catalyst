@@ -17,6 +17,7 @@ import {
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute } from '@angular/router';
 import { formatIsoDate, listContainerClass, useBreadcrumbs } from '@aurora';
+import { ScreenContextService } from '@aurora/modules/screen-context';
 import { provideTranslocoScope, TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucidePencil, lucideReceipt, lucideTriangleAlert } from '@ng-icons/lucide';
@@ -44,6 +45,12 @@ import {
   take,
   type Observable,
 } from 'rxjs';
+import {
+  REVIEW_ACTION_LABEL_KEYS,
+  reviewScreenActions,
+  reviewScreenIssues,
+  reviewScreenStatus,
+} from '../data-access/purchase-invoice-review-context.derive';
 import {
   flowActionsOf,
   formatAmount,
@@ -89,25 +96,25 @@ const FLOW_ACTION_VIEW: Record<
 > = {
   REPROCESS: {
     testId: 'reprocess-button',
-    labelKey: `${KEY}.Reprocess`,
+    labelKey: REVIEW_ACTION_LABEL_KEYS.REPROCESS,
     successKey: `${KEY}.ReprocessSuccess`,
     run: reprocessPurchaseInvoice,
   },
   ACCEPT_DUPLICATE: {
     testId: 'accept-duplicate-button',
-    labelKey: `${KEY}.AcceptDuplicate`,
+    labelKey: REVIEW_ACTION_LABEL_KEYS.ACCEPT_DUPLICATE,
     successKey: `${KEY}.AcceptDuplicateSuccess`,
     run: forceDuplicatePurchaseInvoice,
   },
   ACCEPT_REVIEW: {
     testId: 'accept-review-button',
-    labelKey: `${KEY}.AcceptReview`,
+    labelKey: REVIEW_ACTION_LABEL_KEYS.ACCEPT_REVIEW,
     successKey: `${KEY}.AcceptReviewSuccess`,
     run: acceptReviewPurchaseInvoice,
   },
   RELEASE_HOLD: {
     testId: 'release-hold-button',
-    labelKey: `${KEY}.ReleaseHold`,
+    labelKey: REVIEW_ACTION_LABEL_KEYS.RELEASE_HOLD,
     successKey: `${KEY}.ReleaseHoldSuccess`,
     run: releaseHoldPurchaseInvoice,
   },
@@ -446,6 +453,7 @@ export default class PurchaseInvoiceHeaderDetailComponent {
   private readonly injector = inject(Injector);
   private readonly transloco = inject(TranslocoService);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly screenContext = inject(ScreenContextService);
 
   protected readonly containerClass = listContainerClass('standalone');
 
@@ -485,7 +493,9 @@ export default class PurchaseInvoiceHeaderDetailComponent {
   /** The flow action in flight: while one runs, every action button is disabled. */
   protected readonly runningAction = signal<ReviewFlowAction | null>(null);
   protected readonly flowActions = computed(() =>
-    flowActionsOf(this.invoice()).map((action) => ({ action, ...FLOW_ACTION_VIEW[action] })),
+    flowActionsOf(this.invoice())
+      .filter(({ available }) => available)
+      .map(({ action }) => ({ action, ...FLOW_ACTION_VIEW[action] })),
   );
   protected readonly issues = computed(() => this.invoice()?.issues ?? []);
   protected readonly supplierDocumentView = computed(() =>
@@ -525,6 +535,17 @@ export default class PurchaseInvoiceHeaderDetailComponent {
     this.legalEntityOptions.set(data?.legalEntityOptions ?? []);
     this.fiscalPositionOptions.set(data?.fiscalPositionOptions ?? []);
     this.paymentMethodOptions.set(data?.paymentMethodOptions ?? []);
+
+    // The form contributes the facts and the rows: the invoice data it renders lives there.
+    this.screenContext.contribute(KEY, {
+      status: () => reviewScreenStatus(this.invoice(), this.transloco.getActiveLang()),
+      issues: () =>
+        reviewScreenIssues(this.invoice(), (key, params) => this.transloco.translate(key, params)),
+      actions: () =>
+        reviewScreenActions(this.invoice(), this.mode(), (key, params) =>
+          this.transloco.translate(key, params),
+        ),
+    });
 
     // The document is read as soon as there is one, and again if the invoice links another.
     effect(() => {

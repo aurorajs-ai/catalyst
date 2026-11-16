@@ -102,6 +102,7 @@ async function runQuestion(
         prefill,
       })),
       form: null,
+      screen: null,
       previousTurns: [],
     },
     options.model,
@@ -148,7 +149,15 @@ async function runQuestion(
 /** The system prompt the adapter sends, read from the production builder. */
 export const productionSystemPrompt = (): string => {
   const { system } = toolsAnthropicBuildAssistantRequest(
-    { question: '', lang: 'es', sections: [], actions: [], form: null, previousTurns: [] },
+    {
+      question: '',
+      lang: 'es',
+      sections: [],
+      actions: [],
+      form: null,
+      screen: null,
+      previousTurns: [],
+    },
     'unused',
   );
   if (typeof system !== 'string') throw new Error('The system prompt is expected to be a string');

@@ -7,6 +7,7 @@ import {
 import { CurrentAccountService } from '@aurora/modules/authentication';
 import { GuidedActionRunner } from '@aurora/modules/guided-action';
 import { ManualHelpService, manualSearchQuery, TourRunnerService } from '@aurora/modules/manual';
+import { ScreenContextService } from '@aurora/modules/screen-context';
 import { TranslocoService } from '@jsverse/transloco';
 import {
   ToolsAssistantConversationFeedbackEnum,
@@ -82,6 +83,7 @@ export class ToolsAssistantService {
   private readonly tours = inject(TourRunnerService);
   private readonly runner = inject(GuidedActionRunner);
   private readonly assistedForm = inject(AssistedFormService);
+  private readonly screenContext = inject(ScreenContextService);
 
   private readonly _isStatusOn = signal(false);
   private readonly _isOpen = signal(false);
@@ -196,6 +198,7 @@ export class ToolsAssistantService {
         switchMap((sectionIds) => {
           // Taken when the question is sent, not when it was typed: the manual search is async.
           const snapshot = this.assistedForm.snapshot();
+          const screen = this.screenContext.snapshot();
           sentFrom = this.assistedForm.currentRegistration();
           return this.apollo.mutate({
             mutation: askAssistantAssistantUsageMutation,
@@ -206,6 +209,7 @@ export class ToolsAssistantService {
                 question,
                 sectionIds,
                 ...(snapshot ? { form: snapshot } : {}),
+                ...(screen ? { screen } : {}),
               },
             },
           });

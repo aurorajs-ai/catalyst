@@ -46,6 +46,7 @@
       "@aurora/modules/lang": ["./src/@aurora/modules/lang/index.ts"],
       "@aurora/modules/manual": ["./src/@aurora/modules/manual/index.ts"],
       "@aurora/modules/report-viewer": ["./src/@aurora/modules/report-viewer/index.ts"],
+      "@aurora/modules/screen-context": ["./src/@aurora/modules/screen-context/index.ts"],
       "@aurora/modules/session": ["./src/@aurora/modules/session/index.ts"],
       "@aurora/modules/theme": ["./src/@aurora/modules/theme/index.ts"],
       "@aurora/modules/widget": ["./src/@aurora/modules/widget/index.ts"],

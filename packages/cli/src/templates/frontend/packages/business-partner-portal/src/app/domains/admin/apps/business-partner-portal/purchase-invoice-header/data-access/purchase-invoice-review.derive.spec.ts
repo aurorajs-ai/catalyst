@@ -3,6 +3,7 @@ import { type BusinessPartnerPortalPurchaseInvoiceHeader } from '@src/src/app/au
 import { describe, expect, it } from 'vitest';
 import {
   addPosition,
+  breakdownTaxText,
   buildReviewModel,
   describeDoubtOperation,
   flowActionsOf,
@@ -15,6 +16,7 @@ import {
   reconcileBreakdowns,
   removePosition,
   removeUnmatchedTax,
+  reviewWarningText,
   selectLegalEntity,
   selectSupplier,
   setPositionTaxes,
@@ -25,6 +27,7 @@ import {
   toSavePayload,
   viewFromModel,
   type PurchaseInvoiceReviewPreview,
+  type PurchaseInvoiceReviewWarning,
 } from './purchase-invoice-review.derive';
 
 const HEADER_DEFINITION: CustomFieldCaptureDefinition = {
@@ -741,15 +744,93 @@ describe('flowActionsOf', () => {
       businessPartnerId,
     } as unknown as Partial<BusinessPartnerPortalPurchaseInvoiceHeader>);
 
+  /** The actions the buttons show: the available ones, in button order. */
+  const offered = (invoice: BusinessPartnerPortalPurchaseInvoiceHeader | null) =>
+    flowActionsOf(invoice)
+      .filter(({ available }) => available)
+      .map(({ action }) => action);
+
+  it('returns every action in button order with its missing conditions', () => {
+    expect(flowActionsOf(invoiceWith('IN_REVIEW'))).toEqual([
+      { action: 'REPROCESS', available: true, missingConditions: [] },
+      { action: 'ACCEPT_DUPLICATE', available: false, missingConditions: ['ISSUE_DUPLICATED'] },
+      {
+        action: 'ACCEPT_REVIEW',
+        available: false,
+        missingConditions: ['ISSUE_DOUBTFUL_DOCUMENT'],
+      },
+      { action: 'RELEASE_HOLD', available: false, missingConditions: ['STATE_BLOCKED'] },
+    ]);
+  });
+
+  it('names every condition an in-review invoice with DUPLICATED meets', () => {
+    const [reprocess, acceptDuplicate] = flowActionsOf(invoiceWith('IN_REVIEW', ['DUPLICATED']));
+
+    expect(reprocess).toEqual({ action: 'REPROCESS', available: true, missingConditions: [] });
+    expect(acceptDuplicate).toEqual({
+      action: 'ACCEPT_DUPLICATE',
+      available: true,
+      missingConditions: [],
+    });
+  });
+
+  it('names the missing supplier as the only condition of a doubtful invoice without one', () => {
+    const acceptReview = flowActionsOf(invoiceWith('IN_REVIEW', ['DOUBTFUL_DOCUMENT'], null)).find(
+      ({ action }) => action === 'ACCEPT_REVIEW',
+    );
+
+    expect(acceptReview).toEqual({
+      action: 'ACCEPT_REVIEW',
+      available: false,
+      missingConditions: ['SUPPLIER_ASSIGNED'],
+    });
+  });
+
+  it('names EXTRACTION_FAILED as what blocks Accept review', () => {
+    const acceptReview = flowActionsOf(
+      invoiceWith('IN_REVIEW', ['DOUBTFUL_DOCUMENT', 'EXTRACTION_FAILED']),
+    ).find(({ action }) => action === 'ACCEPT_REVIEW');
+
+    expect(acceptReview?.missingConditions).toEqual(['NO_EXTRACTION_FAILED']);
+  });
+
+  it('names the state as the missing condition outside review', () => {
+    const states = (code: string | null) =>
+      Object.fromEntries(
+        flowActionsOf(invoiceWith(code)).map(({ action, missingConditions }) => [
+          action,
+          missingConditions,
+        ]),
+      );
+
+    expect(states('ERROR')['REPROCESS']).toEqual([]);
+    expect(states('ERROR')['ACCEPT_DUPLICATE']).toEqual(['STATE_IN_REVIEW', 'ISSUE_DUPLICATED']);
+    expect(states('BLOCKED')['RELEASE_HOLD']).toEqual([]);
+    expect(states('SENT')['REPROCESS']).toEqual(['STATE_IN_REVIEW_OR_ERROR']);
+    expect(states(null)['RELEASE_HOLD']).toEqual(['STATE_BLOCKED']);
+  });
+
+  it('returns every action unavailable for no invoice', () => {
+    const actions = flowActionsOf(null);
+
+    expect(actions.map(({ action }) => action)).toEqual([
+      'REPROCESS',
+      'ACCEPT_DUPLICATE',
+      'ACCEPT_REVIEW',
+      'RELEASE_HOLD',
+    ]);
+    expect(actions.every(({ available }) => !available)).toBe(true);
+  });
+
   it('offers Reprocess alone to an invoice in review without a duplicate', () => {
-    expect(flowActionsOf(invoiceWith('IN_REVIEW', ['EXTENDING_FAILED', 'TAX_ERROR']))).toEqual([
+    expect(offered(invoiceWith('IN_REVIEW', ['EXTENDING_FAILED', 'TAX_ERROR']))).toEqual([
       'REPROCESS',
     ]);
-    expect(flowActionsOf(invoiceWith('IN_REVIEW'))).toEqual(['REPROCESS']);
+    expect(offered(invoiceWith('IN_REVIEW'))).toEqual(['REPROCESS']);
   });
 
   it('offers Reprocess and Accept duplicate to an invoice in review holding DUPLICATED', () => {
-    expect(flowActionsOf(invoiceWith('IN_REVIEW', ['TAX_ERROR', 'DUPLICATED']))).toEqual([
+    expect(offered(invoiceWith('IN_REVIEW', ['TAX_ERROR', 'DUPLICATED']))).toEqual([
       'REPROCESS',
       'ACCEPT_DUPLICATE',
     ]);
@@ -757,18 +838,18 @@ describe('flowActionsOf', () => {
 
   describe('Accept review', () => {
     it('is offered to an invoice in review that holds DOUBTFUL_DOCUMENT, has no EXTRACTION_FAILED and has a supplier', () => {
-      expect(flowActionsOf(invoiceWith('IN_REVIEW', ['DOUBTFUL_DOCUMENT']))).toEqual([
+      expect(offered(invoiceWith('IN_REVIEW', ['DOUBTFUL_DOCUMENT']))).toEqual([
         'REPROCESS',
         'ACCEPT_REVIEW',
       ]);
-      expect(flowActionsOf(invoiceWith('IN_REVIEW', ['TAX_ERROR', 'DOUBTFUL_DOCUMENT']))).toEqual([
+      expect(offered(invoiceWith('IN_REVIEW', ['TAX_ERROR', 'DOUBTFUL_DOCUMENT']))).toEqual([
         'REPROCESS',
         'ACCEPT_REVIEW',
       ]);
     });
 
     it('comes after Accept duplicate when the invoice holds both DUPLICATED and DOUBTFUL_DOCUMENT', () => {
-      expect(flowActionsOf(invoiceWith('IN_REVIEW', ['DOUBTFUL_DOCUMENT', 'DUPLICATED']))).toEqual([
+      expect(offered(invoiceWith('IN_REVIEW', ['DOUBTFUL_DOCUMENT', 'DUPLICATED']))).toEqual([
         'REPROCESS',
         'ACCEPT_DUPLICATE',
         'ACCEPT_REVIEW',
@@ -776,61 +857,57 @@ describe('flowActionsOf', () => {
     });
 
     it('is not offered without DOUBTFUL_DOCUMENT', () => {
-      expect(flowActionsOf(invoiceWith('IN_REVIEW', ['TAX_ERROR']))).toEqual(['REPROCESS']);
+      expect(offered(invoiceWith('IN_REVIEW', ['TAX_ERROR']))).toEqual(['REPROCESS']);
     });
 
     it('is not offered when the invoice holds EXTRACTION_FAILED', () => {
-      expect(
-        flowActionsOf(invoiceWith('IN_REVIEW', ['DOUBTFUL_DOCUMENT', 'EXTRACTION_FAILED'])),
-      ).toEqual(['REPROCESS']);
+      expect(offered(invoiceWith('IN_REVIEW', ['DOUBTFUL_DOCUMENT', 'EXTRACTION_FAILED']))).toEqual(
+        ['REPROCESS'],
+      );
     });
 
     it('is not offered without a supplier', () => {
-      expect(flowActionsOf(invoiceWith('IN_REVIEW', ['DOUBTFUL_DOCUMENT'], null))).toEqual([
-        'REPROCESS',
-      ]);
+      expect(offered(invoiceWith('IN_REVIEW', ['DOUBTFUL_DOCUMENT'], null))).toEqual(['REPROCESS']);
     });
 
     // The three outcomes of the identification that leave the invoice without a supplier.
     it.each(['SEVERAL_SUPPLIERS', 'WITHOUT_SUPPLIER', 'SUPPLIER_TIN_MISMATCH'])(
       'is not offered to a doubtful invoice left by %s without a supplier',
       (issue) => {
-        expect(flowActionsOf(invoiceWith('IN_REVIEW', ['DOUBTFUL_DOCUMENT', issue], null))).toEqual(
-          ['REPROCESS'],
-        );
+        expect(offered(invoiceWith('IN_REVIEW', ['DOUBTFUL_DOCUMENT', issue], null))).toEqual([
+          'REPROCESS',
+        ]);
       },
     );
 
     it.each(['ERROR', 'BLOCKED', 'RECEIVED', 'EXTRACTED', 'PROCESSING', 'SENT'])(
       'is not offered in %s with every other condition met',
       (code) => {
-        expect(flowActionsOf(invoiceWith(code, ['DOUBTFUL_DOCUMENT']))).not.toContain(
-          'ACCEPT_REVIEW',
-        );
+        expect(offered(invoiceWith(code, ['DOUBTFUL_DOCUMENT']))).not.toContain('ACCEPT_REVIEW');
       },
     );
   });
 
   it('offers Reprocess alone to an invoice in error, even if it holds DUPLICATED', () => {
-    expect(flowActionsOf(invoiceWith('ERROR', ['TIMEOUT']))).toEqual(['REPROCESS']);
-    expect(flowActionsOf(invoiceWith('ERROR', ['DUPLICATED']))).toEqual(['REPROCESS']);
+    expect(offered(invoiceWith('ERROR', ['TIMEOUT']))).toEqual(['REPROCESS']);
+    expect(offered(invoiceWith('ERROR', ['DUPLICATED']))).toEqual(['REPROCESS']);
   });
 
   it('offers Release hold alone to a blocked invoice', () => {
-    expect(flowActionsOf(invoiceWith('BLOCKED', ['HELD']))).toEqual(['RELEASE_HOLD']);
-    expect(flowActionsOf(invoiceWith('BLOCKED', ['DUPLICATED']))).toEqual(['RELEASE_HOLD']);
+    expect(offered(invoiceWith('BLOCKED', ['HELD']))).toEqual(['RELEASE_HOLD']);
+    expect(offered(invoiceWith('BLOCKED', ['DUPLICATED']))).toEqual(['RELEASE_HOLD']);
   });
 
   it.each(['RECEIVED', 'EXTENDING', 'EXTRACTED', 'PROCESSING', 'APPROVED', 'SENT', 'ARCHIVED'])(
     'offers nothing in %s',
     (code) => {
-      expect(flowActionsOf(invoiceWith(code, ['DUPLICATED', 'HELD']))).toEqual([]);
+      expect(offered(invoiceWith(code, ['DUPLICATED', 'HELD']))).toEqual([]);
     },
   );
 
   it('offers nothing without a state or an invoice', () => {
-    expect(flowActionsOf(invoiceWith(null))).toEqual([]);
-    expect(flowActionsOf(null)).toEqual([]);
+    expect(offered(invoiceWith(null))).toEqual([]);
+    expect(offered(null)).toEqual([]);
   });
 });
 
@@ -975,6 +1052,67 @@ describe('describeDoubtOperation', () => {
     expect(describeDoubtOperation(operator, operands, 6)).toEqual({
       text: '',
       isPrintedFigure: false,
+    });
+  });
+});
+
+describe('review warning and breakdown texts', () => {
+  /** Echoes the key and its params so a wrong key or a wrong figure fails the assertion. */
+  const translate = (key: string, params?: Record<string, unknown>): string =>
+    params ? `${key}|${JSON.stringify(params)}` : key;
+  const warning = (code: string, detail?: unknown) =>
+    ({ code, detail }) as unknown as PurchaseInvoiceReviewWarning;
+
+  describe('reviewWarningText', () => {
+    it('writes the expected and read amounts of TAX_AMOUNT_MISMATCH as the screen shows them', () => {
+      expect(
+        reviewWarningText(
+          warning('TAX_AMOUNT_MISMATCH', { expectedAmount: 1234.5, readAmount: 20 }),
+          translate,
+        ),
+      ).toBe(
+        'business-partner-portal.purchase-invoice-header.RowAmountMismatch|{"expected":"1.234,50","read":"20,00"}',
+      );
+    });
+
+    it('writes the expected and read totals of TOTAL_AMOUNT_MISMATCH', () => {
+      expect(
+        reviewWarningText(
+          warning('TOTAL_AMOUNT_MISMATCH', { expectedAmount: 100, readAmount: 99 }),
+          translate,
+        ),
+      ).toBe(
+        'business-partner-portal.purchase-invoice-header.TotalMismatch|{"expected":"100,00","read":"99,00"}',
+      );
+    });
+
+    it('falls back to the unmatched tax text for any other warning', () => {
+      expect(reviewWarningText(warning('TAX_UNMATCHED'), translate)).toBe(
+        'business-partner-portal.purchase-invoice-header.TaxUnmatched',
+      );
+    });
+  });
+
+  describe('breakdownTaxText', () => {
+    const taxNames = { 'tax-1': 'IVA 21%' };
+
+    it('prefers the catalog name', () => {
+      expect(
+        breakdownTaxText({ taxId: 'tax-1', label: 'IVA', percentage: 21 }, taxNames, translate),
+      ).toBe('IVA 21%');
+    });
+
+    it('writes what the document read when the row has no catalog tax', () => {
+      expect(
+        breakdownTaxText({ taxId: null, label: 'IVA', percentage: 10 }, taxNames, translate),
+      ).toBe('IVA 10%');
+      expect(breakdownTaxText({ taxId: 'tax-9', percentage: 4 }, taxNames, translate)).toBe('4%');
+    });
+
+    it('writes the placeholder when nothing identifies the row', () => {
+      expect(breakdownTaxText({ taxId: null }, taxNames, translate)).toBe(
+        'business-partner-portal.purchase-invoice-header.UnidentifiedTax',
+      );
     });
   });
 });

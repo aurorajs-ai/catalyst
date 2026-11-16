@@ -59,6 +59,14 @@ export const toolsAssistantInvalidInput = (): BadRequestException =>
     translation: 'tools.error.assistantInvalidInput',
   });
 
+export const toolsAssistantInvalidScreen = (section: string): BadRequestException =>
+  new BadRequestException({
+    statusCode: 400,
+    message: `The screen context is not valid: ${section}`,
+    translation: 'tools.error.assistantInvalidScreen',
+    placeholders: { section },
+  });
+
 export const toolsAssistantTurnNotStored = (): InternalServerErrorException =>
   new InternalServerErrorException({
     statusCode: 500,

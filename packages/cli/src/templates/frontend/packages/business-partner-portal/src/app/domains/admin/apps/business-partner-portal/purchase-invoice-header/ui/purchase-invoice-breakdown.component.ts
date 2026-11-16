@@ -7,17 +7,14 @@ import { HlmInputImports } from '@spartan-ng/helm/input';
 import { HlmSwitchImports } from '@spartan-ng/helm/switch';
 import { HlmTableImports } from '@spartan-ng/helm/table';
 import {
+  breakdownTaxText,
   formatAmount,
+  reviewWarningText,
   type PassThroughTaxIds,
   type PurchaseInvoiceReviewView,
   type PurchaseInvoiceReviewWarning,
   type ReviewBreakdownModel,
 } from '../data-access/purchase-invoice-review.derive';
-
-interface AmountMismatchDetail {
-  expectedAmount?: number;
-  readAmount?: number;
-}
 
 /**
  * The tax breakdown (tax, taxable base, amount), the subtotal and the total of the invoice, with
@@ -203,19 +200,14 @@ interface AmountMismatchDetail {
             </dl>
           </div>
 
-          @if (totalWarning()) {
+          @if (totalWarning(); as warning) {
             <div
               data-testid="total-warning"
               variant="destructive"
               hlmAlert
             >
               <p hlmAlertDescription>
-                {{
-                  t('business-partner-portal.purchase-invoice-header.TotalMismatch', {
-                    expected: amountText(totalWarning()?.expectedAmount),
-                    read: amountText(totalWarning()?.readAmount),
-                  })
-                }}
+                {{ warningText(warning, t) }}
               </p>
             </div>
           }
@@ -247,7 +239,7 @@ export class PurchaseInvoiceBreakdown {
       ({ code }) => code === 'TOTAL_AMOUNT_MISMATCH',
     );
 
-    return warning ? ((warning.detail ?? {}) as AmountMismatchDetail) : null;
+    return warning ?? null;
   });
 
   protected readonly amountText = formatAmount;
@@ -264,19 +256,11 @@ export class PurchaseInvoiceBreakdown {
     );
   }
 
-  /** The catalog name when the row has a catalog tax, else what the row read, else a placeholder. */
   protected taxText(
     row: { taxId?: string | null; label?: string | null; percentage?: number | null },
     t: (key: string) => string,
   ): string {
-    const catalogName = row.taxId ? this.taxNames()[row.taxId] : undefined;
-    if (catalogName) return catalogName;
-
-    const read = [row.label, row.percentage == null ? null : `${row.percentage}%`]
-      .filter((part) => part)
-      .join(' ');
-
-    return read || t('business-partner-portal.purchase-invoice-header.UnidentifiedTax');
+    return breakdownTaxText(row, this.taxNames(), t);
   }
 
   /** What the document read besides the amount: label, percentage and base, when it gave them. */
@@ -302,16 +286,7 @@ export class PurchaseInvoiceBreakdown {
     warning: PurchaseInvoiceReviewWarning,
     t: (key: string, params?: Record<string, unknown>) => string,
   ): string {
-    if (warning.code === 'TAX_AMOUNT_MISMATCH') {
-      const detail = (warning.detail ?? {}) as AmountMismatchDetail;
-
-      return t('business-partner-portal.purchase-invoice-header.RowAmountMismatch', {
-        expected: formatAmount(detail.expectedAmount),
-        read: formatAmount(detail.readAmount),
-      });
-    }
-
-    return t('business-partner-portal.purchase-invoice-header.TaxUnmatched');
+    return reviewWarningText(warning, t);
   }
 
   protected amountFieldOf(key: string): FieldTree<number | null> | null {

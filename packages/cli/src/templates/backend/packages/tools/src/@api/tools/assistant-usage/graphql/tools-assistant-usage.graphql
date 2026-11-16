@@ -95,12 +95,48 @@ input ToolsAssistantFormSnapshotInput {
   fields: [ToolsAssistantFormFieldInput!]!
 }
 
+input ToolsAssistantScreenStatusInput {
+  label: GraphQLString!
+}
+
+input ToolsAssistantScreenActionInput {
+  label: GraphQLString!
+  available: Boolean!
+  missingConditions: [GraphQLString!]!
+}
+
+input ToolsAssistantScreenFactInput {
+  label: GraphQLString!
+  value: GraphQLString!
+}
+
+input ToolsAssistantScreenRowInput {
+  label: GraphQLString!
+  warnings: [GraphQLString!]!
+}
+
+input ToolsAssistantScreenTableInput {
+  label: GraphQLString!
+  count: GraphQLInt!
+  rows: [ToolsAssistantScreenRowInput!]!
+}
+
+input ToolsAssistantScreenInput {
+  screenId: GraphQLString!
+  status: ToolsAssistantScreenStatusInput
+  issues: [GraphQLString!]
+  actions: [ToolsAssistantScreenActionInput!]
+  facts: [ToolsAssistantScreenFactInput!]
+  rows: [ToolsAssistantScreenTableInput!]
+}
+
 input ToolsAskAssistantInput {
   lang: GraphQLString!
   conversationId: ID!
   question: GraphQLString!
   sectionIds: [GraphQLString!]!
   form: ToolsAssistantFormSnapshotInput
+  screen: ToolsAssistantScreenInput
 }
 
 type ToolsAssistantFieldValue {
