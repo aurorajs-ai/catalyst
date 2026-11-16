@@ -44,9 +44,10 @@ describe('getProductionOrderPositionEventStandaloneColumns — account column ce
 });
 
 describe('getProductionOrderPositionEventStandaloneColumns — column order (T-412)', () => {
-  it('leads with row id, lot, code, equipment, operator, weight, duration and kg/h', () => {
+  it('leads with row id, status, lot, code, equipment, operator, weight, duration and kg/h', () => {
     expect(getProductionOrderPositionEventStandaloneColumns().map((c) => c.id)).toEqual([
       'rowId',
+      'status',
       'productionOrderPosition.batch',
       'productionOrderPosition.code',
       'equipment.name',
@@ -54,7 +55,6 @@ describe('getProductionOrderPositionEventStandaloneColumns — column order (T-4
       'totalWeight',
       'totalDuration',
       'kilogramsPerHour',
-      'status',
       'process.name',
       'room.name',
       'startAt',
