@@ -116,8 +116,9 @@ export const getProductionOrderPositionEventStandaloneColumns = (properties?: {
     {
       accessorFn: (row) => row.account?.email ?? '',
       id: 'account.email',
+      // #region AI customizations — rigid (no minSize), same reason as issueType.name below
       size: 220,
-      minSize: 140,
+      // #endregion
       relation: { association: 'account' },
       label: () =>
         translator?.translate('production-planning.production-order-position-event.Account') ??
