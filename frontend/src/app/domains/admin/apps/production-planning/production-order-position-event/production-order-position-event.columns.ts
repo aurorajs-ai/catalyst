@@ -189,8 +189,9 @@ export const getProductionOrderPositionEventStandaloneColumns = (properties?: {
     {
       accessorFn: (row) => row.process?.name ?? '',
       id: 'process.name',
+      // #region AI customizations — rigid (no minSize), same reason as issueType.name below
       size: 220,
-      minSize: 140,
+      // #endregion
       relation: { association: 'process' },
       label: () =>
         translator?.translate('production-planning.production-order-position-event.Process') ??
