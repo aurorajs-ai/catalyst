@@ -92,7 +92,7 @@
     "NoPositionsMatchYourSearch": "Ningún lote coincide con tu búsqueda.",
     "AlreadyAssigned": "Este operario ya está asignado a este lote.",
     "ProcessWeightsOpen": "Ver kg por proceso del lote {{code}} (progreso {{percent}} %)",
-    "ProcessWeightsTitle": "Lote {{code}}",
+    "ProcessWeightsTitle": "Código {{code}}",
     "ProcessWeightsDescription": "Kilos que han pasado por cada proceso.",
     "ProcessWeightsLoading": "Cargando...",
     "ProcessWeightsError": "No se han podido cargar los kilos por proceso.",
