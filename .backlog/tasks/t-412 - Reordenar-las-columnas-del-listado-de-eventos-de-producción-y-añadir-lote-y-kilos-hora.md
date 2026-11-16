@@ -3,10 +3,10 @@ id: T-412
 title: >-
   Reordenar las columnas del listado de eventos de producción y añadir lote y
   kilos/hora
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-11-16T13:06:00Z'
-updated_date: '2026-11-16T13:17:00Z'
+updated_date: '2026-11-16T13:51:00Z'
 labels:
   - tier:medium
   - lane:frontier
@@ -111,3 +111,15 @@ Experimento T-351 — hallazgos graves verificados por ronda:
 - **Tiempo de ciclo:** desconocido
 - **Fuente:** PR #732
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-11-16T13:51:00Z
+
+---
+
+PR mergeado: tarea completada.
+
+---
+<!-- COMMENTS:END -->
