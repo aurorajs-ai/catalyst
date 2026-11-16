@@ -49,9 +49,9 @@
 
 ## 8. Verification
 
-- [ ] 8.1 Integration check across groups: `openspec validate --all`, `pnpm test:backlog`, `pnpm test:hooks`, `pnpm test:contracts`, `pnpm test:packager` all pass, and the live-file search of spec `sdd-workflow-integration` over both repositories returns only the design Non-Goals exclusions
-- [ ] 8.2 SPEC CONFORMITY — in FRESH context, not by the implementer, a read-only verifier (Read/Grep/Glob plus Bash for scoped tests) walks every requirement and scenario of this change's delta specs and classifies each as implemented, partial or missing with evidence (file:line and the covering test or command output); checked boxes do not count as evidence. Any partial or missing item goes back to its group before 8.3
-- [ ] 8.3 FINAL verification — in FRESH context, not by the implementer: one blind `judgment-day` judge (single-judge mode) over the diff of both repositories, plus `/code-review high` because the diff touches `packages/`; fix the verified findings and rerun 8.1
+- [x] 8.1 Integration check across groups: `openspec validate --all`, `pnpm test:backlog`, `pnpm test:hooks`, `pnpm test:contracts`, `pnpm test:packager` all pass, and the live-file search of spec `sdd-workflow-integration` over both repositories returns only the design Non-Goals exclusions
+- [x] 8.2 SPEC CONFORMITY — in FRESH context, not by the implementer, a read-only verifier (Read/Grep/Glob plus Bash for scoped tests) walks every requirement and scenario of this change's delta specs and classifies each as implemented, partial or missing with evidence (file:line and the covering test or command output); checked boxes do not count as evidence. Any partial or missing item goes back to its group before 8.3
+- [x] 8.3 FINAL verification — in FRESH context, not by the implementer: one blind `judgment-day` judge (single-judge mode) over the diff of both repositories, plus `/code-review high` because the diff touches `packages/`; fix the verified findings and rerun 8.1
 
 ## Workflow follow-up
 
