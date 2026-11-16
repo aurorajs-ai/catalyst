@@ -57,6 +57,11 @@ export interface BusinessPartnerPortalExtractionStepTwoRequest {
   positions: BusinessPartnerPortalExtractionStepTwoPosition[];
   /** Set when the invoice is doubtful and its doubt was not reviewed yet; the same call reads the fields. */
   doubtReview: BusinessPartnerPortalDoubtReviewRequest | null;
+  /**
+   * The tax id of our company, from the legal entity MASTER data (never the OCR-read value of the
+   * header). The model must treat it as the customer, never the supplier. Null without a legal entity.
+   */
+  legalEntityTin: string | null;
 }
 
 /**
