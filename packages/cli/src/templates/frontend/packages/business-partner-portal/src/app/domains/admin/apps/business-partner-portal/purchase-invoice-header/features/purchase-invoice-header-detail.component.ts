@@ -47,6 +47,7 @@ import {
 } from 'rxjs';
 import {
   REVIEW_ACTION_LABEL_KEYS,
+  REVIEW_SCREEN_ID,
   reviewScreenActions,
   reviewScreenIssues,
   reviewScreenStatus,
@@ -537,7 +538,7 @@ export default class PurchaseInvoiceHeaderDetailComponent {
     this.paymentMethodOptions.set(data?.paymentMethodOptions ?? []);
 
     // The form contributes the facts and the rows: the invoice data it renders lives there.
-    this.screenContext.contribute(KEY, {
+    this.screenContext.contribute(REVIEW_SCREEN_ID, {
       status: () => reviewScreenStatus(this.invoice(), this.transloco.getActiveLang()),
       issues: () =>
         reviewScreenIssues(this.invoice(), (key, params) => this.transloco.translate(key, params)),

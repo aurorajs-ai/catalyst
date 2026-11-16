@@ -270,8 +270,6 @@
     "ScreenCondition.EDIT_MODE": "La pantalla está en modo de edición",
     "ScreenCondition.STATE_EDITABLE": "El estado de la factura permite editarla",
     "ScreenContextLine": "{{number}}. {{description}}",
-    "ScreenContextTotalMismatch": "Comprobación del total",
-    "ScreenContextDoubtReason": "Motivo por el que el documento es dudoso",
     "UnidentifiedTax": "Impuesto sin identificar",
     "UnassignedReadTax": "Cuota leída sin asignar",
     "UnassignedReadTaxWarning": "El documento leyó cuotas que ningún impuesto de las líneas explica. Se muestran como guía y no se cuentan en ningún total.",
