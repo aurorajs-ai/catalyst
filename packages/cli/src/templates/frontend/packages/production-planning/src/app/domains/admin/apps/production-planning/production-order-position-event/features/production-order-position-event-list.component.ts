@@ -322,6 +322,10 @@ export default class ProductionOrderPositionEventListComponent implements OnInit
   // ─── methods ────────────────────────────────────────────────
 
   ngOnInit(): void {
+    // #region AI customizations — observations hidden by default, shown from the column menu. Set
+    // before the column toggle initializes, so it takes this as the default its reset restores.
+    this.paginated.columnVisibility.set({ observations: false });
+    // #endregion
     // #region AI customizations — embed mode (T-244): `mode()` is only meaningful from here on.
     // Breadcrumbs belong to the standalone page: an embedded list would overwrite the host page's
     // and, on destroy, clear them.
