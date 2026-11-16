@@ -10,7 +10,7 @@ The planner is used to decide which operators work on each batch. Operators are 
 
 - On the left, the list of **operators** (the people with the operator role), with a **Search operators...** box. If an operator is already assigned to some batch, a red counter over their initials shows how many. If there are none, «No operators available.» appears.
 - On the right, one card per **batch** with its code, status, product and its reference, the **Batch** number, the weight registered at the initial weighing, the production center and the estimated end date of the campaign. The circle on the card shows the progress of the campaign: processed weight against target weight, up to 100 %.
-- Above the cards, the **Search batches...** box (by code or by batch number) and the **Center** button, to see only the batches of the centers you tick. Click **Clear filter** to remove that selection. If no batch matches, «No batches match your search.» appears.
+- Above the cards, the **Search batches or products...** box (by code, by batch number, or by product name or reference) and the **Center** button, to see only the batches of the centers you tick. Click **Clear filter** to remove that selection. If no batch matches, «No batches match your search.» appears.
 
 ## Assign an operator to a batch
 
