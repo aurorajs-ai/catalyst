@@ -4,7 +4,7 @@ title: Migrar OpenSpec a la versión 2.0 en catalyst y en el repo de docs
 status: In Progress
 assignee: []
 created_date: '2026-11-15T10:39:00Z'
-updated_date: '2026-11-15T21:47:00Z'
+updated_date: '2026-11-16T06:38:00Z'
 labels:
   - tier:medium
   - lane:frontier
@@ -40,21 +40,21 @@ Files to touch:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 OpenSpec 2.0 instalado en global y openspec update aplicado en catalyst y en el repo de docs
-- [ ] #2 Medido con un change real cómo encaja la guía de tareas de 2.0 con nuestras reglas de verificación final y de documentación post-archive; el resultado queda en config.yaml
-- [ ] #3 Medido el packager tras el update: los scaffolds reciben skills válidas, sin enlaces rotos
-- [ ] #4 Ningún CLAUDE.md, skill, hook, script ni plantilla de scaffold nombra /opsx:*
-- [ ] #5 Repo de docs: catalyst-docs-from-spec, README, CLAUDE.md y las 6 páginas (ES y EN) sin /opsx:*
-- [ ] #6 REGISTRY.md regenerado con catalyst-update-skill-registry
-- [ ] #7 Procesos y reglas de negocio de `harness` revisados: procesos con `/processes:check`, reglas con `/business-rules:check` — sin cambios | actualizados <ids>
+- [x] #1 OpenSpec 2.0 instalado en global y openspec update aplicado en catalyst y en el repo de docs
+- [x] #2 Medido con un change real cómo encaja la guía de tareas de 2.0 con nuestras reglas de verificación final y de documentación post-archive; el resultado queda en config.yaml
+- [x] #3 Medido el packager tras el update: los scaffolds reciben skills válidas, sin enlaces rotos
+- [x] #4 Ningún CLAUDE.md, skill, hook, script ni plantilla de scaffold nombra /opsx:*
+- [x] #5 Repo de docs: catalyst-docs-from-spec, README, CLAUDE.md y las 6 páginas (ES y EN) sin /opsx:*
+- [x] #6 REGISTRY.md regenerado con catalyst-update-skill-registry
+- [x] #7 Procesos y reglas de negocio de `harness` revisados: procesos con `/processes:check`, reglas con `/business-rules:check` — sin cambios | actualizados <ids>
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Scoped tests pass with the command declared in the task
-- [ ] #2 Prettier and barrels lint pass on the diff
-- [ ] #3 Every acceptance criterion is checked with evidence
-- [ ] #4 PR opened to main or to the parent branch
+- [x] #1 Scoped tests pass with the command declared in the task
+- [x] #2 Prettier and barrels lint pass on the diff
+- [x] #3 Every acceptance criterion is checked with evidence
+- [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
 
 ## Implementation Notes
@@ -63,4 +63,16 @@ Files to touch:
 Paquete (5.3): hipótesis D6 confirmada, packager sin cambios (skills como ficheros regulares, sin enlaces simbólicos ni .agents/ en el espejo; commands/opsx eliminado; test:packager 513/0).
 
 Revisión de procesos y reglas (7.1): /processes:check → sin cambios; /business-rules:check → sin cambios (0 reglas impactadas; el diff no toca ningún BC).
+
+Evidencia de los criterios de aceptación (rama task/T-404):
+- #1: openspec --version = 2.0.0 en global; openspec update aplicado en catalyst (7cb3e11de) y en docs (73b6885); .claude/skills/openspec-* son enlaces a .agents/skills/; .claude/commands/opsx/ eliminado en ambos.
+- #2: medido con migrate-openspec-to-v2: SPEC CONFORMITY y verificación final son comprobaciones de integración, permitidas en el último grupo; comentario en presente sobre la regla en openspec/config.yaml. Las reglas post-archive pasan de rules.tasks a operations.archive.guidance (resultado en la tarea de Backlog).
+- #3: packager sin cambios (5.3): el espejo recibe SKILL.md regulares, sin enlaces ni .agents/; test:packager 514/0. Drift check de CI vigila .agents/**.
+- #4: grep de opsx en el árbol: solo exclusiones del diseño (.agents generados, specs principales que cambian al archivar, comentario histórico del handler de hub, etiqueta de prueba path:opsx); 0 'opsx:' en packages/cli/src/templates/monorepo.
+- #5: docs sin /opsx fuera del archivo y de .agents; pnpm verify OK (300 enlaces). PR de docs: https://github.com/avvale/aurora-catalyst-docs/pull/9
+- #6: REGISTRY.md regenerado con catalyst-update-skill-registry en ambos repos, tras arreglar el generador del índice (enlaces simbólicos) y añadir find -L a la skill.
+- #7: /processes:check → sin cambios; /business-rules:check → sin cambios.
+Verificación: test:backlog 1565/0, test:hooks 223/0, test:contracts 136/0, test:packager 514/0, test:skills-index 22/0, openspec validate 231/0; judgment-day (un juez) + /code-review high → 6 hallazgos verificados y corregidos, ronda 2 aprobada. Prettier OK en packages/cli; hr:lint-barrels sin violaciones en ficheros del diff (las 9 existentes son previas, backend/frontend).
+
+PR de catalyst: https://github.com/avvale/aurora-catalyst/pull/724
 <!-- SECTION:NOTES:END -->
