@@ -153,17 +153,3 @@ Two skills that can fire on the same context SHALL each state in their `descript
 
 - **WHEN** the descriptions of `catalyst-widget-creator` and `layout-design-system` are read
 - **THEN** each names the other and states the condition that routes to it
-
-### Requirement: Explore checks the archive before proposing options
-
-The explore procedure SHALL require searching `openspec/changes/archive/*/design.md` and `openspec/changes/archive/*/proposal.md` for the topic's keywords before laying out any option, because the decision has often already been made and re-deriving it produces contradictions.
-
-#### Scenario: The step exists in both copies of the procedure
-
-- **WHEN** `.claude/skills/openspec-explore/SKILL.md` and `.claude/commands/opsx/explore.md` are read
-- **THEN** both contain the archive-search step, placed before options are presented
-
-#### Scenario: The step precedes option framing
-
-- **WHEN** the explore procedure runs on a topic with prior archived decisions
-- **THEN** the archive search happens before any alternative is proposed to the user
