@@ -75,6 +75,10 @@ This is the bridge between OpenSpec (where the change describes what rules are t
 
    The changes to the catalog and the regenerated index belong in the same commit, ideally with a `chore(business-rules):` or `feat(business-rules):` prefix referencing the archive name.
 
+   Before that commit, two more files follow the catalog, or CI fails on the pull request:
+   - `pnpm test:hooks` compares the hook output for a fixed prompt against `.claude/hooks/__fixtures__/br-hr-regression-baseline.txt`, built from the real catalog. When a new or changed rule shifts that output, regenerate the fixture from `buildBusinessRulesBlock` + `buildHarnessRulesBlock` with the test's `BR_HR_PROMPT` (see `.claude/hooks/inject-prompt-context.test.ts`), then run `pnpm test:hooks`.
+   - The catalog and that fixture have copies in the CLI scaffold mirror: run `node scripts/packager/publish.mjs` and commit what it changes under `packages/cli/src/templates/`.
+
 **Guardrails**
 
 - Always run `--dry-run` first when the archive declares multiple rules or any derogation.
