@@ -97,7 +97,7 @@ tax breakdown tables as `rows`. Each datum SHALL come from the source the screen
 - **GIVEN** an invoice with 8 lines, line 3 carrying an unmatched tax warning, and 2 breakdown rows of
   which one carries an amount mismatch
 - **WHEN** the context is read
-- **THEN** the lines table carries count 8 and only line 3 with the warning text the grid shows
+- **THEN** the lines table carries count 8 and only line 3 with the warning text the grid shows, prefixed with the badge text of its tax
 - **AND** the breakdown table carries count 2 and only the mismatching row with the warning text the
   breakdown shows
 

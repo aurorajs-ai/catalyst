@@ -654,6 +654,21 @@ export function reviewWarningText(
   return translate('business-partner-portal.purchase-invoice-header.TaxUnmatched');
 }
 
+/**
+ * The text of a line tax badge: the catalog name when the tax has one, else the stored label, then
+ * the percentage. The lines grid and the assistant context both call this one function.
+ */
+export function lineTaxText(
+  tax: { taxId?: string | null; label?: string | null; percentage?: number | null },
+  taxNames: Record<string, string>,
+): string {
+  const name = (tax.taxId ? taxNames[tax.taxId] : undefined) ?? tax.label;
+
+  return [name, tax.percentage == null ? null : `${tax.percentage}%`]
+    .filter((part) => part)
+    .join(' ');
+}
+
 /** The catalog name when the row has a catalog tax, else what the row read, else a placeholder. */
 export function breakdownTaxText(
   row: { taxId?: string | null; label?: string | null; percentage?: number | null },

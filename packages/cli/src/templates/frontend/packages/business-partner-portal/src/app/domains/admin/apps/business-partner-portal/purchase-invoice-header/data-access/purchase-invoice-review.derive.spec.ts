@@ -11,6 +11,7 @@ import {
   groupReviewWarnings,
   isInvoiceEditable,
   legalEntityOptionOf,
+  lineTaxText,
   mergePreviewIntoView,
   movePosition,
   reconcileBreakdowns,
@@ -1090,6 +1091,22 @@ describe('review warning and breakdown texts', () => {
       expect(reviewWarningText(warning('TAX_UNMATCHED'), translate)).toBe(
         'business-partner-portal.purchase-invoice-header.TaxUnmatched',
       );
+    });
+  });
+
+  describe('lineTaxText', () => {
+    const taxNames = { 'tax-1': 'IVA' };
+
+    it('writes the catalog name when the tax has one, then the percentage', () => {
+      expect(lineTaxText({ taxId: 'tax-1', label: 'stored', percentage: 21 }, taxNames)).toBe(
+        'IVA 21%',
+      );
+    });
+
+    it('falls back to the stored label, then to the percentage alone', () => {
+      expect(lineTaxText({ taxId: null, label: 'IGIC', percentage: 7 }, taxNames)).toBe('IGIC 7%');
+      expect(lineTaxText({ taxId: 'tax-9', label: null, percentage: 4 }, taxNames)).toBe('4%');
+      expect(lineTaxText({ taxId: null, label: null, percentage: null }, taxNames)).toBe('');
     });
   });
 

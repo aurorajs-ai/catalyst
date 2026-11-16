@@ -152,6 +152,20 @@ describe('toolsAssistantReadScreen', () => {
       expect(rejectedSection(screen(limit + 1))).toBe(section);
     });
 
+    it('fits a line label of 510 description characters and a warning with a tax label prefix', () => {
+      const rows = (label: string, warnings: string[]) => ({
+        screenId: SCREEN_ID,
+        rows: [{ label: 'a', count: 1, rows: [{ label, warnings }] }],
+      });
+
+      expect(() => toolsAssistantReadScreen(rows(text(600), ['w']))).not.toThrow();
+      expect(rejectedSection(rows(text(601), ['w']))).toBe('rows');
+      expect(() => toolsAssistantReadScreen(rows('a', Array(10).fill('w')))).not.toThrow();
+      expect(rejectedSection(rows('a', Array(11).fill('w')))).toBe('rows');
+      expect(() => toolsAssistantReadScreen(rows('a', [text(450)]))).not.toThrow();
+      expect(rejectedSection(rows('a', [text(451)]))).toBe('rows');
+    });
+
     it('accepts a fact value of 0 characters and rejects an empty fact label', () => {
       const screen = (label: string, value: string) => ({
         screenId: SCREEN_ID,

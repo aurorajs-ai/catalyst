@@ -184,9 +184,9 @@ Limits, exported as one constant `TOOLS_ASSISTANT_SCREEN_LIMITS` beside the vali
 | `issues` | ≤ 20 | each 1-200 |
 | `actions` | ≤ 20 | `label` 1-100; `missingConditions` ≤ 8, each 1-200 |
 | `facts` | ≤ 40 | `label` 1-100; `value` 0-500 |
-| `rows` | ≤ 3 tables | table `label` 1-100; `count` integer 0-100000; ≤ 50 warned rows per table; row `label` 1-150; `warnings` 1-3 per row, each 1-300 |
+| `rows` | ≤ 3 tables | table `label` 1-100; `count` integer 0-100000; ≤ 50 warned rows per table; row `label` 1-600; `warnings` 1-10 per row, each 1-450 |
 
-Worst case ≈ 220 000 characters (≈ 55 000 input tokens), almost all of it `rows`; the review screen
+Worst case ≈ 830 000 characters (≈ 207 000 input tokens; 3 tables × 50 rows × (600 + 10 × 450) plus ≈ 62 000 for the rest), almost all of it `rows`; the review screen
 sends a few hundred. Why
 these numbers: the review screen has 7 actions, ~12 facts and 2 tables today; the limits leave room for
 another screen of the same kind without letting one question carry an unbounded prompt. Constants, not
@@ -313,7 +313,9 @@ tested without Angular.
 
 `rows` detail: the lines table's `count` is the number of lines; a line is listed when any of its taxes
 has a warning, labelled `ScreenContextLine` («{{number}}. {{description}}», `number` = its 1-based
-place in the table as displayed). The breakdown table's `count` is the number of rows; a row is listed
+place in the table as displayed). A line is one row whatever its number of taxes; each warning is
+prefixed with the badge text of its tax, `<tax label>: <warning text>`, where the label comes from
+`lineTaxText`, the function the lines grid also calls for its badge. The breakdown table's `count` is the number of rows; a row is listed
 when it has warnings, labelled with the breakdown's tax text. Both warning texts come from D8.
 
 ### D8 — One text per warning: shared pure functions, no render test

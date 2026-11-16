@@ -353,6 +353,48 @@ describe('reviewScreenRows', () => {
     ]);
   });
 
+  it('keeps one row per line and prefixes each warning with the badge text of its tax', () => {
+    const mismatch = (expectedAmount: number) =>
+      warning('TAX_AMOUNT_MISMATCH', { expectedAmount, readAmount: 0 });
+    const twoTaxes = {
+      ...position('p1', 'Bolts', []),
+      taxes: [
+        { id: 'a', taxId: 'tax-1', label: 'stored', percentage: 21, amount: null },
+        { id: 'b', taxId: null, label: 'IGIC', percentage: 7, amount: null },
+      ],
+    } as unknown as ReviewPositionModel;
+
+    const [lines] = reviewScreenRows(
+      source({
+        positions: [twoTaxes],
+        taxNames: { 'tax-1': 'IVA' },
+        view: view({
+          warnings: {
+            positionTaxes: {
+              a: [warning('TAX_UNMATCHED'), mismatch(1)],
+              b: [warning('TAX_UNMATCHED'), mismatch(2)],
+            },
+            breakdowns: {},
+            invoice: [],
+          },
+        }),
+      }),
+      translate,
+    );
+
+    expect(lines?.rows).toEqual([
+      {
+        label: `${KEY}.ScreenContextLine|{"number":1,"description":"Bolts"}`,
+        warnings: [
+          `IVA 21%: ${KEY}.TaxUnmatched`,
+          `IVA 21%: ${KEY}.RowAmountMismatch|{"expected":"1,00","read":"0,00"}`,
+          `IGIC 7%: ${KEY}.TaxUnmatched`,
+          `IGIC 7%: ${KEY}.RowAmountMismatch|{"expected":"2,00","read":"0,00"}`,
+        ],
+      },
+    ]);
+  });
+
   it('counts the breakdown rows and lists only the warned ones with the tax text', () => {
     const [, breakdown] = reviewScreenRows(source(), translate);
 
