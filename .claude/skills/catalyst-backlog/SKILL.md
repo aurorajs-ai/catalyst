@@ -274,8 +274,8 @@ and `bc:tools` carry two). It is ticked with its outcome before the pull request
 the dispatched close refuses the PR while it is unticked (`evaluateAcceptanceGate`). The process half
 is owned by the `catalyst-processes-guard` skill.
 
-**One technical-documentation criterion.** Only in the aurora-catalyst repository: a `tier:medium` task, on
-either path, whose work touches the framework, the harness, the CLI or core
+**One technical-documentation criterion.** Only in the aurora-catalyst repository: a `tier:medium` or `tier:complex`
+task, on either path, whose work touches the framework, the harness, the CLI or core
 (the paths listed in the docs step of `operations.archive.guidance` in `openspec/config.yaml`) is
 created with the acceptance criterion «Documentación técnica revisada con `catalyst-docs-from-spec`
 (tarea y diff) — sin cambios | actualizada <PR de docs>». On the SDD path the archive skill reads that
