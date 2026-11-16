@@ -19,7 +19,7 @@ Si no ves el botón, tu cuenta no tiene acceso al asistente o este no está acti
 
 Mientras prepara la respuesta, el chat muestra lo que hace: **Leyendo el manual**, **Redactando la respuesta**. Cuando el chat está vacío, también puedes pulsar una de las preguntas de ejemplo, como **¿Qué puedo hacer en esta pantalla?**.
 
-La respuesta se basa solo en el manual. Debajo de ella, **En el manual:** lista los apartados en los que se apoya: púlsalos para leerlos en el panel de ayuda. Si el manual no cubre lo que preguntas, el asistente te lo dice en lugar de inventar la respuesta.
+La respuesta se basa en el manual y, en las pantallas que lo permiten, en los datos que la pantalla abierta muestra en ese momento, nunca en otros registros. Debajo de ella, **En el manual:** lista los apartados en los que se apoya: púlsalos para leerlos en el panel de ayuda. Si una respuesta se apoya solo en lo que muestra la pantalla, no cita apartados. Si ni el manual ni la pantalla cubren lo que preguntas, el asistente te lo dice en lugar de inventar la respuesta.
 
 Para valorar una respuesta, pulsa **Útil** o **No útil**. Con **No útil** se te pregunta **¿Qué ha fallado?** y eliges **Falta información**, **Incorrecta** o **Poco clara**.
 
@@ -49,6 +49,12 @@ Con un formulario abierto, el asistente ve cómo está y puede:
 
 No escribe textos ni elige registros relacionados: eso lo haces tú. Tampoco ve lo que has escrito en las contraseñas ni en los campos cifrados. Y, como siempre, no guarda el formulario.
 
+## Preguntar sobre lo que muestra la pantalla
+
+En algunas pantallas, como la revisión de una factura de compra, el asistente también ve lo que la pantalla muestra: el estado, las incidencias, qué botones están disponibles y por qué falta alguno, y las filas con avisos. Puedes preguntar, por ejemplo, «¿por qué no puedo aceptar la revisión?» o «¿qué línea tiene un aviso?».
+
+Solo conoce el registro abierto, no otros. Que un botón aparezca como disponible significa que la pantalla lo muestra, no que la operación vaya a aceptarse. El asistente nunca pulsa botones de la pantalla: lo haces tú.
+
 ## Buscar con la paleta de comandos
 
 La paleta de comandos es otro punto de entrada. Ábrela con `Cmd K` (Mac) o `Ctrl K`, o con el botón **Buscar…** de la cabecera, y escribe lo que quieres hacer:
@@ -62,4 +68,4 @@ La paleta de comandos es otro punto de entrada. Ábrela con `Cmd K` (Mac) o `Ctr
 
 Sin texto, la paleta muestra **En esta pantalla**: el capítulo del manual de la pantalla actual y sus acciones. Las acciones de la paleta abren la pantalla o el formulario vacío, sin recorrido guiado y sin opciones preseleccionadas.
 
-En resumen: el asistente responde con el manual, te lleva a la pantalla y, si quieres, preselecciona opciones; el resto, incluido guardar, lo haces tú.
+En resumen: el asistente responde con el manual y con lo que muestra la pantalla, te lleva a la pantalla y, si quieres, preselecciona opciones; el resto, incluido guardar, lo haces tú.

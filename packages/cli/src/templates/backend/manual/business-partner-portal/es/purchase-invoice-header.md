@@ -62,6 +62,8 @@ Se abre la pantalla **Factura de compra**, siempre en modo lectura. Arriba apare
 
 Los iconos de información junto a los títulos de cada sección explican su contenido al pasar el ratón por encima.
 
+Con esta pantalla abierta, puedes preguntar al [asistente](/manual/general.04-asistente) por la factura: por qué no puedes aceptar la revisión, qué incidencias tiene o qué línea muestra un aviso. Responde con lo que la pantalla muestra, solo de esta factura; no pulsa ningún botón por ti.
+
 ## Entender las incidencias
 
 El estado dice dónde está la factura y las **Incidencias** dicen por qué está ahí. Aparecen como etiquetas ámbar bajo la cabecera. Una factura puede tener varias a la vez, pero siempre del mismo estado: las de revisión no conviven con las de error.
@@ -99,6 +101,8 @@ Dos NIF se consideran el mismo aunque uno lleve el prefijo del país y el otro n
 ## Revisar las líneas y el desglose de impuestos
 
 La sección **Líneas** muestra, por cada línea del documento, su **Descripción**, sus **Impuestos** y su **Importe**. Bajo la descripción aparecen, en gris, la cantidad por el precio unitario y el código de producto cuando el documento los traía; no se pueden cambiar. Si la factura no tiene líneas, aparece «Esta factura no tiene líneas.».
+
+En una línea, un impuesto cuya cuota no coincide con la que resulta de la base y el porcentaje muestra «Esperado …, leído …».
 
 Un impuesto leído del documento que no está en el catálogo de impuestos aparece con una etiqueta y el aviso «Este impuesto se leyó del documento y no está en el catálogo de impuestos.». Esa factura tendrá la incidencia **Error de impuestos** hasta que se elija un impuesto del catálogo.
 

@@ -52,10 +52,10 @@ TDD is active for every hand-written piece: write the failing test, see it fail,
 
 ## 9. Catalog and manual reviews
 
-- [ ] 9.1 Review `tools` with `/processes:check` and `/business-rules:check` and record the outcome on criterion #11 (`sin cambios | actualizados <ids>`); the new rule declared in proposal.md «Nuevas» is crystallized after archive, not here
-- [ ] 9.2 Review `business-partner-portal` with `/processes:check` and `/business-rules:check` and record the outcome on criterion #12
-- [ ] 9.3 Review the `tools` manual with `catalyst-user-manual` (task, diff and chapter), including the general chapter `docs/manual/{es,en}/04-asistente.md` («La respuesta se basa solo en el manual» no longer holds on a screen that publishes its context); write the change if it is due, rerun the packager for the mirrored copy, verify `pnpm manual:compile` passes, and record the outcome on criterion #13
-- [ ] 9.4 Review the `business-partner-portal` manual with `catalyst-user-manual` (task, diff and `purchase-invoice-header` chapter); write the change if it is due, verify `pnpm manual:compile` passes, and record the outcome on criterion #14
+- [x] 9.1 Review `tools` with `/processes:check` and `/business-rules:check` and record the outcome on criterion #11 (`sin cambios | actualizados <ids>`); the new rule declared in proposal.md «Nuevas» is crystallized after archive, not here
+- [x] 9.2 Review `business-partner-portal` with `/processes:check` and `/business-rules:check` and record the outcome on criterion #12
+- [x] 9.3 Review the `tools` manual with `catalyst-user-manual` (task, diff and chapter), including the general chapter `docs/manual/{es,en}/04-asistente.md` («La respuesta se basa solo en el manual» no longer holds on a screen that publishes its context); write the change if it is due, rerun the packager for the mirrored copy, verify `pnpm manual:compile` passes, and record the outcome on criterion #13
+- [x] 9.4 Review the `business-partner-portal` manual with `catalyst-user-manual` (task, diff and `purchase-invoice-header` chapter); write the change if it is due, verify `pnpm manual:compile` passes, and record the outcome on criterion #14
 
 ## 10. Verification
 
