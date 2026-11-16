@@ -13,7 +13,12 @@ import { TranslocoService } from '@jsverse/transloco';
 import { type ProductionPlanningProductionOrderPositionEvent } from '@src/src/app/aurora.types';
 import { flexRenderComponent } from '@tanstack/angular-table';
 // #region AI customizations — kg and HH:MM:SS cell labels shared with the lot list and the results block
-import { formatSecondsAsHms, kilogramsLabel, PRODUCTION_EVENT_STATUS_COLORS } from '../shared';
+import {
+  formatKilosPerHour,
+  formatSecondsAsHms,
+  kilogramsLabel,
+  PRODUCTION_EVENT_STATUS_COLORS,
+} from '../shared';
 // #endregion
 
 // `relationCell` is applied only to `account` — the cross-BC relation (iam/account); the other
@@ -26,6 +31,8 @@ export const getProductionOrderPositionEventStandaloneColumns = (properties?: {
   const { translator = null } = properties ?? {};
 
   return [
+    // AI customization (T-412): column order set by the product owner, not the YAML declaration
+    // order — row id, lot, code, equipment, operator, weight, duration and kg/h first, then the rest
     {
       accessorKey: 'rowId',
       id: 'rowId',
@@ -39,6 +46,23 @@ export const getProductionOrderPositionEventStandaloneColumns = (properties?: {
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },
     {
+      // #region AI customizations — batch of the parent lot (T-412); the list query already selects it
+      accessorFn: (row) => row.productionOrderPosition?.batch ?? '',
+      id: 'productionOrderPosition.batch',
+      size: 220,
+      minSize: 140,
+      relation: { association: 'productionOrderPosition' },
+      label: () =>
+        translator?.translate('production-planning.production-order-position-event.Batch') ??
+        'Batch',
+      sortable: true,
+      searchable: true,
+      filterable: true,
+      exportable: true,
+      cell: (info) => `${info.getValue<string>() ?? ''}`,
+      // #endregion
+    },
+    {
       accessorFn: (row) => row.productionOrderPosition?.code ?? '',
       id: 'productionOrderPosition.code',
       size: 220,
@@ -48,6 +72,21 @@ export const getProductionOrderPositionEventStandaloneColumns = (properties?: {
         translator?.translate(
           'production-planning.production-order-position-event.ProductionOrderPosition',
         ) ?? 'ProductionOrderPosition',
+      sortable: true,
+      searchable: true,
+      filterable: true,
+      exportable: true,
+      cell: (info) => `${info.getValue<string>() ?? ''}`,
+    },
+    {
+      accessorFn: (row) => row.equipment?.name ?? '',
+      id: 'equipment.name',
+      size: 220,
+      minSize: 140,
+      relation: { association: 'equipment' },
+      label: () =>
+        translator?.translate('production-planning.production-order-position-event.Equipment') ??
+        'Equipment',
       sortable: true,
       searchable: true,
       filterable: true,
@@ -68,6 +107,63 @@ export const getProductionOrderPositionEventStandaloneColumns = (properties?: {
       filterable: true,
       exportable: true,
       cell: relationCell<ProductionPlanningProductionOrderPositionEvent, 'account'>('account'),
+    },
+    {
+      // #region AI customizations — grams rendered as the kg label in the accessor itself, so screen
+      // and export agree on the unit (same pattern as the lot list); a text filter typed against the
+      // kg label would never match the stored grams
+      accessorFn: (row) => kilogramsLabel(row.totalWeight),
+      id: 'totalWeight',
+      size: 150,
+      label: () =>
+        translator?.translate('production-planning.production-order-position-event.TotalWeight') ??
+        'TotalWeight',
+      sortable: true,
+      filterable: false,
+      exportable: true,
+      cell: (info) => `${info.getValue<string>() ?? ''}`,
+      // #endregion
+    },
+    {
+      // #region AI customizations — seconds rendered as HH:MM:SS in the accessor itself, so screen and
+      // export agree; empty while the duration is not computed yet
+      accessorFn: (row) => (row.totalDuration == null ? '' : formatSecondsAsHms(row.totalDuration)),
+      id: 'totalDuration',
+      size: 150,
+      label: () =>
+        translator?.translate(
+          'production-planning.production-order-position-event.TotalDuration',
+        ) ?? 'TotalDuration',
+      sortable: true,
+      filterable: false,
+      exportable: true,
+      cell: (info) => `${info.getValue<string>() ?? ''}`,
+      // #endregion
+    },
+    {
+      // #region AI customizations — kg/h computed on the fly from the stored grams and seconds (T-412),
+      // same ratio as the kg/h measure of the production reports cube (T-196). There is no such
+      // column in the table, so the server can neither sort, filter nor search by it
+      accessorFn: (row) => {
+        const kilosPerHour = formatKilosPerHour(row.totalWeight, row.totalDuration);
+        return kilosPerHour ? `${kilosPerHour} Kg/h` : '';
+      },
+      id: 'kilogramsPerHour',
+      size: 150,
+      label: () =>
+        translator?.translate(
+          'production-planning.production-order-position-event.KilogramsPerHour',
+        ) ?? 'KilogramsPerHour',
+      // non-sortable: applySortHeaders builds no header from `label`, so declare it explicitly
+      header: () =>
+        translator?.translate(
+          'production-planning.production-order-position-event.KilogramsPerHour',
+        ) ?? 'KilogramsPerHour',
+      sortable: false,
+      filterable: false,
+      exportable: true,
+      cell: (info) => `${info.getValue<string>() ?? ''}`,
+      // #endregion
     },
     {
       accessorKey: 'status',
@@ -112,21 +208,6 @@ export const getProductionOrderPositionEventStandaloneColumns = (properties?: {
       relation: { association: 'room' },
       label: () =>
         translator?.translate('production-planning.production-order-position-event.Room') ?? 'Room',
-      sortable: true,
-      searchable: true,
-      filterable: true,
-      exportable: true,
-      cell: (info) => `${info.getValue<string>() ?? ''}`,
-    },
-    {
-      accessorFn: (row) => row.equipment?.name ?? '',
-      id: 'equipment.name',
-      size: 220,
-      minSize: 140,
-      relation: { association: 'equipment' },
-      label: () =>
-        translator?.translate('production-planning.production-order-position-event.Equipment') ??
-        'Equipment',
       sortable: true,
       searchable: true,
       filterable: true,
@@ -190,22 +271,6 @@ export const getProductionOrderPositionEventStandaloneColumns = (properties?: {
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },
     {
-      // #region AI customizations — seconds rendered as HH:MM:SS in the accessor itself, so screen and
-      // export agree; empty while the duration is not computed yet
-      accessorFn: (row) => (row.totalDuration == null ? '' : formatSecondsAsHms(row.totalDuration)),
-      id: 'totalDuration',
-      size: 150,
-      label: () =>
-        translator?.translate(
-          'production-planning.production-order-position-event.TotalDuration',
-        ) ?? 'TotalDuration',
-      sortable: true,
-      filterable: false,
-      exportable: true,
-      cell: (info) => `${info.getValue<string>() ?? ''}`,
-      // #endregion
-    },
-    {
       accessorKey: 'observations',
       id: 'observations',
       size: 300,
@@ -219,32 +284,17 @@ export const getProductionOrderPositionEventStandaloneColumns = (properties?: {
       exportable: true,
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },
-    {
-      // #region AI customizations — grams rendered as the kg label in the accessor itself, so screen
-      // and export agree on the unit (same pattern as the lot list); a text filter typed against the
-      // kg label would never match the stored grams
-      accessorFn: (row) => kilogramsLabel(row.totalWeight),
-      id: 'totalWeight',
-      size: 150,
-      label: () =>
-        translator?.translate('production-planning.production-order-position-event.TotalWeight') ??
-        'TotalWeight',
-      sortable: true,
-      filterable: false,
-      exportable: true,
-      cell: (info) => `${info.getValue<string>() ?? ''}`,
-      // #endregion
-    },
   ];
 };
 
-// #region AI customizations — embedded events dialog (T-244): the lot column is redundant inside
-// the dialog of a single lot, and dropping it also drops the `productionOrderPosition` relation
-// from the query. `process` stays: the finish flow reads `process.isWeightRequired`.
+// #region AI customizations — embedded events dialog (T-244): the lot columns (code and batch, T-412)
+// are redundant inside the dialog of a single lot, and dropping them also drops the
+// `productionOrderPosition` relation from the query. `process` stays: the finish flow reads
+// `process.isWeightRequired`.
 export const getProductionOrderPositionEventEmbedColumns = (properties?: {
   translator?: TranslocoService;
 }): DataTableColumnDef<ProductionPlanningProductionOrderPositionEvent>[] =>
   getProductionOrderPositionEventStandaloneColumns(properties).filter(
-    (c) => c.id !== 'productionOrderPosition.code',
+    (c) => c.id !== 'productionOrderPosition.code' && c.id !== 'productionOrderPosition.batch',
   );
 // #endregion

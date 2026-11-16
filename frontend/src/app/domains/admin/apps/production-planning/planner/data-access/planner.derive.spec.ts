@@ -21,6 +21,8 @@ function position(
     id,
     code: `POS-${id}`,
     batch: 'B1',
+    productName: null,
+    productReference: null,
     productionOrderHeaderId: 'header-1',
     productionCenterId: 'center-1',
     accountIds: [],
@@ -64,6 +66,19 @@ describe('filterPositionsByQueryAndCenters', () => {
   it('should filter by a text query matching code or batch', () => {
     expect(filterPositionsByQueryAndCenters(positions, 'batch-1', new Set())).toEqual([
       positions[0],
+    ]);
+  });
+
+  it('should filter by a text query matching the product name or reference', () => {
+    const withProducts = [
+      position('a', { productName: 'Carbonato Calcico GR', productReference: '20 MESH' }),
+      position('b', { productName: 'Silisol HD', productReference: '30 MESH' }),
+    ];
+    expect(filterPositionsByQueryAndCenters(withProducts, 'calcico', new Set())).toEqual([
+      withProducts[0],
+    ]);
+    expect(filterPositionsByQueryAndCenters(withProducts, '30 mesh', new Set())).toEqual([
+      withProducts[1],
     ]);
   });
 

@@ -13,18 +13,21 @@ This screen follows the common behavior of lists and forms: see [Lists](/manual/
 | Column | What it shows |
 | --- | --- |
 | **RowId** | Sequential number of the event. |
-| **Production Order Position** | Code of the batch it belongs to. |
+| **Batch** | Batch number assigned to the production lot of the event. |
+| **Code** | Code of the production lot it belongs to. |
+| **Equipment** | The equipment it was done with. |
 | **Operator** | Account of the person who recorded the event. |
+| **Total Weight** | Kilograms weighed in the event. |
+| **Total Duration** | Time of the event, in hours, minutes and seconds. |
+| **Kilograms/hour** | Throughput of the event: **Total Weight** divided by **Total Duration**. |
 | **Status** | **In Progress** if the event is still open, **Done** if it has finished. |
-| **Process**, **Room**, **Equipment** | What was done, where and with what. |
+| **Process**, **Room** | What was done and where. |
 | **Start At**, **End At** | When it started and ended. |
 | **Stop Type** | Why it ended: **Process Completed**, **Work Stop**, **Issue** or **Other**. |
 | **Issue Type** | The cause chosen when the stop type is **Issue**. |
-| **Total Duration** | Time of the event, in hours, minutes and seconds. |
 | **Observations** | Free text that explains the stop. |
-| **Total Weight** | Kilograms weighed in the event. |
 
-An **In Progress** event does not have an **End At** or a **Total Duration** yet.
+An **In Progress** event does not have an **End At** or a **Total Duration** yet. **Kilograms/hour** stays empty while the weight or the duration of the event is missing, and also when the duration is zero. This column cannot be sorted or filtered.
 
 ## Finish an event
 

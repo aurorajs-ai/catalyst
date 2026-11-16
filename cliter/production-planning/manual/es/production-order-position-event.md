@@ -13,18 +13,21 @@ Esta pantalla sigue el funcionamiento común de los listados y los formularios: 
 | Columna | Qué muestra |
 | --- | --- |
 | **ID de fila** | Número correlativo del evento. |
-| **Lote de producción** | Código del lote al que pertenece. |
+| **Lote** | Número de lote asignado al lote de producción del evento. |
+| **Código** | Código del lote de producción al que pertenece. |
+| **Equipo** | Con qué equipo se hizo. |
 | **Operario** | Cuenta de la persona que registró el evento. |
+| **Peso total** | Kilos pesados en el evento. |
+| **Duración total** | Tiempo del evento, en horas, minutos y segundos. |
+| **Kilos/hora** | Rendimiento del evento: **Peso total** entre **Duración total**. |
 | **Estado** | **En curso** si el evento sigue abierto, **Finalizado** si ya terminó. |
-| **Proceso**, **Sala**, **Equipo** | Qué se hizo, dónde y con qué. |
+| **Proceso**, **Sala** | Qué se hizo y dónde. |
 | **Inicio**, **Fin** | Cuándo empezó y terminó. |
 | **Motivo de parada** | Por qué terminó: **Proceso completado**, **Parada de trabajo**, **Incidencia** u **Otro**. |
 | **Tipo de incidencia** | La causa elegida cuando el motivo es **Incidencia**. |
-| **Duración total** | Tiempo del evento, en horas, minutos y segundos. |
 | **Observaciones** | Texto libre que explica la parada. |
-| **Peso total** | Kilos pesados en el evento. |
 
-Un evento **En curso** aún no tiene **Fin** ni **Duración total**.
+Un evento **En curso** aún no tiene **Fin** ni **Duración total**. **Kilos/hora** queda vacío mientras falte el peso o la duración del evento, y también cuando la duración es cero. Esta columna no se puede ordenar ni filtrar.
 
 ## Finalizar un evento
 
