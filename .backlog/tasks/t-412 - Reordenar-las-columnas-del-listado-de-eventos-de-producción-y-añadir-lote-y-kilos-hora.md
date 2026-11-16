@@ -6,7 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-11-16T13:06:00Z'
-updated_date: '2026-11-16T13:06:00Z'
+updated_date: '2026-11-16T13:17:00Z'
 labels:
   - tier:medium
   - lane:frontier
@@ -38,13 +38,13 @@ Files to touch:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 El listado standalone muestra las columnas en este orden: Id de fila, Lote, Código, Equipo, Operario, Peso total, Duración total, Kilos/hora y después el resto en su orden actual
-- [ ] #2 La columna Lote muestra productionOrderPosition.batch
-- [ ] #3 La columna del código del lote se titula «Código» (es) / «Code» (en)
-- [ ] #4 Kilos/hora se calcula al vuelo como (totalWeight/1000) ÷ (totalDuration/3600), con el mismo formato en pantalla y en la exportación; la celda queda vacía si falta el peso o la duración, o si la duración es 0
-- [ ] #5 El diálogo de eventos de un lote sigue sin columnas del lote (ni Código ni Lote) y sin pedir la relación productionOrderPosition
-- [ ] #6 Procesos y reglas de negocio de `production-planning` revisados: procesos con `/processes:check`, reglas con `/business-rules:check` — sin cambios | actualizados <ids>
-- [ ] #7 Manual de `production-planning` revisado con `catalyst-user-manual` (tarea, diff y capítulo) — sin cambios | actualizado <capítulos>
+- [x] #1 El listado standalone muestra las columnas en este orden: Id de fila, Lote, Código, Equipo, Operario, Peso total, Duración total, Kilos/hora y después el resto en su orden actual
+- [x] #2 La columna Lote muestra productionOrderPosition.batch
+- [x] #3 La columna del código del lote se titula «Código» (es) / «Code» (en)
+- [x] #4 Kilos/hora se calcula al vuelo como (totalWeight/1000) ÷ (totalDuration/3600), con el mismo formato en pantalla y en la exportación; la celda queda vacía si falta el peso o la duración, o si la duración es 0
+- [x] #5 El diálogo de eventos de un lote sigue sin columnas del lote (ni Código ni Lote) y sin pedir la relación productionOrderPosition
+- [x] #6 Procesos y reglas de negocio de `production-planning` revisados: procesos con `/processes:check`, reglas con `/business-rules:check` — sin cambios | actualizados <ids>
+- [x] #7 Manual de `production-planning` revisado con `catalyst-user-manual` (tarea, diff y capítulo) — sin cambios | actualizado <capítulos>
 <!-- AC:END -->
 
 ## Definition of Done
@@ -82,3 +82,32 @@ Files to touch:
 - Test rojo: el embebido excluye Código y Lote y no pide productionOrderPosition → ampliar el filtro.
 - i18n es/en.
 <!-- SECTION:PLAN:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Evidencia de los criterios (commit 879009a57, rama task/T-412):
+- #1 orden: production-order-position-event.columns.ts (array de getProductionOrderPositionEventStandaloneColumns); test «leads with row id, lot, code, equipment, operator, weight, duration and kg/h».
+- #2 Lote: columna productionOrderPosition.batch; tests «reads the batch of the parent lot…» y «renders empty when the lot has no batch yet».
+- #3 Código: es.json/en.json, clave ProductionOrderPosition = «Código» / «Code» (solo la usa esta columna).
+- #4 Kilos/hora: accessor con formatKilosPerHour (shared/pipes/kilos-per-hour.pipe.ts), cabecera explícita, sortable/filterable false, exportable; tests de valor, vacío, cabecera y flags.
+- #5 Diálogo embebido: el filtro quita code y batch; test «does not request the lot relation…».
+- #6 Procesos y reglas de negocio de production-planning revisados: procesos con /processes:check — sin cambios (catálogo válido; solo cambian columnas y etiquetas); reglas con /business-rules:check — sin cambios (las 15 reglas cruzadas por ruta tratan cascadas, validaciones de edición, panel del operador y UTC; ninguna el listado).
+- #7 Manual de production-planning revisado con catalyst-user-manual — actualizado production-order-position-event (es, en): tabla «Qué muestra la lista»; manual:compile OK.
+Verificación: 69/69 tests del módulo, tsc --noEmit exit 0, Prettier limpio, hr:lint-barrels sin violaciones en los ficheros del commit, espejo del packager regenerado y test:packager exit 0.
+
+Experimento T-351 — hallazgos graves verificados por ronda:
+- Ronda 1 (judgment-day, un juez + /code-review medium): 1 CRITICAL verificado (la cabecera de Kilos/hora mostraba el id kilogramsPerHour: applySortHeaders no crea cabecera en columnas no ordenables) y 4 WARNING (real) verificados (test sin cubrir la cabecera, región vacía, espejo del packager y del manual sin regenerar). Rechazados: orden persistido en localStorage (preferencia del usuario, por diseño), «0 Kg/h» con peso 0 (valor correcto), etiqueta «Código» en filtro/exportación (es lo pedido), helper kilosPerHourLabel (YAGNI, un solo uso).
+- Ronda 2 (re-judgment, un juez): 0 graves; 1 WARNING (real) en el texto del manual (no mencionaba la duración cero), corregido.
+
+## Registro de ejecución
+
+- **Modo:** supervisada — trabajada en sesión interactiva con el responsable
+- **Resultado del intento 1:** Done
+- **Rondas de corrección:** 2 — revisor: judgment-day
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** 2 — tipo: otra
+- **Fallos de entorno:** ninguno
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #732
+<!-- SECTION:NOTES:END -->
