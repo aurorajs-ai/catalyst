@@ -1,10 +1,10 @@
 ---
 id: T-413
 title: Pulido visual de production-planning
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-11-16T13:40:00Z'
-updated_date: '2026-11-16T13:52:00Z'
+updated_date: '2026-11-16T14:37:00Z'
 labels:
   - tier:minor
   - lane:frontier
@@ -62,3 +62,15 @@ eec734666 — Eventos: columna Proceso fija a 220 px (sin minSize).
 - Prettier y hr:lint-barrels: sin incidencias.
 - PR: https://github.com/avvale/aurora-catalyst/pull/734
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-11-16T14:37:00Z
+
+---
+
+PR mergeado: tarea completada.
+
+---
+<!-- COMMENTS:END -->
