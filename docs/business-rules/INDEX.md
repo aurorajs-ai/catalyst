@@ -2,9 +2,9 @@
 
 > Generado automáticamente. **No editar a mano**. Regenera con `pnpm br:generate`.
 
-- Generado: `2026-11-12T11:54:03.991Z`
-- Reglas totales: **353**
-  - Activas: 244
+- Generado: `2026-11-16T12:14:36.016Z`
+- Reglas totales: **354**
+  - Activas: 245
   - Derogadas: 109
   - Propuestas: 0
 - Archivos: 46
@@ -342,6 +342,7 @@
 | `BR-TOOLS-ASSISTANT-USAGE-003` | El asistente envía al modelo, como contexto, solo la pregunta y la respuesta de los últimos turnos de la conversación | tools | assistant-usage | `active` | `blocking` | 2026-11-11 | [link](../../cliter/tools/business-rules/assistant-usage.md) |
 | `BR-TOOLS-ASSISTANT-USAGE-004` | El asistente solo ofrece acciones declaradas por la pantalla, a pantallas que la cuenta puede abrir; al ejecutarlas navega, abre el formulario de alta, lanza el recorrido y rellena solo los campos de su `prefill` compilado con valores que están entre las opciones del formulario abierto; nunca envía ni guarda un formulario | tools | assistant-usage | `active` | `blocking` | 2026-11-11 | [link](../../cliter/tools/business-rules/assistant-usage.md) |
 | `BR-TOOLS-ASSISTANT-USAGE-005` | Dentro de un formulario abierto, el asistente recibe su foto sin el valor de los campos `password`, `encrypted` ni de los que declaran `hasAssistant: false`, no la guarda en el turno, explica cualquier campo y solo escribe selectores de opciones fijas cuando el usuario lo pide, resaltando el campo y anunciándolo; nunca escribe texto ni relaciones ni guarda | tools | assistant-usage | `active` | `blocking` | 2026-11-11 | [link](../../cliter/tools/business-rules/assistant-usage.md) |
+| `BR-TOOLS-ASSISTANT-USAGE-006` | Con cada pregunta hecha desde una pantalla que publica su contexto, el asistente recibe solo lo que esa pantalla muestra, validado y acotado antes de la cuota; no lo guarda en el turno ni lo registra, y no ejecuta ninguna acción de la pantalla | tools | assistant-usage | `active` | `blocking` | 2026-11-11 | [link](../../cliter/tools/business-rules/assistant-usage.md) |
 | `BR-TOOLS-ASSISTANT-USAGE-POLICY-001` | El límite mensual de una cuenta es el mayor entre las políticas de sus roles | tools | assistant-usage-policy | `active` | `blocking` | 2026-11-03 | [link](../../cliter/tools/business-rules/assistant-usage-policy.md) |
 | `BR-TOOLS-CUSTOM-FIELD-001` | Una definición de campo personalizado pertenece a un grupo y su key es inmutable | tools | custom-field-definition, custom-field-group, custom-field-option | `active` | `blocking` | 2026-11-01 | [link](../../cliter/tools/business-rules/custom-field.md) |
 | `BR-TOOLS-CUSTOM-FIELD-004` | Un grupo aflora sólo a las entidades listadas en `entity_types` (resolución fail-closed) | tools | custom-field-definition, custom-field-group, custom-field-option | `active` | `blocking` | 2026-11-01 | [link](../../cliter/tools/business-rules/custom-field.md) |
