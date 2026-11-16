@@ -204,6 +204,38 @@ describe('toolsAssistantReadScreen', () => {
         { screenId: SCREEN_ID, rows: [{ label: 'a', count: 1.5, rows: [] }] },
       ],
       ['a table without rows', 'rows', { screenId: SCREEN_ID, rows: [{ label: 'a', count: 1 }] }],
+      ['a section outside the vocabulary', 'screen', { screenId: SCREEN_ID, notes: ['a'] }],
+      [
+        'a status with an extra key',
+        'status',
+        { screenId: SCREEN_ID, status: { label: 'a', color: 'red' } },
+      ],
+      [
+        'an action with an extra key',
+        'actions',
+        {
+          screenId: SCREEN_ID,
+          actions: [{ label: 'a', available: true, missingConditions: [], id: 'SAVE' }],
+        },
+      ],
+      [
+        'a fact with an extra key',
+        'facts',
+        { screenId: SCREEN_ID, facts: [{ label: 'a', value: 'b', hint: 'c' }] },
+      ],
+      [
+        'a table with an extra key',
+        'rows',
+        { screenId: SCREEN_ID, rows: [{ label: 'a', count: 0, rows: [], total: 1 }] },
+      ],
+      [
+        'a warned row with an extra key',
+        'rows',
+        {
+          screenId: SCREEN_ID,
+          rows: [{ label: 'a', count: 1, rows: [{ label: 'r', warnings: ['w'], id: 'x' }] }],
+        },
+      ],
     ])('%s throws naming %s', (_name, section, value) => {
       expect(rejectedSection(value)).toBe(section);
     });

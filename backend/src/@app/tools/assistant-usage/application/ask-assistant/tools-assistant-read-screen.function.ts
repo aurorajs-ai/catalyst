@@ -44,7 +44,9 @@ const L = TOOLS_ASSISTANT_SCREEN_LIMITS;
  */
 export function toolsAssistantReadScreen(value: unknown): ToolsAssistantModelScreen | null {
   if (value === undefined || value === null) return null;
-  if (!isRecord(value)) throw toolsAssistantInvalidScreen('screen');
+  if (!isRecord(value, ['screenId', 'status', 'issues', 'actions', 'facts', 'rows'])) {
+    throw toolsAssistantInvalidScreen('screen');
+  }
 
   const { screenId } = value;
   if (
@@ -82,7 +84,7 @@ function readSection<T>(
 }
 
 function readStatus(value: unknown): ToolsAssistantModelScreenStatus | null {
-  if (!isRecord(value) || !isText(value.label, 1, L.status.labelMaxLength)) return null;
+  if (!isRecord(value, ['label']) || !isText(value.label, 1, L.status.labelMaxLength)) return null;
   return { label: value.label };
 }
 
@@ -95,7 +97,7 @@ function readActions(value: unknown): ToolsAssistantModelScreenAction[] | null {
   const actions: ToolsAssistantModelScreenAction[] = [];
   for (const item of value) {
     if (
-      !isRecord(item) ||
+      !isRecord(item, ['label', 'available', 'missingConditions']) ||
       !isText(item.label, 1, L.actions.labelMaxLength) ||
       typeof item.available !== 'boolean' ||
       !isTextList(
@@ -122,7 +124,7 @@ function readFacts(value: unknown): ToolsAssistantModelScreenFact[] | null {
   const facts: ToolsAssistantModelScreenFact[] = [];
   for (const item of value) {
     if (
-      !isRecord(item) ||
+      !isRecord(item, ['label', 'value']) ||
       !isText(item.label, 1, L.facts.labelMaxLength) ||
       !isText(item.value, 0, L.facts.valueMaxLength)
     ) {
@@ -138,7 +140,7 @@ function readTables(value: unknown): ToolsAssistantModelScreenTable[] | null {
   const tables: ToolsAssistantModelScreenTable[] = [];
   for (const table of value) {
     if (
-      !isRecord(table) ||
+      !isRecord(table, ['label', 'count', 'rows']) ||
       !isText(table.label, 1, L.rows.tableLabelMaxLength) ||
       typeof table.count !== 'number' ||
       !Number.isInteger(table.count) ||
@@ -152,7 +154,7 @@ function readTables(value: unknown): ToolsAssistantModelScreenTable[] | null {
     const rows: ToolsAssistantModelScreenTable['rows'] = [];
     for (const row of table.rows) {
       if (
-        !isRecord(row) ||
+        !isRecord(row, ['label', 'warnings']) ||
         !isText(row.label, 1, L.rows.rowLabelMaxLength) ||
         !isTextList(row.warnings, 1, L.rows.maxWarnings, 1, L.rows.warningMaxLength)
       ) {
@@ -165,8 +167,13 @@ function readTables(value: unknown): ToolsAssistantModelScreenTable[] | null {
   return tables;
 }
 
-const isRecord = (value: unknown): value is Record<string, unknown> =>
-  typeof value === 'object' && value !== null && !Array.isArray(value);
+// The vocabulary is closed: a key outside `keys` rejects the value instead of being dropped, so a
+// REST client (no class-validator) learns about it the same way a GraphQL client does.
+const isRecord = (value: unknown, keys: readonly string[]): value is Record<string, unknown> =>
+  typeof value === 'object' &&
+  value !== null &&
+  !Array.isArray(value) &&
+  Object.keys(value).every((key) => keys.includes(key));
 
 const isText = (value: unknown, min: number, max: number): value is string =>
   typeof value === 'string' && value.length >= min && value.length <= max;
