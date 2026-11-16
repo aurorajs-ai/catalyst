@@ -62,6 +62,8 @@ The **Purchase Invoice** screen opens, always in read-only mode. At the top are 
 
 The information icons next to each section title explain its content when you hover over them.
 
+With this screen open, you can ask the [assistant](/manual/general.04-asistente) about the invoice: why you cannot accept the review, which issues it has or which line shows a warning. It answers from what the screen shows, for this invoice only; it does not press any button for you.
+
 ## Understand the issues
 
 The state says where the invoice is and the **Issues** say why it is there. They appear as amber labels under the header. An invoice can have several at once, but always belonging to the same state: review issues never coexist with error issues. The screen shows each issue under the label below, exactly as it appears.
@@ -99,6 +101,8 @@ Two tax ids count as the same even if one carries the country prefix and the oth
 ## Review the lines and the tax breakdown
 
 The **Lines** section shows, for each line of the document, its **Description**, its **Taxes** and its **Amount**. Under the description, in gray, appear the quantity times the unit price and the product code when the document had them; they cannot be changed. If the invoice has no lines, "This invoice has no lines." appears.
+
+On a line, a tax whose amount differs from the one that results from the base and the percentage shows "Expected …, read …".
 
 A tax read from the document that is not in the tax catalog appears as a label with the notice "This tax was read from the document and is not in the tax catalog." That invoice has the **Tax Error** issue until a catalog tax is chosen.
 
