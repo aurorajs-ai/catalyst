@@ -3,10 +3,10 @@ id: T-408
 title: >-
   Contexto de pantalla para el asistente: percepción, primer caso la revisión de
   factura
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-11-16T08:29:00Z'
-updated_date: '2026-11-16T09:33:00Z'
+updated_date: '2026-11-16T12:11:00Z'
 labels:
   - tier:complex
   - lane:frontier
@@ -68,3 +68,30 @@ Files to touch:
 - [ ] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+## Registro de ejecución
+
+- **Modo:** supervisada — desconocido
+- **Resultado del intento 1:** desconocido
+- **Rondas de corrección:** desconocido — revisor: desconocido
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** desconocido — tipo: desconocido
+- **Fallos de entorno:** desconocido
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #727
+<!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-11-16T12:11:00Z
+
+---
+
+PR mergeado: tarea completada.
+
+---
+<!-- COMMENTS:END -->
