@@ -274,13 +274,14 @@ and `bc:tools` carry two). It is ticked with its outcome before the pull request
 the dispatched close refuses the PR while it is unticked (`evaluateAcceptanceGate`). The process half
 is owned by the `catalyst-processes-guard` skill.
 
-**One technical-documentation criterion on the direct path.** Only in the aurora-catalyst repository:
-a `tier:medium` task on `path:direct` whose work touches the framework, the harness, the CLI or core
-(the paths listed in the `openspec/config.yaml` tasks rule that schedules the same step on the SDD
-path) is created with the acceptance criterion «Documentación técnica revisada con
-`catalyst-docs-from-spec` (tarea y diff) — sin cambios | actualizada <PR de docs>». It has no archived
-change, so the skill reads the task and the diff of its pull request instead. A `path:sdd` task does
-not carry it: its `tasks.md` already holds that step.
+**One technical-documentation criterion.** Only in the aurora-catalyst repository: a `tier:medium` task, on
+either path, whose work touches the framework, the harness, the CLI or core
+(the paths listed in the docs step of `operations.archive.guidance` in `openspec/config.yaml`) is
+created with the acceptance criterion «Documentación técnica revisada con `catalyst-docs-from-spec`
+(tarea y diff) — sin cambios | actualizada <PR de docs>». On the SDD path the archive skill reads that
+docs step from `operations.archive.guidance` and the outcome is recorded in this criterion, never in
+`tasks.md`; on the direct path there is no archived change, so the skill reads the task and the diff
+of its pull request instead.
 
 **One manual criterion per `bc:` label with screens.** A task labelled `bc:<bc>`, where `<bc>` has
 screens (a folder `frontend/src/app/domains/admin/apps/<bc>/`), is also created with the acceptance
@@ -470,7 +471,7 @@ three fails, it goes to the task's notes, and it becomes a task only with an inc
 
 | Path | Creation point |
 | --- | --- |
-| SDD (`path:sdd`) | At `/opsx:propose` — the change references the task, and the proposal carries the task id |
+| SDD (`path:sdd`) | At `/openspec-propose` — the change references the task, and the proposal carries the task id |
 | Direct (`path:direct`), Medium | Before the first code change |
 
 A subtask (SDD decomposition, or a PRD piece) follows the same rule as its own path once
@@ -584,7 +585,7 @@ label with the user directly instead.
   `Blocked` asking a person to review the split before queueing; **in an interactive session**,
   the parent returns straight to `To Do` — the human already approved the split in conversation.
 - **The automated parent close (the bullet above) stops at the merged PR.** It runs the
-  verification gates and opens `task/<parentId>` -> `main`; it never runs `/opsx:archive`, syncs
+  verification gates and opens `task/<parentId>` -> `main`; it never runs `/openspec-archive-change`, syncs
   specs, or runs `/business-rules:promote` — those are a PERSON's step after the merge. This is the
   sixth manual responsibility on this board, beside: creating the task with its triage, moving it
   to `Queued`, reviewing and merging its PR, answering a `Blocked` question, and applying a pending
@@ -642,8 +643,8 @@ this wrapper reports.
 
 If the task's `References:` or description names an EXISTING OpenSpec change under
 `openspec/changes/<name>` — the usual case for a subtask of a split Complex task — `path:sdd` on
-that subtask means `/opsx:apply <name>` on its slice of that change's `tasks.md`, never a second
-`/opsx:propose`: the change already exists, and re-proposing it would fork the design the split
+that subtask means `/openspec-apply-change <name>` on its slice of that change's `tasks.md`, never a second
+`/openspec-propose`: the change already exists, and re-proposing it would fork the design the split
 already agreed on.
 
 After creating the subtasks this way, the worker reports `status: needs-guidance` with the split

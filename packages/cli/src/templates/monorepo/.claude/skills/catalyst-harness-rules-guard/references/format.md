@@ -248,7 +248,7 @@ Solo las reglas `active` gobiernan (inject, propose, content-guard las filtran).
 
 Solo dos niveles, sin "warning" intermedio — por ejemplo, `HR-ARTIFACTS-001` es `informational`. La
 severidad gobierna el HALT del propose: solo un VIOLATE de una regla `blocking` detiene
-`/opsx:propose`.
+`/openspec-propose`.
 
 ---
 
@@ -279,7 +279,7 @@ catálogo se opera a mano, por decisión deliberada. Hay tres rutas de interacci
 | Ruta                               | Cuándo aplica                                                                                  | Qué haces                                                                          |
 | ----------------------------------- | ------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------ |
 | **Consultar antes/durante codear** | Vas a tocar un path que gobierna una HR activa, o un write fue bloqueado citando un `HR-*` id  | Busca en `harness-rules-index.json` (`byPath` / `byKeyword` / `byId`), lee, COMPLY |
-| **Declarar en `/opsx:propose`**    | El cambio toca paths gobernados; registras `## Harness rules applicable` en `proposal.md`      | Por cada regla que gobierna: **COMPLY** / **VIOLATE** / **DEROGATE**               |
+| **Declarar en `/openspec-propose`**    | El cambio toca paths gobernados; registras `## Harness rules applicable` en `proposal.md`      | Por cada regla que gobierna: **COMPLY** / **VIOLATE** / **DEROGATE**               |
 | **Editar el catálogo**             | Una convención cambió de verdad y la regla debe retirarse o reemplazarse                       | Derogar + crear nueva con ID nuevo; `pnpm hr:generate && pnpm hr:validate`         |
 
 > **Crear, editar o borrar una HR es siempre la tercera ruta (edición directa).** No busques un
@@ -340,7 +340,7 @@ En la sección `## Harness rules applicable` de un `proposal.md`, cada regla que
 tocado se resuelve con exactamente UNA de:
 
 - **COMPLY** — el enfoque honra la regla. Es el default y el resultado deseado.
-- **VIOLATE** — el enfoque la rompe. Para una regla `blocking` esto **detiene** `/opsx:propose` y
+- **VIOLATE** — el enfoque la rompe. Para una regla `blocking` esto **detiene** `/openspec-propose` y
   exige decisión del usuario; para `informational` se reporta sin detener.
 - **DEROGATE** — decisión deliberada de retirar/reemplazar la regla (su propio cambio arquitectónico).
 

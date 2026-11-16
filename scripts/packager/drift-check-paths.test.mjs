@@ -107,3 +107,15 @@ describe('the drift-check workflow covers the package manifests', () => {
     );
   });
 });
+
+describe('the drift-check workflow covers the OpenSpec skill sources', () => {
+  it('lists .agents/**, so a PR that changes only the skills behind the .claude/skills symlinks runs the check', () => {
+    // WHY explicit: `.agents/` is not a copyMonorepo() root; the mirror reaches it only through the
+    // `.claude/skills/openspec-*` symlinks, so the lockstep test above cannot derive it.
+    assert.ok(
+      extractWorkflowPaths().includes('.agents/**'),
+      'the packager mirrors .claude/skills/openspec-* symlinks that point into .agents/skills, but ' +
+        "the workflow's paths: filter does not list .agents/**",
+    );
+  });
+});

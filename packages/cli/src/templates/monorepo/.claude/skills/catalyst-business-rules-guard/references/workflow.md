@@ -10,21 +10,25 @@ Cómo crear, derogar y modificar reglas. Para el formato exacto del `.md`, ver `
 
 ## Workflow A — Vía OpenSpec (recomendado para cambios planificados)
 
-Aplicable cuando el cambio pasa por OpenSpec (`propose → apply → archive → promote`). El
+Aplicable cuando el cambio pasa por OpenSpec (`propose → apply → archive`, y después `promote`). El
+paso `promote` no es una tarea de `tasks.md`: lo declara `operations.archive.guidance` de
+`openspec/config.yaml` y lo ejecuta quien archiva, que anota el resultado (ids promovidos o
+`sin cambios`) en la tarea de Backlog del cambio. El
 comando `/business-rules:promote` maneja **todas las acciones** declaradas en el `proposal.md`
 en una sola pasada.
 
 ```
 ┌───────────────────────────────────────────────────────────────────────────┐
-│  1. /opsx:propose <descripción>                                           │
-│     - El config.yaml inyecta instrucciones de business-rules.            │
+│  1. /openspec-propose <descripción>                                       │
+│     - El config.yaml inyecta instrucciones de business-rules.             │
 │     - Claude consulta cliter/<bc>/business-rules/* relevantes.            │
 │     - Si detecta conflicto, presenta opciones al user (a/b/c).            │
 │     - Genera proposal.md con sección "Business rules affected".           │
 │  2. (Si hay conflicto) Tú resuelves; Claude registra la decisión.         │
-│  3. /opsx:apply — Claude implementa el código.                            │
-│  4. /opsx:archive <name> — cierra el ciclo, mueve a archive/.             │
-│  5. /business-rules:promote — coordina dos sub-pasos:                     │
+│  3. /openspec-apply-change — Claude implementa el código.                 │
+│  4. /openspec-archive-change <name> — cierra el ciclo, mueve a archive/.  │
+│  5. Tras archivar, la guía de archive (config.yaml) pide ejecutar         │
+│     /business-rules:promote — coordina dos sub-pasos:                     │
 │       5.a Script :promote (Node):                                         │
 │           - Para `mantiene BR-X`: no-op.                                  │
 │           - Para `deroga BR-Y`: state→derogated + sección ###Derogación.  │

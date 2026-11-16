@@ -17,7 +17,7 @@
 ├─────────────────────────────────────────────────────────────────────────────┤
 │                                                                             │
 │  Developer/IA edita .md  ─┐                                                 │
-│  /opsx:propose            ├──►  Catálogo (cliter/<bc>/business-rules/)      │
+│  /openspec-propose        ├──►  Catálogo (cliter/<bc>/business-rules/)      │
 │  /business-rules:document ─┘                                                │
 │                                                                             │
 └─────────────────────────────────────────────────────────────────────────────┘
@@ -394,7 +394,7 @@ workflow.
    (no bloquea el job).
 
 **Naturaleza**: estructural-only. La detección de contradicciones semánticas
-queda fuera del CI: se hace **preventivamente** en `/opsx:propose` (vía
+queda fuera del CI: se hace **preventivamente** en `/openspec-propose` (vía
 `openspec/config.yaml`) cuando se proponen cambios, y **on-demand** pidiendo
 a Claude Code que razone sobre el catálogo cuando proceda.
 
@@ -406,7 +406,7 @@ El sistema **no incluye un componente automatizado** (cron, routine,
 GHA con SDK) para detección de contradicciones latentes entre reglas.
 La cobertura se hace en dos planos sin infraestructura externa:
 
-1. **Detección preventiva** (en `/opsx:propose` vía `openspec/config.yaml`):
+1. **Detección preventiva** (en `/openspec-propose` vía `openspec/config.yaml`):
    Claude consulta el catálogo y detecta conflictos ANTES de archivar el
    cambio. Es la red principal.
 
@@ -464,11 +464,14 @@ gestionado por OpenSpec CLI y `openspec update` puede regenerarlo.
   halt en conflictos, etc.
 - **`rules.design`** (2): referencias por ID en cambios no triviales.
 - **`rules.specs`** (2): citar IDs cuando spec codifica regla conocida.
-- **`rules.tasks`** (2): incluir `/business-rules:promote` final si hay
-  cambios; la tarea de implementación que toca una regla incluye su cita
-  `@rule` (nunca una tarea aparte).
+- **`rules.tasks`**: la tarea de implementación que toca una regla incluye su cita
+  `@rule` (nunca una tarea aparte). El promote no es una tarea: va en
+  `operations.archive.guidance`.
+- **`operations.archive.guidance`**: tras archivar, ejecutar
+  `/business-rules:promote` si el proposal declara cambios de reglas, y anotar
+  el resultado (ids promovidos o `sin cambios`) en la tarea de Backlog del cambio.
 
-**Cómo se materializa**: cuando Claude ejecuta `/opsx:propose`, llama a
+**Cómo se materializa**: cuando Claude ejecuta `/openspec-propose`, llama a
 `openspec instructions <artifact> --json`. La respuesta incluye nuestro
 `context` y `rules` mezclados con los del schema de OpenSpec. Claude los
 trata como constraints al escribir el artefacto.
@@ -491,7 +494,7 @@ generado por `.claude/scripts/generate-skills-index.ts`.
 - Dónde vive el catálogo y para qué sirve.
 - Que las reglas son **memoria + detector**, no enforcement.
 - Que el código que implementa o cambia una regla la cita con `@rule`.
-- Que tras `/opsx:archive` debe sugerir `/business-rules:promote`.
+- Que tras `/openspec-archive-change` se ejecuta `/business-rules:promote` (lo pide `operations.archive.guidance`, no una tarea de `tasks.md`).
 - Que la mezcla de idiomas es deliberada — **do NOT harmonize**.
 
 **Por qué importa**: CLAUDE.md se carga en cada sesión. Es la primera línea
@@ -513,7 +516,7 @@ de defensa contra que Claude se invente convenciones distintas o
 ```
 Developer/IA
    │
-   │  /opsx:propose "soporte puede borrar cualquier evento"
+   │  /openspec-propose "soporte puede borrar cualquier evento"
    ▼
 openspec/config.yaml inyecta context + rules
    │
@@ -526,8 +529,8 @@ openspec/config.yaml inyecta context + rules
    ▼
 proposal.md generado con sección rule actions
    │
-   │  /opsx:apply (implementa código)
-   │  /opsx:archive <name> (mueve a archive/)
+   │  /openspec-apply-change (implementa código)
+   │  /openspec-archive-change <name> (mueve a archive/)
    ▼
 Developer ejecuta /business-rules:promote
    │
@@ -772,7 +775,7 @@ Todos los archivos creados por el sistema (excluyendo las reglas en sí):
 | Mezcla deliberada de idiomas (no harmonize) | Decision 5 |
 | Detección de conflictos por IA semántica, no tests negativos | Decision 6 |
 | Integración OpenSpec via `config.yaml`, no wrappers | Decision 7 |
-| `:promote` separado de `/opsx:archive`, no wrapper | Decision 8 |
+| `:promote` separado de `/openspec-archive-change`, no wrapper | Decision 8 |
 | Reglas POST-implementación, no precondición | Decision 9 |
 | Detección semántica integrada en `/business-rules:audit` (script + LLM continuation), sin componente automatizado | Decision 12 |
 

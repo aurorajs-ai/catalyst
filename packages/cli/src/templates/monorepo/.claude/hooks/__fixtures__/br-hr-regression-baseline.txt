@@ -149,7 +149,7 @@ Toda llamada al proveedor consume los tokens que reporta y los registra en el li
 ... (truncated)
 
 ---
-Recordatorio: las reglas anteriores son **memoria + detector**, no enforcement. El código sigue siendo la verdad ejecutable. Si el cambio toca alguna de estas reglas, declara las acciones en `proposal.md` (sección "Business rules affected") y ejecuta `/business-rules:promote` tras `/opsx:archive`.
+Recordatorio: las reglas anteriores son **memoria + detector**, no enforcement. El código sigue siendo la verdad ejecutable. Si el cambio toca alguna de estas reglas, declara las acciones en `proposal.md` (sección "Business rules affected") y ejecuta `/business-rules:promote` tras `/openspec-archive-change`.
 ---
 # Harness rules que gobiernan este trabajo — constraints arquitectónicos, no solo memoria
 
