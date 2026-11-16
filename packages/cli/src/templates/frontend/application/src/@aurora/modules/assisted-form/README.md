@@ -27,6 +27,8 @@ Every function returns `null` / `false` when no form is open and changes nothing
 - Writing text or relation fields, or resolving a name to an id.
 - Inferring what a field is: the registry knows only what the generated descriptor declares.
 - Hand-written screens: they take part only when someone registers them by hand.
+- Screen data (state, issues, actions, facts, tables): it is not a field. See
+  `../screen-context/README.md` («screen data → screen-context»).
 
 ## Public surface
 

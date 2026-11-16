@@ -28,6 +28,46 @@ export class ToolsAssistantFormSnapshotDto {
   @ApiProperty({ type: [ToolsAssistantFormFieldDto] }) fields: ToolsAssistantFormFieldDto[];
 }
 
+export class ToolsAssistantScreenStatusDto {
+  @ApiProperty({ type: String }) label: string;
+}
+
+export class ToolsAssistantScreenActionDto {
+  @ApiProperty({ type: String }) label: string;
+  @ApiProperty({ type: Boolean }) available: boolean;
+  @ApiProperty({ type: [String] }) missingConditions: string[];
+}
+
+export class ToolsAssistantScreenFactDto {
+  @ApiProperty({ type: String }) label: string;
+  @ApiProperty({ type: String }) value: string;
+}
+
+export class ToolsAssistantScreenRowDto {
+  @ApiProperty({ type: String }) label: string;
+  @ApiProperty({ type: [String] }) warnings: string[];
+}
+
+export class ToolsAssistantScreenTableDto {
+  @ApiProperty({ type: String }) label: string;
+  @ApiProperty({ type: Number }) count: number;
+  @ApiProperty({ type: [ToolsAssistantScreenRowDto] }) rows: ToolsAssistantScreenRowDto[];
+}
+
+export class ToolsAssistantScreenDto {
+  @ApiProperty({ type: String, description: '`<bc>.<module>` of the screen.' })
+  screenId: string;
+  @ApiProperty({ type: ToolsAssistantScreenStatusDto, required: false })
+  status?: ToolsAssistantScreenStatusDto;
+  @ApiProperty({ type: [String], required: false }) issues?: string[];
+  @ApiProperty({ type: [ToolsAssistantScreenActionDto], required: false })
+  actions?: ToolsAssistantScreenActionDto[];
+  @ApiProperty({ type: [ToolsAssistantScreenFactDto], required: false })
+  facts?: ToolsAssistantScreenFactDto[];
+  @ApiProperty({ type: [ToolsAssistantScreenTableDto], required: false })
+  rows?: ToolsAssistantScreenTableDto[];
+}
+
 export class ToolsAskAssistantDto {
   @ApiProperty({ type: String, description: 'Language code of the manual the question is about.' })
   lang: string;
@@ -54,4 +94,11 @@ export class ToolsAskAssistantDto {
     description: 'The form the user has open, when the question is asked from one.',
   })
   form?: ToolsAssistantFormSnapshotDto;
+
+  @ApiProperty({
+    type: ToolsAssistantScreenDto,
+    required: false,
+    description: 'What the screen the user has open shows, when it publishes its context.',
+  })
+  screen?: ToolsAssistantScreenDto;
 }

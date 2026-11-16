@@ -54,6 +54,48 @@ export interface ToolsAssistantModelForm {
   fields: ToolsAssistantModelFormField[];
 }
 
+export interface ToolsAssistantModelScreenStatus {
+  label: string;
+}
+
+export interface ToolsAssistantModelScreenAction {
+  label: string;
+  available: boolean;
+  /** Why the action is not shown; empty when it is. */
+  missingConditions: string[];
+}
+
+export interface ToolsAssistantModelScreenFact {
+  label: string;
+  value: string;
+}
+
+export interface ToolsAssistantModelScreenRow {
+  label: string;
+  warnings: string[];
+}
+
+export interface ToolsAssistantModelScreenTable {
+  label: string;
+  /** Rows the table shows; `rows` lists only the ones with warnings. */
+  count: number;
+  rows: ToolsAssistantModelScreenRow[];
+}
+
+/**
+ * What the screen the user has open shows, as the client reports it, in a closed vocabulary of five
+ * optional sections. Perception only: the model never chooses a screen action. Never stored.
+ */
+export interface ToolsAssistantModelScreen {
+  /** `<bc>.<module>` of the screen. */
+  screenId: string;
+  status?: ToolsAssistantModelScreenStatus;
+  issues?: string[];
+  actions?: ToolsAssistantModelScreenAction[];
+  facts?: ToolsAssistantModelScreenFact[];
+  rows?: ToolsAssistantModelScreenTable[];
+}
+
 export interface ToolsAssistantModelFieldValue {
   field: string;
   value: string;
@@ -77,6 +119,8 @@ export interface ToolsAssistantModelInput {
   actions: ToolsAssistantModelAction[];
   /** `null` when the question is not asked from an open form. */
   form: ToolsAssistantModelForm | null;
+  /** `null` when the screen the question is asked from publishes no context. */
+  screen: ToolsAssistantModelScreen | null;
   /** Oldest first; empty for the first question of a conversation. */
   previousTurns: ToolsAssistantModelTurn[];
 }

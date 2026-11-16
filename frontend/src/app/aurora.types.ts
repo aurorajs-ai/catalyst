@@ -12153,6 +12153,7 @@ export type ToolsAskAssistantInput = {
   form?: InputMaybe<ToolsAssistantFormSnapshotInput>;
   lang: Scalars['GraphQLString']['input'];
   question: Scalars['GraphQLString']['input'];
+  screen?: InputMaybe<ToolsAssistantScreenInput>;
   sectionIds: Array<Scalars['GraphQLString']['input']>;
 };
 
@@ -12276,6 +12277,41 @@ export type ToolsAssistantFormSnapshotInput = {
   fields: Array<ToolsAssistantFormFieldInput>;
   formId: Scalars['GraphQLString']['input'];
   mode: Scalars['GraphQLString']['input'];
+};
+
+export type ToolsAssistantScreenActionInput = {
+  available: Scalars['Boolean']['input'];
+  label: Scalars['GraphQLString']['input'];
+  missingConditions: Array<Scalars['GraphQLString']['input']>;
+};
+
+export type ToolsAssistantScreenFactInput = {
+  label: Scalars['GraphQLString']['input'];
+  value: Scalars['GraphQLString']['input'];
+};
+
+export type ToolsAssistantScreenInput = {
+  actions?: InputMaybe<Array<ToolsAssistantScreenActionInput>>;
+  facts?: InputMaybe<Array<ToolsAssistantScreenFactInput>>;
+  issues?: InputMaybe<Array<Scalars['GraphQLString']['input']>>;
+  rows?: InputMaybe<Array<ToolsAssistantScreenTableInput>>;
+  screenId: Scalars['GraphQLString']['input'];
+  status?: InputMaybe<ToolsAssistantScreenStatusInput>;
+};
+
+export type ToolsAssistantScreenRowInput = {
+  label: Scalars['GraphQLString']['input'];
+  warnings: Array<Scalars['GraphQLString']['input']>;
+};
+
+export type ToolsAssistantScreenStatusInput = {
+  label: Scalars['GraphQLString']['input'];
+};
+
+export type ToolsAssistantScreenTableInput = {
+  count: Scalars['GraphQLInt']['input'];
+  label: Scalars['GraphQLString']['input'];
+  rows: Array<ToolsAssistantScreenRowInput>;
 };
 
 export type ToolsAssistantStatus = {

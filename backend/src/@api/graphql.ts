@@ -3807,12 +3807,48 @@ export interface ToolsAssistantFormSnapshotInput {
     fields: ToolsAssistantFormFieldInput[];
 }
 
+export interface ToolsAssistantScreenStatusInput {
+    label: GraphQLString;
+}
+
+export interface ToolsAssistantScreenActionInput {
+    label: GraphQLString;
+    available: boolean;
+    missingConditions: GraphQLString[];
+}
+
+export interface ToolsAssistantScreenFactInput {
+    label: GraphQLString;
+    value: GraphQLString;
+}
+
+export interface ToolsAssistantScreenRowInput {
+    label: GraphQLString;
+    warnings: GraphQLString[];
+}
+
+export interface ToolsAssistantScreenTableInput {
+    label: GraphQLString;
+    count: GraphQLInt;
+    rows: ToolsAssistantScreenRowInput[];
+}
+
+export interface ToolsAssistantScreenInput {
+    screenId: GraphQLString;
+    status?: Nullable<ToolsAssistantScreenStatusInput>;
+    issues?: Nullable<GraphQLString[]>;
+    actions?: Nullable<ToolsAssistantScreenActionInput[]>;
+    facts?: Nullable<ToolsAssistantScreenFactInput[]>;
+    rows?: Nullable<ToolsAssistantScreenTableInput[]>;
+}
+
 export interface ToolsAskAssistantInput {
     lang: GraphQLString;
     conversationId: string;
     question: GraphQLString;
     sectionIds: GraphQLString[];
     form?: Nullable<ToolsAssistantFormSnapshotInput>;
+    screen?: Nullable<ToolsAssistantScreenInput>;
 }
 
 export interface ToolsCreateCustomFieldDefinitionInput {

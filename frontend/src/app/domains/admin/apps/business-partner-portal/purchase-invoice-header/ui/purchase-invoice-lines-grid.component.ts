@@ -26,7 +26,9 @@ import { HlmTableImports } from '@spartan-ng/helm/table';
 import { HlmTooltipImports } from '@spartan-ng/helm/tooltip';
 import {
   formatAmount,
+  reviewWarningText,
   type PurchaseInvoiceReviewView,
+  type PurchaseInvoiceReviewWarning,
   type ReviewPositionModel,
   type ReviewTaxModel,
   type ReviewViewTax,
@@ -317,9 +319,7 @@ export interface UnmatchedTaxRemoval {
                               role="alert"
                               class="text-destructive text-xs"
                             >
-                              {{
-                                t('business-partner-portal.purchase-invoice-header.TaxUnmatched')
-                              }}
+                              {{ warningText(warning, t) }}
                             </span>
                           </li>
                         }
@@ -523,6 +523,13 @@ export class PurchaseInvoiceLinesGrid {
       ...tax,
       taxId: tax.taxId ?? null,
     }));
+  }
+
+  protected warningText(
+    warning: PurchaseInvoiceReviewWarning,
+    t: (key: string, params?: Record<string, unknown>) => string,
+  ): string {
+    return reviewWarningText(warning, t);
   }
 
   protected warningsOf(taxRowId: string) {
