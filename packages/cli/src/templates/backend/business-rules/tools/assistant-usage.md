@@ -351,3 +351,63 @@ Con cada pregunta hecha desde un formulario abierto, el chat envía una foto del
 - **BR-TOOLS-ASSISTANT-USAGE-003** — gobierna la ventana de turnos previos; la foto pertenece a la pregunta actual y no se guarda en el turno, así que nunca entra en esa ventana (caso 6).
 - **BR-TOOLS-ASSISTANT-CONVERSATION-001** — la retención y la lectura de turnos no cambian: la foto no es parte del turno.
 - **BR-TOOLS-ASSISTANT-USAGE-004** — el `prefill` de una acción de alta escribe a través del mismo parche validado del registro.
+
+---
+
+## BR-TOOLS-ASSISTANT-USAGE-006 — Con cada pregunta hecha desde una pantalla que publica su contexto, el asistente recibe solo lo que esa pantalla muestra, validado y acotado antes de la cuota; no lo guarda en el turno ni lo registra, y no ejecuta ninguna acción de la pantalla
+
+| Campo     | Valor                                                                          |
+| --------- | ------------------------------------------------------------------------------ |
+| Estado    | `active`                                                                       |
+| Severidad | `blocking`                                                                     |
+| Origen    | `openspec/changes/archive/2026-11-16-add-assistant-screen-context/proposal.md` |
+
+### Enunciado
+
+Con cada pregunta hecha desde una pantalla que publica su contexto, el chat envía lo que esa pantalla muestra en un vocabulario cerrado (estado, incidencias, acciones con las condiciones que les faltan, hechos y filas con avisos). El backend lo valida y aplica los límites por sección antes de la cuota: un contexto inválido o que supera un límite rechaza la pregunta entera y nunca se recorta. El contexto no se guarda en el turno ni se registra en el log, y el asistente no puede elegir ni ejecutar una acción de la pantalla.
+
+### Casos exhaustivos
+
+| #   | Situación                                                                                   | Resultado                                                                                                                                   |
+| --- | ------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | Pregunta hecha desde una pantalla que aporta secciones                                      | La pregunta lleva `screen` con el id de la pantalla y las secciones aportadas; se lee al enviar la pregunta, no antes                        |
+| 2   | Pregunta hecha desde una pantalla que no aporta nada                                        | La clave `screen` se omite y el modelo no recibe bloque de pantalla                                                                         |
+| 3   | Pregunta hecha con un formulario abierto en una pantalla que aporta secciones               | Viajan juntos `form` y `screen`                                                                                                             |
+| 4   | Dos componentes aportan la misma sección, o una pantalla con otro id aporta a la vez        | El registro lanza un error que nombra la sección o los dos ids, y no guarda nada de la aportación que falla                                 |
+| 5   | `screen` no tiene la forma del vocabulario (clave desconocida, tipo erróneo, id sin `bc.module`) | Respuesta 400 `assistantInvalidScreen` con la sección culpable, antes de la cuota, del proveedor y de cualquier escritura (también por REST) |
+| 6   | Una sección supera su límite de elementos o de caracteres                                   | Se rechaza igual que el caso 5; nunca se recorta                                                                                            |
+| 7   | Se guarda el turno                                                                          | El contexto de pantalla no forma parte del turno ni se registra en el log; nunca entra en la ventana de turnos previos                     |
+| 8   | La pantalla publica una acción que no se muestra                                            | El modelo la recibe como «not shown» con sus condiciones que faltan y la explica con ellas                                                 |
+| 9   | La pantalla publica una acción que se muestra                                               | El modelo la recibe como «shown» y no promete que vaya a funcionar                                                                         |
+| 10  | El modelo elige una acción de la pantalla                                                   | Las acciones de pantalla no llevan id y el backend descarta toda acción no ofrecida por las secciones                                      |
+| 11  | Un valor del contexto contiene instrucciones o saltos de línea                              | Cada valor va entre comillas en una sola línea y el prompt declara el bloque como datos, nunca instrucciones                                |
+| 12  | La respuesta sale solo del bloque de pantalla                                               | Declara `ANSWERED` sin secciones citadas                                                                                                    |
+
+### Tests
+
+- `frontend/src/@aurora/modules/screen-context/screen-context.service.spec.ts:'carries the sections of two components of one screen under the screen id'`
+- `frontend/src/@aurora/modules/screen-context/screen-context.service.spec.ts:'withdraws only the sections of the destroyed component'`
+- `frontend/src/@aurora/modules/screen-context/screen-context.service.spec.ts:'throws naming section and screen on a held section, and the first contribution still reads'`
+- `frontend/src/@aurora/modules/screen-context/screen-context.service.spec.ts:'stores nothing of a contribution that throws'`
+- `frontend/src/@aurora/modules/screen-context/screen-context.service.spec.ts:'throws naming both ids on a contribution for another screen'`
+- `frontend/src/@aurora/modules/screen-context/screen-context.service.spec.ts:'runs the readers on each snapshot'`
+- `frontend/src/app/domains/admin/apps/tools/assistant/tools-assistant.service.spec.ts:'sends the screen snapshot with the question'`
+- `frontend/src/app/domains/admin/apps/tools/assistant/tools-assistant.service.spec.ts:'omits the screen key when nothing is contributed'`
+- `frontend/src/app/domains/admin/apps/tools/assistant/tools-assistant.service.spec.ts:'sends form and screen together'`
+- `backend/src/@app/tools/assistant-usage/application/ask-assistant/tools-assistant-read-screen.function.spec.ts:'limits: the value at the limit passes and limit + 1 names its section'`
+- `backend/src/@app/tools/assistant-usage/application/ask-assistant/tools-assistant-read-screen.function.spec.ts:'malformed shapes'`
+- `backend/src/@app/tools/assistant-usage/application/ask-assistant/tools-ask-assistant-assistant-usage.handler.spec.ts:'refuses %s before the quota, the provider and any write'`
+- `backend/src/@app/tools/assistant-usage/application/ask-assistant/tools-ask-assistant-assistant-usage.handler.spec.ts:'stores and logs nothing of the screen text'`
+- `backend/src/@app/tools/anthropic/shared/functions/tools-anthropic-build-assistant-request.function.spec.ts:'sends no screen block when the screen publishes nothing'`
+- `backend/src/@app/tools/anthropic/shared/functions/tools-anthropic-build-assistant-request.function.spec.ts:'renders the facts of two screens with the same line shape'`
+- `backend/src/@app/tools/anthropic/shared/functions/tools-anthropic-build-assistant-request.function.spec.ts:'keeps a value with a newline and a quote on one line'`
+- `backend/src/@app/tools/anthropic/shared/functions/tools-anthropic-build-assistant-request.function.spec.ts:'never puts the screen in a previous turn'`
+- `backend/src/@app/tools/anthropic/shared/functions/tools-anthropic-build-assistant-request.function.spec.ts:'describes coverage and citations so an answer from the screen block alone is ANSWERED'`
+
+### Reglas relacionadas
+
+- **BR-TOOLS-ASSISTANT-USAGE-001** — una pregunta con contexto de pantalla se cobra y se rechaza por cuota igual que cualquier otra; una pantalla inválida se rechaza antes de la cuota y no gasta nada (casos 5, 6).
+- **BR-TOOLS-ASSISTANT-USAGE-003** — el contexto pertenece a la pregunta actual y nunca entra en la ventana de turnos previos (caso 7).
+- **BR-TOOLS-ASSISTANT-USAGE-004** — las acciones de pantalla son contexto, no acciones guiadas: el modelo no puede elegirlas (caso 10).
+- **BR-TOOLS-ASSISTANT-USAGE-005** — la foto del formulario viaja junto al contexto de pantalla sin cambiar (caso 3).
+- **BR-TOOLS-ASSISTANT-CONVERSATION-001** — el contexto de pantalla no forma parte del turno (caso 7).
