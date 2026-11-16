@@ -9,9 +9,12 @@ import { businessPartnerPortalAnthropicBuildDocumentBlock } from './business-par
 
 /**
  * Identifies the prompt and the schema of step 1. Every reading records it, so a change of either
- * one MUST bump it (BR-BPP-PURCHASE-INVOICE-HEADER-069).
+ * one MUST bump it (BR-BPP-PURCHASE-INVOICE-HEADER-069). The prompt reads a deducted advance as a
+ * negative line (BR-BPP-SUPPLIER-DOCUMENT-030).
+ *
+ * @rule BR-BPP-SUPPLIER-DOCUMENT-030
  */
-export const BUSINESS_PARTNER_PORTAL_ANTHROPIC_STEP_ONE_PROMPT_VERSION = 'step-one-v5';
+export const BUSINESS_PARTNER_PORTAL_ANTHROPIC_STEP_ONE_PROMPT_VERSION = 'step-one-v6';
 
 // Fixed and first in the request, so every document shares the same cacheable prefix.
 const SYSTEM_PROMPT = [
@@ -23,7 +26,7 @@ const SYSTEM_PROMPT = [
   'subtotal is the taxable base of the invoice after any discount or commission, totalTax the total tax and total the amount the invoice charges, after any discount or commission.',
   'A printed label can be wrong: a box called "Total" may show the amount before a discount, or the sum of the bases. Derive each value from what the document means, not from the label alone.',
   'The total equals what the invoice charges even when the document says it was already collected, paid by card, settled by a third party or has a balance of 0.',
-  'An advance or deposit already invoiced and deducted on this invoice is not a discount: leave it out of lines.',
+  'An advance or deposit already invoiced and deducted on this invoice is one more entry of lines: its description as printed, a NEGATIVE amount and unitPrice, quantity 1 and the tax rate that applies to it.',
   'taxes has one entry per row of the printed tax summary, including 0%, exempt and non-taxable rows, as printed. Give each row its kind: TAX for VAT, IGIC or IPSI (also 0%, exempt and non-taxable rows), WITHHOLDING for a withholding such as IRPF, EQUIVALENCE_SURCHARGE for the recargo de equivalencia. A WITHHOLDING or EQUIVALENCE_SURCHARGE row repeats the base of the tax it applies to: copy it as printed.',
   'totalTax is the sum of the tax amounts of all the tax summary rows with their sign, a withholding being negative, so that subtotal plus totalTax equals total.',
   'supplierTaxId is the tax id of the legal issuer of the invoice, not of a company the credit is assigned to.',

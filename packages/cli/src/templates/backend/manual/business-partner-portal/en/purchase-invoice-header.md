@@ -205,7 +205,7 @@ An invoice with the **Doubtful Document** issue shows, on the review screen, a p
 
 The panel is informative only: it changes nothing by itself and does not stop you from saving. The values the second reading proposed that passed the arithmetic check are already applied to the invoice, except those you had corrected earlier, which are kept; the panel shows the previous and the new value so you can undo whatever you do not agree with. The second reading never creates or deletes lines or tax breakdown rows. Each invoice is reviewed only once.
 
-A discount or commission that applies to the whole invoice is read as one more line, with a negative amount and its own tax; the invoice has no separate discount field.
+A discount or commission that applies to the whole invoice, or an advance already invoiced that the invoice deducts, is read as one more line, with a negative amount and its own tax; the invoice has no separate discount field.
 
 ## Accept the review of a doubtful document
 

@@ -22,7 +22,7 @@ type StepOneMapped = Omit<BusinessPartnerPortalInvoiceOcrResult, 'reading'>;
  * cast (HR-ACL-001). Nulls stay null, a negative line stays a line, an extra field the model did
  * not find is dropped, and the parsed answer is the raw response.
  *
- * @rule BR-BPP-SUPPLIER-DOCUMENT-029
+ * @rule BR-BPP-SUPPLIER-DOCUMENT-030
  */
 export function businessPartnerPortalAnthropicMapStepOneAnswer(text: string): StepOneMapped {
   let json: unknown;

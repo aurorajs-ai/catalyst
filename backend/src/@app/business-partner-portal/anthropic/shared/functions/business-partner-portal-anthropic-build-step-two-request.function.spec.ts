@@ -60,6 +60,7 @@ const request = (
     { positionNumber: 2, description: 'Hotel', quantity: 1, unitPrice: 120, positionTotal: 120 },
   ],
   doubtReview: null,
+  legalEntityTin: null,
   ...overrides,
 });
 
@@ -283,6 +284,22 @@ describe('businessPartnerPortalAnthropicBuildStepTwoRequest', () => {
     );
   });
 
+  it('gives the tax id of our own company in the user text so it is never read as the supplier', () => {
+    const built = build({ legalEntityTin: 'ESA84523505' });
+
+    expect(userText(built)).toContain(
+      'The tax id of our company is ESA84523505: it is the customer, never the supplier.',
+    );
+    expect(userText(built).indexOf('ESA84523505')).toBeGreaterThan(
+      userText(built).indexOf('Requested fields:'),
+    );
+    expect(String(built.system)).not.toContain('ESA84523505');
+  });
+
+  it('writes no sentence about our company without a tax id', () => {
+    expect(userText(build({ legalEntityTin: null }))).not.toMatch(/our company/i);
+  });
+
   it('lists the stored positions as locators for the LINE fields', () => {
     const text = userText(build());
 
@@ -432,8 +449,8 @@ describe('businessPartnerPortalAnthropicBuildStepTwoRequest', () => {
       expect(schema).not.toContain('none: no arithmetic');
     });
 
-    it('bumps the prompt version when the operation contract changes', () => {
-      expect(BUSINESS_PARTNER_PORTAL_ANTHROPIC_STEP_TWO_PROMPT_VERSION).toBe('step-two-v4');
+    it('bumps the prompt version when the request carries the tax id of our company', () => {
+      expect(BUSINESS_PARTNER_PORTAL_ANTHROPIC_STEP_TWO_PROMPT_VERSION).toBe('step-two-v5');
     });
 
     it('carries a versioned prompt identifier', () => {

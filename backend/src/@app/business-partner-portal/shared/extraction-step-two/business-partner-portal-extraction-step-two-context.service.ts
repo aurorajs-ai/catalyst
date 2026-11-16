@@ -5,6 +5,7 @@ import {
 } from '@api/graphql.js';
 // Leaf paths, like the other invoice services the identification pipeline reaches: a barrel import
 // would close the require cycle documented in shared/purchase-invoice-extraction/index.ts.
+import { BusinessPartnerPortalFindLegalEntityByIdService } from '@app/business-partner-portal/legal-entity/application/find/business-partner-portal-find-legal-entity-by-id.service.js';
 import type { BusinessPartnerPortalPurchaseInvoiceStepTwoDiscrepancy } from '@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-step-two-discrepancy.types.js';
 import { BusinessPartnerPortalGetSupplierDocumentsService } from '@app/business-partner-portal/supplier-document/application/get/business-partner-portal-get-supplier-documents.service.js';
 import type { HandlerMeta } from '@aurorajs.dev/core-back';
@@ -78,6 +79,7 @@ export interface BusinessPartnerPortalExtractionStepTwoContext {
  *
  * @rule BR-BPP-PARTNER-EXTRACTION-FIELD-001
  * @rule BR-BPP-PURCHASE-INVOICE-HEADER-070
+ * @rule BR-BPP-SUPPLIER-DOCUMENT-031
  */
 @Injectable()
 export class BusinessPartnerPortalExtractionStepTwoContextService {
@@ -85,6 +87,7 @@ export class BusinessPartnerPortalExtractionStepTwoContextService {
     private readonly decisionService: BusinessPartnerPortalExtractionStepTwoDecisionService,
     private readonly currentValuesService: BusinessPartnerPortalExtractionStepTwoCurrentValuesService,
     private readonly getSupplierDocumentsService: BusinessPartnerPortalGetSupplierDocumentsService,
+    private readonly findLegalEntityService: BusinessPartnerPortalFindLegalEntityByIdService,
     @Inject(STORAGE_ACCOUNT_FILE_MANAGER) private readonly fileManager: IStorageAccountFileManager,
     @Inject(TOOLS_CUSTOM_FIELD_DEFINITION_READER)
     private readonly definitionReader: IToolsCustomFieldDefinitionReader,
@@ -108,6 +111,7 @@ export class BusinessPartnerPortalExtractionStepTwoContextService {
           requestedFields: [],
           positions: [],
           doubtReview: null,
+          legalEntityTin: null,
         },
         requestedFields: [],
         current,
@@ -125,9 +129,14 @@ export class BusinessPartnerPortalExtractionStepTwoContextService {
       valueType: this.valueTypeOf(field, customFields),
     }));
 
+    const { document, legalEntityTin } = await this.readDocumentAndLegalEntityTin(
+      invoiceId,
+      handlerMeta,
+    );
+
     return {
       request: {
-        document: await this.readDocument(invoiceId, handlerMeta),
+        document,
         requestedFields,
         positions: current.positions.map(
           (position): BusinessPartnerPortalExtractionStepTwoPosition => ({
@@ -139,6 +148,7 @@ export class BusinessPartnerPortalExtractionStepTwoContextService {
           }),
         ),
         doubtReview,
+        legalEntityTin,
       },
       requestedFields,
       current,
@@ -149,7 +159,7 @@ export class BusinessPartnerPortalExtractionStepTwoContextService {
     };
   }
 
-  private async readDocument(invoiceId: string, handlerMeta?: HandlerMeta) {
+  private async readDocumentAndLegalEntityTin(invoiceId: string, handlerMeta?: HandlerMeta) {
     const [document] = await this.getSupplierDocumentsService.main(
       { where: { purchaseInvoiceHeaderId: { eq: invoiceId } }, limit: 1 },
       undefined,
@@ -177,7 +187,19 @@ export class BusinessPartnerPortalExtractionStepTwoContextService {
       visibility: file.visibility,
     });
 
-    return { content, mediaType: file.mimetype };
+    return {
+      document: { content, mediaType: file.mimetype },
+      legalEntityTin: await this.readLegalEntityTin(document?.legalEntityId),
+    };
+  }
+
+  /** The master's tin, never the header's OCR-read one: that value may be the wrong one. */
+  private async readLegalEntityTin(
+    legalEntityId: string | null | undefined,
+  ): Promise<string | null> {
+    if (!legalEntityId) return null;
+
+    return (await this.findLegalEntityService.main(legalEntityId))?.tin ?? null;
   }
 
   /** The active definitions of the header and of the positions, with the options of the choice ones. */

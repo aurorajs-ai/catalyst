@@ -28,6 +28,7 @@ const request = (
     },
   ],
   doubtReview: null,
+  legalEntityTin: null,
   positions: [
     {
       positionNumber: 1,
