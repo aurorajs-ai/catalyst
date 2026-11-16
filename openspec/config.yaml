@@ -213,9 +213,6 @@ rules:
       ID and add only the spec-level acceptance scenarios.
 
   tasks:
-    # Measured with the migrate-openspec-to-v2 tasks.md: the SPEC CONFORMITY and
-    # FINAL verification tasks below are integration checks, which the OpenSpec
-    # 2.0 tasks guidance allows in the last group, so these rules stay as they are.
     - When an implementation task writes or changes code that implements an
       active rule (per the index's `byPath` lookup), that same task names the
       rule and adds its `@rule` JSDoc citation. Never schedule citations as a
@@ -234,6 +231,9 @@ rules:
       tasks that only touch CLI-generated code (`@aurora-catalyst-generated`) —
       those are tested at the `.eta` template level, never over
       the regenerable output.
+    # SPEC CONFORMITY and FINAL verification are integration checks across groups, so
+    # they belong in the last group; the tasks guidance keeps each group's own tests
+    # and docs inside that group.
     - Include a SPEC CONFORMITY verification task placed AFTER the last
       implementation task and BEFORE the security-review task (when present) and
       the final verification task. Run it in FRESH context, NOT by the
