@@ -12,6 +12,15 @@ import { toolsAssistantInvalidScreen } from './tools-assistant-errors.function.j
  * never truncates: a truncated screen would make the assistant answer confidently from a partial
  * view, and the screen that produced too much would never be fixed. Constants, not key-value: no
  * one has needed to tune them.
+ *
+ * `rows` is sized by the invoice review screen, the only contributor today:
+ * - `rowLabelMaxLength` 600 = a line description of 510 characters (`varchar(510)`) + the `n. `
+ *   numbering prefix, with margin.
+ * - `maxWarnings` 10: a line is one row carrying the warnings of all its taxes, and each tax can
+ *   carry a few independent warnings (4 for two taxes today), so 10 leaves room for more taxes.
+ * - `warningMaxLength` 450 = the tax label prefix `<tax label>: ` (128 name or label + space +
+ *   `-999.99%` = 137, + `: ` = 139) + 300 for the longest warning text (templates are under 130
+ *   characters; the rest is for the amounts and a longer translation).
  */
 export const TOOLS_ASSISTANT_SCREEN_LIMITS = {
   screenId: { maxLength: 100, pattern: /^[a-z0-9-]+\.[a-z0-9-]+$/ },
@@ -29,9 +38,9 @@ export const TOOLS_ASSISTANT_SCREEN_LIMITS = {
     tableLabelMaxLength: 100,
     maxCount: 100000,
     maxWarnedRows: 50,
-    rowLabelMaxLength: 150,
-    maxWarnings: 3,
-    warningMaxLength: 300,
+    rowLabelMaxLength: 600,
+    maxWarnings: 10,
+    warningMaxLength: 450,
   },
 } as const;
 

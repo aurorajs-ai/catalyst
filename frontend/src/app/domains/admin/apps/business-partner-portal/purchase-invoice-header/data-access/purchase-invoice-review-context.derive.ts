@@ -18,6 +18,7 @@ import {
   flowActionsOf,
   formatAmount,
   isInvoiceEditable,
+  lineTaxText,
   reviewWarningText,
   type PurchaseInvoiceReviewModel,
   type PurchaseInvoiceReviewView,
@@ -193,9 +194,16 @@ export function reviewScreenRows(source: ReviewRowsSource, translate: Translate)
   const lineRows = positions.flatMap((position, index) => {
     // The grid shows the taxes the last preview derived, and the model's until one answers.
     const taxes = view.positions.find(({ id }) => id === position.id)?.taxes ?? position.taxes;
-    const warnings = taxes
-      .flatMap(({ id }) => view.warnings.positionTaxes[id] ?? [])
-      .map((warning) => reviewWarningText(warning, translate));
+    // Each warning carries the badge text of its tax, as the grid shows it under that badge.
+    const warnings = taxes.flatMap((tax) => {
+      const taxText = lineTaxText(tax, taxNames);
+
+      return (view.warnings.positionTaxes[tax.id] ?? []).map((warning) => {
+        const text = reviewWarningText(warning, translate);
+
+        return taxText ? `${taxText}: ${text}` : text;
+      });
+    });
 
     return warnings.length
       ? [

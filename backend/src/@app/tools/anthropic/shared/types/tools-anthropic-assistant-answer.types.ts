@@ -25,12 +25,13 @@ export const TOOLS_ANTHROPIC_ASSISTANT_ANSWER_JSON_SCHEMA: Record<string, unknow
       type: 'string',
       enum: Object.values(ASSISTANT_COVERAGE),
       description:
-        'ANSWERED when the sections answer the question, PARTIAL when they answer part of it, NOT_FOUND when they do not',
+        'ANSWERED when the sections or the screen block answer the question, PARTIAL when they answer part of it, NOT_FOUND when they do not',
     },
     citedSectionIds: {
       type: 'array',
       items: { type: 'string' },
-      description: 'Ids of the sections the answer is based on; empty for NOT_FOUND',
+      description:
+        'Ids of the sections the answer is based on; empty for NOT_FOUND and when the answer comes only from the screen block',
     },
     chosenActions: {
       type: 'array',

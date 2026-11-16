@@ -61,8 +61,8 @@ TDD is active for every hand-written piece: write the failing test, see it fail,
 
 - [x] 10.1 SPEC CONFORMITY in fresh context with a read-only verifier (Read/Grep/Glob plus Bash for scoped tests): walk every requirement and scenario of the four delta specs and classify each as implemented, partial or missing with file:line and the covering test; send any partial or missing item back to implementation before 10.2
 - [x] 10.2 `/security-review` in fresh context over the change's diff, focused on the new model input (prompt injection through screen texts, limits, nothing stored or logged); fix confirmed findings and record the result on criterion #10
-- [ ] 10.3 `judgment-day` in fresh context (two blind judges, orchestrator-verified findings, one scoped re-judge) plus `/code-review high` because the diff touches `packages/`; each judge checks that every new test would fail if its logic broke; fix verified findings
-- [ ] 10.4 Run the scoped suites of design D11, Prettier per workspace and the barrels lint on the diff; verify all pass and tick the DoD items of T-408 with evidence
+- [x] 10.3 `judgment-day` in fresh context (two blind judges, orchestrator-verified findings, one scoped re-judge) plus `/code-review high` because the diff touches `packages/`; each judge checks that every new test would fail if its logic broke; fix verified findings
+- [x] 10.4 Run the scoped suites of design D11, Prettier per workspace and the barrels lint on the diff; verify all pass and tick the DoD items of T-408 with evidence
 
 ## Workflow follow-up
 

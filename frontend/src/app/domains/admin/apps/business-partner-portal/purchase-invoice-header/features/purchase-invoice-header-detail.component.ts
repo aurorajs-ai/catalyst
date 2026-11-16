@@ -225,7 +225,7 @@ type AcceptReviewField = (typeof ACCEPT_REVIEW_FIELDS)[number];
                   hlmBtn
                   (click)="onCancel(form)"
                 >
-                  {{ t('Cancel') }}
+                  {{ t(actionLabelKeys.CANCEL) }}
                 </button>
                 <button
                   data-testid="save-button"
@@ -238,7 +238,7 @@ type AcceptReviewField = (typeof ACCEPT_REVIEW_FIELDS)[number];
                   @if (saving()) {
                     <hlm-spinner class="text-sm" />
                   }
-                  {{ t('Save') }}
+                  {{ t(actionLabelKeys.SAVE) }}
                 </button>
               } @else {
                 <!-- #region customizations -->
@@ -269,7 +269,7 @@ type AcceptReviewField = (typeof ACCEPT_REVIEW_FIELDS)[number];
                     (click)="onModify()"
                   >
                     <ng-icon name="lucidePencil" />
-                    {{ t('business-partner-portal.purchase-invoice-header.Modify') }}
+                    {{ t(actionLabelKeys.MODIFY) }}
                   </button>
                 }
               }
@@ -490,6 +490,8 @@ export default class PurchaseInvoiceHeaderDetailComponent {
       value: values[field],
     }));
   });
+  /** The toolbar buttons read the keys the assistant context reads. */
+  protected readonly actionLabelKeys = REVIEW_ACTION_LABEL_KEYS;
   protected readonly canModify = computed(() => isInvoiceEditable(this.invoice()));
   /** The flow action in flight: while one runs, every action button is disabled. */
   protected readonly runningAction = signal<ReviewFlowAction | null>(null);

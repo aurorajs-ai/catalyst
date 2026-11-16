@@ -131,6 +131,13 @@ describe('toolsAnthropicBuildAssistantRequest', () => {
     });
   });
 
+  it('describes coverage and citations so an answer from the screen block alone is ANSWERED', () => {
+    const { properties } = (request.output_config?.format as { schema: any }).schema;
+
+    expect(properties.coverage.description).toMatch(/screen block/i);
+    expect(properties.citedSectionIds.description).toMatch(/only from the screen block/i);
+  });
+
   it('sends every section with its id, every offered action and the question', () => {
     const text = userText(request);
 
