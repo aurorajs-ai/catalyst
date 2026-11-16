@@ -18,7 +18,7 @@ function objectOf(properties: Record<string, unknown>): Record<string, unknown> 
 // The answer the model must return for step 1. A plain JSON schema, not a validator: the text that
 // comes back is narrowed by the answer mapper with type guards. Structured output rejects
 // `minimum` and friends, so nothing here constrains ranges. A global discount or commission is one
-// more entry of `lines`, with a negative amount and its own tax rate (BR-BPP-SUPPLIER-DOCUMENT-029).
+// more entry of `lines`, with a negative amount and its own tax rate (BR-BPP-SUPPLIER-DOCUMENT-030).
 export const BUSINESS_PARTNER_PORTAL_ANTHROPIC_STEP_ONE_ANSWER_JSON_SCHEMA: Record<
   string,
   unknown
