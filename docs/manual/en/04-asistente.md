@@ -19,7 +19,7 @@ If you do not see the button, your account has no access to the assistant or it 
 
 While it prepares the answer, the chat shows what it is doing: **Reading the manual**, **Writing the answer**. When the chat is empty, you can also press one of the example questions, such as **What can I do on this screen?**.
 
-The answer is based only on the manual. Below it, **In the manual:** lists the sections it relies on: press them to read them in the help panel. If the manual does not cover what you ask, the assistant tells you so instead of making up an answer.
+The answer is based on the manual and, on screens that allow it, on the data the open screen shows at that moment, never on other records. Below it, **In the manual:** lists the sections it relies on: press them to read them in the help panel. An answer based only on what the screen shows cites no sections. If neither the manual nor the screen covers what you ask, the assistant tells you so instead of making up an answer.
 
 To rate an answer, press **Useful** or **Not useful**. With **Not useful** you are asked **What went wrong?** and you choose **Missing information**, **Incorrect** or **Unclear**.
 
@@ -49,6 +49,12 @@ With a form open, the assistant sees how it looks and can:
 
 It does not type text or pick related records: you do that. It also cannot see what you typed in password or encrypted fields. And, as always, it does not save the form.
 
+## Ask about what the screen shows
+
+On some screens, such as the review of a purchase invoice, the assistant also sees what the screen shows: the state, the issues, which buttons are available and why one is missing, and the rows with warnings. You can ask, for example, "why can I not accept the review?" or "which line has a warning?".
+
+It only knows the open record, not others. A button shown as available means the screen displays it, not that the operation will be accepted. The assistant never presses screen buttons: you do.
+
 ## Search with the command palette
 
 The command palette is another way in. Open it with `Cmd K` (Mac) or `Ctrl K`, or with the **Search…** button in the header, and type what you want to do:
@@ -62,4 +68,4 @@ The command palette is another way in. Open it with `Cmd K` (Mac) or `Ctrl K`, o
 
 With no text, the palette shows **On this screen**: the manual chapter of the current screen and its actions. The palette actions open the screen or the empty form, with no guided tour and no preselected options.
 
-In short: the assistant answers from the manual, takes you to the screen and, if you want, preselects options; the rest, saving included, is yours to do.
+In short: the assistant answers from the manual and from what the screen shows, takes you to the screen and, if you want, preselects options; the rest, saving included, is yours to do.

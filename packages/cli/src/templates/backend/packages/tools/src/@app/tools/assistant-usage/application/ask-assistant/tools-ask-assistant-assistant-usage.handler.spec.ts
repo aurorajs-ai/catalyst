@@ -40,6 +40,7 @@ const payload: {
   question: string;
   sectionIds: string[];
   form?: unknown;
+  screen?: unknown;
 } = {
   lang: 'en',
   conversationId: CONVERSATION_ID,
@@ -82,6 +83,15 @@ const form = {
     formField(),
     formField({ name: 'isUrgent', label: 'Urgent', kind: 'boolean', options: [], value: false }),
   ],
+};
+
+const screen = {
+  screenId: 'billing.invoice',
+  status: { label: 'In review (screen-marker-4417)' },
+  issues: ['Doubtful document'],
+  actions: [{ label: 'Accept review', available: false, missingConditions: ['No supplier'] }],
+  facts: [{ label: 'Total', value: '1.210,00' }],
+  rows: [{ label: 'Lines', count: 2, rows: [{ label: '1. Bolt', warnings: ['Unmatched tax'] }] }],
 };
 
 const sections = [
@@ -355,6 +365,7 @@ describe('ToolsAskAssistantAssistantUsageHandler', () => {
           { id: 'act-2', label: 'Label act-2', kind: 'open', prefill: [] },
         ],
         form: null,
+        screen: null,
         previousTurns: [],
       });
     });
@@ -594,6 +605,57 @@ describe('ToolsAskAssistantAssistantUsageHandler', () => {
         'snapshot-marker-9913',
       );
       expect(Object.keys(turns.main.mock.calls[0][0])).not.toContain('form');
+    });
+  });
+
+  describe('the screen context', () => {
+    it('reaches the model, and is null when absent', async () => {
+      await ask({ screen });
+      await ask();
+
+      expect(model.ask.mock.calls[0][0].screen).toEqual(screen);
+      expect(model.ask.mock.calls[1][0].screen).toBeNull();
+    });
+
+    it('travels together with the form', async () => {
+      await ask({ form, screen });
+
+      expect(model.ask.mock.calls[0][0].form).toEqual(form);
+      expect(model.ask.mock.calls[0][0].screen).toEqual(screen);
+    });
+
+    it.each([
+      ['a string', 'invoice'],
+      ['a screenId without the bc.module pattern', { ...screen, screenId: 'invoice' }],
+      [
+        'an action without available',
+        { ...screen, actions: [{ label: 'a', missingConditions: [] }] },
+      ],
+      ['a list over its limit', { ...screen, issues: Array(21).fill('a') }],
+    ])('refuses %s before the quota, the provider and any write', async (_label, invalid) => {
+      const error = await rejection(ask({ screen: invalid }));
+
+      expect(error.getStatus()).toBe(400);
+      expect(error.getResponse()).toMatchObject({
+        translation: 'tools.error.assistantInvalidScreen',
+      });
+      expect(quota.check).not.toHaveBeenCalled();
+      expect(reader.read).not.toHaveBeenCalled();
+      expect(model.ask).not.toHaveBeenCalled();
+      expect(quota.record).not.toHaveBeenCalled();
+      expect(turns.main).not.toHaveBeenCalled();
+    });
+
+    it('stores and logs nothing of the screen text', async () => {
+      await ask({ screen });
+      model.ask.mockRejectedValueOnce(new ToolsAssistantModelError('The request failed.'));
+      await rejection(ask({ screen }));
+
+      expect(JSON.stringify(turns.main.mock.calls)).not.toContain('screen-marker-4417');
+      expect(JSON.stringify(logSpies.flatMap((spy) => spy.mock.calls))).not.toContain(
+        'screen-marker-4417',
+      );
+      expect(Object.keys(turns.main.mock.calls[0][0])).not.toContain('screen');
     });
   });
 

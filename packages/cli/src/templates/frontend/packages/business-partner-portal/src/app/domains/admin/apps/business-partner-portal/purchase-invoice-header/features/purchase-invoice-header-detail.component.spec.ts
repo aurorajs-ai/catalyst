@@ -8,6 +8,7 @@ import { By } from '@angular/platform-browser';
 import { ActivatedRoute, provideRouter } from '@angular/router';
 import { CustomFieldCatalogService } from '@aurora';
 import { PDF_VIEWER_ENGINE, type PdfViewerEngine } from '@aurora/components/pdf-viewer';
+import { ScreenContextService } from '@aurora/modules/screen-context';
 import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { toast } from '@spartan-ng/brain/sonner';
 import {
@@ -1006,6 +1007,47 @@ describe('PurchaseInvoiceHeaderDetailComponent', () => {
       expect(fixture.nativeElement.querySelector('img').getAttribute('src')).toBe(
         'https://files.test/doc.pdf?sig=renewed',
       );
+    });
+  });
+
+  describe('screen context', () => {
+    it('publishes the five sections of what the screen shows and withdraws them with the screen', async () => {
+      const doubtful = invoice({
+        issues: ['DOUBTFUL_DOCUMENT'],
+        state: {
+          code: 'IN_REVIEW',
+          nameI18n: { en: 'In review', es: 'En revisión' },
+          category: { code: 'REVIEW' },
+        },
+      } as unknown as Partial<BusinessPartnerPortalPurchaseInvoiceHeader>);
+      const { fixture } = setup(doubtful);
+      await settle(fixture);
+      const context = TestBed.inject(ScreenContextService);
+
+      const snapshot = context.snapshot();
+
+      expect(snapshot?.screenId).toBe('business-partner-portal.purchase-invoice-header');
+      expect(snapshot?.status).toEqual({ label: 'In review' });
+      expect(snapshot?.issues).toEqual(['Doubtful Document']);
+      // Without a supplier Accept review is hidden and the context says why; Reprocess is shown.
+      expect(snapshot?.actions?.find(({ label }) => label === 'Accept review')).toEqual({
+        label: 'Accept review',
+        available: false,
+        missingConditions: ['The invoice has a supplier assigned'],
+      });
+      expect(snapshot?.actions?.find(({ label }) => label === 'Reprocess')?.available).toBe(true);
+      expect(snapshot?.facts).toContainEqual({
+        label: 'Supplier Invoice Number',
+        value: 'SI-LOADED',
+      });
+      expect(snapshot?.rows?.map(({ label, count }) => [label, count])).toEqual([
+        ['Lines', 1],
+        ['Tax breakdown and totals', 0],
+      ]);
+
+      fixture.destroy();
+
+      expect(context.snapshot()).toBeNull();
     });
   });
 });

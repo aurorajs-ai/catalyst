@@ -34,6 +34,7 @@ import {
   toolsAssistantQuestionTooLong,
   toolsAssistantTurnNotStored,
 } from './tools-assistant-errors.function.js';
+import { toolsAssistantReadScreen } from './tools-assistant-read-screen.function.js';
 
 const KEY_MAX_QUESTION_LENGTH = 'tools.assistant.maxQuestionLength';
 
@@ -55,6 +56,8 @@ export interface ToolsAskAssistantPayload {
   sectionIds: string[];
   /** The form the user has open; absent for a question asked outside a form. */
   form?: unknown;
+  /** What the screen the user has open shows; absent when it publishes no context. */
+  screen?: unknown;
 }
 
 /** Taken from the token by the transport, never from the payload. */
@@ -93,7 +96,8 @@ export interface ToolsAskAssistantResult {
  *   are offered; a choice outside them is dropped and the answer is still returned. An action
  *   returns only the prefill values of the fields its declaration lists.
  * @rule BR-TOOLS-ASSISTANT-USAGE-005 — the snapshot of the open form travels to the provider and is
- *   never stored or logged; writes and focus survive only for fields the snapshot holds.
+ *   never stored or logged; writes and focus survive only for fields the snapshot holds. The screen
+ *   context is validated here, before the quota, and is likewise never stored or logged.
  */
 @Injectable()
 export class ToolsAskAssistantAssistantUsageHandler {
@@ -116,6 +120,7 @@ export class ToolsAskAssistantAssistantUsageHandler {
     const turnId = randomUUID();
 
     const form = this.readForm(payload);
+    const screen = toolsAssistantReadScreen(payload.screen);
     await this.assertQuestionLength(payload.question);
     await this.assertAllowed(principal);
 
@@ -151,6 +156,7 @@ export class ToolsAskAssistantAssistantUsageHandler {
           prefill,
         })),
         form,
+        screen,
         previousTurns,
       },
     );

@@ -99,7 +99,10 @@ export class PurchaseInvoiceHeaderListActionsCell {
    * @rule BR-BPP-PURCHASE-INVOICE-HEADER-042
    */
   protected get canReprocess(): boolean {
-    return flowActionsOf(this.context.row.original).includes('REPROCESS');
+    return (
+      flowActionsOf(this.context.row.original).find(({ action }) => action === 'REPROCESS')
+        ?.available ?? false
+    );
   }
 
   onReprocess() {

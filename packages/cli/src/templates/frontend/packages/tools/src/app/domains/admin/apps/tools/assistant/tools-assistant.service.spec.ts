@@ -10,6 +10,7 @@ import {
 import { CurrentAccountService } from '@aurora/modules/authentication';
 import { GuidedActionRunner } from '@aurora/modules/guided-action';
 import { ManualHelpService, manualSearchQuery, TourRunnerService } from '@aurora/modules/manual';
+import { ScreenContextService, type ScreenContextSnapshot } from '@aurora/modules/screen-context';
 import { TranslocoService } from '@jsverse/transloco';
 import {
   ToolsAssistantConversationFeedbackEnum as Feedback,
@@ -111,6 +112,10 @@ interface Options {
   /** What the registry reports after `patch()` ran: the values really written. Defaults to `snapshot`. */
   snapshotAfterPatch?: AssistedFormSnapshot | null;
   patchResult?: AssistedFormPatchResult | null;
+  /** What the screen-context registry reports: the snapshot of the open screen, `null` when none. */
+  screen?: ScreenContextSnapshot | null;
+  /** Runs when the manual search is answered, to change the screen while the question is in flight. */
+  onManualSearch?: () => void;
   /** Runs once the question is on its way and before its answer arrives (the form can change meanwhile). */
   beforeAnswer?: () => void;
   answer?: Partial<typeof ANSWER>;
@@ -134,7 +139,8 @@ function setup(options: Options = {}) {
             toolsGetAssistantStatusAssistantUsage: { isAvailable: options.available ?? true },
           },
         })
-      : of({ data: { manualSearch: [{ id: 'iam.account.intro' }, { id: 'iam.role.intro' }] } }),
+      : (options.onManualSearch?.(),
+        of({ data: { manualSearch: [{ id: 'iam.account.intro' }, { id: 'iam.role.intro' }] } })),
   );
   const mutate = vi.fn(
     (request: {
@@ -174,6 +180,8 @@ function setup(options: Options = {}) {
     clearHighlight: vi.fn(),
   };
 
+  const screenContext = { snapshot: vi.fn(() => options.screen ?? null) };
+
   TestBed.configureTestingModule({
     providers: [
       { provide: Apollo, useValue: { query, mutate } },
@@ -193,6 +201,7 @@ function setup(options: Options = {}) {
         },
       },
       { provide: AssistedFormService, useValue: assistedForm },
+      { provide: ScreenContextService, useValue: screenContext },
       { provide: Router, useValue: { url: options.url ?? '/tools/key-value' } },
       { provide: ManualHelpService, useValue: { openHelp } },
       { provide: GuidedActionRunner, useValue: { run } },
@@ -209,6 +218,7 @@ function setup(options: Options = {}) {
     run,
     openHelp,
     assistedForm,
+    screenContext,
   };
 }
 
@@ -476,6 +486,58 @@ describe('ToolsAssistantService', () => {
 
       expect(service.isPending()).toBe(false);
       expect(mutate).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('on a screen that contributes context', () => {
+    const SCREEN: ScreenContextSnapshot = {
+      screenId: 'bpp.invoice',
+      status: { label: 'In review' },
+      facts: [{ label: 'Total', value: '10,00 EUR' }],
+    };
+    const askPayload = (mutate: ReturnType<typeof setup>['mutate']) =>
+      mutationsOf(mutate, askAssistantAssistantUsageMutation)[0][0].variables.payload;
+
+    it('sends the screen snapshot with the question', () => {
+      const { service, mutate } = setup({ screen: SCREEN });
+
+      service.ask('q');
+
+      expect(askPayload(mutate)['screen']).toEqual(SCREEN);
+    });
+
+    it('takes the snapshot when the request leaves, after the manual search', () => {
+      let state = 'In review';
+      const { service, mutate, screenContext } = setup({
+        onManualSearch: () => (state = 'Accepted'),
+      });
+      screenContext.snapshot.mockImplementation(() => ({
+        screenId: 'bpp.invoice',
+        status: { label: state },
+      }));
+
+      service.ask('q');
+
+      expect(askPayload(mutate)['screen']).toEqual({
+        screenId: 'bpp.invoice',
+        status: { label: 'Accepted' },
+      });
+    });
+
+    it('omits the screen key when nothing is contributed', () => {
+      const { service, mutate } = setup({ screen: null });
+
+      service.ask('q');
+
+      expect(Object.keys(askPayload(mutate))).not.toContain('screen');
+    });
+
+    it('sends form and screen together', () => {
+      const { service, mutate } = setup({ snapshot: SNAPSHOT, screen: SCREEN });
+
+      service.ask('q');
+
+      expect(askPayload(mutate)).toMatchObject({ form: SNAPSHOT, screen: SCREEN });
     });
   });
 
