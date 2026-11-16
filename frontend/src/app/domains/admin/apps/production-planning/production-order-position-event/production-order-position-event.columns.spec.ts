@@ -6,6 +6,7 @@
  * relations, out of this task's scope (only cross-BC relations are covered).
  */
 import { StatusBadgeCell } from '@aurora';
+import { type TranslocoService } from '@jsverse/transloco';
 import { PRODUCTION_EVENT_STATUS_COLORS } from '../shared';
 import {
   getProductionOrderPositionEventEmbedColumns,
@@ -42,17 +43,91 @@ describe('getProductionOrderPositionEventStandaloneColumns — account column ce
   });
 });
 
+describe('getProductionOrderPositionEventStandaloneColumns — column order (T-412)', () => {
+  it('leads with row id, lot, code, equipment, operator, weight, duration and kg/h', () => {
+    expect(getProductionOrderPositionEventStandaloneColumns().map((c) => c.id)).toEqual([
+      'rowId',
+      'productionOrderPosition.batch',
+      'productionOrderPosition.code',
+      'equipment.name',
+      'account.email',
+      'totalWeight',
+      'totalDuration',
+      'kilogramsPerHour',
+      'status',
+      'process.name',
+      'room.name',
+      'startAt',
+      'endAt',
+      'typeStop',
+      'issueType.name',
+      'observations',
+    ]);
+  });
+
+  it('labels the batch and kg/h columns with their own translation keys', () => {
+    const translator = { translate: (key: string) => key } as unknown as TranslocoService;
+    const columns = getProductionOrderPositionEventStandaloneColumns({ translator });
+    const labelOf = (id: string) => (columns.find((c) => c.id === id)!.label as () => string)();
+
+    expect(labelOf('productionOrderPosition.batch')).toBe(
+      'production-planning.production-order-position-event.Batch',
+    );
+    expect(labelOf('kilogramsPerHour')).toBe(
+      'production-planning.production-order-position-event.KilogramsPerHour',
+    );
+  });
+
+  // applySortHeaders only builds a header from `label` for sortable columns; without an explicit
+  // `header`, TanStack falls back to rendering the column id ("kilogramsPerHour")
+  it('renders the translated kg/h label as the header of the non-sortable kg/h column', () => {
+    const translator = { translate: (key: string) => key } as unknown as TranslocoService;
+    const column = getProductionOrderPositionEventStandaloneColumns({ translator }).find(
+      (c) => c.id === 'kilogramsPerHour',
+    )!;
+
+    expect(typeof column.header).toBe('function');
+    expect((column.header as () => string)()).toBe(
+      'production-planning.production-order-position-event.KilogramsPerHour',
+    );
+  });
+});
+
+describe('getProductionOrderPositionEventStandaloneColumns — batch column (T-412)', () => {
+  const column = getProductionOrderPositionEventStandaloneColumns().find(
+    (c) => c.id === 'productionOrderPosition.batch',
+  )! as unknown as {
+    accessorFn: (row: Record<string, unknown>) => string;
+    relation?: { association: string };
+  };
+
+  it('reads the batch of the parent lot through the lot relation', () => {
+    expect(column.accessorFn({ productionOrderPosition: { batch: 'L-2026-07' } })).toBe(
+      'L-2026-07',
+    );
+    expect(column.relation?.association).toBe('productionOrderPosition');
+  });
+
+  it('renders empty when the lot has no batch yet', () => {
+    expect(column.accessorFn({ productionOrderPosition: { batch: null } })).toBe('');
+    expect(column.accessorFn({})).toBe('');
+  });
+});
+
 describe('getProductionOrderPositionEventEmbedColumns', () => {
+  const lotColumnIds = ['productionOrderPosition.code', 'productionOrderPosition.batch'];
   const standaloneIds = getProductionOrderPositionEventStandaloneColumns().map((c) => c.id);
   const embedIds = getProductionOrderPositionEventEmbedColumns().map((c) => c.id);
 
-  it('drops the lot column (the parent lot is already fixed by the dialog)', () => {
-    expect(standaloneIds).toContain('productionOrderPosition.code');
-    expect(embedIds).not.toContain('productionOrderPosition.code');
+  it('drops the lot columns (the parent lot is already fixed by the dialog)', () => {
+    for (const id of lotColumnIds) {
+      expect(standaloneIds).toContain(id);
+      expect(embedIds).not.toContain(id);
+    }
   });
 
   it('keeps every other standalone column, in order', () => {
-    expect(embedIds).toEqual(standaloneIds.filter((id) => id !== 'productionOrderPosition.code'));
+    expect(embedIds).toEqual(standaloneIds.filter((id) => !lotColumnIds.includes(id!)));
   });
 
   it('does not request the lot relation, but keeps the process relation (isWeightRequired)', () => {
@@ -103,5 +178,30 @@ describe.each([
   it('renders empty cells when the event has no weight or duration yet', () => {
     expect(valueOf('totalWeight', { totalWeight: null })).toBe('');
     expect(valueOf('totalDuration', { totalDuration: null })).toBe('');
+  });
+
+  // T-412: same ratio as the kg/h measure of the production reports cube (T-196)
+  it('renders kilograms per hour computed from the stored grams and seconds', () => {
+    // 40 kg in 1 h 30 min → 26.666… kg/h
+    expect(valueOf('kilogramsPerHour', { totalWeight: 40000, totalDuration: 5400 })).toBe(
+      '26,67 Kg/h',
+    );
+    expect(valueOf('kilogramsPerHour', { totalWeight: 120000, totalDuration: 3600 })).toBe(
+      '120 Kg/h',
+    );
+  });
+
+  it('renders an empty kg/h cell when the weight or the duration is missing, or the duration is zero', () => {
+    expect(valueOf('kilogramsPerHour', { totalWeight: null, totalDuration: 3600 })).toBe('');
+    expect(valueOf('kilogramsPerHour', { totalWeight: 40000, totalDuration: null })).toBe('');
+    expect(valueOf('kilogramsPerHour', { totalWeight: 40000, totalDuration: 0 })).toBe('');
+  });
+
+  it('never asks the server to sort, filter or search by kg/h (no such column in the table)', () => {
+    const column = getColumns().find((c) => c.id === 'kilogramsPerHour')!;
+    expect(column.sortable).toBe(false);
+    expect(column.filterable).toBe(false);
+    expect(column.searchable ?? false).toBe(false);
+    expect(column.exportable).toBe(true);
   });
 });

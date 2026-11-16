@@ -11,6 +11,8 @@ export interface PlannerPosition {
   id: string;
   code: string | null;
   batch: string | null;
+  productName: string | null;
+  productReference: string | null;
   productionOrderHeaderId: string;
   productionCenterId: string;
   accountIds: string[];
@@ -29,7 +31,7 @@ export function filterAccountsByQuery<T extends PlannerAccount>(accounts: T[], q
 
 /**
  * Filters positions by production center (multi-select) and free-text
- * code/batch search. Generic over `T extends PlannerPosition` for the same
+ * search over code, batch, product name and product reference. Generic over `T extends PlannerPosition` for the same
  * reason as {@link filterAccountsByQuery}.
  */
 export function filterPositionsByQueryAndCenters<T extends PlannerPosition>(
@@ -45,8 +47,10 @@ export function filterPositionsByQueryAndCenters<T extends PlannerPosition>(
 
   const q = query.trim().toLowerCase();
   if (q) {
-    result = result.filter(
-      (p) => (p.code ?? '').toLowerCase().includes(q) || (p.batch ?? '').toLowerCase().includes(q),
+    result = result.filter((p) =>
+      [p.code, p.batch, p.productName, p.productReference].some((value) =>
+        (value ?? '').toLowerCase().includes(q),
+      ),
     );
   }
 

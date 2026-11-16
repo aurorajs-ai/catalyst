@@ -576,12 +576,18 @@ export default class ProductionOrderPositionListComponent implements OnInit {
     this.lastLoadedDialogOptionsCenterId.set(centerId);
     this.roomOptionsFetch
       .get({
-        query: { where: { productionCenterId: { eq: centerId } }, order: buildSortOrder([]) },
+        query: {
+          where: { productionCenterId: { eq: centerId } },
+          order: buildSortOrder([{ id: 'name', desc: false }]),
+        },
       })
       .subscribe();
     this.equipmentOptionsFetch
       .get({
-        query: { where: { productionCenterId: { eq: centerId } }, order: buildSortOrder([]) },
+        query: {
+          where: { productionCenterId: { eq: centerId } },
+          order: buildSortOrder([{ id: 'name', desc: false }]),
+        },
         constraint: { relations: { processes: true, equipmentFormats: true } },
       })
       .subscribe();
