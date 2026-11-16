@@ -3,7 +3,7 @@ bounded_contexts:
   - business-partner-portal
 aggregates:
   - business-partner-portal/supplier-document
-last_updated: 2026-11-12
+last_updated: 2026-11-16
 keywords:
   - supplier document
   - documento de proveedor
@@ -1928,9 +1928,9 @@ La cola de extracción reintenta un job fallido con backoff exponencial; los int
 
 | Campo      | Valor |
 | ---------- | ----- |
-| Estado     | `active` |
+| Estado     | `derogated` |
 | Severidad  | `blocking` |
-| Origen     | Backlog T-391 (Azure no detectaba los descuentos: 0 de 5 en la medición de doc-15) |
+| Origen     | Backlog T-391 (Azure no detectaba los descuentos: 0 de 5 en la medición de doc-15); derogada por BR-BPP-SUPPLIER-DOCUMENT-030 |
 | Trigger en | business-partner-portal/supplier-document (job de extracción) |
 | Efecto en  | business-partner-portal/purchase-invoice-position (`description`, `quantity`, `unitPrice`, `subtotal`, `positionTotal`), purchase-invoice-position-tax, purchase-invoice-header (`extractedData`) |
 
@@ -1952,9 +1952,9 @@ La petición del paso 1 ordena al modelo leer un descuento o una comisión globa
 
 ### Tests
 
-- `backend/src/@app/business-partner-portal/shared/purchase-invoice-extraction/business-partner-portal-map-invoice-ocr-result-to-purchase-invoice.function.spec.ts:'a global commission or discount (BR-BPP-SUPPLIER-DOCUMENT-029)' > 'keeps the commission as a negative line, with its description as printed and its tax'`
-- `backend/src/@app/business-partner-portal/shared/purchase-invoice-extraction/business-partner-portal-map-invoice-ocr-result-to-purchase-invoice.function.spec.ts:'a global commission or discount (BR-BPP-SUPPLIER-DOCUMENT-029)' > 'passes the tax-inclusive conversion with the negative line: the net amounts add up to the subtotal'`
-- `backend/src/@app/business-partner-portal/shared/purchase-invoice-extraction/business-partner-portal-map-invoice-ocr-result-to-purchase-invoice.function.spec.ts:'a global commission or discount (BR-BPP-SUPPLIER-DOCUMENT-029)' > 'gives the commission no special treatment: no discount on the header or on the position'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-extraction/business-partner-portal-map-invoice-ocr-result-to-purchase-invoice.function.spec.ts:'a global commission or discount (BR-BPP-SUPPLIER-DOCUMENT-030)' > 'keeps the commission as a negative line, with its description as printed and its tax'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-extraction/business-partner-portal-map-invoice-ocr-result-to-purchase-invoice.function.spec.ts:'a global commission or discount (BR-BPP-SUPPLIER-DOCUMENT-030)' > 'passes the tax-inclusive conversion with the negative line: the net amounts add up to the subtotal'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-extraction/business-partner-portal-map-invoice-ocr-result-to-purchase-invoice.function.spec.ts:'a global commission or discount (BR-BPP-SUPPLIER-DOCUMENT-030)' > 'gives the commission no special treatment: no discount on the header or on the position'`
 
 ### Reglas relacionadas
 
@@ -1962,4 +1962,94 @@ La petición del paso 1 ordena al modelo leer un descuento o una comisión globa
 - **BR-BPP-PURCHASE-INVOICE-HEADER-074** — las sumas de la validación de impuestos no tienen término de descuento de cabecera.
 - **BR-BPP-PURCHASE-INVOICE-HEADER-018** — la derivación de la revisión suma las líneas tal como están.
 
+### Derogación
+
+Derogada el 2026-11-16 por **BR-BPP-SUPPLIER-DOCUMENT-030** (Backlog T-411).
+Razón: el anticipo o depósito ya facturado y deducido no se deja fuera de `lines`, porque entonces las líneas no cuadran con la base impresa (factura 101/26 de Altoforum). La regla se conserva para las citas históricas.
+
 ---
+
+## BR-BPP-SUPPLIER-DOCUMENT-030 — Sustituye a BR-BPP-SUPPLIER-DOCUMENT-029: un descuento, una comisión global o un anticipo ya facturado y deducido en la factura se lee como una línea más, con importe y precio unitario negativos, su descripción tal como se imprime y su impuesto; una línea negativa no recibe trato especial
+
+| Campo      | Valor |
+| ---------- | ----- |
+| Estado     | `active` |
+| Severidad  | `blocking` |
+| Origen     | Backlog T-411 (factura 101/26 de Altoforum: el anticipo «PAGO FACTURA DEPOSITO D24/26», al 10 %, −16.625 €, se dejaba fuera de las líneas y la factura daba `TAX_ERROR`); sustituye a BR-BPP-SUPPLIER-DOCUMENT-029 |
+| Trigger en | business-partner-portal/supplier-document (job de extracción) |
+| Efecto en  | business-partner-portal/purchase-invoice-position (`description`, `quantity`, `unitPrice`, `subtotal`, `positionTotal`), purchase-invoice-position-tax, purchase-invoice-header (`extractedData`) |
+
+### Enunciado
+
+La petición del paso 1 ordena al modelo leer un descuento o una comisión global que la factura deduce, y también un anticipo o depósito ya facturado y deducido en esa factura, como UNA entrada más de `lines`: su descripción tal como se imprime, importe y precio unitario NEGATIVOS, cantidad 1 y el porcentaje del impuesto que le corresponde; nunca como un campo aparte ni dejándolo fuera. La respuesta del modelo no tiene ningún campo de descuento de cabecera, y la cabecera de la factura de compra no tiene `discountAmount`. El mapeo conserva esa línea como cualquier otra: una posición con `positionTotal` negativo y su impuesto, que entra en la conciliación de importes de línea (BR-BPP-SUPPLIER-DOCUMENT-027) y en las sumas de la validación y de la revisión (BR-BPP-PURCHASE-INVOICE-HEADER-074 y BR-BPP-PURCHASE-INVOICE-HEADER-018) sin ningún caso especial; una línea negativa no es por sí sola un descuento (un abono tiene líneas negativas). Un descuento de una línea queda en su importe neto (`positionTotal`); `discountPercent` y `discountAmount` de la posición valen siempre 0. El `subtotal` que lee el modelo es la base imponible tras el descuento, la comisión o el anticipo, y el `total` lo que la factura cobra. Una factura con una comisión cuyo resumen de impuestos impreso la ignora no cuadra con sus líneas: salta la comprobación de duda (BR-BPP-SUPPLIER-DOCUMENT-027) y va al paso 2.
+
+### Casos exhaustivos
+
+| # | Factura | Resultado |
+| - | ------- | --------- |
+| 1 | Comisión global «Agency commission» de −29 con IVA 10 % | Una posición con la descripción impresa, `quantity` 1, `unitPrice` −29, `subtotal` −29 y un impuesto del 10 %; la cabecera no tiene descuento |
+| 2 | Líneas con el impuesto incluido, 290 y −29 (total 261, subtotal 237,27) | La conversión a neto incluye la línea negativa: `positionTotal` 263,63 y −26,36, que suman el subtotal |
+| 3 | La línea negativa y las demás posiciones | `discountPercent` y `discountAmount` a 0 en todas: no hay trato especial |
+| 4 | Una línea con descuento propio | Su importe neto va en `positionTotal`; `discountPercent` y `discountAmount` a 0 |
+| 5 | Un anticipo o depósito ya facturado y deducido (Altoforum 101/26: «PAGO FACTURA DEPOSITO D24/26», 10 %, −16.625 €) | Una posición con la descripción impresa, `quantity` 1, `unitPrice` y `positionTotal` negativos y su impuesto; entra en la conciliación de líneas como cualquier otra, de modo que las líneas cuadran con la base impresa |
+| 6 | Un abono con líneas negativas | Líneas normales; ninguna se trata como descuento |
+| 7 | Comisión cuyo resumen de impuestos impreso la ignora | `TOTALS_MISMATCH`: documento `DOUBTFUL`, con el paso 2 como revisión |
+
+### Tests
+
+- `backend/src/@app/business-partner-portal/anthropic/shared/functions/business-partner-portal-anthropic-build-step-one-request.function.spec.ts:'asks for a deducted advance or deposit as one more negative line, never to leave it out'`
+- `backend/src/@app/business-partner-portal/anthropic/shared/functions/business-partner-portal-anthropic-build-step-one-request.function.spec.ts:'asks for a global commission or discount as a negative line with its own tax'`
+- `backend/src/@app/business-partner-portal/anthropic/shared/functions/business-partner-portal-anthropic-build-step-one-request.function.spec.ts:'bumps the prompt version when the advance becomes a negative line'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-extraction/business-partner-portal-map-invoice-ocr-result-to-purchase-invoice.function.spec.ts:'a global commission or discount (BR-BPP-SUPPLIER-DOCUMENT-030)' > 'keeps the commission as a negative line, with its description as printed and its tax'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-extraction/business-partner-portal-map-invoice-ocr-result-to-purchase-invoice.function.spec.ts:'a global commission or discount (BR-BPP-SUPPLIER-DOCUMENT-030)' > 'passes the tax-inclusive conversion with the negative line: the net amounts add up to the subtotal'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-extraction/business-partner-portal-map-invoice-ocr-result-to-purchase-invoice.function.spec.ts:'a global commission or discount (BR-BPP-SUPPLIER-DOCUMENT-030)' > 'gives the commission no special treatment: no discount on the header or on the position'`
+
+### Reglas relacionadas
+
+- **BR-BPP-SUPPLIER-DOCUMENT-029** — derogada por esta regla: misma redacción, salvo que el anticipo ya facturado y deducido se dejaba fuera de `lines`.
+- **BR-BPP-SUPPLIER-DOCUMENT-027** — la conciliación de líneas y la comprobación de duda que recorren la línea negativa.
+- **BR-BPP-PURCHASE-INVOICE-HEADER-074** — las sumas de la validación de impuestos no tienen término de descuento de cabecera.
+- **BR-BPP-PURCHASE-INVOICE-HEADER-018** — la derivación de la revisión suma las líneas tal como están.
+
+---
+
+## BR-BPP-SUPPLIER-DOCUMENT-031 — La petición del paso 2 lleva el id fiscal de NUESTRA empresa, leído del maestro de la sociedad del documento, y le dice al modelo que es el cliente y nunca el proveedor; sin sociedad no hay frase
+
+| Campo      | Valor |
+| ---------- | ----- |
+| Estado     | `active` |
+| Severidad  | `blocking` |
+| Origen     | Backlog T-411 (factura 101/26 de Altoforum: el paso 2 cambió el id fiscal del emisor A70000047 por el de nuestra empresa ESA70000021, y la factura pasó a `SEVERAL_SUPPLIERS` en vez de `WITHOUT_SUPPLIER`) |
+| Trigger en | business-partner-portal/supplier-document (paso 2 de la extracción) |
+| Efecto en  | business-partner-portal/purchase-invoice-header (`supplierTaxId` y los campos que el paso 2 relee) |
+
+### Enunciado
+
+El contexto del paso 2 lee el documento original de la factura y, con el `legalEntityId` de ese documento, lee el maestro de la sociedad: su `tin` viaja en la petición como `legalEntityTin`. Nunca se usa el `legalEntityTin` guardado en la cabecera de la factura, que es el valor leído por el OCR y puede ser el equivocado. El texto de usuario de la petición (no el prompt de sistema, que es el prefijo cacheable) añade, tras los campos pedidos, la frase «The tax id of our company is <tin>: it is the customer, never the supplier.»; así el modelo no confunde nuestro id fiscal con el del proveedor al releer un campo. Sin `legalEntityId`, o con una sociedad que ya no existe, `legalEntityTin` es `null` y la frase no se escribe; el modelo se llama igualmente. Cuando no hay nada que pedir y no se lee el documento, tampoco se lee la sociedad y `legalEntityTin` es `null`.
+
+### Casos exhaustivos
+
+| # | Documento de la factura | Resultado |
+| - | ----------------------- | --------- |
+| 1 | Con `legalEntityId` y la sociedad existe | `legalEntityTin` es el `tin` del maestro; el texto de usuario lleva la frase con ese id tras los campos pedidos |
+| 2 | Con `legalEntityId` y el `tin` de la cabecera difiere del maestro | Se usa el del maestro |
+| 3 | Sin `legalEntityId` | `legalEntityTin` es `null`, no se lee ninguna sociedad y no hay frase |
+| 4 | Con `legalEntityId` y la sociedad ya no existe | `legalEntityTin` es `null` y no hay frase |
+| 5 | Sin campos que pedir ni revisión de duda | No se lee el documento ni la sociedad; `legalEntityTin` es `null` |
+
+### Tests
+
+- `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-extraction-step-two-context.service.spec.ts:'tax id of our company (BR-BPP-SUPPLIER-DOCUMENT-031)' > 'hands the tin of the legal entity master of the document, not the one stored on the header'`
+- `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-extraction-step-two-context.service.spec.ts:'tax id of our company (BR-BPP-SUPPLIER-DOCUMENT-031)' > 'hands null when the document has no legal entity, without reading any master'`
+- `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-extraction-step-two-context.service.spec.ts:'tax id of our company (BR-BPP-SUPPLIER-DOCUMENT-031)' > 'hands null when the legal entity no longer exists'`
+- `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-extraction-step-two-context.service.spec.ts:'tax id of our company (BR-BPP-SUPPLIER-DOCUMENT-031)' > 'hands null when there is nothing to ask, without reading the document'`
+- `backend/src/@app/business-partner-portal/anthropic/shared/functions/business-partner-portal-anthropic-build-step-two-request.function.spec.ts:'gives the tax id of our own company in the user text so it is never read as the supplier'`
+- `backend/src/@app/business-partner-portal/anthropic/shared/functions/business-partner-portal-anthropic-build-step-two-request.function.spec.ts:'writes no sentence about our company without a tax id'`
+- `backend/src/@app/business-partner-portal/anthropic/shared/functions/business-partner-portal-anthropic-build-step-two-request.function.spec.ts:'doubt review' > 'bumps the prompt version when the request carries the tax id of our company'`
+
+### Reglas relacionadas
+
+- **BR-BPP-SUPPLIER-DOCUMENT-027** — el paso 1 recibe el mismo id fiscal de la sociedad con la misma frase; el paso 2 lo hace igual.
+- **BR-BPP-PURCHASE-INVOICE-HEADER-069** — cada cambio del prompt del paso 2 sube su versión, que la lectura registra.
+- **BR-BPP-PURCHASE-INVOICE-HEADER-070** — decide cuándo se hace la llamada del paso 2 y qué campos lee.
+- **BR-BPP-PURCHASE-INVOICE-HEADER-071** — el contrato de la revisión de la duda que comparte la misma petición.

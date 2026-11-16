@@ -88,6 +88,13 @@ describe('businessPartnerPortalAnthropicBuildStepOneRequest', () => {
     expect(system).toMatch(/commission/i);
   });
 
+  it('asks for a deducted advance or deposit as one more negative line, never to leave it out', () => {
+    const system = String(build().system);
+
+    expect(system).toMatch(/advance or deposit[^.]*one more entry of lines[^.]*NEGATIVE/);
+    expect(system).not.toMatch(/leave it out of lines/i);
+  });
+
   it('keeps the system prompt fixed whatever the document, so it can be cached', () => {
     expect(build({ extraFieldNames: ['locator'], legalEntityTin: 'B1' }).system).toBe(
       build().system,
@@ -120,8 +127,8 @@ describe('businessPartnerPortalAnthropicBuildStepOneRequest', () => {
     );
   });
 
-  it('bumps the prompt version when the texts answer "" instead of null', () => {
-    expect(BUSINESS_PARTNER_PORTAL_ANTHROPIC_STEP_ONE_PROMPT_VERSION).toBe('step-one-v5');
+  it('bumps the prompt version when the advance becomes a negative line', () => {
+    expect(BUSINESS_PARTNER_PORTAL_ANTHROPIC_STEP_ONE_PROMPT_VERSION).toBe('step-one-v6');
   });
 
   // The API rejects a schema with more than 16 parameters that use anyOf or a type array (400).

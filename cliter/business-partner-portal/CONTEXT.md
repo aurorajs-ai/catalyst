@@ -206,9 +206,9 @@ cabecera, sus lineas con los impuestos leidos, el desglose de impuestos y el vin
   `CONFIG_INVALID` y sin reintentos (BR-BPP-SUPPLIER-DOCUMENT-026). `ANTHROPIC_API_KEY` es obligatoria en
   el arranque. No se guarda ninguna confianza (BR-BPP-PURCHASE-INVOICE-HEADER-068): `extractedData` lleva
   los motivos de duda y una entrada por lectura de un modelo con su modelo y la version de su prompt
-  (`step-one-v4`, `step-two-v4`; BR-BPP-PURCHASE-INVOICE-HEADER-069).
-- **Descuentos y comisiones globales**: el modelo los lee como una linea mas, con importe negativo, la
-  descripcion impresa y su impuesto (BR-BPP-SUPPLIER-DOCUMENT-029); la cabecera no tiene descuento.
+  (`step-one-v6`, `step-two-v5`; BR-BPP-PURCHASE-INVOICE-HEADER-069).
+- **Descuentos, comisiones globales y anticipos deducidos**: el modelo los lee como una linea mas, con importe negativo, la
+  descripcion impresa y su impuesto (BR-BPP-SUPPLIER-DOCUMENT-030); la cabecera no tiene descuento.
 - `invoiceNumber` (numero interno, `readOnly`) lo genera un trigger `BEFORE INSERT` sobre una
   secuencia (BR-BPP-PURCHASE-INVOICE-HEADER-001).
 - La factura nace en `RECEIVED`. Tras confirmar la transaccion se guardan, por `key`, los valores extraidos
@@ -305,7 +305,7 @@ adaptador, SDK, variable de entorno ni respaldo por texto de Azure.
 - **El job** (cola `business-partner-portal-extraction-step-two`) se encola despues de confirmar el
   movimiento a `EXTENDING`, desde el servicio de entrada en estado, y lleva solo el id de la factura. En
   cada intento arma el contexto desde lo guardado (documento, instantanea, cabecera, posiciones, filas del
-  desglose, valores personalizados, perfil y opciones activas) y llama al modelo solo si hay algo que
+  desglose, valores personalizados, perfil y opciones activas, y el `tin` de la sociedad del documento, que la peticion da al modelo como id fiscal del cliente: BR-BPP-SUPPLIER-DOCUMENT-031) y llama al modelo solo si hay algo que
   leer: campos de perfil sin pedir o una revision pendiente. En modo lote se aplaza con `DelayedError` sin
   registrar fallo, y lo pedido al enviar viaja con la referencia del lote: al recoger solo se concilia lo
   que el envio pidio, no el perfil de ese momento. Un fallo del modelo se reintenta con espera exponencial (`BPP_EXTRACTION_STEP_TWO_MAX_ATTEMPTS`,
@@ -533,7 +533,7 @@ BR-BPP-PURCHASE-INVOICE-HEADER-011 y -074 para las tolerancias de aviso):
 
 - `subtotal` = suma del importe neto (`positionTotal`) de las lineas que no llevan un impuesto
   `PASS_THROUGH`. Es la base imponible tras cualquier descuento o comision: un descuento o una comision
-  global es una linea propia con importe negativo (BR-BPP-SUPPLIER-DOCUMENT-029), asi que rebaja esta suma.
+  global o un anticipo deducido es una linea propia con importe negativo (BR-BPP-SUPPLIER-DOCUMENT-030), asi que rebaja esta suma.
 - `taxAmount` = suma de la aportacion de cada fila del desglose: un impuesto aporta `signo(base) x |cuota|`,
   una retencion `-signo(base) x |cuota|` y un suplido (`PASS_THROUGH`) su base tal cual.
 - `totalAmount` = `subtotal` + `taxAmount`. La cabecera no tiene descuento (`discountAmount` no existe), asi

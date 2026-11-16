@@ -17,8 +17,9 @@ import { businessPartnerPortalAnthropicBuildDocumentBlock } from './business-par
  * BR-BPP-PURCHASE-INVOICE-HEADER-071.
  *
  * @rule BR-BPP-PURCHASE-INVOICE-HEADER-071
+ * @rule BR-BPP-SUPPLIER-DOCUMENT-031
  */
-export const BUSINESS_PARTNER_PORTAL_ANTHROPIC_STEP_TWO_PROMPT_VERSION = 'step-two-v4';
+export const BUSINESS_PARTNER_PORTAL_ANTHROPIC_STEP_TWO_PROMPT_VERSION = 'step-two-v5';
 
 const VALUE_TYPE_LABEL: Record<BusinessPartnerPortalExtractionStepTwoValueType, string> = {
   TEXT: 'text',
@@ -69,7 +70,12 @@ const DOUBT_REVIEW_PROMPT = [
   '- If the figures cannot reconcile with printed figures and a documented reason, set reconciled to false and explain in humanReviewReason what is missing. Never force the result.',
 ].join('\n');
 
-// One request shape for both modes: the direct call and the single request of a batch.
+/**
+ * One request shape for both modes: the direct call and the single request of a batch. The tax id
+ * of our company goes in the user text, not in the system prompt, which is the cacheable prefix.
+ *
+ * @rule BR-BPP-SUPPLIER-DOCUMENT-031
+ */
 export function businessPartnerPortalAnthropicBuildStepTwoRequest(
   request: BusinessPartnerPortalExtractionStepTwoRequest,
   model: string,
@@ -108,12 +114,19 @@ function userText({
   requestedFields,
   positions,
   doubtReview,
+  legalEntityTin,
 }: BusinessPartnerPortalExtractionStepTwoRequest): string {
   return [
     'Read the attached invoice and answer the fields below.',
     '',
     'Requested fields:',
     ...(requestedFields.length === 0 ? ['- none'] : requestedFields.flatMap(fieldLines)),
+    ...(legalEntityTin
+      ? [
+          '',
+          `The tax id of our company is ${legalEntityTin}: it is the customer, never the supplier.`,
+        ]
+      : []),
     '',
     'Positions already stored for this invoice (use positionNumber to answer the LINE fields):',
     ...(positions.length === 0 ? ['- none'] : positions.map(positionLine)),

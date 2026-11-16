@@ -700,7 +700,7 @@ describe('businessPartnerPortalMapInvoiceOcrResultToPurchaseInvoice', () => {
     });
   });
 
-  describe('a global commission or discount (BR-BPP-SUPPLIER-DOCUMENT-029)', () => {
+  describe('a global commission or discount (BR-BPP-SUPPLIER-DOCUMENT-030)', () => {
     // Tax-inclusive lines: 290 - 29 = 261 (the total). The commission is a line of its own, with
     // its tax, and the header carries no discount.
     const withCommission = () =>
