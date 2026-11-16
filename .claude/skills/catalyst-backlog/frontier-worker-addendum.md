@@ -42,16 +42,16 @@ permission; the close runs the same command afterwards, so filtering its output 
 ## The `path:` label is binding, not a recommendation
 
 The task's `path:` label decides the workflow — it is not yours to reinterpret. `path:sdd` means
-run the SDD flow (`/opsx:propose` then `/opsx:apply`, execution mode Automatic) before any code
+run the SDD flow (`/openspec-propose` then `/openspec-apply-change`, execution mode Automatic) before any code
 change; `path:direct` means the direct path with the tier's usual gates. `CLAUDE.md`'s Medium-tier
-rule ("RECOMMEND SDD via `/opsx:explore` and let the user choose") does not apply here: there is no
+rule ("RECOMMEND SDD via `/openspec-explore` and let the user choose") does not apply here: there is no
 person to choose, so the label is the decision. Budget or turn pressure is never a reason to skip a
 gate — stop and report `status: needs-guidance` instead of shortcutting one.
 
 **Check for an existing change before proposing a new one.** If the task's `References:` line or its
 description names an existing OpenSpec change under `openspec/changes/<name>` (a subtask of a split
 Complex task usually does — check both before assuming there is none), `path:sdd` means
-`/opsx:apply <name>` on your slice of that change's `tasks.md`, never a second `/opsx:propose` on top
+`/openspec-apply-change <name>` on your slice of that change's `tasks.md`, never a second `/openspec-propose` on top
 of a change that already exists.
 
 ## Security surface still gets a review

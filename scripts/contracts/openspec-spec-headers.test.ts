@@ -2,7 +2,7 @@
  * Cross-side contract: every `openspec/specs/<capability>/spec.md` carries the two sections the
  * `openspec validate` CLI requires — `## Purpose` and `## Requirements`. The `openspec` CLI is not
  * a project dependency (it is installed globally, `pnpm add -g @fission-ai/openspec`, per the
- * project's `/opsx:*` commands), so no workflow in THIS repository can invoke `openspec validate
+ * project's `/openspec-*` skills), so no workflow in THIS repository can invoke `openspec validate
  * --all` to gate a pull request. This static check reads the same two headers the CLI's validator
  * requires and is therefore the only automated guard against a spec silently losing one — without
  * it, `openspec validate --all` can drift red for 22 specs (or any other count) with nothing in CI

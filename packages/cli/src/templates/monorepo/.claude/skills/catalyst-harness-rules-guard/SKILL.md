@@ -4,7 +4,7 @@ description:
   'Guards and guides the harness rules catalog — the project''s
   architectural/framework constraints. Triggers when an HR rule is cited or
   asked about by ID; when about to touch paths governed by an active HR rule;
-  during /opsx:propose (declaring `## Harness rules applicable`); or when
+  during /openspec-propose (declaring `## Harness rules applicable`); or when
   editing files under cliter/harness-rules/.'
 license: MIT
 metadata:
@@ -14,7 +14,7 @@ metadata:
     'Mentioning harness rules, HR-XXX-NNN, an architectural/framework
     constraint (shadow module, cross-BC, ports/adapters, generated code, dev
     modes, double cast); about to touch paths governed by an active HR rule;
-    during /opsx:propose; files under cliter/harness-rules/.'
+    during /openspec-propose; files under cliter/harness-rules/.'
 ---
 
 ## When to Use
@@ -25,7 +25,7 @@ Invoke this skill when:
   `HR-BRIDGES-001`, `HR-ACL-001`, etc.).
 - You are about to modify code under paths governed by an active HR rule (look
   up `cliter/harness-rules-index.json` by `byPath`, `byKeyword`, or `byId`).
-- During `/opsx:propose`, you need to declare the `## Harness rules applicable`
+- During `/openspec-propose`, you need to declare the `## Harness rules applicable`
   section in `proposal.md` (COMPLY / VIOLATE / DEROGATE per governing rule).
 - You are editing a rule file under `cliter/harness-rules/<topic>.md` (or the
   bc-bound location).
@@ -57,7 +57,7 @@ First identify which **route** applies.
 | Route                              | When it applies                                                                                  | What to do                                                                 |
 | ---------------------------------- | ------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------- |
 | **Consult before/while coding**    | About to touch a path an active HR governs, or a write was blocked citing an HR id               | Look up the index (`byPath`/`byKeyword`/`byId`), read the rule, COMPLY      |
-| **Declare at propose time**        | During `/opsx:propose` — record `## Harness rules applicable` in `proposal.md`                   | Run the propose-time conflict detection (`enforcement.md`), declare per rule |
+| **Declare at propose time**        | During `/openspec-propose` — record `## Harness rules applicable` in `proposal.md`                   | Run the propose-time conflict detection (`enforcement.md`), declare per rule |
 | **Edit the catalog**               | A convention genuinely changed and the rule must be derogated/replaced                           | Derogate + create a new rule with a NEW id; `pnpm hr:generate && hr:validate` |
 
 There IS a `/harness-rules:audit` command (read-only health/drift: script
@@ -109,7 +109,7 @@ When a rule governs the work, the change does exactly ONE of:
   outcome. Record it so the analysis is auditable (e.g. in `## Harness rules
   applicable`).
 - **VIOLATE** — the approach breaks the rule as written. For a `blocking` rule
-  this HALTS `/opsx:propose` and requires a user decision (derogate / exception /
+  this HALTS `/openspec-propose` and requires a user decision (derogate / exception /
   justify no-conflict). For an `informational` rule it is surfaced but does not
   halt.
 - **DEROGATE** — a deliberate architectural decision to retire or replace the
@@ -169,7 +169,7 @@ HR are NOT enforced uniformly. Know which level a rule sits at — full detail i
    generated.** Never edit them by hand — run `pnpm hr:generate`.
 10. **Modifying `openspec/`**: only `openspec/config.yaml` (the Harness Rules
     guidance folded into its `context:` block and `rules.proposal` list — the
-    keys OpenSpec injects into `/opsx:propose`). Nothing else under `openspec/`.
+    keys OpenSpec injects into `/openspec-propose`). Nothing else under `openspec/`.
 
 ## How to work with each route
 

@@ -15,7 +15,7 @@
  * `packages/cli/CLAUDE.md` carried no injected index.
  */
 import assert from 'node:assert/strict';
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, before, describe, it } from 'node:test';
@@ -393,5 +393,33 @@ describe('writeSkillTriggerIndex — determinism (D3)', () => {
     const parsed = JSON.parse(raw);
     const expected = collectSkillTriggerEntries(triggerRoot);
     assert.deepEqual(parsed.skills, expected);
+  });
+});
+
+describe('collectSkillTriggerEntries — symlinked skill directory (OpenSpec 2.0 layout)', () => {
+  it('discovers a skill whose directory is a symlink to another directory, like a real one', () => {
+    const linkRoot = mkdtempSync(join(tmpdir(), 'skills-symlink-'));
+    try {
+      mkdirSync(join(linkRoot, '.claude', 'skills'), { recursive: true });
+      writeFileSync(join(linkRoot, 'CLAUDE.md'), '# root scope\n');
+      // The real skill lives outside `.claude/skills`; `writeSkillMd` nests it under `.claude/skills`.
+      writeSkillMd(join(linkRoot, 'store'), 'linked-fixture', {
+        name: 'linked-fixture',
+        triggers: ['linked term'],
+      });
+      symlinkSync(
+        join(linkRoot, 'store', '.claude', 'skills', 'linked-fixture'),
+        join(linkRoot, '.claude', 'skills', 'linked-fixture'),
+        'dir',
+      );
+
+      const entries = collectSkillTriggerEntries(linkRoot);
+      assert.ok(
+        entries.some((e) => e.name === 'linked-fixture' && e.path === '.claude/skills/linked-fixture/SKILL.md'),
+        `symlinked skill dropped from ${JSON.stringify(entries)}`,
+      );
+    } finally {
+      rmSync(linkRoot, { recursive: true, force: true });
+    }
   });
 });

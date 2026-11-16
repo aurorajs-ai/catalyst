@@ -26,7 +26,7 @@ el dominio lo requiere.
 | `frontend/` | SPA Angular (workspace `aurora-front`). Ver [`frontend/CLAUDE.md`](./frontend/CLAUDE.md).                |
 | `cliter/`   | Esquemas `*.module.yaml` (fuente de verdad del dominio) y, por bounded context, `CONTEXT.md` + catálogos de reglas. |
 | `docs/`     | Documentación de sistemas transversales (catálogos de reglas, schema base).                              |
-| `openspec/` | Cambios SDD (Spec-Driven Development) gestionados con los comandos `opsx`.                                |
+| `openspec/` | Cambios SDD (Spec-Driven Development) gestionados con las skills `/openspec-*`.                      |
 | `scripts/`  | Tooling de catálogos (`business-rules/`, `harness-rules/`, runtime compartido `_catalog-runtime/`).      |
 | `.claude/`  | Skills, comandos y agentes para Claude Code.                                                             |
 
@@ -65,8 +65,8 @@ pnpm front:test     # tests frontend
   - [Harness Rules](./docs/harness-rules/README.md) — mapa de orientación; restricciones de
     **arquitectura/framework** (dónde viven las cosas, qué patrones se siguen). Formato y
     procedimiento en [`catalyst-harness-rules-guard`](./.claude/skills/catalyst-harness-rules-guard/references/format.md).
-- **SDD (Spec-Driven Development).** Los cambios sustanciales se planifican con los comandos `opsx`
-  (`explore → propose → apply → archive`); los artefactos viven en `openspec/`.
+- **SDD (Spec-Driven Development).** Los cambios sustanciales se planifican con las skills `/openspec-*`
+  (`explore → propose → apply-change → archive-change`); los artefactos viven en `openspec/`.
 
 ## Convenciones
 
