@@ -27,6 +27,7 @@ on:
       - 'pnpm-workspace.yaml'
       - 'scripts/packager/**'
       - '.backlog/config.yml'
+      - '.agents/**'
       - '.claude/**'
       - '.husky/**'
       - '.vscode/**'
