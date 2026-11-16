@@ -66,6 +66,7 @@ import {
   timer,
 } from 'rxjs';
 import {
+  REVIEW_SCREEN_ID,
   reviewScreenFacts,
   reviewScreenRows,
 } from '../data-access/purchase-invoice-review-context.derive';
@@ -1040,7 +1041,7 @@ export class PurchaseInvoiceHeaderFormComponent {
     // The detail contributes status, issues and actions: the invoice and the mode live there.
     const translate = (key: string, params?: Record<string, unknown>) =>
       this.transloco.translate(key, params);
-    this.screenContext.contribute('business-partner-portal.purchase-invoice-header', {
+    this.screenContext.contribute(REVIEW_SCREEN_ID, {
       facts: () =>
         reviewScreenFacts(
           {

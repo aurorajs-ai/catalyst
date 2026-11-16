@@ -28,6 +28,9 @@ import {
 
 const KEY = 'business-partner-portal.purchase-invoice-header';
 
+/** The id the detail and the form contribute their sections under; both must use the same one. */
+export const REVIEW_SCREEN_ID = 'business-partner-portal.purchase-invoice-header';
+
 type Invoice = BusinessPartnerPortalPurchaseInvoiceHeader | null | undefined;
 type Translate = (key: string, params?: Record<string, unknown>) => string;
 
@@ -162,12 +165,12 @@ export function reviewScreenFacts(
 
   const totalMismatch = view.warnings.invoice.find(({ code }) => code === 'TOTAL_AMOUNT_MISMATCH');
   if (totalMismatch) {
-    facts.push(fact('ScreenContextTotalMismatch', reviewWarningText(totalMismatch, translate)));
+    facts.push(fact('TotalAmount', reviewWarningText(totalMismatch, translate)));
   }
   for (const reason of source.doubtReasons) {
     facts.push(
       fact(
-        'ScreenContextDoubtReason',
+        'Issues.DOUBTFUL_DOCUMENT',
         translate(`${KEY}.DoubtReason.${reason.code}`, reason.params),
       ),
     );

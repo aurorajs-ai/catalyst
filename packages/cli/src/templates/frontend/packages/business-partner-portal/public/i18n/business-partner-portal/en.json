@@ -270,8 +270,6 @@
     "ScreenCondition.EDIT_MODE": "The screen is in edit mode",
     "ScreenCondition.STATE_EDITABLE": "The state of the invoice allows editing",
     "ScreenContextLine": "{{number}}. {{description}}",
-    "ScreenContextTotalMismatch": "Total check",
-    "ScreenContextDoubtReason": "Reason the document is doubtful",
     "UnidentifiedTax": "Unidentified tax",
     "UnassignedReadTax": "Unassigned read tax amount",
     "UnassignedReadTaxWarning": "The document read tax amounts that no tax of the lines explains. They are shown as a guide and are not counted in any total.",

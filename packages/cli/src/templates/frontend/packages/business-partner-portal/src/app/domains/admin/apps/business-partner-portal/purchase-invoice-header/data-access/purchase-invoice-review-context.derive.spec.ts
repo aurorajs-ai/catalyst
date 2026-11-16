@@ -269,14 +269,14 @@ describe('reviewScreenFacts', () => {
     );
 
     expect(facts).toContainEqual({
-      label: `${KEY}.ScreenContextTotalMismatch`,
+      label: `${KEY}.TotalAmount`,
       value: `${KEY}.TotalMismatch|{"expected":"1.210,00","read":"1.200,00"}`,
     });
     expect(facts).toContainEqual({
-      label: `${KEY}.ScreenContextDoubtReason`,
+      label: `${KEY}.Issues.DOUBTFUL_DOCUMENT`,
       value: `${KEY}.DoubtReason.KEY_FIELD_MISSING|{"field":"totalAmount"}`,
     });
-    expect(facts?.filter(({ label }) => label === `${KEY}.ScreenContextDoubtReason`)).toHaveLength(
+    expect(facts?.filter(({ label }) => label === `${KEY}.Issues.DOUBTFUL_DOCUMENT`)).toHaveLength(
       2,
     );
   });
