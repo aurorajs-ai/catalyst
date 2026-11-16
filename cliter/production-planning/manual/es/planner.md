@@ -10,7 +10,7 @@ El planificador sirve para decidir qué operarios trabajan en cada lote. A la iz
 
 - A la izquierda, la lista de **operarios** (las personas con el rol de operario), con un buscador **Buscar operarios...**. Si un operario ya está asignado a algún lote, un contador rojo sobre sus iniciales indica a cuántos. Si no hay ninguno, aparece «No hay operarios disponibles.»
 - A la derecha, una tarjeta por **lote** con su código, el estado, el producto y su referencia, el número de **Lote**, el peso registrado en la pesada inicial, el centro de producción y la fecha estimada de fin de la campaña. El círculo de la tarjeta indica el avance de la campaña: el peso procesado frente al peso objetivo, hasta el 100 %.
-- Encima de las tarjetas, el buscador **Buscar lotes...** (por código o por número de lote) y el botón **Centro**, para ver solo los lotes de los centros que marques. Pulsa **Limpiar filtro** para quitar esa selección. Si ningún lote coincide, aparece «Ningún lote coincide con tu búsqueda.»
+- Encima de las tarjetas, el buscador **Buscar lotes o productos...** (por código, por número de lote o por el nombre o la referencia del producto) y el botón **Centro**, para ver solo los lotes de los centros que marques. Pulsa **Limpiar filtro** para quitar esa selección. Si ningún lote coincide, aparece «Ningún lote coincide con tu búsqueda.»
 
 ## Asignar un operario a un lote
 
