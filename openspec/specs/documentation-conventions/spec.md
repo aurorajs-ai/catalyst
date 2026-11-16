@@ -34,7 +34,7 @@ The archive memo is the canonical, time-bound location for:
 - Rollback hints specific to the change.
 - Pointers to follow-up work that the change deferred.
 
-Archive memos MAY be created at any point during the change's lifecycle (proposal, design, apply) but MUST be finalized before `/opsx:archive` is invoked.
+Archive memos MAY be created at any point during the change's lifecycle (proposal, design, apply) but MUST be finalized before the archive workflow (`/openspec-archive-change`) is invoked.
 
 #### Scenario: A change introduces a regen-triggering template edit
 
