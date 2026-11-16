@@ -3,10 +3,10 @@ id: T-408
 title: >-
   Contexto de pantalla para el asistente: percepción, primer caso la revisión de
   factura
-status: Done
+status: In Progress
 assignee: []
 created_date: '2026-11-16T08:29:00Z'
-updated_date: '2026-11-16T12:11:00Z'
+updated_date: '2026-11-16T12:34:00Z'
 labels:
   - tier:complex
   - lane:frontier
@@ -92,6 +92,14 @@ created: 2026-11-16T12:11:00Z
 ---
 
 PR mergeado: tarea completada.
+
+---
+
+created: 2026-11-16T12:34:00Z
+
+---
+
+Done escrito a mano revertido a In Progress: la rama task/T-408 existe pero GitHub no reporta su PR como mergeada (estado: OPEN).
 
 ---
 <!-- COMMENTS:END -->

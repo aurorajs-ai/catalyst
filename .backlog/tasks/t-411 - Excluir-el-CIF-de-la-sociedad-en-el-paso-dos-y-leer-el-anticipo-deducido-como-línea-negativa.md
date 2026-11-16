@@ -6,7 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-11-16T12:13:00Z'
-updated_date: '2026-11-16T12:18:00Z'
+updated_date: '2026-11-16T12:20:00Z'
 labels:
   - tier:medium
   - lane:frontier
@@ -59,3 +59,33 @@ Files to touch:
 - [ ] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+Experimento T-351 (doc-14): vía directa con plan.
+
+1. Catálogos consultados
+- Reglas de negocio: BR-BPP-SUPPLIER-DOCUMENT-029 (activa; su caso 5 ordena dejar fuera el anticipo: contradicción, se deroga por orden de la tarea), BR-BPP-SUPPLIER-DOCUMENT-027 (conciliación de líneas), BR-BPP-PURCHASE-INVOICE-HEADER-069 (versión de prompt), BR-BPP-PURCHASE-INVOICE-HEADER-071 (contrato de operaciones del paso 2).
+- Reglas del harness por byPath (backend/src/@app/**): HR-BARRELS-001..005, HR-MODES-001, HR-CODEGEN-001, HR-PERSISTENCE-001, HR-FLOWS-001, HR-ACL-001. Ningún VIOLATE previsto.
+
+2. Declaraciones
+- Procesos afectados: None (cambia la calidad de lectura, no los pasos de review-supplier-invoice).
+- Reglas de negocio: deroga BR-BPP-SUPPLIER-DOCUMENT-029; Nuevas BR-BPP-SUPPLIER-DOCUMENT-030 (sustituye a 029: conserva todo su enunciado salvo el anticipo, que pasa a ser una línea negativa con su impuesto) y BR-BPP-SUPPLIER-DOCUMENT-031 (la petición del paso 2 lleva el CIF de la sociedad como cliente, nunca proveedor); mantiene 027, HEADER-069 (sube versiones), HEADER-071.
+- Reglas del harness: COMPLY HR-BARRELS-* (imports por ruta hoja dentro del BC, como ya hace el servicio de contexto); COMPLY el resto (sin persistencia nueva ni cruce de BC: legal-entity es del mismo BC).
+
+3. Diseño
+- Origen del CIF en el paso 2. A) El servicio de contexto toma legalEntityId del documento de proveedor que ya lee (readDocument) y pide el maestro con BusinessPartnerPortalFindLegalEntityByIdService: misma fuente que el paso 1 (worker de extracción, readLegalEntityTin). B) Usar legalEntityTin guardado en la cabecera: es el valor LEÍDO por el OCR, puede ser justo el CIF equivocado. Elegido A.
+- Tipo: BusinessPartnerPortalExtractionStepTwoRequest gana legalEntityTin: string | null (null en la rama vacía y sin sociedad).
+- Prompt paso 2: la frase va en el texto de usuario, igual que en el paso 1 («The tax id of our company is X: it is the customer, never the supplier.»), para no romper el prefijo cacheable del system. Versión step-two-v5.
+- Prompt paso 1: se sustituye la frase del anticipo por: un anticipo o depósito ya facturado y deducido es una entrada más de lines, con importe y precio unitario negativos, cantidad 1 y su porcentaje de impuesto. Versión step-one-v6.
+- Test: Vitest, scoped: pnpm --filter aurora-back test src/@app/business-partner-portal/anthropic/ src/@app/business-partner-portal/shared/extraction-step-two/
+
+4. Pasos (TDD: test rojo antes de cada cambio)
+a. Spec del builder del paso 2: con legalEntityTin el texto de usuario incluye la frase del cliente; sin él no; versión step-two-v5. Implementar.
+b. Spec del servicio de contexto: legalEntityTin del maestro de la sociedad del documento; null sin legalEntityId o sin sociedad; null en la rama vacía. Implementar.
+c. Spec del builder del paso 1: el prompt ordena leer el anticipo deducido como línea negativa con impuesto y ya no dice leave it out of lines; versión step-one-v6. Implementar.
+d. Reglas 030 y 031 en supplier-document.md, 029 a derogated, @rule en JSDoc, br:index y docs/business-rules.
+e. Medición real (AC #4): reprocesar la factura 101/26 de Altoforum con el PDF real y anotar CIF, líneas y avisos.
+f. Revisiones: /processes:check, /business-rules:check, manual con catalyst-user-manual; judgment-day un juez con veredicto doble + /code-review medium.
+<!-- SECTION:PLAN:END -->
