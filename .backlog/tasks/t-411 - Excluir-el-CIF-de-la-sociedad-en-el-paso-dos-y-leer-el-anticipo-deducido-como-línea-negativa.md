@@ -3,10 +3,10 @@ id: T-411
 title: >-
   Excluir el CIF de la sociedad en el paso dos y leer el anticipo deducido como
   línea negativa
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-11-16T12:13:00Z'
-updated_date: '2026-11-16T13:42:00Z'
+updated_date: '2026-11-16T14:06:00Z'
 labels:
   - tier:medium
   - lane:frontier
@@ -118,3 +118,15 @@ Experimento T-351 — hallazgos graves verificados por ronda de judgment-day:
 - **Tiempo de ciclo:** desconocido
 - **Fuente:** PR #733
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-11-16T14:06:00Z
+
+---
+
+PR mergeado: tarea completada.
+
+---
+<!-- COMMENTS:END -->
