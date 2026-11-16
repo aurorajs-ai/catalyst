@@ -1,10 +1,10 @@
 ---
 id: T-410
 title: Documentar la deuda de changes archivados sin documentación técnica
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-11-16T08:39:00Z'
-updated_date: '2026-11-16T10:15:00Z'
+updated_date: '2026-11-16T10:40:00Z'
 labels:
   - tier:medium
   - lane:frontier
@@ -211,4 +211,15 @@ Sin cambios: `bc:docs` no tiene `cliter/docs/` (ni `processes.yaml`) y `cliter/b
 | 2026-11-11-add-guided-action-prefill | técnico | .claude/,backend/src/@aurora/,frontend/src/@aurora/,packages/cli/,scripts/ | sin cambios |
 
 DoD #2: el repo de docs no tiene script de Prettier ni lint de barrels (scripts: build, test, verify, sync, check:links); `astro check` dentro de `pnpm build` pasa sin errores. DoD #1: `pnpm test` del repo de docs 9/9.
+
+## Registro de ejecución
+
+- **Modo:** supervisada — etiqueta mode:supervised; sesión interactiva con decisiones de alcance del propietario
+- **Resultado del intento 1:** Done
+- **Rondas de corrección:** 1 — revisor: judgment-day
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** 3 — tipo: otra
+- **Fallos de entorno:** ninguno
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR avvale/aurora-catalyst-docs#10
 <!-- SECTION:NOTES:END -->
