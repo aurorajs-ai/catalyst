@@ -3,10 +3,10 @@ id: T-408
 title: >-
   Contexto de pantalla para el asistente: percepción, primer caso la revisión de
   factura
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-11-16T08:29:00Z'
-updated_date: '2026-11-16T08:42:00Z'
+updated_date: '2026-11-16T09:33:00Z'
 labels:
   - tier:complex
   - lane:frontier
