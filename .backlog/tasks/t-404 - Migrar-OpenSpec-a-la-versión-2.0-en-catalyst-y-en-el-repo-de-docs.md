@@ -1,10 +1,10 @@
 ---
 id: T-404
 title: Migrar OpenSpec a la versión 2.0 en catalyst y en el repo de docs
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-11-15T10:39:00Z'
-updated_date: '2026-11-16T06:38:00Z'
+updated_date: '2026-11-16T07:11:00Z'
 labels:
   - tier:medium
   - lane:frontier
@@ -75,4 +75,27 @@ Evidencia de los criterios de aceptación (rama task/T-404):
 Verificación: test:backlog 1565/0, test:hooks 223/0, test:contracts 136/0, test:packager 514/0, test:skills-index 22/0, openspec validate 231/0; judgment-day (un juez) + /code-review high → 6 hallazgos verificados y corregidos, ronda 2 aprobada. Prettier OK en packages/cli; hr:lint-barrels sin violaciones en ficheros del diff (las 9 existentes son previas, backend/frontend).
 
 PR de catalyst: https://github.com/avvale/aurora-catalyst/pull/724
+
+## Registro de ejecución
+
+- **Modo:** supervisada — desconocido
+- **Resultado del intento 1:** desconocido
+- **Rondas de corrección:** desconocido — revisor: desconocido
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** desconocido — tipo: desconocido
+- **Fallos de entorno:** desconocido
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #724
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-11-16T07:11:00Z
+
+---
+
+PR mergeado: tarea completada.
+
+---
+<!-- COMMENTS:END -->
