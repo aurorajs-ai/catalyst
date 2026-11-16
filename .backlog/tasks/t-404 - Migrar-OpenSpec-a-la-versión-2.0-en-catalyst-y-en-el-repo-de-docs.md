@@ -4,7 +4,7 @@ title: Migrar OpenSpec a la versión 2.0 en catalyst y en el repo de docs
 status: Done
 assignee: []
 created_date: '2026-11-15T10:39:00Z'
-updated_date: '2026-11-16T07:19:00Z'
+updated_date: '2026-11-16T07:38:00Z'
 labels:
   - tier:medium
   - lane:frontier
@@ -89,6 +89,8 @@ PR de catalyst: https://github.com/avvale/aurora-catalyst/pull/724
 
 Archive: change archivado como 2026-11-16-migrate-openspec-to-v2, specs sincronizadas (PR https://github.com/avvale/aurora-catalyst/pull/725).
 Business rules (guía del archive): /business-rules:promote → sin cambios (la propuesta declara None).
+
+Documentación técnica (guía del archive): catalyst-docs-from-spec → sin cambios (las páginas ya quedaron al día en el PR de docs #9; pnpm verify OK).
 <!-- SECTION:NOTES:END -->
 
 ## Comments
