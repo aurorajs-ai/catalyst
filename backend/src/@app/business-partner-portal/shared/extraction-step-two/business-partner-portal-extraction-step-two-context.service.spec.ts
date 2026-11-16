@@ -207,6 +207,14 @@ describe('BusinessPartnerPortalExtractionStepTwoContextService', () => {
 
   describe('tax id of our company (BR-BPP-SUPPLIER-DOCUMENT-031)', () => {
     it('hands the tin of the legal entity master of the document, not the one stored on the header', async () => {
+      currentValuesService.main.mockResolvedValue({
+        header: {
+          fixed: { invoiceDate: '2026-10-01', legalEntityTin: 'A70000047' },
+          custom: {},
+        },
+        positions: [],
+      });
+
       const { request } = await service.main('inv-1');
 
       expect(findLegalEntityService.main).toHaveBeenCalledWith('le-1');
