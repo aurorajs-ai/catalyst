@@ -96,7 +96,8 @@
     "ProcessWeightsDescription": "Kilograms that went through each process.",
     "ProcessWeightsLoading": "Loading...",
     "ProcessWeightsError": "The kilograms per process could not be loaded.",
-    "ProcessWeightsEmpty": "No process has registered weight for this batch yet."
+    "ProcessWeightsEmpty": "No process has registered weight for this batch yet.",
+    "ProcessWeightsDeletedProcess": "Deleted process"
   },
   "process": {
     "IsEquipmentRequired": "Requires Equipment",
