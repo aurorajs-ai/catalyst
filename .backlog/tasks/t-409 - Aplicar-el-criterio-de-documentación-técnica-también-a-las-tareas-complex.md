@@ -1,10 +1,10 @@
 ---
 id: T-409
 title: Aplicar el criterio de documentación técnica también a las tareas complex
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-11-16T08:39:00Z'
-updated_date: '2026-11-16T08:43:00Z'
+updated_date: '2026-11-16T09:11:00Z'
 labels:
   - tier:minor
   - lane:frontier
@@ -71,3 +71,15 @@ Files to touch:
 - **Tiempo de ciclo:** desconocido
 - **Fuente:** PR #726
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-11-16T09:11:00Z
+
+---
+
+PR mergeado: tarea completada.
+
+---
+<!-- COMMENTS:END -->
