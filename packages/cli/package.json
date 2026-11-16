@@ -1,7 +1,7 @@
 {
   "name": "@aurorajs.dev/catalyst-cli",
   "description": "A CLI tool to manage Aurora Catalyst projects",
-  "version": "3.1.2",
+  "version": "3.1.3",
   "author": "José Carlos Rodríguez Palacín",
   "bin": {
     "catalyst": "./bin/run.js"
