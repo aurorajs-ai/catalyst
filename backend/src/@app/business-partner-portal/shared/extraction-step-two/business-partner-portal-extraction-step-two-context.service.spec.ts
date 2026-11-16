@@ -3,6 +3,7 @@ import {
   BusinessPartnerPortalExtractionFieldOriginEnum as Origin,
   BusinessPartnerPortalExtractionFieldScopeEnum as Scope,
 } from '@api/graphql.js';
+import { BusinessPartnerPortalFindLegalEntityByIdService } from '@app/business-partner-portal/legal-entity/application/find/business-partner-portal-find-legal-entity-by-id.service.js';
 import { BusinessPartnerPortalGetSupplierDocumentsService } from '@app/business-partner-portal/supplier-document/application/get/business-partner-portal-get-supplier-documents.service.js';
 import { STORAGE_ACCOUNT_FILE_MANAGER } from '@bridges/storage-account/file-manager/index.js';
 import { TOOLS_CUSTOM_FIELD_DEFINITION_READER } from '@bridges/tools/custom-field/index.js';
@@ -16,6 +17,7 @@ describe('BusinessPartnerPortalExtractionStepTwoContextService', () => {
   const decisionService = { main: vi.fn() };
   const currentValuesService = { main: vi.fn() };
   const getDocumentsService = { main: vi.fn() };
+  const findLegalEntityService = { main: vi.fn() };
   const fileManager = { readFile: vi.fn() };
   const definitionReader = { listActiveDefinitions: vi.fn(), listActiveOptions: vi.fn() };
   let service: BusinessPartnerPortalExtractionStepTwoContextService;
@@ -74,9 +76,11 @@ describe('BusinessPartnerPortalExtractionStepTwoContextService', () => {
         },
       ],
     });
+    findLegalEntityService.main.mockResolvedValue({ id: 'le-1', tin: 'ESA70000021' });
     getDocumentsService.main.mockResolvedValue([
       {
         id: 'doc-1',
+        legalEntityId: 'le-1',
         file: {
           filename: 'f.pdf',
           mimetype: 'application/pdf',
@@ -118,6 +122,10 @@ describe('BusinessPartnerPortalExtractionStepTwoContextService', () => {
         {
           provide: BusinessPartnerPortalGetSupplierDocumentsService,
           useValue: getDocumentsService,
+        },
+        {
+          provide: BusinessPartnerPortalFindLegalEntityByIdService,
+          useValue: findLegalEntityService,
         },
         { provide: STORAGE_ACCOUNT_FILE_MANAGER, useValue: fileManager },
         { provide: TOOLS_CUSTOM_FIELD_DEFINITION_READER, useValue: definitionReader },
@@ -195,6 +203,53 @@ describe('BusinessPartnerPortalExtractionStepTwoContextService', () => {
     expect(
       request.requestedFields.find((requested) => requested.code === 'invoiceDate')?.valueType,
     ).toBe('DATE');
+  });
+
+  describe('tax id of our company (BR-BPP-SUPPLIER-DOCUMENT-031)', () => {
+    it('hands the tin of the legal entity master of the document, not the one stored on the header', async () => {
+      const { request } = await service.main('inv-1');
+
+      expect(findLegalEntityService.main).toHaveBeenCalledWith('le-1');
+      expect(request.legalEntityTin).toBe('ESA70000021');
+    });
+
+    it('hands null when the document has no legal entity, without reading any master', async () => {
+      getDocumentsService.main.mockResolvedValue([
+        {
+          id: 'doc-1',
+          legalEntityId: null,
+          file: { filename: 'f.pdf', mimetype: 'application/pdf', relativePathSegments: ['a'] },
+        },
+      ]);
+
+      const { request } = await service.main('inv-1');
+
+      expect(request.legalEntityTin).toBeNull();
+      expect(findLegalEntityService.main).not.toHaveBeenCalled();
+    });
+
+    it('hands null when the legal entity no longer exists', async () => {
+      findLegalEntityService.main.mockResolvedValue(null);
+
+      expect((await service.main('inv-1')).request.legalEntityTin).toBeNull();
+    });
+
+    it('hands null when there is nothing to ask, without reading the document', async () => {
+      decisionService.main.mockResolvedValue({
+        decision: {
+          isNeeded: false,
+          requestedFields: [],
+          reasons: [],
+          isDoubtUnresolved: false,
+          doubtReview: null,
+        },
+        snapshot,
+        stepTwoDiscrepancies: [],
+      });
+
+      expect((await service.main('inv-1')).request.legalEntityTin).toBeNull();
+      expect(findLegalEntityService.main).not.toHaveBeenCalled();
+    });
   });
 
   it('resolves the value type of a custom field from its definition', async () => {
