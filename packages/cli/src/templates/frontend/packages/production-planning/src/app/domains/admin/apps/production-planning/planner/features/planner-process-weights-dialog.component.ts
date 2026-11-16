@@ -90,7 +90,9 @@ export interface PlannerProcessWeightsDialogContext {
         <ul class="divide-y rounded-lg border">
           @for (row of rows(); track row.processId) {
             <li class="flex items-center justify-between gap-4 px-4 py-3 text-sm">
-              <span class="min-w-0 truncate font-medium">{{ row.name }}</span>
+              <span class="min-w-0 truncate font-medium">
+                {{ row.name ?? t('production-planning.planner.ProcessWeightsDeletedProcess') }}
+              </span>
               <span class="shrink-0 font-semibold tabular-nums">
                 {{ row.label }}
               </span>
