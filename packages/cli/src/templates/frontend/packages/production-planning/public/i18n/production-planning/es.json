@@ -84,7 +84,7 @@
     "Title": "Planificador",
     "Subtitle": "Asigna operarios a los lotes de producción arrastrándolos sobre la tarjeta del lote.",
     "SearchOperators": "Buscar operarios...",
-    "SearchPositions": "Buscar lotes...",
+    "SearchPositions": "Buscar lotes o productos...",
     "Center": "Centro",
     "ClearFilter": "Limpiar filtro",
     "NoOperatorsAvailable": "No hay operarios disponibles.",
