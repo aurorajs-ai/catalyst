@@ -6,7 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-11-16T12:13:00Z'
-updated_date: '2026-11-16T12:20:00Z'
+updated_date: '2026-11-16T13:42:00Z'
 labels:
   - tier:medium
   - lane:frontier
@@ -44,20 +44,20 @@ Files to touch:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 La petición del paso dos recibe el CIF de la sociedad y avisa al modelo de que es el cliente, nunca el proveedor; documentado en una regla de negocio nueva de supplier-document (id en el PR)
-- [ ] #2 El paso uno lee un anticipo o depósito ya facturado y deducido como una entrada más de lines, con importe negativo y su porcentaje de impuesto; una regla nueva deroga BR-BPP-SUPPLIER-DOCUMENT-029 y enuncia el caso
-- [ ] #3 Las versiones de prompt suben a step-one-v6 y step-two-v5 (BR-BPP-PURCHASE-INVOICE-HEADER-069)
-- [ ] #4 Con el PDF real de la factura 101/26 de Altoforum, la lectura da CIF A70000047, 5 líneas que cuadran con el desglose impreso y el aviso WITHOUT_SUPPLIER, sin SEVERAL_SUPPLIERS ni TAX_ERROR
-- [ ] #5 Procesos y reglas de negocio de `business-partner-portal` revisados: procesos con `/processes:check`, reglas con `/business-rules:check` — sin cambios | actualizados <ids>
-- [ ] #6 Manual de `business-partner-portal` revisado con `catalyst-user-manual` (tarea, diff y capítulo) — sin cambios | actualizado <capítulos>
+- [x] #1 La petición del paso dos recibe el CIF de la sociedad y avisa al modelo de que es el cliente, nunca el proveedor; documentado en una regla de negocio nueva de supplier-document (id en el PR)
+- [x] #2 El paso uno lee un anticipo o depósito ya facturado y deducido como una entrada más de lines, con importe negativo y su porcentaje de impuesto; una regla nueva deroga BR-BPP-SUPPLIER-DOCUMENT-029 y enuncia el caso
+- [x] #3 Las versiones de prompt suben a step-one-v6 y step-two-v5 (BR-BPP-PURCHASE-INVOICE-HEADER-069)
+- [x] #4 Con el PDF real de la factura 101/26 de Altoforum, la lectura da CIF A70000047, 5 líneas que cuadran con el desglose impreso y el aviso WITHOUT_SUPPLIER, sin SEVERAL_SUPPLIERS ni TAX_ERROR
+- [x] #5 Procesos y reglas de negocio de `business-partner-portal` revisados: procesos con `/processes:check`, reglas con `/business-rules:check` — sin cambios | actualizados <ids>
+- [x] #6 Manual de `business-partner-portal` revisado con `catalyst-user-manual` (tarea, diff y capítulo) — sin cambios | actualizado <capítulos>
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Scoped tests pass with the command declared in the task
-- [ ] #2 Prettier and barrels lint pass on the diff
-- [ ] #3 Every acceptance criterion is checked with evidence
-- [ ] #4 PR opened to main or to the parent branch
+- [x] #1 Scoped tests pass with the command declared in the task
+- [x] #2 Prettier and barrels lint pass on the diff
+- [x] #3 Every acceptance criterion is checked with evidence
+- [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
 
 ## Implementation Plan
@@ -89,3 +89,32 @@ d. Reglas 030 y 031 en supplier-document.md, 029 a derogated, @rule en JSDoc, br
 e. Medición real (AC #4): reprocesar la factura 101/26 de Altoforum con el PDF real y anotar CIF, líneas y avisos.
 f. Revisiones: /processes:check, /business-rules:check, manual con catalyst-user-manual; judgment-day un juez con veredicto doble + /code-review medium.
 <!-- SECTION:PLAN:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Evidencia de los criterios (PR #733):
+- AC #1: business-partner-portal-anthropic-build-step-two-request.function.ts (frase del cliente en el texto de usuario) y business-partner-portal-extraction-step-two-context.service.ts (CIF del maestro de la sociedad del documento); regla nueva BR-BPP-SUPPLIER-DOCUMENT-031.
+- AC #2: business-partner-portal-anthropic-build-step-one-request.function.ts (anticipo = línea negativa con su impuesto); regla nueva BR-BPP-SUPPLIER-DOCUMENT-030 deroga BR-BPP-SUPPLIER-DOCUMENT-029 (enunciado de 029 sin cambios).
+- AC #3: step-one-v6 y step-two-v5.
+- AC #4: PDF real subido de nuevo en el worktree (documento 86a6379a, factura faec0a16): CIF A70000047, 5 líneas que suman 15.715 = base (anticipo −16.625 al 10 %), IVA 1.610, total 17.325, aviso solo WITHOUT_SUPPLIER, lecturas step-one-v6 y step-two-v5. El reproceso de la factura 6d64f6b1 no sirve para medir: no repite el paso 1 (BR-BPP-PURCHASE-INVOICE-HEADER-056).
+- AC #5: procesos sin cambios (/processes:check: validate y manual:compile en verde, ningún paso de proceso cambia); reglas actualizadas BR-BPP-SUPPLIER-DOCUMENT-029 (derogada), BR-BPP-SUPPLIER-DOCUMENT-030 y BR-BPP-SUPPLIER-DOCUMENT-031 (nuevas).
+- AC #6: manual actualizado: purchase-invoice-header (es y en), la frase de las líneas negativas incluye el anticipo deducido.
+- DoD: tests acotados 25 ficheros / 530 tests en verde; Prettier en los 13 ficheros del backend y hr:lint-barrels sin violaciones; PR #733 a main.
+
+Experimento T-351 — hallazgos graves verificados por ronda de judgment-day:
+- Ronda 1 (un juez): 0 graves. 1 WARNING refutado como real (la regla 030 dice subtotal tras el anticipo y el prompt no lo nombra; la medición real dio el subtotal correcto) y 1 SUGGESTION verificada (el test del caso 2 de la regla 031 no guardaba CIF en la cabecera), corregida en 037ddda87.
+- Ronda 2 (un juez, acotada): 0 hallazgos. JUDGMENT: APPROVED.
+- /code-review medium: 8 hallazgos de calidad, sin incidente detrás; ninguno produce código (regla de oro 3).
+
+## Registro de ejecución
+
+- **Modo:** supervisada — mode:supervised en la tarea; la medición real con el PDF necesitó decisiones del propietario
+- **Resultado del intento 1:** Done
+- **Rondas de corrección:** 1 — revisor: judgment-day
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** 3 — tipo: otra
+- **Fallos de entorno:** ninguno
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #733
+<!-- SECTION:NOTES:END -->
