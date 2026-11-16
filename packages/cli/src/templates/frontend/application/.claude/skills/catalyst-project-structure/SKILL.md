@@ -299,6 +299,9 @@ Something reusable across bounded contexts?
   → src/@aurora/ (the platform layer) — components, composables, pipes, validators
   → A new @aurora/components/ entry also needs its *.stories.ts
 
+A hand-written screen the assistant should read?
+  → Contribute its sections to @aurora/modules/screen-context — see its README
+
 Modifying the sidebar or header?
   → layout/sidebar/ or layout/site-header.ts
 

@@ -531,40 +531,158 @@ export function isInvoiceEditable(
 /** The flow actions of the detail, in the order the buttons are shown. */
 export type ReviewFlowAction = 'REPROCESS' | 'ACCEPT_DUPLICATE' | 'ACCEPT_REVIEW' | 'RELEASE_HOLD';
 
+export type ReviewFlowConditionCode =
+  | 'STATE_IN_REVIEW_OR_ERROR'
+  | 'STATE_IN_REVIEW'
+  | 'STATE_BLOCKED'
+  | 'ISSUE_DUPLICATED'
+  | 'ISSUE_DOUBTFUL_DOCUMENT'
+  | 'NO_EXTRACTION_FAILED'
+  | 'SUPPLIER_ASSIGNED';
+
+type ReviewFlowInvoice = BusinessPartnerPortalPurchaseInvoiceHeader | null | undefined;
+
+interface ReviewFlowCondition {
+  code: ReviewFlowConditionCode;
+  holds: (invoice: ReviewFlowInvoice) => boolean;
+}
+
+const issuesOf = (invoice: ReviewFlowInvoice): readonly string[] => invoice?.issues ?? [];
+
+const STATE_IN_REVIEW_OR_ERROR: ReviewFlowCondition = {
+  code: 'STATE_IN_REVIEW_OR_ERROR',
+  holds: (invoice) => invoice?.state?.code === 'IN_REVIEW' || invoice?.state?.code === 'ERROR',
+};
+const STATE_IN_REVIEW: ReviewFlowCondition = {
+  code: 'STATE_IN_REVIEW',
+  holds: (invoice) => invoice?.state?.code === 'IN_REVIEW',
+};
+const STATE_BLOCKED: ReviewFlowCondition = {
+  code: 'STATE_BLOCKED',
+  holds: (invoice) => invoice?.state?.code === 'BLOCKED',
+};
+const ISSUE_DUPLICATED: ReviewFlowCondition = {
+  code: 'ISSUE_DUPLICATED',
+  holds: (invoice) => issuesOf(invoice).includes('DUPLICATED'),
+};
+const ISSUE_DOUBTFUL_DOCUMENT: ReviewFlowCondition = {
+  code: 'ISSUE_DOUBTFUL_DOCUMENT',
+  holds: (invoice) => issuesOf(invoice).includes('DOUBTFUL_DOCUMENT'),
+};
+const NO_EXTRACTION_FAILED: ReviewFlowCondition = {
+  code: 'NO_EXTRACTION_FAILED',
+  holds: (invoice) => !issuesOf(invoice).includes('EXTRACTION_FAILED'),
+};
+const SUPPLIER_ASSIGNED: ReviewFlowCondition = {
+  code: 'SUPPLIER_ASSIGNED',
+  holds: (invoice) => invoice?.businessPartnerId != null,
+};
+
 /**
- * The flow actions the detail offers for an invoice, decided by its state code and issues alone.
- * The screen never decides the target state of a reprocess nor checks permissions: the backend does.
+ * What each flow action needs. Declaration order is button order. A doubtful document read without
+ * a failed extraction and with a supplier assigned lets the reviewer vouch for the key fields
+ * instead of asking step 2 again.
+ */
+const REVIEW_FLOW_CONDITIONS: Record<ReviewFlowAction, readonly ReviewFlowCondition[]> = {
+  REPROCESS: [STATE_IN_REVIEW_OR_ERROR],
+  ACCEPT_DUPLICATE: [STATE_IN_REVIEW, ISSUE_DUPLICATED],
+  ACCEPT_REVIEW: [
+    STATE_IN_REVIEW,
+    ISSUE_DOUBTFUL_DOCUMENT,
+    NO_EXTRACTION_FAILED,
+    SUPPLIER_ASSIGNED,
+  ],
+  RELEASE_HOLD: [STATE_BLOCKED],
+};
+
+export interface ReviewFlowActionState {
+  action: ReviewFlowAction;
+  /** No condition is missing. */
+  available: boolean;
+  missingConditions: ReviewFlowConditionCode[];
+}
+
+/**
+ * Every flow action of the detail for an invoice, in button order, with the conditions it is
+ * missing; the buttons show the available ones. Decided by the state code, issues and supplier
+ * alone. The screen never decides the target state of a reprocess nor checks permissions: the
+ * backend does.
  *
  * @rule BR-BPP-PURCHASE-INVOICE-HEADER-042
+ * @rule BR-BPP-PURCHASE-INVOICE-HEADER-054
  * @rule BR-BPP-PURCHASE-INVOICE-HEADER-056
  * @rule BR-BPP-PURCHASE-INVOICE-HEADER-075
  */
-export function flowActionsOf(
-  invoice: BusinessPartnerPortalPurchaseInvoiceHeader | null | undefined,
-): ReviewFlowAction[] {
-  const stateCode = invoice?.state?.code;
+export function flowActionsOf(invoice: ReviewFlowInvoice): ReviewFlowActionState[] {
+  return (Object.keys(REVIEW_FLOW_CONDITIONS) as ReviewFlowAction[]).map((action) => {
+    const missingConditions = REVIEW_FLOW_CONDITIONS[action]
+      .filter((condition) => !condition.holds(invoice))
+      .map(({ code }) => code);
 
-  if (stateCode === 'IN_REVIEW') {
-    const issues = invoice?.issues ?? [];
-    const actions: ReviewFlowAction[] = ['REPROCESS'];
+    return { action, available: missingConditions.length === 0, missingConditions };
+  });
+}
 
-    if (issues.includes('DUPLICATED')) actions.push('ACCEPT_DUPLICATE');
-    // A doubtful document read without a failed extraction and with a supplier assigned: the
-    // reviewer can vouch for the key fields instead of asking step 2 again.
-    if (
-      issues.includes('DOUBTFUL_DOCUMENT') &&
-      !issues.includes('EXTRACTION_FAILED') &&
-      invoice?.businessPartnerId != null
-    ) {
-      actions.push('ACCEPT_REVIEW');
-    }
+type ReviewTranslate = (key: string, params?: Record<string, unknown>) => string;
 
-    return actions;
+interface AmountMismatchDetail {
+  expectedAmount?: number | null;
+  readAmount?: number | null;
+}
+
+/**
+ * The text of a line, breakdown or invoice warning. The screen and the assistant context call this
+ * one function so both say the same thing.
+ */
+export function reviewWarningText(
+  warning: PurchaseInvoiceReviewWarning,
+  translate: ReviewTranslate,
+): string {
+  const detail = (warning.detail ?? {}) as AmountMismatchDetail;
+  const amounts = {
+    expected: formatAmount(detail.expectedAmount),
+    read: formatAmount(detail.readAmount),
+  };
+
+  if (warning.code === 'TAX_AMOUNT_MISMATCH') {
+    return translate('business-partner-portal.purchase-invoice-header.RowAmountMismatch', amounts);
   }
-  if (stateCode === 'ERROR') return ['REPROCESS'];
-  if (stateCode === 'BLOCKED') return ['RELEASE_HOLD'];
+  if (warning.code === 'TOTAL_AMOUNT_MISMATCH') {
+    return translate('business-partner-portal.purchase-invoice-header.TotalMismatch', amounts);
+  }
 
-  return [];
+  return translate('business-partner-portal.purchase-invoice-header.TaxUnmatched');
+}
+
+/**
+ * The text of a line tax badge: the catalog name when the tax has one, else the stored label, then
+ * the percentage. The lines grid and the assistant context both call this one function.
+ */
+export function lineTaxText(
+  tax: { taxId?: string | null; label?: string | null; percentage?: number | null },
+  taxNames: Record<string, string>,
+): string {
+  const name = (tax.taxId ? taxNames[tax.taxId] : undefined) ?? tax.label;
+
+  return [name, tax.percentage == null ? null : `${tax.percentage}%`]
+    .filter((part) => part)
+    .join(' ');
+}
+
+/** The catalog name when the row has a catalog tax, else what the row read, else a placeholder. */
+export function breakdownTaxText(
+  row: { taxId?: string | null; label?: string | null; percentage?: number | null },
+  taxNames: Record<string, string>,
+  translate: ReviewTranslate,
+): string {
+  const catalogName = row.taxId ? taxNames[row.taxId] : undefined;
+  if (catalogName) return catalogName;
+
+  const read = [row.label, row.percentage == null ? null : `${row.percentage}%`]
+    .filter((part) => part)
+    .join(' ');
+
+  return read || translate('business-partner-portal.purchase-invoice-header.UnidentifiedTax');
 }
 
 /** Renumbers the lines 1..n in their current array order: that order is what the save stores. */

@@ -38,7 +38,8 @@ import {
   ValidationMessagePipe,
   type CustomFieldCaptureDefinition,
 } from '@aurora';
-import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
+import { ScreenContextService } from '@aurora/modules/screen-context';
+import { provideTranslocoScope, TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideInfo } from '@ng-icons/lucide';
 import { HlmAlertImports } from '@spartan-ng/helm/alert';
@@ -64,6 +65,11 @@ import {
   switchMap,
   timer,
 } from 'rxjs';
+import {
+  REVIEW_SCREEN_ID,
+  reviewScreenFacts,
+  reviewScreenRows,
+} from '../data-access/purchase-invoice-review-context.derive';
 import {
   addPosition,
   buildReviewModel,
@@ -691,6 +697,8 @@ export class PurchaseInvoiceHeaderFormComponent {
   // injections
   private readonly injector = inject(Injector);
   private readonly customFieldCatalogService = inject(CustomFieldCatalogService);
+  private readonly transloco = inject(TranslocoService);
+  private readonly screenContext = inject(ScreenContextService);
 
   // inputs
   readonly initial = input<BusinessPartnerPortalPurchaseInvoiceHeader | null>(null);
@@ -1029,6 +1037,29 @@ export class PurchaseInvoiceHeaderFormComponent {
           );
         }
       });
+
+    // The detail contributes status, issues and actions: the invoice and the mode live there.
+    const translate = (key: string, params?: Record<string, unknown>) =>
+      this.transloco.translate(key, params);
+    this.screenContext.contribute(REVIEW_SCREEN_ID, {
+      facts: () =>
+        reviewScreenFacts(
+          {
+            invoice: this.initial(),
+            model: this.model(),
+            labels: this.labels(),
+            view: this.view(),
+            doubtReasons: this.doubtReasons(),
+          },
+          this.transloco.getActiveLang(),
+          translate,
+        ),
+      rows: () =>
+        reviewScreenRows(
+          { positions: this.model().positions, view: this.view(), taxNames: this.taxNames() },
+          translate,
+        ),
+    });
   }
 
   // #region customizations

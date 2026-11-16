@@ -37,6 +37,7 @@
     "assistantProvider": "The assistant could not answer your question. Try again later",
     "assistantQuestionTooLong": "The question is too long. The maximum is {maxLength} characters",
     "assistantInvalidInput": "The conversation or language of the request is not valid",
+    "assistantInvalidScreen": "The screen context of the request is not valid: {section}",
     "assistantTurnNotStored": "The answer could not be stored. Try again later"
   }
 }

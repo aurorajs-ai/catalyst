@@ -26,7 +26,10 @@ import { HlmTableImports } from '@spartan-ng/helm/table';
 import { HlmTooltipImports } from '@spartan-ng/helm/tooltip';
 import {
   formatAmount,
+  lineTaxText,
+  reviewWarningText,
   type PurchaseInvoiceReviewView,
+  type PurchaseInvoiceReviewWarning,
   type ReviewPositionModel,
   type ReviewTaxModel,
   type ReviewViewTax,
@@ -317,9 +320,7 @@ export interface UnmatchedTaxRemoval {
                               role="alert"
                               class="text-destructive text-xs"
                             >
-                              {{
-                                t('business-partner-portal.purchase-invoice-header.TaxUnmatched')
-                              }}
+                              {{ warningText(warning, t) }}
                             </span>
                           </li>
                         }
@@ -508,11 +509,7 @@ export class PurchaseInvoiceLinesGrid {
 
   /** The catalog name when the tax has one, else the stored label, then the percentage alone. */
   protected taxText(tax: ReviewTaxModel | ReviewViewTax): string {
-    const name = (tax.taxId ? this.taxNames()[tax.taxId] : undefined) ?? tax.label;
-
-    return [name, tax.percentage == null ? null : `${tax.percentage}%`]
-      .filter((part) => part)
-      .join(' ');
+    return lineTaxText(tax, this.taxNames());
   }
 
   /** The taxes as the last preview derived them; the loaded ones until a preview answers. */
@@ -523,6 +520,13 @@ export class PurchaseInvoiceLinesGrid {
       ...tax,
       taxId: tax.taxId ?? null,
     }));
+  }
+
+  protected warningText(
+    warning: PurchaseInvoiceReviewWarning,
+    t: (key: string, params?: Record<string, unknown>) => string,
+  ): string {
+    return reviewWarningText(warning, t);
   }
 
   protected warningsOf(taxRowId: string) {
