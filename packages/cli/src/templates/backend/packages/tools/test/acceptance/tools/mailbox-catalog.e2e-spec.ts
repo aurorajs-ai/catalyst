@@ -77,6 +77,7 @@ describe('tools/mailbox catalog (e2e)', () => {
       tin: `TIN-${label}-${SUFFIX}`,
       countryId: COUNTRY_ID,
       sendWithUnmatchedTaxes: false,
+      sendWithAmbiguousTaxes: false,
       rowAmountTolerance: 0,
       totalAmountTolerance: 0,
       isActive: true,
@@ -285,7 +286,8 @@ describe('tools/mailbox catalog (e2e)', () => {
       const res = await graphql(`mutation {
         businessPartnerPortalCreateLegalEntity(payload: {
           id: "${body.id}", code: "${body.code}", name: "${body.name}", tin: "${body.tin}",
-          countryId: "${COUNTRY_ID}", sendWithUnmatchedTaxes: false, rowAmountTolerance: 0,
+          countryId: "${COUNTRY_ID}", sendWithUnmatchedTaxes: false, sendWithAmbiguousTaxes: false,
+          rowAmountTolerance: 0,
           totalAmountTolerance: 0, isActive: true, ${field}: "x"
         }) { id }
       }`);

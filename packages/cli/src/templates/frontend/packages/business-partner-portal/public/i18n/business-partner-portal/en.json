@@ -472,8 +472,8 @@
     "ArchiveFileStorageId": "Archive file storage",
     "FileStorage": "Archive file storage",
     "SendWithAmbiguousTaxes": "Send with ambiguous taxes",
-    "SendWithUnmatchedTaxesHint": "Send the invoice even when a tax row matches no tax of the catalog (zero candidates). A row that matches two or more taxes is governed by the option below, and an arithmetic mismatch of the tax rows or of the totals always sends the invoice to review.",
-    "SendWithAmbiguousTaxesHint": "Send the invoice even when a tax row matches two or more taxes of the catalog (several candidates). A row that matches none is governed by the option above, and an arithmetic mismatch of the tax rows or of the totals always sends the invoice to review."
+    "SendWithUnmatchedTaxesHint": "Send the invoice even when a tax row matches no tax of the catalog (zero candidates). A row that matches two or more taxes is governed by \"Send with ambiguous taxes\", and an arithmetic mismatch of the tax rows or of the totals always sends the invoice to review.",
+    "SendWithAmbiguousTaxesHint": "Send the invoice even when a tax row matches two or more taxes of the catalog (several candidates). A row that matches none is governed by \"Send with unmatched taxes\", and an arithmetic mismatch of the tax rows or of the totals always sends the invoice to review."
   },
   "legal-entity-contact": {
     "RowId": "Row ID",

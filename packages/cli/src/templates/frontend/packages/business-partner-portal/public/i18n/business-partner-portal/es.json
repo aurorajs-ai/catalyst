@@ -472,8 +472,8 @@
     "ArchiveFileStorageId": "Almacenamiento de ficheros del archivo",
     "FileStorage": "Almacenamiento de ficheros del archivo",
     "SendWithAmbiguousTaxes": "Enviar con impuestos ambiguos",
-    "SendWithUnmatchedTaxesHint": "Envía la factura aunque una fila de impuesto no coincida con ningún impuesto del catálogo (cero candidatos). Una fila que coincide con dos o más impuestos se rige por la opción siguiente, y una diferencia aritmética en las filas de impuesto o en los totales siempre manda la factura a revisión.",
-    "SendWithAmbiguousTaxesHint": "Envía la factura aunque una fila de impuesto coincida con dos o más impuestos del catálogo (varios candidatos). Una fila que no coincide con ninguno se rige por la opción anterior, y una diferencia aritmética en las filas de impuesto o en los totales siempre manda la factura a revisión."
+    "SendWithUnmatchedTaxesHint": "Envía la factura aunque una fila de impuesto no coincida con ningún impuesto del catálogo (cero candidatos). Una fila que coincide con dos o más impuestos se rige por «Enviar con impuestos ambiguos», y una diferencia aritmética en las filas de impuesto o en los totales siempre manda la factura a revisión.",
+    "SendWithAmbiguousTaxesHint": "Envía la factura aunque una fila de impuesto coincida con dos o más impuestos del catálogo (varios candidatos). Una fila que no coincide con ninguno se rige por «Enviar con impuestos sin casar», y una diferencia aritmética en las filas de impuesto o en los totales siempre manda la factura a revisión."
   },
   "legal-entity-contact": {
     "RowId": "ID de fila",

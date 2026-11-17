@@ -108,6 +108,7 @@ describe('tools/file-storage catalog (e2e)', () => {
       tin: `TIN-${label}-${SUFFIX}`,
       countryId: COUNTRY_ID,
       sendWithUnmatchedTaxes: false,
+      sendWithAmbiguousTaxes: false,
       rowAmountTolerance: 0,
       totalAmountTolerance: 0,
       isActive: true,
