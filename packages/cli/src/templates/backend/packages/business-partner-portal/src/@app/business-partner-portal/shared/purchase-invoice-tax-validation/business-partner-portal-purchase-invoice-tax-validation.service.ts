@@ -36,7 +36,7 @@ const toNullableNumber = (value: unknown): number | null =>
  * `TAX_ERROR` as it is: the invoice already holds `CUSTOMER_TIN_WITHOUT_LEGAL_ENTITY`. It reads data
  * already stored and calls no provider, so re-running it is safe.
  *
- * @rule BR-BPP-PURCHASE-INVOICE-HEADER-045
+ * @rule BR-BPP-PURCHASE-INVOICE-HEADER-077
  */
 @Injectable()
 export class BusinessPartnerPortalPurchaseInvoiceTaxValidationService {
@@ -118,6 +118,7 @@ export class BusinessPartnerPortalPurchaseInvoiceTaxValidationService {
       legalEntity: {
         administrativeAreaLevel1Id: legalEntity.administrativeAreaLevel1Id ?? null,
         sendWithUnmatchedTaxes: legalEntity.sendWithUnmatchedTaxes,
+        sendWithAmbiguousTaxes: legalEntity.sendWithAmbiguousTaxes,
         rowAmountTolerance: toNumber(legalEntity.rowAmountTolerance),
         totalAmountTolerance: toNumber(legalEntity.totalAmountTolerance),
       },

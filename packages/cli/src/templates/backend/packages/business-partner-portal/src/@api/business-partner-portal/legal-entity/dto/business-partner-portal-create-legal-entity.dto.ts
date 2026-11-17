@@ -134,9 +134,16 @@ export class BusinessPartnerPortalCreateLegalEntityDto {
   @ApiProperty({
     type: Boolean,
     description:
-      'By default, an invoice whose tax line (read by the extraction) does not match the fiscal tax catalog goes to manual review (PRD F4): an ERP that does not compute taxes itself needs the tax code to be resolved first. An ERP that instead derives the tax indicator from the legal entity plus the rate (e.g., some SAP setups) does not need that match, so this legal entity may opt in to send such invoices anyway. The rule that reads this flag is implemented in task T-148; this field only carries the configuration.',
+      'By default, an invoice with a tax row (read by the extraction) that matches no tax of the fiscal catalog goes to manual review (PRD F4): an ERP that does not compute taxes itself needs the tax code to be resolved first. An ERP that instead derives the tax indicator from the legal entity plus the rate (e.g., some SAP setups) does not need that match, so this legal entity may opt in to send such invoices anyway. It covers only the rows with zero catalog candidates; a row with two or more candidates is governed by sendWithAmbiguousTaxes, and the arithmetic findings always go to review. The rule that reads this flag is BR-BPP-PURCHASE-INVOICE-HEADER-077.',
   })
   sendWithUnmatchedTaxes: boolean;
+
+  @ApiProperty({
+    type: Boolean,
+    description:
+      'By default, an invoice with a tax row that matches two or more taxes of the fiscal catalog (same rate, several candidates) goes to manual review: the portal cannot choose the tax code on its own. An ERP that derives the tax indicator from the legal entity plus the rate does not need that choice, so this legal entity may opt in to send such invoices anyway; the row then travels to the ERP without a tax code, like an unmatched row. Independent of sendWithUnmatchedTaxes: neither flag implies the other. It covers only the ambiguous rows; the arithmetic findings always go to review. The rule that reads this flag is BR-BPP-PURCHASE-INVOICE-HEADER-077.',
+  })
+  sendWithAmbiguousTaxes: boolean;
 
   @ApiProperty({
     type: Number,

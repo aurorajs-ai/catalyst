@@ -125,6 +125,7 @@ export const businessPartnerPortalLegalEntityFields: TypedDocumentNode<
       status
     }
     sendWithUnmatchedTaxes
+    sendWithAmbiguousTaxes
     rowAmountTolerance
     totalAmountTolerance
     isActive
