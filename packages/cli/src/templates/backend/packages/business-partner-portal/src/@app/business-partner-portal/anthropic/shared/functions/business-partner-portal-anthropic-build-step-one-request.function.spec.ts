@@ -153,7 +153,9 @@ describe('businessPartnerPortalAnthropicBuildStepOneRequest', () => {
   it('tells the model a rounding difference in a tax or a sum is no reason for needsReview (BR-BPP-SUPPLIER-DOCUMENT-034)', () => {
     const system = String(build().system);
 
-    expect(system).toMatch(/rounding[^.]*cents[^.]*not a reason for classification\.needsReview/i);
+    expect(system).toMatch(
+      /only comes from rounding[^.]*cents[^.]*not a reason for classification\.needsReview/i,
+    );
     expect(system).toMatch(/rounding[^.]*many lines/i);
   });
 
