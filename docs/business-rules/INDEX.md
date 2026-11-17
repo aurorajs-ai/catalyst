@@ -2,9 +2,9 @@
 
 > Generado automáticamente. **No editar a mano**. Regenera con `pnpm br:generate`.
 
-- Generado: `2026-11-17T18:18:13.905Z`
-- Reglas totales: **360**
-  - Activas: 248
+- Generado: `2026-11-17T22:17:58.403Z`
+- Reglas totales: **361**
+  - Activas: 249
   - Derogadas: 112
   - Propuestas: 0
 - Archivos: 46
@@ -183,6 +183,7 @@
 | `BR-BPP-SUPPLIER-DOCUMENT-031` | La petición del paso 2 lleva el id fiscal de NUESTRA empresa, leído del maestro de la sociedad del documento, y le dice al modelo que es el cliente y nunca el proveedor; sin sociedad no hay frase | business-partner-portal | supplier-document | `active` | `blocking` | 2026-11-17 | [link](../../cliter/business-partner-portal/business-rules/supplier-document.md) |
 | `BR-BPP-SUPPLIER-DOCUMENT-032` | Extiende BR-BPP-SUPPLIER-DOCUMENT-027: la petición del paso 1, cuando lleva el id fiscal de NUESTRA empresa, le dice al modelo que un id fiscal del cliente distinto del nuestro no es motivo de `needsReview`, porque esa comparación la hace el código | business-partner-portal | supplier-document | `active` | `blocking` | 2026-11-17 | [link](../../cliter/business-partner-portal/business-rules/supplier-document.md) |
 | `BR-BPP-SUPPLIER-DOCUMENT-033` | Sustituye a BR-BPP-SUPPLIER-DOCUMENT-027: el modelo del paso 1 clasifica el documento sin confianza ni umbrales (`NOT_INVOICE` solo si responde `isInvoice = false`, `DOUBTFUL` solo si salta la comprobación de duda), concilia los importes de línea con los totales leídos —las líneas sin porcentaje se prueban primero como exentas— y deja el documento con factura en `LINKED` con `linkedAt` en la misma transacción | business-partner-portal | supplier-document | `active` | `blocking` | 2026-11-17 | [link](../../cliter/business-partner-portal/business-rules/supplier-document.md) |
+| `BR-BPP-SUPPLIER-DOCUMENT-034` | Extiende BR-BPP-SUPPLIER-DOCUMENT-033: el prompt de sistema del paso 1 le dice al modelo que una diferencia de redondeo en la cuota o en las sumas, y unas líneas con el impuesto incluido que suman el total con base + cuota = total, no son por sí solas motivo de `needsReview`, porque esa aritmética la comprueba o la convierte el código | business-partner-portal | supplier-document | `active` | `blocking` | 2026-11-17 | [link](../../cliter/business-partner-portal/business-rules/supplier-document.md) |
 | `BR-COMMON-LANG-001` | Los UUIDs del catálogo de idiomas son estables e inmutables | common | lang | `active` | `blocking` | 2026-07-17 | [link](../../cliter/common/business-rules/lang.md) |
 | `BR-COMMON-LANG-002` | `environment.lang` gobierna los idiomas de la instalación en build-time | common | lang | `active` | `informational` | 2026-07-17 | [link](../../cliter/common/business-rules/lang.md) |
 | `BR-DASHBOARD-LAYOUT-001` | Un `DashboardLayout` pertenece a una account XOR a un role: propietario único, nunca ambos ni ninguno | dashboard | layout | `active` | `blocking` | 2026-06-22 | [link](../../cliter/dashboard/business-rules/layout.md) |
