@@ -6,6 +6,7 @@ title: >-
 status: To Do
 assignee: []
 created_date: '2026-11-17T10:00:00Z'
+updated_date: '2026-11-17T10:59:00Z'
 labels:
   - tier:complex
   - lane:frontier
@@ -64,3 +65,9 @@ Test command: pnpm test:backlog
 - [ ] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Clasificación de BC del responsable (2026-11-17), detalle en T-414: monorepo, harness, BC de framework, BC de solución de framework (distribuible, hoy business-partner-portal, se desarrolla en catalyst) y BC de solución de cliente (repositorio propio). Los repositorios de solución de esta tarea son los de solución de cliente.
+<!-- SECTION:NOTES:END -->
