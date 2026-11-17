@@ -4,7 +4,7 @@ title: La sociedad puede enviar las facturas con impuestos ambiguos
 status: In Progress
 assignee: []
 created_date: '2026-11-17T11:02:00Z'
-updated_date: '2026-11-17T11:13:00Z'
+updated_date: '2026-11-17T12:14:00Z'
 labels:
   - tier:medium
   - lane:frontier
@@ -47,22 +47,22 @@ Files to touch:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 La sociedad tiene la opción sendWithAmbiguousTaxes («Enviar con impuestos ambiguos», por defecto false) en su formulario, junto a sendWithUnmatchedTaxes
-- [ ] #2 Con sendWithAmbiguousTaxes desactivada, una fila ambigua manda la factura a revisión como hoy, y la traza registra sent: false — documentado en BR-BPP-PURCHASE-INVOICE-HEADER-077
-- [ ] #3 TAX_AMOUNT_MISMATCH y TOTAL_AMOUNT_MISMATCH siguen mandando la factura a revisión con cualquier valor de las dos opciones
-- [ ] #4 Las dos opciones muestran una «i» que explica qué cubre cada una (cero candidatos frente a dos o más) y que la aritmética de la factura siempre manda a revisión
-- [ ] #5 Procesos y reglas de negocio de business-partner-portal revisados: procesos con /processes:check, reglas con /business-rules:check — sin cambios | actualizados <ids>
-- [ ] #6 Manual de business-partner-portal revisado con catalyst-user-manual (tarea, diff y capítulo) — sin cambios | actualizado <capítulos>
-- [ ] #7 Con sendWithAmbiguousTaxes activa, una fila de impuesto con dos o más candidatos no manda la factura a revisión y su traza TAX_AMBIGUOUS registra sent: true — documentado en BR-BPP-PURCHASE-INVOICE-HEADER-077, que deroga y sustituye a -045
-- [ ] #8 Una fila ambigua enviada llega al ERP sin código de impuesto, igual que una fila sin casar — documentado en BR-BPP-PURCHASE-INVOICE-HEADER-078, que extiende -074
+- [x] #1 La sociedad tiene la opción sendWithAmbiguousTaxes («Enviar con impuestos ambiguos», por defecto false) en su formulario, junto a sendWithUnmatchedTaxes
+- [x] #2 Con sendWithAmbiguousTaxes desactivada, una fila ambigua manda la factura a revisión como hoy, y la traza registra sent: false — documentado en BR-BPP-PURCHASE-INVOICE-HEADER-077
+- [x] #3 TAX_AMOUNT_MISMATCH y TOTAL_AMOUNT_MISMATCH siguen mandando la factura a revisión con cualquier valor de las dos opciones
+- [x] #4 Procesos y reglas de negocio de business-partner-portal revisados: procesos con /processes:check, reglas con /business-rules:check — sin cambios | actualizados <ids>
+- [x] #5 Manual de business-partner-portal revisado con catalyst-user-manual (tarea, diff y capítulo) — sin cambios | actualizado <capítulos>
+- [x] #6 Con sendWithAmbiguousTaxes activa, una fila de impuesto con dos o más candidatos no manda la factura a revisión y su traza TAX_AMBIGUOUS registra sent: true — documentado en BR-BPP-PURCHASE-INVOICE-HEADER-077, que deroga y sustituye a -045
+- [x] #7 Una fila ambigua enviada llega al ERP sin código de impuesto, igual que una fila sin casar — documentado en BR-BPP-PURCHASE-INVOICE-HEADER-078, que extiende -074
+- [x] #8 Las dos opciones muestran una «i» que dice qué cubre cada una: cero candidatos frente a dos o más (texto corto decidido por el propietario el 2026-11-17; la aritmética la explica el manual)
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Scoped tests pass with the command declared in the task
-- [ ] #2 Prettier and barrels lint pass on the diff
-- [ ] #3 Every acceptance criterion is checked with evidence
-- [ ] #4 PR opened to main or to the parent branch
+- [x] #1 Scoped tests pass with the command declared in the task
+- [x] #2 Prettier and barrels lint pass on the diff
+- [x] #3 Every acceptance criterion is checked with evidence
+- [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
 
 ## Implementation Plan
@@ -119,3 +119,47 @@ f) Tests: TDD en backend; ficheros generados exentos. Vitest scoped; frontend co
 15. Espejo del packager: node scripts/packager/publish.mjs, commit aparte chore(cli).
 16. Cierre: /processes:check, /business-rules:check, criterios #7 y #8; judgment-day (un juez, veredicto doble) + /code-review medium. /security-review no aplica.
 <!-- SECTION:PLAN:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Evidencia de los criterios:
+- #1 cliter/business-partner-portal/legal-entity.module.yaml (sendWithAmbiguousTaxes, defaultValue false, detailSort 18 junto a 17); migración 20261117111849_add-legal-entity-send-with-ambiguous-taxes (ADD COLUMN boolean DEFAULT false NOT NULL, aplicada en local); formulario comprobado en el navegador.
+- #2 tax-rules.function.spec.ts 'goes to review with sent false when the legal entity does not send ambiguous taxes' y 'is not covered by the unmatched flag: ambiguous still goes to review'; tax-validation.service.spec.ts 'sets TAX_ERROR and traces sent false…'; BR-077 casos 5/12/18/20.
+- #3 'still raises TAX_AMOUNT_MISMATCH on an ambiguous row sent anyway' y 'still raises TOTAL_AMOUNT_MISMATCH with both flags on'; BR-077 caso 23.
+- #4 /processes:check: business-partner-portal sin cambios. /business-rules:check: actualizados BR-BPP-PURCHASE-INVOICE-HEADER-045 (derogada), -077, -078; br:validate 0 errores 0 avisos.
+- #5 actualizado: manual/{es,en}/legal-entity.md (Configuración) y manual/{es,en}/purchase-invoice-header.md (Error de impuestos); manual:compile OK.
+- #6 tax-rules.function.ts:252-260 (requiresReview ||= !sendWithAmbiguousTaxes; sent en la traza); 'goes on, with sent true and the candidates…' y 'sets no TAX_ERROR and traces sent true…'; BR-077.
+- #7 send-payload.service.ts (sin código de impuesto; isWithholding por signo para taxId null), @rule -078; tests 'an unmatched row'; BR-078.
+- #8 widget.hint en los dos campos; SendWithUnmatchedTaxesHint / SendWithAmbiguousTaxesHint en es/en; comprobado en el navegador.
+
+Tests: pnpm --filter aurora-back test src/@app/business-partner-portal/ → 159 ficheros, 2422 tests en verde; specs front de legal-entity 27 en verde; build front OK. e2e no ejecutados (aplican migraciones a la base compartida).
+
+Experimento T-351 (doc-14) — judgment-day:
+- Ronda 1 (dos jueces, la diff lleva migración): 0 hallazgos graves verificados. code-review medium: 1 verificado (e2e mailbox-catalog sin el campo obligatorio) + 3 sugerencias verificadas (textos de la «i» por posición, CONTEXT.md, «Sin casar» en -077). Corregidos.
+- Ronda 2 (un juez, solo la corrección): 0 hallazgos; las 4 resueltas.
+- Después, a petición del propietario: textos de la «i» acortados (criterio #8 ajustado).
+
+## Registro de ejecución
+
+- **Modo:** supervisada — trabajada en sesión interactiva; migración de la base de datos local y comprobación visual
+- **Resultado del intento 1:** Done
+- **Rondas de corrección:** 1 — revisor: judgment-day
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** 3 — tipo: otra
+- **Fallos de entorno:** ninguno
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #738
+<!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-11-17T12:13:00Z
+
+---
+
+Criterio de la «i» ajustado por el propietario: textos cortos, sin la explicación de la aritmética (el tooltip no admite saltos de línea ni tiene ancho máximo).
+
+---
+<!-- COMMENTS:END -->
