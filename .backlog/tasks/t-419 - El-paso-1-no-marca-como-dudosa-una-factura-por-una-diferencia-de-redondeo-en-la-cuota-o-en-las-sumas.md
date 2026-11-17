@@ -3,10 +3,10 @@ id: T-419
 title: >-
   El paso 1 no marca como dudosa una factura por una diferencia de redondeo en
   la cuota o en las sumas
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-11-17T21:54:00Z'
-updated_date: '2026-11-17T23:20:00Z'
+updated_date: '2026-11-17T23:33:00Z'
 labels:
   - tier:medium
   - lane:frontier
@@ -114,6 +114,17 @@ Hallazgo medido fuera de alcance: una factura con «Nº factura» impreso y vac�
 Copias del banco apuntadas al worktree: step-one.wt.bench-run.mts, analyze.wt.bench-run.mts (acepta NAME), vitest.wt.config.mts; salida v7 comparable en flags-haiku-v7.wt.csv.
 
 PR #742 a main.
+
+## Registro de ejecución
+
+- **Modo:** supervisada — desconocido
+- **Resultado del intento 1:** desconocido
+- **Rondas de corrección:** desconocido — revisor: desconocido
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** desconocido — tipo: desconocido
+- **Fallos de entorno:** desconocido
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #742
 <!-- SECTION:NOTES:END -->
 
 ## Comments
@@ -151,6 +162,14 @@ Contraste con la clasificación manual de las 54 facturas marcadas en v7 (PDF ab
 Riesgo no medido: una factura en la que Haiku y Sonnet se equivocan igual. No cambia con v8.
 
 Nota: los ficheros del banco que cita el comentario anterior se llaman ahora step-one.main-run.mts y analyze.main-run.mts (prompt de main); las variantes .wt.bench-run.mts miden el worktree.
+
+---
+
+created: 2026-11-17T23:33:00Z
+
+---
+
+PR mergeado: tarea completada.
 
 ---
 <!-- COMMENTS:END -->
