@@ -3,10 +3,10 @@ id: T-417
 title: >-
   El paso 1 no marca como dudosa una factura cuyo CIF del cliente solo difiere
   en el prefijo ES
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-11-17T15:05:00Z'
-updated_date: '2026-11-17T15:29:00Z'
+updated_date: '2026-11-17T16:58:00Z'
 labels:
   - tier:medium
   - lane:frontier
@@ -111,3 +111,15 @@ Experimento T-351 (doc-14), hallazgos graves verificados por ronda:
 - **Tiempo de ciclo:** desconocido
 - **Fuente:** PR #739
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-11-17T16:58:00Z
+
+---
+
+PR mergeado: tarea completada.
+
+---
+<!-- COMMENTS:END -->
