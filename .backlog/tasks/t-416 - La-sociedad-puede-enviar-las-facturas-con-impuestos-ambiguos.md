@@ -1,10 +1,10 @@
 ---
 id: T-416
 title: La sociedad puede enviar las facturas con impuestos ambiguos
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-11-17T11:02:00Z'
-updated_date: '2026-11-17T12:14:00Z'
+updated_date: '2026-11-17T13:58:00Z'
 labels:
   - tier:medium
   - lane:frontier
@@ -160,6 +160,14 @@ created: 2026-11-17T12:13:00Z
 ---
 
 Criterio de la «i» ajustado por el propietario: textos cortos, sin la explicación de la aritmética (el tooltip no admite saltos de línea ni tiene ancho máximo).
+
+---
+
+created: 2026-11-17T13:58:00Z
+
+---
+
+PR mergeado: tarea completada.
 
 ---
 <!-- COMMENTS:END -->
