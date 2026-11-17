@@ -6,7 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-11-17T21:54:00Z'
-updated_date: '2026-11-17T23:10:00Z'
+updated_date: '2026-11-17T23:20:00Z'
 labels:
   - tier:medium
   - lane:frontier
@@ -128,6 +128,29 @@ Alcance ampliado por decisión del propietario (2026-11-17): la misma regla de n
 Medido con el banco de facturas (~/Desktop/ocr-eval/bulk, 815 facturas reales de IAG7, prompt step-one-v7 con claude-haiku-5-5): 46 lecturas con needsReview; 28 por líneas con IVA incluido (todo cuadra), 7 por redondeo, 3 con las dos causas: 32 de 46 son falsas alarmas que esta tarea debe quitar. Comprobación: volver a pasar el banco con step-one-v8 (`MODEL=claude-haiku-5-5 OUT=haiku-v8` con step-one.bench-run.mts, luego analyze.bench-run.mts) y ver que esas 32 desaparecen y que las dudas justificadas (documentos que no cuadran tal como están impresos) siguen.
 
 Tarea devuelta a To Do a petición del propietario.
+
+---
+
+created: 2026-11-17T23:20:00Z
+
+---
+
+Evidencia del banco con step-one-v8 (2026-11-18; ~/Desktop/ocr-eval/bulk, 815 facturas reales de IAG7, claude-haiku-5-5, mismo analizador que en v7; sin coste nuevo para la comparación).
+
+Resultado de v7 frente a v8:
+- MODEL_NEEDS_REVIEW: 46 → 6. TOTALS_MISMATCH: 6 → 5.
+- Lecturas sin ninguna marca (contra Sonnet v7): 761 → 800.
+- Discrepancias de importes entre Haiku y Sonnet v7: 7 → 0.
+
+Contraste con la clasificación manual de las 54 facturas marcadas en v7 (PDF abierto una a una):
+- AC #1 y #6: desaparecen las falsas alarmas por redondeo y por líneas con IVA incluido.
+- AC #2: siguen marcadas 5 de las 9 dudas justificadas (3 por MODEL_NEEDS_REVIEW y 2 por TOTALS_MISMATCH) y las 4 facturas que no son de proveedor.
+- Las 4 dudas justificadas que v8 ya no marca tienen la cabecera correcta y una incoherencia interna de céntimos: Sercotel PARLPA10066145 (resumen 352,32 + 24,67 frente a la caja 352,33 + 24,66, las dos dan 376,99), Zenit 008-A26-010391 (bruto 8259,74 frente a base 8259,82), Zenit 017-A26-006610 (bruto 298,20 frente a base 298,23), Dos Infantas 000-A26-006248 (líneas y comisión no cuadran; resumen 55,64 + 5,56 = 61,20 correcto). Es el comportamiento que pide esta tarea.
+- Un error de extracción se corrige: Hotel Project Tenerife 26107693. v7 sumaba el IGIC dos veces (114,97 + 7,53 = 122,50); v8 lee 107,44 + 7,53 = 114,97, que es correcto.
+
+Riesgo no medido: una factura en la que Haiku y Sonnet se equivocan igual. No cambia con v8.
+
+Nota: los ficheros del banco que cita el comentario anterior se llaman ahora step-one.main-run.mts y analyze.main-run.mts (prompt de main); las variantes .wt.bench-run.mts miden el worktree.
 
 ---
 <!-- COMMENTS:END -->
