@@ -592,6 +592,133 @@ describe('businessPartnerPortalMapInvoiceOcrResultToPurchaseInvoice', () => {
       });
     });
 
+    describe('unit price and subtotal of the lines', () => {
+      const mapLines = (
+        lines: {
+          quantity: number | null;
+          unitPrice: number | null;
+          amount: number;
+          taxRate: number | null;
+        }[],
+        header: { subtotal: number; total: number },
+      ) =>
+        businessPartnerPortalMapInvoiceOcrResultToPurchaseInvoice(
+          ocrResult({
+            header: { ...ocrResult().header, ...header },
+            lines: lines.map((line) => ({ description: 'L', ...line })),
+          }),
+          { legalEntityId: null, totalAmountTolerance: 0.01 },
+        );
+
+      it('stores the net amount as subtotal and unitPrice on a converted line of quantity 1', () => {
+        const mapped = mapLines(
+          [
+            { quantity: 1, unitPrice: 87, amount: 87, taxRate: 10 },
+            { quantity: 1, unitPrice: 20, amount: 20, taxRate: null },
+          ],
+          { subtotal: 99.09, total: 107 },
+        );
+
+        expect(mapped.positions[0].position).toMatchObject({
+          quantity: 1,
+          unitPrice: 79.09,
+          subtotal: 79.09,
+          positionTotal: 79.09,
+        });
+        expect(mapped.header.extractedData.positions[0].position).toMatchObject({
+          unitPrice: 79.09,
+          subtotal: 79.09,
+        });
+      });
+
+      it('divides the net amount by the quantity for the unit price', () => {
+        const mapped = mapLines([{ quantity: 3, unitPrice: 110, amount: 330, taxRate: 10 }], {
+          subtotal: 300,
+          total: 330,
+        });
+
+        expect(mapped.positions[0].position).toMatchObject({
+          quantity: 3,
+          unitPrice: 100,
+          subtotal: 300,
+          positionTotal: 300,
+        });
+      });
+
+      it('uses quantity 1 when the line has none', () => {
+        const mapped = mapLines([{ quantity: null, unitPrice: null, amount: 110, taxRate: 10 }], {
+          subtotal: 100,
+          total: 110,
+        });
+
+        expect(mapped.positions[0].position).toMatchObject({
+          quantity: 1,
+          unitPrice: 100,
+          subtotal: 100,
+        });
+      });
+
+      it('includes the rounding remainder in the subtotal of the line that took it', () => {
+        const mapped = mapLines(
+          [
+            { quantity: 1, unitPrice: 11.1, amount: 11.1, taxRate: 10 },
+            { quantity: 1, unitPrice: 50, amount: 50, taxRate: null },
+          ],
+          { subtotal: 60.1, total: 61.1 },
+        );
+
+        expect(mapped.positions[0].position).toMatchObject({
+          unitPrice: 10.1,
+          subtotal: 10.1,
+          positionTotal: 10.1,
+        });
+      });
+
+      it('keeps an exempt line as printed when the converted lines and it match the subtotal', () => {
+        const mapped = mapLines(
+          [
+            { quantity: 2, unitPrice: 10, amount: 20, taxRate: null },
+            { quantity: 1, unitPrice: 110, amount: 110, taxRate: 10 },
+          ],
+          { subtotal: 120, total: 130 },
+        );
+
+        expect(mapped.positions[0].position).toMatchObject({
+          quantity: 2,
+          unitPrice: 10,
+          subtotal: 20,
+          positionTotal: 20,
+        });
+        expect(mapped.positions[1].position).toMatchObject({ unitPrice: 100, subtotal: 100 });
+      });
+
+      it('keeps unitPrice and subtotal as read when the lines are net', () => {
+        const mapped = mapLines(
+          [
+            { quantity: 2, unitPrice: 40, amount: 80, taxRate: 21 },
+            { quantity: 1, unitPrice: 20, amount: 20, taxRate: 21 },
+          ],
+          { subtotal: 100, total: 121 },
+        );
+
+        expect(mapped.lineAmountsConversion).toBeNull();
+        expect(mapped.positions[0].position).toMatchObject({
+          unitPrice: 40,
+          subtotal: 80,
+          positionTotal: 80,
+        });
+      });
+
+      it('keeps them as read when the lines match neither total', () => {
+        const mapped = mapLines([{ quantity: 2, unitPrice: 25, amount: 50, taxRate: 21 }], {
+          subtotal: 100,
+          total: 121,
+        });
+
+        expect(mapped.positions[0].position).toMatchObject({ unitPrice: 25, subtotal: 50 });
+      });
+    });
+
     it('reads the lines as net when they add up to the subtotal, and reports no conversion', () => {
       const mapped = businessPartnerPortalMapInvoiceOcrResultToPurchaseInvoice(
         ocrResult({
@@ -722,14 +849,14 @@ describe('businessPartnerPortalMapInvoiceOcrResultToPurchaseInvoice', () => {
         { legalEntityId: 'le-1', totalAmountTolerance: 0.01 },
       );
 
-    it('keeps the commission as a negative line, with its description as printed and its tax', () => {
+    it('keeps the commission as a negative line, with its description as printed, its net amount and its tax', () => {
       const [, commission] = withCommission().positions;
 
       expect(commission.position).toMatchObject({
         description: 'Agency commission',
         quantity: 1,
-        unitPrice: -29,
-        subtotal: -29,
+        unitPrice: -26.36,
+        subtotal: -26.36,
       });
       expect(commission.taxes).toEqual([{ percentage: 10 }]);
     });
