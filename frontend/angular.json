@@ -66,6 +66,7 @@
             },
             "qa": {
               "optimization": false,
+              "outputHashing": "all",
               "extractLicenses": false,
               "sourceMap": true,
               "fileReplacements": [
@@ -77,6 +78,7 @@
             },
             "dev": {
               "optimization": false,
+              "outputHashing": "all",
               "extractLicenses": false,
               "sourceMap": true,
               "fileReplacements": [
