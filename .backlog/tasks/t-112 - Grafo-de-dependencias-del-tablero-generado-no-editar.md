@@ -4,7 +4,7 @@ title: Grafo de dependencias del tablero (generado, no editar)
 status: To Do
 assignee: []
 created_date: 2026-09-17 10:53
-updated_date: '2026-11-17T17:06:00Z'
+updated_date: '2026-11-17T18:21:00Z'
 labels:
   - tier:minor
   - lane:frontier
@@ -38,6 +38,7 @@ LISTAS — sin dependencias abiertas
   T-360 [To Do] - front.displayField admite rutas anidadas para mostrar la razón social del partner
   T-414 [To Do] - Separar BC de framework y de solución en la distribución del CLI
   T-415 [To Do] - El tablero y el dispatcher funcionan con varios programadores en un repositorio de solución
+  T-418 [In Progress] - Convertir a neto las facturas con IVA incluido que traen líneas exentas, también el precio y el subtotal
 EN ESPERA
   T-341 [To Do] - Instalar el portal de proveedores en la aplicación de ACME y desplegarlo en su VM de Azure  espera a: T-341.1
 <!-- SECTION:DESCRIPTION:END -->
