@@ -4,7 +4,7 @@ title: Separar BC de framework y de solución en la distribución del CLI
 status: To Do
 assignee: []
 created_date: '2026-11-16T22:55:00Z'
-updated_date: '2026-11-17T09:33:00Z'
+updated_date: '2026-11-17T10:59:00Z'
 labels:
   - tier:complex
   - lane:frontier
@@ -62,3 +62,18 @@ Test command: pnpm --dir packages/cli test
 - [ ] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Clasificación de BC decidida por el responsable (2026-11-17):
+- monorepo
+- harness
+- BC de framework: iam, o-auth, tools, automation, common, reporting, dashboard, hub, fiscal, storage-account, queue-manager, sap-integration
+- BC de solución de framework: solución distribuible (hoy business-partner-portal). De momento va en el CLI y se desarrolla en catalyst.
+- BC de solución de cliente: production-planning (Globex), acme, northwind. Repositorio propio; su desarrollo está fuera de catalyst.
+
+Pendiente (se decide más adelante): cómo se distribuye una solución de framework. Hoy un paquete no tiene versión propia (versión = cliVersion) y viaja dentro del tarball público del CLI. Opciones: A) paquete npm privado por solución; B) repositorio git por solución (catalyst add --from <repo>#<tag>); C) CLI privado completo. A y B exigen que el paquete tenga versión y fuente propias en aurora.lock.yaml (cambio de contrato del manifiesto). Sin medir: paquetes privados en la organización de npm o GitHub Packages; instalación sin internet.
+
+Efecto en el criterio 2: production-planning sale del CLI; business-partner-portal sigue en él hasta que se decida su distribución.
+<!-- SECTION:NOTES:END -->
