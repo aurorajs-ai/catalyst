@@ -33,6 +33,7 @@ const baseInput = (
   legalEntity: {
     administrativeAreaLevel1Id: null,
     sendWithUnmatchedTaxes: false,
+    sendWithAmbiguousTaxes: false,
     rowAmountTolerance: 0.02,
     totalAmountTolerance: 0.1,
   },
@@ -386,6 +387,30 @@ describe('businessPartnerPortalDerivePurchaseInvoiceReview', () => {
       expect(codes(result)).not.toContain(EventType.TAX_UNMATCHED);
     });
 
+    it('carries the ambiguous flag of the legal entity into the TAX_AMBIGUOUS warning', () => {
+      const ambiguousInput = (sendWithAmbiguousTaxes: boolean) =>
+        baseInput({
+          header: { hasManualTaxAmounts: false, fiscalPositionId: null, readTotalAmount: null },
+          positions: [{ id: 'pos-1', positionTotal: -100, taxes: [{ id: 'a', taxId: null }] }],
+          stored: {
+            positionTaxes: [{ id: 'a', taxId: null, percentage: 15, label: null }],
+            breakdowns: [],
+          },
+          catalog: [VAT_21, IRPF_15, tax({ id: 'vat-15', percentage: 15 })],
+          legalEntity: { ...baseInput().legalEntity, sendWithAmbiguousTaxes },
+        });
+      const sentOf = (
+        result: ReturnType<typeof businessPartnerPortalDerivePurchaseInvoiceReview>,
+      ) => result.warnings.find((w) => w.code === EventType.TAX_AMBIGUOUS)?.detail.sent;
+
+      expect(sentOf(businessPartnerPortalDerivePurchaseInvoiceReview(ambiguousInput(true)))).toBe(
+        true,
+      );
+      expect(sentOf(businessPartnerPortalDerivePurchaseInvoiceReview(ambiguousInput(false)))).toBe(
+        false,
+      );
+    });
+
     it('an invoice without taxes expects subtotal as total', () => {
       const result = businessPartnerPortalDerivePurchaseInvoiceReview(
         baseInput({
@@ -625,6 +650,7 @@ describe('businessPartnerPortalDerivePurchaseInvoiceReview', () => {
         legalEntity: {
           administrativeAreaLevel1Id: null,
           sendWithUnmatchedTaxes: false,
+          sendWithAmbiguousTaxes: false,
           rowAmountTolerance,
           totalAmountTolerance: 0.1,
         },

@@ -171,6 +171,11 @@ export const BusinessPartnerPortalLegalEntityFieldSchema: FieldSchema[] = [
     nullable: false,
   },
   {
+    name: 'sendWithAmbiguousTaxes',
+    type: 'boolean',
+    nullable: false,
+  },
+  {
     name: 'rowAmountTolerance',
     type: 'decimal',
     nullable: false,

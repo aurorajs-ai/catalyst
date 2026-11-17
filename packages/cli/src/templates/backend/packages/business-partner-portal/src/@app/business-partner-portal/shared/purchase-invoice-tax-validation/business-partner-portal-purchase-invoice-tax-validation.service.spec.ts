@@ -30,6 +30,7 @@ describe('BusinessPartnerPortalPurchaseInvoiceTaxValidationService', () => {
     countryId: COUNTRY_ID,
     administrativeAreaLevel1Id: null,
     sendWithUnmatchedTaxes: false,
+    sendWithAmbiguousTaxes: false,
     rowAmountTolerance: '0.02',
     totalAmountTolerance: '0.10',
   };
@@ -289,6 +290,43 @@ describe('BusinessPartnerPortalPurchaseInvoiceTaxValidationService', () => {
       }),
       { repositoryOptions: { transaction: tx } },
     );
+  });
+
+  describe('ambiguous tax (two candidates at 21 %)', () => {
+    const vat21Twin = { ...vat21, id: 'vat-21-b', code: 'S2' };
+
+    beforeEach(() => {
+      taxReader.findActivePurchaseTaxesByCountry.mockResolvedValue([vat21, vat21Twin]);
+    });
+
+    it('sets TAX_ERROR and traces sent false when the legal entity does not send ambiguous taxes', async () => {
+      expect(await service.main(INVOICE_ID)).toEqual({ set: ['TAX_ERROR'], clear: [] });
+
+      expect(createTraceService.main).toHaveBeenCalledWith(
+        expect.objectContaining({
+          eventType: 'TAX_AMBIGUOUS',
+          detail: expect.objectContaining({ candidateCodes: ['S1', 'S2'], sent: false }),
+        }),
+        { repositoryOptions: { transaction: tx } },
+      );
+    });
+
+    it('sets no TAX_ERROR and traces sent true when the legal entity sends ambiguous taxes', async () => {
+      findLegalEntityService.main.mockResolvedValue({
+        ...legalEntity,
+        sendWithAmbiguousTaxes: true,
+      });
+
+      expect(await service.main(INVOICE_ID)).toEqual({ set: [], clear: ['TAX_ERROR'] });
+
+      expect(createTraceService.main).toHaveBeenCalledWith(
+        expect.objectContaining({
+          eventType: 'TAX_AMBIGUOUS',
+          detail: expect.objectContaining({ sent: true }),
+        }),
+        { repositoryOptions: { transaction: tx } },
+      );
+    });
   });
 
   it('reports no issue change when the transaction fails: the error reaches the caller', async () => {

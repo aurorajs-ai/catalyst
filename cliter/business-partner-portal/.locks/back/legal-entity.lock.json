@@ -5,7 +5,7 @@
       "path": "backend/src/@app/business-partner-portal/business-partner-portal.seed.ts"
     },
     {
-      "integrity": "sha1:3c38bad2f2de7354883a94fd91734aceb15bf724",
+      "integrity": "sha1:b5db268203774fc7e5950d56eeb8d737f4443f8c",
       "path": "backend/src/@app/business-partner-portal/legal-entity/application/create/business-partner-portal-create-legal-entity.handler.ts"
     },
     {
@@ -53,7 +53,7 @@
       "path": "backend/src/@app/business-partner-portal/legal-entity/application/paginate/business-partner-portal-paginate-legal-entities.service.ts"
     },
     {
-      "integrity": "sha1:80806699d5f242ca1827b7e0dd289da871fcf682",
+      "integrity": "sha1:d2c9f7cd20debaed26c84cc7df15a8cf7b7eda77",
       "path": "backend/src/@app/business-partner-portal/legal-entity/application/update/business-partner-portal-update-legal-entity-by-id.handler.ts"
     },
     {
@@ -61,7 +61,7 @@
       "path": "backend/src/@app/business-partner-portal/legal-entity/application/update/business-partner-portal-update-legal-entity-by-id.service.ts"
     },
     {
-      "integrity": "sha1:e6394de941da0800ee92f3270a067cbd65c4c110",
+      "integrity": "sha1:f4e9cfbc5d2b9f2a154d77fbbf5d6abfe074bca6",
       "path": "backend/src/@app/business-partner-portal/legal-entity/domain/business-partner-portal-legal-entity.field-schema.ts"
     },
     {
@@ -73,11 +73,11 @@
       "path": "backend/src/@app/business-partner-portal/legal-entity/index.ts"
     },
     {
-      "integrity": "sha1:209eef006a705db0e817c99392ae43d6dfd8a69e",
+      "integrity": "sha1:9e1f900cf9580c8d34b360167698dce1b980baf6",
       "path": "backend/src/@app/business-partner-portal/legal-entity/infrastructure/drizzle/business-partner-portal-drizzle-legal-entity.repository.ts"
     },
     {
-      "integrity": "sha1:9ddf60ab83dff9492405c969dea0790f6a1924ed",
+      "integrity": "sha1:8e3d58cba3176fe518f7c0663bb88253070db575",
       "path": "backend/src/@app/business-partner-portal/legal-entity/infrastructure/drizzle/business-partner-portal-drizzle-legal-entity.schema.ts"
     },
     {
@@ -121,19 +121,19 @@
       "path": "backend/src/@api/business-partner-portal/legal-entity/controllers/business-partner-portal-update-legal-entity-by-id.controller.ts"
     },
     {
-      "integrity": "sha1:e4c20f23b77254fe909d4cbcfced49fdae8c46f0",
+      "integrity": "sha1:fcc5d81e8a1d6588f48660f609ad6d9fe8c642c6",
       "path": "backend/src/@api/business-partner-portal/legal-entity/dto/business-partner-portal-legal-entity.dto.ts"
     },
     {
-      "integrity": "sha1:ce48ef5f4aa05b459257a131753bc4a0cabc2f84",
+      "integrity": "sha1:49e7071ab4a3f229f88638bc514090caaeab029b",
       "path": "backend/src/@api/business-partner-portal/legal-entity/dto/business-partner-portal-create-legal-entity.dto.ts"
     },
     {
-      "integrity": "sha1:5504baf8e0c59c0bfd4eb15aff15f9d811074632",
+      "integrity": "sha1:c466cba8a455a89980d9f2d920e341ea42e8a91f",
       "path": "backend/src/@api/business-partner-portal/legal-entity/dto/business-partner-portal-update-legal-entity-by-id.dto.ts"
     },
     {
-      "integrity": "sha1:ae270368e1ebe1e254ea243cb2ad9a0f8af75fdd",
+      "integrity": "sha1:b0220cb894880f5d58aefbec988dd9abcccb7116",
       "path": "backend/src/@api/business-partner-portal/legal-entity/dto/business-partner-portal-update-legal-entities.dto.ts"
     },
     {
@@ -141,7 +141,7 @@
       "path": "backend/src/@api/business-partner-portal/legal-entity/dto/index.ts"
     },
     {
-      "integrity": "sha1:3414c746f09d7f49538c06b192c9c0ed4719c825",
+      "integrity": "sha1:c191a69b654a5864d40d0ad74119e514d84a413b",
       "path": "backend/src/@api/business-partner-portal/legal-entity/graphql/business-partner-portal-legal-entity.graphql"
     },
     {
@@ -385,15 +385,15 @@
       "path": "backend/src/@api/business-partner-portal/business-partner-legal-entity/resolvers/business-partner-portal-update-business-partners-legal-entities.resolver.ts"
     },
     {
-      "integrity": "sha1:3b995eb505e872783550a5f21031c6694c339a0d",
+      "integrity": "sha1:4c3b6aeb354a02b039eaab16b8f8a6a00b9e1d66",
       "path": "backend/src/@api/business-partner-portal/legal-entity/controllers/business-partner-portal-test-mailbox-connection-legal-entity.controller.ts"
     },
     {
-      "integrity": "sha1:b7c88d7fafa26f44ce70cd62c84f49bd7d35dd9a",
+      "integrity": "sha1:3a4579f9bde5d3b943ff71bbc8741852e35fcbd4",
       "path": "backend/src/@api/business-partner-portal/legal-entity/resolvers/business-partner-portal-test-mailbox-connection-legal-entity.resolver.ts"
     },
     {
-      "integrity": "sha1:9c2bdc3b5e60a7c3040703bbcb678c3ca91b59aa",
+      "integrity": "sha1:ada516eda7689d2aeecf0890d38bda387a0ba469",
       "path": "backend/src/@app/business-partner-portal/legal-entity/application/test-mailbox-connection/business-partner-portal-test-mailbox-connection-legal-entity.handler.ts"
     },
     {
@@ -417,27 +417,27 @@
       "path": "backend/src/@api/business-partner-portal/legal-entity/dto/business-partner-portal-legal-entity-custom-field-value.dto.ts"
     },
     {
-      "integrity": "sha1:3241f2be282a4ed218e91f1b791bbbccd9fe5ace",
+      "integrity": "sha1:d195c0fd0bf1c9deb785dac0f1933103079762a3",
       "path": "backend/src/@api/business-partner-portal/legal-entity/controllers/business-partner-portal-test-archive-connection-legal-entity.controller.ts"
     },
     {
-      "integrity": "sha1:ff94f405bdcb3fde7975f16f402c035012d3411f",
+      "integrity": "sha1:18fc430330cd6a6277d86c97a852566672aba8a8",
       "path": "backend/src/@api/business-partner-portal/legal-entity/resolvers/business-partner-portal-test-archive-connection-legal-entity.resolver.ts"
     },
     {
-      "integrity": "sha1:8a7e4f4f1b801a4cbfb1825775649c67ab8c1200",
+      "integrity": "sha1:ec9fb91d3f189992e4e3826757e1250e6a28f45b",
       "path": "backend/src/@app/business-partner-portal/legal-entity/application/test-archive-connection/business-partner-portal-test-archive-connection-legal-entity.handler.ts"
     },
     {
-      "integrity": "sha1:08e1a1b605b019c452b352349cbbfa1489976c2f",
+      "integrity": "sha1:3a7412beb7826b62f53ef2fbf6a19235c31b7010",
       "path": "backend/src/@api/business-partner-portal/legal-entity/controllers/business-partner-portal-get-archiving-status-legal-entity.controller.ts"
     },
     {
-      "integrity": "sha1:5a9ea3a3a345cb93cf594a4ff3480858628e75bb",
+      "integrity": "sha1:213042b25b378948e25e14c88ba6d6140b4422dd",
       "path": "backend/src/@api/business-partner-portal/legal-entity/resolvers/business-partner-portal-get-archiving-status-legal-entity.resolver.ts"
     },
     {
-      "integrity": "sha1:c45c19f44dcbe246fb2dc98e406355ac36a804ab",
+      "integrity": "sha1:28bd30283de16535238b0a3d1892770a40d489ef",
       "path": "backend/src/@app/business-partner-portal/legal-entity/application/get-archiving-status/business-partner-portal-get-archiving-status-legal-entity.handler.ts"
     }
   ],

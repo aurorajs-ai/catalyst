@@ -40,16 +40,19 @@ interface TaxRow {
  * portal resolves here what needs its fiscal catalog (`isWithholding`), so the adapter only maps and
  * transports and knows nothing of the portal's persistence.
  *
- * `isWithholding`: a row whose `taxId` is an active catalog tax of category `WITHHOLDING` or
- * `RENTAL_WITHHOLDING` is a withholding. A row with no catalog tax (unmatched, or a stored tax the
- * catalog no longer lists) is a withholding exactly when its stored amount has the sign opposite to
- * its base (the line net amount, or the breakdown base), the same filter the tax validation uses to
- * pick candidates. Any other row is an ordinary tax.
+ * Each tax row travels with its percentage, amount and `isWithholding`, never with a tax code: the
+ * ERP derives its own indicator. `isWithholding`: a row whose `taxId` is an active catalog tax of
+ * category `WITHHOLDING` or `RENTAL_WITHHOLDING` is a withholding. A row with no catalog tax
+ * (unmatched, ambiguous and sent anyway, or a stored tax the catalog no longer lists) is a
+ * withholding exactly when its stored amount has the sign opposite to its base (the line net amount,
+ * or the breakdown base), the same filter the tax validation uses to pick candidates. Any other row
+ * is an ordinary tax.
  *
  * An invoice without `supplierInvoiceNumber` or `invoiceDate` cannot form the key of the target
  * system, so the build fails with a non-retryable failure before anything else is read.
  *
  * @rule BR-BPP-PURCHASE-INVOICE-HEADER-074
+ * @rule BR-BPP-PURCHASE-INVOICE-HEADER-078
  */
 @Injectable()
 export class BusinessPartnerPortalPurchaseInvoiceSendPayloadService {

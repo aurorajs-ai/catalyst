@@ -1,0 +1,47 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "d4bdc68a-f6e3-43d3-b1ba-9758cacc4ce3",
+  "prevIds": [
+    "e6ff301d-e14e-4bdc-803b-47d1d9d9cad8"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "business_partner_portal_legal_entity",
+        "send_with_ambiguous_taxes"
+      ],
+      "writes": [
+        "s|col|public.business_partner_portal_legal_entity.send_with_ambiguous_taxes",
+        "n|col|public.business_partner_portal_legal_entity.send_with_ambiguous_taxes",
+        "e|col|public.business_partner_portal_legal_entity.send_with_ambiguous_taxes"
+      ],
+      "reads": [
+        "n|tbl|public.business_partner_portal_legal_entity",
+        "n|sch|public"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "business_partner_portal_legal_entity",
+        "name": "send_with_ambiguous_taxes",
+        "type": "boolean",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "false",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    }
+  ]
+}

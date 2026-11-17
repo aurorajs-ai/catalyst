@@ -23,6 +23,7 @@ const context = (
   legalEntity: {
     administrativeAreaLevel1Id: 'region-1',
     sendWithUnmatchedTaxes: true,
+    sendWithAmbiguousTaxes: true,
     rowAmountTolerance: 0.02,
     totalAmountTolerance: 0.1,
   },
@@ -97,6 +98,7 @@ describe('businessPartnerPortalBuildPurchaseInvoiceReviewDeriveInput', () => {
       legalEntity: {
         administrativeAreaLevel1Id: 'region-1',
         sendWithUnmatchedTaxes: true,
+        sendWithAmbiguousTaxes: true,
         rowAmountTolerance: 0.02,
         totalAmountTolerance: 0.1,
       },
