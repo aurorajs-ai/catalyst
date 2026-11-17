@@ -1,0 +1,87 @@
+---
+id: T-418
+title: >-
+  Convertir a neto las facturas con IVA incluido que traen líneas exentas,
+  también el precio y el subtotal
+status: In Progress
+assignee: []
+created_date: '2026-11-17T18:05:00Z'
+labels:
+  - tier:medium
+  - lane:frontier
+  - path:direct
+  - mode:headless
+  - bc:business-partner-portal
+milestone: m-16
+dependencies: []
+priority: medium
+type: bug
+ordinal: 290001
+---
+
+## Description
+
+<!-- SECTION:DESCRIPTION:BEGIN -->
+Problema: en una factura con los importes de línea con IVA incluido, la conversión a neto también descuenta un IVA proporcional a las líneas sin porcentaje, que son exentas (tasa turística, gastos de cancelación). La conversión no cuadra con la base, se descarta, y la validación ve el IVA dos veces. Además, en las facturas convertidas, `unitPrice` y `subtotal` de la línea guardan el importe con IVA, aunque el modelo los define sin impuestos.
+
+Evidencia: factura 2026/000009 (Robleda Servizi, `d1a0c566-651c-4cc0-954a-bb7f06cf5d0d`). Las líneas suman el total (6.644). Las líneas al 10 % convertidas suman 5.618,32 (la base impresa), pero las 464 € sin porcentaje bajan a 424,74; el resto es 39,26 y la conversión se descarta. Traza `TOTAL_AMOUNT_MISMATCH` `LINES_VS_SUBTOTAL` 6.644 frente a 6.082,32.
+
+Hecho cuando: la factura con líneas exentas se convierte a neto y cuadra con la base, y en toda línea convertida `unitPrice`, `subtotal` y `positionTotal` quedan sin IVA.
+
+Experimento T-351: sigue doc-14.
+
+Test command: pnpm --filter aurora-back test src/@app/business-partner-portal/shared/purchase-invoice-extraction/
+
+Files to touch:
+- backend/src/@app/business-partner-portal/shared/purchase-invoice-extraction/business-partner-portal-reconcile-invoice-line-amounts.function.ts
+- backend/src/@app/business-partner-portal/shared/purchase-invoice-extraction/business-partner-portal-map-invoice-ocr-result-to-purchase-invoice.function.ts
+- cliter/business-partner-portal/business-rules/supplier-document.md
+- cliter/business-rules-index.json
+- packages/cli/src/templates/backend/
+<!-- SECTION:DESCRIPTION:END -->
+
+## Acceptance Criteria
+<!-- AC:BEGIN -->
+- [ ] #1 Con líneas con IVA incluido y líneas sin porcentaje exentas que suman el total, las exentas quedan sin cambio y la suma de netos iguala la base leída (BR-BPP-SUPPLIER-DOCUMENT-033)
+- [ ] #2 Si el intento exento no cuadra, las líneas sin porcentaje se convierten de forma proporcional como antes (BR-BPP-SUPPLIER-DOCUMENT-033)
+- [ ] #3 En toda línea convertida, unitPrice, subtotal y positionTotal se guardan sin IVA; una línea exenta o no convertida no cambia (BR-BPP-SUPPLIER-DOCUMENT-033)
+- [ ] #4 BR-BPP-SUPPLIER-DOCUMENT-027 queda derogada por -033 y el código cita -033
+- [ ] #5 Procesos y reglas de negocio de `business-partner-portal` revisados: procesos con `/processes:check`, reglas con `/business-rules:check` — sin cambios | actualizados <ids>
+- [ ] #6 Manual de `business-partner-portal` revisado con `catalyst-user-manual` (tarea, diff y capítulo) — sin cambios | actualizado <capítulos>
+<!-- AC:END -->
+
+## Definition of Done
+<!-- DOD:BEGIN -->
+- [ ] #1 Scoped tests pass with the command declared in the task
+- [ ] #2 Prettier and barrels lint pass on the diff
+- [ ] #3 Every acceptance criterion is checked with evidence
+- [ ] #4 PR opened to main or to the parent branch
+<!-- DOD:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+1. Consulta de catálogos
+- Reglas de negocio: BR-BPP-SUPPLIER-DOCUMENT-027 (activa) define la conciliación. Su caso 21 (líneas con y sin porcentaje: cada una con su método, la sin porcentaje proporcional) y su asunción «unitPrice y subtotal NO se convierten» chocan con el cambio. El propietario decidió el nuevo comportamiento en sesión (2026-11-17). BR-BPP-PURCHASE-INVOICE-HEADER-011 (cuota por fila) y -074 (sumas) se mantienen: la diferencia de cuota por redondeo línea a línea del proveedor la cubre `rowAmountTolerance` de la sociedad, sin código.
+- Reglas del harness por ruta (`backend/src/@app/**`): HR-FLOWS-001, HR-PERSISTENCE-001, HR-ACL-001, HR-CODEGEN-001, barrels. El cambio son dos funciones puras: COMPLY, ninguna VIOLATE.
+- El código cita `@rule BR-BPP-SUPPLIER-DOCUMENT-023` (derogada): se corrige la cita a la regla nueva.
+
+2. Declaraciones
+- Procesos: None (review-supplier-invoice no cambia de pasos).
+- Reglas de negocio: deroga BR-BPP-SUPPLIER-DOCUMENT-027; Nueva BR-BPP-SUPPLIER-DOCUMENT-033, que la sustituye con el texto íntegro de 027 más los dos cambios. HEADER-011 y HEADER-074 mantiene.
+- Reglas del harness: COMPLY.
+
+3. Diseño
+- Líneas sin porcentaje en la lectura con IVA incluido. Opción A (elegida): dos intentos en orden; primero exentas (sin cambio), y si el resto supera el margen de redondeo, proporcional como hoy. Mantiene el caso 20 (ninguna línea con porcentaje: el intento exento da resto = total − subtotal y cae al proporcional). Opción B: siempre exentas; descartada porque rompe el caso 20 y las facturas que hoy convierten bien con el proporcional.
+- Precio y subtotal: en toda línea convertida, `subtotal` = el neto de la línea (el mismo valor que `positionTotal`, con el resto del redondeo incluido) y `unitPrice` = subtotal / quantity redondeado a 2 decimales. Una línea exenta y una lectura sin conversión no cambian. Lo leído sigue en `extractedData` (los mismos valores convertidos) y en `ocrData` (crudo).
+- 2 decimales: medido en la factura, con 4 decimales la base se separa 0,14 € de la impresa.
+- Test: Vitest, `pnpm --filter aurora-back test src/@app/business-partner-portal/shared/purchase-invoice-extraction/`.
+
+4. Pasos (TDD)
+1. Test que falla en reconcile: líneas al 10 % con IVA y líneas sin porcentaje exentas que suman el total → TAX_INCLUSIVE, exentas sin cambio, suma = subtotal. Implementar el intento exento antes del proporcional.
+2. Test que falla en reconcile: el caso 20 y el 21 proporcional siguen igual (regresión).
+3. Test que falla en el mapper: línea convertida con quantity 1 y 3 → `unitPrice`, `subtotal` y `positionTotal` netos; línea exenta sin cambio; lectura AS_READ sin cambio. Implementar.
+4. Regla BR-BPP-SUPPLIER-DOCUMENT-033 con catalyst-business-rules-guard (casos de la factura Robleda); 027 a derogated; `pnpm br:generate` y `pnpm br:validate` sin avisos; citas `@rule` a 033.
+5. `node scripts/packager/publish.mjs` y commit del espejo.
+6. Verificación: judgment-day (1 juez, veredicto doble) + /code-review medium.
+<!-- SECTION:PLAN:END -->
