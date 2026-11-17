@@ -144,8 +144,27 @@ describe('businessPartnerPortalAnthropicBuildStepOneRequest', () => {
     );
   });
 
+  it('still asks for needsReview when the printed figures do not reconcile (BR-BPP-SUPPLIER-DOCUMENT-034)', () => {
+    expect(String(build().system)).toMatch(
+      /classification\.needsReview to true when the printed figures do not reconcile/,
+    );
+  });
+
+  it('tells the model a rounding difference in a tax or a sum is no reason for needsReview (BR-BPP-SUPPLIER-DOCUMENT-034)', () => {
+    const system = String(build().system);
+
+    expect(system).toMatch(/rounding[^.]*cents[^.]*not a reason for classification\.needsReview/i);
+    expect(system).toMatch(/rounding[^.]*many lines/i);
+  });
+
+  it('tells the model tax-inclusive lines that add up to the total are no reason for needsReview (BR-BPP-SUPPLIER-DOCUMENT-034)', () => {
+    expect(String(build().system)).toMatch(
+      /tax included[^.]*add up to the total[^.]*taxable base plus the tax equals the total[^.]*not a reason for classification\.needsReview/i,
+    );
+  });
+
   it('pins the prompt version recorded in every reading', () => {
-    expect(BUSINESS_PARTNER_PORTAL_ANTHROPIC_STEP_ONE_PROMPT_VERSION).toBe('step-one-v7');
+    expect(BUSINESS_PARTNER_PORTAL_ANTHROPIC_STEP_ONE_PROMPT_VERSION).toBe('step-one-v8');
   });
 
   // The API rejects a schema with more than 16 parameters that use anyOf or a type array (400).

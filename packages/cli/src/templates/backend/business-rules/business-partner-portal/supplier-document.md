@@ -2252,3 +2252,44 @@ La comparación del id fiscal del cliente con los de nuestras sociedades la hace
 - **BR-BPP-PURCHASE-INVOICE-HEADER-059** — el resolutor asigna la sociedad por el id fiscal del cliente.
 - **BR-BPP-PURCHASE-INVOICE-HEADER-005** — un id fiscal del cliente sin sociedad va a revisión.
 - **BR-BPP-PURCHASE-INVOICE-HEADER-069** — cada cambio del prompt sube su versión.
+
+---
+
+## BR-BPP-SUPPLIER-DOCUMENT-034 — Extiende BR-BPP-SUPPLIER-DOCUMENT-033: el prompt de sistema del paso 1 le dice al modelo que una diferencia de redondeo en la cuota o en las sumas, y unas líneas con el impuesto incluido que suman el total con base + cuota = total, no son por sí solas motivo de `needsReview`, porque esa aritmética la comprueba o la convierte el código
+
+| Campo      | Valor |
+| ---------- | ----- |
+| Estado     | `active` |
+| Severidad  | `blocking` |
+| Origen     | Backlog T-419 (factura Malpensa Gestioni 2026/000010: el modelo del paso 1 devolvió `needsReview = true` porque la cuota impresa 561,68 difiere de base 5618,32 × 10 % = 561,83, una diferencia que sale de redondear cada línea a céntimos; el paso 2 la concilió. Banco de 815 facturas reales con `step-one-v7`: 32 de 46 lecturas con `needsReview` eran falsas alarmas por redondeo o por líneas con el impuesto incluido) |
+| Trigger en | business-partner-portal/supplier-document (paso 1 de la extracción) |
+| Efecto en  | business-partner-portal/supplier-document (`needsReview` del paso 1 y la comprobación de duda), purchase-invoice-header (la factura deja de llegar `DOUBTFUL` por estas dos causas) |
+
+### Enunciado
+
+La aritmética de las cifras impresas la comprueba el código: la conversión de las líneas con el impuesto incluido a neto (BR-BPP-SUPPLIER-DOCUMENT-033, vía 2), la duda `TOTALS_MISMATCH` cuando base + cuota difiere del total (BR-BPP-SUPPLIER-DOCUMENT-033), la cuota de cada fila frente a base × porcentaje con `rowAmountTolerance` (BR-BPP-PURCHASE-INVOICE-HEADER-011) y las sumas con `totalAmountTolerance` (BR-BPP-PURCHASE-INVOICE-HEADER-074). Por eso el prompt de sistema del paso 1 conserva la instrucción de pedir `needsReview` cuando las cifras impresas no cuadran o un valor no se puede determinar con confianza, y añade dos excepciones: «A difference that only comes from rounding each line or each amount to cents is not a reason for classification.needsReview, even when the rounding of many lines adds up to more than one cent: the code checks the arithmetic with its own tolerances.» y «Lines printed with the tax included that add up to the total, when the taxable base plus the tax equals the total, are not a reason for classification.needsReview: the code converts them to net amounts.». Van en el prompt de sistema, no en el texto de usuario, porque no dependen de ningún dato de la petición. Al modelo no se le da ningún importe de tolerancia. El código no filtra `reviewReason`: las instrucciones son lo único que cambia. Una diferencia que no es redondeo sigue siendo motivo de `needsReview` y levanta la duda `MODEL_NEEDS_REVIEW` de BR-BPP-SUPPLIER-DOCUMENT-033. Que el paso 1 no dude no exime a la factura de la validación de impuestos: una diferencia de redondeo mayor que `rowAmountTolerance` la sigue mandando a revisión con `TAX_AMOUNT_MISMATCH` (BR-BPP-PURCHASE-INVOICE-HEADER-011). Cada cambio del prompt sube la versión (BR-BPP-PURCHASE-INVOICE-HEADER-069): `step-one-v8`.
+
+### Casos exhaustivos
+
+| # | Lo que imprime la factura | Resultado del paso 1 |
+| - | ------------------------- | -------------------- |
+| 1 | Cuota de una fila que difiere de base × porcentaje solo por redondear cada línea a céntimos (Malpensa: 561,68 frente a 561,83) | La diferencia no es por sí sola motivo de `needsReview`; la validación compara la cuota con `rowAmountTolerance` (BR-BPP-PURCHASE-INVOICE-HEADER-011) |
+| 2 | Suma de las líneas o del total que difiere en céntimos solo por redondeo | Tampoco es motivo de `needsReview`; el código compara las sumas con sus tolerancias (BR-BPP-SUPPLIER-DOCUMENT-033 y BR-BPP-PURCHASE-INVOICE-HEADER-074) |
+| 3 | Líneas con el impuesto incluido que suman el total, con base + cuota = total | Tampoco es motivo de `needsReview`; el código convierte las líneas a neto (BR-BPP-SUPPLIER-DOCUMENT-033, vía 2) |
+| 4 | Una cuota o un total que no cuadran y no por redondeo | Sigue siendo motivo de `needsReview` y de la duda `MODEL_NEEDS_REVIEW` |
+| 5 | Un valor que el modelo no puede determinar con confianza | Sigue siendo motivo de `needsReview` |
+
+### Tests
+
+- `backend/src/@app/business-partner-portal/anthropic/shared/functions/business-partner-portal-anthropic-build-step-one-request.function.spec.ts:'still asks for needsReview when the printed figures do not reconcile (BR-BPP-SUPPLIER-DOCUMENT-034)'`
+- `backend/src/@app/business-partner-portal/anthropic/shared/functions/business-partner-portal-anthropic-build-step-one-request.function.spec.ts:'tells the model a rounding difference in a tax or a sum is no reason for needsReview (BR-BPP-SUPPLIER-DOCUMENT-034)'`
+- `backend/src/@app/business-partner-portal/anthropic/shared/functions/business-partner-portal-anthropic-build-step-one-request.function.spec.ts:'tells the model tax-inclusive lines that add up to the total are no reason for needsReview (BR-BPP-SUPPLIER-DOCUMENT-034)'`
+- `backend/src/@app/business-partner-portal/anthropic/shared/functions/business-partner-portal-anthropic-build-step-one-request.function.spec.ts:'pins the prompt version recorded in every reading'`
+
+### Reglas relacionadas
+
+- **BR-BPP-SUPPLIER-DOCUMENT-033** — extendida por esta regla: define la duda `MODEL_NEEDS_REVIEW`, la duda `TOTALS_MISMATCH` y la conversión de las líneas con el impuesto incluido.
+- **BR-BPP-SUPPLIER-DOCUMENT-032** — el mismo patrón para el id fiscal del cliente.
+- **BR-BPP-PURCHASE-INVOICE-HEADER-011** — la cuota de cada fila frente a base × porcentaje, con `rowAmountTolerance`.
+- **BR-BPP-PURCHASE-INVOICE-HEADER-074** — las sumas de líneas, subtotal y total, con `totalAmountTolerance`.
+- **BR-BPP-PURCHASE-INVOICE-HEADER-069** — cada cambio del prompt sube su versión.
