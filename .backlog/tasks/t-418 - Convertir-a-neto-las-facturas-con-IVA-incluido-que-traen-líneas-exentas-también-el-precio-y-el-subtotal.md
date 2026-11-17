@@ -6,6 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-11-17T18:05:00Z'
+updated_date: '2026-11-17T18:19:00Z'
 labels:
   - tier:medium
   - lane:frontier
@@ -42,12 +43,12 @@ Files to touch:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Con líneas con IVA incluido y líneas sin porcentaje exentas que suman el total, las exentas quedan sin cambio y la suma de netos iguala la base leída (BR-BPP-SUPPLIER-DOCUMENT-033)
-- [ ] #2 Si el intento exento no cuadra, las líneas sin porcentaje se convierten de forma proporcional como antes (BR-BPP-SUPPLIER-DOCUMENT-033)
-- [ ] #3 En toda línea convertida, unitPrice, subtotal y positionTotal se guardan sin IVA; una línea exenta o no convertida no cambia (BR-BPP-SUPPLIER-DOCUMENT-033)
-- [ ] #4 BR-BPP-SUPPLIER-DOCUMENT-027 queda derogada por -033 y el código cita -033
-- [ ] #5 Procesos y reglas de negocio de `business-partner-portal` revisados: procesos con `/processes:check`, reglas con `/business-rules:check` — sin cambios | actualizados <ids>
-- [ ] #6 Manual de `business-partner-portal` revisado con `catalyst-user-manual` (tarea, diff y capítulo) — sin cambios | actualizado <capítulos>
+- [x] #1 Con líneas con IVA incluido y líneas sin porcentaje exentas que suman el total, las exentas quedan sin cambio y la suma de netos iguala la base leída (BR-BPP-SUPPLIER-DOCUMENT-033)
+- [x] #2 Si el intento exento no cuadra, las líneas sin porcentaje se convierten de forma proporcional como antes (BR-BPP-SUPPLIER-DOCUMENT-033)
+- [x] #3 En toda línea convertida, unitPrice, subtotal y positionTotal se guardan sin IVA; una línea exenta o no convertida no cambia (BR-BPP-SUPPLIER-DOCUMENT-033)
+- [x] #4 BR-BPP-SUPPLIER-DOCUMENT-027 queda derogada por -033 y el código cita -033
+- [x] #5 Procesos y reglas de negocio de `business-partner-portal` revisados: procesos con `/processes:check`, reglas con `/business-rules:check` — sin cambios | actualizados <ids>
+- [x] #6 Manual de `business-partner-portal` revisado con `catalyst-user-manual` (tarea, diff y capítulo) — sin cambios | actualizado <capítulos>
 <!-- AC:END -->
 
 ## Definition of Done
@@ -85,3 +86,33 @@ Files to touch:
 5. `node scripts/packager/publish.mjs` y commit del espejo.
 6. Verificación: judgment-day (1 juez, veredicto doble) + /code-review medium.
 <!-- SECTION:PLAN:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Evidencia de los criterios (commit b78e7e320, rama task/T-418):
+- AC #1: reconcile.function.ts convertWith(true) antes que convertWith(false); tests 'leaves them as read…', 'reproduces the Malpensa Gestioni invoice…' (5618,32 + 464 = 6082,32) y 'tries leaving them as read first…' (fija el orden); BR-BPP-SUPPLIER-DOCUMENT-033 casos 21 y 21b.
+- AC #2: fallback convertWith(false) proporcional; tests 'falls back to the proportional conversion…' y 'converts proportionally when no line has a percentage'; 033 casos 20 y 21a.
+- AC #3: map.function.ts: línea convertida → unitPrice = round(neto / cantidad), subtotal = positionTotal = neto; no convertida sin cambio; describe 'unit price and subtotal of the lines' (7 tests); 033 caso 21c y «Efecto en».
+- AC #4: 027 en derogated con sección Derogación; @rule BR-BPP-SUPPLIER-DOCUMENT-033 en las dos funciones; br:validate 0 avisos.
+- AC #5: procesos sin cambios (processes:validate OK, ningún paso cambia); reglas actualizadas: BR-BPP-SUPPLIER-DOCUMENT-033 (nueva), -027 (derogada).
+- AC #6: manual sin cambios (purchase-invoice-header.md:139 «se convirtieron a importes sin impuestos» sigue cierto).
+- DoD: 181 tests de purchase-invoice-extraction y 2438 del BC pasan; Prettier y hr:lint-barrels limpios; espejo del CLI regenerado.
+
+Experimento T-351 (doc-14), hallazgos graves verificados por ronda:
+- Ronda 1 (judgment-day 1 juez + /code-review medium): 5 verificados (orden de intentos sin test; aserciones debilitadas a toMatchObject; comentario falso sobre quantity x unitPrice; «Efecto en» incompleto; punteros de test rotos copiados de 027). 3 teóricos sin incidente (cantidad 0, porcentaje deducido en líneas exentas, margen de deriva amplio con muchas líneas) y 2 refutados.
+- Ronda 2 (rejuicio acotado): 1 grave (el comentario infravaloraba la diferencia: medio céntimo por unidad) + 1 sugerencia (puntero del test de orden), corregidos en sesión.
+
+Fuera de alcance, sin incidente: BR-BPP-SUPPLIER-DOCUMENT-032 dice «extiende 027», ahora derogada.
+
+## Registro de ejecución
+
+- **Modo:** supervisada — trabajada en sesión interactiva con el propietario (diagnóstico y diseño decididos en conversación)
+- **Resultado del intento 1:** Done
+- **Rondas de corrección:** 2 — revisor: judgment-day
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** 0 — tipo: ninguna
+- **Fallos de entorno:** ninguno
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #740
+<!-- SECTION:NOTES:END -->
