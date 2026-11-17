@@ -15,6 +15,7 @@ import {
 } from '@app/business-partner-portal/shared/purchase-invoice-identification/business-partner-portal-tin-keys.function.js';
 import {
   businessPartnerPortalPurchaseInvoiceTaxContribution,
+  type BusinessPartnerPortalPurchaseInvoiceTaxRulesInput,
   businessPartnerPortalValidatePurchaseInvoiceTaxes,
 } from '@app/business-partner-portal/shared/purchase-invoice-tax-validation/business-partner-portal-purchase-invoice-tax-rules.function.js';
 import { businessPartnerPortalRoundAmount as round } from '@app/business-partner-portal/shared/purchase-invoice-tax-validation/business-partner-portal-round-amount.function.js';
@@ -70,12 +71,7 @@ export interface BusinessPartnerPortalDerivePurchaseInvoiceReviewInput {
   };
   /** The breakdown rows the document read: the extraction snapshot, else the stored rows. */
   readBreakdowns: BusinessPartnerPortalDeriveReadBreakdown[];
-  legalEntity: {
-    administrativeAreaLevel1Id: string | null;
-    sendWithUnmatchedTaxes: boolean;
-    rowAmountTolerance: number;
-    totalAmountTolerance: number;
-  };
+  legalEntity: BusinessPartnerPortalPurchaseInvoiceTaxRulesInput['legalEntity'];
   /** Active purchase-side taxes of the country of the legal entity. */
   catalog: BusinessPartnerPortalPurchaseTax[];
   /** Tax id read from the document and tax id of the selected supplier master; null when absent. */
@@ -244,6 +240,7 @@ function findUnassignedReadBreakdowns(
  * @rule BR-BPP-PURCHASE-INVOICE-HEADER-074
  * @rule BR-BPP-PURCHASE-INVOICE-HEADER-018
  * @rule BR-BPP-PURCHASE-INVOICE-HEADER-073
+ * @rule BR-BPP-PURCHASE-INVOICE-HEADER-077
  */
 export function businessPartnerPortalDerivePurchaseInvoiceReview(
   input: BusinessPartnerPortalDerivePurchaseInvoiceReviewInput,

@@ -28,6 +28,7 @@ const buildPayload = (overrides: Record<string, unknown> = {}) => ({
   tin: 'B12345678',
   countryId: '7be2de38-b26b-5549-ba9e-8d04d32b1e03',
   sendWithUnmatchedTaxes: false,
+  sendWithAmbiguousTaxes: false,
   rowAmountTolerance: 0.02,
   totalAmountTolerance: 0.1,
   isActive: true,

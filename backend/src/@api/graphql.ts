@@ -1066,6 +1066,7 @@ export interface BusinessPartnerPortalCreateLegalEntityInput {
     mailboxId?: Nullable<string>;
     archiveFileStorageId?: Nullable<string>;
     sendWithUnmatchedTaxes: GraphQLBoolean;
+    sendWithAmbiguousTaxes: GraphQLBoolean;
     rowAmountTolerance: GraphQLFloat;
     totalAmountTolerance: GraphQLFloat;
     isActive: GraphQLBoolean;
@@ -1093,6 +1094,7 @@ export interface BusinessPartnerPortalUpdateLegalEntityByIdInput {
     mailboxId?: Nullable<string>;
     archiveFileStorageId?: Nullable<string>;
     sendWithUnmatchedTaxes?: Nullable<GraphQLBoolean>;
+    sendWithAmbiguousTaxes?: Nullable<GraphQLBoolean>;
     rowAmountTolerance?: Nullable<GraphQLFloat>;
     totalAmountTolerance?: Nullable<GraphQLFloat>;
     isActive?: Nullable<GraphQLBoolean>;
@@ -1120,6 +1122,7 @@ export interface BusinessPartnerPortalUpdateLegalEntitiesInput {
     mailboxId?: Nullable<string>;
     archiveFileStorageId?: Nullable<string>;
     sendWithUnmatchedTaxes?: Nullable<GraphQLBoolean>;
+    sendWithAmbiguousTaxes?: Nullable<GraphQLBoolean>;
     rowAmountTolerance?: Nullable<GraphQLFloat>;
     totalAmountTolerance?: Nullable<GraphQLFloat>;
     isActive?: Nullable<GraphQLBoolean>;
@@ -5331,6 +5334,7 @@ export interface BusinessPartnerPortalLegalEntity {
     archiveFileStorageId?: Nullable<string>;
     archiveFileStorage?: Nullable<ToolsFileStorage>;
     sendWithUnmatchedTaxes: GraphQLBoolean;
+    sendWithAmbiguousTaxes: GraphQLBoolean;
     rowAmountTolerance: GraphQLFloat;
     totalAmountTolerance: GraphQLFloat;
     isActive: GraphQLBoolean;

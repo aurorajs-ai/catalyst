@@ -21,12 +21,15 @@ import {
   type CustomFieldCaptureValue,
 } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
+import { NgIcon, provideIcons } from '@ng-icons/core';
+import { lucideInfo } from '@ng-icons/lucide';
 import { HlmCardImports } from '@spartan-ng/helm/card';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
 import { HlmInputImports } from '@spartan-ng/helm/input';
 import { HlmSelectImports } from '@spartan-ng/helm/select';
 import { HlmSwitchImports } from '@spartan-ng/helm/switch';
 import { HlmTabsImports } from '@spartan-ng/helm/tabs';
+import { HlmTooltipImports } from '@spartan-ng/helm/tooltip';
 import {
   type BusinessPartnerPortalLegalEntity,
   type CommonAdministrativeAreaLevel1,
@@ -52,8 +55,10 @@ import {
     HlmTabsImports,
     HlmCardImports,
     CustomFieldCaptureForm,
+    HlmTooltipImports,
+    NgIcon,
   ],
-  providers: [provideTranslocoScope('business-partner-portal')],
+  providers: [provideTranslocoScope('business-partner-portal'), provideIcons({ lucideInfo })],
   template: `
     <ng-container *transloco="let t; scope: 'business-partner-portal'">
       <div
@@ -456,6 +461,27 @@ import {
                     }
                   </hlm-field>
 
+                  <hlm-field class="col-span-12 md:col-span-6">
+                    <label hlmFieldLabel>
+                      {{ t('business-partner-portal.legal-entity.ArchiveFileStorageId') }}
+                    </label>
+                    <au-async-search-select
+                      [inputId]="'archiveFileStorageId'"
+                      [formField]="signalForm.archiveFileStorageId"
+                      [options]="archiveFileStorageOptions() | toOptions: '{name}'"
+                      [loading]="archiveFileStorageLoading()"
+                      [placeholder]="t('Select')"
+                      [emptyMessage]="t('NoResults')"
+                      (searchChange)="archiveFileStorageSearch.emit($event)"
+                      (loadMore)="archiveFileStorageLoadMore.emit()"
+                    />
+                    @for (error of signalForm.archiveFileStorageId().errors(); track error.kind) {
+                      <hlm-field-error [validator]="error.kind">
+                        {{ error | validationMessage }}
+                      </hlm-field-error>
+                    }
+                  </hlm-field>
+
                   <hlm-field class="col-span-12 pt-9 md:col-span-6">
                     <!-- No 'for' on the label: hlm-switch registers the BrnLabelable that BrnLabel
                          reads for [attr.for], and the label also wraps the switch so BrnSwitch finds
@@ -465,17 +491,77 @@ import {
                          when a checkable control inside it is on. Spartan means that as a card
                          affordance; a switch row does not want it. Neutralized here instead of in
                          the vendored directive, so a Spartan update cannot silently bring it back. -->
-                    <label
-                      class="flex items-center has-data-checked:bg-transparent dark:has-data-checked:bg-transparent"
-                      hlmFieldLabel
-                    >
-                      <hlm-switch
-                        class="mr-2"
-                        [formField]="signalForm.sendWithUnmatchedTaxes"
-                        inputId="sendWithUnmatchedTaxes"
-                      />
-                      {{ t('business-partner-portal.legal-entity.SendWithUnmatchedTaxes') }}
-                    </label>
+                    <div class="flex items-center gap-1">
+                      <label
+                        class="flex items-center has-data-checked:bg-transparent dark:has-data-checked:bg-transparent"
+                        hlmFieldLabel
+                      >
+                        <hlm-switch
+                          class="mr-2"
+                          [formField]="signalForm.sendWithUnmatchedTaxes"
+                          inputId="sendWithUnmatchedTaxes"
+                        />
+                        {{ t('business-partner-portal.legal-entity.SendWithUnmatchedTaxes') }}
+                      </label>
+                      <ng-template #sendWithUnmatchedTaxesHelp>
+                        {{ t('business-partner-portal.legal-entity.SendWithUnmatchedTaxesHint') }}
+                      </ng-template>
+                      <span
+                        tabindex="0"
+                        role="button"
+                        class="text-muted-foreground inline-flex cursor-help"
+                        [attr.aria-label]="
+                          t('business-partner-portal.legal-entity.SendWithUnmatchedTaxesHint')
+                        "
+                        [hlmTooltip]="sendWithUnmatchedTaxesHelp"
+                      >
+                        <ng-icon
+                          name="lucideInfo"
+                          class="text-[length:--spacing(3.5)]"
+                        />
+                      </span>
+                    </div>
+                  </hlm-field>
+
+                  <hlm-field class="col-span-12 pt-9 md:col-span-6">
+                    <!-- No 'for' on the label: hlm-switch registers the BrnLabelable that BrnLabel
+                         reads for [attr.for], and the label also wraps the switch so BrnSwitch finds
+                         it via closest(label). A static 'for' would WIN over that binding and could
+                         then disagree with the id the switch really renders. -->
+                    <!-- has-data-checked:bg-transparent cancels the tint that HlmFieldLabel paints
+                         when a checkable control inside it is on. Spartan means that as a card
+                         affordance; a switch row does not want it. Neutralized here instead of in
+                         the vendored directive, so a Spartan update cannot silently bring it back. -->
+                    <div class="flex items-center gap-1">
+                      <label
+                        class="flex items-center has-data-checked:bg-transparent dark:has-data-checked:bg-transparent"
+                        hlmFieldLabel
+                      >
+                        <hlm-switch
+                          class="mr-2"
+                          [formField]="signalForm.sendWithAmbiguousTaxes"
+                          inputId="sendWithAmbiguousTaxes"
+                        />
+                        {{ t('business-partner-portal.legal-entity.SendWithAmbiguousTaxes') }}
+                      </label>
+                      <ng-template #sendWithAmbiguousTaxesHelp>
+                        {{ t('business-partner-portal.legal-entity.SendWithAmbiguousTaxesHint') }}
+                      </ng-template>
+                      <span
+                        tabindex="0"
+                        role="button"
+                        class="text-muted-foreground inline-flex cursor-help"
+                        [attr.aria-label]="
+                          t('business-partner-portal.legal-entity.SendWithAmbiguousTaxesHint')
+                        "
+                        [hlmTooltip]="sendWithAmbiguousTaxesHelp"
+                      >
+                        <ng-icon
+                          name="lucideInfo"
+                          class="text-[length:--spacing(3.5)]"
+                        />
+                      </span>
+                    </div>
                   </hlm-field>
 
                   <hlm-field class="col-span-12 md:col-span-4">
@@ -546,27 +632,6 @@ import {
                       />
                       {{ t('business-partner-portal.legal-entity.IsActive') }}
                     </label>
-                  </hlm-field>
-
-                  <hlm-field class="col-span-12 md:col-span-12">
-                    <label hlmFieldLabel>
-                      {{ t('business-partner-portal.legal-entity.ArchiveFileStorageId') }}
-                    </label>
-                    <au-async-search-select
-                      [inputId]="'archiveFileStorageId'"
-                      [formField]="signalForm.archiveFileStorageId"
-                      [options]="archiveFileStorageOptions() | toOptions: '{name}'"
-                      [loading]="archiveFileStorageLoading()"
-                      [placeholder]="t('Select')"
-                      [emptyMessage]="t('NoResults')"
-                      (searchChange)="archiveFileStorageSearch.emit($event)"
-                      (loadMore)="archiveFileStorageLoadMore.emit()"
-                    />
-                    @for (error of signalForm.archiveFileStorageId().errors(); track error.kind) {
-                      <hlm-field-error [validator]="error.kind">
-                        {{ error | validationMessage }}
-                      </hlm-field-error>
-                    }
                   </hlm-field>
                 </div>
                 <au-custom-field-capture-form
@@ -738,6 +803,7 @@ export class LegalEntityFormComponent {
       mailboxId: string | null;
       archiveFileStorageId: string | null;
       sendWithUnmatchedTaxes: boolean;
+      sendWithAmbiguousTaxes: boolean;
       rowAmountTolerance: number | null;
       totalAmountTolerance: number | null;
       isActive: boolean;
@@ -778,6 +844,7 @@ export class LegalEntityFormComponent {
         mailboxId: init?.mailboxId ?? null,
         archiveFileStorageId: init?.archiveFileStorageId ?? null,
         sendWithUnmatchedTaxes: init?.sendWithUnmatchedTaxes ?? false,
+        sendWithAmbiguousTaxes: init?.sendWithAmbiguousTaxes ?? false,
         rowAmountTolerance: init?.rowAmountTolerance ?? 0.02,
         totalAmountTolerance: init?.totalAmountTolerance ?? 0.1,
         isActive: init?.isActive ?? true,
@@ -847,11 +914,12 @@ export class LegalEntityFormComponent {
       this.signalForm.city(),
       this.signalForm.postalCode(),
       this.signalForm.mailboxId(),
+      this.signalForm.archiveFileStorageId(),
       this.signalForm.sendWithUnmatchedTaxes(),
+      this.signalForm.sendWithAmbiguousTaxes(),
       this.signalForm.rowAmountTolerance(),
       this.signalForm.totalAmountTolerance(),
       this.signalForm.isActive(),
-      this.signalForm.archiveFileStorageId(),
     ];
     return (
       states.some((s) => s.invalid() && s.touched()) ||
