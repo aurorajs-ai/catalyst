@@ -3,10 +3,10 @@ id: T-418
 title: >-
   Convertir a neto las facturas con IVA incluido que traen líneas exentas,
   también el precio y el subtotal
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-11-17T18:05:00Z'
-updated_date: '2026-11-17T18:19:00Z'
+updated_date: '2026-11-17T21:23:00Z'
 labels:
   - tier:medium
   - lane:frontier
@@ -116,3 +116,15 @@ Fuera de alcance, sin incidente: BR-BPP-SUPPLIER-DOCUMENT-032 dice «extiende 02
 - **Tiempo de ciclo:** desconocido
 - **Fuente:** PR #740
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-11-17T21:23:00Z
+
+---
+
+PR mergeado: tarea completada.
+
+---
+<!-- COMMENTS:END -->
