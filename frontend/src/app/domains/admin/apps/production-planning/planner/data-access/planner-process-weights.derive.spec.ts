@@ -51,6 +51,25 @@ describe('aggregateWeightByProcess', () => {
     expect(result.map((r) => r.name)).toEqual(['Compactar', 'Moler', 'Pesada inicial']);
   });
 
+  it('should group the events of deleted processes in one last row with no name', () => {
+    const deleted = (processId: string, totalWeight: number | null): PositionEventWeightRow => ({
+      processId,
+      totalWeight,
+      process: null,
+    });
+    expect(
+      aggregateWeightByProcess([
+        deleted('gone-1', 600),
+        row('p1', 100, 'Moler'),
+        deleted('gone-2', 400),
+        deleted('gone-2', null),
+      ]),
+    ).toEqual([
+      { processId: 'p1', name: 'Moler', weightGrams: 100 },
+      { processId: null, name: null, weightGrams: 1000 },
+    ]);
+  });
+
   it('should return an empty list for no events', () => {
     expect(aggregateWeightByProcess([])).toEqual([]);
   });
