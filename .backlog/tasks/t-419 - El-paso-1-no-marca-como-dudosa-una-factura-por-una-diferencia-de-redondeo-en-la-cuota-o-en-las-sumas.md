@@ -6,7 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-11-17T21:54:00Z'
-updated_date: '2026-11-17T22:09:00Z'
+updated_date: '2026-11-17T23:10:00Z'
 labels:
   - tier:medium
   - lane:frontier
@@ -44,20 +44,20 @@ Files to touch:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Con una cuota impresa que difiere de base × porcentaje solo por redondeo (factura Robleda: 561,68 frente a 561,83), esa diferencia no es por sí sola un motivo de duda del paso 1
-- [ ] #2 Una diferencia que no es redondeo (una cuota o un total que no cuadran) sigue siendo un motivo de duda
-- [ ] #3 La versión del prompt del paso 1 sube (step-one-v8) y las lecturas nuevas la registran en extractedData.readings
-- [ ] #4 Procesos y reglas de negocio de `business-partner-portal` revisados: procesos con `/processes:check`, reglas con `/business-rules:check` — sin cambios | actualizados <ids>
-- [ ] #5 Manual de `business-partner-portal` revisado con `catalyst-user-manual` (tarea, diff y capítulo) — sin cambios | actualizado <capítulos>
-- [ ] #6 Unas líneas con IVA incluido que suman el total, con base + cuota = total, no son por sí solas un motivo de duda del paso 1
+- [x] #1 Con una cuota impresa que difiere de base × porcentaje solo por redondeo (factura Robleda: 561,68 frente a 561,83), esa diferencia no es por sí sola un motivo de duda del paso 1
+- [x] #2 Una diferencia que no es redondeo (una cuota o un total que no cuadran) sigue siendo un motivo de duda
+- [x] #3 La versión del prompt del paso 1 sube (step-one-v8) y las lecturas nuevas la registran en extractedData.readings
+- [x] #4 Procesos y reglas de negocio de `business-partner-portal` revisados: procesos con `/processes:check`, reglas con `/business-rules:check` — sin cambios | actualizados <ids>
+- [x] #5 Manual de `business-partner-portal` revisado con `catalyst-user-manual` (tarea, diff y capítulo) — sin cambios | actualizado <capítulos>
+- [x] #6 Unas líneas con IVA incluido que suman el total, con base + cuota = total, no son por sí solas un motivo de duda del paso 1
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Scoped tests pass with the command declared in the task
-- [ ] #2 Prettier and barrels lint pass on the diff
-- [ ] #3 Every acceptance criterion is checked with evidence
-- [ ] #4 PR opened to main or to the parent branch
+- [x] #1 Scoped tests pass with the command declared in the task
+- [x] #2 Prettier and barrels lint pass on the diff
+- [x] #3 Every acceptance criterion is checked with evidence
+- [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
 
 ## Implementation Plan
@@ -90,6 +90,31 @@ Experimento T-351 (doc-14): vía directa con plan.
 7. Banco: MODEL=claude-haiku-5-5 OUT=haiku-v8 con step-one.bench-run.mts y analyze.bench-run.mts en ~/Desktop/ocr-eval; las 32 falsas alarmas desaparecen y las dudas justificadas siguen.
 8. Criterios marcados con evidencia y PR a main.
 <!-- SECTION:PLAN:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Evidencia de los criterios (rama task/T-419, commits 2643506b4 y 6555dd76a):
+- AC #1: frase de redondeo en SYSTEM_PROMPT (build-step-one-request.function.ts:40); test 'tells the model a rounding difference in a tax or a sum is no reason for needsReview (BR-BPP-SUPPLIER-DOCUMENT-034)'; regla BR-BPP-SUPPLIER-DOCUMENT-034 caso 1 (Robleda 561,68 frente a 561,83).
+- AC #2: frase de needsReview conservada (function.ts:39) y «only comes from rounding» (function.ts:40); test 'still asks for needsReview when the printed figures do not reconcile (BR-BPP-SUPPLIER-DOCUMENT-034)' y la regex que exige «only»; -034 caso 4.
+- AC #3: BUSINESS_PARTNER_PORTAL_ANTHROPIC_STEP_ONE_PROMPT_VERSION = 'step-one-v8' (function.ts:22), registrada como promptVersion en anthropic-invoice-ocr.service.ts:70; test 'pins the prompt version recorded in every reading'; CONTEXT.md:209.
+- AC #4: /processes:check — sin cambios (review-supplier-invoice no cambia de pasos; processes:validate y manual:compile en verde). /business-rules:check — actualizados BR-BPP-SUPPLIER-DOCUMENT-034 (nueva, extiende -033) y BR-BPP-SUPPLIER-DOCUMENT-032 (solo Implementa: «desde step-one-v7»).
+- AC #5: manual de business-partner-portal — sin cambios («las cifras no cuadran o la lectura pide revisión» sigue siendo cierto; ningún capítulo describe la instrucción del modelo).
+- AC #6: frase de IVA incluido en SYSTEM_PROMPT (function.ts:41); test 'tells the model tax-inclusive lines that add up to the total are no reason for needsReview (BR-BPP-SUPPLIER-DOCUMENT-034)'; -034 caso 3.
+- DoD #1: pnpm --filter aurora-back test src/@app/business-partner-portal/anthropic/ — 9 ficheros, 203 tests en verde.
+- DoD #2: Prettier --check en verde; hr:lint-barrels del hook de commit sin violaciones en los ficheros staged (las violaciones del lint completo son de ficheros de frontend fuera del diff).
+
+Experimento T-351 (doc-14), judgment-day con un juez y veredicto doble:
+- Ronda 1: 1 hallazgo grave verificado (WARNING real: -034 caso 2 y enunciado omitían el 0,01 fijo de TOTALS_MISMATCH), 1 WARNING teórico (conversión afirmada sin condición, resuelto en la regla) y 1 sugerencia (fijar «only» en el test). Conformidad: 1, 2, 3, 6 y doc-14 presentes.
+- Ronda 2: 0 hallazgos; APPROVED.
+- /code-review medium: 6 hallazgos; verificado 1 (el mismo texto de la regla); refutados: Robleda sigue en revisión por TAX_AMOUNT_MISMATCH (conocido y aceptado por el propietario antes del plan), mover la duda al código (contradice el diseño B), tests sobre el texto del prompt (la unidad es el texto; el comportamiento lo mide el banco); sin límite superior del redondeo: medido con el banco.
+
+Banco (~/Desktop/ocr-eval/bulk, 815 facturas, claude-haiku-5-5, mismo analizador sobre v7 y v8): MODEL_NEEDS_REVIEW 46 → 6; TOTALS_MISMATCH 6 → 5. De las 40 dudas que desaparecen, 29 son redondeo o IVA incluido y 1 conserva la duda del código. Las 9 restantes, clasificadas contra el PDF: 5 falsas alarmas, 1 justificada que sigue llegando a revisión por TOTAL_AMOUNT_MISMATCH y 3 sin relación con la aritmética. Ninguna duda justificada se pierde por las frases nuevas.
+Hallazgo medido fuera de alcance: una factura con «Nº factura» impreso y vacío; v8 lo rellena con el número de reserva y ninguna comprobación lo detecta.
+Copias del banco apuntadas al worktree: step-one.wt.bench-run.mts, analyze.wt.bench-run.mts (acepta NAME), vitest.wt.config.mts; salida v7 comparable en flags-haiku-v7.wt.csv.
+
+PR #742 a main.
+<!-- SECTION:NOTES:END -->
 
 ## Comments
 
