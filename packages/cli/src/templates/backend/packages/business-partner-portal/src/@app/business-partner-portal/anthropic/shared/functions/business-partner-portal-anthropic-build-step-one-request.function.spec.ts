@@ -117,6 +117,23 @@ describe('businessPartnerPortalAnthropicBuildStepOneRequest', () => {
     expect(userText(build({ legalEntityTin: null }))).not.toMatch(/our company/i);
   });
 
+  it('tells the model a customer tax id different from ours is no reason for needsReview (BR-BPP-SUPPLIER-DOCUMENT-032)', () => {
+    const text = userText(build({ legalEntityTin: 'A70000021' }));
+
+    expect(text).toMatch(
+      /customer tax id[^.]*differ[^.]*not a reason[^.]*classification\.needsReview/i,
+    );
+    expect(text).toMatch(/code compares/i);
+  });
+
+  it('does not send the needsReview instruction without the tax id of our company (BR-BPP-SUPPLIER-DOCUMENT-032)', () => {
+    expect(userText(build({ legalEntityTin: null }))).not.toMatch(/needsReview/);
+  });
+
+  it('does not teach the model the country prefix rule (BR-BPP-SUPPLIER-DOCUMENT-032)', () => {
+    expect(userText(build({ legalEntityTin: 'A70000021' }))).not.toMatch(/prefix|country/i);
+  });
+
   it('asks for the kind of each tax summary row, so a withholding or surcharge is not a base', () => {
     const system = String(build().system);
 
@@ -127,8 +144,8 @@ describe('businessPartnerPortalAnthropicBuildStepOneRequest', () => {
     );
   });
 
-  it('bumps the prompt version when the advance becomes a negative line', () => {
-    expect(BUSINESS_PARTNER_PORTAL_ANTHROPIC_STEP_ONE_PROMPT_VERSION).toBe('step-one-v6');
+  it('pins the prompt version recorded in every reading', () => {
+    expect(BUSINESS_PARTNER_PORTAL_ANTHROPIC_STEP_ONE_PROMPT_VERSION).toBe('step-one-v7');
   });
 
   // The API rejects a schema with more than 16 parameters that use anyOf or a type array (400).

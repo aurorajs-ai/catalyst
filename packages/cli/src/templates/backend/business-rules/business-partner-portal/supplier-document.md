@@ -3,7 +3,7 @@ bounded_contexts:
   - business-partner-portal
 aggregates:
   - business-partner-portal/supplier-document
-last_updated: 2026-11-16
+last_updated: 2026-11-17
 keywords:
   - supplier document
   - documento de proveedor
@@ -1999,7 +1999,7 @@ La petición del paso 1 ordena al modelo leer un descuento o una comisión globa
 
 - `backend/src/@app/business-partner-portal/anthropic/shared/functions/business-partner-portal-anthropic-build-step-one-request.function.spec.ts:'asks for a deducted advance or deposit as one more negative line, never to leave it out'`
 - `backend/src/@app/business-partner-portal/anthropic/shared/functions/business-partner-portal-anthropic-build-step-one-request.function.spec.ts:'asks for a global commission or discount as a negative line with its own tax'`
-- `backend/src/@app/business-partner-portal/anthropic/shared/functions/business-partner-portal-anthropic-build-step-one-request.function.spec.ts:'bumps the prompt version when the advance becomes a negative line'`
+- `backend/src/@app/business-partner-portal/anthropic/shared/functions/business-partner-portal-anthropic-build-step-one-request.function.spec.ts:'pins the prompt version recorded in every reading'`
 - `backend/src/@app/business-partner-portal/shared/purchase-invoice-extraction/business-partner-portal-map-invoice-ocr-result-to-purchase-invoice.function.spec.ts:'a global commission or discount (BR-BPP-SUPPLIER-DOCUMENT-030)' > 'keeps the commission as a negative line, with its description as printed and its tax'`
 - `backend/src/@app/business-partner-portal/shared/purchase-invoice-extraction/business-partner-portal-map-invoice-ocr-result-to-purchase-invoice.function.spec.ts:'a global commission or discount (BR-BPP-SUPPLIER-DOCUMENT-030)' > 'passes the tax-inclusive conversion with the negative line: the net amounts add up to the subtotal'`
 - `backend/src/@app/business-partner-portal/shared/purchase-invoice-extraction/business-partner-portal-map-invoice-ocr-result-to-purchase-invoice.function.spec.ts:'a global commission or discount (BR-BPP-SUPPLIER-DOCUMENT-030)' > 'gives the commission no special treatment: no discount on the header or on the position'`
@@ -2053,3 +2053,44 @@ El contexto del paso 2 lee el documento original de la factura y, con el `legalE
 - **BR-BPP-PURCHASE-INVOICE-HEADER-069** — cada cambio del prompt del paso 2 sube su versión, que la lectura registra.
 - **BR-BPP-PURCHASE-INVOICE-HEADER-070** — decide cuándo se hace la llamada del paso 2 y qué campos lee.
 - **BR-BPP-PURCHASE-INVOICE-HEADER-071** — el contrato de la revisión de la duda que comparte la misma petición.
+
+---
+
+## BR-BPP-SUPPLIER-DOCUMENT-032 — Extiende BR-BPP-SUPPLIER-DOCUMENT-027: la petición del paso 1, cuando lleva el id fiscal de NUESTRA empresa, le dice al modelo que un id fiscal del cliente distinto del nuestro no es motivo de `needsReview`, porque esa comparación la hace el código
+
+| Campo      | Valor |
+| ---------- | ----- |
+| Estado     | `active` |
+| Severidad  | `blocking` |
+| Origen     | Backlog T-417 (desarrollo de ACME: el modelo del paso 1 leyó el id fiscal del cliente `ESA70000021`, lo comparó con el de nuestra sociedad `A70000021` y devolvió `needsReview = true`; el documento quedó `DOUBTFUL` por `MODEL_NEEDS_REVIEW` y la factura fue siempre a `IN_REVIEW`; el modelo no es determinista: el mismo PDF en local no levantó la duda) |
+| Trigger en | business-partner-portal/supplier-document (paso 1 de la extracción) |
+| Efecto en  | business-partner-portal/supplier-document (`needsReview` del paso 1 y la comprobación de duda), purchase-invoice-header (sociedad asignada) |
+
+### Enunciado
+
+La comparación del id fiscal del cliente con los de nuestras sociedades la hace el código, no el modelo: las claves de comparación descartan un prefijo de país de dos letras (BR-BPP-PURCHASE-INVOICE-HEADER-003), el resolutor asigna la sociedad por el id fiscal del cliente (BR-BPP-PURCHASE-INVOICE-HEADER-059) y un id fiscal del cliente que no coincide con ninguna sociedad manda la factura a revisión (BR-BPP-PURCHASE-INVOICE-HEADER-005). Por eso, cuando la petición del paso 1 lleva el id fiscal de NUESTRA empresa (`legalEntityTin`), su texto de usuario (no el prompt de sistema, que es el prefijo cacheable) añade, tras la frase de BR-BPP-SUPPLIER-DOCUMENT-027, la instrucción «If the customer tax id you read differs from ours, that is not a reason for classification.needsReview: the code compares it with ours.». Al modelo no se le enseña la regla del prefijo de país. El código no filtra `reviewReason`: la instrucción es lo único que cambia. Un `needsReview` por otro motivo (importes que no cuadran, un valor sin confianza) sigue levantando la duda de BR-BPP-SUPPLIER-DOCUMENT-027. Cada cambio del prompt sube la versión (BR-BPP-PURCHASE-INVOICE-HEADER-069): `step-one-v7`.
+
+### Casos exhaustivos
+
+| # | Petición del paso 1 | Resultado |
+| - | ------------------- | --------- |
+| 1 | Id fiscal del cliente leído `ESA70000021`, el de la sociedad que el canal ya asignó `A70000021` | La diferencia no es por sí sola motivo de `needsReview`; el código las considera la misma clave (BR-BPP-PURCHASE-INVOICE-HEADER-003) y conserva la sociedad asignada (`KEPT`), sin reasignarla ni copiar sus datos maestros |
+| 2 | Id fiscal del cliente que coincide con UNA sola de nuestras otras sociedades | Tampoco es motivo de duda del modelo; el código asigna esa sociedad y copia sus datos maestros (BR-BPP-PURCHASE-INVOICE-HEADER-059), sin pasar a revisión |
+| 3 | Id fiscal del cliente que coincide con DOS o más sociedades, o con ninguna | Tampoco es motivo de duda del modelo; la sociedad asignada se mantiene y el código manda la factura a revisión como `CUSTOMER_TIN_WITHOUT_LEGAL_ENTITY` (BR-BPP-PURCHASE-INVOICE-HEADER-005) |
+| 4 | Sin id fiscal de nuestra empresa en la petición (`legalEntityTin` nulo) | La instrucción no se envía |
+
+### Tests
+
+- `backend/src/@app/business-partner-portal/anthropic/shared/functions/business-partner-portal-anthropic-build-step-one-request.function.spec.ts:'tells the model a customer tax id different from ours is no reason for needsReview (BR-BPP-SUPPLIER-DOCUMENT-032)'`
+- `backend/src/@app/business-partner-portal/anthropic/shared/functions/business-partner-portal-anthropic-build-step-one-request.function.spec.ts:'does not send the needsReview instruction without the tax id of our company (BR-BPP-SUPPLIER-DOCUMENT-032)'`
+- `backend/src/@app/business-partner-portal/anthropic/shared/functions/business-partner-portal-anthropic-build-step-one-request.function.spec.ts:'does not teach the model the country prefix rule (BR-BPP-SUPPLIER-DOCUMENT-032)'`
+- `backend/src/@app/business-partner-portal/anthropic/shared/functions/business-partner-portal-anthropic-build-step-one-request.function.spec.ts:'pins the prompt version recorded in every reading'`
+
+### Reglas relacionadas
+
+- **BR-BPP-SUPPLIER-DOCUMENT-027** — extendida por esta regla: define la duda `MODEL_NEEDS_REVIEW` (caso 4) que esta instrucción evita para la diferencia de id fiscal.
+- **BR-BPP-SUPPLIER-DOCUMENT-031** — el paso 2 recibe el mismo id fiscal de la sociedad.
+- **BR-BPP-PURCHASE-INVOICE-HEADER-003** — las claves de comparación descartan el prefijo de país.
+- **BR-BPP-PURCHASE-INVOICE-HEADER-059** — el resolutor asigna la sociedad por el id fiscal del cliente.
+- **BR-BPP-PURCHASE-INVOICE-HEADER-005** — un id fiscal del cliente sin sociedad va a revisión.
+- **BR-BPP-PURCHASE-INVOICE-HEADER-069** — cada cambio del prompt sube su versión.
