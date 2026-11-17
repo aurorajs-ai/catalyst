@@ -36,6 +36,7 @@ export interface BusinessPartnerPortalPurchaseInvoiceTaxRulesInput {
   legalEntity: {
     administrativeAreaLevel1Id: string | null;
     sendWithUnmatchedTaxes: boolean;
+    sendWithAmbiguousTaxes: boolean;
     rowAmountTolerance: number;
     totalAmountTolerance: number;
   };
@@ -59,7 +60,7 @@ export interface BusinessPartnerPortalPurchaseInvoiceTaxRulesResult {
   matches: BusinessPartnerPortalPurchaseInvoiceTaxMatch[];
   /** One row per finding, to be written to the invoice trace. */
   traces: BusinessPartnerPortalPurchaseInvoiceTaxTrace[];
-  /** True when some finding sends the invoice to review (an unmatched tax sent anyway does not). */
+  /** True when some finding sends the invoice to review (an unmatched or ambiguous tax sent anyway does not). */
   requiresReview: boolean;
 }
 
@@ -83,7 +84,7 @@ interface TaxRow {
  * from the legal entity region when the set has any for it and from the national ones otherwise;
  * the national withholdings (no region) are always added, so a regional tax does not hide them.
  *
- * @rule BR-BPP-PURCHASE-INVOICE-HEADER-045
+ * @rule BR-BPP-PURCHASE-INVOICE-HEADER-077
  */
 export function businessPartnerPortalSelectTerritorialTaxes(
   taxes: BusinessPartnerPortalPurchaseTax[],
@@ -167,7 +168,8 @@ export function businessPartnerPortalPurchaseInvoiceTaxContribution(
  * chosen by percentage, region first (national withholdings always included), then the fiscal
  * position. One candidate matches the row,
  * none leaves it unmatched (`TAX_UNMATCHED`, which sends the invoice to review unless the legal
- * entity sends unmatched taxes), several are always `TAX_AMBIGUOUS`. A row without percentage has
+ * entity sends unmatched taxes), several are `TAX_AMBIGUOUS` (review unless the legal entity sends
+ * ambiguous taxes). The two flags are independent: neither covers the other's case. A row without percentage has
  * nothing to look for, so it is unmatched. A row whose read amount has the opposite sign of its base
  * only considers withholdings; any other case considers every candidate. A row that already stores a
  * `taxId` (chosen by a reviewer or by an earlier run) keeps it: it is not searched, raises neither
@@ -192,7 +194,7 @@ export function businessPartnerPortalPurchaseInvoiceTaxContribution(
  *
  * @rule BR-BPP-PURCHASE-INVOICE-HEADER-011
  * @rule BR-BPP-PURCHASE-INVOICE-HEADER-074
- * @rule BR-BPP-PURCHASE-INVOICE-HEADER-045
+ * @rule BR-BPP-PURCHASE-INVOICE-HEADER-077
  */
 export function businessPartnerPortalValidatePurchaseInvoiceTaxes(
   input: BusinessPartnerPortalPurchaseInvoiceTaxRulesInput,
@@ -249,9 +251,13 @@ export function businessPartnerPortalValidatePurchaseInvoiceTaxes(
     } else {
       traces.push({
         eventType: EventType.TAX_AMBIGUOUS,
-        detail: { ...row, candidateCodes: candidates.map((tax) => tax.code) },
+        detail: {
+          ...row,
+          candidateCodes: candidates.map((tax) => tax.code),
+          sent: legalEntity.sendWithAmbiguousTaxes,
+        },
       });
-      requiresReview = true;
+      requiresReview ||= !legalEntity.sendWithAmbiguousTaxes;
     }
 
     return { rowKind, rowId, taxId: null };

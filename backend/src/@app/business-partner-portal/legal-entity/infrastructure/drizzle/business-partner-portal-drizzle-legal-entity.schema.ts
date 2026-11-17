@@ -42,6 +42,7 @@ export const businessPartnerPortalLegalEntityTable = pgTable(
       { onDelete: 'restrict' },
     ),
     sendWithUnmatchedTaxes: boolean('send_with_unmatched_taxes').notNull().default(false),
+    sendWithAmbiguousTaxes: boolean('send_with_ambiguous_taxes').notNull().default(false),
     rowAmountTolerance: numeric('row_amount_tolerance', { precision: 12, scale: 2 })
       .notNull()
       .default('0.02'),

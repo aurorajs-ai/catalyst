@@ -267,6 +267,18 @@ export const getLegalEntityStandaloneColumns = (properties?: {
       cell: () => flexRenderComponent(BooleanCell, { inputs: {} }),
     },
     {
+      accessorKey: 'sendWithAmbiguousTaxes',
+      id: 'sendWithAmbiguousTaxes',
+      size: 100,
+      label: () =>
+        translator?.translate('business-partner-portal.legal-entity.SendWithAmbiguousTaxes') ??
+        'SendWithAmbiguousTaxes',
+      sortable: true,
+      filterable: true,
+      exportable: true,
+      cell: () => flexRenderComponent(BooleanCell, { inputs: {} }),
+    },
+    {
       accessorKey: 'rowAmountTolerance',
       id: 'rowAmountTolerance',
       size: 100,

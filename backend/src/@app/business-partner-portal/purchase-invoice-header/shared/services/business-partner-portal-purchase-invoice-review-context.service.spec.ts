@@ -53,6 +53,7 @@ describe('BusinessPartnerPortalPurchaseInvoiceReviewContextService', () => {
       countryId: 'country-es',
       administrativeAreaLevel1Id: 'region-1',
       sendWithUnmatchedTaxes: true,
+      sendWithAmbiguousTaxes: false,
       rowAmountTolerance: '0.02',
       totalAmountTolerance: '0.10',
       tin: 'ES A-LE-MASTER',
@@ -191,6 +192,7 @@ describe('BusinessPartnerPortalPurchaseInvoiceReviewContextService', () => {
       expect(context.legalEntity).toEqual({
         administrativeAreaLevel1Id: 'region-1',
         sendWithUnmatchedTaxes: true,
+        sendWithAmbiguousTaxes: false,
         rowAmountTolerance: 0.02,
         totalAmountTolerance: 0.1,
       });
@@ -208,6 +210,7 @@ describe('BusinessPartnerPortalPurchaseInvoiceReviewContextService', () => {
       expect(context.legalEntity).toEqual({
         administrativeAreaLevel1Id: null,
         sendWithUnmatchedTaxes: false,
+        sendWithAmbiguousTaxes: false,
         rowAmountTolerance: 0,
         totalAmountTolerance: 0,
       });
@@ -220,6 +223,7 @@ describe('BusinessPartnerPortalPurchaseInvoiceReviewContextService', () => {
       countryId: 'country-pt',
       administrativeAreaLevel1Id: 'region-9',
       sendWithUnmatchedTaxes: false,
+      sendWithAmbiguousTaxes: true,
       rowAmountTolerance: '0.05',
       totalAmountTolerance: '0.50',
       tin: 'ES A-LE-2',
@@ -239,6 +243,7 @@ describe('BusinessPartnerPortalPurchaseInvoiceReviewContextService', () => {
       expect(context.legalEntity).toEqual({
         administrativeAreaLevel1Id: 'region-9',
         sendWithUnmatchedTaxes: false,
+        sendWithAmbiguousTaxes: true,
         rowAmountTolerance: 0.05,
         totalAmountTolerance: 0.5,
       });
@@ -465,6 +470,7 @@ describe('BusinessPartnerPortalPurchaseInvoiceReviewContextService', () => {
         id: 'le-1',
         countryId: 'country-es',
         sendWithUnmatchedTaxes: true,
+        sendWithAmbiguousTaxes: false,
         rowAmountTolerance: '0.02',
         totalAmountTolerance: '0.10',
         tin: undefined,

@@ -470,7 +470,10 @@
     "Detail": "Detalle de la sociedad",
     "DetailDescription": "Completa la información de la sociedad.",
     "ArchiveFileStorageId": "Almacenamiento de ficheros del archivo",
-    "FileStorage": "Almacenamiento de ficheros del archivo"
+    "FileStorage": "Almacenamiento de ficheros del archivo",
+    "SendWithAmbiguousTaxes": "Enviar con impuestos ambiguos",
+    "SendWithUnmatchedTaxesHint": "Envía la factura aunque una fila de impuesto no coincida con ningún impuesto del catálogo (cero candidatos).",
+    "SendWithAmbiguousTaxesHint": "Envía la factura aunque una fila de impuesto coincida con dos o más impuestos del catálogo (varios candidatos)."
   },
   "legal-entity-contact": {
     "RowId": "ID de fila",

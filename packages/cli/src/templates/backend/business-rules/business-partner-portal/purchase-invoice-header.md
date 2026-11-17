@@ -4,7 +4,7 @@ bounded_contexts:
 aggregates:
   - business-partner-portal/purchase-invoice-header
   - business-partner-portal/business-partner
-last_updated: 2026-11-12
+last_updated: 2026-11-17
 keywords:
   - purchase invoice
   - factura de compra
@@ -3734,7 +3734,7 @@ Razón: una factura dudosa ya no pasa a `IN_REVIEW` al terminar la extracción s
 
 | Campo      | Valor |
 | ---------- | ----- |
-| Estado     | `active` |
+| Estado     | `derogated` |
 | Severidad  | `blocking` |
 | Origen     | openspec/changes/archive/2026-10-24-split-invoice-state-and-issues/specs/business-partner-portal-purchase-invoice-lifecycle/spec.md |
 | Trigger en | business-partner-portal/purchase-invoice-header (último control de `PROCESSING`; y la previsualización de la revisión, que ejecuta las mismas reglas sobre las filas derivadas) |
@@ -3801,6 +3801,11 @@ La validación fiscal corre en cada `PROCESSING`, sobre datos ya guardados y sin
 - **BR-BPP-PURCHASE-INVOICE-HEADER-020** — comprueba las sumas del documento con el signo de la base.
 - **BR-BPP-PURCHASE-INVOICE-HEADER-053** — el proceso en el que corre.
 - **BR-BPP-PURCHASE-INVOICE-HEADER-019** — derogada; esta regla la sustituye y conserva sus criterios de casado.
+
+### Derogación
+
+Derogada el 2026-11-17 por **BR-BPP-PURCHASE-INVOICE-HEADER-077** (Backlog T-416).
+Razón: la fila ambigua ya no manda siempre la factura a revisión: la sociedad puede enviarla con la opción `sendWithAmbiguousTaxes`, y la traza `TAX_AMBIGUOUS` registra `sent`. La regla se conserva para las citas históricas; sus criterios de casado pasan íntegros a la sucesora.
 
 ---
 
@@ -5623,5 +5628,130 @@ BR-BPP-PURCHASE-INVOICE-HEADER-048 dice que cada paso 2 sustituye la lista `step
 
 - **BR-BPP-PURCHASE-INVOICE-HEADER-048** — la tabla de negocio lee la lista; su enunciado sigue vigente y esta regla precisa cómo se escribe cuando el paso 2 lee parte del perfil.
 - **BR-BPP-PURCHASE-INVOICE-HEADER-070** — el paso 2 que solo pide lo nuevo.
+
+---
+
+## BR-BPP-PURCHASE-INVOICE-HEADER-077 — Sustituye a -045: la validación fiscal casa cada fila con el catálogo; la fila sin casar exige revisión salvo con `sendWithUnmatchedTaxes` y la ambigua salvo con `sendWithAmbiguousTaxes`, dos opciones independientes; los hallazgos aritméticos exigen revisión siempre
+
+| Campo      | Valor |
+| ---------- | ----- |
+| Estado     | `active` |
+| Severidad  | `blocking` |
+| Origen     | Backlog T-416 (una factura con un impuesto ambiguo iba siempre a revisión aunque la sociedad enviara los impuestos sin casar); sustituye a BR-BPP-PURCHASE-INVOICE-HEADER-045 |
+| Trigger en | business-partner-portal/purchase-invoice-header (último control de `PROCESSING`; y la previsualización de la revisión, que ejecuta las mismas reglas sobre las filas derivadas) |
+| Efecto en  | business-partner-portal/purchase-invoice-position-tax y purchase-invoice-tax-breakdown (`taxId`); business-partner-portal/purchase-invoice-trace (`TAX_UNMATCHED`, `TAX_AMBIGUOUS` y las de importes); business-partner-portal/purchase-invoice-header (`issues`) |
+
+### Enunciado
+
+La validación fiscal corre en cada `PROCESSING`, sobre datos ya guardados y sin llamar al OCR ni a ningún modelo, y pone `TAX_ERROR` cuando algún hallazgo exige revisión o lo quita si no; no mueve la factura. Sin sociedad no puede correr (no hay país ni tolerancias) y deja `TAX_ERROR` como estaba. Cada fila de impuesto sin `taxId` guardado, de línea o del desglose, se casa con el catálogo `fiscal/tax` de compras activo del país de la sociedad, por porcentaje redondeado a 2 decimales: los no retención del territorio de la sociedad si hay alguno a ese porcentaje y, si no, los nacionales sin territorio, más siempre las retenciones nacionales a ese porcentaje; con posición fiscal en la cabecera se conservan solo los enlazados a ella. Una cuota de signo contrario al de la base de su fila solo casa con retenciones. Un candidato da el `taxId`; ninguno deja la fila sin casar (`TAX_UNMATCHED`, que exige revisión salvo con `sendWithUnmatchedTaxes = true`); dos o más dejan la fila ambigua (`TAX_AMBIGUOUS`, que exige revisión salvo con `sendWithAmbiguousTaxes = true`). Las dos opciones son independientes: ninguna implica la otra ni cubre su caso. Cada traza de fila sin casar o ambigua registra `sent` con el valor de su opción, y la ambigua registra además `candidateCodes`. Los hallazgos aritméticos (`TAX_AMOUNT_MISMATCH` y `TOTAL_AMOUNT_MISMATCH`) exigen revisión con cualquier valor de las dos opciones. Los `taxId` que cambian y todas las trazas se escriben en una transacción; una fila con `taxId` guardado lo conserva.
+
+### Casos exhaustivos
+
+| # | Fila leída | Catálogo (compra, activo, país de la sociedad) | `sendWithUnmatchedTaxes` | `sendWithAmbiguousTaxes` | Resultado de la fila | `TAX_ERROR` |
+| - | ---------- | ---------------------------------------------- | ------------------------ | ------------------------ | -------------------- | ----------- |
+| 1 | 21 % | Un impuesto al 21 % | cualquiera | cualquiera | `taxId` del impuesto | Se quita |
+| 2 | 21,004 % | Un impuesto al 21 % | cualquiera | cualquiera | `taxId` del impuesto (porcentaje redondeado) | Se quita |
+| 3 | 7 % | Ninguno al 7 % | `false` | cualquiera | Sin casar; traza `TAX_UNMATCHED` con `sent: false` | Se pone |
+| 4 | 7 % | Ninguno al 7 % | `true` | cualquiera | Sin casar; traza `TAX_UNMATCHED` con `sent: true` | Se quita |
+| 5 | 0 % | Dos al 0 %, cabecera sin posición fiscal | cualquiera | `false` | Ambigua; traza `TAX_AMBIGUOUS` con los códigos y `sent: false` | Se pone |
+| 5b | 0 % | Dos al 0 %, cabecera sin posición fiscal | cualquiera | `true` | Ambigua; traza `TAX_AMBIGUOUS` con los códigos y `sent: true` | Se quita |
+| 6 | 0 % | Dos al 0 %, solo uno enlazado a la posición fiscal de la cabecera | cualquiera | cualquiera | `taxId` del enlazado | Se quita |
+| 7 | 7 % | Solo impuestos al 7 % que la posición fiscal no enlaza | `false` | cualquiera | Sin casar; `TAX_UNMATCHED` | Se pone |
+| 8 | 7 % | Uno nacional y uno del territorio de la sociedad, ninguno retención | cualquiera | cualquiera | `taxId` del territorial | Se quita |
+| 9 | 7 % | Uno nacional y uno de OTRO territorio; sociedad sin territorio | cualquiera | cualquiera | `taxId` del nacional | Se quita |
+| 10 | 7 % | Solo uno de otro territorio | `false` | cualquiera | Sin casar; `TAX_UNMATCHED` | Se pone |
+| 11 | Sin porcentaje | cualquiera | `false` | cualquiera | Sin casar; `TAX_UNMATCHED` con porcentaje `null` | Se pone |
+| 12 | 7 %, sociedad en Canarias | IGIC territorial e IRPF nacional (retención) al 7 %, sin posición fiscal | cualquiera | `false` | Ambigua; `TAX_AMBIGUOUS` con ambos códigos y `sent: false` | Se pone |
+| 12b | 7 %, sociedad en Canarias | IGIC territorial e IRPF nacional (retención) al 7 %, sin posición fiscal | cualquiera | `true` | Ambigua; `TAX_AMBIGUOUS` con ambos códigos y `sent: true` | Se quita |
+| 13 | 15 %, sociedad en Canarias | Solo IRPF nacional al 15 % | cualquiera | cualquiera | `taxId` del IRPF | Se quita |
+| 14 | 7 %, sociedad en Canarias | IGIC e IRPF al 7 %; posición fiscal enlazada solo al IRPF | cualquiera | cualquiera | `taxId` del IRPF | Se quita |
+| 15 | Línea de abono: base −13,18, 10 %, cuota −1,32 (mismo signo) | Un IVA al 10 %, ninguna retención al 10 % | cualquiera | cualquiera | `taxId` del IVA | Se quita |
+| 16 | Base 100, 7 %, cuota −7 (signo contrario), Canarias | IGIC e IRPF al 7 % | cualquiera | cualquiera | `taxId` del IRPF | Se quita |
+| 17 | Base −100, 15 %, cuota +15 (signo contrario) | IRPF al 15 % y otro no retención al 15 % | cualquiera | cualquiera | `taxId` del IRPF | Se quita |
+| 18 | Base ±100, 7 %, cuota del mismo signo, Canarias | IGIC e IRPF al 7 % | cualquiera | `false` | Ambigua; `TAX_AMBIGUOUS`, sin desempate por texto, con `sent: false` | Se pone |
+| 18b | Base ±100, 7 %, cuota del mismo signo, Canarias | IGIC e IRPF al 7 % | cualquiera | `true` | Ambigua; `TAX_AMBIGUOUS`, sin desempate por texto, con `sent: true` | Se quita |
+| 19 | Base 100, 7 %, cuota −7 (signo contrario) | Ninguna retención al 7 % | `false` | cualquiera | Sin casar; `TAX_UNMATCHED` | Se pone |
+| 20 | Sin base, base 0, o cuota 0 o nula, Canarias | IGIC e IRPF al 7 % | cualquiera | `false` | Cuentan todos los candidatos: `TAX_AMBIGUOUS` con `sent: false` | Se pone |
+| 20b | Sin base, base 0, o cuota 0 o nula, Canarias | IGIC e IRPF al 7 % | cualquiera | `true` | Cuentan todos los candidatos: `TAX_AMBIGUOUS` con `sent: true` | Se quita |
+| 21 | Fila con `taxId` guardado (aunque sea ambigua, sin casar o de signo contrario) | cualquiera | cualquiera | cualquiera | Conserva el `taxId`; no escribe ni traza el casado | No lo pone por esa fila |
+| 22 | Cualquiera, factura sin sociedad | — | — | — | El control no corre | Queda como estaba |
+| 23 | Una fila con cuota o sumas fuera de tolerancia (BR-BPP-PURCHASE-INVOICE-HEADER-011, -074), incluso con una fila ambigua enviada | Dos al 0 % en la fila ambigua | `true` | `true` | Traza del hallazgo aritmético junto a la de la fila | Se pone |
+| 24 | 7 %, sin impuesto al 7 % | Ninguno al 7 % | `false` | `true` | Sin casar; `TAX_UNMATCHED` con `sent: false`: la opción de ambiguos no cubre las filas sin casar | Se pone |
+| 25 | 0 %, dos al 0 % | Dos al 0 %, cabecera sin posición fiscal | `true` | `false` | Ambigua; `TAX_AMBIGUOUS` con `sent: false`: la opción de sin casar no cubre las filas ambiguas | Se pone |
+
+### Asunciones a verificar
+
+- **[ASUNCIÓN]**: el territorio se elige entre los impuestos que ya tienen el porcentaje leído y la posición fiscal se aplica después sobre el conjunto combinado; si nada del conjunto está enlazado a la posición fiscal, la fila queda sin casar y no recurre a los demás nacionales.
+- **[ASUNCIÓN]**: con sociedad en Canarias, el tipo cero y el exento del IGIC comparten porcentaje: solo la posición fiscal o un revisor los desempatan.
+
+### Tests
+
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-tax-validation/business-partner-portal-purchase-invoice-tax-validation.service.spec.ts:'ambiguous tax (two candidates at 21 %)' > 'sets TAX_ERROR and traces sent false when the legal entity does not send ambiguous taxes'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-tax-validation/business-partner-portal-purchase-invoice-tax-validation.service.spec.ts:'ambiguous tax (two candidates at 21 %)' > 'sets no TAX_ERROR and traces sent true when the legal entity sends ambiguous taxes'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-tax-validation/business-partner-portal-purchase-invoice-tax-validation.service.spec.ts:'records an unmatched tax in the trace and sets no TAX_ERROR when the legal entity sends unmatched taxes'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-tax-validation/business-partner-portal-purchase-invoice-tax-rules.function.spec.ts:'businessPartnerPortalValidatePurchaseInvoiceTaxes' > 'rule 1: candidates' > 'sends to review a 0 % with two candidates and lists their codes, whatever the unmatched flag says'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-tax-validation/business-partner-portal-purchase-invoice-tax-rules.function.spec.ts:'businessPartnerPortalValidatePurchaseInvoiceTaxes' > 'rule 1: candidates' > 'ambiguous tax (two or more candidates)' > 'goes to review with sent false when the legal entity does not send ambiguous taxes'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-tax-validation/business-partner-portal-purchase-invoice-tax-rules.function.spec.ts:'businessPartnerPortalValidatePurchaseInvoiceTaxes' > 'rule 1: candidates' > 'ambiguous tax (two or more candidates)' > 'goes on, with sent true and the candidates, when the legal entity sends ambiguous taxes'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-tax-validation/business-partner-portal-purchase-invoice-tax-rules.function.spec.ts:'businessPartnerPortalValidatePurchaseInvoiceTaxes' > 'rule 1: candidates' > 'ambiguous tax (two or more candidates)' > 'is not covered by the unmatched flag: ambiguous still goes to review'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-tax-validation/business-partner-portal-purchase-invoice-tax-rules.function.spec.ts:'businessPartnerPortalValidatePurchaseInvoiceTaxes' > 'rule 1: candidates' > 'ambiguous tax (two or more candidates)' > 'does not cover an unmatched row: the ambiguous flag leaves it in review'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-tax-validation/business-partner-portal-purchase-invoice-tax-rules.function.spec.ts:'businessPartnerPortalValidatePurchaseInvoiceTaxes' > 'rule 1: candidates' > 'ambiguous tax (two or more candidates)' > 'still raises TAX_AMOUNT_MISMATCH on an ambiguous row sent anyway'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-tax-validation/business-partner-portal-purchase-invoice-tax-rules.function.spec.ts:'businessPartnerPortalValidatePurchaseInvoiceTaxes' > 'rule 1: candidates' > 'ambiguous tax (two or more candidates)' > 'still raises TOTAL_AMOUNT_MISMATCH with both flags on'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-tax-validation/business-partner-portal-purchase-invoice-tax-rules.function.spec.ts:'businessPartnerPortalValidatePurchaseInvoiceTaxes' > 'rule 1: candidates' > 'unmatched tax (no candidate)' > 'goes on, with a trace row saying it was sent, when the legal entity sends unmatched taxes'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-tax-validation/business-partner-portal-purchase-invoice-tax-rules.function.spec.ts:'businessPartnerPortalValidatePurchaseInvoiceTaxes' > 'rule 1: candidates' > 'territory' > 'national withholdings of a regional legal entity' > 'keeps a national withholding at the same rate as a regional tax: ambiguous with both codes'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-tax-validation/business-partner-portal-purchase-invoice-tax-rules.function.spec.ts:'businessPartnerPortalValidatePurchaseInvoiceTaxes' > 'rule 1: candidates' > 'breaks the tie with the fiscal position of the header'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-tax-validation/business-partner-portal-purchase-invoice-tax-rules.function.spec.ts:'businessPartnerPortalValidatePurchaseInvoiceTaxes' > 'stored taxId of a row (chosen by a reviewer or by an earlier run)' > 'keeps the stored taxId of an ambiguous row and raises nothing for it'`
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/functions/business-partner-portal-derive-purchase-invoice-review.function.spec.ts:'businessPartnerPortalDerivePurchaseInvoiceReview' > 'carries the ambiguous flag of the legal entity into the TAX_AMBIGUOUS warning'`
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-review-context.service.spec.ts:'takes tolerances and territory from the legal entity, as numbers, and the catalog of its country'`
+
+### Reglas relacionadas
+
+- **BR-BPP-PURCHASE-INVOICE-HEADER-045** — derogada por esta regla: mismos criterios de casado y mismos casos, con la fila ambigua enviable por `sendWithAmbiguousTaxes` en lugar de exigir siempre revisión.
+- **BR-BPP-PURCHASE-INVOICE-HEADER-011** — comprueba la cuota de cada fila, casada o no; sigue exigiendo revisión con las dos opciones activas.
+- **BR-BPP-PURCHASE-INVOICE-HEADER-074** — comprueba las sumas del documento; sigue exigiendo revisión con las dos opciones activas.
+- **BR-BPP-PURCHASE-INVOICE-HEADER-078** — qué recibe el ERP de una fila sin impuesto del catálogo, sea sin casar o ambigua enviada.
+- **BR-BPP-PURCHASE-INVOICE-HEADER-053** — el proceso en el que corre.
+- **BR-BPP-PURCHASE-INVOICE-HEADER-019** — derogada antes; -045 la sustituyó y conservó sus criterios de casado.
+
+---
+
+## BR-BPP-PURCHASE-INVOICE-HEADER-078 — Extiende -074: en el envío al ERP cada fila de impuesto lleva porcentaje, cuota e `isWithholding` y nunca un código de impuesto; una fila sin impuesto del catálogo (sin casar, o ambigua enviada) es retención solo si su cuota tiene el signo contrario al de su base
+
+| Campo      | Valor |
+| ---------- | ----- |
+| Estado     | `active` |
+| Severidad  | `blocking` |
+| Origen     | Backlog T-416 (una fila ambigua enviada llega al ERP igual que una sin casar); extiende BR-BPP-PURCHASE-INVOICE-HEADER-074 |
+| Trigger en | business-partner-portal/purchase-invoice-header (envío al ERP: construcción de la carga que recibe el puerto) |
+| Efecto en  | Puerto de envío al ERP (cada fila de impuesto de la carga) |
+
+### Enunciado
+
+BR-BPP-PURCHASE-INVOICE-HEADER-074 firma las sumas con la aportación de cada fila, y una fila sin impuesto del catálogo suma lo leído. Esta regla fija lo que ve el ERP de esas filas. Al enviar una factura, cada fila de impuesto, de línea o del desglose, viaja con tres datos: porcentaje, cuota e `isWithholding`; ninguna fila lleva código de impuesto, el ERP deriva su indicador por su cuenta. Una fila cuyo `taxId` es un impuesto activo del catálogo de categoría `WITHHOLDING` o `RENTAL_WITHHOLDING` es retención. Una fila sin impuesto del catálogo (sin casar, ambigua enviada por `sendWithAmbiguousTaxes`, o con un `taxId` guardado que el catálogo ya no lista) es retención solo cuando su cuota guardada tiene el signo contrario al de su base (el neto de la línea o la base de su fila del desglose), el mismo filtro con el que la validación elige candidatos; con cuota cero, base cero o sin base, no es retención. Cualquier otra fila es un impuesto ordinario.
+
+### Casos exhaustivos
+
+| # | Fila | Base | Cuota | Resultado en la carga |
+| - | ---- | ---- | ----- | --------------------- |
+| 1 | `taxId` de un impuesto del catálogo que no es retención | cualquiera | cualquiera | Porcentaje, cuota e `isWithholding: false` |
+| 2 | `taxId` de una retención del catálogo | cualquiera | cualquiera | Porcentaje, cuota e `isWithholding: true` |
+| 3 | Sin casar o ambigua enviada (sin impuesto del catálogo) | 100 | −7 (signo contrario) | Porcentaje, cuota e `isWithholding: true`; sin código de impuesto |
+| 4 | Sin casar o ambigua enviada | 100 | 7 (mismo signo) | Porcentaje, cuota e `isWithholding: false`; sin código de impuesto |
+| 5 | Sin casar o ambigua enviada, en una línea de abono | −100 | −7 (mismo signo) | `isWithholding: false` |
+| 6 | Sin casar o ambigua enviada, en una línea de abono | −100 | 7 (signo contrario) | `isWithholding: true` |
+| 7 | Sin casar o ambigua enviada | cualquiera | 0 o nula | `isWithholding: false`: no hay signo contrario |
+| 8 | `taxId` guardado que el catálogo activo ya no lista | 100 | −7 | Se trata como una fila sin impuesto del catálogo: `isWithholding: true` |
+
+### Tests
+
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-sending/business-partner-portal-purchase-invoice-send-payload.service.spec.ts:'an unmatched row' > 'is a withholding when its amount has the sign opposite to the line net amount'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-sending/business-partner-portal-purchase-invoice-send-payload.service.spec.ts:'an unmatched row' > 'is an ordinary tax when its amount has the same sign as the line net amount'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-sending/business-partner-portal-purchase-invoice-send-payload.service.spec.ts:'an unmatched row' > 'is a withholding on a credit line when its amount is positive'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-sending/business-partner-portal-purchase-invoice-send-payload.service.spec.ts:'an unmatched row' > 'is an ordinary tax when the amount is zero: there is no opposite sign'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-sending/business-partner-portal-purchase-invoice-send-payload.service.spec.ts:'an unmatched row' > 'treats a stored tax that is not in the active catalog as unmatched'`
+
+### Reglas relacionadas
+
+- **BR-BPP-PURCHASE-INVOICE-HEADER-074** — las sumas del documento; una fila sin impuesto del catálogo suma lo leído, y aquí viaja igual al ERP.
+- **BR-BPP-PURCHASE-INVOICE-HEADER-077** — decide cuándo una fila sin casar o ambigua llega a enviarse.
 
 ---

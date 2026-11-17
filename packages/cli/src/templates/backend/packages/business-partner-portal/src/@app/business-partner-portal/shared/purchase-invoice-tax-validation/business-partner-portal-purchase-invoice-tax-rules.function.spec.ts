@@ -30,6 +30,7 @@ const baseInput = (
   legalEntity: {
     administrativeAreaLevel1Id: null,
     sendWithUnmatchedTaxes: false,
+    sendWithAmbiguousTaxes: false,
     rowAmountTolerance: 0.02,
     totalAmountTolerance: 0.1,
   },
@@ -91,7 +92,7 @@ describe('businessPartnerPortalValidatePurchaseInvoiceTaxes', () => {
       expect(eventTypes(result)).toContain(EventType.TAX_UNMATCHED);
     });
 
-    it('sends to review a 0 % with two candidates and lists their codes, whatever the flag says', () => {
+    it('sends to review a 0 % with two candidates and lists their codes, whatever the unmatched flag says', () => {
       const exempt = tax({ id: 'exempt', percentage: 0, category: 'EXEMPT_VAT', code: 'E0' });
       const zeroRated = tax({ id: 'zero', percentage: 0, code: 'Z0' });
 
@@ -113,6 +114,7 @@ describe('businessPartnerPortalValidatePurchaseInvoiceTaxes', () => {
             rowId: 'brk-0',
             percentage: 0,
             candidateCodes: ['E0', 'Z0'],
+            sent: false,
           },
         },
       ]);
@@ -220,6 +222,115 @@ describe('businessPartnerPortalValidatePurchaseInvoiceTaxes', () => {
             detail: { rowKind: 'TAX_BREAKDOWN', rowId: 'brk-x', percentage: null, sent: false },
           },
         ]);
+      });
+    });
+
+    describe('ambiguous tax (two or more candidates)', () => {
+      const exempt = tax({ id: 'exempt', percentage: 0, category: 'EXEMPT_VAT', code: 'E0' });
+      const zeroRated = tax({ id: 'zero', percentage: 0, code: 'Z0' });
+      const ambiguousInput = (
+        flags: { sendWithUnmatchedTaxes?: boolean; sendWithAmbiguousTaxes?: boolean },
+        overrides: Partial<BusinessPartnerPortalPurchaseInvoiceTaxRulesInput> = {},
+      ) =>
+        baseInput({
+          header: { subtotal: 100, totalAmount: 100, fiscalPositionId: null, taxAmount: 0 },
+          breakdowns: [{ id: 'brk-0', percentage: 0, base: 100, amount: 0, taxId: null }],
+          catalog: [exempt, zeroRated],
+          legalEntity: { ...baseInput().legalEntity, ...flags },
+          ...overrides,
+        });
+      const ambiguousTrace = (sent: boolean) => ({
+        eventType: EventType.TAX_AMBIGUOUS,
+        detail: {
+          rowKind: 'TAX_BREAKDOWN',
+          rowId: 'brk-0',
+          percentage: 0,
+          candidateCodes: ['E0', 'Z0'],
+          sent,
+        },
+      });
+
+      it('goes to review with sent false when the legal entity does not send ambiguous taxes', () => {
+        const result = businessPartnerPortalValidatePurchaseInvoiceTaxes(
+          ambiguousInput({ sendWithAmbiguousTaxes: false }),
+        );
+
+        expect(result.traces).toEqual([ambiguousTrace(false)]);
+        expect(result.requiresReview).toBe(true);
+      });
+
+      it('goes on, with sent true and the candidates, when the legal entity sends ambiguous taxes', () => {
+        const result = businessPartnerPortalValidatePurchaseInvoiceTaxes(
+          ambiguousInput({ sendWithAmbiguousTaxes: true }),
+        );
+
+        expect(result.matches).toEqual([{ rowKind: 'TAX_BREAKDOWN', rowId: 'brk-0', taxId: null }]);
+        expect(result.traces).toEqual([ambiguousTrace(true)]);
+        expect(result.requiresReview).toBe(false);
+      });
+
+      it('is not covered by the unmatched flag: ambiguous still goes to review', () => {
+        const result = businessPartnerPortalValidatePurchaseInvoiceTaxes(
+          ambiguousInput({ sendWithUnmatchedTaxes: true, sendWithAmbiguousTaxes: false }),
+        );
+
+        expect(result.traces).toEqual([ambiguousTrace(false)]);
+        expect(result.requiresReview).toBe(true);
+      });
+
+      it('does not cover an unmatched row: the ambiguous flag leaves it in review', () => {
+        const result = businessPartnerPortalValidatePurchaseInvoiceTaxes(
+          baseInput({
+            header: { subtotal: 100, totalAmount: 107, fiscalPositionId: null, taxAmount: 0 },
+            breakdowns: [{ id: 'brk-7', percentage: 7, base: 100, amount: 7, taxId: null }],
+            legalEntity: {
+              ...baseInput().legalEntity,
+              sendWithUnmatchedTaxes: false,
+              sendWithAmbiguousTaxes: true,
+            },
+          }),
+        );
+
+        expect(result.traces).toEqual([
+          {
+            eventType: EventType.TAX_UNMATCHED,
+            detail: { rowKind: 'TAX_BREAKDOWN', rowId: 'brk-7', percentage: 7, sent: false },
+          },
+        ]);
+        expect(result.requiresReview).toBe(true);
+      });
+
+      it('still raises TAX_AMOUNT_MISMATCH on an ambiguous row sent anyway', () => {
+        const result = businessPartnerPortalValidatePurchaseInvoiceTaxes(
+          ambiguousInput(
+            { sendWithUnmatchedTaxes: true, sendWithAmbiguousTaxes: true },
+            {
+              header: { subtotal: 100, totalAmount: 121, fiscalPositionId: null, taxAmount: 0 },
+              breakdowns: [{ id: 'brk-0', percentage: 0, base: 100, amount: 21, taxId: null }],
+            },
+          ),
+        );
+
+        expect(eventTypes(result)).toEqual([
+          EventType.TAX_AMBIGUOUS,
+          EventType.TAX_AMOUNT_MISMATCH,
+        ]);
+        expect(result.requiresReview).toBe(true);
+      });
+
+      it('still raises TOTAL_AMOUNT_MISMATCH with both flags on', () => {
+        const result = businessPartnerPortalValidatePurchaseInvoiceTaxes(
+          ambiguousInput(
+            { sendWithUnmatchedTaxes: true, sendWithAmbiguousTaxes: true },
+            { header: { subtotal: 100, totalAmount: 150, fiscalPositionId: null, taxAmount: 0 } },
+          ),
+        );
+
+        expect(eventTypes(result)).toEqual([
+          EventType.TAX_AMBIGUOUS,
+          EventType.TOTAL_AMOUNT_MISMATCH,
+        ]);
+        expect(result.requiresReview).toBe(true);
       });
     });
 
@@ -333,6 +444,7 @@ describe('businessPartnerPortalValidatePurchaseInvoiceTaxes', () => {
                 rowId: 'brk-7',
                 percentage: 7,
                 candidateCodes: ['R7', 'IRPF7'],
+                sent: false,
               },
             },
           ]);
@@ -786,6 +898,7 @@ describe('businessPartnerPortalValidatePurchaseInvoiceTaxes', () => {
         legalEntity: {
           administrativeAreaLevel1Id: null,
           sendWithUnmatchedTaxes: false,
+          sendWithAmbiguousTaxes: false,
           rowAmountTolerance: 0.02,
           totalAmountTolerance: 0.1,
         },

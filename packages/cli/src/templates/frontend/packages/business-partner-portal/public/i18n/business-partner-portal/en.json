@@ -470,7 +470,10 @@
     "Detail": "Legal entity details",
     "DetailDescription": "Complete the legal entity information.",
     "ArchiveFileStorageId": "Archive file storage",
-    "FileStorage": "Archive file storage"
+    "FileStorage": "Archive file storage",
+    "SendWithAmbiguousTaxes": "Send with ambiguous taxes",
+    "SendWithUnmatchedTaxesHint": "Send the invoice even when a tax row matches no tax of the catalog (zero candidates).",
+    "SendWithAmbiguousTaxesHint": "Send the invoice even when a tax row matches two or more taxes of the catalog (several candidates)."
   },
   "legal-entity-contact": {
     "RowId": "Row ID",
