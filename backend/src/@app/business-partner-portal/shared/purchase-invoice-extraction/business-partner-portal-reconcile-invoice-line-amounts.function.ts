@@ -23,6 +23,8 @@ export interface BusinessPartnerPortalReconcileInvoiceLineAmountsResult {
   reading: BusinessPartnerPortalInvoiceLineAmountsReading;
   /** One amount per line, in the same order: the net amount to store (as read unless converted). */
   amounts: (number | null)[];
+  /** One flag per line: true when its amount was converted to net (always false unless TAX_INCLUSIVE). */
+  converted: boolean[];
 }
 
 /**
@@ -31,16 +33,18 @@ export interface BusinessPartnerPortalReconcileInvoiceLineAmountsResult {
  * read: net lines add up to the subtotal; tax-inclusive lines add up to the total. The subtotal
  * is tried first, so an invoice without tax (subtotal equal to total) is never converted.
  *
- * A tax-inclusive reading converts every amount to net: with the percentage of its line when it
- * has one (`amount / (1 + percentage / 100)`), otherwise proportionally (`amount x subtotal /
- * total`). The rounding remainder goes to the largest line (the first one on a tie), so the sum of
- * the lines is exactly the subtotal; a remainder above the tolerance plus half a cent per converted
- * line is not rounding (a line percentage disagrees with the footer) and counts as no match. A line
- * without amount stays null and out of the sums. When the lines match neither total, the remainder
- * is not rounding, or one of the two totals was not read, nothing is converted: the tax validation
- * of the invoice reports the mismatch.
+ * A tax-inclusive reading converts the lines with a percentage to net
+ * (`amount / (1 + percentage / 100)`). The lines without percentage are first taken as exempt and
+ * left as read; when that does not make the lines add up to the subtotal they are converted
+ * proportionally instead (`amount x subtotal / total`). The rounding remainder goes to the largest
+ * converted line (the first one on a tie, never an exempt line), so the sum of the lines is exactly
+ * the subtotal; a remainder above the tolerance plus half a cent per converted line is not rounding
+ * (a line percentage disagrees with the footer) and counts as no match. A line without amount stays
+ * null and out of the sums. When the lines match neither total, no attempt fits, or one of the two
+ * totals was not read, nothing is converted: the tax validation of the invoice reports the
+ * mismatch. `converted` tells which lines the reading converted.
  *
- * @rule BR-BPP-SUPPLIER-DOCUMENT-023
+ * @rule BR-BPP-SUPPLIER-DOCUMENT-033
  */
 export function businessPartnerPortalReconcileInvoiceLineAmounts({
   lines,
@@ -49,43 +53,57 @@ export function businessPartnerPortalReconcileInvoiceLineAmounts({
   tolerance,
 }: BusinessPartnerPortalReconcileInvoiceLineAmountsInput): BusinessPartnerPortalReconcileInvoiceLineAmountsResult {
   const asRead = lines.map(({ amount }) => amount);
+  const notConverted = lines.map(() => false);
   const sumOf = (amounts: (number | null)[]) =>
     round(amounts.reduce<number>((acc, amount) => acc + (amount ?? 0), 0));
   const sum = sumOf(asRead);
   const matches = (expected: number | null) =>
     expected !== null && Math.abs(round(sum - expected)) <= tolerance;
 
-  if (matches(subtotal)) return { reading: 'AS_READ', amounts: asRead };
+  if (matches(subtotal)) return { reading: 'AS_READ', amounts: asRead, converted: notConverted };
   if (subtotal === null || total === null || !matches(total)) {
-    return { reading: 'UNMATCHED', amounts: asRead };
+    return { reading: 'UNMATCHED', amounts: asRead, converted: notConverted };
   }
 
-  const amounts = lines.map(({ amount, taxRate }) => {
-    if (amount === null) return null;
+  const convertWith = (exemptWithoutRate: boolean) => {
+    const converted = lines.map(
+      ({ amount, taxRate }) => amount !== null && (taxRate !== null || !exemptWithoutRate),
+    );
+    const amounts = lines.map(({ amount, taxRate }, index) => {
+      if (amount === null || !converted[index]) return amount;
 
-    return taxRate === null
-      ? round((amount * subtotal) / total)
-      : round(amount / (1 + taxRate / 100));
-  });
-
-  const remainder = round(subtotal - sumOf(amounts));
-  // Rounding each converted line to cents drifts by half a cent at most.
-  const convertedCount = amounts.filter((amount) => amount !== null).length;
-  const maxRoundingDrift = round(tolerance + MAX_LINE_ROUNDING_DRIFT * convertedCount);
-
-  if (Math.abs(remainder) > maxRoundingDrift) return { reading: 'UNMATCHED', amounts: asRead };
-
-  if (remainder !== 0) {
-    let largest = -1;
-
-    amounts.forEach((amount, index) => {
-      if (amount !== null && (largest === -1 || Math.abs(amount) > Math.abs(amounts[largest]!))) {
-        largest = index;
-      }
+      return taxRate === null
+        ? round((amount * subtotal) / total)
+        : round(amount / (1 + taxRate / 100));
     });
 
-    if (largest !== -1) amounts[largest] = round(amounts[largest]! + remainder);
-  }
+    const remainder = round(subtotal - sumOf(amounts));
+    // Rounding each converted line to cents drifts by half a cent at most.
+    const convertedCount = converted.filter(Boolean).length;
+    const maxRoundingDrift = round(tolerance + MAX_LINE_ROUNDING_DRIFT * convertedCount);
 
-  return { reading: 'TAX_INCLUSIVE', amounts };
+    if (Math.abs(remainder) > maxRoundingDrift) return null;
+
+    if (remainder !== 0) {
+      let largest = -1;
+
+      amounts.forEach((amount, index) => {
+        if (
+          converted[index] &&
+          (largest === -1 || Math.abs(amount!) > Math.abs(amounts[largest]!))
+        ) {
+          largest = index;
+        }
+      });
+
+      if (largest !== -1) amounts[largest] = round(amounts[largest]! + remainder);
+    }
+
+    return { reading: 'TAX_INCLUSIVE' as const, amounts, converted };
+  };
+
+  return (
+    convertWith(true) ??
+    convertWith(false) ?? { reading: 'UNMATCHED', amounts: asRead, converted: notConverted }
+  );
 }

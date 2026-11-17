@@ -153,9 +153,11 @@ export const businessPartnerPortalToCountryCode = (
  *
  * The amounts of the lines are read as printed, except when they include the tax: some invoices
  * print each line with the tax included and the base and tax breakdown in the footer. Then the
- * lines add up to the read total instead of the read subtotal, and `positionTotal` (also in the
- * snapshot) stores the net amount (`businessPartnerPortalReconcileInvoiceLineAmounts`); the
- * conversion is returned so the caller can trace it. `totalAmountTolerance` is the largest
+ * lines add up to the read total instead of the read subtotal, and every converted line stores its
+ * net amount in `positionTotal` and `subtotal`, with `unitPrice` = net amount / quantity
+ * (`businessPartnerPortalReconcileInvoiceLineAmounts`); a line left as read (exempt, net invoice or
+ * no match) keeps the printed values. The snapshot carries the same values and the conversion is
+ * returned so the caller can trace it. `totalAmountTolerance` is the largest
  * difference that still counts as equal when the sums are compared. The OCR result is not touched.
  *
  * `taxRateDeduction` (`businessPartnerPortalDeduceBreakdownTaxRate`) completes the single breakdown
@@ -173,7 +175,7 @@ export const businessPartnerPortalToCountryCode = (
  * once, with the invoice, and never synchronized with the review edits; its `header` excludes the
  * flag and the snapshot itself. It carries no confidence.
  *
- * @rule BR-BPP-SUPPLIER-DOCUMENT-023
+ * @rule BR-BPP-SUPPLIER-DOCUMENT-033
  * @rule BR-BPP-SUPPLIER-DOCUMENT-016
  * @rule BR-BPP-SUPPLIER-DOCUMENT-030
  * @rule BR-BPP-PURCHASE-INVOICE-HEADER-017
@@ -241,20 +243,30 @@ export function businessPartnerPortalMapInvoiceOcrResultToPurchaseInvoice(
 
   const positions: MappedPositions = result.lines.map((line, index) => {
     const hasQuantityAndUnitPrice = line.quantity !== null && line.unitPrice !== null;
+    const quantity = line.quantity ?? 1;
+    const positionTotal = reconciliation.amounts[index] ?? 0;
+    const isConverted = reconciliation.converted[index];
 
     const row: MappedPositions[number] = {
       position: {
         positionNumber: index + 1,
         description: (line.description ?? '').slice(0, POSITION_DESCRIPTION_MAX_LENGTH),
-        quantity: line.quantity ?? 1,
-        unitPrice: line.unitPrice ?? 0,
+        quantity,
+        // A converted line stores its net amount in all three columns (the printed unit price and
+        // subtotal include the tax), so quantity x unitPrice can differ from subtotal by up to half a
+        // cent per unit.
+        unitPrice: isConverted
+          ? businessPartnerPortalRoundAmount(positionTotal / quantity)
+          : (line.unitPrice ?? 0),
         discountPercent: 0,
         discountAmount: 0,
-        // The column is quantity x unitPrice; the printed amount stands in when either is missing.
-        subtotal: hasQuantityAndUnitPrice
-          ? businessPartnerPortalRoundAmount(line.quantity! * line.unitPrice!)
-          : (line.amount ?? 0),
-        positionTotal: reconciliation.amounts[index] ?? 0,
+        // Not converted: quantity x unitPrice, or the printed amount when either is missing.
+        subtotal: isConverted
+          ? positionTotal
+          : hasQuantityAndUnitPrice
+            ? businessPartnerPortalRoundAmount(line.quantity! * line.unitPrice!)
+            : (line.amount ?? 0),
+        positionTotal,
       },
       taxes:
         line.taxRate !== null
