@@ -206,6 +206,7 @@ export class BusinessPartnerPortalPurchaseInvoiceReviewContextService {
         legalEntity: {
           administrativeAreaLevel1Id: null,
           sendWithUnmatchedTaxes: false,
+          sendWithAmbiguousTaxes: false,
           rowAmountTolerance: 0,
           totalAmountTolerance: 0,
         },
@@ -224,6 +225,7 @@ export class BusinessPartnerPortalPurchaseInvoiceReviewContextService {
       legalEntity: {
         administrativeAreaLevel1Id: legalEntity.administrativeAreaLevel1Id ?? null,
         sendWithUnmatchedTaxes: legalEntity.sendWithUnmatchedTaxes,
+        sendWithAmbiguousTaxes: legalEntity.sendWithAmbiguousTaxes,
         rowAmountTolerance: toNumber(legalEntity.rowAmountTolerance),
         totalAmountTolerance: toNumber(legalEntity.totalAmountTolerance),
       },

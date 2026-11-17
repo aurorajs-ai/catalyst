@@ -61,6 +61,7 @@ export const businessPartnerPortalBusinessPartnerLegalEntityFields: TypedDocumen
       city
       postalCode
       sendWithUnmatchedTaxes
+      sendWithAmbiguousTaxes
       rowAmountTolerance
       totalAmountTolerance
       isActive

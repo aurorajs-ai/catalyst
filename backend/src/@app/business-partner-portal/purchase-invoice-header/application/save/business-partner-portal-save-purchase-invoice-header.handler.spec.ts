@@ -122,6 +122,7 @@ describe('BusinessPartnerPortalSavePurchaseInvoiceHeaderHandler', () => {
     legalEntity: {
       administrativeAreaLevel1Id: null,
       sendWithUnmatchedTaxes: false,
+      sendWithAmbiguousTaxes: false,
       rowAmountTolerance: 0.02,
       totalAmountTolerance: 0.1,
     },
