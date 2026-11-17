@@ -6390,23 +6390,23 @@ La validación fiscal corre en cada `PROCESSING`, sobre datos ya guardados y sin
 | 2 | 21,004 % | Un impuesto al 21 % | cualquiera | cualquiera | `taxId` del impuesto (porcentaje redondeado) | Se quita |
 | 3 | 7 % | Ninguno al 7 % | `false` | cualquiera | Sin casar; traza `TAX_UNMATCHED` con `sent: false` | Se pone |
 | 4 | 7 % | Ninguno al 7 % | `true` | cualquiera | Sin casar; traza `TAX_UNMATCHED` con `sent: true` | Se quita |
-| 5 | 0 % | Dos al 0 %, cabecera sin posición fiscal | cualquiera | `false` | Sin casar; traza `TAX_AMBIGUOUS` con los códigos y `sent: false` | Se pone |
-| 5b | 0 % | Dos al 0 %, cabecera sin posición fiscal | cualquiera | `true` | Sin casar; traza `TAX_AMBIGUOUS` con los códigos y `sent: true` | Se quita |
+| 5 | 0 % | Dos al 0 %, cabecera sin posición fiscal | cualquiera | `false` | Ambigua; traza `TAX_AMBIGUOUS` con los códigos y `sent: false` | Se pone |
+| 5b | 0 % | Dos al 0 %, cabecera sin posición fiscal | cualquiera | `true` | Ambigua; traza `TAX_AMBIGUOUS` con los códigos y `sent: true` | Se quita |
 | 6 | 0 % | Dos al 0 %, solo uno enlazado a la posición fiscal de la cabecera | cualquiera | cualquiera | `taxId` del enlazado | Se quita |
 | 7 | 7 % | Solo impuestos al 7 % que la posición fiscal no enlaza | `false` | cualquiera | Sin casar; `TAX_UNMATCHED` | Se pone |
 | 8 | 7 % | Uno nacional y uno del territorio de la sociedad, ninguno retención | cualquiera | cualquiera | `taxId` del territorial | Se quita |
 | 9 | 7 % | Uno nacional y uno de OTRO territorio; sociedad sin territorio | cualquiera | cualquiera | `taxId` del nacional | Se quita |
 | 10 | 7 % | Solo uno de otro territorio | `false` | cualquiera | Sin casar; `TAX_UNMATCHED` | Se pone |
 | 11 | Sin porcentaje | cualquiera | `false` | cualquiera | Sin casar; `TAX_UNMATCHED` con porcentaje `null` | Se pone |
-| 12 | 7 %, sociedad en Canarias | IGIC territorial e IRPF nacional (retención) al 7 %, sin posición fiscal | cualquiera | `false` | Sin casar; `TAX_AMBIGUOUS` con ambos códigos y `sent: false` | Se pone |
-| 12b | 7 %, sociedad en Canarias | IGIC territorial e IRPF nacional (retención) al 7 %, sin posición fiscal | cualquiera | `true` | Sin casar; `TAX_AMBIGUOUS` con ambos códigos y `sent: true` | Se quita |
+| 12 | 7 %, sociedad en Canarias | IGIC territorial e IRPF nacional (retención) al 7 %, sin posición fiscal | cualquiera | `false` | Ambigua; `TAX_AMBIGUOUS` con ambos códigos y `sent: false` | Se pone |
+| 12b | 7 %, sociedad en Canarias | IGIC territorial e IRPF nacional (retención) al 7 %, sin posición fiscal | cualquiera | `true` | Ambigua; `TAX_AMBIGUOUS` con ambos códigos y `sent: true` | Se quita |
 | 13 | 15 %, sociedad en Canarias | Solo IRPF nacional al 15 % | cualquiera | cualquiera | `taxId` del IRPF | Se quita |
 | 14 | 7 %, sociedad en Canarias | IGIC e IRPF al 7 %; posición fiscal enlazada solo al IRPF | cualquiera | cualquiera | `taxId` del IRPF | Se quita |
 | 15 | Línea de abono: base −13,18, 10 %, cuota −1,32 (mismo signo) | Un IVA al 10 %, ninguna retención al 10 % | cualquiera | cualquiera | `taxId` del IVA | Se quita |
 | 16 | Base 100, 7 %, cuota −7 (signo contrario), Canarias | IGIC e IRPF al 7 % | cualquiera | cualquiera | `taxId` del IRPF | Se quita |
 | 17 | Base −100, 15 %, cuota +15 (signo contrario) | IRPF al 15 % y otro no retención al 15 % | cualquiera | cualquiera | `taxId` del IRPF | Se quita |
-| 18 | Base ±100, 7 %, cuota del mismo signo, Canarias | IGIC e IRPF al 7 % | cualquiera | `false` | Sin casar; `TAX_AMBIGUOUS`, sin desempate por texto, con `sent: false` | Se pone |
-| 18b | Base ±100, 7 %, cuota del mismo signo, Canarias | IGIC e IRPF al 7 % | cualquiera | `true` | Sin casar; `TAX_AMBIGUOUS`, sin desempate por texto, con `sent: true` | Se quita |
+| 18 | Base ±100, 7 %, cuota del mismo signo, Canarias | IGIC e IRPF al 7 % | cualquiera | `false` | Ambigua; `TAX_AMBIGUOUS`, sin desempate por texto, con `sent: false` | Se pone |
+| 18b | Base ±100, 7 %, cuota del mismo signo, Canarias | IGIC e IRPF al 7 % | cualquiera | `true` | Ambigua; `TAX_AMBIGUOUS`, sin desempate por texto, con `sent: true` | Se quita |
 | 19 | Base 100, 7 %, cuota −7 (signo contrario) | Ninguna retención al 7 % | `false` | cualquiera | Sin casar; `TAX_UNMATCHED` | Se pone |
 | 20 | Sin base, base 0, o cuota 0 o nula, Canarias | IGIC e IRPF al 7 % | cualquiera | `false` | Cuentan todos los candidatos: `TAX_AMBIGUOUS` con `sent: false` | Se pone |
 | 20b | Sin base, base 0, o cuota 0 o nula, Canarias | IGIC e IRPF al 7 % | cualquiera | `true` | Cuentan todos los candidatos: `TAX_AMBIGUOUS` con `sent: true` | Se quita |
@@ -6414,7 +6414,7 @@ La validación fiscal corre en cada `PROCESSING`, sobre datos ya guardados y sin
 | 22 | Cualquiera, factura sin sociedad | — | — | — | El control no corre | Queda como estaba |
 | 23 | Una fila con cuota o sumas fuera de tolerancia (BR-BPP-PURCHASE-INVOICE-HEADER-011, -074), incluso con una fila ambigua enviada | Dos al 0 % en la fila ambigua | `true` | `true` | Traza del hallazgo aritmético junto a la de la fila | Se pone |
 | 24 | 7 %, sin impuesto al 7 % | Ninguno al 7 % | `false` | `true` | Sin casar; `TAX_UNMATCHED` con `sent: false`: la opción de ambiguos no cubre las filas sin casar | Se pone |
-| 25 | 0 %, dos al 0 % | Dos al 0 %, cabecera sin posición fiscal | `true` | `false` | Sin casar; `TAX_AMBIGUOUS` con `sent: false`: la opción de sin casar no cubre las filas ambiguas | Se pone |
+| 25 | 0 %, dos al 0 % | Dos al 0 %, cabecera sin posición fiscal | `true` | `false` | Ambigua; `TAX_AMBIGUOUS` con `sent: false`: la opción de sin casar no cubre las filas ambiguas | Se pone |
 
 ### Asunciones a verificar
 

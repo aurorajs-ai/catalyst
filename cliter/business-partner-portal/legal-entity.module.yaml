@@ -297,7 +297,7 @@ aggregateProperties:
       detailSort: 17
       span: 6
       hint:
-        text: Send the invoice even when a tax row matches no tax of the catalog (zero candidates). A row that matches two or more taxes is governed by the option below, and an arithmetic mismatch of the tax rows or of the totals always sends the invoice to review.
+        text: Send the invoice even when a tax row matches no tax of the catalog (zero candidates). A row that matches two or more taxes is governed by "Send with ambiguous taxes", and an arithmetic mismatch of the tax rows or of the totals always sends the invoice to review.
   - name: sendWithAmbiguousTaxes
     type: boolean
     nullable: false
@@ -310,7 +310,7 @@ aggregateProperties:
       detailSort: 18
       span: 6
       hint:
-        text: Send the invoice even when a tax row matches two or more taxes of the catalog (several candidates). A row that matches none is governed by the option above, and an arithmetic mismatch of the tax rows or of the totals always sends the invoice to review.
+        text: Send the invoice even when a tax row matches two or more taxes of the catalog (several candidates). A row that matches none is governed by "Send with unmatched taxes", and an arithmetic mismatch of the tax rows or of the totals always sends the invoice to review.
   - name: rowAmountTolerance
     type: decimal
     decimals:
