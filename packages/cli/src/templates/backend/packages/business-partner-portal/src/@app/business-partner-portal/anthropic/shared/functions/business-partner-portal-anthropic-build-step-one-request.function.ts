@@ -10,11 +10,13 @@ import { businessPartnerPortalAnthropicBuildDocumentBlock } from './business-par
 /**
  * Identifies the prompt and the schema of step 1. Every reading records it, so a change of either
  * one MUST bump it (BR-BPP-PURCHASE-INVOICE-HEADER-069). The prompt reads a deducted advance as a
- * negative line (BR-BPP-SUPPLIER-DOCUMENT-030).
+ * negative line (BR-BPP-SUPPLIER-DOCUMENT-030) and a customer tax id that differs from ours is
+ * no reason for `needsReview`, because the code compares it (BR-BPP-SUPPLIER-DOCUMENT-032).
  *
  * @rule BR-BPP-SUPPLIER-DOCUMENT-030
+ * @rule BR-BPP-SUPPLIER-DOCUMENT-032
  */
-export const BUSINESS_PARTNER_PORTAL_ANTHROPIC_STEP_ONE_PROMPT_VERSION = 'step-one-v6';
+export const BUSINESS_PARTNER_PORTAL_ANTHROPIC_STEP_ONE_PROMPT_VERSION = 'step-one-v7';
 
 // Fixed and first in the request, so every document shares the same cacheable prefix.
 const SYSTEM_PROMPT = [
@@ -81,6 +83,7 @@ function userText(input: BusinessPartnerPortalInvoiceOcrInput): string {
       ? [
           '',
           `The tax id of our company is ${input.legalEntityTin}: it is the customer, never the supplier.`,
+          'If the customer tax id you read differs from ours, that is not a reason for classification.needsReview: the code compares it with ours.',
         ]
       : []),
   ].join('\n');
