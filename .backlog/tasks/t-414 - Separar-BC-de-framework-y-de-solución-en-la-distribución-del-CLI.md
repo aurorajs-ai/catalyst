@@ -4,6 +4,7 @@ title: Separar BC de framework y de solución en la distribución del CLI
 status: To Do
 assignee: []
 created_date: '2026-11-16T22:55:00Z'
+updated_date: '2026-11-17T09:33:00Z'
 labels:
   - tier:complex
   - lane:frontier
@@ -19,13 +20,26 @@ ordinal: 286001
 ## Description
 
 <!-- SECTION:DESCRIPTION:BEGIN -->
-Problema: todos los paquetes (framework y solución) se publican dentro de `@aurorajs.dev/catalyst-cli`. Un cambio en una solución de un solo cliente (production-planning, business-partner-portal) solo llega a su proyecto con un release del CLI, y el código de cada cliente queda en npm público.
+Problema: todos los paquetes (framework y solución) se publican dentro de `@aurorajs.dev/catalyst-cli`, que es público en npm. El código de cada cliente queda publicado, y un cambio en una solución solo llega a su proyecto con un release del CLI.
 
-Evidencia: 2026-11-16, al actualizar globex-production-planning a 3.1.2 (publicado el 2026-11-12) faltaban los cambios de production-planning del 13 al 16 de noviembre. `packages/cli/src/templates/` contiene 803 ficheros de production-planning. `npm view @aurorajs.dev/catalyst-cli` responde sin autenticación.
+Evidencia: 2026-11-16, al actualizar globex-production-planning a 3.1.2 faltaban los cambios de production-planning del 13 al 16 de noviembre. 2026-11-17: el tarball de 3.1.4 contiene 803 ficheros de production-planning (Globex) y 1538 de business-partner-portal (ACME); `npm access get status` responde `public`.
 
-Planteamiento de partida: las soluciones viven en catalyst mientras el cliente paga la cuota de mantenimiento, se entregan solo a su proyecto por un canal privado, y pasan a ser del proyecto cuando el contrato termina. Alternativa a evaluar: la solución vive desde el principio en el repositorio del proyecto.
+Decisiones del responsable (2026-11-17):
+- catalyst solo mantiene vivos el harness, el monorepo y los módulos de framework.
+- El CLI (o la distribución privada) solo lleva el monorepo (`catalyst new`), el harness y los módulos de framework.
+- Una solución vive en su propio repositorio desde el primer día (`catalyst new`). No hay fase inicial dentro de catalyst.
+- Ciclo de vida de una solución: su repositorio recibe las versiones del monorepo y de los módulos de framework con `catalyst upgrade` (rama `aurora/scaffold`), y el equipo adapta el módulo de solución en cada actualización. Medido con Globex el 2026-11-17 (3.1.2 → 3.1.4).
+- Descartado: actualización automática sin CI/CD (los conflictos del merge y las migraciones de datos necesitan a una persona). Descartado: islas de soluciones (reproducen el monorepo de clientes a menor escala).
+- Cada repositorio de solución tiene su propio backlog y su propio daemon del dispatcher. Medido: el scaffold ya trae `scripts/backlog/` y `.backlog/` (Globex tiene `backlog:dispatch`), pero el agente de launchd `dev.aurora.backlog-dispatch` tiene una etiqueta fija y `WorkingDirectory` = catalyst, así que un segundo proyecto en la misma máquina lo sobrescribe.
 
-Hecho cuando: hay una decisión de diseño cerrada vía /openspec-explore, con el canal privado elegido y medido.
+Plataforma de instalaciones (previsión: unas 10 instalaciones en 12 meses):
+- Inventario de versiones de todas las instalaciones, con registro manual para las instalaciones offline. Fuentes medidas: `/api/health` devuelve `version`; `aurora.lock.yaml` guarda `cliVersion` y los paquetes.
+- Salud del sistema y copias de seguridad, solo para instalaciones online. Ya existe `catalyst backup list|run|restore` (Coolify); evaluar qué aporta Coolify antes de construir.
+- Fase 1 propuesta: registro YAML en un repositorio privado + script que cruza `/api/health` y `aurora.lock.yaml`.
+
+Despliegue offline (fábricas con red interna sin internet): el `upgrade` y el merge ocurren en la oficina; a la fábrica solo llegan las imágenes (`docker save` → medio físico → `docker load`). Sin medir: si las migraciones se aplican al arrancar el backend o en un paso del pipeline, y si el backend llama a alguna dirección externa al arrancar.
+
+Hecho cuando: hay una decisión de diseño cerrada vía /openspec-explore.
 
 Test command: pnpm --dir packages/cli test
 <!-- SECTION:DESCRIPTION:END -->
@@ -33,9 +47,12 @@ Test command: pnpm --dir packages/cli test
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
 - [ ] #1 Criterio escrito para clasificar un BC como framework o solución, con la clasificación de los paquetes de cliter/packages decidida por el responsable
-- [ ] #2 Canal privado de entrega de una solución elegido entre las opciones (repositorio de catalyst con etiqueta, repositorio por solución, npm privado), con el acceso desde el CI del proyecto medido
-- [ ] #3 Ciclo de vida definido: alta de una solución, entrega a su proyecto y salida de catalyst al terminar el contrato
-- [ ] #4 Coste en el CI de catalyst por cada solución mantenida, medido
+- [ ] #2 production-planning y business-partner-portal fuera de cliter/packages, de packages/cli/src/templates y del tarball publicado (verificado con npm pack --dry-run), con su código ya en el repositorio de cada cliente
+- [ ] #3 Ciclo de vida documentado: alta de una solución con catalyst new en su repositorio, actualización con catalyst upgrade y adaptación del módulo de solución
+- [ ] #4 Backlog y dispatcher por repositorio de solución: agente de launchd con etiqueta y WorkingDirectory propios por proyecto, y convivencia de N daemons en la misma máquina medida
+- [ ] #5 Inventario de instalaciones: registro (online y offline manual) y lectura de versiones vía /api/health y aurora.lock.yaml
+- [ ] #6 Alcance de la plataforma decidido para unas 10 instalaciones: salud del sistema y copias de seguridad (solo online), contrastado con lo que ya dan Coolify y catalyst backup
+- [ ] #7 Procedimiento de despliegue offline medido: imágenes con docker save/load, momento en que se aplican las migraciones y dependencias externas del backend al arrancar
 <!-- AC:END -->
 
 ## Definition of Done
