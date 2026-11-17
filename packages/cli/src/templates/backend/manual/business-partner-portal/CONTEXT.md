@@ -206,7 +206,7 @@ cabecera, sus lineas con los impuestos leidos, el desglose de impuestos y el vin
   `CONFIG_INVALID` y sin reintentos (BR-BPP-SUPPLIER-DOCUMENT-026). `ANTHROPIC_API_KEY` es obligatoria en
   el arranque. No se guarda ninguna confianza (BR-BPP-PURCHASE-INVOICE-HEADER-068): `extractedData` lleva
   los motivos de duda y una entrada por lectura de un modelo con su modelo y la version de su prompt
-  (`step-one-v7`, `step-two-v5`; BR-BPP-PURCHASE-INVOICE-HEADER-069).
+  (`step-one-v8`, `step-two-v5`; BR-BPP-PURCHASE-INVOICE-HEADER-069).
 - **Descuentos, comisiones globales y anticipos deducidos**: el modelo los lee como una linea mas, con importe negativo, la
   descripcion impresa y su impuesto (BR-BPP-SUPPLIER-DOCUMENT-030); la cabecera no tiene descuento.
 - `invoiceNumber` (numero interno, `readOnly`) lo genera un trigger `BEFORE INSERT` sobre una
