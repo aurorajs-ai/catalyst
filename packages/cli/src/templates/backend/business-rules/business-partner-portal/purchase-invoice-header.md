@@ -5903,6 +5903,8 @@ Los motivos nuevos quedan en `extractedData.doubt.reasons` y se ven como avisos 
 
 El paso 2 resuelve la duda solo si se cumplen todas estas condiciones en esa misma pasada: la revisión se pidió y llegó; cada motivo está respondido con `answered = true`; el conjunto de correcciones se aplicó o estaba vacío; no hay `OPERATION_INVALID` (BR-BPP-PURCHASE-INVOICE-HEADER-081); `reconciled = true`; y el proveedor está localizado (asignado y con dirección de facturación), también cuando el conjunto de correcciones está vacío. Entonces, en la misma transacción que las escrituras, el trabajo pone `isDoubtResolved = true` y mueve la factura a `EXTRACTED` sin `DOUBTFUL_DOCUMENT`, y esa entrada encola `PROCESSING`, que sigue como el de una factura no dudosa. Si falta cualquiera, la factura va a `IN_REVIEW` con `DOUBTFUL_DOCUMENT` como antes. Una corrección humana previa se conserva: la conciliación solo sustituye un valor que sigue igual al extraído, y una corrección de IVA que cambiaría una posición ya corregida por una persona se rechaza entera con `HUMAN_CORRECTION`.
 
+Riesgo aceptado (decisión del responsable, 2026-11-18): un motivo de texto libre, como `MODEL_NEEDS_REVIEW`, queda respondido por la palabra del modelo y su cita del documento, sin un control del código; un documento con instrucciones dirigidas al modelo podría responderlo y evitar la revisión humana de ese motivo. Lo acotan dos hechos: sin proveedor localizado no hay resolución, y en `EXTRACTED` el procesamiento vuelve a comprobar los importes (BR-BPP-PURCHASE-INVOICE-HEADER-011, -074) y los impuestos contra el catálogo del país del proveedor (BR-BPP-PURCHASE-INVOICE-HEADER-079).
+
 ### Diagrama de cascada
 
 ```
