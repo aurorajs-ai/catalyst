@@ -421,7 +421,7 @@ describe('BusinessPartnerPortalExtractionStepTwoWorker', () => {
       expect(writer.main.mock.calls[0]![1].writes.taxBreakdowns).toEqual([]);
     });
 
-    describe('a line value with a false operation (BR-BPP-PURCHASE-INVOICE-HEADER-071)', () => {
+    describe('a line value with a false operation (BR-BPP-PURCHASE-INVOICE-HEADER-081)', () => {
       const withLine = (requestedFields: unknown[] = []) =>
         doubtful(
           {
@@ -702,7 +702,7 @@ describe('BusinessPartnerPortalExtractionStepTwoWorker', () => {
         expect(sequence).toEqual(['write', 'move:IN_REVIEW']);
       });
 
-      it('keeps the correction of a person: the position was changed after step 1 (BR-BPP-PURCHASE-INVOICE-HEADER-071)', async () => {
+      it('keeps the correction of a person: the position was changed after step 1 (BR-BPP-PURCHASE-INVOICE-HEADER-081)', async () => {
         resolvable({ snapshot: snapshotWithPosition(130) });
         answerWith();
 
