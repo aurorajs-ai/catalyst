@@ -1,0 +1,266 @@
+import type { BusinessPartnerPortalPurchaseTax } from '@bridges/business-partner-portal/purchase-tax/index.js';
+import { businessPartnerPortalValidateLineTaxCorrections } from './business-partner-portal-validate-line-tax-corrections.function.js';
+
+// Malpensa Gestioni 2026/000012, reduced to 7 lines (the raw OCR is not in the shared database):
+// four cancellation charges of 87.00 in an exempt base of 348.00 ("Escluso art.15") and three
+// accommodation lines at 10 % that add up to 87.00 gross, 79.09 net. Subtotal 427.09, tax 7.91,
+// total 435.00. Step 1 read the cancellations at 10 %, so the conversion found no match and the
+// lines were stored as printed, with the tax on top of it.
+const tax = (percentage: number): BusinessPartnerPortalPurchaseTax => ({
+  id: `vat-${percentage}`,
+  code: `VAT${percentage}`,
+  percentage,
+  category: 'STANDARD_VAT',
+  administrativeAreaLevel1Id: null,
+  fiscalPositionIds: [],
+});
+
+const printedLine = (amount: number, taxRate: number | null) => ({
+  quantity: 1,
+  unitPrice: amount,
+  amount,
+  taxRate,
+});
+
+const AMOUNTS = [87, 87, 87, 87, 30, 27, 30];
+const printed = {
+  lines: AMOUNTS.map((amount) => printedLine(amount, 10)),
+  subtotal: 427.09,
+  total: 435,
+  taxes: [
+    { kind: 'TAX', rate: 10, taxableAmount: 79.09, taxAmount: 7.91 },
+    { kind: 'TAX', rate: null, taxableAmount: 348, taxAmount: 0 },
+  ],
+};
+const positions = AMOUNTS.map((amount, index) => ({
+  positionNumber: index + 1,
+  positionTotal: amount,
+  taxRate: 10,
+  stepOnePositionTotal: amount,
+  stepOneTaxRate: 10,
+}));
+const cancellations = [1, 2, 3, 4].map((positionNumber) => ({
+  positionNumber,
+  from: 10,
+  to: null,
+  evidence: ['Cancellation Chg 87,00'],
+}));
+
+const validate = (
+  overrides: Partial<Parameters<typeof businessPartnerPortalValidateLineTaxCorrections>[0]> = {},
+) =>
+  businessPartnerPortalValidateLineTaxCorrections({
+    corrections: cancellations,
+    catalog: [tax(4), tax(10), tax(22)],
+    printed,
+    tolerances: { rowAmountTolerance: 0.01, totalAmountTolerance: 0.01 },
+    positions,
+    ...overrides,
+  });
+
+describe('businessPartnerPortalValidateLineTaxCorrections', () => {
+  describe('the set holds', () => {
+    it('applies it: the cancellations lose the tax and the conversion of the accommodation is repeated (path 2a)', () => {
+      expect(validate()).toEqual({
+        isApplied: true,
+        positions: [
+          { positionNumber: 1, tax: { from: 10, to: null }, columns: null },
+          { positionNumber: 2, tax: { from: 10, to: null }, columns: null },
+          { positionNumber: 3, tax: { from: 10, to: null }, columns: null },
+          { positionNumber: 4, tax: { from: 10, to: null }, columns: null },
+          {
+            positionNumber: 5,
+            tax: null,
+            columns: { unitPrice: 27.27, subtotal: 27.27, positionTotal: 27.27 },
+          },
+          {
+            positionNumber: 6,
+            tax: null,
+            columns: { unitPrice: 24.55, subtotal: 24.55, positionTotal: 24.55 },
+          },
+          {
+            positionNumber: 7,
+            tax: null,
+            columns: { unitPrice: 27.27, subtotal: 27.27, positionTotal: 27.27 },
+          },
+        ],
+      });
+    });
+
+    it('applies a correction to another percentage of the catalog', () => {
+      const result = validate({
+        corrections: [{ positionNumber: 1, from: 10, to: 22, evidence: [] }],
+        printed: {
+          ...printed,
+          lines: [printedLine(122, 10)],
+          subtotal: 100,
+          total: 122,
+          taxes: [{ kind: 'TAX', rate: 22, taxableAmount: 100, taxAmount: 22 }],
+        },
+        positions: [
+          {
+            positionNumber: 1,
+            positionTotal: 122,
+            taxRate: 10,
+            stepOnePositionTotal: 122,
+            stepOneTaxRate: 10,
+          },
+        ],
+      });
+
+      expect(result).toEqual({
+        isApplied: true,
+        positions: [
+          {
+            positionNumber: 1,
+            tax: { from: 10, to: 22 },
+            columns: { unitPrice: 100, subtotal: 100, positionTotal: 100 },
+          },
+        ],
+      });
+    });
+
+    it('accepts a row base within the row tolerance of the legal entity', () => {
+      const result = validate({
+        printed: {
+          ...printed,
+          taxes: [
+            { kind: 'TAX', rate: 10, taxableAmount: 79.09, taxAmount: 7.91 },
+            { kind: 'TAX', rate: null, taxableAmount: 348.04, taxAmount: 0 },
+          ],
+        },
+        tolerances: { rowAmountTolerance: 0.05, totalAmountTolerance: 0.05 },
+      });
+
+      expect(result.isApplied).toBe(true);
+    });
+
+    it('applies nothing and needs nothing when the review proposes no correction', () => {
+      expect(validate({ corrections: [], catalog: null, printed: null })).toEqual({
+        isApplied: true,
+        positions: [],
+      });
+    });
+  });
+
+  describe('one condition fails: nothing is applied', () => {
+    const rejected = (
+      overrides: Parameters<typeof validate>[0],
+      cause: string,
+      detail?: RegExp,
+    ) => {
+      const result = validate(overrides);
+
+      expect(result).toMatchObject({ isApplied: false, cause });
+      if (detail && !result.isApplied) expect(result.detail).toMatch(detail);
+    };
+
+    it('has no supplier (no catalog)', () => {
+      rejected({ catalog: null }, 'NO_SUPPLIER');
+    });
+
+    it('has no printed figures', () => {
+      rejected({ printed: null }, 'NO_PRINTED_FIGURES');
+    });
+
+    it('has printed lines that are not the stored positions', () => {
+      rejected({ printed: { ...printed, lines: printed.lines.slice(1) } }, 'NO_PRINTED_FIGURES');
+    });
+
+    it('corrects a position the invoice does not have', () => {
+      rejected(
+        { corrections: [{ positionNumber: 9, from: 10, to: null, evidence: [] }] },
+        'UNKNOWN_POSITION',
+        /9/,
+      );
+    });
+
+    it('proposes a percentage that is not in the catalog', () => {
+      rejected(
+        { corrections: [{ positionNumber: 1, from: 10, to: 21, evidence: [] }] },
+        'TAX_NOT_IN_CATALOG',
+        /21/,
+      );
+    });
+
+    it('proposes 13.52 %, which no catalog has (AC 5)', () => {
+      rejected(
+        { corrections: [{ positionNumber: 1, from: 10, to: 13.52, evidence: [] }] },
+        'TAX_NOT_IN_CATALOG',
+        /13\.52/,
+      );
+    });
+
+    it('does not make the lines add up to the printed subtotal or total again', () => {
+      // Only three of the four cancellations lose the tax: the lines match neither total.
+      rejected({ corrections: cancellations.slice(0, 3) }, 'CONVERSION_UNMATCHED');
+    });
+
+    it('leaves a row base outside the row tolerance of its printed summary row', () => {
+      rejected(
+        {
+          printed: {
+            ...printed,
+            taxes: [
+              { kind: 'TAX', rate: 10, taxableAmount: 79.09, taxAmount: 7.91 },
+              { kind: 'TAX', rate: null, taxableAmount: 300, taxAmount: 0 },
+            ],
+          },
+        },
+        'ROW_BASE_MISMATCH',
+        /300/,
+      );
+    });
+
+    it('leaves a rate of the lines that the printed summary does not have', () => {
+      rejected(
+        {
+          printed: {
+            ...printed,
+            taxes: [{ kind: 'TAX', rate: null, taxableAmount: 348, taxAmount: 0 }],
+          },
+        },
+        'ROW_BASE_MISMATCH',
+      );
+    });
+
+    it('does not add up base + tax to the printed total', () => {
+      rejected(
+        {
+          printed: {
+            ...printed,
+            taxes: [
+              { kind: 'TAX', rate: 10, taxableAmount: 79.09, taxAmount: 9.91 },
+              { kind: 'TAX', rate: null, taxableAmount: 348, taxAmount: 0 },
+            ],
+          },
+        },
+        'TOTAL_MISMATCH',
+      );
+    });
+
+    it('would change a position whose tax a person already corrected', () => {
+      rejected(
+        {
+          positions: positions.map((position) =>
+            position.positionNumber === 2 ? { ...position, taxRate: 22 } : position,
+          ),
+        },
+        'HUMAN_CORRECTION',
+        /2/,
+      );
+    });
+
+    it('would change a position whose amount a person already corrected', () => {
+      rejected(
+        {
+          positions: positions.map((position) =>
+            position.positionNumber === 5 ? { ...position, positionTotal: 29 } : position,
+          ),
+        },
+        'HUMAN_CORRECTION',
+        /5/,
+      );
+    });
+  });
+});
