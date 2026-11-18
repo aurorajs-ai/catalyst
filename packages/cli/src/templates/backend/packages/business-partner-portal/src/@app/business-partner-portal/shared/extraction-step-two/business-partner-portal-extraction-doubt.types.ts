@@ -77,11 +77,15 @@ export type BusinessPartnerPortalDoubtReason =
       value: number | null;
     }
   | { code: 'NOT_RECONCILED'; humanReviewReason: string | null }
-  /** The doubt review gave no answer, backed by the document, to the reason at `reasonIndex`. */
+  /**
+   * The doubt review gave no answer, backed by the document, to the reason at `reasonIndex`;
+   * `askedReason` is the code of that reason (never `reason`: the review warning detail already
+   * uses that key for the code of this entry).
+   */
   | {
       code: 'REASON_UNANSWERED';
       reasonIndex: number;
-      reason: BusinessPartnerPortalDoubtReasonCode;
+      askedReason: BusinessPartnerPortalDoubtReasonCode;
       explanation: string | null;
     }
   /** The line tax corrections of the review were not applied; `detail` says which figure failed. */

@@ -64,7 +64,8 @@ const rateKey = (rate: number | null): number => (rate === null ? 0 : round(rate
  *    corrected rates, because the stored positions already hold converted amounts; it must match.
  * 4. The base of each rate equals its printed summary row within the row tolerance of the legal
  *    entity (a line without rate or at 0 % belongs to the exempt row).
- * 5. Base + tax equals the printed total within the total tolerance.
+ * 5. Base + tax equals the printed total within the total tolerance; a withholding row subtracts
+ *    whatever sign it was printed with (BR-BPP-PURCHASE-INVOICE-HEADER-074).
  * 6. No position it would change was corrected by a person after step 1.
  *
  * A review that proposes nothing is applied with no change, without any of the conditions.
@@ -122,31 +123,19 @@ export function businessPartnerPortalValidateLineTaxCorrections(
     );
   }
 
-  const basesOfLines = new Map<number, number>();
-  reconciliation.amounts.forEach((amount, index) => {
-    const key = rateKey(correctedRates[index]!);
-    basesOfLines.set(key, (basesOfLines.get(key) ?? 0) + (amount ?? 0));
+  const rowBaseMismatch = findRowBaseMismatch({
+    amounts: reconciliation.amounts,
+    correctedRates,
+    printedTaxes: printed.taxes,
+    tolerance: tolerances.rowAmountTolerance,
   });
-  const basesOfSummary = new Map<number, number>();
-  for (const row of printed.taxes.filter(({ kind }) => kind === 'TAX')) {
-    const key = rateKey(row.rate);
-    basesOfSummary.set(key, (basesOfSummary.get(key) ?? 0) + (row.taxableAmount ?? 0));
-  }
 
-  for (const key of new Set([...basesOfLines.keys(), ...basesOfSummary.keys()])) {
-    const lines = round(basesOfLines.get(key) ?? 0);
-    const summary = round(basesOfSummary.get(key) ?? 0);
-
-    if (Math.abs(round(lines - summary)) > tolerances.rowAmountTolerance) {
-      return rejected(
-        CAUSE.ROW_BASE_MISMATCH,
-        `Rate ${key} %: the lines add up to ${lines} and the printed summary row says ${summary}.`,
-      );
-    }
+  if (rowBaseMismatch) {
+    return rejected(CAUSE.ROW_BASE_MISMATCH, rowBaseMismatch);
   }
 
   const base = reconciliation.amounts.reduce<number>((acc, amount) => acc + (amount ?? 0), 0);
-  const taxAmount = printed.taxes.reduce((acc, row) => acc + (row.taxAmount ?? 0), 0);
+  const taxAmount = printed.taxes.reduce((acc, row) => acc + printedRowContribution(row), 0);
 
   if (
     printed.total === null ||
@@ -195,6 +184,59 @@ export function businessPartnerPortalValidateLineTaxCorrections(
   }
 
   return { isApplied: true, positions: changes };
+}
+
+/**
+ * Checks that the base of each rate, summed over the converted lines, matches its printed summary
+ * row within `tolerance`. Returns the detail of the first rate that does not, null when all hold.
+ */
+function findRowBaseMismatch(input: {
+  amounts: readonly (number | null)[];
+  correctedRates: readonly (number | null)[];
+  printedTaxes: BusinessPartnerPortalPrintedInvoiceFigures['taxes'];
+  tolerance: number;
+}): string | null {
+  const basesOfLines = new Map<number, number>();
+  input.amounts.forEach((amount, index) => {
+    const key = rateKey(input.correctedRates[index]!);
+    basesOfLines.set(key, (basesOfLines.get(key) ?? 0) + (amount ?? 0));
+  });
+  const basesOfSummary = new Map<number, number>();
+  for (const row of input.printedTaxes.filter(({ kind }) => kind === 'TAX')) {
+    const key = rateKey(row.rate);
+    basesOfSummary.set(key, (basesOfSummary.get(key) ?? 0) + (row.taxableAmount ?? 0));
+  }
+
+  for (const key of new Set([...basesOfLines.keys(), ...basesOfSummary.keys()])) {
+    const lines = round(basesOfLines.get(key) ?? 0);
+    const summary = round(basesOfSummary.get(key) ?? 0);
+
+    if (Math.abs(round(lines - summary)) > input.tolerance) {
+      return `Rate ${key} %: the lines add up to ${lines} and the printed summary row says ${summary}.`;
+    }
+  }
+
+  return null;
+}
+
+/**
+ * What a printed summary row adds to the total, with the convention of the tax rules: the base
+ * gives the sign and the printed amount only the magnitude, so a TAX or EQUIVALENCE_SURCHARGE row
+ * adds `sign(base) x |amount|` and a WITHHOLDING `-sign(base) x |amount|`, whatever sign was
+ * printed. A row without base adds its amount as printed.
+ *
+ * @rule BR-BPP-PURCHASE-INVOICE-HEADER-074
+ */
+function printedRowContribution(
+  row: BusinessPartnerPortalPrintedInvoiceFigures['taxes'][number],
+): number {
+  if (row.taxAmount === null) return 0;
+
+  const sign = row.taxableAmount === null ? 0 : Math.sign(round(row.taxableAmount));
+
+  if (sign === 0) return row.taxAmount;
+
+  return (row.kind === 'WITHHOLDING' ? -sign : sign) * Math.abs(row.taxAmount);
 }
 
 function sameRate(a: number | null, b: number | null): boolean {

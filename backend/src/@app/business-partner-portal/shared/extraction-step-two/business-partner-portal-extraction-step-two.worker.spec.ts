@@ -657,7 +657,7 @@ describe('BusinessPartnerPortalExtractionStepTwoWorker', () => {
         expect(written()[1].snapshot.doubt.reasons).toContainEqual({
           code: 'REASON_UNANSWERED',
           reasonIndex: 0,
-          reason: 'MODEL_NEEDS_REVIEW',
+          askedReason: 'MODEL_NEEDS_REVIEW',
           explanation: 'Settled',
         });
       });

@@ -86,6 +86,41 @@ describe('businessPartnerPortalValidateLineTaxCorrections', () => {
       });
     });
 
+    describe('an invoice with a withholding (BR-BPP-PURCHASE-INVOICE-HEADER-074)', () => {
+      // Net lines, 100 + 21 % VAT - 15 % IRPF = 106: the sign of the printed amount is irrelevant.
+      const withWithholding = (withholdingAmount: number) =>
+        validate({
+          corrections: [{ positionNumber: 1, to: 21, evidence: '' }],
+          catalog: [tax(10), tax(21)],
+          printed: {
+            lines: [printedLine(100, 10)],
+            subtotal: 100,
+            total: 106,
+            taxes: [
+              { kind: 'TAX', rate: 21, taxableAmount: 100, taxAmount: 21 },
+              { kind: 'WITHHOLDING', rate: 15, taxableAmount: 100, taxAmount: withholdingAmount },
+            ],
+          },
+          positions: [
+            {
+              positionNumber: 1,
+              positionTotal: 100,
+              taxRate: 10,
+              stepOnePositionTotal: 100,
+              stepOneTaxRate: 10,
+            },
+          ],
+        });
+
+      it('subtracts a withholding printed positive', () => {
+        expect(withWithholding(15).isApplied).toBe(true);
+      });
+
+      it('subtracts a withholding printed negative', () => {
+        expect(withWithholding(-15).isApplied).toBe(true);
+      });
+    });
+
     it('applies a correction to another percentage of the catalog', () => {
       const result = validate({
         corrections: [{ positionNumber: 1, to: 22, evidence: '' }],

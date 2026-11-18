@@ -891,6 +891,37 @@ describe('businessPartnerPortalDerivePurchaseInvoiceReview', () => {
       ]);
     });
 
+    it('keeps the REASON_UNANSWERED code apart from the reason that stayed unanswered', () => {
+      const result = businessPartnerPortalDerivePurchaseInvoiceReview(
+        baseInput({
+          doubt: doubt({
+            reasons: [
+              {
+                code: 'REASON_UNANSWERED',
+                reasonIndex: 0,
+                askedReason: 'TOTALS_MISMATCH',
+                explanation: 'The document does not settle it',
+              },
+            ],
+          }),
+        }),
+      );
+
+      expect(result.warnings).toEqual([
+        {
+          code: EventType.DOUBT_REASON,
+          rowKind: null,
+          rowId: null,
+          detail: {
+            reason: 'REASON_UNANSWERED',
+            reasonIndex: 0,
+            askedReason: 'TOTALS_MISMATCH',
+            explanation: 'The document does not settle it',
+          },
+        },
+      ]);
+    });
+
     it('raises one DOUBT_ACTION per action of the step 2 review, with its evidence and operation', () => {
       const result = businessPartnerPortalDerivePurchaseInvoiceReview(
         baseInput({

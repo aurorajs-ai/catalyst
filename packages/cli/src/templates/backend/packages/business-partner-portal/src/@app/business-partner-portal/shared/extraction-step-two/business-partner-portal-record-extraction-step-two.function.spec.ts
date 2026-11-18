@@ -122,7 +122,7 @@ describe('businessPartnerPortalRecordExtractionStepTwo', () => {
         {
           code: 'REASON_UNANSWERED',
           reasonIndex: 1,
-          reason: 'MODEL_NEEDS_REVIEW',
+          askedReason: 'MODEL_NEEDS_REVIEW',
           explanation: 'The document does not say',
         },
       ]);
@@ -137,7 +137,7 @@ describe('businessPartnerPortalRecordExtractionStepTwo', () => {
       expect(result?.doubt?.reasons).toContainEqual({
         code: 'REASON_UNANSWERED',
         reasonIndex: 1,
-        reason: 'MODEL_NEEDS_REVIEW',
+        askedReason: 'MODEL_NEEDS_REVIEW',
         explanation: null,
       });
     });

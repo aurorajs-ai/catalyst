@@ -81,7 +81,7 @@ export function businessPartnerPortalRecordExtractionStepTwo(input: {
         reasons.push({
           code: BUSINESS_PARTNER_PORTAL_DOUBT_REASON.REASON_UNANSWERED,
           reasonIndex,
-          reason: asked.code,
+          askedReason: asked.code,
           explanation: answer?.explanation ?? null,
         });
       }

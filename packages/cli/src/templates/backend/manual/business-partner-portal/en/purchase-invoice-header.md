@@ -215,8 +215,8 @@ If every reason is resolved, the invoice loses the **Doubtful Document** issue, 
 
 When it stays in review, the reasons panel may show two new reasons:
 
-- A reason saying that the second reading could not settle one of the reasons with what the document says. Look that reason up in the document and correct it yourself if needed.
-- A reason saying that the correction of the tax of a line was not applied, with its cause. No correction was applied, not even those that did add up:
+- A reason saying which of the reasons for the doubt the second reading could not settle with what the document says. Look that reason up in the document and correct it yourself if needed. The explanation of the model is kept on the invoice but not shown on screen.
+- A reason saying that the correction of the tax of a line was not applied, with its cause (the detail is kept on the invoice for diagnosis but not shown). No correction was applied, not even those that did add up:
 
 | Cause | What it means | What to do |
 | --- | --- | --- |
@@ -226,7 +226,7 @@ When it stays in review, the reasons panel may show two new reasons:
 | Tax not in the catalog | The proposed percentage (for example, 13.52 %) is not among the purchase taxes of the supplier's country. | Choose the right tax for each line in **Select taxes**; if it is missing from the catalog, create or correct it in the fiscal catalog of the supplier's country. |
 | The lines do not add up with the proposed taxes | With those taxes, the lines give neither the subtotal nor the total of the document. | Compare the lines with the document and fix the amounts or the taxes in **Modify**. |
 | The base of a tax does not match the summary | The sum of the lines of a tax differs from the row of the tax summary of the document. | Compare the **Tax breakdown and totals** with the summary of the document and fix the taxes of the lines. |
-| The base plus the tax amounts do not give the total | The printed amounts and tax amounts do not add up to the total of the document. | Check the amounts of the lines and the tax amounts in **Modify**. |
+| The base plus the tax amounts do not give the total | The printed amounts and tax amounts do not add up to the total of the document. A withholding (for example, IRPF) is subtracted from the total, whatever sign it is printed with. | Check the amounts of the lines and the tax amounts in **Modify**. |
 | You already corrected the line | The correction would change a line you had modified earlier. Your correction is kept. | If your value is the right one, do nothing else; if not, change it in **Modify**. |
 
 In every case, fix what is needed in **Modify**, save and, when the data matches the document, click [**Accept review**](/manual/business-partner-portal.purchase-invoice-header#business-partner-portal.purchase-invoice-header.accept-the-review-of-a-doubtful-document). The doubt of an invoice is reviewed only once: **Reprocess** does not repeat that second reading.
