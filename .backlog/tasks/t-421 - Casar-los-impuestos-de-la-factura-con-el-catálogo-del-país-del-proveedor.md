@@ -1,10 +1,10 @@
 ---
 id: T-421
 title: Casar los impuestos de la factura con el catálogo del país del proveedor
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-11-18T09:44:00Z'
-updated_date: '2026-11-18T12:11:00Z'
+updated_date: '2026-11-18T13:55:00Z'
 labels:
   - tier:medium
   - lane:frontier
@@ -127,4 +127,27 @@ Tests: backend 166 ficheros / 2496 tests; frontend purchase-invoice-header 17 / 
 Experimento T-351 (doc-14) — judgment-day (1 juez, veredicto doble): ronda 1 = 2 hallazgos graves verificados (WARNING real: selector vs catálogo vacío sin sociedad; previsualización corría el control sin sociedad, preexistente) + 2 sugerencias verificadas; conformidad 10/10 presente. Ronda 2 = 0 graves, 2 sugerencias (JSDoc y cita de test) corregidas. /code-review medium: 7 hallazgos, 3 coinciden con el juez, resto refutados o fuera de alcance (extracción sin proveedor).
 
 PR: https://github.com/avvale/aurora-catalyst/pull/744
+
+## Registro de ejecución
+
+- **Modo:** supervisada — desconocido
+- **Resultado del intento 1:** desconocido
+- **Rondas de corrección:** desconocido — revisor: desconocido
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** desconocido — tipo: desconocido
+- **Fallos de entorno:** desconocido
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #744
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-11-18T13:55:00Z
+
+---
+
+PR mergeado: tarea completada.
+
+---
+<!-- COMMENTS:END -->
