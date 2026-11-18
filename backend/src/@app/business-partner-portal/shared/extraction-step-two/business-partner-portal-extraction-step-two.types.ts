@@ -49,6 +49,8 @@ export interface BusinessPartnerPortalExtractionStepTwoPosition {
   quantity: number;
   unitPrice: number;
   positionTotal: number;
+  /** The tax percentage the position carries now; null when it carries none. */
+  taxRate: number | null;
 }
 
 export interface BusinessPartnerPortalExtractionStepTwoRequest {

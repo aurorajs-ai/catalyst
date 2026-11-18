@@ -108,11 +108,60 @@ describe('businessPartnerPortalAnthropicMapStepTwoAnswer', () => {
       ],
       reconciled: true,
       humanReviewReason: null,
+      reasonAnswers: [
+        {
+          reasonIndex: 0,
+          answered: true,
+          evidence: ['Escluso art.15 348,00'],
+          explanation: 'The cancellations belong to the excluded base',
+        },
+      ],
+      lineTaxCorrections: [
+        { positionNumber: 1, from: 10, to: null, evidence: ['Cancellation Chg 87,00'] },
+        { positionNumber: 2, from: 10, to: 21, evidence: ['IVA 21%'] },
+      ],
     };
     const answer = (value: unknown) => JSON.stringify({ header: [], lines: [], review: value });
 
     it('maps a review with its values, actions, reconciled and humanReviewReason', () => {
       expect(businessPartnerPortalAnthropicMapStepTwoAnswer(answer(review)).review).toEqual(review);
+    });
+
+    it('rejects a review without the answers to the reasons or the line tax corrections', () => {
+      for (const key of ['reasonAnswers', 'lineTaxCorrections']) {
+        expect(() =>
+          businessPartnerPortalAnthropicMapStepTwoAnswer(answer({ ...review, [key]: undefined })),
+        ).toThrow('does not match');
+      }
+    });
+
+    it.each([
+      ['a reason answer with a non-integer reasonIndex', { reasonIndex: 0.5 }],
+      ['a reason answer whose answered is not a boolean', { answered: 'yes' }],
+      ['a reason answer with evidence that is not a list of texts', { evidence: [1] }],
+      ['a reason answer without explanation', { explanation: undefined }],
+    ])('rejects %s', (_label, change) => {
+      const bad = { ...review, reasonAnswers: [{ ...review.reasonAnswers[0], ...change }] };
+
+      expect(() => businessPartnerPortalAnthropicMapStepTwoAnswer(answer(bad))).toThrow(
+        'does not match',
+      );
+    });
+
+    it.each([
+      ['a correction with a non-integer positionNumber', { positionNumber: 1.5 }],
+      ['a correction whose from is a text', { from: '10' }],
+      ['a correction whose to is a text', { to: '21' }],
+      ['a correction with evidence that is not a list of texts', { evidence: 'x' }],
+    ])('rejects %s', (_label, change) => {
+      const bad = {
+        ...review,
+        lineTaxCorrections: [{ ...review.lineTaxCorrections[0], ...change }],
+      };
+
+      expect(() => businessPartnerPortalAnthropicMapStepTwoAnswer(answer(bad))).toThrow(
+        'does not match',
+      );
     });
 
     it('leaves review out when the model answers null or omits it', () => {

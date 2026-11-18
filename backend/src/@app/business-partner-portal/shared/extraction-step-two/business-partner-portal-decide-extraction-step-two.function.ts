@@ -1,5 +1,5 @@
 import type { BusinessPartnerPortalEffectiveExtractionField } from '../services/business-partner-portal-extraction-profile.merge.js';
-import type { BusinessPartnerPortalDoubtReviewRequest } from './business-partner-portal-extraction-doubt.types.js';
+import type { BusinessPartnerPortalDoubtReviewDecision } from './business-partner-portal-extraction-doubt.types.js';
 import {
   BUSINESS_PARTNER_PORTAL_EXTRACTION_STEP_TWO_REASON_KIND,
   type BusinessPartnerPortalExtractionStepTwoDecision,
@@ -110,7 +110,7 @@ export function businessPartnerPortalToAskedExtractionField(
 
 function doubtReviewOf(
   snapshot: BusinessPartnerPortalExtractionStepTwoSnapshot | null,
-): BusinessPartnerPortalDoubtReviewRequest | null {
+): BusinessPartnerPortalDoubtReviewDecision | null {
   if (!snapshot || (snapshot.doubt?.review ?? null) !== null) {
     return null;
   }
