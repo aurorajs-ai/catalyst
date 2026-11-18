@@ -1,22 +1,20 @@
 ---
 id: T-266
-title: >-
-  Pulir la pantalla de edición de documentos de proveedor para los campos que
-  gestiona el sistema
-status: To Do
+title: Agrupar por pestañas el detalle de business-partner como en legal-entity
+status: In Progress
 assignee: []
-created_date: '2026-10-13 12:49'
+created_date: 2026-10-13 12:49
+updated_date: '2026-11-18T10:22:00Z'
 labels:
-  - 'tier:medium'
-  - 'lane:frontier'
-  - 'path:direct'
-  - 'mode:supervised'
-  - 'bc:business-partner-portal'
+  - tier:medium
+  - lane:frontier
+  - path:direct
+  - mode:supervised
+  - bc:business-partner-portal
 milestone: m-16
-dependencies:
-  - T-265
+dependencies: []
 references:
-  - T-265
+  - cliter/business-partner-portal/legal-entity.module.yaml
 priority: low
 type: enhancement
 ordinal: 136001
@@ -25,27 +23,36 @@ ordinal: 136001
 ## Description
 
 <!-- SECTION:DESCRIPTION:BEGIN -->
-Problema: el formulario de edición del back office expone campos que solo gestiona el sistema. Un operador puede enlazar una factura a mano con purchaseInvoiceHeaderId y el documento no pasa a LINKED: sigue en la bandeja, editable y borrable (incumple BR-BPP-SUPPLIER-DOCUMENT-018). El borrado se bloquea por status === LINKED y no por tener factura, así que ese documento se puede borrar y la factura pierde su documento origen. La columna linkedAt de la bandeja queda siempre vacía tras T-265.
+Problema: la pantalla de detalle de business-partner muestra todos los campos en un único formulario y, solo al editar, apila debajo las secciones Contactos, Campos de extracción del partner y Direcciones. La pantalla de legal-entity ya agrupa sus campos por pestañas (tab/group en cliter/business-partner-portal/legal-entity.module.yaml). business-partner.module.yaml no declara ningún tab.
 
-Evidencia: revisión /code-review medium de T-265 (hallazgos 2, 3, 6 y 7). supplier-document-form.component.ts:425 (purchaseInvoiceHeaderId) y :490 (linkedAt); business-partner-portal-delete-supplier-document-by-id.handler.ts:47; supplier-document.columns.ts:334. Sin incidente real todavía.
+Objetivo: dejar el detalle de business-partner con la misma composición que legal-entity, con cuatro pestañas en este orden:
+1. Detalle del partner (campos propios del partner)
+2. Direcciones (addresses)
+3. Contactos (contacts)
+4. Campos de extracción (extractionFields)
 
-Hecho cuando: ningún camino manual deja un documento con factura fuera de LINKED, y la pantalla no ofrece campos ni columnas que solo gestiona el sistema.
+De paso, acortar la traducción española "Campos de extracción del partner" a "Campos de extracción" (título de la sección/pestaña y entrada de navegación).
 
-Test command: pnpm --filter aurora-back test src/@app/business-partner-portal/supplier-document/
+Enfoque: la composición se declara en el YAML (widget.tab, widget.group, detailSort), como en legal-entity, y se regenera con catalyst generate; el código propio solo donde el YAML no llegue. El manual de usuario (cliter/business-partner-portal/manual/es/business-partner.md y extraction-template-field.md) describe hoy las secciones apiladas y el texto largo: se actualiza a las pestañas y al texto corto.
+
+Test command: cd frontend && npx ng test --include='src/app/domains/admin/apps/business-partner-portal/business-partner/**' --watch=false
 
 Files to touch:
-- backend/src/@app/business-partner-portal/supplier-document/application/update/business-partner-portal-update-supplier-document-by-id.handler.ts
-- backend/src/@app/business-partner-portal/supplier-document/application/delete/business-partner-portal-delete-supplier-document-by-id.handler.ts
-- frontend/src/app/domains/admin/apps/business-partner-portal/supplier-document/features/supplier-document-form.component.ts
-- frontend/src/app/domains/admin/apps/business-partner-portal/supplier-document/supplier-document.columns.ts
+- cliter/business-partner-portal/business-partner.module.yaml
+- frontend/src/app/domains/admin/apps/business-partner-portal/business-partner/ (regenerado)
+- packages/cli/src/templates/frontend/packages/business-partner-portal/public/i18n/business-partner-portal/es.json
+- packages/cli/src/templates/frontend/navigation-i18n/business-partner-portal/es.json
+- cliter/business-partner-portal/manual/es/business-partner.md
+- cliter/business-partner-portal/manual/es/extraction-template-field.md
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Enlazar a mano una factura (purchaseInvoiceHeaderId) desde el back office no deja el documento fuera de LINKED: o el formulario no lo permite, o el enlace lo mueve a LINKED con linkedAt, según decida el responsable
-- [ ] #2 Un documento con factura no se puede borrar, sea cual sea su estado
-- [ ] #3 El formulario de edición no ofrece como editables linkedAt ni purchaseInvoiceHeaderId
-- [ ] #4 La bandeja no muestra la columna linkedAt
+- [ ] #1 El detalle de business-partner muestra cuatro pestañas en este orden: Detalle del partner, Direcciones, Contactos, Campos de extracción
+- [ ] #2 La pestaña Detalle del partner contiene los campos propios del partner; las otras tres contienen su tabla de relación (addresses, contacts, extractionFields)
+- [ ] #3 La composición está declarada en business-partner.module.yaml con widget.tab, igual que legal-entity, y sobrevive a un catalyst generate
+- [ ] #4 La traducción española "Campos de extracción del partner" pasa a "Campos de extracción" en el título de la sección y en la navegación
+- [ ] #5 El manual de usuario en español describe las pestañas y usa el texto corto
 <!-- AC:END -->
 
 ## Definition of Done
