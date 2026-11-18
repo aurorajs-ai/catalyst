@@ -17,10 +17,10 @@ import { businessPartnerPortalAnthropicBuildDocumentBlock } from './business-par
  * Identifies the prompt and the schema of step 2. Every reading records it, so a change of either
  * one MUST bump it (BR-BPP-PURCHASE-INVOICE-HEADER-069). The operation contract the prompt teaches
  * (a numeric value is backed by an action whose result is that value) is
- * BR-BPP-PURCHASE-INVOICE-HEADER-071. The review answers each reason of the doubt and may propose
+ * BR-BPP-PURCHASE-INVOICE-HEADER-081. The review answers each reason of the doubt and may propose
  * line tax corrections; the code decides whether to apply them (BR-BPP-PURCHASE-INVOICE-HEADER-080).
  *
- * @rule BR-BPP-PURCHASE-INVOICE-HEADER-071
+ * @rule BR-BPP-PURCHASE-INVOICE-HEADER-081
  * @rule BR-BPP-PURCHASE-INVOICE-HEADER-080
  * @rule BR-BPP-SUPPLIER-DOCUMENT-031
  */
