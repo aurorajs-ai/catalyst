@@ -7,7 +7,10 @@ import {
   type BusinessPartnerPortalExtractionStepTwoValueType,
 } from '@app/business-partner-portal/shared/index.js';
 
-import { BUSINESS_PARTNER_PORTAL_ANTHROPIC_STEP_TWO_ANSWER_JSON_SCHEMA } from '../types/index.js';
+import {
+  BUSINESS_PARTNER_PORTAL_ANTHROPIC_STEP_TWO_ANSWER_JSON_SCHEMA,
+  BUSINESS_PARTNER_PORTAL_ANTHROPIC_STEP_TWO_PROFILE_ANSWER_JSON_SCHEMA,
+} from '../types/index.js';
 import { businessPartnerPortalAnthropicBuildDocumentBlock } from './business-partner-portal-anthropic-build-document-block.function.js';
 
 /**
@@ -106,7 +109,9 @@ export function businessPartnerPortalAnthropicBuildStepTwoRequest(
     output_config: {
       format: {
         type: 'json_schema',
-        schema: BUSINESS_PARTNER_PORTAL_ANTHROPIC_STEP_TWO_ANSWER_JSON_SCHEMA,
+        schema: request.doubtReview
+          ? BUSINESS_PARTNER_PORTAL_ANTHROPIC_STEP_TWO_ANSWER_JSON_SCHEMA
+          : BUSINESS_PARTNER_PORTAL_ANTHROPIC_STEP_TWO_PROFILE_ANSWER_JSON_SCHEMA,
       },
       // `high` is the value the doubt review was measured with; the profile-only call stays at `low`.
       effort: request.doubtReview ? 'high' : 'low',
