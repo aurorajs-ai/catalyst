@@ -6,7 +6,10 @@ import {
   type BusinessPartnerPortalExtractionStepTwoValueType,
 } from '@app/business-partner-portal/shared/index.js';
 
-import { BUSINESS_PARTNER_PORTAL_ANTHROPIC_STEP_TWO_ANSWER_JSON_SCHEMA } from '../types/index.js';
+import {
+  BUSINESS_PARTNER_PORTAL_ANTHROPIC_STEP_TWO_ANSWER_JSON_SCHEMA,
+  BUSINESS_PARTNER_PORTAL_ANTHROPIC_STEP_TWO_PROFILE_ANSWER_JSON_SCHEMA,
+} from '../types/index.js';
 import {
   BUSINESS_PARTNER_PORTAL_ANTHROPIC_STEP_TWO_PROMPT_VERSION,
   businessPartnerPortalAnthropicBuildStepTwoRequest,
@@ -317,8 +320,25 @@ describe('businessPartnerPortalAnthropicBuildStepTwoRequest', () => {
     expect(text).toMatch(/2.*Hotel/);
   });
 
-  it('constrains the answer with the JSON schema through output_config.format', () => {
+  it('constrains the answer with the profile schema, which has no review: the full schema blows the grammar limit of the API', () => {
     expect(build().output_config?.format).toEqual({
+      type: 'json_schema',
+      schema: BUSINESS_PARTNER_PORTAL_ANTHROPIC_STEP_TWO_PROFILE_ANSWER_JSON_SCHEMA,
+    });
+    expect(JSON.stringify(build().output_config?.format)).not.toMatch(
+      /review|reasonAnswers|lineTaxCorrections|actions/,
+    );
+  });
+
+  it('sends the schema with the review only when a doubt review is asked', () => {
+    const doubtReview = {
+      reasons: [],
+      stepOneReading: {},
+      printedTaxSummary: [],
+      catalogTaxPercentages: null,
+    };
+
+    expect(build({ doubtReview }).output_config?.format).toEqual({
       type: 'json_schema',
       schema: BUSINESS_PARTNER_PORTAL_ANTHROPIC_STEP_TWO_ANSWER_JSON_SCHEMA,
     });
@@ -414,17 +434,12 @@ describe('businessPartnerPortalAnthropicBuildStepTwoRequest', () => {
       const schema = BUSINESS_PARTNER_PORTAL_ANTHROPIC_STEP_TWO_ANSWER_JSON_SCHEMA as {
         properties: {
           review: {
-            anyOf: [
-              unknown,
-              {
-                required: string[];
-                properties: Record<string, { items: { required: string[] } }>;
-              },
-            ];
+            required: string[];
+            properties: Record<string, { items: { required: string[] } }>;
           };
         };
       };
-      const object = schema.properties.review.anyOf[1];
+      const object = schema.properties.review;
 
       expect(object.required).toEqual(
         expect.arrayContaining(['reasonAnswers', 'lineTaxCorrections']),
@@ -432,15 +447,32 @@ describe('businessPartnerPortalAnthropicBuildStepTwoRequest', () => {
       expect(object.properties.reasonAnswers.items.required).toEqual([
         'reasonIndex',
         'answered',
-        'evidence',
         'explanation',
       ]);
       expect(object.properties.lineTaxCorrections.items.required).toEqual([
         'positionNumber',
-        'from',
         'to',
         'evidence',
       ]);
+    });
+
+    // Strict structured output compiles the schema into a grammar and the API answers 400 "The
+    // compiled grammar is too large" past a limit it does not publish. The last full schema known
+    // to compile is the one of step-two-v5 (measured on origin/main, descriptions left out); the
+    // first v6 one (3626 characters, 81 types, 11 unions) did not. The review schema must stay
+    // under v5 on every count, a deterministic proxy for the grammar size.
+    it('keeps the review schema under the size of the last full schema the API compiled (step-two-v5)', () => {
+      const withoutDescriptions = JSON.stringify(
+        BUSINESS_PARTNER_PORTAL_ANTHROPIC_STEP_TWO_ANSWER_JSON_SCHEMA,
+        (key, value: unknown) => (key === 'description' ? undefined : value),
+      );
+      const count = (pattern: RegExp) => withoutDescriptions.match(pattern)?.length ?? 0;
+      const V5 = { length: 2957, types: 67, unions: 9, enums: 2 };
+
+      expect(withoutDescriptions.length).toBeLessThanOrEqual(V5.length);
+      expect(count(/"type":/g)).toBeLessThanOrEqual(V5.types);
+      expect(count(/"anyOf"|"type":\[/g)).toBeLessThanOrEqual(V5.unions);
+      expect(count(/"enum"/g)).toBeLessThanOrEqual(V5.enums);
     });
 
     it('keeps the union-typed parameters of the schema within the limit of the API', () => {
@@ -451,9 +483,9 @@ describe('businessPartnerPortalAnthropicBuildStepTwoRequest', () => {
       expect(unions?.length ?? 0).toBeLessThanOrEqual(16);
     });
 
-    it('asks for no review when the request has none, and says the review must then be null', () => {
+    it('asks for no review when the request has none', () => {
       expect(userText(build())).not.toContain('Doubt review');
-      expect(String(build().system)).toContain('review must be null');
+      expect(String(build().system)).not.toMatch(/review must be null/);
     });
 
     it('teaches the review rules in the system prompt only as hard rules about printed figures', () => {
@@ -469,30 +501,24 @@ describe('businessPartnerPortalAnthropicBuildStepTwoRequest', () => {
       expect(build().output_config?.effort).toBe('low');
     });
 
-    it('describes review as null or an object with fields, actions with evidence and operation', () => {
+    it('describes review as an object with fields, actions with evidence and operation', () => {
       const schema = BUSINESS_PARTNER_PORTAL_ANTHROPIC_STEP_TWO_ANSWER_JSON_SCHEMA as {
         properties: {
           review: {
-            anyOf: [
-              { type: 'null' },
-              {
-                required: string[];
-                properties: {
-                  actions: {
-                    items: {
-                      required: string[];
-                      properties: { kind: { enum: string[] } };
-                    };
-                  };
+            required: string[];
+            properties: {
+              actions: {
+                items: {
+                  required: string[];
+                  properties: { kind: { enum: string[] } };
                 };
-              },
-            ];
+              };
+            };
           };
         };
       };
-      const [nullBranch, object] = schema.properties.review.anyOf;
+      const object = schema.properties.review;
 
-      expect(nullBranch).toEqual({ type: 'null' });
       expect(object.required).toEqual([
         'fields',
         'actions',
@@ -522,11 +548,11 @@ describe('businessPartnerPortalAnthropicBuildStepTwoRequest', () => {
       expect(String(withReview().system)).toContain('taxBreakdowns[N].base');
       const schema = BUSINESS_PARTNER_PORTAL_ANTHROPIC_STEP_TWO_ANSWER_JSON_SCHEMA as {
         properties: {
-          review: { anyOf: [unknown, { properties: { fields: { required: string[] } } }] };
+          review: { properties: { fields: { required: string[] } } };
         };
       };
 
-      expect(schema.properties.review.anyOf[1].properties.fields.required).toEqual([
+      expect(schema.properties.review.properties.fields.required).toEqual([
         'header',
         'lines',
         'taxBreakdowns',

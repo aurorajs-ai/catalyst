@@ -421,7 +421,7 @@ describe('BusinessPartnerPortalExtractionStepTwoWorker', () => {
       expect(writer.main.mock.calls[0]![1].writes.taxBreakdowns).toEqual([]);
     });
 
-    describe('a line value with a false operation (BR-BPP-PURCHASE-INVOICE-HEADER-071)', () => {
+    describe('a line value with a false operation (BR-BPP-PURCHASE-INVOICE-HEADER-081)', () => {
       const withLine = (requestedFields: unknown[] = []) =>
         doubtful(
           {
@@ -520,14 +520,12 @@ describe('BusinessPartnerPortalExtractionStepTwoWorker', () => {
       const answer = (reasonIndex: number, answered = true) => ({
         reasonIndex,
         answered,
-        evidence: ['Escluso art.15 348,00'],
         explanation: 'Settled',
       });
       const correction = (to: number | null) => ({
         positionNumber: 1,
-        from: 10,
         to,
-        evidence: ['Cancellation Chg'],
+        evidence: 'Cancellation Chg',
       });
       // One line printed at 122.00 with 10 % that the document taxes at 22 %: net 100.00.
       const tax = (percentage: number) => ({
@@ -704,7 +702,7 @@ describe('BusinessPartnerPortalExtractionStepTwoWorker', () => {
         expect(sequence).toEqual(['write', 'move:IN_REVIEW']);
       });
 
-      it('keeps the correction of a person: the position was changed after step 1 (BR-BPP-PURCHASE-INVOICE-HEADER-071)', async () => {
+      it('keeps the correction of a person: the position was changed after step 1 (BR-BPP-PURCHASE-INVOICE-HEADER-081)', async () => {
         resolvable({ snapshot: snapshotWithPosition(130) });
         answerWith();
 

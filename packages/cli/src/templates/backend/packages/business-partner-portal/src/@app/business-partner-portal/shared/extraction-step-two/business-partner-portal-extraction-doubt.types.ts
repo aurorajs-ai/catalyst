@@ -137,28 +137,29 @@ export interface BusinessPartnerPortalDoubtReviewAction {
 
 /**
  * The answer of the doubt review to ONE reason of the request, by its 0-based position in the
- * list the model was given. `answered` is false when the document does not settle the reason.
+ * list the model was given. `answered` is false when the document does not settle the reason;
+ * `explanation` quotes the literal fragments of the document that settle it.
  *
  * @rule BR-BPP-PURCHASE-INVOICE-HEADER-080
  */
 export interface BusinessPartnerPortalDoubtReasonAnswer {
   reasonIndex: number;
   answered: boolean;
-  evidence: string[];
   explanation: string;
 }
 
 /**
  * A line tax rate the model proposes to change. The code validates the whole set and applies it
- * all or nothing; `from` and `to` are percentages, `to` null meaning the line carries no tax.
+ * all or nothing; `to` is a percentage, null meaning the line carries no tax. The rate the line
+ * had comes from the stored position, never from the model; `evidence` holds the literal fragments
+ * of the document that justify it.
  *
  * @rule BR-BPP-PURCHASE-INVOICE-HEADER-080
  */
 export interface BusinessPartnerPortalLineTaxCorrection {
   positionNumber: number;
-  from: number | null;
   to: number | null;
-  evidence: string[];
+  evidence: string;
 }
 
 /**

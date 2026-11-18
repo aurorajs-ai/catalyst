@@ -87,7 +87,6 @@ describe('businessPartnerPortalRecordExtractionStepTwo', () => {
     const answer = (reasonIndex: number, answered: boolean) => ({
       reasonIndex,
       answered,
-      evidence: answered ? ['Escluso art.15 348,00'] : [],
       explanation: answered ? 'Settled' : 'The document does not say',
     });
     const record = (
@@ -104,7 +103,7 @@ describe('businessPartnerPortalRecordExtractionStepTwo', () => {
       });
 
     it('stores them in the review', () => {
-      const lineTaxCorrections = [{ positionNumber: 1, from: 10, to: null, evidence: ['x'] }];
+      const lineTaxCorrections = [{ positionNumber: 1, to: null, evidence: 'x' }];
       const reasonAnswers = [answer(0, true)];
 
       const result = record({ review: review({ reasonAnswers, lineTaxCorrections }) });
