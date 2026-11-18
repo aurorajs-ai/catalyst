@@ -151,9 +151,10 @@ export class BusinessPartnerPortalExtractionStepTwoContextService {
       valueType: this.valueTypeOf(field, customFields),
     }));
 
-    const { document, legalEntityTin, ocrData, legalEntity } =
-      await this.readDocumentAndLegalEntityTin(invoiceId, handlerMeta);
-    const positionTaxes = await this.readPositionTaxes(current, handlerMeta);
+    const [{ document, legalEntityTin, ocrData, legalEntity }, positionTaxes] = await Promise.all([
+      this.readDocumentAndLegalEntityTin(invoiceId, handlerMeta),
+      this.readPositionTaxes(current, handlerMeta),
+    ]);
     const lineTax = doubtReview
       ? await this.readLineTax({ current, ocrData, legalEntity, positionTaxes, handlerMeta })
       : null;

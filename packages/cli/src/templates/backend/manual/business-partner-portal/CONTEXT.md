@@ -346,7 +346,7 @@ adaptador, SDK, variable de entorno ni respaldo por texto de Azure.
 - **Correccion del IVA de linea** (BR-BPP-PURCHASE-INVOICE-HEADER-080): el modelo propone, el codigo decide y
   aplica todo o nada. Un conjunto vacio se aplica sin comprobaciones. Si no esta vacio, el codigo repite la
   conversion a neto con los importes impresos (los de `supplier-document.ocrData`, porque las posiciones ya
-  guardan el importe convertido) y los porcentajes corregidos, y exige: proveedor con direccion de
+  guardan el importe convertido) el porcentaje corregido en las lineas corregidas y el que la posicion guarda ahora en las demas, y exige: proveedor con direccion de
   facturacion (`NO_SUPPLIER`); cifras impresas con tantas lineas como posiciones (`NO_PRINTED_FIGURES`);
   posiciones que existen (`UNKNOWN_POSITION`); porcentajes que estan en el catalogo del pais del proveedor
   (`TAX_NOT_IN_CATALOG`; `to = null` no lo necesita); una conversion que cuadre (`CONVERSION_UNMATCHED`); la

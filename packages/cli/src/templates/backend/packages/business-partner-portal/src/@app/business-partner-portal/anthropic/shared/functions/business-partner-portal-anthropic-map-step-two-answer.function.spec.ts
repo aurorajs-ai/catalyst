@@ -169,6 +169,31 @@ describe('businessPartnerPortalAnthropicMapStepTwoAnswer', () => {
       ).toMatchObject({ from: null, to: null });
     });
 
+    it('maps an empty text of a review value to null: the model found nothing, nothing replaces', () => {
+      const empty = {
+        ...review,
+        fields: {
+          header: [{ code: 'subtotal', value: '' }],
+          lines: [{ positionNumber: 1, code: 'positionTotal', value: '' }],
+          taxBreakdowns: [{ breakdownNumber: 1, code: 'base', value: '' }],
+        },
+      };
+
+      expect(businessPartnerPortalAnthropicMapStepTwoAnswer(answer(empty)).review?.fields).toEqual({
+        header: [{ code: 'subtotal', value: null }],
+        lines: [{ positionNumber: 1, fields: [{ code: 'positionTotal', value: null }] }],
+        taxBreakdowns: [{ breakdownNumber: 1, fields: [{ code: 'base', value: null }] }],
+      });
+    });
+
+    it('keeps an empty text of a profile field as it is: its schema has null for not found', () => {
+      const text = JSON.stringify({ header: [{ code: 'notes', value: '' }], lines: [] });
+
+      expect(businessPartnerPortalAnthropicMapStepTwoAnswer(text).header).toEqual([
+        { code: 'notes', value: '' },
+      ]);
+    });
+
     it('keeps the reason the model gives when the review did not reconcile', () => {
       const text = { ...review, reconciled: false, humanReviewReason: 'Missing the advance' };
 

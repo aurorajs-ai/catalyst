@@ -152,7 +152,27 @@ export function businessPartnerPortalPurchaseInvoiceTaxContribution(
   if (amount === null) return 0;
   if (!tax) return amount;
 
-  const isWithholding = WITHHOLDING_CATEGORIES.has(tax.category);
+  return businessPartnerPortalSignedTaxContribution(
+    amount,
+    base,
+    WITHHOLDING_CATEGORIES.has(tax.category),
+  );
+}
+
+/**
+ * The core of the sign convention of a tax row, for a row whose kind is already known: the base
+ * gives the sign and the amount only the magnitude. A tax adds `sign(base) x |amount|` and a
+ * withholding `-sign(base) x |amount|`; a missing or zero base gives no sign, so a withholding
+ * subtracts its absolute amount and any other tax adds as read. Exported so every sum that signs
+ * rows, the validation, the review derivation and the line tax correction, shares one rule.
+ *
+ * @rule BR-BPP-PURCHASE-INVOICE-HEADER-074
+ */
+export function businessPartnerPortalSignedTaxContribution(
+  amount: number,
+  base: number | null,
+  isWithholding: boolean,
+): number {
   const sign = base === null ? 0 : Math.sign(round(base));
 
   if (sign === 0) return isWithholding ? -Math.abs(amount) : amount;

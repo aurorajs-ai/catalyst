@@ -1,6 +1,7 @@
 import type { BusinessPartnerPortalPurchaseTax } from '@bridges/business-partner-portal/purchase-tax/index.js';
 import { businessPartnerPortalLineAmountColumns } from '../purchase-invoice-extraction/business-partner-portal-line-amount-columns.function.js';
 import { businessPartnerPortalReconcileInvoiceLineAmounts } from '../purchase-invoice-extraction/business-partner-portal-reconcile-invoice-line-amounts.function.js';
+import { businessPartnerPortalSignedTaxContribution } from '../purchase-invoice-tax-validation/business-partner-portal-purchase-invoice-tax-rules.function.js';
 import { businessPartnerPortalRoundAmount as round } from '../purchase-invoice-tax-validation/business-partner-portal-round-amount.function.js';
 import {
   BUSINESS_PARTNER_PORTAL_LINE_TAX_REJECTION_CAUSE as CAUSE,
@@ -60,8 +61,9 @@ const rateKey = (rate: number | null): number => (rate === null ? 0 : round(rate
  * 1. The invoice has a supplier with a billing address (the catalog exists).
  * 2. Every proposed percentage exists in the catalog of the supplier country (a line can also be
  *    left without tax, `to` null).
- * 3. The conversion to net is repeated with the PRINTED amounts of the raw step 1 answer and the
- *    corrected rates, because the stored positions already hold converted amounts; it must match.
+ * 3. The conversion to net is repeated with the PRINTED amounts of the raw step 1 answer, the
+ *    corrected rate on the corrected lines and the stored rate on the others, because the stored
+ *    positions already hold converted amounts; it must match.
  * 4. The base of each rate equals its printed summary row within the row tolerance of the legal
  *    entity (a line without rate or at 0 % belongs to the exempt row).
  * 5. Base + tax equals the printed total within the total tolerance; a withholding row subtracts
@@ -103,8 +105,12 @@ export function businessPartnerPortalValidateLineTaxCorrections(
     proposed.set(positionNumber, to);
   }
 
-  const correctedRates = printed.lines.map((line, index) =>
-    proposed.has(index + 1) ? proposed.get(index + 1)! : line.taxRate,
+  // A line without a correction keeps the rate it stores now, so the set validated is the one left
+  // in the database (the printed rate can be absent when creation deduced the stored one).
+  const correctedRates = printed.lines.map((_line, index) =>
+    proposed.has(index + 1)
+      ? proposed.get(index + 1)!
+      : (positions.find(({ positionNumber }) => positionNumber === index + 1)?.taxRate ?? null),
   );
   const reconciliation = businessPartnerPortalReconcileInvoiceLineAmounts({
     lines: printed.lines.map((line, index) => ({
@@ -135,7 +141,18 @@ export function businessPartnerPortalValidateLineTaxCorrections(
   }
 
   const base = reconciliation.amounts.reduce<number>((acc, amount) => acc + (amount ?? 0), 0);
-  const taxAmount = printed.taxes.reduce((acc, row) => acc + printedRowContribution(row), 0);
+  const taxAmount = printed.taxes.reduce(
+    (acc, row) =>
+      acc +
+      (row.taxAmount === null
+        ? 0
+        : businessPartnerPortalSignedTaxContribution(
+            row.taxAmount,
+            row.taxableAmount,
+            row.kind === 'WITHHOLDING',
+          )),
+    0,
+  );
 
   if (
     printed.total === null ||
@@ -217,29 +234,6 @@ function findRowBaseMismatch(input: {
   }
 
   return null;
-}
-
-/**
- * What a printed summary row adds to the total, with the convention of the tax rules: the base
- * gives the sign and the printed amount only the magnitude, so a TAX or EQUIVALENCE_SURCHARGE row
- * adds `sign(base) x |amount|` and a WITHHOLDING `-sign(base) x |amount|`, whatever sign was
- * printed. A row without base (missing or zero) subtracts its absolute amount when it is a
- * withholding and adds any other amount as printed.
- *
- * @rule BR-BPP-PURCHASE-INVOICE-HEADER-074
- */
-function printedRowContribution(
-  row: BusinessPartnerPortalPrintedInvoiceFigures['taxes'][number],
-): number {
-  if (row.taxAmount === null) return 0;
-
-  const sign = row.taxableAmount === null ? 0 : Math.sign(round(row.taxableAmount));
-
-  const isWithholding = row.kind === 'WITHHOLDING';
-
-  if (sign === 0) return isWithholding ? -Math.abs(row.taxAmount) : row.taxAmount;
-
-  return (isWithholding ? -sign : sign) * Math.abs(row.taxAmount);
 }
 
 function sameRate(a: number | null, b: number | null): boolean {
