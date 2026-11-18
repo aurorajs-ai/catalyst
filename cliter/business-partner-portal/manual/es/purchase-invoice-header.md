@@ -153,8 +153,8 @@ Solo se edita una factura en estado de revisión o de error (o en otro estado de
 1. Abre la factura y pulsa **Modificar**. Toda la factura pasa a edición a la vez y desaparecen los botones de **Reprocesar** y similares.
 2. Corrige lo que haga falta:
    - **Número de factura del proveedor** y **Número de la factura original**, hasta 64 caracteres cada uno.
-   - **Sociedad**. Al cambiarla, la lista de proveedores y los impuestos disponibles se acotan a esa sociedad y a su país.
-   - **Proveedor**. Solo se ofrecen los proveedores asignados a la sociedad elegida; escribe para buscar por nombre o NIF.
+   - **Sociedad**. Al cambiarla, la lista de proveedores se acota a esa sociedad.
+   - **Proveedor**. Solo se ofrecen los proveedores asignados a la sociedad elegida; escribe para buscar por nombre o NIF. Los impuestos disponibles son los del país de la dirección de facturación del proveedor; sin proveedor, o con un proveedor sin dirección de facturación, no se ofrece ningún impuesto.
    - **Tipo de operación**, **Forma de pago** (solo formas de pago de salida), **Fecha de factura**, **Fecha de registro**, **Fecha de vencimiento** y **Notas**.
    - Los **Campos personalizados**, si la sección existe (se definen en [Definiciones de campo personalizado](/manual/tools.custom-field-definition)).
    - La **Moneda** se muestra, pero no se edita.
