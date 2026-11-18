@@ -421,6 +421,26 @@ describe('businessPartnerPortalAnthropicBuildStepTwoRequest', () => {
       expect(withoutSupplier).toMatch(/no supplier/i);
     });
 
+    it('says there are no catalog percentages when the catalog is empty, listing none', () => {
+      const emptyCatalog = userText(
+        build({
+          doubtReview: {
+            ...doubtReview,
+            reasons: [...doubtReview.reasons],
+            printedTaxSummary: [],
+            catalogTaxPercentages: [],
+          },
+        }),
+      );
+
+      expect(emptyCatalog).not.toMatch(/Tax percentages/);
+      expect(emptyCatalog).toMatch(/no catalog percentages are given/i);
+    });
+
+    it('tells the model that an empty text in review.fields means the value was not found', () => {
+      expect(String(withReview().system)).toMatch(/empty text in review\.fields means.*not found/i);
+    });
+
     it('asks to answer every reason separately and to propose line tax corrections only with the catalog (BR-BPP-PURCHASE-INVOICE-HEADER-080)', () => {
       const system = String(withReview().system);
 

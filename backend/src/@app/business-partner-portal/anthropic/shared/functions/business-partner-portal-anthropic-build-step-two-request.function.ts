@@ -65,7 +65,7 @@ const DOUBT_REVIEW_PROMPT = [
   '- Record a confirm action for each key field (supplierInvoiceNumber, invoiceDate, totalAmount) you verified without change.',
   '- Each action declares its operation: add or subtract over the figures it used with their result, or none with the figure copied as printed as its single operand and the same figure as its result. The code checks the arithmetic.',
   '- The code applies a numeric value only when an action backs it: for every numeric value you set in review.fields (a header, line or tax breakdown amount), one action names that field and the result of its operation is exactly that value. A confirm action has no arithmetic to show: none carries the figure copied as printed as its single operand. A numeric value no operation backs is discarded and the invoice goes to a person.',
-  '- review.fields holds only the values that change, for header fields, for the listed positions and for the tax breakdown rows of the first reading. Never add or remove a position or a row.',
+  '- review.fields holds only the values that change, for header fields, for the listed positions and for the tax breakdown rows of the first reading. Never add or remove a position or a row. An empty text in review.fields means the value was not found and changes nothing: leave out the entry instead of sending it.',
   '- A tax breakdown row is numbered from 1 in the order of taxBreakdowns in the first reading; set its percentage, base or amount in review.fields.taxBreakdowns and name it in the field of the action as taxBreakdowns[N].base, taxBreakdowns[N].amount or taxBreakdowns[N].percentage (N is the row number).',
   '- Name a line field of the action as lines[N].positionTotal (the code of the field after the dot), N being the positionNumber of the listed position; a header field is named by its code alone.',
   '- A commission or discount with its own tax counts only its net amount in the tax base; its tax reduces the tax amount.',
@@ -145,9 +145,9 @@ function userText({
           `Reasons the invoice is doubtful: ${JSON.stringify(doubtReview.reasons)}`,
           `First reading: ${JSON.stringify(doubtReview.stepOneReading)}`,
           `Printed tax summary: ${JSON.stringify(doubtReview.printedTaxSummary)}`,
-          doubtReview.catalogTaxPercentages
+          doubtReview.catalogTaxPercentages?.length
             ? `Tax percentages of the supplier country, the only ones a line tax correction may use: ${doubtReview.catalogTaxPercentages.join(', ')}`
-            : 'The invoice has no supplier: no catalog percentages are given, so propose no line tax correction.',
+            : 'The invoice has no supplier, or its country has no purchase taxes: no catalog percentages are given, so propose no line tax correction.',
         ]
       : []),
   ].join('\n');

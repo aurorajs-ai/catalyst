@@ -188,9 +188,9 @@ export class BusinessPartnerPortalExtractionStepTwoWorker extends WorkerHost {
     context: StepTwoContext;
     asked: BusinessPartnerPortalExtractionStepTwoAskedField[];
   }) {
-    // The review is only ever applied when one was asked (BR-BPP-PURCHASE-INVOICE-HEADER-080): the
-    // schema allows it on every call, so an unrequested one is dropped before it reaches the
-    // reconciliation, the snapshot or the trace.
+    // The review is only ever applied when one was asked (BR-BPP-PURCHASE-INVOICE-HEADER-080). A
+    // profile-only call uses a schema without `review`, so one that still arrives is a malformed
+    // answer: it is dropped before it reaches the reconciliation, the snapshot or the trace.
     if (profileAnswer.review && !context.request.doubtReview) {
       this.logger.warn(
         `The step 2 answer of purchase invoice ${invoiceId} carries a doubt review that was not asked — ignoring it.`,
@@ -275,7 +275,7 @@ export class BusinessPartnerPortalExtractionStepTwoWorker extends WorkerHost {
       catalog: lineTax.catalog,
       printed: lineTax.printed,
       tolerances: lineTax.tolerances,
-      positions: context.current.positions.map(({ id, positionNumber, fixed }) => {
+      positions: context.current.positions.map(({ positionNumber, fixed }) => {
         const stepOne = snapshot?.positions.find(
           ({ position }) => position.positionNumber === positionNumber,
         );
@@ -284,9 +284,10 @@ export class BusinessPartnerPortalExtractionStepTwoWorker extends WorkerHost {
         return {
           positionNumber,
           positionTotal: Number(fixed.positionTotal),
+          // Read once by the context for the request: the rate the position stores now.
           taxRate:
-            lineTax.positionTaxes.find(({ positionId }) => positionId === id)?.taxes[0]
-              ?.percentage ?? null,
+            context.request.positions.find((entry) => entry.positionNumber === positionNumber)
+              ?.taxRate ?? null,
           stepOnePositionTotal: typeof stepOneTotal === 'number' ? stepOneTotal : null,
           stepOneTaxRate: stepOne?.taxes?.[0]?.percentage ?? null,
         };

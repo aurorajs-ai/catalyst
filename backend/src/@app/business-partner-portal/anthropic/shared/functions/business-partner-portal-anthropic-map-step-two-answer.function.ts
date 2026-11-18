@@ -67,7 +67,7 @@ function toReview(entry: unknown): BusinessPartnerPortalExtractionStepTwoReviewA
 
   return {
     fields: {
-      header: entry.fields.header.map(toField),
+      header: entry.fields.header.map(toReviewField),
       lines: groupLineValues(entry.fields.lines),
       taxBreakdowns: groupBreakdownValues(entry.fields.taxBreakdowns),
     },
@@ -195,6 +195,14 @@ function toField(entry: unknown): BusinessPartnerPortalExtractionStepTwoAnswerFi
   );
 }
 
+// The review schema types a value as plain text, so "not found" arrives as an empty text: null,
+// the way a profile field says it, or the empty text would replace the extracted value.
+function toReviewField(entry: unknown): BusinessPartnerPortalExtractionStepTwoAnswerField {
+  const field = toField(entry);
+
+  return field.value === '' ? { code: field.code, value: null } : field;
+}
+
 function toLine(entry: unknown): BusinessPartnerPortalExtractionStepTwoAnswerLine {
   if (
     !isRecord(entry) ||
@@ -220,7 +228,10 @@ function groupLineValues(entries: unknown[]): BusinessPartnerPortalExtractionSte
     ) {
       throw new Error(`${MISMATCH}: a review line value needs an integer positionNumber.`);
     }
-    lines.set(entry.positionNumber, [...(lines.get(entry.positionNumber) ?? []), toField(entry)]);
+    lines.set(entry.positionNumber, [
+      ...(lines.get(entry.positionNumber) ?? []),
+      toReviewField(entry),
+    ]);
   }
 
   return [...lines].map(([positionNumber, fields]) => ({ positionNumber, fields }));
@@ -241,25 +252,13 @@ function groupBreakdownValues(
         `${MISMATCH}: a review tax breakdown value needs an integer breakdownNumber.`,
       );
     }
-    rows.set(entry.breakdownNumber, [...(rows.get(entry.breakdownNumber) ?? []), toField(entry)]);
+    rows.set(entry.breakdownNumber, [
+      ...(rows.get(entry.breakdownNumber) ?? []),
+      toReviewField(entry),
+    ]);
   }
 
   return [...rows].map(([breakdownNumber, fields]) => ({ breakdownNumber, fields }));
-}
-
-function toTaxBreakdown(entry: unknown): BusinessPartnerPortalExtractionStepTwoAnswerTaxBreakdown {
-  if (
-    !isRecord(entry) ||
-    typeof entry.breakdownNumber !== 'number' ||
-    !Number.isInteger(entry.breakdownNumber) ||
-    !Array.isArray(entry.fields)
-  ) {
-    throw new Error(
-      `${MISMATCH}: a tax breakdown needs an integer breakdownNumber and a list of fields.`,
-    );
-  }
-
-  return { breakdownNumber: entry.breakdownNumber, fields: entry.fields.map(toField) };
 }
 
 function isListOfTexts(value: unknown): value is string[] {

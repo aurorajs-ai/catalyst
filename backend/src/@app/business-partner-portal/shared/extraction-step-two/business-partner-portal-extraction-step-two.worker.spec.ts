@@ -567,7 +567,16 @@ describe('BusinessPartnerPortalExtractionStepTwoWorker', () => {
           request: {
             document: { content: Buffer.from('%PDF'), mediaType: 'application/pdf' },
             requestedFields: [],
-            positions: [],
+            positions: [
+              {
+                positionNumber: 1,
+                description: 'Flight',
+                quantity: 1,
+                unitPrice: 122,
+                positionTotal: 122,
+                taxRate: 10,
+              },
+            ],
             doubtReview: {
               reasons: [reason],
               stepOneReading: {},

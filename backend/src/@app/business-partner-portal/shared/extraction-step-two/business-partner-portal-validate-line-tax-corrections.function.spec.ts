@@ -86,6 +86,33 @@ describe('businessPartnerPortalValidateLineTaxCorrections', () => {
       });
     });
 
+    it('validates the lines without a correction with the rate they store, not the printed one', () => {
+      // Tax-inclusive invoice whose lines print no rate: creation deduced 10 % for both, and the
+      // review cancels the second one. 110 / 1.10 + 87 exempt = 187 = subtotal; 187 + 10 = 197.
+      const result = validate({
+        corrections: [{ positionNumber: 2, to: null, evidence: 'Cancellation Chg 87,00' }],
+        catalog: [tax(10)],
+        printed: {
+          lines: [printedLine(110, null), printedLine(87, null)],
+          subtotal: 187,
+          total: 197,
+          taxes: [
+            { kind: 'TAX', rate: 10, taxableAmount: 100, taxAmount: 10 },
+            { kind: 'TAX', rate: null, taxableAmount: 87, taxAmount: 0 },
+          ],
+        },
+        positions: [110, 87].map((amount, index) => ({
+          positionNumber: index + 1,
+          positionTotal: amount,
+          taxRate: 10,
+          stepOnePositionTotal: amount,
+          stepOneTaxRate: 10,
+        })),
+      });
+
+      expect(result.isApplied).toBe(true);
+    });
+
     describe('an invoice with a withholding (BR-BPP-PURCHASE-INVOICE-HEADER-074)', () => {
       // One line of `net` at 10 % corrected to 21 %, plus a 15 % withholding row. The base of a
       // row gives the sign and the printed amount only the magnitude.
