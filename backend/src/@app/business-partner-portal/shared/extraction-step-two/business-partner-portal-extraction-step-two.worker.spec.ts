@@ -520,14 +520,12 @@ describe('BusinessPartnerPortalExtractionStepTwoWorker', () => {
       const answer = (reasonIndex: number, answered = true) => ({
         reasonIndex,
         answered,
-        evidence: ['Escluso art.15 348,00'],
         explanation: 'Settled',
       });
       const correction = (to: number | null) => ({
         positionNumber: 1,
-        from: 10,
         to,
-        evidence: ['Cancellation Chg'],
+        evidence: 'Cancellation Chg',
       });
       // One line printed at 122.00 with 10 % that the document taxes at 22 %: net 100.00.
       const tax = (percentage: number) => ({

@@ -89,11 +89,19 @@ describe('businessPartnerPortalAnthropicMapStepTwoAnswer', () => {
     );
   });
   describe('doubt review', () => {
+    // What the model sends: one flat entry per changed value, and empty texts for "none".
     const review = {
       fields: {
         header: [{ code: 'subtotal', value: '261' }],
-        lines: [{ positionNumber: 1, fields: [{ code: 'positionTotal', value: '261' }] }],
-        taxBreakdowns: [{ breakdownNumber: 1, fields: [{ code: 'base', value: '169.87' }] }],
+        lines: [
+          { positionNumber: 1, code: 'positionTotal', value: '261' },
+          { positionNumber: 1, code: 'unitPrice', value: '261' },
+          { positionNumber: 3, code: 'positionTotal', value: '5' },
+        ],
+        taxBreakdowns: [
+          { breakdownNumber: 1, code: 'base', value: '169.87' },
+          { breakdownNumber: 1, code: 'amount', value: '35.67' },
+        ],
       },
       actions: [
         {
@@ -107,24 +115,66 @@ describe('businessPartnerPortalAnthropicMapStepTwoAnswer', () => {
         },
       ],
       reconciled: true,
-      humanReviewReason: null,
+      humanReviewReason: '',
       reasonAnswers: [
         {
           reasonIndex: 0,
           answered: true,
-          evidence: ['Escluso art.15 348,00'],
-          explanation: 'The cancellations belong to the excluded base',
+          explanation: 'The cancellations belong to the excluded base: "Escluso art.15 348,00"',
         },
       ],
       lineTaxCorrections: [
-        { positionNumber: 1, from: 10, to: null, evidence: ['Cancellation Chg 87,00'] },
-        { positionNumber: 2, from: 10, to: 21, evidence: ['IVA 21%'] },
+        { positionNumber: 1, to: null, evidence: 'Cancellation Chg 87,00' },
+        { positionNumber: 2, to: 21, evidence: 'IVA 21%' },
       ],
+    };
+    // What the rest of the code receives: values grouped by line and row, "none" as null.
+    const mapped = {
+      ...review,
+      fields: {
+        header: review.fields.header,
+        lines: [
+          {
+            positionNumber: 1,
+            fields: [
+              { code: 'positionTotal', value: '261' },
+              { code: 'unitPrice', value: '261' },
+            ],
+          },
+          { positionNumber: 3, fields: [{ code: 'positionTotal', value: '5' }] },
+        ],
+        taxBreakdowns: [
+          {
+            breakdownNumber: 1,
+            fields: [
+              { code: 'base', value: '169.87' },
+              { code: 'amount', value: '35.67' },
+            ],
+          },
+        ],
+      },
+      humanReviewReason: null,
     };
     const answer = (value: unknown) => JSON.stringify({ header: [], lines: [], review: value });
 
     it('maps a review with its values, actions, reconciled and humanReviewReason', () => {
-      expect(businessPartnerPortalAnthropicMapStepTwoAnswer(answer(review)).review).toEqual(review);
+      expect(businessPartnerPortalAnthropicMapStepTwoAnswer(answer(review)).review).toEqual(mapped);
+    });
+
+    it('maps an empty text of an action to null, the way the stored action says "none"', () => {
+      const emptied = { ...review, actions: [{ ...review.actions[0], from: '', to: '' }] };
+
+      expect(
+        businessPartnerPortalAnthropicMapStepTwoAnswer(answer(emptied)).review?.actions[0],
+      ).toMatchObject({ from: null, to: null });
+    });
+
+    it('keeps the reason the model gives when the review did not reconcile', () => {
+      const text = { ...review, reconciled: false, humanReviewReason: 'Missing the advance' };
+
+      expect(
+        businessPartnerPortalAnthropicMapStepTwoAnswer(answer(text)).review?.humanReviewReason,
+      ).toBe('Missing the advance');
     });
 
     it('rejects a review without the answers to the reasons or the line tax corrections', () => {
@@ -138,7 +188,6 @@ describe('businessPartnerPortalAnthropicMapStepTwoAnswer', () => {
     it.each([
       ['a reason answer with a non-integer reasonIndex', { reasonIndex: 0.5 }],
       ['a reason answer whose answered is not a boolean', { answered: 'yes' }],
-      ['a reason answer with evidence that is not a list of texts', { evidence: [1] }],
       ['a reason answer without explanation', { explanation: undefined }],
     ])('rejects %s', (_label, change) => {
       const bad = { ...review, reasonAnswers: [{ ...review.reasonAnswers[0], ...change }] };
@@ -150,9 +199,8 @@ describe('businessPartnerPortalAnthropicMapStepTwoAnswer', () => {
 
     it.each([
       ['a correction with a non-integer positionNumber', { positionNumber: 1.5 }],
-      ['a correction whose from is a text', { from: '10' }],
       ['a correction whose to is a text', { to: '21' }],
-      ['a correction with evidence that is not a list of texts', { evidence: 'x' }],
+      ['a correction with evidence that is not a text', { evidence: ['x'] }],
     ])('rejects %s', (_label, change) => {
       const bad = {
         ...review,
@@ -176,6 +224,13 @@ describe('businessPartnerPortalAnthropicMapStepTwoAnswer', () => {
       ['a review without fields', { ...review, fields: undefined }],
       ['actions that are not a list', { ...review, actions: {} }],
       [
+        'a line value without an integer positionNumber',
+        {
+          ...review,
+          fields: { ...review.fields, lines: [{ positionNumber: 1.5, code: 'x', value: '1' }] },
+        },
+      ],
+      [
         'taxBreakdowns that are not a list',
         { ...review, fields: { ...review.fields, taxBreakdowns: {} } },
       ],
@@ -183,7 +238,10 @@ describe('businessPartnerPortalAnthropicMapStepTwoAnswer', () => {
         'a tax breakdown without an integer breakdownNumber',
         {
           ...review,
-          fields: { ...review.fields, taxBreakdowns: [{ breakdownNumber: 1.5, fields: [] }] },
+          fields: {
+            ...review.fields,
+            taxBreakdowns: [{ breakdownNumber: 1.5, code: 'base', value: '1' }],
+          },
         },
       ],
       ['reconciled that is not a boolean', { ...review, reconciled: 'yes' }],

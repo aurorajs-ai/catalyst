@@ -41,9 +41,8 @@ const positions = AMOUNTS.map((amount, index) => ({
 }));
 const cancellations = [1, 2, 3, 4].map((positionNumber) => ({
   positionNumber,
-  from: 10,
   to: null,
-  evidence: ['Cancellation Chg 87,00'],
+  evidence: 'Cancellation Chg 87,00',
 }));
 
 const validate = (
@@ -89,7 +88,7 @@ describe('businessPartnerPortalValidateLineTaxCorrections', () => {
 
     it('applies a correction to another percentage of the catalog', () => {
       const result = validate({
-        corrections: [{ positionNumber: 1, from: 10, to: 22, evidence: [] }],
+        corrections: [{ positionNumber: 1, to: 22, evidence: '' }],
         printed: {
           ...printed,
           lines: [printedLine(122, 10)],
@@ -169,7 +168,7 @@ describe('businessPartnerPortalValidateLineTaxCorrections', () => {
 
     it('corrects a position the invoice does not have', () => {
       rejected(
-        { corrections: [{ positionNumber: 9, from: 10, to: null, evidence: [] }] },
+        { corrections: [{ positionNumber: 9, to: null, evidence: '' }] },
         'UNKNOWN_POSITION',
         /9/,
       );
@@ -177,7 +176,7 @@ describe('businessPartnerPortalValidateLineTaxCorrections', () => {
 
     it('proposes a percentage that is not in the catalog', () => {
       rejected(
-        { corrections: [{ positionNumber: 1, from: 10, to: 21, evidence: [] }] },
+        { corrections: [{ positionNumber: 1, to: 21, evidence: '' }] },
         'TAX_NOT_IN_CATALOG',
         /21/,
       );
@@ -185,7 +184,7 @@ describe('businessPartnerPortalValidateLineTaxCorrections', () => {
 
     it('proposes 13.52 %, which no catalog has (AC 5)', () => {
       rejected(
-        { corrections: [{ positionNumber: 1, from: 10, to: 13.52, evidence: [] }] },
+        { corrections: [{ positionNumber: 1, to: 13.52, evidence: '' }] },
         'TAX_NOT_IN_CATALOG',
         /13\.52/,
       );
