@@ -153,8 +153,8 @@ Only an invoice in a review or error state (or in another state of those categor
 1. Open the invoice and click **Modify**. The whole invoice switches to edit mode at once and the **Reprocess** and similar buttons disappear.
 2. Correct what is needed:
    - **Supplier Invoice Number** and **Original Invoice Number**, up to 64 characters each.
-   - **Legal Entity**. When you change it, the list of suppliers and the available taxes are narrowed to that legal entity and its country.
-   - **Supplier**. Only the suppliers assigned to the chosen legal entity are offered; type to search by name or tax id.
+   - **Legal Entity**. When you change it, the list of suppliers is narrowed to that legal entity.
+   - **Supplier**. Only the suppliers assigned to the chosen legal entity are offered; type to search by name or tax id. The available taxes are those of the country of the supplier's billing address; with no supplier, or a supplier without a billing address, no tax is offered.
    - **Operation type**, **Payment Method** (outgoing payment methods only), **Invoice Date**, **Registration Date**, **Due Date** and **Notes**.
    - The **Custom fields**, if the section exists (they are defined in [Custom field definitions](/manual/tools.custom-field-definition)).
    - The **Currency** is shown but cannot be edited.
