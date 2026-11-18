@@ -23,7 +23,7 @@ import type {
  * Pure: the caller decides whether the origin allows step 2 at all.
  *
  * @rule BR-BPP-PARTNER-EXTRACTION-FIELD-001
- * @rule BR-BPP-PURCHASE-INVOICE-HEADER-070
+ * @rule BR-BPP-PURCHASE-INVOICE-HEADER-080
  */
 export function businessPartnerPortalDecideExtractionStepTwo(input: {
   profile: readonly BusinessPartnerPortalEffectiveExtractionField[];

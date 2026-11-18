@@ -393,6 +393,8 @@ describe('BusinessPartnerPortalExtractionStepTwoWriterService', () => {
       actions: [],
       reconciled: false,
       humanReviewReason: 'Missing the advance',
+      reasonAnswers: [],
+      lineTaxCorrections: [],
       rejected: [],
     };
     const nothing = () =>

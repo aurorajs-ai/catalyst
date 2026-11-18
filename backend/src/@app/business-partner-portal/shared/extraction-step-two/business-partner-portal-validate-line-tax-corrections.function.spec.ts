@@ -152,7 +152,7 @@ describe('businessPartnerPortalValidateLineTaxCorrections', () => {
       const result = validate(overrides);
 
       expect(result).toMatchObject({ isApplied: false, cause });
-      if (detail && !result.isApplied) expect(result.detail).toMatch(detail);
+      if (detail && result.isApplied === false) expect(result.detail).toMatch(detail);
     };
 
     it('has no supplier (no catalog)', () => {

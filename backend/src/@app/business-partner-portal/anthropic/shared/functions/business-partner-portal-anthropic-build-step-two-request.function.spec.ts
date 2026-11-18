@@ -352,16 +352,13 @@ describe('businessPartnerPortalAnthropicBuildStepTwoRequest', () => {
       ],
       catalogTaxPercentages: [4, 10, 21],
     } as const;
-    const withReview = (overrides: Partial<typeof doubtReview> = {}) =>
+    const withReview = () =>
       build({
         doubtReview: {
           ...doubtReview,
-          ...overrides,
           reasons: [...doubtReview.reasons],
           printedTaxSummary: [...doubtReview.printedTaxSummary],
-          catalogTaxPercentages: overrides.catalogTaxPercentages ?? [
-            ...doubtReview.catalogTaxPercentages,
-          ],
+          catalogTaxPercentages: [...doubtReview.catalogTaxPercentages],
         },
       });
 
