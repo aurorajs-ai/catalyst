@@ -31,7 +31,7 @@ Al crear el partner, el portal le prepara de forma automática su propio espacio
 2. Cambia los datos que necesites.
 3. Pulsa **Guardar**.
 
-Si cambias **Nombre**, **Código** o el interruptor **Activo**, el espacio de acceso del partner se actualiza con ellos. Debajo del formulario aparecen, solo al editar, las secciones **Contactos**, **Campos de extracción del partner** y **Direcciones**, que se describen a continuación.
+Si cambias **Nombre**, **Código** o el interruptor **Activo**, el espacio de acceso del partner se actualiza con ellos. El formulario de un partner ya creado tiene cuatro pestañas, en este orden: **Detalle del partner**, **Direcciones**, **Contactos** y **Campos de extracción**. Al crear un partner solo aparece **Detalle del partner**; las otras tres se abren al editar un partner ya creado y se describen a continuación.
 
 El campo **ID externo** guarda el identificador del partner en el sistema ERP, para poder relacionar ambos registros. **Posición fiscal de compras** es la posición fiscal que se propone por defecto en las facturas de compra de este partner; se elige entre las de [Posiciones fiscales](/manual/fiscal.position). Si la dejas vacía, la posición fiscal se elige factura a factura.
 
@@ -43,7 +43,7 @@ El portal lo usa para reconocer al proveedor cuando llega una factura. En esa co
 
 ## Añadir un contacto
 
-En la sección **Contactos** de un partner que estás editando:
+En la pestaña **Contactos** de un partner que estás editando:
 
 1. Pulsa **Nuevo Contacto**.
 2. Rellena **Nombre**, **Apellidos** y **Correo electrónico**, que son obligatorios.
@@ -80,7 +80,7 @@ En el formulario del contacto, activa **Contacto principal**. Cada partner puede
 
 ## Añadir una dirección
 
-En la sección **Direcciones** de un partner que estás editando:
+En la pestaña **Direcciones** de un partner que estás editando:
 
 1. Pulsa **Nuevo Dirección**.
 2. Elige el **Tipo**: Facturación, Envío, Oficina, Almacén, Sede central u Otra.
@@ -93,7 +93,7 @@ La dirección aparece en la tabla. Para modificarla o eliminarla, usa **Abrir me
 
 ## Configurar el perfil de extracción de un partner
 
-La sección **Campos de extracción del partner** define, para este proveedor, qué datos debe leer el portal de sus facturas y con qué condiciones. Lo que configuras aquí prevalece sobre lo definido para sus sociedades y sobre la plantilla general. Cómo se combinan los tres niveles se explica en [Plantilla de extracción](/manual/business-partner-portal.extraction-template-field).
+La pestaña **Campos de extracción** define, para este proveedor, qué datos debe leer el portal de sus facturas y con qué condiciones. Lo que configuras aquí prevalece sobre lo definido para sus sociedades y sobre la plantilla general. Cómo se combinan los tres niveles se explica en [Plantilla de extracción](/manual/business-partner-portal.extraction-template-field).
 
 La tabla muestra, por cada campo configurado, su **Campo de extracción**, si es **Obligatorio**, su **Contexto** y sus **Valores admitidos**.
 
