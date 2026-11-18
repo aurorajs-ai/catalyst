@@ -191,7 +191,26 @@ const REVIEW_OBJECT = {
   },
 };
 
-// The answer the model must return. It is a plain JSON schema, not a validator: what comes back
+// The answer of a call that asks no doubt review: only the profile fields. Strict structured
+// output compiles the schema into a grammar and the API rejects one that is too large (400), so
+// the review part (actions, reason answers, tax corrections) travels only when a review is asked.
+export const BUSINESS_PARTNER_PORTAL_ANTHROPIC_STEP_TWO_PROFILE_ANSWER_JSON_SCHEMA: Record<
+  string,
+  unknown
+> = {
+  type: 'object',
+  additionalProperties: false,
+  required: ['header', 'lines'],
+  properties: {
+    header: {
+      ...FIELD_ARRAY,
+      description: 'One entry per requested HEADER field',
+    },
+    lines: LINES_ARRAY,
+  },
+};
+
+// The answer the model must return when a doubt review is asked. It is a plain JSON schema, not a validator: what comes back
 // is narrowed by the answer mapper with type guards. Structured output rejects `minimum` and
 // friends, so nothing here constrains ranges.
 export const BUSINESS_PARTNER_PORTAL_ANTHROPIC_STEP_TWO_ANSWER_JSON_SCHEMA: Record<
@@ -207,9 +226,6 @@ export const BUSINESS_PARTNER_PORTAL_ANTHROPIC_STEP_TWO_ANSWER_JSON_SCHEMA: Reco
       description: 'One entry per requested HEADER field',
     },
     lines: LINES_ARRAY,
-    review: {
-      description: 'The doubt review when one is asked; null otherwise',
-      anyOf: [{ type: 'null' }, REVIEW_OBJECT],
-    },
+    review: { ...REVIEW_OBJECT, description: 'The doubt review that was asked' },
   },
 };

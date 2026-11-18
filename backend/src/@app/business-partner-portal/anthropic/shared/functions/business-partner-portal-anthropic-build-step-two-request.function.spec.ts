@@ -6,7 +6,10 @@ import {
   type BusinessPartnerPortalExtractionStepTwoValueType,
 } from '@app/business-partner-portal/shared/index.js';
 
-import { BUSINESS_PARTNER_PORTAL_ANTHROPIC_STEP_TWO_ANSWER_JSON_SCHEMA } from '../types/index.js';
+import {
+  BUSINESS_PARTNER_PORTAL_ANTHROPIC_STEP_TWO_ANSWER_JSON_SCHEMA,
+  BUSINESS_PARTNER_PORTAL_ANTHROPIC_STEP_TWO_PROFILE_ANSWER_JSON_SCHEMA,
+} from '../types/index.js';
 import {
   BUSINESS_PARTNER_PORTAL_ANTHROPIC_STEP_TWO_PROMPT_VERSION,
   businessPartnerPortalAnthropicBuildStepTwoRequest,
@@ -317,8 +320,25 @@ describe('businessPartnerPortalAnthropicBuildStepTwoRequest', () => {
     expect(text).toMatch(/2.*Hotel/);
   });
 
-  it('constrains the answer with the JSON schema through output_config.format', () => {
+  it('constrains the answer with the profile schema, which has no review: the full schema blows the grammar limit of the API', () => {
     expect(build().output_config?.format).toEqual({
+      type: 'json_schema',
+      schema: BUSINESS_PARTNER_PORTAL_ANTHROPIC_STEP_TWO_PROFILE_ANSWER_JSON_SCHEMA,
+    });
+    expect(JSON.stringify(build().output_config?.format)).not.toMatch(
+      /review|reasonAnswers|lineTaxCorrections|actions/,
+    );
+  });
+
+  it('sends the schema with the review only when a doubt review is asked', () => {
+    const doubtReview = {
+      reasons: [],
+      stepOneReading: {},
+      printedTaxSummary: [],
+      catalogTaxPercentages: null,
+    };
+
+    expect(build({ doubtReview }).output_config?.format).toEqual({
       type: 'json_schema',
       schema: BUSINESS_PARTNER_PORTAL_ANTHROPIC_STEP_TWO_ANSWER_JSON_SCHEMA,
     });
@@ -414,17 +434,12 @@ describe('businessPartnerPortalAnthropicBuildStepTwoRequest', () => {
       const schema = BUSINESS_PARTNER_PORTAL_ANTHROPIC_STEP_TWO_ANSWER_JSON_SCHEMA as {
         properties: {
           review: {
-            anyOf: [
-              unknown,
-              {
-                required: string[];
-                properties: Record<string, { items: { required: string[] } }>;
-              },
-            ];
+            required: string[];
+            properties: Record<string, { items: { required: string[] } }>;
           };
         };
       };
-      const object = schema.properties.review.anyOf[1];
+      const object = schema.properties.review;
 
       expect(object.required).toEqual(
         expect.arrayContaining(['reasonAnswers', 'lineTaxCorrections']),
@@ -469,30 +484,24 @@ describe('businessPartnerPortalAnthropicBuildStepTwoRequest', () => {
       expect(build().output_config?.effort).toBe('low');
     });
 
-    it('describes review as null or an object with fields, actions with evidence and operation', () => {
+    it('describes review as an object with fields, actions with evidence and operation', () => {
       const schema = BUSINESS_PARTNER_PORTAL_ANTHROPIC_STEP_TWO_ANSWER_JSON_SCHEMA as {
         properties: {
           review: {
-            anyOf: [
-              { type: 'null' },
-              {
-                required: string[];
-                properties: {
-                  actions: {
-                    items: {
-                      required: string[];
-                      properties: { kind: { enum: string[] } };
-                    };
-                  };
+            required: string[];
+            properties: {
+              actions: {
+                items: {
+                  required: string[];
+                  properties: { kind: { enum: string[] } };
                 };
-              },
-            ];
+              };
+            };
           };
         };
       };
-      const [nullBranch, object] = schema.properties.review.anyOf;
+      const object = schema.properties.review;
 
-      expect(nullBranch).toEqual({ type: 'null' });
       expect(object.required).toEqual([
         'fields',
         'actions',
@@ -522,11 +531,11 @@ describe('businessPartnerPortalAnthropicBuildStepTwoRequest', () => {
       expect(String(withReview().system)).toContain('taxBreakdowns[N].base');
       const schema = BUSINESS_PARTNER_PORTAL_ANTHROPIC_STEP_TWO_ANSWER_JSON_SCHEMA as {
         properties: {
-          review: { anyOf: [unknown, { properties: { fields: { required: string[] } } }] };
+          review: { properties: { fields: { required: string[] } } };
         };
       };
 
-      expect(schema.properties.review.anyOf[1].properties.fields.required).toEqual([
+      expect(schema.properties.review.properties.fields.required).toEqual([
         'header',
         'lines',
         'taxBreakdowns',
