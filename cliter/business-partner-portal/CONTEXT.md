@@ -317,14 +317,16 @@ adaptador, SDK, variable de entorno ni respaldo por texto de Azure.
   `BPP_EXTRACTION_STEP_TWO_BACKOFF_MS`, leidas en `@config/bullmq/business-partner-portal-queue.module.ts`);
   agotar los intentos o un error irrecuperable (rechazo, respuesta cortada, modelo sin configurar) deja la
   factura en `IN_REVIEW` con `EXTENDING_FAILED` y la traza `EXTRACTION_HANDLER_ERROR`.
-- **Revision de la duda** (BR-BPP-PURCHASE-INVOICE-HEADER-071 y -080): la peticion lleva los motivos de duda, la
+- **Revision de la duda** (BR-BPP-PURCHASE-INVOICE-HEADER-081 y -080): la peticion lleva los motivos de duda, la
   lectura del paso 1, el tipo de impuesto que lleva cada posicion, las filas del resumen de impuestos que
   imprime el documento y, solo con proveedor localizado (asignado y con direccion de facturacion), los
   porcentajes del catalogo de compras de su pais y territorio, sin retenciones; la respuesta trae los
   valores revisados, las acciones (`confirm`, `correct`, `discard` o `reclassify`, cada una con evidencia
   literal del documento y una operacion aritmetica), `reconciled`, `humanReviewReason`, `reasonAnswers` (una
-  entrada por motivo, por su posicion, con `answered`) y `lineTaxCorrections` (`positionNumber`, `from`, `to`;
-  `to` es un porcentaje del catalogo o `null` si la linea no lleva impuesto). El codigo solo comprueba la aritmetica (con medio centimo de
+  entrada por motivo, por su posicion, con `answered` y una explicacion que cita los fragmentos literales) y
+  `lineTaxCorrections` (`positionNumber`, `to` y `evidence`, un solo texto; `to` es un porcentaje del catalogo o
+  `null` si la linea no lleva impuesto; el porcentaje de partida se lee de la posicion guardada, nunca del
+  modelo). El codigo solo comprueba la aritmetica (con medio centimo de
   tolerancia): un valor numerico solo se aplica si una accion que nombra su campo tiene una operacion que se
   cumple (`add` o `subtract` sobre sus operandos, o `none` con un unico operando, la cifra impresa) y su
   resultado es ese valor; si no, no se aplica y deja el motivo `OPERATION_INVALID` (operacion falsa, valor
@@ -333,6 +335,14 @@ adaptador, SDK, variable de entorno ni respaldo por texto de Azure.
   revision se pide una sola vez por factura, mientras `extractedData.doubt.review` es nulo, y solo la
   repeticion tras `EXTENDING_FAILED` (que no llego a guardarla) la vuelve a pedir. Esfuerzo `high` con
   revision de la duda y `low` solo con perfil.
+- **Esquema de la respuesta**: una llamada sin revision de la duda envia un esquema sin `review` (solo
+  `header` y `lines`); el esquema completo, con `review` requerido, se envia solo cuando se pide la revision.
+  La API rechazo el esquema completo de `step-two-v6` en cada llamada («The compiled grammar is too large»,
+  medido el 2026-11-18) y las dos variantes funcionan por separado. En el de la revision, los valores que
+  cambia son textos planos: `fields.lines` y `fields.taxBreakdowns` son listas planas con una entrada por valor
+  y el numero de su linea o fila, que el codigo agrupa por numero; un texto vacio significa «ninguno» en
+  `humanReviewReason` y en el `from` y el `to` de una accion, y se guarda como nulo, de modo que la revision
+  guardada no cambia.
 - **Correccion del IVA de linea** (BR-BPP-PURCHASE-INVOICE-HEADER-080): el modelo propone, el codigo decide y
   aplica todo o nada. Un conjunto vacio se aplica sin comprobaciones. Si no esta vacio, el codigo repite la
   conversion a neto con los importes impresos (los de `supplier-document.ocrData`, porque las posiciones ya
