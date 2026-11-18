@@ -128,7 +128,7 @@ describe('BusinessPartnerPortalPurchaseInvoiceProcessingService', () => {
     service = moduleRef.get(BusinessPartnerPortalPurchaseInvoiceProcessingService);
   });
 
-  describe('a doubtful invoice nobody resolved (BR-BPP-PURCHASE-INVOICE-HEADER-070)', () => {
+  describe('a doubtful invoice nobody resolved (BR-BPP-PURCHASE-INVOICE-HEADER-080)', () => {
     it('never runs the business table: it moves to IN_REVIEW with DOUBTFUL_DOCUMENT, also after a manual entry to EXTRACTED', async () => {
       doubtReader.main.mockResolvedValue({ isDoubtful: true });
       findInvoiceService.main.mockResolvedValue({

@@ -56,8 +56,16 @@ const request = (
       quantity: 2,
       unitPrice: 40,
       positionTotal: 80,
+      taxRate: null,
     },
-    { positionNumber: 2, description: 'Hotel', quantity: 1, unitPrice: 120, positionTotal: 120 },
+    {
+      positionNumber: 2,
+      description: 'Hotel',
+      quantity: 1,
+      unitPrice: 120,
+      positionTotal: 120,
+      taxRate: 10,
+    },
   ],
   doubtReview: null,
   legalEntityTin: null,
@@ -338,9 +346,21 @@ describe('businessPartnerPortalAnthropicBuildStepTwoRequest', () => {
     const doubtReview = {
       reasons: [{ code: 'TOTALS_MISMATCH', taxBase: 199.87, taxAmount: 35.67, total: 235.54 }],
       stepOneReading: { header: { totalAmount: 235.54 }, positions: [], taxBreakdowns: [] },
+      printedTaxSummary: [
+        { kind: 'TAX', rate: 10, taxableAmount: 79.09, taxAmount: 7.91 },
+        { kind: 'TAX', rate: null, taxableAmount: 348, taxAmount: 0 },
+      ],
+      catalogTaxPercentages: [4, 10, 21],
     } as const;
     const withReview = () =>
-      build({ doubtReview: { ...doubtReview, reasons: [...doubtReview.reasons] } });
+      build({
+        doubtReview: {
+          ...doubtReview,
+          reasons: [...doubtReview.reasons],
+          printedTaxSummary: [...doubtReview.printedTaxSummary],
+          catalogTaxPercentages: [...doubtReview.catalogTaxPercentages],
+        },
+      });
 
     it('names the reasons and the step 1 reading in the user text', () => {
       const text = userText(withReview());
@@ -348,6 +368,87 @@ describe('businessPartnerPortalAnthropicBuildStepTwoRequest', () => {
       expect(text).toContain('Doubt review');
       expect(text).toContain('TOTALS_MISMATCH');
       expect(text).toContain(JSON.stringify(doubtReview.stepOneReading));
+    });
+
+    it('gives the current tax rate of every position and says when it has none', () => {
+      const text = userText(withReview());
+
+      expect(text).toMatch(/positionNumber 1: Flight MAD-BCN .*no tax/);
+      expect(text).toMatch(/positionNumber 2: Hotel .*tax rate 10/);
+    });
+
+    it('gives the printed tax summary rows', () => {
+      const text = userText(withReview());
+
+      expect(text).toContain('Printed tax summary');
+      expect(text).toContain(JSON.stringify(doubtReview.printedTaxSummary));
+    });
+
+    it('lists the catalog percentages of the supplier country only when the invoice has a supplier', () => {
+      expect(userText(withReview())).toMatch(/Tax percentages.*supplier.*4, 10, 21/s);
+
+      const withoutSupplier = userText(
+        build({
+          doubtReview: {
+            ...doubtReview,
+            reasons: [...doubtReview.reasons],
+            printedTaxSummary: [],
+            catalogTaxPercentages: null,
+          },
+        }),
+      );
+      expect(withoutSupplier).not.toMatch(/Tax percentages/);
+      expect(withoutSupplier).toMatch(/no supplier/i);
+    });
+
+    it('asks to answer every reason separately and to propose line tax corrections only with the catalog (BR-BPP-PURCHASE-INVOICE-HEADER-080)', () => {
+      const system = String(withReview().system);
+
+      expect(system).toMatch(/reasonAnswers has one entry per reason/i);
+      expect(system).toMatch(/answered false/i);
+      expect(system).toMatch(/Propose one only when catalog percentages are given/i);
+      expect(system).toMatch(/never invent a percentage/i);
+    });
+
+    it('describes reasonAnswers and lineTaxCorrections in the schema, required in the review', () => {
+      const schema = BUSINESS_PARTNER_PORTAL_ANTHROPIC_STEP_TWO_ANSWER_JSON_SCHEMA as {
+        properties: {
+          review: {
+            anyOf: [
+              unknown,
+              {
+                required: string[];
+                properties: Record<string, { items: { required: string[] } }>;
+              },
+            ];
+          };
+        };
+      };
+      const object = schema.properties.review.anyOf[1];
+
+      expect(object.required).toEqual(
+        expect.arrayContaining(['reasonAnswers', 'lineTaxCorrections']),
+      );
+      expect(object.properties.reasonAnswers.items.required).toEqual([
+        'reasonIndex',
+        'answered',
+        'evidence',
+        'explanation',
+      ]);
+      expect(object.properties.lineTaxCorrections.items.required).toEqual([
+        'positionNumber',
+        'from',
+        'to',
+        'evidence',
+      ]);
+    });
+
+    it('keeps the union-typed parameters of the schema within the limit of the API', () => {
+      const unions = JSON.stringify(
+        BUSINESS_PARTNER_PORTAL_ANTHROPIC_STEP_TWO_ANSWER_JSON_SCHEMA,
+      ).match(/"anyOf"|"type":\[/g);
+
+      expect(unions?.length ?? 0).toBeLessThanOrEqual(16);
     });
 
     it('asks for no review when the request has none, and says the review must then be null', () => {
@@ -392,7 +493,14 @@ describe('businessPartnerPortalAnthropicBuildStepTwoRequest', () => {
       const [nullBranch, object] = schema.properties.review.anyOf;
 
       expect(nullBranch).toEqual({ type: 'null' });
-      expect(object.required).toEqual(['fields', 'actions', 'reconciled', 'humanReviewReason']);
+      expect(object.required).toEqual([
+        'fields',
+        'actions',
+        'reconciled',
+        'humanReviewReason',
+        'reasonAnswers',
+        'lineTaxCorrections',
+      ]);
       expect(object.properties.actions.items.required).toEqual([
         'field',
         'kind',
@@ -450,7 +558,7 @@ describe('businessPartnerPortalAnthropicBuildStepTwoRequest', () => {
     });
 
     it('bumps the prompt version when the request carries the tax id of our company', () => {
-      expect(BUSINESS_PARTNER_PORTAL_ANTHROPIC_STEP_TWO_PROMPT_VERSION).toBe('step-two-v5');
+      expect(BUSINESS_PARTNER_PORTAL_ANTHROPIC_STEP_TWO_PROMPT_VERSION).toBe('step-two-v6');
     });
 
     it('carries a versioned prompt identifier', () => {

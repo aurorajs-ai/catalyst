@@ -31,7 +31,7 @@ const BATCH_REQUEST_CUSTOM_ID = BUSINESS_PARTNER_PORTAL_ANTHROPIC_STEP_TWO_PROMP
  * the doubt. Each result carries the model that answered and the prompt version that asked.
  *
  * @rule BR-BPP-PURCHASE-INVOICE-HEADER-069
- * @rule BR-BPP-PURCHASE-INVOICE-HEADER-070
+ * @rule BR-BPP-PURCHASE-INVOICE-HEADER-080
  */
 @Injectable()
 export class BusinessPartnerPortalAnthropicExtractionStepTwoService extends BusinessPartnerPortalExtractionStepTwoService {

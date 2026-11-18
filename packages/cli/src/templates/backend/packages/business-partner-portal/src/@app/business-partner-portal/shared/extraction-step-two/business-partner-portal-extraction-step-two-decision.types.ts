@@ -2,7 +2,7 @@ import type {
   BusinessPartnerPortalExtractionFieldOriginEnum,
   BusinessPartnerPortalExtractionFieldScopeEnum,
 } from '@api/graphql.js';
-import type { BusinessPartnerPortalDoubtReviewRequest } from './business-partner-portal-extraction-doubt.types.js';
+import type { BusinessPartnerPortalDoubtReviewDecision } from './business-partner-portal-extraction-doubt.types.js';
 import type { BusinessPartnerPortalExtractionStepTwoRequestedField } from './business-partner-portal-extraction-step-two.types.js';
 
 /**
@@ -42,5 +42,5 @@ export interface BusinessPartnerPortalExtractionStepTwoDecision {
   /** The document is doubtful and nobody resolved the doubt: it always ends in review. */
   isDoubtUnresolved: boolean;
   /** Set only when the doubt review is still to be asked (`extractedData.doubt.review` is null). */
-  doubtReview: BusinessPartnerPortalDoubtReviewRequest | null;
+  doubtReview: BusinessPartnerPortalDoubtReviewDecision | null;
 }

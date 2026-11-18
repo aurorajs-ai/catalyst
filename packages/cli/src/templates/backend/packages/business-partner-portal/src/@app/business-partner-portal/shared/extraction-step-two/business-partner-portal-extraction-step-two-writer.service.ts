@@ -2,6 +2,9 @@ import { BusinessPartnerPortalPurchaseInvoiceTraceEventTypeEnum } from '@api/gra
 // Leaf paths, like the other invoice services the identification pipeline reaches: a barrel import
 // would close the require cycle documented in shared/purchase-invoice-extraction/index.ts.
 import { BusinessPartnerPortalUpdatePurchaseInvoiceHeaderByIdService } from '@app/business-partner-portal/purchase-invoice-header/application/update/business-partner-portal-update-purchase-invoice-header-by-id.service.js';
+import { BusinessPartnerPortalCreatePurchaseInvoicePositionTaxService } from '@app/business-partner-portal/purchase-invoice-position-tax/application/create/business-partner-portal-create-purchase-invoice-position-tax.service.js';
+import { BusinessPartnerPortalDeletePurchaseInvoicePositionTaxByIdService } from '@app/business-partner-portal/purchase-invoice-position-tax/application/delete/business-partner-portal-delete-purchase-invoice-position-tax-by-id.service.js';
+import { BusinessPartnerPortalUpdatePurchaseInvoicePositionTaxByIdService } from '@app/business-partner-portal/purchase-invoice-position-tax/application/update/business-partner-portal-update-purchase-invoice-position-tax-by-id.service.js';
 import { BusinessPartnerPortalUpdatePurchaseInvoicePositionByIdService } from '@app/business-partner-portal/purchase-invoice-position/application/update/business-partner-portal-update-purchase-invoice-position-by-id.service.js';
 import { BusinessPartnerPortalUpdatePurchaseInvoiceTaxBreakdownByIdService } from '@app/business-partner-portal/purchase-invoice-tax-breakdown/application/update/business-partner-portal-update-purchase-invoice-tax-breakdown-by-id.service.js';
 import { BusinessPartnerPortalCreatePurchaseInvoiceTraceService } from '@app/business-partner-portal/purchase-invoice-trace/application/create/business-partner-portal-create-purchase-invoice-trace.service.js';
@@ -17,6 +20,7 @@ import type {
   BusinessPartnerPortalDoubtReview,
 } from './business-partner-portal-extraction-doubt.types.js';
 import { BusinessPartnerPortalExtractionStepTwoCustomValuesRejectedError } from './business-partner-portal-extraction-step-two-custom-values-rejected.error.js';
+import type { BusinessPartnerPortalExtractionStepTwoLineTaxWrite } from './business-partner-portal-extraction-step-two-line-tax.types.js';
 import {
   BUSINESS_PARTNER_PORTAL_EXTRACTION_STEP_TWO_OUTCOME,
   type BusinessPartnerPortalExtractionStepTwoReconciliation,
@@ -36,6 +40,8 @@ export interface BusinessPartnerPortalExtractionStepTwoRecord {
       })
     | null;
   isSnapshotChanged: boolean;
+  /** What an applied line tax correction set writes on the positions; absent or empty when none. */
+  lineTaxWrites?: BusinessPartnerPortalExtractionStepTwoLineTaxWrite[];
 }
 
 /**
@@ -56,6 +62,7 @@ export interface BusinessPartnerPortalExtractionStepTwoRecord {
  * @rule BR-BPP-PURCHASE-INVOICE-HEADER-017
  * @rule BR-BPP-PURCHASE-INVOICE-HEADER-069
  * @rule BR-BPP-PURCHASE-INVOICE-HEADER-071
+ * @rule BR-BPP-PURCHASE-INVOICE-HEADER-080
  */
 @Injectable()
 export class BusinessPartnerPortalExtractionStepTwoWriterService {
@@ -63,6 +70,9 @@ export class BusinessPartnerPortalExtractionStepTwoWriterService {
     private readonly updateHeaderService: BusinessPartnerPortalUpdatePurchaseInvoiceHeaderByIdService,
     private readonly updatePositionService: BusinessPartnerPortalUpdatePurchaseInvoicePositionByIdService,
     private readonly updateBreakdownService: BusinessPartnerPortalUpdatePurchaseInvoiceTaxBreakdownByIdService,
+    private readonly createPositionTaxService: BusinessPartnerPortalCreatePurchaseInvoicePositionTaxService,
+    private readonly updatePositionTaxService: BusinessPartnerPortalUpdatePurchaseInvoicePositionTaxByIdService,
+    private readonly deletePositionTaxService: BusinessPartnerPortalDeletePurchaseInvoicePositionTaxByIdService,
     @Inject(TOOLS_CUSTOM_FIELD_VALUE_STORE)
     private readonly customFieldValues: IToolsCustomFieldValueStore,
     private readonly createTraceService: BusinessPartnerPortalCreatePurchaseInvoiceTraceService,
@@ -104,6 +114,10 @@ export class BusinessPartnerPortalExtractionStepTwoWriterService {
           handlerMeta,
         );
       }
+    }
+
+    for (const write of record.lineTaxWrites ?? []) {
+      await this.writeLineTax(write, handlerMeta);
     }
 
     for (const row of writes.taxBreakdowns) {
@@ -151,6 +165,38 @@ export class BusinessPartnerPortalExtractionStepTwoWriterService {
       },
       handlerMeta,
     );
+  }
+
+  /**
+   * The amounts of a position and its tax row, through the generated services. A changed percentage
+   * clears `taxId`, so the tax validation of `PROCESSING` matches the row with the catalog again.
+   */
+  private async writeLineTax(
+    { positionId, tax, columns, taxRowIds }: BusinessPartnerPortalExtractionStepTwoLineTaxWrite,
+    handlerMeta: HandlerMeta,
+  ): Promise<void> {
+    if (columns) {
+      await this.updatePositionService.main({ id: positionId, ...columns }, undefined, handlerMeta);
+    }
+
+    if (!tax) return;
+
+    if (tax.to === null) {
+      for (const id of taxRowIds) {
+        await this.deletePositionTaxService.main(id, undefined, handlerMeta);
+      }
+    } else if (taxRowIds.length > 0) {
+      await this.updatePositionTaxService.main(
+        { id: taxRowIds[0]!, percentage: tax.to, taxId: null },
+        undefined,
+        handlerMeta,
+      );
+    } else {
+      await this.createPositionTaxService.main(
+        { id: uuid(), purchaseInvoicePositionId: positionId, percentage: tax.to },
+        handlerMeta,
+      );
+    }
   }
 
   private async saveCustomValues(

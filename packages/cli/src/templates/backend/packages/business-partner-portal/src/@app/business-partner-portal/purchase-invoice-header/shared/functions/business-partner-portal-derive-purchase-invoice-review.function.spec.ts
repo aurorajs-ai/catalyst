@@ -898,6 +898,8 @@ describe('businessPartnerPortalDerivePurchaseInvoiceReview', () => {
             review: {
               reconciled: true,
               humanReviewReason: null,
+              reasonAnswers: [],
+              lineTaxCorrections: [],
               actions: [
                 {
                   field: 'subtotal',
