@@ -118,6 +118,12 @@ import { PurchaseInvoiceTinVerdict } from '../ui/purchase-invoice-tin-verdict.co
 /** The preview waits for the reviewer to stop typing. */
 const PREVIEW_DEBOUNCE_MS = 300;
 
+/** Doubt reasons whose label key takes the `cause` param as suffix: each cause reads differently. */
+const DOUBT_REASONS_BY_CAUSE: ReadonlySet<string> = new Set([
+  'OPERATION_INVALID',
+  'LINE_TAX_CORRECTION_REJECTED',
+]);
+
 /** The model of a form that has no invoice yet (before the route data arrives). */
 const NO_INVOICE = {
   id: '',
@@ -843,8 +849,8 @@ export class PurchaseInvoiceHeaderFormComponent {
         const listed = operands ?? [];
 
         return {
-          // An invalid operation reads differently by cause: its own key per case.
-          code: reason === 'OPERATION_INVALID' ? `OPERATION_INVALID_${cause}` : (reason ?? ''),
+          // These reasons read differently by cause: its own key per case.
+          code: DOUBT_REASONS_BY_CAUSE.has(reason ?? '') ? `${reason}_${cause}` : (reason ?? ''),
           params: {
             ...figures,
             operands: listed.join(', '),
