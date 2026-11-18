@@ -13,8 +13,8 @@ import type {
   BusinessPartnerPortalInvoiceOcrExtraField,
   BusinessPartnerPortalInvoiceOcrResult,
 } from '../invoice-ocr/business-partner-portal-invoice-ocr.types.js';
-import { businessPartnerPortalRoundAmount } from '../purchase-invoice-tax-validation/business-partner-portal-round-amount.function.js';
 import type { BusinessPartnerPortalDeducedBreakdownTaxRate } from './business-partner-portal-deduce-breakdown-tax-rate.function.js';
+import { businessPartnerPortalLineAmountColumns } from './business-partner-portal-line-amount-columns.function.js';
 import { businessPartnerPortalReconcileInvoiceLineAmounts } from './business-partner-portal-reconcile-invoice-line-amounts.function.js';
 
 // Column length of purchase-invoice-position.description.
@@ -242,31 +242,23 @@ export function businessPartnerPortalMapInvoiceOcrResultToPurchaseInvoice(
   const snapshotPositions: BusinessPartnerPortalPurchaseInvoiceExtractedData['positions'] = [];
 
   const positions: MappedPositions = result.lines.map((line, index) => {
-    const hasQuantityAndUnitPrice = line.quantity !== null && line.unitPrice !== null;
-    const quantity = line.quantity ?? 1;
-    const positionTotal = reconciliation.amounts[index] ?? 0;
     const isConverted = reconciliation.converted[index];
+    const columns = businessPartnerPortalLineAmountColumns({
+      line,
+      amount: reconciliation.amounts[index] ?? null,
+      isConverted,
+    });
 
     const row: MappedPositions[number] = {
       position: {
         positionNumber: index + 1,
         description: (line.description ?? '').slice(0, POSITION_DESCRIPTION_MAX_LENGTH),
-        quantity,
-        // A converted line stores its net amount in all three columns (the printed unit price and
-        // subtotal include the tax), so quantity x unitPrice can differ from subtotal by up to half a
-        // cent per unit.
-        unitPrice: isConverted
-          ? businessPartnerPortalRoundAmount(positionTotal / quantity)
-          : (line.unitPrice ?? 0),
+        quantity: columns.quantity,
+        unitPrice: columns.unitPrice,
         discountPercent: 0,
         discountAmount: 0,
-        // Not converted: quantity x unitPrice, or the printed amount when either is missing.
-        subtotal: isConverted
-          ? positionTotal
-          : hasQuantityAndUnitPrice
-            ? businessPartnerPortalRoundAmount(line.quantity! * line.unitPrice!)
-            : (line.amount ?? 0),
-        positionTotal,
+        subtotal: columns.subtotal,
+        positionTotal: columns.positionTotal,
       },
       taxes:
         line.taxRate !== null

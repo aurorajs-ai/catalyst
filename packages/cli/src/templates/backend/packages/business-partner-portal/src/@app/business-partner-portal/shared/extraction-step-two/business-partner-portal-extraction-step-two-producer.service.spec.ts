@@ -118,7 +118,7 @@ describe('BusinessPartnerPortalExtractionStepTwoProducerService', () => {
       });
     });
 
-    it('adds the issues of a failed step 2, DOUBTFUL_DOCUMENT included for an unresolved doubtful invoice (BR-BPP-PURCHASE-INVOICE-HEADER-070)', async () => {
+    it('adds the issues of a failed step 2, DOUBTFUL_DOCUMENT included for an unresolved doubtful invoice (BR-BPP-PURCHASE-INVOICE-HEADER-080)', async () => {
       failureIssues.main.mockResolvedValue(['EXTENDING_FAILED', 'DOUBTFUL_DOCUMENT']);
 
       await service.enqueue('inv-1');

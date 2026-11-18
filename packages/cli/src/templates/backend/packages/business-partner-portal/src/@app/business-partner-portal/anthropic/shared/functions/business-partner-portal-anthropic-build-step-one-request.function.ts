@@ -13,13 +13,16 @@ import { businessPartnerPortalAnthropicBuildDocumentBlock } from './business-par
  * negative line (BR-BPP-SUPPLIER-DOCUMENT-030) and a customer tax id that differs from ours is
  * no reason for `needsReview`, because the code compares it (BR-BPP-SUPPLIER-DOCUMENT-032). Nor
  * is a rounding difference or tax-inclusive lines that reconcile, because the code checks the
- * arithmetic and converts the lines (BR-BPP-SUPPLIER-DOCUMENT-034).
+ * arithmetic and converts the lines (BR-BPP-SUPPLIER-DOCUMENT-034). When the lines print no tax
+ * rate and the summary prints an exempt or excluded base, the prompt gives each line the tax of the
+ * nature of its charge instead of the rate of the accommodation (BR-BPP-SUPPLIER-DOCUMENT-035).
  *
  * @rule BR-BPP-SUPPLIER-DOCUMENT-030
  * @rule BR-BPP-SUPPLIER-DOCUMENT-032
  * @rule BR-BPP-SUPPLIER-DOCUMENT-034
+ * @rule BR-BPP-SUPPLIER-DOCUMENT-035
  */
-export const BUSINESS_PARTNER_PORTAL_ANTHROPIC_STEP_ONE_PROMPT_VERSION = 'step-one-v8';
+export const BUSINESS_PARTNER_PORTAL_ANTHROPIC_STEP_ONE_PROMPT_VERSION = 'step-one-v9';
 
 // Fixed and first in the request, so every document shares the same cacheable prefix.
 const SYSTEM_PROMPT = [
@@ -39,6 +42,7 @@ const SYSTEM_PROMPT = [
   'Set classification.needsReview to true when the printed figures do not reconcile (lines, discount, tax and total do not add up) or a value cannot be determined with confidence, and explain why in reviewReason.',
   'A difference that only comes from rounding each line or each amount to cents is not a reason for classification.needsReview, even when the rounding of many lines adds up to more than one cent: the code checks the arithmetic with its own tolerances.',
   'Lines printed with the tax included that add up to the total, when the taxable base plus the tax equals the total, are not a reason for classification.needsReview: the code converts them to net amounts.',
+  'When the lines do not print a tax rate and the tax summary prints an exempt or excluded base (such as "Escluso art.15" or "Esente"), assign the taxRate of each line by the nature of the charge. A penalty, a cancellation charge, a no-show or a tourist tax belongs to the exempt or excluded base: give that line taxRate null (or the exempt rate printed in the summary), never the rate of the accommodation. Only the lines that sell the service itself, such as the accommodation, take the rate of the taxable summary row.',
 ].join('\n');
 
 /**

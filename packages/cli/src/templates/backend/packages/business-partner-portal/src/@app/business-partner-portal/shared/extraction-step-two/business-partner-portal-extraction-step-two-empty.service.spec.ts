@@ -36,6 +36,7 @@ const request = (
       quantity: 1,
       unitPrice: 80,
       positionTotal: 80,
+      taxRate: null,
     },
   ],
   ...overrides,

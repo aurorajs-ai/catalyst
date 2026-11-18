@@ -7,10 +7,12 @@ import type {
 import {
   BUSINESS_PARTNER_PORTAL_DOUBT_REVIEW_ACTION_KIND,
   BUSINESS_PARTNER_PORTAL_DOUBT_REVIEW_OPERATOR,
+  type BusinessPartnerPortalDoubtReasonAnswer,
   type BusinessPartnerPortalDoubtReviewAction,
   type BusinessPartnerPortalDoubtReviewActionKind,
   type BusinessPartnerPortalDoubtReviewOperator,
   type BusinessPartnerPortalExtractionStepTwoReviewAnswer,
+  type BusinessPartnerPortalLineTaxCorrection,
 } from '@app/business-partner-portal/shared/index.js';
 
 const MISMATCH = 'The Anthropic answer does not match the expected shape';
@@ -53,6 +55,8 @@ function toReview(entry: unknown): BusinessPartnerPortalExtractionStepTwoReviewA
     !Array.isArray(entry.fields.lines) ||
     !Array.isArray(entry.fields.taxBreakdowns) ||
     !Array.isArray(entry.actions) ||
+    !Array.isArray(entry.reasonAnswers) ||
+    !Array.isArray(entry.lineTaxCorrections) ||
     typeof entry.reconciled !== 'boolean' ||
     !isNullableText(entry.humanReviewReason)
   ) {
@@ -70,8 +74,57 @@ function toReview(entry: unknown): BusinessPartnerPortalExtractionStepTwoReviewA
     actions: entry.actions.map(toAction),
     reconciled: entry.reconciled,
     humanReviewReason: entry.humanReviewReason,
+    reasonAnswers: entry.reasonAnswers.map(toReasonAnswer),
+    lineTaxCorrections: entry.lineTaxCorrections.map(toLineTaxCorrection),
   };
 }
+
+function toReasonAnswer(entry: unknown): BusinessPartnerPortalDoubtReasonAnswer {
+  if (
+    !isRecord(entry) ||
+    typeof entry.reasonIndex !== 'number' ||
+    !Number.isInteger(entry.reasonIndex) ||
+    typeof entry.answered !== 'boolean' ||
+    !isListOfTexts(entry.evidence) ||
+    typeof entry.explanation !== 'string'
+  ) {
+    throw new Error(
+      `${MISMATCH}: a reason answer needs an integer reasonIndex, answered, a list of evidence texts and an explanation.`,
+    );
+  }
+
+  return {
+    reasonIndex: entry.reasonIndex,
+    answered: entry.answered,
+    evidence: entry.evidence,
+    explanation: entry.explanation,
+  };
+}
+
+function toLineTaxCorrection(entry: unknown): BusinessPartnerPortalLineTaxCorrection {
+  if (
+    !isRecord(entry) ||
+    typeof entry.positionNumber !== 'number' ||
+    !Number.isInteger(entry.positionNumber) ||
+    !isNullableNumber(entry.from) ||
+    !isNullableNumber(entry.to) ||
+    !isListOfTexts(entry.evidence)
+  ) {
+    throw new Error(
+      `${MISMATCH}: a line tax correction needs an integer positionNumber, from, to (numbers or null) and a list of evidence texts.`,
+    );
+  }
+
+  return {
+    positionNumber: entry.positionNumber,
+    from: entry.from,
+    to: entry.to,
+    evidence: entry.evidence,
+  };
+}
+
+const isNullableNumber = (value: unknown): value is number | null =>
+  value === null || typeof value === 'number';
 
 const ACTION_KINDS: readonly string[] = Object.values(
   BUSINESS_PARTNER_PORTAL_DOUBT_REVIEW_ACTION_KIND,
