@@ -19,6 +19,7 @@ export interface BusinessPartnerPortalPurchaseInvoiceReviewDeriveSource {
     BusinessPartnerPortalPurchaseInvoiceReviewContext,
     | 'readTotalAmount'
     | 'legalEntity'
+    | 'supplier'
     | 'catalog'
     | 'stored'
     | 'readBreakdowns'
@@ -68,6 +69,7 @@ export function businessPartnerPortalBuildPurchaseInvoiceReviewDeriveInput({
       })),
     },
     readBreakdowns: context.readBreakdowns,
+    supplier: context.supplier,
     legalEntity: context.legalEntity,
     catalog: context.catalog,
     supplierTin: context.supplierTin,

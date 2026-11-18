@@ -72,7 +72,12 @@ export interface BusinessPartnerPortalDerivePurchaseInvoiceReviewInput {
   /** The breakdown rows the document read: the extraction snapshot, else the stored rows. */
   readBreakdowns: BusinessPartnerPortalDeriveReadBreakdown[];
   legalEntity: BusinessPartnerPortalPurchaseInvoiceTaxRulesInput['legalEntity'];
-  /** Active purchase-side taxes of the country of the legal entity. */
+  /**
+   * The territory of the effective supplier; `null` when the invoice has none, which means the tax
+   * control does not run (no country to match against) and raises no TAX_* warning.
+   */
+  supplier: BusinessPartnerPortalPurchaseInvoiceTaxRulesInput['supplier'] | null;
+  /** Active purchase-side taxes of the country of the supplier; empty without supplier or billing address. */
   catalog: BusinessPartnerPortalPurchaseTax[];
   /** Tax id read from the document and tax id of the selected supplier master; null when absent. */
   supplierTin: { read: string | null; master: string | null };
@@ -240,12 +245,12 @@ function findUnassignedReadBreakdowns(
  * @rule BR-BPP-PURCHASE-INVOICE-HEADER-074
  * @rule BR-BPP-PURCHASE-INVOICE-HEADER-018
  * @rule BR-BPP-PURCHASE-INVOICE-HEADER-073
- * @rule BR-BPP-PURCHASE-INVOICE-HEADER-077
+ * @rule BR-BPP-PURCHASE-INVOICE-HEADER-079
  */
 export function businessPartnerPortalDerivePurchaseInvoiceReview(
   input: BusinessPartnerPortalDerivePurchaseInvoiceReviewInput,
 ): BusinessPartnerPortalDerivePurchaseInvoiceReviewResult {
-  const { header, stored, legalEntity, catalog } = input;
+  const { header, stored, supplier, legalEntity, catalog } = input;
   const catalogById = new Map(catalog.map((tax) => [tax.id, tax]));
   const storedTaxById = new Map(stored.positionTaxes.map((row) => [row.id, row]));
   const storedBreakdownByKey = new Map(
@@ -332,37 +337,41 @@ export function businessPartnerPortalDerivePurchaseInvoiceReview(
     ),
   );
 
-  const validation = businessPartnerPortalValidatePurchaseInvoiceTaxes({
-    // Without breakdown rows the validation uses `taxAmount` as the tax term, and then it is 0.
-    header: {
-      subtotal,
-      // Without a read total the TOTAL check is dropped below; the value is never compared.
-      totalAmount: header.readTotalAmount ?? 0,
-      taxAmount: 0,
-      fiscalPositionId: header.fiscalPositionId,
-    },
-    positions: positions
-      .filter(({ isPassThrough }) => !isPassThrough)
-      .map((position) => ({
-        id: position.id,
-        positionTotal: position.positionTotal,
-        taxes: position.taxes.map((tax) => ({
-          id: tax.id,
-          taxId: tax.taxId,
-          percentage: tax.percentage,
-          amount: tax.amount,
+  // Without a supplier the control does not run, as in `PROCESSING`: no matches, no findings.
+  const validation = !supplier
+    ? { matches: [], traces: [] }
+    : businessPartnerPortalValidatePurchaseInvoiceTaxes({
+        // Without breakdown rows the validation uses `taxAmount` as the tax term, and then it is 0.
+        header: {
+          subtotal,
+          // Without a read total the TOTAL check is dropped below; the value is never compared.
+          totalAmount: header.readTotalAmount ?? 0,
+          taxAmount: 0,
+          fiscalPositionId: header.fiscalPositionId,
+        },
+        positions: positions
+          .filter(({ isPassThrough }) => !isPassThrough)
+          .map((position) => ({
+            id: position.id,
+            positionTotal: position.positionTotal,
+            taxes: position.taxes.map((tax) => ({
+              id: tax.id,
+              taxId: tax.taxId,
+              percentage: tax.percentage,
+              amount: tax.amount,
+            })),
+          })),
+        breakdowns: taxBreakdowns.map((row) => ({
+          id: row.key,
+          taxId: row.taxId,
+          percentage: groups.get(row.key)!.isPassThrough ? null : row.percentage,
+          base: row.base,
+          amount: row.amount,
         })),
-      })),
-    breakdowns: taxBreakdowns.map((row) => ({
-      id: row.key,
-      taxId: row.taxId,
-      percentage: groups.get(row.key)!.isPassThrough ? null : row.percentage,
-      base: row.base,
-      amount: row.amount,
-    })),
-    legalEntity,
-    catalog,
-  });
+        supplier,
+        legalEntity,
+        catalog,
+      });
 
   // A row without catalog tax counts as the single candidate the validation found for it, the same
   // tax it signs the total with, so the derived total and the total warning agree.

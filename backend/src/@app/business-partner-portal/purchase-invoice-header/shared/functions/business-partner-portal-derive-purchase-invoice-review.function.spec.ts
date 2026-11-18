@@ -30,8 +30,8 @@ const baseInput = (
   manualAmounts: [],
   stored: { positionTaxes: [], breakdowns: [] },
   readBreakdowns: [],
+  supplier: { administrativeAreaLevel1Id: null },
   legalEntity: {
-    administrativeAreaLevel1Id: null,
     sendWithUnmatchedTaxes: false,
     sendWithAmbiguousTaxes: false,
     rowAmountTolerance: 0.02,
@@ -488,6 +488,23 @@ describe('businessPartnerPortalDerivePurchaseInvoiceReview', () => {
       expect(result.warnings).toEqual([]);
     });
 
+    it('raises no tax warning at all without a supplier: the control does not run', () => {
+      const result = businessPartnerPortalDerivePurchaseInvoiceReview(
+        baseInput({
+          supplier: null,
+          catalog: [],
+          header: { hasManualTaxAmounts: false, fiscalPositionId: null, readTotalAmount: 999 },
+          positions: [{ id: 'pos-1', positionTotal: 100, taxes: [{ id: 'ptx-1', taxId: null }] }],
+          stored: {
+            positionTaxes: [{ id: 'ptx-1', taxId: null, percentage: 7, label: null }],
+            breakdowns: [],
+          },
+        }),
+      );
+
+      expect(result.warnings).toEqual([]);
+    });
+
     it('TAX_UNMATCHED for a read tax whose percentage matches no catalog entry', () => {
       const result = businessPartnerPortalDerivePurchaseInvoiceReview(
         baseInput({
@@ -648,7 +665,6 @@ describe('businessPartnerPortalDerivePurchaseInvoiceReview', () => {
         positions: [{ id: 'pos-1', positionTotal: 100, taxes: [] }],
         readBreakdowns,
         legalEntity: {
-          administrativeAreaLevel1Id: null,
           sendWithUnmatchedTaxes: false,
           sendWithAmbiguousTaxes: false,
           rowAmountTolerance,
