@@ -4,7 +4,7 @@ title: Grafo de dependencias del tablero (generado, no editar)
 status: To Do
 assignee: []
 created_date: 2026-09-17 10:53
-updated_date: '2026-11-18T12:04:00Z'
+updated_date: '2026-11-18T14:04:00Z'
 labels:
   - tier:minor
   - lane:frontier
@@ -37,8 +37,7 @@ LISTAS — sin dependencias abiertas
   T-360 [To Do] - front.displayField admite rutas anidadas para mostrar la razón social del partner
   T-414 [To Do] - Separar BC de framework y de solución en la distribución del CLI
   T-415 [To Do] - El tablero y el dispatcher funcionan con varios programadores en un repositorio de solución
-  T-421 [In Progress] - Casar los impuestos de la factura con el catálogo del país del proveedor
+  T-420 [To Do] - El paso 2 responde a cada motivo de la duda y corrige el IVA de línea con los tipos del país del proveedor
 EN ESPERA
   T-341 [To Do] - Instalar el portal de proveedores en la aplicación de IAG7 y desplegarlo en su VM de Azure  espera a: T-341.1
-  T-420 [To Do] - El paso 2 responde a cada motivo de la duda y corrige el IVA de línea con los tipos del país del proveedor  espera a: T-421
 <!-- SECTION:DESCRIPTION:END -->
