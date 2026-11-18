@@ -78,90 +78,73 @@ import { BusinessPartnerFormComponent } from './business-partner-form.component'
           </button>
         </div>
 
-        <!-- Form card -->
-        <section hlmCard>
-          <div hlmCardHeader>
-            <h3 hlmCardTitle>
-              {{ t('business-partner-portal.business-partner.BusinessPartnerDetails') }}
-            </h3>
-            <p hlmCardDescription>
-              {{ t('business-partner-portal.business-partner.BusinessPartnerDetailsDescription') }}
-            </p>
+        <!-- Tabbed -->
+        <au-business-partner-form
+          #form
+          [initial]="shell.initial()"
+          [mode]="mode()"
+          [purchasesFiscalPositionOptions]="purchasesFiscalPositionOptions()"
+          [legalEntityOptions]="legalEntityOptions()"
+          (save)="onSave($event)"
+          (cancel)="onCancel()"
+        >
+          <div auFormTab="contacts">
+            @if (mode() === 'edit') {
+              <section hlmCard>
+                <div hlmCardHeader>
+                  <h3 hlmCardTitle>{{ t('business-partner-portal.partner-contact.Title') }}</h3>
+                </div>
+                <div hlmCardContent>
+                  <!-- #region AI customizations — thread parent tenantId to embed contacts (D5/D6) -->
+                  <au-partner-contact-list
+                    [parentFilter]="{ field: 'businessPartnerId', value: parentId() ?? '' }"
+                    [parentTenantId]="shell.initial()?.tenantId ?? ''"
+                    mode="embed"
+                    surface="card"
+                  />
+                  <!-- #endregion AI customizations -->
+                </div>
+              </section>
+            }
           </div>
-          <div hlmCardContent>
-            <au-business-partner-form
-              #form
-              [initial]="shell.initial()"
-              [mode]="mode()"
-              [purchasesFiscalPositionOptions]="purchasesFiscalPositionOptions()"
-              [legalEntityOptions]="legalEntityOptions()"
-              (save)="onSave($event)"
-              (cancel)="onCancel()"
-            />
+          <div auFormTab="extractionFields">
+            @if (mode() === 'edit') {
+              <section hlmCard>
+                <div hlmCardHeader>
+                  <h3 hlmCardTitle>
+                    {{ t('business-partner-portal.partner-extraction-field.Title') }}
+                  </h3>
+                </div>
+                <div hlmCardContent>
+                  <au-partner-extraction-field-list
+                    [parentFilter]="{ field: 'businessPartnerId', value: parentId() ?? '' }"
+                    mode="embed"
+                    surface="card"
+                  />
+                </div>
+              </section>
+            }
           </div>
-        </section>
-
-        @if (mode() === 'edit') {
-          <section
-            class="mt-4"
-            hlmCard
-          >
-            <div hlmCardHeader>
-              <h3 hlmCardTitle>{{ t('business-partner-portal.partner-contact.Title') }}</h3>
-            </div>
-            <div hlmCardContent>
-              <!-- #region AI customizations — thread parent tenantId to embed contacts (D5/D6) -->
-              <au-partner-contact-list
-                [parentFilter]="{ field: 'businessPartnerId', value: parentId() ?? '' }"
-                [parentTenantId]="shell.initial()?.tenantId ?? ''"
-                mode="embed"
-                surface="card"
-              />
-              <!-- #endregion AI customizations -->
-            </div>
-          </section>
-        }
-
-        @if (mode() === 'edit') {
-          <section
-            class="mt-4"
-            hlmCard
-          >
-            <div hlmCardHeader>
-              <h3 hlmCardTitle>
-                {{ t('business-partner-portal.partner-extraction-field.Title') }}
-              </h3>
-            </div>
-            <div hlmCardContent>
-              <au-partner-extraction-field-list
-                [parentFilter]="{ field: 'businessPartnerId', value: parentId() ?? '' }"
-                mode="embed"
-                surface="card"
-              />
-            </div>
-          </section>
-        }
-
-        @if (mode() === 'edit') {
-          <section
-            class="mt-4"
-            hlmCard
-          >
-            <div hlmCardHeader>
-              <h3 hlmCardTitle>{{ t('business-partner-portal.partner-address.Title') }}</h3>
-            </div>
-            <div hlmCardContent>
-              <!-- #region AI customizations — thread parent tenantId to embed addresses (D5/D6) -->
-              <au-partner-address-list
-                [parentFilter]="{ field: 'businessPartnerId', value: parentId() ?? '' }"
-                [parentTenantId]="shell.initial()?.tenantId ?? ''"
-                mode="embed"
-                surface="card"
-              />
-              <!-- #endregion AI customizations -->
-            </div>
-          </section>
-        }
+          <div auFormTab="addresses">
+            @if (mode() === 'edit') {
+              <section hlmCard>
+                <div hlmCardHeader>
+                  <h3 hlmCardTitle>{{ t('business-partner-portal.partner-address.Title') }}</h3>
+                </div>
+                <div hlmCardContent>
+                  <!-- #region AI customizations — thread parent tenantId to embed addresses (D5/D6) -->
+                  <au-partner-address-list
+                    [parentFilter]="{ field: 'businessPartnerId', value: parentId() ?? '' }"
+                    [parentTenantId]="shell.initial()?.tenantId ?? ''"
+                    mode="embed"
+                    surface="card"
+                  />
+                  <!-- #endregion AI customizations -->
+                </div>
+              </section>
+            }
+          </div>
+        </au-business-partner-form>
       </div>
     </ng-container>
   `,

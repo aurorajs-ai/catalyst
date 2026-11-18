@@ -4,6 +4,8 @@
     "BusinessPartnerDetails": "Business Partner details",
     "BusinessPartnerDetailsDescription": "Fill in the business partner information.",
     "Contacts": "Contacts",
+    "Detail": "Partner details",
+    "DetailDescription": "Fill in the partner information.",
     "Email": "Email",
     "ExternalId": "External ID",
     "LegalEntities": "Legal Entities",
