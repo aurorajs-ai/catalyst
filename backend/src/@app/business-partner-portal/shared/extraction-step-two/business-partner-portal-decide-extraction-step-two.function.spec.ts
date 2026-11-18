@@ -163,7 +163,13 @@ describe('businessPartnerPortalDecideExtractionStepTwo', () => {
           stepTwo: { requested: [asked()] },
           doubt: {
             reasons: [],
-            review: { actions: [], reconciled: true, humanReviewReason: null },
+            review: {
+              actions: [],
+              reconciled: true,
+              humanReviewReason: null,
+              reasonAnswers: [],
+              lineTaxCorrections: [],
+            },
           },
         }),
       });

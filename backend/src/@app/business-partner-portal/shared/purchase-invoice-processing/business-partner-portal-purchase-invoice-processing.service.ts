@@ -35,7 +35,7 @@ import { BusinessPartnerPortalPurchaseInvoiceTaxValidationService } from '../pur
  * @rule BR-BPP-PURCHASE-INVOICE-HEADER-053
  * @rule BR-BPP-PURCHASE-INVOICE-HEADER-049
  * @rule BR-BPP-PURCHASE-INVOICE-HEADER-052
- * @rule BR-BPP-PURCHASE-INVOICE-HEADER-070
+ * @rule BR-BPP-PURCHASE-INVOICE-HEADER-080
  */
 @Injectable()
 export class BusinessPartnerPortalPurchaseInvoiceProcessingService {

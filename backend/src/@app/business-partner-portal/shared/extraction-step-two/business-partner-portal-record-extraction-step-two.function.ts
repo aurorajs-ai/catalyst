@@ -87,11 +87,13 @@ export function businessPartnerPortalRecordExtractionStepTwo(input: {
       }
     });
 
-    if (input.lineTax && !input.lineTax.isApplied) {
+    const { lineTax } = input;
+
+    if (lineTax?.isApplied === false) {
       reasons.push({
         code: BUSINESS_PARTNER_PORTAL_DOUBT_REASON.LINE_TAX_CORRECTION_REJECTED,
-        cause: input.lineTax.cause,
-        detail: input.lineTax.detail,
+        cause: lineTax.cause,
+        detail: lineTax.detail,
       });
     }
 
