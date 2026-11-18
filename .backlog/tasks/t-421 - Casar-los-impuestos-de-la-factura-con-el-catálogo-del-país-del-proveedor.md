@@ -4,7 +4,7 @@ title: Casar los impuestos de la factura con el catálogo del país del proveedo
 status: In Progress
 assignee: []
 created_date: '2026-11-18T09:44:00Z'
-updated_date: '2026-11-18T10:04:00Z'
+updated_date: '2026-11-18T12:11:00Z'
 labels:
   - tier:medium
   - lane:frontier
@@ -45,22 +45,22 @@ Files to touch:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Cada fila de impuesto sin taxId guardado, de línea o del desglose, se casa con el catálogo fiscal_tax de compras activo del país del proveedor asignado (su dirección de facturación del maestro), no con el de la sociedad; la factura Robleda (proveedor italiano, sociedad española) casa su 10 % con el IVA italiano — documentado en una regla que sustituye a BR-BPP-PURCHASE-INVOICE-HEADER-077
-- [ ] #2 El territorio es el del proveedor (administrative_area_level_1 de su dirección de facturación): con territorio, los impuestos de ese territorio si hay alguno al porcentaje y si no los nacionales (un proveedor de Canarias casa con el IGIC); con administrative_area_level_1 a null, solo los nacionales — documentado en la misma regla
-- [ ] #3 Una fila sin casar en el catálogo del país del proveedor (también un país sin impuestos dados de alta) deja TAX_UNMATCHED y pone TAX_ERROR salvo con sendWithUnmatchedTaxes de la sociedad; las ambiguas siguen sendWithAmbiguousTaxes — documentado en la misma regla
-- [ ] #4 Sin proveedor asignado no se evalúan los impuestos: el control no corre, no casa ninguna fila y la factura no lleva TAX_ERROR (quita uno que dejara una ejecución anterior); el único fallo es el de proveedor no encontrado — documentado en la misma regla
-- [ ] #5 La previsualización de la revisión casa con el mismo catálogo que PROCESSING (mismo país y territorio del proveedor)
-- [ ] #6 La regla, CONTEXT.md y el manual dejan claro que sendWithUnmatchedTaxes está pensado para cuando los datos del proveedor no son precisos y falta lo que permite ubicarlo fiscalmente (dirección de facturación sin país o sin territorio), de modo que sus filas no casan con el catálogo
-- [ ] #7 Procesos y reglas de negocio de `business-partner-portal` revisados: procesos con `/processes:check`, reglas con `/business-rules:check` — sin cambios | actualizados <ids>
-- [ ] #8 Manual de `business-partner-portal` revisado con `catalyst-user-manual` (tarea, diff y capítulo), incluido el fallo de impuesto sin casar o país sin impuestos y su solución (crear o corregir el impuesto en el país del proveedor y reprocesar) — sin cambios | actualizado <capítulos>
+- [x] #1 Cada fila de impuesto sin taxId guardado, de línea o del desglose, se casa con el catálogo fiscal_tax de compras activo del país del proveedor asignado (su dirección de facturación del maestro), no con el de la sociedad; la factura Robleda (proveedor italiano, sociedad española) casa su 10 % con el IVA italiano — documentado en una regla que sustituye a BR-BPP-PURCHASE-INVOICE-HEADER-077
+- [x] #2 El territorio es el del proveedor (administrative_area_level_1 de su dirección de facturación): con territorio, los impuestos de ese territorio si hay alguno al porcentaje y si no los nacionales (un proveedor de Canarias casa con el IGIC); con administrative_area_level_1 a null, solo los nacionales — documentado en la misma regla
+- [x] #3 Una fila sin casar en el catálogo del país del proveedor (también un país sin impuestos dados de alta) deja TAX_UNMATCHED y pone TAX_ERROR salvo con sendWithUnmatchedTaxes de la sociedad; las ambiguas siguen sendWithAmbiguousTaxes — documentado en la misma regla
+- [x] #4 Sin proveedor asignado no se evalúan los impuestos: el control no corre, no casa ninguna fila y la factura no lleva TAX_ERROR (quita uno que dejara una ejecución anterior); el único fallo es el de proveedor no encontrado — documentado en la misma regla
+- [x] #5 La previsualización de la revisión casa con el mismo catálogo que PROCESSING (mismo país y territorio del proveedor)
+- [x] #6 La regla, CONTEXT.md y el manual dejan claro que sendWithUnmatchedTaxes está pensado para cuando los datos del proveedor no son precisos y falta lo que permite ubicarlo fiscalmente (dirección de facturación sin país o sin territorio), de modo que sus filas no casan con el catálogo
+- [x] #7 Procesos y reglas de negocio de `business-partner-portal` revisados: procesos con `/processes:check`, reglas con `/business-rules:check` — sin cambios | actualizados <ids>
+- [x] #8 Manual de `business-partner-portal` revisado con `catalyst-user-manual` (tarea, diff y capítulo), incluido el fallo de impuesto sin casar o país sin impuestos y su solución (crear o corregir el impuesto en el país del proveedor y reprocesar) — sin cambios | actualizado <capítulos>
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Scoped tests pass with the command declared in the task
-- [ ] #2 Prettier and barrels lint pass on the diff
-- [ ] #3 Every acceptance criterion is checked with evidence
-- [ ] #4 PR opened to main or to the parent branch
+- [x] #1 Scoped tests pass with the command declared in the task
+- [x] #2 Prettier and barrels lint pass on the diff
+- [x] #3 Every acceptance criterion is checked with evidence
+- [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
 
 ## Implementation Plan
@@ -109,3 +109,22 @@ Estrategia de test: Vitest, `pnpm --filter aurora-back test src/@app/business-pa
 8. `/processes:check` y `/business-rules:check`; espejo del packager; Prettier y lint de barrels.
 9. Verificación Medium vía directa: judgment-day (un juez, veredicto doble con los criterios como lista) + `/code-review medium`; hallazgos graves por ronda en las notas.
 <!-- SECTION:PLAN:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Evidencia (rama task/T-421, cc71514c7):
+- #1 tax-validation.service.ts (catálogo por país de la dirección BILLING del proveedor, supplier-fiscal-location.service.ts); spec 'matches an Italian supplier 10 %'; regla BR-BPP-PURCHASE-INVOICE-HEADER-079 (caso 26), deroga -077.
+- #2 tax-rules.function.ts (bloque supplier.administrativeAreaLevel1Id; región si hay tipo, si no nacionales; null → nacionales); -079 casos 8/9/12/29.
+- #3 vacío sin BILLING o país sin impuestos → TAX_UNMATCHED; sendWith* de la sociedad; -079 casos 3/4/24/25/27/27b/28.
+- #4 sin proveedor el control no corre y limpia TAX_ERROR (spec 'does not run without a supplier'); también sin sociedad; -079 casos 22/22b.
+- #5 review-context.service.ts loadSupplierTaxScope usa el mismo servicio; derive no valida sin proveedor o sin sociedad, como PROCESSING.
+- #6 -079, CONTEXT.md «Fiscal Matching», manual es/en legal-entity.md:47, legal-entity.module.yaml (sin dirección de facturación activa o sin territorio; countryId es NOT NULL).
+- #7 /processes:check: sin cambios (review-supplier-invoice no cambia pasos). /business-rules:check: actualizados BR-BPP-PURCHASE-INVOICE-HEADER-077 (derogada), -079 (nueva), -078 (Implementa y relacionadas).
+- #8 manual actualizado: es/en legal-entity.md, es/en purchase-invoice-header.md (Error de impuestos: crear o corregir el impuesto en el país del proveedor o completar la dirección de facturación y reprocesar; selector por proveedor).
+Ampliaciones aprobadas por el usuario: envío al ERP lee impuestos por id (puerto findActivePurchaseTaxesByIds; -078 sin cambio de enunciado); selector de impuestos del formulario por país de facturación del proveedor.
+Tests: backend 166 ficheros / 2496 tests; frontend purchase-invoice-header 17 / 386. br:validate sin avisos. Espejo del packager regenerado.
+Experimento T-351 (doc-14) — judgment-day (1 juez, veredicto doble): ronda 1 = 2 hallazgos graves verificados (WARNING real: selector vs catálogo vacío sin sociedad; previsualización corría el control sin sociedad, preexistente) + 2 sugerencias verificadas; conformidad 10/10 presente. Ronda 2 = 0 graves, 2 sugerencias (JSDoc y cita de test) corregidas. /code-review medium: 7 hallazgos, 3 coinciden con el juez, resto refutados o fuera de alcance (extracción sin proveedor).
+
+PR: https://github.com/avvale/aurora-catalyst/pull/744
+<!-- SECTION:NOTES:END -->
