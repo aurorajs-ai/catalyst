@@ -82,6 +82,7 @@ import {
 } from '@app/business-partner-portal/shared/purchase-invoice-identification/index.js';
 // Tax validation: the identification step that matches the read taxes with the fiscal catalog and
 // checks the arithmetic of the invoice.
+import { BusinessPartnerPortalSupplierFiscalLocationService } from '@app/business-partner-portal/shared/purchase-invoice-tax-validation/business-partner-portal-supplier-fiscal-location.service.js';
 import { BusinessPartnerPortalPurchaseInvoiceTaxValidationService } from '@app/business-partner-portal/shared/purchase-invoice-tax-validation/index.js';
 // Mailbox ingestion (PRD F1): scheduler, worker and the service the worker runs.
 import {
@@ -276,6 +277,7 @@ import {
     BusinessPartnerPortalPurchaseInvoiceIdentificationVerdictService,
     BusinessPartnerPortalPurchaseInvoiceDuplicateService,
     BusinessPartnerPortalPurchaseInvoiceTaxValidationService,
+    BusinessPartnerPortalSupplierFiscalLocationService,
     BusinessPartnerPortalPurchaseInvoiceIdentificationService,
     // Extraction step 2: enqueued by the state-entered service on entering EXTENDING and run by the
     // worker, which ends in EXTRACTED. The required-fields check is one of the checks of PROCESSING.

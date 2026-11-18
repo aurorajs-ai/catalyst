@@ -33,14 +33,15 @@ export interface BusinessPartnerPortalPurchaseInvoiceTaxRulesInput {
     base: number | null;
     amount: number | null;
   }[];
+  /** The territory the supplier is located in; the legal entity only contributes tolerances and flags. */
+  supplier: { administrativeAreaLevel1Id: string | null };
   legalEntity: {
-    administrativeAreaLevel1Id: string | null;
     sendWithUnmatchedTaxes: boolean;
     sendWithAmbiguousTaxes: boolean;
     rowAmountTolerance: number;
     totalAmountTolerance: number;
   };
-  /** Active purchase-side taxes of the country of the legal entity, regional ones included. */
+  /** Active purchase-side taxes of the country of the supplier, regional ones included. */
   catalog: BusinessPartnerPortalPurchaseTax[];
 }
 
@@ -81,10 +82,10 @@ interface TaxRow {
 
 /**
  * The territorial selection of a set of catalog taxes: the ones that are not withholdings come
- * from the legal entity region when the set has any for it and from the national ones otherwise;
+ * from the supplier region when the set has any for it and from the national ones otherwise;
  * the national withholdings (no region) are always added, so a regional tax does not hide them.
  *
- * @rule BR-BPP-PURCHASE-INVOICE-HEADER-077
+ * @rule BR-BPP-PURCHASE-INVOICE-HEADER-079
  */
 export function businessPartnerPortalSelectTerritorialTaxes(
   taxes: BusinessPartnerPortalPurchaseTax[],
@@ -102,7 +103,7 @@ export function businessPartnerPortalSelectTerritorialTaxes(
 
 /**
  * Candidates of one read percentage: the catalog taxes with that percentage (rounded to two
- * decimals). Taxes that are not withholdings come from the legal entity region when the catalog
+ * decimals). Taxes that are not withholdings come from the supplier region when the catalog
  * has any for it and from the national ones otherwise. The national withholdings (category
  * WITHHOLDING or RENTAL_WITHHOLDING, no region) are always added, so a regional tax at the same
  * rate does not hide them. The fiscal position of the invoice, when it has one, then narrows the
@@ -113,13 +114,13 @@ function candidatesOf(
   percentage: number,
   amount: number | null,
   base: number | null,
-  { catalog, legalEntity, header }: BusinessPartnerPortalPurchaseInvoiceTaxRulesInput,
+  { catalog, supplier, header }: BusinessPartnerPortalPurchaseInvoiceTaxRulesInput,
 ): BusinessPartnerPortalPurchaseTax[] {
   const read = round(percentage);
   const sameRate = catalog.filter((tax) => round(tax.percentage) === read);
   const combined = businessPartnerPortalSelectTerritorialTaxes(
     sameRate,
-    legalEntity.administrativeAreaLevel1Id,
+    supplier.administrativeAreaLevel1Id,
   );
 
   const oppositeSign =
@@ -194,7 +195,7 @@ export function businessPartnerPortalPurchaseInvoiceTaxContribution(
  *
  * @rule BR-BPP-PURCHASE-INVOICE-HEADER-011
  * @rule BR-BPP-PURCHASE-INVOICE-HEADER-074
- * @rule BR-BPP-PURCHASE-INVOICE-HEADER-077
+ * @rule BR-BPP-PURCHASE-INVOICE-HEADER-079
  */
 export function businessPartnerPortalValidatePurchaseInvoiceTaxes(
   input: BusinessPartnerPortalPurchaseInvoiceTaxRulesInput,

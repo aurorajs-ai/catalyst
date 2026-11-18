@@ -4,7 +4,7 @@ bounded_contexts:
 aggregates:
   - business-partner-portal/purchase-invoice-header
   - business-partner-portal/business-partner
-last_updated: 2026-11-17
+last_updated: 2026-11-18
 keywords:
   - purchase invoice
   - factura de compra
@@ -6372,7 +6372,7 @@ BR-BPP-PURCHASE-INVOICE-HEADER-048 dice que cada paso 2 sustituye la lista `step
 
 | Campo      | Valor |
 | ---------- | ----- |
-| Estado     | `active` |
+| Estado     | `derogated` |
 | Severidad  | `blocking` |
 | Origen     | Backlog T-416 (una factura con un impuesto ambiguo iba siempre a revisión aunque la sociedad enviara los impuestos sin casar); sustituye a BR-BPP-PURCHASE-INVOICE-HEADER-045 |
 | Trigger en | business-partner-portal/purchase-invoice-header (último control de `PROCESSING`; y la previsualización de la revisión, que ejecuta las mismas reglas sobre las filas derivadas) |
@@ -6411,7 +6411,7 @@ La validación fiscal corre en cada `PROCESSING`, sobre datos ya guardados y sin
 | 20 | Sin base, base 0, o cuota 0 o nula, Canarias | IGIC e IRPF al 7 % | cualquiera | `false` | Cuentan todos los candidatos: `TAX_AMBIGUOUS` con `sent: false` | Se pone |
 | 20b | Sin base, base 0, o cuota 0 o nula, Canarias | IGIC e IRPF al 7 % | cualquiera | `true` | Cuentan todos los candidatos: `TAX_AMBIGUOUS` con `sent: true` | Se quita |
 | 21 | Fila con `taxId` guardado (aunque sea ambigua, sin casar o de signo contrario) | cualquiera | cualquiera | cualquiera | Conserva el `taxId`; no escribe ni traza el casado | No lo pone por esa fila |
-| 22 | Cualquiera, factura sin sociedad | — | — | — | El control no corre | Queda como estaba |
+| 22 | Cualquiera, factura sin sociedad (en `PROCESSING` y en la previsualización) | — | — | — | El control no corre; en la previsualización el catálogo sigue siendo el del país del proveedor y un impuesto elegido deriva su porcentaje y su importe | Queda como estaba |
 | 23 | Una fila con cuota o sumas fuera de tolerancia (BR-BPP-PURCHASE-INVOICE-HEADER-011, -074), incluso con una fila ambigua enviada | Dos al 0 % en la fila ambigua | `true` | `true` | Traza del hallazgo aritmético junto a la de la fila | Se pone |
 | 24 | 7 %, sin impuesto al 7 % | Ninguno al 7 % | `false` | `true` | Sin casar; `TAX_UNMATCHED` con `sent: false`: la opción de ambiguos no cubre las filas sin casar | Se pone |
 | 25 | 0 %, dos al 0 % | Dos al 0 %, cabecera sin posición fiscal | `true` | `false` | Ambigua; `TAX_AMBIGUOUS` con `sent: false`: la opción de sin casar no cubre las filas ambiguas | Se pone |
@@ -6459,6 +6459,11 @@ La validación fiscal corre en cada `PROCESSING`, sobre datos ya guardados y sin
 - **BR-BPP-PURCHASE-INVOICE-HEADER-053** — el proceso en el que corre.
 - **BR-BPP-PURCHASE-INVOICE-HEADER-019** — derogada antes; -045 la sustituyó y conservó sus criterios de casado.
 
+### Derogación
+
+Derogada el 2026-11-18 por **BR-BPP-PURCHASE-INVOICE-HEADER-079** (Backlog T-421).
+Razón: el catálogo fiscal ya no es el del país de la sociedad sino el del país y el territorio del proveedor asignado (su dirección de facturación): la factura trae los impuestos del país del proveedor. Sin proveedor el control no corre y sin dirección de facturación toda fila queda sin casar. La regla se conserva para las citas históricas; sus criterios de casado y sus dos opciones pasan a la sucesora.
+
 ---
 
 ## BR-BPP-PURCHASE-INVOICE-HEADER-078 — Extiende -074: en el envío al ERP cada fila de impuesto lleva porcentaje, cuota e `isWithholding` y nunca un código de impuesto; una fila sin impuesto del catálogo (sin casar, o ambigua enviada) es retención solo si su cuota tiene el signo contrario al de su base
@@ -6490,7 +6495,9 @@ BR-BPP-PURCHASE-INVOICE-HEADER-074 firma las sumas con la aportación de cada fi
 
 ### Implementa
 
-- `backend/src/@app/business-partner-portal/shared/purchase-invoice-sending/business-partner-portal-purchase-invoice-send-payload.service.ts:58` — construye la carga de envío en cada intento; `isWithholding` (l.96) decide por la categoría del impuesto del catálogo o, sin él, por el signo de la cuota frente al de su base, y la fila no lleva código de impuesto
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-sending/business-partner-portal-purchase-invoice-send-payload.service.ts:73` — construye la carga de envío en cada intento; lee los impuestos de los `taxId` guardados por id (l.112), sin mirar su país, y `isWithholding` (l.118) decide por la categoría del impuesto activo hallado o, sin él (id no hallado o sin `taxId`), por el signo de la cuota frente al de su base; la fila no lleva código de impuesto
+- `backend/src/@bridges/business-partner-portal/purchase-tax/ports/business-partner-portal-purchase-tax-reader.port.ts:24` — `findActivePurchaseTaxesByIds`: los impuestos de compra activos entre los ids dados, sea cual sea su país
+- `backend/src/@bridges/business-partner-portal/purchase-tax/adapters/fiscal-purchase-tax-reader.adapter.ts:35` — adaptador de `findActivePurchaseTaxesByIds` sobre `fiscal/tax`
 
 ### Tests
 
@@ -6503,6 +6510,122 @@ BR-BPP-PURCHASE-INVOICE-HEADER-074 firma las sumas con la aportación de cada fi
 ### Reglas relacionadas
 
 - **BR-BPP-PURCHASE-INVOICE-HEADER-074** — las sumas del documento; una fila sin impuesto del catálogo suma lo leído, y aquí viaja igual al ERP.
-- **BR-BPP-PURCHASE-INVOICE-HEADER-077** — decide cuándo una fila sin casar o ambigua llega a enviarse.
+- **BR-BPP-PURCHASE-INVOICE-HEADER-079** — decide cuándo una fila sin casar o ambigua llega a enviarse.
 
 ---
+
+---
+
+## BR-BPP-PURCHASE-INVOICE-HEADER-079 — Sustituye a -077: la validación fiscal casa cada fila con el catálogo del país y el territorio del proveedor asignado (su dirección de facturación); sin proveedor no corre y sin dirección de facturación toda fila queda sin casar; la fila sin casar exige revisión salvo con `sendWithUnmatchedTaxes` y la ambigua salvo con `sendWithAmbiguousTaxes`; los hallazgos aritméticos exigen revisión siempre
+
+| Campo      | Valor |
+| ---------- | ----- |
+| Estado     | `active` |
+| Severidad  | `blocking` |
+| Origen     | Backlog T-421 (el catálogo se leía por el país de la sociedad, y una factura de un proveedor de otro país no casaba sus impuestos); sustituye a BR-BPP-PURCHASE-INVOICE-HEADER-077 |
+| Trigger en | business-partner-portal/purchase-invoice-header (último control de `PROCESSING`; y la previsualización de la revisión, que ejecuta las mismas reglas sobre las filas derivadas) |
+| Efecto en  | business-partner-portal/purchase-invoice-position-tax y purchase-invoice-tax-breakdown (`taxId`); business-partner-portal/purchase-invoice-trace (`TAX_UNMATCHED`, `TAX_AMBIGUOUS` y las de importes); business-partner-portal/purchase-invoice-header (`issues`) |
+
+### Enunciado
+
+La validación fiscal corre en cada `PROCESSING`, sobre datos ya guardados y sin llamar al OCR ni a ningún modelo, y pone `TAX_ERROR` cuando algún hallazgo exige revisión o lo quita si no; no mueve la factura. Sin sociedad no puede correr (no hay tolerancias ni opciones de envío) y deja `TAX_ERROR` como estaba. Sin proveedor asignado tampoco corre (no hay país contra el que casar): no casa ninguna fila, no escribe trazas y quita el `TAX_ERROR` de una pasada anterior; el único fallo es el del proveedor no encontrado (BR-BPP-PURCHASE-INVOICE-HEADER-041, -043). El catálogo es el del país del PROVEEDOR asignado, porque la factura trae los impuestos de ese país, y no el de la sociedad que la recibe: se localiza por su dirección de facturación del maestro (`partner_address` activa de tipo `BILLING`, la principal si hay y, si no, la primera por `rowId`, la misma elección que BR-BPP-PURCHASE-INVOICE-HEADER-063). Cada fila de impuesto sin `taxId` guardado, de línea o del desglose, se casa con el catálogo `fiscal/tax` de compras activo de ese país, por porcentaje redondeado a 2 decimales: los no retención del territorio del proveedor (`administrativeAreaLevel1Id` de esa dirección) si hay alguno a ese porcentaje y, si no, los nacionales sin territorio, más siempre las retenciones nacionales a ese porcentaje; con territorio nulo cuentan solo los nacionales; con posición fiscal en la cabecera se conservan solo los enlazados a ella. Un proveedor canario casa así con el IGIC. Un proveedor sin dirección de facturación activa, o un país sin impuestos de compra registrados, da un catálogo vacío: toda fila queda sin casar. Una cuota de signo contrario al de la base de su fila solo casa con retenciones. Un candidato da el `taxId`; ninguno deja la fila sin casar (`TAX_UNMATCHED`, que exige revisión salvo con `sendWithUnmatchedTaxes = true`); dos o más dejan la fila ambigua (`TAX_AMBIGUOUS`, que exige revisión salvo con `sendWithAmbiguousTaxes = true`). `sendWithUnmatchedTaxes` está pensada para cuando los datos maestros del proveedor no son precisos y falta lo que lo sitúa fiscalmente (sin dirección de facturación activa o sin territorio), de modo que sus filas no casan con el catálogo y, aun así, la sociedad quiere enviar la factura. Las dos opciones y las tolerancias siguen siendo de la sociedad y las dos opciones son independientes (ninguna implica la otra ni cubre su caso). La previsualización de la revisión usa el mismo catálogo, con el país y el territorio del proveedor efectivo (el del payload o, si no, el guardado; nulo lo quita); sin proveedor o sin sociedad tampoco corre, ni siquiera con los avisos aritméticos de este control, igual que en `PROCESSING`. El catálogo de la previsualización es el del país del proveedor aunque no haya sociedad, para que un impuesto elegido en la revisión derive su porcentaje y su importe; sin sociedad lo único que no corre es el control (casado, hallazgos y avisos). Cada traza de fila sin casar o ambigua registra `sent` con el valor de su opción, y la ambigua registra además `candidateCodes`. Los hallazgos aritméticos (`TAX_AMOUNT_MISMATCH` y `TOTAL_AMOUNT_MISMATCH`) exigen revisión con cualquier valor de las dos opciones. Los `taxId` que cambian y todas las trazas se escriben en una transacción; una fila con `taxId` guardado lo conserva.
+
+### Casos exhaustivos
+
+| # | Fila leída | Catálogo (compra, activo, país del proveedor) | `sendWithUnmatchedTaxes` | `sendWithAmbiguousTaxes` | Resultado de la fila | `TAX_ERROR` |
+| - | ---------- | ---------------------------------------------- | ------------------------ | ------------------------ | -------------------- | ----------- |
+| 1 | 21 % | Un impuesto al 21 % | cualquiera | cualquiera | `taxId` del impuesto | Se quita |
+| 2 | 21,004 % | Un impuesto al 21 % | cualquiera | cualquiera | `taxId` del impuesto (porcentaje redondeado) | Se quita |
+| 3 | 7 % | Ninguno al 7 % | `false` | cualquiera | Sin casar; traza `TAX_UNMATCHED` con `sent: false` | Se pone |
+| 4 | 7 % | Ninguno al 7 % | `true` | cualquiera | Sin casar; traza `TAX_UNMATCHED` con `sent: true` | Se quita |
+| 5 | 0 % | Dos al 0 %, cabecera sin posición fiscal | cualquiera | `false` | Ambigua; traza `TAX_AMBIGUOUS` con los códigos y `sent: false` | Se pone |
+| 5b | 0 % | Dos al 0 %, cabecera sin posición fiscal | cualquiera | `true` | Ambigua; traza `TAX_AMBIGUOUS` con los códigos y `sent: true` | Se quita |
+| 6 | 0 % | Dos al 0 %, solo uno enlazado a la posición fiscal de la cabecera | cualquiera | cualquiera | `taxId` del enlazado | Se quita |
+| 7 | 7 % | Solo impuestos al 7 % que la posición fiscal no enlaza | `false` | cualquiera | Sin casar; `TAX_UNMATCHED` | Se pone |
+| 8 | 7 % | Uno nacional y uno del territorio del proveedor, ninguno retención | cualquiera | cualquiera | `taxId` del territorial | Se quita |
+| 9 | 7 % | Uno nacional y uno de OTRO territorio; proveedor sin territorio | cualquiera | cualquiera | `taxId` del nacional | Se quita |
+| 10 | 7 % | Solo uno de otro territorio | `false` | cualquiera | Sin casar; `TAX_UNMATCHED` | Se pone |
+| 11 | Sin porcentaje | cualquiera | `false` | cualquiera | Sin casar; `TAX_UNMATCHED` con porcentaje `null` | Se pone |
+| 12 | 7 %, proveedor en Canarias | IGIC territorial e IRPF nacional (retención) al 7 %, sin posición fiscal | cualquiera | `false` | Ambigua; `TAX_AMBIGUOUS` con ambos códigos y `sent: false` | Se pone |
+| 12b | 7 %, proveedor en Canarias | IGIC territorial e IRPF nacional (retención) al 7 %, sin posición fiscal | cualquiera | `true` | Ambigua; `TAX_AMBIGUOUS` con ambos códigos y `sent: true` | Se quita |
+| 13 | 15 %, proveedor en Canarias | Solo IRPF nacional al 15 % | cualquiera | cualquiera | `taxId` del IRPF | Se quita |
+| 14 | 7 %, proveedor en Canarias | IGIC e IRPF al 7 %; posición fiscal enlazada solo al IRPF | cualquiera | cualquiera | `taxId` del IRPF | Se quita |
+| 15 | Línea de abono: base −13,18, 10 %, cuota −1,32 (mismo signo) | Un IVA al 10 %, ninguna retención al 10 % | cualquiera | cualquiera | `taxId` del IVA | Se quita |
+| 16 | Base 100, 7 %, cuota −7 (signo contrario), Canarias | IGIC e IRPF al 7 % | cualquiera | cualquiera | `taxId` del IRPF | Se quita |
+| 17 | Base −100, 15 %, cuota +15 (signo contrario) | IRPF al 15 % y otro no retención al 15 % | cualquiera | cualquiera | `taxId` del IRPF | Se quita |
+| 18 | Base ±100, 7 %, cuota del mismo signo, Canarias | IGIC e IRPF al 7 % | cualquiera | `false` | Ambigua; `TAX_AMBIGUOUS`, sin desempate por texto, con `sent: false` | Se pone |
+| 18b | Base ±100, 7 %, cuota del mismo signo, Canarias | IGIC e IRPF al 7 % | cualquiera | `true` | Ambigua; `TAX_AMBIGUOUS`, sin desempate por texto, con `sent: true` | Se quita |
+| 19 | Base 100, 7 %, cuota −7 (signo contrario) | Ninguna retención al 7 % | `false` | cualquiera | Sin casar; `TAX_UNMATCHED` | Se pone |
+| 20 | Sin base, base 0, o cuota 0 o nula, Canarias | IGIC e IRPF al 7 % | cualquiera | `false` | Cuentan todos los candidatos: `TAX_AMBIGUOUS` con `sent: false` | Se pone |
+| 20b | Sin base, base 0, o cuota 0 o nula, Canarias | IGIC e IRPF al 7 % | cualquiera | `true` | Cuentan todos los candidatos: `TAX_AMBIGUOUS` con `sent: true` | Se quita |
+| 21 | Fila con `taxId` guardado (aunque sea ambigua, sin casar o de signo contrario) | cualquiera | cualquiera | cualquiera | Conserva el `taxId`; no escribe ni traza el casado | No lo pone por esa fila |
+| 22 | Cualquiera, factura sin sociedad (en `PROCESSING` y en la previsualización) | — | — | — | El control no corre; en la previsualización el catálogo sigue siendo el del país del proveedor y un impuesto elegido deriva su porcentaje y su importe | Queda como estaba |
+| 22b | Cualquiera, factura con sociedad y sin proveedor asignado | — | — | — | El control no corre: no casa ninguna fila ni escribe trazas | Se quita (quita el de una pasada anterior) |
+| 23 | Una fila con cuota o sumas fuera de tolerancia (BR-BPP-PURCHASE-INVOICE-HEADER-011, -074), incluso con una fila ambigua enviada | Dos al 0 % en la fila ambigua | `true` | `true` | Traza del hallazgo aritmético junto a la de la fila | Se pone |
+| 24 | 7 %, sin impuesto al 7 % | Ninguno al 7 % | `false` | `true` | Sin casar; `TAX_UNMATCHED` con `sent: false`: la opción de ambiguos no cubre las filas sin casar | Se pone |
+| 25 | 0 %, dos al 0 % | Dos al 0 %, cabecera sin posición fiscal | `true` | `false` | Ambigua; `TAX_AMBIGUOUS` con `sent: false`: la opción de sin casar no cubre las filas ambiguas | Se pone |
+| 26 | 10 %, proveedor italiano y sociedad española | IVA italiano al 10 % y IVA español al 10 % | cualquiera | cualquiera | `taxId` del IVA italiano: el catálogo es el del país del proveedor | Se quita |
+| 27 | 21 %, proveedor sin dirección de facturación activa | Cualquiera (el catálogo del proveedor queda vacío) | `false` | cualquiera | Sin casar; `TAX_UNMATCHED` con `sent: false` | Se pone |
+| 27b | 21 %, proveedor sin dirección de facturación activa | Cualquiera (el catálogo del proveedor queda vacío) | `true` | cualquiera | Sin casar; `TAX_UNMATCHED` con `sent: true` | Se quita |
+| 28 | 21 %, país del proveedor sin impuestos de compra activos | Ninguno | `false` | cualquiera | Sin casar; `TAX_UNMATCHED` con `sent: false` | Se pone |
+| 29 | 7 %, dirección de facturación del proveedor sin territorio | IGIC territorial y un impuesto nacional al 7 % | cualquiera | cualquiera | `taxId` del nacional: sin territorio solo cuentan los nacionales | Se quita |
+
+### Asunciones a verificar
+
+- **[ASUNCIÓN]**: el territorio se elige entre los impuestos que ya tienen el porcentaje leído y la posición fiscal se aplica después sobre el conjunto combinado; si nada del conjunto está enlazado a la posición fiscal, la fila queda sin casar y no recurre a los demás nacionales.
+- **[ASUNCIÓN]**: con proveedor en Canarias, el tipo cero y el exento del IGIC comparten porcentaje: solo la posición fiscal o un revisor los desempatan.
+- **[ASUNCIÓN]**: un proveedor con varias direcciones de facturación activas se localiza por una sola (la principal o la primera); si esa dirección no es la fiscal real, las filas no casan y `sendWithUnmatchedTaxes` es la salida.
+
+### Implementa
+
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-tax-validation/business-partner-portal-purchase-invoice-tax-validation.service.ts:63` — control fiscal de `PROCESSING`: sin sociedad no cambia nada (l.66); sin proveedor quita `TAX_ERROR` y no lee ni escribe nada (l.70); lee el catálogo del país del proveedor, o uno vacío sin dirección de facturación (l.78-86); escribe `taxId` y trazas en una transacción (l.152-171) y devuelve `TAX_ERROR` puesto o quitado
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-tax-validation/business-partner-portal-supplier-fiscal-location.service.ts:27` — `BusinessPartnerPortalSupplierFiscalLocationService`: país y territorio de la dirección de facturación activa del proveedor, `null` si no tiene
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-identification/business-partner-portal-select-billing-address.function.ts:5` — `businessPartnerPortalSelectBillingAddress`: la principal o, si no, la primera por `rowId` (la elección de BR-BPP-PURCHASE-INVOICE-HEADER-063)
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-tax-validation/business-partner-portal-purchase-invoice-tax-rules.function.ts:200` — `businessPartnerPortalValidatePurchaseInvoiceTaxes`: casado por porcentaje, territorio del proveedor, retenciones, posición fiscal y signo; en la regla 1 (l.235-264) cada opción decide si su fila exige revisión y qué `sent` registra la traza; decide qué hallazgos exigen revisión
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-tax-validation/business-partner-portal-purchase-invoice-tax-rules.function.ts:90` — `businessPartnerPortalSelectTerritorialTaxes`: territorio del proveedor o, si no hay, nacionales, más las retenciones nacionales
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/functions/business-partner-portal-derive-purchase-invoice-review.function.ts:250` — la previsualización de la revisión ejecuta la misma función sobre las filas derivadas; sin proveedor o sin sociedad no corre (l.340-343)
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-review-context.service.ts:213` — `loadSupplierTaxScope`: catálogo y territorio del proveedor efectivo, con o sin sociedad; sin proveedor, nulo
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-processing/business-partner-portal-purchase-invoice-processing.service.ts:80` — la validación fiscal es el último control de `PROCESSING`
+- `cliter/business-partner-portal/legal-entity.module.yaml` — las opciones `sendWithUnmatchedTaxes` y `sendWithAmbiguousTaxes` y la ayuda de las dos
+
+### Tests
+
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-tax-validation/business-partner-portal-purchase-invoice-tax-validation.service.spec.ts:'looks the catalog up by the country of the supplier, not by the one of the legal entity'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-tax-validation/business-partner-portal-purchase-invoice-tax-validation.service.spec.ts:'matches an Italian supplier 10 % against the Italian tax, whatever the legal entity country'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-tax-validation/business-partner-portal-purchase-invoice-tax-validation.service.spec.ts:'does not run without a supplier: it clears TAX_ERROR and reads and writes nothing'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-tax-validation/business-partner-portal-purchase-invoice-tax-validation.service.spec.ts:'changes nothing without a legal entity: it cannot run, and TAX_ERROR stays as it is'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-tax-validation/business-partner-portal-purchase-invoice-tax-validation.service.spec.ts:'records an unmatched tax in the trace and sets no TAX_ERROR when the legal entity sends unmatched taxes'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-tax-validation/business-partner-portal-purchase-invoice-tax-validation.service.spec.ts:'supplier without billing address' > 'leaves every row TAX_UNMATCHED against an empty catalog and sets TAX_ERROR'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-tax-validation/business-partner-portal-purchase-invoice-tax-validation.service.spec.ts:'supplier without billing address' > 'lets sendWithUnmatchedTaxes decide: with the flag TAX_ERROR is cleared'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-tax-validation/business-partner-portal-purchase-invoice-tax-validation.service.spec.ts:'ambiguous tax (two candidates at 21 %)' > 'sets TAX_ERROR and traces sent false when the legal entity does not send ambiguous taxes'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-tax-validation/business-partner-portal-purchase-invoice-tax-validation.service.spec.ts:'ambiguous tax (two candidates at 21 %)' > 'sets no TAX_ERROR and traces sent true when the legal entity sends ambiguous taxes'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-tax-validation/business-partner-portal-supplier-fiscal-location.service.spec.ts:'BusinessPartnerPortalSupplierFiscalLocationService' > 'returns the country and territory of the billing address'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-tax-validation/business-partner-portal-supplier-fiscal-location.service.spec.ts:'BusinessPartnerPortalSupplierFiscalLocationService' > 'prefers the primary address over an earlier one'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-tax-validation/business-partner-portal-supplier-fiscal-location.service.spec.ts:'BusinessPartnerPortalSupplierFiscalLocationService' > 'returns null when the supplier has no billing address'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-identification/business-partner-portal-select-billing-address.function.spec.ts:'businessPartnerPortalSelectBillingAddress' > 'picks the primary address even when it comes later'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-identification/business-partner-portal-select-billing-address.function.spec.ts:'businessPartnerPortalSelectBillingAddress' > 'picks the first one (input is ordered by rowId) when none is primary'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-tax-validation/business-partner-portal-purchase-invoice-tax-rules.function.spec.ts:'businessPartnerPortalValidatePurchaseInvoiceTaxes' > 'rule 1: candidates' > 'territory' > 'prefers the taxes of the supplier region over the national ones, without ambiguity'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-tax-validation/business-partner-portal-purchase-invoice-tax-rules.function.spec.ts:'businessPartnerPortalValidatePurchaseInvoiceTaxes' > 'rule 1: candidates' > 'territory' > 'never uses a regional tax for a supplier without region'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-tax-validation/business-partner-portal-purchase-invoice-tax-rules.function.spec.ts:'businessPartnerPortalValidatePurchaseInvoiceTaxes' > 'rule 1: candidates' > 'territory' > 'national withholdings of a regional supplier' > 'keeps a national withholding at the same rate as a regional tax: ambiguous with both codes'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-tax-validation/business-partner-portal-purchase-invoice-tax-rules.function.spec.ts:'businessPartnerPortalValidatePurchaseInvoiceTaxes' > 'rule 1: candidates' > 'territory' > 'national withholdings of a regional supplier' > 'does not add a national withholding for a supplier without region'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-tax-validation/business-partner-portal-purchase-invoice-tax-rules.function.spec.ts:'businessPartnerPortalValidatePurchaseInvoiceTaxes' > 'rule 1: candidates' > 'ambiguous tax (two or more candidates)' > 'is not covered by the unmatched flag: ambiguous still goes to review'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-tax-validation/business-partner-portal-purchase-invoice-tax-rules.function.spec.ts:'businessPartnerPortalValidatePurchaseInvoiceTaxes' > 'rule 1: candidates' > 'ambiguous tax (two or more candidates)' > 'does not cover an unmatched row: the ambiguous flag leaves it in review'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-tax-validation/business-partner-portal-purchase-invoice-tax-rules.function.spec.ts:'businessPartnerPortalValidatePurchaseInvoiceTaxes' > 'rule 1: candidates' > 'ambiguous tax (two or more candidates)' > 'still raises TAX_AMOUNT_MISMATCH on an ambiguous row sent anyway'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-tax-validation/business-partner-portal-purchase-invoice-tax-rules.function.spec.ts:'businessPartnerPortalValidatePurchaseInvoiceTaxes' > 'rule 1: candidates' > 'unmatched tax (no candidate)' > 'goes on, with a trace row saying it was sent, when the legal entity sends unmatched taxes'`
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/functions/business-partner-portal-derive-purchase-invoice-review.function.spec.ts:'businessPartnerPortalDerivePurchaseInvoiceReview' > 'warnings' > 'raises no tax warning at all without a supplier: the control does not run'`
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/functions/business-partner-portal-derive-purchase-invoice-review.function.spec.ts:'businessPartnerPortalDerivePurchaseInvoiceReview' > 'warnings' > 'raises no tax warning without a legal entity: the control does not run, as in PROCESSING'`
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-review-context.service.spec.ts:'BusinessPartnerPortalPurchaseInvoiceReviewContextService' > 'the supplier tax scope' > 'takes the catalog and the territory from the billing location of the stored supplier'`
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-review-context.service.spec.ts:'BusinessPartnerPortalPurchaseInvoiceReviewContextService' > 'the supplier tax scope' > 'the supplier of the payload wins over the stored one'`
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-review-context.service.spec.ts:'BusinessPartnerPortalPurchaseInvoiceReviewContextService' > 'the supplier tax scope' > 'a null supplier in the payload clears it: the tax control does not run'`
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-review-context.service.spec.ts:'BusinessPartnerPortalPurchaseInvoiceReviewContextService' > 'the supplier tax scope' > 'a supplier without billing address gets an empty catalog and no territory'`
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-review-context.service.spec.ts:'BusinessPartnerPortalPurchaseInvoiceReviewContextService' > 'the invoice, its legal entity and the catalog' > 'an invoice without legal entity has strict tolerances and reads no legal entity, but keeps the catalog of the supplier country'`
+
+### Reglas relacionadas
+
+- **BR-BPP-PURCHASE-INVOICE-HEADER-077** — derogada por esta regla: mismos criterios de casado, mismas opciones y mismos casos, con el catálogo y el territorio del proveedor asignado en lugar de los de la sociedad.
+- **BR-BPP-PURCHASE-INVOICE-HEADER-063** — la dirección de facturación del proveedor que localiza el catálogo se elige igual que la que se vuelca a la factura.
+- **BR-BPP-PURCHASE-INVOICE-HEADER-041** y **-043** — el fallo de un proveedor no asignado es el único que queda sin proveedor.
+- **BR-BPP-PURCHASE-INVOICE-HEADER-011** — comprueba la cuota de cada fila, casada o no; sigue exigiendo revisión con las dos opciones activas.
+- **BR-BPP-PURCHASE-INVOICE-HEADER-074** — comprueba las sumas del documento; sigue exigiendo revisión con las dos opciones activas.
+- **BR-BPP-PURCHASE-INVOICE-HEADER-078** — qué recibe el ERP de una fila sin impuesto del catálogo; el envío lee los impuestos guardados por id y no por país.
+- **BR-BPP-PURCHASE-INVOICE-HEADER-053** — el proceso en el que corre.

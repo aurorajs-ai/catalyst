@@ -26,8 +26,8 @@ describe('BusinessPartnerPortalPreviewPurchaseInvoiceHeaderHandler', () => {
   const readContext = (overrides: object = {}) => ({
     invoice: { id: 'inv-1', fiscalPositionId: null },
     readTotalAmount: 121,
+    supplier: { administrativeAreaLevel1Id: null },
     legalEntity: {
-      administrativeAreaLevel1Id: null,
       sendWithUnmatchedTaxes: false,
       sendWithAmbiguousTaxes: false,
       rowAmountTolerance: 0.02,

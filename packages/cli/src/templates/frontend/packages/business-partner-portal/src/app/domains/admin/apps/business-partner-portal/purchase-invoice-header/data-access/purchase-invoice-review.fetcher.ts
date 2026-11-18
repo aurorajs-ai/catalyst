@@ -11,6 +11,7 @@ import { type TypedDocumentNode } from '@apollo/client/core';
 import { queryGet, resolveStorageFileUrl, type QueryStatement } from '@aurora';
 import {
   type BusinessPartnerPortalBusinessPartner,
+  type BusinessPartnerPortalPartnerAddress,
   type BusinessPartnerPortalPreviewPurchaseInvoiceHeaderInput,
   type BusinessPartnerPortalPurchaseInvoiceHeader,
   type BusinessPartnerPortalSavePurchaseInvoiceHeaderMutation,
@@ -22,6 +23,7 @@ import gql from 'graphql-tag';
 import { map, type Observable } from 'rxjs';
 import { TAX_LIST_CONFIG } from '../../../fiscal/tax';
 import { BUSINESS_PARTNER_LIST_CONFIG } from '../../business-partner';
+import { PARTNER_ADDRESS_LIST_CONFIG } from '../../partner-address';
 import {
   acceptReviewPurchaseInvoiceHeaderMutation,
   findByIdQuery,
@@ -214,6 +216,22 @@ export function readSuppliersOfLegalEntity(
     query: { where, order: [{ field: 'tenant.name', dir: 'asc' }], limit: SUPPLIER_PAGE_SIZE },
     constraint: { relations: { tenant: true } },
   }) as Observable<BusinessPartnerPortalBusinessPartner[]>;
+}
+
+/** The active billing addresses of a supplier in the partner master, oldest first. */
+export function readBillingAddressesOfSupplier(
+  businessPartnerId: string,
+): Observable<BusinessPartnerPortalPartnerAddress[]> {
+  return queryGet(PARTNER_ADDRESS_LIST_CONFIG.queryGet, PARTNER_ADDRESS_LIST_CONFIG.getKey, {
+    query: {
+      where: {
+        businessPartnerId: { eq: businessPartnerId },
+        type: { eq: 'BILLING' },
+        isActive: { eq: true },
+      },
+      order: [{ field: 'rowId', dir: 'asc' }],
+    },
+  }) as Observable<BusinessPartnerPortalPartnerAddress[]>;
 }
 
 /** A catalog tax with its tax group, which the query requests through the `taxGroup` relation. */

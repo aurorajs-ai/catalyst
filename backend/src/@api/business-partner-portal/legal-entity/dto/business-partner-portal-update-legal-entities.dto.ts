@@ -133,14 +133,14 @@ export class BusinessPartnerPortalUpdateLegalEntitiesDto {
   @ApiProperty({
     type: Boolean,
     description:
-      'By default, an invoice with a tax row (read by the extraction) that matches no tax of the fiscal catalog goes to manual review (PRD F4): an ERP that does not compute taxes itself needs the tax code to be resolved first. An ERP that instead derives the tax indicator from the legal entity plus the rate (e.g., some SAP setups) does not need that match, so this legal entity may opt in to send such invoices anyway. It covers only the rows with zero catalog candidates; a row with two or more candidates is governed by sendWithAmbiguousTaxes, and the arithmetic findings always go to review. The rule that reads this flag is BR-BPP-PURCHASE-INVOICE-HEADER-077.',
+      'By default, an invoice with a tax row (read by the extraction) that matches no tax of the fiscal catalog of the supplier country (the country of its billing address) goes to manual review (PRD F4): an ERP that does not compute taxes itself needs the tax code to be resolved first. An ERP that instead derives the tax indicator from the legal entity plus the rate (e.g., some SAP setups) does not need that match, so this legal entity may opt in to send such invoices anyway. It covers only the rows with zero catalog candidates; a row with two or more candidates is governed by sendWithAmbiguousTaxes, and the arithmetic findings always go to review. It is meant for when the supplier master data is not precise and what locates it fiscally is missing (no active billing address or no territory), so its rows do not match the catalog. The rule that reads this flag is BR-BPP-PURCHASE-INVOICE-HEADER-079.',
   })
   sendWithUnmatchedTaxes?: boolean;
 
   @ApiProperty({
     type: Boolean,
     description:
-      'By default, an invoice with a tax row that matches two or more taxes of the fiscal catalog (same rate, several candidates) goes to manual review: the portal cannot choose the tax code on its own. An ERP that derives the tax indicator from the legal entity plus the rate does not need that choice, so this legal entity may opt in to send such invoices anyway; the row then travels to the ERP without a tax code, like an unmatched row. Independent of sendWithUnmatchedTaxes: neither flag implies the other. It covers only the ambiguous rows; the arithmetic findings always go to review. The rule that reads this flag is BR-BPP-PURCHASE-INVOICE-HEADER-077.',
+      'By default, an invoice with a tax row that matches two or more taxes of the fiscal catalog of the supplier country (same rate, several candidates) goes to manual review: the portal cannot choose the tax code on its own. An ERP that derives the tax indicator from the legal entity plus the rate does not need that choice, so this legal entity may opt in to send such invoices anyway; the row then travels to the ERP without a tax code, like an unmatched row. Independent of sendWithUnmatchedTaxes: neither flag implies the other. It covers only the ambiguous rows; the arithmetic findings always go to review. The rule that reads this flag is BR-BPP-PURCHASE-INVOICE-HEADER-079.',
   })
   sendWithAmbiguousTaxes?: boolean;
 

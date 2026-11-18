@@ -5,6 +5,7 @@ import { BusinessPartnerPortalGetPurchaseInvoicePositionTaxesService } from '@ap
 import { BusinessPartnerPortalGetPurchaseInvoicePositionsService } from '@app/business-partner-portal/purchase-invoice-position/application/get/business-partner-portal-get-purchase-invoice-positions.service.js';
 import { BusinessPartnerPortalGetPurchaseInvoiceTaxBreakdownsService } from '@app/business-partner-portal/purchase-invoice-tax-breakdown/application/get/business-partner-portal-get-purchase-invoice-tax-breakdowns.service.js';
 import { BusinessPartnerPortalGetPurchaseInvoiceTracesService } from '@app/business-partner-portal/purchase-invoice-trace/application/get/business-partner-portal-get-purchase-invoice-traces.service.js';
+import { BusinessPartnerPortalSupplierFiscalLocationService } from '@app/business-partner-portal/shared/purchase-invoice-tax-validation/business-partner-portal-supplier-fiscal-location.service.js';
 import { BUSINESS_PARTNER_PORTAL_PURCHASE_TAX_READER } from '@bridges/business-partner-portal/purchase-tax/index.js';
 import { Test } from '@nestjs/testing';
 import { BusinessPartnerPortalPurchaseInvoiceReviewContextService } from './business-partner-portal-purchase-invoice-review-context.service.js';
@@ -15,6 +16,7 @@ describe('BusinessPartnerPortalPurchaseInvoiceReviewContextService', () => {
   const findInvoiceService = { main: vi.fn() };
   const findLegalEntityService = { main: vi.fn() };
   const findPartnerService = { main: vi.fn() };
+  const fiscalLocationService = { main: vi.fn() };
   const getPositionsService = { main: vi.fn() };
   const getPositionTaxesService = { main: vi.fn() };
   const getBreakdownsService = { main: vi.fn() };
@@ -51,7 +53,6 @@ describe('BusinessPartnerPortalPurchaseInvoiceReviewContextService', () => {
     findLegalEntityService.main.mockResolvedValue({
       id: 'le-1',
       countryId: 'country-es',
-      administrativeAreaLevel1Id: 'region-1',
       sendWithUnmatchedTaxes: true,
       sendWithAmbiguousTaxes: false,
       rowAmountTolerance: '0.02',
@@ -59,6 +60,10 @@ describe('BusinessPartnerPortalPurchaseInvoiceReviewContextService', () => {
       tin: 'ES A-LE-MASTER',
     });
     findPartnerService.main.mockResolvedValue({ id: 'partner-selected', tin: 'ES B12345678' });
+    fiscalLocationService.main.mockResolvedValue({
+      countryId: 'country-it',
+      administrativeAreaLevel1Id: 'region-s',
+    });
     getPositionsService.main.mockResolvedValue([
       { id: 'pos-1', positionNumber: 1, description: 'Servicio', positionTotal: '100.00' },
     ]);
@@ -99,6 +104,10 @@ describe('BusinessPartnerPortalPurchaseInvoiceReviewContextService', () => {
         {
           provide: BusinessPartnerPortalFindBusinessPartnerByIdService,
           useValue: findPartnerService,
+        },
+        {
+          provide: BusinessPartnerPortalSupplierFiscalLocationService,
+          useValue: fiscalLocationService,
         },
         {
           provide: BusinessPartnerPortalGetPurchaseInvoicePositionsService,
@@ -184,13 +193,13 @@ describe('BusinessPartnerPortalPurchaseInvoiceReviewContextService', () => {
       expect(context.readTotalAmount).toBeNull();
     });
 
-    it('takes tolerances and territory from the legal entity, as numbers, and the catalog of its country', async () => {
-      const context = await service.load(invoiceId, { businessPartnerId: null });
+    it('takes tolerances from the legal entity, as numbers, and the catalog of the supplier country', async () => {
+      const context = await service.load(invoiceId, {});
 
       expect(findLegalEntityService.main).toHaveBeenCalledWith('le-1', undefined, undefined);
-      expect(taxReader.findActivePurchaseTaxesByCountry).toHaveBeenCalledWith('country-es');
+      expect(taxReader.findActivePurchaseTaxesByCountry).toHaveBeenCalledWith('country-it');
+      expect(taxReader.findActivePurchaseTaxesByCountry).not.toHaveBeenCalledWith('country-es');
       expect(context.legalEntity).toEqual({
-        administrativeAreaLevel1Id: 'region-1',
         sendWithUnmatchedTaxes: true,
         sendWithAmbiguousTaxes: false,
         rowAmountTolerance: 0.02,
@@ -199,16 +208,15 @@ describe('BusinessPartnerPortalPurchaseInvoiceReviewContextService', () => {
       expect(context.catalog).toBe(CATALOG);
     });
 
-    it('an invoice without legal entity has no catalog and strict tolerances, and reads no legal entity', async () => {
+    it('an invoice without legal entity has strict tolerances and reads no legal entity, but keeps the catalog of the supplier country', async () => {
       findInvoiceService.main.mockResolvedValue(invoice({ legalEntityId: null }));
 
-      const context = await service.load(invoiceId, { businessPartnerId: null });
+      const context = await service.load(invoiceId, {});
 
       expect(findLegalEntityService.main).not.toHaveBeenCalled();
-      expect(taxReader.findActivePurchaseTaxesByCountry).not.toHaveBeenCalled();
-      expect(context.catalog).toEqual([]);
+      expect(taxReader.findActivePurchaseTaxesByCountry).toHaveBeenCalledWith('country-it');
+      expect(context.catalog).toBe(CATALOG);
       expect(context.legalEntity).toEqual({
-        administrativeAreaLevel1Id: null,
         sendWithUnmatchedTaxes: false,
         sendWithAmbiguousTaxes: false,
         rowAmountTolerance: 0,
@@ -221,7 +229,6 @@ describe('BusinessPartnerPortalPurchaseInvoiceReviewContextService', () => {
     const SELECTED = {
       id: 'le-2',
       countryId: 'country-pt',
-      administrativeAreaLevel1Id: 'region-9',
       sendWithUnmatchedTaxes: false,
       sendWithAmbiguousTaxes: true,
       rowAmountTolerance: '0.05',
@@ -229,7 +236,7 @@ describe('BusinessPartnerPortalPurchaseInvoiceReviewContextService', () => {
       tin: 'ES A-LE-2',
     };
 
-    it('takes tolerances, territory and catalog from the legal entity selected in the payload, not the stored one', async () => {
+    it('takes the tolerances and flags from the legal entity selected in the payload, not the stored one', async () => {
       findLegalEntityService.main.mockResolvedValue(SELECTED);
 
       const context = await service.load(
@@ -239,9 +246,7 @@ describe('BusinessPartnerPortalPurchaseInvoiceReviewContextService', () => {
       );
 
       expect(findLegalEntityService.main).toHaveBeenCalledWith('le-2', undefined, handlerMeta);
-      expect(taxReader.findActivePurchaseTaxesByCountry).toHaveBeenCalledWith('country-pt');
       expect(context.legalEntity).toEqual({
-        administrativeAreaLevel1Id: 'region-9',
         sendWithUnmatchedTaxes: false,
         sendWithAmbiguousTaxes: true,
         rowAmountTolerance: 0.05,
@@ -253,12 +258,9 @@ describe('BusinessPartnerPortalPurchaseInvoiceReviewContextService', () => {
       findInvoiceService.main.mockResolvedValue(invoice({ legalEntityId: null }));
       findLegalEntityService.main.mockResolvedValue(SELECTED);
 
-      const context = await service.load(invoiceId, {
-        businessPartnerId: null,
-        legalEntityId: 'le-2',
-      });
+      const context = await service.load(invoiceId, { legalEntityId: 'le-2' });
 
-      expect(taxReader.findActivePurchaseTaxesByCountry).toHaveBeenCalledWith('country-pt');
+      expect(taxReader.findActivePurchaseTaxesByCountry).toHaveBeenCalledWith('country-it');
       expect(context.catalog).toBe(CATALOG);
       expect(context.legalEntity.totalAmountTolerance).toBe(0.5);
     });
@@ -283,6 +285,51 @@ describe('BusinessPartnerPortalPurchaseInvoiceReviewContextService', () => {
       await service.load(invoiceId, { businessPartnerId: null, legalEntityId: null });
 
       expect(findLegalEntityService.main).toHaveBeenCalledWith('le-1', undefined, undefined);
+    });
+  });
+
+  describe('the supplier tax scope', () => {
+    it('takes the catalog and the territory from the billing location of the stored supplier', async () => {
+      const context = await service.load(invoiceId, {}, handlerMeta as any);
+
+      expect(fiscalLocationService.main).toHaveBeenCalledWith('partner-stored', handlerMeta);
+      expect(taxReader.findActivePurchaseTaxesByCountry).toHaveBeenCalledWith('country-it');
+      expect(context.supplier).toEqual({ administrativeAreaLevel1Id: 'region-s' });
+      expect(context.catalog).toBe(CATALOG);
+    });
+
+    it('the supplier of the payload wins over the stored one', async () => {
+      await service.load(invoiceId, { businessPartnerId: 'partner-selected' });
+
+      expect(fiscalLocationService.main).toHaveBeenCalledTimes(1);
+      expect(fiscalLocationService.main).toHaveBeenCalledWith('partner-selected', undefined);
+    });
+
+    it('a null supplier in the payload clears it: the tax control does not run', async () => {
+      const context = await service.load(invoiceId, { businessPartnerId: null });
+
+      expect(fiscalLocationService.main).not.toHaveBeenCalled();
+      expect(taxReader.findActivePurchaseTaxesByCountry).not.toHaveBeenCalled();
+      expect(context.supplier).toBeNull();
+      expect(context.catalog).toEqual([]);
+    });
+
+    it('an invoice without a stored supplier and an omitted payload one does not run the control either', async () => {
+      findInvoiceService.main.mockResolvedValue(invoice({ businessPartnerId: null }));
+
+      const context = await service.load(invoiceId, {});
+
+      expect(context.supplier).toBeNull();
+    });
+
+    it('a supplier without billing address gets an empty catalog and no territory', async () => {
+      fiscalLocationService.main.mockResolvedValue(null);
+
+      const context = await service.load(invoiceId, {});
+
+      expect(taxReader.findActivePurchaseTaxesByCountry).not.toHaveBeenCalled();
+      expect(context.supplier).toEqual({ administrativeAreaLevel1Id: null });
+      expect(context.catalog).toEqual([]);
     });
   });
 
