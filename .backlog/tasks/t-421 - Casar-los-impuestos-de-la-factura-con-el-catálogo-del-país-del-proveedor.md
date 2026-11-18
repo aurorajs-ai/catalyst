@@ -4,7 +4,7 @@ title: Casar los impuestos de la factura con el catálogo del país del proveedo
 status: In Progress
 assignee: []
 created_date: '2026-11-18T09:44:00Z'
-updated_date: '2026-11-18T09:55:00Z'
+updated_date: '2026-11-18T10:04:00Z'
 labels:
   - tier:medium
   - lane:frontier
@@ -62,3 +62,50 @@ Files to touch:
 - [ ] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+## 1. Consulta de catálogos
+
+- Reglas de negocio (bpp): BR-BPP-PURCHASE-INVOICE-HEADER-077 (casado fiscal, catálogo del país de la sociedad) es la que cambia. Relacionadas sin contradicción: -011 y -074 (aritmética, tolerancias de la sociedad), -078 (envío: `isWithholding` por categoría del `taxId` o por signo), -063 (selección de la dirección BILLING: activa, la principal o la primera por rowId), -041/-043 (`WITHOUT_SUPPLIER`, propiedad del veredicto), BR-BPP-SUPPLIER-DOCUMENT-016 (extracción; fuera de alcance: aún no hay proveedor).
+- Reglas del harness por `byPath` (`backend/src/@app/**`, `backend/src/@bridges/**`): HR-BARRELS-005, HR-BARRELS-002, HR-CODEGEN-001, HR-PERSISTENCE-001, HR-FLOWS-001, HR-ACL-001, HR-BRIDGES-004. Ningún VIOLATE previsto.
+
+## 2. Declaraciones
+
+- Procesos afectados: `business-partner-portal.review-supplier-invoice` — mantiene (los pasos no cambian; el proceso no lista -077).
+- Reglas de negocio: deroga BR-BPP-PURCHASE-INVOICE-HEADER-077; Nuevas: BR-BPP-PURCHASE-INVOICE-HEADER-079 (sustituye a -077: catálogo y territorio del proveedor, sin proveedor no corre, sendWith* de la sociedad); mantiene -078 (solo se actualiza su «Implementa»: la búsqueda por id no cambia su enunciado), -011, -074, -063.
+- Reglas del harness: HR-BARRELS-005 COMPLY (los ficheros de servicio mantienen sus imports de hoja por el ciclo documentado); HR-BRIDGES-004 COMPLY (el método nuevo vive en el puerto y el adaptador existentes de `@bridges/business-partner-portal/purchase-tax/`); HR-BARRELS-002 COMPLY; HR-PERSISTENCE-001, HR-FLOWS-001, HR-ACL-001, HR-CODEGEN-001: None (no se tocan).
+
+## 3. Diseño
+
+Ubicación fiscal del proveedor = país y territorio de su dirección de facturación del maestro: `partner_address` activa de tipo BILLING, la principal si la hay y si no la primera por rowId (la misma selección que -063).
+
+Enfoque A (elegido): resolverla en el momento de casar, desde el maestro. Una función pura de selección `businessPartnerPortalSelectBillingAddress(addresses)` extraída de `master-data-copy.service.ts:177` (lo reutiliza también ese servicio), y un servicio del BC `BusinessPartnerPortalSupplierFiscalLocationService.main(businessPartnerId) → { countryId, administrativeAreaLevel1Id } | null` sobre `BusinessPartnerPortalGetPartnerAddressesService`. Lo usan la validación y el contexto de revisión, así que PROCESSING y la previsualización casan con el mismo catálogo.
+- Pro: lee el maestro vigente en cada ejecución; un cambio en el maestro y un reproceso basta.
+- Contra: una lectura más por factura.
+
+Enfoque B (descartado): copiar `countryId` / `administrativeAreaLevel1Id` a la factura en la copia de datos maestros (-063). Contra: esa copia solo ocurre con BILLING activa y la cabecera puede llevar la dirección leída del OCR, que no es el maestro; añadiría columnas y una migración.
+
+Cambios:
+- Validación (`purchase-invoice-tax-validation.service.ts`): sin `businessPartnerId` devuelve `{ set: [], clear: ['TAX_ERROR'] }` y no escribe filas ni trazas. Con proveedor: catálogo = `findActivePurchaseTaxesByCountry(location.countryId)`, o `[]` si el proveedor no tiene dirección BILLING activa (todas las filas quedan TAX_UNMATCHED y deciden los sendWith*). Sin sociedad sigue sin correr (tolerancias y sendWith* son de la sociedad).
+- Función de reglas: `administrativeAreaLevel1Id` sale del bloque `legalEntity` a un campo propio del territorio del proveedor; el resto no cambia.
+- Contexto de revisión: calcula la ubicación del proveedor efectivo (payload o guardado) y lee su catálogo; sin proveedor marca que el control no corre y la función de derivación no llama a la validación fiscal (no hay avisos TAX_*).
+- Envío (`send-payload.service.ts`): deja de leer el catálogo por país. Método nuevo del puerto `findActivePurchaseTaxesByIds(ids)` (activos, de compras) en el adaptador de fiscal; `isWithholding` decide por la categoría del impuesto encontrado y, si el id no aparece, por el signo (caso 8 de -078 sin cambios).
+- `legal-entity.module.yaml`: las descripciones de sendWithUnmatchedTaxes / sendWithAmbiguousTaxes citan -079 y dicen para qué sirve la opción (proveedor sin país o sin territorio fiable); se regenera solo si la descripción llega a código generado.
+- Espejo del packager: `node scripts/packager/publish.mjs` regenera `packages/cli/src/templates/backend/**` (no se edita a mano).
+
+Estrategia de test: Vitest, `pnpm --filter aurora-back test src/@app/business-partner-portal/` (y el spec del adaptador en `@bridges`). Los specs que hoy afirman el país de la sociedad (`tax-validation.service.spec.ts:158`, `review-context.service.spec.ts:187,232,252`) se reescriben para el país del proveedor.
+
+## 4. Pasos (TDD: test que falla antes de cada implementación)
+
+1. `businessPartnerPortalSelectBillingAddress`: specs de selección (principal, primera por rowId, ninguna) → extraer la función y usarla en `master-data-copy.service.ts`.
+2. `BusinessPartnerPortalSupplierFiscalLocationService`: specs (BILLING activa → país y territorio; territorio null; sin BILLING → null) → implementar y registrar en `business-partner-portal.module.ts`.
+3. Función de reglas: specs del territorio del proveedor (Canarias → IGIC; territorio null → solo nacionales) → mover el campo.
+4. Servicio de validación: specs (Robleda: proveedor IT, sociedad ES → catálogo IT; sin proveedor → no corre y limpia TAX_ERROR; proveedor sin BILLING → TAX_UNMATCHED con y sin sendWithUnmatchedTaxes) → implementar.
+5. Contexto de revisión y derivación: specs (catálogo del proveedor del payload y del guardado; sin proveedor sin avisos TAX_*) → implementar.
+6. Puerto y adaptador: spec de `findActivePurchaseTaxesByIds`; envío: specs (id italiano de retención con cuota positiva → `isWithholding: true`; id no listado → signo) → implementar.
+7. Documentación: BR-079 con `catalyst-business-rules-guard` (deroga -077, `Implementa` de -078), `pnpm br:generate`, CONTEXT.md (sección del casado fiscal y de sendWithUnmatchedTaxes), manual es/en (`legal-entity`, `purchase-invoice-header`: impuesto sin casar o país sin impuestos → crear o corregir el impuesto en el país del proveedor y reprocesar), descripciones de `legal-entity.module.yaml`.
+8. `/processes:check` y `/business-rules:check`; espejo del packager; Prettier y lint de barrels.
+9. Verificación Medium vía directa: judgment-day (un juez, veredicto doble con los criterios como lista) + `/code-review medium`; hallazgos graves por ronda en las notas.
+<!-- SECTION:PLAN:END -->
