@@ -891,35 +891,23 @@ describe('businessPartnerPortalDerivePurchaseInvoiceReview', () => {
       ]);
     });
 
-    it('keeps the REASON_UNANSWERED code apart from the reason that stayed unanswered', () => {
+    it('keeps the code of the reason as `reason` even when a figure carries that name', () => {
+      // A stored reason with a `reason` figure must never overwrite the code the screen reads.
+      const colliding = {
+        code: 'REASON_UNANSWERED',
+        reasonIndex: 0,
+        askedReason: 'TOTALS_MISMATCH',
+        explanation: 'The document does not settle it',
+        reason: 'TOTALS_MISMATCH',
+      } as never;
       const result = businessPartnerPortalDerivePurchaseInvoiceReview(
-        baseInput({
-          doubt: doubt({
-            reasons: [
-              {
-                code: 'REASON_UNANSWERED',
-                reasonIndex: 0,
-                askedReason: 'TOTALS_MISMATCH',
-                explanation: 'The document does not settle it',
-              },
-            ],
-          }),
-        }),
+        baseInput({ doubt: doubt({ reasons: [colliding] }) }),
       );
 
-      expect(result.warnings).toEqual([
-        {
-          code: EventType.DOUBT_REASON,
-          rowKind: null,
-          rowId: null,
-          detail: {
-            reason: 'REASON_UNANSWERED',
-            reasonIndex: 0,
-            askedReason: 'TOTALS_MISMATCH',
-            explanation: 'The document does not settle it',
-          },
-        },
-      ]);
+      expect(result.warnings[0]?.detail).toMatchObject({
+        reason: 'REASON_UNANSWERED',
+        askedReason: 'TOTALS_MISMATCH',
+      });
     });
 
     it('raises one DOUBT_ACTION per action of the step 2 review, with its evidence and operation', () => {

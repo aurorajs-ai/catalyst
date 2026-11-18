@@ -87,37 +87,96 @@ describe('businessPartnerPortalValidateLineTaxCorrections', () => {
     });
 
     describe('an invoice with a withholding (BR-BPP-PURCHASE-INVOICE-HEADER-074)', () => {
-      // Net lines, 100 + 21 % VAT - 15 % IRPF = 106: the sign of the printed amount is irrelevant.
-      const withWithholding = (withholdingAmount: number) =>
+      // One line of `net` at 10 % corrected to 21 %, plus a 15 % withholding row. The base of a
+      // row gives the sign and the printed amount only the magnitude.
+      const withWithholding = (input: {
+        net: number;
+        total: number;
+        taxAmount: number;
+        withholdingAmount: number;
+        withholdingBase: number | null;
+      }) =>
         validate({
           corrections: [{ positionNumber: 1, to: 21, evidence: '' }],
           catalog: [tax(10), tax(21)],
           printed: {
-            lines: [printedLine(100, 10)],
-            subtotal: 100,
-            total: 106,
+            lines: [printedLine(input.net, 10)],
+            subtotal: input.net,
+            total: input.total,
             taxes: [
-              { kind: 'TAX', rate: 21, taxableAmount: 100, taxAmount: 21 },
-              { kind: 'WITHHOLDING', rate: 15, taxableAmount: 100, taxAmount: withholdingAmount },
+              { kind: 'TAX', rate: 21, taxableAmount: input.net, taxAmount: input.taxAmount },
+              {
+                kind: 'WITHHOLDING',
+                rate: 15,
+                taxableAmount: input.withholdingBase,
+                taxAmount: input.withholdingAmount,
+              },
             ],
           },
           positions: [
             {
               positionNumber: 1,
-              positionTotal: 100,
+              positionTotal: input.net,
               taxRate: 10,
-              stepOnePositionTotal: 100,
+              stepOnePositionTotal: input.net,
               stepOneTaxRate: 10,
             },
           ],
         });
 
+      // 100 + 21 % VAT - 15 % IRPF = 106.
+      const invoice = { net: 100, total: 106, taxAmount: 21 };
+
       it('subtracts a withholding printed positive', () => {
-        expect(withWithholding(15).isApplied).toBe(true);
+        expect(
+          withWithholding({ ...invoice, withholdingAmount: 15, withholdingBase: 100 }).isApplied,
+        ).toBe(true);
       });
 
       it('subtracts a withholding printed negative', () => {
-        expect(withWithholding(-15).isApplied).toBe(true);
+        expect(
+          withWithholding({ ...invoice, withholdingAmount: -15, withholdingBase: 100 }).isApplied,
+        ).toBe(true);
+      });
+
+      it('subtracts the absolute amount of a withholding that has no base', () => {
+        expect(
+          withWithholding({ ...invoice, withholdingAmount: 15, withholdingBase: null }).isApplied,
+        ).toBe(true);
+        expect(
+          withWithholding({ ...invoice, withholdingAmount: -15, withholdingBase: 0 }).isApplied,
+        ).toBe(true);
+      });
+
+      // A credit note: the bases are negative, so the VAT is negative and the withholding adds
+      // back; whatever sign the amounts were printed with, the result is -100 - 21 + 15 = -106.
+      describe('a credit note (negative bases)', () => {
+        const credit = { net: -100, total: -106 };
+
+        it.each([21, -21])('signs a tax printed as %s with its negative base', (taxAmount) => {
+          expect(
+            withWithholding({
+              ...credit,
+              taxAmount,
+              withholdingAmount: 15,
+              withholdingBase: -100,
+            }).isApplied,
+          ).toBe(true);
+        });
+
+        it.each([15, -15])(
+          'signs a withholding printed as %s with its negative base',
+          (withholdingAmount) => {
+            expect(
+              withWithholding({
+                ...credit,
+                taxAmount: -21,
+                withholdingAmount,
+                withholdingBase: -100,
+              }).isApplied,
+            ).toBe(true);
+          },
+        );
       });
     });
 

@@ -509,17 +509,18 @@ export function businessPartnerPortalDerivePurchaseInvoiceReview(
   };
 }
 
-// A warning detail holds scalars and lists of texts: the operands travel as texts.
+// A warning detail holds scalars and lists of texts: the operands travel as texts. The code goes
+// last so no figure can overwrite the `reason` the screen reads.
 function doubtReasonDetail(
   reason: BusinessPartnerPortalDoubtReason,
 ): BusinessPartnerPortalDerivedWarning['detail'] {
   const { code, ...figures } = reason;
 
   if ('operands' in figures) {
-    return { reason: code, ...figures, operands: figures.operands.map(String) };
+    return { ...figures, reason: code, operands: figures.operands.map(String) };
   }
 
-  return { reason: code, ...figures };
+  return { ...figures, reason: code };
 }
 
 function doubtActionDetail(

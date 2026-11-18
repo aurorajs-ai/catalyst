@@ -223,7 +223,8 @@ function findRowBaseMismatch(input: {
  * What a printed summary row adds to the total, with the convention of the tax rules: the base
  * gives the sign and the printed amount only the magnitude, so a TAX or EQUIVALENCE_SURCHARGE row
  * adds `sign(base) x |amount|` and a WITHHOLDING `-sign(base) x |amount|`, whatever sign was
- * printed. A row without base adds its amount as printed.
+ * printed. A row without base (missing or zero) subtracts its absolute amount when it is a
+ * withholding and adds any other amount as printed.
  *
  * @rule BR-BPP-PURCHASE-INVOICE-HEADER-074
  */
@@ -234,9 +235,11 @@ function printedRowContribution(
 
   const sign = row.taxableAmount === null ? 0 : Math.sign(round(row.taxableAmount));
 
-  if (sign === 0) return row.taxAmount;
+  const isWithholding = row.kind === 'WITHHOLDING';
 
-  return (row.kind === 'WITHHOLDING' ? -sign : sign) * Math.abs(row.taxAmount);
+  if (sign === 0) return isWithholding ? -Math.abs(row.taxAmount) : row.taxAmount;
+
+  return (isWithholding ? -sign : sign) * Math.abs(row.taxAmount);
 }
 
 function sameRate(a: number | null, b: number | null): boolean {
