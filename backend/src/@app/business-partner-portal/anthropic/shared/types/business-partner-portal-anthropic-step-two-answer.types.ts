@@ -99,10 +99,66 @@ const REVIEW_ACTION = {
   },
 };
 
+// One answer per reason of the request. `answered` is false when the document does not settle the
+// reason: the code then keeps the invoice for a person with that reason in view.
+const REASON_ANSWER = {
+  type: 'object',
+  additionalProperties: false,
+  required: ['reasonIndex', 'answered', 'evidence', 'explanation'],
+  properties: {
+    reasonIndex: {
+      type: 'integer',
+      description: 'The position of the reason in the list given, counted from 0',
+    },
+    answered: {
+      type: 'boolean',
+      description: 'True only when the document settles the reason; false otherwise',
+    },
+    evidence: {
+      type: 'array',
+      description: 'Literal fragments of the document that settle the reason, one per item',
+      items: { type: 'string' },
+    },
+    explanation: { type: 'string', description: 'One sentence with the answer to the reason' },
+  },
+};
+
+// A proposal, never an order: the code validates the whole set against the tax catalog of the
+// supplier country and the printed tax summary, and applies all of it or none of it.
+const LINE_TAX_CORRECTION = {
+  type: 'object',
+  additionalProperties: false,
+  required: ['positionNumber', 'from', 'to', 'evidence'],
+  properties: {
+    positionNumber: { type: 'integer', description: 'The positionNumber of a listed line' },
+    from: {
+      type: ['number', 'null'],
+      description: 'The tax percentage of the line now, null when none',
+    },
+    to: {
+      type: ['number', 'null'],
+      description:
+        'The tax percentage the line must carry, one of the catalog percentages; null when the line carries no tax',
+    },
+    evidence: {
+      type: 'array',
+      description: 'Literal fragments of the document that justify the tax of the line',
+      items: { type: 'string' },
+    },
+  },
+};
+
 const REVIEW_OBJECT = {
   type: 'object',
   additionalProperties: false,
-  required: ['fields', 'actions', 'reconciled', 'humanReviewReason'],
+  required: [
+    'fields',
+    'actions',
+    'reconciled',
+    'humanReviewReason',
+    'reasonAnswers',
+    'lineTaxCorrections',
+  ],
   properties: {
     fields: {
       type: 'object',
@@ -120,6 +176,17 @@ const REVIEW_OBJECT = {
     humanReviewReason: {
       ...NULLABLE_TEXT,
       description: 'What is missing when reconciled is false, otherwise null',
+    },
+    reasonAnswers: {
+      type: 'array',
+      description: 'One entry per reason of the doubt, by its position in the list given',
+      items: REASON_ANSWER,
+    },
+    lineTaxCorrections: {
+      type: 'array',
+      description:
+        'The lines whose tax percentage must change; empty when none does or when no catalog percentages were given',
+      items: LINE_TAX_CORRECTION,
     },
   },
 };

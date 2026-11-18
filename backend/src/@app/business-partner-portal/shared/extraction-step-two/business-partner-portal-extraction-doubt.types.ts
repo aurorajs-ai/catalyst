@@ -14,7 +14,29 @@ export const BUSINESS_PARTNER_PORTAL_DOUBT_REASON = {
   TOTALS_MISMATCH: 'TOTALS_MISMATCH',
   OPERATION_INVALID: 'OPERATION_INVALID',
   NOT_RECONCILED: 'NOT_RECONCILED',
+  REASON_UNANSWERED: 'REASON_UNANSWERED',
+  LINE_TAX_CORRECTION_REJECTED: 'LINE_TAX_CORRECTION_REJECTED',
 } as const;
+
+/**
+ * Why the code did not apply the line tax corrections the doubt review proposed
+ * (`LINE_TAX_CORRECTION_REJECTED`): nothing is applied when any one condition fails.
+ *
+ * @rule BR-BPP-PURCHASE-INVOICE-HEADER-080
+ */
+export const BUSINESS_PARTNER_PORTAL_LINE_TAX_REJECTION_CAUSE = {
+  NO_SUPPLIER: 'NO_SUPPLIER',
+  NO_PRINTED_FIGURES: 'NO_PRINTED_FIGURES',
+  UNKNOWN_POSITION: 'UNKNOWN_POSITION',
+  TAX_NOT_IN_CATALOG: 'TAX_NOT_IN_CATALOG',
+  CONVERSION_UNMATCHED: 'CONVERSION_UNMATCHED',
+  ROW_BASE_MISMATCH: 'ROW_BASE_MISMATCH',
+  TOTAL_MISMATCH: 'TOTAL_MISMATCH',
+  HUMAN_CORRECTION: 'HUMAN_CORRECTION',
+} as const;
+
+export type BusinessPartnerPortalLineTaxRejectionCause =
+  (typeof BUSINESS_PARTNER_PORTAL_LINE_TAX_REJECTION_CAUSE)[keyof typeof BUSINESS_PARTNER_PORTAL_LINE_TAX_REJECTION_CAUSE];
 
 /**
  * Why a numeric value of the doubt review was not applied (`OPERATION_INVALID`): the operation of
@@ -37,6 +59,7 @@ export type BusinessPartnerPortalDoubtReasonCode =
  * Why an invoice is doubtful, as stored in `extractedData.doubt.reasons` (one entry per reason).
  *
  * @rule BR-BPP-PURCHASE-INVOICE-HEADER-069
+ * @rule BR-BPP-PURCHASE-INVOICE-HEADER-080
  */
 export type BusinessPartnerPortalDoubtReason =
   | { code: 'MODEL_NEEDS_REVIEW'; reviewReason: string | null }
@@ -53,7 +76,20 @@ export type BusinessPartnerPortalDoubtReason =
       /** The numeric value the review wrote and the code did not apply; null when it wrote none. */
       value: number | null;
     }
-  | { code: 'NOT_RECONCILED'; humanReviewReason: string | null };
+  | { code: 'NOT_RECONCILED'; humanReviewReason: string | null }
+  /** The doubt review gave no answer, backed by the document, to the reason at `reasonIndex`. */
+  | {
+      code: 'REASON_UNANSWERED';
+      reasonIndex: number;
+      reason: BusinessPartnerPortalDoubtReasonCode;
+      explanation: string | null;
+    }
+  /** The line tax corrections of the review were not applied; `detail` says which figure failed. */
+  | {
+      code: 'LINE_TAX_CORRECTION_REJECTED';
+      cause: BusinessPartnerPortalLineTaxRejectionCause;
+      detail: string | null;
+    };
 
 export const BUSINESS_PARTNER_PORTAL_DOUBT_REVIEW_ACTION_KIND = {
   CONFIRM: 'confirm',
@@ -100,6 +136,32 @@ export interface BusinessPartnerPortalDoubtReviewAction {
 }
 
 /**
+ * The answer of the doubt review to ONE reason of the request, by its 0-based position in the
+ * list the model was given. `answered` is false when the document does not settle the reason.
+ *
+ * @rule BR-BPP-PURCHASE-INVOICE-HEADER-080
+ */
+export interface BusinessPartnerPortalDoubtReasonAnswer {
+  reasonIndex: number;
+  answered: boolean;
+  evidence: string[];
+  explanation: string;
+}
+
+/**
+ * A line tax rate the model proposes to change. The code validates the whole set and applies it
+ * all or nothing; `from` and `to` are percentages, `to` null meaning the line carries no tax.
+ *
+ * @rule BR-BPP-PURCHASE-INVOICE-HEADER-080
+ */
+export interface BusinessPartnerPortalLineTaxCorrection {
+  positionNumber: number;
+  from: number | null;
+  to: number | null;
+  evidence: string[];
+}
+
+/**
  * The doubt review of step 2 as stored in `extractedData.doubt.review`. It stays null until step 2
  * reviews the doubt, and is asked once per invoice.
  *
@@ -109,12 +171,36 @@ export interface BusinessPartnerPortalDoubtReview {
   actions: BusinessPartnerPortalDoubtReviewAction[];
   reconciled: boolean;
   humanReviewReason: string | null;
+  reasonAnswers: BusinessPartnerPortalDoubtReasonAnswer[];
+  lineTaxCorrections: BusinessPartnerPortalLineTaxCorrection[];
 }
 
-/** What the model is told to review: why the invoice is doubtful and what step 1 read. */
+/** A row of the printed tax summary, as step 1 read it. */
+export interface BusinessPartnerPortalPrintedTaxRow {
+  kind: string;
+  rate: number | null;
+  taxableAmount: number | null;
+  taxAmount: number | null;
+}
+
+/** What the decision knows of the doubt review; the context adds the printed summary and catalog. */
+export type BusinessPartnerPortalDoubtReviewDecision = Pick<
+  BusinessPartnerPortalDoubtReviewRequest,
+  'reasons' | 'stepOneReading'
+>;
+
+/**
+ * What the model is told to review: why the invoice is doubtful, what step 1 read, the printed tax
+ * summary and, only for an invoice with a located supplier, the percentages of the tax catalog of
+ * its country (`null` otherwise: the model is not asked for line tax corrections).
+ *
+ * @rule BR-BPP-PURCHASE-INVOICE-HEADER-080
+ */
 export interface BusinessPartnerPortalDoubtReviewRequest {
   reasons: BusinessPartnerPortalDoubtReason[];
   stepOneReading: Record<string, unknown>;
+  printedTaxSummary: BusinessPartnerPortalPrintedTaxRow[];
+  catalogTaxPercentages: number[] | null;
 }
 
 /** The `extractedData.doubt` block. */
