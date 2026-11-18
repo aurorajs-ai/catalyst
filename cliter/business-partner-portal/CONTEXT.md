@@ -206,7 +206,12 @@ cabecera, sus lineas con los impuestos leidos, el desglose de impuestos y el vin
   `CONFIG_INVALID` y sin reintentos (BR-BPP-SUPPLIER-DOCUMENT-026). `ANTHROPIC_API_KEY` es obligatoria en
   el arranque. No se guarda ninguna confianza (BR-BPP-PURCHASE-INVOICE-HEADER-068): `extractedData` lleva
   los motivos de duda y una entrada por lectura de un modelo con su modelo y la version de su prompt
-  (`step-one-v8`, `step-two-v5`; BR-BPP-PURCHASE-INVOICE-HEADER-069).
+  (`step-one-v9`, `step-two-v6`; BR-BPP-PURCHASE-INVOICE-HEADER-069).
+- **IVA de linea por la naturaleza del cargo** (BR-BPP-SUPPLIER-DOCUMENT-035): cuando las lineas no imprimen
+  porcentaje y el resumen imprime una base exenta o excluida (`Escluso art.15`, `Esente`), el prompt del paso 1
+  pide el `taxRate` de cada linea segun el cargo: una penalizacion, una cancelacion, una no presentacion o una
+  tasa turistica va a la base exenta (`taxRate` nulo) y solo el servicio en si, como el alojamiento, toma el
+  porcentaje de la fila gravada.
 - **Descuentos, comisiones globales y anticipos deducidos**: el modelo los lee como una linea mas, con importe negativo, la
   descripcion impresa y su impuesto (BR-BPP-SUPPLIER-DOCUMENT-030); la cabecera no tiene descuento.
 - `invoiceNumber` (numero interno, `readOnly`) lo genera un trigger `BEFORE INSERT` sobre una
@@ -282,7 +287,7 @@ campo.
 
 Segunda lectura del documento por un modelo (Sonnet) que corre en `EXTENDING`, antes del procesamiento.
 Hace una sola llamada que cubre dos cosas: leer los campos del perfil efectivo de la factura y, si la
-factura es dudosa y nadie ha resuelto la duda, revisarla (BR-BPP-PURCHASE-INVOICE-HEADER-070). No hay
+factura es dudosa y nadie ha resuelto la duda, revisarla (BR-BPP-PURCHASE-INVOICE-HEADER-080). No hay
 disparador por confianza: no se guarda ninguna. Es un puerto propio del portal
 (`BusinessPartnerPortalExtractionStepTwoService`) con dos adaptadores: el de Anthropic (salida
 estructurada y modo lote opcional) y uno vacio que no responde nada y deja los valores del paso 1. El
@@ -299,7 +304,7 @@ adaptador, SDK, variable de entorno ni respaldo por texto de Azure.
   falso): una factura dudosa pasa siempre por `EXTENDING`, tenga o no proveedor. La misma peticion es la
   que coincide en ambito, origen, codigo, contexto del diccionario, contexto del perfil y valores
   admitidos, de modo que Reprocesar una factura cuyo perfil no cambio no llama al modelo
-  (BR-BPP-PURCHASE-INVOICE-HEADER-070).
+  (BR-BPP-PURCHASE-INVOICE-HEADER-080).
   `PROCESSING` y la transicion manual generica a `EXTRACTED` nunca llaman al modelo. Las claves `.model`
   y `.batchMode` se leen en cada intento.
 - **El job** (cola `business-partner-portal-extraction-step-two`) se encola despues de confirmar el
@@ -312,10 +317,14 @@ adaptador, SDK, variable de entorno ni respaldo por texto de Azure.
   `BPP_EXTRACTION_STEP_TWO_BACKOFF_MS`, leidas en `@config/bullmq/business-partner-portal-queue.module.ts`);
   agotar los intentos o un error irrecuperable (rechazo, respuesta cortada, modelo sin configurar) deja la
   factura en `IN_REVIEW` con `EXTENDING_FAILED` y la traza `EXTRACTION_HANDLER_ERROR`.
-- **Revision de la duda** (BR-BPP-PURCHASE-INVOICE-HEADER-071): la peticion lleva los motivos de duda y la
-  lectura del paso 1; la respuesta trae los valores revisados, las acciones (`confirm`, `correct`,
-  `discard` o `reclassify`, cada una con evidencia literal del documento y una operacion aritmetica),
-  `reconciled` y `humanReviewReason`. El codigo solo comprueba la aritmetica (con medio centimo de
+- **Revision de la duda** (BR-BPP-PURCHASE-INVOICE-HEADER-071 y -080): la peticion lleva los motivos de duda, la
+  lectura del paso 1, el tipo de impuesto que lleva cada posicion, las filas del resumen de impuestos que
+  imprime el documento y, solo con proveedor localizado (asignado y con direccion de facturacion), los
+  porcentajes del catalogo de compras de su pais y territorio, sin retenciones; la respuesta trae los
+  valores revisados, las acciones (`confirm`, `correct`, `discard` o `reclassify`, cada una con evidencia
+  literal del documento y una operacion aritmetica), `reconciled`, `humanReviewReason`, `reasonAnswers` (una
+  entrada por motivo, por su posicion, con `answered`) y `lineTaxCorrections` (`positionNumber`, `from`, `to`;
+  `to` es un porcentaje del catalogo o `null` si la linea no lleva impuesto). El codigo solo comprueba la aritmetica (con medio centimo de
   tolerancia): un valor numerico solo se aplica si una accion que nombra su campo tiene una operacion que se
   cumple (`add` o `subtract` sobre sus operandos, o `none` con un unico operando, la cifra impresa) y su
   resultado es ese valor; si no, no se aplica y deja el motivo `OPERATION_INVALID` (operacion falsa, valor
@@ -324,22 +333,45 @@ adaptador, SDK, variable de entorno ni respaldo por texto de Azure.
   revision se pide una sola vez por factura, mientras `extractedData.doubt.review` es nulo, y solo la
   repeticion tras `EXTENDING_FAILED` (que no llego a guardarla) la vuelve a pedir. Esfuerzo `high` con
   revision de la duda y `low` solo con perfil.
+- **Correccion del IVA de linea** (BR-BPP-PURCHASE-INVOICE-HEADER-080): el modelo propone, el codigo decide y
+  aplica todo o nada. Un conjunto vacio se aplica sin comprobaciones. Si no esta vacio, el codigo repite la
+  conversion a neto con los importes impresos (los de `supplier-document.ocrData`, porque las posiciones ya
+  guardan el importe convertido) y los porcentajes corregidos, y exige: proveedor con direccion de
+  facturacion (`NO_SUPPLIER`); cifras impresas con tantas lineas como posiciones (`NO_PRINTED_FIGURES`);
+  posiciones que existen (`UNKNOWN_POSITION`); porcentajes que estan en el catalogo del pais del proveedor
+  (`TAX_NOT_IN_CATALOG`; `to = null` no lo necesita); una conversion que cuadre (`CONVERSION_UNMATCHED`); la
+  base de cada porcentaje igual a su fila impresa del resumen dentro de `rowAmountTolerance` de la sociedad
+  (`ROW_BASE_MISMATCH`; una linea sin porcentaje y una al 0 % cuentan contra la fila exenta, y solo
+  cuentan las filas `TAX`); base neta mas cuotas impresas igual al total impreso dentro de
+  `totalAmountTolerance` (`TOTAL_MISMATCH`); y que ninguna posicion que cambiaria la haya corregido una
+  persona tras el paso 1 (`HUMAN_CORRECTION`). El writer aplica el conjunto en la transaccion del movimiento
+  con los servicios generados: columnas de importe de la posicion; la fila de impuesto de linea con el
+  porcentaje nuevo y `taxId` nulo (la validacion fiscal de `PROCESSING` la casa de nuevo); la baja de la fila
+  si `to` es nulo; el alta si la linea no tenia fila. Es la unica excepcion a que el paso 2 no crea ni borra
+  filas.
 - **Conciliacion**: el valor del paso 2, del perfil o de la revision, solo sustituye al actual mientras
-  siga igual al que extrajo el pipeline (BR-BPP-PURCHASE-INVOICE-HEADER-070). Rige tambien para las filas
+  siga igual al que extrajo el pipeline (BR-BPP-PURCHASE-INVOICE-HEADER-080). Rige tambien para las filas
   del desglose que existen, identificadas por `breakdownNumber` (desde 1, en el orden guardado) y solo en
   `base`, `amount` y `percentage`; una respuesta para una fila o una linea que no existe se lista como
-  descartada (`droppedTaxBreakdowns`, `droppedLines`) y el paso 2 nunca crea ni borra filas. Cada
+  descartada (`droppedTaxBreakdowns`, `droppedLines`) y el paso 2 no crea ni borra posiciones ni filas del
+  desglose. Cada
   ejecucion deja una traza `EXTRACTION_STEP_TWO_FIELDS_READ` con, por campo (y posicion), el valor del
   paso 1, el del paso 2, el resultado (`KEPT_HUMAN_CORRECTION`, `NOT_FOUND`...) e `isDiscrepant`, mas la
   revision con sus acciones, las filas del desglose y las descartadas. Un campo `SELECT` se escribe como el
   id de la opcion activa cuyo codigo es la respuesta; un `MULTISELECT` conserva los codigos validos,
   descarta el resto y lo registra.
-- **Resultado**: una factura dudosa sin resolver termina SIEMPRE en `IN_REVIEW` con `DOUBTFUL_DOCUMENT`,
-  cualquiera que sea la conclusion del modelo (tambien con `reconciled = true`), y ninguna regla de la
-  tabla de negocio la resuelve; cualquier otra termina en `EXTRACTED`. Solo aceptar la revision
-  (BR-BPP-PURCHASE-INVOICE-HEADER-075) pone `isDoubtResolved = true`.
+- **Resultado**: una factura dudosa sin resolver termina en `IN_REVIEW` con `DOUBTFUL_DOCUMENT` salvo que
+  este paso 2 resuelva la duda; cualquier otra termina en `EXTRACTED`. El paso 2 resuelve la duda solo si, en
+  esa misma pasada, la revision se pidio y llego, todos los motivos estan respondidos con `answered`, el
+  conjunto de correcciones se aplico o estaba vacio, no hay `OPERATION_INVALID`, `reconciled` es verdadero y
+  el proveedor esta localizado (asignado y con direccion de facturacion). Entonces, en la misma
+  transaccion, escribe `isDoubtResolved = true` y mueve a `EXTRACTED` sin `DOUBTFUL_DOCUMENT`; si falta
+  cualquiera, `IN_REVIEW` con `DOUBTFUL_DOCUMENT`. Ninguna regla de la tabla de negocio resuelve la duda.
+  Tambien la resuelve aceptar la revision (BR-BPP-PURCHASE-INVOICE-HEADER-075).
 - **Historial**: `extractedData.doubt` guarda los motivos de duda y, tras el paso 2, la revision y los
-  motivos que esta anade (`OPERATION_INVALID`, `NOT_RECONCILED`); `extractedData.readings` guarda una
+  motivos que esta anade (`OPERATION_INVALID`, `NOT_RECONCILED`, `REASON_UNANSWERED` por cada motivo sin
+  responder y `LINE_TAX_CORRECTION_REJECTED` con su causa; los dos se ven como avisos `DOUBT_REASON`),
+  con las respuestas por motivo y las correcciones propuestas; `extractedData.readings` guarda una
   entrada por lectura de un modelo con su modelo, la version de su prompt y los campos que sustituyo, y
   `extractedData.stepTwo.requested` las peticiones de campos de perfil que hicieron los pasos 2 terminados
   bien (BR-BPP-PURCHASE-INVOICE-HEADER-069). En modo lote la version del prompt del paso 2 viaja en el
@@ -349,8 +381,9 @@ adaptador, SDK, variable de entorno ni respaldo por texto de Azure.
   cabecera) y sin valores; los campos `DISCREPANCY_*` de la tabla de negocio la leen
   (BR-BPP-PURCHASE-INVOICE-HEADER-048). Un paso 2 que lee solo parte del perfil sustituye las entradas de los
   campos que lee y conserva las de los demas (BR-BPP-PURCHASE-INVOICE-HEADER-076).
-- **Escritura**: columnas, valores personalizados, instantanea, discrepancias, traza y el movimiento a
-  `EXTRACTED` o a `IN_REVIEW` se confirman en una sola transaccion. Si el almacen de valores personalizados
+- **Escritura**: columnas, correcciones del IVA de linea, valores personalizados, instantanea (con
+  `positions[N].taxes` y `positions[N].positionTotal` en `replacedFields`), discrepancias, `isDoubtResolved`,
+  traza y el movimiento a `EXTRACTED` o a `IN_REVIEW` se confirman en una sola transaccion. Si el almacen de valores personalizados
   rechaza la escritura no se reintenta: se registra `EXTRACTION_HANDLER_ERROR` con el paso
   `EXTRACTION_STEP_TWO_CUSTOM_FIELD_VALUES`; un encolado fallido se registra con el paso
   `EXTRACTION_STEP_TWO_ENQUEUE`. En ambos casos la factura queda en `IN_REVIEW` con `EXTENDING_FAILED`.
