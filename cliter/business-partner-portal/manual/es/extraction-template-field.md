@@ -20,7 +20,7 @@ El perfil de extracción dice, campo a campo, cómo se lee una factura. Se confi
 | --- | --- | --- |
 | Global | Todas las facturas | Esta pantalla, **Plantilla de extracción** |
 | Sociedad | Las facturas dirigidas a esa sociedad | El bloque **Campos de extracción de la sociedad** de [Sociedades](/manual/business-partner-portal.legal-entity) |
-| Proveedor | Las facturas de ese proveedor | El bloque **Campos de extracción del partner** de [Partners](/manual/business-partner-portal.business-partner) |
+| Proveedor | Las facturas de ese proveedor | La pestaña **Campos de extracción** de [Partners](/manual/business-partner-portal.business-partner) |
 
 Para cada campo, manda el nivel más concreto que tenga una fila: primero el proveedor, después la sociedad y, si no, el global.
 

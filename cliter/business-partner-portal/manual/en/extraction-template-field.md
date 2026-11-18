@@ -20,7 +20,7 @@ The extraction profile says, field by field, how an invoice is read. It is confi
 | --- | --- | --- |
 | Global | All invoices | This screen, **Extraction template** |
 | Company | Invoices addressed to that company | The **Legal entity extraction fields** block of [Legal Entities](/manual/business-partner-portal.legal-entity) |
-| Supplier | Invoices from that supplier | The **Partner extraction fields** block of [Partners](/manual/business-partner-portal.business-partner) |
+| Supplier | Invoices from that supplier | The **Extraction fields** tab of [Partners](/manual/business-partner-portal.business-partner) |
 
 For each field, the most specific level that has a row wins: first the supplier, then the company and, failing that, the global one.
 
