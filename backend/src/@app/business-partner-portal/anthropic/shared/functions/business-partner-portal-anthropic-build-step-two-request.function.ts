@@ -54,7 +54,6 @@ const SYSTEM_PROMPT = [
   'A field marked HEADER is answered once. A field marked LINE is answered for every listed position, matched by its positionNumber.',
   'When admitted values are listed, prefer one of them, but answer what is printed if none matches.',
   'When option codes are listed for a field, answer only with those codes, exactly as written: one code, or a list of codes when a list is asked for. Use null when none applies.',
-  'review must be null unless a doubt review is asked below the requested fields.',
 ].join('\n');
 
 // Added only when the request asks for a doubt review, so the other calls keep their cached prefix.
@@ -72,8 +71,8 @@ const DOUBT_REVIEW_PROMPT = [
   '- A commission or discount with its own tax counts only its net amount in the tax base; its tax reduces the tax amount.',
   '- The total equals what the invoice charges even when the document says it was already collected or paid.',
   '- A printed box labelled "Total" may show the amount before a discount or the sum of the bases: derive the meaning, not the label.',
-  '- reasonAnswers has one entry per reason of the doubt, by its position in the list given (from 0): answered true only when the document settles that reason, with the literal fragments that settle it in evidence; answered false when it does not. Never answer a reason you cannot settle from the document.',
-  '- lineTaxCorrections lists a line whose tax percentage is wrong, by its nature of the charge (a penalty, a cancellation charge, a no-show or a tourist tax is not accommodation) and by the printed tax summary. Propose one only when catalog percentages are given: to is one of them, or null when the line carries no tax. Never invent a percentage and never propose one that is not in the catalog; without catalog percentages leave lineTaxCorrections empty. The code validates the whole set against the printed summary and applies all of it or none.',
+  '- reasonAnswers has one entry per reason of the doubt, by its position in the list given (from 0): answered true only when the document settles that reason, quoting in explanation the literal fragments that settle it; answered false when it does not. Never answer a reason you cannot settle from the document.',
+  '- lineTaxCorrections lists a line whose tax percentage is wrong, by its nature of the charge (a penalty, a cancellation charge, a no-show or a tourist tax is not accommodation) and by the printed tax summary. Propose one only when catalog percentages are given: to is one of them, or null when the line carries no tax; evidence is one text with the literal fragments that justify it, separated by " | ". Never invent a percentage and never propose one that is not in the catalog; without catalog percentages leave lineTaxCorrections empty. The code validates the whole set against the printed summary and applies all of it or none.',
   '- If the figures cannot reconcile with printed figures and a documented reason, set reconciled to false and explain in humanReviewReason what is missing. Never force the result.',
 ].join('\n');
 

@@ -447,15 +447,32 @@ describe('businessPartnerPortalAnthropicBuildStepTwoRequest', () => {
       expect(object.properties.reasonAnswers.items.required).toEqual([
         'reasonIndex',
         'answered',
-        'evidence',
         'explanation',
       ]);
       expect(object.properties.lineTaxCorrections.items.required).toEqual([
         'positionNumber',
-        'from',
         'to',
         'evidence',
       ]);
+    });
+
+    // Strict structured output compiles the schema into a grammar and the API answers 400 "The
+    // compiled grammar is too large" past a limit it does not publish. The last full schema known
+    // to compile is the one of step-two-v5 (measured on origin/main, descriptions left out); the
+    // first v6 one (3626 characters, 81 types, 11 unions) did not. The review schema must stay
+    // under v5 on every count, a deterministic proxy for the grammar size.
+    it('keeps the review schema under the size of the last full schema the API compiled (step-two-v5)', () => {
+      const withoutDescriptions = JSON.stringify(
+        BUSINESS_PARTNER_PORTAL_ANTHROPIC_STEP_TWO_ANSWER_JSON_SCHEMA,
+        (key, value: unknown) => (key === 'description' ? undefined : value),
+      );
+      const count = (pattern: RegExp) => withoutDescriptions.match(pattern)?.length ?? 0;
+      const V5 = { length: 2957, types: 67, unions: 9, enums: 2 };
+
+      expect(withoutDescriptions.length).toBeLessThanOrEqual(V5.length);
+      expect(count(/"type":/g)).toBeLessThanOrEqual(V5.types);
+      expect(count(/"anyOf"|"type":\[/g)).toBeLessThanOrEqual(V5.unions);
+      expect(count(/"enum"/g)).toBeLessThanOrEqual(V5.enums);
     });
 
     it('keeps the union-typed parameters of the schema within the limit of the API', () => {
@@ -466,9 +483,9 @@ describe('businessPartnerPortalAnthropicBuildStepTwoRequest', () => {
       expect(unions?.length ?? 0).toBeLessThanOrEqual(16);
     });
 
-    it('asks for no review when the request has none, and says the review must then be null', () => {
+    it('asks for no review when the request has none', () => {
       expect(userText(build())).not.toContain('Doubt review');
-      expect(String(build().system)).toContain('review must be null');
+      expect(String(build().system)).not.toMatch(/review must be null/);
     });
 
     it('teaches the review rules in the system prompt only as hard rules about printed figures', () => {

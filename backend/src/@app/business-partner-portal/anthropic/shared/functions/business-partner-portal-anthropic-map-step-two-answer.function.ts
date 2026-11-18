@@ -58,7 +58,7 @@ function toReview(entry: unknown): BusinessPartnerPortalExtractionStepTwoReviewA
     !Array.isArray(entry.reasonAnswers) ||
     !Array.isArray(entry.lineTaxCorrections) ||
     typeof entry.reconciled !== 'boolean' ||
-    !isNullableText(entry.humanReviewReason)
+    typeof entry.humanReviewReason !== 'string'
   ) {
     throw new Error(
       `${MISMATCH}: a review needs fields (header, lines and taxBreakdowns), a list of actions, reconciled and humanReviewReason.`,
@@ -68,12 +68,13 @@ function toReview(entry: unknown): BusinessPartnerPortalExtractionStepTwoReviewA
   return {
     fields: {
       header: entry.fields.header.map(toField),
-      lines: entry.fields.lines.map(toLine),
-      taxBreakdowns: entry.fields.taxBreakdowns.map(toTaxBreakdown),
+      lines: groupLineValues(entry.fields.lines),
+      taxBreakdowns: groupBreakdownValues(entry.fields.taxBreakdowns),
     },
     actions: entry.actions.map(toAction),
     reconciled: entry.reconciled,
-    humanReviewReason: entry.humanReviewReason,
+    // The schema asks for an empty text when there is nothing to say.
+    humanReviewReason: entry.humanReviewReason === '' ? null : entry.humanReviewReason,
     reasonAnswers: entry.reasonAnswers.map(toReasonAnswer),
     lineTaxCorrections: entry.lineTaxCorrections.map(toLineTaxCorrection),
   };
@@ -85,18 +86,16 @@ function toReasonAnswer(entry: unknown): BusinessPartnerPortalDoubtReasonAnswer 
     typeof entry.reasonIndex !== 'number' ||
     !Number.isInteger(entry.reasonIndex) ||
     typeof entry.answered !== 'boolean' ||
-    !isListOfTexts(entry.evidence) ||
     typeof entry.explanation !== 'string'
   ) {
     throw new Error(
-      `${MISMATCH}: a reason answer needs an integer reasonIndex, answered, a list of evidence texts and an explanation.`,
+      `${MISMATCH}: a reason answer needs an integer reasonIndex, answered and an explanation.`,
     );
   }
 
   return {
     reasonIndex: entry.reasonIndex,
     answered: entry.answered,
-    evidence: entry.evidence,
     explanation: entry.explanation,
   };
 }
@@ -106,18 +105,16 @@ function toLineTaxCorrection(entry: unknown): BusinessPartnerPortalLineTaxCorrec
     !isRecord(entry) ||
     typeof entry.positionNumber !== 'number' ||
     !Number.isInteger(entry.positionNumber) ||
-    !isNullableNumber(entry.from) ||
     !isNullableNumber(entry.to) ||
-    !isListOfTexts(entry.evidence)
+    typeof entry.evidence !== 'string'
   ) {
     throw new Error(
-      `${MISMATCH}: a line tax correction needs an integer positionNumber, from, to (numbers or null) and a list of evidence texts.`,
+      `${MISMATCH}: a line tax correction needs an integer positionNumber, to (a number or null) and an evidence text.`,
     );
   }
 
   return {
     positionNumber: entry.positionNumber,
-    from: entry.from,
     to: entry.to,
     evidence: entry.evidence,
   };
@@ -137,16 +134,13 @@ const isActionKind = (value: unknown): value is BusinessPartnerPortalDoubtReview
 const isOperator = (value: unknown): value is BusinessPartnerPortalDoubtReviewOperator =>
   typeof value === 'string' && OPERATORS.includes(value);
 
-const isNullableText = (value: unknown): value is string | null =>
-  value === null || typeof value === 'string';
-
 function toAction(entry: unknown): BusinessPartnerPortalDoubtReviewAction {
   if (
     !isRecord(entry) ||
     typeof entry.field !== 'string' ||
     !isActionKind(entry.kind) ||
-    !isNullableText(entry.from) ||
-    !isNullableText(entry.to) ||
+    typeof entry.from !== 'string' ||
+    typeof entry.to !== 'string' ||
     !isListOfTexts(entry.evidence) ||
     typeof entry.explanation !== 'string' ||
     !isRecord(entry.operation) ||
@@ -162,8 +156,9 @@ function toAction(entry: unknown): BusinessPartnerPortalDoubtReviewAction {
   return {
     field: entry.field,
     kind: entry.kind,
-    from: entry.from,
-    to: entry.to,
+    // The schema asks for an empty text when there is no value.
+    from: entry.from === '' ? null : entry.from,
+    to: entry.to === '' ? null : entry.to,
     evidence: entry.evidence,
     explanation: entry.explanation,
     operation: {
@@ -211,6 +206,45 @@ function toLine(entry: unknown): BusinessPartnerPortalExtractionStepTwoAnswerLin
   }
 
   return { positionNumber: entry.positionNumber, fields: entry.fields.map(toField) };
+}
+
+/** The review lists one entry per changed value; the code works with one entry per line. */
+function groupLineValues(entries: unknown[]): BusinessPartnerPortalExtractionStepTwoAnswerLine[] {
+  const lines = new Map<number, BusinessPartnerPortalExtractionStepTwoAnswerField[]>();
+
+  for (const entry of entries) {
+    if (
+      !isRecord(entry) ||
+      typeof entry.positionNumber !== 'number' ||
+      !Number.isInteger(entry.positionNumber)
+    ) {
+      throw new Error(`${MISMATCH}: a review line value needs an integer positionNumber.`);
+    }
+    lines.set(entry.positionNumber, [...(lines.get(entry.positionNumber) ?? []), toField(entry)]);
+  }
+
+  return [...lines].map(([positionNumber, fields]) => ({ positionNumber, fields }));
+}
+
+function groupBreakdownValues(
+  entries: unknown[],
+): BusinessPartnerPortalExtractionStepTwoAnswerTaxBreakdown[] {
+  const rows = new Map<number, BusinessPartnerPortalExtractionStepTwoAnswerField[]>();
+
+  for (const entry of entries) {
+    if (
+      !isRecord(entry) ||
+      typeof entry.breakdownNumber !== 'number' ||
+      !Number.isInteger(entry.breakdownNumber)
+    ) {
+      throw new Error(
+        `${MISMATCH}: a review tax breakdown value needs an integer breakdownNumber.`,
+      );
+    }
+    rows.set(entry.breakdownNumber, [...(rows.get(entry.breakdownNumber) ?? []), toField(entry)]);
+  }
+
+  return [...rows].map(([breakdownNumber, fields]) => ({ breakdownNumber, fields }));
 }
 
 function toTaxBreakdown(entry: unknown): BusinessPartnerPortalExtractionStepTwoAnswerTaxBreakdown {
