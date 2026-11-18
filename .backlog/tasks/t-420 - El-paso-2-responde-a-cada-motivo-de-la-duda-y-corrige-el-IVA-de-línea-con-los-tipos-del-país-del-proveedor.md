@@ -6,6 +6,7 @@ title: >-
 status: To Do
 assignee: []
 created_date: '2026-11-18T09:07:00Z'
+updated_date: '2026-11-18T09:44:00Z'
 labels:
   - tier:complex
   - lane:frontier
@@ -13,7 +14,8 @@ labels:
   - mode:supervised
   - bc:business-partner-portal
 milestone: m-16
-dependencies: []
+dependencies:
+  - T-421
 priority: high
 type: enhancement
 ordinal: 292001
