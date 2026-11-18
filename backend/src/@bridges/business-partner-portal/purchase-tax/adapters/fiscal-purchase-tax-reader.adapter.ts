@@ -29,13 +29,22 @@ export class FiscalPurchaseTaxReaderAdapter implements IBusinessPartnerPortalPur
   async findActivePurchaseTaxesByCountry(
     countryId: string,
   ): Promise<BusinessPartnerPortalPurchaseTax[]> {
+    return await this.findActivePurchaseTaxes({ countryId: { eq: countryId } });
+  }
+
+  async findActivePurchaseTaxesByIds(ids: string[]): Promise<BusinessPartnerPortalPurchaseTax[]> {
+    if (ids.length === 0) return [];
+
+    return await this.findActivePurchaseTaxes({ id: { in: ids } });
+  }
+
+  /** The active purchase-side taxes matching `filter`, with the fiscal positions of each. */
+  private async findActivePurchaseTaxes(
+    filter: NonNullable<QueryStatement['where']>,
+  ): Promise<BusinessPartnerPortalPurchaseTax[]> {
     const taxes = await this.getTaxesService.main({
       where: {
-        and: [
-          { countryId: { eq: countryId } },
-          { scope: { eq: 'PURCHASES' } },
-          { isActive: { eq: true } },
-        ],
+        and: [filter, { scope: { eq: 'PURCHASES' } }, { isActive: { eq: true } }],
       },
     } satisfies QueryStatement);
 

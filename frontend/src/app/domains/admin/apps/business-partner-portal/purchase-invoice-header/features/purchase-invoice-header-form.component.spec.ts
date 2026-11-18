@@ -20,6 +20,7 @@ import { of } from 'rxjs';
 import scopeEn from '../../../../../../../../public/i18n/business-partner-portal/en.json';
 import { TAX_LIST_CONFIG } from '../../../fiscal/tax';
 import { BUSINESS_PARTNER_LIST_CONFIG } from '../../business-partner';
+import { PARTNER_ADDRESS_LIST_CONFIG } from '../../partner-address';
 import { previewPurchaseInvoiceHeaderQuery } from '../data-access/purchase-invoice-header.graphql';
 import {
   type PurchaseInvoiceReviewPreview,
@@ -227,6 +228,8 @@ interface SetupOptions {
   preview?: PurchaseInvoiceReviewPreview;
   suppliers?: unknown[];
   taxes?: unknown[];
+  /** The billing addresses the partner master returns for the supplier (default: one in Italy). */
+  billingAddresses?: unknown[];
 }
 
 function setup(options: SetupOptions = {}) {
@@ -241,6 +244,15 @@ function setup(options: SetupOptions = {}) {
       }
       if (request.query === BUSINESS_PARTNER_LIST_CONFIG.queryGet) {
         return of({ data: { objects: options.suppliers ?? SUPPLIERS } });
+      }
+      if (request.query === PARTNER_ADDRESS_LIST_CONFIG.queryGet) {
+        return of({
+          data: {
+            objects: options.billingAddresses ?? [
+              { rowId: 1, countryId: 'country-it', isPrimary: true },
+            ],
+          },
+        });
       }
       if (request.query === TAX_LIST_CONFIG.queryGet) {
         return of({ data: { objects: options.taxes ?? TAXES } });
@@ -985,6 +997,38 @@ describe('PurchaseInvoiceHeaderFormComponent', () => {
       });
     });
 
+    describe('tax catalog', () => {
+      const taxQueries = (apollo: ReturnType<typeof setup>['apollo']) =>
+        apollo.query.mock.calls
+          .map(([request]) => request)
+          .filter((request) => request.query === TAX_LIST_CONFIG.queryGet);
+
+      it('is the catalog of the country of the supplier billing address, not of the legal entity', async () => {
+        const { fixture, apollo } = setup();
+        await settle(fixture);
+
+        const queries = taxQueries(apollo);
+        expect(queries).toHaveLength(1);
+        expect(queries[0].variables['query']).toMatchObject({
+          where: { countryId: { eq: 'country-it' } },
+        });
+      });
+
+      it('is empty, and not even requested, when the supplier has no billing address', async () => {
+        const { fixture, apollo } = setup({ billingAddresses: [] });
+        await settle(fixture);
+
+        expect(taxQueries(apollo)).toHaveLength(0);
+      });
+
+      it('is empty when no supplier is selected', async () => {
+        const { fixture, apollo } = setup({ invoice: invoice({ businessPartnerId: null }) });
+        await settle(fixture);
+
+        expect(taxQueries(apollo)).toHaveLength(0);
+      });
+    });
+
     it('searches the suppliers by what the reviewer types', async () => {
       const { fixture, apollo } = setup();
       await settle(fixture);
@@ -1070,7 +1114,7 @@ describe('PurchaseInvoiceHeaderFormComponent', () => {
       expect(taxes[1]).toEqual({ id: expect.any(String), taxId: 'tax-4' });
     });
 
-    it('offers the purchase taxes of the country of the legal entity', async () => {
+    it('offers the purchase taxes of the country of the supplier billing address', async () => {
       const { fixture, apollo } = setup();
       await settle(fixture);
 
@@ -1079,7 +1123,7 @@ describe('PurchaseInvoiceHeaderFormComponent', () => {
         .find((call) => call.query === TAX_LIST_CONFIG.queryGet)!;
       expect(request.variables['query']).toMatchObject({
         where: {
-          countryId: { eq: 'country-es' },
+          countryId: { eq: 'country-it' },
           scope: { eq: 'PURCHASES' },
           isActive: { eq: true },
         },

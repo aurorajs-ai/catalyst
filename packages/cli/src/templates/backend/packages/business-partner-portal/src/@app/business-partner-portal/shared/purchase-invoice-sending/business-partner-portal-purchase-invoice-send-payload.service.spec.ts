@@ -42,6 +42,7 @@ describe('BusinessPartnerPortalPurchaseInvoiceSendPayloadService', () => {
     { id: 'surcharge', category: 'SURCHARGE' },
     { id: 'irpf', category: 'WITHHOLDING' },
     { id: 'rent-irpf', category: 'RENTAL_WITHHOLDING' },
+    { id: 'it-ritenuta', category: 'WITHHOLDING' },
   ];
 
   const findInvoiceService = { main: vi.fn() };
@@ -51,7 +52,10 @@ describe('BusinessPartnerPortalPurchaseInvoiceSendPayloadService', () => {
   const getPositionTaxesService = { main: vi.fn() };
   const getBreakdownsService = { main: vi.fn() };
   const customFieldValues = { readByKey: vi.fn() };
-  const taxReader = { findActivePurchaseTaxesByCountry: vi.fn() };
+  const taxReader = {
+    findActivePurchaseTaxesByCountry: vi.fn(),
+    findActivePurchaseTaxesByIds: vi.fn(),
+  };
   let service: BusinessPartnerPortalPurchaseInvoiceSendPayloadService;
 
   const position = (id: string, positionTotal: string, extra: Record<string, unknown> = {}) => ({
@@ -96,7 +100,9 @@ describe('BusinessPartnerPortalPurchaseInvoiceSendPayloadService', () => {
     getPositionTaxesService.main.mockResolvedValue([]);
     getBreakdownsService.main.mockResolvedValue([]);
     customFieldValues.readByKey.mockResolvedValue({});
-    taxReader.findActivePurchaseTaxesByCountry.mockResolvedValue(catalog);
+    taxReader.findActivePurchaseTaxesByIds.mockImplementation(async (ids: string[]) =>
+      catalog.filter(({ id }) => ids.includes(id)),
+    );
 
     const moduleRef = await Test.createTestingModule({
       providers: [
@@ -275,10 +281,52 @@ describe('BusinessPartnerPortalPurchaseInvoiceSendPayloadService', () => {
   });
 
   describe('isWithholding', () => {
-    it('reads the fiscal catalog by the country of the legal entity', async () => {
-      await sendInvoice([], []);
+    it('reads the taxes by the stored taxIds of every row, once each, never by country', async () => {
+      await sendInvoice(
+        [position('pos-1', '100.00')],
+        [
+          positionTax('pos-1', 'irpf', '15.00', '-15.00'),
+          positionTax('pos-1', 'vat-21', '21.00', '21.00'),
+          positionTax('pos-1', null, '7.00', '7.00'),
+        ],
+        [
+          { id: 'b-1', taxId: 'vat-21', percentage: '21.00', base: '100.00', amount: '21.00' },
+          { id: 'b-2', taxId: null, percentage: '7.00', base: '100.00', amount: '7.00' },
+        ],
+      );
 
-      expect(taxReader.findActivePurchaseTaxesByCountry).toHaveBeenCalledWith(COUNTRY_ID);
+      expect(taxReader.findActivePurchaseTaxesByIds).toHaveBeenCalledTimes(1);
+      expect(taxReader.findActivePurchaseTaxesByIds.mock.calls[0]![0].sort()).toEqual([
+        'irpf',
+        'vat-21',
+      ]);
+      expect(taxReader.findActivePurchaseTaxesByCountry).not.toHaveBeenCalled();
+    });
+
+    it('is a withholding for a stored withholding of another country than the legal entity, even with a positive amount', async () => {
+      const payload = await sendInvoice(
+        [position('pos-1', '100.00')],
+        [positionTax('pos-1', 'it-ritenuta', '20.00', '20.00')],
+        [{ id: 'b-1', taxId: 'it-ritenuta', percentage: '20.00', base: '100.00', amount: '20.00' }],
+      );
+
+      expect(payload.positions[0]!.taxes[0]!.isWithholding).toBe(true);
+      expect(payload.taxBreakdowns[0]!.isWithholding).toBe(true);
+    });
+
+    it('decides by sign a row whose id the reader does not return', async () => {
+      const payload = await sendInvoice(
+        [position('pos-1', '100.00')],
+        [
+          positionTax('pos-1', 'unknown-id', '20.00', '20.00'),
+          positionTax('pos-1', 'unknown-id', '20.00', '-20.00'),
+        ],
+      );
+
+      expect(payload.positions[0]!.taxes.map(({ isWithholding }) => isWithholding)).toStrictEqual([
+        false,
+        true,
+      ]);
     });
 
     it.each([

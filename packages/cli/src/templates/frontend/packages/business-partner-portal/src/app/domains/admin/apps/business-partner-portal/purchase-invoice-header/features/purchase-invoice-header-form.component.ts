@@ -82,6 +82,7 @@ import {
   reconcileBreakdowns,
   removePosition,
   removeUnmatchedTax,
+  selectBillingAddress,
   selectLegalEntity,
   selectSupplier,
   setPositionTaxes,
@@ -100,6 +101,7 @@ import {
 } from '../data-access/purchase-invoice-review.derive';
 import {
   previewPurchaseInvoiceReview,
+  readBillingAddressesOfSupplier,
   readPurchaseTaxCatalog,
   readSuppliersOfLegalEntity,
 } from '../data-access/purchase-invoice-review.fetcher';
@@ -935,11 +937,22 @@ export class PurchaseInvoiceHeaderFormComponent {
     return options.filter(isPresent).filter(({ value }) => !seen.has(value) && !!seen.add(value));
   });
 
-  // taxes: the purchase catalog of the country of the legal entity
+  // taxes: the purchase catalog of the country of the billing address of the selected supplier
+  // (the same address the backend matches the invoice taxes against); none without a supplier.
+  private readonly supplierBillingAddresses = toSignal(
+    toObservable(computed(() => this.model().businessPartnerId)).pipe(
+      switchMap((supplierId) =>
+        supplierId
+          ? runInInjectionContext(this.injector, () =>
+              readBillingAddressesOfSupplier(supplierId),
+            ).pipe(catchError(() => of([])))
+          : of([]),
+      ),
+    ),
+    { initialValue: [] },
+  );
   private readonly countryId = computed(
-    () =>
-      this.legalEntityOptions().find(({ id }) => id === this.model().legalEntityId)?.countryId ??
-      null,
+    () => selectBillingAddress(this.supplierBillingAddresses())?.countryId ?? null,
   );
   private readonly taxCatalog = toSignal(
     toObservable(this.countryId).pipe(

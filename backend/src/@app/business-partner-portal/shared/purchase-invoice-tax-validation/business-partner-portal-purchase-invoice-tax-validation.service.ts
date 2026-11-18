@@ -20,6 +20,7 @@ import {
 } from '@bridges/business-partner-portal/purchase-tax/index.js';
 import { Inject, Injectable } from '@nestjs/common';
 import { businessPartnerPortalValidatePurchaseInvoiceTaxes } from './business-partner-portal-purchase-invoice-tax-rules.function.js';
+import { BusinessPartnerPortalSupplierFiscalLocationService } from './business-partner-portal-supplier-fiscal-location.service.js';
 
 /** Drizzle returns numeric columns as strings. */
 const toNumber = (value: unknown): number => Number(value);
@@ -32,11 +33,15 @@ const toNullableNumber = (value: unknown): number | null =>
  * `TAX_ERROR`: found when any finding requires review, cleared otherwise. It moves nothing.
  *
  * It stores the `taxId` of every row whose match changed and the trace rows of all findings in one
- * transaction. Without a legal entity it cannot run (no country, no tolerances) and leaves
- * `TAX_ERROR` as it is: the invoice already holds `CUSTOMER_TIN_WITHOUT_LEGAL_ENTITY`. It reads data
- * already stored and calls no provider, so re-running it is safe.
+ * transaction. The catalog is the one of the country and territory of the SUPPLIER (its billing
+ * address), because the invoice carries the taxes of that country; the legal entity only gives the
+ * tolerances and the send flags. Without a legal entity it cannot run (no tolerances) and leaves
+ * `TAX_ERROR` as it is: the invoice already holds `CUSTOMER_TIN_WITHOUT_LEGAL_ENTITY`. Without a
+ * supplier it does not run either, and clears `TAX_ERROR`. A supplier without billing address gets
+ * an empty catalog, so every row is unmatched. It reads data already stored and calls no provider,
+ * so re-running it is safe.
  *
- * @rule BR-BPP-PURCHASE-INVOICE-HEADER-077
+ * @rule BR-BPP-PURCHASE-INVOICE-HEADER-079
  */
 @Injectable()
 export class BusinessPartnerPortalPurchaseInvoiceTaxValidationService {
@@ -44,6 +49,7 @@ export class BusinessPartnerPortalPurchaseInvoiceTaxValidationService {
     @Inject(DRIZZLE_CONNECTION) private readonly db: DrizzleDatabaseLike,
     private readonly findInvoiceService: BusinessPartnerPortalFindPurchaseInvoiceHeaderByIdService,
     private readonly findLegalEntityService: BusinessPartnerPortalFindLegalEntityByIdService,
+    private readonly fiscalLocationService: BusinessPartnerPortalSupplierFiscalLocationService,
     private readonly getPositionsService: BusinessPartnerPortalGetPurchaseInvoicePositionsService,
     private readonly getPositionTaxesService: BusinessPartnerPortalGetPurchaseInvoicePositionTaxesService,
     private readonly getBreakdownsService: BusinessPartnerPortalGetPurchaseInvoiceTaxBreakdownsService,
@@ -59,35 +65,45 @@ export class BusinessPartnerPortalPurchaseInvoiceTaxValidationService {
 
     if (!invoice.legalEntityId) return { set: [], clear: [] };
 
+    // Without a supplier there is no country to match against: the control does not run, and a
+    // TAX_ERROR of an earlier run is removed.
+    if (!invoice.businessPartnerId) return { set: [], clear: [ISSUE.TAX_ERROR] };
+
     const legalEntityId = invoice.legalEntityId;
-    const [{ legalEntity, catalog }, { positions, positionTaxes }, breakdowns] = await Promise.all([
-      (async () => {
-        const legalEntity = await this.findLegalEntityService.main(legalEntityId);
+    const businessPartnerId = invoice.businessPartnerId;
+    const [legalEntity, { location, catalog }, { positions, positionTaxes }, breakdowns] =
+      await Promise.all([
+        this.findLegalEntityService.main(legalEntityId),
+        (async () => {
+          const location = await this.fiscalLocationService.main(businessPartnerId);
 
-        return {
-          legalEntity,
-          catalog: await this.taxReader.findActivePurchaseTaxesByCountry(legalEntity.countryId),
-        };
-      })(),
-      (async () => {
-        const positions = await this.getPositionsService.main({
-          where: { purchaseInvoiceHeaderId: { eq: invoiceId } },
-        });
-
-        return {
-          positions,
-          positionTaxes:
-            positions.length > 0
-              ? await this.getPositionTaxesService.main({
-                  where: { purchaseInvoicePositionId: { in: positions.map(({ id }) => id) } },
-                })
+          return {
+            location,
+            // No billing address: nothing to match against, so every row ends up unmatched.
+            catalog: location
+              ? await this.taxReader.findActivePurchaseTaxesByCountry(location.countryId)
               : [],
-        };
-      })(),
-      this.getBreakdownsService.main({
-        where: { purchaseInvoiceHeaderId: { eq: invoiceId } },
-      }),
-    ]);
+          };
+        })(),
+        (async () => {
+          const positions = await this.getPositionsService.main({
+            where: { purchaseInvoiceHeaderId: { eq: invoiceId } },
+          });
+
+          return {
+            positions,
+            positionTaxes:
+              positions.length > 0
+                ? await this.getPositionTaxesService.main({
+                    where: { purchaseInvoicePositionId: { in: positions.map(({ id }) => id) } },
+                  })
+                : [],
+          };
+        })(),
+        this.getBreakdownsService.main({
+          where: { purchaseInvoiceHeaderId: { eq: invoiceId } },
+        }),
+      ]);
 
     const result = businessPartnerPortalValidatePurchaseInvoiceTaxes({
       header: {
@@ -115,8 +131,8 @@ export class BusinessPartnerPortalPurchaseInvoiceTaxValidationService {
         base: toNullableNumber(row.base),
         amount: toNullableNumber(row.amount),
       })),
+      supplier: { administrativeAreaLevel1Id: location?.administrativeAreaLevel1Id ?? null },
       legalEntity: {
-        administrativeAreaLevel1Id: legalEntity.administrativeAreaLevel1Id ?? null,
         sendWithUnmatchedTaxes: legalEntity.sendWithUnmatchedTaxes,
         sendWithAmbiguousTaxes: legalEntity.sendWithAmbiguousTaxes,
         rowAmountTolerance: toNumber(legalEntity.rowAmountTolerance),
