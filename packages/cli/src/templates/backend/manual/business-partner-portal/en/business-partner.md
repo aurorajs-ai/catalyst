@@ -31,7 +31,7 @@ When you create the partner, the portal automatically prepares its own access sp
 2. Change what you need.
 3. Press **Save**.
 
-If you change **Name**, **Tenant Code** or the **Tenant Active** switch, the partner's access space is updated with them. Below the form, and only when editing, the sections **Partner Contacts**, **Partner extraction fields** and **Addresses** appear; they are described below.
+If you change **Name**, **Tenant Code** or the **Tenant Active** switch, the partner's access space is updated with them. The form of an existing partner has four tabs, in this order: **Partner details**, **Addresses**, **Contacts** and **Extraction fields**. When you create a partner only **Partner details** shows; the other three open when you edit an existing partner and are described below.
 
 **External ID** holds the partner's identifier in the ERP system, so both records can be matched. **Purchases fiscal position** is the fiscal position proposed by default on this partner's purchase invoices; you choose it among those in [Fiscal positions](/manual/fiscal.position). If you leave it empty, the fiscal position is chosen invoice by invoice.
 
@@ -43,7 +43,7 @@ The portal uses it to recognize the supplier when an invoice arrives. In that co
 
 ## Add a contact
 
-In the **Partner Contacts** section of a partner you are editing:
+In the **Contacts** tab of a partner you are editing:
 
 1. Press **New Partner Contact**.
 2. Fill in **First Name**, **Last Name** and **Email**, which are required.
@@ -80,7 +80,7 @@ In the contact form, turn on **Primary Contact**. Each partner can have only one
 
 ## Add an address
 
-In the **Addresses** section of a partner you are editing:
+In the **Addresses** tab of a partner you are editing:
 
 1. Press **New Address**.
 2. Choose the **Type**: Billing, Shipping, Office, Warehouse, Headquarters or Other.
@@ -93,7 +93,7 @@ The address appears in the table. To change or delete it, use **Open menu** on i
 
 ## Configure a partner's extraction profile
 
-The **Partner extraction fields** section defines, for this supplier, which data the portal must read from its invoices and under which conditions. What you set here takes precedence over what is defined for its legal entities and over the general template. How the three levels combine is explained in [Extraction template](/manual/business-partner-portal.extraction-template-field).
+The **Extraction fields** tab defines, for this supplier, which data the portal must read from its invoices and under which conditions. What you set here takes precedence over what is defined for its legal entities and over the general template. How the three levels combine is explained in [Extraction template](/manual/business-partner-portal.extraction-template-field).
 
 The table shows, for each configured field, its **Extraction field**, whether it is **Required**, its **Context** and its **Admitted values**.
 
