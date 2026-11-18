@@ -215,8 +215,8 @@ Si todos los motivos quedan resueltos, la factura pierde la incidencia **Documen
 
 Cuando se queda en revisión, el panel de motivos puede traer dos motivos nuevos:
 
-- Un motivo que indica que la segunda lectura no pudo resolver uno de los motivos con lo que dice el documento. Mira ese motivo en el documento y corrígelo tú si hace falta.
-- Un motivo que indica que la corrección del impuesto de una línea no se aplicó, con su causa. No se aplicó ninguna corrección, ni siquiera las que sí cuadraban:
+- Un motivo que indica cuál de los motivos de la duda la segunda lectura no pudo resolver con lo que dice el documento. Mira ese motivo en el documento y corrígelo tú si hace falta. La explicación del modelo se guarda en la factura, pero no se muestra en pantalla.
+- Un motivo que indica que la corrección del impuesto de una línea no se aplicó, con su causa (el detalle se guarda en la factura para diagnóstico, pero no se muestra). No se aplicó ninguna corrección, ni siquiera las que sí cuadraban:
 
 | Causa | Qué significa | Qué hacer |
 | --- | --- | --- |
@@ -226,7 +226,7 @@ Cuando se queda en revisión, el panel de motivos puede traer dos motivos nuevos
 | Impuesto fuera del catálogo | El porcentaje propuesto (por ejemplo, 13,52 %) no está entre los impuestos de compra del país del proveedor. | Elige en **Seleccionar impuestos** el impuesto correcto de cada línea; si falta en el catálogo, créalo o corrígelo en el catálogo fiscal del país del proveedor. |
 | Las líneas no suman con los impuestos propuestos | Con esos impuestos, las líneas no dan el subtotal ni el total del documento. | Compara las líneas con el documento y corrige los importes o los impuestos en **Modificar**. |
 | La base de un impuesto no coincide con el resumen | La suma de las líneas de un impuesto difiere de la fila del resumen de impuestos del documento. | Compara el **Desglose de impuestos y totales** con el resumen del documento y corrige los impuestos de las líneas. |
-| La base más las cuotas no dan el total | Los importes y las cuotas impresas no suman el total del documento. | Comprueba los importes de las líneas y las cuotas en **Modificar**. |
+| La base más las cuotas no dan el total | Los importes y las cuotas impresas no suman el total del documento. Una retención (por ejemplo, IRPF) resta del total, con el signo con que esté impresa. | Comprueba los importes de las líneas y las cuotas en **Modificar**. |
 | La línea ya la corregiste tú | La corrección cambiaría una línea que habías modificado antes. Tu corrección se conserva. | Si tu valor es el correcto, no hagas nada más; si no, cámbialo en **Modificar**. |
 
 En todos los casos, corrige lo que haga falta en **Modificar**, guarda y, cuando los datos coincidan con el documento, pulsa [**Aceptar revisión**](/manual/business-partner-portal.purchase-invoice-header#business-partner-portal.purchase-invoice-header.aceptar-la-revision-de-un-documento-dudoso). La duda de una factura se revisa una sola vez: **Reprocesar** no repite esa segunda lectura.

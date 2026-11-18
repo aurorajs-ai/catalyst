@@ -34,6 +34,7 @@ import {
   type BusinessPartnerPortalExtractionStepTwoRequest,
   type BusinessPartnerPortalExtractionStepTwoResult,
 } from './business-partner-portal-extraction-step-two.types.js';
+import { businessPartnerPortalIsDoubtResolved } from './business-partner-portal-is-doubt-resolved.function.js';
 import { businessPartnerPortalMergeExtractionStepTwoDiscrepancies } from './business-partner-portal-merge-extraction-step-two-discrepancies.function.js';
 import { businessPartnerPortalReconcileExtractionStepTwo } from './business-partner-portal-reconcile-extraction-step-two.function.js';
 import { businessPartnerPortalRecordExtractionStepTwo } from './business-partner-portal-record-extraction-step-two.function.js';
@@ -242,18 +243,13 @@ export class BusinessPartnerPortalExtractionStepTwoWorker extends WorkerHost {
       isSnapshotChanged: reading !== null,
       lineTaxWrites: lineTax?.isApplied ? this.lineTaxWritesOf(context, lineTax) : [],
     };
-    const isDoubtResolved =
-      checked !== null &&
-      lineTax !== null &&
-      lineTax.isApplied &&
-      context.lineTax?.catalog != null &&
-      checked.reasons.length === 0 &&
-      checked.review.reconciled &&
-      (context.request.doubtReview?.reasons ?? []).every((_reason, reasonIndex) =>
-        checked.review.reasonAnswers.some(
-          (entry) => entry.reasonIndex === reasonIndex && entry.answered,
-        ),
-      );
+    const isDoubtResolved = businessPartnerPortalIsDoubtResolved({
+      askedReasonCount: context.request.doubtReview?.reasons.length ?? 0,
+      review: checked?.review ?? null,
+      invalidOperationCount: checked?.reasons.length ?? 0,
+      lineTax,
+      hasCatalog: context.lineTax?.catalog != null,
+    });
 
     return { reconciliation, record, isDoubtResolved };
   }
