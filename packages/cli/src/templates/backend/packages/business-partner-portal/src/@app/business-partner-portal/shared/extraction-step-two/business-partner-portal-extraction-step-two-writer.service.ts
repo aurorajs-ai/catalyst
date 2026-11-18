@@ -61,7 +61,7 @@ export interface BusinessPartnerPortalExtractionStepTwoRecord {
  *
  * @rule BR-BPP-PURCHASE-INVOICE-HEADER-017
  * @rule BR-BPP-PURCHASE-INVOICE-HEADER-069
- * @rule BR-BPP-PURCHASE-INVOICE-HEADER-071
+ * @rule BR-BPP-PURCHASE-INVOICE-HEADER-081
  * @rule BR-BPP-PURCHASE-INVOICE-HEADER-080
  */
 @Injectable()

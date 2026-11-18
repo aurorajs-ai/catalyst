@@ -57,7 +57,7 @@ export interface BusinessPartnerPortalCheckedExtractionStepTwoReview {
  * checked. The action stays in the history; the evidence is never checked here: the person sees it
  * next to the document. Pure.
  *
- * @rule BR-BPP-PURCHASE-INVOICE-HEADER-071
+ * @rule BR-BPP-PURCHASE-INVOICE-HEADER-081
  */
 export function businessPartnerPortalCheckExtractionStepTwoOperations(
   review: BusinessPartnerPortalExtractionStepTwoReviewAnswer,
@@ -100,7 +100,7 @@ export function businessPartnerPortalCheckExtractionStepTwoOperations(
  * Removes from the profile answer the values of the fields whose review action was rejected: the
  * value of that field is not applied from any source.
  *
- * @rule BR-BPP-PURCHASE-INVOICE-HEADER-071
+ * @rule BR-BPP-PURCHASE-INVOICE-HEADER-081
  */
 export function businessPartnerPortalDropRejectedAnswerValues(
   answer: BusinessPartnerPortalExtractionStepTwoAnswer,
