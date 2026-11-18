@@ -2471,7 +2471,7 @@ El contexto del paso 2 lee el documento original de la factura y, con el `legalE
 - **BR-BPP-SUPPLIER-DOCUMENT-027** — el paso 1 recibe el mismo id fiscal de la sociedad con la misma frase; el paso 2 lo hace igual.
 - **BR-BPP-PURCHASE-INVOICE-HEADER-069** — cada cambio del prompt del paso 2 sube su versión, que la lectura registra.
 - **BR-BPP-PURCHASE-INVOICE-HEADER-070** — decide cuándo se hace la llamada del paso 2 y qué campos lee.
-- **BR-BPP-PURCHASE-INVOICE-HEADER-071** — el contrato de la revisión de la duda que comparte la misma petición.
+- **BR-BPP-PURCHASE-INVOICE-HEADER-071** — el contrato de la revisión de la duda que comparte la misma petición. Derogada: la vigente es **BR-BPP-PURCHASE-INVOICE-HEADER-081**.
 
 ---
 
