@@ -61,10 +61,11 @@ export interface BusinessPartnerPortalPurchaseInvoiceReviewContext {
  * `CUSTOMER_TIN_WITHOUT_LEGAL_ENTITY` trace) and compared with the master tin of the legal entity.
  *
  * The legal entity is the one of the payload (`legalEntityId`, the stored one when it carries none),
- * so an invoice that reached review without one gets its catalog, tolerances and verdict as soon as
- * the reviewer selects one. While there is none there are no tolerances: an empty catalog and zero
- * tolerances. Without an effective supplier there is no country to look the catalog up in: the tax
- * control does not run (`supplier` null).
+ * so an invoice that reached review without one gets its tolerances and verdict as soon as the
+ * reviewer selects one; while there is none the tolerances are zero and the tax control does not run.
+ * The catalog is the one of the country of the effective supplier, with or without a legal entity.
+ * Without an effective supplier there is no country to look the catalog up in: the tax control does
+ * not run (`supplier` null).
  *
  * `doubt` is the reasons the invoice is doubtful and the step 2 review of it, read from the snapshot.
  *
