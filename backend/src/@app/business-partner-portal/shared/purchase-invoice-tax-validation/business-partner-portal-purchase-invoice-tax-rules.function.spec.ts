@@ -27,8 +27,8 @@ const baseInput = (
   header: { subtotal: 100, totalAmount: 121, fiscalPositionId: null, taxAmount: 0 },
   positions: [{ id: 'pos-1', positionTotal: 100, taxes: [] }],
   breakdowns: [{ id: 'brk-21', percentage: 21, base: 100, amount: 21, taxId: null }],
+  supplier: { administrativeAreaLevel1Id: null },
   legalEntity: {
-    administrativeAreaLevel1Id: null,
     sendWithUnmatchedTaxes: false,
     sendWithAmbiguousTaxes: false,
     rowAmountTolerance: 0.02,
@@ -353,15 +353,12 @@ describe('businessPartnerPortalValidatePurchaseInvoiceTaxes', () => {
         breakdowns: [{ id: 'brk-7', percentage: 7, base: 100, amount: 7, taxId: null }],
       };
 
-      it('prefers the taxes of the legal entity region over the national ones, without ambiguity', () => {
+      it('prefers the taxes of the supplier region over the national ones, without ambiguity', () => {
         const result = businessPartnerPortalValidatePurchaseInvoiceTaxes(
           baseInput({
             ...sevenPercent,
             catalog: [national7, regional7, otherRegion7],
-            legalEntity: {
-              ...baseInput().legalEntity,
-              administrativeAreaLevel1Id: 'region-canarias',
-            },
+            supplier: { administrativeAreaLevel1Id: 'region-canarias' },
           }),
         );
 
@@ -381,17 +378,14 @@ describe('businessPartnerPortalValidatePurchaseInvoiceTaxes', () => {
                 administrativeAreaLevel1Id: 'region-canarias',
               }),
             ],
-            legalEntity: {
-              ...baseInput().legalEntity,
-              administrativeAreaLevel1Id: 'region-canarias',
-            },
+            supplier: { administrativeAreaLevel1Id: 'region-canarias' },
           }),
         );
 
         expect(result.matches[0].taxId).toBe('national-7');
       });
 
-      it('never uses a regional tax for a legal entity without region', () => {
+      it('never uses a regional tax for a supplier without region', () => {
         const result = businessPartnerPortalValidatePurchaseInvoiceTaxes(
           baseInput({ ...sevenPercent, catalog: [regional7, national7] }),
         );
@@ -404,21 +398,15 @@ describe('businessPartnerPortalValidatePurchaseInvoiceTaxes', () => {
           baseInput({
             ...sevenPercent,
             catalog: [otherRegion7],
-            legalEntity: {
-              ...baseInput().legalEntity,
-              administrativeAreaLevel1Id: 'region-canarias',
-            },
+            supplier: { administrativeAreaLevel1Id: 'region-canarias' },
           }),
         );
 
         expect(result.matches[0].taxId).toBeNull();
       });
 
-      describe('national withholdings of a regional legal entity', () => {
-        const canarias = {
-          ...baseInput().legalEntity,
-          administrativeAreaLevel1Id: 'region-canarias',
-        };
+      describe('national withholdings of a regional supplier', () => {
+        const canarias = { administrativeAreaLevel1Id: 'region-canarias' };
         const irpf7 = tax({
           id: 'irpf-7',
           percentage: 7,
@@ -431,7 +419,7 @@ describe('businessPartnerPortalValidatePurchaseInvoiceTaxes', () => {
             baseInput({
               ...sevenPercent,
               catalog: [regional7, irpf7, national7],
-              legalEntity: canarias,
+              supplier: canarias,
             }),
           );
 
@@ -463,7 +451,7 @@ describe('businessPartnerPortalValidatePurchaseInvoiceTaxes', () => {
               header: { subtotal: 100, totalAmount: 85, fiscalPositionId: null, taxAmount: 0 },
               breakdowns: [{ id: 'brk-15', percentage: 15, base: 100, amount: 15, taxId: null }],
               catalog: [irpf15, regional7],
-              legalEntity: canarias,
+              supplier: canarias,
             }),
           );
 
@@ -482,7 +470,7 @@ describe('businessPartnerPortalValidatePurchaseInvoiceTaxes', () => {
               },
               breakdowns: [{ id: 'brk-7', percentage: 7, base: 100, amount: 7, taxId: null }],
               catalog: [regional7, { ...irpf7, fiscalPositionIds: ['position-irpf'] }],
-              legalEntity: canarias,
+              supplier: canarias,
             }),
           );
 
@@ -495,7 +483,7 @@ describe('businessPartnerPortalValidatePurchaseInvoiceTaxes', () => {
             header: { subtotal: 100, totalAmount, fiscalPositionId: null, taxAmount: 0 },
             breakdowns: [{ id: 'brk-7', percentage: 7, base: 100, amount, taxId: null }],
             catalog: [regional7, irpf7],
-            legalEntity: canarias,
+            supplier: canarias,
           });
 
         it('keeps only the withholdings when the read amount has the opposite sign of a positive base', () => {
@@ -525,7 +513,7 @@ describe('businessPartnerPortalValidatePurchaseInvoiceTaxes', () => {
               header: { subtotal: 100, totalAmount: 93, fiscalPositionId: null, taxAmount: 0 },
               breakdowns: [{ id: 'brk-7', percentage: 7, base: 100, amount: -7, taxId: null }],
               catalog: [regional7],
-              legalEntity: canarias,
+              supplier: canarias,
             }),
           );
 
@@ -552,7 +540,7 @@ describe('businessPartnerPortalValidatePurchaseInvoiceTaxes', () => {
           expect(result.traces).toEqual([]);
         });
 
-        it('does not add a national withholding for a legal entity without region', () => {
+        it('does not add a national withholding for a supplier without region', () => {
           const result = businessPartnerPortalValidatePurchaseInvoiceTaxes(
             baseInput({ ...sevenPercent, catalog: [irpf7, national7] }),
           );
@@ -565,10 +553,7 @@ describe('businessPartnerPortalValidatePurchaseInvoiceTaxes', () => {
 
     describe('sign of the read amount against its base', () => {
       const VAT_10 = tax({ id: 'vat-10', percentage: 10, code: 'V10' });
-      const canarias = {
-        ...baseInput().legalEntity,
-        administrativeAreaLevel1Id: 'region-canarias',
-      };
+      const canarias = { administrativeAreaLevel1Id: 'region-canarias' };
       const igic7 = tax({
         id: 'igic-7',
         percentage: 7,
@@ -624,7 +609,7 @@ describe('businessPartnerPortalValidatePurchaseInvoiceTaxes', () => {
             header: { subtotal: 100, totalAmount: 93, fiscalPositionId: null, taxAmount: 0 },
             breakdowns: breakdownOf(7, 100, -7),
             catalog: [igic7, irpf7],
-            legalEntity: canarias,
+            supplier: canarias,
           }),
         );
 
@@ -652,7 +637,7 @@ describe('businessPartnerPortalValidatePurchaseInvoiceTaxes', () => {
             positions: [{ id: 'pos-1', positionTotal: -100, taxes: [] }],
             breakdowns: breakdownOf(7, -100, -7),
             catalog: [igic7, irpf7],
-            legalEntity: canarias,
+            supplier: canarias,
           }),
         );
 
@@ -667,7 +652,7 @@ describe('businessPartnerPortalValidatePurchaseInvoiceTaxes', () => {
             header: { subtotal: 100, totalAmount: 93, fiscalPositionId: null, taxAmount: 0 },
             breakdowns: breakdownOf(7, null, -7),
             catalog: [igic7, irpf7],
-            legalEntity: canarias,
+            supplier: canarias,
           }),
         );
 
@@ -682,7 +667,7 @@ describe('businessPartnerPortalValidatePurchaseInvoiceTaxes', () => {
             positions: [{ id: 'pos-1', positionTotal: 0, taxes: [] }],
             breakdowns: breakdownOf(7, 0, -7),
             catalog: [igic7, irpf7],
-            legalEntity: canarias,
+            supplier: canarias,
           }),
         );
 
@@ -696,7 +681,7 @@ describe('businessPartnerPortalValidatePurchaseInvoiceTaxes', () => {
             header: { subtotal: 100, totalAmount: 100, fiscalPositionId: null, taxAmount: 0 },
             breakdowns: breakdownOf(7, 100, 0),
             catalog: [igic7, irpf7],
-            legalEntity: canarias,
+            supplier: canarias,
           }),
         );
 
@@ -895,8 +880,8 @@ describe('businessPartnerPortalValidatePurchaseInvoiceTaxes', () => {
           { id: 'brk-21', percentage: 21, base: 169.87, amount: 35.67, taxId: null },
           { id: 'brk-0', percentage: 0, base: 30, amount: 0, taxId: null },
         ],
+        supplier: { administrativeAreaLevel1Id: null },
         legalEntity: {
-          administrativeAreaLevel1Id: null,
           sendWithUnmatchedTaxes: false,
           sendWithAmbiguousTaxes: false,
           rowAmountTolerance: 0.02,

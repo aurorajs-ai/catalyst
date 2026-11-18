@@ -92,6 +92,53 @@ describe('FiscalPurchaseTaxReaderAdapter', () => {
     ]);
   });
 
+  describe('findActivePurchaseTaxesByIds', () => {
+    it('asks only for the active purchase-side taxes among the ids', async () => {
+      getTaxesService.main.mockResolvedValue([]);
+
+      await adapter.findActivePurchaseTaxesByIds(['tax-1', 'tax-2']);
+
+      expect(getTaxesService.main).toHaveBeenCalledWith({
+        where: {
+          and: [
+            { id: { in: ['tax-1', 'tax-2'] } },
+            { scope: { eq: 'PURCHASES' } },
+            { isActive: { eq: true } },
+          ],
+        },
+      });
+    });
+
+    it('projects the taxes found like the by-country read, with their fiscal positions', async () => {
+      getTaxesService.main.mockResolvedValue([
+        fiscalTax({ id: 'tax-2', code: 'W15', percentage: '15.00', category: 'WITHHOLDING' }),
+      ]);
+      getTaxPositionsService.main.mockResolvedValue([{ taxId: 'tax-2', positionId: 'position-a' }]);
+
+      const result = await adapter.findActivePurchaseTaxesByIds(['tax-2', 'retired-tax']);
+
+      expect(getTaxPositionsService.main).toHaveBeenCalledWith({
+        where: { taxId: { in: ['tax-2'] } },
+      });
+      expect(result).toEqual([
+        {
+          id: 'tax-2',
+          code: 'W15',
+          percentage: 15,
+          category: 'WITHHOLDING',
+          administrativeAreaLevel1Id: null,
+          fiscalPositionIds: ['position-a'],
+        },
+      ]);
+    });
+
+    it('returns an empty list without any query when there are no ids', async () => {
+      expect(await adapter.findActivePurchaseTaxesByIds([])).toEqual([]);
+      expect(getTaxesService.main).not.toHaveBeenCalled();
+      expect(getTaxPositionsService.main).not.toHaveBeenCalled();
+    });
+  });
+
   it('does not read the pivot when the country has no taxes', async () => {
     getTaxesService.main.mockResolvedValue([]);
 
