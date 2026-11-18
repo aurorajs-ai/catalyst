@@ -18,6 +18,7 @@ import {
   removePosition,
   removeUnmatchedTax,
   reviewWarningText,
+  selectBillingAddress,
   selectLegalEntity,
   selectSupplier,
   setPositionTaxes,
@@ -1131,5 +1132,26 @@ describe('review warning and breakdown texts', () => {
         'business-partner-portal.purchase-invoice-header.UnidentifiedTax',
       );
     });
+  });
+});
+
+describe('selectBillingAddress', () => {
+  const address = (rowId: number, countryId: string, isPrimary: boolean) =>
+    ({ rowId, countryId, isPrimary }) as never;
+
+  it('returns null when the supplier has no billing address', () => {
+    expect(selectBillingAddress([])).toBeNull();
+  });
+
+  it('takes the primary one, even when it is not the first by row id', () => {
+    const rows = [address(1, 'country-es', false), address(2, 'country-it', true)];
+
+    expect(selectBillingAddress(rows)?.countryId).toBe('country-it');
+  });
+
+  it('takes the first one when none is primary', () => {
+    const rows = [address(1, 'country-it', false), address(2, 'country-es', false)];
+
+    expect(selectBillingAddress(rows)?.countryId).toBe('country-it');
   });
 });

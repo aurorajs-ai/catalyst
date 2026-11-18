@@ -20,8 +20,8 @@ const context = (
 ): BusinessPartnerPortalPurchaseInvoiceReviewDeriveSource['context'] => ({
   invoice: { fiscalPositionId: 'fp-stored' },
   readTotalAmount: 121,
+  supplier: { administrativeAreaLevel1Id: 'region-1' },
   legalEntity: {
-    administrativeAreaLevel1Id: 'region-1',
     sendWithUnmatchedTaxes: true,
     sendWithAmbiguousTaxes: true,
     rowAmountTolerance: 0.02,
@@ -95,8 +95,8 @@ describe('businessPartnerPortalBuildPurchaseInvoiceReviewDeriveInput', () => {
         positionTaxes: [{ id: 'ptx-1', taxId: null, percentage: 7, label: 'Tasa local' }],
         breakdowns: [{ taxId: 'vat-21', percentage: 21, label: null, amount: 21.5 }],
       },
+      supplier: { administrativeAreaLevel1Id: 'region-1' },
       legalEntity: {
-        administrativeAreaLevel1Id: 'region-1',
         sendWithUnmatchedTaxes: true,
         sendWithAmbiguousTaxes: true,
         rowAmountTolerance: 0.02,
@@ -111,6 +111,15 @@ describe('businessPartnerPortalBuildPurchaseInvoiceReviewDeriveInput', () => {
       customerTin: { hasLegalEntity: true, read: null, master: null },
       doubt: { reasons: [{ code: 'KEY_FIELD_MISSING', field: 'invoiceDate' }], review: null },
     });
+  });
+
+  it('hands over a null supplier as it is: the tax control does not run without one', () => {
+    const input = businessPartnerPortalBuildPurchaseInvoiceReviewDeriveInput({
+      payload: payload(),
+      context: context({ supplier: null }),
+    });
+
+    expect(input.supplier).toBeNull();
   });
 
   it('hands over the total the document read, never one from the payload', () => {

@@ -41,8 +41,9 @@ interface TaxRow {
  * transports and knows nothing of the portal's persistence.
  *
  * Each tax row travels with its percentage, amount and `isWithholding`, never with a tax code: the
- * ERP derives its own indicator. `isWithholding`: a row whose `taxId` is an active catalog tax of
- * category `WITHHOLDING` or `RENTAL_WITHHOLDING` is a withholding. A row with no catalog tax
+ * ERP derives its own indicator. `isWithholding`: a row whose `taxId` is an active purchase tax
+ * (read by id, so of any country) of category `WITHHOLDING` or `RENTAL_WITHHOLDING` is a
+ * withholding. A row with no catalog tax
  * (unmatched, ambiguous and sent anyway, or a stored tax the catalog no longer lists) is a
  * withholding exactly when its stored amount has the sign opposite to its base (the line net amount,
  * or the breakdown base), the same filter the tax validation uses to pick candidates. Any other row
@@ -87,7 +88,28 @@ export class BusinessPartnerPortalPurchaseInvoiceSendPayloadService {
     const partner = invoice.businessPartnerId
       ? await this.findPartnerService.main(invoice.businessPartnerId)
       : null;
-    const catalog = await this.taxReader.findActivePurchaseTaxesByCountry(legalEntity.countryId);
+    const positionRows = await this.getPositionsService.main({
+      where: { purchaseInvoiceHeaderId: { eq: invoiceId } },
+      order: [{ field: 'positionNumber', dir: 'asc' }],
+    });
+    const positionTaxRows =
+      positionRows.length > 0
+        ? await this.getPositionTaxesService.main({
+            where: { purchaseInvoicePositionId: { in: positionRows.map(({ id }) => id) } },
+          })
+        : [];
+    const breakdownRows = await this.getBreakdownsService.main({
+      where: { purchaseInvoiceHeaderId: { eq: invoiceId } },
+    });
+
+    // Read by the stored ids, whatever their country: the invoice carries the taxes of its
+    // supplier, not necessarily those of the legal entity.
+    const storedTaxIds = [
+      ...new Set(
+        [...positionTaxRows, ...breakdownRows].flatMap(({ taxId }) => (taxId ? [taxId] : [])),
+      ),
+    ];
+    const catalog = await this.taxReader.findActivePurchaseTaxesByIds(storedTaxIds);
     const withholdingTaxIds = new Set(
       catalog.filter(({ category }) => WITHHOLDING_CATEGORIES.has(category)).map(({ id }) => id),
     );
@@ -102,20 +124,6 @@ export class BusinessPartnerPortalPurchaseInvoiceSendPayloadService {
       percentage: toNumber(row.percentage ?? 0),
       amount: toNumber(row.amount ?? 0),
       isWithholding: isWithholding(row, base),
-    });
-
-    const positionRows = await this.getPositionsService.main({
-      where: { purchaseInvoiceHeaderId: { eq: invoiceId } },
-      order: [{ field: 'positionNumber', dir: 'asc' }],
-    });
-    const positionTaxRows =
-      positionRows.length > 0
-        ? await this.getPositionTaxesService.main({
-            where: { purchaseInvoicePositionId: { in: positionRows.map(({ id }) => id) } },
-          })
-        : [];
-    const breakdownRows = await this.getBreakdownsService.main({
-      where: { purchaseInvoiceHeaderId: { eq: invoiceId } },
     });
 
     const positions: BusinessPartnerPortalPurchaseInvoiceSendPosition[] = [];

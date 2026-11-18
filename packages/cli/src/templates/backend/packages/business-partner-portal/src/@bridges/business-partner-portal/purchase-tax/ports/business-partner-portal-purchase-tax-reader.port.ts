@@ -20,4 +20,6 @@ export interface BusinessPartnerPortalPurchaseTax {
 export interface IBusinessPartnerPortalPurchaseTaxReader {
   /** Active purchase-side taxes of the country, regional ones included. */
   findActivePurchaseTaxesByCountry(countryId: string): Promise<BusinessPartnerPortalPurchaseTax[]>;
+  /** The active purchase-side taxes among `ids`, whatever their country; unknown or retired ids are left out. */
+  findActivePurchaseTaxesByIds(ids: string[]): Promise<BusinessPartnerPortalPurchaseTax[]>;
 }

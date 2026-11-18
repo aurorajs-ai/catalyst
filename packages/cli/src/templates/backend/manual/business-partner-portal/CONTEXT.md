@@ -236,7 +236,7 @@ factura y copia los datos fiscales de los maestros. Se compone de pasos que se l
 deciden siempre desde los datos actuales, sin marcas de evaluaciones previas; ningun paso lee la traza de
 la factura para decidir. Reglas: BR-BPP-PURCHASE-INVOICE-HEADER-059 (resolver), -063 (copia desde el
 maestro), -040 (donde corre y liberacion por el alta de un proveedor), -041 (divergencia del canal PORTAL),
--042 (duplicados), -043 (veredicto), -045 (validacion fiscal), -047 (campos obligatorios), -049 (tabla de
+-042 (duplicados), -043 (veredicto), -079 (validacion fiscal), -047 (campos obligatorios), -049 (tabla de
 negocio) y -053 (orden en `PROCESSING`).
 
 **Donde corre** (llamadas explicitas; ninguna llama al OCR): al terminar la extraccion en `RECEIVED`
@@ -553,6 +553,29 @@ BR-BPP-PURCHASE-INVOICE-HEADER-011 y -074 para las tolerancias de aviso):
   label, percentage and amount as printed on the invoice; the line itself has no tax fields.
 - A pass-through expense (suplido) is a line tax whose catalog entry (`fiscal/tax`) has category
   `PASS_THROUGH` (BR-BPP-PURCHASE-INVOICE-HEADER-018, -020).
+
+### Fiscal Matching
+
+Cada impuesto leido sin `taxId` (de linea o del desglose) se casa con el catalogo `fiscal/tax` de compras
+activo del **pais del proveedor asignado**, no del de la sociedad: la factura trae los impuestos de ese
+pais. El proveedor se localiza por su direccion de facturacion en el maestro (`partner_address` activa de
+tipo `BILLING`, la principal o, si no, la primera por `rowId`; misma eleccion que
+BR-BPP-PURCHASE-INVOICE-HEADER-063). El territorio es el `administrativeAreaLevel1Id` de esa direccion:
+un proveedor canario casa con el IGIC. Regla: BR-BPP-PURCHASE-INVOICE-HEADER-079.
+
+- **Sin proveedor** el control no corre: no casa ninguna fila, no escribe trazas y la factura no lleva
+  `TAX_ERROR`; el unico fallo es el del proveedor no encontrado. La previsualizacion de la revision se
+  comporta igual (sin avisos `TAX_*`).
+- **Sin direccion de facturacion activa**, o con un pais sin impuestos de compra, el catalogo queda vacio y
+  toda fila queda `TAX_UNMATCHED`.
+- **`sendWithUnmatchedTaxes`** (de la sociedad) esta pensada para cuando los datos maestros del proveedor
+  no son precisos y falta lo que lo situa fiscalmente (direccion de facturacion sin pais o sin territorio):
+  sus filas no casan y la sociedad quiere enviar igualmente. `sendWithAmbiguousTaxes` cubre las filas con
+  varios candidatos; son independientes y las tolerancias tambien vienen de la sociedad.
+- **El envio al ERP** no relee el catalogo por pais: lee los `taxId` guardados por id
+  (`findActivePurchaseTaxesByIds` del puerto `@bridges/business-partner-portal/purchase-tax`) y decide
+  `isWithholding` por la categoria del impuesto hallado; un id no hallado o sin `taxId` decide por el signo
+  (BR-BPP-PURCHASE-INVOICE-HEADER-078).
 
 ### Ingesta de buzones (PRD F1)
 

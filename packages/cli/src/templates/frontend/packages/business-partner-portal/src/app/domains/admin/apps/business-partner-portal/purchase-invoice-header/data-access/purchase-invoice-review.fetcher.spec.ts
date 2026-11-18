@@ -16,6 +16,7 @@ import {
   acceptReviewPurchaseInvoice,
   forceDuplicatePurchaseInvoice,
   previewPurchaseInvoiceReview,
+  readBillingAddressesOfSupplier,
   readPurchaseInvoiceForReview,
   readPurchaseTaxCatalog,
   readSupplierDocumentFileUrl,
@@ -151,6 +152,24 @@ describe('purchase-invoice-review.fetcher', () => {
           { or: [{ tenant: { name: { iLike: '%B12%' } } }, { tin: { iLike: '%B12%' } }] },
         ],
       });
+    });
+  });
+
+  describe('readBillingAddressesOfSupplier', () => {
+    it('asks for the active billing addresses of the supplier, in row id order', async () => {
+      const addresses = [{ rowId: 1, countryId: 'country-it', isPrimary: true }];
+      query.mockReturnValue(of({ data: { objects: addresses } }));
+
+      const result = await firstValueFrom(inContext(() => readBillingAddressesOfSupplier('bp-1')));
+
+      expect(result).toBe(addresses);
+      const { variables } = query.mock.calls[0][0];
+      expect(variables.query.where).toEqual({
+        businessPartnerId: { eq: 'bp-1' },
+        type: { eq: 'BILLING' },
+        isActive: { eq: true },
+      });
+      expect(variables.query.order).toEqual([{ field: 'rowId', dir: 'asc' }]);
     });
   });
 

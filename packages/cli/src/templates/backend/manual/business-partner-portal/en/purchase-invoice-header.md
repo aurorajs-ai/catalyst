@@ -75,7 +75,7 @@ The state says where the invoice is and the **Issues** say why it is there. They
 | Several Suppliers | The tax id read matches more than one supplier and the application cannot tell which one it is. | In **Modify**, choose the right **Supplier**, save and click **Reprocess**. |
 | Without Supplier | The supplier of the invoice could not be identified. | Choose the **Supplier** in **Modify**, save and click **Reprocess**. If the supplier is registered later with the same tax id, the invoice is released by itself. |
 | Required Fields Missing | A field required by the extraction profile of the supplier is empty (see [Extraction template](/manual/business-partner-portal.extraction-template-field)). | Check the **Trace**, complete the data in **Modify**, save and click **Reprocess**. |
-| Tax Error | A tax read is not in the catalog, matches several taxes, or the amounts do not add up; the first two cases do not raise it when the legal entity has the matching send option turned on. | Check the lines and the breakdown: choose the right taxes in **Select taxes**, save and click **Reprocess**. |
+| Tax Error | A tax read is not in the catalog of the supplier's country (the country of its billing address), matches several taxes, or the amounts do not add up; the first two cases do not raise it when the legal entity has the matching send option turned on. If the supplier has no billing address, or its country has no taxes registered, every tax of the invoice is left unmatched. | Check the lines and the breakdown: choose the right taxes in **Select taxes**, save and click **Reprocess**. If the tax is missing, create or correct it in the fiscal catalog of the supplier's country; if the supplier has no billing address (or it lacks the country), complete it in the supplier's data. Then click **Reprocess**. |
 | Duplicated | An earlier invoice already exists with the same supplier tax id and the same supplier invoice number. | If the number or the supplier is wrong, fix it, save and click **Reprocess**. If it really must go on, click **Accept duplicate**. |
 | Doubtful Document | The application doubted the reading: a key piece of data (number, date or total amount) is missing, the figures do not add up or the reading asked for a review. A second reading proposes corrections. | Look at the reasons and the proposed actions (see [Review the reasons for the doubt](/manual/business-partner-portal.purchase-invoice-header#business-partner-portal.purchase-invoice-header.review-the-reasons-for-the-doubt)) and at the document. If it is not an invoice, delete the invoice. If it is, fix what is needed and click **Reprocess**. If you have already checked the key data against the document and the invoice has a supplier, you can click **Accept review** (see [Accept the review of a doubtful document](/manual/business-partner-portal.purchase-invoice-header#business-partner-portal.purchase-invoice-header.accept-the-review-of-a-doubtful-document)). |
 | Extraction Failed | Reading the invoice, or saving one of its values, failed. | Check the **Trace**, fix the data and click **Reprocess**. |
@@ -104,7 +104,7 @@ The **Lines** section shows, for each line of the document, its **Description**,
 
 On a line, a tax whose amount differs from the one that results from the base and the percentage shows "Expected …, read …".
 
-A tax read from the document that is not in the tax catalog appears as a label with the notice "This tax was read from the document and is not in the tax catalog." That invoice has the **Tax Error** issue until a catalog tax is chosen.
+A tax read from the document that is not in the tax catalog of the supplier's country appears as a label with the notice "This tax was read from the document and is not in the tax catalog." That invoice has the **Tax Error** issue until a catalog tax is chosen.
 
 The **Tax breakdown and totals** section shows one row per tax, with its **Taxable base** and its **Tax amount**, and below it the **Subtotal**, the **Tax Amount** and the **Total Amount**. The application calculates the amounts from the lines: they are not typed, except in manual amounts mode (see [Correct an invoice](/manual/business-partner-portal.purchase-invoice-header#business-partner-portal.purchase-invoice-header.correct-an-invoice)). A text shows the mode in use: **Automatic amounts** or **Manual amounts**.
 
@@ -134,7 +134,7 @@ Each entry starts with the date and time and with who caused it: the name and us
 | Extraction handler error | Something failed while finishing reading the invoice. The invoice stays in review. |
 | Supplier Data Copied / Legal Entity Data Copied | When the supplier or legal entity was assigned, its fiscal data was copied to the invoice. |
 | Supplier Tin Mismatch / Customer Tin Without Legal Entity | The tax ids read do not agree with the master data (see [Check the tax ids](/manual/business-partner-portal.purchase-invoice-header#business-partner-portal.purchase-invoice-header.check-the-tax-ids)). |
-| Tax Unmatched / Tax Ambiguous | A tax read is not in the catalog or matches several. |
+| Tax Unmatched / Tax Ambiguous | A tax read is not in the catalog of the supplier's country (or the supplier has no billing address) or matches several. |
 | Tax Amount Mismatch / Total Amount Mismatch | A tax amount or a total does not match the calculation, beyond what is allowed. |
 | Line Amounts Tax Inclusive Converted | The supplier printed the amounts with the tax included and they were converted to amounts without tax. |
 | Tax Rate Deduced | The document only had the tax amount and the application deduced the percentage. |
@@ -153,8 +153,8 @@ Only an invoice in a review or error state (or in another state of those categor
 1. Open the invoice and click **Modify**. The whole invoice switches to edit mode at once and the **Reprocess** and similar buttons disappear.
 2. Correct what is needed:
    - **Supplier Invoice Number** and **Original Invoice Number**, up to 64 characters each.
-   - **Legal Entity**. When you change it, the list of suppliers and the available taxes are narrowed to that legal entity and its country.
-   - **Supplier**. Only the suppliers assigned to the chosen legal entity are offered; type to search by name or tax id.
+   - **Legal Entity**. When you change it, the list of suppliers is narrowed to that legal entity.
+   - **Supplier**. Only the suppliers assigned to the chosen legal entity are offered; type to search by name or tax id. The available taxes are those of the country of the supplier's billing address; with no supplier, or a supplier without a billing address, no tax is offered.
    - **Operation type**, **Payment Method** (outgoing payment methods only), **Invoice Date**, **Registration Date**, **Due Date** and **Notes**.
    - The **Custom fields**, if the section exists (they are defined in [Custom field definitions](/manual/tools.custom-field-definition)).
    - The **Currency** is shown but cannot be edited.

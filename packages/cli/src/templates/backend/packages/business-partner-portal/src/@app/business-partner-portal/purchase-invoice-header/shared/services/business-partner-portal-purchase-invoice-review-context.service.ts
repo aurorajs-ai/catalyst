@@ -11,6 +11,7 @@ import { BusinessPartnerPortalGetPurchaseInvoiceTaxBreakdownsService } from '@ap
 import { BusinessPartnerPortalGetPurchaseInvoiceTracesService } from '@app/business-partner-portal/purchase-invoice-trace/application/get/business-partner-portal-get-purchase-invoice-traces.service.js';
 import type { BusinessPartnerPortalExtractedDoubt } from '@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-extraction-doubt.types.js';
 import type { BusinessPartnerPortalPurchaseInvoiceExtractedData } from '@app/business-partner-portal/shared/purchase-invoice-extraction/index.js';
+import { BusinessPartnerPortalSupplierFiscalLocationService } from '@app/business-partner-portal/shared/purchase-invoice-tax-validation/business-partner-portal-supplier-fiscal-location.service.js';
 import { HandlerMeta } from '@aurorajs.dev/core-back';
 import {
   BUSINESS_PARTNER_PORTAL_PURCHASE_TAX_READER,
@@ -33,6 +34,9 @@ export interface BusinessPartnerPortalPurchaseInvoiceReviewContext {
   /** The total the document read, from `extractedData.header`; null without snapshot. */
   readTotalAmount: number | null;
   legalEntity: BusinessPartnerPortalDerivePurchaseInvoiceReviewInput['legalEntity'];
+  /** The territory of the effective supplier; null without one, and then the tax control does not run. */
+  supplier: BusinessPartnerPortalDerivePurchaseInvoiceReviewInput['supplier'];
+  /** Active purchase taxes of the supplier country. */
   catalog: BusinessPartnerPortalPurchaseTax[];
   stored: BusinessPartnerPortalPurchaseInvoiceReviewStoredRows;
   /** The breakdown rows the document read: the extraction snapshot, else the stored rows. */
@@ -45,9 +49,9 @@ export interface BusinessPartnerPortalPurchaseInvoiceReviewContext {
 /**
  * The reads behind the review derivation, shared by the preview and the save so both derive from
  * the same context (design D2): the invoice with the category of its state, the tolerances and
- * territory of its legal entity, the active purchase catalog of that country (through the
- * purchase-tax port), the stored lines, line taxes and breakdown, and the tax ids of the supplier
- * verdict. It writes nothing.
+ * flags of its legal entity, the territory and the active purchase catalog of the country of the
+ * EFFECTIVE supplier (its billing address; through the purchase-tax port), the stored lines, line
+ * taxes and breakdown, and the tax ids of the supplier verdict. It writes nothing.
  *
  * The master tin is the one of the supplier SELECTED in the edit (`businessPartnerId`, the stored
  * one when the edit omits it), not always the stored one. The tin read from the document comes from `extractedData.header`; only an invoice
@@ -58,13 +62,15 @@ export interface BusinessPartnerPortalPurchaseInvoiceReviewContext {
  *
  * The legal entity is the one of the payload (`legalEntityId`, the stored one when it carries none),
  * so an invoice that reached review without one gets its catalog, tolerances and verdict as soon as
- * the reviewer selects one. While there is none there is no country to look the catalog up in and
- * no tolerances: an empty catalog and zero tolerances.
+ * the reviewer selects one. While there is none there are no tolerances: an empty catalog and zero
+ * tolerances. Without an effective supplier there is no country to look the catalog up in: the tax
+ * control does not run (`supplier` null).
  *
  * `doubt` is the reasons the invoice is doubtful and the step 2 review of it, read from the snapshot.
  *
  * @rule BR-BPP-PURCHASE-INVOICE-HEADER-003
  * @rule BR-BPP-PURCHASE-INVOICE-HEADER-073
+ * @rule BR-BPP-PURCHASE-INVOICE-HEADER-079
  */
 @Injectable()
 export class BusinessPartnerPortalPurchaseInvoiceReviewContextService {
@@ -72,6 +78,7 @@ export class BusinessPartnerPortalPurchaseInvoiceReviewContextService {
     private readonly findInvoiceService: BusinessPartnerPortalFindPurchaseInvoiceHeaderByIdService,
     private readonly findLegalEntityService: BusinessPartnerPortalFindLegalEntityByIdService,
     private readonly findBusinessPartnerService: BusinessPartnerPortalFindBusinessPartnerByIdService,
+    private readonly fiscalLocationService: BusinessPartnerPortalSupplierFiscalLocationService,
     private readonly getPositionsService: BusinessPartnerPortalGetPurchaseInvoicePositionsService,
     private readonly getPositionTaxesService: BusinessPartnerPortalGetPurchaseInvoicePositionTaxesService,
     private readonly getBreakdownsService: BusinessPartnerPortalGetPurchaseInvoiceTaxBreakdownsService,
@@ -101,13 +108,15 @@ export class BusinessPartnerPortalPurchaseInvoiceReviewContextService {
     const effectiveLegalEntityId = legalEntityId ?? invoice.legalEntityId;
 
     const [
-      { legalEntity, catalog, masterTin: legalEntityTin },
+      { legalEntity, masterTin: legalEntityTin },
+      { supplier, catalog },
       stored,
       masterTin,
       readTin,
       customerReadTin,
     ] = await Promise.all([
       this.loadLegalEntity(effectiveLegalEntityId, handlerMeta),
+      this.loadSupplierTaxScope(effectiveBusinessPartnerId, !!effectiveLegalEntityId, handlerMeta),
       this.loadStoredRows(invoiceId, handlerMeta),
       effectiveBusinessPartnerId
         ? this.findBusinessPartnerService
@@ -122,6 +131,7 @@ export class BusinessPartnerPortalPurchaseInvoiceReviewContextService {
       invoice,
       readTotalAmount: this.readTotalAmount(invoice),
       legalEntity,
+      supplier,
       catalog,
       stored,
       readBreakdowns: this.readBreakdowns(invoice, stored),
@@ -193,24 +203,48 @@ export class BusinessPartnerPortalPurchaseInvoiceReviewContextService {
     }));
   }
 
+  /**
+   * The territory and catalog the tax matching uses: the ones of the billing address of the
+   * effective supplier, the country the invoice taxes belong to. No supplier means the control does
+   * not run (`supplier` null); a supplier without billing address matches against an empty catalog.
+   * Without a legal entity the catalog stays empty, as before: there are no tolerances either.
+   */
+  private async loadSupplierTaxScope(
+    businessPartnerId: string | null | undefined,
+    hasLegalEntity: boolean,
+    handlerMeta?: HandlerMeta,
+  ): Promise<{
+    supplier: BusinessPartnerPortalPurchaseInvoiceReviewContext['supplier'];
+    catalog: BusinessPartnerPortalPurchaseTax[];
+  }> {
+    if (!businessPartnerId) return { supplier: null, catalog: [] };
+
+    const location = await this.fiscalLocationService.main(businessPartnerId, handlerMeta);
+
+    return {
+      supplier: { administrativeAreaLevel1Id: location?.administrativeAreaLevel1Id ?? null },
+      catalog:
+        location && hasLegalEntity
+          ? await this.taxReader.findActivePurchaseTaxesByCountry(location.countryId)
+          : [],
+    };
+  }
+
   private async loadLegalEntity(
     legalEntityId: string | null | undefined,
     handlerMeta?: HandlerMeta,
   ): Promise<{
     legalEntity: BusinessPartnerPortalPurchaseInvoiceReviewContext['legalEntity'];
-    catalog: BusinessPartnerPortalPurchaseTax[];
     masterTin: string | null;
   }> {
     if (!legalEntityId) {
       return {
         legalEntity: {
-          administrativeAreaLevel1Id: null,
           sendWithUnmatchedTaxes: false,
           sendWithAmbiguousTaxes: false,
           rowAmountTolerance: 0,
           totalAmountTolerance: 0,
         },
-        catalog: [],
         masterTin: null,
       };
     }
@@ -223,13 +257,11 @@ export class BusinessPartnerPortalPurchaseInvoiceReviewContextService {
 
     return {
       legalEntity: {
-        administrativeAreaLevel1Id: legalEntity.administrativeAreaLevel1Id ?? null,
         sendWithUnmatchedTaxes: legalEntity.sendWithUnmatchedTaxes,
         sendWithAmbiguousTaxes: legalEntity.sendWithAmbiguousTaxes,
         rowAmountTolerance: toNumber(legalEntity.rowAmountTolerance),
         totalAmountTolerance: toNumber(legalEntity.totalAmountTolerance),
       },
-      catalog: await this.taxReader.findActivePurchaseTaxesByCountry(legalEntity.countryId),
       masterTin: legalEntity.tin ?? null,
     };
   }
