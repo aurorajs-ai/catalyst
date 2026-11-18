@@ -4,7 +4,7 @@ title: Grafo de dependencias del tablero (generado, no editar)
 status: To Do
 assignee: []
 created_date: 2026-09-17 10:53
-updated_date: '2026-11-18T10:41:00Z'
+updated_date: '2026-11-18T12:04:00Z'
 labels:
   - tier:minor
   - lane:frontier
@@ -32,7 +32,6 @@ LISTAS — sin dependencias abiertas
   T-248 [To Do] - Corregir el consumo de Event Mesh y la pérdida de eventos en el ingest de sap-integration
   T-251 [To Do] - Pulir la interfaz del panel del motor de reglas
   T-255 [To Do] - Filtrar los listados por tipo de dato y desde parámetros de URL
-  T-266 [In Progress] - Agrupar por pestañas el detalle de business-partner como en legal-entity
   T-341.1 [To Do] - Documentar las medidas del ENS de categoría media aplicadas al despliegue del portal en la VM de Azure de IAG7
   T-351 [To Do] - Experimento: vía directa con plan para las tareas de solución, frente a SDD y a la vía directa sin plan
   T-360 [To Do] - front.displayField admite rutas anidadas para mostrar la razón social del partner
