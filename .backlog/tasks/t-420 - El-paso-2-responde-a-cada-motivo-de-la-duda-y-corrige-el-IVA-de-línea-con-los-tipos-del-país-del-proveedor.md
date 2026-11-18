@@ -6,7 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-11-18T09:07:00Z'
-updated_date: '2026-11-18T17:31:00Z'
+updated_date: '2026-11-18T23:44:00Z'
 labels:
   - tier:complex
   - lane:frontier
@@ -134,3 +134,26 @@ Si un paso falla, no se aplica nada y se añade el motivo a `doubt.reasons` (có
 11. Espejo del packager: `node scripts/packager/publish.mjs`, `pnpm test:packager`; todos los tests de CI antes del push.
 12. Puertas: judgment-day (dos jueces + conformidad doc-14), `/code-review high` si toca `packages/`, comprobación de requisitos de dominio en contexto nuevo.
 <!-- SECTION:PLAN:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+## Experimento T-351 (doc-14): verificación
+
+- judgment-day ronda 1 (dos jueces + comprobación de dominio): 4 graves verificados (1 CRITICAL: el motivo sin respuesta se veía como el motivo original; 3 WARNING reales: signo de la retención en el total, predicado de resolución sin nombre, comprobación de bases sin nombre) + 1 texto de regla que prometía más de lo construido. Refutado: G4. Corregido en 3617b52f4.
+- Ronda 2 (un juez): 2 graves verificados (test que no podía fallar; retención sin base contra BR-074). Corregido en 0a23b5275.
+- Ronda 3 (un juez): 0 graves → APPROVED.
+- `/code-review high`: 10 hallazgos, 8 verificados y corregidos en dabc817a5 (texto vacío de la revisión, tipo guardado en líneas sin corrección, catálogo vacío, comentario caducado, regla de signo única, tipo actual calculado una vez, lecturas en paralelo, código muerto); 2 teóricos como INFO (doble escritura de una línea; instantánea antigua sin `taxes`). Re-juicio: 0 graves.
+- Comprobación de requisitos de dominio en contexto nuevo: 15 requisitos; 12 cubiertos, 3 parciales corregidos (G1, G2, G3).
+
+## Medición en vivo (2026-11-18, app del worktree, REDIS_DB=5)
+
+- Factura Malpensa subida de nuevo como 2026/000017 (la 2026/000012 no está en la base de catalyst). Paso 1 `step-one-v9`: las 4 «Cancellation Chg» sin porcentaje a 87,00; traza `LINE_AMOUNTS_TAX_INCLUSIVE_CONVERTED` (vía 2a); 58 alojamientos a 79,09; sin duda.
+- Paso 2 `step-two-v6`: el esquema completo dio 400 «The compiled grammar is too large»; corregido en bccc19963 (esquema sin `review` si no se pide) y ecb033be5 (variante de revisión por debajo de v5). Medidas en vivo las dos variantes: sin revisión (EXTRACTION_STEP_TWO_FIELDS_READ) y con revisión (documento marcado DOUBTFUL a mano: respuesta sin 400, `reconciled: true`, sin proveedor → IN_REVIEW con DOUBTFUL_DOCUMENT, criterio #6).
+
+## Decisiones del responsable
+
+- Regla -071 derogada por -081 (excepción de la fila de impuesto de línea).
+- Riesgo aceptado: un motivo de texto libre se resuelve con la respuesta del modelo (anotado en BR-080).
+- Criterio #7: la conservación de la corrección humana está en BR-080 (antes en -070), no en -071.
+<!-- SECTION:NOTES:END -->
