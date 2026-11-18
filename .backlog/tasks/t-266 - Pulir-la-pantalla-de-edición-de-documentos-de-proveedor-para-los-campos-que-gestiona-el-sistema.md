@@ -1,10 +1,10 @@
 ---
 id: T-266
 title: Agrupar por pestañas el detalle de business-partner como en legal-entity
-status: In Progress
+status: Done
 assignee: []
 created_date: 2026-10-13 12:49
-updated_date: '2026-11-18T10:36:00Z'
+updated_date: '2026-11-18T11:55:00Z'
 labels:
   - tier:medium
   - lane:frontier
@@ -87,3 +87,15 @@ Verificación: ng test de business-partner-portal (35 ficheros, 464 tests) en ve
 - **Tiempo de ciclo:** desconocido
 - **Fuente:** PR #743
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-11-18T11:55:00Z
+
+---
+
+PR mergeado: tarea completada.
+
+---
+<!-- COMMENTS:END -->
