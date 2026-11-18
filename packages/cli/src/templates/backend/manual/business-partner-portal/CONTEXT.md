@@ -565,11 +565,12 @@ un proveedor canario casa con el IGIC. Regla: BR-BPP-PURCHASE-INVOICE-HEADER-079
 
 - **Sin proveedor** el control no corre: no casa ninguna fila, no escribe trazas y la factura no lleva
   `TAX_ERROR`; el unico fallo es el del proveedor no encontrado. La previsualizacion de la revision se
-  comporta igual (sin avisos `TAX_*`).
+  comporta igual (sin avisos `TAX_*`) y tampoco corre sin sociedad; su catalogo es el del pais del
+  proveedor con o sin sociedad.
 - **Sin direccion de facturacion activa**, o con un pais sin impuestos de compra, el catalogo queda vacio y
   toda fila queda `TAX_UNMATCHED`.
 - **`sendWithUnmatchedTaxes`** (de la sociedad) esta pensada para cuando los datos maestros del proveedor
-  no son precisos y falta lo que lo situa fiscalmente (direccion de facturacion sin pais o sin territorio):
+  no son precisos y falta lo que lo situa fiscalmente (sin direccion de facturacion activa o sin territorio):
   sus filas no casan y la sociedad quiere enviar igualmente. `sendWithAmbiguousTaxes` cubre las filas con
   varios candidatos; son independientes y las tolerancias tambien vienen de la sociedad.
 - **El envio al ERP** no relee el catalogo por pais: lee los `taxId` guardados por id
