@@ -337,41 +337,43 @@ export function businessPartnerPortalDerivePurchaseInvoiceReview(
     ),
   );
 
-  // Without a supplier the control does not run, as in `PROCESSING`: no matches, no findings.
-  const validation = !supplier
-    ? { matches: [], traces: [] }
-    : businessPartnerPortalValidatePurchaseInvoiceTaxes({
-        // Without breakdown rows the validation uses `taxAmount` as the tax term, and then it is 0.
-        header: {
-          subtotal,
-          // Without a read total the TOTAL check is dropped below; the value is never compared.
-          totalAmount: header.readTotalAmount ?? 0,
-          taxAmount: 0,
-          fiscalPositionId: header.fiscalPositionId,
-        },
-        positions: positions
-          .filter(({ isPassThrough }) => !isPassThrough)
-          .map((position) => ({
-            id: position.id,
-            positionTotal: position.positionTotal,
-            taxes: position.taxes.map((tax) => ({
-              id: tax.id,
-              taxId: tax.taxId,
-              percentage: tax.percentage,
-              amount: tax.amount,
+  // Without a supplier or a legal entity the control does not run, as in `PROCESSING`: no matches,
+  // no findings. Amounts still derive from the catalog.
+  const validation =
+    !supplier || !input.customerTin.hasLegalEntity
+      ? { matches: [], traces: [] }
+      : businessPartnerPortalValidatePurchaseInvoiceTaxes({
+          // Without breakdown rows the validation uses `taxAmount` as the tax term, and then it is 0.
+          header: {
+            subtotal,
+            // Without a read total the TOTAL check is dropped below; the value is never compared.
+            totalAmount: header.readTotalAmount ?? 0,
+            taxAmount: 0,
+            fiscalPositionId: header.fiscalPositionId,
+          },
+          positions: positions
+            .filter(({ isPassThrough }) => !isPassThrough)
+            .map((position) => ({
+              id: position.id,
+              positionTotal: position.positionTotal,
+              taxes: position.taxes.map((tax) => ({
+                id: tax.id,
+                taxId: tax.taxId,
+                percentage: tax.percentage,
+                amount: tax.amount,
+              })),
             })),
+          breakdowns: taxBreakdowns.map((row) => ({
+            id: row.key,
+            taxId: row.taxId,
+            percentage: groups.get(row.key)!.isPassThrough ? null : row.percentage,
+            base: row.base,
+            amount: row.amount,
           })),
-        breakdowns: taxBreakdowns.map((row) => ({
-          id: row.key,
-          taxId: row.taxId,
-          percentage: groups.get(row.key)!.isPassThrough ? null : row.percentage,
-          base: row.base,
-          amount: row.amount,
-        })),
-        supplier,
-        legalEntity,
-        catalog,
-      });
+          supplier,
+          legalEntity,
+          catalog,
+        });
 
   // A row without catalog tax counts as the single candidate the validation found for it, the same
   // tax it signs the total with, so the derived total and the total warning agree.

@@ -1,6 +1,6 @@
 /**
- * Consumer-side read port: the purchase invoice tax validation needs the fiscal tax catalog
- * entries an invoice received by a legal entity of a given country may use. The DTO is the minimal
+ * Consumer-side read port: the purchase invoice tax matching needs the active purchase taxes of the
+ * fiscal catalog, read by the country of the supplier (matching) or by id (send). The DTO is the minimal
  * shape that validation reads, not the full `fiscal/tax` model (Anti-Corruption Layer): the
  * supplier may rename or reshape its model and only the adapter breaks.
  */

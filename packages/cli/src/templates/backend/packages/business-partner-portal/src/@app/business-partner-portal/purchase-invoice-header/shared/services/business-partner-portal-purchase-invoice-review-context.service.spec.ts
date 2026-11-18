@@ -208,14 +208,14 @@ describe('BusinessPartnerPortalPurchaseInvoiceReviewContextService', () => {
       expect(context.catalog).toBe(CATALOG);
     });
 
-    it('an invoice without legal entity has no catalog and strict tolerances, and reads no legal entity', async () => {
+    it('an invoice without legal entity has strict tolerances and reads no legal entity, but keeps the catalog of the supplier country', async () => {
       findInvoiceService.main.mockResolvedValue(invoice({ legalEntityId: null }));
 
-      const context = await service.load(invoiceId, { businessPartnerId: null });
+      const context = await service.load(invoiceId, {});
 
       expect(findLegalEntityService.main).not.toHaveBeenCalled();
-      expect(taxReader.findActivePurchaseTaxesByCountry).not.toHaveBeenCalled();
-      expect(context.catalog).toEqual([]);
+      expect(taxReader.findActivePurchaseTaxesByCountry).toHaveBeenCalledWith('country-it');
+      expect(context.catalog).toBe(CATALOG);
       expect(context.legalEntity).toEqual({
         sendWithUnmatchedTaxes: false,
         sendWithAmbiguousTaxes: false,
