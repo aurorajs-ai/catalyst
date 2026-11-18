@@ -8,6 +8,7 @@ import { BusinessPartnerPortalGetPartnerAddressesService } from '@app/business-p
 import { HandlerMeta, uuid } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';
 import type { BusinessPartnerPortalPurchaseInvoiceIdentificationOrigin } from './business-partner-portal-purchase-invoice-identification.types.js';
+import { businessPartnerPortalSelectBillingAddress } from './business-partner-portal-select-billing-address.function.js';
 
 export interface BusinessPartnerPortalPurchaseInvoiceMasterDataCopyFieldChange {
   name: string;
@@ -179,7 +180,7 @@ export class BusinessPartnerPortalPurchaseInvoiceMasterDataCopyService {
       undefined,
       handlerMeta,
     );
-    const address = addresses.find(({ isPrimary }) => isPrimary) ?? addresses[0];
+    const address = businessPartnerPortalSelectBillingAddress(addresses);
 
     if (!address) return undefined;
 

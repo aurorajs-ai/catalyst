@@ -17,6 +17,7 @@ import {
   type MultipleSearchSelectOption,
 } from '@aurora';
 import {
+  type BusinessPartnerPortalPartnerAddress,
   type BusinessPartnerPortalPreviewPurchaseInvoiceHeaderInput,
   type BusinessPartnerPortalPreviewPurchaseInvoiceHeaderQuery,
   type BusinessPartnerPortalPurchaseInvoiceHeader,
@@ -868,4 +869,17 @@ export function describeDoubtOperation(
   }
 
   return { text: `${figures.join(` ${sign} `)} = ${resultText}`, isPrintedFigure: false };
+}
+
+/**
+ * The billing address that decides the tax catalog of a supplier: the primary one if any, else the
+ * first. The addresses arrive already filtered (active, BILLING) and ordered by `rowId` ascending.
+ *
+ * @rule BR-BPP-PURCHASE-INVOICE-HEADER-063
+ * @rule BR-BPP-PURCHASE-INVOICE-HEADER-079
+ */
+export function selectBillingAddress(
+  addresses: BusinessPartnerPortalPartnerAddress[],
+): BusinessPartnerPortalPartnerAddress | null {
+  return addresses.find(({ isPrimary }) => isPrimary) ?? addresses[0] ?? null;
 }
