@@ -28,3 +28,15 @@ export interface BusinessPartnerPortalExtractionStepTwoLineTaxContext {
   tolerances: BusinessPartnerPortalExtractionStepTwoTolerances;
   positionTaxes: BusinessPartnerPortalExtractionStepTwoPositionTaxes[];
 }
+
+/**
+ * What an applied set writes on one position, resolved by the worker: the new amount columns (null
+ * when they do not change) and the tax change with the ids of the tax rows the position has now.
+ */
+export interface BusinessPartnerPortalExtractionStepTwoLineTaxWrite {
+  positionId: string;
+  positionNumber: number;
+  tax: { from: number | null; to: number | null } | null;
+  columns: { unitPrice: number; subtotal: number; positionTotal: number } | null;
+  taxRowIds: string[];
+}
