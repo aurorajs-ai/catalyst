@@ -505,6 +505,36 @@ describe('businessPartnerPortalDerivePurchaseInvoiceReview', () => {
       expect(result.warnings).toEqual([]);
     });
 
+    it('raises no tax warning without a legal entity: the control does not run, as in PROCESSING', () => {
+      const result = businessPartnerPortalDerivePurchaseInvoiceReview(
+        baseInput({
+          customerTin: { hasLegalEntity: false, read: null, master: null },
+          header: { hasManualTaxAmounts: false, fiscalPositionId: null, readTotalAmount: 999 },
+          positions: [{ id: 'pos-1', positionTotal: 100, taxes: [{ id: 'ptx-1', taxId: null }] }],
+          stored: {
+            positionTaxes: [{ id: 'ptx-1', taxId: null, percentage: 7, label: null }],
+            breakdowns: [],
+          },
+        }),
+      );
+
+      expect(result.warnings.map(({ code }) => code)).not.toContain(EventType.TAX_UNMATCHED);
+      expect(codes(result).filter((code) => String(code).startsWith('TAX_'))).toEqual([]);
+    });
+
+    it('derives the percentage and the amount of a catalog tax without a legal entity', () => {
+      const result = businessPartnerPortalDerivePurchaseInvoiceReview(
+        baseInput({ customerTin: { hasLegalEntity: false, read: null, master: null } }),
+      );
+
+      expect(result.positions[0].taxes[0]).toMatchObject({ percentage: 21, amount: 21 });
+      expect(result.taxBreakdowns[0]).toMatchObject({
+        taxId: 'vat-21',
+        percentage: 21,
+        amount: 21,
+      });
+    });
+
     it('TAX_UNMATCHED for a read tax whose percentage matches no catalog entry', () => {
       const result = businessPartnerPortalDerivePurchaseInvoiceReview(
         baseInput({

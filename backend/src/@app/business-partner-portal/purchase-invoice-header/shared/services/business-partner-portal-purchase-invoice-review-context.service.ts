@@ -116,7 +116,7 @@ export class BusinessPartnerPortalPurchaseInvoiceReviewContextService {
       customerReadTin,
     ] = await Promise.all([
       this.loadLegalEntity(effectiveLegalEntityId, handlerMeta),
-      this.loadSupplierTaxScope(effectiveBusinessPartnerId, !!effectiveLegalEntityId, handlerMeta),
+      this.loadSupplierTaxScope(effectiveBusinessPartnerId, handlerMeta),
       this.loadStoredRows(invoiceId, handlerMeta),
       effectiveBusinessPartnerId
         ? this.findBusinessPartnerService
@@ -207,11 +207,11 @@ export class BusinessPartnerPortalPurchaseInvoiceReviewContextService {
    * The territory and catalog the tax matching uses: the ones of the billing address of the
    * effective supplier, the country the invoice taxes belong to. No supplier means the control does
    * not run (`supplier` null); a supplier without billing address matches against an empty catalog.
-   * Without a legal entity the catalog stays empty, as before: there are no tolerances either.
+   * The catalog does not depend on the legal entity: the picker offers the supplier country taxes
+   * either way, so a picked tax must derive its percentage.
    */
   private async loadSupplierTaxScope(
     businessPartnerId: string | null | undefined,
-    hasLegalEntity: boolean,
     handlerMeta?: HandlerMeta,
   ): Promise<{
     supplier: BusinessPartnerPortalPurchaseInvoiceReviewContext['supplier'];
@@ -223,10 +223,9 @@ export class BusinessPartnerPortalPurchaseInvoiceReviewContextService {
 
     return {
       supplier: { administrativeAreaLevel1Id: location?.administrativeAreaLevel1Id ?? null },
-      catalog:
-        location && hasLegalEntity
-          ? await this.taxReader.findActivePurchaseTaxesByCountry(location.countryId)
-          : [],
+      catalog: location
+        ? await this.taxReader.findActivePurchaseTaxesByCountry(location.countryId)
+        : [],
     };
   }
 
