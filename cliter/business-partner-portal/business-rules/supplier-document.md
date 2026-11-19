@@ -3,7 +3,7 @@ bounded_contexts:
   - business-partner-portal
 aggregates:
   - business-partner-portal/supplier-document
-last_updated: 2026-11-18
+last_updated: 2026-11-19
 keywords:
   - supplier document
   - documento de proveedor
@@ -2605,3 +2605,58 @@ Cuando las líneas del documento no imprimen ningún porcentaje de impuesto y el
 - **BR-BPP-SUPPLIER-DOCUMENT-034** — extendida por esta regla: el resto de las instrucciones del prompt de sistema del paso 1 (`needsReview`).
 - **BR-BPP-SUPPLIER-DOCUMENT-033** — la conversión a neto de las líneas con el impuesto incluido y las líneas sin porcentaje.
 - **BR-BPP-PURCHASE-INVOICE-HEADER-080** — el paso 2 que corrige el IVA de línea cuando el modelo lo asignó mal.
+
+---
+
+## BR-BPP-SUPPLIER-DOCUMENT-036 — El paso 1 de la extracción pide una entrada por línea impresa distinta con su `printedCount`, y el mapeador la expande a tantas líneas iguales como veces se imprime
+
+| Campo      | Valor |
+| ---------- | ----- |
+| Estado     | `active` |
+| Severidad  | `blocking` |
+| Origen     | Backlog T-425 (factura ASTUREL HOSTAL nº 450123, 2026/000024: 23 parejas «City Tax» + «Standard Desayuno Grupo» impresas; el paso 1 leía 42–45 líneas) |
+| Trigger en | business-partner-portal/supplier-document (paso 1 de la extracción) |
+| Efecto en  | business-partner-portal/supplier-document (las líneas de la lectura), purchase-invoice-header (posiciones y comprobación de las líneas contra el subtotal) |
+
+### Enunciado
+
+Cuando una factura imprime muchas líneas idénticas (misma descripción, cantidad, `unitPrice`, `amount` y `taxRate`), el modelo se salta o duplica líneas al listarlas una a una. Por eso el prompt de sistema del paso 1 le pide una sola entrada por línea impresa distinta, con `printedCount` igual al número de veces que esa línea se imprime en todo el documento; una línea impresa una vez lleva `printedCount` 1, y una entrada de descuento, comisión, anticipo o depósito lleva siempre `printedCount` 1. El esquema de respuesta exige `printedCount` (entero) en cada línea. El mapeador de la respuesta expande cada entrada en `printedCount` líneas iguales, en el mismo orden, de modo que el resto del flujo (posiciones, comprobación `LINES_VS_SUBTOTAL`, paso 2) sigue viendo una línea por cada línea impresa y no cambia; la línea mapeada no lleva el campo `printedCount` y `rawResponse`, y con él `supplier_document.ocrData`, conserva la respuesta agrupada tal como la devolvió el modelo (es el registro de lo que dijo). El lector del paso 2 de las cifras impresas (`businessPartnerPortalReadPrintedInvoiceFigures`) expande `printedCount` con la misma regla, de modo que el paso 2 sigue viendo una línea impresa por cada posición y no rechaza la corrección del IVA de línea por `NO_PRINTED_FIGURES`; las lecturas guardadas antes de `step-one-v10` no llevan `printedCount` y se leen igual que antes. Un `printedCount` ausente, nulo o menor que 1 cuenta como 1. Un `printedCount` que no es un número entero (una fracción o un texto) es una respuesta que no cumple la forma esperada y falla igual que cualquier otro campo mal formado. Cada cambio del prompt o del esquema sube la versión (BR-BPP-PURCHASE-INVOICE-HEADER-069): `step-one-v10`.
+
+### Casos exhaustivos
+
+| # | Lo que imprime la factura / devuelve el modelo | Resultado |
+| - | ---------------------------------------------- | --------- |
+| 1 | ASTUREL HOSTAL 2026/000024: 23 líneas «City Tax» idénticas y 23 «Standard Desayuno Grupo» idénticas | Dos entradas con `printedCount` 23; el mapeador devuelve 46 líneas y se crean 46 posiciones |
+| 2 | Una entrada con `printedCount` 3 | Tres líneas iguales, en orden, sin campo `printedCount` |
+| 3 | Una línea impresa una sola vez | `printedCount` 1: una línea |
+| 4 | Un descuento, comisión, anticipo o depósito (importe negativo) | `printedCount` 1: una línea negativa, sin cambios |
+| 5 | `printedCount` ausente, nulo, 0 o negativo | Cuenta como 1: una línea |
+| 6 | `printedCount` fraccionario (2,5) o texto («3») | Error de forma de la respuesta (`The Anthropic answer does not match the expected shape`) |
+| 7 | Corrección del IVA de línea de una factura agrupada: `ocrData` con una entrada de `printedCount` 3 y tres posiciones | El lector del paso 2 devuelve tres líneas impresas, una por posición; la corrección no se rechaza por `NO_PRINTED_FIGURES` |
+
+### Implementa
+
+- `backend/src/@app/business-partner-portal/anthropic/shared/functions/business-partner-portal-anthropic-build-step-one-request.function.ts` — la instrucción en el prompt de sistema y la versión `step-one-v10`
+- `backend/src/@app/business-partner-portal/anthropic/shared/types/business-partner-portal-anthropic-step-one-answer.types.ts` — `printedCount` (entero) obligatorio en cada línea del esquema
+- `backend/src/@app/business-partner-portal/anthropic/shared/functions/business-partner-portal-anthropic-map-step-one-answer.function.ts` — la expansión de cada entrada en `printedCount` líneas
+- `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-read-printed-invoice-figures.function.ts` — la misma expansión al leer `ocrData` en el paso 2
+
+### Tests
+
+- `backend/src/@app/business-partner-portal/anthropic/shared/functions/business-partner-portal-anthropic-build-step-one-request.function.spec.ts:'asks for one entry per distinct printed line with its printedCount (BR-BPP-SUPPLIER-DOCUMENT-036)'`
+- `backend/src/@app/business-partner-portal/anthropic/shared/functions/business-partner-portal-anthropic-build-step-one-request.function.spec.ts:'requires printedCount as an integer on every line of the schema (BR-BPP-SUPPLIER-DOCUMENT-036)'`
+- `backend/src/@app/business-partner-portal/anthropic/shared/functions/business-partner-portal-anthropic-build-step-one-request.function.spec.ts:'pins the prompt version recorded in every reading'`
+- `backend/src/@app/business-partner-portal/anthropic/shared/functions/business-partner-portal-anthropic-map-step-one-answer.function.spec.ts:'expands each distinct line into printedCount equal lines (BR-BPP-SUPPLIER-DOCUMENT-036)' > 'turns one entry with printedCount 3 into three equal lines, in order, without a printedCount field'`
+- `backend/src/@app/business-partner-portal/anthropic/shared/functions/business-partner-portal-anthropic-map-step-one-answer.function.spec.ts:'expands each distinct line into printedCount equal lines (BR-BPP-SUPPLIER-DOCUMENT-036)' > 'keeps a negative entry (discount, advance or deposit) with printedCount 1 as one line'`
+- `backend/src/@app/business-partner-portal/anthropic/shared/functions/business-partner-portal-anthropic-map-step-one-answer.function.spec.ts:'expands each distinct line into printedCount equal lines (BR-BPP-SUPPLIER-DOCUMENT-036)' > 'counts a printedCount that is %s as 1'`
+- `backend/src/@app/business-partner-portal/anthropic/shared/functions/business-partner-portal-anthropic-map-step-one-answer.function.spec.ts:'expands each distinct line into printedCount equal lines (BR-BPP-SUPPLIER-DOCUMENT-036)' > 'rejects a printedCount that is %s'`
+- `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-read-printed-invoice-figures.function.spec.ts:'expands a grouped step 1 answer into one printed line per printed line (BR-BPP-SUPPLIER-DOCUMENT-036)' > 'turns an entry with printedCount 3 into three equal printed lines, in order'`
+- `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-read-printed-invoice-figures.function.spec.ts:'expands a grouped step 1 answer into one printed line per printed line (BR-BPP-SUPPLIER-DOCUMENT-036)' > 'counts a printedCount that is %s as 1 (readings stored before v10)'`
+- `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-read-printed-invoice-figures.function.spec.ts:'expands a grouped step 1 answer into one printed line per printed line (BR-BPP-SUPPLIER-DOCUMENT-036)' > 'returns null for a printedCount that is %s'`
+
+### Reglas relacionadas
+
+- **BR-BPP-SUPPLIER-DOCUMENT-030** — el descuento, la comisión y el anticipo deducido son una línea negativa más, que lleva `printedCount` 1.
+- **BR-BPP-SUPPLIER-DOCUMENT-035** — el resto de las instrucciones del prompt de sistema del paso 1 que la versión `step-one-v10` conserva.
+- **BR-BPP-PURCHASE-INVOICE-HEADER-069** — cada cambio del prompt o del esquema sube su versión.
+- **BR-BPP-PURCHASE-INVOICE-HEADER-074** — las sumas de líneas, subtotal y total, que la expansión permite que cuadren.

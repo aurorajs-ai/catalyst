@@ -95,6 +95,37 @@ describe('businessPartnerPortalAnthropicBuildStepOneRequest', () => {
     expect(system).not.toMatch(/leave it out of lines/i);
   });
 
+  it('asks for one entry per distinct printed line with its printedCount (BR-BPP-SUPPLIER-DOCUMENT-036)', () => {
+    const system = String(build().system);
+
+    expect(system).toMatch(/one entry per DISTINCT printed line/);
+    expect(system).toMatch(
+      /identical \(same description, quantity, unitPrice, amount and taxRate\)[^.]*ONE entry with printedCount set to how many times that line is printed in the whole document/,
+    );
+    expect(system).toMatch(/printed once has printedCount 1/);
+    expect(system).toMatch(/discount, commission, advance or deposit entry has printedCount 1/);
+    expect(system).not.toMatch(/one entry per printed line/);
+  });
+
+  it('keeps the global discount instruction beside the distinct-line rule (BR-BPP-SUPPLIER-DOCUMENT-036)', () => {
+    expect(String(build().system)).toMatch(
+      /A global discount or commission deducted from the invoice is one more entry of lines/,
+    );
+  });
+
+  it('requires printedCount as an integer on every line of the schema (BR-BPP-SUPPLIER-DOCUMENT-036)', () => {
+    const lines = BUSINESS_PARTNER_PORTAL_ANTHROPIC_STEP_ONE_ANSWER_JSON_SCHEMA.properties as {
+      lines: {
+        description: string;
+        items: { required: string[]; properties: Record<string, unknown> };
+      };
+    };
+
+    expect(lines.lines.items.required).toContain('printedCount');
+    expect(lines.lines.items.properties.printedCount).toMatchObject({ type: 'integer' });
+    expect(lines.lines.description).toMatch(/distinct printed line, with printedCount/);
+  });
+
   it('keeps the system prompt fixed whatever the document, so it can be cached', () => {
     expect(build({ extraFieldNames: ['locator'], legalEntityTin: 'B1' }).system).toBe(
       build().system,
@@ -177,7 +208,7 @@ describe('businessPartnerPortalAnthropicBuildStepOneRequest', () => {
   });
 
   it('pins the prompt version recorded in every reading', () => {
-    expect(BUSINESS_PARTNER_PORTAL_ANTHROPIC_STEP_ONE_PROMPT_VERSION).toBe('step-one-v9');
+    expect(BUSINESS_PARTNER_PORTAL_ANTHROPIC_STEP_ONE_PROMPT_VERSION).toBe('step-one-v10');
   });
 
   // The API rejects a schema with more than 16 parameters that use anyOf or a type array (400).
