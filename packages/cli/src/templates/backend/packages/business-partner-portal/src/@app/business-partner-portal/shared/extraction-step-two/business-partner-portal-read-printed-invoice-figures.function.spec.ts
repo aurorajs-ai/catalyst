@@ -1,0 +1,53 @@
+import { businessPartnerPortalReadPrintedInvoiceFigures } from './business-partner-portal-read-printed-invoice-figures.function.js';
+
+const ocrData = {
+  classification: { isInvoice: true, needsReview: true, reviewReason: 'x' },
+  header: { subtotal: 427.09, totalTax: 7.91, total: 435 },
+  lines: [
+    { description: 'Cancellation Chg', quantity: 1, unitPrice: 87, amount: 87, taxRate: 10 },
+    { description: 'Room', quantity: 2, unitPrice: 15, amount: 30, taxRate: null },
+  ],
+  taxes: [
+    { kind: 'TAX', rate: 10, taxableAmount: 79.09, taxAmount: 7.91 },
+    { kind: 'TAX', rate: null, taxableAmount: 348, taxAmount: 0 },
+  ],
+  extraFields: [],
+};
+
+describe('businessPartnerPortalReadPrintedInvoiceFigures', () => {
+  it('narrows the raw step 1 answer to the printed lines, summary rows, subtotal and total', () => {
+    expect(businessPartnerPortalReadPrintedInvoiceFigures(ocrData)).toEqual({
+      lines: [
+        { quantity: 1, unitPrice: 87, amount: 87, taxRate: 10 },
+        { quantity: 2, unitPrice: 15, amount: 30, taxRate: null },
+      ],
+      subtotal: 427.09,
+      total: 435,
+      taxes: ocrData.taxes,
+    });
+  });
+
+  it('reads a missing subtotal or total as null', () => {
+    const figures = businessPartnerPortalReadPrintedInvoiceFigures({
+      ...ocrData,
+      header: { subtotal: null },
+    });
+
+    expect(figures).toMatchObject({ subtotal: null, total: null });
+  });
+
+  it.each([
+    ['null', null],
+    ['text', 'x'],
+    ['a list', []],
+    ['no header', { ...ocrData, header: undefined }],
+    ['lines that are not a list', { ...ocrData, lines: {} }],
+    ['taxes that are not a list', { ...ocrData, taxes: 3 }],
+    ['a line that is not an object', { ...ocrData, lines: [1] }],
+    ['a line amount that is a text', { ...ocrData, lines: [{ amount: '87', taxRate: null }] }],
+    ['a tax row with an unknown kind', { ...ocrData, taxes: [{ kind: 'X', rate: 1 }] }],
+    ['a tax row rate that is a text', { ...ocrData, taxes: [{ kind: 'TAX', rate: '10' }] }],
+  ])('returns null for %s: the invoice has no printed figures to rely on', (_label, value) => {
+    expect(businessPartnerPortalReadPrintedInvoiceFigures(value)).toBeNull();
+  });
+});

@@ -354,4 +354,48 @@ describe('businessPartnerPortalReconcileInvoiceLineAmounts', () => {
       expect(result.amounts).toEqual([121]);
     });
   });
+
+  describe('charges the summary prints as exempt (Malpensa Gestioni 2026/000012, reduced)', () => {
+    // Synthetic reduction of the real invoice (162 lines): the raw OCR is not in the shared
+    // database, so this keeps the same summary shape. Four cancellation charges of 87.00 sit in an
+    // exempt base of 348.00 ("Escluso art.15"); the accommodation lines carry 10 % VAT and add up
+    // to 87.00 gross, 79.09 net. Subtotal 427.09, tax 7.91, total 435.00.
+    const accommodation = (taxRate: number | null) => [
+      line(30, taxRate),
+      line(27, taxRate),
+      line(30, taxRate),
+    ];
+    const cancellations = (taxRate: number | null) => [
+      line(87, taxRate),
+      line(87, taxRate),
+      line(87, taxRate),
+      line(87, taxRate),
+    ];
+    const footer = { subtotal: 427.09, total: 435, tolerance: 0.01 };
+
+    it('converts only the accommodation when the cancellations carry no percentage (path 2a)', () => {
+      const result = businessPartnerPortalReconcileInvoiceLineAmounts({
+        lines: [...cancellations(null), ...accommodation(10)],
+        ...footer,
+      });
+
+      expect(result.reading).toBe('TAX_INCLUSIVE');
+      expect(result.amounts).toEqual([87, 87, 87, 87, 27.27, 24.55, 27.27]);
+      expect(result.converted).toEqual([false, false, false, false, true, true, true]);
+      expect(result.amounts.slice(4).reduce<number>((acc, amount) => acc + amount!, 0)).toBeCloseTo(
+        79.09,
+        2,
+      );
+    });
+
+    it('does not reach the exempt reading when the cancellations are read at 10 %', () => {
+      const result = businessPartnerPortalReconcileInvoiceLineAmounts({
+        lines: [...cancellations(10), ...accommodation(10)],
+        ...footer,
+      });
+
+      expect(result.reading).toBe('UNMATCHED');
+      expect(result.converted).toEqual(Array(7).fill(false));
+    });
+  });
 });

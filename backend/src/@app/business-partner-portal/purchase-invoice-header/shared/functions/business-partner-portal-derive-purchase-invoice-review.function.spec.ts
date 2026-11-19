@@ -891,6 +891,25 @@ describe('businessPartnerPortalDerivePurchaseInvoiceReview', () => {
       ]);
     });
 
+    it('keeps the code of the reason as `reason` even when a figure carries that name', () => {
+      // A stored reason with a `reason` figure must never overwrite the code the screen reads.
+      const colliding = {
+        code: 'REASON_UNANSWERED',
+        reasonIndex: 0,
+        askedReason: 'TOTALS_MISMATCH',
+        explanation: 'The document does not settle it',
+        reason: 'TOTALS_MISMATCH',
+      } as never;
+      const result = businessPartnerPortalDerivePurchaseInvoiceReview(
+        baseInput({ doubt: doubt({ reasons: [colliding] }) }),
+      );
+
+      expect(result.warnings[0]?.detail).toMatchObject({
+        reason: 'REASON_UNANSWERED',
+        askedReason: 'TOTALS_MISMATCH',
+      });
+    });
+
     it('raises one DOUBT_ACTION per action of the step 2 review, with its evidence and operation', () => {
       const result = businessPartnerPortalDerivePurchaseInvoiceReview(
         baseInput({
@@ -898,6 +917,8 @@ describe('businessPartnerPortalDerivePurchaseInvoiceReview', () => {
             review: {
               reconciled: true,
               humanReviewReason: null,
+              reasonAnswers: [],
+              lineTaxCorrections: [],
               actions: [
                 {
                   field: 'subtotal',

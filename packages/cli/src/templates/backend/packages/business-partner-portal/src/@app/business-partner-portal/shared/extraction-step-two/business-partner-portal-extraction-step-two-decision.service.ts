@@ -26,7 +26,7 @@ export interface BusinessPartnerPortalExtractionStepTwoDecisionResult {
  * by the step 2 context service, to rebuild what the job must read on every attempt.
  *
  * @rule BR-BPP-PARTNER-EXTRACTION-FIELD-001
- * @rule BR-BPP-PURCHASE-INVOICE-HEADER-070
+ * @rule BR-BPP-PURCHASE-INVOICE-HEADER-080
  * @rule BR-BPP-PURCHASE-INVOICE-HEADER-075
  */
 @Injectable()

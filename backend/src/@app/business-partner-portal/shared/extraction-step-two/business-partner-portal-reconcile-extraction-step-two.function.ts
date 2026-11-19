@@ -80,7 +80,7 @@ const UNSUPPORTED_DEFINITION: BusinessPartnerPortalExtractionStepTwoCustomFieldD
  * @rule BR-BPP-PURCHASE-INVOICE-HEADER-017
  * @rule BR-BPP-PURCHASE-INVOICE-HEADER-046
  * @rule BR-BPP-PURCHASE-INVOICE-HEADER-068
- * @rule BR-BPP-PURCHASE-INVOICE-HEADER-070
+ * @rule BR-BPP-PURCHASE-INVOICE-HEADER-080
  */
 export function businessPartnerPortalReconcileExtractionStepTwo(input: {
   requestedFields: readonly BusinessPartnerPortalExtractionStepTwoDecisionField[];

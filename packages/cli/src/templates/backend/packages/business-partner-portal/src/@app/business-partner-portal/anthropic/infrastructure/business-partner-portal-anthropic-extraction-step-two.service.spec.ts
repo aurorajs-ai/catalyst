@@ -34,7 +34,7 @@ const ANSWER = {
   header: [{ code: 'agencyCode', value: 'MAD01' }],
   lines: [{ positionNumber: 1, fields: [{ code: 'locator', value: 'XK29QZ' }] }],
 };
-const PROMPT_VERSION = 'step-two-v5';
+const PROMPT_VERSION = 'step-two-v6';
 const MAPPED_ANSWER = {
   status: 'completed',
   reading: { model: MODEL, promptVersion: PROMPT_VERSION },
@@ -81,7 +81,14 @@ const request = (): BusinessPartnerPortalExtractionStepTwoRequest => ({
     },
   ],
   positions: [
-    { positionNumber: 1, description: 'Flight', quantity: 1, unitPrice: 80, positionTotal: 80 },
+    {
+      positionNumber: 1,
+      description: 'Flight',
+      quantity: 1,
+      unitPrice: 80,
+      positionTotal: 80,
+      taxRate: null,
+    },
   ],
   doubtReview: null,
   legalEntityTin: null,
@@ -206,7 +213,12 @@ describe('BusinessPartnerPortalAnthropicExtractionStepTwoService', () => {
     it('streams the call: a long review does not fit a non-streaming request', async () => {
       await service().submit({
         ...request(),
-        doubtReview: { reasons: [], stepOneReading: {} },
+        doubtReview: {
+          reasons: [],
+          stepOneReading: {},
+          printedTaxSummary: [],
+          catalogTaxPercentages: null,
+        },
       });
 
       expect(sdk.stream.mock.calls[0]![0].max_tokens).toBe(32000);

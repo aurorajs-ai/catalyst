@@ -5831,7 +5831,7 @@ Además de `{ header, positions, taxBreakdowns, extraFields }` (BR-BPP-PURCHASE-
 
 - **BR-BPP-PURCHASE-INVOICE-HEADER-017** — la instantánea que esta regla extiende con `doubt` y `readings`; sigue vigente.
 - **BR-BPP-PURCHASE-INVOICE-HEADER-068** — `extractedData` sin confianza.
-- **BR-BPP-PURCHASE-INVOICE-HEADER-070** y **BR-BPP-PURCHASE-INVOICE-HEADER-071** — el paso 2 que escribe la revisión y la lectura, y el contrato de las acciones.
+- **BR-BPP-PURCHASE-INVOICE-HEADER-070** y **BR-BPP-PURCHASE-INVOICE-HEADER-071** — el paso 2 que escribe la revisión y la lectura, y el contrato de las acciones. Derogadas: las vigentes son **BR-BPP-PURCHASE-INVOICE-HEADER-080** y **BR-BPP-PURCHASE-INVOICE-HEADER-081**.
 - **BR-BPP-PURCHASE-INVOICE-HEADER-073** — la previsualización de la revisión que muestra los motivos y las acciones.
 - **BR-BPP-SUPPLIER-DOCUMENT-027** — la extracción que escribe los motivos del paso 1.
 
@@ -5841,7 +5841,7 @@ Además de `{ header, positions, taxBreakdowns, extraFields }` (BR-BPP-PURCHASE-
 
 | Campo      | Valor |
 | ---------- | ----- |
-| Estado     | `active` |
+| Estado     | `derogated` |
 | Severidad  | `blocking` |
 | Origen     | Backlog T-391 (el paso 2 concilia la duda en una sola llamada y ya no hay confianza); sustituye a BR-BPP-PURCHASE-INVOICE-HEADER-061 |
 | Trigger en | business-partner-portal/purchase-invoice-header (decisión en la rutina compartida; entrada en `EXTENDING`; transición manual `IN_REVIEW` → `EXTENDING`; procesamiento de una factura en `EXTRACTED`) |
@@ -5964,13 +5964,19 @@ rutina compartida ──decisión──► EXTENDING ──trabajo, una llamada�
 - **BR-BPP-PURCHASE-INVOICE-HEADER-056** — Reprocesar repite el paso 2 con `EXTENDING_FAILED`.
 - **BR-BPP-SUPPLIER-DOCUMENT-027** — la clasificación `DOUBTFUL` que marca la factura dudosa.
 
+### Derogación
+
+Derogada el 2026-11-18 por **BR-BPP-PURCHASE-INVOICE-HEADER-080** (Backlog T-420).
+Razón: el paso 2 ya no deja siempre en `IN_REVIEW` a una factura dudosa: la revisión responde cada motivo y puede proponer correcciones del IVA de línea que el código valida y aplica todo o nada, y cuando todo queda resuelto el paso 2 pone `isDoubtResolved` y la pasa a `EXTRACTED`. La regla se conserva para las citas históricas.
+
+
 ---
 
 ## BR-BPP-PURCHASE-INVOICE-HEADER-071 — Contrato de la revisión de la duda del paso 2: acciones con evidencia y operación; el código solo comprueba la aritmética, un valor numérico solo se aplica si una operación que se cumple y cuyo resultado es ese valor lo respalda, si no no se aplica y deja `OPERATION_INVALID`, y el paso 2 nunca crea ni borra filas
 
 | Campo      | Valor |
 | ---------- | ----- |
-| Estado     | `active` |
+| Estado     | `derogated` |
 | Severidad  | `blocking` |
 | Origen     | Backlog T-391 (el modelo propone correcciones que una persona puede verificar contra el documento) |
 | Trigger en | business-partner-portal/purchase-invoice-header (trabajo del paso 2, BR-BPP-PURCHASE-INVOICE-HEADER-070) |
@@ -6040,10 +6046,16 @@ La revisión que el modelo hace de una factura dudosa (BR-BPP-PURCHASE-INVOICE-H
 
 ### Reglas relacionadas
 
-- **BR-BPP-PURCHASE-INVOICE-HEADER-070** — el paso 2 que pide y aplica la revisión.
+- **BR-BPP-PURCHASE-INVOICE-HEADER-070** — el paso 2 que pide y aplica la revisión. Derogada: la vigente es **BR-BPP-PURCHASE-INVOICE-HEADER-080**.
 - **BR-BPP-PURCHASE-INVOICE-HEADER-069** — `doubt.review` y los motivos `OPERATION_INVALID`.
 - **BR-BPP-PURCHASE-INVOICE-HEADER-073** — la previsualización muestra cada acción con su evidencia.
 - **BR-BPP-PURCHASE-INVOICE-HEADER-068** — los valores que sustituye la revisión entran en la instantánea.
+
+### Derogación
+
+Derogada el 2026-11-18 por **BR-BPP-PURCHASE-INVOICE-HEADER-081** (Backlog T-420).
+Razón: decía que el paso 2 nunca crea ni borra filas, y la corrección del IVA de línea de BR-BPP-PURCHASE-INVOICE-HEADER-080 crea o borra la fila de impuesto de una posición. La sustituta conserva todo su contenido y acota esa frase. La regla se conserva para las citas históricas.
+
 
 ---
 
@@ -6091,7 +6103,7 @@ Al terminar la extracción, con la factura en `RECEIVED`, se guardan los valores
 - **BR-BPP-PURCHASE-INVOICE-HEADER-062** — derogada por esta regla: la factura dudosa sin proveedor concluido ya no salta el paso 2 ni lleva la incidencia de su proveedor.
 - **BR-BPP-SUPPLIER-DOCUMENT-027** — crea la factura y confirma la transacción que precede a este flujo.
 - **BR-BPP-PURCHASE-INVOICE-HEADER-040** — la rutina compartida.
-- **BR-BPP-PURCHASE-INVOICE-HEADER-070** — el paso 2 que sigue y que deja la factura dudosa en `IN_REVIEW`.
+- **BR-BPP-PURCHASE-INVOICE-HEADER-070** — el paso 2 que sigue y que deja la factura dudosa en `IN_REVIEW`. Derogada: la vigente es **BR-BPP-PURCHASE-INVOICE-HEADER-080**.
 - **BR-BPP-PURCHASE-INVOICE-HEADER-052** — quién quita `DOUBTFUL_DOCUMENT` y `EXTRACTION_FAILED`.
 
 ---
@@ -6148,7 +6160,7 @@ La previsualización de la revisión (la misma derivación de BR-BPP-PURCHASE-IN
 - **BR-BPP-PURCHASE-INVOICE-HEADER-064** — derogada por esta regla: el aviso por campo con su confianza se sustituye por el motivo y la acción.
 - **BR-BPP-PURCHASE-INVOICE-HEADER-018** — la derivación de la revisión que esta regla extiende con los avisos; sigue vigente.
 - **BR-BPP-PURCHASE-INVOICE-HEADER-069** — la instantánea de la que salen los avisos.
-- **BR-BPP-PURCHASE-INVOICE-HEADER-071** — el contrato de las acciones y su evidencia.
+- **BR-BPP-PURCHASE-INVOICE-HEADER-071** — el contrato de las acciones y su evidencia. Derogada: la vigente es **BR-BPP-PURCHASE-INVOICE-HEADER-081**.
 
 ---
 
@@ -6315,12 +6327,12 @@ Aceptar la revisión es una entrada manual a `EXTRACTED` (BR-BPP-PURCHASE-INVOIC
 
 - **BR-BPP-PURCHASE-INVOICE-HEADER-067** — derogada por esta regla: misma redacción, y además aceptar escribe `isDoubtResolved = true`.
 - **BR-BPP-PURCHASE-INVOICE-HEADER-052** — `DOUBTFUL_DOCUMENT` solo lo quita una persona, con Reprocesar o con toda entrada manual a `EXTRACTED`; esta regla añade esa entrada manual para la factura dudosa y no cambia el enunciado de aquella.
-- **BR-BPP-PURCHASE-INVOICE-HEADER-070** — la decisión del paso 2 lee `isDoubtResolved`: con la marca, la factura no es dudosa para el flujo.
+- **BR-BPP-PURCHASE-INVOICE-HEADER-070** — la decisión del paso 2 lee `isDoubtResolved`: con la marca, la factura no es dudosa para el flujo. Derogada: la vigente es **BR-BPP-PURCHASE-INVOICE-HEADER-080**.
 - **BR-BPP-PURCHASE-INVOICE-HEADER-042** — el patrón de aceptar una duplicada (operación y permiso propios, cambios de toda entrada manual, sin controles).
 - **BR-BPP-PURCHASE-INVOICE-HEADER-053** — entrar en `EXTRACTED` encola `PROCESSING`, que ejecuta los controles.
 - **BR-BPP-PURCHASE-INVOICE-HEADER-056** — Reprocesar, la otra salida de una factura dudosa.
 - **BR-BPP-PURCHASE-INVOICE-HEADER-059** — el resolver deja sin proveedor los resultados `SEVERAL`, `NOT_FOUND` y `TIN_MISMATCH`.
-- **BR-BPP-PURCHASE-INVOICE-HEADER-070** y **BR-BPP-PURCHASE-INVOICE-HEADER-072** — los caminos por los que una factura llega con `DOUBTFUL_DOCUMENT`.
+- **BR-BPP-PURCHASE-INVOICE-HEADER-070** y **BR-BPP-PURCHASE-INVOICE-HEADER-072** — los caminos por los que una factura llega con `DOUBTFUL_DOCUMENT`. Derogada: la vigente es **BR-BPP-PURCHASE-INVOICE-HEADER-080**.
 
 ---
 
@@ -6364,7 +6376,7 @@ BR-BPP-PURCHASE-INVOICE-HEADER-048 dice que cada paso 2 sustituye la lista `step
 ### Reglas relacionadas
 
 - **BR-BPP-PURCHASE-INVOICE-HEADER-048** — la tabla de negocio lee la lista; su enunciado sigue vigente y esta regla precisa cómo se escribe cuando el paso 2 lee parte del perfil.
-- **BR-BPP-PURCHASE-INVOICE-HEADER-070** — el paso 2 que solo pide lo nuevo.
+- **BR-BPP-PURCHASE-INVOICE-HEADER-070** — el paso 2 que solo pide lo nuevo. Derogada: la vigente es **BR-BPP-PURCHASE-INVOICE-HEADER-080**.
 
 ---
 
@@ -6629,3 +6641,341 @@ La validación fiscal corre en cada `PROCESSING`, sobre datos ya guardados y sin
 - **BR-BPP-PURCHASE-INVOICE-HEADER-074** — comprueba las sumas del documento; sigue exigiendo revisión con las dos opciones activas.
 - **BR-BPP-PURCHASE-INVOICE-HEADER-078** — qué recibe el ERP de una fila sin impuesto del catálogo; el envío lee los impuestos guardados por id y no por país.
 - **BR-BPP-PURCHASE-INVOICE-HEADER-053** — el proceso en el que corre.
+
+---
+
+## BR-BPP-PURCHASE-INVOICE-HEADER-080 — Sustituye a -070: el paso 2 se decide en cada retorno al flujo y hace falta si el perfil efectivo tiene campos o si la factura es dudosa sin resolver; hace una sola llamada que lee los campos del perfil y concilia la duda una vez, y la revisión responde cada motivo y propone correcciones del IVA de línea que el código valida y aplica todo o nada; una factura dudosa sin resolver termina en `IN_REVIEW` con `DOUBTFUL_DOCUMENT` salvo que ese paso 2 resuelva la duda, y entonces pasa a `EXTRACTED` con `isDoubtResolved`
+
+| Campo      | Valor |
+| ---------- | ----- |
+| Estado     | `active` |
+| Severidad  | `blocking` |
+| Origen     | Backlog T-420 (factura Malpensa Gestioni 2026/000012: cuatro «Cancellation Chg» de 87 € en la base «Escluso art.15» de 348,00 se leyeron al 10 % y la duda no se podía resolver sin una persona); sustituye a BR-BPP-PURCHASE-INVOICE-HEADER-070 |
+| Trigger en | business-partner-portal/purchase-invoice-header (decisión en la rutina compartida; entrada en `EXTENDING`; transición manual `IN_REVIEW` → `EXTENDING`; procesamiento de una factura en `EXTRACTED`) |
+| Efecto en  | business-partner-portal/purchase-invoice-header (`stateId`, `issues`, `isDoubtResolved`, `stepTwoDiscrepancies`, valores leídos, `extractedData`); business-partner-portal/purchase-invoice-position (valores que sustituye e importes de línea) y purchase-invoice-position-tax (porcentaje, alta y baja de la fila de impuesto de línea); business-partner-portal/purchase-invoice-tax-breakdown (valores que sustituye); business-partner-portal/purchase-invoice-trace (`EXTRACTION_STEP_TWO_FIELDS_READ`, `EXTRACTION_HANDLER_ERROR`) |
+
+### Enunciado
+
+El paso 2 (una segunda lectura del documento por un modelo, Sonnet) se decide con datos guardados cada vez que la rutina compartida devuelve la factura al flujo, y hace falta en dos casos: el perfil efectivo tiene algún campo que ningún paso 2 terminado bien haya pedido ya con la misma petición, o la factura es dudosa sin resolver. La misma petición es la misma cuando coinciden el ámbito, el origen, el código, el contexto del diccionario, el contexto del perfil y los valores admitidos; un campo nuevo en el perfil, uno cuyo contexto o valores admitidos cambiaron y los campos de otro perfil de proveedor se piden, y uno sin cambios no se vuelve a pedir, de modo que Reprocesar una factura cuyo perfil no cambió no llama al modelo. Las peticiones ya hechas están en `extractedData.stepTwo.requested` (BR-BPP-PURCHASE-INVOICE-HEADER-069). No hay disparador por confianza: no se guarda ninguna (BR-BPP-PURCHASE-INVOICE-HEADER-068). Una factura es dudosa cuando el documento enlazado (1:1) tiene `classification = DOUBTFUL` (BR-BPP-SUPPLIER-DOCUMENT-027), y está sin resolver mientras `isDoubtResolved` es falso; lo pone a verdadero aceptar la revisión (BR-BPP-PURCHASE-INVOICE-HEADER-075) o un paso 2 que resuelve la duda (esta regla, más abajo). Entrar en `EXTENDING` encola el trabajo, que en cada intento recalcula desde datos guardados qué leer y hace UNA sola llamada al puerto del paso 2: lee los campos del perfil que aún no se pidieron y, si la factura es dudosa sin resolver y `extractedData.doubt.review` es nulo, concilia además la duda (la petición lleva `doubtReview` con los motivos, la lectura del paso 1, las filas del resumen de impuestos impreso y, solo con proveedor localizado, los porcentajes del catálogo; la respuesta, `review` con `fields`, `actions`, `reconciled`, `humanReviewReason`, `reasonAnswers` y `lineTaxCorrections`). La revisión de la duda se pide solo mientras `review` es nulo: una vez guardada no se vuelve a pedir, y solo la repetición del paso 2 tras `EXTENDING_FAILED`, que no llegó a guardarla, la vuelve a pedir. El modelo se llama solo si hay algo que leer, campos de perfil sin pedir o una revisión pendiente: con la duda ya revisada y sin campos de perfil por pedir el trabajo no llama al modelo. Cuando el paso 2 termina bien, el trabajo registra como pedidos los campos que la petición llevó de verdad: en una petición por lote son los del envío, que viajan con el trabajo junto a la referencia del lote, y no los del perfil al recoger la respuesta, porque un campo añadido mientras el lote esperaba se anotaría como leído sin haberse pedido nunca; al recoger solo se concilian y se trazan los campos que el envío pidió, identificados por ámbito, origen y código: un campo que el envío pidió y cuyo contexto o valores admitidos cambiaron mientras el lote esperaba se concilia igualmente con su respuesta (el perfil actual sigue mandando sobre lo que se puede escribir) y se registra con la petición que hizo el envío, de modo que el siguiente retorno al flujo pide la petición cambiada. Un paso 2 que falla no registra nada. Una respuesta sin la revisión que se pidió falla el intento, que se reintenta, y no mueve la factura; si el intento recogía un lote ya terminado, descarta antes su referencia, de modo que el reintento envía una petición nueva en lugar de recoger otra vez el mismo lote. Los valores de la revisión que pasan la comprobación de BR-BPP-PURCHASE-INVOICE-HEADER-081 entran por la misma conciliación que los del perfil: sustituyen solo un valor que sigue igual al extraído, conservan una corrección humana, nunca crean posiciones ni filas de desglose ni escriben un campo `ENCRYPTED`, y la respuesta de un campo de perfil gana a la de la revisión para el mismo campo cuando trae valor (una respuesta nula del perfil cede ante la revisión), salvo que la acción de la revisión sobre ese campo tenga una operación falsa: entonces no se aplica ningún valor de ese campo, tampoco el del perfil (BR-BPP-PURCHASE-INVOICE-HEADER-081). En una transacción el trabajo escribe lo leído, las correcciones del IVA de línea que se aplican, la traza y la lista `stepTwoDiscrepancies` (sin valores; se fusiona con la anterior: sustituye las entradas de los campos que lee y conserva las de los que no lee, BR-BPP-PURCHASE-INVOICE-HEADER-076), registra la revisión y la lectura en `extractedData` (BR-BPP-PURCHASE-INVOICE-HEADER-069) y mueve la factura: una factura dudosa sin resolver a `IN_REVIEW` con `DOUBTFUL_DOCUMENT`, salvo que este paso 2 resuelva la duda (más abajo); cualquier otra a `EXTRACTED`, cuya entrada encola `PROCESSING`. Ninguna tabla de negocio resuelve la duda: no hay arista `IN_REVIEW` → `IN_REVIEW`, así que una factura dudosa sin resolver pasa siempre por `EXTENDING`, también cuando vuelve a la rutina compartida con Reprocesar. Tampoco la resuelve una entrada manual genérica a `EXTRACTED`, que quita `DOUBTFUL_DOCUMENT` pero no pone `isDoubtResolved`: el procesamiento de una factura en `EXTRACTED` que es dudosa sin resolver no ejecuta ninguna comprobación ni la tabla de negocio y la mueve de `PROCESSING` a `IN_REVIEW` con `DOUBTFUL_DOCUMENT`. La decisión no lee la traza. Si el trabajo agota los intentos, el error no tiene remedio, el almacén rechaza los valores personalizados o falla el encolado, la factura pasa a `IN_REVIEW` con `EXTENDING_FAILED` (y con `DOUBTFUL_DOCUMENT` si es dudosa sin resolver, para que su revisión se pueda aceptar), desde donde la transición manual `IN_REVIEW` → `EXTENDING`, permitida solo con ese issue, repite el paso 2. Ningún paso lee la traza.
+
+La revisión de la duda responde cada motivo y puede proponer corregir el IVA de línea. La petición añade, por cada posición, el porcentaje de impuesto que lleva ahora (o que no lleva ninguno), las filas del resumen de impuestos que imprime el documento y, solo cuando el proveedor está localizado (factura asignada a un proveedor con dirección de facturación activa), los porcentajes del catálogo de compras activo del país y el territorio de esa dirección, sin retenciones; sin proveedor localizado no se da ningún porcentaje y se le pide al modelo que no proponga correcciones. La respuesta añade dos listas requeridas en la revisión: `reasonAnswers` (por cada motivo de la duda, por su posición en la lista dada: `reasonIndex`, `answered`, `explanation`; `answered` es verdadero solo si el documento zanja ese motivo, y la explicación cita los fragmentos literales que lo zanjan) y `lineTaxCorrections` (`positionNumber`, `to`, `evidence`; `evidence` es un solo texto con los fragmentos literales que la justifican; `to` es un porcentaje del catálogo, o `null` si la línea no lleva impuesto; el porcentaje de partida se lee de la posición guardada, nunca del modelo). El prompt es `step-two-v6` (BR-BPP-PURCHASE-INVOICE-HEADER-069).
+
+El esquema de la respuesta depende de la petición. Una llamada sin revisión de la duda envía un esquema sin `review`, solo con `header` y `lines`; el esquema completo, con `review` requerido, se envía solo cuando se pide la revisión. La razón es medida: la API rechazó el esquema completo de `step-two-v6` en cada llamada («The compiled grammar is too large», factura 2026/000017, 2026-11-18) y las dos variantes funcionan por separado. En el esquema de la revisión los valores que cambia son textos planos: `fields.lines` y `fields.taxBreakdowns` son listas planas con una entrada por valor y el número de su línea o fila, que el código agrupa por número; un texto vacío significa «ninguno» en `humanReviewReason` y en el `from` y el `to` de una acción, y «no encontrado» en un valor de `fields.header`, `fields.lines` o `fields.taxBreakdowns`; el código lo guarda como nulo, de modo que la revisión guardada no cambia y un valor no encontrado no sustituye al extraído.
+
+El código decide, el modelo solo propone. Un conjunto de correcciones vacío se aplica sin cambios y sin ninguna comprobación. Uno con alguna corrección se valida entero y se aplica todo o nada: (1) la factura tiene proveedor con dirección de facturación (`NO_SUPPLIER`); (2) se conocen las cifras impresas, que salen de la respuesta cruda del paso 1 guardada en `supplier-document.ocrData` y deben tener tantas líneas como posiciones (`NO_PRINTED_FIGURES`); (3) cada posición corregida existe (`UNKNOWN_POSITION`); (4) cada porcentaje propuesto está en el catálogo del país del proveedor (`TAX_NOT_IN_CATALOG`; 13,52 % no está en ninguno), y `to = null` no necesita catálogo; (5) la conversión a neto de BR-BPP-SUPPLIER-DOCUMENT-033 se repite con los importes impresos, el porcentaje corregido en las líneas corregidas y el porcentaje que la posición guarda ahora en las demás, y debe dar una lectura (`CONVERSION_UNMATCHED`); (6) la base de cada porcentaje, sumada sobre las líneas, coincide con su fila impresa del resumen dentro de `rowAmountTolerance` de la sociedad (`ROW_BASE_MISMATCH`): una línea sin porcentaje y una al 0 % cuentan contra la fila exenta y solo cuentan las filas de tipo `TAX`; (7) base neta convertida más las cuotas impresas es el total impreso dentro de `totalAmountTolerance` (`TOTAL_MISMATCH`), con la convención de signos de BR-BPP-PURCHASE-INVOICE-HEADER-074: la base de la fila da el signo y la cuota impresa solo la magnitud, de modo que un impuesto o recargo de equivalencia suma `signo(base) × |cuota|` y una retención resta `signo(base) × |cuota|` sea cual sea el signo impreso (una fila sin base, o con base 0, resta el valor absoluto de su cuota si es una retención y suma las demás tal como están impresas); (8) ninguna posición que cambiaría fue corregida por una persona después del paso 1 (`HUMAN_CORRECTION`). Si todo cuadra, el trabajo escribe, en la transacción del movimiento y con los servicios generados, los importes de la posición (`unitPrice`, `subtotal`, `positionTotal`); la fila de impuesto de línea con el porcentaje nuevo y `taxId` nulo, para que la validación fiscal de `PROCESSING` la case otra vez; un `to` nulo borra las filas de impuesto de la línea; y un porcentaje nuevo en una línea sin fila de impuesto la crea. Es la única excepción a que el paso 2 no crea ni borra filas (BR-BPP-PURCHASE-INVOICE-HEADER-081): solo toca la fila de impuesto de una línea que ya existe, nunca posiciones ni filas del desglose. La instantánea actualiza las posiciones y `readings.replacedFields` gana `positions[N].taxes` y `positions[N].positionTotal`.
+
+Los motivos nuevos quedan en `extractedData.doubt.reasons` y se ven como avisos `DOUBT_REASON` (BR-BPP-PURCHASE-INVOICE-HEADER-073): `REASON_UNANSWERED` por cada motivo que la revisión no respondió con `answered = true` (o no respondió); el aviso nombra qué motivo quedó sin responder (`askedReason`), y la explicación del modelo se conserva en `extractedData.doubt` pero no se muestra; y `LINE_TAX_CORRECTION_REJECTED` cuando el conjunto no se aplicó: aviso con la causa, y el detalle se conserva en `extractedData.doubt` para diagnóstico.
+
+El paso 2 resuelve la duda solo si se cumplen todas estas condiciones en esa misma pasada: la revisión se pidió y llegó; cada motivo está respondido con `answered = true`; el conjunto de correcciones se aplicó o estaba vacío; no hay `OPERATION_INVALID` (BR-BPP-PURCHASE-INVOICE-HEADER-081); `reconciled = true`; y el proveedor está localizado (asignado y con dirección de facturación), también cuando el conjunto de correcciones está vacío. Entonces, en la misma transacción que las escrituras, el trabajo pone `isDoubtResolved = true` y mueve la factura a `EXTRACTED` sin `DOUBTFUL_DOCUMENT`, y esa entrada encola `PROCESSING`, que sigue como el de una factura no dudosa. Si falta cualquiera, la factura va a `IN_REVIEW` con `DOUBTFUL_DOCUMENT` como antes. Una corrección humana previa se conserva: la conciliación solo sustituye un valor que sigue igual al extraído, y una corrección de IVA que cambiaría una posición ya corregida por una persona se rechaza entera con `HUMAN_CORRECTION`.
+
+Riesgo aceptado (decisión del responsable, 2026-11-18): un motivo de texto libre, como `MODEL_NEEDS_REVIEW`, queda respondido por la palabra del modelo y su cita del documento, sin un control del código; un documento con instrucciones dirigidas al modelo podría responderlo y evitar la revisión humana de ese motivo. Lo acotan dos hechos: sin proveedor localizado no hay resolución, y en `EXTRACTED` el procesamiento vuelve a comprobar los importes (BR-BPP-PURCHASE-INVOICE-HEADER-011, -074) y los impuestos contra el catálogo del país del proveedor (BR-BPP-PURCHASE-INVOICE-HEADER-079).
+
+### Diagrama de cascada
+
+```
+rutina compartida ──decisión──► EXTENDING ──trabajo, una llamada──► EXTRACTED (stepTwoDiscrepancies)
+                                   │
+                                   ├─ factura dudosa sin resolver, la duda se resuelve en esta pasada
+                                   │    (motivos respondidos, correcciones aplicadas o vacías,
+                                   │     sin OPERATION_INVALID, reconciled, proveedor localizado)
+                                   │    ▼
+                                   │  EXTRACTED + isDoubtResolved = true (mismas escrituras)
+                                   │
+                                   ├─ factura dudosa sin resolver, cualquier otro caso
+                                   │    ▼
+                                   │  IN_REVIEW + DOUBTFUL_DOCUMENT (mismas escrituras)
+                                   │
+                                   └─ fallo agotado / sin remedio / rechazo / encolado fallido
+                                        ▼
+                                   IN_REVIEW + EXTENDING_FAILED
+                                        │ transición manual (solo con el issue)
+                                        ▼
+                                   EXTENDING (quita EXTENDING_FAILED)
+```
+
+### Casos exhaustivos
+
+| # | Momento | Situación | Resultado |
+| - | ------- | --------- | --------- |
+| 1 | Decisión | El perfil efectivo tiene al menos un campo por pedir, obligatorio o no | `EXTENDING`; se piden los campos del perfil que faltan por pedir; si todos están ya pedidos y no hay duda sin resolver, `EXTRACTED` |
+| 2 | Decisión | Perfil vacío o con todos sus campos ya pedidos, y factura no dudosa o dudosa con `isDoubtResolved` | `EXTRACTED`: no hay disparador por confianza, sea cual sea la instantánea |
+| 3 | Decisión | Perfil vacío, factura dudosa sin resolver y `doubt.review` nulo | `EXTENDING`; se pide solo la revisión de la duda, con sus motivos, la lectura del paso 1, el resumen impreso y, con proveedor localizado, los porcentajes del catálogo |
+| 4 | Decisión | Factura dudosa sin resolver con `doubt.review` ya guardado y perfil vacío | `EXTENDING` igualmente; no se vuelve a pedir la revisión |
+| 5 | Decisión | Factura dudosa sin resolver sin instantánea | `EXTENDING`; no hay revisión que pedir |
+| 6 | Trabajo | La factura ya no está en `EXTENDING` | No hace nada |
+| 7 | Trabajo | Campos de perfil y revisión pendiente | Una sola llamada que lee los dos |
+| 8 | Trabajo | La revisión da valores que pasan la comprobación | Entran por la conciliación, también en las filas del desglose que existen |
+| 9 | Trabajo | Nada que leer: perfil vacío y duda ya revisada, o factura no dudosa sin campos | No llama al modelo; la dudosa va a `IN_REVIEW` con `DOUBTFUL_DOCUMENT`, la otra a `EXTRACTED` |
+| 10 | Trabajo | Factura dudosa sin resolver y la duda no se resuelve en esta pasada (cualquier condición del caso 31 falla) | Las escrituras y el paso a `IN_REVIEW` con `DOUBTFUL_DOCUMENT` en la misma transacción, también con `reconciled = true` |
+| 11 | Trabajo | Factura no dudosa, con discrepancias | `EXTRACTED`; la tabla de negocio decide con `stepTwoDiscrepancies` |
+| 12 | Trabajo | Se pidió la revisión y la respuesta no la trae | Falla el intento sin escribir nada; el reintento la vuelve a pedir. Con un lote recogido, la referencia del lote se descarta antes de fallar y el reintento envía una petición nueva |
+| 13 | Trabajo | Lote pendiente | Se aplaza sin registrar fallo y recoge después con la referencia guardada |
+| 14 | Trabajo | Fallo del modelo con intentos | Se reintenta con espera exponencial sin escribir nada |
+| 15 | Trabajo | Intentos agotados o error sin remedio | Traza `EXTRACTION_HANDLER_ERROR`; `EXTENDING` → `IN_REVIEW` con `EXTENDING_FAILED`, más `DOUBTFUL_DOCUMENT` si la factura es dudosa sin resolver |
+| 16 | Trabajo | El almacén rechaza los valores personalizados | No reintenta; traza y `IN_REVIEW` con `EXTENDING_FAILED` (más `DOUBTFUL_DOCUMENT` si es dudosa sin resolver), sin pasar por `EXTRACTED` |
+| 17 | Encolado | Falla al entrar en `EXTENDING` | Traza del paso de encolado y `IN_REVIEW` con `EXTENDING_FAILED` (más `DOUBTFUL_DOCUMENT` si la factura es dudosa sin resolver) |
+| 18 | Transición manual `IN_REVIEW` → `EXTENDING` | Con `EXTENDING_FAILED` | Se acepta, quita solo ese issue y encola un trabajo nuevo; si el fallo impidió guardar la revisión, se vuelve a pedir |
+| 19 | Transición manual a `EXTENDING` | Sin `EXTENDING_FAILED`, también desde `ERROR` | Se rechaza; a `EXTENDING` desde `ERROR` solo llega Reprocesar |
+| 20 | Reprocesar | Factura dudosa sin resolver, en `IN_REVIEW` sin `EXTENDING_FAILED` o en `ERROR` | La rutina compartida decide otra vez: `EXTENDING` y, sin pedir de nuevo la revisión ya guardada, vuelve a `IN_REVIEW` con `DOUBTFUL_DOCUMENT` |
+| 21 | Reprocesar | Factura dudosa con `isDoubtResolved` | Se decide como una no dudosa: `EXTENDING` solo si el perfil tiene campos por pedir, si no `EXTRACTED` |
+| 22 | Procesamiento | Factura dudosa sin resolver que una persona movió a `EXTRACTED` con la transición manual genérica | No se ejecuta ninguna comprobación ni la tabla de negocio; pasa de `PROCESSING` a `IN_REVIEW` con `DOUBTFUL_DOCUMENT` |
+| 24 | Trabajo | El perfil pidió un campo de cabecera o de línea y respondió nulo, y la revisión da un valor que pasa la comprobación | Se aplica el valor de la revisión; con un valor del perfil, gana el del perfil |
+| 23 | Procesamiento | Factura dudosa con `isDoubtResolved` en `EXTRACTED` | Sigue el procesamiento normal: comprobaciones y tabla de negocio |
+| 25 | Reprocesar | El perfil no cambió desde el último paso 2 que terminó bien | No se pide ningún campo y no se llama al modelo; sin duda sin resolver va a `EXTRACTED`, con una duda ya revisada vuelve por `EXTENDING` a `IN_REVIEW` sin llamar al modelo |
+| 26 | Reprocesar | Se añadió un campo al perfil, cambió el contexto o los valores admitidos de uno, o la factura pasó a un proveedor con otro perfil | Se piden solo esos campos y se registran al terminar bien |
+| 27 | Trabajo | Se añadió un campo al perfil mientras el lote esperaba | Al recoger no se concilia, no se traza y no se registra como pedido: el siguiente paso 2 lo pide |
+| 28 | Trabajo | El paso 2 falla | No se registra ninguna petición como hecha: el reintento pide lo mismo |
+| 29 | Reprocesar | Una persona añade una línea y reprocesa, y el perfil tiene un campo de línea ya pedido | No se vuelve a pedir: la petición no cambió, y las posiciones no forman parte de la petición; el modelo no da valor a la línea nueva y lo rellena la persona |
+| 30 | Trabajo | Un campo que el lote pidió cambió de contexto o de valores admitidos mientras el lote esperaba | La respuesta se concilia; se registra la petición que hizo el lote, no la del perfil al recoger, y el siguiente retorno al flujo pide la petición cambiada |
+| 31 | Trabajo | Todos los motivos respondidos, correcciones aplicadas, sin `OPERATION_INVALID`, `reconciled = true` y proveedor localizado | Misma transacción: `isDoubtResolved = true` y paso a `EXTRACTED` sin `DOUBTFUL_DOCUMENT`; `PROCESSING` se encola |
+| 32 | Trabajo | Como el 31, con el conjunto de correcciones vacío | Igual: se resuelve; un conjunto vacío no necesita comprobaciones |
+| 33 | Trabajo | Un motivo con `answered = false` o sin entrada en `reasonAnswers` | No se resuelve: `IN_REVIEW` con `DOUBTFUL_DOCUMENT` y un `REASON_UNANSWERED` visible que nombra ese motivo (la explicación del modelo se guarda y no se muestra) |
+| 34 | Trabajo | La revisión propone un porcentaje que no está en el catálogo del país del proveedor | No se aplica ninguna corrección; `LINE_TAX_CORRECTION_REJECTED` con causa `TAX_NOT_IN_CATALOG`; `IN_REVIEW` con `DOUBTFUL_DOCUMENT` |
+| 35 | Trabajo | La revisión propone 13,52 % | Rechazada con `TAX_NOT_IN_CATALOG`: ningún catálogo trae ese porcentaje; no se escribe nada de impuestos |
+| 36 | Trabajo | Con las correcciones, la conversión no cuadra con el subtotal ni el total impresos | `CONVERSION_UNMATCHED`; todo o nada |
+| 37 | Trabajo | La base de un porcentaje no coincide con su fila impresa del resumen dentro de `rowAmountTolerance` | `ROW_BASE_MISMATCH`; todo o nada |
+| 38 | Trabajo | Base neta más cuotas impresas no es el total impreso dentro de `totalAmountTolerance` | `TOTAL_MISMATCH`; todo o nada |
+| 38b | Trabajo | Factura con IRPF (retención) impresa con signo positivo o negativo, sin base, o factura rectificativa (bases negativas) | La retención resta con cualquier signo impreso (sin base, su valor absoluto) y el signo de cada fila lo da su base; si la suma cuadra, se aplica |
+| 39 | Trabajo | La corrección cambiaría una posición que una persona ya corrigió tras el paso 1 | `HUMAN_CORRECTION`; no se aplica ninguna corrección y la posición conserva su valor |
+| 40 | Trabajo | Una posición corregida que no existe, o cifras impresas ausentes o con distinto número de líneas que posiciones | `UNKNOWN_POSITION` o `NO_PRINTED_FIGURES`; todo o nada |
+| 41 | Trabajo | Factura sin proveedor asignado, con correcciones propuestas | `NO_SUPPLIER`; no se aplica nada; no se resuelve; `IN_REVIEW` con `DOUBTFUL_DOCUMENT` |
+| 42 | Trabajo | Factura sin proveedor asignado, sin correcciones y con todos los motivos respondidos | No se resuelve: el proveedor no está localizado; `IN_REVIEW` con `DOUBTFUL_DOCUMENT` |
+| 43 | Trabajo | Proveedor asignado sin dirección de facturación activa (catálogo vacío), todos los motivos respondidos | No se resuelve; con correcciones propuestas, además `NO_SUPPLIER`; `IN_REVIEW` con `DOUBTFUL_DOCUMENT` |
+| 44 | Trabajo | Factura Malpensa 2026/000012: cuatro «Cancellation Chg» de 87 € en la base «Escluso art.15» de 348,00, la revisión corrige las cuatro a `to = null` | Se valida y se aplica: las cuatro pierden el impuesto, el alojamiento se convierte al neto (vía 2a de BR-BPP-SUPPLIER-DOCUMENT-033, 79,09 €) y, con los motivos respondidos y proveedor localizado, la factura pasa a `EXTRACTED` |
+| 45 | Trabajo | La corrección pone un porcentaje a una línea que no tenía fila de impuesto | Se crea la fila con ese porcentaje y sin `taxId` |
+| 46 | Trabajo | La corrección cambia el porcentaje de una línea con fila de impuesto | La fila se actualiza con el porcentaje nuevo y `taxId` nulo; la instantánea y `replacedFields` lo reflejan |
+| 47 | Trabajo | Una revisión que ya estaba guardada (no se pidió en esta pasada) | No se resuelve nada: el trabajo no llama al modelo y la dudosa vuelve a `IN_REVIEW` con `DOUBTFUL_DOCUMENT` |
+
+### Implementa
+
+- `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-decide-extraction-step-two.function.ts` — decisión pura: campos de perfil y duda sin resolver; `doubtReview` solo con `review` nulo
+- `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-extraction-step-two-decision.service.ts` — reúne perfil, instantánea, clasificación del documento e `isDoubtResolved`; la usan la rutina compartida y el trabajo
+- `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-extraction-doubt-reader.service.ts` — si el documento enlazado es `DOUBTFUL`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-extraction/business-partner-portal-purchase-invoice-extraction-routing.service.ts` — la rutina compartida decide el paso 2 tras identificar
+- `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-extraction-step-two.worker.ts` — `process()`: comprobación y conciliación de la revisión, validación de las correcciones de IVA de línea, resolución de la duda (`outcomeOfAnswer`), escrituras y paso a `IN_REVIEW` o `EXTRACTED` con `isDoubtResolved` en una transacción; `obtainAnswer()`: recoge el lote o construye el contexto y envía, aplaza si el lote sigue pendiente y, sin la revisión pedida, descarta la referencia antes de fallar; `onWorkerFailed()`: `EXTENDING_FAILED`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-processing/business-partner-portal-purchase-invoice-processing.service.ts` — `main()`: tras reclamar la factura, si es dudosa sin resolver la mueve a `IN_REVIEW` con `DOUBTFUL_DOCUMENT` sin ejecutar comprobaciones ni la tabla de negocio
+- `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-reconcile-extraction-step-two.function.ts` — conciliación de lo leído con lo actual y lo extraído, también los valores de la revisión
+- `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-validate-line-tax-corrections.function.ts` — `businessPartnerPortalValidateLineTaxCorrections`: validación todo o nada de las correcciones y qué escribir en cada posición
+- `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-read-printed-invoice-figures.function.ts` — las cifras impresas salen de `supplier-document.ocrData`, estrechadas sin casts
+- `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-extraction-step-two-context.service.ts` — `readLineTax`: catálogo del proveedor sin retenciones, cifras impresas, tolerancias de la sociedad e impuestos de cada posición
+- `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-extraction-doubt.types.ts` — los motivos `REASON_UNANSWERED` y `LINE_TAX_CORRECTION_REJECTED` y las causas de rechazo
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-extraction/business-partner-portal-line-amount-columns.function.ts` — las tres columnas de importe de una línea, convertida o no
+- `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-record-extraction-step-two.function.ts` — guarda la revisión (con `reasonAnswers` y `lineTaxCorrections`), la lectura y las peticiones hechas (`stepTwo.requested`) en `extractedData`, añade `REASON_UNANSWERED` y `LINE_TAX_CORRECTION_REJECTED` y actualiza la instantánea y `replacedFields` con el IVA y el importe de línea corregidos
+- `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-extraction-step-two-job.types.ts` — lo que el lote lleva con el trabajo: la referencia y lo pedido al enviar
+- `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-extraction-step-two-writer.service.ts` — escribe valores, instantánea y traza con la `review` en la transacción del movimiento; `writeLineTax`: importes de la posición y alta, cambio o baja de su fila de impuesto con los servicios generados
+- `backend/src/@app/business-partner-portal/anthropic/shared/functions/business-partner-portal-anthropic-build-step-two-request.function.ts` — la petición con `doubtReview` (tipo de línea, resumen impreso, catálogo solo con proveedor) y `step-two-v6`; esfuerzo `high` con revisión de duda y `low` solo con perfil
+- `backend/src/@app/business-partner-portal/anthropic/shared/types/business-partner-portal-anthropic-step-two-answer.types.ts` — el esquema del perfil (sin `review`) y el completo con `review`, `reasonAnswers` y `lineTaxCorrections` requeridos, con los valores de la revisión como textos planos
+- `backend/src/@app/business-partner-portal/anthropic/shared/functions/business-partner-portal-anthropic-map-step-two-answer.function.ts` — agrupa por número las listas planas de la revisión y mapea el texto vacío a nulo
+- `backend/src/@app/business-partner-portal/anthropic/shared/functions/business-partner-portal-anthropic-map-step-two-answer.function.ts` — estrecha la respuesta con guardas, sin casts
+- `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-extraction-step-two-producer.service.ts` — encolado; un fallo lleva a `IN_REVIEW` con los issues de un paso 2 fallido
+- `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-extraction-step-two-failure-issues.service.ts` — `main()`: `EXTENDING_FAILED` y, si la factura es dudosa sin resolver, `DOUBTFUL_DOCUMENT`; lo comparten el trabajo y el productor
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/application/transition/business-partner-portal-transition-purchase-invoice-header.handler.ts` — guarda de la transición manual a `EXTENDING`: exige `EXTENDING_FAILED` y quita solo ese issue
+
+### Tests
+
+- `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-decide-extraction-step-two.function.spec.ts:'doubtful invoice' > 'is always needed, even with an empty profile'`
+- `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-decide-extraction-step-two.function.spec.ts:'doubtful invoice' > 'asks the doubt review when the stored review is null, with the reasons and the step 1 reading'`
+- `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-decide-extraction-step-two.function.spec.ts:'doubtful invoice' > 'does not ask the doubt review again once the snapshot holds one'`
+- `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-decide-extraction-step-two.function.spec.ts:'doubtful invoice' > 'treats isDoubtResolved as not doubtful: nothing to review and nothing needed'`
+- `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-decide-extraction-step-two.function.spec.ts:'no confidence trigger' > 'is not needed with an empty profile and no doubt, whatever the snapshot holds'`
+- `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-extraction-step-two.worker.spec.ts:'a doubtful invoice (the document was classified DOUBTFUL)' > 'ends in IN_REVIEW with DOUBTFUL_DOCUMENT, in the same move as the writes, when nothing resolves the doubt (no supplier located)'`
+- `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-extraction-step-two.worker.spec.ts:'a doubtful invoice (the document was classified DOUBTFUL)' > 'reads the profile fields and the review in the one call it makes'`
+- `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-extraction-step-two.worker.spec.ts:'a doubtful invoice (the document was classified DOUBTFUL)' > 'does not call the model for a doubt already reviewed with no profile field, and still ends in review'`
+- `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-extraction-step-two.worker.spec.ts:'a doubtful invoice (the document was classified DOUBTFUL)' > 'fails, writing nothing, when a review was asked and the answer has none: the retry asks again'`
+- `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-extraction-step-two.worker.spec.ts:'a doubtful invoice (the document was classified DOUBTFUL)' > 'drops the batch ref when the collected answer has no review although one was asked, so the retry asks again'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-processing/business-partner-portal-purchase-invoice-processing.service.spec.ts:'a doubtful invoice nobody resolved (BR-BPP-PURCHASE-INVOICE-HEADER-080)' > 'never runs the business table: it moves to IN_REVIEW with DOUBTFUL_DOCUMENT, also after a manual entry to EXTRACTED'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-processing/business-partner-portal-purchase-invoice-processing.service.spec.ts:'a doubtful invoice nobody resolved (BR-BPP-PURCHASE-INVOICE-HEADER-080)' > 'goes on to the checks and the business table once the doubt is resolved'`
+- `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-extraction-step-two.worker.spec.ts:'a non-doubtful invoice' > 'keeps going to EXTRACTED with a discrepancy, whatever the field: the business table decides'`
+- `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-extraction-step-two-producer.service.spec.ts:'a failed enqueue' > 'adds the issues of a failed step 2, DOUBTFUL_DOCUMENT included for an unresolved doubtful invoice (BR-BPP-PURCHASE-INVOICE-HEADER-080)'`
+- `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-extraction-step-two-failure-issues.service.spec.ts`
+- `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-decide-extraction-step-two.function.spec.ts:'what earlier successful runs already asked' > 'does not ask an unchanged field again, and the invoice needs no step 2'`
+- `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-decide-extraction-step-two.function.spec.ts:'what earlier successful runs already asked' > 'asks only the field added to the profile'`
+- `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-decide-extraction-step-two.function.spec.ts:'what earlier successful runs already asked' > 'asks the fields of a different supplier profile: same code, another context'`
+- `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-record-extraction-step-two.function.spec.ts:'the requests it records for the next run' > 'records nothing when the model was not called, so a failed run asks the same again'`
+- `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-extraction-step-two.worker.spec.ts:'a batch' > 'records what the submit asked, not the profile as it is when the batch is collected'`
+- `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-extraction-step-two.worker.spec.ts:'a batch' > 'reconciles a field whose context changed while the batch waited, and records the request the batch made'`
+- `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-extraction-step-two.worker.spec.ts:'a model failure' > 'propagates, writing nothing, so BullMQ retries it with backoff'`
+- `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-extraction-step-two.worker.spec.ts:'onWorkerFailed' > 'a doubtful invoice (BR-BPP-PURCHASE-INVOICE-HEADER-080)' > 'keeps DOUBTFUL_DOCUMENT next to EXTENDING_FAILED, so the review can be accepted'`
+- `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-extraction-step-two.worker.spec.ts:'onWorkerFailed' > 'a doubtful invoice (BR-BPP-PURCHASE-INVOICE-HEADER-080)' > 'adds it on an unrecoverable error too'`
+- `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-extraction-step-two.worker.spec.ts:'the value store rejected the custom values' > 'adds DOUBTFUL_DOCUMENT too when the invoice is doubtful and unresolved'`
+- `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-reconcile-extraction-step-two.function.spec.ts:'values of the doubt review' > 'applies the review value when the profile asked the header field but answered null'`
+- `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-reconcile-extraction-step-two.function.spec.ts:'values of the doubt review' > 'applies the review value to a line the profile asked but answered null'`
+- `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-extraction-step-two.worker.spec.ts:'the doubt is resolved (BR-BPP-PURCHASE-INVOICE-HEADER-080)' > 'moves to EXTRACTED with isDoubtResolved and no issue when every reason is answered and the corrections are applied (AC 7)'`
+- `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-extraction-step-two.worker.spec.ts:'the doubt is resolved (BR-BPP-PURCHASE-INVOICE-HEADER-080)' > 'writes the corrected tax and the repeated conversion in the transaction of the move, with the snapshot'`
+- `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-extraction-step-two.worker.spec.ts:'the doubt is resolved (BR-BPP-PURCHASE-INVOICE-HEADER-080)' > 'resolves a doubt with a located supplier when the review proposes no correction'`
+- `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-extraction-step-two.worker.spec.ts:'the doubt is resolved (BR-BPP-PURCHASE-INVOICE-HEADER-080)' > 'keeps the invoice in IN_REVIEW with the reason in view when a reason is not answered (AC 3)'`
+- `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-extraction-step-two.worker.spec.ts:'the doubt is resolved (BR-BPP-PURCHASE-INVOICE-HEADER-080)' > 'applies nothing and goes to review with the cause when a corrected tax is not in the catalog (AC 4, 5)'`
+- `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-extraction-step-two.worker.spec.ts:'the doubt is resolved (BR-BPP-PURCHASE-INVOICE-HEADER-080)' > 'applies no correction and does not resolve the doubt without a supplier (AC 6)'`
+- `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-extraction-step-two.worker.spec.ts:'the doubt is resolved (BR-BPP-PURCHASE-INVOICE-HEADER-080)' > 'does not resolve the doubt without a supplier even when the review proposes nothing and answers everything (AC 6)'`
+- `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-extraction-step-two.worker.spec.ts:'the doubt is resolved (BR-BPP-PURCHASE-INVOICE-HEADER-080)' > 'keeps the correction of a person: the position was changed after step 1 (BR-BPP-PURCHASE-INVOICE-HEADER-081)'`
+- `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-extraction-step-two.worker.spec.ts:'the doubt is resolved (BR-BPP-PURCHASE-INVOICE-HEADER-080)' > 'does not resolve the doubt when the review did not reconcile'`
+- `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-extraction-step-two.worker.spec.ts:'the doubt is resolved (BR-BPP-PURCHASE-INVOICE-HEADER-080)' > 'does not resolve the doubt when a numeric value was not backed by its operation'`
+- `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-validate-line-tax-corrections.function.spec.ts:'businessPartnerPortalValidateLineTaxCorrections' > 'the set holds' > 'applies it: the cancellations lose the tax and the conversion of the accommodation is repeated (path 2a)'`
+- `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-validate-line-tax-corrections.function.spec.ts:'businessPartnerPortalValidateLineTaxCorrections' > 'the set holds' > 'applies a correction to another percentage of the catalog'`
+- `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-validate-line-tax-corrections.function.spec.ts:'businessPartnerPortalValidateLineTaxCorrections' > 'the set holds' > 'accepts a row base within the row tolerance of the legal entity'`
+- `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-validate-line-tax-corrections.function.spec.ts:'businessPartnerPortalValidateLineTaxCorrections' > 'the set holds' > 'applies nothing and needs nothing when the review proposes no correction'`
+- `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-validate-line-tax-corrections.function.spec.ts:'businessPartnerPortalValidateLineTaxCorrections' > 'one condition fails: nothing is applied' > 'has no supplier (no catalog)'`
+- `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-validate-line-tax-corrections.function.spec.ts:'businessPartnerPortalValidateLineTaxCorrections' > 'one condition fails: nothing is applied' > 'has no printed figures'`
+- `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-validate-line-tax-corrections.function.spec.ts:'businessPartnerPortalValidateLineTaxCorrections' > 'one condition fails: nothing is applied' > 'has printed lines that are not the stored positions'`
+- `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-validate-line-tax-corrections.function.spec.ts:'businessPartnerPortalValidateLineTaxCorrections' > 'one condition fails: nothing is applied' > 'corrects a position the invoice does not have'`
+- `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-validate-line-tax-corrections.function.spec.ts:'businessPartnerPortalValidateLineTaxCorrections' > 'one condition fails: nothing is applied' > 'proposes a percentage that is not in the catalog'`
+- `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-validate-line-tax-corrections.function.spec.ts:'businessPartnerPortalValidateLineTaxCorrections' > 'one condition fails: nothing is applied' > 'proposes 13.52 %, which no catalog has (AC 5)'`
+- `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-validate-line-tax-corrections.function.spec.ts:'businessPartnerPortalValidateLineTaxCorrections' > 'one condition fails: nothing is applied' > 'does not make the lines add up to the printed subtotal or total again'`
+- `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-validate-line-tax-corrections.function.spec.ts:'businessPartnerPortalValidateLineTaxCorrections' > 'one condition fails: nothing is applied' > 'leaves a row base outside the row tolerance of its printed summary row'`
+- `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-validate-line-tax-corrections.function.spec.ts:'businessPartnerPortalValidateLineTaxCorrections' > 'one condition fails: nothing is applied' > 'leaves a rate of the lines that the printed summary does not have'`
+- `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-validate-line-tax-corrections.function.spec.ts:'businessPartnerPortalValidateLineTaxCorrections' > 'one condition fails: nothing is applied' > 'does not add up base + tax to the printed total'`
+- `backend/src/@app/business-partner-portal/anthropic/shared/functions/business-partner-portal-anthropic-map-step-two-answer.function.spec.ts:'businessPartnerPortalAnthropicMapStepTwoAnswer' > 'doubt review' > 'maps an empty text of a review value to null: the model found nothing, nothing replaces'`
+- `backend/src/@app/business-partner-portal/anthropic/shared/functions/business-partner-portal-anthropic-build-step-two-request.function.spec.ts:'businessPartnerPortalAnthropicBuildStepTwoRequest' > 'doubt review' > 'says there are no catalog percentages when the catalog is empty, listing none'`
+- `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-validate-line-tax-corrections.function.spec.ts:'businessPartnerPortalValidateLineTaxCorrections' > 'the set holds' > 'validates the lines without a correction with the rate they store, not the printed one'`
+- `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-validate-line-tax-corrections.function.spec.ts:'businessPartnerPortalValidateLineTaxCorrections' > 'the set holds' > 'an invoice with a withholding (BR-BPP-PURCHASE-INVOICE-HEADER-074)' > 'subtracts a withholding printed positive'`
+- `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-validate-line-tax-corrections.function.spec.ts:'businessPartnerPortalValidateLineTaxCorrections' > 'the set holds' > 'an invoice with a withholding (BR-BPP-PURCHASE-INVOICE-HEADER-074)' > 'subtracts a withholding printed negative'`
+- `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-validate-line-tax-corrections.function.spec.ts:'businessPartnerPortalValidateLineTaxCorrections' > 'the set holds' > 'an invoice with a withholding (BR-BPP-PURCHASE-INVOICE-HEADER-074)' > 'subtracts the absolute amount of a withholding that has no base'`
+- `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-validate-line-tax-corrections.function.spec.ts:'businessPartnerPortalValidateLineTaxCorrections' > 'the set holds' > 'an invoice with a withholding (BR-BPP-PURCHASE-INVOICE-HEADER-074)' > 'a credit note (negative bases)' > 'signs a tax printed as %s with its negative base'`
+- `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-validate-line-tax-corrections.function.spec.ts:'businessPartnerPortalValidateLineTaxCorrections' > 'the set holds' > 'an invoice with a withholding (BR-BPP-PURCHASE-INVOICE-HEADER-074)' > 'a credit note (negative bases)' > 'signs a withholding printed as %s with its negative base'`
+- `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-is-doubt-resolved.function.spec.ts:'businessPartnerPortalIsDoubtResolved (BR-BPP-PURCHASE-INVOICE-HEADER-080)' > 'resolves when every term holds'`
+- `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-is-doubt-resolved.function.spec.ts:'businessPartnerPortalIsDoubtResolved (BR-BPP-PURCHASE-INVOICE-HEADER-080)' > 'does not resolve without a review'`
+- `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-is-doubt-resolved.function.spec.ts:'businessPartnerPortalIsDoubtResolved (BR-BPP-PURCHASE-INVOICE-HEADER-080)' > 'does not resolve when a reason is answered false'`
+- `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-is-doubt-resolved.function.spec.ts:'businessPartnerPortalIsDoubtResolved (BR-BPP-PURCHASE-INVOICE-HEADER-080)' > 'does not resolve when a reason has no answer'`
+- `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-is-doubt-resolved.function.spec.ts:'businessPartnerPortalIsDoubtResolved (BR-BPP-PURCHASE-INVOICE-HEADER-080)' > 'reads the first answer of a repeated reasonIndex, like the record'`
+- `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-is-doubt-resolved.function.spec.ts:'businessPartnerPortalIsDoubtResolved (BR-BPP-PURCHASE-INVOICE-HEADER-080)' > 'does not resolve when the correction set was not applied'`
+- `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-is-doubt-resolved.function.spec.ts:'businessPartnerPortalIsDoubtResolved (BR-BPP-PURCHASE-INVOICE-HEADER-080)' > 'does not resolve without a line tax verdict'`
+- `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-is-doubt-resolved.function.spec.ts:'businessPartnerPortalIsDoubtResolved (BR-BPP-PURCHASE-INVOICE-HEADER-080)' > 'does not resolve when an operation was invalid'`
+- `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-is-doubt-resolved.function.spec.ts:'businessPartnerPortalIsDoubtResolved (BR-BPP-PURCHASE-INVOICE-HEADER-080)' > 'does not resolve when the model could not reconcile'`
+- `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-is-doubt-resolved.function.spec.ts:'businessPartnerPortalIsDoubtResolved (BR-BPP-PURCHASE-INVOICE-HEADER-080)' > 'does not resolve without a located supplier (no catalog)'`
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/functions/business-partner-portal-derive-purchase-invoice-review.function.spec.ts:'businessPartnerPortalDerivePurchaseInvoiceReview' > 'the doubt' > 'keeps the code of the reason as `reason` even when a figure carries that name'`
+- `frontend/src/app/domains/admin/apps/business-partner-portal/purchase-invoice-header/features/purchase-invoice-header-form.component.spec.ts:'PurchaseInvoiceHeaderFormComponent' > 'read-only mode' > 'names the reason that stayed unanswered, not the code of the entry'`
+- `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-validate-line-tax-corrections.function.spec.ts:'businessPartnerPortalValidateLineTaxCorrections' > 'one condition fails: nothing is applied' > 'would change a position whose tax a person already corrected'`
+- `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-validate-line-tax-corrections.function.spec.ts:'businessPartnerPortalValidateLineTaxCorrections' > 'one condition fails: nothing is applied' > 'would change a position whose amount a person already corrected'`
+- `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-record-extraction-step-two.function.spec.ts:'the answers to the reasons and the line tax corrections (BR-BPP-PURCHASE-INVOICE-HEADER-080)' > 'stores them in the review'`
+- `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-record-extraction-step-two.function.spec.ts:'the answers to the reasons and the line tax corrections (BR-BPP-PURCHASE-INVOICE-HEADER-080)' > 'adds a visible REASON_UNANSWERED for a reason answered false, with its explanation'`
+- `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-record-extraction-step-two.function.spec.ts:'the answers to the reasons and the line tax corrections (BR-BPP-PURCHASE-INVOICE-HEADER-080)' > 'treats a reason the model did not answer at all as unanswered, without explanation'`
+- `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-record-extraction-step-two.function.spec.ts:'the answers to the reasons and the line tax corrections (BR-BPP-PURCHASE-INVOICE-HEADER-080)' > 'adds no unanswered reason when every reason was answered'`
+- `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-record-extraction-step-two.function.spec.ts:'the answers to the reasons and the line tax corrections (BR-BPP-PURCHASE-INVOICE-HEADER-080)' > 'adds LINE_TAX_CORRECTION_REJECTED with the cause when the set was not applied'`
+- `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-record-extraction-step-two.function.spec.ts:'the answers to the reasons and the line tax corrections (BR-BPP-PURCHASE-INVOICE-HEADER-080)' > 'an applied set' > 'writes the new tax and amounts of the changed positions in the snapshot, and only those'`
+- `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-record-extraction-step-two.function.spec.ts:'the answers to the reasons and the line tax corrections (BR-BPP-PURCHASE-INVOICE-HEADER-080)' > 'an applied set' > 'records what it replaced as positions[N].taxes and positions[N].positionTotal'`
+- `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-record-extraction-step-two.function.spec.ts:'the answers to the reasons and the line tax corrections (BR-BPP-PURCHASE-INVOICE-HEADER-080)' > 'an applied set' > 'does not touch the snapshot positions when the set is empty'`
+- `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-extraction-step-two-writer.service.spec.ts:'the line tax corrections of the doubt review (BR-BPP-PURCHASE-INVOICE-HEADER-080)' > 'writes the converted amounts of a position through the generated update service, on the transaction'`
+- `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-extraction-step-two-writer.service.spec.ts:'the line tax corrections of the doubt review (BR-BPP-PURCHASE-INVOICE-HEADER-080)' > 'removes the tax rows of a line that must carry no tax'`
+- `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-extraction-step-two-writer.service.spec.ts:'the line tax corrections of the doubt review (BR-BPP-PURCHASE-INVOICE-HEADER-080)' > 'changes the percentage of the tax row and clears its taxId, so the tax validation matches it again'`
+- `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-extraction-step-two-writer.service.spec.ts:'the line tax corrections of the doubt review (BR-BPP-PURCHASE-INVOICE-HEADER-080)' > 'creates the tax row of a line that had none'`
+- `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-extraction-step-two-writer.service.spec.ts:'the line tax corrections of the doubt review (BR-BPP-PURCHASE-INVOICE-HEADER-080)' > 'writes them after the reconciliation of the positions and before the trace'`
+- `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-extraction-step-two-writer.service.spec.ts:'the line tax corrections of the doubt review (BR-BPP-PURCHASE-INVOICE-HEADER-080)' > 'writes nothing about taxes when no set was applied'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-extraction/business-partner-portal-reconcile-invoice-line-amounts.function.spec.ts:'charges the summary prints as exempt (Malpensa Gestioni 2026/000012, reduced)' > 'converts only the accommodation when the cancellations carry no percentage (path 2a)'`
+- `backend/src/@app/business-partner-portal/anthropic/shared/functions/business-partner-portal-anthropic-map-step-two-answer.function.spec.ts:'rejects a review without the answers to the reasons or the line tax corrections'`
+- `backend/src/@app/business-partner-portal/anthropic/shared/functions/business-partner-portal-anthropic-build-step-two-request.function.spec.ts:'constrains the answer with the profile schema, which has no review: the full schema blows the grammar limit of the API'`
+- `backend/src/@app/business-partner-portal/anthropic/shared/functions/business-partner-portal-anthropic-build-step-two-request.function.spec.ts:'sends the schema with the review only when a doubt review is asked'`
+- `backend/src/@app/business-partner-portal/anthropic/shared/functions/business-partner-portal-anthropic-build-step-two-request.function.spec.ts:'keeps the review schema under the size of the last full schema the API compiled (step-two-v5)'`
+- `backend/src/@app/business-partner-portal/anthropic/shared/functions/business-partner-portal-anthropic-map-step-two-answer.function.spec.ts:'maps an empty text of an action to null, the way the stored action says "none"'`
+- `backend/src/@app/business-partner-portal/anthropic/shared/functions/business-partner-portal-anthropic-map-step-two-answer.function.spec.ts:'keeps the reason the model gives when the review did not reconcile'`
+- `backend/src/@app/business-partner-portal/anthropic/shared/functions/business-partner-portal-anthropic-build-step-two-request.function.spec.ts:'gives the current tax rate of every position and says when it has none'`
+- `backend/src/@app/business-partner-portal/anthropic/shared/functions/business-partner-portal-anthropic-build-step-two-request.function.spec.ts:'gives the printed tax summary rows'`
+- `backend/src/@app/business-partner-portal/anthropic/shared/functions/business-partner-portal-anthropic-build-step-two-request.function.spec.ts:'lists the catalog percentages of the supplier country only when the invoice has a supplier'`
+- `backend/src/@app/business-partner-portal/anthropic/shared/functions/business-partner-portal-anthropic-build-step-two-request.function.spec.ts:'asks to answer every reason separately and to propose line tax corrections only with the catalog (BR-BPP-PURCHASE-INVOICE-HEADER-080)'`
+- `backend/src/@app/business-partner-portal/anthropic/shared/functions/business-partner-portal-anthropic-build-step-two-request.function.spec.ts:'describes reasonAnswers and lineTaxCorrections in the schema, required in the review'`
+- `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-extraction-step-two-context.service.spec.ts:'line tax context of the doubt review (BR-BPP-PURCHASE-INVOICE-HEADER-080)' > 'gives the printed summary and the catalog percentages of the supplier country, without withholdings'`
+- `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-extraction-step-two-context.service.spec.ts:'line tax context of the doubt review (BR-BPP-PURCHASE-INVOICE-HEADER-080)' > 'gives the territorial selection of the supplier region'`
+- `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-extraction-step-two-context.service.spec.ts:'line tax context of the doubt review (BR-BPP-PURCHASE-INVOICE-HEADER-080)' > 'reads no supplier or catalog when no doubt review is asked'`
+
+### Reglas relacionadas
+
+- **BR-BPP-PURCHASE-INVOICE-HEADER-070** — derogada por esta regla: conserva su contenido y cambia el final del paso 2: la revisión responde cada motivo y propone correcciones del IVA de línea que el código valida, y una factura dudosa puede salir a `EXTRACTED` con `isDoubtResolved` cuando el paso 2 resuelve la duda.
+- **BR-BPP-PURCHASE-INVOICE-HEADER-061** — derogada antes por BR-BPP-PURCHASE-INVOICE-HEADER-070: el disparador por confianza desaparece y la duda se concilia en la misma llamada.
+- **BR-BPP-PARTNER-EXTRACTION-FIELD-001** — perfil efectivo que lee la decisión.
+- **BR-BPP-PURCHASE-INVOICE-HEADER-068** y **BR-BPP-PURCHASE-INVOICE-HEADER-069** — la instantánea que actualiza el paso 2 y la revisión y las lecturas que guarda.
+- **BR-BPP-PURCHASE-INVOICE-HEADER-081** — el contrato de la revisión de la duda y la comprobación aritmética; su única excepción a que el paso 2 nunca crea ni borra filas es el alta y la baja de la fila de impuesto de una posición que esta regla valida y aplica.
+- **BR-BPP-PURCHASE-INVOICE-HEADER-073** — la previsualización muestra `REASON_UNANSWERED` y `LINE_TAX_CORRECTION_REJECTED` como avisos `DOUBT_REASON`.
+- **BR-BPP-PURCHASE-INVOICE-HEADER-079** — la validación fiscal de `PROCESSING` casa otra vez la fila de impuesto de línea con `taxId` nulo que escribe esta regla; y el catálogo del proveedor del que salen los porcentajes.
+- **BR-BPP-SUPPLIER-DOCUMENT-033** y **BR-BPP-SUPPLIER-DOCUMENT-035** — la conversión a neto que se repite con los importes impresos y el tipo de línea por la naturaleza del cargo que lee el paso 1.
+- **BR-BPP-PURCHASE-INVOICE-HEADER-072** — el final de la extracción que lleva la factura a `EXTENDING`.
+- **BR-BPP-PURCHASE-INVOICE-HEADER-075** — aceptar la revisión marca la duda resuelta; el paso 2 que la resuelve la marca igual.
+- **BR-BPP-PURCHASE-INVOICE-HEADER-040** — la rutina compartida que decide el paso 2.
+- **BR-BPP-PURCHASE-INVOICE-HEADER-048** — la tabla de negocio lee `stepTwoDiscrepancies`.
+- **BR-BPP-PURCHASE-INVOICE-HEADER-056** — Reprocesar repite el paso 2 con `EXTENDING_FAILED`.
+- **BR-BPP-SUPPLIER-DOCUMENT-027** — la clasificación `DOUBTFUL` que marca la factura dudosa.
+
+---
+
+## BR-BPP-PURCHASE-INVOICE-HEADER-081 — Sustituye a -071: contrato de la revisión de la duda del paso 2: acciones con evidencia y operación; el código solo comprueba la aritmética, un valor numérico solo se aplica si una operación que se cumple y cuyo resultado es ese valor lo respalda, si no no se aplica y deja `OPERATION_INVALID`, y el paso 2 nunca crea ni borra posiciones ni filas del desglose; solo crea o borra la fila de impuesto de una posición por una corrección del IVA de línea validada y aplicada según BR-BPP-PURCHASE-INVOICE-HEADER-080
+
+| Campo      | Valor |
+| ---------- | ----- |
+| Estado     | `active` |
+| Severidad  | `blocking` |
+| Origen     | Backlog T-420 (el paso 2 gana la corrección del IVA de línea, que crea o borra la fila de impuesto de una posición y obliga a acotar «nunca crea ni borra filas»); sustituye a BR-BPP-PURCHASE-INVOICE-HEADER-071 |
+| Trigger en | business-partner-portal/purchase-invoice-header (trabajo del paso 2, BR-BPP-PURCHASE-INVOICE-HEADER-080) |
+| Efecto en  | business-partner-portal/purchase-invoice-header (`extractedData.doubt`, valores que sustituye); business-partner-portal/purchase-invoice-position y purchase-invoice-tax-breakdown (valores que sustituye); business-partner-portal/purchase-invoice-position-tax (alta o baja de la fila de una posición, solo por una corrección del IVA de línea); business-partner-portal/purchase-invoice-trace (`EXTRACTION_STEP_TWO_FIELDS_READ`) |
+
+### Enunciado
+
+La revisión que el modelo hace de una factura dudosa (BR-BPP-PURCHASE-INVOICE-HEADER-080) responde `fields` (los valores tras la revisión: `header`, `lines` por `positionNumber` y `taxBreakdowns` por `breakdownNumber`, solo de campos y filas que existen); una acción nombra un campo de cabecera por su código, un campo de línea como `lines[N].código` (N es el `positionNumber`) y un campo de una fila del desglose como `taxBreakdowns[N].código`, `actions`, `reconciled` y `humanReviewReason`. Cada acción es `{ field, kind, from, to, evidence, explanation, operation }`: `kind` es `confirm`, `correct`, `discard` o `reclassify`; `evidence` es una lista de fragmentos literales del documento, uno por elemento; y `operation` es `{ operands, operator, result }` con `operator` `add` (los operandos suman el resultado), `subtract` (el primer operando menos el resto da el resultado) o `none` (la cifra copiada tal como está impresa: un único operando igual al resultado). El código comprueba una sola cosa, la aritmética, con tolerancia de medio céntimo (0,005): `add` y `subtract` se cumplen cuando `operator(operands) = result`, y `none` solo con exactamente UN operando igual a `result`. Un valor NUMÉRICO de `fields` (de cabecera, de línea o de una fila del desglose) se aplica solo si se cumplen las tres cosas: una acción nombra ese campo, la operación de esa acción se cumple y el valor es el `result` de esa operación. Si varias acciones nombran el mismo campo, una operación `add` o `subtract` falsa en cualquiera de ellas rechaza el campo, y si no es la ÚLTIMA acción que lo nombra la que lo respalda (su operación se cumple y su resultado es el valor). Si no se cumplen, el valor de ese campo no se aplica (se quita de `fields`, también el de una línea o el de una fila del desglose) y tampoco se aplica la respuesta del perfil para ese mismo campo, de cabecera o de línea, y la revisión queda con un motivo `OPERATION_INVALID { cause, field, operands, operator, result, value }` (BR-BPP-PURCHASE-INVOICE-HEADER-069): `cause` es `OPERATION_FALSE` (la operación no se cumple), `VALUE_NOT_RESULT` (se cumple, pero su resultado es otro número que el valor escrito) o `NO_OPERATION` (ninguna acción nombra el campo; `operands` va vacío y `operator` y `result` nulos). Los valores que no son numéricos (texto, fecha) no necesitan operación: solo los rechaza una operación `add` o `subtract` falsa sobre su campo, y un `none` no se comprueba. La acción se conserva en el historial. Las evidencias no se verifican en código: las ve la persona junto al documento (BR-BPP-PURCHASE-INVOICE-HEADER-073). Los valores que pasan la comprobación se concilian como los de BR-BPP-PURCHASE-INVOICE-HEADER-080. Los valores de las filas del desglose se aplican solo a las filas que existen, identificadas por `breakdownNumber` (1 en adelante, en el orden en que están guardadas), y solo en `base`, `amount` y `percentage`; una acción nombra el campo de una fila como `taxBreakdowns[N].base`, y una respuesta para una fila que no existe se lista en `droppedTaxBreakdowns` de la traza y no se aplica (igual que `droppedLines` para una línea). El paso 2 nunca crea ni borra posiciones ni filas del desglose, y solo crea o borra la fila de impuesto (`purchase-invoice-position-tax`) de una posición cuando una corrección del IVA de línea se valida y se aplica según BR-BPP-PURCHASE-INVOICE-HEADER-080 (un porcentaje nuevo en una línea sin fila la crea, y que la línea no lleve impuesto borra la suya); un descarte o una reclasificación que necesitaría una fila nueva queda solo como acción. Toda acción queda en `extractedData.doubt.review` y en la traza `EXTRACTION_STEP_TWO_FIELDS_READ` (con las rechazadas), que además lleva `taxBreakdowns` y `droppedTaxBreakdowns`.
+
+### Casos exhaustivos
+
+| # | Situación | Resultado |
+| - | --------- | --------- |
+| 1 | Acción con `subtract` cuyos operandos restan el resultado | El valor se aplica por la conciliación |
+| 2 | Acción con `add` cuyos operandos suman el resultado | El valor se aplica por la conciliación |
+| 3 | Diferencia de 0,005 entre el cálculo y el resultado | Se acepta; con más de 0,005 se rechaza |
+| 4 | Acción con una operación falsa sobre un campo de cabecera | El valor no se aplica; motivo `OPERATION_INVALID` con `cause = OPERATION_FALSE`, `field`, `operands`, `operator`, `result` y `value`; la acción queda en el historial |
+| 5 | Acción con una operación falsa sobre `taxBreakdowns[2].base` | El valor de esa fila no se aplica |
+| 6 | Acción con operador `none` con un solo operando igual al resultado, y un valor numérico igual a él | Se cumple; el valor se concilia |
+| 6b | Valor numérico cuya operación se cumple pero cuyo resultado es otro número | No se aplica; motivo con `cause = VALUE_NOT_RESULT` |
+| 6c | Valor numérico que ninguna acción nombra | No se aplica; motivo con `cause = NO_OPERATION` y el valor escrito |
+| 6d | Acción `none` con dos operandos, o con uno distinto del resultado, sobre un campo con valor numérico | No se cumple: no se aplica; `cause = OPERATION_FALSE` |
+| 6e | Varias acciones nombran el mismo campo numérico | Respalda el valor la última, y una `add` o `subtract` falsa en cualquiera lo rechaza |
+| 6f | Valor de texto o fecha sin acción, o con una `none` sin aritmética | Se aplica como hasta ahora |
+| 6g | La revisión nombra un mismo campo numérico más de una vez (un código de cabecera repetido, una posición o una fila del desglose listadas dos veces) | Se comprueba cada valor: si alguno no es el resultado de su operación respaldo, se rechaza el campo y no se aplica ninguno de sus valores; el mismo valor respaldado repetido sigue siendo válido |
+| 7 | Valor para la fila 1 del desglose y la fila existe, y su valor sigue igual al extraído | Se sustituye y la traza lo lista; `replacedFields` lleva `taxBreakdowns[1].base` |
+| 8 | Valor para la fila 3 del desglose y la factura tiene dos filas | No se aplica; se lista en `droppedTaxBreakdowns` |
+| 9 | La persona corrigió antes el valor de una fila | Se conserva su corrección |
+| 10 | Una acción cuya evidencia no aparece en el documento | El código no lo detecta: la persona la ve junto al documento |
+| 11 | Un descarte o una reclasificación que necesita una fila nueva | Solo queda la acción; no se crea ni se borra ninguna posición ni fila del desglose |
+| 12 | Acción con una operación falsa sobre `lines[2].positionTotal` | El valor de esa línea no se aplica; motivo `OPERATION_INVALID` con ese `field`; las demás líneas no cambian |
+| 13 | Acción con una operación falsa sobre un campo que el perfil también pide, de cabecera o de línea | Tampoco se aplica la respuesta del perfil para ese campo |
+| 14 | Acción con una operación verdadera sobre `lines[1].positionTotal` | El valor de la línea se concilia como el de cualquier otro campo |
+| 15 | Una corrección del IVA de línea validada y aplicada según BR-BPP-PURCHASE-INVOICE-HEADER-080 que pone un porcentaje a una línea sin fila de impuesto, o que la deja sin impuesto | Se crea la fila de impuesto de esa posición, o se borra la suya; es la única creación o borrado de filas del paso 2 |
+| 16 | Una corrección del IVA de línea que se rechaza | No se crea ni se borra ninguna fila |
+| 17 | Una corrección del IVA de línea que cambia una posición | Nunca crea ni borra una posición ni una fila del desglose |
+
+### Implementa
+
+- `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-check-extraction-step-two-operations.function.ts` — `businessPartnerPortalCheckExtractionStepTwoOperations()`: la comprobación aritmética, que exige una operación que respalde cada valor numérico, los motivos `OPERATION_INVALID` y el valor rechazado de cabecera, línea o fila del desglose; `businessPartnerPortalDropRejectedAnswerValues()`: quita de la respuesta del perfil los campos rechazados
+- `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-extraction-doubt.types.ts` — los tipos de acción, operación y motivo, y las causas de `OPERATION_INVALID`
+- `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-validate-line-tax-corrections.function.ts` — la validación de la corrección del IVA de línea que habilita la excepción
+- `backend/src/@app/business-partner-portal/anthropic/shared/functions/business-partner-portal-anthropic-build-step-two-request.function.ts` — el prompt (la versión vigente, BR-BPP-PURCHASE-INVOICE-HEADER-080) que dice al modelo que cada valor numérico que cambia lo respalda una acción cuyo resultado es ese valor
+- `backend/src/@app/business-partner-portal/anthropic/shared/types/business-partner-portal-anthropic-step-two-answer.types.ts` — el esquema de la respuesta con `review` y la forma del nombre de campo de cada acción
+- `backend/src/@app/business-partner-portal/anthropic/shared/functions/business-partner-portal-anthropic-map-step-two-answer.function.ts` — estrecha `review` con guardas
+- `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-reconcile-extraction-step-two.function.ts` — `reconcileTaxBreakdowns()`: los valores de las filas existentes y los `dropped`
+- `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-extraction-step-two-writer.service.ts` — escribe las filas del desglose por el servicio de actualización generado y la traza con `review`, `taxBreakdowns` y `droppedTaxBreakdowns`; con una corrección del IVA de línea aplicada, crea, actualiza o borra la fila de impuesto de la posición (`writeLineTax`)
+
+### Tests
+
+- `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-check-extraction-step-two-operations.function.spec.ts:'businessPartnerPortalCheckExtractionStepTwoOperations' > 'applies every numeric value an action backs: the operation holds and the value is its result'`
+- `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-check-extraction-step-two-operations.function.spec.ts:'businessPartnerPortalCheckExtractionStepTwoOperations' > 'accepts a sum'`
+- `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-check-extraction-step-two-operations.function.spec.ts:'businessPartnerPortalCheckExtractionStepTwoOperations' > 'tolerates half a cent in the operation and no more'`
+- `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-check-extraction-step-two-operations.function.spec.ts:'businessPartnerPortalCheckExtractionStepTwoOperations' > 'a false operation' > 'does not apply the value and reports OPERATION_FALSE with the operation; the action stays'`
+- `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-check-extraction-step-two-operations.function.spec.ts:'businessPartnerPortalCheckExtractionStepTwoOperations' > 'a false operation' > 'drops a tax breakdown row field named taxBreakdowns[N].code'`
+- `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-check-extraction-step-two-operations.function.spec.ts:'businessPartnerPortalCheckExtractionStepTwoOperations' > 'a false operation' > 'drops a line field named lines[N].code'`
+- `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-check-extraction-step-two-operations.function.spec.ts:'businessPartnerPortalDropRejectedAnswerValues' > 'drops the profile answer of the header and line fields whose action was rejected'`
+- `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-check-extraction-step-two-operations.function.spec.ts:'businessPartnerPortalCheckExtractionStepTwoOperations' > 'a value that is not the result of its operation' > 'is not applied and reports VALUE_NOT_RESULT with the operation and the value written'`
+- `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-check-extraction-step-two-operations.function.spec.ts:'businessPartnerPortalCheckExtractionStepTwoOperations' > 'a numeric value no action names' > 'is not applied and reports NO_OPERATION with the value and no operation'`
+- `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-check-extraction-step-two-operations.function.spec.ts:'businessPartnerPortalCheckExtractionStepTwoOperations' > 'a false operation' > 'is also a none that does not hold: two operands, or one that is not the result'`
+- `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-check-extraction-step-two-operations.function.spec.ts:'businessPartnerPortalCheckExtractionStepTwoOperations' > 'several actions naming the same field' > 'back the value with the LAST one: its operation holds and its result is the value'`
+- `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-check-extraction-step-two-operations.function.spec.ts:'businessPartnerPortalCheckExtractionStepTwoOperations' > 'values that are not numeric' > 'keep today behavior: applied with no action, or with a none that does no arithmetic'`
+- `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-check-extraction-step-two-operations.function.spec.ts:'businessPartnerPortalCheckExtractionStepTwoOperations' > 'a field the review names more than once' > 'rejects the field when an unbacked value comes before the backed one, and drops every entry'`
+- `backend/src/@app/business-partner-portal/anthropic/shared/functions/business-partner-portal-anthropic-build-step-two-request.function.spec.ts:'doubt review' > 'tells the model that every numeric value it changes is the result of one action, and none carries the printed figure'`
+- `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-extraction-step-two.worker.spec.ts:'a doubtful invoice (the document was classified DOUBTFUL)' > 'does not apply a value whose operation is false, and records OPERATION_INVALID'`
+- `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-extraction-step-two.worker.spec.ts:'a doubtful invoice (the document was classified DOUBTFUL)' > 'applies a tax breakdown value to the existing row and lists it in the reading'`
+- `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-extraction-step-two.worker.spec.ts:'a doubtful invoice (the document was classified DOUBTFUL)' > 'does not apply the profile answer for a header field whose review action was rejected'`
+- `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-extraction-step-two.worker.spec.ts:'a doubtful invoice (the document was classified DOUBTFUL)' > 'a line value with a false operation (BR-BPP-PURCHASE-INVOICE-HEADER-081)' > 'does not apply it when the operation is false, and records OPERATION_INVALID'`
+- `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-extraction-step-two.worker.spec.ts:'a doubtful invoice (the document was classified DOUBTFUL)' > 'a line value with a false operation (BR-BPP-PURCHASE-INVOICE-HEADER-081)' > 'does not apply the profile answer for that same line field either'`
+- `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-extraction-step-two-writer.service.spec.ts:'the line tax corrections of the doubt review (BR-BPP-PURCHASE-INVOICE-HEADER-080)' > 'removes the tax rows of a line that must carry no tax'`
+- `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-extraction-step-two-writer.service.spec.ts:'the line tax corrections of the doubt review (BR-BPP-PURCHASE-INVOICE-HEADER-080)' > 'creates the tax row of a line that had none'`
+
+### Reglas relacionadas
+
+- **BR-BPP-PURCHASE-INVOICE-HEADER-071** — derogada por esta regla: conserva todo su contenido y acota «nunca crea ni borra filas» con la excepción de la fila de impuesto de una posición.
+- **BR-BPP-PURCHASE-INVOICE-HEADER-080** — el paso 2 que pide y aplica la revisión, y la única que crea o borra la fila de impuesto de una posición (corrección del IVA de línea).
+- **BR-BPP-PURCHASE-INVOICE-HEADER-069** — `doubt.review` y los motivos `OPERATION_INVALID`.
+- **BR-BPP-PURCHASE-INVOICE-HEADER-073** — la previsualización muestra cada acción con su evidencia.
+- **BR-BPP-PURCHASE-INVOICE-HEADER-068** — los valores que sustituye la revisión entran en la instantánea.

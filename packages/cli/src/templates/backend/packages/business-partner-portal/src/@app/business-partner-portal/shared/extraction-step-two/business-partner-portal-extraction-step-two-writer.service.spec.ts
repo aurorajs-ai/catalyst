@@ -4,6 +4,9 @@ import {
   BusinessPartnerPortalExtractionFieldScopeEnum as Scope,
 } from '@api/graphql.js';
 import { BusinessPartnerPortalUpdatePurchaseInvoiceHeaderByIdService } from '@app/business-partner-portal/purchase-invoice-header/application/update/business-partner-portal-update-purchase-invoice-header-by-id.service.js';
+import { BusinessPartnerPortalCreatePurchaseInvoicePositionTaxService } from '@app/business-partner-portal/purchase-invoice-position-tax/application/create/business-partner-portal-create-purchase-invoice-position-tax.service.js';
+import { BusinessPartnerPortalDeletePurchaseInvoicePositionTaxByIdService } from '@app/business-partner-portal/purchase-invoice-position-tax/application/delete/business-partner-portal-delete-purchase-invoice-position-tax-by-id.service.js';
+import { BusinessPartnerPortalUpdatePurchaseInvoicePositionTaxByIdService } from '@app/business-partner-portal/purchase-invoice-position-tax/application/update/business-partner-portal-update-purchase-invoice-position-tax-by-id.service.js';
 import { BusinessPartnerPortalUpdatePurchaseInvoicePositionByIdService } from '@app/business-partner-portal/purchase-invoice-position/application/update/business-partner-portal-update-purchase-invoice-position-by-id.service.js';
 import { BusinessPartnerPortalUpdatePurchaseInvoiceTaxBreakdownByIdService } from '@app/business-partner-portal/purchase-invoice-tax-breakdown/application/update/business-partner-portal-update-purchase-invoice-tax-breakdown-by-id.service.js';
 import { BusinessPartnerPortalCreatePurchaseInvoiceTraceService } from '@app/business-partner-portal/purchase-invoice-trace/application/create/business-partner-portal-create-purchase-invoice-trace.service.js';
@@ -15,6 +18,7 @@ import {
 } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import { BusinessPartnerPortalExtractionStepTwoCustomValuesRejectedError } from './business-partner-portal-extraction-step-two-custom-values-rejected.error.js';
+import type { BusinessPartnerPortalExtractionStepTwoLineTaxWrite } from './business-partner-portal-extraction-step-two-line-tax.types.js';
 import type { BusinessPartnerPortalExtractionStepTwoReconciliation } from './business-partner-portal-extraction-step-two-reconciliation.types.js';
 import { BusinessPartnerPortalExtractionStepTwoWriterService } from './business-partner-portal-extraction-step-two-writer.service.js';
 
@@ -27,6 +31,9 @@ describe('BusinessPartnerPortalExtractionStepTwoWriterService', () => {
   const updateHeaderService = { main: vi.fn() };
   const updatePositionService = { main: vi.fn() };
   const updateBreakdownService = { main: vi.fn() };
+  const createPositionTaxService = { main: vi.fn() };
+  const updatePositionTaxService = { main: vi.fn() };
+  const deletePositionTaxService = { main: vi.fn() };
   const valueStore = { saveByKey: vi.fn() };
   const createTraceService = { main: vi.fn() };
   let service: BusinessPartnerPortalExtractionStepTwoWriterService;
@@ -106,6 +113,18 @@ describe('BusinessPartnerPortalExtractionStepTwoWriterService', () => {
         {
           provide: BusinessPartnerPortalUpdatePurchaseInvoiceTaxBreakdownByIdService,
           useValue: updateBreakdownService,
+        },
+        {
+          provide: BusinessPartnerPortalCreatePurchaseInvoicePositionTaxService,
+          useValue: createPositionTaxService,
+        },
+        {
+          provide: BusinessPartnerPortalUpdatePurchaseInvoicePositionTaxByIdService,
+          useValue: updatePositionTaxService,
+        },
+        {
+          provide: BusinessPartnerPortalDeletePurchaseInvoicePositionTaxByIdService,
+          useValue: deletePositionTaxService,
         },
         { provide: TOOLS_CUSTOM_FIELD_VALUE_STORE, useValue: valueStore },
         {
@@ -210,6 +229,116 @@ describe('BusinessPartnerPortalExtractionStepTwoWriterService', () => {
     });
   });
 
+  describe('the line tax corrections of the doubt review (BR-BPP-PURCHASE-INVOICE-HEADER-080)', () => {
+    const lineTaxWrite = (
+      overrides: Partial<BusinessPartnerPortalExtractionStepTwoLineTaxWrite> = {},
+    ): BusinessPartnerPortalExtractionStepTwoLineTaxWrite => ({
+      positionId: 'pos-5',
+      positionNumber: 5,
+      tax: null,
+      columns: null,
+      taxRowIds: [],
+      ...overrides,
+    });
+    const record = (...lineTaxWrites: BusinessPartnerPortalExtractionStepTwoLineTaxWrite[]) => ({
+      review: null,
+      isSnapshotChanged: true,
+      lineTaxWrites,
+    });
+
+    it('writes the converted amounts of a position through the generated update service, on the transaction', async () => {
+      const columns = { unitPrice: 27.27, subtotal: 27.27, positionTotal: 27.27 };
+
+      await service.main(
+        'inv-1',
+        reconciliation({
+          writes: { header: { fixed: {}, custom: {} }, positions: [], taxBreakdowns: [] },
+        }),
+        txMeta,
+        record(lineTaxWrite({ columns })),
+      );
+
+      const [payload, constraint, meta] = updatePositionService.main.mock.calls[0]!;
+      expect(payload).toEqual({ id: 'pos-5', ...columns });
+      expect(constraint).toBeUndefined();
+      expect(meta.repositoryOptions.transaction).toBe(tx);
+    });
+
+    it('removes the tax rows of a line that must carry no tax', async () => {
+      await service.main(
+        'inv-1',
+        reconciliation(),
+        txMeta,
+        record(lineTaxWrite({ tax: { from: 10, to: null }, taxRowIds: ['pt-1'] })),
+      );
+
+      expect(deletePositionTaxService.main).toHaveBeenCalledWith('pt-1', undefined, txMeta);
+      expect(updatePositionTaxService.main).not.toHaveBeenCalled();
+      expect(createPositionTaxService.main).not.toHaveBeenCalled();
+    });
+
+    it('changes the percentage of the tax row and clears its taxId, so the tax validation matches it again', async () => {
+      await service.main(
+        'inv-1',
+        reconciliation(),
+        txMeta,
+        record(lineTaxWrite({ tax: { from: 10, to: 22 }, taxRowIds: ['pt-1'] })),
+      );
+
+      expect(updatePositionTaxService.main).toHaveBeenCalledWith(
+        { id: 'pt-1', percentage: 22, taxId: null },
+        undefined,
+        txMeta,
+      );
+    });
+
+    it('creates the tax row of a line that had none', async () => {
+      await service.main(
+        'inv-1',
+        reconciliation(),
+        txMeta,
+        record(lineTaxWrite({ tax: { from: null, to: 22 } })),
+      );
+
+      expect(createPositionTaxService.main).toHaveBeenCalledWith(
+        { id: expect.any(String), purchaseInvoicePositionId: 'pos-5', percentage: 22 },
+        txMeta,
+      );
+    });
+
+    it('writes them after the reconciliation of the positions and before the trace', async () => {
+      await service.main(
+        'inv-1',
+        reconciliation(),
+        txMeta,
+        record(
+          lineTaxWrite({
+            columns: { unitPrice: 1, subtotal: 1, positionTotal: 1 },
+            tax: { from: 10, to: null },
+            taxRowIds: ['pt-1'],
+          }),
+        ),
+      );
+
+      expect(sequence).toEqual([
+        'header',
+        'position',
+        'position',
+        'header custom',
+        'position custom',
+        'trace',
+      ]);
+    });
+
+    it('writes nothing about taxes when no set was applied', async () => {
+      await service.main('inv-1', reconciliation(), txMeta, record());
+
+      expect(deletePositionTaxService.main).not.toHaveBeenCalled();
+      expect(updatePositionTaxService.main).not.toHaveBeenCalled();
+      expect(createPositionTaxService.main).not.toHaveBeenCalled();
+    });
+  });
+
   describe('tax breakdown rows', () => {
     const withBreakdown = () =>
       reconciliation({
@@ -264,6 +393,8 @@ describe('BusinessPartnerPortalExtractionStepTwoWriterService', () => {
       actions: [],
       reconciled: false,
       humanReviewReason: 'Missing the advance',
+      reasonAnswers: [],
+      lineTaxCorrections: [],
       rejected: [],
     };
     const nothing = () =>

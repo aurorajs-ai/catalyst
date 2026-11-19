@@ -46,6 +46,8 @@ const review = (
   actions: [],
   reconciled: true,
   humanReviewReason: null,
+  reasonAnswers: [],
+  lineTaxCorrections: [],
   ...overrides,
 });
 
@@ -66,6 +68,176 @@ describe('businessPartnerPortalRecordExtractionStepTwo', () => {
       actions: [],
       reconciled: true,
       humanReviewReason: null,
+      reasonAnswers: [],
+      lineTaxCorrections: [],
+    });
+  });
+
+  describe('the answers to the reasons and the line tax corrections (BR-BPP-PURCHASE-INVOICE-HEADER-080)', () => {
+    const mismatch: BusinessPartnerPortalDoubtReason = {
+      code: 'TOTALS_MISMATCH',
+      taxBase: 1,
+      taxAmount: 2,
+      total: 9,
+    };
+    const needsReview: BusinessPartnerPortalDoubtReason = {
+      code: 'MODEL_NEEDS_REVIEW',
+      reviewReason: 'The lines do not add up',
+    };
+    const answer = (reasonIndex: number, answered: boolean) => ({
+      reasonIndex,
+      answered,
+      explanation: answered ? 'Settled' : 'The document does not say',
+    });
+    const record = (
+      overrides: Partial<Parameters<typeof businessPartnerPortalRecordExtractionStepTwo>[0]>,
+    ) =>
+      businessPartnerPortalRecordExtractionStepTwo({
+        snapshot: snapshot(),
+        review: review(),
+        invalidOperationReasons: [],
+        askedFields: [],
+        reading: READING,
+        entries: [],
+        ...overrides,
+      });
+
+    it('stores them in the review', () => {
+      const lineTaxCorrections = [{ positionNumber: 1, to: null, evidence: 'x' }];
+      const reasonAnswers = [answer(0, true)];
+
+      const result = record({ review: review({ reasonAnswers, lineTaxCorrections }) });
+
+      expect(result?.doubt?.review).toMatchObject({ reasonAnswers, lineTaxCorrections });
+    });
+
+    it('adds a visible REASON_UNANSWERED for a reason answered false, with its explanation', () => {
+      const result = record({
+        review: review({ reasonAnswers: [answer(0, true), answer(1, false)] }),
+        askedReasons: [mismatch, needsReview],
+      });
+
+      expect(result?.doubt?.reasons).toEqual([
+        mismatch,
+        {
+          code: 'REASON_UNANSWERED',
+          reasonIndex: 1,
+          askedReason: 'MODEL_NEEDS_REVIEW',
+          explanation: 'The document does not say',
+        },
+      ]);
+    });
+
+    it('treats a reason the model did not answer at all as unanswered, without explanation', () => {
+      const result = record({
+        review: review({ reasonAnswers: [answer(0, true)] }),
+        askedReasons: [mismatch, needsReview],
+      });
+
+      expect(result?.doubt?.reasons).toContainEqual({
+        code: 'REASON_UNANSWERED',
+        reasonIndex: 1,
+        askedReason: 'MODEL_NEEDS_REVIEW',
+        explanation: null,
+      });
+    });
+
+    it('adds no unanswered reason when every reason was answered', () => {
+      const result = record({
+        review: review({ reasonAnswers: [answer(0, true), answer(1, true)] }),
+        askedReasons: [mismatch, needsReview],
+      });
+
+      expect(result?.doubt?.reasons).toEqual([mismatch]);
+    });
+
+    it('adds LINE_TAX_CORRECTION_REJECTED with the cause when the set was not applied', () => {
+      const result = record({
+        lineTax: { isApplied: false, cause: 'TAX_NOT_IN_CATALOG', detail: '13.52 % is not in it' },
+      });
+
+      expect(result?.doubt?.reasons).toContainEqual({
+        code: 'LINE_TAX_CORRECTION_REJECTED',
+        cause: 'TAX_NOT_IN_CATALOG',
+        detail: '13.52 % is not in it',
+      });
+    });
+
+    describe('an applied set', () => {
+      const withPositions = (): BusinessPartnerPortalExtractionStepTwoSnapshot => ({
+        ...snapshot(),
+        positions: [
+          {
+            position: { positionNumber: 1, unitPrice: 87, subtotal: 87, positionTotal: 87 },
+            taxes: [{ percentage: 10 }],
+          },
+          {
+            position: { positionNumber: 2, unitPrice: 30, subtotal: 30, positionTotal: 30 },
+            taxes: [{ percentage: 10 }],
+          },
+          {
+            position: { positionNumber: 3, unitPrice: 5, subtotal: 5, positionTotal: 5 },
+            taxes: [{ percentage: 10 }],
+          },
+        ],
+      });
+      const lineTax = {
+        isApplied: true as const,
+        positions: [
+          { positionNumber: 1, tax: { from: 10, to: null }, columns: null },
+          {
+            positionNumber: 2,
+            tax: { from: 10, to: 22 },
+            columns: { unitPrice: 27.27, subtotal: 27.27, positionTotal: 27.27 },
+          },
+        ],
+      };
+
+      it('writes the new tax and amounts of the changed positions in the snapshot, and only those', () => {
+        const result = record({ snapshot: withPositions(), lineTax });
+
+        expect(result?.positions).toEqual([
+          {
+            position: { positionNumber: 1, unitPrice: 87, subtotal: 87, positionTotal: 87 },
+            taxes: [],
+          },
+          {
+            position: {
+              positionNumber: 2,
+              unitPrice: 27.27,
+              subtotal: 27.27,
+              positionTotal: 27.27,
+            },
+            taxes: [{ percentage: 22 }],
+          },
+          withPositions().positions[2],
+        ]);
+      });
+
+      it('records what it replaced as positions[N].taxes and positions[N].positionTotal', () => {
+        const result = record({
+          snapshot: withPositions(),
+          lineTax,
+          entries: [
+            read({ code: 'positionTotal', scope: Scope.LINE, positionId: 'p', positionNumber: 2 }),
+          ],
+        });
+
+        expect(result?.readings?.[1]?.replacedFields).toEqual([
+          'positions[2].positionTotal',
+          'positions[1].taxes',
+          'positions[2].taxes',
+        ]);
+      });
+
+      it('does not touch the snapshot positions when the set is empty', () => {
+        const result = record({
+          snapshot: withPositions(),
+          lineTax: { isApplied: true, positions: [] },
+        });
+
+        expect(result?.positions).toEqual(withPositions().positions);
+      });
     });
   });
 

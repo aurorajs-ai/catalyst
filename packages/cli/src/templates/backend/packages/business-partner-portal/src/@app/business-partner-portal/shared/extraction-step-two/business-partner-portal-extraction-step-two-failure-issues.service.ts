@@ -11,7 +11,7 @@ import { BusinessPartnerPortalExtractionDoubtReaderService } from './business-pa
  * review can still be accepted. The worker (exhausted attempts, unrecoverable error, value-store
  * rejection) and the producer (failed enqueue) share it.
  *
- * @rule BR-BPP-PURCHASE-INVOICE-HEADER-070
+ * @rule BR-BPP-PURCHASE-INVOICE-HEADER-080
  */
 @Injectable()
 export class BusinessPartnerPortalExtractionStepTwoFailureIssuesService {
