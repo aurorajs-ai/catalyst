@@ -59,9 +59,9 @@ then implement. Runners: `pnpm --dir packages/cli exec mocha --forbid-only "<tes
 
 ## 9. Lifecycle and migration documentation (AC #3)
 
-- [ ] 9.1 Add to `packages/cli/README.md` a section on solutions: the three package kinds; a solution created with `catalyst new` in its own repository; updated with `catalyst upgrade` through `aurora/scaffold`, the team adapting the solution module on each update; a framework solution installed with `catalyst add <package> --from <repo-url>` and fetched at the tag equal to `cliVersion`; verify every command it names exists in the built CLI's `--help`.
-- [ ] 9.2 Add to `packages/cli/README.md` the two one-time migrations: "Leave a package the CLI no longer ships" (Globex, design.md D11, all six steps) and "Install a framework solution from its repository" for an existing lockfile entry (ACME, D12); verify each step against the code paths cited in the design.
-- [ ] 9.3 Update the Packages section of `packages/cli/CLAUDE.md` (lockfile entries, `--from`, ownership) and the Packages table of `.claude/skills/catalyst-cli/SKILL.md` with a pointer to 9.1 and 9.2; invoke `.claude/skills/catalyst-update-skill-registry/SKILL.md`; verify `REGISTRY.md` is regenerated without drift.
+- [x] 9.1 Add to `packages/cli/README.md` a section on solutions: the three package kinds; a solution created with `catalyst new` in its own repository; updated with `catalyst upgrade` through `aurora/scaffold`, the team adapting the solution module on each update; a framework solution installed with `catalyst add <package> --from <repo-url>` and fetched at the tag equal to `cliVersion`; verify every command it names exists in the built CLI's `--help`.
+- [x] 9.2 Add to `packages/cli/README.md` the two one-time migrations: "Leave a package the CLI no longer ships" (Globex, design.md D11, all six steps) and "Install a framework solution from its repository" for an existing lockfile entry (ACME, D12); verify each step against the code paths cited in the design.
+- [x] 9.3 Update the Packages section of `packages/cli/CLAUDE.md` (lockfile entries, `--from`, ownership) and the Packages table of `.claude/skills/catalyst-cli/SKILL.md` with a pointer to 9.1 and 9.2; invoke `.claude/skills/catalyst-update-skill-registry/SKILL.md`; verify `REGISTRY.md` is regenerated without drift.
 
 ## 10. Integration verification
 
