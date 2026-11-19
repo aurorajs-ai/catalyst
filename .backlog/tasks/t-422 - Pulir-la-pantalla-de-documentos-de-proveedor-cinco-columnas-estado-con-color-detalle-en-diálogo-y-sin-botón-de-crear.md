@@ -6,7 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-11-19T08:20:00Z'
-updated_date: '2026-11-19T08:56:00Z'
+updated_date: '2026-11-19T09:08:00Z'
 labels:
   - tier:medium
   - lane:frontier
@@ -115,4 +115,15 @@ Files to touch:
 ## Verificación
 - Tests del BC en frontend: 37 ficheros / 487 tests verdes. `ng build` OK. Espejo del packager regenerado sin deriva ajena.
 - Navegador: pendiente (extensión de Chrome no conectada); app del worktree en http://localhost:4237.
+
+## Registro de ejecución
+
+- **Modo:** supervisada — sesión interactiva con el usuario; decisiones de diseño (badge, descarga, solo lectura, búsqueda, ancho) tomadas en la sesión
+- **Resultado del intento 1:** Done
+- **Rondas de corrección:** 3 — revisor: judgment-day
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** 1 — tipo: otra
+- **Fallos de entorno:** ninguno
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #746
 <!-- SECTION:NOTES:END -->
