@@ -6,7 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-11-18T09:07:00Z'
-updated_date: '2026-11-18T23:44:00Z'
+updated_date: '2026-11-18T23:50:00Z'
 labels:
   - tier:complex
   - lane:frontier
@@ -49,23 +49,23 @@ Files to touch:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Paso 1: si el resumen imprime una base exenta o excluida y las líneas no imprimen el tipo, el modelo asigna el tipo de cada línea por la naturaleza del cargo (penalización, cancelación, no-show, tasa turística); con la factura Malpensa 2026/000012 las 4 cancelaciones salen sin porcentaje, la conversión aplica la vía 2a y el alojamiento queda en 79,09 € — documentado en una regla nueva que extiende BR-BPP-SUPPLIER-DOCUMENT-034
-- [ ] #2 Las versiones de los prompts suben (paso 1 step-one-v9, paso 2 su versión siguiente) y las lecturas nuevas las registran en extractedData.readings (BR-BPP-PURCHASE-INVOICE-HEADER-069)
-- [ ] #3 Paso 2: responde a cada motivo de la duda por separado, con evidencia del documento; un motivo sin respuesta deja la factura en IN_REVIEW con DOUBTFUL_DOCUMENT y ese motivo a la vista — documentado en una regla que sustituye a BR-BPP-PURCHASE-INVOICE-HEADER-070
-- [ ] #4 Paso 2: puede corregir el tipo de IVA de una línea; el código lo aplica solo si la factura tiene proveedor asignado, cada tipo existe en fiscal_tax (compras, activo) del país del proveedor, tras repetir la conversión a neto la base de cada tipo coincide con su fila del resumen impreso dentro de la tolerancia de la sociedad, y base + cuota = total; si falla una, no aplica nada y la factura va a revisión humana con el motivo — documentado en la misma regla
-- [ ] #5 Un tipo que no existe en el catálogo del país del proveedor (por ejemplo 13,52 %) nunca se aplica
-- [ ] #6 Sin proveedor asignado no hay corrección de IVA de línea ni resolución automática de la duda: la factura va a revisión
-- [ ] #7 Con todos los motivos respondidos y todas las correcciones aplicadas, la duda queda resuelta (isDoubtResolved) y la factura sigue a EXTRACTED; una corrección humana previa se conserva (BR-BPP-PURCHASE-INVOICE-HEADER-071)
-- [ ] #8 Procesos y reglas de negocio de `business-partner-portal` revisados: procesos con `/processes:check`, reglas con `/business-rules:check` — sin cambios | actualizados <ids>
-- [ ] #9 Manual de `business-partner-portal` revisado con `catalyst-user-manual` (tarea, diff y capítulo), incluidos los fallos y su solución: impuesto sin casar o país sin impuestos (TAX_UNMATCHED: crear o corregir el impuesto y reprocesar), proveedor no encontrado, duda sin resolver — sin cambios | actualizado <capítulos>
+- [x] #1 Paso 1: si el resumen imprime una base exenta o excluida y las líneas no imprimen el tipo, el modelo asigna el tipo de cada línea por la naturaleza del cargo (penalización, cancelación, no-show, tasa turística); con la factura Malpensa 2026/000012 las 4 cancelaciones salen sin porcentaje, la conversión aplica la vía 2a y el alojamiento queda en 79,09 € — documentado en una regla nueva que extiende BR-BPP-SUPPLIER-DOCUMENT-034
+- [x] #2 Las versiones de los prompts suben (paso 1 step-one-v9, paso 2 su versión siguiente) y las lecturas nuevas las registran en extractedData.readings (BR-BPP-PURCHASE-INVOICE-HEADER-069)
+- [x] #3 Paso 2: responde a cada motivo de la duda por separado, con evidencia del documento; un motivo sin respuesta deja la factura en IN_REVIEW con DOUBTFUL_DOCUMENT y ese motivo a la vista — documentado en una regla que sustituye a BR-BPP-PURCHASE-INVOICE-HEADER-070
+- [x] #4 Paso 2: puede corregir el tipo de IVA de una línea; el código lo aplica solo si la factura tiene proveedor asignado, cada tipo existe en fiscal_tax (compras, activo) del país del proveedor, tras repetir la conversión a neto la base de cada tipo coincide con su fila del resumen impreso dentro de la tolerancia de la sociedad, y base + cuota = total; si falla una, no aplica nada y la factura va a revisión humana con el motivo — documentado en la misma regla
+- [x] #5 Un tipo que no existe en el catálogo del país del proveedor (por ejemplo 13,52 %) nunca se aplica
+- [x] #6 Sin proveedor asignado no hay corrección de IVA de línea ni resolución automática de la duda: la factura va a revisión
+- [x] #7 Con todos los motivos respondidos y todas las correcciones aplicadas, la duda queda resuelta (isDoubtResolved) y la factura sigue a EXTRACTED; una corrección humana previa se conserva (BR-BPP-PURCHASE-INVOICE-HEADER-071)
+- [x] #8 Procesos y reglas de negocio de `business-partner-portal` revisados: procesos con `/processes:check`, reglas con `/business-rules:check` — sin cambios | actualizados <ids>
+- [x] #9 Manual de `business-partner-portal` revisado con `catalyst-user-manual` (tarea, diff y capítulo), incluidos los fallos y su solución: impuesto sin casar o país sin impuestos (TAX_UNMATCHED: crear o corregir el impuesto y reprocesar), proveedor no encontrado, duda sin resolver — sin cambios | actualizado <capítulos>
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Scoped tests pass with the command declared in the task
-- [ ] #2 Prettier and barrels lint pass on the diff
-- [ ] #3 Every acceptance criterion is checked with evidence
-- [ ] #4 PR opened to main or to the parent branch
+- [x] #1 Scoped tests pass with the command declared in the task
+- [x] #2 Prettier and barrels lint pass on the diff
+- [x] #3 Every acceptance criterion is checked with evidence
+- [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
 
 ## Implementation Plan
@@ -156,4 +156,24 @@ Si un paso falla, no se aplica nada y se añade el motivo a `doubt.reasons` (có
 - Regla -071 derogada por -081 (excepción de la fila de impuesto de línea).
 - Riesgo aceptado: un motivo de texto libre se resuelve con la respuesta del modelo (anotado en BR-080).
 - Criterio #7: la conservación de la corrección humana está en BR-080 (antes en -070), no en -071.
+
+## Evidencia de los criterios de aceptación
+
+- #1: prompt `step-one-v9` (`anthropic/shared/functions/business-partner-portal-anthropic-build-step-one-request.function.ts`); medido en vivo con Malpensa (2026/000017): 4 cancelaciones sin porcentaje, vía 2a, alojamiento 79,09; test de la conversión en `reconcile-invoice-line-amounts.function.spec.ts`. Documentado en BR-BPP-SUPPLIER-DOCUMENT-035 (extiende -034).
+- #2: `step-one-v9` y `step-two-v6`; `extractedData.readings` registra las dos versiones (medido en vivo). BR-069.
+- #3: `reasonAnswers` por motivo; motivo sin respuesta → `REASON_UNANSWERED` con `askedReason`, visible como DOUBT_REASON; IN_REVIEW + DOUBTFUL_DOCUMENT. BR-BPP-PURCHASE-INVOICE-HEADER-080 (sustituye a -070).
+- #4: `validate-line-tax-corrections.function.ts` (todo o nada: proveedor, catálogo del país, conversión, base por fila, total con la convención de BR-074); `LINE_TAX_CORRECTION_REJECTED` con la causa. BR-080.
+- #5: `TAX_NOT_IN_CATALOG`; test con 13,52 %. BR-080 casos 34-35.
+- #6: sin proveedor localizado no hay catálogo ni resolución; medido en vivo (2026/000017 dudosa sin proveedor → IN_REVIEW). BR-080 casos 41-43.
+- #7: `business-partner-portal-is-doubt-resolved.function.ts` → `isDoubtResolved = true` y EXTRACTED; corrección humana conservada (HUMAN_CORRECTION). BR-080 (la garantía estaba en -070, no en -071).
+- #8: procesos sin cambios (`review-supplier-invoice` mantiene fin y camino; `processes:validate` pasa); reglas actualizadas: SUPPLIER-DOCUMENT-035 nueva; HEADER-080 sustituye a -070; HEADER-081 sustituye a -071.
+- #9: manual es/en `purchase-invoice-header.md` actualizado (sección «Entender cuándo la duda se resuelve sola», causas de rechazo, retención); TAX_UNMATCHED y proveedor no encontrado ya tenían su remedio.
+
+## Definition of Done
+
+- Tests: `pnpm --filter aurora-back test` pasa (suite del BC: 2574 tests).
+- Prettier (backend y frontend) y `hr:lint-barrels` pasan sobre el diff.
+- Comprobaciones de CI locales: builds back/front, arranque del módulo, br:validate, manual:compile, processes:validate, test:esm-specifiers, boundary, contracts, manual, processes, catalog, packager, peer-singleton, cli:test y deriva del espejo: todas pasan.
+
+PR: https://github.com/avvale/aurora-catalyst/pull/745
 <!-- SECTION:NOTES:END -->
