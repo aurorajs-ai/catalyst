@@ -4,7 +4,7 @@ title: 'Paso 1: leer las líneas repetidas agrupadas con printedCount'
 status: In Progress
 assignee: []
 created_date: '2026-11-19T19:28:00Z'
-updated_date: '2026-11-19T19:51:00Z'
+updated_date: '2026-11-19T20:29:00Z'
 labels:
   - tier:medium
   - lane:frontier
@@ -94,4 +94,6 @@ Experimento T-351 (doc-14) — judgment-day, hallazgos graves verificados por el
 - Ronda 2 (1 juez, delta del arreglo + registro): 0 graves; registro resuelto; 1 SUGGESTION (sin test que una lector y validador) → INFO.
 - AC #7: procesos sin cambios (review-supplier-invoice mantiene sus pasos); reglas: nueva BR-BPP-SUPPLIER-DOCUMENT-036, br:validate 0/0.
 - AC #8: manual sin cambios (purchase-invoice-header.md: el usuario sigue viendo una línea por línea impresa).
+
+- Ronda 3 (1 juez, commit 5fbdf519a: tope de 2.000 líneas expandidas en el mapeador del paso 1, pedido por la revisión de seguridad automática y aprobado por el propietario; máximo medido en 815 facturas: 171): 0 hallazgos. /code-review medium: 5 hallazgos sin código (sin incidente medido; el de deducciones idénticas medido: 0 pérdidas en 48 facturas).
 <!-- SECTION:NOTES:END -->
