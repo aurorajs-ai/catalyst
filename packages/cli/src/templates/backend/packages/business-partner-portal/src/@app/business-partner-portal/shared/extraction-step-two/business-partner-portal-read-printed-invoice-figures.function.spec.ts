@@ -50,4 +50,47 @@ describe('businessPartnerPortalReadPrintedInvoiceFigures', () => {
   ])('returns null for %s: the invoice has no printed figures to rely on', (_label, value) => {
     expect(businessPartnerPortalReadPrintedInvoiceFigures(value)).toBeNull();
   });
+
+  describe('expands a grouped step 1 answer into one printed line per printed line (BR-BPP-SUPPLIER-DOCUMENT-036)', () => {
+    const city = { description: 'City Tax', quantity: 1, unitPrice: 2.5, amount: 2.5, taxRate: 10 };
+    const printed = { quantity: 1, unitPrice: 2.5, amount: 2.5, taxRate: 10 };
+    const room = { quantity: 2, unitPrice: 15, amount: 30, taxRate: null };
+    const withLines = (lines: unknown[]) => ({ ...ocrData, lines });
+
+    it('turns an entry with printedCount 3 into three equal printed lines, in order', () => {
+      const figures = businessPartnerPortalReadPrintedInvoiceFigures(
+        withLines([
+          { ...city, printedCount: 3 },
+          { ...ocrData.lines[1], printedCount: 1 },
+        ]),
+      );
+
+      expect(figures?.lines).toEqual([printed, printed, printed, room]);
+    });
+
+    it.each([
+      ['absent', undefined],
+      ['null', null],
+      ['0', 0],
+      ['negative', -2],
+    ])(
+      'counts a printedCount that is %s as 1 (readings stored before v10)',
+      (_label, printedCount) => {
+        const figures = businessPartnerPortalReadPrintedInvoiceFigures(
+          withLines([{ ...city, printedCount }]),
+        );
+
+        expect(figures?.lines).toEqual([printed]);
+      },
+    );
+
+    it.each([
+      ['a fraction', 2.5],
+      ['a text', '3'],
+    ])('returns null for a printedCount that is %s', (_label, printedCount) => {
+      expect(
+        businessPartnerPortalReadPrintedInvoiceFigures(withLines([{ ...city, printedCount }])),
+      ).toBeNull();
+    });
+  });
 });
