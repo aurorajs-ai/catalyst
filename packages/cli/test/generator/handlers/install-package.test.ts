@@ -34,10 +34,10 @@ const TEMPLATES: Record<string, string> = {
   'backend/application/package.json': '{\n  "dependencies": {},\n  "name": "back"\n}\n',
   'backend/application/src/main.ts': '// back',
   'backend/packages/alpha/package.yaml':
-    'name: alpha\nlabel: Alpha\nbackend:\n  paths: [src/@app/alpha]\n',
+    'name: alpha\nlabel: Alpha\nkind: framework\nbackend:\n  paths: [src/@app/alpha]\n',
   'backend/packages/alpha/src/@app/alpha/alpha.ts': ALPHA_V1,
   'backend/packages/beta/package.yaml':
-    'name: beta\nlabel: Beta\nrequires: [alpha]\nbackend:\n  paths: [src/@app/beta]\n',
+    'name: beta\nlabel: Beta\nkind: framework\nrequires: [alpha]\nbackend:\n  paths: [src/@app/beta]\n',
   'backend/packages/beta/src/@app/beta/beta.ts': '// beta',
   'frontend/application/package.json': '{\n  "dependencies": {},\n  "name": "front"\n}\n',
   'frontend/application/src/main.ts': '// front',
@@ -188,6 +188,7 @@ describe('installPackage — catalyst add through aurora/scaffold', () => {
       'backend/packages/gamma/package.yaml': [
         'name: gamma',
         'label: Gamma',
+        'kind: framework',
         'env:',
         '  GAMMA_DEFAULT: dev',
         '  GAMMA_REQUIRED: null',
@@ -317,7 +318,7 @@ describe('installPackage — catalyst add through aurora/scaffold', () => {
     writeTree(templates, {
       ...TEMPLATES,
       'backend/packages/alpha/package.yaml':
-        'name: alpha\nlabel: Alpha\nrequires: [beta]\nbackend:\n  paths: [src/@app/alpha]\n',
+        'name: alpha\nlabel: Alpha\nkind: framework\nrequires: [beta]\nbackend:\n  paths: [src/@app/alpha]\n',
     });
     renderScaffold(templates, project, CLI_VERSION);
     bootstrapScaffoldRepository(project);
