@@ -11,7 +11,7 @@ function source(
   content: Record<string, unknown> = {},
 ): PackageManifestSource {
   return {
-    content: { label: name, name, ...content },
+    content: { kind: 'framework', label: name, name, ...content },
     file: `cliter/packages/${name}.yaml`,
   };
 }
@@ -120,6 +120,80 @@ function binding(token: Record<string, string>, adapter?: Record<string, string>
   };
 }
 
+describe('manifest kind', () => {
+  const raw = (name: string, content: Record<string, unknown>): PackageManifestSource => ({
+    content: { label: name, name, ...content },
+    file: `cliter/packages/${name}.yaml`,
+  });
+
+  it('rejects a manifest without kind, naming the manifest and the field', () => {
+    const message = errorOf([raw('x', {})]);
+
+    expect(message).to.include('cliter/packages/x.yaml kind');
+  });
+
+  it('rejects an unknown kind', () => {
+    const message = errorOf([raw('x', { kind: 'client-solution' })]);
+
+    expect(message).to.include('cliter/packages/x.yaml kind').and.to.include('client-solution');
+  });
+
+  it('rejects a framework-solution without repository', () => {
+    const message = errorOf([raw('x', { kind: 'framework-solution' })]);
+
+    expect(message).to.include('cliter/packages/x.yaml repository');
+  });
+
+  it('rejects a framework package that declares a repository', () => {
+    const message = errorOf([
+      raw('x', { kind: 'framework', repository: 'git@github.com:org/x.git' }),
+    ]);
+
+    expect(message).to.include('cliter/packages/x.yaml repository');
+  });
+
+  it('accepts a framework-solution with a repository and keeps both fields', () => {
+    const [manifest] = parsePackageManifests([
+      raw('x', { kind: 'framework-solution', repository: 'git@github.com:org/x.git' }),
+    ]);
+
+    expect(manifest.kind).to.equal('framework-solution');
+    expect(manifest.repository).to.equal('git@github.com:org/x.git');
+  });
+
+  it('leaves repository undefined on a framework package', () => {
+    const [manifest] = parsePackageManifests([source('x')]);
+
+    expect(manifest.kind).to.equal('framework');
+    expect(manifest.repository).to.equal(undefined);
+  });
+
+  it('rejects a framework package that requires a framework solution, naming both', () => {
+    const message = errorOf([
+      raw('portal', { kind: 'framework-solution', repository: 'git@github.com:org/p.git' }),
+      raw('core', { kind: 'framework', requires: ['portal'] }),
+    ]);
+
+    expect(message)
+      .to.include('cliter/packages/core.yaml')
+      .and.to.include('portal')
+      .and.to.include('framework-solution');
+  });
+
+  it('lets a framework solution require a framework package', () => {
+    expect(() =>
+      parsePackageManifests([
+        raw('core', { kind: 'framework' }),
+        raw('portal', {
+          kind: 'framework-solution',
+          repository: 'git@github.com:org/p.git',
+          requires: ['core'],
+        }),
+      ]),
+    ).to.not.throw();
+  });
+});
+
 describe('parsePackageManifests', () => {
   it('accepts a manifest declaring every contract field', () => {
     const manifests = parsePackageManifests([
@@ -153,6 +227,7 @@ describe('parsePackageManifests', () => {
         dependencies: {},
         paths: ['src/app/domains/admin/bounded-contexts/queue-manager'],
       },
+      kind: 'framework',
       label: 'queue-manager',
       name: 'queue-manager',
       requires: ['tools'],

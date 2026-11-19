@@ -1,5 +1,6 @@
 name: storage-account
 label: Storage Account
+kind: framework
 requires:
   - identity
 env:

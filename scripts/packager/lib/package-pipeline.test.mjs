@@ -47,6 +47,7 @@ function makeRepo(manifestYaml, name = 'alpha') {
 
 const VALID = `name: alpha
 label: Alpha
+kind: framework
 backend:
   paths:
     - src/@api/alpha
@@ -74,6 +75,72 @@ async function publish(root, name = 'alpha') {
     console.log = log;
   }
 }
+
+const SOLUTION = VALID.replace(
+  'kind: framework\n',
+  'kind: framework-solution\nrepository: https://example.com/org/alpha.repo\n',
+);
+
+describe('publishPackage of a framework-solution', () => {
+  async function publishSolution(root, solutionRoot) {
+    const log = console.log;
+    console.log = () => {};
+    try {
+      await publishPackage({ name: 'alpha', root, ...(solutionRoot ? { solutionRoot } : {}) });
+    } finally {
+      console.log = log;
+    }
+  }
+
+  function makeSolutionRepo() {
+    const root = makeRepo(SOLUTION);
+    for (const lang of ['en', 'es']) write(root, `frontend/public/i18n/navigation/${lang}.json`, '{}');
+    write(root, 'cliter/alpha/CONTEXT.md', '# alpha context\n');
+    write(root, 'cliter/alpha/business-rules/BR-ALPHA-001.md', '# rule\n');
+    return root;
+  }
+
+  it('refuses without solutionRoot, naming the manifest, and writes nothing under the templates root', async () => {
+    const root = makeSolutionRepo();
+
+    await assert.rejects(
+      publishSolution(root),
+      (error) => error.message.includes('cliter/packages/alpha.yaml') && error.message.includes('solutionRoot'),
+    );
+    assert.equal(fs.existsSync(path.join(root, 'packages')), false);
+  });
+
+  it('writes the package tree, both sidecars and the navigation fragment into solutionRoot', async () => {
+    const root = makeSolutionRepo();
+    const solutionRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'solution-tree-'));
+
+    await publishSolution(root, solutionRoot);
+
+    for (const file of [
+      'backend/packages/alpha/package.yaml',
+      'backend/packages/alpha/src/@api/alpha/alpha.ts',
+      'backend/packages/alpha/src/database/migrations/0001_alpha.sql',
+      'frontend/packages/alpha/package.yaml',
+      'frontend/packages/alpha/src/app/domains/admin/apps/alpha/alpha.ts',
+      'backend/business-rules/alpha/BR-ALPHA-001.md',
+      'backend/manual/alpha/CONTEXT.md',
+      'frontend/navigation-i18n/alpha/en.json',
+      'frontend/navigation-i18n/alpha/es.json',
+    ]) {
+      assert.equal(fs.existsSync(path.join(solutionRoot, file)), true, file);
+    }
+    assert.equal(fs.readFileSync(path.join(solutionRoot, 'backend/packages/alpha/package.yaml'), 'utf8'), SOLUTION);
+  });
+
+  it('never writes the mirror, even when solutionRoot is given', async () => {
+    const root = makeSolutionRepo();
+    const solutionRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'solution-tree-'));
+
+    await publishSolution(root, solutionRoot);
+
+    assert.equal(fs.existsSync(path.join(root, 'packages')), false);
+  });
+});
 
 describe('publishPackage', () => {
   it('publishes exactly the declared paths of both halves', async () => {
@@ -165,7 +232,7 @@ describe('publishPackage', () => {
     write(
       root,
       'cliter/packages/gamma.yaml',
-      'name: gamma\nlabel: Gamma\nbackend:\n  paths:\n    - src/@app/alpha\n',
+      'name: gamma\nlabel: Gamma\nkind: framework\nbackend:\n  paths:\n    - src/@app/alpha\n',
     );
 
     await assert.rejects(

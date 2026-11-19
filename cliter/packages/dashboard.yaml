@@ -1,5 +1,6 @@
 name: dashboard
 label: Dashboard
+kind: framework
 requires:
   - identity
 backend:

@@ -71,6 +71,9 @@ export function findForeignBoundedContextPaths({ boundedContexts, manifest }) {
  * the declared paths (every one must exist), the manifest, and the sidecars of the package's own
  * bounded contexts. Ownership is validated before anything is written. `root` is the source
  * monorepo; every other location derives from it so a test can point it at a fixture tree.
+ *
+ * A `framework-solution` never goes to `templatesRoot` (the public CLI mirror): it is written, with
+ * the same layout, into the `solutionRoot` the caller passes, and refused without one.
  */
 export async function publishPackage({
   name,
@@ -78,6 +81,7 @@ export async function publishPackage({
   manifestsDir = `${root}/cliter/packages`,
   appDir = `${root}/backend/src/@app`,
   templatesRoot = `${root}/packages/cli/src/templates`,
+  solutionRoot,
   publishDir = `${root}/publish`,
 }) {
   const manifests = await loadManifests(manifestsDir);
@@ -94,6 +98,13 @@ export async function publishPackage({
   if (!manifest) throw new Error(`No manifest named "${name}" in ${manifestsDir}`);
 
   const manifestFile = `${manifestsDir}/${name}.yaml`;
+  if (manifest.kind === 'framework-solution' && !solutionRoot) {
+    throw new Error(
+      `${manifestFile} is a framework-solution: it is never published into the CLI templates. Pass an explicit solutionRoot.`,
+    );
+  }
+  // Same layout either way; only the destination tree depends on the kind.
+  const outRoot = manifest.kind === 'framework-solution' ? solutionRoot : templatesRoot;
   const foreign = findForeignBoundedContextPaths({
     boundedContexts: listBoundedContexts(appDir),
     manifest,
@@ -106,7 +117,7 @@ export async function publishPackage({
   }
 
   for (const half of ['backend', 'frontend']) {
-    const dest = `${templatesRoot}/${half}/packages/${name}`;
+    const dest = `${outRoot}/${half}/packages/${name}`;
     if (manifest[half].paths.length === 0) {
       fs.rmSync(dest, { recursive: true, force: true });
       continue;
@@ -124,12 +135,12 @@ export async function publishPackage({
     for (const boundedContext of [...ownedBoundedContexts(manifest)].sort()) {
       writeBusinessRulesSidecar({
         boundedContext,
-        outRoot: `${templatesRoot}/backend/business-rules`,
+        outRoot: `${outRoot}/backend/business-rules`,
         sourceRoot: `${root}/cliter`,
       });
       writeManualSidecar({
         boundedContext,
-        outRoot: `${templatesRoot}/backend/manual`,
+        outRoot: `${outRoot}/backend/manual`,
         sourceRoot: `${root}/cliter`,
       });
     }
@@ -141,7 +152,7 @@ export async function publishPackage({
   if (sourceDirs.length > 0) {
     await writeNavigationI18nFragment({
       dictionaryDir: `${root}/frontend/public/i18n/navigation`,
-      outDir: `${templatesRoot}/frontend/navigation-i18n/${name}`,
+      outDir: `${outRoot}/frontend/navigation-i18n/${name}`,
       packageFolder: name,
       sourceDirs,
     });

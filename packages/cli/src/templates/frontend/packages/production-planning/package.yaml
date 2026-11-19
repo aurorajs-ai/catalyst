@@ -1,5 +1,6 @@
 name: production-planning
 label: Production Planning
+kind: framework
 requires:
   - identity
 env:

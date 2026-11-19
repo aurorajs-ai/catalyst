@@ -1,5 +1,6 @@
 name: hub
 label: Hub
+kind: framework
 requires:
   - identity
 env:

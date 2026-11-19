@@ -1,5 +1,6 @@
 name: queue-manager
 label: Queue Manager
+kind: framework
 backend:
   modules: [queue-manager]
   aggregates:
