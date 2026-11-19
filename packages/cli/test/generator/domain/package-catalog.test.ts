@@ -1,6 +1,6 @@
 /**
  * Pins the package catalog (`PACKAGES`):
- * fourteen entries, each declaring its halves explicitly.
+ * thirteen framework entries, each declaring its halves explicitly.
  */
 
 import { expect } from 'chai';
@@ -9,13 +9,12 @@ import * as config from '../../../src/generator/domain/config.js';
 import { PACKAGES } from '../../../src/generator/domain/config.js';
 
 describe('PACKAGES catalog', () => {
-  it('holds exactly the fourteen packages of the spec, with their halves', () => {
+  it('holds exactly the framework packages the CLI ships, with their halves', () => {
     const table = PACKAGES.map((p) => ({ halves: p.halves, packageFolder: p.packageFolder }));
 
     expect(table).to.deep.equal([
       { halves: ['back'], packageFolder: 'authorization-code' },
       { halves: ['back', 'front'], packageFolder: 'automation' },
-      { halves: ['back', 'front'], packageFolder: 'business-partner-portal' },
       { halves: ['back', 'front'], packageFolder: 'common' },
       { halves: ['back', 'front'], packageFolder: 'dashboard' },
       { halves: ['back', 'front'], packageFolder: 'fiscal' },

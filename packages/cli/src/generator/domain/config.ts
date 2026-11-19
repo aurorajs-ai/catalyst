@@ -446,7 +446,7 @@ export interface PackageDefinition {
 }
 
 /**
- * The packages the CLI ships and the halves each one carries. `catalyst add` installs from the
+ * The `framework` packages the CLI ships and the halves each one carries (a `framework-solution` is never listed). `catalyst add` installs from the
  * manifests in `cliter/packages/`; `package-manifest-catalog.test.ts` pins that this list and the
  * manifests name the same packages and halves. `storage-account` and `authorization-code` ship no
  * frontend.
@@ -461,11 +461,6 @@ export const PACKAGES: PackageDefinition[] = [
     halves: ['back', 'front'],
     name: 'Automation',
     packageFolder: 'automation',
-  },
-  {
-    halves: ['back', 'front'],
-    name: 'Business Partner Portal',
-    packageFolder: 'business-partner-portal',
   },
   {
     halves: ['back', 'front'],

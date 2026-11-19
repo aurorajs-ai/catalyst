@@ -15,12 +15,12 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { describe, it } from 'node:test';
 import { stripImplementaSections } from './lib/business-rules-sidecar.mjs';
+import { publishSolutionTree } from './lib/publish-solution-tree.mjs';
 
 const REPO_ROOT = path.resolve(import.meta.dirname, '..', '..');
 const SIDECAR_DIR = path.join(REPO_ROOT, 'packages', 'cli', 'src', 'templates', 'backend', 'business-rules');
 const SHIPPED_BOUNDED_CONTEXTS = [
   'automation',
-  'business-partner-portal',
   'common',
   'dashboard',
   'hub',
@@ -57,4 +57,24 @@ describe('the committed business-rules sidecar', () => {
       }
     });
   }
+});
+
+describe('the business-rules sidecar of a framework solution', () => {
+  it('is published into the solution tree, never into the CLI mirror, without Implementa sections', async () => {
+    const solution = await publishSolutionTree('business-partner-portal');
+    const sourceDir = path.join(REPO_ROOT, 'cliter', 'business-partner-portal', 'business-rules');
+    const sidecarDir = path.join(solution, 'backend', 'business-rules', 'business-partner-portal');
+    const sourceNames = ruleFilesOf(sourceDir);
+
+    assert.ok(sourceNames.length > 0, `${sourceDir} must hold rule files`);
+    assert.deepEqual(ruleFilesOf(sidecarDir), sourceNames);
+    for (const name of sourceNames) {
+      assert.ok(
+        fs.readFileSync(path.join(sidecarDir, name), 'utf8') ===
+          stripImplementaSections(fs.readFileSync(path.join(sourceDir, name), 'utf8')),
+        `business-partner-portal/${name} differs from its source without Implementa sections`,
+      );
+    }
+    assert.ok(!fs.existsSync(path.join(SIDECAR_DIR, 'business-partner-portal')));
+  });
 });
