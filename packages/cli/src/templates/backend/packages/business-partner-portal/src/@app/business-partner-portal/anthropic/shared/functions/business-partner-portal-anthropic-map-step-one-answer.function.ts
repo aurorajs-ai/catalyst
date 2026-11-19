@@ -21,8 +21,12 @@ type StepOneMapped = Omit<BusinessPartnerPortalInvoiceOcrResult, 'reading'>;
  * The text crosses the trust boundary, so every level is checked with a type guard and nothing is
  * cast (HR-ACL-001). Nulls stay null, a negative line stays a line, an extra field the model did
  * not find is dropped, and the parsed answer is the raw response.
+ * Each line the model returns stands for `printedCount` identical printed lines: it is expanded
+ * here, so positions, the lines-vs-subtotal check and step 2 see one line per printed line
+ * (BR-BPP-SUPPLIER-DOCUMENT-036).
  *
  * @rule BR-BPP-SUPPLIER-DOCUMENT-030
+ * @rule BR-BPP-SUPPLIER-DOCUMENT-036
  */
 export function businessPartnerPortalAnthropicMapStepOneAnswer(text: string): StepOneMapped {
   let json: unknown;
@@ -65,16 +69,17 @@ export function businessPartnerPortalAnthropicMapStepOneAnswer(text: string): St
       totalTax: readNumber(header, 'totalTax'),
       total: readNumber(header, 'total'),
     },
-    lines: lines.map((line) => {
+    lines: lines.flatMap((line) => {
       const entry = asEntry(line, 'a line');
-
-      return {
+      const mapped = {
         description: readText(entry, 'description'),
         quantity: readNumber(entry, 'quantity'),
         unitPrice: readNumber(entry, 'unitPrice'),
         amount: readNumber(entry, 'amount'),
         taxRate: readNumber(entry, 'taxRate'),
       };
+
+      return Array.from({ length: readPrintedCount(entry) }, () => ({ ...mapped }));
     }),
     taxes: taxes.map((tax) => {
       const entry = asEntry(tax, 'a tax row');
@@ -182,6 +187,19 @@ function readNumber(entry: Record<string, unknown>, key: string): number | null 
   }
 
   return value;
+}
+
+// Absent, null or lower than 1 counts as one printed line; anything else must be a whole number.
+function readPrintedCount(entry: Record<string, unknown>): number {
+  const value = entry.printedCount;
+  if (value === undefined || value === null) {
+    return 1;
+  }
+  if (typeof value !== 'number' || !Number.isInteger(value)) {
+    throw mismatch('"printedCount" must be an integer or null');
+  }
+
+  return Math.max(value, 1);
 }
 
 function asEntry(value: unknown, what: string): Record<string, unknown> {

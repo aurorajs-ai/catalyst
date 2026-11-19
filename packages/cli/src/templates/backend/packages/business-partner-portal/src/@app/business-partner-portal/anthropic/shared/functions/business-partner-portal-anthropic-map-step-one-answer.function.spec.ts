@@ -132,6 +132,64 @@ describe('businessPartnerPortalAnthropicMapStepOneAnswer', () => {
     });
   });
 
+  describe('expands each distinct line into printedCount equal lines (BR-BPP-SUPPLIER-DOCUMENT-036)', () => {
+    const city = { description: 'City Tax', quantity: 1, unitPrice: 2.5, amount: 2.5, taxRate: 10 };
+    const breakfast = {
+      description: 'Standard Desayuno Grupo',
+      quantity: 1,
+      unitPrice: 12,
+      amount: 12,
+      taxRate: 10,
+    };
+
+    it('turns one entry with printedCount 3 into three equal lines, in order, without a printedCount field', () => {
+      const result = map(
+        answer({
+          lines: [
+            { ...city, printedCount: 3 },
+            { ...breakfast, printedCount: 1 },
+          ],
+        }),
+      );
+
+      expect(result.lines).toEqual([city, city, city, breakfast]);
+    });
+
+    it('keeps a line printed once as one line', () => {
+      expect(map(answer({ lines: [{ ...city, printedCount: 1 }] })).lines).toEqual([city]);
+    });
+
+    it('keeps a negative entry (discount, advance or deposit) with printedCount 1 as one line', () => {
+      const advance = { ...city, description: 'Advance', amount: -50, unitPrice: -50 };
+
+      expect(map(answer({ lines: [{ ...advance, printedCount: 1 }] })).lines).toEqual([advance]);
+    });
+
+    it.each([
+      ['absent', undefined],
+      ['null', null],
+      ['0', 0],
+      ['negative', -2],
+    ])('counts a printedCount that is %s as 1', (_label, printedCount) => {
+      expect(map(answer({ lines: [{ ...city, printedCount }] })).lines).toEqual([city]);
+    });
+
+    it('keeps the grouped answer as the raw response', () => {
+      const grouped = answer({ lines: [{ ...city, printedCount: 3 }] });
+
+      expect(map(grouped).rawResponse).toEqual(grouped);
+    });
+
+    it.each([
+      ['a fraction', 2.5],
+      ['a text', '3'],
+    ])('rejects a printedCount that is %s', (_label, printedCount) => {
+      expect(() => map(answer({ lines: [{ ...city, printedCount }] }))).toThrow(
+        'The Anthropic answer does not match the expected shape',
+      );
+    });
+  });
+
   it('drops an extra field the model did not find', () => {
     const result = map(
       answer({
