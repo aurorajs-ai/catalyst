@@ -14,6 +14,10 @@ const COLUMN = BUSINESS_PARTNER_PORTAL_EXTRACTION_STEP_TWO_FIXED_TEXT_CONSTRAINT
 
 const MISMATCH = 'The Anthropic answer does not match the expected shape';
 
+// The document comes from an external supplier, so a crafted one could ask for any printedCount;
+// the measured maximum over 815 real invoices is 171 expanded lines.
+const MAX_EXPANDED_LINES = 2000;
+
 type StepOneMapped = Omit<BusinessPartnerPortalInvoiceOcrResult, 'reading'>;
 
 /**
@@ -21,8 +25,12 @@ type StepOneMapped = Omit<BusinessPartnerPortalInvoiceOcrResult, 'reading'>;
  * The text crosses the trust boundary, so every level is checked with a type guard and nothing is
  * cast (HR-ACL-001). Nulls stay null, a negative line stays a line, an extra field the model did
  * not find is dropped, and the parsed answer is the raw response.
+ * Each line the model returns stands for `printedCount` identical printed lines: it is expanded
+ * here, so positions, the lines-vs-subtotal check and step 2 see one line per printed line
+ * (BR-BPP-SUPPLIER-DOCUMENT-036). An answer that expands to more than 2000 lines is rejected.
  *
  * @rule BR-BPP-SUPPLIER-DOCUMENT-030
+ * @rule BR-BPP-SUPPLIER-DOCUMENT-036
  */
 export function businessPartnerPortalAnthropicMapStepOneAnswer(text: string): StepOneMapped {
   let json: unknown;
@@ -65,17 +73,7 @@ export function businessPartnerPortalAnthropicMapStepOneAnswer(text: string): St
       totalTax: readNumber(header, 'totalTax'),
       total: readNumber(header, 'total'),
     },
-    lines: lines.map((line) => {
-      const entry = asEntry(line, 'a line');
-
-      return {
-        description: readText(entry, 'description'),
-        quantity: readNumber(entry, 'quantity'),
-        unitPrice: readNumber(entry, 'unitPrice'),
-        amount: readNumber(entry, 'amount'),
-        taxRate: readNumber(entry, 'taxRate'),
-      };
-    }),
+    lines: expandPrintedLines(lines),
     taxes: taxes.map((tax) => {
       const entry = asEntry(tax, 'a tax row');
 
@@ -97,6 +95,34 @@ export function businessPartnerPortalAnthropicMapStepOneAnswer(text: string): St
     }),
     rawResponse: json,
   };
+}
+
+// Reads every entry and checks the expanded total BEFORE allocating, so a huge printedCount never
+// reaches Array.from.
+function expandPrintedLines(lines: unknown[]) {
+  const groups = lines.map((line) => {
+    const entry = asEntry(line, 'a line');
+
+    return {
+      count: readPrintedCount(entry),
+      mapped: {
+        description: readText(entry, 'description'),
+        quantity: readNumber(entry, 'quantity'),
+        unitPrice: readNumber(entry, 'unitPrice'),
+        amount: readNumber(entry, 'amount'),
+        taxRate: readNumber(entry, 'taxRate'),
+      },
+    };
+  });
+
+  const total = groups.reduce((sum, { count }) => sum + count, 0);
+  if (total > MAX_EXPANDED_LINES) {
+    throw mismatch(`the lines expand to ${total}, more than ${MAX_EXPANDED_LINES}`);
+  }
+
+  return groups.flatMap(({ count, mapped }) =>
+    Array.from({ length: count }, () => ({ ...mapped })),
+  );
 }
 
 function toAddress(value: unknown): BusinessPartnerPortalInvoiceOcrAddress | null {
@@ -182,6 +208,19 @@ function readNumber(entry: Record<string, unknown>, key: string): number | null 
   }
 
   return value;
+}
+
+// Absent, null or lower than 1 counts as one printed line; anything else must be a whole number.
+function readPrintedCount(entry: Record<string, unknown>): number {
+  const value = entry.printedCount;
+  if (value === undefined || value === null) {
+    return 1;
+  }
+  if (typeof value !== 'number' || !Number.isInteger(value)) {
+    throw mismatch('"printedCount" must be an integer or null');
+  }
+
+  return Math.max(value, 1);
 }
 
 function asEntry(value: unknown, what: string): Record<string, unknown> {

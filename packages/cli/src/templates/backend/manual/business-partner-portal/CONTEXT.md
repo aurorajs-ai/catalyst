@@ -206,7 +206,7 @@ cabecera, sus lineas con los impuestos leidos, el desglose de impuestos y el vin
   `CONFIG_INVALID` y sin reintentos (BR-BPP-SUPPLIER-DOCUMENT-026). `ANTHROPIC_API_KEY` es obligatoria en
   el arranque. No se guarda ninguna confianza (BR-BPP-PURCHASE-INVOICE-HEADER-068): `extractedData` lleva
   los motivos de duda y una entrada por lectura de un modelo con su modelo y la version de su prompt
-  (`step-one-v9`, `step-two-v6`; BR-BPP-PURCHASE-INVOICE-HEADER-069).
+  (`step-one-v10`, `step-two-v6`; BR-BPP-PURCHASE-INVOICE-HEADER-069).
 - **IVA de linea por la naturaleza del cargo** (BR-BPP-SUPPLIER-DOCUMENT-035): cuando las lineas no imprimen
   porcentaje y el resumen imprime una base exenta o excluida (`Escluso art.15`, `Esente`), el prompt del paso 1
   pide el `taxRate` de cada linea segun el cargo: una penalizacion, una cancelacion, una no presentacion o una

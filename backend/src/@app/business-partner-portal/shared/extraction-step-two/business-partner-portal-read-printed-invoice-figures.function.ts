@@ -23,8 +23,12 @@ const TAX_KINDS: readonly string[] = ['TAX', 'WITHHOLDING', 'EQUIVALENCE_SURCHAR
  * figures the line tax correction needs. The positions of the invoice store the amounts already
  * converted to net, so only this answer still holds what the document prints. Returns null when
  * the shape is not the expected one: no printed figures to rely on. Nothing is cast (HR-ACL-001).
+ * Since `step-one-v10` the stored answer groups identical lines with a `printedCount`: each entry is
+ * expanded here into that many printed lines, so there is one per position, as in the step 1
+ * mapper (BR-BPP-SUPPLIER-DOCUMENT-036). Absent, null or lower than 1 counts as 1.
  *
  * @rule BR-BPP-PURCHASE-INVOICE-HEADER-080
+ * @rule BR-BPP-SUPPLIER-DOCUMENT-036
  */
 export function businessPartnerPortalReadPrintedInvoiceFigures(
   ocrData: unknown,
@@ -45,16 +49,21 @@ export function businessPartnerPortalReadPrintedInvoiceFigures(
       !isNullableNumber(entry.amount) ||
       !isNullableNumber(entry.taxRate) ||
       !isNullableNumber(entry.quantity) ||
-      !isNullableNumber(entry.unitPrice)
+      !isNullableNumber(entry.unitPrice) ||
+      !isNullableNumber(entry.printedCount) ||
+      (typeof entry.printedCount === 'number' && !Number.isInteger(entry.printedCount))
     ) {
       return null;
     }
-    lines.push({
-      quantity: entry.quantity ?? null,
-      unitPrice: entry.unitPrice ?? null,
-      amount: entry.amount ?? null,
-      taxRate: entry.taxRate ?? null,
-    });
+    const printedCount = Math.max(entry.printedCount ?? 1, 1);
+    for (let printed = 0; printed < printedCount; printed++) {
+      lines.push({
+        quantity: entry.quantity ?? null,
+        unitPrice: entry.unitPrice ?? null,
+        amount: entry.amount ?? null,
+        taxRate: entry.taxRate ?? null,
+      });
+    }
   }
 
   const taxes: BusinessPartnerPortalPrintedTaxRow[] = [];

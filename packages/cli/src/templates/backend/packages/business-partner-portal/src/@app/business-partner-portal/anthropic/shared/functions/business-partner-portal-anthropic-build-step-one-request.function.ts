@@ -16,13 +16,17 @@ import { businessPartnerPortalAnthropicBuildDocumentBlock } from './business-par
  * arithmetic and converts the lines (BR-BPP-SUPPLIER-DOCUMENT-034). When the lines print no tax
  * rate and the summary prints an exempt or excluded base, the prompt gives each line the tax of the
  * nature of its charge instead of the rate of the accommodation (BR-BPP-SUPPLIER-DOCUMENT-035).
+ * `lines` has one entry per DISTINCT printed line with its `printedCount`, and the mapper expands
+ * it, because the model skips or duplicates lines when it must list dozens of identical ones
+ * (BR-BPP-SUPPLIER-DOCUMENT-036).
  *
  * @rule BR-BPP-SUPPLIER-DOCUMENT-030
  * @rule BR-BPP-SUPPLIER-DOCUMENT-032
  * @rule BR-BPP-SUPPLIER-DOCUMENT-034
  * @rule BR-BPP-SUPPLIER-DOCUMENT-035
+ * @rule BR-BPP-SUPPLIER-DOCUMENT-036
  */
-export const BUSINESS_PARTNER_PORTAL_ANTHROPIC_STEP_ONE_PROMPT_VERSION = 'step-one-v9';
+export const BUSINESS_PARTNER_PORTAL_ANTHROPIC_STEP_ONE_PROMPT_VERSION = 'step-one-v10';
 
 // Fixed and first in the request, so every document shares the same cacheable prefix.
 const SYSTEM_PROMPT = [
@@ -30,7 +34,7 @@ const SYSTEM_PROMPT = [
   'Read every page. Copy texts and identifiers exactly as printed. Never invent a value: when the document does not show it, answer "" for a text and null for a number.',
   'Numbers use a dot as decimal separator and no thousands separator. Dates are YYYY-MM-DD.',
   'classification.isInvoice is false only when the document is not an invoice or credit note of a supplier.',
-  'lines has one entry per printed line. A global discount or commission deducted from the invoice is one more entry of lines: its description as printed, a NEGATIVE amount and unitPrice, quantity 1 and the tax rate that applies to it. Never put a discount in a separate field.',
+  'lines has one entry per DISTINCT printed line: when several printed lines are identical (same description, quantity, unitPrice, amount and taxRate), return ONE entry with printedCount set to how many times that line is printed in the whole document. A line printed once has printedCount 1. A discount, commission, advance or deposit entry has printedCount 1. A global discount or commission deducted from the invoice is one more entry of lines: its description as printed, a NEGATIVE amount and unitPrice, quantity 1 and the tax rate that applies to it. Never put a discount in a separate field.',
   'subtotal is the taxable base of the invoice after any discount or commission, totalTax the total tax and total the amount the invoice charges, after any discount or commission.',
   'A printed label can be wrong: a box called "Total" may show the amount before a discount, or the sum of the bases. Derive each value from what the document means, not from the label alone.',
   'The total equals what the invoice charges even when the document says it was already collected, paid by card, settled by a third party or has a balance of 0.',
