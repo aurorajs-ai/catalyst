@@ -61,13 +61,17 @@ export const BUSINESS_PARTNER_PORTAL_ANTHROPIC_STEP_ONE_ANSWER_JSON_SCHEMA: Reco
   lines: {
     type: 'array',
     description:
-      'One entry per printed line, plus one entry (negative amount, with its tax rate) per global discount or commission',
+      'One entry per distinct printed line, with printedCount, plus one entry (negative amount, with its tax rate) per global discount or commission',
     items: objectOf({
       description: text('As printed'),
       quantity: NUMBER_OR_NULL,
       unitPrice: NUMBER_OR_NULL,
       amount: amount('Amount of the line; negative for a discount or commission'),
       taxRate: amount('Tax percentage of the line, such as 21'),
+      printedCount: {
+        type: 'integer',
+        description: 'How many times this identical line is printed in the whole document',
+      },
     }),
   },
   taxes: {
