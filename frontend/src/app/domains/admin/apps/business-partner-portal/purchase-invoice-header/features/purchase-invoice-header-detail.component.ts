@@ -53,6 +53,7 @@ import {
   reviewScreenStatus,
 } from '../data-access/purchase-invoice-review-context.derive';
 import {
+  fieldLabelKey,
   flowActionsOf,
   formatAmount,
   isInvoiceEditable,
@@ -486,7 +487,7 @@ export default class PurchaseInvoiceHeaderDetailComponent {
 
     return ACCEPT_REVIEW_FIELDS.map((field) => ({
       field,
-      labelKey: `${KEY}.${field.charAt(0).toUpperCase()}${field.slice(1)}`,
+      labelKey: fieldLabelKey(field),
       value: values[field],
     }));
   });

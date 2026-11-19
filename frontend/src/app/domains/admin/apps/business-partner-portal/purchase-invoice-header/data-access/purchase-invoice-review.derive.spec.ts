@@ -6,6 +6,7 @@ import {
   breakdownTaxText,
   buildReviewModel,
   describeDoubtOperation,
+  fieldLabelKey,
   flowActionsOf,
   formatAmount,
   groupReviewWarnings,
@@ -1011,50 +1012,29 @@ describe('describeDoubtOperation', () => {
   ])(
     'writes %s over %j as the operation the reviewer checks',
     (operator, operands, result, text) => {
-      expect(describeDoubtOperation(operator, operands, result)).toEqual({
-        text,
-        isPrintedFigure: false,
-      });
+      expect(describeDoubtOperation(operator, operands, result)).toBe(text);
     },
   );
 
-  it('writes only the printed figure for a none whose operand displays as its result', () => {
-    expect(describeDoubtOperation('none', ['35.67'], 35.67)).toEqual({
-      text: '35,67',
-      isPrintedFigure: true,
-    });
-  });
-
-  it('writes the operand and the result of a none that does not hold, and is not a printed figure', () => {
-    expect(describeDoubtOperation('none', ['289'], 290)).toEqual({
-      text: '289,00 = 290,00',
-      isPrintedFigure: false,
-    });
+  it('writes the operand and the result of a none, even when the operand equals the result', () => {
+    expect(describeDoubtOperation('none', ['289'], 290)).toBe('289,00 = 290,00');
+    expect(describeDoubtOperation('none', ['35.67'], 35.67)).toBe('35,67 = 35,67');
   });
 
   it('writes every operand and the result of a none with another number of operands', () => {
-    expect(describeDoubtOperation('none', ['261', '1'], 261)).toEqual({
-      text: '261,00 1,00 = 261,00',
-      isPrintedFigure: false,
-    });
-    expect(describeDoubtOperation('none', [], 6)).toEqual({
-      text: '= 6,00',
-      isPrintedFigure: false,
-    });
+    expect(describeDoubtOperation('none', ['261', '1'], 261)).toBe('261,00 1,00 = 261,00');
+    expect(describeDoubtOperation('none', [], 6)).toBe('= 6,00');
   });
 
   it('keeps an operand that is not a number as written, instead of NaN', () => {
-    expect(describeDoubtOperation('add', ['1.5', 'x'], 2).text).toBe('1,50 + x = 2,00');
+    expect(describeDoubtOperation('add', ['1.5', 'x'], 2)).toBe('1,50 + x = 2,00');
   });
 
   it.each([
     ['an add with no operand', 'add', []],
     ['an operator it does not know', 'multiply', ['2', '3']],
   ])('writes nothing for %s', (_label, operator, operands) => {
-    expect(describeDoubtOperation(operator, operands, 6)).toEqual({
-      text: '',
-      isPrintedFigure: false,
-    });
+    expect(describeDoubtOperation(operator, operands, 6)).toBe('');
   });
 });
 
@@ -1153,5 +1133,13 @@ describe('selectBillingAddress', () => {
     const rows = [address(1, 'country-it', false), address(2, 'country-es', false)];
 
     expect(selectBillingAddress(rows)?.countryId).toBe('country-it');
+  });
+});
+
+describe('fieldLabelKey', () => {
+  it('capitalizes the field code into its translation key', () => {
+    expect(fieldLabelKey('totalAmount')).toBe(
+      'business-partner-portal.purchase-invoice-header.TotalAmount',
+    );
   });
 });
