@@ -4,7 +4,7 @@ title: Simplificar los avisos de duda de la factura de compra
 status: In Progress
 assignee: []
 created_date: '2026-11-19T20:27:00Z'
-updated_date: '2026-11-19T20:30:00Z'
+updated_date: '2026-11-19T23:41:00Z'
 labels:
   - tier:medium
   - lane:frontier
@@ -45,14 +45,14 @@ Files to touch:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 La previsualización no devuelve las acciones del paso 2 que confirman un valor (from igual a to); sí las que lo cambian
-- [ ] #2 Cada acción que cambia un valor se muestra en una línea: campo traducido, valor anterior y valor nuevo, sin operación, evidencia ni explicación
-- [ ] #3 Un motivo REASON_UNANSWERED se muestra dentro del aviso del motivo que no resolvió, no como aviso aparte
-- [ ] #4 Ningún aviso muestra «Cifra impresa copiada» para un campo que no es un importe
-- [ ] #5 Regla nueva que sustituye a BR-BPP-PURCHASE-INVOICE-HEADER-073, con -073 derogada, y citas @rule actualizadas
-- [ ] #6 Procesos y reglas de negocio de `business-partner-portal` revisados: procesos con `/processes:check`, reglas con `/business-rules:check` — sin cambios | actualizados <ids>
-- [ ] #7 Manual de `business-partner-portal` revisado con `catalyst-user-manual` (tarea, diff y capítulo) — sin cambios | actualizado <capítulos>
-- [ ] #8 Revisión visual en el navegador de la factura f22b8692-c9ba-49ee-be16-05e9420c77c7
+- [x] #1 La previsualización no devuelve las acciones del paso 2 que confirman un valor (from igual a to); sí las que lo cambian
+- [x] #2 Cada acción que cambia un valor se muestra en una línea: campo traducido, valor anterior y valor nuevo, sin operación, evidencia ni explicación
+- [x] #3 Un motivo REASON_UNANSWERED se muestra dentro del aviso del motivo que no resolvió, no como aviso aparte
+- [x] #4 Ningún aviso muestra «Cifra impresa copiada» para un campo que no es un importe
+- [x] #5 Regla nueva que sustituye a BR-BPP-PURCHASE-INVOICE-HEADER-073, con -073 derogada, y citas @rule actualizadas
+- [x] #6 Procesos y reglas de negocio de `business-partner-portal` revisados: procesos con `/processes:check`, reglas con `/business-rules:check` — sin cambios | actualizados <ids>
+- [x] #7 Manual de `business-partner-portal` revisado con `catalyst-user-manual` (tarea, diff y capítulo) — sin cambios | actualizado <capítulos>
+- [x] #8 Revisión visual en el navegador de la factura f22b8692-c9ba-49ee-be16-05e9420c77c7
 <!-- AC:END -->
 
 ## Definition of Done
@@ -94,3 +94,23 @@ Files to touch:
 6. Manual es/en, sección «Revisar los motivos de la duda» y la tabla de estados; `pnpm manual:compile`; comprobar tours y `pnpm test:manual`.
 7. Verificación: specs acotados, `pnpm br:validate`, y `grep HEADER-073` solo en el catálogo y el índice.
 <!-- SECTION:PLAN:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+## Evidencia de los criterios
+
+1. `doubtWarnings` + `isDoubtActionShown` en business-partner-portal-derive-purchase-invoice-review.function.ts; tests del bloque 'the doubt' (119/119).
+2. `doubtActions` + plantilla en purchase-invoice-header-form.component.ts: una línea «campo: de X a Y»; tests del formulario (390/390).
+3. `isFolded` + `unanswered: true` en la derivación; línea «La segunda lectura no lo resolvió» en la tarjeta del motivo.
+4. `DOUBT_ACTION` ya no lleva operación; `describeDoubtOperation` sin rama de cifra impresa y solo para OPERATION_INVALID.
+5. -073 derogada, -082 nueva; @rule actualizados; br:validate 0 errores 0 warnings.
+6. Procesos: `processes.yaml` solo cambia la cita de -073 a -082 (processes:validate OK, ningún proceso cambia). Reglas: actualizadas BR-BPP-PURCHASE-INVOICE-HEADER-073 (derogada) y -082 (nueva).
+7. Manual: actualizado `cliter/business-partner-portal/manual/{es,en}/purchase-invoice-header.md` (revisar los motivos de la duda y tabla de estados).
+8. Revisión visual de la factura f22b8692-c9ba-49ee-be16-05e9420c77c7 aprobada por el usuario el 2026-11-20.
+
+## Rondas de judgment-day (experimento T-351)
+
+- Ronda 1: un juez + /code-review medium. 10 hallazgos; 4 graves verificados (acción rechazada mostrada como cambio, valor nulo incompleto, extracción de doubtWarnings, clave de etiqueta duplicada), 6 sin incidente como INFO.
+- Ronda 2 (re-juicio acotado): 0 graves; 1 teórico (valor solo con espacios) como INFO.
+<!-- SECTION:NOTES:END -->
