@@ -8,8 +8,8 @@ then implement. Runners: `pnpm --dir packages/cli exec mocha --forbid-only "<tes
 
 ## 1. Port catalyst-only production-planning content to Globex (before any removal)
 
-- [ ] 1.1 Measure what catalyst holds that Globex lacks: `diff -rq` between catalyst and `(proyecto instalado)` for every copy path of `cliter/packages/production-planning.yaml`, `cliter/production-planning/` and the `production-planning` navigation i18n keys; record the list in the T-414 task notes. Baseline 2026-11-19: code identical; four `business-rules/*.md` differ; ten `*.module.yaml` and `.locks/` missing in Globex.
-- [ ] 1.2 Open a pull request in Globex's repository that adds every item of 1.1 (catalyst's version of the four rule files, the ten `*.module.yaml`, `.locks/`); verify a second `diff -rq` shows no catalyst-only file, and record the pull request link in T-414. Group 8 does not start until it is merged.
+- [x] 1.1 Measure what catalyst holds that Globex lacks: `diff -rq` between catalyst and `(proyecto instalado)` for every copy path of `cliter/packages/production-planning.yaml`, `cliter/production-planning/` and the `production-planning` navigation i18n keys; record the list in the T-414 task notes. Baseline 2026-11-19: code identical; four `business-rules/*.md` differ; ten `*.module.yaml` and `.locks/` missing in Globex.
+- [x] 1.2 Open a pull request in Globex's repository that adds every item of 1.1 (catalyst's version of the four rule files, the ten `*.module.yaml`, `.locks/`); verify a second `diff -rq` shows no catalyst-only file, and record the pull request link in T-414. Group 8 does not start until it is merged.
 
 ## 2. Manifest contract: `kind` and `repository`
 
