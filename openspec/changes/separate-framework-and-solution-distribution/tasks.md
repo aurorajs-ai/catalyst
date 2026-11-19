@@ -46,8 +46,8 @@ then implement. Runners: `pnpm --dir packages/cli exec mocha --forbid-only "<tes
 
 ## 7. Release step for framework solutions
 
-- [ ] 7.1 Write failing tests in `scripts/release-helpers.test.ts` with fake `run` commands: after a successful `pnpm publish`, each `framework-solution` manifest is cloned from its `repository`, published with `publishPackage({ solutionRoot })`, committed, tagged with the new version and pushed; nothing happens for solutions when the npm publish fails; a failed push throws a message naming the live version, the repository and the commands to finish by hand; see them fail.
-- [ ] 7.2 Implement the step in `scripts/release-helpers.ts` (`releasePackage`, CLI slug only) and its call from `scripts/release-cli.ts`; verify 7.1 and `pnpm test:release-helpers` pass. Document the step in `scripts/packager/README.md` and in the CI/CD paragraph of `packages/cli/CLAUDE.md`.
+- [x] 7.1 Write failing tests in `scripts/release-helpers.test.ts` with fake `run` commands: after a successful `pnpm publish`, each `framework-solution` manifest is cloned from its `repository`, published with `publishPackage({ solutionRoot })`, committed, tagged with the new version and pushed; nothing happens for solutions when the npm publish fails; a failed push throws a message naming the live version, the repository and the commands to finish by hand; see them fail.
+- [x] 7.2 Implement the step in `scripts/release-helpers.ts` (`releasePackage`, CLI slug only) and its call from `scripts/release-cli.ts`; verify 7.1 and `pnpm test:release-helpers` pass. Document the step in `scripts/packager/README.md` and in the CI/CD paragraph of `packages/cli/CLAUDE.md`.
 
 ## 8. Remove production-planning from catalyst
 

@@ -1057,3 +1057,140 @@ describe('releasePackage', () => {
     );
   });
 });
+
+// ── releasePackage — framework solutions (design.md D5) ───────────────────────
+
+describe('releasePackage — framework solutions', () => {
+  const REPOSITORY = 'git@example.com:org/solution.git';
+
+  const setup = (): {
+    repoRoot: string;
+    packageDir: string;
+    calls: Array<{ command: string; args: string[]; cwd: string }>;
+    publishedInto: string[];
+    release: (overrides?: { run?: RunFn }) => Promise<void>;
+  } => {
+    const { repoRoot, packageDir } = makeCleanRepoWithPackage({
+      name: '@aurorajs.dev/catalyst-cli',
+      version: '2.0.0',
+      publishConfig: { access: 'public' },
+    });
+    const calls: Array<{ command: string; args: string[]; cwd: string }> = [];
+    const publishedInto: string[] = [];
+    const baseRun: RunFn = (command, args, cwd) => {
+      calls.push({ command, args, cwd });
+    };
+    const release = (overrides: { run?: RunFn } = {}): Promise<void> =>
+      releasePackage({
+        repoRoot,
+        slug: 'core-front',
+        packageDir,
+        run: overrides.run ?? baseRun,
+        askBumpType: async () => 'patch',
+        probeAuth: alwaysAuthenticated(),
+        frameworkSolutions: [
+          {
+            name: 'demo-solution',
+            repository: REPOSITORY,
+            publish: async (solutionRoot) => {
+              publishedInto.push(solutionRoot);
+              fs.writeFileSync(path.join(solutionRoot, 'package.yaml'), 'name: demo-solution\n', 'utf8');
+            },
+          },
+        ],
+      });
+
+    return { repoRoot, packageDir, calls, publishedInto, release };
+  };
+
+  it('after the npm publish, clones the repository, publishes into the clone, commits, tags and pushes', async () => {
+    const { calls, publishedInto, release } = setup();
+
+    await release();
+
+    const cloneIndex = calls.findIndex((call) => call.command === 'git' && call.args[0] === 'clone');
+    const publishIndex = calls.findIndex((call) => call.args.includes('publish'));
+    assert.ok(cloneIndex > publishIndex && publishIndex >= 0, 'the clone must come after the npm publish');
+    const clone = calls[cloneIndex];
+    assert.equal(clone?.args[1], REPOSITORY);
+    const cloneDir = clone?.args[2] as string;
+    assert.deepEqual(publishedInto, [cloneDir], 'the solution tree must be written into the clone');
+
+    const inClone = calls.slice(cloneIndex + 1).filter((call) => call.cwd === cloneDir);
+    assert.deepEqual(
+      inClone.map((call) => call.args),
+      [
+        ['add', '--all'],
+        ['commit', '--allow-empty', '-m', 'chore(release): 2.0.1'],
+        ['tag', '2.0.1'],
+        ['push'],
+        ['push', 'origin', '2.0.1'],
+      ],
+    );
+  });
+
+  it('replaces the clone content: files of the previous release are gone, `.git` stays', async () => {
+    const { calls, release } = setup();
+    let leftovers: string[] = [];
+    const run: RunFn = (command, args, cwd) => {
+      calls.push({ command, args, cwd });
+      if (command === 'git' && args[0] === 'clone') {
+        const dir = args[2] as string;
+        fs.mkdirSync(path.join(dir, '.git'), { recursive: true });
+        fs.writeFileSync(path.join(dir, 'stale.txt'), 'old', 'utf8');
+      }
+      if (command === 'git' && args[0] === 'add') {
+        leftovers = fs.readdirSync(cwd).sort();
+      }
+    };
+
+    await release({ run });
+
+    assert.deepEqual(leftovers, ['.git', 'package.yaml']);
+  });
+
+  it('does nothing for solutions when the npm publish fails', async () => {
+    const { calls, publishedInto, release } = setup();
+    const run: RunFn = (command, args, cwd) => {
+      calls.push({ command, args, cwd });
+      if (args.includes('publish')) throw new Error('E403 forbidden');
+    };
+
+    await assert.rejects(release({ run }));
+
+    assert.deepEqual(publishedInto, []);
+    assert.ok(!calls.some((call) => call.args[0] === 'clone'), 'no clone may happen');
+  });
+
+  it('a failed push keeps the clone and names the live version, the repository and the commands to finish by hand', async () => {
+    const { repoRoot, calls, release } = setup();
+    const run: RunFn = (command, args, cwd) => {
+      calls.push({ command, args, cwd });
+      // Only the solution's push fails; the catalyst push (cwd = repoRoot) must succeed.
+      if (cwd !== repoRoot && command === 'git' && args[0] === 'push' && args[1] === 'origin') {
+        throw new Error('remote: permission denied');
+      }
+    };
+
+    await assert.rejects(release({ run }), (error: unknown) => {
+      assert.ok(error instanceof Error);
+      const cloneDir = calls.find((call) => call.args[0] === 'clone')?.args[2] as string;
+      assert.ok(fs.existsSync(cloneDir), 'the clone directory must be kept');
+      assert.match(error.message, /@aurorajs\.dev\/catalyst-cli@2\.0\.1/);
+      assert.ok(error.message.includes(REPOSITORY));
+      assert.ok(error.message.includes(cloneDir));
+      assert.ok(error.message.includes('git push origin 2.0.1'));
+      assert.ok(error.message.includes('permission denied'));
+      return true;
+    });
+  });
+
+  it('removes the clone directory after a successful release', async () => {
+    const { calls, release } = setup();
+
+    await release();
+
+    const cloneDir = calls.find((call) => call.args[0] === 'clone')?.args[2] as string;
+    assert.ok(!fs.existsSync(cloneDir));
+  });
+});

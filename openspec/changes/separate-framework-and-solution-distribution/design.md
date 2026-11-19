@@ -310,6 +310,6 @@ No spec is renamed; the README text defines the package kinds explicitly to avoi
    gets read access for `add --from` and `upgrade` (developer SSH keys, a deploy key per project, or a
    machine user), and later offline use (T-424). The design uses the developer's git credentials and
    is indifferent to the answer.
-2. How the release step authenticates to push to each solution repository. Today `releasePackage`
-   pushes catalyst with the releaser's own credentials; the same holds if the releaser has write access
-   to the solution repositories. A deploy key or a CI-based release would change only that step.
+2. Resolved 2026-11-20: the release step pushes to each solution repository with the releaser's own
+   git credentials, as `releasePackage` already does for catalyst. The releaser needs write access to
+   every solution repository; no deploy key or machine user is created.
