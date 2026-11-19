@@ -4,7 +4,7 @@ title: Grafo de dependencias del tablero (generado, no editar)
 status: To Do
 assignee: []
 created_date: 2026-09-17 10:53
-updated_date: '2026-11-19T19:53:00Z'
+updated_date: '2026-11-19T20:23:00Z'
 labels:
   - tier:minor
   - lane:frontier
@@ -40,6 +40,7 @@ LISTAS — sin dependencias abiertas
   T-423 [To Do] - Inventario de instalaciones con versiones, salud y copias de seguridad
   T-424 [To Do] - Procedimiento de despliegue offline con imágenes Docker
   T-425 [In Progress] - Paso 1: leer las líneas repetidas agrupadas con printedCount
+  T-426 [To Do] - Renombrar la carpeta cliter/ a blueprint/
 EN ESPERA
   T-341 [To Do] - Instalar el portal de proveedores en la aplicación de IAG7 y desplegarlo en su VM de Azure  espera a: T-341.1
 <!-- SECTION:DESCRIPTION:END -->
