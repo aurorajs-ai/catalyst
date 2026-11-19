@@ -4,7 +4,7 @@ title: Grafo de dependencias del tablero (generado, no editar)
 status: To Do
 assignee: []
 created_date: 2026-09-17 10:53
-updated_date: '2026-11-19T08:34:00Z'
+updated_date: '2026-11-19T21:08:00Z'
 labels:
   - tier:minor
   - lane:frontier
@@ -35,9 +35,14 @@ LISTAS — sin dependencias abiertas
   T-341.1 [To Do] - Documentar las medidas del ENS de categoría media aplicadas al despliegue del portal en la VM de Azure de ACME
   T-351 [To Do] - Experimento: vía directa con plan para las tareas de solución, frente a SDD y a la vía directa sin plan
   T-360 [To Do] - front.displayField admite rutas anidadas para mostrar la razón social del partner
-  T-414 [To Do] - Separar BC de framework y de solución en la distribución del CLI
+  T-414 [In Progress] - Separar BC de framework y de solución en la distribución del CLI
   T-415 [To Do] - El tablero y el dispatcher funcionan con varios programadores en un repositorio de solución
-  T-422 [In Progress] - Pulir la pantalla de documentos de proveedor: cinco columnas, estado con color, detalle en diálogo y sin botón de crear
+  T-423 [To Do] - Inventario de instalaciones con versiones, salud y copias de seguridad
+  T-424 [To Do] - Procedimiento de despliegue offline con imágenes Docker
+  T-425 [In Progress] - Paso 1: leer las líneas repetidas agrupadas con printedCount
+  T-426 [To Do] - Renombrar la carpeta cliter/ a blueprint/
+  T-427 [In Progress] - Simplificar los avisos de duda de la factura de compra
 EN ESPERA
   T-341 [To Do] - Instalar el portal de proveedores en la aplicación de ACME y desplegarlo en su VM de Azure  espera a: T-341.1
+  T-428 [To Do] - Paso 1: un depósito ya cobrado no se lee como línea de la factura  espera a: T-425
 <!-- SECTION:DESCRIPTION:END -->
