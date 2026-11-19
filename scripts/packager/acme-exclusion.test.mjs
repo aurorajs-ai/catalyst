@@ -13,9 +13,14 @@ import path from 'node:path';
 import { describe, it } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
+import { publishSolutionTree } from './lib/publish-solution-tree.mjs';
+
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const TEMPLATES_DIR = path.join(REPO_ROOT, 'packages', 'cli', 'src', 'templates');
 const MIRROR_ROOTS = ['backend', 'frontend'].map((stack) => path.join(TEMPLATES_DIR, stack));
+// The solution tree of the portal carries the same invariant: `acme` is an installation, not product.
+const SOLUTION_TREE = await publishSolutionTree('business-partner-portal');
+const SOLUTION_ROOTS = ['backend', 'frontend'].map((stack) => path.join(SOLUTION_TREE, stack));
 
 /** Every file and directory under `directory`, as absolute paths. */
 function listEntries(directory) {
@@ -48,12 +53,16 @@ function specifiersOf(source) {
 
 const FORBIDDEN_PREFIXES = ['@app/acme', '@bridges/acme'];
 
-describe('the mirror carries no installation-specific acme code', () => {
-  const entries = MIRROR_ROOTS.filter((root) => fs.existsSync(root)).flatMap(listEntries);
+for (const [label, roots, base] of [
+  ['the mirror', MIRROR_ROOTS, TEMPLATES_DIR],
+  ['the published business-partner-portal solution tree', SOLUTION_ROOTS, SOLUTION_TREE],
+]) {
+describe(`${label} carries no installation-specific acme code`, () => {
+  const entries = roots.filter((root) => fs.existsSync(root)).flatMap(listEntries);
 
   it('no path under the backend or frontend templates has an acme segment', () => {
     const offences = entries
-      .map(({ absolutePath }) => path.relative(TEMPLATES_DIR, absolutePath))
+      .map(({ absolutePath }) => path.relative(base, absolutePath))
       .filter((relativePath) => relativePath.split(path.sep).includes('acme'));
 
     assert.deepEqual(offences, [], `acme paths in the mirror:\n${offences.join('\n')}`);
@@ -65,7 +74,7 @@ describe('the mirror carries no installation-specific acme code', () => {
       if (isDirectory || !absolutePath.endsWith('.ts')) continue;
       for (const specifier of specifiersOf(fs.readFileSync(absolutePath, 'utf8'))) {
         if (FORBIDDEN_PREFIXES.some((prefix) => specifier === prefix || specifier.startsWith(`${prefix}/`))) {
-          offences.push(`${path.relative(TEMPLATES_DIR, absolutePath)} -> ${specifier}`);
+          offences.push(`${path.relative(base, absolutePath)} -> ${specifier}`);
         }
       }
     }
@@ -87,5 +96,13 @@ describe('the mirror carries no installation-specific acme code', () => {
       '@app/acme/c.js',
       '@bridges/acme/b.js',
     ]);
+  });
+});
+}
+
+describe('the solution tree check sees what it guards', () => {
+  it('the published portal tree is not empty, so the scans above are not vacuous', () => {
+    assert.ok(listEntries(path.join(SOLUTION_TREE, 'backend')).length > 0);
+    assert.ok(listEntries(path.join(SOLUTION_TREE, 'frontend')).length > 0);
   });
 });

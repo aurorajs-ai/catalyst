@@ -32,6 +32,8 @@ import path from 'node:path';
 import { describe, it } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
+import { publishSolutionTree } from '../lib/publish-solution-tree.mjs';
+
 const PACKAGER_DIR = path.dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = path.resolve(PACKAGER_DIR, '..', '..', '..');
 const TEMPLATE_DIR = path.join(REPO_ROOT, 'packages', 'cli', 'src', 'templates', 'backend', 'application');
@@ -303,8 +305,18 @@ const SUPPLIER_PORTAL_PREREQUISITES = {
   ],
 };
 
+// A framework solution is never in the CLI mirror: its layer is read from the tree the packager
+// publishes for its own repository.
+const SOLUTION_BACKEND_DIRS = {
+  'business-partner-portal': path.join(
+    await publishSolutionTree('business-partner-portal'),
+    'backend',
+    'packages',
+  ),
+};
+
 function packageLayer(packageFolder) {
-  const root = path.join(PACKAGES_DIR, packageFolder, 'src');
+  const root = path.join(SOLUTION_BACKEND_DIRS[packageFolder] ?? PACKAGES_DIR, packageFolder, 'src');
   assert.ok(
     fs.existsSync(root),
     `the backend package tree ${path.relative(REPO_ROOT, root)} does not exist: publish it with ` +
