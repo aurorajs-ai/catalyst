@@ -16,7 +16,7 @@ import {
   bootstrapScaffoldRepository,
   renderScaffold,
 } from '../../../src/generator/handlers/monorepo.handler.js';
-import { clearGitIdentityEnv, git, setGitIdentityEnv, writeTree } from './scaffold-fixtures.js';
+import { clearGitIdentityEnv, commitRepositoryTree, git, setGitIdentityEnv, writeTree } from './scaffold-fixtures.js';
 
 const CLI_VERSION = '2.1.0';
 const ALPHA_FILE = 'backend/src/@app/alpha/alpha.ts';
@@ -63,10 +63,11 @@ describe('installPackage — catalyst add through aurora/scaffold', () => {
     bootstrapScaffoldRepository(project);
   }
 
-  function add(requested: string, options: { afterMerge?: () => void; cliVersion?: string; log?: (m: string) => void; steps?: PostMergeSteps } = {}) {
+  function add(requested: string, options: { afterMerge?: () => void; cliVersion?: string; from?: string; log?: (m: string) => void; steps?: PostMergeSteps } = {}) {
     return installPackage({
       afterMerge: options.afterMerge,
       cliVersion: options.cliVersion ?? CLI_VERSION,
+      from: options.from,
       log: options.log,
       postMergeSteps: options.steps ?? NO_STEPS,
       projectDir: project,
@@ -100,7 +101,7 @@ describe('installPackage — catalyst add through aurora/scaffold', () => {
     expect(git(project, 'rev-parse', 'aurora/scaffold^')).to.equal(before);
     expect(git(project, 'show', `aurora/scaffold:${ALPHA_FILE}`)).to.equal(ALPHA_V1.trimEnd());
     expect(fs.readFileSync(join(project, ALPHA_FILE), 'utf8')).to.equal(ALPHA_V1);
-    expect(readProjectLockfile(project)).to.deep.equal({ cliVersion: CLI_VERSION, packages: ['alpha'] });
+    expect(readProjectLockfile(project)).to.deep.equal({ cliVersion: CLI_VERSION, packages: [{ name: 'alpha' }] });
     git(project, 'merge-base', '--is-ancestor', 'aurora/scaffold', 'HEAD'); // exits non-zero when the tip is not merged
     expect(git(project, 'status', '--porcelain')).to.equal('');
   });
@@ -123,7 +124,7 @@ describe('installPackage — catalyst add through aurora/scaffold', () => {
     expect(git(project, 'rev-list', '--count', 'aurora/scaffold')).to.equal('2');
     expect(fs.existsSync(join(project, ALPHA_FILE))).to.equal(true);
     expect(fs.existsSync(join(project, 'backend/src/@app/beta/beta.ts'))).to.equal(true);
-    expect(readProjectLockfile(project)?.packages).to.deep.equal(['alpha', 'beta']);
+    expect(readProjectLockfile(project)?.packages).to.deep.equal([{ name: 'alpha' }, { name: 'beta' }]);
     expect(lines.join('\n')).to.contain('+ alpha (required)').and.to.contain('+ beta (requested)');
   });
 
@@ -327,5 +328,125 @@ describe('installPackage — catalyst add through aurora/scaffold', () => {
     expect(() => add('alpha')).to.throw(/cycle.*alpha.*beta/s);
 
     expect(scaffoldTip()).to.equal(tip);
+  });
+  describe('--from: a package fetched from its repository', () => {
+    const portalManifest = (extra = ''): string =>
+      `name: portal\nlabel: Portal\nkind: framework-solution\nrepository: https://example.com/org/portal.repo\nrequires: [alpha]\nbackend:\n  modules: [portal]\n  paths: [src/@app/portal]\n${extra}`;
+    const PORTAL_FILE = 'backend/src/@app/portal/portal.ts';
+    const portalTree = (version: string): Record<string, string> => ({
+      'backend/packages/portal/package.yaml': portalManifest(),
+      'backend/packages/portal/src/@app/portal/portal.ts': `// portal ${version}`,
+    });
+    let repository: string;
+
+    beforeEach(() => {
+      repository = join(tempDir, 'portal-repo');
+    });
+
+    function assertNothingChanged(tip: string, head: string): void {
+      expect(scaffoldTip()).to.equal(tip);
+      expect(git(project, 'rev-parse', 'HEAD')).to.equal(head);
+      expect(git(project, 'status', '--porcelain')).to.equal('');
+    }
+
+    it('fetches the tag equal to cliVersion, adds the missing requirements and records the source', () => {
+      createProject();
+      const url = commitRepositoryTree(repository, portalTree('v1'), CLI_VERSION);
+      commitRepositoryTree(repository, portalTree('untagged head'));
+
+      const result = add('portal', { from: url });
+
+      expect(result.status).to.equal('merged');
+      expect(result.plan.added).to.deep.equal(['alpha', 'portal']);
+      expect(fs.readFileSync(join(project, PORTAL_FILE), 'utf8')).to.equal('// portal v1');
+      expect(fs.existsSync(join(project, ALPHA_FILE))).to.equal(true);
+      expect(readProjectLockfile(project)?.packages).to.deep.equal([
+        { name: 'alpha' },
+        { name: 'portal', source: url },
+      ]);
+      expect(fs.readFileSync(join(project, 'backend/src/app.module.ts'), 'utf8')).to.contain('PortalModule');
+    });
+
+    it('fails naming the URL and the tag when the tag is missing, changing nothing', () => {
+      createProject();
+      const url = commitRepositoryTree(repository, portalTree('v1'), '9.9.9');
+      const tip = scaffoldTip();
+      const head = git(project, 'rev-parse', 'HEAD');
+
+      expect(() => add('portal', { from: url })).to.throw(new RegExp(`${url}.*${CLI_VERSION.replaceAll('.', String.raw`\.`)}`, 's'));
+
+      assertNothingChanged(tip, head);
+    });
+
+    it('fails naming the URL and the package when the tree carries no manifest of it', () => {
+      createProject();
+      const url = commitRepositoryTree(repository, { 'README.md': 'nothing here' }, CLI_VERSION);
+      const tip = scaffoldTip();
+      const head = git(project, 'rev-parse', 'HEAD');
+
+      expect(() => add('portal', { from: url })).to.throw(new RegExp(`${url}.*portal`, 's'));
+
+      assertNothingChanged(tip, head);
+    });
+
+    it('fails when the tree carries another package as well, changing nothing', () => {
+      createProject();
+      const url = commitRepositoryTree(
+        repository,
+        {
+          ...portalTree('v1'),
+          'backend/packages/extra/package.yaml': 'name: extra\nlabel: Extra\nkind: framework\n',
+        },
+        CLI_VERSION,
+      );
+      const tip = scaffoldTip();
+      const head = git(project, 'rev-parse', 'HEAD');
+
+      expect(() => add('portal', { from: url })).to.throw(/extra/);
+
+      assertNothingChanged(tip, head);
+    });
+
+    it('fails naming the package when the CLI ships that name, changing nothing', () => {
+      createProject();
+      const url = commitRepositoryTree(repository, portalTree('v1'), CLI_VERSION);
+      const tip = scaffoldTip();
+      const head = git(project, 'rev-parse', 'HEAD');
+
+      expect(() => add('alpha', { from: url })).to.throw(/"alpha".*ships/);
+
+      assertNothingChanged(tip, head);
+    });
+
+    it('fails naming the URL when the repository cannot be read, changing nothing', () => {
+      createProject();
+      const url = `file://${join(tempDir, 'does-not-exist')}`;
+      const tip = scaffoldTip();
+      const head = git(project, 'rev-parse', 'HEAD');
+
+      expect(() => add('portal', { from: url })).to.throw(new RegExp(url));
+
+      assertNothingChanged(tip, head);
+    });
+
+    it('never reads a URL as a git option', () => {
+      createProject();
+      const tip = scaffoldTip();
+      const marker = join(tempDir, 'option-was-run');
+
+      expect(() => add('portal', { from: `--upload-pack=touch ${marker}` })).to.throw();
+
+      expect(fs.existsSync(marker)).to.equal(false);
+      expect(scaffoldTip()).to.equal(tip);
+    });
+
+    it('removes its temporary clone even when the fetch fails', () => {
+      createProject();
+      const before = fs.readdirSync(tmpdir()).filter((name) => name.startsWith('catalyst-fetch-'));
+
+      expect(() => add('portal', { from: `file://${join(tempDir, 'does-not-exist')}` })).to.throw();
+
+      expect(fs.readdirSync(tmpdir()).filter((name) => name.startsWith('catalyst-fetch-'))).to.deep.equal(before);
+    });
   });
 });

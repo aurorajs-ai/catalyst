@@ -7,9 +7,15 @@ import type { PackageManifest } from '../domain/package-manifest.js';
 
 import { SCAFFOLD_BRANCH } from '../domain/config.js';
 import { defaultGitRunner, migrateModuleFiles } from '../domain/module-file-migration.js';
-import { loadTemplatePackageManifests } from '../domain/package-manifest-loader.js';
+import { loadPackageSet } from '../domain/package-manifest-loader.js';
+import { fetchPackageSources, lockedSourceEntries } from '../domain/package-source-fetch.js';
 import { readProjectLockfile } from '../domain/project-lockfile-io.js';
-import { PROJECT_LOCKFILE_FILE, PROJECT_LOCKFILE_NOT_FOUND } from '../domain/project-lockfile.js';
+import {
+  type LockedPackage,
+  lockedPackageNames,
+  PROJECT_LOCKFILE_FILE,
+  PROJECT_LOCKFILE_NOT_FOUND,
+} from '../domain/project-lockfile.js';
 import {
   currentHead,
   logPendingPostMergeSteps,
@@ -191,9 +197,13 @@ export interface RenderAndMergeOptions {
   cliVersion: string;
   /** Names of the packages whose valued `.env` keys the post-merge steps write. */
   envPackages: string[];
+  /** The lockfile entries the rendering records, `source` entries included. */
+  locked: LockedPackage[];
   log?: (message: string) => void;
   /** The whole package set the rendering holds. */
   manifests: PackageManifest[];
+  /** Template root of each package fetched from its repository, by name; the rest read `templatesDir`. */
+  packageRoots?: ReadonlyMap<string, string>;
   /** Replaces the real install and codegen steps of the default post-merge flow (tests). */
   postMergeSteps?: PostMergeSteps;
   projectDir: string;
@@ -209,12 +219,12 @@ export interface RenderAndMergeOptions {
  * wait for the developer, because a rerun after the resolution is "up to date").
  */
 export function renderAndMergeProject(options: RenderAndMergeOptions): UpgradeResult {
-  const { cliVersion, envPackages, manifests, projectDir, templatesDir } = options;
+  const { cliVersion, envPackages, locked, manifests, projectDir, templatesDir } = options;
   const log = options.log ?? (() => {});
   const renderedDir = fs.mkdtempSync(join(tmpdir(), options.tempPrefix));
 
   try {
-    renderProject(templatesDir, renderedDir, cliVersion, manifests);
+    renderProject(templatesDir, renderedDir, cliVersion, manifests, locked, options.packageRoots);
 
     const beforeHead = currentHead(projectDir);
     const beforeScaffoldTip = scaffoldTip(projectDir);
@@ -279,32 +289,43 @@ export function upgradeProject(options: UpgradeProjectOptions): UpgradeResult {
     throw new Error(PROJECT_LOCKFILE_NOT_FOUND);
   }
 
-  const catalog = loadTemplatePackageManifests(templatesDir);
-  const unshipped = lockfile.packages.filter(
-    (name) => !catalog.some((manifest) => manifest.name === name),
-  );
+  // Every source entry is fetched at the running version before the first git write.
+  const fetched = fetchPackageSources(lockedSourceEntries(lockfile), cliVersion);
 
-  if (unshipped.length > 0) {
-    throw new Error(
-      `${PROJECT_LOCKFILE_FILE} locks ${unshipped.map((name) => `"${name}"`).join(', ')}, which catalyst-cli ${cliVersion} no longer ships: nothing was changed.`,
+  try {
+    const set = loadPackageSet(templatesDir, [...fetched.rootByName.values()]);
+    const catalog = set.map((entry) => entry.manifest);
+    const lockedNames = lockedPackageNames(lockfile);
+    const unshipped = lockedNames.filter(
+      (name) => !catalog.some((manifest) => manifest.name === name),
     );
+
+    if (unshipped.length > 0) {
+      throw new Error(
+        `${PROJECT_LOCKFILE_FILE} locks ${unshipped.map((name) => `"${name}"`).join(', ')}, which catalyst-cli ${cliVersion} no longer ships: nothing was changed.`,
+      );
+    }
+
+    assertScaffoldBranch(projectDir);
+    assertCleanWorkingTree(projectDir);
+    migrateAndCommitModuleFiles(projectDir, options.log ?? (() => {}));
+
+    const manifests = catalog.filter((manifest) => lockedNames.includes(manifest.name));
+
+    return renderAndMergeProject({
+      afterMerge: options.afterMerge,
+      cliVersion,
+      envPackages: lockedNames,
+      locked: lockfile.packages,
+      log: options.log,
+      manifests,
+      packageRoots: fetched.rootByName,
+      postMergeSteps: options.postMergeSteps,
+      projectDir,
+      templatesDir,
+      tempPrefix: 'catalyst-upgrade-',
+    });
+  } finally {
+    fetched.dispose();
   }
-
-  assertScaffoldBranch(projectDir);
-  assertCleanWorkingTree(projectDir);
-  migrateAndCommitModuleFiles(projectDir, options.log ?? (() => {}));
-
-  const manifests = catalog.filter((manifest) => lockfile.packages.includes(manifest.name));
-
-  return renderAndMergeProject({
-    afterMerge: options.afterMerge,
-    cliVersion,
-    envPackages: lockfile.packages,
-    log: options.log,
-    manifests,
-    postMergeSteps: options.postMergeSteps,
-    projectDir,
-    templatesDir,
-    tempPrefix: 'catalyst-upgrade-',
-  });
 }

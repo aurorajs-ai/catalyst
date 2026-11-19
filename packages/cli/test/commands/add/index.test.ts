@@ -25,6 +25,7 @@ import {
 } from '../../../src/generator/handlers/monorepo.handler.js';
 import {
   clearGitIdentityEnv,
+  commitRepositoryTree,
   git,
   setGitIdentityEnv,
 } from '../../generator/handlers/scaffold-fixtures.js';
@@ -89,7 +90,7 @@ describe('add', () => {
     expect(command.prompts, 'no prompt when the package is given').to.have.length(0);
     expect(exists('backend', 'src', '@api', 'tools', 'tools.module.ts')).to.be.true;
     expect(exists('frontend', 'src', 'app', 'domains', 'admin', 'apps', 'tools', 'tools.routes.ts')).to.be.true;
-    expect(readProjectLockfile(project)?.packages).to.deep.equal(['tools']);
+    expect(readProjectLockfile(project)?.packages).to.deep.equal([{ name: 'tools' }]);
     expect(git(project, 'rev-list', '--count', 'aurora/scaffold')).to.equal('2');
     expect(git(project, 'status', '--porcelain')).to.equal('');
   });
@@ -102,7 +103,7 @@ describe('add', () => {
       expect(exists('frontend', 'src', 'app', 'domains', 'admin', 'apps', tree), `frontend ${tree}`).to.be.true;
     }
 
-    expect(readProjectLockfile(project)?.packages).to.deep.equal(['identity', 'tools']);
+    expect(readProjectLockfile(project)?.packages).to.deep.equal([{ name: 'identity' }, { name: 'tools' }]);
 
     for (const bc of ['iam', 'o-auth', 'tools']) {
       const sidecar = join(getBaseTemplatesDir(), 'backend', 'business-rules', bc);
@@ -111,6 +112,48 @@ describe('add', () => {
       expect(expected.length, `the ${bc} sidecar must hold rule files`).to.be.greaterThan(0);
       expect(fs.readdirSync(join(project, 'cliter', bc, 'business-rules')).sort(), bc).to.deep.equal(expected);
     }
+  });
+
+  describe('--from', () => {
+    it('is a string flag documented in the help, with the repository fetch it triggers', () => {
+      expect(Add.flags).to.have.property('from');
+      expect(Add.flags.from.type).to.equal('option');
+      expect(Add.description).to.contain('--from').and.to.contain('tag equal to');
+    });
+
+    it('requires the package argument, opens no prompt and changes nothing', async () => {
+      const tip = git(project, 'rev-parse', 'aurora/scaffold');
+      const command = buildCommand(['--from', 'file:///nowhere']);
+
+      let failure: Error | undefined;
+
+      try {
+        await command.run();
+      } catch (error) {
+        failure = error as Error;
+      }
+
+      expect(failure?.message).to.match(/--from.*package/);
+      expect(command.prompts).to.have.length(0);
+      expect(git(project, 'rev-parse', 'aurora/scaffold')).to.equal(tip);
+    });
+
+    it('installs a package fetched from the repository tag equal to the CLI version', async () => {
+      const url = commitRepositoryTree(
+        join(project, '..', `portal-repo-${Date.now()}`),
+        {
+          'backend/packages/portal/package.yaml':
+            'name: portal\nlabel: Portal\nkind: framework-solution\nrepository: https://example.com/org/portal.repo\nbackend:\n  paths: [src/@app/portal]\n',
+          'backend/packages/portal/src/@app/portal/portal.ts': '// portal',
+        },
+        config.version,
+      );
+
+      await buildCommand(['portal', '--from', url]).run();
+
+      expect(exists('backend', 'src', '@app', 'portal', 'portal.ts')).to.be.true;
+      expect(readProjectLockfile(project)?.packages).to.deep.equal([{ name: 'portal', source: url }]);
+    });
   });
 
   it('prompts once, from the single catalog, when no package is given', async () => {

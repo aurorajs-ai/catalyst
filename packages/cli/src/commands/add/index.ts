@@ -26,6 +26,8 @@ export default class Add extends Command {
 3. It commits that rendering on "${SCAFFOLD_BRANCH}" as a child of its tip, without switching branches or touching the working tree, and runs "git merge --no-edit ${SCAFFOLD_BRANCH}" on the checked-out branch.
 4. After a merge without conflict it installs the dependencies, appends to backend/.env the keys with a declared value that it lacks, regenerates the GraphQL types and the business-rules index, and prints what is left to do: "pnpm db:generate --name <package>" for each package whose backend changed, the required keys still missing and the tools SQL scripts to run. It never generates or applies a schema migration.
 
+With --from <url> the package is not one the CLI ships: the CLI clones <url> at the tag equal to the version recorded in the lockfile (the repository must hold exactly that package, tagged with the CLI version), validates it together with the packages the CLI ships and the other source entries, renders and merges it as above, and records it in aurora.lock.yaml as { name, source }. The package argument is then required, the name must not be one the CLI ships, and a failed fetch stops the command before anything is written. git uses your own credentials. "catalyst add" and "catalyst upgrade" fetch every source entry of the lockfile the same way, at the CLI version they render with.
+
 A package already installed is not rendered again: adding it is a no-op. It refuses to run when the CLI version differs from the one recorded in the lockfile: run "catalyst upgrade" first.
 
 Installed files are never overwritten: git's three-way merge keeps your changes and adds the package's own delta. When you and a rendering change the same lines, the command exits non-zero, lists the conflicted files, names the post-merge steps without running them, with the backend/.env keys of the added packages (valued keys with their value, required keys to set), and leaves the merge in progress. Resolve the markers, then "git add" and "git commit" and run those steps, or discard the add with "git merge --abort".
@@ -39,8 +41,13 @@ To undo a completed add: git reset --hard ORIG_HEAD`;
     '<%= config.bin %> add tools',
     '<%= config.bin %> add identity',
     '<%= config.bin %> add',
+    '<%= config.bin %> add my-solution --from <git-repository-url>',
   ];
   static override flags = {
+    from: Flags.string({
+      description:
+        'Git URL of the repository that holds the package. Requires the package argument; the repository is fetched at the tag equal to the lockfile cliVersion.',
+    }),
     verbose: Flags.boolean({
       char: 'v',
       default: false,
@@ -58,6 +65,10 @@ To undo a completed add: git reset --hard ORIG_HEAD`;
     const { args, flags } = await this.parse(Add);
     const templatesDir = getBaseTemplatesDir();
 
+    if (flags.from !== undefined && args.package === undefined) {
+      this.error('--from needs the package argument: catalyst add <package> --from <url>.', { exit: 2 });
+    }
+
     const requested =
       args.package ??
       (await this.selectPackage(loadTemplatePackageManifests(templatesDir)));
@@ -68,6 +79,7 @@ To undo a completed add: git reset --hard ORIG_HEAD`;
 
     const result = installPackage({
       cliVersion: this.config.version,
+      from: flags.from,
       log: (message) => this.log(message),
       postMergeSteps: this.postMergeSteps(),
       projectDir: process.cwd(),
