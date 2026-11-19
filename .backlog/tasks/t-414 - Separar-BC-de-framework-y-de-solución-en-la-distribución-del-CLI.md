@@ -1,10 +1,10 @@
 ---
 id: T-414
 title: Separar BC de framework y de solución en la distribución del CLI
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-11-16T22:55:00Z'
-updated_date: '2026-11-17T10:59:00Z'
+updated_date: '2026-11-19T09:42:00Z'
 labels:
   - tier:complex
   - lane:frontier
