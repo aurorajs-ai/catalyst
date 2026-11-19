@@ -3,10 +3,10 @@ id: T-422
 title: >-
   Pulir la pantalla de documentos de proveedor: cinco columnas, estado con
   color, detalle en diálogo y sin botón de crear
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-11-19T08:20:00Z'
-updated_date: '2026-11-19T09:08:00Z'
+updated_date: '2026-11-19T09:41:00Z'
 labels:
   - tier:medium
   - lane:frontier
@@ -127,3 +127,15 @@ Files to touch:
 - **Tiempo de ciclo:** desconocido
 - **Fuente:** PR #746
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-11-19T09:41:00Z
+
+---
+
+PR mergeado: tarea completada.
+
+---
+<!-- COMMENTS:END -->

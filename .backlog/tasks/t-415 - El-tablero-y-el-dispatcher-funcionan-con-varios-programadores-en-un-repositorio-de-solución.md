@@ -6,7 +6,7 @@ title: >-
 status: To Do
 assignee: []
 created_date: '2026-11-17T10:00:00Z'
-updated_date: '2026-11-17T10:59:00Z'
+updated_date: '2026-11-19T09:46:00Z'
 labels:
   - tier:complex
   - lane:frontier
@@ -56,6 +56,7 @@ Test command: pnpm test:backlog
 - [ ] #6 Decidido cómo conviven los push directos a main (dispatchers y Action) con la branch protection del repositorio de solución
 - [ ] #7 Procesos y reglas de negocio de harness revisados: procesos con /processes:check, reglas con /business-rules:check — sin cambios | actualizados <ids>
 - [ ] #8 Documentación técnica revisada con catalyst-docs-from-spec (tarea y diff) — sin cambios | actualizada <PR de docs>
+- [ ] #9 Un daemon del dispatcher por repositorio en la misma máquina: agente de launchd con etiqueta y WorkingDirectory propios por proyecto, y convivencia de N daemons medida (traído del criterio 4 de T-414)
 <!-- AC:END -->
 
 ## Definition of Done
