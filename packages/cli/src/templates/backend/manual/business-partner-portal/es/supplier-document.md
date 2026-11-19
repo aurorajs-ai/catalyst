@@ -10,16 +10,17 @@ Los documentos de proveedor son los archivos recibidos antes de ser facturas: un
 
 Abre **Documentos de proveedor** en el grupo **Portal de Partners** del menú. Para buscar, filtrar, ordenar, elegir columnas y exportar, consulta [Listados](/manual/general.02-listados). Si no hay ninguno, la pantalla muestra «No se encontraron documentos de proveedor.».
 
-La lista muestra un documento por fila. Las columnas más útiles para trabajar la bandeja son:
+La lista muestra un documento por fila, con cinco columnas:
 
 | Columna | Qué indica |
 | --- | --- |
+| **ID de fila** | El número de fila del documento. |
+| **Estado** | En qué punto está el documento, con un punto de color: gris (**Pending Upload**, **Descartado**), azul (**Uploaded**), morado (**Validated**), ámbar (**Sent For Processing**), amarillo (**Processing**), verde (**Processed**, **Linked**), rojo (**Error**) y naranja (**Rejected**). |
 | **Canal de recepción** | Cómo llegó el documento: **Email**, **Manual** o **Portal**. |
 | **Sociedad** | La sociedad que recibió el documento. |
-| **Partner** | El proveedor, cuando ya se ha identificado. |
-| **Estado** | En qué punto está el documento. |
-| **Clasificación** | Lo que el sistema ha decidido al leerlo: **Factura**, **Dudosa** o **No es factura**. |
-| **Motivo de rechazo** | La explicación escrita al rechazarlo. |
+| **Tipo de documento** | El tipo de documento, como **Invoice** o **Credit Note**. |
+
+Para abrir un documento y descargar su archivo, usa **Ver** (más abajo). No hay botón para crear documentos a mano: un documento nace al subir un archivo con **Subir** o al llegar por un canal de recepción.
 
 Los canales significan lo siguiente:
 
@@ -39,7 +40,7 @@ Estos son los estados que puedes ver:
 | **Processing** | El sistema lo está leyendo. |
 | **Processed** | Leído, sin factura asociada todavía. |
 | **Descartado** | El sistema ha concluido que no es una factura. |
-| **Error** | No se pudo leer. Las columnas **Código de error** y **Mensaje de error** explican el motivo. |
+| **Error** | No se pudo leer. |
 | **Validated** | Marcado como validado por una persona. |
 | **Rejected** | Rechazado por una persona; el proveedor lo ve como rechazado. |
 | **Pending Upload** | Registro creado sin archivo. |
@@ -70,9 +71,9 @@ Tras la subida el sistema lee cada documento por su cuenta: no hace falta pulsar
 1. **Uploaded**: el documento espera su turno.
 2. **Processing**: el sistema lo está leyendo.
 3. El resultado depende de lo que el sistema concluya:
-   - Es una factura: se crea la factura de compra con sus líneas e impuestos y el documento queda enlazado a ella (**Linked**). Desaparece de esta lista y la factura aparece en [Facturas de compra](/manual/business-partner-portal.purchase-invoice-header). Si falta un dato clave, las cifras no cuadran o la lectura pide revisión, la clasificación es **Dudosa** y la factura queda para revisión, con los motivos de la duda.
-   - No es una factura: el documento pasa a **Descartado**, con la clasificación **No es factura**, y se queda en esta lista.
-   - No se pudo leer: pasa a **Error**, con su **Código de error** y **Mensaje de error**.
+   - Es una factura: se crea la factura de compra con sus líneas e impuestos y el documento queda enlazado a ella (**Linked**). Desaparece de esta lista y la factura aparece en [Facturas de compra](/manual/business-partner-portal.purchase-invoice-header). Si falta un dato clave, las cifras no cuadran o la lectura pide revisión, la factura queda para revisión, con los motivos de la duda.
+   - No es una factura: el documento pasa a **Descartado** y se queda en esta lista.
+   - No se pudo leer: pasa a **Error**.
 
 Un documento solo se lee automáticamente mientras está en **Uploaded**.
 
@@ -99,27 +100,21 @@ El aviso «Documento rechazado correctamente» confirma la acción. El documento
 2. Elige **Recuperar**.
 3. En el diálogo **Recuperar documento de proveedor**, pulsa **Recuperar**.
 
-El aviso «Documento recuperado correctamente» confirma la acción. El documento vuelve al estado **Uploaded** y su **Motivo de rechazo** se borra. **Recuperar** solo se ofrece en documentos **Rejected**.
+El aviso «Documento recuperado correctamente» confirma la acción. El documento vuelve al estado **Uploaded** y se borra su motivo de rechazo. **Recuperar** solo se ofrece en documentos **Rejected**.
 
-## Editar un documento
+## Ver un documento
 
 1. En la fila del documento, abre el menú de los tres puntos.
-2. Elige **Editar**.
-3. Cambia los datos que necesites en el formulario **Detalles del documento**.
-4. Pulsa **Guardar**.
+2. Elige **Ver**.
 
-El formulario reúne los datos del documento: **Partner**, **Sociedad**, **Canal de recepción**, **Número de documento**, **Tipo de documento**, **Estado**, **Clasificación**, los datos de la factura del proveedor (**Número de factura del proveedor**, **Fecha de la factura del proveedor**, **Importe de la factura del proveedor** y **Moneda**), la **Factura de compra** asociada, las fechas de la tramitación, **Código de error**, **Mensaje de error**, **Reintentos**, **Notas**, **Notas del proveedor**, **Motivo de rechazo** y el interruptor **Archivado**. **Canal de recepción**, **Estado** y **Reintentos** son obligatorios, y **Moneda** lleva un código de tres letras.
-
-**Notas** es de uso interno: el proveedor no la ve. **Notas del proveedor** sí es visible para el proveedor.
-
-Para el funcionamiento general del formulario, consulta [Formularios](/manual/general.03-formularios). Al guardar, la pantalla vuelve a la lista. Los documentos subidos con **Subir** ya traen su archivo; el formulario no permite adjuntar uno, así que para añadir documentos nuevos usa **Subir** y no **Nuevo Documento de proveedor**.
+Se abre un diálogo de solo lectura con los mismos cinco datos que la lista (**ID de fila**, **Estado**, **Canal de recepción**, **Sociedad** y **Tipo de documento**) y el botón **Descargar archivo**. Pulsa **Cerrar** para volver a la lista. Desde el diálogo no se puede cambiar ningún dato.
 
 ## Descargar el archivo de un documento
 
-1. Abre el documento con **Editar**, como se explica arriba.
-2. Pulsa **Descargar archivo**, arriba a la derecha.
+1. Abre el documento con **Ver**, como se explica arriba.
+2. Pulsa **Descargar archivo**, en el pie del diálogo.
 
-El archivo se abre en una pestaña nueva. El enlace es temporal: si lo abres pasado un rato, vuelve a abrir el documento y pulsa de nuevo **Descargar archivo**. Si el documento no tiene archivo, el botón no aparece.
+El archivo se abre en una pestaña nueva. El botón aparece unos instantes después de abrir el diálogo, cuando el enlace está listo, y el enlace es temporal: si lo abres pasado un rato, cierra el diálogo, vuelve a abrirlo y pulsa de nuevo **Descargar archivo**. Si el documento no tiene archivo, el botón no aparece.
 
 ## Eliminar un documento
 

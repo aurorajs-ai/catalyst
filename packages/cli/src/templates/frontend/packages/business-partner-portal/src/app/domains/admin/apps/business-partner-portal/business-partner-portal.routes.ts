@@ -32,29 +32,13 @@ import {
   purchaseInvoiceHeaderDetailResolver,
   purchaseInvoiceHeaderListResolver,
 } from './purchase-invoice-header/data-access';
-import {
-  supplierDocumentDetailResolver,
-  supplierDocumentListResolver,
-  supplierDocumentNewResolver,
-} from './supplier-document/data-access';
+import { supplierDocumentListResolver } from './supplier-document/data-access';
 
 export const businessPartnerPortalRoutes: Routes = [
   {
     path: 'supplier-document',
     loadComponent: () => import('./supplier-document/features/supplier-document-list.component'),
     resolve: { pagination: supplierDocumentListResolver },
-  },
-  {
-    path: 'supplier-document/new',
-    loadComponent: () => import('./supplier-document/features/supplier-document-detail.component'),
-    data: { mode: 'new' },
-    resolve: { init: supplierDocumentNewResolver },
-  },
-  {
-    path: 'supplier-document/edit/:id',
-    loadComponent: () => import('./supplier-document/features/supplier-document-detail.component'),
-    data: { mode: 'edit' },
-    resolve: { item: supplierDocumentDetailResolver },
   },
   {
     path: 'purchase-invoice-header',
