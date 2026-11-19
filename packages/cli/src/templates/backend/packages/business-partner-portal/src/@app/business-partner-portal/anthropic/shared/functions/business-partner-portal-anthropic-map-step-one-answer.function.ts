@@ -14,6 +14,10 @@ const COLUMN = BUSINESS_PARTNER_PORTAL_EXTRACTION_STEP_TWO_FIXED_TEXT_CONSTRAINT
 
 const MISMATCH = 'The Anthropic answer does not match the expected shape';
 
+// The document comes from an external supplier, so a crafted one could ask for any printedCount;
+// the measured maximum over 815 real invoices is 171 expanded lines.
+const MAX_EXPANDED_LINES = 2000;
+
 type StepOneMapped = Omit<BusinessPartnerPortalInvoiceOcrResult, 'reading'>;
 
 /**
@@ -23,7 +27,7 @@ type StepOneMapped = Omit<BusinessPartnerPortalInvoiceOcrResult, 'reading'>;
  * not find is dropped, and the parsed answer is the raw response.
  * Each line the model returns stands for `printedCount` identical printed lines: it is expanded
  * here, so positions, the lines-vs-subtotal check and step 2 see one line per printed line
- * (BR-BPP-SUPPLIER-DOCUMENT-036).
+ * (BR-BPP-SUPPLIER-DOCUMENT-036). An answer that expands to more than 2000 lines is rejected.
  *
  * @rule BR-BPP-SUPPLIER-DOCUMENT-030
  * @rule BR-BPP-SUPPLIER-DOCUMENT-036
@@ -69,18 +73,7 @@ export function businessPartnerPortalAnthropicMapStepOneAnswer(text: string): St
       totalTax: readNumber(header, 'totalTax'),
       total: readNumber(header, 'total'),
     },
-    lines: lines.flatMap((line) => {
-      const entry = asEntry(line, 'a line');
-      const mapped = {
-        description: readText(entry, 'description'),
-        quantity: readNumber(entry, 'quantity'),
-        unitPrice: readNumber(entry, 'unitPrice'),
-        amount: readNumber(entry, 'amount'),
-        taxRate: readNumber(entry, 'taxRate'),
-      };
-
-      return Array.from({ length: readPrintedCount(entry) }, () => ({ ...mapped }));
-    }),
+    lines: expandPrintedLines(lines),
     taxes: taxes.map((tax) => {
       const entry = asEntry(tax, 'a tax row');
 
@@ -102,6 +95,34 @@ export function businessPartnerPortalAnthropicMapStepOneAnswer(text: string): St
     }),
     rawResponse: json,
   };
+}
+
+// Reads every entry and checks the expanded total BEFORE allocating, so a huge printedCount never
+// reaches Array.from.
+function expandPrintedLines(lines: unknown[]) {
+  const groups = lines.map((line) => {
+    const entry = asEntry(line, 'a line');
+
+    return {
+      count: readPrintedCount(entry),
+      mapped: {
+        description: readText(entry, 'description'),
+        quantity: readNumber(entry, 'quantity'),
+        unitPrice: readNumber(entry, 'unitPrice'),
+        amount: readNumber(entry, 'amount'),
+        taxRate: readNumber(entry, 'taxRate'),
+      },
+    };
+  });
+
+  const total = groups.reduce((sum, { count }) => sum + count, 0);
+  if (total > MAX_EXPANDED_LINES) {
+    throw mismatch(`the lines expand to ${total}, more than ${MAX_EXPANDED_LINES}`);
+  }
+
+  return groups.flatMap(({ count, mapped }) =>
+    Array.from({ length: count }, () => ({ ...mapped })),
+  );
 }
 
 function toAddress(value: unknown): BusinessPartnerPortalInvoiceOcrAddress | null {

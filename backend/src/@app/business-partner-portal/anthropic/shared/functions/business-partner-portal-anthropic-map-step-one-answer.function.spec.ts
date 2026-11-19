@@ -174,6 +174,39 @@ describe('businessPartnerPortalAnthropicMapStepOneAnswer', () => {
       expect(map(answer({ lines: [{ ...city, printedCount }] })).lines).toEqual([city]);
     });
 
+    it('rejects one entry whose printedCount alone passes 2000 lines (a crafted document)', () => {
+      expect(() => map(answer({ lines: [{ ...city, printedCount: 2001 }] }))).toThrow(
+        'The Anthropic answer does not match the expected shape',
+      );
+    });
+
+    it('rejects entries that together expand to 2001 lines', () => {
+      expect(() =>
+        map(
+          answer({
+            lines: [
+              { ...city, printedCount: 1000 },
+              { ...breakfast, printedCount: 1000 },
+              { ...city, printedCount: 1 },
+            ],
+          }),
+        ),
+      ).toThrow('The Anthropic answer does not match the expected shape');
+    });
+
+    it('accepts exactly 2000 expanded lines', () => {
+      const result = map(
+        answer({
+          lines: [
+            { ...city, printedCount: 1000 },
+            { ...breakfast, printedCount: 1000 },
+          ],
+        }),
+      );
+
+      expect(result.lines).toHaveLength(2000);
+    });
+
     it('keeps the grouped answer as the raw response', () => {
       const grouped = answer({ lines: [{ ...city, printedCount: 3 }] });
 
