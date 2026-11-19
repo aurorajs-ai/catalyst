@@ -3,10 +3,10 @@ id: T-420
 title: >-
   El paso 2 responde a cada motivo de la duda y corrige el IVA de línea con los
   tipos del país del proveedor
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-11-18T09:07:00Z'
-updated_date: '2026-11-18T23:50:00Z'
+updated_date: '2026-11-19T07:11:00Z'
 labels:
   - tier:complex
   - lane:frontier
@@ -176,4 +176,27 @@ Si un paso falla, no se aplica nada y se añade el motivo a `doubt.reasons` (có
 - Comprobaciones de CI locales: builds back/front, arranque del módulo, br:validate, manual:compile, processes:validate, test:esm-specifiers, boundary, contracts, manual, processes, catalog, packager, peer-singleton, cli:test y deriva del espejo: todas pasan.
 
 PR: https://github.com/avvale/aurora-catalyst/pull/745
+
+## Registro de ejecución
+
+- **Modo:** supervisada — desconocido
+- **Resultado del intento 1:** desconocido
+- **Rondas de corrección:** desconocido — revisor: desconocido
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** desconocido — tipo: desconocido
+- **Fallos de entorno:** desconocido
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #745
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-11-19T07:11:00Z
+
+---
+
+PR mergeado: tarea completada.
+
+---
+<!-- COMMENTS:END -->
