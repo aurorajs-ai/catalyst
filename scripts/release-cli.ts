@@ -24,14 +24,40 @@
 
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { loadPackageManifests } from '../packages/cli/src/generator/domain/package-manifest-loader.js';
 import { releasePackage, run, askBumpType, probeRegistryAuth } from './release-helpers.js';
+import type { FrameworkSolutionRelease } from './release-helpers.js';
+
+/** One release entry per `framework-solution` manifest (design.md D5). */
+function frameworkSolutionsOf(repoRoot: string): FrameworkSolutionRelease[] {
+  return loadPackageManifests(path.join(repoRoot, 'cliter', 'packages'))
+    .filter((manifest) => manifest.kind === 'framework-solution')
+    .map((manifest) => ({
+      name: manifest.name,
+      repository: manifest.repository as string,
+      // Dynamic import: the packager uses top-level await, which tsx cannot load through a static
+      // import from this CommonJS-compiled entry point.
+      publish: async (solutionRoot: string) => {
+        const { publishPackage } = await import('./packager/lib/index.mjs');
+        await publishPackage({ name: manifest.name, root: repoRoot, solutionRoot });
+      },
+    }));
+}
 
 async function main(): Promise<void> {
   const repoRoot = path.resolve(import.meta.dirname, '..');
   const slug = 'cli';
   const packageDir = path.join(repoRoot, 'packages', slug);
 
-  await releasePackage({ repoRoot, slug, packageDir, run, askBumpType, probeAuth: probeRegistryAuth });
+  await releasePackage({
+    repoRoot,
+    slug,
+    packageDir,
+    run,
+    askBumpType,
+    probeAuth: probeRegistryAuth,
+    frameworkSolutions: frameworkSolutionsOf(repoRoot),
+  });
 }
 
 // Guarda de entry-point: el fichero se importa desde su spec, que no debe publicar nada.

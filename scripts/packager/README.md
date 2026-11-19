@@ -40,6 +40,21 @@ The manifest's `kind` decides the destination, and nothing defaults it:
   the solution's own repository. Without `solutionRoot` it fails naming the manifest and writes nothing.
   Listing a solution in `MANIFEST_PACKAGES` therefore fails the run at the source, by design.
 
+### Releasing framework solutions
+
+`pnpm release:cli` publishes the solutions after the npm publish succeeds, one per `framework-solution`
+manifest (`frameworkSolutions` of `releasePackage` in `scripts/release-helpers.ts`, built from the
+manifests in `scripts/release-cli.ts`). For each one it clones the manifest's `repository` into a
+temporary directory, replaces the clone's content (everything but `.git`) with
+`publishPackage({ name, solutionRoot })`, commits `chore(release): <version>`, tags `<version>` (the
+CLI version, no prefix) and pushes branch and tag. The push uses the releaser's own git credentials,
+so the releaser needs write access to every solution repository. The commit is allowed to be empty:
+the tag pins a CLI version even when the solution did not change. Nothing happens for solutions when
+the npm publish fails.
+
+A failed step keeps the clone directory and throws a message naming the live CLI version, the
+repository and the commands that finish the push by hand; the CLI is not bumped again.
+
 `lib/publish-solution-tree.mjs` publishes a solution into a temporary tree; the packager tests that
 inspect a solution read that tree instead of the mirror.
 
