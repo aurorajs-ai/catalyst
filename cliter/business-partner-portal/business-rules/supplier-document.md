@@ -313,7 +313,7 @@ y el documento nunca sale con una URL sin firmar (fail-closed).
 - `backend/src/@app/business-partner-portal/supplier-document/shared/functions/business-partner-portal-sign-supplier-document-file-url.function.ts:33` — `signedUrl.signReadUrl(file.url, expirationMs)` vía el puerto cross-BC; el error se propaga (fail-closed)
 - `backend/src/@app/business-partner-portal/supplier-document/application/find/business-partner-portal-find-supplier-document-by-id.handler.ts:48` — lectura admin: firma antes de devolver
 - `backend/src/@app/business-partner-portal/supplier-document/application/find-by-id/business-partner-portal-find-by-id-supplier-document-tenant.handler.ts:47` — lectura tenant: firma el resultado antes de devolverlo (`NotFoundException` en `:39` sin firmar)
-- `frontend/src/app/domains/admin/apps/business-partner-portal/supplier-document/features/supplier-document-detail.component.ts` — `fileUrl` computed: enlace de descarga; prefija el origen de la API solo si la url es root-relativa
+- `frontend/src/app/domains/admin/apps/business-partner-portal/supplier-document/features/supplier-document-detail-dialog.component.ts` — diálogo de detalle: lee el documento por id al abrirse y construye el enlace de descarga con la url firmada; prefija el origen de la API solo si la url es root-relativa
 
 ### Tests
 
@@ -1444,7 +1444,7 @@ firmada sale del backend por esta vía.
 - `backend/src/@app/business-partner-portal/supplier-document/application/find/business-partner-portal-find-supplier-document-by-id.handler.ts:48` — lectura admin: firma antes de devolver
 - `backend/src/@app/business-partner-portal/supplier-document/application/find-by-id/business-partner-portal-find-by-id-supplier-document-tenant.handler.ts:54-60` — lectura tenant: firma el resultado antes de devolverlo (`NotFoundException` en `:44-48` sin firmar)
 - `backend/src/@app/business-partner-portal/purchase-invoice-header/application/download-supplier-document/business-partner-portal-download-supplier-document-purchase-invoice-header.handler.ts` — descarga por id de factura: busca el documento por `purchaseInvoiceHeaderId`, lee los bytes con `readFile` y no devuelve ninguna url; `NotFoundException` sin documento o sin `file`
-- `frontend/src/app/domains/admin/apps/business-partner-portal/supplier-document/features/supplier-document-detail.component.ts` — `fileUrl` computed: enlace de descarga; prefija el origen de la API solo si la url es root-relativa
+- `frontend/src/app/domains/admin/apps/business-partner-portal/supplier-document/features/supplier-document-detail-dialog.component.ts` — diálogo de detalle: lee el documento por id al abrirse y construye el enlace de descarga con la url firmada; prefija el origen de la API solo si la url es root-relativa
 
 ### Tests
 
