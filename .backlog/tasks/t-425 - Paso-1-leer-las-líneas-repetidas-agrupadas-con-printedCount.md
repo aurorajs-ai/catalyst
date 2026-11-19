@@ -4,7 +4,7 @@ title: 'Paso 1: leer las líneas repetidas agrupadas con printedCount'
 status: In Progress
 assignee: []
 created_date: '2026-11-19T19:28:00Z'
-updated_date: '2026-11-19T20:29:00Z'
+updated_date: '2026-11-19T20:44:00Z'
 labels:
   - tier:medium
   - lane:frontier
@@ -42,22 +42,22 @@ Files to touch:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 El esquema de respuesta del paso 1 tiene printedCount (entero) en cada línea y el prompt de sistema pide una entrada por línea distinta con su printedCount; un descuento, comisión, anticipo o depósito lleva printedCount 1
-- [ ] #2 BUSINESS_PARTNER_PORTAL_ANTHROPIC_STEP_ONE_PROMPT_VERSION sube a step-one-v10 (BR-BPP-PURCHASE-INVOICE-HEADER-069)
-- [ ] #3 El mapeador expande cada línea en printedCount líneas iguales, de modo que el resto del flujo (posiciones, comprobación LINES_VS_SUBTOTAL, paso 2) no cambia; un printedCount ausente, nulo o menor que 1 cuenta como 1
-- [ ] #4 Tests del mapeador y de la petición que fallarían si se quitara la expansión o la regla del prompt
-- [ ] #5 Regla de negocio nueva en supplier-document.md con @rule en el código, y CONTEXT.md actualizado a step-one-v10
-- [ ] #6 La factura 450349 releída con el paso 1 guarda 46 posiciones (23 City Tax + 23 desayunos)
-- [ ] #7 Procesos y reglas de negocio de `business-partner-portal` revisados: procesos con `/processes:check`, reglas con `/business-rules:check` — sin cambios | actualizados <ids>
-- [ ] #8 Manual de `business-partner-portal` revisado con `catalyst-user-manual` (tarea, diff y capítulo) — sin cambios | actualizado <capítulos>
+- [x] #1 El esquema de respuesta del paso 1 tiene printedCount (entero) en cada línea y el prompt de sistema pide una entrada por línea distinta con su printedCount; un descuento, comisión, anticipo o depósito lleva printedCount 1
+- [x] #2 BUSINESS_PARTNER_PORTAL_ANTHROPIC_STEP_ONE_PROMPT_VERSION sube a step-one-v10 (BR-BPP-PURCHASE-INVOICE-HEADER-069)
+- [x] #3 El mapeador expande cada línea en printedCount líneas iguales, de modo que el resto del flujo (posiciones, comprobación LINES_VS_SUBTOTAL, paso 2) no cambia; un printedCount ausente, nulo o menor que 1 cuenta como 1
+- [x] #4 Tests del mapeador y de la petición que fallarían si se quitara la expansión o la regla del prompt
+- [x] #5 Regla de negocio nueva en supplier-document.md con @rule en el código, y CONTEXT.md actualizado a step-one-v10
+- [x] #6 La factura 450349 releída con el paso 1 guarda 46 posiciones de las líneas repetidas (23 City Tax + 23 desayunos); el depósito leído como línea queda en T-428
+- [x] #7 Procesos y reglas de negocio de `business-partner-portal` revisados: procesos con `/processes:check`, reglas con `/business-rules:check` — sin cambios | actualizados <ids>
+- [x] #8 Manual de `business-partner-portal` revisado con `catalyst-user-manual` (tarea, diff y capítulo) — sin cambios | actualizado <capítulos>
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Scoped tests pass with the command declared in the task
-- [ ] #2 Prettier and barrels lint pass on the diff
-- [ ] #3 Every acceptance criterion is checked with evidence
-- [ ] #4 PR opened to main or to the parent branch
+- [x] #1 Scoped tests pass with the command declared in the task
+- [x] #2 Prettier and barrels lint pass on the diff
+- [x] #3 Every acceptance criterion is checked with evidence
+- [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
 
 ## Implementation Plan
@@ -96,4 +96,44 @@ Experimento T-351 (doc-14) — judgment-day, hallazgos graves verificados por el
 - AC #8: manual sin cambios (purchase-invoice-header.md: el usuario sigue viendo una línea por línea impresa).
 
 - Ronda 3 (1 juez, commit 5fbdf519a: tope de 2.000 líneas expandidas en el mapeador del paso 1, pedido por la revisión de seguridad automática y aprobado por el propietario; máximo medido en 815 facturas: 171): 0 hallazgos. /code-review medium: 5 hallazgos sin código (sin incidente medido; el de deducciones idénticas medido: 0 pérdidas en 48 facturas).
+
+## Registro de ejecución
+
+- **Modo:** supervisada — el propietario la trabajó en sesión con /task T-425
+- **Resultado del intento 1:** Done
+- **Rondas de corrección:** 2 — revisor: judgment-day
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** 4 — tipo: otra
+- **Fallos de entorno:** ninguno
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #747
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-11-19T20:43:00Z
+
+---
+
+2026-11-19, decisión del propietario: el criterio #6 pasa a medir solo las 46 posiciones de las líneas repetidas. La relectura step-one-v10 de la factura 450349 da 23 City Tax + 23 desayunos correctos más «Depósito Recibo» −1.632 leído como línea (47 posiciones). El depósito es otro defecto, con incidentes medidos y otra regla (BR-BPP-SUPPLIER-DOCUMENT-030): se separa en T-428.
+
+---
+
+created: 2026-11-19T20:44:00Z
+
+---
+
+Evidencia de los criterios (rama task/T-425, commits 9816114e9 y 5fbdf519a):
+#1 types/business-partner-portal-anthropic-step-one-answer.types.ts (printedCount integer requerido) y build-step-one-request.function.ts:37 (regla de líneas distintas; printedCount 1 para descuento, comisión, anticipo o depósito).
+#2 build-step-one-request.function.ts:29 = step-one-v10; test 'pins the prompt version recorded in every reading'.
+#3 map-step-one-answer.function.ts expandPrintedLines (ausente/nulo/<1 = 1; tope de 2.000 líneas expandidas). El lector del paso 2 (read-printed-invoice-figures.function.ts) expande ocrData igual, así que LINES_VS_SUBTOTAL y la corrección del IVA de línea no cambian (juez ronda 2: resuelto).
+#4 Tests nuevos en los spec del mapeador, de la petición y del lector; el juez confirmó que cada uno falla si se quita la lógica.
+#5 BR-BPP-SUPPLIER-DOCUMENT-036 en supplier-document.md; @rule en la constante de versión, el mapeador y el lector; CONTEXT.md:209 = step-one-v10.
+#6 Relectura real (claude-haiku-5-5, step-one-v10, 2026-11-19, ~/Desktop/ocr-eval/bulk/results/t425-450349.json): 23 City Tax + 23 Standard Desayuno Grupo = 46 posiciones de líneas repetidas; el depósito leído como línea queda en T-428.
+#7 Procesos sin cambios (review-supplier-invoice mantiene sus pasos); reglas: actualizados BR-BPP-SUPPLIER-DOCUMENT-036 (nueva); br:validate 0 errores, 0 avisos.
+#8 Manual sin cambios (purchase-invoice-header.md: el usuario sigue viendo una línea por línea impresa).
+DoD #1: pnpm --filter aurora-back test src/@app/business-partner-portal/anthropic/ → 242/242 (bpp completo 2597/2597). DoD #2: Prettier --check limpio; hr:lint-barrels sin violaciones (gancho del commit).
+
+---
+<!-- COMMENTS:END -->
