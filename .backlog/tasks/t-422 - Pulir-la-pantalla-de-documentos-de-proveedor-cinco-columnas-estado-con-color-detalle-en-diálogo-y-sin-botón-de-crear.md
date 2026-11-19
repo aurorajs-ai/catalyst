@@ -6,6 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-11-19T08:20:00Z'
+updated_date: '2026-11-19T08:56:00Z'
 labels:
   - tier:medium
   - lane:frontier
@@ -46,12 +47,12 @@ Files to touch:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 La lista muestra solo las columnas id de fila, estado, canal de recepción, sociedad y tipo de documento (más selección y acciones)
-- [ ] #2 La celda de estado pinta un punto con el color de su estado y el nombre traducido; un estado sin color en el mapa sale en gris
-- [ ] #3 La acción de la fila abre un diálogo de solo lectura con esos 5 campos y el botón «Descargar fichero» cuando el documento tiene fichero
-- [ ] #4 No existe el botón «Nuevo Documento de proveedor» ni las rutas supplier-document/new y supplier-document/edit/:id; la subida de ficheros sigue disponible
-- [ ] #5 Procesos y reglas de negocio de `business-partner-portal` revisados: procesos con `/processes:check`, reglas con `/business-rules:check` — sin cambios | actualizados <ids>
-- [ ] #6 Manual de `business-partner-portal` revisado con `catalyst-user-manual` (tarea, diff y capítulo) — sin cambios | actualizado <capítulos>
+- [x] #1 La lista muestra solo las columnas id de fila, estado, canal de recepción, sociedad y tipo de documento (más selección y acciones)
+- [x] #2 La celda de estado pinta un punto con el color de su estado y el nombre traducido; un estado sin color en el mapa sale en gris
+- [x] #3 La acción de la fila abre un diálogo de solo lectura con esos 5 campos y el botón «Descargar fichero» cuando el documento tiene fichero
+- [x] #4 No existe el botón «Nuevo Documento de proveedor» ni las rutas supplier-document/new y supplier-document/edit/:id; la subida de ficheros sigue disponible
+- [x] #5 Procesos y reglas de negocio de `business-partner-portal` revisados: procesos con `/processes:check`, reglas con `/business-rules:check` — sin cambios | actualizados <ids>
+- [x] #6 Manual de `business-partner-portal` revisado con `catalyst-user-manual` (tarea, diff y capítulo) — sin cambios | actualizado <capítulos>
 <!-- AC:END -->
 
 ## Definition of Done
@@ -93,3 +94,25 @@ Files to touch:
 5. i18n (es/en) de lo nuevo; manual es/en de supplier-document con `catalyst-user-manual`.
 6. Verificación: tests acotados, `ng build` del front, comprobación en el navegador.
 <!-- SECTION:PLAN:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+## Evidencia de criterios
+- AC1: `supplier-document-list.columns.ts` (constante `SUPPLIER_DOCUMENT_LIST_COLUMN_IDS`: rowId, status, receptionChannel, legalEntity.name, documentType) + spec.
+- AC2: `supplier-document-status-badge.component.ts` + `supplier-document.status.ts` (mapa estado→color, fallback gris) + spec.
+- AC3: `supplier-document-detail-dialog.component.ts` (solo lectura; URL firmada por lectura find-by-id al abrir, `@rule BR-BPP-SUPPLIER-DOCUMENT-022`) + spec (incluye el enlace obsoleto al reabrir).
+- AC4: sin botón «Nuevo» en la lista; rutas `new` y `edit/:id` fuera; YAML `excludedOperations` create/updateById `layers: [ui]` (el generador ya no las emite) + `excludedFiles` del detalle y el formulario; subida intacta.
+- AC5: procesos sin cambios (`review-supplier-invoice` sigue usando la pantalla y sus acciones); reglas sin cambios de enunciado — actualizados solo los punteros «Implementa» de BR-BPP-SUPPLIER-DOCUMENT-004 y -022 al diálogo; `pnpm br:validate` 0 avisos.
+- AC6: manual actualizado: `manual/{es,en}/supplier-document.md` (columnas, «Ver» en diálogo, descarga, sin botón de crear).
+
+## Experimento T-351 — judgment-day (1 juez, Medium)
+- Ronda 1: 3 hallazgos graves verificados (WARNING real): rutas recreadas al regenerar, espejo del packager desactualizado, manual erróneo. + 2 sugerencias aplicadas (orden de columnas, test del enlace al reabrir).
+- Ronda 2 (re-juicio acotado): 1 grave verificado (lock con hashes nuevos y data-access sin regenerar, regen sin --force). Arreglado: lock de main + regen --force + conciliación de .origin.
+- Ronda 3: 0 hallazgos.
+- /code-review medium: 8 hallazgos; 2 coinciden con la ronda 1; búsqueda solo por sociedad aceptada por el usuario; resto descartado (variante de framework = YAGNI; lectura completa y error sin aviso = mismo comportamiento que el detalle anterior).
+
+## Verificación
+- Tests del BC en frontend: 37 ficheros / 487 tests verdes. `ng build` OK. Espejo del packager regenerado sin deriva ajena.
+- Navegador: pendiente (extensión de Chrome no conectada); app del worktree en http://localhost:4237.
+<!-- SECTION:NOTES:END -->
