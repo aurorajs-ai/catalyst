@@ -6,7 +6,7 @@
  * read from `aurora.lock.yaml` and the manifests the CLI ships, never inferred from the folders.
  */
 
-import { loadTemplatePackageManifests } from './package-manifest-loader.js';
+import { loadOwnershipManifests } from './package-manifest-loader.js';
 import {
   ownedBoundedContexts,
   type PackageManifest,
@@ -15,6 +15,7 @@ import {
 import { readProjectLockfile } from './project-lockfile-io.js';
 import {
   PROJECT_LOCKFILE_FILE,
+  lockedPackageNames,
   PROJECT_LOCKFILE_NOT_FOUND,
   type ProjectLockfile,
 } from './project-lockfile.js';
@@ -31,20 +32,21 @@ export function resolvePackageOwnedBoundedContexts(
   catalog: PackageManifest[],
   lockfile: ProjectLockfile,
 ): PackageOwnedBoundedContexts {
-  const unshipped = lockfile.packages.filter(
+  const lockedNames = lockedPackageNames(lockfile);
+  const unshipped = lockedNames.filter(
     (name) => !catalog.some((manifest) => manifest.name === name),
   );
 
   if (unshipped.length > 0) {
     throw new Error(
-      `${PROJECT_LOCKFILE_FILE} locks ${unshipped.map((name) => `"${name}"`).join(', ')}, which this catalyst-cli does not ship: the owner of each bounded context is unknown, so nothing was generated.`,
+      `${PROJECT_LOCKFILE_FILE} locks ${unshipped.map((name) => `"${name}"`).join(', ')}, which neither this catalyst-cli nor the project's cliter/packages/ carries a manifest for: the owner of each bounded context is unknown, so nothing was generated.`,
     );
   }
 
   const owners = new Map<string, PackageManifest>();
 
   for (const manifest of catalog) {
-    if (!lockfile.packages.includes(manifest.name)) continue;
+    if (!lockedNames.includes(manifest.name)) continue;
 
     const boundedContexts = new Set([
       ...ownedBoundedContexts(manifest),
@@ -66,5 +68,5 @@ export function loadPackageOwnedBoundedContexts(
 
   if (!lockfile) throw new Error(PROJECT_LOCKFILE_NOT_FOUND);
 
-  return resolvePackageOwnedBoundedContexts(loadTemplatePackageManifests(templatesDir), lockfile);
+  return resolvePackageOwnedBoundedContexts(loadOwnershipManifests(templatesDir, projectDir), lockfile);
 }

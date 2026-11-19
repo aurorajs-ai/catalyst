@@ -17,7 +17,7 @@ import {
   renderScaffold,
 } from '../../../src/generator/handlers/monorepo.handler.js';
 import { upgradeProject } from '../../../src/generator/handlers/upgrade.handler.js';
-import { clearGitIdentityEnv, git, setGitIdentityEnv, writeTree } from './scaffold-fixtures.js';
+import { clearGitIdentityEnv, commitRepositoryTree, git, setGitIdentityEnv, writeTree } from './scaffold-fixtures.js';
 
 /** The post-merge steps spawn pnpm: every test that does not observe them injects these. */
 const NO_STEPS: PostMergeSteps = {
@@ -109,7 +109,7 @@ describe('upgradeProject — catalyst upgrade through aurora/scaffold', () => {
 
     expect(readProjectLockfile(project)).to.deep.equal({
       cliVersion: NEW_VERSION,
-      packages: ['alpha', 'beta'],
+      packages: [{ name: 'alpha' }, { name: 'beta' }],
     });
   });
 
@@ -361,6 +361,84 @@ describe('upgradeProject — catalyst upgrade through aurora/scaffold', () => {
       upgrade();
 
       expect(git(project, 'log', '--format=%s')).to.not.contain(MIGRATION_SUBJECT);
+    });
+  });
+  describe('source entries: packages fetched from their repository', () => {
+    const PORTAL_FILE = 'backend/src/@app/portal/portal.ts';
+    const portalTree = (version: string): Record<string, string> => ({
+      'backend/packages/portal/package.yaml':
+        'name: portal\nlabel: Portal\nkind: framework-solution\nrepository: https://example.com/org/portal.repo\nrequires: [alpha]\nbackend:\n  modules: [portal]\n  paths: [src/@app/portal]\n',
+      'backend/packages/portal/src/@app/portal/portal.ts': `// portal ${version}`,
+    });
+    let repository: string;
+    let url: string;
+
+    /** A project at OLD_VERSION with `portal` installed from its repository's tag OLD_VERSION. */
+    function createProjectWithPortal(): void {
+      repository = join(tempDir, 'portal-repo');
+      url = commitRepositoryTree(repository, portalTree('v1'), OLD_VERSION);
+      writeTree(templates, TEMPLATES);
+      renderScaffold(templates, project, OLD_VERSION);
+      bootstrapScaffoldRepository(project);
+      installPackage({
+        afterMerge() {},
+        cliVersion: OLD_VERSION,
+        from: url,
+        projectDir: project,
+        requested: 'portal',
+        templatesDir: templates,
+      });
+    }
+
+    it('renders the source entry as published at the tag of the new version and keeps the entry', () => {
+      createProjectWithPortal();
+      commitRepositoryTree(repository, portalTree('v2'), NEW_VERSION);
+
+      const result = upgrade();
+
+      expect(result.status).to.equal('merged');
+      expect(fs.readFileSync(join(project, PORTAL_FILE), 'utf8')).to.equal('// portal v2');
+      expect(readProjectLockfile(project)).to.deep.equal({
+        cliVersion: NEW_VERSION,
+        packages: [{ name: 'alpha' }, { name: 'portal', source: url }],
+      });
+      expect(fs.readFileSync(join(project, 'backend/src/app.module.ts'), 'utf8')).to.contain('PortalModule');
+    });
+
+    it('stops before any write, naming the entry, the URL and the tag, when the tag is missing', () => {
+      createProjectWithPortal();
+      const tip = git(project, 'rev-parse', 'aurora/scaffold');
+      const head = git(project, 'rev-parse', 'HEAD');
+
+      expect(() => upgrade()).to.throw(new RegExp(`portal.*${url}.*${NEW_VERSION.replaceAll('.', String.raw`\.`)}`, 's'));
+
+      expect(git(project, 'rev-parse', 'aurora/scaffold')).to.equal(tip);
+      expect(git(project, 'rev-parse', 'HEAD')).to.equal(head);
+      expect(git(project, 'status', '--porcelain')).to.equal('');
+    });
+
+    it('stops before any write when the repository cannot be read', () => {
+      createProjectWithPortal();
+      fs.rmSync(repository, { force: true, recursive: true });
+      const tip = git(project, 'rev-parse', 'aurora/scaffold');
+      const head = git(project, 'rev-parse', 'HEAD');
+
+      expect(() => upgrade()).to.throw(new RegExp(`portal.*${url}`, 's'));
+
+      expect(git(project, 'rev-parse', 'aurora/scaffold')).to.equal(tip);
+      expect(git(project, 'rev-parse', 'HEAD')).to.equal(head);
+    });
+
+    it('still refuses a plain entry the CLI does not ship, naming it and changing nothing', () => {
+      createInstalledProject();
+      const lockfile = fs.readFileSync(join(project, 'aurora.lock.yaml'), 'utf8');
+      fs.writeFileSync(join(project, 'aurora.lock.yaml'), lockfile.replace('  - beta\n', '  - beta\n  - production-planning\n'));
+      git(project, 'commit', '-qam', 'chore: lock a package the CLI does not ship');
+      const tip = git(project, 'rev-parse', 'aurora/scaffold');
+
+      expect(() => upgrade()).to.throw(/"production-planning".*no longer ships/);
+
+      expect(git(project, 'rev-parse', 'aurora/scaffold')).to.equal(tip);
     });
   });
 });
