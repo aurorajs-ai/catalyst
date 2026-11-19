@@ -74,6 +74,7 @@ import {
   addPosition,
   buildReviewModel,
   describeDoubtOperation,
+  fieldLabelKey,
   formatAmount,
   groupReviewWarnings,
   legalEntityOptionOf,
@@ -118,9 +119,13 @@ import { PurchaseInvoiceTinVerdict } from '../ui/purchase-invoice-tin-verdict.co
 /** The preview waits for the reviewer to stop typing. */
 const PREVIEW_DEBOUNCE_MS = 300;
 
+/** What a doubt action line shows for a value that is null or empty. */
+const EMPTY_VALUE = '—';
+
 /**
  * Doubt reasons whose label key takes one of their params as suffix, because each value reads
- * differently: the `cause` for a rejected value or correction, the reason that stayed unanswered.
+ * differently: the `cause` for a rejected value or correction, the reason that stayed unanswered
+ * (only when its notice stands alone: an index that points at no reason).
  */
 const DOUBT_REASON_KEY_SUFFIX_PARAM: Readonly<Record<string, string>> = {
   OPERATION_INVALID: 'cause',
@@ -199,8 +204,8 @@ const hasText = (value: unknown): boolean => typeof value === 'number' && Number
           [supplierTin]="view().supplierTin"
         />
 
-        <!-- The review is informative: it shows what made the document doubtful and what step 2
-             proposed, with the literal text it relied on, and changes nothing by itself. -->
+        <!-- The review is informative: it shows what made the document doubtful and each value
+             step 2 changed, and changes nothing by itself. -->
         @for (reason of doubtReasons(); track $index) {
           <div
             data-testid="doubt-reason"
@@ -214,9 +219,18 @@ const hasText = (value: unknown): boolean => typeof value === 'number' && Number
                 )
               }}
             </p>
+            @if (reason.unanswered) {
+              <p
+                data-testid="doubt-reason-unanswered"
+                hlmAlertDescription
+              >
+                {{ t('business-partner-portal.purchase-invoice-header.DoubtReasonUnanswered') }}
+              </p>
+            }
           </div>
         }
         @for (action of doubtActions(); track $index) {
+          @let label = t(action.labelKey);
           <div
             data-testid="doubt-action"
             hlmAlert
@@ -224,43 +238,12 @@ const hasText = (value: unknown): boolean => typeof value === 'number' && Number
             <p hlmAlertDescription>
               {{
                 t('business-partner-portal.purchase-invoice-header.DoubtAction', {
-                  kind: t(
-                    'business-partner-portal.purchase-invoice-header.DoubtActionKind.' + action.kind
-                  ),
-                  field: action.field,
+                  field: label === action.labelKey ? action.field : label,
                   from: action.from,
                   to: action.to,
                 })
               }}
             </p>
-            @if (action.operation; as operation) {
-              <p
-                data-testid="doubt-action-operation"
-                hlmAlertDescription
-              >
-                {{
-                  operation.isPrintedFigure
-                    ? t(
-                        'business-partner-portal.purchase-invoice-header.DoubtActionPrintedFigure',
-                        {
-                          figure: operation.text,
-                        }
-                      )
-                    : t('business-partner-portal.purchase-invoice-header.DoubtActionOperation', {
-                        operation: operation.text,
-                      })
-                }}
-              </p>
-            }
-            <p hlmAlertDescription>{{ action.explanation }}</p>
-            @for (line of action.evidence; track $index) {
-              <p
-                data-testid="doubt-action-evidence"
-                class="text-muted-foreground font-mono text-xs"
-              >
-                {{ line }}
-              </p>
-            }
           </div>
         }
 
@@ -842,9 +825,13 @@ export class PurchaseInvoiceHeaderFormComponent {
     this.view()
       .warnings.invoice.filter(({ code }) => code === 'DOUBT_REASON')
       .map(({ detail }) => {
-        const { reason, operands, ...figures } = (detail ?? {}) as Record<string, unknown> & {
+        const { reason, operands, unanswered, ...figures } = (detail ?? {}) as Record<
+          string,
+          unknown
+        > & {
           reason?: string;
           operands?: string[];
+          unanswered?: boolean;
         };
         const listed = operands ?? [];
         const suffixParam = DOUBT_REASON_KEY_SUFFIX_PARAM[reason ?? ''];
@@ -852,6 +839,7 @@ export class PurchaseInvoiceHeaderFormComponent {
         return {
           // These reasons read differently by one of their params: its own key per case.
           code: suffixParam ? `${reason}_${String(figures[suffixParam])}` : (reason ?? ''),
+          unanswered: unanswered === true,
           params: {
             ...figures,
             operands: listed.join(', '),
@@ -860,7 +848,7 @@ export class PurchaseInvoiceHeaderFormComponent {
                 String(figures['operator'] ?? ''),
                 listed,
                 Number(figures['result']),
-              ).text || listed.join(', '),
+              ) || listed.join(', '),
             ...(typeof figures['value'] === 'number'
               ? { value: formatAmount(figures['value']) }
               : {}),
@@ -869,40 +857,23 @@ export class PurchaseInvoiceHeaderFormComponent {
       }),
   );
   /**
-   * Each correction step 2 proposed, from the live preview, with its operation and the text that
-   * backs it.
+   * Each value step 2 changed, from the live preview: the field, its translation key and both
+   * values (an empty one reads «—»). The backend already left out the actions that change nothing.
    *
-   * @rule BR-BPP-PURCHASE-INVOICE-HEADER-073
+   * @rule BR-BPP-PURCHASE-INVOICE-HEADER-082
    */
   protected readonly doubtActions = computed(() =>
     this.view()
       .warnings.invoice.filter(({ code }) => code === 'DOUBT_ACTION')
       .map(({ detail }) => {
-        const action = (detail ?? {}) as Partial<{
-          field: string;
-          kind: string;
-          from: string;
-          to: string;
-          evidence: string[];
-          explanation: string;
-          operator: string;
-          operands: string[];
-          result: number;
-        }>;
-        const operation = describeDoubtOperation(
-          action.operator ?? '',
-          action.operands ?? [],
-          action.result ?? 0,
-        );
+        const action = (detail ?? {}) as Partial<{ field: string; from: string; to: string }>;
+        const field = action.field ?? '';
 
         return {
-          field: action.field ?? '',
-          kind: action.kind ?? '',
-          from: action.from ?? '',
-          to: action.to ?? '',
-          evidence: action.evidence ?? [],
-          explanation: action.explanation ?? '',
-          operation: operation.text ? operation : null,
+          field,
+          labelKey: fieldLabelKey(field),
+          from: action.from || EMPTY_VALUE,
+          to: action.to || EMPTY_VALUE,
         };
       }),
   );

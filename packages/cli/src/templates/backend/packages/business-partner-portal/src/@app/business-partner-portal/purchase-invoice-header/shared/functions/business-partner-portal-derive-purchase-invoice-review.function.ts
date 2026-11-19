@@ -4,10 +4,11 @@ import {
   BusinessPartnerPortalPurchaseInvoiceTraceEventTypeEnum as TraceEventType,
   BusinessPartnerPortalPurchaseInvoiceReviewWarningCodeEnum as WarningCode,
 } from '@api/graphql.js';
-import type {
-  BusinessPartnerPortalDoubtReason,
-  BusinessPartnerPortalDoubtReviewAction,
-  BusinessPartnerPortalExtractedDoubt,
+import {
+  BUSINESS_PARTNER_PORTAL_DOUBT_REVIEW_ACTION_KIND,
+  type BusinessPartnerPortalDoubtReason,
+  type BusinessPartnerPortalDoubtReviewAction,
+  type BusinessPartnerPortalExtractedDoubt,
 } from '@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-extraction-doubt.types.js';
 import {
   businessPartnerPortalTinKeys,
@@ -244,7 +245,7 @@ function findUnassignedReadBreakdowns(
  * @rule BR-BPP-PURCHASE-INVOICE-HEADER-011
  * @rule BR-BPP-PURCHASE-INVOICE-HEADER-074
  * @rule BR-BPP-PURCHASE-INVOICE-HEADER-018
- * @rule BR-BPP-PURCHASE-INVOICE-HEADER-073
+ * @rule BR-BPP-PURCHASE-INVOICE-HEADER-082
  * @rule BR-BPP-PURCHASE-INVOICE-HEADER-079
  */
 export function businessPartnerPortalDerivePurchaseInvoiceReview(
@@ -469,23 +470,7 @@ export function businessPartnerPortalDerivePurchaseInvoiceReview(
     });
   }
 
-  for (const reason of input.doubt.reasons) {
-    warnings.push({
-      code: WarningCode.DOUBT_REASON,
-      rowKind: null,
-      rowId: null,
-      detail: doubtReasonDetail(reason),
-    });
-  }
-
-  for (const action of input.doubt.review?.actions ?? []) {
-    warnings.push({
-      code: WarningCode.DOUBT_ACTION,
-      rowKind: null,
-      rowId: null,
-      detail: doubtActionDetail(action),
-    });
-  }
+  warnings.push(...doubtWarnings(input.doubt));
 
   return {
     positions: positions.map(({ id, taxes }) => ({ id, taxes })),
@@ -509,6 +494,56 @@ export function businessPartnerPortalDerivePurchaseInvoiceReview(
   };
 }
 
+/**
+ * The notices of the stored doubt: one per reason, with an unanswered reason folded into the one
+ * it points at (one that points at nothing stays as its own notice), then one per action that
+ * changes a value. An action on a field an OPERATION_INVALID reason rejected is left out: the
+ * invoice keeps its value and the reason already says why.
+ *
+ * @rule BR-BPP-PURCHASE-INVOICE-HEADER-082
+ */
+function doubtWarnings(
+  doubt: BusinessPartnerPortalExtractedDoubt,
+): BusinessPartnerPortalDerivedWarning[] {
+  const { reasons } = doubt;
+  const isFolded = (
+    reason: BusinessPartnerPortalDoubtReason,
+  ): reason is Extract<BusinessPartnerPortalDoubtReason, { code: 'REASON_UNANSWERED' }> =>
+    reason.code === 'REASON_UNANSWERED' && reasons[reason.reasonIndex] !== undefined;
+  const unansweredIndexes = new Set(
+    reasons.flatMap((reason) => (isFolded(reason) ? [reason.reasonIndex] : [])),
+  );
+  const rejectedFields = new Set(
+    reasons.flatMap((reason) => (reason.code === 'OPERATION_INVALID' ? [reason.field] : [])),
+  );
+
+  const reasonWarnings = reasons.flatMap((reason, index) =>
+    isFolded(reason)
+      ? []
+      : [
+          {
+            code: WarningCode.DOUBT_REASON,
+            rowKind: null,
+            rowId: null,
+            detail: {
+              ...doubtReasonDetail(reason),
+              ...(unansweredIndexes.has(index) ? { unanswered: true } : {}),
+            },
+          },
+        ],
+  );
+  const actionWarnings = (doubt.review?.actions ?? [])
+    .filter((action) => isDoubtActionShown(action) && !rejectedFields.has(action.field))
+    .map((action) => ({
+      code: WarningCode.DOUBT_ACTION,
+      rowKind: null,
+      rowId: null,
+      detail: { field: action.field, kind: action.kind, from: action.from, to: action.to },
+    }));
+
+  return [...reasonWarnings, ...actionWarnings];
+}
+
 // A warning detail holds scalars and lists of texts: the operands travel as texts. The code goes
 // last so no figure can overwrite the `reason` the screen reads.
 function doubtReasonDetail(
@@ -523,15 +558,16 @@ function doubtReasonDetail(
   return { ...figures, reason: code };
 }
 
-function doubtActionDetail(
-  action: BusinessPartnerPortalDoubtReviewAction,
-): BusinessPartnerPortalDerivedWarning['detail'] {
-  const { operation, ...rest } = action;
-
-  return {
-    ...rest,
-    operator: operation.operator,
-    operands: operation.operands.map(String),
-    result: operation.result,
-  };
+/**
+ * An action is shown only when it changes a value: a `confirm`, or one whose `from` and `to` are
+ * equal once trimmed (both null included), says nothing the person needs. The full review stays
+ * in the trace.
+ *
+ * @rule BR-BPP-PURCHASE-INVOICE-HEADER-082
+ */
+function isDoubtActionShown(action: BusinessPartnerPortalDoubtReviewAction): boolean {
+  return (
+    action.kind !== BUSINESS_PARTNER_PORTAL_DOUBT_REVIEW_ACTION_KIND.CONFIRM &&
+    (action.from?.trim() ?? null) !== (action.to?.trim() ?? null)
+  );
 }
