@@ -1,10 +1,10 @@
 ---
 id: T-428
 title: 'Paso 1: un depósito ya cobrado no se lee como línea de la factura'
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-11-19T20:43:00Z'
-updated_date: '2026-11-19T20:43:00Z'
+updated_date: '2026-11-19T23:08:00Z'
 labels:
   - tier:medium
   - lane:frontier
