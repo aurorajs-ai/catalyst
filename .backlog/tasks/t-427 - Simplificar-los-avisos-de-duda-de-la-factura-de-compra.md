@@ -4,7 +4,7 @@ title: Simplificar los avisos de duda de la factura de compra
 status: In Progress
 assignee: []
 created_date: '2026-11-19T20:27:00Z'
-updated_date: '2026-11-19T23:41:00Z'
+updated_date: '2026-11-19T23:45:00Z'
 labels:
   - tier:medium
   - lane:frontier
@@ -113,4 +113,15 @@ Files to touch:
 
 - Ronda 1: un juez + /code-review medium. 10 hallazgos; 4 graves verificados (acción rechazada mostrada como cambio, valor nulo incompleto, extracción de doubtWarnings, clave de etiqueta duplicada), 6 sin incidente como INFO.
 - Ronda 2 (re-juicio acotado): 0 graves; 1 teórico (valor solo con espacios) como INFO.
+
+## Registro de ejecución
+
+- **Modo:** supervisada — criterio de revisión visual y trabajo en sesión interactiva
+- **Resultado del intento 1:** Done
+- **Rondas de corrección:** 1 — revisor: judgment-day
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** 1 — tipo: otra
+- **Fallos de entorno:** ninguno
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #748
 <!-- SECTION:NOTES:END -->
