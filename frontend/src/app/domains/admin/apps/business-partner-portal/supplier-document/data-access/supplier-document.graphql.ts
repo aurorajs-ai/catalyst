@@ -4,8 +4,6 @@
  */
 import { type TypedDocumentNode } from '@apollo/client/core';
 import {
-  type BusinessPartnerPortalCreateSupplierDocumentMutation,
-  type BusinessPartnerPortalCreateSupplierDocumentMutationVariables,
   type BusinessPartnerPortalDeleteSupplierDocumentByIdMutation,
   type BusinessPartnerPortalDeleteSupplierDocumentByIdMutationVariables,
   type BusinessPartnerPortalFindByIdSupplierDocumentTenantQuery,
@@ -25,8 +23,6 @@ import {
   type BusinessPartnerPortalRejectSupplierDocumentMutation,
   type BusinessPartnerPortalRejectSupplierDocumentMutationVariables,
   type BusinessPartnerPortalSupplierDocumentFieldsFragment,
-  type BusinessPartnerPortalUpdateSupplierDocumentByIdMutation,
-  type BusinessPartnerPortalUpdateSupplierDocumentByIdMutationVariables,
   type BusinessPartnerPortalUploadFilesSupplierDocumentMutation,
   type BusinessPartnerPortalUploadFilesSupplierDocumentMutationVariables,
   type BusinessPartnerPortalUploadFilesSupplierDocumentTenantMutation,
@@ -206,35 +202,6 @@ export const findQuery: TypedDocumentNode<
   ) {
     object: businessPartnerPortalFindSupplierDocument(query: $query, constraint: $constraint) {
       id
-      ...BusinessPartnerPortalSupplierDocumentFields
-    }
-  }
-  ${businessPartnerPortalSupplierDocumentFields}
-`;
-
-export const createMutation: TypedDocumentNode<
-  BusinessPartnerPortalCreateSupplierDocumentMutation,
-  BusinessPartnerPortalCreateSupplierDocumentMutationVariables
-> = gql`
-  mutation BusinessPartnerPortalCreateSupplierDocument(
-    $payload: BusinessPartnerPortalCreateSupplierDocumentInput!
-  ) {
-    businessPartnerPortalCreateSupplierDocument(payload: $payload) {
-      ...BusinessPartnerPortalSupplierDocumentFields
-    }
-  }
-  ${businessPartnerPortalSupplierDocumentFields}
-`;
-
-export const updateByIdMutation: TypedDocumentNode<
-  BusinessPartnerPortalUpdateSupplierDocumentByIdMutation,
-  BusinessPartnerPortalUpdateSupplierDocumentByIdMutationVariables
-> = gql`
-  mutation BusinessPartnerPortalUpdateSupplierDocumentById(
-    $payload: BusinessPartnerPortalUpdateSupplierDocumentByIdInput!
-    $constraint: QueryStatementInput
-  ) {
-    businessPartnerPortalUpdateSupplierDocumentById(payload: $payload, constraint: $constraint) {
       ...BusinessPartnerPortalSupplierDocumentFields
     }
   }

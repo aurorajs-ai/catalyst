@@ -10,16 +10,17 @@ Supplier documents are the files received before they become invoices: a PDF or 
 
 Open **Supplier Documents** in the **Business Partner Portal** group of the menu. To search, filter, sort, choose columns and export, see [Lists](/manual/general.02-listados). If there are none, the screen shows "No supplier documents found.".
 
-The list shows one document per row. The most useful columns for working the inbox are:
+The list shows one document per row, with five columns:
 
 | Column | What it tells you |
 | --- | --- |
+| **Row ID** | The row number of the document. |
+| **Status** | Where the document stands, with a colored dot: gray (**Pending Upload**, **Discarded**), blue (**Uploaded**), purple (**Validated**), amber (**Sent For Processing**), yellow (**Processing**), green (**Processed**, **Linked**), red (**Error**) and orange (**Rejected**). |
 | **Reception Channel** | How the document arrived: **Email**, **Manual** or **Portal**. |
 | **Legal Entity** | The company that received the document. |
-| **Business Partner** | The supplier, once identified. |
-| **Status** | Where the document stands. |
-| **Classification** | What the system decided after reading it: **Invoice**, **Doubtful** or **Not Invoice**. |
-| **Rejection Notes** | The explanation written when it was rejected. |
+| **Document Type** | The kind of document, such as **Invoice** or **Credit Note**. |
+
+To open a document and download its file, use **View** (below). There is no button to create documents by hand: a document is born when a file is uploaded with **Upload** or when it arrives through a reception channel.
 
 The channels mean the following:
 
@@ -39,7 +40,7 @@ These are the statuses you can see:
 | **Processing** | The system is reading it. |
 | **Processed** | Read, with no invoice yet. |
 | **Discarded** | The system concluded that it is not an invoice. |
-| **Error** | It could not be read. The **Error Code** and **Error Message** columns give the reason. |
+| **Error** | It could not be read. |
 | **Validated** | Marked as validated by a person. |
 | **Rejected** | Rejected by a person; the supplier sees it as rejected. |
 | **Pending Upload** | Record created without a file. |
@@ -70,9 +71,9 @@ After the upload the system reads each document on its own: there is nothing els
 1. **Uploaded**: the document waits for its turn.
 2. **Processing**: the system is reading it.
 3. The result depends on what the system concludes:
-   - It is an invoice: the purchase invoice is created with its lines and taxes and the document is linked to it (**Linked**). It disappears from this list and the invoice appears in [Purchase invoices](/manual/business-partner-portal.purchase-invoice-header). If a key piece of data is missing, the figures do not add up or the reading asks for a review, the classification is **Doubtful** and the invoice is left for review, with the reasons for the doubt.
-   - It is not an invoice: the document moves to **Discarded**, with the **Not Invoice** classification, and stays in this list.
-   - It could not be read: it moves to **Error**, with its **Error Code** and **Error Message**.
+   - It is an invoice: the purchase invoice is created with its lines and taxes and the document is linked to it (**Linked**). It disappears from this list and the invoice appears in [Purchase invoices](/manual/business-partner-portal.purchase-invoice-header). If a key piece of data is missing, the figures do not add up or the reading asks for a review, the invoice is left for review, with the reasons for the doubt.
+   - It is not an invoice: the document moves to **Discarded** and stays in this list.
+   - It could not be read: it moves to **Error**.
 
 A document is read automatically only while it is **Uploaded**.
 
@@ -99,27 +100,21 @@ The notice "Document rejected successfully" confirms it. The document moves to *
 2. Choose **Recover**.
 3. In the **Recover supplier document** dialog, click **Recover**.
 
-The notice "Document recovered successfully" confirms it. The document returns to the **Uploaded** status and its **Rejection Notes** are cleared. **Recover** is offered only for **Rejected** documents.
+The notice "Document recovered successfully" confirms it. The document returns to the **Uploaded** status and its rejection notes are cleared. **Recover** is offered only for **Rejected** documents.
 
-## Edit a document
+## View a document
 
 1. On the document's row, open the three-dot menu.
-2. Choose **Edit**.
-3. Change the data you need in the **Supplier Document details** form.
-4. Click **Save**.
+2. Choose **View**.
 
-The form gathers the document data: **Business Partner**, **Legal Entity**, **Reception Channel**, **Document Number**, **Document Type**, **Status**, **Classification**, the supplier invoice data (**Supplier Invoice Number**, **Supplier Invoice Date**, **Supplier Invoice Amount** and **Currency**), the linked **Purchase Invoice**, the dates of the handling, **Error Code**, **Error Message**, **Retry Count**, **Notes**, **Supplier Notes**, **Rejection Notes** and the **Archived** switch. **Reception Channel**, **Status** and **Retry Count** are required, and **Currency** takes a three-letter code.
-
-**Notes** is for internal use: the supplier does not see it. **Supplier Notes** is visible to the supplier.
-
-For how the form works in general, see [Forms](/manual/general.03-formularios). When you save, the screen returns to the list. Documents uploaded with **Upload** already carry their file; the form cannot attach one, so to add new documents use **Upload** rather than **New Supplier Document**.
+A read-only dialog opens with the same five fields as the list (**Row ID**, **Status**, **Reception Channel**, **Legal Entity** and **Document Type**) and the **Download file** button. Click **Close** to go back to the list. No data can be changed from the dialog.
 
 ## Download the file of a document
 
-1. Open the document with **Edit**, as explained above.
-2. Click **Download file**, at the top right.
+1. Open the document with **View**, as explained above.
+2. Click **Download file**, in the footer of the dialog.
 
-The file opens in a new tab. The link is temporary: if you open it after a while, reopen the document and click **Download file** again. If the document has no file, the button does not appear.
+The file opens in a new tab. The button appears a moment after the dialog opens, once the link is ready, and the link is temporary: if you open it after a while, close the dialog, reopen it and click **Download file** again. If the document has no file, the button does not appear.
 
 ## Delete a document
 
