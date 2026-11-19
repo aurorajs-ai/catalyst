@@ -3,7 +3,7 @@ bounded_contexts:
   - business-partner-portal
 aggregates:
   - business-partner-portal/supplier-document
-last_updated: 2026-11-17
+last_updated: 2026-11-18
 keywords:
   - supplier document
   - documento de proveedor
@@ -2471,7 +2471,7 @@ El contexto del paso 2 lee el documento original de la factura y, con el `legalE
 - **BR-BPP-SUPPLIER-DOCUMENT-027** — el paso 1 recibe el mismo id fiscal de la sociedad con la misma frase; el paso 2 lo hace igual.
 - **BR-BPP-PURCHASE-INVOICE-HEADER-069** — cada cambio del prompt del paso 2 sube su versión, que la lectura registra.
 - **BR-BPP-PURCHASE-INVOICE-HEADER-070** — decide cuándo se hace la llamada del paso 2 y qué campos lee.
-- **BR-BPP-PURCHASE-INVOICE-HEADER-071** — el contrato de la revisión de la duda que comparte la misma petición.
+- **BR-BPP-PURCHASE-INVOICE-HEADER-071** — el contrato de la revisión de la duda que comparte la misma petición. Derogada: la vigente es **BR-BPP-PURCHASE-INVOICE-HEADER-081**.
 
 ---
 
@@ -2562,3 +2562,46 @@ La aritmética de las cifras impresas la comprueba el código: la conversión de
 - **BR-BPP-PURCHASE-INVOICE-HEADER-011** — la cuota de cada fila frente a base × porcentaje, con `rowAmountTolerance`.
 - **BR-BPP-PURCHASE-INVOICE-HEADER-074** — las sumas de líneas, subtotal y total, con `totalAmountTolerance`.
 - **BR-BPP-PURCHASE-INVOICE-HEADER-069** — cada cambio del prompt sube su versión.
+
+---
+
+## BR-BPP-SUPPLIER-DOCUMENT-035 — Extiende BR-BPP-SUPPLIER-DOCUMENT-034: cuando las líneas no imprimen porcentaje y el resumen imprime una base exenta o excluida, el prompt de sistema del paso 1 le dice al modelo que asigne el `taxRate` de cada línea por la naturaleza del cargo (penalización, cancelación, no presentación o tasa turística), no por el IVA del alojamiento
+
+| Campo      | Valor |
+| ---------- | ----- |
+| Estado     | `active` |
+| Severidad  | `blocking` |
+| Origen     | Backlog T-420 (factura Robleda Servizi 2026/000012: cuatro «Cancellation Chg» de 87 € en la base «Escluso art.15» de 348,00 salían al 10 % y el IVA de línea quedaba mal) |
+| Trigger en | business-partner-portal/supplier-document (paso 1 de la extracción) |
+| Efecto en  | business-partner-portal/supplier-document (`taxRate` de cada línea de la lectura y su conversión a neto), purchase-invoice-header (porcentaje de las filas de impuesto de línea) |
+
+### Enunciado
+
+Cuando las líneas del documento no imprimen ningún porcentaje de impuesto y el resumen de impuestos imprime una base exenta o excluida (por ejemplo «Escluso art.15» o «Esente»), el prompt de sistema del paso 1 le dice al modelo que asigne el `taxRate` de cada línea por la naturaleza del cargo: una penalización, un cargo de cancelación, una no presentación o una tasa turística pertenece a la base exenta o excluida y su línea lleva `taxRate` nulo (o el porcentaje exento que imprime el resumen), nunca el porcentaje del alojamiento; solo las líneas que venden el servicio en sí, como el alojamiento, toman el porcentaje de la fila gravada del resumen. La instrucción va en el prompt de sistema, no en el texto de usuario, porque no depende de ningún dato de la petición. El código no corrige la lectura del modelo en este paso: las líneas sin porcentaje siguen la conversión de BR-BPP-SUPPLIER-DOCUMENT-033 (las líneas sin porcentaje se prueban primero como exentas, vía 2a: solo se convierten a neto las que llevan porcentaje y el resto del redondeo va a la línea convertida mayor). Si el modelo aun así asigna un porcentaje equivocado, la duda y la corrección del IVA de línea las trata el paso 2 (BR-BPP-PURCHASE-INVOICE-HEADER-080). Cada cambio del prompt sube la versión (BR-BPP-PURCHASE-INVOICE-HEADER-069): `step-one-v9`.
+
+### Casos exhaustivos
+
+| # | Lo que imprime la factura | Resultado del paso 1 |
+| - | ------------------------- | -------------------- |
+| 1 | Robleda Servizi 2026/000012: cuatro «Cancellation Chg» de 87 € (348,00) y el alojamiento sin porcentaje impreso en las líneas; el resumen imprime la base «Escluso art.15» de 348,00 y una fila gravada al 10 % | Las cuatro cancelaciones llevan `taxRate` nulo; el alojamiento toma el 10 %. Sin porcentaje en las cancelaciones, la conversión toma la vía 2a (solo se convierte el alojamiento) y su importe en neto es 79,09 € |
+| 2 | Líneas sin porcentaje y un resumen con una base «Esente» por una tasa turística | La línea de la tasa turística lleva `taxRate` nulo o el porcentaje exento del resumen; nunca el del alojamiento |
+| 3 | Una penalización o una no presentación en una factura cuyo resumen tiene base exenta o excluida y las líneas no imprimen porcentaje | La línea lleva `taxRate` nulo: pertenece a la base exenta o excluida |
+| 4 | Líneas que sí imprimen su porcentaje | Se respeta el impreso; la instrucción solo rige cuando las líneas no lo imprimen |
+| 5 | Resumen sin base exenta ni excluida | La instrucción no aplica: las líneas toman el porcentaje de la fila gravada |
+
+### Implementa
+
+- `backend/src/@app/business-partner-portal/anthropic/shared/functions/business-partner-portal-anthropic-build-step-one-request.function.ts` — la instrucción en el prompt de sistema y la versión `step-one-v9`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-extraction/business-partner-portal-reconcile-invoice-line-amounts.function.ts` — la conversión de BR-BPP-SUPPLIER-DOCUMENT-033: con las cancelaciones sin porcentaje solo se convierte el alojamiento (vía 2a)
+
+### Tests
+
+- `backend/src/@app/business-partner-portal/anthropic/shared/functions/business-partner-portal-anthropic-build-step-one-request.function.spec.ts:'assigns the tax of a line that prints none by the nature of the charge (BR-BPP-SUPPLIER-DOCUMENT-035)'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-extraction/business-partner-portal-reconcile-invoice-line-amounts.function.spec.ts:'charges the summary prints as exempt (Robleda Servizi 2026/000012, reduced)' > 'converts only the accommodation when the cancellations carry no percentage (path 2a)'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-extraction/business-partner-portal-reconcile-invoice-line-amounts.function.spec.ts:'charges the summary prints as exempt (Robleda Servizi 2026/000012, reduced)' > 'does not reach the exempt reading when the cancellations are read at 10 %'`
+
+### Reglas relacionadas
+
+- **BR-BPP-SUPPLIER-DOCUMENT-034** — extendida por esta regla: el resto de las instrucciones del prompt de sistema del paso 1 (`needsReview`).
+- **BR-BPP-SUPPLIER-DOCUMENT-033** — la conversión a neto de las líneas con el impuesto incluido y las líneas sin porcentaje.
+- **BR-BPP-PURCHASE-INVOICE-HEADER-080** — el paso 2 que corrige el IVA de línea cuando el modelo lo asignó mal.

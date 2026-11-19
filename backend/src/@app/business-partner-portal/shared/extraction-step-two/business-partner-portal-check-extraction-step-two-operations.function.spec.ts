@@ -73,6 +73,8 @@ const review = (
   },
   actions,
   reconciled: true,
+  reasonAnswers: [],
+  lineTaxCorrections: [],
   humanReviewReason: null,
 });
 

@@ -193,6 +193,8 @@ describe('BusinessPartnerPortalExtractionStepTwoWorker', () => {
       ],
       reconciled: true,
       humanReviewReason: null,
+      reasonAnswers: [],
+      lineTaxCorrections: [],
     };
     const READING = { model: 'sonnet-dated', promptVersion: 'step-two-v1' };
     const doubtful = (overrides: Record<string, unknown> = {}, requestedFields = []) =>
@@ -220,7 +222,7 @@ describe('BusinessPartnerPortalExtractionStepTwoWorker', () => {
         reading: READING,
       });
 
-    it('always ends in IN_REVIEW with DOUBTFUL_DOCUMENT, in the same move as the writes, even when the review reconciled', async () => {
+    it('ends in IN_REVIEW with DOUBTFUL_DOCUMENT, in the same move as the writes, when nothing resolves the doubt (no supplier located)', async () => {
       doubtful();
       reviewed();
 
@@ -320,6 +322,8 @@ describe('BusinessPartnerPortalExtractionStepTwoWorker', () => {
         actions: REVIEW.actions,
         reconciled: true,
         humanReviewReason: null,
+        reasonAnswers: [],
+        lineTaxCorrections: [],
       });
       expect(reconciliation.snapshot.readings.at(-1)).toEqual({
         step: 'STEP_TWO',
@@ -332,9 +336,12 @@ describe('BusinessPartnerPortalExtractionStepTwoWorker', () => {
           actions: REVIEW.actions,
           reconciled: true,
           humanReviewReason: null,
+          reasonAnswers: [],
+          lineTaxCorrections: [],
           rejected: [],
         },
         isSnapshotChanged: true,
+        lineTaxWrites: [],
       });
     });
 
@@ -414,7 +421,7 @@ describe('BusinessPartnerPortalExtractionStepTwoWorker', () => {
       expect(writer.main.mock.calls[0]![1].writes.taxBreakdowns).toEqual([]);
     });
 
-    describe('a line value with a false operation (BR-BPP-PURCHASE-INVOICE-HEADER-071)', () => {
+    describe('a line value with a false operation (BR-BPP-PURCHASE-INVOICE-HEADER-081)', () => {
       const withLine = (requestedFields: unknown[] = []) =>
         doubtful(
           {
@@ -508,6 +515,247 @@ describe('BusinessPartnerPortalExtractionStepTwoWorker', () => {
       expect(writer.main.mock.calls[0]![1].writes.header.fixed).toEqual({});
     });
 
+    describe('the doubt is resolved (BR-BPP-PURCHASE-INVOICE-HEADER-080)', () => {
+      const reason = { code: 'MODEL_NEEDS_REVIEW', reviewReason: 'The lines do not add up' };
+      const answer = (reasonIndex: number, answered = true) => ({
+        reasonIndex,
+        answered,
+        explanation: 'Settled',
+      });
+      const correction = (to: number | null) => ({
+        positionNumber: 1,
+        to,
+        evidence: 'Cancellation Chg',
+      });
+      // One line printed at 122.00 with 10 % that the document taxes at 22 %: net 100.00.
+      const tax = (percentage: number) => ({
+        id: `vat-${percentage}`,
+        code: `VAT${percentage}`,
+        percentage,
+        category: 'STANDARD_VAT',
+        administrativeAreaLevel1Id: null,
+        fiscalPositionIds: [],
+      });
+      const lineTax = (overrides: Record<string, unknown> = {}) => ({
+        catalog: [tax(22), tax(10)],
+        printed: {
+          lines: [{ quantity: 1, unitPrice: 122, amount: 122, taxRate: 10 }],
+          subtotal: 100,
+          total: 122,
+          taxes: [{ kind: 'TAX', rate: 22, taxableAmount: 100, taxAmount: 22 }],
+        },
+        tolerances: { rowAmountTolerance: 0.01, totalAmountTolerance: 0.01 },
+        positionTaxes: [{ positionId: 'pos-1', taxes: [{ id: 'pt-1', percentage: 10 }] }],
+        ...overrides,
+      });
+      const snapshotWithPosition = (positionTotal = 122) => ({
+        header: { invoiceDate: '2026-10-01', subtotal: 300 },
+        positions: [
+          {
+            position: { positionNumber: 1, unitPrice: 122, subtotal: 122, positionTotal },
+            taxes: [{ percentage: 10 }],
+          },
+        ],
+        extraFields: [],
+        doubt: { reasons: [reason], review: null },
+        readings: [
+          { step: 'STEP_ONE', model: 'haiku', promptVersion: 'step-one-v9', replacedFields: [] },
+        ],
+      });
+      const resolvable = (overrides: Record<string, unknown> = {}) =>
+        doubtful({
+          request: {
+            document: { content: Buffer.from('%PDF'), mediaType: 'application/pdf' },
+            requestedFields: [],
+            positions: [
+              {
+                positionNumber: 1,
+                description: 'Flight',
+                quantity: 1,
+                unitPrice: 122,
+                positionTotal: 122,
+                taxRate: 10,
+              },
+            ],
+            doubtReview: {
+              reasons: [reason],
+              stepOneReading: {},
+              printedTaxSummary: [],
+              catalogTaxPercentages: [10, 22],
+            },
+          },
+          current: {
+            header: { fixed: { invoiceDate: '2026-10-01' }, custom: {} },
+            positions: [
+              { id: 'pos-1', positionNumber: 1, fixed: { positionTotal: '122.00' }, custom: {} },
+            ],
+          },
+          snapshot: snapshotWithPosition(),
+          lineTax: lineTax(),
+          ...overrides,
+        });
+      const answerWith = (overrides: Record<string, unknown> = {}) =>
+        reviewed({
+          ...REVIEW,
+          fields: { header: [], lines: [], taxBreakdowns: [] },
+          actions: [],
+          reasonAnswers: [answer(0)],
+          lineTaxCorrections: [correction(22)],
+          ...overrides,
+        });
+      const written = () => writer.main.mock.calls[0]!;
+
+      it('moves to EXTRACTED with isDoubtResolved and no issue when every reason is answered and the corrections are applied (AC 7)', async () => {
+        resolvable();
+        answerWith();
+
+        await worker.process(job() as never, 'token');
+
+        expect(sequence).toEqual(['write', 'move:EXTRACTED']);
+        const extra = movedWith();
+        expect(extra.invoiceChanges).toMatchObject({ isDoubtResolved: true });
+        expect(extra.issueChanges).toBeUndefined();
+      });
+
+      it('writes the corrected tax and the repeated conversion in the transaction of the move, with the snapshot', async () => {
+        resolvable();
+        answerWith();
+
+        await worker.process(job() as never, 'token');
+
+        const [, reconciliation, meta, record] = written();
+        expect(meta).toBe(txMeta);
+        expect(record.lineTaxWrites).toEqual([
+          {
+            positionId: 'pos-1',
+            positionNumber: 1,
+            tax: { from: 10, to: 22 },
+            columns: { unitPrice: 100, subtotal: 100, positionTotal: 100 },
+            taxRowIds: ['pt-1'],
+          },
+        ]);
+        expect(reconciliation.snapshot.positions[0]).toEqual({
+          position: { positionNumber: 1, unitPrice: 100, subtotal: 100, positionTotal: 100 },
+          taxes: [{ percentage: 22 }],
+        });
+        expect(reconciliation.snapshot.readings.at(-1).replacedFields).toEqual([
+          'positions[1].positionTotal',
+          'positions[1].taxes',
+        ]);
+      });
+
+      it('resolves a doubt with a located supplier when the review proposes no correction', async () => {
+        resolvable();
+        answerWith({ lineTaxCorrections: [] });
+
+        await worker.process(job() as never, 'token');
+
+        expect(sequence).toEqual(['write', 'move:EXTRACTED']);
+        expect(written()[3].lineTaxWrites).toEqual([]);
+      });
+
+      it('keeps the invoice in IN_REVIEW with the reason in view when a reason is not answered (AC 3)', async () => {
+        resolvable();
+        answerWith({ reasonAnswers: [answer(0, false)], lineTaxCorrections: [] });
+
+        await worker.process(job() as never, 'token');
+
+        expect(sequence).toEqual(['write', 'move:IN_REVIEW']);
+        expect(movedWith().issueChanges).toEqual({ add: ['DOUBTFUL_DOCUMENT'] });
+        expect(movedWith().invoiceChanges.isDoubtResolved).toBeUndefined();
+        expect(written()[1].snapshot.doubt.reasons).toContainEqual({
+          code: 'REASON_UNANSWERED',
+          reasonIndex: 0,
+          askedReason: 'MODEL_NEEDS_REVIEW',
+          explanation: 'Settled',
+        });
+      });
+
+      it('applies nothing and goes to review with the cause when a corrected tax is not in the catalog (AC 4, 5)', async () => {
+        resolvable();
+        answerWith({ lineTaxCorrections: [correction(13.52)] });
+
+        await worker.process(job() as never, 'token');
+
+        expect(sequence).toEqual(['write', 'move:IN_REVIEW']);
+        const [, reconciliation, , record] = written();
+        expect(record.lineTaxWrites).toEqual([]);
+        expect(reconciliation.snapshot.positions).toEqual(snapshotWithPosition().positions);
+        expect(reconciliation.snapshot.doubt.reasons).toContainEqual(
+          expect.objectContaining({
+            code: 'LINE_TAX_CORRECTION_REJECTED',
+            cause: 'TAX_NOT_IN_CATALOG',
+          }),
+        );
+      });
+
+      it('applies no correction and does not resolve the doubt without a supplier (AC 6)', async () => {
+        resolvable({ lineTax: lineTax({ catalog: null }) });
+        answerWith();
+
+        await worker.process(job() as never, 'token');
+
+        expect(sequence).toEqual(['write', 'move:IN_REVIEW']);
+        expect(written()[3].lineTaxWrites).toEqual([]);
+        expect(written()[1].snapshot.doubt.reasons).toContainEqual(
+          expect.objectContaining({ cause: 'NO_SUPPLIER' }),
+        );
+      });
+
+      it('does not resolve the doubt without a supplier even when the review proposes nothing and answers everything (AC 6)', async () => {
+        resolvable({ lineTax: lineTax({ catalog: null }) });
+        answerWith({ lineTaxCorrections: [] });
+
+        await worker.process(job() as never, 'token');
+
+        expect(sequence).toEqual(['write', 'move:IN_REVIEW']);
+      });
+
+      it('keeps the correction of a person: the position was changed after step 1 (BR-BPP-PURCHASE-INVOICE-HEADER-081)', async () => {
+        resolvable({ snapshot: snapshotWithPosition(130) });
+        answerWith();
+
+        await worker.process(job() as never, 'token');
+
+        expect(sequence).toEqual(['write', 'move:IN_REVIEW']);
+        expect(written()[3].lineTaxWrites).toEqual([]);
+        expect(written()[1].snapshot.doubt.reasons).toContainEqual(
+          expect.objectContaining({ cause: 'HUMAN_CORRECTION' }),
+        );
+      });
+
+      it('does not resolve the doubt when the review did not reconcile', async () => {
+        resolvable();
+        answerWith({ reconciled: false, humanReviewReason: 'Missing the advance' });
+
+        await worker.process(job() as never, 'token');
+
+        expect(sequence).toEqual(['write', 'move:IN_REVIEW']);
+      });
+
+      it('does not resolve the doubt when a numeric value was not backed by its operation', async () => {
+        resolvable({
+          current: {
+            header: { fixed: { invoiceDate: '2026-10-01', subtotal: 300 }, custom: {} },
+            positions: [
+              { id: 'pos-1', positionNumber: 1, fixed: { positionTotal: '122.00' }, custom: {} },
+            ],
+          },
+        });
+        answerWith({
+          fields: { header: [{ code: 'subtotal', value: '261' }], lines: [], taxBreakdowns: [] },
+          actions: [],
+        });
+
+        await worker.process(job() as never, 'token');
+
+        expect(sequence).toEqual(['write', 'move:IN_REVIEW']);
+        expect(written()[1].snapshot.doubt.reasons).toContainEqual(
+          expect.objectContaining({ code: 'OPERATION_INVALID' }),
+        );
+      });
+    });
+
     it('reads the profile fields and the review in the one call it makes', async () => {
       doubtful({ requestedFields: [headerField('invoiceDate')] });
       stepTwo.submit.mockResolvedValue({
@@ -545,7 +793,11 @@ describe('BusinessPartnerPortalExtractionStepTwoWorker', () => {
       expect(stepTwo.submit).not.toHaveBeenCalled();
       expect(sequence).toEqual(['write', 'move:IN_REVIEW']);
       expect(movedWith().issueChanges).toEqual({ add: ['DOUBTFUL_DOCUMENT'] });
-      expect(writer.main.mock.calls[0]![3]).toEqual({ review: null, isSnapshotChanged: false });
+      expect(writer.main.mock.calls[0]![3]).toEqual({
+        review: null,
+        isSnapshotChanged: false,
+        lineTaxWrites: [],
+      });
     });
 
     it('fails, writing nothing, when a review was asked and the answer has none: the retry asks again', async () => {
@@ -607,10 +859,14 @@ describe('BusinessPartnerPortalExtractionStepTwoWorker', () => {
       expect(sequence).toEqual(['write', 'move:EXTRACTED']);
       expect(movedWith().issueChanges).toBeUndefined();
       expect(movedWith().invoiceChanges.stepTwoDiscrepancies).toHaveLength(1);
-      expect(writer.main.mock.calls[0]![3]).toEqual({ review: null, isSnapshotChanged: false });
+      expect(writer.main.mock.calls[0]![3]).toEqual({
+        review: null,
+        isSnapshotChanged: false,
+        lineTaxWrites: [],
+      });
     });
 
-    describe('when the answer carries a review that was not asked (BR-BPP-PURCHASE-INVOICE-HEADER-070)', () => {
+    describe('when the answer carries a review that was not asked (BR-BPP-PURCHASE-INVOICE-HEADER-080)', () => {
       const UNREQUESTED_REVIEW = {
         fields: { header: [{ code: 'totalAmount', value: '999' }], lines: [], taxBreakdowns: [] },
         actions: [
@@ -626,6 +882,8 @@ describe('BusinessPartnerPortalExtractionStepTwoWorker', () => {
         ],
         reconciled: true,
         humanReviewReason: null,
+        reasonAnswers: [],
+        lineTaxCorrections: [],
       };
       const profileOnly = () =>
         contextService.main.mockResolvedValue(
@@ -1170,7 +1428,7 @@ describe('BusinessPartnerPortalExtractionStepTwoWorker', () => {
       expect(sequence).toEqual(['trace', 'move:IN_REVIEW']);
     });
 
-    describe('a doubtful invoice (BR-BPP-PURCHASE-INVOICE-HEADER-070)', () => {
+    describe('a doubtful invoice (BR-BPP-PURCHASE-INVOICE-HEADER-080)', () => {
       const doubtfulInvoice = (isDoubtResolved: boolean) => {
         doubtReader.main.mockResolvedValue({ isDoubtful: true });
         findInvoiceService.main.mockResolvedValue({

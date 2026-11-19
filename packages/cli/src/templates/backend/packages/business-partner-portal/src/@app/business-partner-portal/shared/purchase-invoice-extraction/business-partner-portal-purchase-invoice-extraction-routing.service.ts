@@ -30,7 +30,7 @@ import type { BusinessPartnerPortalPurchaseInvoiceIdentificationOrigin } from '.
  *
  * @rule BR-BPP-PURCHASE-INVOICE-HEADER-040
  * @rule BR-BPP-PURCHASE-INVOICE-HEADER-056
- * @rule BR-BPP-PURCHASE-INVOICE-HEADER-070
+ * @rule BR-BPP-PURCHASE-INVOICE-HEADER-080
  * @rule BR-BPP-PURCHASE-INVOICE-HEADER-072
  */
 @Injectable()

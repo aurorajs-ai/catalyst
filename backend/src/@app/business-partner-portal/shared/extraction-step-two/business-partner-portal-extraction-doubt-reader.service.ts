@@ -14,7 +14,7 @@ export interface BusinessPartnerPortalExtractionDoubt {
  * Reads, from persisted data, whether an invoice is doubtful (its linked document is classified
  * `DOUBTFUL`).
  *
- * @rule BR-BPP-PURCHASE-INVOICE-HEADER-070
+ * @rule BR-BPP-PURCHASE-INVOICE-HEADER-080
  * @rule BR-BPP-SUPPLIER-DOCUMENT-027
  */
 @Injectable()

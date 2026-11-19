@@ -7,19 +7,24 @@ import {
   type BusinessPartnerPortalExtractionStepTwoValueType,
 } from '@app/business-partner-portal/shared/index.js';
 
-import { BUSINESS_PARTNER_PORTAL_ANTHROPIC_STEP_TWO_ANSWER_JSON_SCHEMA } from '../types/index.js';
+import {
+  BUSINESS_PARTNER_PORTAL_ANTHROPIC_STEP_TWO_ANSWER_JSON_SCHEMA,
+  BUSINESS_PARTNER_PORTAL_ANTHROPIC_STEP_TWO_PROFILE_ANSWER_JSON_SCHEMA,
+} from '../types/index.js';
 import { businessPartnerPortalAnthropicBuildDocumentBlock } from './business-partner-portal-anthropic-build-document-block.function.js';
 
 /**
  * Identifies the prompt and the schema of step 2. Every reading records it, so a change of either
  * one MUST bump it (BR-BPP-PURCHASE-INVOICE-HEADER-069). The operation contract the prompt teaches
  * (a numeric value is backed by an action whose result is that value) is
- * BR-BPP-PURCHASE-INVOICE-HEADER-071.
+ * BR-BPP-PURCHASE-INVOICE-HEADER-081. The review answers each reason of the doubt and may propose
+ * line tax corrections; the code decides whether to apply them (BR-BPP-PURCHASE-INVOICE-HEADER-080).
  *
- * @rule BR-BPP-PURCHASE-INVOICE-HEADER-071
+ * @rule BR-BPP-PURCHASE-INVOICE-HEADER-081
+ * @rule BR-BPP-PURCHASE-INVOICE-HEADER-080
  * @rule BR-BPP-SUPPLIER-DOCUMENT-031
  */
-export const BUSINESS_PARTNER_PORTAL_ANTHROPIC_STEP_TWO_PROMPT_VERSION = 'step-two-v5';
+export const BUSINESS_PARTNER_PORTAL_ANTHROPIC_STEP_TWO_PROMPT_VERSION = 'step-two-v6';
 
 const VALUE_TYPE_LABEL: Record<BusinessPartnerPortalExtractionStepTwoValueType, string> = {
   TEXT: 'text',
@@ -49,7 +54,6 @@ const SYSTEM_PROMPT = [
   'A field marked HEADER is answered once. A field marked LINE is answered for every listed position, matched by its positionNumber.',
   'When admitted values are listed, prefer one of them, but answer what is printed if none matches.',
   'When option codes are listed for a field, answer only with those codes, exactly as written: one code, or a list of codes when a list is asked for. Use null when none applies.',
-  'review must be null unless a doubt review is asked below the requested fields.',
 ].join('\n');
 
 // Added only when the request asks for a doubt review, so the other calls keep their cached prefix.
@@ -61,12 +65,14 @@ const DOUBT_REVIEW_PROMPT = [
   '- Record a confirm action for each key field (supplierInvoiceNumber, invoiceDate, totalAmount) you verified without change.',
   '- Each action declares its operation: add or subtract over the figures it used with their result, or none with the figure copied as printed as its single operand and the same figure as its result. The code checks the arithmetic.',
   '- The code applies a numeric value only when an action backs it: for every numeric value you set in review.fields (a header, line or tax breakdown amount), one action names that field and the result of its operation is exactly that value. A confirm action has no arithmetic to show: none carries the figure copied as printed as its single operand. A numeric value no operation backs is discarded and the invoice goes to a person.',
-  '- review.fields holds only the values that change, for header fields, for the listed positions and for the tax breakdown rows of the first reading. Never add or remove a position or a row.',
+  '- review.fields holds only the values that change, for header fields, for the listed positions and for the tax breakdown rows of the first reading. Never add or remove a position or a row. An empty text in review.fields means the value was not found and changes nothing: leave out the entry instead of sending it.',
   '- A tax breakdown row is numbered from 1 in the order of taxBreakdowns in the first reading; set its percentage, base or amount in review.fields.taxBreakdowns and name it in the field of the action as taxBreakdowns[N].base, taxBreakdowns[N].amount or taxBreakdowns[N].percentage (N is the row number).',
   '- Name a line field of the action as lines[N].positionTotal (the code of the field after the dot), N being the positionNumber of the listed position; a header field is named by its code alone.',
   '- A commission or discount with its own tax counts only its net amount in the tax base; its tax reduces the tax amount.',
   '- The total equals what the invoice charges even when the document says it was already collected or paid.',
   '- A printed box labelled "Total" may show the amount before a discount or the sum of the bases: derive the meaning, not the label.',
+  '- reasonAnswers has one entry per reason of the doubt, by its position in the list given (from 0): answered true only when the document settles that reason, quoting in explanation the literal fragments that settle it; answered false when it does not. Never answer a reason you cannot settle from the document.',
+  '- lineTaxCorrections lists a line whose tax percentage is wrong, by its nature of the charge (a penalty, a cancellation charge, a no-show or a tourist tax is not accommodation) and by the printed tax summary. Propose one only when catalog percentages are given: to is one of them, or null when the line carries no tax; evidence is one text with the literal fragments that justify it, separated by " | ". Never invent a percentage and never propose one that is not in the catalog; without catalog percentages leave lineTaxCorrections empty. The code validates the whole set against the printed summary and applies all of it or none.',
   '- If the figures cannot reconcile with printed figures and a documented reason, set reconciled to false and explain in humanReviewReason what is missing. Never force the result.',
 ].join('\n');
 
@@ -102,7 +108,9 @@ export function businessPartnerPortalAnthropicBuildStepTwoRequest(
     output_config: {
       format: {
         type: 'json_schema',
-        schema: BUSINESS_PARTNER_PORTAL_ANTHROPIC_STEP_TWO_ANSWER_JSON_SCHEMA,
+        schema: request.doubtReview
+          ? BUSINESS_PARTNER_PORTAL_ANTHROPIC_STEP_TWO_ANSWER_JSON_SCHEMA
+          : BUSINESS_PARTNER_PORTAL_ANTHROPIC_STEP_TWO_PROFILE_ANSWER_JSON_SCHEMA,
       },
       // `high` is the value the doubt review was measured with; the profile-only call stays at `low`.
       effort: request.doubtReview ? 'high' : 'low',
@@ -136,6 +144,10 @@ function userText({
           'Doubt review:',
           `Reasons the invoice is doubtful: ${JSON.stringify(doubtReview.reasons)}`,
           `First reading: ${JSON.stringify(doubtReview.stepOneReading)}`,
+          `Printed tax summary: ${JSON.stringify(doubtReview.printedTaxSummary)}`,
+          doubtReview.catalogTaxPercentages?.length
+            ? `Tax percentages of the supplier country, the only ones a line tax correction may use: ${doubtReview.catalogTaxPercentages.join(', ')}`
+            : 'The invoice has no supplier, or its country has no purchase taxes: no catalog percentages are given, so propose no line tax correction.',
         ]
       : []),
   ].join('\n');
@@ -168,5 +180,7 @@ function fieldLines(field: BusinessPartnerPortalExtractionStepTwoRequestedField)
 }
 
 function positionLine(position: BusinessPartnerPortalExtractionStepTwoPosition): string {
-  return `- positionNumber ${position.positionNumber}: ${position.description} (quantity ${position.quantity}, unit price ${position.unitPrice}, total ${position.positionTotal})`;
+  return `- positionNumber ${position.positionNumber}: ${position.description} (quantity ${position.quantity}, unit price ${position.unitPrice}, total ${position.positionTotal}, ${
+    position.taxRate === null ? 'no tax' : `tax rate ${position.taxRate}`
+  })`;
 }

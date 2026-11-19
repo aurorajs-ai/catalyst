@@ -23,6 +23,7 @@ import { BusinessPartnerPortalExtractionStepTwoContextService } from './business
 import { BusinessPartnerPortalExtractionStepTwoCustomValuesRejectedError } from './business-partner-portal-extraction-step-two-custom-values-rejected.error.js';
 import { BusinessPartnerPortalExtractionStepTwoFailureIssuesService } from './business-partner-portal-extraction-step-two-failure-issues.service.js';
 import type { BusinessPartnerPortalExtractionStepTwoJobPayload } from './business-partner-portal-extraction-step-two-job.types.js';
+import type { BusinessPartnerPortalExtractionStepTwoLineTaxWrite } from './business-partner-portal-extraction-step-two-line-tax.types.js';
 import type { BusinessPartnerPortalExtractionStepTwoAskedField } from './business-partner-portal-extraction-step-two-values.types.js';
 import { BusinessPartnerPortalExtractionStepTwoWriterService } from './business-partner-portal-extraction-step-two-writer.service.js';
 import { BusinessPartnerPortalExtractionStepTwoService } from './business-partner-portal-extraction-step-two.service.js';
@@ -33,9 +34,14 @@ import {
   type BusinessPartnerPortalExtractionStepTwoRequest,
   type BusinessPartnerPortalExtractionStepTwoResult,
 } from './business-partner-portal-extraction-step-two.types.js';
+import { businessPartnerPortalIsDoubtResolved } from './business-partner-portal-is-doubt-resolved.function.js';
 import { businessPartnerPortalMergeExtractionStepTwoDiscrepancies } from './business-partner-portal-merge-extraction-step-two-discrepancies.function.js';
 import { businessPartnerPortalReconcileExtractionStepTwo } from './business-partner-portal-reconcile-extraction-step-two.function.js';
 import { businessPartnerPortalRecordExtractionStepTwo } from './business-partner-portal-record-extraction-step-two.function.js';
+import {
+  businessPartnerPortalValidateLineTaxCorrections,
+  type BusinessPartnerPortalValidateLineTaxCorrectionsResult,
+} from './business-partner-portal-validate-line-tax-corrections.function.js';
 
 const STATE = BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_HEADER_STATE;
 
@@ -64,8 +70,11 @@ const errorOf = (error: unknown): { name: string; message: string } =>
  * reconciles the values through the same rules as the profile ones and, in one transaction, writes
  * them, records the review and the reading in `extractedData`, merges the discrepant fields it read
  * into `stepTwoDiscrepancies` (the entries of the fields it did not read stay) and moves the invoice. A doubtful invoice (its document is `DOUBTFUL` and
- * nobody resolved it) always ends in `IN_REVIEW` with `DOUBTFUL_DOCUMENT`, whatever the model
- * concluded; any other one goes to `EXTRACTED`, whose entry enqueues the processing job. It sets no
+ * nobody resolved it) ends in `IN_REVIEW` with `DOUBTFUL_DOCUMENT` unless the review resolves the
+ * doubt: every reason answered, every line tax correction proposed applied (the code validates the
+ * set against the supplier catalog and the printed summary, all or nothing), no operation rejected,
+ * `reconciled` and a located supplier. Then the same move writes `isDoubtResolved` and goes to
+ * `EXTRACTED`, as does any non-doubtful invoice; its entry enqueues the processing job. It sets no
  * other issue: a discrepancy is invoice data the business table reads.
  *
  * - A batch still processing defers the job (`moveToDelayed` + `DelayedError`): BullMQ records no
@@ -82,9 +91,9 @@ const errorOf = (error: unknown): { name: string; message: string } =>
  *
  * @rule BR-BPP-PURCHASE-INVOICE-HEADER-017
  * @rule BR-BPP-PURCHASE-INVOICE-HEADER-069
- * @rule BR-BPP-PURCHASE-INVOICE-HEADER-070
- * @rule BR-BPP-PURCHASE-INVOICE-HEADER-071
+ * @rule BR-BPP-PURCHASE-INVOICE-HEADER-081
  * @rule BR-BPP-PURCHASE-INVOICE-HEADER-076
+ * @rule BR-BPP-PURCHASE-INVOICE-HEADER-080
  */
 @Injectable()
 @Processor(BUSINESS_PARTNER_PORTAL_EXTRACTION_STEP_TWO_QUEUE, {
@@ -118,14 +127,14 @@ export class BusinessPartnerPortalExtractionStepTwoWorker extends WorkerHost {
 
     const { answer: profileAnswer, reading, context, asked } = await this.obtainAnswer(job, token);
 
-    const { reconciliation, record } = this.outcomeOfAnswer({
+    const { reconciliation, record, isDoubtResolved } = this.outcomeOfAnswer({
       invoiceId,
       answer: profileAnswer,
       reading,
       context,
       asked,
     });
-    const { isDoubtUnresolved } = context;
+    const isInReview = context.isDoubtUnresolved && !isDoubtResolved;
 
     try {
       // The system moves the invoice: automatic mode, so no role is checked. The writes run inside
@@ -133,12 +142,13 @@ export class BusinessPartnerPortalExtractionStepTwoWorker extends WorkerHost {
       // untouched data.
       await this.stateMover.moveTo(
         invoiceId,
-        isDoubtUnresolved ? STATE.IN_REVIEW : STATE.EXTRACTED,
+        isInReview ? STATE.IN_REVIEW : STATE.EXTRACTED,
         undefined,
         (handlerMeta) => this.writer.main(invoiceId, reconciliation, handlerMeta, record),
         {
-          ...(isDoubtUnresolved ? { issueChanges: { add: [ISSUE.DOUBTFUL_DOCUMENT] } } : {}),
+          ...(isInReview ? { issueChanges: { add: [ISSUE.DOUBTFUL_DOCUMENT] } } : {}),
           invoiceChanges: {
+            ...(isDoubtResolved ? { isDoubtResolved: true } : {}),
             stepTwoDiscrepancies: businessPartnerPortalMergeExtractionStepTwoDiscrepancies({
               previous: context.stepTwoDiscrepancies,
               entries: reconciliation.entries,
@@ -178,9 +188,9 @@ export class BusinessPartnerPortalExtractionStepTwoWorker extends WorkerHost {
     context: StepTwoContext;
     asked: BusinessPartnerPortalExtractionStepTwoAskedField[];
   }) {
-    // The review is only ever applied when one was asked (BR-BPP-PURCHASE-INVOICE-HEADER-070): the
-    // schema allows it on every call, so an unrequested one is dropped before it reaches the
-    // reconciliation, the snapshot or the trace.
+    // The review is only ever applied when one was asked (BR-BPP-PURCHASE-INVOICE-HEADER-080). A
+    // profile-only call uses a schema without `review`, so one that still arrives is a malformed
+    // answer: it is dropped before it reaches the reconciliation, the snapshot or the trace.
     if (profileAnswer.review && !context.request.doubtReview) {
       this.logger.warn(
         `The step 2 answer of purchase invoice ${invoiceId} carries a doubt review that was not asked — ignoring it.`,
@@ -192,10 +202,11 @@ export class BusinessPartnerPortalExtractionStepTwoWorker extends WorkerHost {
         ? businessPartnerPortalCheckExtractionStepTwoOperations(profileAnswer.review)
         : null;
     // A rejected action leaves its field untouched: the profile answer for the same field is not
-    // applied either (BR-BPP-PURCHASE-INVOICE-HEADER-071).
+    // applied either (BR-BPP-PURCHASE-INVOICE-HEADER-081).
     const answer = checked
       ? businessPartnerPortalDropRejectedAnswerValues(profileAnswer, checked.rejectedFields)
       : profileAnswer;
+    const lineTax = checked ? this.validateLineTax(context, checked.review) : null;
     const reconciled = businessPartnerPortalReconcileExtractionStepTwo({
       requestedFields: context.requestedFields,
       current: context.current,
@@ -210,6 +221,8 @@ export class BusinessPartnerPortalExtractionStepTwoWorker extends WorkerHost {
         snapshot: reconciled.snapshot,
         review: checked?.review ?? null,
         invalidOperationReasons: checked?.reasons ?? [],
+        askedReasons: context.request.doubtReview?.reasons ?? [],
+        lineTax,
         askedFields: asked,
         reading,
         entries: reconciled.entries,
@@ -222,13 +235,87 @@ export class BusinessPartnerPortalExtractionStepTwoWorker extends WorkerHost {
             actions: checked.review.actions,
             reconciled: checked.review.reconciled,
             humanReviewReason: checked.review.humanReviewReason,
+            reasonAnswers: checked.review.reasonAnswers,
+            lineTaxCorrections: checked.review.lineTaxCorrections,
             rejected: checked.reasons,
           }
         : null,
       isSnapshotChanged: reading !== null,
+      lineTaxWrites: lineTax?.isApplied ? this.lineTaxWritesOf(context, lineTax) : [],
     };
+    const isDoubtResolved = businessPartnerPortalIsDoubtResolved({
+      askedReasonCount: context.request.doubtReview?.reasons.length ?? 0,
+      review: checked?.review ?? null,
+      invalidOperationCount: checked?.reasons.length ?? 0,
+      lineTax,
+      hasCatalog: context.lineTax?.catalog != null,
+    });
 
-    return { reconciliation, record };
+    return { reconciliation, record, isDoubtResolved };
+  }
+
+  /**
+   * The verdict on the line tax corrections of a review (all or nothing); null when the context
+   * carries no line tax data, which only happens without a doubt review.
+   */
+  private validateLineTax(
+    context: StepTwoContext,
+    review: {
+      lineTaxCorrections: Parameters<
+        typeof businessPartnerPortalValidateLineTaxCorrections
+      >[0]['corrections'];
+    },
+  ): BusinessPartnerPortalValidateLineTaxCorrectionsResult | null {
+    const { lineTax, snapshot } = context;
+
+    if (!lineTax) return null;
+
+    return businessPartnerPortalValidateLineTaxCorrections({
+      corrections: review.lineTaxCorrections,
+      catalog: lineTax.catalog,
+      printed: lineTax.printed,
+      tolerances: lineTax.tolerances,
+      positions: context.current.positions.map(({ positionNumber, fixed }) => {
+        const stepOne = snapshot?.positions.find(
+          ({ position }) => position.positionNumber === positionNumber,
+        );
+        const stepOneTotal = stepOne?.position.positionTotal;
+
+        return {
+          positionNumber,
+          positionTotal: Number(fixed.positionTotal),
+          // Read once by the context for the request: the rate the position stores now.
+          taxRate:
+            context.request.positions.find((entry) => entry.positionNumber === positionNumber)
+              ?.taxRate ?? null,
+          stepOnePositionTotal: typeof stepOneTotal === 'number' ? stepOneTotal : null,
+          stepOneTaxRate: stepOne?.taxes?.[0]?.percentage ?? null,
+        };
+      }),
+    });
+  }
+
+  /** What the writer needs for each position an applied set changes: its id and its tax rows. */
+  private lineTaxWritesOf(
+    context: StepTwoContext,
+    lineTax: Extract<BusinessPartnerPortalValidateLineTaxCorrectionsResult, { isApplied: true }>,
+  ): BusinessPartnerPortalExtractionStepTwoLineTaxWrite[] {
+    return lineTax.positions.map(({ positionNumber, tax, columns }) => {
+      const position = context.current.positions.find(
+        (candidate) => candidate.positionNumber === positionNumber,
+      )!;
+
+      return {
+        positionId: position.id,
+        positionNumber,
+        tax,
+        columns,
+        taxRowIds: (
+          context.lineTax?.positionTaxes.find(({ positionId }) => positionId === position.id)
+            ?.taxes ?? []
+        ).map(({ id }) => id),
+      };
+    });
   }
 
   /**
@@ -276,7 +363,7 @@ export class BusinessPartnerPortalExtractionStepTwoWorker extends WorkerHost {
    * once there is an answer to reconcile) or builds the context and submits; a batch still
    * processing defers the job instead. An answer without the doubt review that was asked is
    * malformed: the ref is dropped (a collected batch that ended can never succeed) and the attempt
-   * fails, so the retry submits a new request (BR-BPP-PURCHASE-INVOICE-HEADER-070) and no invoice
+   * fails, so the retry submits a new request (BR-BPP-PURCHASE-INVOICE-HEADER-080) and no invoice
    * is moved to review with its doubt silently unreviewed.
    *
    * `asked` is what the run really asked: the requested fields of the context at submit time, and
@@ -404,7 +491,7 @@ export class BusinessPartnerPortalExtractionStepTwoWorker extends WorkerHost {
   // The failure is traced inside the transaction of the move, so a failed move leaves no trace
   // behind and the retry finds the invoice still in EXTENDING. A doubtful invoice nobody resolved
   // keeps `DOUBTFUL_DOCUMENT` next to `EXTENDING_FAILED`, so its review can still be accepted
-  // (BR-BPP-PURCHASE-INVOICE-HEADER-070).
+  // (BR-BPP-PURCHASE-INVOICE-HEADER-080).
   private async sendToReview(invoiceId: string, step: string, error: unknown): Promise<void> {
     this.logger.error(
       `Step 2 of purchase invoice ${invoiceId} failed (${step}): ${errorOf(error).message}`,

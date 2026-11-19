@@ -165,8 +165,19 @@ describe('businessPartnerPortalAnthropicBuildStepOneRequest', () => {
     );
   });
 
+  it('assigns the tax of a line that prints none by the nature of the charge (BR-BPP-SUPPLIER-DOCUMENT-035)', () => {
+    const system = String(build().system);
+
+    expect(system).toMatch(
+      /do not print a tax rate[\s\S]{0,60}summary prints an (exempt|excluded)[\s\S]{0,120}nature of the charge/i,
+    );
+    expect(system).toMatch(/penalty[^.]*cancellation[^.]*no-show[^.]*tourist tax/i);
+    expect(system).toMatch(/no rate|null[^.]*taxRate|taxRate[^.]*null/i);
+    expect(system).toMatch(/never the rate of the accommodation/i);
+  });
+
   it('pins the prompt version recorded in every reading', () => {
-    expect(BUSINESS_PARTNER_PORTAL_ANTHROPIC_STEP_ONE_PROMPT_VERSION).toBe('step-one-v8');
+    expect(BUSINESS_PARTNER_PORTAL_ANTHROPIC_STEP_ONE_PROMPT_VERSION).toBe('step-one-v9');
   });
 
   // The API rejects a schema with more than 16 parameters that use anyOf or a type array (400).

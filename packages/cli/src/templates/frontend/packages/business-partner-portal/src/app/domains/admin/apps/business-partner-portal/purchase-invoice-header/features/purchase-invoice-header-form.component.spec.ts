@@ -669,6 +669,35 @@ describe('PurchaseInvoiceHeaderFormComponent', () => {
       expect(reasons[4].textContent).toContain('no operation backs');
     });
 
+    it('names the reason that stayed unanswered, not the code of the entry', async () => {
+      vi.useFakeTimers();
+      const { fixture } = setup({
+        mode: 'view',
+        preview: previewOf({
+          warnings: [
+            {
+              code: 'DOUBT_REASON',
+              rowKind: null,
+              rowId: null,
+              detail: {
+                reason: 'REASON_UNANSWERED',
+                reasonIndex: 0,
+                askedReason: 'TOTALS_MISMATCH',
+                explanation: 'Kept in the stored doubt, never shown',
+              },
+            },
+          ] as never,
+        }),
+      });
+      await tick(fixture, 1000);
+
+      const reasons = fixture.nativeElement.querySelectorAll('[data-testid="doubt-reason"]');
+      expect(reasons).toHaveLength(1);
+      expect(reasons[0].textContent).toContain('did not settle this reason');
+      expect(reasons[0].textContent).toContain('totals do not add up');
+      expect(reasons[0].textContent).not.toContain('Kept in the stored doubt');
+    });
+
     it('shows each step 2 action with its kind, values, evidence and explanation', async () => {
       vi.useFakeTimers();
       const { fixture } = setup({

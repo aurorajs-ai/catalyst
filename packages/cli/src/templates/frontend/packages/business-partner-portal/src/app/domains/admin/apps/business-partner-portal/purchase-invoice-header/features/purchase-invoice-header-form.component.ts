@@ -118,6 +118,16 @@ import { PurchaseInvoiceTinVerdict } from '../ui/purchase-invoice-tin-verdict.co
 /** The preview waits for the reviewer to stop typing. */
 const PREVIEW_DEBOUNCE_MS = 300;
 
+/**
+ * Doubt reasons whose label key takes one of their params as suffix, because each value reads
+ * differently: the `cause` for a rejected value or correction, the reason that stayed unanswered.
+ */
+const DOUBT_REASON_KEY_SUFFIX_PARAM: Readonly<Record<string, string>> = {
+  OPERATION_INVALID: 'cause',
+  LINE_TAX_CORRECTION_REJECTED: 'cause',
+  REASON_UNANSWERED: 'askedReason',
+};
+
 /** The model of a form that has no invoice yet (before the route data arrives). */
 const NO_INVOICE = {
   id: '',
@@ -832,19 +842,16 @@ export class PurchaseInvoiceHeaderFormComponent {
     this.view()
       .warnings.invoice.filter(({ code }) => code === 'DOUBT_REASON')
       .map(({ detail }) => {
-        const { reason, operands, cause, ...figures } = (detail ?? {}) as Record<
-          string,
-          unknown
-        > & {
+        const { reason, operands, ...figures } = (detail ?? {}) as Record<string, unknown> & {
           reason?: string;
           operands?: string[];
-          cause?: string;
         };
         const listed = operands ?? [];
+        const suffixParam = DOUBT_REASON_KEY_SUFFIX_PARAM[reason ?? ''];
 
         return {
-          // An invalid operation reads differently by cause: its own key per case.
-          code: reason === 'OPERATION_INVALID' ? `OPERATION_INVALID_${cause}` : (reason ?? ''),
+          // These reasons read differently by one of their params: its own key per case.
+          code: suffixParam ? `${reason}_${String(figures[suffixParam])}` : (reason ?? ''),
           params: {
             ...figures,
             operands: listed.join(', '),

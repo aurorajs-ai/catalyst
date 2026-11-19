@@ -32,7 +32,7 @@ const errorOf = (error: unknown): { name: string; message: string } =>
  * The caller already committed, so this never throws.
  *
  * @rule BR-BPP-PURCHASE-INVOICE-HEADER-046
- * @rule BR-BPP-PURCHASE-INVOICE-HEADER-070
+ * @rule BR-BPP-PURCHASE-INVOICE-HEADER-080
  */
 @Injectable()
 export class BusinessPartnerPortalExtractionStepTwoProducerService {
