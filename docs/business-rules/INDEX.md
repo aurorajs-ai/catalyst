@@ -2,9 +2,9 @@
 
 > Generado automáticamente. **No editar a mano**. Regenera con `pnpm br:generate`.
 
-- Generado: `2026-11-19T23:50:58.575Z`
-- Reglas totales: **367**
-  - Activas: 251
+- Generado: `2026-11-20T00:23:04.898Z`
+- Reglas totales: **368**
+  - Activas: 252
   - Derogadas: 116
   - Propuestas: 0
 - Archivos: 46
@@ -190,6 +190,7 @@
 | `BR-BPP-SUPPLIER-DOCUMENT-034` | Extiende BR-BPP-SUPPLIER-DOCUMENT-033: el prompt de sistema del paso 1 le dice al modelo que una diferencia de redondeo en la cuota o en las sumas, y unas líneas con el impuesto incluido que suman el total con base + cuota = total, no son por sí solas motivo de `needsReview`, porque esa aritmética la comprueba o la convierte el código | business-partner-portal | supplier-document | `active` | `blocking` | 2026-11-19 | [link](../../cliter/business-partner-portal/business-rules/supplier-document.md) |
 | `BR-BPP-SUPPLIER-DOCUMENT-035` | Extiende BR-BPP-SUPPLIER-DOCUMENT-034: cuando las líneas no imprimen porcentaje y el resumen imprime una base exenta o excluida, el prompt de sistema del paso 1 le dice al modelo que asigne el `taxRate` de cada línea por la naturaleza del cargo (penalización, cancelación, no presentación o tasa turística), no por el IVA del alojamiento | business-partner-portal | supplier-document | `active` | `blocking` | 2026-11-19 | [link](../../cliter/business-partner-portal/business-rules/supplier-document.md) |
 | `BR-BPP-SUPPLIER-DOCUMENT-036` | El paso 1 de la extracción pide una entrada por línea impresa distinta con su `printedCount`, y el mapeador la expande a tantas líneas iguales como veces se imprime | business-partner-portal | supplier-document | `active` | `blocking` | 2026-11-19 | [link](../../cliter/business-partner-portal/business-rules/supplier-document.md) |
+| `BR-BPP-SUPPLIER-DOCUMENT-037` | Extiende -036: el lector del paso 2 de las cifras impresas aplica el mismo tope de 2.000 líneas expandidas y, por encima, devuelve que no hay cifras impresas, sin expandir nada | business-partner-portal | supplier-document | `active` | `blocking` | 2026-11-19 | [link](../../cliter/business-partner-portal/business-rules/supplier-document.md) |
 | `BR-COMMON-LANG-001` | Los UUIDs del catálogo de idiomas son estables e inmutables | common | lang | `active` | `blocking` | 2026-07-17 | [link](../../cliter/common/business-rules/lang.md) |
 | `BR-COMMON-LANG-002` | `environment.lang` gobierna los idiomas de la instalación en build-time | common | lang | `active` | `informational` | 2026-07-17 | [link](../../cliter/common/business-rules/lang.md) |
 | `BR-DASHBOARD-LAYOUT-001` | Un `DashboardLayout` pertenece a una account XOR a un role: propietario único, nunca ambos ni ninguno | dashboard | layout | `active` | `blocking` | 2026-06-22 | [link](../../cliter/dashboard/business-rules/layout.md) |

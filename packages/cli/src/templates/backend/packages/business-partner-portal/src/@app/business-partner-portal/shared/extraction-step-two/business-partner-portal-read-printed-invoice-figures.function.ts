@@ -19,6 +19,13 @@ export interface BusinessPartnerPortalPrintedInvoiceFigures {
 const TAX_KINDS: readonly string[] = ['TAX', 'WITHHOLDING', 'EQUIVALENCE_SURCHARGE'];
 
 /**
+ * The most printed lines a step 1 answer may expand to, shared by the step 1 mapper and this
+ * reader. The document comes from an external supplier, so a crafted one could ask for any
+ * printedCount; the measured maximum over 815 real invoices is 171 expanded lines.
+ */
+export const BUSINESS_PARTNER_PORTAL_MAX_EXPANDED_LINES = 2000;
+
+/**
  * Narrows the raw step 1 answer stored in `supplier-document.ocrData` (jsonb, so untrusted) to the
  * figures the line tax correction needs. The positions of the invoice store the amounts already
  * converted to net, so only this answer still holds what the document prints. Returns null when
@@ -29,6 +36,7 @@ const TAX_KINDS: readonly string[] = ['TAX', 'WITHHOLDING', 'EQUIVALENCE_SURCHAR
  *
  * @rule BR-BPP-PURCHASE-INVOICE-HEADER-080
  * @rule BR-BPP-SUPPLIER-DOCUMENT-036
+ * @rule BR-BPP-SUPPLIER-DOCUMENT-037
  */
 export function businessPartnerPortalReadPrintedInvoiceFigures(
   ocrData: unknown,
@@ -42,7 +50,7 @@ export function businessPartnerPortalReadPrintedInvoiceFigures(
     return null;
   }
 
-  const lines: BusinessPartnerPortalPrintedInvoiceLine[] = [];
+  const groups: { count: number; line: BusinessPartnerPortalPrintedInvoiceLine }[] = [];
   for (const entry of ocrData.lines) {
     if (
       !isRecord(entry) ||
@@ -55,16 +63,27 @@ export function businessPartnerPortalReadPrintedInvoiceFigures(
     ) {
       return null;
     }
-    const printedCount = Math.max(entry.printedCount ?? 1, 1);
-    for (let printed = 0; printed < printedCount; printed++) {
-      lines.push({
+    groups.push({
+      count: Math.max(entry.printedCount ?? 1, 1),
+      line: {
         quantity: entry.quantity ?? null,
         unitPrice: entry.unitPrice ?? null,
         amount: entry.amount ?? null,
         taxRate: entry.taxRate ?? null,
-      });
-    }
+      },
+    });
   }
+
+  // ocrData can also be written through the API, so the total is checked before expanding.
+  if (
+    groups.reduce((sum, { count }) => sum + count, 0) > BUSINESS_PARTNER_PORTAL_MAX_EXPANDED_LINES
+  ) {
+    return null;
+  }
+
+  const lines = groups.flatMap(({ count, line }) =>
+    Array.from({ length: count }, () => ({ ...line })),
+  );
 
   const taxes: BusinessPartnerPortalPrintedTaxRow[] = [];
   for (const entry of ocrData.taxes) {

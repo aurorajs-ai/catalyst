@@ -10,6 +10,7 @@ export * from './extraction-step-two/business-partner-portal-extraction-step-two
 export * from './extraction-step-two/business-partner-portal-extraction-step-two-values.types.js';
 export * from './extraction-step-two/business-partner-portal-extraction-step-two.service.js';
 export * from './extraction-step-two/business-partner-portal-extraction-step-two.types.js';
+export * from './extraction-step-two/business-partner-portal-read-printed-invoice-figures.function.js';
 export * from './extraction-step-two/business-partner-portal-reconcile-extraction-step-two.function.js';
 export * from './invoice-ocr/index.js';
 export * from './mailbox-ingestion/index.js';

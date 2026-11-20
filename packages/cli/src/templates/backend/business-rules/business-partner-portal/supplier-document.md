@@ -2384,3 +2384,37 @@ Cuando una factura imprime muchas líneas idénticas (misma descripción, cantid
 - **BR-BPP-SUPPLIER-DOCUMENT-035** — el resto de las instrucciones del prompt de sistema del paso 1 que la versión `step-one-v10` conserva.
 - **BR-BPP-PURCHASE-INVOICE-HEADER-069** — cada cambio del prompt o del esquema sube su versión.
 - **BR-BPP-PURCHASE-INVOICE-HEADER-074** — las sumas de líneas, subtotal y total, que la expansión permite que cuadren.
+
+## BR-BPP-SUPPLIER-DOCUMENT-037 — Extiende -036: el lector del paso 2 de las cifras impresas aplica el mismo tope de 2.000 líneas expandidas y, por encima, devuelve que no hay cifras impresas, sin expandir nada
+
+| Campo      | Valor |
+| ---------- | ----- |
+| Estado     | `active` |
+| Severidad  | `blocking` |
+| Origen     | Revisión de seguridad tras T-425: `ocrData` también se escribe por la API (create y primera escritura del update del documento de proveedor), y el lector expandía cualquier `printedCount` sin tope; un `printedCount` de 1.000.000.000 agotaba la memoria del backend (medido en el test) |
+| Trigger en | business-partner-portal/purchase-invoice-header (paso 2 de la extracción, lectura de `supplier_document.ocrData`) |
+| Efecto en  | business-partner-portal/purchase-invoice-header (las cifras impresas que usa la corrección del IVA de línea) |
+
+### Enunciado
+
+El lector del paso 2 de las cifras impresas (`businessPartnerPortalReadPrintedInvoiceFigures`) suma los `printedCount` de todas las líneas de `ocrData` (cada uno ausente, nulo o menor que 1 cuenta como 1) antes de expandir ninguna. Si la suma pasa del tope de BR-BPP-SUPPLIER-DOCUMENT-036 (2.000; exactamente 2.000 se acepta), devuelve `null`, igual que con un `ocrData` que no tiene la forma esperada: no hay cifras impresas en las que apoyarse. El mapeador del paso 1 y el lector usan la misma constante (`BUSINESS_PARTNER_PORTAL_MAX_EXPANDED_LINES`). La regla protege la lectura de un `ocrData` que no escribió el paso 1: el que escribe el paso 1 ya pasó el tope del mapeador.
+
+### Casos exhaustivos
+
+| # | `ocrData.lines` | Resultado del lector |
+| - | --------------- | -------------------- |
+| 1 | Una entrada con `printedCount` 2.000 | 2.000 líneas impresas |
+| 2 | Una entrada con `printedCount` 2.001 | `null`, sin expandir |
+| 3 | Varias entradas que suman 2.001 | `null`, sin expandir |
+| 4 | Una entrada con `printedCount` 1.000.000.000 | `null`, sin reservar memoria para las líneas |
+| 5 | Entradas que suman 2.000 o menos | La expansión de BR-BPP-SUPPLIER-DOCUMENT-036, sin cambios |
+
+### Tests
+
+- `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-read-printed-invoice-figures.function.spec.ts:'expands a grouped step 1 answer into one printed line per printed line (BR-BPP-SUPPLIER-DOCUMENT-036)' > 'expands up to the cap of the step 1 mapper'`
+- `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-read-printed-invoice-figures.function.spec.ts:'expands a grouped step 1 answer into one printed line per printed line (BR-BPP-SUPPLIER-DOCUMENT-036)' > 'returns null when %s expands over the cap, without expanding it'`
+
+### Reglas relacionadas
+
+- **BR-BPP-SUPPLIER-DOCUMENT-036** — la expansión de `printedCount` y el tope del mapeador que esta regla extiende al lector.
+- **BR-BPP-SUPPLIER-DOCUMENT-005** — `ocrData` se escribe una sola vez, pero esa primera escritura puede llegar por la API.
