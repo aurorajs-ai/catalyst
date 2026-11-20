@@ -4,7 +4,7 @@ title: 'Paso 1: un depósito ya cobrado no se lee como línea de la factura'
 status: In Progress
 assignee: []
 created_date: '2026-11-19T20:43:00Z'
-updated_date: '2026-11-19T23:24:00Z'
+updated_date: '2026-11-20T00:56:00Z'
 labels:
   - tier:medium
   - lane:frontier
@@ -50,21 +50,21 @@ Files to touch:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 El prompt de sistema del paso 1 decide si una entrada es línea por la base imponible: una deducción que la base imponible impresa descuenta es una línea negativa (BR-BPP-SUPPLIER-DOCUMENT-030); una entrada que no entra en la base (pago recibido, depósito cobrado, saldo pendiente) es informativa y no es línea; un «SUBTOTAL» impreso antes de la deducción no es la base
-- [ ] #2 BUSINESS_PARTNER_PORTAL_ANTHROPIC_STEP_ONE_PROMPT_VERSION sube de versión (BR-BPP-PURCHASE-INVOICE-HEADER-069)
-- [ ] #3 Test de la petición que fallaría si se quitara la instrucción nueva
-- [ ] #4 Regla de negocio nueva que extiende BR-BPP-SUPPLIER-DOCUMENT-030, con @rule en el código, y CONTEXT.md con la versión nueva
-- [ ] #5 Relectura con el paso 1: la factura 450349 guarda 46 posiciones (23 City Tax + 23 desayunos), sin línea de depósito ni de «Credito»; la factura 105/26 (EUROFORUM) guarda su línea «PAGO FACTURA DEPOSITO D24/26» de −16.625 al 10 %
-- [ ] #6 Procesos y reglas de negocio de `business-partner-portal` revisados: procesos con `/processes:check`, reglas con `/business-rules:check` — sin cambios | actualizados <ids>
-- [ ] #7 Manual de `business-partner-portal` revisado con `catalyst-user-manual` (tarea, diff y capítulo) — sin cambios | actualizado <capítulos>
+- [x] #1 El prompt de sistema del paso 1 decide si una entrada es línea por la base imponible: una deducción que la base imponible impresa descuenta es una línea negativa (BR-BPP-SUPPLIER-DOCUMENT-030); una entrada que no entra en la base (pago recibido, depósito cobrado, saldo pendiente) es informativa y no es línea; un «SUBTOTAL» impreso antes de la deducción no es la base
+- [x] #2 BUSINESS_PARTNER_PORTAL_ANTHROPIC_STEP_ONE_PROMPT_VERSION sube de versión (BR-BPP-PURCHASE-INVOICE-HEADER-069)
+- [x] #3 Test de la petición que fallaría si se quitara la instrucción nueva
+- [x] #4 Regla de negocio nueva que extiende BR-BPP-SUPPLIER-DOCUMENT-030, con @rule en el código, y CONTEXT.md con la versión nueva
+- [x] #5 Relectura con el paso 1: la factura 450349 guarda 46 posiciones (23 City Tax + 23 desayunos), sin línea de depósito ni de «Credito»; la factura 105/26 (EUROFORUM) guarda su línea «PAGO FACTURA DEPOSITO D24/26» de −16.625 al 10 %
+- [x] #6 Procesos y reglas de negocio de `business-partner-portal` revisados: procesos con `/processes:check`, reglas con `/business-rules:check` — sin cambios | actualizados <ids>
+- [x] #7 Manual de `business-partner-portal` revisado con `catalyst-user-manual` (tarea, diff y capítulo) — sin cambios | actualizado <capítulos>
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Scoped tests pass with the command declared in the task
-- [ ] #2 Prettier and barrels lint pass on the diff
-- [ ] #3 Every acceptance criterion is checked with evidence
-- [ ] #4 PR opened to main or to the parent branch
+- [x] #1 Scoped tests pass with the command declared in the task
+- [x] #2 Prettier and barrels lint pass on the diff
+- [x] #3 Every acceptance criterion is checked with evidence
+- [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
 
 ## Implementation Plan
@@ -91,3 +91,30 @@ Files to touch:
 4.3 /processes:check y /business-rules:check; manual revisado con catalyst-user-manual.
 4.4 Relectura real con el paso 1, ejecutada por el usuario en una terminal aparte (node --env-file, sin la clave en el prompt): 450349 = 46 posiciones sin depósito ni «Credito»; 105/26 = línea «PAGO FACTURA DEPOSITO D24/26» −16.625 al 10 %.
 <!-- SECTION:PLAN:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+## Evidencia de los criterios (2026-11-20)
+
+#1 Prompt step-one-v11 (`business-partner-portal-anthropic-build-step-one-request.function.ts`, línea 46): un anticipo, depósito o pago es línea solo si una fila de base impresa del resumen de impuestos ya lo refleja (cualquier fila, también 0 %, exenta o no sujeta, con líneas con o sin impuesto); si no la refleja y solo reduce el importe a pagar es informativo y no es línea; un SUBTOTAL impreso antes de la deducción no es la base; un descuento o una comisión global siguen siendo siempre línea (BR-030, también su caso 7). Las descripciones del esquema de `subtotal` y `amount` dicen lo mismo.
+#2 `BUSINESS_PARTNER_PORTAL_ANTHROPIC_STEP_ONE_PROMPT_VERSION` = `step-one-v11`; test 'pins the prompt version recorded in every reading'.
+#3 Spec del builder: describe 'an advance, deposit or payment is a line only when the printed tax base reflects it (BR-BPP-SUPPLIER-DOCUMENT-038)' (6 tests) + test del esquema; cada aserción busca una frase propia de la instrucción nueva (rojo 7 → verde). 249/249 en `src/@app/business-partner-portal/anthropic/`; 2.614/2.614 en `src/@app/business-partner-portal/` tras fusionar main.
+#4 Regla nueva **BR-BPP-SUPPLIER-DOCUMENT-038** (extiende BR-030 sin tocar su enunciado; 8 casos: Euroforum 105/26, Astoria 450349 depósito y «Credito», SUBTOTAL previo a la deducción, líneas con IVA incluido en los dos sentidos, comisión global, base 0 %/exenta). Nació como 037, pero main publicó su propia BR-037 (tope de 2.000 líneas, PR #749) y se renumeró al fusionar. `@rule BR-BPP-SUPPLIER-DOCUMENT-038` en el JSDoc; CONTEXT.md con step-one-v11 y el criterio (BR-038). br:validate 0 errores 0 avisos; citas exit 0.
+#5 Relectura real (claude-haiku-5-5, step-one-v11, 2026-11-20, `~/Desktop/ocr-eval/bulk/results/t428-*-claude-haiku-5-5.json`, runner `t428.t428-run.mts`): 450349 → positions=46, negatives=[], credito=[], subtotal 1978, total 2175.8. 105/26 → positions=5, negatives=[PAGO FACTURA DEPOSITO D24/26 -16625 @10], subtotal 15715, total 17325.
+#6 /processes:check: business-partner-portal sin cambios (validadores OK). /business-rules:check: actualizados BR-BPP-SUPPLIER-DOCUMENT-038 (nueva) y BR-BPP-SUPPLIER-DOCUMENT-030 (solo el puntero de Tests); se mantienen 030, 034, 035, 036 y BR-BPP-PURCHASE-INVOICE-HEADER-069.
+#7 Manual: actualizado el capítulo purchase-invoice-header (es/en): el pago o depósito informativo no aparece como línea. manual:compile OK.
+
+## Experimento T-351 (doc-14): hallazgos graves verificados por ronda
+
+- Ronda 1 (juez A + /code-review medium): 5 verificados (contradicción con la comisión global de BR-030 caso 7; comprobación inválida con líneas con IVA incluido; frase de printedCount que presentaba el depósito como línea; base exenta excluida; puntero de Tests de BR-030 obsoleto). Refutado por YAGNI: factura sin resumen de impuestos. Decisión del propietario: el criterio se limita a anticipos, depósitos y pagos.
+- Ronda 2 (juez B, skills cargadas): 1 verificado (la alternativa «o el total impreso» contradecía el criterio) + 1 del orquestador (descripciones del esquema con el alcance antiguo).
+- Ronda 3 (juez A, acotada): 0 graves; 1 aviso teórico de redacción en la regla, corregido.
+- Auditoría de la fusión con main (colisión de id 037 → 038): 0 hallazgos; espejo del packager sin diferencias.
+
+## Fuera de alcance (tarea aparte, a proponer)
+
+Descuento o comisión por línea guardado en `discountPercent`/`discountAmount` de la posición (BR-030 caso 4 los fija a 0). Evidencia: factura Fred. Olsen LIN-405152/26 (`/Users/carlos/Downloads/117db088-6c39-4782-94b6-ba871b140057.pdf`), columna «Desc./Comisión» por billete.
+
+PR #750 abierta a main (rama task/T-428).
+<!-- SECTION:NOTES:END -->
