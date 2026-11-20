@@ -4,7 +4,7 @@ title: Grafo de dependencias del tablero (generado, no editar)
 status: To Do
 assignee: []
 created_date: 2026-09-17 10:53
-updated_date: '2026-11-20T00:27:00Z'
+updated_date: '2026-11-20T00:57:00Z'
 labels:
   - tier:minor
   - lane:frontier
@@ -43,4 +43,5 @@ LISTAS — sin dependencias abiertas
   T-428 [In Progress] - Paso 1: un depósito ya cobrado no se lee como línea de la factura
 EN ESPERA
   T-341 [To Do] - Instalar el portal de proveedores en la aplicación de ACME y desplegarlo en su VM de Azure  espera a: T-341.1
+  T-429 [To Do] - ocrData del documento de proveedor de solo lectura en la API  espera a: T-428
 <!-- SECTION:DESCRIPTION:END -->
