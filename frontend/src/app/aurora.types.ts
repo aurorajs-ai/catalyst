@@ -2179,7 +2179,7 @@ export type BusinessPartnerPortalPurchaseInvoicePositionTax = {
  * some read breakdown rows are explained by no derived row, the customer tax id read differs from the
  * one of the legal entity, each reason the invoice is doubtful carries a DOUBT_REASON (its detail has
  * the reason code and its figures) and each action of the step 2 doubt review a DOUBT_ACTION (its
- * detail has the field, the kind, the values, the literal evidence, the explanation and the operation).
+ * detail has the field, the kind and the values; only an action that changes a value raises one).
  */
 export enum BusinessPartnerPortalPurchaseInvoiceReviewWarningCodeEnum {
   CUSTOMER_TIN_WITHOUT_LEGAL_ENTITY = 'CUSTOMER_TIN_WITHOUT_LEGAL_ENTITY',

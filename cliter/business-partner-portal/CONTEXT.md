@@ -554,10 +554,13 @@ Operaciones propias de la cabecera (`additionalApis`; el frontend no calcula nin
   (BR-BPP-PURCHASE-INVOICE-HEADER-018, -003 y -074) y las filas del desglose leidas que ninguna fila
   derivada explica («cuota leida sin asignar»: orientacion, no suman en ningun total).
   Tambien avisa, sin fila asociada, de cada motivo de duda guardado en `extractedData.doubt` (`DOUBT_REASON`)
-  y de cada accion del paso 2 con su evidencia (`DOUBT_ACTION`, BR-BPP-PURCHASE-INVOICE-HEADER-073): es
-  informativo, no bloquea nada. La pantalla los muestra en un panel de motivos y de acciones propuestas, con
-  su operacion junto al de/a (`191,21 − 21,34 = 169,87`; la cifra impresa en un `none`) y los fragmentos
-  literales del documento en los que se apoya cada accion.
+  y de cada accion del paso 2 que cambia un valor (`DOUBT_ACTION`, BR-BPP-PURCHASE-INVOICE-HEADER-082,
+  con `{ field, kind, from, to }`): las confirmaciones y las acciones cuyo valor no cambia no salen, y un
+  motivo sin resolver (`REASON_UNANSWERED`) no es un aviso propio sino una marca `unanswered` en el motivo al
+  que apunta. Es informativo, no bloquea nada. La pantalla los muestra en un panel de motivos (con la linea
+  fija de un motivo sin resolver) y de acciones, una linea por valor cambiado: etiqueta del campo, valor
+  anterior y valor nuevo. La revision completa (evidencia, operacion, explicacion) sigue en la traza
+  `EXTRACTION_STEP_TWO_FIELDS_READ`.
 - `save`: BR-BPP-PURCHASE-INVOICE-HEADER-057 (una sola transaccion; solo guarda) y, para la copia del
   maestro, BR-BPP-PURCHASE-INVOICE-HEADER-063.
 - `download-supplier-document` (permiso propio `...downloadSupplierDocument`): descarga del documento origen.
