@@ -88,11 +88,63 @@ describe('businessPartnerPortalAnthropicBuildStepOneRequest', () => {
     expect(system).toMatch(/commission/i);
   });
 
-  it('asks for a deducted advance or deposit as one more negative line, never to leave it out', () => {
-    const system = String(build().system);
+  it('asks for an advance, deposit or payment that the printed tax base reflects as one more negative line (BR-BPP-SUPPLIER-DOCUMENT-030)', () => {
+    expect(String(build().system)).toMatch(
+      /advance, deposit or payment entry that the printed tax base reflects[^.]*is one more entry of lines[^.]*NEGATIVE amount and unitPrice, quantity 1/,
+    );
+  });
 
-    expect(system).toMatch(/advance or deposit[^.]*one more entry of lines[^.]*NEGATIVE/);
-    expect(system).not.toMatch(/leave it out of lines/i);
+  it('tells the model in the schema that the subtotal and the amount follow the advance or deposit the tax base deducts (BR-BPP-SUPPLIER-DOCUMENT-038)', () => {
+    const properties = BUSINESS_PARTNER_PORTAL_ANTHROPIC_STEP_ONE_ANSWER_JSON_SCHEMA.properties as {
+      header: { properties: { subtotal: { description: string } } };
+      lines: { items: { properties: { amount: { description: string } } } };
+    };
+
+    expect(properties.header.properties.subtotal.description).toMatch(
+      /after any discount or commission and any advance or deposit that the printed tax base deducts/,
+    );
+    expect(properties.lines.items.properties.amount.description).toMatch(
+      /negative for a discount or commission and for an advance or deposit that the printed tax base deducts/,
+    );
+  });
+
+  describe('an advance, deposit or payment is a line only when the printed tax base reflects it (BR-BPP-SUPPLIER-DOCUMENT-038)', () => {
+    it('states the printed base row as the only criterion, with no reading of the total', () => {
+      const system = String(build().system);
+
+      expect(system).toMatch(
+        /advance, deposit or payment entry is a line of the invoice only if a printed base row of the tax summary already reflects it/,
+      );
+      expect(system).not.toMatch(/printed total does/i);
+    });
+
+    it('leaves out an entry that only reduces the amount to pay', () => {
+      expect(String(build().system)).toMatch(
+        /does not reflect the entry and the entry only reduces the amount to pay[^.]*informative[^.]*payment received[^.]*deposit collected[^.]*balance still due[^.]*not a line/,
+      );
+    });
+
+    it('counts any base row of the tax summary, exempt rows included', () => {
+      expect(String(build().system)).toMatch(
+        /any base row of the tax summary counts, including 0%, exempt or non-taxable rows/,
+      );
+    });
+
+    it('keeps a global discount or commission as a line, whatever the tax base shows', () => {
+      expect(String(build().system)).toMatch(/global discount or commission[^.]*is always a line/);
+    });
+
+    it('says that a SUBTOTAL printed before the deduction is not the tax base', () => {
+      expect(String(build().system)).toMatch(
+        /SUBTOTAL printed before the deduction is not the tax base/,
+      );
+    });
+
+    it('defines the subtotal after the advance or deposit that the tax base deducts', () => {
+      expect(String(build().system)).toMatch(
+        /subtotal is the taxable base[^.]*after any advance or deposit that the printed tax base deducts/,
+      );
+    });
   });
 
   it('asks for one entry per distinct printed line with its printedCount (BR-BPP-SUPPLIER-DOCUMENT-036)', () => {
@@ -103,7 +155,9 @@ describe('businessPartnerPortalAnthropicBuildStepOneRequest', () => {
       /identical \(same description, quantity, unitPrice, amount and taxRate\)[^.]*ONE entry with printedCount set to how many times that line is printed in the whole document/,
     );
     expect(system).toMatch(/printed once has printedCount 1/);
-    expect(system).toMatch(/discount, commission, advance or deposit entry has printedCount 1/);
+    expect(system).toMatch(
+      /discount, commission, advance or deposit entry included in lines has printedCount 1/,
+    );
     expect(system).not.toMatch(/one entry per printed line/);
   });
 
@@ -208,7 +262,7 @@ describe('businessPartnerPortalAnthropicBuildStepOneRequest', () => {
   });
 
   it('pins the prompt version recorded in every reading', () => {
-    expect(BUSINESS_PARTNER_PORTAL_ANTHROPIC_STEP_ONE_PROMPT_VERSION).toBe('step-one-v10');
+    expect(BUSINESS_PARTNER_PORTAL_ANTHROPIC_STEP_ONE_PROMPT_VERSION).toBe('step-one-v11');
   });
 
   // The API rejects a schema with more than 16 parameters that use anyOf or a type array (400).

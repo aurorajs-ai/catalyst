@@ -206,14 +206,16 @@ cabecera, sus lineas con los impuestos leidos, el desglose de impuestos y el vin
   `CONFIG_INVALID` y sin reintentos (BR-BPP-SUPPLIER-DOCUMENT-026). `ANTHROPIC_API_KEY` es obligatoria en
   el arranque. No se guarda ninguna confianza (BR-BPP-PURCHASE-INVOICE-HEADER-068): `extractedData` lleva
   los motivos de duda y una entrada por lectura de un modelo con su modelo y la version de su prompt
-  (`step-one-v10`, `step-two-v6`; BR-BPP-PURCHASE-INVOICE-HEADER-069).
+  (`step-one-v11`, `step-two-v6`; BR-BPP-PURCHASE-INVOICE-HEADER-069).
 - **IVA de linea por la naturaleza del cargo** (BR-BPP-SUPPLIER-DOCUMENT-035): cuando las lineas no imprimen
   porcentaje y el resumen imprime una base exenta o excluida (`Escluso art.15`, `Esente`), el prompt del paso 1
   pide el `taxRate` de cada linea segun el cargo: una penalizacion, una cancelacion, una no presentacion o una
   tasa turistica va a la base exenta (`taxRate` nulo) y solo el servicio en si, como el alojamiento, toma el
   porcentaje de la fila gravada.
 - **Descuentos, comisiones globales y anticipos deducidos**: el modelo los lee como una linea mas, con importe negativo, la
-  descripcion impresa y su impuesto (BR-BPP-SUPPLIER-DOCUMENT-030); la cabecera no tiene descuento.
+  descripcion impresa y su impuesto (BR-BPP-SUPPLIER-DOCUMENT-030); la cabecera no tiene descuento. Un anticipo,
+  un deposito o un pago es linea solo cuando una fila de base impresa del resumen de impuestos ya lo refleja; si no,
+  solo reduce el importe a pagar, es informativo y no es una linea (BR-BPP-SUPPLIER-DOCUMENT-038).
 - `invoiceNumber` (numero interno, `readOnly`) lo genera un trigger `BEFORE INSERT` sobre una
   secuencia (BR-BPP-PURCHASE-INVOICE-HEADER-001).
 - La factura nace en `RECEIVED`. Tras confirmar la transaccion se guardan, por `key`, los valores extraidos
