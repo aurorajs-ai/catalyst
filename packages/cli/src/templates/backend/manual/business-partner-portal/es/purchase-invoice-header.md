@@ -205,7 +205,7 @@ Una factura con la incidencia **Documento dudoso** muestra, en la pantalla de re
 
 El panel solo informa: no cambia nada por sí solo ni impide guardar. Los valores que la segunda lectura propuso y que pasaron la comprobación aritmética ya están aplicados a la factura, salvo los que tú hubieras corregido antes, que se conservan; el panel muestra el valor anterior y el nuevo para que puedas deshacer lo que no te convenza. La segunda lectura nunca crea ni borra líneas ni filas del desglose; solo puede corregir el impuesto de una línea y su importe. Cada factura se revisa una sola vez. Si la segunda lectura resuelve todos los motivos, la incidencia desaparece sola (véase [Entender cuándo la duda se resuelve sola](/manual/business-partner-portal.purchase-invoice-header#business-partner-portal.purchase-invoice-header.entender-cuando-la-duda-se-resuelve-sola)).
 
-Un descuento o una comisión que afecta a toda la factura, o un anticipo ya facturado que la factura descuenta, se lee como una línea más, con importe negativo y su impuesto; la factura no tiene un campo de descuento aparte.
+Un descuento o una comisión que afecta a toda la factura, o un anticipo ya facturado que la factura descuenta, se lee como una línea más, con importe negativo y su impuesto; la factura no tiene un campo de descuento aparte. En cambio, un pago o un depósito ya cobrado que la base imponible del documento no descuenta, y que solo reduce el importe pendiente de pago (por ejemplo, un «Total pagos» o un «Crédito» con lo que queda por pagar), es informativo y no aparece como línea.
 
 ## Entender cuándo la duda se resuelve sola
 
