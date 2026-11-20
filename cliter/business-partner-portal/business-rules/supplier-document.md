@@ -2666,9 +2666,48 @@ Cuando una factura imprime muchas líneas idénticas (misma descripción, cantid
 - **BR-BPP-PURCHASE-INVOICE-HEADER-069** — cada cambio del prompt o del esquema sube su versión.
 - **BR-BPP-PURCHASE-INVOICE-HEADER-074** — las sumas de líneas, subtotal y total, que la expansión permite que cuadren.
 
+## BR-BPP-SUPPLIER-DOCUMENT-037 — Extiende -036: el lector del paso 2 de las cifras impresas aplica el mismo tope de 2.000 líneas expandidas y, por encima, devuelve que no hay cifras impresas, sin expandir nada
+
+| Campo      | Valor |
+| ---------- | ----- |
+| Estado     | `active` |
+| Severidad  | `blocking` |
+| Origen     | Revisión de seguridad tras T-425: `ocrData` también se escribe por la API (create y primera escritura del update del documento de proveedor), y el lector expandía cualquier `printedCount` sin tope; un `printedCount` de 1.000.000.000 agotaba la memoria del backend (medido en el test) |
+| Trigger en | business-partner-portal/purchase-invoice-header (paso 2 de la extracción, lectura de `supplier_document.ocrData`) |
+| Efecto en  | business-partner-portal/purchase-invoice-header (las cifras impresas que usa la corrección del IVA de línea) |
+
+### Enunciado
+
+El lector del paso 2 de las cifras impresas (`businessPartnerPortalReadPrintedInvoiceFigures`) suma los `printedCount` de todas las líneas de `ocrData` (cada uno ausente, nulo o menor que 1 cuenta como 1) antes de expandir ninguna. Si la suma pasa del tope de BR-BPP-SUPPLIER-DOCUMENT-036 (2.000; exactamente 2.000 se acepta), devuelve `null`, igual que con un `ocrData` que no tiene la forma esperada: no hay cifras impresas en las que apoyarse. El mapeador del paso 1 y el lector usan la misma constante (`BUSINESS_PARTNER_PORTAL_MAX_EXPANDED_LINES`). La regla protege la lectura de un `ocrData` que no escribió el paso 1: el que escribe el paso 1 ya pasó el tope del mapeador.
+
+### Casos exhaustivos
+
+| # | `ocrData.lines` | Resultado del lector |
+| - | --------------- | -------------------- |
+| 1 | Una entrada con `printedCount` 2.000 | 2.000 líneas impresas |
+| 2 | Una entrada con `printedCount` 2.001 | `null`, sin expandir |
+| 3 | Varias entradas que suman 2.001 | `null`, sin expandir |
+| 4 | Una entrada con `printedCount` 1.000.000.000 | `null`, sin reservar memoria para las líneas |
+| 5 | Entradas que suman 2.000 o menos | La expansión de BR-BPP-SUPPLIER-DOCUMENT-036, sin cambios |
+
+### Implementa
+
+- `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-read-printed-invoice-figures.function.ts` — la suma antes de expandir y la constante `BUSINESS_PARTNER_PORTAL_MAX_EXPANDED_LINES`
+- `backend/src/@app/business-partner-portal/anthropic/shared/functions/business-partner-portal-anthropic-map-step-one-answer.function.ts` — usa la misma constante
+
+### Tests
+
+- `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-read-printed-invoice-figures.function.spec.ts:'expands a grouped step 1 answer into one printed line per printed line (BR-BPP-SUPPLIER-DOCUMENT-036)' > 'expands up to the cap of the step 1 mapper'`
+- `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-read-printed-invoice-figures.function.spec.ts:'expands a grouped step 1 answer into one printed line per printed line (BR-BPP-SUPPLIER-DOCUMENT-036)' > 'returns null when %s expands over the cap, without expanding it'`
+
+### Reglas relacionadas
+
+- **BR-BPP-SUPPLIER-DOCUMENT-036** — la expansión de `printedCount` y el tope del mapeador que esta regla extiende al lector.
+- **BR-BPP-SUPPLIER-DOCUMENT-005** — `ocrData` se escribe una sola vez, pero esa primera escritura puede llegar por la API.
+
 ---
 
-## BR-BPP-SUPPLIER-DOCUMENT-037 — Extiende BR-BPP-SUPPLIER-DOCUMENT-030: el prompt de sistema del paso 1 le dice al modelo que un anticipo, un depósito o un pago es una línea de la factura solo si forma parte de la base imponible impresa sobre la que se calcula el impuesto; si esa base lo refleja es una línea negativa, y si no lo refleja (solo reduce el importe a pagar) es informativo y no es una línea; un descuento o una comisión global siguen siendo siempre una línea
+## BR-BPP-SUPPLIER-DOCUMENT-038 — Extiende BR-BPP-SUPPLIER-DOCUMENT-030: el prompt de sistema del paso 1 le dice al modelo que un anticipo, un depósito o un pago es una línea de la factura solo si forma parte de la base imponible impresa sobre la que se calcula el impuesto; si esa base lo refleja es una línea negativa, y si no lo refleja (solo reduce el importe a pagar) es informativo y no es una línea; un descuento o una comisión global siguen siendo siempre una línea
 
 | Campo      | Valor |
 | ---------- | ----- |
@@ -2703,13 +2742,13 @@ El proveedor usa la factura como una hoja en blanco y añade entradas informativ
 ### Tests
 
 - `backend/src/@app/business-partner-portal/anthropic/shared/functions/business-partner-portal-anthropic-build-step-one-request.function.spec.ts:'asks for an advance, deposit or payment that the printed tax base reflects as one more negative line (BR-BPP-SUPPLIER-DOCUMENT-030)'`
-- `backend/src/@app/business-partner-portal/anthropic/shared/functions/business-partner-portal-anthropic-build-step-one-request.function.spec.ts:'an advance, deposit or payment is a line only when the printed tax base reflects it (BR-BPP-SUPPLIER-DOCUMENT-037)' > 'states the printed base row as the only criterion, with no reading of the total'`
-- `backend/src/@app/business-partner-portal/anthropic/shared/functions/business-partner-portal-anthropic-build-step-one-request.function.spec.ts:'an advance, deposit or payment is a line only when the printed tax base reflects it (BR-BPP-SUPPLIER-DOCUMENT-037)' > 'leaves out an entry that only reduces the amount to pay'`
-- `backend/src/@app/business-partner-portal/anthropic/shared/functions/business-partner-portal-anthropic-build-step-one-request.function.spec.ts:'an advance, deposit or payment is a line only when the printed tax base reflects it (BR-BPP-SUPPLIER-DOCUMENT-037)' > 'counts any base row of the tax summary, exempt rows included'`
-- `backend/src/@app/business-partner-portal/anthropic/shared/functions/business-partner-portal-anthropic-build-step-one-request.function.spec.ts:'an advance, deposit or payment is a line only when the printed tax base reflects it (BR-BPP-SUPPLIER-DOCUMENT-037)' > 'keeps a global discount or commission as a line, whatever the tax base shows'`
-- `backend/src/@app/business-partner-portal/anthropic/shared/functions/business-partner-portal-anthropic-build-step-one-request.function.spec.ts:'an advance, deposit or payment is a line only when the printed tax base reflects it (BR-BPP-SUPPLIER-DOCUMENT-037)' > 'says that a SUBTOTAL printed before the deduction is not the tax base'`
-- `backend/src/@app/business-partner-portal/anthropic/shared/functions/business-partner-portal-anthropic-build-step-one-request.function.spec.ts:'an advance, deposit or payment is a line only when the printed tax base reflects it (BR-BPP-SUPPLIER-DOCUMENT-037)' > 'defines the subtotal after the advance or deposit that the tax base deducts'`
-- `backend/src/@app/business-partner-portal/anthropic/shared/functions/business-partner-portal-anthropic-build-step-one-request.function.spec.ts:'tells the model in the schema that the subtotal and the amount follow the advance or deposit the tax base deducts (BR-BPP-SUPPLIER-DOCUMENT-037)'`
+- `backend/src/@app/business-partner-portal/anthropic/shared/functions/business-partner-portal-anthropic-build-step-one-request.function.spec.ts:'an advance, deposit or payment is a line only when the printed tax base reflects it (BR-BPP-SUPPLIER-DOCUMENT-038)' > 'states the printed base row as the only criterion, with no reading of the total'`
+- `backend/src/@app/business-partner-portal/anthropic/shared/functions/business-partner-portal-anthropic-build-step-one-request.function.spec.ts:'an advance, deposit or payment is a line only when the printed tax base reflects it (BR-BPP-SUPPLIER-DOCUMENT-038)' > 'leaves out an entry that only reduces the amount to pay'`
+- `backend/src/@app/business-partner-portal/anthropic/shared/functions/business-partner-portal-anthropic-build-step-one-request.function.spec.ts:'an advance, deposit or payment is a line only when the printed tax base reflects it (BR-BPP-SUPPLIER-DOCUMENT-038)' > 'counts any base row of the tax summary, exempt rows included'`
+- `backend/src/@app/business-partner-portal/anthropic/shared/functions/business-partner-portal-anthropic-build-step-one-request.function.spec.ts:'an advance, deposit or payment is a line only when the printed tax base reflects it (BR-BPP-SUPPLIER-DOCUMENT-038)' > 'keeps a global discount or commission as a line, whatever the tax base shows'`
+- `backend/src/@app/business-partner-portal/anthropic/shared/functions/business-partner-portal-anthropic-build-step-one-request.function.spec.ts:'an advance, deposit or payment is a line only when the printed tax base reflects it (BR-BPP-SUPPLIER-DOCUMENT-038)' > 'says that a SUBTOTAL printed before the deduction is not the tax base'`
+- `backend/src/@app/business-partner-portal/anthropic/shared/functions/business-partner-portal-anthropic-build-step-one-request.function.spec.ts:'an advance, deposit or payment is a line only when the printed tax base reflects it (BR-BPP-SUPPLIER-DOCUMENT-038)' > 'defines the subtotal after the advance or deposit that the tax base deducts'`
+- `backend/src/@app/business-partner-portal/anthropic/shared/functions/business-partner-portal-anthropic-build-step-one-request.function.spec.ts:'tells the model in the schema that the subtotal and the amount follow the advance or deposit the tax base deducts (BR-BPP-SUPPLIER-DOCUMENT-038)'`
 - `backend/src/@app/business-partner-portal/anthropic/shared/functions/business-partner-portal-anthropic-build-step-one-request.function.spec.ts:'asks for one entry per distinct printed line with its printedCount (BR-BPP-SUPPLIER-DOCUMENT-036)'`
 - `backend/src/@app/business-partner-portal/anthropic/shared/functions/business-partner-portal-anthropic-build-step-one-request.function.spec.ts:'pins the prompt version recorded in every reading'`
 

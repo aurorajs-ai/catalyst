@@ -1,4 +1,7 @@
-import { businessPartnerPortalReadPrintedInvoiceFigures } from './business-partner-portal-read-printed-invoice-figures.function.js';
+import {
+  BUSINESS_PARTNER_PORTAL_MAX_EXPANDED_LINES,
+  businessPartnerPortalReadPrintedInvoiceFigures,
+} from './business-partner-portal-read-printed-invoice-figures.function.js';
 
 const ocrData = {
   classification: { isInvoice: true, needsReview: true, reviewReason: 'x' },
@@ -91,6 +94,28 @@ describe('businessPartnerPortalReadPrintedInvoiceFigures', () => {
       expect(
         businessPartnerPortalReadPrintedInvoiceFigures(withLines([{ ...city, printedCount }])),
       ).toBeNull();
+    });
+
+    it('expands up to the cap of the step 1 mapper', () => {
+      const figures = businessPartnerPortalReadPrintedInvoiceFigures(
+        withLines([{ ...city, printedCount: BUSINESS_PARTNER_PORTAL_MAX_EXPANDED_LINES }]),
+      );
+
+      expect(figures?.lines).toHaveLength(BUSINESS_PARTNER_PORTAL_MAX_EXPANDED_LINES);
+    });
+
+    it.each([
+      ['one entry', [{ ...city, printedCount: BUSINESS_PARTNER_PORTAL_MAX_EXPANDED_LINES + 1 }]],
+      [
+        'the sum of several entries',
+        [
+          { ...city, printedCount: BUSINESS_PARTNER_PORTAL_MAX_EXPANDED_LINES },
+          { ...ocrData.lines[1], printedCount: 1 },
+        ],
+      ],
+      ['a huge printedCount', [{ ...city, printedCount: 1_000_000_000 }]],
+    ])('returns null when %s expands over the cap, without expanding it', (_label, lines) => {
+      expect(businessPartnerPortalReadPrintedInvoiceFigures(withLines(lines))).toBeNull();
     });
   });
 });

@@ -1,4 +1,5 @@
 import { BusinessPartnerPortalPurchaseInvoiceReviewWarningCodeEnum as EventType } from '@api/graphql.js';
+import type { BusinessPartnerPortalDoubtReviewAction } from '@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-extraction-doubt.types.js';
 import type { BusinessPartnerPortalPurchaseTax } from '@bridges/business-partner-portal/purchase-tax/index.js';
 import {
   businessPartnerPortalDerivePurchaseInvoiceReview,
@@ -892,10 +893,11 @@ describe('businessPartnerPortalDerivePurchaseInvoiceReview', () => {
     });
 
     it('keeps the code of the reason as `reason` even when a figure carries that name', () => {
-      // A stored reason with a `reason` figure must never overwrite the code the screen reads.
+      // A stored reason with a `reason` figure must never overwrite the code the screen reads. An
+      // out-of-range index leaves the unanswered reason as its own notice.
       const colliding = {
         code: 'REASON_UNANSWERED',
-        reasonIndex: 0,
+        reasonIndex: 7,
         askedReason: 'TOTALS_MISMATCH',
         explanation: 'The document does not settle it',
         reason: 'TOTALS_MISMATCH',
@@ -910,49 +912,142 @@ describe('businessPartnerPortalDerivePurchaseInvoiceReview', () => {
       });
     });
 
-    it('raises one DOUBT_ACTION per action of the step 2 review, with its evidence and operation', () => {
-      const result = businessPartnerPortalDerivePurchaseInvoiceReview(
-        baseInput({
-          doubt: doubt({
-            review: {
-              reconciled: true,
-              humanReviewReason: null,
-              reasonAnswers: [],
-              lineTaxCorrections: [],
-              actions: [
+    describe('REASON_UNANSWERED', () => {
+      const unanswered = (reasonIndex: number) =>
+        ({
+          code: 'REASON_UNANSWERED',
+          reasonIndex,
+          askedReason: 'KEY_FIELD_MISSING',
+          explanation: 'Not settled',
+        }) as const;
+
+      it('marks the reason it points at as unanswered and raises no notice of its own', () => {
+        const result = businessPartnerPortalDerivePurchaseInvoiceReview(
+          baseInput({
+            doubt: doubt({
+              reasons: [
+                { code: 'KEY_FIELD_MISSING', field: 'invoiceDate' },
+                { code: 'NOT_RECONCILED', humanReviewReason: null },
+                unanswered(0),
+              ],
+            }),
+          }),
+        );
+
+        expect(result.warnings).toEqual([
+          {
+            code: EventType.DOUBT_REASON,
+            rowKind: null,
+            rowId: null,
+            detail: { reason: 'KEY_FIELD_MISSING', field: 'invoiceDate', unanswered: true },
+          },
+          {
+            code: EventType.DOUBT_REASON,
+            rowKind: null,
+            rowId: null,
+            detail: { reason: 'NOT_RECONCILED', humanReviewReason: null },
+          },
+        ]);
+      });
+
+      it('keeps its own notice when its index points at no reason', () => {
+        const result = businessPartnerPortalDerivePurchaseInvoiceReview(
+          baseInput({
+            doubt: doubt({
+              reasons: [{ code: 'KEY_FIELD_MISSING', field: 'invoiceDate' }, unanswered(5)],
+            }),
+          }),
+        );
+
+        expect(result.warnings.map(({ detail }) => detail.reason)).toEqual([
+          'KEY_FIELD_MISSING',
+          'REASON_UNANSWERED',
+        ]);
+        expect(result.warnings[0]?.detail).not.toHaveProperty('unanswered');
+      });
+    });
+
+    describe('DOUBT_ACTION', () => {
+      const review = (actions: Array<Partial<BusinessPartnerPortalDoubtReviewAction>>) => ({
+        reconciled: true,
+        humanReviewReason: null,
+        reasonAnswers: [],
+        lineTaxCorrections: [],
+        actions: actions.map((action): BusinessPartnerPortalDoubtReviewAction => ({
+          field: 'subtotal',
+          kind: 'correct',
+          from: '300',
+          to: '261',
+          evidence: ['Total 290.00'],
+          explanation: 'Commission deducted',
+          operation: { operands: [290, 29], operator: 'subtract', result: 261 },
+          ...action,
+        })),
+      });
+      const derive = (actions: Array<Partial<BusinessPartnerPortalDoubtReviewAction>>) =>
+        businessPartnerPortalDerivePurchaseInvoiceReview(
+          baseInput({ doubt: doubt({ review: review(actions) }) }),
+        );
+
+      it('raises one notice per changed value, with exactly the field, kind and both values', () => {
+        expect(derive([{}]).warnings).toEqual([
+          {
+            code: EventType.DOUBT_ACTION,
+            rowKind: null,
+            rowId: null,
+            detail: { field: 'subtotal', kind: 'correct', from: '300', to: '261' },
+          },
+        ]);
+      });
+
+      it('raises none for a confirm, even when its values differ', () => {
+        expect(derive([{ kind: 'confirm', from: '85.01', to: '85.02' }]).warnings).toEqual([]);
+      });
+
+      it('raises none when the values are equal once trimmed, null and null included', () => {
+        expect(
+          derive([
+            { kind: 'correct', from: '85.01', to: ' 85.01 ' },
+            { kind: 'correct', from: null, to: null },
+          ]).warnings,
+        ).toEqual([]);
+      });
+
+      it('raises none for an action whose field a reason already rejected, and still one for another field', () => {
+        const result = businessPartnerPortalDerivePurchaseInvoiceReview(
+          baseInput({
+            doubt: doubt({
+              reasons: [
                 {
+                  code: 'OPERATION_INVALID',
+                  cause: 'OPERATION_FALSE',
                   field: 'subtotal',
-                  kind: 'correct',
-                  from: '300',
-                  to: '261',
-                  evidence: ['Total 290.00', 'IVA -29.00'],
-                  explanation: 'Commission deducted',
-                  operation: { operands: [290, 29], operator: 'subtract', result: 261 },
+                  operands: [290, 29],
+                  operator: 'subtract',
+                  result: 300,
+                  value: 261,
                 },
               ],
-            },
+              review: review([{}, { field: 'invoiceDate', kind: 'correct', from: 'a', to: 'b' }]),
+            }),
           }),
-        }),
-      );
+        );
 
-      expect(result.warnings).toEqual([
-        {
-          code: EventType.DOUBT_ACTION,
-          rowKind: null,
-          rowId: null,
-          detail: {
-            field: 'subtotal',
-            kind: 'correct',
-            from: '300',
-            to: '261',
-            evidence: ['Total 290.00', 'IVA -29.00'],
-            explanation: 'Commission deducted',
-            operator: 'subtract',
-            operands: ['290', '29'],
-            result: 261,
-          },
-        },
-      ]);
+        expect(
+          result.warnings
+            .filter(({ code }) => code === EventType.DOUBT_ACTION)
+            .map(({ detail }) => detail.field),
+        ).toEqual(['invoiceDate']);
+      });
+
+      it('shows discard and reclassify actions that change the value', () => {
+        expect(
+          derive([
+            { kind: 'discard', from: '12', to: null },
+            { kind: 'reclassify', field: 'invoiceDate', from: 'a', to: 'b' },
+          ]).warnings.map(({ detail }) => detail.kind),
+        ).toEqual(['discard', 'reclassify']);
+      });
     });
 
     it('raises none for an invoice without doubt, and never the old DOUBTFUL_FIELD', () => {

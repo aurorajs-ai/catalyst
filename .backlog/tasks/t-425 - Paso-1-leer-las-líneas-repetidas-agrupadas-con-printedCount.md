@@ -1,10 +1,10 @@
 ---
 id: T-425
 title: 'Paso 1: leer las líneas repetidas agrupadas con printedCount'
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-11-19T19:28:00Z'
-updated_date: '2026-11-19T20:44:00Z'
+updated_date: '2026-11-19T22:19:00Z'
 labels:
   - tier:medium
   - lane:frontier
@@ -134,6 +134,14 @@ Evidencia de los criterios (rama task/T-425, commits 9816114e9 y 5fbdf519a):
 #7 Procesos sin cambios (review-supplier-invoice mantiene sus pasos); reglas: actualizados BR-BPP-SUPPLIER-DOCUMENT-036 (nueva); br:validate 0 errores, 0 avisos.
 #8 Manual sin cambios (purchase-invoice-header.md: el usuario sigue viendo una línea por línea impresa).
 DoD #1: pnpm --filter aurora-back test src/@app/business-partner-portal/anthropic/ → 242/242 (bpp completo 2597/2597). DoD #2: Prettier --check limpio; hr:lint-barrels sin violaciones (gancho del commit).
+
+---
+
+created: 2026-11-19T22:19:00Z
+
+---
+
+PR mergeado: tarea completada.
 
 ---
 <!-- COMMENTS:END -->

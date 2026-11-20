@@ -94,7 +94,7 @@ describe('businessPartnerPortalAnthropicBuildStepOneRequest', () => {
     );
   });
 
-  it('tells the model in the schema that the subtotal and the amount follow the advance or deposit the tax base deducts (BR-BPP-SUPPLIER-DOCUMENT-037)', () => {
+  it('tells the model in the schema that the subtotal and the amount follow the advance or deposit the tax base deducts (BR-BPP-SUPPLIER-DOCUMENT-038)', () => {
     const properties = BUSINESS_PARTNER_PORTAL_ANTHROPIC_STEP_ONE_ANSWER_JSON_SCHEMA.properties as {
       header: { properties: { subtotal: { description: string } } };
       lines: { items: { properties: { amount: { description: string } } } };
@@ -108,7 +108,7 @@ describe('businessPartnerPortalAnthropicBuildStepOneRequest', () => {
     );
   });
 
-  describe('an advance, deposit or payment is a line only when the printed tax base reflects it (BR-BPP-SUPPLIER-DOCUMENT-037)', () => {
+  describe('an advance, deposit or payment is a line only when the printed tax base reflects it (BR-BPP-SUPPLIER-DOCUMENT-038)', () => {
     it('states the printed base row as the only criterion, with no reading of the total', () => {
       const system = String(build().system);
 

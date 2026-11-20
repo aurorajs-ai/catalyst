@@ -4,7 +4,7 @@ title: Separar BC de framework y de solución en la distribución del CLI
 status: In Progress
 assignee: []
 created_date: '2026-11-16T22:55:00Z'
-updated_date: '2026-11-19T09:50:00Z'
+updated_date: '2026-11-19T23:25:00Z'
 labels:
   - tier:complex
   - lane:frontier
@@ -75,4 +75,6 @@ Pendiente (se decide más adelante): cómo se distribuye una solución de framew
 Efecto en el criterio 2: production-planning sale del CLI; business-partner-portal sigue en él hasta que se decida su distribución.
 
 Alcance reducido el 2026-11-19 a la distribución del CLI (criterios 1-3). Criterio 4 -> T-415 #9; criterios 5 y 6 -> T-423; criterio 7 -> T-424. Milestone m-33.
+
+Tarea 1.1 (2026-11-20): diff -rq de todas las rutas del manifiesto production-planning entre catalyst y Tradichem. Código idéntico (back, front, procedimientos, migración 0003, tests, i18n de navegación). Solo en catalyst: los diez cliter/production-planning/*.module.yaml y .locks/ (back y front). Diferentes: business-rules/{equipment,production-order-header,production-order-position,production-order-position-event}.md. Tarea 1.2: PR https://github.com/syscover/tradichem-pp-aurora/pull/11 (rama chore/port-production-planning-yaml); segundo diff -rq de cliter/production-planning sin diferencias. br:validate en Tradichem: 1 aviso, BR-PROD-EVENT-004 cita la migración 20261008065726_repair-production-event-end-at-offset, que solo existe en catalyst. El grupo 8 espera al merge.
 <!-- SECTION:NOTES:END -->
