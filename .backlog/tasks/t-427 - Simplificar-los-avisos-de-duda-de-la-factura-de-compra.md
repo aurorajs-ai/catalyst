@@ -1,10 +1,10 @@
 ---
 id: T-427
 title: Simplificar los avisos de duda de la factura de compra
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-11-19T20:27:00Z'
-updated_date: '2026-11-19T23:45:00Z'
+updated_date: '2026-11-20T00:19:00Z'
 labels:
   - tier:medium
   - lane:frontier
@@ -125,3 +125,15 @@ Files to touch:
 - **Tiempo de ciclo:** desconocido
 - **Fuente:** PR #748
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-11-20T00:19:00Z
+
+---
+
+PR mergeado: tarea completada.
+
+---
+<!-- COMMENTS:END -->
