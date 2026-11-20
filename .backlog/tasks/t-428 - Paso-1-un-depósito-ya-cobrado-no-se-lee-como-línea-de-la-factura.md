@@ -1,10 +1,10 @@
 ---
 id: T-428
 title: 'Paso 1: un depósito ya cobrado no se lee como línea de la factura'
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-11-19T20:43:00Z'
-updated_date: '2026-11-20T00:56:00Z'
+updated_date: '2026-11-20T01:19:00Z'
 labels:
   - tier:medium
   - lane:frontier
@@ -117,4 +117,27 @@ Files to touch:
 Descuento o comisión por línea guardado en `discountPercent`/`discountAmount` de la posición (BR-030 caso 4 los fija a 0). Evidencia: factura Naviera Robleda LIN-000001/26 (`(PDF local)`), columna «Desc./Comisión» por billete.
 
 PR #750 abierta a main (rama task/T-428).
+
+## Registro de ejecución
+
+- **Modo:** supervisada — trabajada en sesión con el propietario; el criterio (base imponible) y su alcance se decidieron en la sesión
+- **Resultado del intento 1:** Done
+- **Rondas de corrección:** 2 — revisor: judgment-day
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** 3 — tipo: otra
+- **Fallos de entorno:** ninguno
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #750
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-11-20T01:19:00Z
+
+---
+
+PR mergeado: tarea completada.
+
+---
+<!-- COMMENTS:END -->
