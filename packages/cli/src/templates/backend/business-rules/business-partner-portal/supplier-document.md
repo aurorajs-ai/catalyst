@@ -3,7 +3,7 @@ bounded_contexts:
   - business-partner-portal
 aggregates:
   - business-partner-portal/supplier-document
-last_updated: 2026-11-19
+last_updated: 2026-11-20
 keywords:
   - supplier document
   - documento de proveedor
@@ -2155,7 +2155,7 @@ La petición del paso 1 ordena al modelo leer un descuento o una comisión globa
 
 ### Tests
 
-- `backend/src/@app/business-partner-portal/anthropic/shared/functions/business-partner-portal-anthropic-build-step-one-request.function.spec.ts:'asks for a deducted advance or deposit as one more negative line, never to leave it out'`
+- `backend/src/@app/business-partner-portal/anthropic/shared/functions/business-partner-portal-anthropic-build-step-one-request.function.spec.ts:'asks for an advance, deposit or payment that the printed tax base reflects as one more negative line (BR-BPP-SUPPLIER-DOCUMENT-030)'`
 - `backend/src/@app/business-partner-portal/anthropic/shared/functions/business-partner-portal-anthropic-build-step-one-request.function.spec.ts:'asks for a global commission or discount as a negative line with its own tax'`
 - `backend/src/@app/business-partner-portal/anthropic/shared/functions/business-partner-portal-anthropic-build-step-one-request.function.spec.ts:'pins the prompt version recorded in every reading'`
 - `backend/src/@app/business-partner-portal/shared/purchase-invoice-extraction/business-partner-portal-map-invoice-ocr-result-to-purchase-invoice.function.spec.ts:'a global commission or discount (BR-BPP-SUPPLIER-DOCUMENT-030)' > 'keeps the commission as a negative line, with its description as printed and its tax'`
@@ -2418,3 +2418,51 @@ El lector del paso 2 de las cifras impresas (`businessPartnerPortalReadPrintedIn
 
 - **BR-BPP-SUPPLIER-DOCUMENT-036** — la expansión de `printedCount` y el tope del mapeador que esta regla extiende al lector.
 - **BR-BPP-SUPPLIER-DOCUMENT-005** — `ocrData` se escribe una sola vez, pero esa primera escritura puede llegar por la API.
+
+---
+
+## BR-BPP-SUPPLIER-DOCUMENT-038 — Extiende BR-BPP-SUPPLIER-DOCUMENT-030: el prompt de sistema del paso 1 le dice al modelo que un anticipo, un depósito o un pago es una línea de la factura solo si forma parte de la base imponible impresa sobre la que se calcula el impuesto; si esa base lo refleja es una línea negativa, y si no lo refleja (solo reduce el importe a pagar) es informativo y no es una línea; un descuento o una comisión global siguen siendo siempre una línea
+
+| Campo      | Valor |
+| ---------- | ----- |
+| Estado     | `active` |
+| Severidad  | `blocking` |
+| Origen     | Backlog T-428 (factura ASTORIA HOSTAL nº 450349: el paso 1 leía «Depósito Recibo» −1.632 como línea, aunque su base imponible no lo deduce) |
+| Trigger en | business-partner-portal/supplier-document (paso 1 de la extracción) |
+| Efecto en  | business-partner-portal/supplier-document (las líneas de la lectura), purchase-invoice-header (comprobación de las líneas contra el subtotal) |
+
+### Enunciado
+
+El proveedor usa la factura como una hoja en blanco y añade entradas informativas que juegan con los importes para que cuadren subtotal, impuesto y total. La regla BR-BPP-SUPPLIER-DOCUMENT-030 pedía leer como línea negativa todo anticipo o depósito deducido, y el modelo la aplicaba a cualquier entrada negativa. Por eso el prompt de sistema del paso 1 fija un criterio para las entradas de anticipo, depósito o pago: son una línea de la factura solo si forman parte de la base imponible impresa sobre la que se calcula el impuesto, es decir, si una fila de base impresa del resumen de impuestos ya las refleja, lleven las líneas el impuesto incluido o no; el total impreso no decide. Cualquier fila de base del resumen de impuestos cuenta, también las de 0 %, exentas o no sujetas. Si la base impresa las refleja, son una línea negativa (descripción tal como se imprime, `amount` y `unitPrice` negativos, cantidad 1 y su tipo de impuesto, como en BR-BPP-SUPPLIER-DOCUMENT-030). Si no las refleja y solo reducen el importe a pagar, son informativas (un pago recibido, un depósito cobrado, un saldo todavía pendiente) y no son una línea. Un «SUBTOTAL» impreso antes de la deducción no es la base imponible: la base es la del resumen de impuestos, y el `subtotal` de la lectura es la base tras el descuento, la comisión y el anticipo o depósito que la base impresa deduce. Un descuento o una comisión global no entran en este criterio: siguen siendo siempre una línea negativa, como en BR-BPP-SUPPLIER-DOCUMENT-030, incluido su caso 7 (una comisión que el resumen de impuestos impreso ignora sigue siendo una línea y el descuadre acaba en revisión). Los descuentos por línea no cambian. La regla 030 no cambia; esta la acota. Cada cambio del prompt sube la versión (BR-BPP-PURCHASE-INVOICE-HEADER-069): `step-one-v11`.
+
+### Casos exhaustivos
+
+| # | Lo que imprime la factura | Resultado |
+| - | ------------------------- | --------- |
+| 1 | Euroforum 105/26: «PAGO FACTURA DEPOSITO D24/26» −16.625 al 10 %; base impresa al 10 % = 30.670 + 1.320 − 16.625 = 15.365 | La base descuenta la deducción: es una línea negativa de −16.625 al 10 % (BR-BPP-SUPPLIER-DOCUMENT-030) |
+| 2 | ASTORIA 450349: «Depósito Recibo» −1.632; base 1.978 al 10 %, total 2.175,80, que no lo deducen; solo aparece en «TOTAL PAGOS 1.632 → A PAGAR 543,80» | La base no lo deduce: es informativo y no es una línea |
+| 3 | ASTORIA 450349: «Credito» 543,80 (el saldo todavía pendiente) | Informativo: no es una línea |
+| 4 | Euroforum 105/26: «SUBTOTAL» 32.340 impreso antes de la deducción | No es la base imponible: la base del 10 % es 15.365, la del resumen de impuestos |
+| 5 | Factura con las líneas con el impuesto incluido (ASTORIA 450349: líneas 2.175,80 con IVA, base 1.978) y un «Depósito Recibo» −1.632 que la base no deduce | Informativo: no es una línea; decide la fila de base impresa (1.978 al 10 %), que no lo refleja; el «A PAGAR 543,80» no es una base ni lo hace línea |
+| 6 | Líneas con el impuesto incluido y un anticipo cuya deducción refleja la base impresa del resumen de impuestos | La base lo refleja: es una línea negativa, igual que con líneas sin impuesto |
+| 7 | Una comisión o un descuento global, también si el resumen de impuestos impreso lo ignora (caso 7 de BR-BPP-SUPPLIER-DOCUMENT-030) | Sigue siendo una línea negativa, como en la regla 030; el descuadre acaba en `TOTALS_MISMATCH` y revisión |
+| 8 | Un anticipo deducido en una fila de base del 0 % (IGIC 0 %) o exenta | Es una línea negativa con `taxRate` 0 (o nulo si la fila es exenta, como en BR-BPP-SUPPLIER-DOCUMENT-035): cualquier fila de base cuenta |
+
+### Tests
+
+- `backend/src/@app/business-partner-portal/anthropic/shared/functions/business-partner-portal-anthropic-build-step-one-request.function.spec.ts:'asks for an advance, deposit or payment that the printed tax base reflects as one more negative line (BR-BPP-SUPPLIER-DOCUMENT-030)'`
+- `backend/src/@app/business-partner-portal/anthropic/shared/functions/business-partner-portal-anthropic-build-step-one-request.function.spec.ts:'an advance, deposit or payment is a line only when the printed tax base reflects it (BR-BPP-SUPPLIER-DOCUMENT-038)' > 'states the printed base row as the only criterion, with no reading of the total'`
+- `backend/src/@app/business-partner-portal/anthropic/shared/functions/business-partner-portal-anthropic-build-step-one-request.function.spec.ts:'an advance, deposit or payment is a line only when the printed tax base reflects it (BR-BPP-SUPPLIER-DOCUMENT-038)' > 'leaves out an entry that only reduces the amount to pay'`
+- `backend/src/@app/business-partner-portal/anthropic/shared/functions/business-partner-portal-anthropic-build-step-one-request.function.spec.ts:'an advance, deposit or payment is a line only when the printed tax base reflects it (BR-BPP-SUPPLIER-DOCUMENT-038)' > 'counts any base row of the tax summary, exempt rows included'`
+- `backend/src/@app/business-partner-portal/anthropic/shared/functions/business-partner-portal-anthropic-build-step-one-request.function.spec.ts:'an advance, deposit or payment is a line only when the printed tax base reflects it (BR-BPP-SUPPLIER-DOCUMENT-038)' > 'keeps a global discount or commission as a line, whatever the tax base shows'`
+- `backend/src/@app/business-partner-portal/anthropic/shared/functions/business-partner-portal-anthropic-build-step-one-request.function.spec.ts:'an advance, deposit or payment is a line only when the printed tax base reflects it (BR-BPP-SUPPLIER-DOCUMENT-038)' > 'says that a SUBTOTAL printed before the deduction is not the tax base'`
+- `backend/src/@app/business-partner-portal/anthropic/shared/functions/business-partner-portal-anthropic-build-step-one-request.function.spec.ts:'an advance, deposit or payment is a line only when the printed tax base reflects it (BR-BPP-SUPPLIER-DOCUMENT-038)' > 'defines the subtotal after the advance or deposit that the tax base deducts'`
+- `backend/src/@app/business-partner-portal/anthropic/shared/functions/business-partner-portal-anthropic-build-step-one-request.function.spec.ts:'tells the model in the schema that the subtotal and the amount follow the advance or deposit the tax base deducts (BR-BPP-SUPPLIER-DOCUMENT-038)'`
+- `backend/src/@app/business-partner-portal/anthropic/shared/functions/business-partner-portal-anthropic-build-step-one-request.function.spec.ts:'asks for one entry per distinct printed line with its printedCount (BR-BPP-SUPPLIER-DOCUMENT-036)'`
+- `backend/src/@app/business-partner-portal/anthropic/shared/functions/business-partner-portal-anthropic-build-step-one-request.function.spec.ts:'pins the prompt version recorded in every reading'`
+
+### Reglas relacionadas
+
+- **BR-BPP-SUPPLIER-DOCUMENT-030** — la deducción que la base imponible descuenta es una línea negativa; esta regla acota cuándo una entrada negativa es esa deducción.
+- **BR-BPP-SUPPLIER-DOCUMENT-036** — el resto de las instrucciones del prompt de sistema del paso 1 que la versión `step-one-v11` conserva (una entrada de anticipo o depósito lleva `printedCount` 1).
+- **BR-BPP-PURCHASE-INVOICE-HEADER-069** — cada cambio del prompt sube su versión.
