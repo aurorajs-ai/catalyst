@@ -4,7 +4,7 @@ title: Grafo de dependencias del tablero (generado, no editar)
 status: To Do
 assignee: []
 created_date: 2026-09-17 10:53
-updated_date: '2026-11-20T01:27:00Z'
+updated_date: '2026-11-20T01:42:00Z'
 labels:
   - tier:minor
   - lane:frontier
@@ -41,6 +41,7 @@ LISTAS — sin dependencias abiertas
   T-424 [To Do] - Procedimiento de despliegue offline con imágenes Docker
   T-426 [To Do] - Renombrar la carpeta cliter/ a blueprint/
   T-429 [To Do] - ocrData del documento de proveedor de solo lectura en la API
+  T-430 [To Do] - Paso 1: guardar el descuento o la comisión de cada línea en la posición
 EN ESPERA
   T-341 [To Do] - Instalar el portal de proveedores en la aplicación de ACME y desplegarlo en su VM de Azure  espera a: T-341.1
 <!-- SECTION:DESCRIPTION:END -->
