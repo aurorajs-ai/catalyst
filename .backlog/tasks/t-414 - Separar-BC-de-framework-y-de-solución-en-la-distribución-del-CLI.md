@@ -1,10 +1,10 @@
 ---
 id: T-414
 title: Separar BC de framework y de solución en la distribución del CLI
-status: In Progress
+status: Blocked
 assignee: []
 created_date: '2026-11-16T22:55:00Z'
-updated_date: '2026-11-19T23:25:00Z'
+updated_date: '2026-11-20T23:46:00Z'
 labels:
   - tier:complex
   - lane:frontier
@@ -78,3 +78,15 @@ Alcance reducido el 2026-11-19 a la distribución del CLI (criterios 1-3). Crite
 
 Tarea 1.1 (2026-11-20): diff -rq de todas las rutas del manifiesto production-planning entre catalyst y Globex. Código idéntico (back, front, procedimientos, migración 0003, tests, i18n de navegación). Solo en catalyst: los diez cliter/production-planning/*.module.yaml y .locks/ (back y front). Diferentes: business-rules/{equipment,production-order-header,production-order-position,production-order-position-event}.md. Tarea 1.2: PR https://github.com/syscover/globex-pp-aurora/pull/11 (rama chore/port-production-planning-yaml); segundo diff -rq de cliter/production-planning sin diferencias. br:validate en Globex: 1 aviso, BR-PROD-EVENT-004 cita la migración 20261008065726_repair-production-event-end-at-offset, que solo existe en catalyst. El grupo 8 espera al merge.
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-11-20T23:46:00Z
+
+---
+
+In Progress huérfano: sin lock en .backlog/.dispatch/locks/, sin slot en slots.json, sin carpeta de intento .backlog/.dispatch/T-414/, y con updated_date de hace 24.2h (umbral 24.0h). Si era una sesión interactiva viva, corrígelo a mano y refresca la tarea.
+
+---
+<!-- COMMENTS:END -->
