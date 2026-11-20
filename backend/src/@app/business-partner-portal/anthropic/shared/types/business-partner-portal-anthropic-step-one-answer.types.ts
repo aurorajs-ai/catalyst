@@ -54,7 +54,9 @@ export const BUSINESS_PARTNER_PORTAL_ANTHROPIC_STEP_ONE_ANSWER_JSON_SCHEMA: Reco
     dueDate: text('YYYY-MM-DD'),
     paymentTerms: TEXT,
     currencyCode: text('ISO 4217 code'),
-    subtotal: amount('Taxable base of the whole invoice, after any discount or commission'),
+    subtotal: amount(
+      'Taxable base of the whole invoice, after any discount or commission and any advance or deposit that the printed tax base deducts',
+    ),
     totalTax: amount('Total tax of the invoice'),
     total: amount('Total of the invoice, after any discount or commission'),
   }),
@@ -66,7 +68,9 @@ export const BUSINESS_PARTNER_PORTAL_ANTHROPIC_STEP_ONE_ANSWER_JSON_SCHEMA: Reco
       description: text('As printed'),
       quantity: NUMBER_OR_NULL,
       unitPrice: NUMBER_OR_NULL,
-      amount: amount('Amount of the line; negative for a discount or commission'),
+      amount: amount(
+        'Amount of the line; negative for a discount or commission and for an advance or deposit that the printed tax base deducts',
+      ),
       taxRate: amount('Tax percentage of the line, such as 21'),
       printedCount: {
         type: 'integer',

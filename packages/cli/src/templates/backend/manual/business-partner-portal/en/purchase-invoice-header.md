@@ -205,7 +205,7 @@ An invoice with the **Doubtful Document** issue shows, on the review screen, a p
 
 The panel is informative only: it changes nothing by itself and does not stop you from saving. The values the second reading proposed that passed the arithmetic check are already applied to the invoice, except those you had corrected earlier, which are kept; the panel shows the previous and the new value so you can undo whatever you do not agree with. The second reading never creates or deletes lines or tax breakdown rows; it can only correct the tax of a line and its amount. Each invoice is reviewed only once. If the second reading resolves every reason, the issue goes away by itself (see [Understand when the doubt resolves itself](/manual/business-partner-portal.purchase-invoice-header#business-partner-portal.purchase-invoice-header.understand-when-the-doubt-resolves-itself)).
 
-A discount or commission that applies to the whole invoice, or an advance already invoiced that the invoice deducts, is read as one more line, with a negative amount and its own tax; the invoice has no separate discount field.
+A discount or commission that applies to the whole invoice, or an advance already invoiced that the invoice deducts, is read as one more line, with a negative amount and its own tax; the invoice has no separate discount field. A payment or deposit already collected that the tax base of the document does not deduct, and that only reduces the amount still to pay (for example, a "Total payments" or a "Credit" entry with the balance due), is informative instead and does not appear as a line.
 
 ## Understand when the doubt resolves itself
 
