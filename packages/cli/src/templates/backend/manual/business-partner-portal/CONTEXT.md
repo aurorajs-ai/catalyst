@@ -215,7 +215,7 @@ cabecera, sus lineas con los impuestos leidos, el desglose de impuestos y el vin
 - **Descuentos, comisiones globales y anticipos deducidos**: el modelo los lee como una linea mas, con importe negativo, la
   descripcion impresa y su impuesto (BR-BPP-SUPPLIER-DOCUMENT-030); la cabecera no tiene descuento. Un anticipo,
   un deposito o un pago es linea solo cuando una fila de base impresa del resumen de impuestos ya lo refleja; si no,
-  solo reduce el importe a pagar, es informativo y no es una linea (BR-BPP-SUPPLIER-DOCUMENT-037).
+  solo reduce el importe a pagar, es informativo y no es una linea (BR-BPP-SUPPLIER-DOCUMENT-038).
 - `invoiceNumber` (numero interno, `readOnly`) lo genera un trigger `BEFORE INSERT` sobre una
   secuencia (BR-BPP-PURCHASE-INVOICE-HEADER-001).
 - La factura nace en `RECEIVED`. Tras confirmar la transaccion se guardan, por `key`, los valores extraidos
@@ -556,10 +556,13 @@ Operaciones propias de la cabecera (`additionalApis`; el frontend no calcula nin
   (BR-BPP-PURCHASE-INVOICE-HEADER-018, -003 y -074) y las filas del desglose leidas que ninguna fila
   derivada explica («cuota leida sin asignar»: orientacion, no suman en ningun total).
   Tambien avisa, sin fila asociada, de cada motivo de duda guardado en `extractedData.doubt` (`DOUBT_REASON`)
-  y de cada accion del paso 2 con su evidencia (`DOUBT_ACTION`, BR-BPP-PURCHASE-INVOICE-HEADER-073): es
-  informativo, no bloquea nada. La pantalla los muestra en un panel de motivos y de acciones propuestas, con
-  su operacion junto al de/a (`191,21 − 21,34 = 169,87`; la cifra impresa en un `none`) y los fragmentos
-  literales del documento en los que se apoya cada accion.
+  y de cada accion del paso 2 que cambia un valor (`DOUBT_ACTION`, BR-BPP-PURCHASE-INVOICE-HEADER-082,
+  con `{ field, kind, from, to }`): las confirmaciones y las acciones cuyo valor no cambia no salen, y un
+  motivo sin resolver (`REASON_UNANSWERED`) no es un aviso propio sino una marca `unanswered` en el motivo al
+  que apunta. Es informativo, no bloquea nada. La pantalla los muestra en un panel de motivos (con la linea
+  fija de un motivo sin resolver) y de acciones, una linea por valor cambiado: etiqueta del campo, valor
+  anterior y valor nuevo. La revision completa (evidencia, operacion, explicacion) sigue en la traza
+  `EXTRACTION_STEP_TWO_FIELDS_READ`.
 - `save`: BR-BPP-PURCHASE-INVOICE-HEADER-057 (una sola transaccion; solo guarda) y, para la copia del
   maestro, BR-BPP-PURCHASE-INVOICE-HEADER-063.
 - `download-supplier-document` (permiso propio `...downloadSupplierDocument`): descarga del documento origen.

@@ -1,6 +1,7 @@
 import {
   BUSINESS_PARTNER_PORTAL_EXTRACTION_STEP_TWO_FIXED_TEXT_CONSTRAINTS,
   BUSINESS_PARTNER_PORTAL_INVOICE_OCR_TAX_KIND,
+  BUSINESS_PARTNER_PORTAL_MAX_EXPANDED_LINES,
   type BusinessPartnerPortalInvoiceOcrAddress,
   type BusinessPartnerPortalInvoiceOcrResult,
   type BusinessPartnerPortalInvoiceOcrTaxKind,
@@ -13,10 +14,6 @@ import {
 const COLUMN = BUSINESS_PARTNER_PORTAL_EXTRACTION_STEP_TWO_FIXED_TEXT_CONSTRAINTS.HEADER;
 
 const MISMATCH = 'The Anthropic answer does not match the expected shape';
-
-// The document comes from an external supplier, so a crafted one could ask for any printedCount;
-// the measured maximum over 815 real invoices is 171 expanded lines.
-const MAX_EXPANDED_LINES = 2000;
 
 type StepOneMapped = Omit<BusinessPartnerPortalInvoiceOcrResult, 'reading'>;
 
@@ -116,8 +113,10 @@ function expandPrintedLines(lines: unknown[]) {
   });
 
   const total = groups.reduce((sum, { count }) => sum + count, 0);
-  if (total > MAX_EXPANDED_LINES) {
-    throw mismatch(`the lines expand to ${total}, more than ${MAX_EXPANDED_LINES}`);
+  if (total > BUSINESS_PARTNER_PORTAL_MAX_EXPANDED_LINES) {
+    throw mismatch(
+      `the lines expand to ${total}, more than ${BUSINESS_PARTNER_PORTAL_MAX_EXPANDED_LINES}`,
+    );
   }
 
   return groups.flatMap(({ count, mapped }) =>

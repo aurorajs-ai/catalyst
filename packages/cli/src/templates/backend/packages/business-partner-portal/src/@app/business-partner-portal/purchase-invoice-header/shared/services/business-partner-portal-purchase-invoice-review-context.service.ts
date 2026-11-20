@@ -70,7 +70,7 @@ export interface BusinessPartnerPortalPurchaseInvoiceReviewContext {
  * `doubt` is the reasons the invoice is doubtful and the step 2 review of it, read from the snapshot.
  *
  * @rule BR-BPP-PURCHASE-INVOICE-HEADER-003
- * @rule BR-BPP-PURCHASE-INVOICE-HEADER-073
+ * @rule BR-BPP-PURCHASE-INVOICE-HEADER-082
  * @rule BR-BPP-PURCHASE-INVOICE-HEADER-079
  */
 @Injectable()

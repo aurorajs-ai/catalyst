@@ -11,7 +11,7 @@ import { businessPartnerPortalAnthropicBuildDocumentBlock } from './business-par
  * Identifies the prompt and the schema of step 1. Every reading records it, so a change of either
  * one MUST bump it (BR-BPP-PURCHASE-INVOICE-HEADER-069). The prompt reads a global discount or
  * commission, and an advance or deposit that the printed tax base deducts, as a negative line
- * (BR-BPP-SUPPLIER-DOCUMENT-030, BR-BPP-SUPPLIER-DOCUMENT-037) and a customer tax id that differs from ours is
+ * (BR-BPP-SUPPLIER-DOCUMENT-030, BR-BPP-SUPPLIER-DOCUMENT-038) and a customer tax id that differs from ours is
  * no reason for `needsReview`, because the code compares it (BR-BPP-SUPPLIER-DOCUMENT-032). Nor
  * is a rounding difference or tax-inclusive lines that reconcile, because the code checks the
  * arithmetic and converts the lines (BR-BPP-SUPPLIER-DOCUMENT-034). When the lines print no tax
@@ -22,14 +22,14 @@ import { businessPartnerPortalAnthropicBuildDocumentBlock } from './business-par
  * (BR-BPP-SUPPLIER-DOCUMENT-036). An advance, deposit or payment is a line only if the printed tax base
  * reflects it: a payment received, a deposit collected or a balance still due that the base does
  * not deduct is informative, and a SUBTOTAL printed before the deduction is not the base
- * (BR-BPP-SUPPLIER-DOCUMENT-037).
+ * (BR-BPP-SUPPLIER-DOCUMENT-038).
  *
  * @rule BR-BPP-SUPPLIER-DOCUMENT-030
  * @rule BR-BPP-SUPPLIER-DOCUMENT-032
  * @rule BR-BPP-SUPPLIER-DOCUMENT-034
  * @rule BR-BPP-SUPPLIER-DOCUMENT-035
  * @rule BR-BPP-SUPPLIER-DOCUMENT-036
- * @rule BR-BPP-SUPPLIER-DOCUMENT-037
+ * @rule BR-BPP-SUPPLIER-DOCUMENT-038
  */
 export const BUSINESS_PARTNER_PORTAL_ANTHROPIC_STEP_ONE_PROMPT_VERSION = 'step-one-v11';
 
