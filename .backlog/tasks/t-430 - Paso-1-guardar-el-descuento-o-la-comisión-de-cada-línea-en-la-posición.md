@@ -4,7 +4,7 @@ title: 'Paso 1: guardar el descuento o la comisión de cada línea en la posici�
 status: In Progress
 assignee: []
 created_date: '2026-11-20T01:19:00Z'
-updated_date: '2026-11-20T22:31:00Z'
+updated_date: '2026-11-20T22:39:00Z'
 labels:
   - tier:medium
   - lane:frontier
@@ -80,12 +80,12 @@ Decisiones del propietario (2026-11-20):
 - `unitPrice` y `subtotal` brutos: sin descuento y sin impuestos. `positionTotal` neto, como hoy. `discountAmount` = descuento o comisión impresos en la línea.
 - `discountPercent` solo si la factura imprime un porcentaje; si no, 0.
 
-Petición del paso 1: cada línea gana `discountAmount` y `discountPercent`, `number` NO anulable (0 cuando no hay): no consumen unión (límite de 16, hoy 11). `amount` sigue siendo el importe NETO de la línea (columna «Total»), porque la conciliación BR-027/033 suma `amount` contra el subtotal; `unitPrice` es el precio antes del descuento. El prompt dice qué columna es cuál y que una base de cálculo de la comisión («Base C.») no es el precio. El descuento global (línea negativa) y el anticipo no cambian. «Línea idéntica» incluye los dos campos. Versión `step-one-v12`.
+Petición del paso 1: cada línea gana `discountAmount` y `discountPercent`, `number` NO anulable (0 cuando no hay): no consumen unión (límite de 16, hoy 11). `amount` sigue siendo el importe NETO de la línea (columna «Total»), porque la conciliación BR-027/033 suma `amount` contra el subtotal; `unitPrice` es el precio antes del descuento. Cada factura imprime el descuento a su manera, así que el prompt no nombra columnas de un proveedor: ordena al modelo cuadrar primero UNA línea con sus columnas (precio × cantidad − descuento = importe de la línea) para deducir qué columna es el precio, cuál el descuento y cuál una base de cálculo que no entra en el importe (p. ej. «Base C.» en LIN-405152/26, base de la comisión), y leer las demás líneas igual (propietario, 2026-11-20). El descuento global (línea negativa) y el anticipo no cambian. «Línea idéntica» incluye los dos campos. Versión `step-one-v12`.
 
 Línea convertida (impuesto incluido) con descuento. Opciones:
 - A) Escalar el bruto con el mismo factor que el neto: `subtotal` = bruto impreso × (neto convertido / `amount` impreso), `discountAmount` = `subtotal` − `positionTotal`, `unitPrice` = `subtotal` / cantidad. Sin descuento da exactamente lo de hoy (BR-033). Mantiene `subtotal − discountAmount = positionTotal`.
 - B) Dejar la línea convertida como hoy (neto en todo, descuento 0). Pierde el descuento en ese caso.
-- Elegida A: es la misma fórmula, sin rama nueva, y no pierde el dato. No hay factura medida con este caso; no se añade nada más.
+- Elegida A (confirmada por el propietario, 2026-11-20): mandan el total y los impuestos de la factura; una línea impresa con IVA se registra sin IVA, y `unitPrice` y `subtotal` se calculan para encajar con el neto convertido. Es la misma fórmula, sin rama nueva, y no pierde el dato.
 
 Revisión de dudas (`validate-line-tax-corrections`) y lector de cifras impresas (`read-printed-invoice-figures`): repiten la conversión con la misma función de columnas, así que reciben el descuento de la línea. Un `ocrData` de `step-one-v11` no trae los campos: el lector los toma como 0.
 
