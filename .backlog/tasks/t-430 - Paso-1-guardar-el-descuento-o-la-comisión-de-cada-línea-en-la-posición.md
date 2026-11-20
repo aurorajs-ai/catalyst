@@ -1,9 +1,10 @@
 ---
 id: T-430
 title: 'Paso 1: guardar el descuento o la comisión de cada línea en la posición'
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-11-20T01:19:00Z'
+updated_date: '2026-11-20T22:10:00Z'
 labels:
   - tier:medium
   - lane:frontier
