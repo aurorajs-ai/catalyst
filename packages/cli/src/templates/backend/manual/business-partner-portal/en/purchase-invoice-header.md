@@ -207,6 +207,8 @@ The panel is informative only: it changes nothing by itself and does not stop yo
 
 A discount or commission that applies to the whole invoice, or an advance already invoiced that the invoice deducts, is read as one more line, with a negative amount and its own tax; the invoice has no separate discount field. A payment or deposit already collected that the tax base of the document does not deduct, and that only reduces the amount still to pay (for example, a "Total payments" or a "Credit" entry with the balance due), is informative instead and does not appear as a line.
 
+A discount or commission printed on a single line stays on that line: its unit price and subtotal are the ones before the discount, the discount amount appears on the line (and its percentage, only when the invoice prints one) and the line total is what remains after the discount.
+
 ## Understand when the doubt resolves itself
 
 The second reading does not only propose: it reviews each reason for the doubt and can propose correcting the tax of a line when the document makes it clear. For example, a cancellation charge or a penalty that the document prints in the exempt base does not carry the VAT of the accommodation. Before applying anything, the application checks the proposal against the figures printed on the document and the taxes of the supplier's country: it is applied as a whole or not at all.
