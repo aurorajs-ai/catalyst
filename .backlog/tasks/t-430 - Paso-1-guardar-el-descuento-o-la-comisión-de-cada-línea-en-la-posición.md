@@ -4,7 +4,7 @@ title: 'Paso 1: guardar el descuento o la comisión de cada línea en la posici�
 status: In Progress
 assignee: []
 created_date: '2026-11-20T01:19:00Z'
-updated_date: '2026-11-20T22:10:00Z'
+updated_date: '2026-11-20T22:31:00Z'
 labels:
   - tier:medium
   - lane:frontier
@@ -61,3 +61,45 @@ Files to touch:
 - [ ] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+## 1. Catálogos consultados
+- Reglas de negocio: BR-BPP-SUPPLIER-DOCUMENT-030 (caso 4 y frase «Un descuento de una línea queda en su importe neto…»), BR-BPP-SUPPLIER-DOCUMENT-033 (columnas de una línea convertida), BR-BPP-SUPPLIER-DOCUMENT-036 (`printedCount`, «línea idéntica»), BR-BPP-SUPPLIER-DOCUMENT-038 (anticipo), BR-BPP-PURCHASE-INVOICE-HEADER-069 (versión del prompt), -074 y -018 (sumas por `positionTotal`, no cambian).
+- Contradicción: el caso 4 de BR-030 contradice el contrato del YAML de la posición (`unitPrice`/`subtotal` antes del descuento, `discountAmount` restado). El propietario decidió (2026-11-20) seguir el YAML: se deroga.
+- Reglas del harness (`byPath` `backend/src/@app/**`): HR-BARRELS-001..005, HR-MODES-001, HR-CODEGEN-001, HR-PERSISTENCE-001, HR-FLOWS-001, HR-ACL-001 — sin ficheros nuevos ni imports entre BC: COMPLY.
+
+## 2. Declaraciones
+- Procesos afectados: ninguno (el paso de extracción no cambia de forma; se comprueba con `/processes:check`).
+- Reglas de negocio: deroga BR-BPP-SUPPLIER-DOCUMENT-030 (sustituida por la nueva BR-BPP-SUPPLIER-DOCUMENT-039, que copia todo salvo el descuento de línea); la nueva regla extiende BR-BPP-SUPPLIER-DOCUMENT-033 para la línea convertida con descuento; mantiene -036 (con los campos nuevos en «línea idéntica»), -038, HEADER-069, -074, -018. Comprobar el id libre contra origin/main antes de la PR.
+- Reglas del harness: COMPLY (ver 1).
+
+## 3. Diseño
+Decisiones del propietario (2026-11-20):
+- `unitPrice` y `subtotal` brutos: sin descuento y sin impuestos. `positionTotal` neto, como hoy. `discountAmount` = descuento o comisión impresos en la línea.
+- `discountPercent` solo si la factura imprime un porcentaje; si no, 0.
+
+Petición del paso 1: cada línea gana `discountAmount` y `discountPercent`, `number` NO anulable (0 cuando no hay): no consumen unión (límite de 16, hoy 11). `amount` sigue siendo el importe NETO de la línea (columna «Total»), porque la conciliación BR-027/033 suma `amount` contra el subtotal; `unitPrice` es el precio antes del descuento. El prompt dice qué columna es cuál y que una base de cálculo de la comisión («Base C.») no es el precio. El descuento global (línea negativa) y el anticipo no cambian. «Línea idéntica» incluye los dos campos. Versión `step-one-v12`.
+
+Línea convertida (impuesto incluido) con descuento. Opciones:
+- A) Escalar el bruto con el mismo factor que el neto: `subtotal` = bruto impreso × (neto convertido / `amount` impreso), `discountAmount` = `subtotal` − `positionTotal`, `unitPrice` = `subtotal` / cantidad. Sin descuento da exactamente lo de hoy (BR-033). Mantiene `subtotal − discountAmount = positionTotal`.
+- B) Dejar la línea convertida como hoy (neto en todo, descuento 0). Pierde el descuento en ese caso.
+- Elegida A: es la misma fórmula, sin rama nueva, y no pierde el dato. No hay factura medida con este caso; no se añade nada más.
+
+Revisión de dudas (`validate-line-tax-corrections`) y lector de cifras impresas (`read-printed-invoice-figures`): repiten la conversión con la misma función de columnas, así que reciben el descuento de la línea. Un `ocrData` de `step-one-v11` no trae los campos: el lector los toma como 0.
+
+Estrategia de test: Vitest, `pnpm --filter aurora-back test src/@app/business-partner-portal/`. Tests que fallarían si se quitara la lectura del descuento.
+
+## 4. Pasos (TDD: test en rojo antes de cada implementación)
+1. Esquema y prompt del paso 1: test de los campos en `lines` (no anulables), del texto del prompt y de `step-one-v12`; después el cambio.
+2. Mapeador de la respuesta y tipo `BusinessPartnerPortalInvoiceOcrLine`: test de que pasa `discountAmount`/`discountPercent` y de que agrupa por ellos en `printedCount`; después el cambio.
+3. Función de columnas: tests de línea neta con descuento (82,24 / 15,00 / 67,24), con porcentaje impreso, y de línea convertida con descuento (opción A); después el cambio.
+4. Mapeador a la factura: test de la posición con `discountAmount`/`discountPercent` y del descuento global que sigue a 0; después el cambio. `@rule` nuevo.
+5. Lector de cifras impresas y revisión de dudas: test de que conservan el descuento al repetir la conversión, y de `ocrData` v11 sin los campos; después el cambio.
+6. Regla BR-BPP-SUPPLIER-DOCUMENT-039 con `catalyst-business-rules-guard`, derogación de -030, índice, CONTEXT.md.
+7. `node scripts/packager/publish.mjs` (espejo de plantillas) y verificación del espejo.
+8. Relectura en vivo de LIN-405152/26 con el paso 1 (el propietario lanza la llamada con su clave): 135 billetes, suma de comisiones 1.315,98, líneas = 7.677,11. Medir también que la gramática estricta no da 400.
+9. `/processes:check`, `/business-rules:check`, revisión del manual.
+10. Puerta Medium: judgment-day (un juez, veredicto doble) + `/code-review medium`.
+<!-- SECTION:PLAN:END -->
