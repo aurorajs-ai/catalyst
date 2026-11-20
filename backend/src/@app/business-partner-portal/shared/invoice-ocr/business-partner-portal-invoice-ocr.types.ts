@@ -45,7 +45,14 @@ export interface BusinessPartnerPortalInvoiceOcrHeader {
 export interface BusinessPartnerPortalInvoiceOcrLine {
   description: string | null;
   quantity: number | null;
+  // Price before the discount of the line.
   unitPrice: number | null;
+  // Discount or commission printed on the line, positive; absent counts as 0, and the step 1 mapper
+  // always sets it (BR-BPP-SUPPLIER-DOCUMENT-039).
+  discountAmount?: number;
+  // Only when the invoice prints a percentage; absent or 0 otherwise.
+  discountPercent?: number;
+  // Net amount of the line, after its own discount.
   amount: number | null;
   taxRate: number | null;
 }

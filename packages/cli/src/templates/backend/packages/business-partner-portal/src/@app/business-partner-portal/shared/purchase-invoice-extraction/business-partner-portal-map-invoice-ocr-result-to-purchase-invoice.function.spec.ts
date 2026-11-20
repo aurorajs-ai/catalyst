@@ -180,6 +180,71 @@ describe('businessPartnerPortalMapInvoiceOcrResultToPurchaseInvoice', () => {
   });
 
   describe('positions', () => {
+    it('stores the gross price, the printed commission and the net total of a discounted line (BR-BPP-SUPPLIER-DOCUMENT-039)', () => {
+      const { positions } = businessPartnerPortalMapInvoiceOcrResultToPurchaseInvoice(
+        ocrResult({
+          header: { ...ocrResult().header, subtotal: 92.24, totalTax: 0, total: 92.24 },
+          lines: [
+            {
+              description: 'Booking with commission',
+              quantity: 1,
+              unitPrice: 82.24,
+              discountAmount: 15,
+              discountPercent: 0,
+              amount: 67.24,
+              taxRate: 0,
+            },
+            {
+              description: 'Booking without commission',
+              quantity: 1,
+              unitPrice: 25,
+              discountAmount: 0,
+              discountPercent: 0,
+              amount: 25,
+              taxRate: 0,
+            },
+          ],
+        }),
+        { legalEntityId: null, totalAmountTolerance: 0.01 },
+      );
+
+      expect(positions[0].position).toMatchObject({
+        unitPrice: 82.24,
+        subtotal: 82.24,
+        discountAmount: 15,
+        discountPercent: 0,
+        positionTotal: 67.24,
+      });
+      expect(positions[1].position).toMatchObject({ discountAmount: 0, subtotal: 25 });
+    });
+
+    it('stores the printed percentage of a discounted line (BR-BPP-SUPPLIER-DOCUMENT-039)', () => {
+      const { positions } = businessPartnerPortalMapInvoiceOcrResultToPurchaseInvoice(
+        ocrResult({
+          header: { ...ocrResult().header, subtotal: 90, totalTax: 0, total: 90 },
+          lines: [
+            {
+              description: 'Tour',
+              quantity: 2,
+              unitPrice: 50,
+              discountAmount: 10,
+              discountPercent: 10,
+              amount: 90,
+              taxRate: 0,
+            },
+          ],
+        }),
+        { legalEntityId: null, totalAmountTolerance: 0.01 },
+      );
+
+      expect(positions[0].position).toMatchObject({
+        subtotal: 100,
+        discountAmount: 10,
+        discountPercent: 10,
+        positionTotal: 90,
+      });
+    });
+
     it('numbers the lines from 1 and maps what the OCR returns', () => {
       const { positions } = businessPartnerPortalMapInvoiceOcrResultToPurchaseInvoice(
         ocrResult({

@@ -59,6 +59,8 @@ const request = (
       quantity: 2,
       unitPrice: 40,
       positionTotal: 80,
+      discountAmount: 0,
+      discountPercent: 0,
       taxRate: null,
     },
     {
@@ -67,6 +69,8 @@ const request = (
       quantity: 1,
       unitPrice: 120,
       positionTotal: 120,
+      discountAmount: 0,
+      discountPercent: 0,
       taxRate: 10,
     },
   ],
@@ -318,6 +322,60 @@ describe('businessPartnerPortalAnthropicBuildStepTwoRequest', () => {
     expect(text).toContain('Hotel');
     expect(text).toMatch(/1.*Flight MAD-BCN/);
     expect(text).toMatch(/2.*Hotel/);
+  });
+
+  it('writes the figures of an undiscounted position exactly as before', () => {
+    const text = userText(build());
+
+    expect(text).toContain(
+      '- positionNumber 2: Hotel (quantity 1, unit price 120, total 120, tax rate 10)',
+    );
+    expect(text).not.toContain('line discount');
+  });
+
+  it('states that the unit price is before the line discount and the total after it (BR-BPP-PURCHASE-INVOICE-HEADER-083)', () => {
+    const base = request();
+    const text = userText(
+      build({
+        positions: [
+          {
+            ...base.positions[1]!,
+            unitPrice: 82.24,
+            positionTotal: 67.24,
+            discountAmount: 15,
+          },
+        ],
+      }),
+    );
+
+    expect(text).toContain(
+      '(quantity 1, unit price 82.24 before a line discount of 15, total 67.24, tax rate 10)',
+    );
+  });
+
+  it('adds the printed percentage of the line discount when there is one', () => {
+    const base = request();
+    const text = userText(
+      build({
+        positions: [
+          {
+            ...base.positions[1]!,
+            unitPrice: 100,
+            positionTotal: 90,
+            discountAmount: 10,
+            discountPercent: 10,
+          },
+        ],
+      }),
+    );
+
+    expect(text).toContain('unit price 100 before a line discount of 10 (10 %), total 90');
+  });
+
+  it('tells the model that a discounted line is not an error (BR-BPP-PURCHASE-INVOICE-HEADER-083)', () => {
+    expect(String(build().system)).toContain(
+      'unit price x quantity - line discount = total, so a discounted line is not an error to correct',
+    );
   });
 
   it('constrains the answer with the profile schema, which has no review: the full schema blows the grammar limit of the API', () => {
@@ -603,8 +661,8 @@ describe('businessPartnerPortalAnthropicBuildStepTwoRequest', () => {
       expect(schema).not.toContain('none: no arithmetic');
     });
 
-    it('bumps the prompt version when the request carries the tax id of our company', () => {
-      expect(BUSINESS_PARTNER_PORTAL_ANTHROPIC_STEP_TWO_PROMPT_VERSION).toBe('step-two-v6');
+    it('pins the prompt version recorded in every step-two reading', () => {
+      expect(BUSINESS_PARTNER_PORTAL_ANTHROPIC_STEP_TWO_PROMPT_VERSION).toBe('step-two-v7');
     });
 
     it('carries a versioned prompt identifier', () => {

@@ -48,7 +48,15 @@ describe('businessPartnerPortalAnthropicMapStepOneAnswer', () => {
       supplierAddress: { city: 'Madrid', country: 'ES' },
     });
     expect(result.lines).toEqual([
-      { description: 'Room', quantity: 1, unitPrice: 100, amount: 100, taxRate: 21 },
+      {
+        description: 'Room',
+        quantity: 1,
+        unitPrice: 100,
+        discountAmount: 0,
+        discountPercent: 0,
+        amount: 100,
+        taxRate: 21,
+      },
     ]);
     expect(result.taxes).toEqual([{ kind: 'TAX', rate: 21, taxableAmount: 100, taxAmount: 21 }]);
     expect(result.extraFields).toEqual([{ name: 'agencyCode', value: 'MAD01' }]);
@@ -127,17 +135,81 @@ describe('businessPartnerPortalAnthropicMapStepOneAnswer', () => {
       description: 'Agency commission',
       quantity: 1,
       unitPrice: -10,
+      discountAmount: 0,
+      discountPercent: 0,
       amount: -10,
       taxRate: 21,
     });
   });
 
+  describe('carries the discount printed on a line (BR-BPP-SUPPLIER-DOCUMENT-039)', () => {
+    const commissioned = {
+      description: 'Booking',
+      quantity: 1,
+      unitPrice: 82.24,
+      discountAmount: 15,
+      discountPercent: 0,
+      amount: 67.24,
+      taxRate: 10,
+    };
+
+    it('passes discountAmount and discountPercent to the OCR line', () => {
+      const result = map(
+        answer({ lines: [{ ...commissioned, discountPercent: 18.24, printedCount: 1 }] }),
+      );
+
+      expect(result.lines[0]).toMatchObject({ discountAmount: 15, discountPercent: 18.24 });
+    });
+
+    it('reads an absent or null discount as 0', () => {
+      const { discountAmount: _a, discountPercent: _p, ...bare } = commissioned;
+      const lines = map(
+        answer({
+          lines: [
+            { ...bare, printedCount: 1 },
+            { ...bare, discountAmount: null, discountPercent: null, printedCount: 1 },
+          ],
+        }),
+      ).lines;
+
+      expect(
+        lines.map(({ discountAmount, discountPercent }) => [discountAmount, discountPercent]),
+      ).toEqual([
+        [0, 0],
+        [0, 0],
+      ]);
+    });
+
+    it('expands a printed line with its discount into equal lines that all keep it', () => {
+      const lines = map(answer({ lines: [{ ...commissioned, printedCount: 3 }] })).lines;
+
+      expect(lines).toHaveLength(3);
+      expect(lines.every((line) => line.discountAmount === 15 && line.amount === 67.24)).toBe(true);
+    });
+
+    it('rejects a discount that is not a number', () => {
+      expect(() =>
+        map(answer({ lines: [{ ...commissioned, discountAmount: '15', printedCount: 1 }] })),
+      ).toThrow();
+    });
+  });
+
   describe('expands each distinct line into printedCount equal lines (BR-BPP-SUPPLIER-DOCUMENT-036)', () => {
-    const city = { description: 'City Tax', quantity: 1, unitPrice: 2.5, amount: 2.5, taxRate: 10 };
+    const city = {
+      description: 'City Tax',
+      quantity: 1,
+      unitPrice: 2.5,
+      discountAmount: 0,
+      discountPercent: 0,
+      amount: 2.5,
+      taxRate: 10,
+    };
     const breakfast = {
       description: 'Standard Desayuno Grupo',
       quantity: 1,
       unitPrice: 12,
+      discountAmount: 0,
+      discountPercent: 0,
       amount: 12,
       taxRate: 10,
     };
