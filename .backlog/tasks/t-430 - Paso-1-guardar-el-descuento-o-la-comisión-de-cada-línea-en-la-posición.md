@@ -4,7 +4,7 @@ title: 'Paso 1: guardar el descuento o la comisión de cada línea en la posici�
 status: In Progress
 assignee: []
 created_date: '2026-11-20T01:19:00Z'
-updated_date: '2026-11-20T22:39:00Z'
+updated_date: '2026-11-20T23:42:00Z'
 labels:
   - tier:medium
   - lane:frontier
@@ -45,21 +45,21 @@ Files to touch:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 El paso 1 lee el descuento o la comisión impresos en cada línea y la posición lo guarda en discountAmount (y discountPercent según la decisión del propietario), con el significado de unitPrice, subtotal y positionTotal documentado en la regla nueva
-- [ ] #2 Regla nueva que deroga el caso 4 de BR-BPP-SUPPLIER-DOCUMENT-030, con @rule en el código y CONTEXT.md actualizado; el descuento global (línea negativa) y el anticipo o depósito (BR-BPP-SUPPLIER-DOCUMENT-038) no cambian
-- [ ] #3 BUSINESS_PARTNER_PORTAL_ANTHROPIC_STEP_ONE_PROMPT_VERSION sube de versión (BR-BPP-PURCHASE-INVOICE-HEADER-069)
-- [ ] #4 Tests de la petición y de los mapeadores que fallarían si se quitara la lectura del descuento por línea
-- [ ] #5 Relectura de LIN-405152/26 con el paso 1: cada billete guarda su comisión; la suma de comisiones es 1.315,98 y las líneas cuadran con el total 7.677,11
-- [ ] #6 Procesos y reglas de negocio de `business-partner-portal` revisados: procesos con `/processes:check`, reglas con `/business-rules:check` — sin cambios | actualizados <ids>
-- [ ] #7 Manual de `business-partner-portal` revisado con `catalyst-user-manual` (tarea, diff y capítulo) — sin cambios | actualizado <capítulos>
+- [x] #1 El paso 1 lee el descuento o la comisión impresos en cada línea y la posición lo guarda en discountAmount (y discountPercent según la decisión del propietario), con el significado de unitPrice, subtotal y positionTotal documentado en la regla nueva
+- [x] #2 Regla nueva que deroga el caso 4 de BR-BPP-SUPPLIER-DOCUMENT-030, con @rule en el código y CONTEXT.md actualizado; el descuento global (línea negativa) y el anticipo o depósito (BR-BPP-SUPPLIER-DOCUMENT-038) no cambian
+- [x] #3 BUSINESS_PARTNER_PORTAL_ANTHROPIC_STEP_ONE_PROMPT_VERSION sube de versión (BR-BPP-PURCHASE-INVOICE-HEADER-069)
+- [x] #4 Tests de la petición y de los mapeadores que fallarían si se quitara la lectura del descuento por línea
+- [x] #5 Relectura de LIN-405152/26 con el paso 1: cada billete guarda su comisión; la suma de comisiones es 1.315,98 y las líneas cuadran con el total 7.677,11
+- [x] #6 Procesos y reglas de negocio de `business-partner-portal` revisados: procesos con `/processes:check`, reglas con `/business-rules:check` — sin cambios | actualizados <ids>
+- [x] #7 Manual de `business-partner-portal` revisado con `catalyst-user-manual` (tarea, diff y capítulo) — sin cambios | actualizado <capítulos>
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Scoped tests pass with the command declared in the task
-- [ ] #2 Prettier and barrels lint pass on the diff
-- [ ] #3 Every acceptance criterion is checked with evidence
-- [ ] #4 PR opened to main or to the parent branch
+- [x] #1 Scoped tests pass with the command declared in the task
+- [x] #2 Prettier and barrels lint pass on the diff
+- [x] #3 Every acceptance criterion is checked with evidence
+- [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
 
 ## Implementation Plan
@@ -103,3 +103,31 @@ Estrategia de test: Vitest, `pnpm --filter aurora-back test src/@app/business-pa
 9. `/processes:check`, `/business-rules:check`, revisión del manual.
 10. Puerta Medium: judgment-day (un juez, veredicto doble) + `/code-review medium`.
 <!-- SECTION:PLAN:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+## Evidencia de los criterios (2026-11-21)
+- #1: paso 1 con `discountAmount`/`discountPercent` no anulables (`step-one-answer.types.ts`); columnas brutas/netas en `line-amount-columns.function.ts`; significado en BR-BPP-SUPPLIER-DOCUMENT-039.
+- #2: BR-BPP-SUPPLIER-DOCUMENT-039 sustituye a -030 (derogada); `@rule` 039 en las funciones tocadas; CONTEXT.md actualizado; descuento global y anticipo (038) sin cambios (casos 1-3 y 5-7 de 039).
+- #3: `step-one-v12` (y `step-two-v7` por el arreglo del paso 2, BR-BPP-PURCHASE-INVOICE-HEADER-083).
+- #4: tests de petición, mapeadores, columnas, lector de cifras y revisión de dudas; cada uno vio el rojo antes del verde.
+- #5: relectura en vivo de LIN-405152/26 con `claude-haiku-5-5`: 135 posiciones, `discountAmount` 1.315,98, `subtotal` 8.993,09, `positionTotal` 7.677,11 = total; 0 líneas con `subtotal − discountAmount ≠ positionTotal`; 0 líneas con «Base C.» como precio.
+- #6: procesos sin cambios (`processes:validate` OK); reglas actualizadas BR-BPP-SUPPLIER-DOCUMENT-039 (nueva, sustituye a -030), BR-BPP-PURCHASE-INVOICE-HEADER-083 (nueva, extiende -080).
+- #7: manual actualizado: `purchase-invoice-header` (es, en), párrafo del descuento de línea.
+
+## Experimento T-351 (doc-14): rondas de verificación
+- judgment-day R1 (1 juez): 0 críticos, 3 WARNING reales verificados (prompt con cifras de la factura; porcentaje sin importe; caso 4d de la regla) + 1 sugerencia → arreglados.
+- Re-juicio R2 (1 juez): ledger resuelto; 2 WARNING reales de texto (caso 4d en línea convertida, CONTEXT.md) + 1 teórico (descripción del esquema) → arreglados.
+- `/code-review medium`: 4 importantes; verificados 2 (redondeo del descuento al decimal de la columna; paso 2 sin descuento → incluido en la tarea por decisión del propietario); 2 sin incidente (signo, línea que no cuadra).
+- Juez del cambio del paso 2: 0 reales; 1 teórico, 1 sugerencia (título del test) → aplicada.
+
+## Decisiones del propietario
+- `unitPrice`/`subtotal` brutos sin descuento ni impuestos; `positionTotal` neto.
+- `discountPercent` con porcentaje impreso (importe calculado si no se imprime); si no, 0 (no anulable, sin unión).
+- El prompt no nombra columnas de proveedor: el modelo cuadra una línea para deducirlas.
+- Impuesto incluido: mandan total e impuestos; opción A (escalar bruto y descuento con el factor del neto).
+- El arreglo del paso 2 entra en T-430.
+
+PR #751 abierta contra main.
+<!-- SECTION:NOTES:END -->
