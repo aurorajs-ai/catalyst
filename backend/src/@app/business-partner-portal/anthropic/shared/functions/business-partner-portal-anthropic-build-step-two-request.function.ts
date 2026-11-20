@@ -19,12 +19,14 @@ import { businessPartnerPortalAnthropicBuildDocumentBlock } from './business-par
  * (a numeric value is backed by an action whose result is that value) is
  * BR-BPP-PURCHASE-INVOICE-HEADER-081. The review answers each reason of the doubt and may propose
  * line tax corrections; the code decides whether to apply them (BR-BPP-PURCHASE-INVOICE-HEADER-080).
+ * The position list states the line discount (BR-BPP-PURCHASE-INVOICE-HEADER-083).
  *
+ * @rule BR-BPP-PURCHASE-INVOICE-HEADER-083
  * @rule BR-BPP-PURCHASE-INVOICE-HEADER-081
  * @rule BR-BPP-PURCHASE-INVOICE-HEADER-080
  * @rule BR-BPP-SUPPLIER-DOCUMENT-031
  */
-export const BUSINESS_PARTNER_PORTAL_ANTHROPIC_STEP_TWO_PROMPT_VERSION = 'step-two-v6';
+export const BUSINESS_PARTNER_PORTAL_ANTHROPIC_STEP_TWO_PROMPT_VERSION = 'step-two-v7';
 
 const VALUE_TYPE_LABEL: Record<BusinessPartnerPortalExtractionStepTwoValueType, string> = {
   TEXT: 'text',
@@ -52,6 +54,7 @@ const SYSTEM_PROMPT = [
   'Copy a text exactly as printed. Answer a number, a date or a boolean in the format given for each field, whatever format the document prints.',
   'Never invent a value: use null for a field the document does not show.',
   'A field marked HEADER is answered once. A field marked LINE is answered for every listed position, matched by its positionNumber.',
+  'For a listed position, unit price x quantity - line discount = total, so a discounted line is not an error to correct.',
   'When admitted values are listed, prefer one of them, but answer what is printed if none matches.',
   'When option codes are listed for a field, answer only with those codes, exactly as written: one code, or a list of codes when a list is asked for. Use null when none applies.',
 ].join('\n');
@@ -179,8 +182,21 @@ function fieldLines(field: BusinessPartnerPortalExtractionStepTwoRequestedField)
   return lines;
 }
 
+/**
+ * A discounted line says its unit price is before the discount and its total after it; without
+ * discount the text stays as it always was.
+ *
+ * @rule BR-BPP-PURCHASE-INVOICE-HEADER-083
+ */
 function positionLine(position: BusinessPartnerPortalExtractionStepTwoPosition): string {
-  return `- positionNumber ${position.positionNumber}: ${position.description} (quantity ${position.quantity}, unit price ${position.unitPrice}, total ${position.positionTotal}, ${
+  const discount =
+    position.discountAmount === 0
+      ? ''
+      : ` before a line discount of ${position.discountAmount}${
+          position.discountPercent === 0 ? '' : ` (${position.discountPercent} %)`
+        }`;
+
+  return `- positionNumber ${position.positionNumber}: ${position.description} (quantity ${position.quantity}, unit price ${position.unitPrice}${discount}, total ${position.positionTotal}, ${
     position.taxRate === null ? 'no tax' : `tax rate ${position.taxRate}`
   })`;
 }

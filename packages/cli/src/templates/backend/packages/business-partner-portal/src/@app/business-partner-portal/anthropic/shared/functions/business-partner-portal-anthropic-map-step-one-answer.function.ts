@@ -26,7 +26,7 @@ type StepOneMapped = Omit<BusinessPartnerPortalInvoiceOcrResult, 'reading'>;
  * here, so positions, the lines-vs-subtotal check and step 2 see one line per printed line
  * (BR-BPP-SUPPLIER-DOCUMENT-036). An answer that expands to more than 2000 lines is rejected.
  *
- * @rule BR-BPP-SUPPLIER-DOCUMENT-030
+ * @rule BR-BPP-SUPPLIER-DOCUMENT-039
  * @rule BR-BPP-SUPPLIER-DOCUMENT-036
  */
 export function businessPartnerPortalAnthropicMapStepOneAnswer(text: string): StepOneMapped {
@@ -94,8 +94,12 @@ export function businessPartnerPortalAnthropicMapStepOneAnswer(text: string): St
   };
 }
 
-// Reads every entry and checks the expanded total BEFORE allocating, so a huge printedCount never
-// reaches Array.from.
+/**
+ * Reads every entry and checks the expanded total BEFORE allocating, so a huge printedCount never
+ * reaches Array.from. The discount of a line is 0 when the model gives none.
+ *
+ * @rule BR-BPP-SUPPLIER-DOCUMENT-039
+ */
 function expandPrintedLines(lines: unknown[]) {
   const groups = lines.map((line) => {
     const entry = asEntry(line, 'a line');
@@ -106,6 +110,8 @@ function expandPrintedLines(lines: unknown[]) {
         description: readText(entry, 'description'),
         quantity: readNumber(entry, 'quantity'),
         unitPrice: readNumber(entry, 'unitPrice'),
+        discountAmount: readNumber(entry, 'discountAmount') ?? 0,
+        discountPercent: readNumber(entry, 'discountPercent') ?? 0,
         amount: readNumber(entry, 'amount'),
         taxRate: readNumber(entry, 'taxRate'),
       },

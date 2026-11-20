@@ -18,6 +18,8 @@ const tax = (percentage: number): BusinessPartnerPortalPurchaseTax => ({
 const printedLine = (amount: number, taxRate: number | null) => ({
   quantity: 1,
   unitPrice: amount,
+  discountAmount: 0,
+  discountPercent: 0,
   amount,
   taxRate,
 });
@@ -70,19 +72,79 @@ describe('businessPartnerPortalValidateLineTaxCorrections', () => {
           {
             positionNumber: 5,
             tax: null,
-            columns: { unitPrice: 27.27, subtotal: 27.27, positionTotal: 27.27 },
+            columns: {
+              unitPrice: 27.27,
+              subtotal: 27.27,
+              discountAmount: 0,
+              discountPercent: 0,
+              positionTotal: 27.27,
+            },
           },
           {
             positionNumber: 6,
             tax: null,
-            columns: { unitPrice: 24.55, subtotal: 24.55, positionTotal: 24.55 },
+            columns: {
+              unitPrice: 24.55,
+              subtotal: 24.55,
+              discountAmount: 0,
+              discountPercent: 0,
+              positionTotal: 24.55,
+            },
           },
           {
             positionNumber: 7,
             tax: null,
-            columns: { unitPrice: 27.27, subtotal: 27.27, positionTotal: 27.27 },
+            columns: {
+              unitPrice: 27.27,
+              subtotal: 27.27,
+              discountAmount: 0,
+              discountPercent: 0,
+              positionTotal: 27.27,
+            },
           },
         ],
+      });
+    });
+
+    // BR-BPP-SUPPLIER-DOCUMENT-039: the repeated conversion keeps the gross price and the discount
+    // of the line (printed 110.00 - 22.00 = 88.00 with 10 % tax included, net 80.00).
+    it('repeats the conversion of a discounted line without resetting its gross price and discount', () => {
+      const discounted = {
+        quantity: 1,
+        unitPrice: 110,
+        discountAmount: 22,
+        discountPercent: 0,
+        amount: 88,
+        taxRate: 10,
+      };
+      const result = validate({
+        corrections: [{ positionNumber: 2, to: null, evidence: 'Cancellation 50,00' }],
+        printed: {
+          lines: [discounted, printedLine(50, 10)],
+          subtotal: 130,
+          total: 138,
+          taxes: [
+            { kind: 'TAX', rate: 10, taxableAmount: 80, taxAmount: 8 },
+            { kind: 'TAX', rate: null, taxableAmount: 50, taxAmount: 0 },
+          ],
+        },
+        positions: [
+          { ...positions[0]!, positionTotal: 88, stepOnePositionTotal: 88 },
+          { ...positions[1]!, positionTotal: 50, stepOnePositionTotal: 50 },
+        ],
+      });
+
+      expect(result).toMatchObject({ isApplied: true });
+      expect(result.isApplied && result.positions[0]).toEqual({
+        positionNumber: 1,
+        tax: null,
+        columns: {
+          unitPrice: 100,
+          subtotal: 100,
+          discountAmount: 20,
+          discountPercent: 0,
+          positionTotal: 80,
+        },
       });
     });
 
@@ -234,7 +296,13 @@ describe('businessPartnerPortalValidateLineTaxCorrections', () => {
           {
             positionNumber: 1,
             tax: { from: 10, to: 22 },
-            columns: { unitPrice: 100, subtotal: 100, positionTotal: 100 },
+            columns: {
+              unitPrice: 100,
+              subtotal: 100,
+              discountAmount: 0,
+              discountPercent: 0,
+              positionTotal: 100,
+            },
           },
         ],
       });

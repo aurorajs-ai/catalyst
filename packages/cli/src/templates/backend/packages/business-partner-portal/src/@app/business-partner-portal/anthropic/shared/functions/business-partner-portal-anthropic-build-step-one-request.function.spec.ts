@@ -81,6 +81,20 @@ describe('businessPartnerPortalAnthropicBuildStepOneRequest', () => {
     expect(built.max_tokens).toBe(32000);
   });
 
+  it('names no vendor column and carries no figure of a real invoice (BR-BPP-SUPPLIER-DOCUMENT-039)', () => {
+    const system = String(build().system);
+
+    expect(system).not.toContain('Base C.');
+    expect(system).not.toContain('82.24');
+    expect(system).not.toContain('150.02');
+  });
+
+  it('tells the model to fill discountPercent and compute discountAmount from a printed percentage (BR-BPP-SUPPLIER-DOCUMENT-039)', () => {
+    expect(String(build().system)).toMatch(
+      /prints a discount percentage[^.]*discountPercent[^.]*AND[^.]*discountAmount[^.]*does not print[^.]*compute[^.]*unit price x quantity - line amount/i,
+    );
+  });
+
   it('asks for a global commission or discount as a negative line with its own tax', () => {
     const system = String(build().system);
 
@@ -104,7 +118,7 @@ describe('businessPartnerPortalAnthropicBuildStepOneRequest', () => {
       /after any discount or commission and any advance or deposit that the printed tax base deducts/,
     );
     expect(properties.lines.items.properties.amount.description).toMatch(
-      /negative for a discount or commission and for an advance or deposit that the printed tax base deducts/,
+      /negative for a global discount or commission and for an advance or deposit that the printed tax base deducts/,
     );
   });
 
@@ -152,7 +166,7 @@ describe('businessPartnerPortalAnthropicBuildStepOneRequest', () => {
 
     expect(system).toMatch(/one entry per DISTINCT printed line/);
     expect(system).toMatch(
-      /identical \(same description, quantity, unitPrice, amount and taxRate\)[^.]*ONE entry with printedCount set to how many times that line is printed in the whole document/,
+      /identical \(same description, quantity, unitPrice, discountAmount, discountPercent, amount and taxRate\)[^.]*ONE entry with printedCount set to how many times that line is printed in the whole document/,
     );
     expect(system).toMatch(/printed once has printedCount 1/);
     expect(system).toMatch(
@@ -262,7 +276,38 @@ describe('businessPartnerPortalAnthropicBuildStepOneRequest', () => {
   });
 
   it('pins the prompt version recorded in every reading', () => {
-    expect(BUSINESS_PARTNER_PORTAL_ANTHROPIC_STEP_ONE_PROMPT_VERSION).toBe('step-one-v11');
+    expect(BUSINESS_PARTNER_PORTAL_ANTHROPIC_STEP_ONE_PROMPT_VERSION).toBe('step-one-v12');
+  });
+
+  it('asks every line for a non-nullable discountAmount and discountPercent (BR-BPP-SUPPLIER-DOCUMENT-039)', () => {
+    const schema = BUSINESS_PARTNER_PORTAL_ANTHROPIC_STEP_ONE_ANSWER_JSON_SCHEMA as {
+      properties: {
+        lines: {
+          items: { required: string[]; properties: Record<string, Record<string, unknown>> };
+        };
+      };
+    };
+    const item = schema.properties.lines.items;
+
+    expect(item.required).toEqual(expect.arrayContaining(['discountAmount', 'discountPercent']));
+    expect(item.properties['discountAmount']?.['type']).toBe('number');
+    expect(item.properties['discountPercent']?.['type']).toBe('number');
+  });
+
+  it('teaches the model to reconcile one line with its columns to find price, discount and calculation base (BR-BPP-SUPPLIER-DOCUMENT-039)', () => {
+    const system = String(build().system);
+
+    expect(system).toMatch(/reconcil[^.]*ONE line[^.]*columns/i);
+    expect(system).toMatch(/unit price[^.]*quantity[^.]*discount[^.]*line amount/i);
+    expect(system).toMatch(/calculation base[^.]*(does not|not)[^.]*amount/i);
+    expect(system).toMatch(/discountAmount[^.]*positive/i);
+    expect(system).toMatch(/no percentage is printed[^.]*discountPercent is 0/i);
+  });
+
+  it('includes both discount fields in the identical-line definition (BR-BPP-SUPPLIER-DOCUMENT-039)', () => {
+    expect(String(build().system)).toMatch(
+      /identical \(same description, quantity, unitPrice, discountAmount, discountPercent, amount and taxRate\)/,
+    );
   });
 
   // The API rejects a schema with more than 16 parameters that use anyOf or a type array (400).

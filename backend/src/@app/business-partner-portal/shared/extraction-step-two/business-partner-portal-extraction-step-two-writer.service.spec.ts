@@ -247,7 +247,13 @@ describe('BusinessPartnerPortalExtractionStepTwoWriterService', () => {
     });
 
     it('writes the converted amounts of a position through the generated update service, on the transaction', async () => {
-      const columns = { unitPrice: 27.27, subtotal: 27.27, positionTotal: 27.27 };
+      const columns = {
+        unitPrice: 27.27,
+        subtotal: 27.27,
+        discountAmount: 0,
+        discountPercent: 0,
+        positionTotal: 27.27,
+      };
 
       await service.main(
         'inv-1',
@@ -313,7 +319,13 @@ describe('BusinessPartnerPortalExtractionStepTwoWriterService', () => {
         txMeta,
         record(
           lineTaxWrite({
-            columns: { unitPrice: 1, subtotal: 1, positionTotal: 1 },
+            columns: {
+              unitPrice: 1,
+              subtotal: 1,
+              discountAmount: 0,
+              discountPercent: 0,
+              positionTotal: 1,
+            },
             tax: { from: 10, to: null },
             taxRowIds: ['pt-1'],
           }),

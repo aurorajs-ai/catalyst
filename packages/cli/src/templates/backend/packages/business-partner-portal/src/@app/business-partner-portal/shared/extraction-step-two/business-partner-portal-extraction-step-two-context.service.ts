@@ -170,6 +170,8 @@ export class BusinessPartnerPortalExtractionStepTwoContextService {
             quantity: Number(position.fixed.quantity),
             unitPrice: Number(position.fixed.unitPrice),
             positionTotal: Number(position.fixed.positionTotal),
+            discountAmount: Number(position.fixed.discountAmount),
+            discountPercent: Number(position.fixed.discountPercent),
             taxRate:
               positionTaxes.find(({ positionId }) => positionId === position.id)?.taxes[0]
                 ?.percentage ?? null,
