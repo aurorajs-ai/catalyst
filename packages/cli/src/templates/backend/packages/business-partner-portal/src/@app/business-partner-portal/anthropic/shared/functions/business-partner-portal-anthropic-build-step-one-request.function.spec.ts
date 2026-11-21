@@ -275,8 +275,17 @@ describe('businessPartnerPortalAnthropicBuildStepOneRequest', () => {
     expect(system).toMatch(/never the rate of the accommodation/i);
   });
 
+  // A printed label kept in the value (CIF.A84523505) makes the tax id match no master tax id.
+  it('tells the model to read both tax ids without their printed label', () => {
+    const system = String(build().system);
+
+    expect(system).toMatch(/supplierTaxId and customerTaxId are only the identifier/);
+    expect(system).toMatch(/leave out a printed label such as CIF, NIF/);
+    expect(system).toMatch(/Keep the country prefix/);
+  });
+
   it('pins the prompt version recorded in every reading', () => {
-    expect(BUSINESS_PARTNER_PORTAL_ANTHROPIC_STEP_ONE_PROMPT_VERSION).toBe('step-one-v12');
+    expect(BUSINESS_PARTNER_PORTAL_ANTHROPIC_STEP_ONE_PROMPT_VERSION).toBe('step-one-v13');
   });
 
   it('asks every line for a non-nullable discountAmount and discountPercent (BR-BPP-SUPPLIER-DOCUMENT-039)', () => {
