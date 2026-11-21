@@ -19,7 +19,7 @@ This follows the same script + LLM continuation pattern as `/business-rules:prom
 **Input**: Optional flags forwarded to the structural script:
 
 - `--json` → machine-consumable JSON for the structural report only.
-- A bounded-context name (e.g., `production-planning`) to scope the semantic part to a single BC.
+- A bounded-context name (e.g., `hub`) to scope the semantic part to a single BC.
 
 **Steps**
 

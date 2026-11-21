@@ -212,8 +212,8 @@ describe('parseFrontendModulePath', () => {
     // backend's `@app/<bc>/shared/functions/`: cross-module code for the context, not
     // an aggregate. Without this carve-out they classify as a hand-written MODULE and
     // the nudge tells you to "declare it in cliter/<bc>/", which is nonsense for a
-    // validator or a widget. Real folders today: iam/shared, production-planning/shared,
-    // iam/widgets, o-auth/widgets.
+    // validator or a widget. Real folders today: iam/shared, iam/widgets,
+    // o-auth/widgets.
     assert.equal(
       parseFrontendModulePath(
         'frontend/src/app/domains/admin/apps/iam/shared/validators/unique-phone.validator.ts',
