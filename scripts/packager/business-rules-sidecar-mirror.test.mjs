@@ -26,7 +26,6 @@ const SHIPPED_BOUNDED_CONTEXTS = [
   'hub',
   'iam',
   'o-auth',
-  'production-planning',
   'queue-manager',
   'reporting',
   'sap-integration',

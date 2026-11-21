@@ -1,6 +1,6 @@
 /**
  * Pins the package catalog (`PACKAGES`):
- * thirteen framework entries, each declaring its halves explicitly.
+ * twelve framework entries, each declaring its halves explicitly.
  */
 
 import { expect } from 'chai';
@@ -20,7 +20,6 @@ describe('PACKAGES catalog', () => {
       { halves: ['back', 'front'], packageFolder: 'fiscal' },
       { halves: ['back', 'front'], packageFolder: 'hub' },
       { halves: ['back', 'front'], packageFolder: 'identity' },
-      { halves: ['back', 'front'], packageFolder: 'production-planning' },
       { halves: ['back', 'front'], packageFolder: 'queue-manager' },
       { halves: ['back', 'front'], packageFolder: 'reporting' },
       { halves: ['back', 'front'], packageFolder: 'sap-integration' },
