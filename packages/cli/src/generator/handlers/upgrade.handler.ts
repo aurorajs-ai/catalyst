@@ -289,6 +289,10 @@ export function upgradeProject(options: UpgradeProjectOptions): UpgradeResult {
     throw new Error(PROJECT_LOCKFILE_NOT_FOUND);
   }
 
+  // The local assertions write nothing and cost nothing: they run before any network fetch.
+  assertScaffoldBranch(projectDir);
+  assertCleanWorkingTree(projectDir);
+
   // Every source entry is fetched at the running version before the first git write.
   const fetched = fetchPackageSources(lockedSourceEntries(lockfile), cliVersion);
 
@@ -306,8 +310,6 @@ export function upgradeProject(options: UpgradeProjectOptions): UpgradeResult {
       );
     }
 
-    assertScaffoldBranch(projectDir);
-    assertCleanWorkingTree(projectDir);
     migrateAndCommitModuleFiles(projectDir, options.log ?? (() => {}));
 
     const manifests = catalog.filter((manifest) => lockedNames.includes(manifest.name));

@@ -429,6 +429,14 @@ describe('upgradeProject — catalyst upgrade through aurora/scaffold', () => {
       expect(git(project, 'rev-parse', 'HEAD')).to.equal(head);
     });
 
+    it('refuses a dirty working tree before it fetches any source repository', () => {
+      createProjectWithPortal();
+      fs.rmSync(repository, { force: true, recursive: true });
+      fs.writeFileSync(join(project, ALPHA_FILE), '// uncommitted edit');
+
+      expect(() => upgrade()).to.throw(/[Cc]ommit or stash/);
+    });
+
     it('still refuses a plain entry the CLI does not ship, naming it and changing nothing', () => {
       createInstalledProject();
       const lockfile = fs.readFileSync(join(project, 'aurora.lock.yaml'), 'utf8');
