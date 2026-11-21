@@ -39,7 +39,7 @@ export function resolvePackageOwnedBoundedContexts(
 
   if (unshipped.length > 0) {
     throw new Error(
-      `${PROJECT_LOCKFILE_FILE} locks ${unshipped.map((name) => `"${name}"`).join(', ')}, which neither this catalyst-cli nor the project's cliter/packages/ carries a manifest for: the owner of each bounded context is unknown, so nothing was generated.`,
+      `${PROJECT_LOCKFILE_FILE} locks ${unshipped.map((name) => `"${name}"`).join(', ')}, which neither this catalyst-cli nor the project's cliter/packages/ carries a manifest for: the owner of each bounded context is unknown, so nothing was generated. See "Install a framework solution from its repository" in the catalyst-cli README for a framework solution, or "Leave a package the CLI no longer ships" for a package the project takes over.`,
     );
   }
 

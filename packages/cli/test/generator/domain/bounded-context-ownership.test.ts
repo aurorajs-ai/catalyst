@@ -61,7 +61,7 @@ describe('bounded-context ownership', () => {
     it('refuses a lockfile that locks a package this CLI does not ship', () => {
       expect(() =>
         resolvePackageOwnedBoundedContexts(catalog, { cliVersion: '0.0.0', packages: [{ name: 'nonexistent' }] }),
-      ).to.throw('"nonexistent"');
+      ).to.throw(/"nonexistent".*Install a framework solution from its repository.*Leave a package the CLI no longer ships/s);
     });
   });
 

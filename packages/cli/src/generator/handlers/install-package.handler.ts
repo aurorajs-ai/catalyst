@@ -61,7 +61,15 @@ export function installPackage(options: InstallPackageOptions): InstallPackageRe
       );
     }
 
-    if (!entries.some((entry) => entry.name === requested)) entries.push({ name: requested, source: from });
+    const locked = entries.find((entry) => entry.name === requested);
+
+    if (locked === undefined) {
+      entries.push({ name: requested, source: from });
+    } else if (locked.source !== from) {
+      throw new Error(
+        `"${requested}" is already locked with the source ${locked.source}, which differs from ${from}: nothing was changed. The source of a locked package is changed by editing ${PROJECT_LOCKFILE_FILE}.`,
+      );
+    }
   }
 
   const fetched = fetchPackageSources(entries, cliVersion);
