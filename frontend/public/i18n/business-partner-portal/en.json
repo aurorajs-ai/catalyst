@@ -202,6 +202,14 @@
     "ColumnDescription": "Description",
     "ColumnTaxes": "Taxes",
     "ColumnAmount": "Amount",
+    "ColumnQuantity": "Quantity",
+    "ColumnUnitPrice": "Unit price",
+    "ColumnDiscountPercent": "Disc. %",
+    "ColumnDiscountAmount": "Disc. amount",
+    "ColumnsOptions": "Column options",
+    "ColumnsQuantityPrice": "Quantity and price columns",
+    "ColumnsDiscount": "Discount column",
+    "ColumnsLockedByDiscount": "It cannot be hidden while any line has a discount.",
     "ColumnActions": "Actions",
     "ReorderLine": "Move line {{position}} (drag, or use the up and down arrows)",
     "SelectTaxes": "Select taxes",
@@ -521,7 +529,8 @@
     "purchaseInvoiceNotReprocessable": "Only an invoice in review or in error can be reprocessed.",
     "purchaseInvoiceHeldNeedsRelease": "This purchase invoice is blocked: it can only leave that state through the release hold operation.",
     "purchaseInvoiceErpStatusNeedsSent": "This purchase invoice has not been sent yet, so the ERP cannot report an accounting status for it. Only a sent or archived invoice accepts one.",
-    "purchaseInvoiceErpStatusUnknown": "The ERP status \"{{code}}\" is not configured for purchase invoices."
+    "purchaseInvoiceErpStatusUnknown": "The ERP status \"{{code}}\" is not configured for purchase invoices.",
+    "purchaseInvoiceLineDiscountExactlyOne": "Each purchase invoice line must state exactly one of the two discounts: the percentage or the amount."
   },
   "purchase-invoice-position-tax": {
     "Amount": "Amount",

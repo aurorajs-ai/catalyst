@@ -202,6 +202,14 @@
     "ColumnDescription": "Descripción",
     "ColumnTaxes": "Impuestos",
     "ColumnAmount": "Importe",
+    "ColumnQuantity": "Cantidad",
+    "ColumnUnitPrice": "Precio unitario",
+    "ColumnDiscountPercent": "Dto. %",
+    "ColumnDiscountAmount": "Importe dto.",
+    "ColumnsOptions": "Opciones de columnas",
+    "ColumnsQuantityPrice": "Columnas de cantidad y precio",
+    "ColumnsDiscount": "Columna de descuento",
+    "ColumnsLockedByDiscount": "No se puede ocultar mientras alguna línea tenga descuento.",
     "ColumnActions": "Acciones",
     "ReorderLine": "Mover la línea {{position}} (arrastra o usa las flechas arriba y abajo)",
     "SelectTaxes": "Seleccionar impuestos",
@@ -521,7 +529,8 @@
     "purchaseInvoiceNotReprocessable": "Solo se puede reprocesar una factura en revisión o en error.",
     "purchaseInvoiceHeldNeedsRelease": "Esta factura de compra está bloqueada: solo puede salir de ese estado con la operación de liberar la retención.",
     "purchaseInvoiceErpStatusNeedsSent": "Esta factura de compra todavía no se ha enviado, por lo que el ERP no puede informar de su estado contable. Solo una factura enviada o archivada lo admite.",
-    "purchaseInvoiceErpStatusUnknown": "El estado de ERP \"{{code}}\" no está configurado para las facturas de compra."
+    "purchaseInvoiceErpStatusUnknown": "El estado de ERP \"{{code}}\" no está configurado para las facturas de compra.",
+    "purchaseInvoiceLineDiscountExactlyOne": "Cada línea de la factura de compra debe indicar exactamente uno de los dos descuentos: el porcentaje o el importe."
   },
   "purchase-invoice-position-tax": {
     "Amount": "Importe",
