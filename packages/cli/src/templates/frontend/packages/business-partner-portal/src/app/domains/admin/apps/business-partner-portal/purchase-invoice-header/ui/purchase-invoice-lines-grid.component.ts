@@ -831,12 +831,20 @@ export class PurchaseInvoiceLinesGrid {
     computation: (asked, previous) => asked || (previous?.value ?? false),
   });
 
-  protected readonly showQuantityPrice = computed(
-    () => this.hasDiscount() || (this.quantityPriceOverride() ?? this.quantityPriceAsked()),
-  );
-  protected readonly showDiscount = computed(
-    () => this.hasDiscount() || (this.discountOverride() ?? this.discountAsked()),
-  );
+  // The asked signals are read before the `||`: a linkedSignal only records a value when it is
+  // read, so a short-circuit while a lock holds would lose the sticky `true`.
+  protected readonly showQuantityPrice = computed(() => {
+    const asked = this.quantityPriceAsked();
+
+    return (
+      this.hasDiscount() || this.hasNonUnitQuantity() || (this.quantityPriceOverride() ?? asked)
+    );
+  });
+  protected readonly showDiscount = computed(() => {
+    const asked = this.discountAsked();
+
+    return this.hasDiscount() || (this.discountOverride() ?? asked);
+  });
 
   /** Description, taxes and amount, plus the optional, handle, toggle and delete columns shown. */
   protected readonly columnCount = computed(

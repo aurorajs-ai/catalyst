@@ -378,6 +378,25 @@ describe('PurchaseInvoiceLinesGrid', () => {
       expect(body('columns-lock-reason')).toHaveLength(0);
     });
 
+    it('keeps the quantity and unit price columns visible while a quantity is not 1, even after the person hid them', async () => {
+      const { fixture } = setup({ positions: [plain()] });
+      await settle(fixture);
+      await openOptions(fixture);
+      switchOf('columns-quantity-price-toggle')!.click();
+      await settle(fixture);
+      switchOf('columns-quantity-price-toggle')!.click();
+      switchOf('columns-discount-toggle')!.click();
+      await settle(fixture);
+      const row = () => all(fixture, 'line-row')[0];
+      await type(fixture, one(row(), 'line-discount-percent') as HTMLInputElement, '10');
+      await type(fixture, one(row(), 'line-quantity') as HTMLInputElement, '3');
+
+      await type(fixture, one(row(), 'line-discount-percent') as HTMLInputElement, '0');
+
+      expect(all(fixture, 'line-quantity')).toHaveLength(1);
+      expect(one(row(), 'line-amount')?.tagName).not.toBe('INPUT');
+    });
+
     it('shows only the discount reason when both locks apply', async () => {
       const { fixture } = setup({ positions: [plain({ quantity: 3, ...discounted })] });
       await settle(fixture);
@@ -422,7 +441,8 @@ describe('PurchaseInvoiceLinesGrid', () => {
 
         await type(fixture, amount, '75.5');
         model.update(({ positions }) => ({
-          positions: positions.map((line) => ({ ...line, positionTotal: 75.5 })),
+          // A different figure than the one typed: a write-back that reached the input would show it.
+          positions: positions.map((line) => ({ ...line, positionTotal: 80 })),
         }));
         await settle(fixture);
 
