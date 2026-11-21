@@ -4,7 +4,7 @@ title: Editar cantidad, precio y descuento de las líneas de la factura de compr
 status: In Progress
 assignee: []
 created_date: '2026-11-21T18:16:00Z'
-updated_date: '2026-11-21T21:41:00Z'
+updated_date: '2026-11-21T22:59:00Z'
 labels:
   - tier:complex
   - lane:frontier
@@ -57,7 +57,7 @@ Files to touch:
 - [ ] #2 El servidor calcula subtotal = cantidad × precio, el campo de descuento que falta y positionTotal = subtotal − importe de descuento, redondeados a céntimos (BR-BPP-PURCHASE-INVOICE-HEADER-084)
 - [ ] #3 Si la persona escribe el %, el importe del descuento se deriva; si escribe el importe, se deriva el % (BR-BPP-PURCHASE-INVOICE-HEADER-084)
 - [ ] #4 El guardado escribe cantidad, precio, subtotal, % e importe de descuento y positionTotal de cada línea editada, coherentes entre sí
-- [ ] #5 En edición, el importe de la línea se muestra y no se escribe; cantidad, precio, % e importe de descuento se editan
+- [ ] #5 En edición, con las columnas de cantidad y precio visibles, el importe de la línea se muestra y no se escribe, y cantidad, precio, % e importe de descuento se editan; con ellas ocultas, el importe se escribe y se envía como precio unitario con cantidad 1 y sin descuento (BR-BPP-PURCHASE-INVOICE-HEADER-084)
 - [ ] #6 Las columnas de cantidad/precio y de descuento se muestran según la factura y un control de opciones las muestra u oculta; no se pueden ocultar mientras alguna línea tenga descuento
 - [ ] #7 Una línea nueva empieza con cantidad 1, precio 0 y sin descuento
 - [ ] #8 Procesos y reglas de negocio de `business-partner-portal` revisados: procesos con `/processes:check`, reglas con `/business-rules:check` — sin cambios | actualizados <ids>
@@ -113,4 +113,20 @@ Files to touch:
 - Una línea vacía se descarta al guardar.
 
 2026-11-21 — Decisión del propietario: una línea guardada cuya cantidad, precio y descuento enviados coinciden con los guardados conserva subtotal, % e importe de descuento y positionTotal guardados (no se recalcula). Una línea editada o nueva se calcula en el servidor. Motivo: las líneas convertidas (SUPPLIER-DOCUMENT-039) no cumplen cantidad × precio al céntimo; recalcularlas cambiaría totales que nadie tocó. Descartado copiar el modelo de FacturaDirecta (precio impreso + marca de impuestos incluidos): el ERP recibe el neto de cada línea, así que el redondeo se movería a datos que el ERP sí ve, y exige cambio de esquema y derogar SUPPLIER-DOCUMENT-033/039. Va en la regla 084.
+
+2026-11-21 — Decisión del propietario (judgment-day ronda 1): en modo edición las columnas de cantidad y precio se muestran siempre; la regla «según la factura» y el control de opciones para cantidad/precio aplican solo en modo lectura. Motivo: con todas las líneas en cantidad 1 y sin descuento, el importe de solo lectura y las columnas ocultas impedían corregir una línea o poner precio a una línea nueva sin abrir las opciones. La columna de descuento sigue la regla de la factura en los dos modos.
+
+2026-11-21 — Segunda prueba en FacturaDirecta (formulario nuevo, descartado sin guardar): con «Columnas de cantidad y precio» desmarcada, el importe de la línea SÍ se escribe; al mostrar las columnas aparece cantidad 1 y precio = importe escrito. Con un Dto 10 % escrito después, FacturaDirecta deja la línea incoherente (1 × 123,45, 10 %, importe 123,45). La decisión anterior «columnas de cantidad y precio siempre visibles en edición» queda en revisión con el propietario.
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-11-21T22:59:00Z
+
+---
+
+2026-11-21 — Cambio de alcance decidido por el propietario tras judgment-day ronda 1 y una segunda prueba en FacturaDirecta: criterio #5 reescrito. Con las columnas de cantidad y precio ocultas (solo posible si ninguna línea tiene descuento), el importe de la línea se escribe y se envía como precio unitario con cantidad 1 y sin descuento, como hace FacturaDirecta. Sustituye a la decisión anterior «siempre visibles en edición».
+
+---
+<!-- COMMENTS:END -->
