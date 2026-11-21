@@ -4,7 +4,7 @@ title: 'Revisión de factura: agrupar los avisos de impuesto de las líneas por 
 status: In Progress
 assignee: []
 created_date: '2026-11-21T08:45:00Z'
-updated_date: '2026-11-21T08:46:00Z'
+updated_date: '2026-11-21T10:24:00Z'
 labels:
   - tier:medium
   - lane:frontier
@@ -38,19 +38,19 @@ Files to touch:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Encima de la tabla de líneas, un resumen muestra una fila por causa distinta de aviso de impuesto de línea, con el impuesto, el motivo y el número de líneas afectadas
-- [ ] #2 Cada línea con aviso marca el badge de su impuesto como aviso y da el motivo en un tooltip accesible; ya no se repite el texto del aviso bajo la línea
-- [ ] #3 Los avisos de la factura y del desglose de impuestos no cambian
-- [ ] #4 Tests del componente que fallarían si se quitara la agrupación o la marca del badge
-- [ ] #5 Procesos y reglas de negocio de `business-partner-portal` revisados: procesos con `/processes:check`, reglas con `/business-rules:check` — sin cambios | actualizados <ids>
-- [ ] #6 Manual de `business-partner-portal` revisado con `catalyst-user-manual` (tarea, diff y capítulo) — sin cambios | actualizado <capítulos>
+- [x] #1 Encima de la tabla de líneas, un resumen muestra una fila por causa distinta de aviso de impuesto de línea, con el impuesto, el motivo y el número de líneas afectadas
+- [x] #2 Cada línea con aviso marca el badge de su impuesto como aviso y da el motivo en un tooltip accesible; ya no se repite el texto del aviso bajo la línea
+- [x] #3 Los avisos de la factura y del desglose de impuestos no cambian
+- [x] #4 Tests del componente que fallarían si se quitara la agrupación o la marca del badge
+- [x] #5 Procesos y reglas de negocio de `business-partner-portal` revisados: procesos con `/processes:check`, reglas con `/business-rules:check` — sin cambios | actualizados <ids>
+- [x] #6 Manual de `business-partner-portal` revisado con `catalyst-user-manual` (tarea, diff y capítulo) — sin cambios | actualizado <capítulos>
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Scoped tests pass with the command declared in the task
-- [ ] #2 Prettier and barrels lint pass on the diff
-- [ ] #3 Every acceptance criterion is checked with evidence
+- [x] #1 Scoped tests pass with the command declared in the task
+- [x] #2 Prettier and barrels lint pass on the diff
+- [x] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
 
@@ -91,3 +91,24 @@ Estrategia de test: Vitest/Angular (`ng test --include`). Test de la función (u
 4. Comprobación visual en el navegador con LIN-405152/26.
 5. `/processes:check`, `/business-rules:check`; puerta Medium: judgment-day (un juez, veredicto doble) + `/code-review medium`.
 <!-- SECTION:PLAN:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+## Evidencia
+
+- AC1: `groupLineTaxWarningCauses` (purchase-invoice-review.derive.ts) agrupa por código + impuesto; resumen `hlmAlert` en purchase-invoice-lines-grid.component.ts. Visto en LIN-405152/26: una fila «IGIC 0% … 135 líneas».
+- AC2: badge rojo con icono, tooltip solo en badges con aviso y motivo como texto oculto dentro del badge, en vista y en edición; texto por línea eliminado.
+- AC3: avisos de factura y desglose sin cambios (`groupReviewWarnings` igual).
+- AC4: 409 tests del módulo en verde; prueba en rojo con la clave antigua: 8 fallos.
+- AC5: procesos sin cambios (`processes:validate` limpio); reglas sin cambios (solo cambia la presentación de los avisos).
+- AC6: manual actualizado: `purchase-invoice-header` (es, en).
+
+## Rondas de verificación (doc-14)
+
+- judgment-day R1 (1 juez): CRITICAL impuesto del catálogo con aviso sin marca en edición; WARNING real aria-describedby pisado por el tooltip de Spartan; sugerencia tooltip en todos los badges. Arreglados.
+- Re-juicio R2: resuelto; INFO motivo leído dos veces con el tooltip abierto (sin código).
+- `/code-review medium`: la clave incluía `detail` con el `rowId` de cada fila, así que no agrupaba nada con datos reales (los tests usaban `detail: {}`); resumen con cifras de una sola línea; TAX_AMBIGUOUS con texto de impuesto sin catálogo. Arreglados con fixtures en la forma del backend.
+- Re-juicio R3: resuelto; sugerencia aplicada (el test comprueba las cifras en cada badge).
+- Añadido a petición del propietario: ancho máximo y varias líneas para la descripción.
+<!-- SECTION:NOTES:END -->
