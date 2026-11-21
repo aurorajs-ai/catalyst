@@ -1,0 +1,919 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "f0be26cc-6825-40ff-873d-a578ecf7fccd",
+  "prevIds": [
+    "d4bdc68a-f6e3-43d3-b1ba-9758cacc4ce3"
+  ],
+  "footprints": [
+    {
+      "statementType": "drop_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "production_planning_production_order_position_event"
+      ],
+      "writes": [
+        "s|fk|public.production_planning_production_order_position_event.66C0V08Ek1mv_fkey",
+        "n|fk|public.production_planning_production_order_position_event.66C0V08Ek1mv_fkey",
+        "e|fk|public.production_planning_production_order_position_event.66C0V08Ek1mv_fkey",
+        "n|con|public.production_planning_production_order_position_event.66C0V08Ek1mv_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.production_planning_production_order_position_event",
+        "n|sch|public",
+        "e|col|public.production_planning_production_order_position_event.production_order_position_id"
+      ]
+    },
+    {
+      "statementType": "drop_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "production_planning_production_order_position"
+      ],
+      "writes": [
+        "s|fk|public.production_planning_production_order_position.BuDZcSRXugxk_fkey",
+        "n|fk|public.production_planning_production_order_position.BuDZcSRXugxk_fkey",
+        "e|fk|public.production_planning_production_order_position.BuDZcSRXugxk_fkey",
+        "n|con|public.production_planning_production_order_position.BuDZcSRXugxk_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.production_planning_production_order_position",
+        "n|sch|public",
+        "e|col|public.production_planning_production_order_position.production_order_header_id"
+      ]
+    },
+    {
+      "statementType": "drop_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "production_planning_account_production_order_position"
+      ],
+      "writes": [
+        "s|tbl|public.production_planning_account_production_order_position",
+        "n|tbl|public.production_planning_account_production_order_position",
+        "e|tbl|public.production_planning_account_production_order_position",
+        "n|rel|public.production_planning_account_production_order_position",
+        "n|type|public.production_planning_account_production_order_position"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "drop_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "production_planning_equipment_format"
+      ],
+      "writes": [
+        "s|tbl|public.production_planning_equipment_format",
+        "n|tbl|public.production_planning_equipment_format",
+        "e|tbl|public.production_planning_equipment_format",
+        "n|rel|public.production_planning_equipment_format",
+        "n|type|public.production_planning_equipment_format"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "drop_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "production_planning_equipment"
+      ],
+      "writes": [
+        "s|tbl|public.production_planning_equipment",
+        "n|tbl|public.production_planning_equipment",
+        "e|tbl|public.production_planning_equipment",
+        "n|rel|public.production_planning_equipment",
+        "n|type|public.production_planning_equipment"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "drop_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "production_planning_issue_type"
+      ],
+      "writes": [
+        "s|tbl|public.production_planning_issue_type",
+        "n|tbl|public.production_planning_issue_type",
+        "e|tbl|public.production_planning_issue_type",
+        "n|rel|public.production_planning_issue_type",
+        "n|type|public.production_planning_issue_type"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "drop_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "production_planning_process"
+      ],
+      "writes": [
+        "s|tbl|public.production_planning_process",
+        "n|tbl|public.production_planning_process",
+        "e|tbl|public.production_planning_process",
+        "n|rel|public.production_planning_process",
+        "n|type|public.production_planning_process"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "drop_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "production_planning_product"
+      ],
+      "writes": [
+        "s|tbl|public.production_planning_product",
+        "n|tbl|public.production_planning_product",
+        "e|tbl|public.production_planning_product",
+        "n|rel|public.production_planning_product",
+        "n|type|public.production_planning_product"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "drop_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "production_planning_production_center"
+      ],
+      "writes": [
+        "s|tbl|public.production_planning_production_center",
+        "n|tbl|public.production_planning_production_center",
+        "e|tbl|public.production_planning_production_center",
+        "n|rel|public.production_planning_production_center",
+        "n|type|public.production_planning_production_center"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "drop_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "production_planning_production_order_header"
+      ],
+      "writes": [
+        "s|tbl|public.production_planning_production_order_header",
+        "n|tbl|public.production_planning_production_order_header",
+        "e|tbl|public.production_planning_production_order_header",
+        "n|rel|public.production_planning_production_order_header",
+        "n|type|public.production_planning_production_order_header"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "drop_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "production_planning_production_order_position_event"
+      ],
+      "writes": [
+        "s|tbl|public.production_planning_production_order_position_event",
+        "n|tbl|public.production_planning_production_order_position_event",
+        "e|tbl|public.production_planning_production_order_position_event",
+        "n|rel|public.production_planning_production_order_position_event",
+        "n|type|public.production_planning_production_order_position_event"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "drop_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "production_planning_production_order_position"
+      ],
+      "writes": [
+        "s|tbl|public.production_planning_production_order_position",
+        "n|tbl|public.production_planning_production_order_position",
+        "e|tbl|public.production_planning_production_order_position",
+        "n|rel|public.production_planning_production_order_position",
+        "n|type|public.production_planning_production_order_position"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "drop_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "production_planning_room"
+      ],
+      "writes": [
+        "s|tbl|public.production_planning_room",
+        "n|tbl|public.production_planning_room",
+        "e|tbl|public.production_planning_room",
+        "n|rel|public.production_planning_room",
+        "n|type|public.production_planning_room"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "drop_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "production_planning_equipment_process"
+      ],
+      "writes": [
+        "s|tbl|public.production_planning_equipment_process",
+        "n|tbl|public.production_planning_equipment_process",
+        "e|tbl|public.production_planning_equipment_process",
+        "n|rel|public.production_planning_equipment_process",
+        "n|type|public.production_planning_equipment_process"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "drop",
+      "key": "tables\u0000[\"public\",\"production_planning_account_production_order_position\"]"
+    },
+    {
+      "op": "drop",
+      "key": "tables\u0000[\"public\",\"production_planning_equipment_format\"]"
+    },
+    {
+      "op": "drop",
+      "key": "tables\u0000[\"public\",\"production_planning_equipment\"]"
+    },
+    {
+      "op": "drop",
+      "key": "tables\u0000[\"public\",\"production_planning_issue_type\"]"
+    },
+    {
+      "op": "drop",
+      "key": "tables\u0000[\"public\",\"production_planning_process\"]"
+    },
+    {
+      "op": "drop",
+      "key": "tables\u0000[\"public\",\"production_planning_product\"]"
+    },
+    {
+      "op": "drop",
+      "key": "tables\u0000[\"public\",\"production_planning_production_center\"]"
+    },
+    {
+      "op": "drop",
+      "key": "tables\u0000[\"public\",\"production_planning_production_order_header\"]"
+    },
+    {
+      "op": "drop",
+      "key": "tables\u0000[\"public\",\"production_planning_production_order_position_event\"]"
+    },
+    {
+      "op": "drop",
+      "key": "tables\u0000[\"public\",\"production_planning_production_order_position\"]"
+    },
+    {
+      "op": "drop",
+      "key": "tables\u0000[\"public\",\"production_planning_room\"]"
+    },
+    {
+      "op": "drop",
+      "key": "tables\u0000[\"public\",\"production_planning_equipment_process\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"production_planning_account_production_order_position\",\"account_id\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"production_planning_account_production_order_position\",\"production_order_position_id\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"production_planning_equipment_format\",\"id\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"production_planning_equipment_format\",\"row_id\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"production_planning_equipment_format\",\"name\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"production_planning_equipment_format\",\"equipment_id\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"production_planning_equipment_format\",\"created_at\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"production_planning_equipment_format\",\"updated_at\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"production_planning_equipment_format\",\"deleted_at\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"production_planning_equipment\",\"id\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"production_planning_equipment\",\"row_id\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"production_planning_equipment\",\"name\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"production_planning_equipment\",\"type\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"production_planning_equipment\",\"production_center_id\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"production_planning_equipment\",\"room_id\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"production_planning_equipment\",\"created_at\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"production_planning_equipment\",\"updated_at\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"production_planning_equipment\",\"deleted_at\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"production_planning_issue_type\",\"id\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"production_planning_issue_type\",\"row_id\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"production_planning_issue_type\",\"name\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"production_planning_issue_type\",\"created_at\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"production_planning_issue_type\",\"updated_at\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"production_planning_issue_type\",\"deleted_at\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"production_planning_process\",\"id\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"production_planning_process\",\"row_id\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"production_planning_process\",\"name\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"production_planning_process\",\"is_weight_required\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"production_planning_process\",\"is_equipment_required\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"production_planning_process\",\"created_at\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"production_planning_process\",\"updated_at\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"production_planning_process\",\"deleted_at\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"production_planning_product\",\"id\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"production_planning_product\",\"row_id\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"production_planning_product\",\"name\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"production_planning_product\",\"reference\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"production_planning_product\",\"created_at\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"production_planning_product\",\"updated_at\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"production_planning_product\",\"deleted_at\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"production_planning_production_center\",\"id\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"production_planning_production_center\",\"row_id\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"production_planning_production_center\",\"name\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"production_planning_production_center\",\"created_at\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"production_planning_production_center\",\"updated_at\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"production_planning_production_center\",\"deleted_at\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"production_planning_production_order_header\",\"id\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"production_planning_production_order_header\",\"row_id\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"production_planning_production_order_header\",\"production_center_id\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"production_planning_production_order_header\",\"code\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"production_planning_production_order_header\",\"status\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"production_planning_production_order_header\",\"product_id\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"production_planning_production_order_header\",\"estimated_start_date\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"production_planning_production_order_header\",\"estimated_end_date\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"production_planning_production_order_header\",\"start_date\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"production_planning_production_order_header\",\"end_date\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"production_planning_production_order_header\",\"total_estimated_weight\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"production_planning_production_order_header\",\"total_weight\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"production_planning_production_order_header\",\"total_processed_weight\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"production_planning_production_order_header\",\"total_duration\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"production_planning_production_order_header\",\"created_at\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"production_planning_production_order_header\",\"updated_at\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"production_planning_production_order_header\",\"deleted_at\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"production_planning_production_order_position_event\",\"id\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"production_planning_production_order_position_event\",\"row_id\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"production_planning_production_order_position_event\",\"production_order_position_id\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"production_planning_production_order_position_event\",\"account_id\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"production_planning_production_order_position_event\",\"status\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"production_planning_production_order_position_event\",\"process_id\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"production_planning_production_order_position_event\",\"room_id\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"production_planning_production_order_position_event\",\"equipment_id\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"production_planning_production_order_position_event\",\"start_at\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"production_planning_production_order_position_event\",\"end_at\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"production_planning_production_order_position_event\",\"type_stop\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"production_planning_production_order_position_event\",\"issue_type_id\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"production_planning_production_order_position_event\",\"total_duration\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"production_planning_production_order_position_event\",\"observations\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"production_planning_production_order_position_event\",\"total_weight\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"production_planning_production_order_position_event\",\"created_at\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"production_planning_production_order_position_event\",\"updated_at\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"production_planning_production_order_position_event\",\"deleted_at\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"production_planning_production_order_position\",\"id\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"production_planning_production_order_position\",\"row_id\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"production_planning_production_order_position\",\"production_order_header_id\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"production_planning_production_order_position\",\"status\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"production_planning_production_order_position\",\"code\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"production_planning_production_order_position\",\"batch\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"production_planning_production_order_position\",\"room_ids\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"production_planning_production_order_position\",\"equipments\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"production_planning_production_order_position\",\"start_date\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"production_planning_production_order_position\",\"end_date\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"production_planning_production_order_position\",\"total_estimated_weight\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"production_planning_production_order_position\",\"total_weight\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"production_planning_production_order_position\",\"total_processed_weight\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"production_planning_production_order_position\",\"total_duration\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"production_planning_production_order_position\",\"created_at\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"production_planning_production_order_position\",\"updated_at\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"production_planning_production_order_position\",\"deleted_at\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"production_planning_room\",\"id\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"production_planning_room\",\"row_id\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"production_planning_room\",\"name\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"production_planning_room\",\"production_center_id\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"production_planning_room\",\"created_at\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"production_planning_room\",\"updated_at\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"production_planning_room\",\"deleted_at\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"production_planning_equipment_process\",\"equipment_id\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"production_planning_equipment_process\",\"process_id\"]"
+    },
+    {
+      "op": "drop",
+      "key": "indexes\u0000[\"public\",\"production_planning_equipment_format_row_id\"]"
+    },
+    {
+      "op": "drop",
+      "key": "indexes\u0000[\"public\",\"production_planning_equipment_format_equipment_id\"]"
+    },
+    {
+      "op": "drop",
+      "key": "indexes\u0000[\"public\",\"production_planning_equipment_row_id\"]"
+    },
+    {
+      "op": "drop",
+      "key": "indexes\u0000[\"public\",\"production_planning_equipment_production_center_id\"]"
+    },
+    {
+      "op": "drop",
+      "key": "indexes\u0000[\"public\",\"production_planning_equipment_room_id\"]"
+    },
+    {
+      "op": "drop",
+      "key": "indexes\u0000[\"public\",\"production_planning_issue_type_row_id\"]"
+    },
+    {
+      "op": "drop",
+      "key": "indexes\u0000[\"public\",\"production_planning_process_row_id\"]"
+    },
+    {
+      "op": "drop",
+      "key": "indexes\u0000[\"public\",\"production_planning_product_row_id\"]"
+    },
+    {
+      "op": "drop",
+      "key": "indexes\u0000[\"public\",\"production_planning_production_center_row_id\"]"
+    },
+    {
+      "op": "drop",
+      "key": "indexes\u0000[\"public\",\"production_planning_production_order_header_row_id\"]"
+    },
+    {
+      "op": "drop",
+      "key": "indexes\u0000[\"public\",\"pp_prod_order_header_prod_center_id\"]"
+    },
+    {
+      "op": "drop",
+      "key": "indexes\u0000[\"public\",\"production_planning_production_order_header_code\"]"
+    },
+    {
+      "op": "drop",
+      "key": "indexes\u0000[\"public\",\"production_planning_production_order_header_status\"]"
+    },
+    {
+      "op": "drop",
+      "key": "indexes\u0000[\"public\",\"production_planning_production_order_header_product_id\"]"
+    },
+    {
+      "op": "drop",
+      "key": "indexes\u0000[\"public\",\"production_planning_production_order_position_event_row_id\"]"
+    },
+    {
+      "op": "drop",
+      "key": "indexes\u0000[\"public\",\"pp_po_position_production_order_event_position_id\"]"
+    },
+    {
+      "op": "drop",
+      "key": "indexes\u0000[\"public\",\"pp_po_pos_event_account_id\"]"
+    },
+    {
+      "op": "drop",
+      "key": "indexes\u0000[\"public\",\"production_planning_production_order_position_event_status\"]"
+    },
+    {
+      "op": "drop",
+      "key": "indexes\u0000[\"public\",\"pp_po_pos_event_process_id\"]"
+    },
+    {
+      "op": "drop",
+      "key": "indexes\u0000[\"public\",\"production_planning_production_order_position_event_room_id\"]"
+    },
+    {
+      "op": "drop",
+      "key": "indexes\u0000[\"public\",\"pp_po_pos_event_equipment_id\"]"
+    },
+    {
+      "op": "drop",
+      "key": "indexes\u0000[\"public\",\"production_planning_production_order_position_event_type_stop\"]"
+    },
+    {
+      "op": "drop",
+      "key": "indexes\u0000[\"public\",\"pp_po_pos_event_issue_type_id\"]"
+    },
+    {
+      "op": "drop",
+      "key": "indexes\u0000[\"public\",\"production_planning_production_order_position_row_id\"]"
+    },
+    {
+      "op": "drop",
+      "key": "indexes\u0000[\"public\",\"pp_po_position_production_order_position_header_id\"]"
+    },
+    {
+      "op": "drop",
+      "key": "indexes\u0000[\"public\",\"production_planning_production_order_position_status\"]"
+    },
+    {
+      "op": "drop",
+      "key": "indexes\u0000[\"public\",\"production_planning_production_order_position_code\"]"
+    },
+    {
+      "op": "drop",
+      "key": "indexes\u0000[\"public\",\"production_planning_production_order_position_room_ids\"]"
+    },
+    {
+      "op": "drop",
+      "key": "indexes\u0000[\"public\",\"production_planning_production_order_position_equipments\"]"
+    },
+    {
+      "op": "drop",
+      "key": "indexes\u0000[\"public\",\"production_planning_room_row_id\"]"
+    },
+    {
+      "op": "drop",
+      "key": "indexes\u0000[\"public\",\"production_planning_room_production_center_id\"]"
+    },
+    {
+      "op": "drop",
+      "key": "fks\u0000[\"public\",\"production_planning_production_order_position_event\",\"66C0V08Ek1mv_fkey\"]"
+    },
+    {
+      "op": "drop",
+      "key": "fks\u0000[\"public\",\"production_planning_production_order_position\",\"BuDZcSRXugxk_fkey\"]"
+    },
+    {
+      "op": "drop",
+      "key": "pks\u0000[\"public\",\"production_planning_account_production_order_position\",\"production_planning_account_production_order_position_pkey\"]"
+    },
+    {
+      "op": "drop",
+      "key": "pks\u0000[\"public\",\"production_planning_equipment_format\",\"production_planning_equipment_format_pkey\"]"
+    },
+    {
+      "op": "drop",
+      "key": "pks\u0000[\"public\",\"production_planning_equipment\",\"production_planning_equipment_pkey\"]"
+    },
+    {
+      "op": "drop",
+      "key": "pks\u0000[\"public\",\"production_planning_issue_type\",\"production_planning_issue_type_pkey\"]"
+    },
+    {
+      "op": "drop",
+      "key": "pks\u0000[\"public\",\"production_planning_process\",\"production_planning_process_pkey\"]"
+    },
+    {
+      "op": "drop",
+      "key": "pks\u0000[\"public\",\"production_planning_product\",\"production_planning_product_pkey\"]"
+    },
+    {
+      "op": "drop",
+      "key": "pks\u0000[\"public\",\"production_planning_production_center\",\"production_planning_production_center_pkey\"]"
+    },
+    {
+      "op": "drop",
+      "key": "pks\u0000[\"public\",\"production_planning_production_order_header\",\"production_planning_production_order_header_pkey\"]"
+    },
+    {
+      "op": "drop",
+      "key": "pks\u0000[\"public\",\"production_planning_production_order_position_event\",\"production_planning_production_order_position_event_pkey\"]"
+    },
+    {
+      "op": "drop",
+      "key": "pks\u0000[\"public\",\"production_planning_production_order_position\",\"production_planning_production_order_position_pkey\"]"
+    },
+    {
+      "op": "drop",
+      "key": "pks\u0000[\"public\",\"production_planning_room\",\"production_planning_room_pkey\"]"
+    },
+    {
+      "op": "drop",
+      "key": "pks\u0000[\"public\",\"production_planning_equipment_process\",\"production_planning_equipment_process_pkey\"]"
+    }
+  ]
+}
