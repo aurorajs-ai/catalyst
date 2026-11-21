@@ -2,9 +2,9 @@
 
 > Generado automáticamente. **No editar a mano**. Regenera con `pnpm br:generate`.
 
-- Generado: `2026-11-20T23:39:03.008Z`
-- Reglas totales: **371**
-  - Activas: 254
+- Generado: `2026-11-21T21:51:42.377Z`
+- Reglas totales: **372**
+  - Activas: 255
   - Derogadas: 117
   - Propuestas: 0
 - Archivos: 46
@@ -155,6 +155,7 @@
 | `BR-BPP-PURCHASE-INVOICE-HEADER-081` | Sustituye a -071: contrato de la revisión de la duda del paso 2: acciones con evidencia y operación; el código solo comprueba la aritmética, un valor numérico solo se aplica si una operación que se cumple y cuyo resultado es ese valor lo respalda, si no no se aplica y deja `OPERATION_INVALID`, y el paso 2 nunca crea ni borra posiciones ni filas del desglose; solo crea o borra la fila de impuesto de una posición por una corrección del IVA de línea validada y aplicada según BR-BPP-PURCHASE-INVOICE-HEADER-080 | business-partner-portal | purchase-invoice-header, business-partner | `active` | `blocking` | 2026-11-21 | [link](../../cliter/business-partner-portal/business-rules/purchase-invoice-header.md) |
 | `BR-BPP-PURCHASE-INVOICE-HEADER-082` | Sustituye a -073: la previsualización de la revisión devuelve un aviso `DOUBT_REASON` por cada motivo de duda guardado y un `DOUBT_ACTION` solo por cada acción del paso 2 que cambia un valor y cuyo campo ningún motivo `OPERATION_INVALID` rechazó, con `{ field, kind, from, to }`; un motivo sin resolver (`REASON_UNANSWERED`) no es un aviso propio: marca como `unanswered` el motivo al que apunta; es informativo | business-partner-portal | purchase-invoice-header, business-partner | `active` | `informational` | 2026-11-21 | [link](../../cliter/business-partner-portal/business-rules/purchase-invoice-header.md) |
 | `BR-BPP-PURCHASE-INVOICE-HEADER-083` | Extiende -080: la petición del paso 2 da, por cada posición con descuento de línea, el precio unitario antes del descuento, el descuento y el total después de él; el prompt pasa a `step-two-v7` | business-partner-portal | purchase-invoice-header, business-partner | `active` | `blocking` | 2026-11-21 | [link](../../cliter/business-partner-portal/business-rules/purchase-invoice-header.md) |
+| `BR-BPP-PURCHASE-INVOICE-HEADER-084` | Extiende -018: el importe de cada línea de la revisión lo calcula el servidor desde cantidad, precio unitario y un único descuento (porcentaje o importe); una línea guardada que no cambia conserva sus importes y una petición con los dos descuentos, o con ninguno, se rechaza con 400 | business-partner-portal | purchase-invoice-header, business-partner | `active` | `blocking` | 2026-11-21 | [link](../../cliter/business-partner-portal/business-rules/purchase-invoice-header.md) |
 | `BR-BPP-SUPPLIER-DOCUMENT-001` | Transición de validación restringida a origen UPLOADED | business-partner-portal | supplier-document | `active` | `blocking` | 2026-11-20 | [link](../../cliter/business-partner-portal/business-rules/supplier-document.md) |
 | `BR-BPP-SUPPLIER-DOCUMENT-002` | Transición de recuperación restringida a origen REJECTED con limpieza de `rejectionNotes` | business-partner-portal | supplier-document | `active` | `blocking` | 2026-11-20 | [link](../../cliter/business-partner-portal/business-rules/supplier-document.md) |
 | `BR-BPP-SUPPLIER-DOCUMENT-003` | Cardinalidad 1:1 documento↔factura de compra | business-partner-portal | supplier-document | `active` | `blocking` | 2026-11-20 | [link](../../cliter/business-partner-portal/business-rules/supplier-document.md) |

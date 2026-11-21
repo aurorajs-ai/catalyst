@@ -46,6 +46,16 @@ const VAT_ID = uid('d4f1');
 const POS_KEEP = uid('d4c2');
 const POS_OLD = uid('d4c1');
 const POS_NEW = uid('d4c3');
+
+/** The amounts of a stored line without discount: quantity 1 at the line amount. */
+const bareAmounts = (total: number) => ({
+  quantity: 1,
+  unitPrice: total,
+  subtotal: total,
+  discountPercent: 0,
+  discountAmount: 0,
+  positionTotal: total,
+});
 const PTX_KEEP = uid('d4d2');
 const PTX_OLD = uid('d4d1');
 const PTX_NEW = uid('d4d3');
@@ -130,8 +140,8 @@ describe('BusinessPartnerPortalSavePurchaseInvoiceHeaderHandler', () => {
     readBreakdowns: [],
     stored: {
       positions: [
-        { id: POS_KEEP, positionNumber: 1, description: 'Kept', positionTotal: 50 },
-        { id: POS_OLD, positionNumber: 2, description: 'Gone', positionTotal: 10 },
+        { id: POS_KEEP, positionNumber: 1, description: 'Kept', ...bareAmounts(50) },
+        { id: POS_OLD, positionNumber: 2, description: 'Gone', ...bareAmounts(10) },
       ],
       positionTaxes: [
         {
@@ -176,14 +186,18 @@ describe('BusinessPartnerPortalSavePurchaseInvoiceHeaderHandler', () => {
       {
         id: POS_NEW,
         description: 'New line',
-        positionTotal: 40,
+        quantity: 1,
+        unitPrice: 40,
+        discountPercent: 0,
         taxes: [{ id: PTX_NEW, taxId: VAT_ID }],
         customFieldValues: [{ definitionId: uid('d4ab'), value: 'line value' }],
       },
       {
         id: POS_KEEP,
         description: 'Kept',
-        positionTotal: 60,
+        quantity: 1,
+        unitPrice: 60,
+        discountPercent: 0,
         taxes: [{ id: PTX_KEEP, taxId: VAT_ID }],
       },
     ],
@@ -386,6 +400,16 @@ describe('BusinessPartnerPortalSavePurchaseInvoiceHeaderHandler', () => {
       for (const writer of writers()) expect(writer.main).not.toHaveBeenCalled();
     });
 
+    it('rejects a line that sends both discount fields with 400 before the transaction opens (BR-BPP-PURCHASE-INVOICE-HEADER-084)', async () => {
+      const both = payload();
+      both.positions[0].discountAmount = 5;
+
+      await expect(handler.main(both, handlerMeta)).rejects.toThrow(BadRequestException);
+
+      expect(db.transaction).not.toHaveBeenCalled();
+      for (const writer of writers()) expect(writer.main).not.toHaveBeenCalled();
+    });
+
     it('rejects an INCOMING payment method with 400 before the transaction opens', async () => {
       findPaymentMethodService.main.mockResolvedValue({ id: uid('d4a9'), direction: 'INCOMING' });
 
@@ -467,7 +491,9 @@ describe('BusinessPartnerPortalSavePurchaseInvoiceHeaderHandler', () => {
           purchaseInvoiceHeaderId: INVOICE_ID,
           positionNumber: 1,
           description: 'New line',
-          positionTotal: 40,
+          quantity: 1,
+          unitPrice: 40,
+          discountPercent: 0,
         }),
         expect.anything(),
       );
@@ -482,12 +508,51 @@ describe('BusinessPartnerPortalSavePurchaseInvoiceHeaderHandler', () => {
         expect.anything(),
       );
       expect(updatePosition.main).toHaveBeenCalledWith(
-        { id: POS_KEEP, positionNumber: 2, positionTotal: 60 },
+        { id: POS_KEEP, positionNumber: 2, unitPrice: 60, subtotal: 60, positionTotal: 60 },
         undefined,
         expect.anything(),
       );
       expect(updateBreakdown.main).toHaveBeenCalledWith(
         { id: BRK_VAT, base: 100, amount: 21 },
+        undefined,
+        expect.anything(),
+      );
+    });
+
+    it('stores the computed discount amounts of a new line and the total the taxes apply to', async () => {
+      const discounted = payload();
+      Object.assign(discounted.positions[0], {
+        quantity: 2,
+        unitPrice: 25,
+        discountPercent: 20,
+      });
+
+      await handler.main(discounted, handlerMeta);
+
+      // 2 x 25 = 50, 20 % = 10, total 40 (the line still amounts to 40)
+      expect(createPosition.main).toHaveBeenCalledWith(
+        expect.objectContaining({
+          id: POS_NEW,
+          quantity: 2,
+          unitPrice: 25,
+          subtotal: 50,
+          discountPercent: 20,
+          discountAmount: 10,
+          positionTotal: 40,
+        }),
+        expect.anything(),
+      );
+    });
+
+    it('does not rewrite the amounts of a stored line whose quantity, price and discount are the same', async () => {
+      const unchanged = payload();
+      Object.assign(unchanged.positions[1], { quantity: 1, unitPrice: 50, discountPercent: 0 });
+
+      await handler.main(unchanged, handlerMeta);
+
+      // only its new order is written; the stored 50 is kept
+      expect(updatePosition.main).toHaveBeenCalledWith(
+        { id: POS_KEEP, positionNumber: 2 },
         undefined,
         expect.anything(),
       );
@@ -580,9 +645,11 @@ describe('BusinessPartnerPortalSavePurchaseInvoiceHeaderHandler', () => {
       const previewPayload: BusinessPartnerPortalPreviewPurchaseInvoiceHeaderInput = {
         id: edit.id,
         hasManualTaxAmounts: edit.hasManualTaxAmounts,
-        positions: edit.positions.map(({ id, positionTotal, taxes }) => ({
+        positions: edit.positions.map(({ id, quantity, unitPrice, discountPercent, taxes }) => ({
           id,
-          positionTotal,
+          quantity,
+          unitPrice,
+          discountPercent,
           taxes,
         })),
         taxBreakdownAmounts: edit.taxBreakdownAmounts,
