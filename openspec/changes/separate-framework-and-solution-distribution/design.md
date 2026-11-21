@@ -306,10 +306,9 @@ No spec is renamed; the README text defines the package kinds explicitly to avoi
 
 ## Open Questions
 
-1. Which GitHub organization hosts the framework-solution repositories, and how a client project
-   gets read access for `add --from` and `upgrade` (developer SSH keys, a deploy key per project, or a
-   machine user), and later offline use (T-424). The design uses the developer's git credentials and
-   is indifferent to the answer.
+1. Resolved 2026-11-21: the framework-solution repositories live in the `aurorajs-ai` organization
+   (`git@github.com:aurorajs-ai/business-partner-portal.git`). A client project reads them with the
+   developer's own git credentials; offline use is T-424.
 2. Resolved 2026-11-20: the release step pushes to each solution repository with the releaser's own
    git credentials, as `releasePackage` already does for catalyst. The releaser needs write access to
    every solution repository; no deploy key or machine user is created.
