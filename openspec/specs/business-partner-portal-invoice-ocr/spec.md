@@ -76,8 +76,8 @@ the provider SDK SHALL appear in the result or in any type the port publishes.
 
 - **WHEN** a document is analyzed
 - **THEN** the result carries the complete provider response, deep-equal to what the provider
-  returned, so a consumer can persist it as the original extraction (see BR-BPP-SUPPLIER-DOCUMENT-005
-  for its write-once storage, which this capability does not perform)
+  returned, so a consumer can persist it as the original extraction (see BR-BPP-SUPPLIER-DOCUMENT-040
+  for its storage, read-only on the API and written only by the extraction pipeline, which this capability does not perform)
 
 #### Scenario: A table spanning two pages is returned in neutral form
 
