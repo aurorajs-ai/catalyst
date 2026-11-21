@@ -25,17 +25,27 @@ const input = (
   };
 };
 
+/** The amounts of a bare line: quantity 1 at the line amount, no discount. */
+const amounts = (positionTotal: number) => ({
+  quantity: 1,
+  unitPrice: positionTotal,
+  subtotal: positionTotal,
+  discountPercent: 0,
+  discountAmount: 0,
+  positionTotal,
+});
+
 const storedLine = (id: string, positionNumber: number, positionTotal = 100) => ({
   id,
   positionNumber,
   description: `line ${id}`,
-  positionTotal,
+  ...amounts(positionTotal),
 });
 
 const desiredLine = (id: string, positionTotal = 100, taxes: any[] = []) => ({
   id,
   description: `line ${id}`,
-  positionTotal,
+  ...amounts(positionTotal),
   taxes,
 });
 
@@ -49,7 +59,7 @@ const vatTax = (id: string, amount = 21) => ({
 
 describe('businessPartnerPortalBuildPurchaseInvoiceReviewWritePlan', () => {
   describe('positions', () => {
-    it('creates a new line with positionNumber = array order and the defaults of the read-only fields', () => {
+    it('creates a new line with positionNumber = array order and the amounts it carries', () => {
       const plan = businessPartnerPortalBuildPurchaseInvoiceReviewWritePlan(
         input({
           stored: { ...emptyStored(), positions: [storedLine('a', 1)] },
@@ -67,7 +77,7 @@ describe('businessPartnerPortalBuildPurchaseInvoiceReviewWritePlan', () => {
           positionNumber: 2,
           description: 'Transporte',
           quantity: 1,
-          unitPrice: 0,
+          unitPrice: 50,
           discountPercent: 0,
           discountAmount: 0,
           subtotal: 50,
@@ -75,6 +85,70 @@ describe('businessPartnerPortalBuildPurchaseInvoiceReviewWritePlan', () => {
         },
       ]);
       expect(plan.updatePositions).toEqual([]);
+    });
+
+    it('creates a new line with the computed amounts it carries, discount included', () => {
+      const plan = businessPartnerPortalBuildPurchaseInvoiceReviewWritePlan(
+        input({
+          desired: {
+            positions: [
+              {
+                ...desiredLine('n'),
+                quantity: 2,
+                unitPrice: 50,
+                subtotal: 100,
+                discountPercent: 10,
+                discountAmount: 10,
+                positionTotal: 90,
+              },
+            ],
+            taxBreakdowns: [],
+          },
+        }),
+      );
+
+      expect(plan.createPositions[0]).toMatchObject({
+        quantity: 2,
+        unitPrice: 50,
+        subtotal: 100,
+        discountPercent: 10,
+        discountAmount: 10,
+        positionTotal: 90,
+      });
+    });
+
+    it('updates the amount columns of a stored line whose quantity, price or discount changed', () => {
+      const plan = businessPartnerPortalBuildPurchaseInvoiceReviewWritePlan(
+        input({
+          stored: { ...emptyStored(), positions: [storedLine('a', 1)] },
+          desired: {
+            positions: [
+              {
+                ...desiredLine('a'),
+                quantity: 2,
+                unitPrice: 50,
+                subtotal: 100,
+                discountPercent: 10,
+                discountAmount: 10,
+                positionTotal: 90,
+              },
+            ],
+            taxBreakdowns: [],
+          },
+        }),
+      );
+
+      // unitPrice 100 -> 50, quantity 1 -> 2, subtotal unchanged (100) so it is not written
+      expect(plan.updatePositions).toEqual([
+        {
+          id: 'a',
+          quantity: 2,
+          unitPrice: 50,
+          discountPercent: 10,
+          discountAmount: 10,
+          positionTotal: 90,
+        },
+      ]);
     });
 
     it('updates only the keys that changed; an untouched line is not written', () => {
@@ -95,7 +169,7 @@ describe('businessPartnerPortalBuildPurchaseInvoiceReviewWritePlan', () => {
       expect(plan.updatePositions).toEqual([
         { id: 'c', positionNumber: 1 },
         { id: 'a', positionNumber: 2 },
-        { id: 'b', positionNumber: 3, positionTotal: 80 },
+        { id: 'b', positionNumber: 3, unitPrice: 80, subtotal: 80, positionTotal: 80 },
       ]);
     });
 

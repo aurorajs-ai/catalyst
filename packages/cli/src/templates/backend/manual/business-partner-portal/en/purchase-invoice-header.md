@@ -100,7 +100,9 @@ Two tax ids count as the same even if one carries the country prefix and the oth
 
 ## Review the lines and the tax breakdown
 
-The **Lines** section shows, for each line of the document, its **Description**, its **Taxes** and its **Amount**. Under the description, in gray, appear the quantity times the unit price and the product code when the document had them; they cannot be changed. If the invoice has no lines, "This invoice has no lines." appears.
+The **Lines** section shows, for each line of the document, its **Description**, its **Quantity**, its **Unit price**, its discount (**Disc. %** and **Disc. amount**), its **Taxes** and its **Amount**. Under the description, in gray, appears the product code when the document had one. If the invoice has no lines, "This invoice has no lines." appears.
+
+The quantity and price columns appear when any line has a quantity other than 1 or a discount, and the discount columns when any line has a discount. The **Column options** icon in the table header shows or hides the **Quantity and price columns** and the **Discount column**; the choice is not saved. While any line has a discount, neither can be hidden.
 
 The warnings of the line taxes are not repeated on every line: they are gathered in a red box above the table, with one row per cause (the tax, the reason and how many lines it affects, for example "135 lines"). On each line, the badge of the affected tax is red with a warning icon; hovering it or focusing it with the keyboard shows the reason. The row of the box states the cause in general terms (for example "The tax amount does not match its base and rate."), because it stands for many lines; the figures of each line appear in its badge: a tax whose amount differs from the one that results from the base and the percentage shows "Expected …, read …".
 
@@ -159,7 +161,8 @@ Only an invoice in a review or error state (or in another state of those categor
    - The **Custom fields**, if the section exists (they are defined in [Custom field definitions](/manual/tools.custom-field-definition)).
    - The **Currency** is shown but cannot be edited.
 3. In **Lines**, adjust each line:
-   - Change the **Description** (required, up to 510 characters) and the **Amount** (required).
+   - Change the **Description** (required, up to 510 characters), the **Quantity** and the **Unit price** (required) and the discount, in **Disc. %** or in **Disc. amount**: the last one you type wins, and the application calculates the other.
+   - The line **Amount** is not typed: it is the quantity times the price minus the discount, rounded to cents, and it is recalculated when you stop typing. A line you do not change keeps the amounts read from the document. A new line starts with quantity 1, price 0 and no discount.
    - Click **Select taxes** and tick the taxes of the line. To remove a tax read that is not in the catalog, click its ✕.
    - Click **Add line** to add one, **Delete line** to remove it, or drag the handle on the left (or use the up and down arrows) to reorder them.
    - If there are line custom fields, click the **Custom fields** icon of the row to open them.
