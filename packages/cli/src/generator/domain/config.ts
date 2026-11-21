@@ -489,11 +489,6 @@ export const PACKAGES: PackageDefinition[] = [
   },
   {
     halves: ['back', 'front'],
-    name: 'Production Planning',
-    packageFolder: 'production-planning',
-  },
-  {
-    halves: ['back', 'front'],
     name: 'Queue Manager',
     packageFolder: 'queue-manager',
   },

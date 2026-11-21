@@ -5,11 +5,10 @@
 #   - cli-template-drift-check.yml: the committed mirror is FRESH (equal to a regeneration of itself).
 #   - this workflow: what the mirror emits SERVES — the backend of `new`, then both stacks after each
 #     `add`, and the backend module graph loads. The packages install in this order, each on top of
-#     the previous ones because each requires them: identity, reporting, dashboard,
-#     production-planning, queue-manager, common, storage-account, automation, fiscal, sap-integration,
-#     business-partner-portal. Reporting goes in before production-planning so the first one proves
-#     it compiles with no cube but the identity one; production-planning then contributes its cube to
-#     the same registry. `storage-account` has no frontend half, so it gets no frontend build.
+#     the previous ones because each requires them: identity, reporting, dashboard, queue-manager,
+#     common, storage-account, automation, fiscal, sap-integration. Only packages the CLI ships are
+#     installed: a framework solution is fetched from its private repository, which this job cannot
+#     read. `storage-account` has no frontend half, so it gets no frontend build.
 # Fresh does not imply compiling: the drift check was green while the scaffold had hundreds of errors.
 #
 # The CLI under test is the one built from this commit and installed from its own `npm pack`
@@ -164,22 +163,6 @@ jobs:
         working-directory: ${{ runner.temp }}/app
         run: pnpm --filter aurora-front build
 
-      - name: Install the production-planning package with catalyst add
-        working-directory: ${{ runner.temp }}/app
-        run: $CATALYST_BIN add production-planning < /dev/null
-
-      - name: Build the backend with production-planning installed
-        working-directory: ${{ runner.temp }}/app
-        run: pnpm --filter aurora-back build
-
-      - name: Load the compiled backend module graph with production-planning installed
-        working-directory: ${{ runner.temp }}/app/backend
-        run: node -e "await import('./dist/src/app.module.js')"
-
-      - name: Build the frontend with production-planning installed
-        working-directory: ${{ runner.temp }}/app
-        run: pnpm --filter aurora-front build
-
       - name: Install the queue-manager package with catalyst add
         working-directory: ${{ runner.temp }}/app
         run: $CATALYST_BIN add queue-manager < /dev/null
@@ -269,21 +252,5 @@ jobs:
         run: node -e "await import('./dist/src/app.module.js')"
 
       - name: Build the frontend with sap-integration installed
-        working-directory: ${{ runner.temp }}/app
-        run: pnpm --filter aurora-front build
-
-      - name: Install the business-partner-portal package with catalyst add
-        working-directory: ${{ runner.temp }}/app
-        run: $CATALYST_BIN add business-partner-portal < /dev/null
-
-      - name: Build the backend with business-partner-portal installed
-        working-directory: ${{ runner.temp }}/app
-        run: pnpm --filter aurora-back build
-
-      - name: Load the compiled backend module graph with business-partner-portal installed
-        working-directory: ${{ runner.temp }}/app/backend
-        run: node -e "await import('./dist/src/app.module.js')"
-
-      - name: Build the frontend with business-partner-portal installed
         working-directory: ${{ runner.temp }}/app
         run: pnpm --filter aurora-front build

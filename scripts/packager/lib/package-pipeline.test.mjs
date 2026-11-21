@@ -345,7 +345,7 @@ describe('the real manifests', () => {
       .filter((entry) => entry.isDirectory())
       .map((entry) => entry.name);
 
-    assert.equal(manifests.length, 14);
+    assert.equal(manifests.length, 13);
     assert.deepEqual(findBoundedContextCollisions(manifests), []);
     for (const manifest of manifests) {
       assert.deepEqual(
