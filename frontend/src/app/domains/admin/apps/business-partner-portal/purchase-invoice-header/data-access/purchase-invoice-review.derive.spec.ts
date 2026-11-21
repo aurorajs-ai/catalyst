@@ -140,6 +140,39 @@ describe('buildReviewModel', () => {
     ]);
   });
 
+  it('starts a line printed with an amount-only discount with the amount as the written figure', () => {
+    const base = loadedInvoice();
+    const invoice = loadedInvoice({
+      positions: base.positions?.map((position) =>
+        position?.id === 'pos-2'
+          ? { ...position, discountPercent: 0, discountAmount: 5 }
+          : position,
+      ),
+    });
+
+    const model = buildReviewModel(invoice, DEFINITIONS);
+
+    expect(model.positions.map(({ id, discountSource }) => [id, discountSource])).toEqual([
+      ['pos-1', 'percent'],
+      ['pos-2', 'amount'],
+    ]);
+  });
+
+  it('keeps the percent as the written figure when the stored percent is not 0', () => {
+    const base = loadedInvoice();
+    const invoice = loadedInvoice({
+      positions: base.positions?.map((position) =>
+        position?.id === 'pos-2'
+          ? { ...position, discountPercent: 10, discountAmount: 5 }
+          : position,
+      ),
+    });
+
+    const model = buildReviewModel(invoice, DEFINITIONS);
+
+    expect(model.positions[1].discountSource).toBe('percent');
+  });
+
   it('copies the header fields and starts with no selection flag', () => {
     const model = buildReviewModel(loadedInvoice(), DEFINITIONS);
 
@@ -282,7 +315,7 @@ describe('toSavePayload', () => {
     const [line] = toSavePayload(edited, DEFINITIONS).positions;
 
     expect(line).toMatchObject({ id: 'pos-1', quantity: 3, unitPrice: 12.5, discountPercent: 10 });
-    expect(line.discountAmount).toBeNull();
+    expect(line).not.toHaveProperty('discountAmount');
   });
 
   it('sends only the discount amount once the amount is the source', () => {
@@ -304,7 +337,46 @@ describe('toSavePayload', () => {
     const [line] = toSavePayload(edited, DEFINITIONS).positions;
 
     expect(line.discountAmount).toBe(7);
-    expect(line.discountPercent).toBeNull();
+    expect(line).not.toHaveProperty('discountPercent');
+  });
+
+  it('omits the discount key the person did not write from the preview payload too', () => {
+    const model = buildReviewModel(loadedInvoice(), DEFINITIONS);
+    const [percentLine, amountLine] = toPreviewPayload({
+      ...model,
+      positions: model.positions.map((position, index) =>
+        index === 1 ? { ...position, discountSource: 'amount' as const } : position,
+      ),
+    }).positions;
+
+    expect(percentLine).not.toHaveProperty('discountAmount');
+    expect(amountLine).not.toHaveProperty('discountPercent');
+  });
+
+  it('rounds the sent figures to the scale of their column so preview and save agree', () => {
+    const model = buildReviewModel(loadedInvoice(), DEFINITIONS);
+    const edited = {
+      ...model,
+      positions: model.positions.map((position, index) =>
+        index === 0
+          ? { ...position, quantity: 1.23456, unitPrice: 1.005, discountPercent: 12.345 }
+          : {
+              ...position,
+              discountSource: 'amount' as const,
+              discountAmount: -0.005,
+            },
+      ),
+    };
+
+    const [first, second] = toSavePayload(edited, DEFINITIONS).positions;
+
+    expect(first).toMatchObject({ quantity: 1.2346, unitPrice: 1.01, discountPercent: 12.35 });
+    expect(second.discountAmount).toBe(-0.01);
+    expect(toPreviewPayload(edited).positions[0]).toMatchObject({
+      quantity: 1.2346,
+      unitPrice: 1.01,
+      discountPercent: 12.35,
+    });
   });
 
   it('sends discount percent 0 for a line with no discount, and 0 for an emptied discount input', () => {
@@ -319,8 +391,8 @@ describe('toSavePayload', () => {
     expect(
       lines.map(({ discountPercent, discountAmount }) => [discountPercent, discountAmount]),
     ).toEqual([
-      [0, null],
-      [0, null],
+      [0, undefined],
+      [0, undefined],
     ]);
   });
 
@@ -420,7 +492,6 @@ describe('toPreviewPayload', () => {
           quantity: 1,
           unitPrice: 100,
           discountPercent: 0,
-          discountAmount: null,
           taxes: [
             { id: 'ptx-1', taxId: 'tax-21' },
             { id: 'ptx-u', taxId: null },
@@ -431,7 +502,6 @@ describe('toPreviewPayload', () => {
           quantity: 5,
           unitPrice: 10,
           discountPercent: 0,
-          discountAmount: null,
           taxes: [{ id: 'ptx-2', taxId: 'tax-10' }],
         },
       ],
