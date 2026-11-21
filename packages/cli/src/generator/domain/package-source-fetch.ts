@@ -42,14 +42,14 @@ function describeEntry(entry: PackageSourceEntry, tag: string): string {
   return `package "${entry.name}" from ${entry.source} at tag ${tag}`;
 }
 
-function assertTreeCarriesOnly(entry: PackageSourceEntry, root: string): void {
+function assertTreeCarriesOnly(entry: PackageSourceEntry, root: string, tag: string): void {
   const names = readTemplateManifestSources(root).map(
     (source) => (source.content as { name?: unknown } | null)?.name,
   );
 
   if (names.length !== 1 || names[0] !== entry.name) {
     throw new Error(
-      `${entry.source} must carry the manifest of "${entry.name}" and no other, but it carries ${
+      `${describeEntry(entry, tag)} must carry the manifest of "${entry.name}" and no other, but it carries ${
         names.length === 0 ? 'none' : names.map(String).join(', ')
       }.`,
     );
@@ -80,7 +80,7 @@ export function fetchPackageSources(entries: readonly PackageSourceEntry[], tag:
         throw new Error(`Could not fetch ${describeEntry(entry, tag)}: ${reason}`);
       }
 
-      assertTreeCarriesOnly(entry, directory);
+      assertTreeCarriesOnly(entry, directory, tag);
       rootByName.set(entry.name, directory);
     }
   } catch (error) {

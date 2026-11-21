@@ -26,6 +26,7 @@ import {
   assertPublishablePackage,
   assertTagIsFree,
   ensureRegistryAuth,
+  frameworkSolutionManifests,
   parseBumpSelection,
   parseWhoamiUsername,
   probeRegistryAuth,
@@ -1192,5 +1193,22 @@ describe('releasePackage — framework solutions', () => {
 
     const cloneDir = calls.find((call) => call.args[0] === 'clone')?.args[2] as string;
     assert.ok(!fs.existsSync(cloneDir));
+  });
+});
+
+describe('frameworkSolutionManifests', () => {
+  const repoRoot = path.resolve(import.meta.dirname, '..');
+
+  it('lists exactly the framework solutions of the real cliter/packages manifests', () => {
+    assert.deepEqual(frameworkSolutionManifests(repoRoot), [
+      { name: 'business-partner-portal', repository: 'git@github.com:aurorajs-ai/business-partner-portal.git' },
+    ]);
+  });
+
+  it('lists no framework package', () => {
+    const names = frameworkSolutionManifests(repoRoot).map((solution) => solution.name);
+
+    assert.ok(!names.includes('identity'));
+    assert.ok(!names.includes('tools'));
   });
 });

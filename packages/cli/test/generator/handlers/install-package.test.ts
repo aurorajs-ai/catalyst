@@ -384,7 +384,7 @@ describe('installPackage — catalyst add through aurora/scaffold', () => {
       const tip = scaffoldTip();
       const head = git(project, 'rev-parse', 'HEAD');
 
-      expect(() => add('portal', { from: url })).to.throw(new RegExp(`${url}.*portal`, 's'));
+      expect(() => add('portal', { from: url })).to.throw(new RegExp(`portal.*${url}.*${CLI_VERSION.replaceAll('.', String.raw`\.`)}`, 's'));
 
       assertNothingChanged(tip, head);
     });
@@ -402,9 +402,35 @@ describe('installPackage — catalyst add through aurora/scaffold', () => {
       const tip = scaffoldTip();
       const head = git(project, 'rev-parse', 'HEAD');
 
-      expect(() => add('portal', { from: url })).to.throw(/extra/);
+      expect(() => add('portal', { from: url })).to.throw(new RegExp(`portal.*${url}.*${CLI_VERSION.replaceAll('.', String.raw`\.`)}.*extra`, 's'));
 
       assertNothingChanged(tip, head);
+    });
+
+    it('fails naming the package and both URLs when it is locked with another source, changing nothing', () => {
+      createProject();
+      const url = commitRepositoryTree(repository, portalTree('v1'), CLI_VERSION);
+
+      add('portal', { from: url });
+
+      const tip = scaffoldTip();
+      const head = git(project, 'rev-parse', 'HEAD');
+      const other = `file://${join(tempDir, 'other-repo')}`;
+
+      expect(() => add('portal', { from: other })).to.throw(
+        new RegExp(`"portal".*${url}.*${other}.*aurora\\.lock\\.yaml`, 's'),
+      );
+
+      assertNothingChanged(tip, head);
+    });
+
+    it('stays a no-op when the package is locked with the same source', () => {
+      createProject();
+      const url = commitRepositoryTree(repository, portalTree('v1'), CLI_VERSION);
+
+      add('portal', { from: url });
+
+      expect(add('portal', { from: url }).status).to.equal('up-to-date');
     });
 
     it('fails naming the package when the CLI ships that name, changing nothing', () => {

@@ -25,6 +25,7 @@ import os from 'node:os';
 import path from 'node:path';
 import readline from 'node:readline/promises';
 import { execFileSync } from 'node:child_process';
+import { loadPackageManifests } from '../packages/cli/src/generator/domain/package-manifest-loader.js';
 import { computeVersion, writeVersions } from './bump-version.js';
 
 // ── Types ─────────────────────────────────────────────────────────────────────
@@ -68,6 +69,13 @@ export interface FrameworkSolutionRelease {
   repository: string;
   /** Writes the solution tree into `solutionRoot`; injected so tests need no monorepo. */
   publish: (solutionRoot: string) => Promise<void>;
+}
+
+/** The `framework-solution` manifests of `cliter/packages/`: the repositories published after the CLI. */
+export function frameworkSolutionManifests(repoRoot: string): Array<Pick<FrameworkSolutionRelease, 'name' | 'repository'>> {
+  return loadPackageManifests(path.join(repoRoot, 'cliter', 'packages'))
+    .filter((manifest) => manifest.kind === 'framework-solution')
+    .map((manifest) => ({ name: manifest.name, repository: manifest.repository as string }));
 }
 
 export interface ReleasePackageOptions {

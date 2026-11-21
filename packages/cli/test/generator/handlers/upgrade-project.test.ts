@@ -131,7 +131,7 @@ describe('upgradeProject — catalyst upgrade through aurora/scaffold', () => {
     fs.rmSync(join(templates, 'backend/packages/beta'), { force: true, recursive: true });
     const tip = git(project, 'rev-parse', 'aurora/scaffold');
 
-    expect(() => upgrade()).to.throw(/beta/);
+    expect(() => upgrade()).to.throw(/beta.*Leave a package the CLI no longer ships/s);
 
     expect(git(project, 'rev-parse', 'aurora/scaffold')).to.equal(tip);
     expect(git(project, 'status', '--porcelain')).to.equal('');
@@ -423,7 +423,7 @@ describe('upgradeProject — catalyst upgrade through aurora/scaffold', () => {
       const tip = git(project, 'rev-parse', 'aurora/scaffold');
       const head = git(project, 'rev-parse', 'HEAD');
 
-      expect(() => upgrade()).to.throw(new RegExp(`portal.*${url}`, 's'));
+      expect(() => upgrade()).to.throw(new RegExp(`portal.*${url}.*${NEW_VERSION.replaceAll('.', String.raw`\.`)}`, 's'));
 
       expect(git(project, 'rev-parse', 'aurora/scaffold')).to.equal(tip);
       expect(git(project, 'rev-parse', 'HEAD')).to.equal(head);
@@ -436,7 +436,7 @@ describe('upgradeProject — catalyst upgrade through aurora/scaffold', () => {
       git(project, 'commit', '-qam', 'chore: lock a package the CLI does not ship');
       const tip = git(project, 'rev-parse', 'aurora/scaffold');
 
-      expect(() => upgrade()).to.throw(/"production-planning".*no longer ships/);
+      expect(() => upgrade()).to.throw(/"production-planning".*no longer ships.*Install a framework solution from its repository.*Leave a package the CLI no longer ships/s);
 
       expect(git(project, 'rev-parse', 'aurora/scaffold')).to.equal(tip);
     });
