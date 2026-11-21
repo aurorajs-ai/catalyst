@@ -65,8 +65,8 @@ then implement. Runners: `pnpm --dir packages/cli exec mocha --forbid-only "<tes
 
 ## 10. Integration verification
 
-- [ ] 10.1 Verify AC #2: `pnpm --dir packages/cli build`, then from `packages/cli` `npm pack --dry-run --ignore-scripts --json`, filtered for `production-planning` and `business-partner-portal`, lists zero paths; paste the command and counts into T-414.
-- [ ] 10.2 Run `pnpm --dir packages/cli test`, `pnpm test:packager`, `pnpm test:release-helpers` and the drift check (`node scripts/packager/publish.mjs` then `git status --porcelain packages/cli/src/templates`); all green and empty.
+- [x] 10.1 Verify AC #2: `pnpm --dir packages/cli build`, then from `packages/cli` `npm pack --dry-run --ignore-scripts --json`, filtered for `production-planning` and `business-partner-portal`, lists zero paths; paste the command and counts into T-414.
+- [x] 10.2 Run `pnpm --dir packages/cli test`, `pnpm test:packager`, `pnpm test:release-helpers` and the drift check (`node scripts/packager/publish.mjs` then `git status --porcelain packages/cli/src/templates`); all green and empty.
 - [ ] 10.3 SPEC CONFORMITY, in fresh context by a read-only verifier that is not the implementer (Read/Grep/Glob plus Bash for scoped tests, never edits): walk every requirement and scenario of every delta spec of this change and classify each as implemented, partial or missing with evidence (file:line and the covering test); checked boxes do not count as evidence. Any partial or missing item returns to its group before 10.4.
 - [ ] 10.4 FINAL verification in fresh context, not by the implementer: `judgment-day` (two blind judges, orchestrator verifies every severe finding, fix, one scoped re-judge) plus `/code-review high`, since the diff touches `packages/`; the judges also check test quality (would each new test fail if its logic broke?) and that the git fetch cannot take an option from the URL.
 
