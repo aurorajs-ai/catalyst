@@ -2,10 +2,10 @@
 
 > Generado automáticamente. **No editar a mano**. Regenera con `pnpm br:generate`.
 
-- Generado: `2026-11-21T23:39:41.379Z`
-- Reglas totales: **373**
+- Generado: `2026-11-21T23:46:00.882Z`
+- Reglas totales: **374**
   - Activas: 255
-  - Derogadas: 118
+  - Derogadas: 119
   - Propuestas: 0
 - Archivos: 46
 
@@ -194,8 +194,9 @@
 | `BR-BPP-SUPPLIER-DOCUMENT-036` | El paso 1 de la extracción pide una entrada por línea impresa distinta con su `printedCount`, y el mapeador la expande a tantas líneas iguales como veces se imprime | business-partner-portal | supplier-document | `active` | `blocking` | 2026-11-21 | [link](../../cliter/business-partner-portal/business-rules/supplier-document.md) |
 | `BR-BPP-SUPPLIER-DOCUMENT-037` | Extiende -036: el lector del paso 2 de las cifras impresas aplica el mismo tope de 2.000 líneas expandidas y, por encima, devuelve que no hay cifras impresas, sin expandir nada | business-partner-portal | supplier-document | `active` | `blocking` | 2026-11-21 | [link](../../cliter/business-partner-portal/business-rules/supplier-document.md) |
 | `BR-BPP-SUPPLIER-DOCUMENT-038` | Extiende BR-BPP-SUPPLIER-DOCUMENT-030: el prompt de sistema del paso 1 le dice al modelo que un anticipo, un depósito o un pago es una línea de la factura solo si forma parte de la base imponible impresa sobre la que se calcula el impuesto; si esa base lo refleja es una línea negativa, y si no lo refleja (solo reduce el importe a pagar) es informativo y no es una línea; un descuento o una comisión global siguen siendo siempre una línea | business-partner-portal | supplier-document | `active` | `blocking` | 2026-11-21 | [link](../../cliter/business-partner-portal/business-rules/supplier-document.md) |
-| `BR-BPP-SUPPLIER-DOCUMENT-039` | Sustituye a BR-BPP-SUPPLIER-DOCUMENT-030 y extiende BR-BPP-SUPPLIER-DOCUMENT-033: el descuento o la comisión impresos en una línea se guardan en `discountAmount` y `discountPercent` de la posición, con `unitPrice` y `subtotal` brutos y `positionTotal` neto; un descuento o una comisión global, un anticipo deducido y una línea negativa siguen como en la regla 030 | business-partner-portal | supplier-document | `active` | `blocking` | 2026-11-21 | [link](../../cliter/business-partner-portal/business-rules/supplier-document.md) |
+| `BR-BPP-SUPPLIER-DOCUMENT-039` | Sustituye a BR-BPP-SUPPLIER-DOCUMENT-030 y extiende BR-BPP-SUPPLIER-DOCUMENT-033: el descuento o la comisión impresos en una línea se guardan en `discountAmount` y `discountPercent` de la posición, con `unitPrice` y `subtotal` brutos y `positionTotal` neto; un descuento o una comisión global, un anticipo deducido y una línea negativa siguen como en la regla 030 | business-partner-portal | supplier-document | `derogated` | `blocking` | 2026-11-21 | [link](../../cliter/business-partner-portal/business-rules/supplier-document.md) |
 | `BR-BPP-SUPPLIER-DOCUMENT-040` | Sustituye a BR-BPP-SUPPLIER-DOCUMENT-005: `ocrData` es de solo lectura en la API; solo el pipeline de extracción lo escribe, por los servicios de aplicación y solo cuando estaba a `null` | business-partner-portal | supplier-document | `active` | `blocking` | 2026-11-21 | [link](../../cliter/business-partner-portal/business-rules/supplier-document.md) |
+| `BR-BPP-SUPPLIER-DOCUMENT-041` | Sustituye a BR-BPP-SUPPLIER-DOCUMENT-039: el descuento o la comisión impresos en una línea se guardan en `discountAmount` y `discountPercent` de la posición, con `unitPrice` y `subtotal` brutos y `positionTotal` neto; un descuento o una comisión global, un anticipo deducido y una línea negativa siguen como en la regla 030; una línea no convertida sin precio unitario impreso guarda como `unitPrice` su bruto dividido por la cantidad en lugar de 0 | business-partner-portal | supplier-document | `active` | `blocking` | 2026-11-21 | [link](../../cliter/business-partner-portal/business-rules/supplier-document.md) |
 | `BR-COMMON-LANG-001` | Los UUIDs del catálogo de idiomas son estables e inmutables | common | lang | `active` | `blocking` | 2026-07-17 | [link](../../cliter/common/business-rules/lang.md) |
 | `BR-COMMON-LANG-002` | `environment.lang` gobierna los idiomas de la instalación en build-time | common | lang | `active` | `informational` | 2026-07-17 | [link](../../cliter/common/business-rules/lang.md) |
 | `BR-DASHBOARD-LAYOUT-001` | Un `DashboardLayout` pertenece a una account XOR a un role: propietario único, nunca ambos ni ninguno | dashboard | layout | `active` | `blocking` | 2026-06-22 | [link](../../cliter/dashboard/business-rules/layout.md) |

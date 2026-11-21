@@ -156,7 +156,7 @@ export const businessPartnerPortalToCountryCode = (
  * lines add up to the read total instead of the read subtotal. A converted line without discount
  * stores its net amount in `positionTotal` and `subtotal`, with `unitPrice` = net amount / quantity;
  * a converted line with a discount scales the printed gross by the conversion factor, so
- * `subtotal` - `discountAmount` = `positionTotal` (BR-BPP-SUPPLIER-DOCUMENT-039,
+ * `subtotal` - `discountAmount` = `positionTotal` (BR-BPP-SUPPLIER-DOCUMENT-041,
  * `businessPartnerPortalReconcileInvoiceLineAmounts`); a line left as read (exempt, net invoice or
  * no match) keeps the printed values. The snapshot carries the same values and the conversion is
  * returned so the caller can trace it. `totalAmountTolerance` is the largest
@@ -180,7 +180,7 @@ export const businessPartnerPortalToCountryCode = (
  *
  * @rule BR-BPP-SUPPLIER-DOCUMENT-033
  * @rule BR-BPP-SUPPLIER-DOCUMENT-016
- * @rule BR-BPP-SUPPLIER-DOCUMENT-039
+ * @rule BR-BPP-SUPPLIER-DOCUMENT-041
  * @rule BR-BPP-PURCHASE-INVOICE-HEADER-017
  * @rule BR-BPP-PURCHASE-INVOICE-HEADER-018
  * @rule BR-BPP-PURCHASE-INVOICE-HEADER-068
