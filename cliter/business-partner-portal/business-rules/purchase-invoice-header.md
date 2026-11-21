@@ -7107,3 +7107,62 @@ BR-BPP-PURCHASE-INVOICE-HEADER-080 fija qué recibe el modelo del paso 2 por cad
 - **BR-BPP-SUPPLIER-DOCUMENT-039** — el descuento de línea que la posición guarda y que esta regla da al modelo.
 
 ---
+
+## BR-BPP-PURCHASE-INVOICE-HEADER-084 — Extiende -018: el importe de cada línea de la revisión lo calcula el servidor desde cantidad, precio unitario y un único descuento (porcentaje o importe); una línea guardada que no cambia conserva sus importes y una petición con los dos descuentos, o con ninguno, se rechaza con 400
+
+| Campo      | Valor |
+| ---------- | ----- |
+| Estado     | `active` |
+| Severidad  | `blocking` |
+| Origen     | Backlog T-432 (en la pantalla de revisión solo se podía editar el importe de la línea: cantidad, precio unitario y descuento ni se editaban ni se guardaban, y la línea quedaba incoherente); extiende BR-BPP-PURCHASE-INVOICE-HEADER-018 |
+| Trigger en | business-partner-portal/purchase-invoice-header (operaciones de previsualización y de guardado de la revisión) |
+| Efecto en  | business-partner-portal/purchase-invoice-position (`quantity`, `unitPrice`, `subtotal`, `discountPercent`, `discountAmount`, `positionTotal`) |
+
+### Enunciado
+
+BR-BPP-PURCHASE-INVOICE-HEADER-018 dice que el cliente envía «el importe de cada línea». Esta regla lo cambia para la línea: el cliente nunca envía `positionTotal`; envía `quantity`, `unitPrice` y exactamente uno de `discountPercent` y `discountAmount` (el que la persona escribió en último lugar; «sin descuento» es `discountPercent: 0`), y el servidor deriva el otro y el importe con una sola función que usan la previsualización y el guardado, así que lo previsualizado se guarda tal cual. Cada cifra se redondea a céntimos, mitad lejos de cero, con la misma función que BR-BPP-PURCHASE-INVOICE-HEADER-018 (la cantidad a 4 decimales y el porcentaje a 2, que son las escalas de sus columnas): `subtotal = redondear(cantidad × precio unitario)`; con porcentaje, `discountAmount = redondear(subtotal × porcentaje / 100)`; con importe, `discountPercent = subtotal = 0 ? 0 : redondear(importe / subtotal × 100)`; `positionTotal = redondear(subtotal − discountAmount)`. El impuesto de línea y la base del desglose de BR-BPP-PURCHASE-INVOICE-HEADER-018 se calculan sobre ese `positionTotal`. Una línea que ya existe y cuya cantidad, precio unitario y campo de descuento enviados (comparados una vez redondeados a la escala de su columna) son iguales a los guardados conserva sus `subtotal`, `discountPercent`, `discountAmount` y `positionTotal` guardados, sin recalcular: las líneas convertidas desde un precio con impuestos (BR-BPP-SUPPLIER-DOCUMENT-039) no cumplen `subtotal = cantidad × precio unitario` al céntimo, y recalcularlas cambiaría totales que nadie tocó; el invariante guardado `subtotal − discountAmount = positionTotal` de BR-BPP-SUPPLIER-DOCUMENT-039 se mantiene en ambos caminos. Una línea nueva (sin fila guardada) se calcula siempre. Una línea que envía los dos campos de descuento, o ninguno, se rechaza con un 400 visible (`business-partner-portal.error.purchaseInvoiceLineDiscountExactlyOne`), sin alternativa silenciosa y antes de escribir nada.
+
+### Casos exhaustivos
+
+| # | Situación | Resultado |
+| - | --------- | --------- |
+| 1 | Línea nueva con cantidad 2, precio 50 y `discountPercent` 10 | `subtotal` 100, `discountAmount` 10, `positionTotal` 90; se crea con esas cifras |
+| 2 | Línea con cantidad 2, precio 50 y `discountAmount` 12,50 | `subtotal` 100, `discountPercent` 12,5, `positionTotal` 87,50 |
+| 3 | `discountAmount` con `subtotal` 0 (cantidad 0) | `discountPercent` 0 (no se divide por cero); `positionTotal` = −`discountAmount` |
+| 4 | Línea guardada convertida desde un precio con impuestos: cantidad 3, precio 8,26, `subtotal` y `positionTotal` guardados 24,79, y el cliente reenvía lo mismo | Conserva 24,79 (recalcular daría 24,78); no se escribe ninguna columna de importe |
+| 5 | Línea guardada y el cliente cambia la cantidad, el precio unitario o el campo de descuento | Se recalcula entera según el enunciado; se escriben solo las columnas que cambian de valor |
+| 6 | Línea con importes negativos (abono) | Mismas fórmulas con redondeo mitad lejos de cero: −10,05 con un 10 % da `discountAmount` −1,01 y `positionTotal` −9,04 |
+| 7 | Cantidad con más de 4 decimales, o precio o porcentaje con más de 2 | Se redondean a la escala de su columna antes de calcular |
+| 8 | La línea envía `discountPercent` y `discountAmount` a la vez | 400 con `purchaseInvoiceLineDiscountExactlyOne`; no se escribe nada |
+| 9 | La línea no envía ninguno de los dos (ausentes o nulos) | 400 igual que el caso 8; un `0` enviado cuenta como enviado |
+| 10 | Previsualización y guardado del mismo payload | Mismas cifras por línea (`quantity`, `unitPrice`, `subtotal`, `discountPercent`, `discountAmount`, `positionTotal`), mismos impuestos, desglose y totales: la previsualización las devuelve y el guardado las escribe |
+| 11 | El cliente envía `positionTotal` | No se acepta: el esquema de la entrada no lo declara |
+
+### Implementa
+
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/functions/business-partner-portal-compute-purchase-invoice-line-amounts.function.ts:42` — calcula las seis cifras de la línea, conserva las guardadas si no cambia nada y rechaza dos descuentos o ninguno
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/functions/business-partner-portal-build-purchase-invoice-review-derive-input.function.ts:47` — única construcción de la entrada de la derivación: calcula cada línea con la fila guardada de su id
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/functions/business-partner-portal-derive-purchase-invoice-review.function.ts` — impuestos, desglose y subtotal sobre el `positionTotal` calculado, que devuelve con las demás cifras de la línea
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/functions/business-partner-portal-build-purchase-invoice-review-write-plan.function.ts:100` — crea la línea con las cifras calculadas y actualiza solo las columnas de importe que cambian
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-review-context.service.ts:299` — carga las cinco columnas de importe de la línea guardada
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/application/save/business-partner-portal-save-purchase-invoice-header.handler.ts:116` — el guardado escribe las cifras derivadas de cada línea
+
+### Tests
+
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/functions/business-partner-portal-compute-purchase-invoice-line-amounts.function.spec.ts:'derives the discount amount from a percent'`
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/functions/business-partner-portal-compute-purchase-invoice-line-amounts.function.spec.ts:'derives the discount percent from an amount'`
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/functions/business-partner-portal-compute-purchase-invoice-line-amounts.function.spec.ts:'answers a zero percent when the subtotal is zero, instead of dividing by it'`
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/functions/business-partner-portal-compute-purchase-invoice-line-amounts.function.spec.ts:'keeps a converted line that does not satisfy subtotal = quantity x unit price'`
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/functions/business-partner-portal-compute-purchase-invoice-line-amounts.function.spec.ts:'a changed stored line is recomputed'`
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/functions/business-partner-portal-compute-purchase-invoice-line-amounts.function.spec.ts:'exactly one discount field must be sent (BR-BPP-PURCHASE-INVOICE-HEADER-084)'`
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/functions/business-partner-portal-build-purchase-invoice-review-derive-input.function.spec.ts:'line amounts (BR-BPP-PURCHASE-INVOICE-HEADER-084)'`
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/functions/business-partner-portal-build-purchase-invoice-review-write-plan.function.spec.ts:'updates the amount columns of a stored line whose quantity, price or discount changed'`
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/application/preview/business-partner-portal-preview-purchase-invoice-header.handler.spec.ts:'computes the line amount from quantity, price and discount, and taxes the discounted amount (BR-BPP-PURCHASE-INVOICE-HEADER-084)'`
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/application/save/business-partner-portal-save-purchase-invoice-header.handler.spec.ts:'rejects a line that sends both discount fields with 400 before the transaction opens (BR-BPP-PURCHASE-INVOICE-HEADER-084)'`
+
+### Reglas relacionadas
+
+- **BR-BPP-PURCHASE-INVOICE-HEADER-018** — la derivación de los importes de la revisión que esta regla extiende: el importe de la línea deja de ser un dato del cliente y pasa a calcularse en el servidor.
+- **BR-BPP-SUPPLIER-DOCUMENT-039** — el descuento de línea que la posición guarda y el invariante `subtotal − discountAmount = positionTotal`, que esta regla conserva.
+
+---
