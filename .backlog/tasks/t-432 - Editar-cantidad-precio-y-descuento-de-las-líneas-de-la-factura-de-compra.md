@@ -4,7 +4,7 @@ title: Editar cantidad, precio y descuento de las líneas de la factura de compr
 status: In Progress
 assignee: []
 created_date: '2026-11-21T18:16:00Z'
-updated_date: '2026-11-21T18:28:00Z'
+updated_date: '2026-11-21T18:34:00Z'
 labels:
   - tier:complex
   - lane:frontier
@@ -71,3 +71,34 @@ Files to touch:
 - [ ] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+1. Consulta de catálogos
+- Reglas de negocio (purchase-invoice-header.md): -018 (el cliente envía el importe de cada línea; el servidor deriva) queda superada en ese punto; -074, -011, -057, -078, -079, -083 y SUPPLIER-DOCUMENT-039 (subtotal − discountAmount = positionTotal) son compatibles. Sin contradicción bloqueante. Último id: 083; nuevo: 084 (comprobar main antes de la PR).
+- Reglas del harness por byPath: HR-PERSISTENCE-001 (delta con Obj.diffAtomic), HR-FLOWS-001, HR-ACL-001, HR-BARRELS-002, HR-CODEGEN-001: COMPLY. Ningún VIOLATE.
+
+2. Declaraciones
+- Procesos: business-partner-portal.review-supplier-invoice — se añade BR-BPP-PURCHASE-INVOICE-HEADER-084 a su lista de reglas.
+- Reglas de negocio: Nuevas: 084 (extiende -018: el cliente envía cantidad, precio y uno de los dos campos de descuento; el servidor calcula subtotal, el descuento que falta y positionTotal, redondeados a céntimos; una línea sin cambios conserva sus importes guardados). Mantiene: -074, -011, -057, -079, SUPPLIER-DOCUMENT-039.
+- Reglas del harness: COMPLY (ver 1).
+
+3. Diseño
+- Último descuento escrito: (A, elegido) el cliente envía solo el campo que la persona escribió por última vez y el servidor deriva el otro; es lo que pide el criterio #1 y no añade un marcador. (B) enviar los dos más un campo «origen»: más superficie y un estado incoherente posible.
+- Línea guardada que nadie toca: (A, elegido) si cantidad, precio y descuento enviados coinciden con los guardados, la línea conserva subtotal, % e importe de descuento y positionTotal guardados. Motivo: las líneas con impuesto convertido (SUPPLIER-DOCUMENT-039) no cumplen subtotal = cantidad × precio al céntimo; recalcularlas movería totales que la persona no tocó. (B) recalcular siempre: cambia en silencio importes leídos del documento.
+- Una función pura nueva en shared/functions calcula los importes de una línea; derive la usa en vista previa y guardado (un solo cálculo, paridad -018).
+- La vista previa devuelve por línea positionTotal, subtotal, discountPercent y discountAmount; la rejilla muestra el importe calculado.
+- Front: cantidad, precio, % e importe de descuento editables; importe solo lectura. Visibilidad de columnas: señal local (no se guarda) inicializada desde la factura; interruptor de opciones en la cabecera de la rejilla; no se ocultan mientras alguna línea tenga descuento. Línea nueva: cantidad 1, precio 0, sin descuento.
+- Tests: Vitest, funciones puras en backend (pnpm --filter aurora-back test src/@app/business-partner-portal/purchase-invoice-header/); specs de derive.ts y de la rejilla en frontend (ng test --include).
+
+4. Pasos (test que falla antes de cada implementación)
+1) Función de importes de línea: specs de cantidad × precio, % → importe, importe → %, redondeo a céntimos; implementar.
+2) build-derive-input y derive: specs con la línea nueva; derive devuelve importes por línea y totales desde el positionTotal calculado; línea sin cambios conserva lo guardado.
+3) Contexto (loadStoredRows) y write-plan: specs de delta con las seis columnas; crear línea con los importes calculados.
+4) API: .graphql (inputs y PreviewPosition), DTO REST, handlers; regenerar graphql.ts y aurora.types.ts; specs de resolvers/controladores.
+5) Front data-access: modelo, payloads (sin positionTotal, un solo campo de descuento), mergePreviewIntoView, addPosition; specs.
+6) Rejilla: celdas editables, importe solo lectura, interruptor de columnas; i18n es/en; specs.
+7) Regla 084 en purchase-invoice-header.md + índice; @rule 084 en las funciones; proceso review-supplier-invoice; manual es/en; espejo del packager.
+8) Puertas: judgment-day dos jueces con conformidad, /code-review, comprobación de requisitos de dominio (doc-14).
+<!-- SECTION:PLAN:END -->
