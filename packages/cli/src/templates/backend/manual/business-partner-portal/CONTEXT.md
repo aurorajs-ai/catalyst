@@ -218,7 +218,7 @@ cabecera, sus lineas con los impuestos leidos, el desglose de impuestos y el vin
   pide el `taxRate` de cada linea segun el cargo: una penalizacion, una cancelacion, una no presentacion o una
   tasa turistica va a la base exenta (`taxRate` nulo) y solo el servicio en si, como el alojamiento, toma el
   porcentaje de la fila gravada.
-- **Descuento de una linea** (BR-BPP-SUPPLIER-DOCUMENT-039): cada linea de la lectura lleva `discountAmount` (el
+- **Descuento de una linea** (BR-BPP-SUPPLIER-DOCUMENT-041): cada linea de la lectura lleva `discountAmount` (el
   descuento o la comision impresos en ella) y `discountPercent` (el porcentaje impreso, 0 si no hay), ambos
   numeros no anulables que valen 0 sin descuento. Si la linea imprime un porcentaje, el modelo rellena
   `discountPercent` Y `discountAmount`; cuando la linea no imprime el importe del descuento, lo calcula como lo que
@@ -228,7 +228,7 @@ cabecera, sus lineas con los impuestos leidos, el desglose de impuestos y el vin
   = importe) para deducir cual es el precio, cual el descuento y cual una base de calculo que no entra en el
   importe. La posicion guarda `unitPrice` y `subtotal` brutos, el descuento y `positionTotal` neto.
 - **Descuentos, comisiones globales y anticipos deducidos**: el modelo los lee como una linea mas, con importe negativo, la
-  descripcion impresa y su impuesto (BR-BPP-SUPPLIER-DOCUMENT-039, que sustituye a BR-BPP-SUPPLIER-DOCUMENT-030); la cabecera no tiene descuento. Un anticipo,
+  descripcion impresa y su impuesto (BR-BPP-SUPPLIER-DOCUMENT-041, que sustituye a BR-BPP-SUPPLIER-DOCUMENT-041); la cabecera no tiene descuento. Un anticipo,
   un deposito o un pago es linea solo cuando una fila de base impresa del resumen de impuestos ya lo refleja; si no,
   solo reduce el importe a pagar, es informativo y no es una linea (BR-BPP-SUPPLIER-DOCUMENT-038).
 - `invoiceNumber` (numero interno, `readOnly`) lo genera un trigger `BEFORE INSERT` sobre una
@@ -596,7 +596,7 @@ BR-BPP-PURCHASE-INVOICE-HEADER-011 y -074 para las tolerancias de aviso):
 
 - `subtotal` = suma del importe neto (`positionTotal`) de las lineas que no llevan un impuesto
   `PASS_THROUGH`. Es la base imponible tras cualquier descuento o comision: un descuento o una comision
-  global o un anticipo deducido es una linea propia con importe negativo (BR-BPP-SUPPLIER-DOCUMENT-039), asi que rebaja esta suma.
+  global o un anticipo deducido es una linea propia con importe negativo (BR-BPP-SUPPLIER-DOCUMENT-041), asi que rebaja esta suma.
 - `taxAmount` = suma de la aportacion de cada fila del desglose: un impuesto aporta `signo(base) x |cuota|`,
   una retencion `-signo(base) x |cuota|` y un suplido (`PASS_THROUGH`) su base tal cual.
 - `totalAmount` = `subtotal` + `taxAmount`. La cabecera no tiene descuento (`discountAmount` no existe), asi
@@ -607,12 +607,13 @@ BR-BPP-PURCHASE-INVOICE-HEADER-011 y -074 para las tolerancias de aviso):
 ### Line Item Calculations
 
 - En el mapeo de la extraccion, `subtotal` de una linea = `quantity` x `unitPrice` redondeado, ambos brutos
-  (el importe impreso mas su descuento cuando falta alguno de los dos). Excepcion, una linea convertida de
+  (el importe impreso mas su descuento cuando falta alguno de los dos; si falta el precio, `unitPrice` = ese bruto / `quantity`, nunca 0,
+  BR-BPP-SUPPLIER-DOCUMENT-041). Excepcion, una linea convertida de
   impuesto incluido a neto (BR-BPP-SUPPLIER-DOCUMENT-033): sin descuento guarda el neto en `positionTotal` y
   `subtotal` (`unitPrice` = neto / `quantity`); con descuento escala el bruto impreso con el factor de la
-  conversion, de modo que `subtotal` - `discountAmount` = `positionTotal` (BR-BPP-SUPPLIER-DOCUMENT-039), y `discountAmount` = `subtotal` - `positionTotal`. En una linea no
+  conversion, de modo que `subtotal` - `discountAmount` = `positionTotal` (BR-BPP-SUPPLIER-DOCUMENT-041), y `discountAmount` = `subtotal` - `positionTotal`. En una linea no
   convertida, `discountAmount` y `discountPercent` son los que la factura imprime en esa linea (0 sin descuento, y siempre 0 en un descuento o comision global, que es
-  una linea con importe negativo; BR-BPP-SUPPLIER-DOCUMENT-039) y `positionTotal` es el neto y sale de la
+  una linea con importe negativo; BR-BPP-SUPPLIER-DOCUMENT-041) y `positionTotal` es el neto y sale de la
   conciliacion con los totales leidos (BR-BPP-SUPPLIER-DOCUMENT-027)
   (`business-partner-portal-map-invoice-ocr-result-to-purchase-invoice.function.ts:255-264`). No existe
   `netSubtotal`.

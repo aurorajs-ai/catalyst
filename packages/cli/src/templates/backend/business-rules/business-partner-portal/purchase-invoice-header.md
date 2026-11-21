@@ -6289,7 +6289,7 @@ BR-BPP-PURCHASE-INVOICE-HEADER-080 fija qué recibe el modelo del paso 2 por cad
 
 - **BR-BPP-PURCHASE-INVOICE-HEADER-080** — la petición del paso 2 que esta regla extiende con el descuento de línea; su versión de prompt `step-two-v6` queda superada por `step-two-v7`.
 - **BR-BPP-PURCHASE-INVOICE-HEADER-069** — la instantánea que guarda la versión del prompt de cada lectura.
-- **BR-BPP-SUPPLIER-DOCUMENT-039** — el descuento de línea que la posición guarda y que esta regla da al modelo.
+- **BR-BPP-SUPPLIER-DOCUMENT-041** — el descuento de línea que la posición guarda y que esta regla da al modelo.
 
 ---
 
@@ -6378,6 +6378,6 @@ Mientras las columnas de cantidad y precio unitario están ocultas, en edición 
 ### Reglas relacionadas
 
 - **BR-BPP-PURCHASE-INVOICE-HEADER-018** — la derivación de los importes de la revisión que esta regla extiende: el importe de la línea deja de ser un dato del cliente y pasa a calcularse en el servidor.
-- **BR-BPP-SUPPLIER-DOCUMENT-039** — el descuento de línea que la posición guarda y el invariante `subtotal − discountAmount = positionTotal`, que esta regla conserva.
+- **BR-BPP-SUPPLIER-DOCUMENT-041** — el descuento de línea que la posición guarda y el invariante `subtotal − discountAmount = positionTotal`, que esta regla conserva.
 
 ---

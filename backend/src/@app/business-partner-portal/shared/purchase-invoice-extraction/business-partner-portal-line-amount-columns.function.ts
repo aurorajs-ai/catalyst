@@ -33,7 +33,8 @@ export interface BusinessPartnerPortalLineAmountColumns {
  * `positionTotal` the net amount.
  *
  * A line left as read keeps the printed values: quantity x unitPrice, or the printed amount plus
- * its discount when either is missing. A converted line (printed with the tax included) stores the
+ * its discount when either is missing; a missing unit price is that gross divided by the quantity
+ * (1 when missing), rounded to cents. A converted line (printed with the tax included) stores the
  * net in `positionTotal` and scales its printed gross with the same factor the conversion applied
  * to the amount (converted net / printed amount), so subtotal - discountAmount = positionTotal and
  * quantity x unitPrice can differ from subtotal by up to half a cent per unit. Without a discount
@@ -42,7 +43,7 @@ export interface BusinessPartnerPortalLineAmountColumns {
  * doubt review corrects the tax of a line and the conversion is repeated.
  *
  * @rule BR-BPP-SUPPLIER-DOCUMENT-033
- * @rule BR-BPP-SUPPLIER-DOCUMENT-039
+ * @rule BR-BPP-SUPPLIER-DOCUMENT-041
  */
 export function businessPartnerPortalLineAmountColumns({
   line,
@@ -60,7 +61,9 @@ export function businessPartnerPortalLineAmountColumns({
   if (!isConverted) {
     return {
       quantity,
-      unitPrice: line.unitPrice ?? 0,
+      // A missing printed price is derived from the gross instead of a placeholder 0: the review
+      // edits the price and recomputes the line from it.
+      unitPrice: line.unitPrice ?? businessPartnerPortalRoundAmount(printedGross / quantity),
       subtotal: printedGross,
       discountAmount: printedDiscount,
       discountPercent,
