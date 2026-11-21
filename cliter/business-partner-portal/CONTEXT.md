@@ -727,7 +727,7 @@ solo encola al crear, BR-BPP-SUPPLIER-DOCUMENT-009; `recover` actualiza el estad
    - lee el fichero, llama al puerto de OCR (adaptador de Anthropic, con el modelo de la clave
      `businessPartnerPortal.extractionStepOne.model`), clasifica (INVOICE / DOUBTFUL / NOT_INVOICE) sin
      confianza ni umbrales y guarda ocrData y classification
-   - ocrData es la extraccion ORIGINAL, de escritura unica (BR-BPP-SUPPLIER-DOCUMENT-005)
+   - ocrData es la extraccion ORIGINAL y de solo lectura en la API: solo la escribe el pipeline, una vez (BR-BPP-SUPPLIER-DOCUMENT-040)
 
 3. CREACION PURCHASE INVOICE
    - en la misma transaccion: factura, lineas, impuestos, desglose, vinculo

@@ -1744,7 +1744,6 @@ export interface BusinessPartnerPortalCreateSupplierDocumentInput {
     externalCompanyCode?: Nullable<GraphQLString>;
     externalProcessingStatus?: Nullable<GraphQLString>;
     purchaseInvoiceHeaderId?: Nullable<string>;
-    ocrData?: Nullable<JSON>;
     sentForProcessingAt?: Nullable<GraphQLISODateTime>;
     processedAt?: Nullable<GraphQLISODateTime>;
     linkedAt?: Nullable<GraphQLISODateTime>;
@@ -1777,7 +1776,6 @@ export interface BusinessPartnerPortalUpdateSupplierDocumentByIdInput {
     externalCompanyCode?: Nullable<GraphQLString>;
     externalProcessingStatus?: Nullable<GraphQLString>;
     purchaseInvoiceHeaderId?: Nullable<string>;
-    ocrData?: Nullable<JSON>;
     sentForProcessingAt?: Nullable<GraphQLISODateTime>;
     processedAt?: Nullable<GraphQLISODateTime>;
     linkedAt?: Nullable<GraphQLISODateTime>;
@@ -1836,7 +1834,6 @@ export interface BusinessPartnerPortalUpdateSupplierDocumentsInput {
     externalCompanyCode?: Nullable<GraphQLString>;
     externalProcessingStatus?: Nullable<GraphQLString>;
     purchaseInvoiceHeaderId?: Nullable<string>;
-    ocrData?: Nullable<JSON>;
     sentForProcessingAt?: Nullable<GraphQLISODateTime>;
     processedAt?: Nullable<GraphQLISODateTime>;
     linkedAt?: Nullable<GraphQLISODateTime>;
