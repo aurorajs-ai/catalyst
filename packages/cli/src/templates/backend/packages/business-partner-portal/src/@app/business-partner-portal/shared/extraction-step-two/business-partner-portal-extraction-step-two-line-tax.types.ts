@@ -37,6 +37,12 @@ export interface BusinessPartnerPortalExtractionStepTwoLineTaxWrite {
   positionId: string;
   positionNumber: number;
   tax: { from: number | null; to: number | null } | null;
-  columns: { unitPrice: number; subtotal: number; positionTotal: number } | null;
+  columns: {
+    unitPrice: number;
+    subtotal: number;
+    discountAmount: number;
+    discountPercent: number;
+    positionTotal: number;
+  } | null;
   taxRowIds: string[];
 }
