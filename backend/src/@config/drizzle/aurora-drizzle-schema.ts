@@ -17,10 +17,6 @@ import { hubRelations, hubSchema } from '@app/hub/hub.relations.js';
 import { iamRelations, iamSchema } from '@app/iam/iam.relations.js';
 import { oAuthRelations, oAuthSchema } from '@app/o-auth/o-auth.relations.js';
 import {
-  productionPlanningRelations,
-  productionPlanningSchema,
-} from '@app/production-planning/production-planning.relations.js';
-import {
   queueManagerRelations,
   queueManagerSchema,
 } from '@app/queue-manager/queue-manager.relations.js';
@@ -43,7 +39,6 @@ export const auroraDrizzleSchema = {
   ...dashboardSchema,
   ...fiscalSchema,
   ...hubSchema,
-  ...productionPlanningSchema,
   ...reportingSchema,
   ...sapIntegrationSchema,
   ...businessPartnerPortalSchema,
@@ -136,26 +131,6 @@ const crossBcRelations = defineRelationsPart(auroraDrizzleSchema, (r) => ({
     account: r.one.iamAccount({
       from: r.hubAppAccount.accountId,
       to: r.iamAccount.id,
-    }),
-  },
-  productionPlanningProductionOrderPositionEvent: {
-    account: r.one.iamAccount({
-      from: r.productionPlanningProductionOrderPositionEvent.accountId,
-      to: r.iamAccount.id,
-    }),
-  },
-  productionPlanningAccountProductionOrderPosition: {
-    account: r.one.iamAccount({
-      from: r.productionPlanningAccountProductionOrderPosition.accountId,
-      to: r.iamAccount.id,
-    }),
-  },
-  productionPlanningProductionOrderPosition: {
-    accounts: r.many.iamAccount({
-      from: r.productionPlanningProductionOrderPosition.id.through(
-        r.productionPlanningAccountProductionOrderPosition.productionOrderPositionId,
-      ),
-      to: r.iamAccount.id.through(r.productionPlanningAccountProductionOrderPosition.accountId),
     }),
   },
   reportingReport: {
@@ -298,7 +273,6 @@ export const auroraDrizzleRelations = {
   ...dashboardRelations,
   ...fiscalRelations,
   ...hubRelations,
-  ...productionPlanningRelations,
   ...reportingRelations,
   ...sapIntegrationRelations,
   ...businessPartnerPortalRelations,
@@ -370,27 +344,6 @@ export const auroraDrizzleRelations = {
     relations: {
       ...hubRelations.hubAppAccount.relations,
       ...crossBcRelations.hubAppAccount.relations,
-    },
-  },
-  productionPlanningProductionOrderPositionEvent: {
-    ...productionPlanningRelations.productionPlanningProductionOrderPositionEvent,
-    relations: {
-      ...productionPlanningRelations.productionPlanningProductionOrderPositionEvent.relations,
-      ...crossBcRelations.productionPlanningProductionOrderPositionEvent.relations,
-    },
-  },
-  productionPlanningAccountProductionOrderPosition: {
-    ...productionPlanningRelations.productionPlanningAccountProductionOrderPosition,
-    relations: {
-      ...productionPlanningRelations.productionPlanningAccountProductionOrderPosition.relations,
-      ...crossBcRelations.productionPlanningAccountProductionOrderPosition.relations,
-    },
-  },
-  productionPlanningProductionOrderPosition: {
-    ...productionPlanningRelations.productionPlanningProductionOrderPosition,
-    relations: {
-      ...productionPlanningRelations.productionPlanningProductionOrderPosition.relations,
-      ...crossBcRelations.productionPlanningProductionOrderPosition.relations,
     },
   },
   reportingReport: {
