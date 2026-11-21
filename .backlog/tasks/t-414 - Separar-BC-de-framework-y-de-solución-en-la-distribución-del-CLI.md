@@ -4,7 +4,7 @@ title: Separar BC de framework y de solución en la distribución del CLI
 status: Blocked
 assignee: []
 created_date: '2026-11-16T22:55:00Z'
-updated_date: '2026-11-21T21:56:00Z'
+updated_date: '2026-11-21T23:42:00Z'
 labels:
   - tier:complex
   - lane:frontier
@@ -81,6 +81,8 @@ Tarea 1.1 (2026-11-20): diff -rq de todas las rutas del manifiesto production-pl
 Tarea 10.1 (2026-11-21): pnpm --dir packages/cli build (exit 0); desde packages/cli, npm pack --dry-run --ignore-scripts --json: 6928 rutas, 0 con production-planning, 0 con business-partner-portal. Tarea 10.2: CLI 5233 passing / 0 failing (mocha sin la línea require de .mocharc.json: pnpm --dir packages/cli test da ERR_REQUIRE_ESM en Node 26, fallo previo a este cambio); test:packager 502/502; test:release-helpers 54/54; publish.mjs + git status --porcelain vacío. Front: nav-user.spec.ts:83 TS7053 no compila; fichero y dependencias idénticos a origin/main, fallo previo.
 
 Tarea 10.3 (2026-11-21): verificador de solo lectura en contexto nuevo, 9 deltas de specs. Todo implementado salvo el ensamblado del portal con --from, sin evidencia. Cerrado con una prueba local: CLI 3.1.4 desde su propio npm pack; repositorio bare file:// con el árbol de publishPackage y tag 3.1.4; catalyst new + add identity, queue-manager, common, storage-account, automation, fiscal, sap-integration + add business-partner-portal --from: 34 pasos (add, build back, carga del grafo, build front) en verde, sin edición a mano. db:generate init, arranque sin error de bootstrap (BD desechable t414_e2e, Redis propio en 6380), registro de colas de queue-manager con 9 colas (sap-pull, sap-sync + 7 business-partner-portal-*). Limpieza hecha; worktree sin cambios. Pruebas débiles señaladas por el verificador -> jueces de 10.4.
+
+Tarea 10.4 (2026-11-22): judgment-day con dos jueces ciegos. Ronda 1: 4 WARNING reales verificados (tag en el error del árbol, --from con otra URL ignorado, mensaje de upgrade/generate sin remedio, filtro del release sin prueba), 1 refutado midiendo. Corregidos en b67bd899c; re-juicio limpio. /code-review high: 1 importante (import estático de release-helpers -> lodash-es rompe release:core-*) + 3 nits verificados (migración purge-production-planning, orden de asserts antes del fetch en upgrade, comentario del hook); corregidos en dc6196cdc, c5865dace, 5ee394077, 2462e5cbd, 21f8f2531; dos jueces de ámbito: sin hallazgos graves. Decisión del responsable: el CI vuelve a construir business-partner-portal desde un repositorio file:// local (0f3b089c0; spec scaffold-build-verification y design.md actualizados; actionlint limpio). JUDGMENT: APPROVED.
 <!-- SECTION:NOTES:END -->
 
 ## Comments

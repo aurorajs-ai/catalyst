@@ -4,7 +4,7 @@ title: Editar cantidad, precio y descuento de las líneas de la factura de compr
 status: In Progress
 assignee: []
 created_date: '2026-11-21T18:16:00Z'
-updated_date: '2026-11-21T23:14:00Z'
+updated_date: '2026-11-21T23:47:00Z'
 labels:
   - tier:complex
   - lane:frontier
@@ -53,15 +53,15 @@ Files to touch:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Al editar una línea se envían cantidad, precio y uno de los dos campos de descuento; el cliente nunca envía el importe (regla nueva BR-BPP-PURCHASE-INVOICE-HEADER-084)
-- [ ] #2 El servidor calcula subtotal = cantidad × precio, el campo de descuento que falta y positionTotal = subtotal − importe de descuento, redondeados a céntimos (BR-BPP-PURCHASE-INVOICE-HEADER-084)
-- [ ] #3 Si la persona escribe el %, el importe del descuento se deriva; si escribe el importe, se deriva el % (BR-BPP-PURCHASE-INVOICE-HEADER-084)
-- [ ] #4 El guardado escribe cantidad, precio, subtotal, % e importe de descuento y positionTotal de cada línea editada, coherentes entre sí
-- [ ] #5 En edición, con las columnas de cantidad y precio visibles, el importe de la línea se muestra y no se escribe, y cantidad, precio, % e importe de descuento se editan; con ellas ocultas, el importe se escribe y se envía como precio unitario con cantidad 1 y sin descuento (BR-BPP-PURCHASE-INVOICE-HEADER-084)
-- [ ] #6 Las columnas de cantidad/precio y de descuento se muestran según la factura y un control de opciones las muestra u oculta; no se pueden ocultar mientras alguna línea tenga descuento, y las de cantidad/precio tampoco mientras alguna línea tenga una cantidad distinta de 1 (BR-BPP-PURCHASE-INVOICE-HEADER-084)
-- [ ] #7 Una línea nueva empieza con cantidad 1, precio 0 y sin descuento
-- [ ] #8 Procesos y reglas de negocio de `business-partner-portal` revisados: procesos con `/processes:check`, reglas con `/business-rules:check` — sin cambios | actualizados <ids>
-- [ ] #9 Manual de `business-partner-portal` revisado con `catalyst-user-manual` (tarea, diff y capítulo) — sin cambios | actualizado <capítulos>
+- [x] #1 Al editar una línea se envían cantidad, precio y uno de los dos campos de descuento; el cliente nunca envía el importe (regla nueva BR-BPP-PURCHASE-INVOICE-HEADER-084)
+- [x] #2 El servidor calcula subtotal = cantidad × precio, el campo de descuento que falta y positionTotal = subtotal − importe de descuento, redondeados a céntimos (BR-BPP-PURCHASE-INVOICE-HEADER-084)
+- [x] #3 Si la persona escribe el %, el importe del descuento se deriva; si escribe el importe, se deriva el % (BR-BPP-PURCHASE-INVOICE-HEADER-084)
+- [x] #4 El guardado escribe cantidad, precio, subtotal, % e importe de descuento y positionTotal de cada línea editada, coherentes entre sí
+- [x] #5 En edición, con las columnas de cantidad y precio visibles, el importe de la línea se muestra y no se escribe, y cantidad, precio, % e importe de descuento se editan; con ellas ocultas, el importe se escribe y se envía como precio unitario con cantidad 1 y sin descuento (BR-BPP-PURCHASE-INVOICE-HEADER-084)
+- [x] #6 Las columnas de cantidad/precio y de descuento se muestran según la factura y un control de opciones las muestra u oculta; no se pueden ocultar mientras alguna línea tenga descuento, y las de cantidad/precio tampoco mientras alguna línea tenga una cantidad distinta de 1 (BR-BPP-PURCHASE-INVOICE-HEADER-084)
+- [x] #7 Una línea nueva empieza con cantidad 1, precio 0 y sin descuento
+- [x] #8 Procesos y reglas de negocio de `business-partner-portal` revisados: procesos con `/processes:check`, reglas con `/business-rules:check` — sin cambios | actualizados <ids>
+- [x] #9 Manual de `business-partner-portal` revisado con `catalyst-user-manual` (tarea, diff y capítulo) — sin cambios | actualizado <capítulos>
 <!-- AC:END -->
 
 ## Definition of Done
@@ -117,6 +117,23 @@ Files to touch:
 2026-11-21 — Decisión del propietario (judgment-day ronda 1): en modo edición las columnas de cantidad y precio se muestran siempre; la regla «según la factura» y el control de opciones para cantidad/precio aplican solo en modo lectura. Motivo: con todas las líneas en cantidad 1 y sin descuento, el importe de solo lectura y las columnas ocultas impedían corregir una línea o poner precio a una línea nueva sin abrir las opciones. La columna de descuento sigue la regla de la factura en los dos modos.
 
 2026-11-21 — Segunda prueba en FacturaDirecta (formulario nuevo, descartado sin guardar): con «Columnas de cantidad y precio» desmarcada, el importe de la línea SÍ se escribe; al mostrar las columnas aparece cantidad 1 y precio = importe escrito. Con un Dto 10 % escrito después, FacturaDirecta deja la línea incoherente (1 × 123,45, 10 %, importe 123,45). La decisión anterior «columnas de cantidad y precio siempre visibles en edición» queda en revisión con el propietario.
+
+## Evidencia de los criterios de aceptación
+
+- #1 El cliente envía `quantity`, `unitPrice` y solo el descuento escrito; nunca `positionTotal`: `frontend/.../purchase-invoice-review.derive.ts:342` (`lineAmountInputs` omite la clave no escrita); contrato GraphQL/REST sin `positionTotal` en la línea de guardado. BR-BPP-PURCHASE-INVOICE-HEADER-084.
+- #2 `subtotal = round(quantity × unitPrice)`, descuento que falta derivado y `positionTotal = subtotal − discountAmount`, a céntimos: `backend/.../business-partner-portal-compute-purchase-invoice-line-amounts.function.ts:98-109`.
+- #3 % → importe y importe → %: misma función, líneas 99-101 (`sentAmount ?? …`, `sentPercent ?? …`); fuente del último descuento escrito en `discountSource` del modelo.
+- #4 El guardado escribe cantidad, precio, subtotal, % e importe de descuento y `positionTotal`: `business-partner-portal-build-purchase-invoice-review-write-plan.function.ts:107-114`; e2e `backend/test/acceptance/business-partner-portal/purchase-invoice-review.e2e-spec.ts`.
+- #5 Columnas visibles: importe de solo lectura y entradas `line-quantity`, `line-discount-percent`, `line-discount-amount` (`purchase-invoice-lines-grid.component.ts:375-483`); ocultas: el importe se escribe y `writeTypedAmount` (línea 948) lo envía como precio con cantidad 1 y descuento 0.
+- #6 Columnas según la factura (`detectLineColumns`), conmutador de opciones no persistido, bloqueo por descuento y por cantidad ≠ 1: `purchase-invoice-lines-grid.component.ts:805-850` (`hasNonUnitQuantity`, `showQuantityPrice`); test «keeps the quantity and unit price columns visible while a quantity is not 1, even after the person hid them».
+- #7 Línea nueva con cantidad 1, precio 0 y 0 %: `purchase-invoice-review.derive.ts:822-833` (`addPosition`).
+- #8 `/processes:check`: `processes:validate` y `manual:compile` en verde; actualizado `business-partner-portal.review-supplier-invoice` (cita BR-BPP-PURCHASE-INVOICE-HEADER-084). `/business-rules:check`: actualizadas BR-BPP-PURCHASE-INVOICE-HEADER-084 (nueva, extiende -018) y BR-BPP-SUPPLIER-DOCUMENT-041 (nueva, sustituye a -039: una línea no convertida sin precio unitario impreso guarda el bruto / cantidad en vez de 0); `br:validate` 0 errores, 0 avisos.
+- #9 Manual actualizado: `cliter/business-partner-portal/manual/{es,en}/purchase-invoice-header.md` (edición de cantidad, precio y descuento; columnas y bloqueos). La corrección de la extracción no cambia el manual.
+
+## Revisión
+
+- judgment-day (Complex, dos jueces): ronda 1 con 1 BLOCKER + 1 CRITICAL + 4 WARNING reales verificados y corregidos; ronda 2 (un juez) con 2 WARNING reales corregidos; ronda 3 APPROVED (1 WARNING teórico preexistente).
+- `/code-review high`: 2 hallazgos reales con una causa (precio unitario 0 de la extracción) corregidos en el origen por decisión del dueño (BR-BPP-SUPPLIER-DOCUMENT-041); 2 teóricos y 2 detalles menores sin incidente, sin cambio. Juez de la corrección: 1 WARNING real (prueba que no discriminaba) corregido y confirmado por mutación.
 <!-- SECTION:NOTES:END -->
 
 ## Comments
