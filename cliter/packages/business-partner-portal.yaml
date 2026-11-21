@@ -1,8 +1,7 @@
 name: business-partner-portal
 label: Business Partner Portal
 kind: framework-solution
-# Placeholder: the GitHub organization is not decided yet (design.md, Open Question 1).
-repository: git@github.com:aurora-org/aurora-business-partner-portal.git
+repository: git@github.com:aurorajs-ai/business-partner-portal.git
 requires:
   - identity
   - queue-manager
