@@ -3,7 +3,11 @@ import type { BusinessPartnerPortalPrintedTaxRow } from './business-partner-port
 /** A line as the document prints it, before any conversion to net. */
 export interface BusinessPartnerPortalPrintedInvoiceLine {
   quantity: number | null;
+  /** Price before the discount of the line. */
   unitPrice: number | null;
+  /** Discount printed on the line; 0 when none, and for a stored `step-one-v11` answer. */
+  discountAmount: number;
+  discountPercent: number;
   amount: number | null;
   taxRate: number | null;
 }
@@ -32,11 +36,15 @@ export const BUSINESS_PARTNER_PORTAL_MAX_EXPANDED_LINES = 2000;
  * the shape is not the expected one: no printed figures to rely on. Nothing is cast (HR-ACL-001).
  * Since `step-one-v10` the stored answer groups identical lines with a `printedCount`: each entry is
  * expanded here into that many printed lines, so there is one per position, as in the step 1
- * mapper (BR-BPP-SUPPLIER-DOCUMENT-036). Absent, null or lower than 1 counts as 1.
+ * mapper (BR-BPP-SUPPLIER-DOCUMENT-036). Absent, null or lower than 1 counts as 1. Since
+ * `step-one-v12` each line also carries the discount printed on it; an answer stored before that
+ * has no such fields, so absent or null counts as 0 and is no reason to return null
+ * (BR-BPP-SUPPLIER-DOCUMENT-039).
  *
  * @rule BR-BPP-PURCHASE-INVOICE-HEADER-080
  * @rule BR-BPP-SUPPLIER-DOCUMENT-036
  * @rule BR-BPP-SUPPLIER-DOCUMENT-037
+ * @rule BR-BPP-SUPPLIER-DOCUMENT-039
  */
 export function businessPartnerPortalReadPrintedInvoiceFigures(
   ocrData: unknown,
@@ -58,6 +66,8 @@ export function businessPartnerPortalReadPrintedInvoiceFigures(
       !isNullableNumber(entry.taxRate) ||
       !isNullableNumber(entry.quantity) ||
       !isNullableNumber(entry.unitPrice) ||
+      !isNullableNumber(entry.discountAmount) ||
+      !isNullableNumber(entry.discountPercent) ||
       !isNullableNumber(entry.printedCount) ||
       (typeof entry.printedCount === 'number' && !Number.isInteger(entry.printedCount))
     ) {
@@ -68,6 +78,8 @@ export function businessPartnerPortalReadPrintedInvoiceFigures(
       line: {
         quantity: entry.quantity ?? null,
         unitPrice: entry.unitPrice ?? null,
+        discountAmount: entry.discountAmount ?? 0,
+        discountPercent: entry.discountPercent ?? 0,
         amount: entry.amount ?? null,
         taxRate: entry.taxRate ?? null,
       },

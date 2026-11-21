@@ -153,9 +153,11 @@ export const businessPartnerPortalToCountryCode = (
  *
  * The amounts of the lines are read as printed, except when they include the tax: some invoices
  * print each line with the tax included and the base and tax breakdown in the footer. Then the
- * lines add up to the read total instead of the read subtotal, and every converted line stores its
- * net amount in `positionTotal` and `subtotal`, with `unitPrice` = net amount / quantity
- * (`businessPartnerPortalReconcileInvoiceLineAmounts`); a line left as read (exempt, net invoice or
+ * lines add up to the read total instead of the read subtotal. A converted line without discount
+ * stores its net amount in `positionTotal` and `subtotal`, with `unitPrice` = net amount / quantity;
+ * a converted line with a discount scales the printed gross by the conversion factor, so
+ * `subtotal` - `discountAmount` = `positionTotal` (BR-BPP-SUPPLIER-DOCUMENT-039,
+ * `businessPartnerPortalReconcileInvoiceLineAmounts`); a line left as read (exempt, net invoice or
  * no match) keeps the printed values. The snapshot carries the same values and the conversion is
  * returned so the caller can trace it. `totalAmountTolerance` is the largest
  * difference that still counts as equal when the sums are compared. The OCR result is not touched.
@@ -173,11 +175,12 @@ export const businessPartnerPortalToCountryCode = (
  * mapped values: `doubt.reasons` are the ones the extraction found (`context.doubtReasons`) and
  * `readings` starts with the step 1 reading (model and prompt version). The snapshot is written
  * once, with the invoice, and never synchronized with the review edits; its `header` excludes the
- * flag and the snapshot itself. It carries no confidence.
+ * flag and the snapshot itself. It carries no confidence. A position stores the discount printed
+ * on its line in `discountAmount` / `discountPercent`, with `unitPrice` and `subtotal` before it.
  *
  * @rule BR-BPP-SUPPLIER-DOCUMENT-033
  * @rule BR-BPP-SUPPLIER-DOCUMENT-016
- * @rule BR-BPP-SUPPLIER-DOCUMENT-030
+ * @rule BR-BPP-SUPPLIER-DOCUMENT-039
  * @rule BR-BPP-PURCHASE-INVOICE-HEADER-017
  * @rule BR-BPP-PURCHASE-INVOICE-HEADER-018
  * @rule BR-BPP-PURCHASE-INVOICE-HEADER-068
@@ -255,8 +258,8 @@ export function businessPartnerPortalMapInvoiceOcrResultToPurchaseInvoice(
         description: (line.description ?? '').slice(0, POSITION_DESCRIPTION_MAX_LENGTH),
         quantity: columns.quantity,
         unitPrice: columns.unitPrice,
-        discountPercent: 0,
-        discountAmount: 0,
+        discountPercent: columns.discountPercent,
+        discountAmount: columns.discountAmount,
         subtotal: columns.subtotal,
         positionTotal: columns.positionTotal,
       },

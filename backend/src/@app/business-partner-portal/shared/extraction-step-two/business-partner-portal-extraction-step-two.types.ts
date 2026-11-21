@@ -42,13 +42,22 @@ export interface BusinessPartnerPortalExtractionStepTwoRequestedField {
   valueType: BusinessPartnerPortalExtractionStepTwoValueType;
 }
 
-/** A stored line, so the model can answer a LINE field per `positionNumber`. */
+/**
+ * A stored line, so the model can answer a LINE field per `positionNumber`. `unitPrice` is before
+ * the line discount and `positionTotal` after it (BR-BPP-SUPPLIER-DOCUMENT-039); both discount
+ * figures are 0 on a line without discount.
+ *
+ * @rule BR-BPP-PURCHASE-INVOICE-HEADER-083
+ */
 export interface BusinessPartnerPortalExtractionStepTwoPosition {
   positionNumber: number;
   description: string;
   quantity: number;
   unitPrice: number;
   positionTotal: number;
+  discountAmount: number;
+  /** The percentage the document prints for the line discount; 0 when it prints none. */
+  discountPercent: number;
   /** The tax percentage the position carries now; null when it carries none. */
   taxRate: number | null;
 }

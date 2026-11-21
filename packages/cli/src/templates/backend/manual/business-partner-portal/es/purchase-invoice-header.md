@@ -207,6 +207,8 @@ El panel solo informa: no cambia nada por sí solo ni impide guardar. Los valore
 
 Un descuento o una comisión que afecta a toda la factura, o un anticipo ya facturado que la factura descuenta, se lee como una línea más, con importe negativo y su impuesto; la factura no tiene un campo de descuento aparte. En cambio, un pago o un depósito ya cobrado que la base imponible del documento no descuenta, y que solo reduce el importe pendiente de pago (por ejemplo, un «Total pagos» o un «Crédito» con lo que queda por pagar), es informativo y no aparece como línea.
 
+Un descuento o una comisión impresos en una sola línea se quedan en esa línea: su precio unitario y su subtotal son los de antes del descuento, el importe del descuento aparece en la línea (y su porcentaje, solo si la factura lo imprime) y el total de la línea es el que queda después de descontarlo.
+
 ## Entender cuándo la duda se resuelve sola
 
 La segunda lectura no se limita a proponer: revisa cada motivo de la duda y puede proponer corregir el impuesto de una línea cuando el documento lo deja claro. Por ejemplo, un cargo de cancelación o una penalización que el documento imprime en la base exenta no lleva el IVA del alojamiento. Antes de aplicar nada, la aplicación comprueba la propuesta con las cifras impresas del documento y con los impuestos del país del proveedor: o se aplica entera o no se aplica nada.

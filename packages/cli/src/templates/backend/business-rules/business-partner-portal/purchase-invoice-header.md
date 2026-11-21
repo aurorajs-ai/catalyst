@@ -4,7 +4,7 @@ bounded_contexts:
 aggregates:
   - business-partner-portal/purchase-invoice-header
   - business-partner-portal/business-partner
-last_updated: 2026-11-18
+last_updated: 2026-11-21
 keywords:
   - purchase invoice
   - factura de compra
@@ -6249,3 +6249,46 @@ La previsualización de la revisión (la misma derivación de BR-BPP-PURCHASE-IN
 - **BR-BPP-PURCHASE-INVOICE-HEADER-069** — la instantánea de la que salen los avisos.
 - **BR-BPP-PURCHASE-INVOICE-HEADER-080** — el paso 2 que registra `REASON_UNANSWERED` con el `reasonIndex` de la lista de motivos que preguntó.
 - **BR-BPP-PURCHASE-INVOICE-HEADER-081** — el contrato de las acciones (`kind`, `from`, `to`) que esta regla filtra.
+
+## BR-BPP-PURCHASE-INVOICE-HEADER-083 — Extiende -080: la petición del paso 2 da, por cada posición con descuento de línea, el precio unitario antes del descuento, el descuento y el total después de él; el prompt pasa a `step-two-v7`
+
+| Campo      | Valor |
+| ---------- | ----- |
+| Estado     | `active` |
+| Severidad  | `blocking` |
+| Origen     | Backlog T-430 (una línea con cantidad 1, precio unitario 82,24 y total 67,24 llegaba al paso 2 sin su descuento de 15,00: las cifras no cuadraban y el modelo podía reescribir `unitPrice` o `positionTotal` y borrar el descuento); extiende BR-BPP-PURCHASE-INVOICE-HEADER-080 |
+| Trigger en | business-partner-portal/purchase-invoice-header (construcción de la petición del paso 2) |
+| Efecto en  | Petición del paso 2 al modelo (lista de posiciones y prompt de sistema); versión del prompt de cada lectura guardada |
+
+### Enunciado
+
+BR-BPP-PURCHASE-INVOICE-HEADER-080 fija qué recibe el modelo del paso 2 por cada posición: el porcentaje de impuesto que lleva y las demás cifras guardadas. Esta regla añade el descuento de línea que la posición guarda (BR-BPP-SUPPLIER-DOCUMENT-039: `unitPrice` bruto, antes del descuento y sin impuesto; `discountAmount` el descuento; `discountPercent` el porcentaje impreso, 0 si no hay; `positionTotal` neto). La petición lleva `discountAmount` y `discountPercent` de cada posición, leídos de la posición guardada. Una posición con `discountAmount` distinto de 0 se lista diciendo que su precio unitario es el anterior al descuento de línea y que su total es el posterior (`unit price 82.24 before a line discount of 15, total 67.24`, con `(10 %)` tras el importe cuando `discountPercent` no es 0). Una posición sin descuento se lista como antes, sin ninguna mención. El prompt de sistema añade que, en una posición listada, precio unitario x cantidad - descuento de línea = total, de modo que una línea con descuento no es un error que corregir. El esquema de la respuesta no cambia. El prompt pasa a `step-two-v7` (BR-BPP-PURCHASE-INVOICE-HEADER-069): desde esta regla es esa versión la que se registra en cada lectura, y el `step-two-v6` que cita BR-BPP-PURCHASE-INVOICE-HEADER-080 era la vigente cuando esa regla se escribió. Las posiciones guardadas antes de BR-BPP-SUPPLIER-DOCUMENT-039 tienen descuento 0 y se listan sin mención.
+
+### Casos exhaustivos
+
+| # | Situación | Resultado |
+| - | --------- | --------- |
+| 1 | Posición con `discountAmount` 0 | Se lista como antes: cantidad, precio unitario, total, impuesto; sin mención al descuento |
+| 2 | Posición con `discountAmount` distinto de 0 y `discountPercent` 0 | Se lista con `unit price U before a line discount of D, total T` |
+| 3 | Posición con `discountAmount` distinto de 0 y `discountPercent` distinto de 0 | Igual que el caso 2, con `(P %)` tras el importe del descuento |
+| 4 | Posición guardada antes de la regla de descuento | Descuento 0: caso 1 |
+| 5 | Cualquier petición del paso 2, con o sin revisión de la duda | El prompt de sistema explica que precio unitario x cantidad - descuento = total; el esquema de la respuesta no cambia |
+| 6 | Lectura del paso 2 guardada | Registra `step-two-v7` |
+
+### Tests
+
+- `backend/src/@app/business-partner-portal/anthropic/shared/functions/business-partner-portal-anthropic-build-step-two-request.function.spec.ts:'writes the figures of an undiscounted position exactly as before'`
+- `backend/src/@app/business-partner-portal/anthropic/shared/functions/business-partner-portal-anthropic-build-step-two-request.function.spec.ts:'states that the unit price is before the line discount and the total after it (BR-BPP-PURCHASE-INVOICE-HEADER-083)'`
+- `backend/src/@app/business-partner-portal/anthropic/shared/functions/business-partner-portal-anthropic-build-step-two-request.function.spec.ts:'adds the printed percentage of the line discount when there is one'`
+- `backend/src/@app/business-partner-portal/anthropic/shared/functions/business-partner-portal-anthropic-build-step-two-request.function.spec.ts:'tells the model that a discounted line is not an error (BR-BPP-PURCHASE-INVOICE-HEADER-083)'`
+- `backend/src/@app/business-partner-portal/anthropic/shared/functions/business-partner-portal-anthropic-build-step-two-request.function.spec.ts:'doubt review' > 'pins the prompt version recorded in every step-two reading'`
+- `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-extraction-step-two-context.service.spec.ts:'carries the line discount a position stores, with its printed percentage (BR-BPP-PURCHASE-INVOICE-HEADER-083)'`
+- `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-extraction-step-two-context.service.spec.ts:'lists the stored positions as locators, with their amounts as numbers'`
+
+### Reglas relacionadas
+
+- **BR-BPP-PURCHASE-INVOICE-HEADER-080** — la petición del paso 2 que esta regla extiende con el descuento de línea; su versión de prompt `step-two-v6` queda superada por `step-two-v7`.
+- **BR-BPP-PURCHASE-INVOICE-HEADER-069** — la instantánea que guarda la versión del prompt de cada lectura.
+- **BR-BPP-SUPPLIER-DOCUMENT-039** — el descuento de línea que la posición guarda y que esta regla da al modelo.
+
+---

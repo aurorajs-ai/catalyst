@@ -35,7 +35,13 @@ export interface BusinessPartnerPortalValidateLineTaxCorrectionsInput {
 export interface BusinessPartnerPortalLineTaxPositionChange {
   positionNumber: number;
   tax: { from: number | null; to: number | null } | null;
-  columns: { unitPrice: number; subtotal: number; positionTotal: number } | null;
+  columns: {
+    unitPrice: number;
+    subtotal: number;
+    discountAmount: number;
+    discountPercent: number;
+    positionTotal: number;
+  } | null;
 }
 
 export type BusinessPartnerPortalValidateLineTaxCorrectionsResult =
@@ -73,6 +79,7 @@ const rateKey = (rate: number | null): number => (rate === null ? 0 : round(rate
  * A review that proposes nothing is applied with no change, without any of the conditions.
  *
  * @rule BR-BPP-PURCHASE-INVOICE-HEADER-080
+ * @rule BR-BPP-SUPPLIER-DOCUMENT-039
  */
 export function businessPartnerPortalValidateLineTaxCorrections(
   input: BusinessPartnerPortalValidateLineTaxCorrectionsInput,
@@ -194,6 +201,8 @@ export function businessPartnerPortalValidateLineTaxCorrections(
         ? {
             unitPrice: columns.unitPrice,
             subtotal: columns.subtotal,
+            discountAmount: columns.discountAmount,
+            discountPercent: columns.discountPercent,
             positionTotal: columns.positionTotal,
           }
         : null,

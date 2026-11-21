@@ -188,7 +188,13 @@ describe('businessPartnerPortalRecordExtractionStepTwo', () => {
           {
             positionNumber: 2,
             tax: { from: 10, to: 22 },
-            columns: { unitPrice: 27.27, subtotal: 27.27, positionTotal: 27.27 },
+            columns: {
+              unitPrice: 27.27,
+              subtotal: 27.27,
+              discountAmount: 0,
+              discountPercent: 0,
+              positionTotal: 27.27,
+            },
           },
         ],
       };
@@ -206,6 +212,8 @@ describe('businessPartnerPortalRecordExtractionStepTwo', () => {
               positionNumber: 2,
               unitPrice: 27.27,
               subtotal: 27.27,
+              discountAmount: 0,
+              discountPercent: 0,
               positionTotal: 27.27,
             },
             taxes: [{ percentage: 22 }],
