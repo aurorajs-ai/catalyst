@@ -4,7 +4,7 @@ title: Editar cantidad, precio y descuento de las líneas de la factura de compr
 status: In Progress
 assignee: []
 created_date: '2026-11-21T18:16:00Z'
-updated_date: '2026-11-21T18:34:00Z'
+updated_date: '2026-11-21T21:30:00Z'
 labels:
   - tier:complex
   - lane:frontier
@@ -102,3 +102,13 @@ Files to touch:
 7) Regla 084 en purchase-invoice-header.md + índice; @rule 084 en las funciones; proceso review-supplier-invoice; manual es/en; espejo del packager.
 8) Puertas: judgment-day dos jueces con conformidad, /code-review, comprobación de requisitos de dominio (doc-14).
 <!-- SECTION:PLAN:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+2026-11-21 — Prueba en FacturaDirecta (factura de compra provisional PRUEBA-T432, creada y borrada en SYSCOVER GROUP SL):
+- El importe de la línea es de solo lectura; se editan cantidad, precio, impuestos y Dto (%). No hay columna de importe de descuento.
+- Engranaje de la rejilla: «Precios con impuestos incluidos», «Columna de producto», «Columnas de cantidad y precio», «Columna de descuento». Cantidad y precio no se pueden ocultar si alguna línea tiene cantidad mayor que uno.
+- FacturaDirecta no convierte el precio: guarda el precio escrito y una marca de impuestos incluidos. 3 × 10,00 con IVA 21 %: base 24,79 y cuota 5,21 calculadas sobre el total de la factura. Al quitar la marca, el mismo 10,00 pasa a neto (base 30,00, total 36,30). Por eso en FacturaDirecta una línea siempre cumple cantidad × precio, y el caso de las líneas convertidas del portal (SUPPLIER-DOCUMENT-039) no existe allí.
+- Una línea vacía se descarta al guardar.
+<!-- SECTION:NOTES:END -->

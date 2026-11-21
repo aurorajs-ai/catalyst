@@ -1,10 +1,10 @@
 ---
 id: T-429
 title: ocrData del documento de proveedor de solo lectura en la API
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-11-20T00:46:00Z'
-updated_date: '2026-11-21T18:40:00Z'
+updated_date: '2026-11-21T21:25:00Z'
 labels:
   - tier:medium
   - lane:frontier
@@ -99,6 +99,17 @@ Experimento T-351: vía directa con plan (doc-14).
 
 <!-- SECTION:NOTES:BEGIN -->
 judgment-day (doc-14): ronda 1, 1 juez (Medium, sin límite de autorización ni de datos): 0 hallazgos graves verificados; 1 WARNING (real) de documentación (BR-040 citaba un update masivo inexistente) + sugerencias. /code-review medium: 7 hallazgos, 6 verificados y corregidos, 1 preexistente sin incidente (no se actúa). Ronda 2 (re-juicio de las correcciones): 0 graves, 1 sugerencia de calidad de test, corregida. Corrección del orquestador: el supuesto hueco REST de readOnly no existía (@ApplySchema rechaza la clave); se descartó cambiar el generador.
+
+## Registro de ejecución
+
+- **Modo:** supervisada — desconocido
+- **Resultado del intento 1:** desconocido
+- **Rondas de corrección:** desconocido — revisor: desconocido
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** desconocido — tipo: desconocido
+- **Fallos de entorno:** desconocido
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #755
 <!-- SECTION:NOTES:END -->
 
 ## Comments
@@ -117,6 +128,14 @@ Evidencia de los criterios (PR #755):
 #6 /processes:check: sin cambios. /business-rules:check: actualizados BR-BPP-SUPPLIER-DOCUMENT-040 (nueva), BR-BPP-SUPPLIER-DOCUMENT-005 (derogada).
 #7 Manual business-partner-portal revisado (supplier-document es/en): sin cambios.
 DoD: tests supplier-document 218/218 y shared 1422/1422; Prettier y hr:lint-barrels OK (hook de commit); PR #755 a main.
+
+---
+
+created: 2026-11-21T21:25:00Z
+
+---
+
+PR mergeado: tarea completada.
 
 ---
 <!-- COMMENTS:END -->
