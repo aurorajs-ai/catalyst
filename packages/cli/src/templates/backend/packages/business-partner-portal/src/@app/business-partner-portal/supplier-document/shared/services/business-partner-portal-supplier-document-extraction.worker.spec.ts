@@ -460,7 +460,7 @@ describe('BusinessPartnerPortalSupplierDocumentExtractionWorker', () => {
     });
   });
 
-  describe('write-once ocrData (BR-BPP-SUPPLIER-DOCUMENT-005)', () => {
+  describe('ocrData is written only by the pipeline, once (BR-BPP-SUPPLIER-DOCUMENT-040)', () => {
     it('does not call the OCR, read the file or write anything when ocrData is already set', async () => {
       findByIdService.main.mockResolvedValue(storedDocument({ ocrData: { already: 'extracted' } }));
 

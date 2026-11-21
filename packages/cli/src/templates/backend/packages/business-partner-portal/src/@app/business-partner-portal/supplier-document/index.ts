@@ -6,6 +6,11 @@
 export * from './domain/index.js';
 
 // 2 - export infrastructure
+export type {
+  BusinessPartnerPortalCreateSupplierDocumentPayload,
+  BusinessPartnerPortalUpdateSupplierDocumentByIdPayload,
+  BusinessPartnerPortalUpdateSupplierDocumentsPayload,
+} from './application/business-partner-portal-supplier-document.payload-types.js';
 export { BusinessPartnerPortalDrizzleSupplierDocumentRepository } from './infrastructure/drizzle/business-partner-portal-drizzle-supplier-document.repository.js';
 export { businessPartnerPortalSupplierDocumentTable } from './infrastructure/drizzle/business-partner-portal-drizzle-supplier-document.schema.js';
 

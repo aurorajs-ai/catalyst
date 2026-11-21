@@ -1307,7 +1307,6 @@ export type BusinessPartnerPortalCreateSupplierDocumentInput = {
   legalEntityId?: InputMaybe<Scalars['ID']['input']>;
   linkedAt?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
   notes?: InputMaybe<Scalars['GraphQLString']['input']>;
-  ocrData?: InputMaybe<Scalars['JSON']['input']>;
   processedAt?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
   purchaseInvoiceHeaderId?: InputMaybe<Scalars['ID']['input']>;
   receptionChannel: BusinessPartnerPortalSupplierDocumentReceptionChannelEnum;
@@ -2410,7 +2409,7 @@ export type BusinessPartnerPortalSupplierDocument = {
   linkedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
   /** Internal notes about the document processing. Can include manual review comments, special handling instructions, or resolution notes for errors. NULL indicates no notes. Not visible to supplier unless explicitly shared. Used by accounts payable staff for coordination and documentation. */
   notes?: Maybe<Scalars['GraphQLString']['output']>;
-  /** The ORIGINAL OCR extraction results from the processing system, in JSON format. Contains structured data extracted from the document: invoice number, date, line items, amounts, vendor info, tax details, etc. NULL until OCR completes. Write-once: once a value is persisted here, it is never modified afterward — the update-by-id handler rejects a second write that differs from the stored value (an identical echo is accepted). Used to create the purchase invoice and for displaying the extracted data to the supplier for verification. Schema depends on processing system configuration. */
+  /** The ORIGINAL OCR extraction results from the processing system, in JSON format. Contains structured data extracted from the document: invoice number, date, line items, amounts, vendor info, tax details, etc. NULL until OCR completes. Read-only on the API (readOnly: no generic create or update can write it); only the extraction pipeline writes it, through the application services and only while it is NULL, and it is never modified afterward. Used to create the purchase invoice and for displaying the extracted data to the supplier for verification. Schema depends on processing system configuration. */
   ocrData?: Maybe<Scalars['JSON']['output']>;
   /** Timestamp when the external system completed processing (success or failure). NULL until processing completes. Used for SLA tracking, processing time metrics, and audit trail. Set when status transitions to PROCESSED, DISCARDED, ERROR, or REJECTED. Processing time = processedAt - sentForProcessingAt. */
   processedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
@@ -3019,7 +3018,6 @@ export type BusinessPartnerPortalUpdateSupplierDocumentByIdInput = {
   legalEntityId?: InputMaybe<Scalars['ID']['input']>;
   linkedAt?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
   notes?: InputMaybe<Scalars['GraphQLString']['input']>;
-  ocrData?: InputMaybe<Scalars['JSON']['input']>;
   processedAt?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
   purchaseInvoiceHeaderId?: InputMaybe<Scalars['ID']['input']>;
   receptionChannel?: InputMaybe<BusinessPartnerPortalSupplierDocumentReceptionChannelEnum>;
@@ -3052,7 +3050,6 @@ export type BusinessPartnerPortalUpdateSupplierDocumentsInput = {
   legalEntityId?: InputMaybe<Scalars['ID']['input']>;
   linkedAt?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
   notes?: InputMaybe<Scalars['GraphQLString']['input']>;
-  ocrData?: InputMaybe<Scalars['JSON']['input']>;
   processedAt?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
   purchaseInvoiceHeaderId?: InputMaybe<Scalars['ID']['input']>;
   receptionChannel?: InputMaybe<BusinessPartnerPortalSupplierDocumentReceptionChannelEnum>;

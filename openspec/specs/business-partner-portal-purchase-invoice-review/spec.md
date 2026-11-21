@@ -456,7 +456,7 @@ The header SHALL have an `extractedData` jsonb column holding `{ header, positio
 in Aurora field names, as produced by the extraction mapping. The extraction SHALL write it with the
 invoice; a later pipeline step that corrects an extracted field SHALL update it together with that
 field. No generic create or update input and no review input SHALL carry it, so human review never
-writes it. It SHALL NOT duplicate the raw `supplier-document.ocrData` (BR-BPP-SUPPLIER-DOCUMENT-005).
+writes it. It SHALL NOT duplicate the raw `supplier-document.ocrData` (BR-BPP-SUPPLIER-DOCUMENT-040).
 
 #### Scenario: Extraction writes the snapshot
 

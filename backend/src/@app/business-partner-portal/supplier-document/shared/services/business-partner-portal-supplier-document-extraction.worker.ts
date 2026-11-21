@@ -67,7 +67,7 @@ export class BusinessPartnerPortalSupplierDocumentExtractionError extends Unreco
  *
  * `extract()` and `onWorkerFailed()` are public so tests call them without a BullMQ worker.
  *
- * @rule BR-BPP-SUPPLIER-DOCUMENT-005
+ * @rule BR-BPP-SUPPLIER-DOCUMENT-040
  * @rule BR-BPP-SUPPLIER-DOCUMENT-012
  * @rule BR-BPP-SUPPLIER-DOCUMENT-026
  * @rule BR-BPP-SUPPLIER-DOCUMENT-027
@@ -119,8 +119,9 @@ export class BusinessPartnerPortalSupplierDocumentExtractionWorker extends Worke
       return;
     }
 
-    // BR-005: ocrData is write-once. A document that already carries one was extracted before
-    // (or filled by an operator), so the job has nothing left to do and must not call the OCR.
+    // BR-BPP-SUPPLIER-DOCUMENT-040: only this pipeline writes ocrData, and only while it is null.
+    // A document that already carries one was extracted before, so the job has nothing left to do
+    // and must not call the OCR.
     if (document.ocrData !== null && document.ocrData !== undefined) {
       this.logger.log(`Supplier document ${documentId} already has ocrData — skipping extraction.`);
       return;

@@ -165,6 +165,7 @@ export const BusinessPartnerPortalSupplierDocumentFieldSchema: FieldSchema[] = [
     name: 'ocrData',
     type: 'jsonb',
     nullable: true,
+    readOnly: true,
   },
   {
     name: 'sentForProcessingAt',

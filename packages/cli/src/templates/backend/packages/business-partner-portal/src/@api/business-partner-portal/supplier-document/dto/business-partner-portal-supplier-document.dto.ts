@@ -188,7 +188,7 @@ export class BusinessPartnerPortalSupplierDocumentDto {
   @ApiProperty({
     type: Object,
     description:
-      'The ORIGINAL OCR extraction results from the processing system, in JSON format. Contains structured data extracted from the document: invoice number, date, line items, amounts, vendor info, tax details, etc. NULL until OCR completes. Write-once: once a value is persisted here, it is never modified afterward — the update-by-id handler rejects a second write that differs from the stored value (an identical echo is accepted). Used to create the purchase invoice and for displaying the extracted data to the supplier for verification. Schema depends on processing system configuration.',
+      'The ORIGINAL OCR extraction results from the processing system, in JSON format. Contains structured data extracted from the document: invoice number, date, line items, amounts, vendor info, tax details, etc. NULL until OCR completes. Read-only on the API (readOnly: no generic create or update can write it); only the extraction pipeline writes it, through the application services and only while it is NULL, and it is never modified afterward. Used to create the purchase invoice and for displaying the extracted data to the supplier for verification. Schema depends on processing system configuration.',
   })
   ocrData?: any;
 

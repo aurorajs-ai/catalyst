@@ -1,10 +1,10 @@
 ---
 id: T-431
 title: 'Revisión de factura: agrupar los avisos de impuesto de las líneas por causa'
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-11-21T08:45:00Z'
-updated_date: '2026-11-21T10:33:00Z'
+updated_date: '2026-11-21T10:54:00Z'
 labels:
   - tier:medium
   - lane:frontier
@@ -113,4 +113,27 @@ Estrategia de test: Vitest/Angular (`ng test --include`). Test de la función (u
 - Añadido a petición del propietario: ancho máximo y varias líneas para la descripción.
 
 PR #752. Ancho de la descripción ajustado con el propietario: dos tercios de la tabla.
+
+## Registro de ejecución
+
+- **Modo:** supervisada — desconocido
+- **Resultado del intento 1:** desconocido
+- **Rondas de corrección:** desconocido — revisor: desconocido
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** desconocido — tipo: desconocido
+- **Fallos de entorno:** desconocido
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #752
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-11-21T10:54:00Z
+
+---
+
+PR mergeado: tarea completada.
+
+---
+<!-- COMMENTS:END -->
