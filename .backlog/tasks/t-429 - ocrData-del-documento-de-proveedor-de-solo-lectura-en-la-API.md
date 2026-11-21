@@ -4,7 +4,7 @@ title: ocrData del documento de proveedor de solo lectura en la API
 status: In Progress
 assignee: []
 created_date: '2026-11-20T00:46:00Z'
-updated_date: '2026-11-21T18:03:00Z'
+updated_date: '2026-11-21T18:40:00Z'
 labels:
   - tier:medium
   - lane:frontier
@@ -48,21 +48,21 @@ Files to touch:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 `ocrData` lleva `readOnly: true` en `supplier-document.module.yaml` y el módulo está regenerado con `catalyst generate`
-- [ ] #2 Los inputs de create, update por id y update masivo del documento de proveedor no aceptan `ocrData` (REST y GraphQL)
-- [ ] #3 El worker de extracción sigue guardando `ocrData`
-- [ ] #4 El formulario de administración no envía `ocrData` al guardar
-- [ ] #5 Regla nueva que sustituye a BR-BPP-SUPPLIER-DOCUMENT-005, con -005 derogada y citas @rule actualizadas
-- [ ] #6 Procesos y reglas de negocio de `business-partner-portal` revisados: procesos con `/processes:check`, reglas con `/business-rules:check` — sin cambios | actualizados <ids>
-- [ ] #7 Manual de `business-partner-portal` revisado con `catalyst-user-manual` (tarea, diff y capítulo) — sin cambios | actualizado <capítulos>
+- [x] #1 `ocrData` lleva `readOnly: true` en `supplier-document.module.yaml` y el módulo está regenerado con `catalyst generate`
+- [x] #2 Los inputs de create, update por id y update masivo del documento de proveedor no aceptan `ocrData` (REST y GraphQL)
+- [x] #3 El worker de extracción sigue guardando `ocrData`
+- [x] #4 El formulario de administración no envía `ocrData` al guardar
+- [x] #5 Regla nueva que sustituye a BR-BPP-SUPPLIER-DOCUMENT-005, con -005 derogada y citas @rule actualizadas
+- [x] #6 Procesos y reglas de negocio de `business-partner-portal` revisados: procesos con `/processes:check`, reglas con `/business-rules:check` — sin cambios | actualizados <ids>
+- [x] #7 Manual de `business-partner-portal` revisado con `catalyst-user-manual` (tarea, diff y capítulo) — sin cambios | actualizado <capítulos>
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Scoped tests pass with the command declared in the task
-- [ ] #2 Prettier and barrels lint pass on the diff
-- [ ] #3 Every acceptance criterion is checked with evidence
-- [ ] #4 PR opened to main or to the parent branch
+- [x] #1 Scoped tests pass with the command declared in the task
+- [x] #2 Prettier and barrels lint pass on the diff
+- [x] #3 Every acceptance criterion is checked with evidence
+- [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
 
 ## Implementation Plan
@@ -94,3 +94,29 @@ Experimento T-351: vía directa con plan (doc-14).
 6. Regla nueva + derogación de -005 con `catalyst-business-rules-guard`; citas `@rule`; CONTEXT.md:730; índices (`cliter/business-rules-index.json`, `docs/business-rules/INDEX.md`).
 7. `/processes:check`, `/business-rules:check`, manual con `catalyst-user-manual`.
 <!-- SECTION:PLAN:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+judgment-day (doc-14): ronda 1, 1 juez (Medium, sin límite de autorización ni de datos): 0 hallazgos graves verificados; 1 WARNING (real) de documentación (BR-040 citaba un update masivo inexistente) + sugerencias. /code-review medium: 7 hallazgos, 6 verificados y corregidos, 1 preexistente sin incidente (no se actúa). Ronda 2 (re-juicio de las correcciones): 0 graves, 1 sugerencia de calidad de test, corregida. Corrección del orquestador: el supuesto hueco REST de readOnly no existía (@ApplySchema rechaza la clave); se descartó cambiar el generador.
+<!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-11-21T18:40:00Z
+
+---
+
+Evidencia de los criterios (PR #755):
+#1 cliter/business-partner-portal/supplier-document.module.yaml:217 readOnly: true; field-schema y DTO/inputs regenerados con catalyst generate, sin .origin pendientes.
+#2 Inputs GraphQL de create/update por id/update masivo sin ocrData (graphql.ts: 3 líneas menos); REST: @ApplySchema + sanitize-record.function.ts:143 → 400. Tests: create.handler.spec 'rejects a payload carrying ocrData with 400', update.handler.spec 'ocrData is read-only' (4 casos).
+#3 extraction.worker.spec (líneas 133, 158, 210) verde: ocrData por BusinessPartnerPortalUpdateSupplierDocumentByIdService.
+#4 No hay formulario de edición; reject/validate/recover/upload no envían ocrData (supplier-document-actions.fetcher.ts).
+#5 BR-BPP-SUPPLIER-DOCUMENT-040 nueva, -005 derogada, @rule en el worker, CONTEXT.md y specs vivas actualizados; br:validate 0/0.
+#6 /processes:check: sin cambios. /business-rules:check: actualizados BR-BPP-SUPPLIER-DOCUMENT-040 (nueva), BR-BPP-SUPPLIER-DOCUMENT-005 (derogada).
+#7 Manual business-partner-portal revisado (supplier-document es/en): sin cambios.
+DoD: tests supplier-document 218/218 y shared 1422/1422; Prettier y hr:lint-barrels OK (hook de commit); PR #755 a main.
+
+---
+<!-- COMMENTS:END -->
