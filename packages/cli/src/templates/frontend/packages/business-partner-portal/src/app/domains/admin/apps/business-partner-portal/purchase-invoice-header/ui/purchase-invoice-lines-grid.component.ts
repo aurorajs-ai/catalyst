@@ -1,6 +1,6 @@
 import { CdkDrag, CdkDragHandle, CdkDropList, type CdkDragDrop } from '@angular/cdk/drag-drop';
 import { NgTemplateOutlet } from '@angular/common';
-import { Component, computed, input, output, signal } from '@angular/core';
+import { Component, computed, input, linkedSignal, output, signal } from '@angular/core';
 import { FormField, type FieldTree } from '@angular/forms/signals';
 import {
   CustomFieldCaptureForm,
@@ -15,6 +15,7 @@ import { NgIcon, provideIcons } from '@ng-icons/core';
 import {
   lucideGripVertical,
   lucidePlus,
+  lucideSettings2,
   lucideSlidersHorizontal,
   lucideTrash2,
   lucideTriangleAlert,
@@ -25,14 +26,18 @@ import { HlmBadgeImports } from '@spartan-ng/helm/badge';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
 import { HlmInputImports } from '@spartan-ng/helm/input';
+import { HlmPopoverImports } from '@spartan-ng/helm/popover';
+import { HlmSwitchImports } from '@spartan-ng/helm/switch';
 import { HlmTableImports } from '@spartan-ng/helm/table';
 import { HlmTooltipImports } from '@spartan-ng/helm/tooltip';
 import {
+  detectLineColumns,
   formatAmount,
   groupLineTaxWarningCauses,
   lineTaxText,
   lineTaxWarningCauseText,
   reviewWarningText,
+  type DiscountSource,
   type PurchaseInvoiceReviewView,
   type PurchaseInvoiceReviewWarning,
   type ReviewPositionModel,
@@ -56,11 +61,13 @@ export interface UnmatchedTaxRemoval {
 }
 
 /**
- * The lines of the invoice as a table: description, taxes and amount per row, a custom-fields
- * toggle and a delete button per row, and an expandable panel with the line's custom fields. It
- * binds the form fields it is handed and reports what the reviewer asked for (add, delete, move,
- * taxes picked); applying it to the model belongs to the container. The amounts under a tax come
- * from the preview, never from here.
+ * The lines of the invoice as a table: description, optional quantity, unit price and discount
+ * columns, taxes and the read-only amount per row, a custom-fields toggle and a delete button per
+ * row, and an expandable panel with the line's custom fields. It binds the form fields it is handed
+ * and reports what the reviewer asked for (add, delete, move, taxes picked); applying it to the
+ * model belongs to the container. The line amount and the amounts under a tax come from the
+ * preview, never from here. Which optional columns show is decided by the invoice (see
+ * `detectLineColumns`), and the person can show or hide each group from the options control.
  */
 @Component({
   selector: 'au-purchase-invoice-lines-grid',
@@ -77,6 +84,8 @@ export interface UnmatchedTaxRemoval {
     HlmButtonImports,
     HlmFieldImports,
     HlmInputImports,
+    HlmPopoverImports,
+    HlmSwitchImports,
     HlmTableImports,
     HlmTooltipImports,
     MultipleSearchSelect,
@@ -88,6 +97,7 @@ export interface UnmatchedTaxRemoval {
     provideIcons({
       lucideGripVertical,
       lucidePlus,
+      lucideSettings2,
       lucideSlidersHorizontal,
       lucideTrash2,
       lucideTriangleAlert,
@@ -148,6 +158,34 @@ export interface UnmatchedTaxRemoval {
               <th hlmTh>
                 {{ t('business-partner-portal.purchase-invoice-header.ColumnDescription') }}
               </th>
+              @if (showQuantityPrice()) {
+                <th
+                  class="w-28 text-right"
+                  hlmTh
+                >
+                  {{ t('business-partner-portal.purchase-invoice-header.ColumnQuantity') }}
+                </th>
+                <th
+                  class="w-32 text-right"
+                  hlmTh
+                >
+                  {{ t('business-partner-portal.purchase-invoice-header.ColumnUnitPrice') }}
+                </th>
+              }
+              @if (showDiscount()) {
+                <th
+                  class="w-24 text-right"
+                  hlmTh
+                >
+                  {{ t('business-partner-portal.purchase-invoice-header.ColumnDiscountPercent') }}
+                </th>
+                <th
+                  class="w-32 text-right"
+                  hlmTh
+                >
+                  {{ t('business-partner-portal.purchase-invoice-header.ColumnDiscountAmount') }}
+                </th>
+              }
               <th
                 class="w-72"
                 hlmTh
@@ -158,7 +196,78 @@ export interface UnmatchedTaxRemoval {
                 class="w-40 text-right"
                 hlmTh
               >
-                {{ t('business-partner-portal.purchase-invoice-header.ColumnAmount') }}
+                <div class="flex items-center justify-end gap-1">
+                  <hlm-popover align="end">
+                    <button
+                      data-testid="line-columns-options"
+                      type="button"
+                      class="-my-1"
+                      [attr.aria-label]="
+                        t('business-partner-portal.purchase-invoice-header.ColumnsOptions')
+                      "
+                      variant="ghost"
+                      size="icon-xs"
+                      hlmPopoverTrigger
+                      hlmBtn
+                    >
+                      <ng-icon name="lucideSettings2" />
+                    </button>
+                    <hlm-popover-content
+                      *hlmPopoverPortal
+                      class="w-72 gap-3 p-3"
+                    >
+                      <hlm-field>
+                        <label
+                          data-testid="columns-quantity-price-toggle"
+                          class="flex items-center has-data-checked:bg-transparent dark:has-data-checked:bg-transparent"
+                          hlmFieldLabel
+                        >
+                          <hlm-switch
+                            class="mr-2"
+                            [checked]="showQuantityPrice()"
+                            [disabled]="hasDiscount()"
+                            (checkedChange)="quantityPriceOverride.set($event)"
+                          />
+                          {{
+                            t(
+                              'business-partner-portal.purchase-invoice-header.ColumnsQuantityPrice'
+                            )
+                          }}
+                        </label>
+                      </hlm-field>
+                      <hlm-field>
+                        <label
+                          data-testid="columns-discount-toggle"
+                          class="flex items-center has-data-checked:bg-transparent dark:has-data-checked:bg-transparent"
+                          hlmFieldLabel
+                        >
+                          <hlm-switch
+                            class="mr-2"
+                            [checked]="showDiscount()"
+                            [disabled]="hasDiscount()"
+                            (checkedChange)="discountOverride.set($event)"
+                          />
+                          {{ t('business-partner-portal.purchase-invoice-header.ColumnsDiscount') }}
+                        </label>
+                      </hlm-field>
+                      @if (hasDiscount()) {
+                        <p
+                          data-testid="columns-lock-reason"
+                          class="text-muted-foreground text-xs"
+                        >
+                          {{
+                            t(
+                              'business-partner-portal.purchase-invoice-header.ColumnsLockedByDiscount'
+                            )
+                          }}
+                        </p>
+                      }
+                    </hlm-popover-content>
+                  </hlm-popover>
+                  <span>
+                    {{ t('business-partner-portal.purchase-invoice-header.ColumnAmount') }}
+                  </span>
+                </div>
               </th>
               @if (hasCustomFields()) {
                 <th
@@ -255,17 +364,134 @@ export interface UnmatchedTaxRemoval {
                     } @else {
                       <p class="wrap-break-word">{{ position.description }}</p>
                     }
-                    @if (position.unitPrice || position.productCode) {
-                      <p class="text-muted-foreground mt-1 text-xs">
-                        @if (position.unitPrice) {
-                          {{ position.quantity }} × {{ amountText(position.unitPrice) }}
-                        }
-                        @if (position.productCode) {
-                          {{ position.unitPrice ? '·' : '' }} {{ position.productCode }}
-                        }
-                      </p>
+                    @if (position.productCode) {
+                      <p class="text-muted-foreground mt-1 text-xs">{{ position.productCode }}</p>
                     }
                   </td>
+                  @if (showQuantityPrice()) {
+                    <td
+                      class="text-right align-top"
+                      hlmTd
+                    >
+                      @if (isEditing()) {
+                        <hlm-field>
+                          <input
+                            data-testid="line-quantity"
+                            type="number"
+                            class="text-right"
+                            [attr.aria-label]="
+                              t('business-partner-portal.purchase-invoice-header.ColumnQuantity')
+                            "
+                            [formField]="row.quantity"
+                            step="any"
+                            hlmInput
+                          />
+                          @for (error of row.quantity().errors(); track error.kind) {
+                            <hlm-field-error [validator]="error.kind">
+                              {{ error | validationMessage }}
+                            </hlm-field-error>
+                          }
+                        </hlm-field>
+                      } @else {
+                        <span
+                          data-testid="line-quantity"
+                          class="tabular-nums"
+                        >
+                          {{ position.quantity }}
+                        </span>
+                      }
+                    </td>
+                    <td
+                      class="text-right align-top"
+                      hlmTd
+                    >
+                      @if (isEditing()) {
+                        <hlm-field>
+                          <input
+                            data-testid="line-unit-price"
+                            type="number"
+                            class="text-right"
+                            [attr.aria-label]="
+                              t('business-partner-portal.purchase-invoice-header.ColumnUnitPrice')
+                            "
+                            [formField]="row.unitPrice"
+                            step="any"
+                            hlmInput
+                          />
+                          @for (error of row.unitPrice().errors(); track error.kind) {
+                            <hlm-field-error [validator]="error.kind">
+                              {{ error | validationMessage }}
+                            </hlm-field-error>
+                          }
+                        </hlm-field>
+                      } @else {
+                        <span
+                          data-testid="line-unit-price"
+                          class="tabular-nums"
+                        >
+                          {{ amountText(position.unitPrice) }}
+                        </span>
+                      }
+                    </td>
+                  }
+                  @if (showDiscount()) {
+                    <td
+                      class="text-right align-top"
+                      hlmTd
+                    >
+                      @if (isEditing()) {
+                        <input
+                          data-testid="line-discount-percent"
+                          type="number"
+                          class="text-right"
+                          [attr.aria-label]="
+                            t(
+                              'business-partner-portal.purchase-invoice-header.ColumnDiscountPercent'
+                            )
+                          "
+                          [formField]="row.discountPercent"
+                          step="0.01"
+                          hlmInput
+                          (input)="writeDiscount(row.discountSource, 'percent')"
+                        />
+                      } @else {
+                        <span
+                          data-testid="line-discount-percent"
+                          class="tabular-nums"
+                        >
+                          {{ amountText(position.discountPercent) }} %
+                        </span>
+                      }
+                    </td>
+                    <td
+                      class="text-right align-top"
+                      hlmTd
+                    >
+                      @if (isEditing()) {
+                        <input
+                          data-testid="line-discount-amount"
+                          type="number"
+                          class="text-right"
+                          [attr.aria-label]="
+                            t(
+                              'business-partner-portal.purchase-invoice-header.ColumnDiscountAmount'
+                            )
+                          "
+                          [formField]="row.discountAmount"
+                          step="0.01"
+                          hlmInput
+                          (input)="writeDiscount(row.discountSource, 'amount')"
+                        />
+                      } @else {
+                        <span
+                          data-testid="line-discount-amount"
+                          class="tabular-nums"
+                        >
+                          {{ amountText(position.discountAmount) }}
+                        </span>
+                      }
+                    </td>
+                  }
                   <td
                     class="align-top"
                     hlmTd
@@ -392,34 +618,18 @@ export interface UnmatchedTaxRemoval {
                       }
                     </ul>
                   </td>
-                  <!-- The description cell takes 2/3 of the table, so without a floor this one shrinks
-                       below the width of an edited amount and the number input clips it. -->
+                  <!-- The amount is computed by the server, never typed: it is text in both modes. -->
                   <td
                     class="min-w-40 text-right align-top"
                     hlmTd
                   >
-                    @if (isEditing()) {
-                      <hlm-field>
-                        <input
-                          data-testid="line-amount"
-                          type="number"
-                          class="text-right"
-                          [attr.aria-label]="
-                            t('business-partner-portal.purchase-invoice-header.ColumnAmount')
-                          "
-                          [formField]="row.positionTotal"
-                          step="0.01"
-                          hlmInput
-                        />
-                        @for (error of row.positionTotal().errors(); track error.kind) {
-                          <hlm-field-error [validator]="error.kind">
-                            {{ error | validationMessage }}
-                          </hlm-field-error>
-                        }
-                      </hlm-field>
-                    } @else {
-                      <span class="tabular-nums">{{ amountText(position.positionTotal) }}</span>
-                    }
+                    <span
+                      data-testid="line-amount"
+                      class="tabular-nums"
+                      [class.text-muted-foreground]="isEditing()"
+                    >
+                      {{ amountText(position.positionTotal) }}
+                    </span>
                   </td>
                   @if (hasCustomFields()) {
                     <td
@@ -563,9 +773,48 @@ export class PurchaseInvoiceLinesGrid {
     this.lineGroups().flatMap((group) => group.definitions.map(({ definitionId }) => definitionId)),
   );
 
-  /** Description, taxes and amount, plus the handle, toggle and delete columns when shown. */
+  /**
+   * What the lines ask for: the quantity and unit price columns when a line has a quantity other
+   * than 1 or a discount, the discount columns when a line has a discount.
+   */
+  private readonly detected = computed(() => detectLineColumns(this.positions()?.().value() ?? []));
+
+  /** While a line has a discount neither group can be hidden. */
+  protected readonly hasDiscount = computed(() => this.detected().discount);
+
+  /**
+   * The person's choice from the options control (null: follow the invoice). Local on purpose: it
+   * is not persisted.
+   */
+  protected readonly quantityPriceOverride = signal<boolean | null>(null);
+  protected readonly discountOverride = signal<boolean | null>(null);
+
+  // Once the invoice asks for a group it stays asked: editing the only line that justified a
+  // column back to its neutral value (quantity 2 -> 1) must not remove the input being typed in.
+  private readonly quantityPriceAsked = linkedSignal<boolean, boolean>({
+    source: () => this.detected().quantityPrice,
+    computation: (asked, previous) => asked || (previous?.value ?? false),
+  });
+  private readonly discountAsked = linkedSignal<boolean, boolean>({
+    source: () => this.detected().discount,
+    computation: (asked, previous) => asked || (previous?.value ?? false),
+  });
+
+  protected readonly showQuantityPrice = computed(
+    () => this.hasDiscount() || (this.quantityPriceOverride() ?? this.quantityPriceAsked()),
+  );
+  protected readonly showDiscount = computed(
+    () => this.hasDiscount() || (this.discountOverride() ?? this.discountAsked()),
+  );
+
+  /** Description, taxes and amount, plus the optional, handle, toggle and delete columns shown. */
   protected readonly columnCount = computed(
-    () => 3 + (this.isEditing() ? 2 : 0) + (this.hasCustomFields() ? 1 : 0),
+    () =>
+      3 +
+      (this.showQuantityPrice() ? 2 : 0) +
+      (this.showDiscount() ? 2 : 0) +
+      (this.isEditing() ? 2 : 0) +
+      (this.hasCustomFields() ? 1 : 0),
   );
 
   /** One row per cause of the line-tax warnings, so a repeated cause is not written on every line. */
@@ -646,6 +895,11 @@ export class PurchaseInvoiceLinesGrid {
       (definitionId) =>
         !isCustomFieldValueMissing(position.customFieldValues[definitionId] ?? null),
     ).length;
+  }
+
+  /** The person typed in a discount figure: the other one becomes what the server derives. */
+  protected writeDiscount(source: FieldTree<DiscountSource>, written: DiscountSource): void {
+    source().value.set(written);
   }
 
   protected toggleCustomFields(positionId: string): void {

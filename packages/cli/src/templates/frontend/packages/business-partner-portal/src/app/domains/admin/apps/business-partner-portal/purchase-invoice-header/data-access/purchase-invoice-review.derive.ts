@@ -5,7 +5,7 @@
  * The frontend never derives an amount: the line taxes, the breakdown rows, the subtotal, the tax
  * amount and the expected total all come back from the backend preview, which computes them with
  * the same function the save uses. What leaves from here is what the reviewer decided (texts,
- * dates, ids, line totals, the taxes a line carries, typed breakdown amounts in manual mode) and
+ * dates, ids, line quantity, unit price and discount, the taxes a line carries, typed breakdown amounts in manual mode) and
  * nothing computed.
  */
 import {
@@ -51,16 +51,27 @@ export interface ReviewTaxModel {
   amount: number | null;
 }
 
+export type DiscountSource = 'percent' | 'amount';
+
 export interface ReviewPositionModel {
   /** Client-generated UUID; it identifies the stored row when it exists. */
   id: string;
   /** Order of the line; the payload lists the lines sorted by it. */
   positionNumber: number;
   description: string;
-  /** Read-only on this screen: neither quantity, unit price nor product code is sent. */
+  /** Read-only on this screen: the product code is never sent. */
   productCode: string | null;
-  quantity: number | null;
-  unitPrice: number | null;
+  quantity: number;
+  unitPrice: number;
+  /**
+   * Both discount figures are held, but only the one named by `discountSource` is sent; the other
+   * is what the preview derived (display only). An emptied input holds null.
+   */
+  discountPercent: number | null;
+  discountAmount: number | null;
+  /** The discount figure the person wrote last. A loaded line starts with its stored percent. */
+  discountSource: DiscountSource;
+  /** Display only: the amount the server computed (stored, then previewed). Never sent. */
   positionTotal: number;
   taxes: ReviewTaxModel[];
   customFieldValues: CustomFieldRecord;
@@ -114,7 +125,10 @@ export type ReviewSavePayload = Omit<
   positions: {
     id: string;
     description: string;
-    positionTotal: number;
+    quantity: number;
+    unitPrice: number;
+    discountPercent: number | null;
+    discountAmount: number | null;
     taxes: { id: string; taxId: string | null }[];
     customFieldValues: { definitionId: string; value: CustomFieldCaptureValue }[];
   }[];
@@ -196,8 +210,11 @@ export function buildReviewModel(
         positionNumber: position.positionNumber,
         description: position.description,
         productCode: position.productCode ?? null,
-        quantity: position.quantity ?? null,
-        unitPrice: position.unitPrice ?? null,
+        quantity: position.quantity,
+        unitPrice: position.unitPrice,
+        discountPercent: position.discountPercent,
+        discountAmount: position.discountAmount,
+        discountSource: 'percent' as const,
         positionTotal: position.positionTotal,
         taxes: (position.taxes ?? []).filter(isPresent).map((tax) => ({
           id: tax.id,
@@ -287,6 +304,27 @@ function manualBreakdownAmounts(
 }
 
 /**
+ * What the person decides about a line's amount: quantity, unit price and ONE discount figure, the
+ * one written last (the server derives the other and rejects a line that sends both or neither).
+ * An emptied discount input is no discount: 0.
+ */
+function lineAmountInputs(
+  position: ReviewPositionModel,
+): Pick<
+  ReviewSavePayload['positions'][number],
+  'quantity' | 'unitPrice' | 'discountPercent' | 'discountAmount'
+> {
+  const isPercent = position.discountSource === 'percent';
+
+  return {
+    quantity: position.quantity,
+    unitPrice: position.unitPrice,
+    discountPercent: isPercent ? (position.discountPercent ?? 0) : null,
+    discountAmount: isPercent ? null : (position.discountAmount ?? 0),
+  };
+}
+
+/**
  * The payload of the save operation. The lines go sorted by `positionNumber` (the backend stores
  * the array order), the ids are the client ones, and nothing computed is included: no tax amount,
  * percentage, subtotal or total.
@@ -321,7 +359,7 @@ export function toSavePayload(
     positions: [...model.positions].sort(byPositionNumber).map((position) => ({
       id: position.id,
       description: position.description,
-      positionTotal: position.positionTotal,
+      ...lineAmountInputs(position),
       taxes: position.taxes.map(({ id, taxId }) => ({ id, taxId })),
       customFieldValues: [
         ...buildCustomFieldSubmission(
@@ -348,7 +386,7 @@ export function toPreviewPayload(
     hasManualTaxAmounts: model.hasManualTaxAmounts,
     positions: [...model.positions].sort(byPositionNumber).map((position) => ({
       id: position.id,
-      positionTotal: position.positionTotal,
+      ...lineAmountInputs(position),
       taxes: position.taxes.map(({ id, taxId }) => ({ id, taxId })),
     })),
     taxBreakdownAmounts: manualBreakdownAmounts(model, passThroughTaxIds),
@@ -749,7 +787,7 @@ function renumbered(positions: ReviewPositionModel[]): ReviewPositionModel[] {
 const sortedPositions = (model: PurchaseInvoiceReviewModel): ReviewPositionModel[] =>
   [...model.positions].sort(byPositionNumber);
 
-/** A line added on this screen is stored with the defaults of its read-only columns. */
+/** A line added on this screen starts with quantity 1, unit price 0 and no discount (percent). */
 export function addPosition(
   model: PurchaseInvoiceReviewModel,
   id: string,
@@ -763,6 +801,9 @@ export function addPosition(
     productCode: null,
     quantity: 1,
     unitPrice: 0,
+    discountPercent: 0,
+    discountAmount: 0,
+    discountSource: 'percent',
     positionTotal: 0,
     taxes: [],
     customFieldValues: { ...seed },
@@ -876,6 +917,67 @@ export function reconcileBreakdowns(
     });
 
   return unchanged ? model : { ...model, taxBreakdowns: rows };
+}
+
+/**
+ * Writes what the preview derived for each line back into the model: the line amount and the
+ * discount figure the person did NOT write (the one named by `discountSource` is never replaced,
+ * so typing is not rewritten under the cursor). None of these is sent, so the write cannot trigger
+ * another preview; when nothing changes the same model comes back. A line the preview omits (e.g.
+ * one added after the request left) is kept.
+ */
+export function reconcilePositionAmounts(
+  model: PurchaseInvoiceReviewModel,
+  preview: PurchaseInvoiceReviewPreview,
+): PurchaseInvoiceReviewModel {
+  const derivedById = new Map(preview.positions.map((derived) => [derived.id, derived]));
+  let changed = false;
+
+  const positions = model.positions.map((position) => {
+    const derived = derivedById.get(position.id);
+    if (!derived) return position;
+
+    const isPercent = position.discountSource === 'percent';
+    const next: ReviewPositionModel = {
+      ...position,
+      positionTotal: derived.positionTotal,
+      discountPercent: isPercent ? position.discountPercent : derived.discountPercent,
+      discountAmount: isPercent ? derived.discountAmount : position.discountAmount,
+    };
+    const isSame =
+      next.positionTotal === position.positionTotal &&
+      next.discountPercent === position.discountPercent &&
+      next.discountAmount === position.discountAmount;
+    changed ||= !isSame;
+
+    return isSame ? position : next;
+  });
+
+  return changed ? { ...model, positions } : model;
+}
+
+export interface LineColumns {
+  /** The quantity and unit price columns. */
+  quantityPrice: boolean;
+  /** The discount percent and discount amount columns. */
+  discount: boolean;
+}
+
+type LineDiscount = Pick<ReviewPositionModel, 'discountPercent' | 'discountAmount'>;
+
+const hasDiscount = ({ discountPercent, discountAmount }: LineDiscount): boolean =>
+  (discountPercent ?? 0) !== 0 || (discountAmount ?? 0) !== 0;
+
+/**
+ * The optional columns the invoice needs: quantity and unit price when a line has a quantity other
+ * than 1 or a discount, and the discount columns when a line has a discount.
+ */
+export function detectLineColumns(
+  positions: ReadonlyArray<Pick<ReviewPositionModel, 'quantity'> & LineDiscount>,
+): LineColumns {
+  const discount = positions.some(hasDiscount);
+
+  return { discount, quantityPrice: discount || positions.some(({ quantity }) => quantity !== 1) };
 }
 
 const AMOUNT_FORMAT = new Intl.NumberFormat('es-ES', {

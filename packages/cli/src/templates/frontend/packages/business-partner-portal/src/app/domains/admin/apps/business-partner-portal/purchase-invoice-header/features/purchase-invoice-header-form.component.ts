@@ -81,6 +81,7 @@ import {
   mergePreviewIntoView,
   movePosition,
   reconcileBreakdowns,
+  reconcilePositionAmounts,
   removePosition,
   removeUnmatchedTax,
   selectBillingAddress,
@@ -764,9 +765,10 @@ export class PurchaseInvoiceHeaderFormComponent {
     applyEach(path.positions, (position) => {
       required(position.description);
       maxLength(position.description, 510);
-      validate(position.positionTotal, ({ value }) =>
-        hasText(value()) ? null : { kind: 'required' },
-      );
+      // The amount is computed by the server; what the person types and must not leave empty is
+      // quantity and unit price. An emptied discount input is simply no discount.
+      validate(position.quantity, ({ value }) => (hasText(value()) ? null : { kind: 'required' }));
+      validate(position.unitPrice, ({ value }) => (hasText(value()) ? null : { kind: 'required' }));
       applyEach(
         position.customFieldValues,
         customFieldCaptureEntrySchema(this.lineDefinitionsById, this.linePersistedIds),
@@ -1024,7 +1026,10 @@ export class PurchaseInvoiceHeaderFormComponent {
         });
         if (this.isEditing()) {
           this.model.update((current) =>
-            reconcileBreakdowns(current, preview, this.passThroughTaxIds()),
+            reconcilePositionAmounts(
+              reconcileBreakdowns(current, preview, this.passThroughTaxIds()),
+              preview,
+            ),
           );
         }
       });

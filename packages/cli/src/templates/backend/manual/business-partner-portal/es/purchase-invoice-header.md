@@ -100,7 +100,9 @@ Dos NIF se consideran el mismo aunque uno lleve el prefijo del país y el otro n
 
 ## Revisar las líneas y el desglose de impuestos
 
-La sección **Líneas** muestra, por cada línea del documento, su **Descripción**, sus **Impuestos** y su **Importe**. Bajo la descripción aparecen, en gris, la cantidad por el precio unitario y el código de producto cuando el documento los traía; no se pueden cambiar. Si la factura no tiene líneas, aparece «Esta factura no tiene líneas.».
+La sección **Líneas** muestra, por cada línea del documento, su **Descripción**, su **Cantidad**, su **Precio unitario**, su descuento (**Dto. %** e **Importe dto.**), sus **Impuestos** y su **Importe**. Bajo la descripción aparece, en gris, el código de producto cuando el documento lo traía. Si la factura no tiene líneas, aparece «Esta factura no tiene líneas.».
+
+Las columnas de cantidad y precio aparecen cuando alguna línea tiene una cantidad distinta de 1 o un descuento, y las de descuento cuando alguna línea tiene descuento. El icono **Opciones de columnas** de la cabecera de la tabla muestra u oculta **Columnas de cantidad y precio** y **Columna de descuento**; la elección no se guarda. Mientras alguna línea tenga descuento, ninguna de las dos se puede ocultar.
 
 Los avisos de los impuestos de las líneas no se repiten en cada línea: se reúnen en un recuadro rojo encima de la tabla, con una fila por causa (el impuesto, el motivo y a cuántas líneas afecta, por ejemplo «135 líneas»). En cada línea, la etiqueta del impuesto afectado se ve en rojo, con un icono de aviso; al pasar el ratón o enfocarla con el teclado muestra el motivo. La fila del recuadro expresa la causa en términos generales (por ejemplo «El importe del impuesto no cuadra con su base y su porcentaje.»), porque representa a muchas líneas; las cifras de cada línea aparecen en su etiqueta: un impuesto cuya cuota no coincide con la que resulta de la base y el porcentaje muestra «Esperado …, leído …».
 
@@ -159,7 +161,8 @@ Solo se edita una factura en estado de revisión o de error (o en otro estado de
    - Los **Campos personalizados**, si la sección existe (se definen en [Definiciones de campo personalizado](/manual/tools.custom-field-definition)).
    - La **Moneda** se muestra, pero no se edita.
 3. En **Líneas**, ajusta cada línea:
-   - Cambia la **Descripción** (obligatoria, hasta 510 caracteres) y el **Importe** (obligatorio).
+   - Cambia la **Descripción** (obligatoria, hasta 510 caracteres), la **Cantidad** y el **Precio unitario** (obligatorios) y el descuento, en **Dto. %** o en **Importe dto.**: manda el último que escribas, y la aplicación calcula el otro.
+   - El **Importe** de la línea no se escribe: es la cantidad por el precio menos el descuento, redondeado a céntimos, y se recalcula al dejar de teclear. Una línea que no cambias conserva los importes leídos del documento. Una línea nueva empieza con cantidad 1, precio 0 y sin descuento.
    - Pulsa **Seleccionar impuestos** y marca los impuestos de la línea. Para quitar un impuesto leído que no está en el catálogo, pulsa su ✕.
    - Pulsa **Añadir línea** para añadir una, **Eliminar línea** para borrarla, o arrastra el asa de la izquierda (o usa las flechas arriba y abajo) para reordenarlas.
    - Si hay campos personalizados de línea, pulsa el icono **Campos personalizados** de la fila para abrirlos.
