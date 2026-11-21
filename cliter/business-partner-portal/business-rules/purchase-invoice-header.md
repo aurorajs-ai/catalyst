@@ -4,7 +4,7 @@ bounded_contexts:
 aggregates:
   - business-partner-portal/purchase-invoice-header
   - business-partner-portal/business-partner
-last_updated: 2026-11-18
+last_updated: 2026-11-21
 keywords:
   - purchase invoice
   - factura de compra
@@ -1479,7 +1479,7 @@ Derogada el 2026-10-18 a partir del cambio archivado `openspec/changes/archive/2
 
 ### Enunciado
 
-`purchase-invoice-header.extractedData` guarda, con la forma `{ header, positions, taxBreakdowns }` y nombres de campo de Aurora (cada línea con sus impuestos), lo que el pipeline de extracción leyó del documento. Solo lo escribe el pipeline —la extracción, en la misma transacción que crea la factura, y cualquier paso intermedio futuro junto con el campo que corrige—; la revisión humana nunca lo modifica, ningún create o update genérico puede escribirlo y no duplica `supplier-document.ocrData`, que sigue siendo la copia cruda de escritura única (BR-BPP-SUPPLIER-DOCUMENT-005). Es una instantánea deliberada: no se sincroniza con las ediciones posteriores, de modo que conserva lo leído tras corregir la factura y la revisión puede compararlo con lo editado.
+`purchase-invoice-header.extractedData` guarda, con la forma `{ header, positions, taxBreakdowns }` y nombres de campo de Aurora (cada línea con sus impuestos), lo que el pipeline de extracción leyó del documento. Solo lo escribe el pipeline —la extracción, en la misma transacción que crea la factura, y cualquier paso intermedio futuro junto con el campo que corrige—; la revisión humana nunca lo modifica, ningún create o update genérico puede escribirlo y no duplica `supplier-document.ocrData`, que sigue siendo la copia cruda de solo lectura en la API (BR-BPP-SUPPLIER-DOCUMENT-040). Es una instantánea deliberada: no se sincroniza con las ediciones posteriores, de modo que conserva lo leído tras corregir la factura y la revisión puede compararlo con lo editado.
 
 ### Casos exhaustivos
 
@@ -1490,7 +1490,7 @@ Derogada el 2026-10-18 a partir del cambio archivado `openspec/changes/archive/2
 | 3 | El revisor guarda la revisión (cabecera, líneas, impuestos, desglose) | `extractedData` queda idéntico: el guardado no lo escribe aunque corrija la factura |
 | 4 | Un guardado de revisión trae `extractedData` en el payload | Se rechaza: el input GraphQL de guardado no tiene ese campo y el error nombra `extractedData`; la factura no cambia |
 | 5 | Creación o actualización genérica con `extractedData` | `readOnly: true` en el `FieldSchema` (`@ApplySchema` en los handlers genéricos): se rechaza; solo la extracción lo escribe, llamando al servicio de creación sin pasar por el esquema de campos |
-| 6 | El pipeline y `ocrData` | `ocrData` (BR-BPP-SUPPLIER-DOCUMENT-005) sigue siendo la respuesta cruda del OCR de escritura única; `extractedData` es otra columna, ya estructurada y mapeada |
+| 6 | El pipeline y `ocrData` | `ocrData` (BR-BPP-SUPPLIER-DOCUMENT-040) sigue siendo la respuesta cruda del OCR de solo lectura en la API; `extractedData` es otra columna, ya estructurada y mapeada |
 | 7 | Factura extraída antes de existir la columna, o no creada por el pipeline | `extractedData` es `NULL` («sin instantánea»): no hay total leído ni CIF leído de la instantánea y las filas leídas del desglose son las guardadas (BR-BPP-PURCHASE-INVOICE-HEADER-018, casos 11 y 12) |
 
 ### Implementa
@@ -1514,7 +1514,7 @@ Derogada el 2026-10-18 a partir del cambio archivado `openspec/changes/archive/2
 
 ### Reglas relacionadas
 
-- **BR-BPP-SUPPLIER-DOCUMENT-005** — `ocrData` es la extracción cruda de escritura única; `extractedData` es otra columna, estructurada.
+- **BR-BPP-SUPPLIER-DOCUMENT-040** — `ocrData` es la extracción cruda de solo lectura en la API; `extractedData` es otra columna, estructurada.
 - **BR-BPP-SUPPLIER-DOCUMENT-013** — la extracción copia los mismos valores a la factura y escribe esta instantánea.
 - **BR-BPP-PURCHASE-INVOICE-HEADER-018** — la derivación de la revisión lee de la instantánea el total leído y las filas leídas del desglose, y solo para avisar.
 - **BR-BPP-PURCHASE-INVOICE-HEADER-023** — derogada por BR-BPP-PURCHASE-INVOICE-HEADER-068: la instantánea ya no guarda confianza.
@@ -2545,7 +2545,7 @@ Por cada campo que lee, y por cada posición guardada si es de línea, el paso 2
 - **BR-BPP-PURCHASE-INVOICE-HEADER-028** — los errores de infraestructura se reintentan y, agotados, llevan a `EXTENSION_FAILED`.
 - **BR-BPP-PURCHASE-INVOICE-HEADER-026** — qué campos se piden.
 - **BR-BPP-PURCHASE-INVOICE-HEADER-023** — la confianza del paso 1 que la traza copia en `stepOneConfidence`.
-- **BR-BPP-SUPPLIER-DOCUMENT-005** — `ocrData` sigue siendo de escritura única: el paso 2 no lo toca.
+- **BR-BPP-SUPPLIER-DOCUMENT-040** — `ocrData` sigue siendo de solo lectura en la API: el paso 2 no lo toca.
 - **BR-BPP-PURCHASE-INVOICE-HEADER-015** — el mismo tratamiento que el paso 1 da a un rechazo del almacén de valores personalizados: traza y `IN_REVIEW`.
 
 ### Derogación
@@ -2802,7 +2802,7 @@ Derogada el 2026-10-24 a partir del cambio archivado `openspec/changes/archive/2
 - **BR-BPP-PURCHASE-INVOICE-HEADER-017** — la instantánea solo la escribe el pipeline; la revisión nunca; el paso 2 es el paso intermedio que la actualiza junto con el campo que corrige.
 - **BR-BPP-PURCHASE-INVOICE-HEADER-046** — la conciliación que decide qué valor sustituye y cuál se conserva; la baja confianza de los campos extra puede disparar el paso 2.
 - **BR-BPP-SUPPLIER-DOCUMENT-013** — la transacción que crea la factura y escribe la instantánea.
-- **BR-BPP-SUPPLIER-DOCUMENT-005** — `ocrData` sigue siendo la respuesta cruda de escritura única; `extraFields` es la copia estructurada de los campos extra.
+- **BR-BPP-SUPPLIER-DOCUMENT-040** — `ocrData` sigue siendo la respuesta cruda de solo lectura en la API; `extraFields` es la copia estructurada de los campos extra.
 
 ### Derogación
 
@@ -5777,7 +5777,7 @@ Razón: aceptar la revisión no guardaba que la duda estaba resuelta: el reproce
 - **BR-BPP-PURCHASE-INVOICE-HEADER-030** — derogada por esta regla: `extraFields` ya no lleva confianza.
 - **BR-BPP-PURCHASE-INVOICE-HEADER-017** — la instantánea solo la escribe el pipeline; la extiende BR-BPP-PURCHASE-INVOICE-HEADER-069.
 - **BR-BPP-PURCHASE-INVOICE-HEADER-069** — los motivos de duda y las lecturas de cada modelo que acompañan a los valores.
-- **BR-BPP-SUPPLIER-DOCUMENT-005** — `ocrData` sigue siendo la respuesta cruda de escritura única; `extraFields` es la copia estructurada de los campos extra.
+- **BR-BPP-SUPPLIER-DOCUMENT-040** — `ocrData` sigue siendo la respuesta cruda de solo lectura en la API; `extraFields` es la copia estructurada de los campos extra.
 
 ---
 
@@ -5832,7 +5832,7 @@ Además de `{ header, positions, taxBreakdowns, extraFields }` (BR-BPP-PURCHASE-
 - **BR-BPP-PURCHASE-INVOICE-HEADER-017** — la instantánea que esta regla extiende con `doubt` y `readings`; sigue vigente.
 - **BR-BPP-PURCHASE-INVOICE-HEADER-068** — `extractedData` sin confianza.
 - **BR-BPP-PURCHASE-INVOICE-HEADER-070** y **BR-BPP-PURCHASE-INVOICE-HEADER-071** — el paso 2 que escribe la revisión y la lectura, y el contrato de las acciones. Derogadas: las vigentes son **BR-BPP-PURCHASE-INVOICE-HEADER-080** y **BR-BPP-PURCHASE-INVOICE-HEADER-081**.
-- **BR-BPP-PURCHASE-INVOICE-HEADER-073** — la previsualización de la revisión que muestra los motivos y las acciones.
+- **BR-BPP-PURCHASE-INVOICE-HEADER-073** — la previsualización de la revisión que muestra los motivos y las acciones. Derogada: la vigente es **BR-BPP-PURCHASE-INVOICE-HEADER-082**.
 - **BR-BPP-SUPPLIER-DOCUMENT-027** — la extracción que escribe los motivos del paso 1.
 
 ---
@@ -6048,7 +6048,7 @@ La revisión que el modelo hace de una factura dudosa (BR-BPP-PURCHASE-INVOICE-H
 
 - **BR-BPP-PURCHASE-INVOICE-HEADER-070** — el paso 2 que pide y aplica la revisión. Derogada: la vigente es **BR-BPP-PURCHASE-INVOICE-HEADER-080**.
 - **BR-BPP-PURCHASE-INVOICE-HEADER-069** — `doubt.review` y los motivos `OPERATION_INVALID`.
-- **BR-BPP-PURCHASE-INVOICE-HEADER-073** — la previsualización muestra cada acción con su evidencia.
+- **BR-BPP-PURCHASE-INVOICE-HEADER-073** — la previsualización muestra cada acción con su evidencia. Derogada: la vigente es **BR-BPP-PURCHASE-INVOICE-HEADER-082**.
 - **BR-BPP-PURCHASE-INVOICE-HEADER-068** — los valores que sustituye la revisión entran en la instantánea.
 
 ### Derogación
@@ -6112,7 +6112,7 @@ Al terminar la extracción, con la factura en `RECEIVED`, se guardan los valores
 
 | Campo      | Valor |
 | ---------- | ----- |
-| Estado     | `active` |
+| Estado     | `derogated` |
 | Severidad  | `informational` |
 | Origen     | Backlog T-391 (el revisor ve por qué es dudosa la factura y qué corrigió el paso 2); sustituye a BR-BPP-PURCHASE-INVOICE-HEADER-064 |
 | Trigger en | business-partner-portal/purchase-invoice-header (operaciones de previsualización de la revisión) |
@@ -6161,6 +6161,11 @@ La previsualización de la revisión (la misma derivación de BR-BPP-PURCHASE-IN
 - **BR-BPP-PURCHASE-INVOICE-HEADER-018** — la derivación de la revisión que esta regla extiende con los avisos; sigue vigente.
 - **BR-BPP-PURCHASE-INVOICE-HEADER-069** — la instantánea de la que salen los avisos.
 - **BR-BPP-PURCHASE-INVOICE-HEADER-071** — el contrato de las acciones y su evidencia. Derogada: la vigente es **BR-BPP-PURCHASE-INVOICE-HEADER-081**.
+
+### Derogación
+
+Derogada el 2026-11-20 por **BR-BPP-PURCHASE-INVOICE-HEADER-082** (Backlog T-427).
+Razón: la pantalla repetía cada acción del paso 2 con su evidencia, su operación y la explicación del modelo, aunque solo confirmara un valor, y mostraba «Cifra impresa copiada: 0,00» en campos de texto o fecha; un motivo sin resolver salía como una tarjeta propia que repetía el motivo que no había resuelto. La regla se conserva para las citas históricas.
 
 ---
 
@@ -6883,7 +6888,7 @@ rutina compartida ──decisión──► EXTENDING ──trabajo, una llamada�
 - **BR-BPP-PARTNER-EXTRACTION-FIELD-001** — perfil efectivo que lee la decisión.
 - **BR-BPP-PURCHASE-INVOICE-HEADER-068** y **BR-BPP-PURCHASE-INVOICE-HEADER-069** — la instantánea que actualiza el paso 2 y la revisión y las lecturas que guarda.
 - **BR-BPP-PURCHASE-INVOICE-HEADER-081** — el contrato de la revisión de la duda y la comprobación aritmética; su única excepción a que el paso 2 nunca crea ni borra filas es el alta y la baja de la fila de impuesto de una posición que esta regla valida y aplica.
-- **BR-BPP-PURCHASE-INVOICE-HEADER-073** — la previsualización muestra `REASON_UNANSWERED` y `LINE_TAX_CORRECTION_REJECTED` como avisos `DOUBT_REASON`.
+- **BR-BPP-PURCHASE-INVOICE-HEADER-073** — la previsualización muestra `REASON_UNANSWERED` y `LINE_TAX_CORRECTION_REJECTED` como avisos `DOUBT_REASON`. Derogada: la vigente es **BR-BPP-PURCHASE-INVOICE-HEADER-082**.
 - **BR-BPP-PURCHASE-INVOICE-HEADER-079** — la validación fiscal de `PROCESSING` casa otra vez la fila de impuesto de línea con `taxId` nulo que escribe esta regla; y el catálogo del proveedor del que salen los porcentajes.
 - **BR-BPP-SUPPLIER-DOCUMENT-033** y **BR-BPP-SUPPLIER-DOCUMENT-035** — la conversión a neto que se repite con los importes impresos y el tipo de línea por la naturaleza del cargo que lee el paso 1.
 - **BR-BPP-PURCHASE-INVOICE-HEADER-072** — el final de la extracción que lleva la factura a `EXTENDING`.
@@ -6977,5 +6982,128 @@ La revisión que el modelo hace de una factura dudosa (BR-BPP-PURCHASE-INVOICE-H
 - **BR-BPP-PURCHASE-INVOICE-HEADER-071** — derogada por esta regla: conserva todo su contenido y acota «nunca crea ni borra filas» con la excepción de la fila de impuesto de una posición.
 - **BR-BPP-PURCHASE-INVOICE-HEADER-080** — el paso 2 que pide y aplica la revisión, y la única que crea o borra la fila de impuesto de una posición (corrección del IVA de línea).
 - **BR-BPP-PURCHASE-INVOICE-HEADER-069** — `doubt.review` y los motivos `OPERATION_INVALID`.
-- **BR-BPP-PURCHASE-INVOICE-HEADER-073** — la previsualización muestra cada acción con su evidencia.
+- **BR-BPP-PURCHASE-INVOICE-HEADER-073** — la previsualización muestra cada acción con su evidencia. Derogada: la vigente es **BR-BPP-PURCHASE-INVOICE-HEADER-082**.
 - **BR-BPP-PURCHASE-INVOICE-HEADER-068** — los valores que sustituye la revisión entran en la instantánea.
+
+---
+
+## BR-BPP-PURCHASE-INVOICE-HEADER-082 — Sustituye a -073: la previsualización de la revisión devuelve un aviso `DOUBT_REASON` por cada motivo de duda guardado y un `DOUBT_ACTION` solo por cada acción del paso 2 que cambia un valor y cuyo campo ningún motivo `OPERATION_INVALID` rechazó, con `{ field, kind, from, to }`; un motivo sin resolver (`REASON_UNANSWERED`) no es un aviso propio: marca como `unanswered` el motivo al que apunta; es informativo
+
+| Campo      | Valor |
+| ---------- | ----- |
+| Estado     | `active` |
+| Severidad  | `informational` |
+| Origen     | Backlog T-427 (la pantalla de una factura dudosa mostraba una tarjeta por acción del paso 2, también las que solo confirman un valor, con su evidencia y la explicación del modelo, y una tarjeta por motivo sin resolver que repetía el motivo); sustituye a BR-BPP-PURCHASE-INVOICE-HEADER-073 |
+| Trigger en | business-partner-portal/purchase-invoice-header (operaciones de previsualización de la revisión) |
+| Efecto en  | business-partner-portal/purchase-invoice-header (avisos de la previsualización; no escribe nada) |
+
+### Enunciado
+
+La previsualización de la revisión (la misma derivación de BR-BPP-PURCHASE-INVOICE-HEADER-018) devuelve, sin fila asociada, un aviso `DOUBT_REASON` por cada motivo de `extractedData.doubt.reasons`, con `detail { reason, ...cifras }` (`reason` es el código del motivo y las cifras las de BR-BPP-PURCHASE-INVOICE-HEADER-069; los operandos de `OPERATION_INVALID` viajan como textos), salvo los motivos `REASON_UNANSWERED` cuyo `reasonIndex` apunta a un motivo existente de esa misma lista (la posición en `doubt.reasons`, que es la lista que el paso 2 preguntó al modelo): no salen como aviso propio, y el aviso del motivo al que apuntan lleva `unanswered: true` en su `detail`. Un `REASON_UNANSWERED` cuyo índice no apunta a ningún motivo se conserva como su propio aviso `DOUBT_REASON`. Devuelve además un aviso `DOUBT_ACTION` por cada acción de `extractedData.doubt.review` que cambia un valor, con `detail { field, kind, from, to }` y nada más (ni evidencia, ni explicación, ni operación). Una acción no cambia un valor cuando su `kind` es `confirm` o cuando `from` y `to` son iguales tras `trim` (dos nulos cuentan como iguales); esas no salen. Las de `kind` `correct`, `discard` o `reclassify` con valores distintos salen, salvo la acción cuyo `field` es el `field` de un motivo `OPERATION_INVALID` de `doubt.reasons`: ese valor se rechazó, la factura conserva el anterior y el motivo ya lo explica en pantalla, así que no se muestra como un cambio. La revisión completa sigue en la traza `EXTRACTION_STEP_TWO_FIELDS_READ` (`detail.review`). Lee solo la instantánea, nunca la traza ni el documento, y sale igual después de aceptar la revisión. Una factura sin instantánea, o con una anterior a la duda, no lleva ninguno y la previsualización no falla. Los avisos son informativos: no impiden guardar, no mueven la factura y no cambian sus issues; los importes derivados no cambian (BR-BPP-PURCHASE-INVOICE-HEADER-018). La pantalla muestra cada motivo con su texto traducido (un `OPERATION_INVALID` se lee distinto según su `cause`, BR-BPP-PURCHASE-INVOICE-HEADER-071, y su operación se escribe con sus operandos y su resultado, `191,21 − 21,34 = 169,87`); dentro de la tarjeta de un motivo marcado `unanswered` añade la línea fija «La segunda lectura no lo resolvió»; y cada acción en una sola línea: la etiqueta traducida del campo (el código tal cual si no tiene etiqueta), el valor anterior y el nuevo (un valor nulo o vacío se escribe «—», en los dos lados). No aplica nada por sí sola.
+
+### Casos exhaustivos
+
+| # | Instantánea | Resultado |
+| - | ----------- | --------- |
+| 1 | `doubt.reasons` con uno o varios motivos | Un `DOUBT_REASON` por motivo, con su `reason` y sus cifras y sin fila |
+| 2 | Un motivo `OPERATION_INVALID` con operandos 10 y 5 | `detail.operands` = `['10', '5']` |
+| 3 | `doubt.review` con una acción `correct` de `300` a `261` | Un `DOUBT_ACTION` con `detail` exactamente `{ field, kind: 'correct', from: '300', to: '261' }` |
+| 3b | Una acción `confirm`, aunque sus valores difieran | Ningún `DOUBT_ACTION` |
+| 3c | Una acción `correct` con `from` igual a `to` tras `trim`, o con los dos nulos | Ningún `DOUBT_ACTION` |
+| 3d | Una acción `discard` o `reclassify` con valores distintos | Un `DOUBT_ACTION` por acción |
+| 3e | Una acción cuyo `field` es el de un motivo `OPERATION_INVALID` | Ningún `DOUBT_ACTION` para ella; una acción sobre otro campo sí sale |
+| 3f | Una acción `discard` con `to` nulo, o con `from` nulo | La pantalla escribe «—» en el lado nulo («Subtotal: de 12 a —») |
+| 4 | Sin motivos y sin revisión | Ningún aviso de duda; nunca `DOUBTFUL_FIELD` |
+| 5 | Sin instantánea, o con una sin `doubt` | Ningún aviso de duda; la previsualización responde igual |
+| 6 | Factura con la revisión ya aceptada | Los mismos avisos: salen de lo guardado |
+| 7 | `REASON_UNANSWERED` con `reasonIndex` que apunta a un motivo existente | Ningún aviso propio; el `DOUBT_REASON` de ese motivo lleva `unanswered: true` |
+| 8 | `REASON_UNANSWERED` con `reasonIndex` fuera de la lista | Se conserva como su propio `DOUBT_REASON`, sin `unanswered` en ningún otro |
+| 9 | Un motivo marcado `unanswered` | La pantalla añade en su tarjeta la línea «La segunda lectura no lo resolvió» |
+| 10 | Una acción sobre un campo sin etiqueta (una línea, una fila del desglose) | La pantalla escribe el código del campo tal cual |
+| 11 | Cualquiera de los casos anteriores | Los totales y los demás avisos no cambian |
+
+### Implementa
+
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/functions/business-partner-portal-derive-purchase-invoice-review.function.ts` — `doubtWarnings()`: emite un `DOUBT_REASON` por motivo (plegando `REASON_UNANSWERED` en el motivo al que apunta) y un `DOUBT_ACTION` por acción que cambia un valor y cuyo campo no rechazó un `OPERATION_INVALID`
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-review-context.service.ts` — `readDoubt()`: `extractedData.doubt` de la instantánea; vacío si no existe
+- `backend/src/@api/business-partner-portal/purchase-invoice-header/graphql/business-partner-portal-purchase-invoice-header.graphql` — los códigos de aviso `DOUBT_REASON` y `DOUBT_ACTION`
+- `frontend/src/app/domains/admin/apps/business-partner-portal/purchase-invoice-header/features/purchase-invoice-header-form.component.ts` — `doubtReasons` y `doubtActions`: una línea por acción («—» para un valor vacío) y la línea fija de un motivo sin resolver
+- `frontend/src/app/domains/admin/apps/business-partner-portal/purchase-invoice-header/data-access/purchase-invoice-review.derive.ts` — `describeDoubtOperation()`: la operación de un valor rechazado como la lee el revisor; `fieldLabelKey()`: la clave de traducción de un código de campo
+
+### Tests
+
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/functions/business-partner-portal-derive-purchase-invoice-review.function.spec.ts:'the doubt' > 'raises one DOUBT_REASON per reason, with its figures and no row'`
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/functions/business-partner-portal-derive-purchase-invoice-review.function.spec.ts:'the doubt' > 'REASON_UNANSWERED' > 'marks the reason it points at as unanswered and raises no notice of its own'`
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/functions/business-partner-portal-derive-purchase-invoice-review.function.spec.ts:'the doubt' > 'REASON_UNANSWERED' > 'keeps its own notice when its index points at no reason'`
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/functions/business-partner-portal-derive-purchase-invoice-review.function.spec.ts:'the doubt' > 'DOUBT_ACTION' > 'raises one notice per changed value, with exactly the field, kind and both values'`
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/functions/business-partner-portal-derive-purchase-invoice-review.function.spec.ts:'the doubt' > 'DOUBT_ACTION' > 'raises none for a confirm, even when its values differ'`
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/functions/business-partner-portal-derive-purchase-invoice-review.function.spec.ts:'the doubt' > 'DOUBT_ACTION' > 'raises none when the values are equal once trimmed, null and null included'`
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/functions/business-partner-portal-derive-purchase-invoice-review.function.spec.ts:'the doubt' > 'DOUBT_ACTION' > 'raises none for an action whose field a reason already rejected, and still one for another field'`
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/functions/business-partner-portal-derive-purchase-invoice-review.function.spec.ts:'the doubt' > 'DOUBT_ACTION' > 'shows discard and reclassify actions that change the value'`
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/functions/business-partner-portal-derive-purchase-invoice-review.function.spec.ts:'the doubt' > 'raises none for an invoice without doubt, and never the old DOUBTFUL_FIELD'`
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/functions/business-partner-portal-derive-purchase-invoice-review.function.spec.ts:'the doubt' > 'leaves the totals as the lines and the breakdown give them (BR-BPP-PURCHASE-INVOICE-HEADER-018)'`
+- `frontend/src/app/domains/admin/apps/business-partner-portal/purchase-invoice-header/features/purchase-invoice-header-form.component.spec.ts:'shows one line per step 2 action: the field label, the previous value and the new one'`
+- `frontend/src/app/domains/admin/apps/business-partner-portal/purchase-invoice-header/features/purchase-invoice-header-form.component.spec.ts:'shows an em dash for a null new value'`
+- `frontend/src/app/domains/admin/apps/business-partner-portal/purchase-invoice-header/features/purchase-invoice-header-form.component.spec.ts:'shows an em dash for a null previous value'`
+- `frontend/src/app/domains/admin/apps/business-partner-portal/purchase-invoice-header/features/purchase-invoice-header-form.component.spec.ts:'shows the raw code of a field that has no label'`
+- `frontend/src/app/domains/admin/apps/business-partner-portal/purchase-invoice-header/features/purchase-invoice-header-form.component.spec.ts:'shows a fixed line inside the card of a reason the second reading did not resolve'`
+- `frontend/src/app/domains/admin/apps/business-partner-portal/purchase-invoice-header/features/purchase-invoice-header-form.component.spec.ts:'writes a none operation of a rejected value with its operand and result'`
+- `frontend/src/app/domains/admin/apps/business-partner-portal/purchase-invoice-header/data-access/purchase-invoice-review.derive.spec.ts:'describeDoubtOperation'`
+- `frontend/src/app/domains/admin/apps/business-partner-portal/purchase-invoice-header/data-access/purchase-invoice-review.derive.spec.ts:'fieldLabelKey'`
+
+### Reglas relacionadas
+
+- **BR-BPP-PURCHASE-INVOICE-HEADER-073** — derogada por esta regla: la previsualización mostraba cada acción con su evidencia, su operación y la explicación del modelo, y cada motivo sin resolver como un aviso propio.
+- **BR-BPP-PURCHASE-INVOICE-HEADER-018** — la derivación de la revisión que esta regla extiende con los avisos; sigue vigente.
+- **BR-BPP-PURCHASE-INVOICE-HEADER-069** — la instantánea de la que salen los avisos.
+- **BR-BPP-PURCHASE-INVOICE-HEADER-080** — el paso 2 que registra `REASON_UNANSWERED` con el `reasonIndex` de la lista de motivos que preguntó.
+- **BR-BPP-PURCHASE-INVOICE-HEADER-081** — el contrato de las acciones (`kind`, `from`, `to`) que esta regla filtra.
+
+## BR-BPP-PURCHASE-INVOICE-HEADER-083 — Extiende -080: la petición del paso 2 da, por cada posición con descuento de línea, el precio unitario antes del descuento, el descuento y el total después de él; el prompt pasa a `step-two-v7`
+
+| Campo      | Valor |
+| ---------- | ----- |
+| Estado     | `active` |
+| Severidad  | `blocking` |
+| Origen     | Backlog T-430 (una línea con cantidad 1, precio unitario 82,24 y total 67,24 llegaba al paso 2 sin su descuento de 15,00: las cifras no cuadraban y el modelo podía reescribir `unitPrice` o `positionTotal` y borrar el descuento); extiende BR-BPP-PURCHASE-INVOICE-HEADER-080 |
+| Trigger en | business-partner-portal/purchase-invoice-header (construcción de la petición del paso 2) |
+| Efecto en  | Petición del paso 2 al modelo (lista de posiciones y prompt de sistema); versión del prompt de cada lectura guardada |
+
+### Enunciado
+
+BR-BPP-PURCHASE-INVOICE-HEADER-080 fija qué recibe el modelo del paso 2 por cada posición: el porcentaje de impuesto que lleva y las demás cifras guardadas. Esta regla añade el descuento de línea que la posición guarda (BR-BPP-SUPPLIER-DOCUMENT-039: `unitPrice` bruto, antes del descuento y sin impuesto; `discountAmount` el descuento; `discountPercent` el porcentaje impreso, 0 si no hay; `positionTotal` neto). La petición lleva `discountAmount` y `discountPercent` de cada posición, leídos de la posición guardada. Una posición con `discountAmount` distinto de 0 se lista diciendo que su precio unitario es el anterior al descuento de línea y que su total es el posterior (`unit price 82.24 before a line discount of 15, total 67.24`, con `(10 %)` tras el importe cuando `discountPercent` no es 0). Una posición sin descuento se lista como antes, sin ninguna mención. El prompt de sistema añade que, en una posición listada, precio unitario x cantidad - descuento de línea = total, de modo que una línea con descuento no es un error que corregir. El esquema de la respuesta no cambia. El prompt pasa a `step-two-v7` (BR-BPP-PURCHASE-INVOICE-HEADER-069): desde esta regla es esa versión la que se registra en cada lectura, y el `step-two-v6` que cita BR-BPP-PURCHASE-INVOICE-HEADER-080 era la vigente cuando esa regla se escribió. Las posiciones guardadas antes de BR-BPP-SUPPLIER-DOCUMENT-039 tienen descuento 0 y se listan sin mención.
+
+### Casos exhaustivos
+
+| # | Situación | Resultado |
+| - | --------- | --------- |
+| 1 | Posición con `discountAmount` 0 | Se lista como antes: cantidad, precio unitario, total, impuesto; sin mención al descuento |
+| 2 | Posición con `discountAmount` distinto de 0 y `discountPercent` 0 | Se lista con `unit price U before a line discount of D, total T` |
+| 3 | Posición con `discountAmount` distinto de 0 y `discountPercent` distinto de 0 | Igual que el caso 2, con `(P %)` tras el importe del descuento |
+| 4 | Posición guardada antes de la regla de descuento | Descuento 0: caso 1 |
+| 5 | Cualquier petición del paso 2, con o sin revisión de la duda | El prompt de sistema explica que precio unitario x cantidad - descuento = total; el esquema de la respuesta no cambia |
+| 6 | Lectura del paso 2 guardada | Registra `step-two-v7` |
+
+### Implementa
+
+- `backend/src/@app/business-partner-portal/anthropic/shared/functions/business-partner-portal-anthropic-build-step-two-request.function.ts` — `positionLine` lista el descuento y su porcentaje solo cuando hay descuento; el prompt de sistema explica la cuenta de la línea; `step-two-v7`
+- `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-extraction-step-two-context.service.ts` — `main` carga `discountAmount` y `discountPercent` de la posición guardada en la posición de la petición
+- `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-extraction-step-two.types.ts` — la posición de la petición lleva `discountAmount` y `discountPercent`
+
+### Tests
+
+- `backend/src/@app/business-partner-portal/anthropic/shared/functions/business-partner-portal-anthropic-build-step-two-request.function.spec.ts:'writes the figures of an undiscounted position exactly as before'`
+- `backend/src/@app/business-partner-portal/anthropic/shared/functions/business-partner-portal-anthropic-build-step-two-request.function.spec.ts:'states that the unit price is before the line discount and the total after it (BR-BPP-PURCHASE-INVOICE-HEADER-083)'`
+- `backend/src/@app/business-partner-portal/anthropic/shared/functions/business-partner-portal-anthropic-build-step-two-request.function.spec.ts:'adds the printed percentage of the line discount when there is one'`
+- `backend/src/@app/business-partner-portal/anthropic/shared/functions/business-partner-portal-anthropic-build-step-two-request.function.spec.ts:'tells the model that a discounted line is not an error (BR-BPP-PURCHASE-INVOICE-HEADER-083)'`
+- `backend/src/@app/business-partner-portal/anthropic/shared/functions/business-partner-portal-anthropic-build-step-two-request.function.spec.ts:'doubt review' > 'pins the prompt version recorded in every step-two reading'`
+- `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-extraction-step-two-context.service.spec.ts:'carries the line discount a position stores, with its printed percentage (BR-BPP-PURCHASE-INVOICE-HEADER-083)'`
+- `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-extraction-step-two-context.service.spec.ts:'lists the stored positions as locators, with their amounts as numbers'`
+
+### Reglas relacionadas
+
+- **BR-BPP-PURCHASE-INVOICE-HEADER-080** — la petición del paso 2 que esta regla extiende con el descuento de línea; su versión de prompt `step-two-v6` queda superada por `step-two-v7`.
+- **BR-BPP-PURCHASE-INVOICE-HEADER-069** — la instantánea que guarda la versión del prompt de cada lectura.
+- **BR-BPP-SUPPLIER-DOCUMENT-039** — el descuento de línea que la posición guarda y que esta regla da al modelo.
+
+---

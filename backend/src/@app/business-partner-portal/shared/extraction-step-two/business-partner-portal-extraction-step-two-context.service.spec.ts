@@ -77,6 +77,8 @@ describe('BusinessPartnerPortalExtractionStepTwoContextService', () => {
             quantity: '2.00',
             unitPrice: '40.00',
             positionTotal: '80.00',
+            discountAmount: '0.00',
+            discountPercent: '0.00',
           },
           custom: {},
         },
@@ -188,9 +190,41 @@ describe('BusinessPartnerPortalExtractionStepTwoContextService', () => {
         quantity: 2,
         unitPrice: 40,
         positionTotal: 80,
+        discountAmount: 0,
+        discountPercent: 0,
         taxRate: null,
       },
     ]);
+  });
+
+  it('carries the line discount a position stores, with its printed percentage (BR-BPP-PURCHASE-INVOICE-HEADER-083)', async () => {
+    currentValuesService.main.mockResolvedValue({
+      header: { fixed: { invoiceDate: '2026-10-01' }, custom: {} },
+      positions: [
+        {
+          id: 'pos-1',
+          positionNumber: 1,
+          fixed: {
+            description: 'Room',
+            quantity: '1.00',
+            unitPrice: '82.24',
+            positionTotal: '67.24',
+            discountAmount: '15.00',
+            discountPercent: '18.24',
+          },
+          custom: {},
+        },
+      ],
+    });
+
+    const { request } = await service.main('inv-1');
+
+    expect(request.positions[0]).toMatchObject({
+      unitPrice: 82.24,
+      positionTotal: 67.24,
+      discountAmount: 15,
+      discountPercent: 18.24,
+    });
   });
 
   it('gives each position the tax percentage it carries now', async () => {

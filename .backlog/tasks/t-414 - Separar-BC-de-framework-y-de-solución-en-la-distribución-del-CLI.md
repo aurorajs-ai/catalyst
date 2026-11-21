@@ -1,16 +1,17 @@
 ---
 id: T-414
 title: Separar BC de framework y de solución en la distribución del CLI
-status: To Do
+status: Blocked
 assignee: []
 created_date: '2026-11-16T22:55:00Z'
-updated_date: '2026-11-17T10:59:00Z'
+updated_date: '2026-11-21T21:56:00Z'
 labels:
   - tier:complex
   - lane:frontier
   - path:sdd
   - mode:supervised
   - bc:cli
+milestone: m-33
 dependencies: []
 priority: medium
 type: spike
@@ -49,10 +50,6 @@ Test command: pnpm --dir packages/cli test
 - [ ] #1 Criterio escrito para clasificar un BC como framework o solución, con la clasificación de los paquetes de cliter/packages decidida por el responsable
 - [ ] #2 production-planning y business-partner-portal fuera de cliter/packages, de packages/cli/src/templates y del tarball publicado (verificado con npm pack --dry-run), con su código ya en el repositorio de cada cliente
 - [ ] #3 Ciclo de vida documentado: alta de una solución con catalyst new en su repositorio, actualización con catalyst upgrade y adaptación del módulo de solución
-- [ ] #4 Backlog y dispatcher por repositorio de solución: agente de launchd con etiqueta y WorkingDirectory propios por proyecto, y convivencia de N daemons en la misma máquina medida
-- [ ] #5 Inventario de instalaciones: registro (online y offline manual) y lectura de versiones vía /api/health y aurora.lock.yaml
-- [ ] #6 Alcance de la plataforma decidido para unas 10 instalaciones: salud del sistema y copias de seguridad (solo online), contrastado con lo que ya dan Coolify y catalyst backup
-- [ ] #7 Procedimiento de despliegue offline medido: imágenes con docker save/load, momento en que se aplican las migraciones y dependencias externas del backend al arrancar
 <!-- AC:END -->
 
 ## Definition of Done
@@ -76,4 +73,24 @@ Clasificación de BC decidida por el responsable (2026-11-17):
 Pendiente (se decide más adelante): cómo se distribuye una solución de framework. Hoy un paquete no tiene versión propia (versión = cliVersion) y viaja dentro del tarball público del CLI. Opciones: A) paquete npm privado por solución; B) repositorio git por solución (catalyst add --from <repo>#<tag>); C) CLI privado completo. A y B exigen que el paquete tenga versión y fuente propias en aurora.lock.yaml (cambio de contrato del manifiesto). Sin medir: paquetes privados en la organización de npm o GitHub Packages; instalación sin internet.
 
 Efecto en el criterio 2: production-planning sale del CLI; business-partner-portal sigue en él hasta que se decida su distribución.
+
+Alcance reducido el 2026-11-19 a la distribución del CLI (criterios 1-3). Criterio 4 -> T-415 #9; criterios 5 y 6 -> T-423; criterio 7 -> T-424. Milestone m-33.
+
+Tarea 1.1 (2026-11-20): diff -rq de todas las rutas del manifiesto production-planning entre catalyst y Globex. Código idéntico (back, front, procedimientos, migración 0003, tests, i18n de navegación). Solo en catalyst: los diez cliter/production-planning/*.module.yaml y .locks/ (back y front). Diferentes: business-rules/{equipment,production-order-header,production-order-position,production-order-position-event}.md. Tarea 1.2: PR https://github.com/syscover/globex-pp-aurora/pull/11 (rama chore/port-production-planning-yaml); segundo diff -rq de cliter/production-planning sin diferencias. br:validate en Globex: 1 aviso, BR-PROD-EVENT-004 cita la migración 20261008065726_repair-production-event-end-at-offset, que solo existe en catalyst. El grupo 8 espera al merge.
+
+Tarea 10.1 (2026-11-21): pnpm --dir packages/cli build (exit 0); desde packages/cli, npm pack --dry-run --ignore-scripts --json: 6928 rutas, 0 con production-planning, 0 con business-partner-portal. Tarea 10.2: CLI 5233 passing / 0 failing (mocha sin la línea require de .mocharc.json: pnpm --dir packages/cli test da ERR_REQUIRE_ESM en Node 26, fallo previo a este cambio); test:packager 502/502; test:release-helpers 54/54; publish.mjs + git status --porcelain vacío. Front: nav-user.spec.ts:83 TS7053 no compila; fichero y dependencias idénticos a origin/main, fallo previo.
+
+Tarea 10.3 (2026-11-21): verificador de solo lectura en contexto nuevo, 9 deltas de specs. Todo implementado salvo el ensamblado del portal con --from, sin evidencia. Cerrado con una prueba local: CLI 3.1.4 desde su propio npm pack; repositorio bare file:// con el árbol de publishPackage y tag 3.1.4; catalyst new + add identity, queue-manager, common, storage-account, automation, fiscal, sap-integration + add business-partner-portal --from: 34 pasos (add, build back, carga del grafo, build front) en verde, sin edición a mano. db:generate init, arranque sin error de bootstrap (BD desechable t414_e2e, Redis propio en 6380), registro de colas de queue-manager con 9 colas (sap-pull, sap-sync + 7 business-partner-portal-*). Limpieza hecha; worktree sin cambios. Pruebas débiles señaladas por el verificador -> jueces de 10.4.
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-11-20T23:46:00Z
+
+---
+
+In Progress huérfano: sin lock en .backlog/.dispatch/locks/, sin slot en slots.json, sin carpeta de intento .backlog/.dispatch/T-414/, y con updated_date de hace 24.2h (umbral 24.0h). Si era una sesión interactiva viva, corrígelo a mano y refresca la tarea.
+
+---
+<!-- COMMENTS:END -->

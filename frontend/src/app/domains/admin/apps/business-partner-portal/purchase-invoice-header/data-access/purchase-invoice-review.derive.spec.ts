@@ -6,12 +6,15 @@ import {
   breakdownTaxText,
   buildReviewModel,
   describeDoubtOperation,
+  fieldLabelKey,
   flowActionsOf,
   formatAmount,
+  groupLineTaxWarningCauses,
   groupReviewWarnings,
   isInvoiceEditable,
   legalEntityOptionOf,
   lineTaxText,
+  lineTaxWarningCauseText,
   mergePreviewIntoView,
   movePosition,
   reconcileBreakdowns,
@@ -410,6 +413,135 @@ describe('groupReviewWarnings', () => {
 
   it('returns empty groups for no warnings', () => {
     expect(groupReviewWarnings([])).toEqual({ positionTaxes: {}, breakdowns: {}, invoice: [] });
+  });
+});
+
+describe('groupLineTaxWarningCauses', () => {
+  // The backend puts the row's own id in every line-tax warning detail.
+  const unmatched = { code: 'TAX_UNMATCHED', rowKind: 'POSITION_TAX' };
+  const line = (id: string, ...taxes: { id: string; taxId?: string | null; label: string }[]) => ({
+    id,
+    taxes: taxes.map((tax) => ({ ...tax, percentage: 0, amount: 0 })),
+  });
+  const warn = (
+    rowId: string,
+    overrides: Record<string, unknown> = {},
+    detail: Record<string, unknown> = {},
+  ) =>
+    ({
+      ...unmatched,
+      rowId,
+      detail: { rowKind: 'POSITION_TAX', rowId, percentage: 0, sent: {}, ...detail },
+      ...overrides,
+    }) as unknown as PurchaseInvoiceReviewWarning;
+  const group = (warnings: PurchaseInvoiceReviewWarning[]) =>
+    groupReviewWarnings(warnings).positionTaxes;
+
+  it('returns one row with the line count when one cause repeats on many lines', () => {
+    const positions = ['a', 'b', 'c'].map((id) =>
+      line(`pos-${id}`, { id: `tx-${id}`, label: 'IGIC' }),
+    );
+
+    const causes = groupLineTaxWarningCauses(
+      positions,
+      group(['a', 'b', 'c'].map((id) => warn(`tx-${id}`))),
+      {},
+    );
+
+    expect(causes).toHaveLength(1);
+    expect(causes[0]).toMatchObject({ lineCount: 3, warning: { code: 'TAX_UNMATCHED' } });
+    expect(causes[0].tax.label).toBe('IGIC');
+  });
+
+  it('returns one row per cause, in order of first appearance', () => {
+    const positions = [
+      line('p1', { id: 't1', label: 'IGIC' }),
+      line('p2', { id: 't2', label: 'IGIC' }),
+      line('p3', { id: 't3', label: 'IGIC' }),
+    ];
+    const warnings = [
+      warn('t1'),
+      warn('t2', { code: 'TAX_AMOUNT_MISMATCH' }, { expectedAmount: 1, readAmount: 2 }),
+      warn('t3'),
+    ];
+
+    const causes = groupLineTaxWarningCauses(positions, group(warnings), {});
+
+    expect(causes.map(({ warning, lineCount }) => [warning.code, lineCount])).toEqual([
+      ['TAX_UNMATCHED', 2],
+      ['TAX_AMOUNT_MISMATCH', 1],
+    ]);
+  });
+
+  it('splits the same warning on two different taxes into two rows', () => {
+    const positions = [
+      line('p1', { id: 't1', label: 'IGIC' }),
+      line('p2', { id: 't2', label: 'IRPF' }),
+    ];
+
+    const causes = groupLineTaxWarningCauses(positions, group([warn('t1'), warn('t2')]), {});
+
+    expect(causes.map(({ tax }) => tax.label)).toEqual(['IGIC', 'IRPF']);
+  });
+
+  it('counts a line with two warned taxes once in each cause, and a repeat on one line once', () => {
+    const positions = [
+      line(
+        'p1',
+        { id: 't1', label: 'IGIC' },
+        { id: 't2', label: 'IRPF' },
+        { id: 't3', label: 'IGIC' },
+      ),
+    ];
+
+    const causes = groupLineTaxWarningCauses(
+      positions,
+      group([warn('t1'), warn('t2'), warn('t3')]),
+      {},
+    );
+
+    expect(causes.map(({ tax, lineCount }) => [tax.label, lineCount])).toEqual([
+      ['IGIC', 1],
+      ['IRPF', 1],
+    ]);
+  });
+
+  it('names a catalog tax with the catalog name when grouping', () => {
+    const positions = [
+      line('p1', { id: 't1', taxId: 'x1', label: 'a' }),
+      line('p2', { id: 't2', taxId: 'x2', label: 'b' }),
+    ];
+
+    const causes = groupLineTaxWarningCauses(positions, group([warn('t1'), warn('t2')]), {
+      x1: 'VAT',
+      x2: 'VAT',
+    });
+
+    expect(causes).toHaveLength(1);
+    expect(causes[0].lineCount).toBe(2);
+  });
+
+  it('groups amount mismatches with different figures on the same tax into one row', () => {
+    const positions = [
+      line('p1', { id: 't1', label: 'IGIC' }),
+      line('p2', { id: 't2', label: 'IGIC' }),
+    ];
+    const warnings = [
+      warn('t1', { code: 'TAX_AMOUNT_MISMATCH' }, { expectedAmount: 1, readAmount: 2 }),
+      warn('t2', { code: 'TAX_AMOUNT_MISMATCH' }, { expectedAmount: 5, readAmount: 9 }),
+    ];
+
+    const causes = groupLineTaxWarningCauses(positions, group(warnings), {});
+
+    expect(causes).toHaveLength(1);
+    expect(causes[0]).toMatchObject({ lineCount: 2, warning: { code: 'TAX_AMOUNT_MISMATCH' } });
+  });
+
+  it('returns nothing when no tax has a warning', () => {
+    expect(groupLineTaxWarningCauses([line('p1', { id: 't1', label: 'IGIC' })], {}, {})).toEqual(
+      [],
+    );
+    expect(groupLineTaxWarningCauses([], group([warn('t1')]), {})).toEqual([]);
   });
 });
 
@@ -1011,50 +1143,29 @@ describe('describeDoubtOperation', () => {
   ])(
     'writes %s over %j as the operation the reviewer checks',
     (operator, operands, result, text) => {
-      expect(describeDoubtOperation(operator, operands, result)).toEqual({
-        text,
-        isPrintedFigure: false,
-      });
+      expect(describeDoubtOperation(operator, operands, result)).toBe(text);
     },
   );
 
-  it('writes only the printed figure for a none whose operand displays as its result', () => {
-    expect(describeDoubtOperation('none', ['35.67'], 35.67)).toEqual({
-      text: '35,67',
-      isPrintedFigure: true,
-    });
-  });
-
-  it('writes the operand and the result of a none that does not hold, and is not a printed figure', () => {
-    expect(describeDoubtOperation('none', ['289'], 290)).toEqual({
-      text: '289,00 = 290,00',
-      isPrintedFigure: false,
-    });
+  it('writes the operand and the result of a none, even when the operand equals the result', () => {
+    expect(describeDoubtOperation('none', ['289'], 290)).toBe('289,00 = 290,00');
+    expect(describeDoubtOperation('none', ['35.67'], 35.67)).toBe('35,67 = 35,67');
   });
 
   it('writes every operand and the result of a none with another number of operands', () => {
-    expect(describeDoubtOperation('none', ['261', '1'], 261)).toEqual({
-      text: '261,00 1,00 = 261,00',
-      isPrintedFigure: false,
-    });
-    expect(describeDoubtOperation('none', [], 6)).toEqual({
-      text: '= 6,00',
-      isPrintedFigure: false,
-    });
+    expect(describeDoubtOperation('none', ['261', '1'], 261)).toBe('261,00 1,00 = 261,00');
+    expect(describeDoubtOperation('none', [], 6)).toBe('= 6,00');
   });
 
   it('keeps an operand that is not a number as written, instead of NaN', () => {
-    expect(describeDoubtOperation('add', ['1.5', 'x'], 2).text).toBe('1,50 + x = 2,00');
+    expect(describeDoubtOperation('add', ['1.5', 'x'], 2)).toBe('1,50 + x = 2,00');
   });
 
   it.each([
     ['an add with no operand', 'add', []],
     ['an operator it does not know', 'multiply', ['2', '3']],
   ])('writes nothing for %s', (_label, operator, operands) => {
-    expect(describeDoubtOperation(operator, operands, 6)).toEqual({
-      text: '',
-      isPrintedFigure: false,
-    });
+    expect(describeDoubtOperation(operator, operands, 6)).toBe('');
   });
 });
 
@@ -1153,5 +1264,38 @@ describe('selectBillingAddress', () => {
     const rows = [address(1, 'country-it', false), address(2, 'country-es', false)];
 
     expect(selectBillingAddress(rows)?.countryId).toBe('country-it');
+  });
+});
+
+describe('fieldLabelKey', () => {
+  it('capitalizes the field code into its translation key', () => {
+    expect(fieldLabelKey('totalAmount')).toBe(
+      'business-partner-portal.purchase-invoice-header.TotalAmount',
+    );
+  });
+});
+
+describe('lineTaxWarningCauseText and ambiguous warning text', () => {
+  const translate = (key: string, params?: Record<string, unknown>) =>
+    params ? `${key}|${JSON.stringify(params)}` : key;
+  const P = 'business-partner-portal.purchase-invoice-header.';
+
+  it('writes a per-code summary text without per-line figures', () => {
+    expect(lineTaxWarningCauseText('TAX_UNMATCHED', translate)).toBe(`${P}TaxUnmatched`);
+    expect(lineTaxWarningCauseText('TAX_AMOUNT_MISMATCH', translate)).toBe(
+      `${P}TaxAmountMismatchCause`,
+    );
+    expect(lineTaxWarningCauseText('TAX_AMBIGUOUS', translate)).toBe(`${P}TaxAmbiguous`);
+  });
+
+  it('does not describe an ambiguous tax as missing from the catalog in its tooltip', () => {
+    const warning = {
+      code: 'TAX_AMBIGUOUS',
+      rowKind: 'POSITION_TAX',
+      rowId: 't1',
+      detail: { rowKind: 'POSITION_TAX', rowId: 't1', percentage: 7, sent: {} },
+    } as unknown as PurchaseInvoiceReviewWarning;
+
+    expect(reviewWarningText(warning, translate)).toBe(`${P}TaxAmbiguous`);
   });
 });

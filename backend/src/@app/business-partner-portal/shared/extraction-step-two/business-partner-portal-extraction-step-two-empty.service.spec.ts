@@ -36,6 +36,8 @@ const request = (
       quantity: 1,
       unitPrice: 80,
       positionTotal: 80,
+      discountAmount: 0,
+      discountPercent: 0,
       taxRate: null,
     },
   ],

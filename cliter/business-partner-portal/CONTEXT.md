@@ -206,14 +206,31 @@ cabecera, sus lineas con los impuestos leidos, el desglose de impuestos y el vin
   `CONFIG_INVALID` y sin reintentos (BR-BPP-SUPPLIER-DOCUMENT-026). `ANTHROPIC_API_KEY` es obligatoria en
   el arranque. No se guarda ninguna confianza (BR-BPP-PURCHASE-INVOICE-HEADER-068): `extractedData` lleva
   los motivos de duda y una entrada por lectura de un modelo con su modelo y la version de su prompt
-  (`step-one-v9`, `step-two-v6`; BR-BPP-PURCHASE-INVOICE-HEADER-069).
+  (`step-one-v13`, `step-two-v7`; BR-BPP-PURCHASE-INVOICE-HEADER-069).
+- **Descuento de linea en el paso 2** (BR-BPP-PURCHASE-INVOICE-HEADER-083): la peticion del paso 2 lista cada
+  posicion con cantidad, precio unitario, total e impuesto, y una posicion con descuento dice ademas que su
+  precio unitario es el anterior al descuento de linea (`unit price 82.24 before a line discount of 15, total
+  67.24`, con `(10 %)` si hay porcentaje impreso). Sin descuento la linea se lista como siempre. El prompt de
+  sistema explica que precio unitario x cantidad - descuento = total, para que el modelo no corrija una linea
+  con descuento. El esquema de la respuesta no cambia.
 - **IVA de linea por la naturaleza del cargo** (BR-BPP-SUPPLIER-DOCUMENT-035): cuando las lineas no imprimen
   porcentaje y el resumen imprime una base exenta o excluida (`Escluso art.15`, `Esente`), el prompt del paso 1
   pide el `taxRate` de cada linea segun el cargo: una penalizacion, una cancelacion, una no presentacion o una
   tasa turistica va a la base exenta (`taxRate` nulo) y solo el servicio en si, como el alojamiento, toma el
   porcentaje de la fila gravada.
+- **Descuento de una linea** (BR-BPP-SUPPLIER-DOCUMENT-039): cada linea de la lectura lleva `discountAmount` (el
+  descuento o la comision impresos en ella) y `discountPercent` (el porcentaje impreso, 0 si no hay), ambos
+  numeros no anulables que valen 0 sin descuento. Si la linea imprime un porcentaje, el modelo rellena
+  `discountPercent` Y `discountAmount`; cuando la linea no imprime el importe del descuento, lo calcula como lo que
+  ese porcentaje quita a la linea (precio unitario x cantidad - importe). `unitPrice` es el precio antes del
+  descuento y `amount` el importe neto. El prompt no nombra columnas de proveedor ni lleva cifras de una factura
+  real: manda cuadrar una linea (precio x cantidad - descuento
+  = importe) para deducir cual es el precio, cual el descuento y cual una base de calculo que no entra en el
+  importe. La posicion guarda `unitPrice` y `subtotal` brutos, el descuento y `positionTotal` neto.
 - **Descuentos, comisiones globales y anticipos deducidos**: el modelo los lee como una linea mas, con importe negativo, la
-  descripcion impresa y su impuesto (BR-BPP-SUPPLIER-DOCUMENT-030); la cabecera no tiene descuento.
+  descripcion impresa y su impuesto (BR-BPP-SUPPLIER-DOCUMENT-039, que sustituye a BR-BPP-SUPPLIER-DOCUMENT-030); la cabecera no tiene descuento. Un anticipo,
+  un deposito o un pago es linea solo cuando una fila de base impresa del resumen de impuestos ya lo refleja; si no,
+  solo reduce el importe a pagar, es informativo y no es una linea (BR-BPP-SUPPLIER-DOCUMENT-038).
 - `invoiceNumber` (numero interno, `readOnly`) lo genera un trigger `BEFORE INSERT` sobre una
   secuencia (BR-BPP-PURCHASE-INVOICE-HEADER-001).
 - La factura nace en `RECEIVED`. Tras confirmar la transaccion se guardan, por `key`, los valores extraidos
@@ -554,10 +571,13 @@ Operaciones propias de la cabecera (`additionalApis`; el frontend no calcula nin
   (BR-BPP-PURCHASE-INVOICE-HEADER-018, -003 y -074) y las filas del desglose leidas que ninguna fila
   derivada explica («cuota leida sin asignar»: orientacion, no suman en ningun total).
   Tambien avisa, sin fila asociada, de cada motivo de duda guardado en `extractedData.doubt` (`DOUBT_REASON`)
-  y de cada accion del paso 2 con su evidencia (`DOUBT_ACTION`, BR-BPP-PURCHASE-INVOICE-HEADER-073): es
-  informativo, no bloquea nada. La pantalla los muestra en un panel de motivos y de acciones propuestas, con
-  su operacion junto al de/a (`191,21 − 21,34 = 169,87`; la cifra impresa en un `none`) y los fragmentos
-  literales del documento en los que se apoya cada accion.
+  y de cada accion del paso 2 que cambia un valor (`DOUBT_ACTION`, BR-BPP-PURCHASE-INVOICE-HEADER-082,
+  con `{ field, kind, from, to }`): las confirmaciones y las acciones cuyo valor no cambia no salen, y un
+  motivo sin resolver (`REASON_UNANSWERED`) no es un aviso propio sino una marca `unanswered` en el motivo al
+  que apunta. Es informativo, no bloquea nada. La pantalla los muestra en un panel de motivos (con la linea
+  fija de un motivo sin resolver) y de acciones, una linea por valor cambiado: etiqueta del campo, valor
+  anterior y valor nuevo. La revision completa (evidencia, operacion, explicacion) sigue en la traza
+  `EXTRACTION_STEP_TWO_FIELDS_READ`.
 - `save`: BR-BPP-PURCHASE-INVOICE-HEADER-057 (una sola transaccion; solo guarda) y, para la copia del
   maestro, BR-BPP-PURCHASE-INVOICE-HEADER-063.
 - `download-supplier-document` (permiso propio `...downloadSupplierDocument`): descarga del documento origen.
@@ -576,7 +596,7 @@ BR-BPP-PURCHASE-INVOICE-HEADER-011 y -074 para las tolerancias de aviso):
 
 - `subtotal` = suma del importe neto (`positionTotal`) de las lineas que no llevan un impuesto
   `PASS_THROUGH`. Es la base imponible tras cualquier descuento o comision: un descuento o una comision
-  global o un anticipo deducido es una linea propia con importe negativo (BR-BPP-SUPPLIER-DOCUMENT-030), asi que rebaja esta suma.
+  global o un anticipo deducido es una linea propia con importe negativo (BR-BPP-SUPPLIER-DOCUMENT-039), asi que rebaja esta suma.
 - `taxAmount` = suma de la aportacion de cada fila del desglose: un impuesto aporta `signo(base) x |cuota|`,
   una retencion `-signo(base) x |cuota|` y un suplido (`PASS_THROUGH`) su base tal cual.
 - `totalAmount` = `subtotal` + `taxAmount`. La cabecera no tiene descuento (`discountAmount` no existe), asi
@@ -586,11 +606,15 @@ BR-BPP-PURCHASE-INVOICE-HEADER-011 y -074 para las tolerancias de aviso):
 
 ### Line Item Calculations
 
-- En el mapeo de la extraccion, `subtotal` de una linea = `quantity` x `unitPrice` redondeado (el importe
-  impreso cuando falta alguno de los dos); `discountPercent` y `discountAmount` valen siempre 0 (un
-  descuento de linea queda en `positionTotal` y un descuento o comision global es una linea con importe
-  negativo) y `positionTotal` sale de la conciliacion con los totales leidos (BR-BPP-SUPPLIER-DOCUMENT-027)
-  (`business-partner-portal-map-invoice-ocr-result-to-purchase-invoice.function.ts:258-270`). No existe
+- En el mapeo de la extraccion, `subtotal` de una linea = `quantity` x `unitPrice` redondeado, ambos brutos
+  (el importe impreso mas su descuento cuando falta alguno de los dos). Excepcion, una linea convertida de
+  impuesto incluido a neto (BR-BPP-SUPPLIER-DOCUMENT-033): sin descuento guarda el neto en `positionTotal` y
+  `subtotal` (`unitPrice` = neto / `quantity`); con descuento escala el bruto impreso con el factor de la
+  conversion, de modo que `subtotal` - `discountAmount` = `positionTotal` (BR-BPP-SUPPLIER-DOCUMENT-039), y `discountAmount` = `subtotal` - `positionTotal`. En una linea no
+  convertida, `discountAmount` y `discountPercent` son los que la factura imprime en esa linea (0 sin descuento, y siempre 0 en un descuento o comision global, que es
+  una linea con importe negativo; BR-BPP-SUPPLIER-DOCUMENT-039) y `positionTotal` es el neto y sale de la
+  conciliacion con los totales leidos (BR-BPP-SUPPLIER-DOCUMENT-027)
+  (`business-partner-portal-map-invoice-ocr-result-to-purchase-invoice.function.ts:255-264`). No existe
   `netSubtotal`.
 - The taxes of a line are child records (`purchase-invoice-position-tax`), several per line, each with the
   label, percentage and amount as printed on the invoice; the line itself has no tax fields.
@@ -703,7 +727,7 @@ solo encola al crear, BR-BPP-SUPPLIER-DOCUMENT-009; `recover` actualiza el estad
    - lee el fichero, llama al puerto de OCR (adaptador de Anthropic, con el modelo de la clave
      `businessPartnerPortal.extractionStepOne.model`), clasifica (INVOICE / DOUBTFUL / NOT_INVOICE) sin
      confianza ni umbrales y guarda ocrData y classification
-   - ocrData es la extraccion ORIGINAL, de escritura unica (BR-BPP-SUPPLIER-DOCUMENT-005)
+   - ocrData es la extraccion ORIGINAL y de solo lectura en la API: solo la escribe el pipeline, una vez (BR-BPP-SUPPLIER-DOCUMENT-040)
 
 3. CREACION PURCHASE INVOICE
    - en la misma transaccion: factura, lineas, impuestos, desglose, vinculo

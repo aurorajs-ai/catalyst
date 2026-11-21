@@ -81,6 +81,20 @@ describe('businessPartnerPortalAnthropicBuildStepOneRequest', () => {
     expect(built.max_tokens).toBe(32000);
   });
 
+  it('names no vendor column and carries no figure of a real invoice (BR-BPP-SUPPLIER-DOCUMENT-039)', () => {
+    const system = String(build().system);
+
+    expect(system).not.toContain('Base C.');
+    expect(system).not.toContain('82.24');
+    expect(system).not.toContain('150.02');
+  });
+
+  it('tells the model to fill discountPercent and compute discountAmount from a printed percentage (BR-BPP-SUPPLIER-DOCUMENT-039)', () => {
+    expect(String(build().system)).toMatch(
+      /prints a discount percentage[^.]*discountPercent[^.]*AND[^.]*discountAmount[^.]*does not print[^.]*compute[^.]*unit price x quantity - line amount/i,
+    );
+  });
+
   it('asks for a global commission or discount as a negative line with its own tax', () => {
     const system = String(build().system);
 
@@ -88,11 +102,96 @@ describe('businessPartnerPortalAnthropicBuildStepOneRequest', () => {
     expect(system).toMatch(/commission/i);
   });
 
-  it('asks for a deducted advance or deposit as one more negative line, never to leave it out', () => {
+  it('asks for an advance, deposit or payment that the printed tax base reflects as one more negative line (BR-BPP-SUPPLIER-DOCUMENT-030)', () => {
+    expect(String(build().system)).toMatch(
+      /advance, deposit or payment entry that the printed tax base reflects[^.]*is one more entry of lines[^.]*NEGATIVE amount and unitPrice, quantity 1/,
+    );
+  });
+
+  it('tells the model in the schema that the subtotal and the amount follow the advance or deposit the tax base deducts (BR-BPP-SUPPLIER-DOCUMENT-038)', () => {
+    const properties = BUSINESS_PARTNER_PORTAL_ANTHROPIC_STEP_ONE_ANSWER_JSON_SCHEMA.properties as {
+      header: { properties: { subtotal: { description: string } } };
+      lines: { items: { properties: { amount: { description: string } } } };
+    };
+
+    expect(properties.header.properties.subtotal.description).toMatch(
+      /after any discount or commission and any advance or deposit that the printed tax base deducts/,
+    );
+    expect(properties.lines.items.properties.amount.description).toMatch(
+      /negative for a global discount or commission and for an advance or deposit that the printed tax base deducts/,
+    );
+  });
+
+  describe('an advance, deposit or payment is a line only when the printed tax base reflects it (BR-BPP-SUPPLIER-DOCUMENT-038)', () => {
+    it('states the printed base row as the only criterion, with no reading of the total', () => {
+      const system = String(build().system);
+
+      expect(system).toMatch(
+        /advance, deposit or payment entry is a line of the invoice only if a printed base row of the tax summary already reflects it/,
+      );
+      expect(system).not.toMatch(/printed total does/i);
+    });
+
+    it('leaves out an entry that only reduces the amount to pay', () => {
+      expect(String(build().system)).toMatch(
+        /does not reflect the entry and the entry only reduces the amount to pay[^.]*informative[^.]*payment received[^.]*deposit collected[^.]*balance still due[^.]*not a line/,
+      );
+    });
+
+    it('counts any base row of the tax summary, exempt rows included', () => {
+      expect(String(build().system)).toMatch(
+        /any base row of the tax summary counts, including 0%, exempt or non-taxable rows/,
+      );
+    });
+
+    it('keeps a global discount or commission as a line, whatever the tax base shows', () => {
+      expect(String(build().system)).toMatch(/global discount or commission[^.]*is always a line/);
+    });
+
+    it('says that a SUBTOTAL printed before the deduction is not the tax base', () => {
+      expect(String(build().system)).toMatch(
+        /SUBTOTAL printed before the deduction is not the tax base/,
+      );
+    });
+
+    it('defines the subtotal after the advance or deposit that the tax base deducts', () => {
+      expect(String(build().system)).toMatch(
+        /subtotal is the taxable base[^.]*after any advance or deposit that the printed tax base deducts/,
+      );
+    });
+  });
+
+  it('asks for one entry per distinct printed line with its printedCount (BR-BPP-SUPPLIER-DOCUMENT-036)', () => {
     const system = String(build().system);
 
-    expect(system).toMatch(/advance or deposit[^.]*one more entry of lines[^.]*NEGATIVE/);
-    expect(system).not.toMatch(/leave it out of lines/i);
+    expect(system).toMatch(/one entry per DISTINCT printed line/);
+    expect(system).toMatch(
+      /identical \(same description, quantity, unitPrice, discountAmount, discountPercent, amount and taxRate\)[^.]*ONE entry with printedCount set to how many times that line is printed in the whole document/,
+    );
+    expect(system).toMatch(/printed once has printedCount 1/);
+    expect(system).toMatch(
+      /discount, commission, advance or deposit entry included in lines has printedCount 1/,
+    );
+    expect(system).not.toMatch(/one entry per printed line/);
+  });
+
+  it('keeps the global discount instruction beside the distinct-line rule (BR-BPP-SUPPLIER-DOCUMENT-036)', () => {
+    expect(String(build().system)).toMatch(
+      /A global discount or commission deducted from the invoice is one more entry of lines/,
+    );
+  });
+
+  it('requires printedCount as an integer on every line of the schema (BR-BPP-SUPPLIER-DOCUMENT-036)', () => {
+    const lines = BUSINESS_PARTNER_PORTAL_ANTHROPIC_STEP_ONE_ANSWER_JSON_SCHEMA.properties as {
+      lines: {
+        description: string;
+        items: { required: string[]; properties: Record<string, unknown> };
+      };
+    };
+
+    expect(lines.lines.items.required).toContain('printedCount');
+    expect(lines.lines.items.properties.printedCount).toMatchObject({ type: 'integer' });
+    expect(lines.lines.description).toMatch(/distinct printed line, with printedCount/);
   });
 
   it('keeps the system prompt fixed whatever the document, so it can be cached', () => {
@@ -176,8 +275,48 @@ describe('businessPartnerPortalAnthropicBuildStepOneRequest', () => {
     expect(system).toMatch(/never the rate of the accommodation/i);
   });
 
+  // A printed label kept in the value (CIF.A70000021) makes the tax id match no master tax id.
+  it('tells the model to read both tax ids without their printed label', () => {
+    const system = String(build().system);
+
+    expect(system).toMatch(/supplierTaxId and customerTaxId are only the identifier/);
+    expect(system).toMatch(/leave out a printed label such as CIF, NIF/);
+    expect(system).toMatch(/Keep the country prefix/);
+  });
+
   it('pins the prompt version recorded in every reading', () => {
-    expect(BUSINESS_PARTNER_PORTAL_ANTHROPIC_STEP_ONE_PROMPT_VERSION).toBe('step-one-v9');
+    expect(BUSINESS_PARTNER_PORTAL_ANTHROPIC_STEP_ONE_PROMPT_VERSION).toBe('step-one-v13');
+  });
+
+  it('asks every line for a non-nullable discountAmount and discountPercent (BR-BPP-SUPPLIER-DOCUMENT-039)', () => {
+    const schema = BUSINESS_PARTNER_PORTAL_ANTHROPIC_STEP_ONE_ANSWER_JSON_SCHEMA as {
+      properties: {
+        lines: {
+          items: { required: string[]; properties: Record<string, Record<string, unknown>> };
+        };
+      };
+    };
+    const item = schema.properties.lines.items;
+
+    expect(item.required).toEqual(expect.arrayContaining(['discountAmount', 'discountPercent']));
+    expect(item.properties['discountAmount']?.['type']).toBe('number');
+    expect(item.properties['discountPercent']?.['type']).toBe('number');
+  });
+
+  it('teaches the model to reconcile one line with its columns to find price, discount and calculation base (BR-BPP-SUPPLIER-DOCUMENT-039)', () => {
+    const system = String(build().system);
+
+    expect(system).toMatch(/reconcil[^.]*ONE line[^.]*columns/i);
+    expect(system).toMatch(/unit price[^.]*quantity[^.]*discount[^.]*line amount/i);
+    expect(system).toMatch(/calculation base[^.]*(does not|not)[^.]*amount/i);
+    expect(system).toMatch(/discountAmount[^.]*positive/i);
+    expect(system).toMatch(/no percentage is printed[^.]*discountPercent is 0/i);
+  });
+
+  it('includes both discount fields in the identical-line definition (BR-BPP-SUPPLIER-DOCUMENT-039)', () => {
+    expect(String(build().system)).toMatch(
+      /identical \(same description, quantity, unitPrice, discountAmount, discountPercent, amount and taxRate\)/,
+    );
   });
 
   // The API rejects a schema with more than 16 parameters that use anyOf or a type array (400).

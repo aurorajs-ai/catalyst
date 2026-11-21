@@ -3,7 +3,7 @@ bounded_contexts:
   - business-partner-portal
 aggregates:
   - business-partner-portal/supplier-document
-last_updated: 2026-11-18
+last_updated: 2026-11-21
 keywords:
   - supplier document
   - documento de proveedor
@@ -62,7 +62,8 @@ keywords:
   - configuración ausente
   - reception service
   - servicio de recepción
-  - ocrData de escritura única
+  - ocrData de solo lectura
+  - read-only ocrData
   - unidentified document
   - documento sin identificar
   - purchase invoice creation
@@ -337,9 +338,9 @@ Derogada el 2026-10-27 por **BR-BPP-SUPPLIER-DOCUMENT-022** (Backlog T-280). Raz
 
 | Campo      | Valor                                                                                        |
 | ---------- | ---------------------------------------------------------------------------------------------- |
-| Estado     | `active`                                                                                        |
+| Estado     | `derogated`                                                                                     |
 | Severidad  | `blocking`                                                                                      |
-| Origen     | retro-documentada                                                                               |
+| Origen     | retro-documentada; derogada por BR-BPP-SUPPLIER-DOCUMENT-040 (Backlog T-429)                   |
 | Trigger en | business-partner-portal/supplier-document (update-by-id)                                        |
 | Efecto en  | business-partner-portal/supplier-document (columna `ocrData`)                                   |
 
@@ -374,6 +375,10 @@ Una vez que `ocrData` tiene un valor persistido (no `null`), ningún escritor pu
 
 - **BR-BPP-SUPPLIER-DOCUMENT-003** — mismo agregado; gobierna el vínculo 1:1 con la factura de compra, evaluado en el mismo handler antes que este guard.
 
+### Derogación
+
+Derogada el 2026-11-21 por **BR-BPP-SUPPLIER-DOCUMENT-040** (Backlog T-429).
+Razón: `ocrData` pasa a ser de solo lectura en la API (`readOnly: true` en el YAML): el field-schema rechaza la clave en cualquier create o update de la API, así que el guard de escritura única del handler de update por id (409 ante un segundo valor distinto) ya no es alcanzable y se retiró. El Enunciado original («el único camino de escritura es el handler de update por id») ya no describe el sistema. La regla se conserva como entrada histórica; su identificador no se reutiliza.
 
 ---
 
@@ -804,7 +809,7 @@ A veces el OCR devuelve el desglose de impuestos con una sola fila que trae úni
 
 Antes de crear la factura, la extracción deduce el porcentaje si, y solo si, se cumplen las cuatro condiciones a la vez: (1) el desglose leído tiene exactamente UNA fila y esa fila no trae porcentaje ni base, pero sí cuota; (2) el subtotal y el total están leídos, el subtotal no es 0 y `subtotal + cuota` cuadra con el total dentro de la tolerancia (`totalAmountTolerance` de la sociedad del documento, leída antes de la transacción, o un céntimo si el documento no tiene sociedad); (3) EXACTAMENTE un impuesto activo de compras del país de la sociedad (puerto `BUSINESS_PARTNER_PORTAL_PURCHASE_TAX_READER`; sin sociedad no hay país y no se deduce) da la cuota leída, es decir, `redondear(subtotal x porcentaje / 100)` difiere de la cuota leída como mucho la tolerancia de fila de la sociedad (`rowAmountTolerance`, la misma de BR-BPP-PURCHASE-INVOICE-HEADER-011; la tolerancia total solo se usa en la suma de la condición 2). La comparación es por importe y no por el porcentaje `cuota / subtotal`, porque la cuota está redondeada a céntimos y en un subtotal pequeño ese cociente se aparta del porcentaje real (subtotal 9,09, cuota 0,91: 10,01 %). Solo participan los impuestos que suman al total: se excluyen las retenciones (categorías `WITHHOLDING` y `RENTAL_WITHHOLDING`), porque la suma `subtotal + cuota` no se cumple con ellas. La selección territorial es la de la validación de impuestos (BR-BPP-PURCHASE-INVOICE-HEADER-010): entre los impuestos que casan, los de la región de la sociedad ganan a los nacionales cuando hay alguno. (4) ninguna de las condiciones anteriores falla. Si falla cualquiera, no se deduce nada, no se escribe traza y la factura queda como la dejaría BR-BPP-SUPPLIER-DOCUMENT-018.
 
-El catálogo solo se lee cuando las condiciones (1) y (2) ya se cumplen, para que una factura corriente no pague esa lectura. Al deducir: la fila del desglose recibe `base` = el subtotal leído y `percentage` = el del impuesto del catálogo (no el cociente), y la cuota leída no cambia; si las líneas venían con el impuesto incluido (vía 2 de BR-BPP-SUPPLIER-DOCUMENT-018), cada línea sin porcentaje recibe un impuesto con el porcentaje deducido (los importes de línea ya convertidos no cambian). Los valores deducidos se escriben en las filas de la factura y en `extractedData`, igual que los importes convertidos, y `ocrData` no cambia (BR-BPP-SUPPLIER-DOCUMENT-005). La deducción escribe, en la MISMA transacción que la factura, una traza `TAX_RATE_DEDUCED` con el subtotal, la cuota, el total, la tolerancia y el porcentaje deducido. La deducción solo completa datos de la fila; la coincidencia con el catálogo y las validaciones aritméticas posteriores siguen siendo las de la identificación (BR-BPP-PURCHASE-INVOICE-HEADER-012, BR-BPP-PURCHASE-INVOICE-HEADER-045).
+El catálogo solo se lee cuando las condiciones (1) y (2) ya se cumplen, para que una factura corriente no pague esa lectura. Al deducir: la fila del desglose recibe `base` = el subtotal leído y `percentage` = el del impuesto del catálogo (no el cociente), y la cuota leída no cambia; si las líneas venían con el impuesto incluido (vía 2 de BR-BPP-SUPPLIER-DOCUMENT-018), cada línea sin porcentaje recibe un impuesto con el porcentaje deducido (los importes de línea ya convertidos no cambian). Los valores deducidos se escriben en las filas de la factura y en `extractedData`, igual que los importes convertidos, y `ocrData` no cambia (BR-BPP-SUPPLIER-DOCUMENT-040). La deducción escribe, en la MISMA transacción que la factura, una traza `TAX_RATE_DEDUCED` con el subtotal, la cuota, el total, la tolerancia y el porcentaje deducido. La deducción solo completa datos de la fila; la coincidencia con el catálogo y las validaciones aritméticas posteriores siguen siendo las de la identificación (BR-BPP-PURCHASE-INVOICE-HEADER-012, BR-BPP-PURCHASE-INVOICE-HEADER-045).
 
 ### Casos exhaustivos
 
@@ -866,7 +871,7 @@ El catálogo solo se lee cuando las condiciones (1) y (2) ya se cumplen, para qu
 ### Reglas relacionadas
 
 - **BR-BPP-SUPPLIER-DOCUMENT-018** — conciliación de los importes de línea; la deducción se aplica sobre su resultado sin cambiar los importes.
-- **BR-BPP-SUPPLIER-DOCUMENT-005** — `ocrData` sigue siendo de escritura única y la deducción no lo toca.
+- **BR-BPP-SUPPLIER-DOCUMENT-040** — `ocrData` sigue siendo de solo lectura en la API y la deducción no lo toca.
 - **BR-BPP-PURCHASE-INVOICE-HEADER-012** — los avisos de la validación aritmética que una fila sin deducir sigue produciendo.
 - **BR-BPP-PURCHASE-INVOICE-HEADER-045** — la validación fiscal de `PROCESSING` que casa las filas con el catálogo.
 
@@ -2265,7 +2270,7 @@ La clasificación la hace el modelo del paso 1 (BR-BPP-SUPPLIER-DOCUMENT-026) y 
 - **BR-BPP-SUPPLIER-DOCUMENT-028** — fija cómo el fallo del job queda registrado en el documento.
 - **BR-BPP-SUPPLIER-DOCUMENT-029** — un descuento o comisión global es una línea negativa, que entra en la conciliación como cualquier otra.
 - **BR-BPP-SUPPLIER-DOCUMENT-017** — la bandeja del back office excluye los `LINKED`; la lectura tenant no cambia.
-- **BR-BPP-SUPPLIER-DOCUMENT-005** — `ocrData` sigue siendo de escritura única, dentro de la transacción de la factura, y la conversión no lo toca.
+- **BR-BPP-SUPPLIER-DOCUMENT-040** — `ocrData` sigue siendo de solo lectura en la API, dentro de la transacción de la factura, y la conversión no lo toca.
 - **BR-BPP-SUPPLIER-DOCUMENT-016** — la deducción del porcentaje del desglose leído solo con la cuota.
 - **BR-BPP-PURCHASE-INVOICE-HEADER-001** — número interno de la factura creada.
 - **BR-BPP-PURCHASE-INVOICE-HEADER-074** — los avisos de la validación aritmética que la vía 3 deja a la revisión.
@@ -2318,7 +2323,7 @@ La cola de extracción reintenta un job fallido con backoff exponencial; los int
 ### Reglas relacionadas
 
 - **BR-BPP-SUPPLIER-DOCUMENT-007** — derogada por esta regla: misma redacción, sin `ocrConfidenceScore`, que ya no existe.
-- **BR-BPP-SUPPLIER-DOCUMENT-005** — mismo agregado; el rastro del fallo nunca toca `ocrData`.
+- **BR-BPP-SUPPLIER-DOCUMENT-040** — mismo agregado; el rastro del fallo nunca toca `ocrData`.
 - **BR-BPP-SUPPLIER-DOCUMENT-026** — la configuración ausente o inválida es un fallo irrecuperable.
 
 ---
@@ -2379,9 +2384,9 @@ Razón: el anticipo o depósito ya facturado y deducido no se deja fuera de `lin
 
 | Campo      | Valor |
 | ---------- | ----- |
-| Estado     | `active` |
+| Estado     | `derogated` |
 | Severidad  | `blocking` |
-| Origen     | Backlog T-411 (factura 101/26 de Altoforum: el anticipo «PAGO FACTURA DEPOSITO D24/26», al 10 %, −16.625 €, se dejaba fuera de las líneas y la factura daba `TAX_ERROR`); sustituye a BR-BPP-SUPPLIER-DOCUMENT-029 |
+| Origen     | Backlog T-411 (factura 101/26 de Altoforum: el anticipo «PAGO FACTURA DEPOSITO D24/26», al 10 %, −16.625 €, se dejaba fuera de las líneas y la factura daba `TAX_ERROR`); sustituye a BR-BPP-SUPPLIER-DOCUMENT-029; derogada por BR-BPP-SUPPLIER-DOCUMENT-039 |
 | Trigger en | business-partner-portal/supplier-document (job de extracción) |
 | Efecto en  | business-partner-portal/purchase-invoice-position (`description`, `quantity`, `unitPrice`, `subtotal`, `positionTotal`), purchase-invoice-position-tax, purchase-invoice-header (`extractedData`) |
 
@@ -2410,7 +2415,7 @@ La petición del paso 1 ordena al modelo leer un descuento o una comisión globa
 
 ### Tests
 
-- `backend/src/@app/business-partner-portal/anthropic/shared/functions/business-partner-portal-anthropic-build-step-one-request.function.spec.ts:'asks for a deducted advance or deposit as one more negative line, never to leave it out'`
+- `backend/src/@app/business-partner-portal/anthropic/shared/functions/business-partner-portal-anthropic-build-step-one-request.function.spec.ts:'asks for an advance, deposit or payment that the printed tax base reflects as one more negative line (BR-BPP-SUPPLIER-DOCUMENT-030)'`
 - `backend/src/@app/business-partner-portal/anthropic/shared/functions/business-partner-portal-anthropic-build-step-one-request.function.spec.ts:'asks for a global commission or discount as a negative line with its own tax'`
 - `backend/src/@app/business-partner-portal/anthropic/shared/functions/business-partner-portal-anthropic-build-step-one-request.function.spec.ts:'pins the prompt version recorded in every reading'`
 - `backend/src/@app/business-partner-portal/shared/purchase-invoice-extraction/business-partner-portal-map-invoice-ocr-result-to-purchase-invoice.function.spec.ts:'a global commission or discount (BR-BPP-SUPPLIER-DOCUMENT-030)' > 'keeps the commission as a negative line, with its description as printed and its tax'`
@@ -2423,6 +2428,11 @@ La petición del paso 1 ordena al modelo leer un descuento o una comisión globa
 - **BR-BPP-SUPPLIER-DOCUMENT-027** — la conciliación de líneas y la comprobación de duda que recorren la línea negativa.
 - **BR-BPP-PURCHASE-INVOICE-HEADER-074** — las sumas de la validación de impuestos no tienen término de descuento de cabecera.
 - **BR-BPP-PURCHASE-INVOICE-HEADER-018** — la derivación de la revisión suma las líneas tal como están.
+
+### Derogación
+
+Derogada el 2026-11-20 por **BR-BPP-SUPPLIER-DOCUMENT-039** (Backlog T-430).
+Razón: el descuento o la comisión impresos en una línea ya no se pierden dentro de su importe neto: `unitPrice` y `subtotal` guardan el importe bruto, `discountAmount` el descuento (y `discountPercent` el porcentaje cuando la factura lo imprime) y `positionTotal` el neto, como declara el YAML de la posición. El descuento o la comisión global y el anticipo deducido no cambian. La regla se conserva para las citas históricas.
 
 ---
 
@@ -2605,3 +2615,286 @@ Cuando las líneas del documento no imprimen ningún porcentaje de impuesto y el
 - **BR-BPP-SUPPLIER-DOCUMENT-034** — extendida por esta regla: el resto de las instrucciones del prompt de sistema del paso 1 (`needsReview`).
 - **BR-BPP-SUPPLIER-DOCUMENT-033** — la conversión a neto de las líneas con el impuesto incluido y las líneas sin porcentaje.
 - **BR-BPP-PURCHASE-INVOICE-HEADER-080** — el paso 2 que corrige el IVA de línea cuando el modelo lo asignó mal.
+
+---
+
+## BR-BPP-SUPPLIER-DOCUMENT-036 — El paso 1 de la extracción pide una entrada por línea impresa distinta con su `printedCount`, y el mapeador la expande a tantas líneas iguales como veces se imprime
+
+| Campo      | Valor |
+| ---------- | ----- |
+| Estado     | `active` |
+| Severidad  | `blocking` |
+| Origen     | Backlog T-425 (factura ASTUREL HOSTAL nº 450123, 2026/000024: 23 parejas «City Tax» + «Standard Desayuno Grupo» impresas; el paso 1 leía 42–45 líneas) |
+| Trigger en | business-partner-portal/supplier-document (paso 1 de la extracción) |
+| Efecto en  | business-partner-portal/supplier-document (las líneas de la lectura), purchase-invoice-header (posiciones y comprobación de las líneas contra el subtotal) |
+
+### Enunciado
+
+Cuando una factura imprime muchas líneas idénticas (misma descripción, cantidad, `unitPrice`, `amount` y `taxRate`), el modelo se salta o duplica líneas al listarlas una a una. Por eso el prompt de sistema del paso 1 le pide una sola entrada por línea impresa distinta, con `printedCount` igual al número de veces que esa línea se imprime en todo el documento; una línea impresa una vez lleva `printedCount` 1, y una entrada de descuento, comisión, anticipo o depósito lleva siempre `printedCount` 1. El esquema de respuesta exige `printedCount` (entero) en cada línea. El mapeador de la respuesta expande cada entrada en `printedCount` líneas iguales, en el mismo orden, de modo que el resto del flujo (posiciones, comprobación `LINES_VS_SUBTOTAL`, paso 2) sigue viendo una línea por cada línea impresa y no cambia; la línea mapeada no lleva el campo `printedCount` y `rawResponse`, y con él `supplier_document.ocrData`, conserva la respuesta agrupada tal como la devolvió el modelo (es el registro de lo que dijo). El lector del paso 2 de las cifras impresas (`businessPartnerPortalReadPrintedInvoiceFigures`) expande `printedCount` con la misma regla, de modo que el paso 2 sigue viendo una línea impresa por cada posición y no rechaza la corrección del IVA de línea por `NO_PRINTED_FIGURES`; las lecturas guardadas antes de `step-one-v10` no llevan `printedCount` y se leen igual que antes. Un `printedCount` ausente, nulo o menor que 1 cuenta como 1. Como el documento procede de un proveedor externo y un PDF manipulado podría pedir cualquier `printedCount`, el mapeador rechaza una respuesta cuyas líneas expandidas sumen más de 2.000 (error de forma, calculado antes de reservar memoria; exactamente 2.000 se acepta): el máximo medido en facturas reales es 171 líneas. Un `printedCount` que no es un número entero (una fracción o un texto) es una respuesta que no cumple la forma esperada y falla igual que cualquier otro campo mal formado. Cada cambio del prompt o del esquema sube la versión (BR-BPP-PURCHASE-INVOICE-HEADER-069): `step-one-v10`.
+
+### Casos exhaustivos
+
+| # | Lo que imprime la factura / devuelve el modelo | Resultado |
+| - | ---------------------------------------------- | --------- |
+| 1 | ASTUREL HOSTAL 2026/000024: 23 líneas «City Tax» idénticas y 23 «Standard Desayuno Grupo» idénticas | Dos entradas con `printedCount` 23; el mapeador devuelve 46 líneas y se crean 46 posiciones |
+| 2 | Una entrada con `printedCount` 3 | Tres líneas iguales, en orden, sin campo `printedCount` |
+| 3 | Una línea impresa una sola vez | `printedCount` 1: una línea |
+| 4 | Un descuento, comisión, anticipo o depósito (importe negativo) | `printedCount` 1: una línea negativa, sin cambios |
+| 5 | `printedCount` ausente, nulo, 0 o negativo | Cuenta como 1: una línea |
+| 6 | `printedCount` fraccionario (2,5) o texto («3») | Error de forma de la respuesta (`The Anthropic answer does not match the expected shape`) |
+| 8 | Una respuesta cuyas líneas expandidas suman más de 2.000 (una entrada con `printedCount` 2001, o varias que sumen 2001) | Error de forma de la respuesta; no se guarda nada en `ocrData` |
+| 9 | Una respuesta que expande a exactamente 2.000 líneas | Se acepta: 2.000 líneas |
+| 7 | Corrección del IVA de línea de una factura agrupada: `ocrData` con una entrada de `printedCount` 3 y tres posiciones | El lector del paso 2 devuelve tres líneas impresas, una por posición; la corrección no se rechaza por `NO_PRINTED_FIGURES` |
+
+### Implementa
+
+- `backend/src/@app/business-partner-portal/anthropic/shared/functions/business-partner-portal-anthropic-build-step-one-request.function.ts` — la instrucción en el prompt de sistema y la versión `step-one-v10`
+- `backend/src/@app/business-partner-portal/anthropic/shared/types/business-partner-portal-anthropic-step-one-answer.types.ts` — `printedCount` (entero) obligatorio en cada línea del esquema
+- `backend/src/@app/business-partner-portal/anthropic/shared/functions/business-partner-portal-anthropic-map-step-one-answer.function.ts` — la expansión de cada entrada en `printedCount` líneas
+- `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-read-printed-invoice-figures.function.ts` — la misma expansión al leer `ocrData` en el paso 2
+
+### Tests
+
+- `backend/src/@app/business-partner-portal/anthropic/shared/functions/business-partner-portal-anthropic-build-step-one-request.function.spec.ts:'asks for one entry per distinct printed line with its printedCount (BR-BPP-SUPPLIER-DOCUMENT-036)'`
+- `backend/src/@app/business-partner-portal/anthropic/shared/functions/business-partner-portal-anthropic-build-step-one-request.function.spec.ts:'requires printedCount as an integer on every line of the schema (BR-BPP-SUPPLIER-DOCUMENT-036)'`
+- `backend/src/@app/business-partner-portal/anthropic/shared/functions/business-partner-portal-anthropic-build-step-one-request.function.spec.ts:'pins the prompt version recorded in every reading'`
+- `backend/src/@app/business-partner-portal/anthropic/shared/functions/business-partner-portal-anthropic-map-step-one-answer.function.spec.ts:'expands each distinct line into printedCount equal lines (BR-BPP-SUPPLIER-DOCUMENT-036)' > 'turns one entry with printedCount 3 into three equal lines, in order, without a printedCount field'`
+- `backend/src/@app/business-partner-portal/anthropic/shared/functions/business-partner-portal-anthropic-map-step-one-answer.function.spec.ts:'expands each distinct line into printedCount equal lines (BR-BPP-SUPPLIER-DOCUMENT-036)' > 'keeps a negative entry (discount, advance or deposit) with printedCount 1 as one line'`
+- `backend/src/@app/business-partner-portal/anthropic/shared/functions/business-partner-portal-anthropic-map-step-one-answer.function.spec.ts:'expands each distinct line into printedCount equal lines (BR-BPP-SUPPLIER-DOCUMENT-036)' > 'counts a printedCount that is %s as 1'`
+- `backend/src/@app/business-partner-portal/anthropic/shared/functions/business-partner-portal-anthropic-map-step-one-answer.function.spec.ts:'expands each distinct line into printedCount equal lines (BR-BPP-SUPPLIER-DOCUMENT-036)' > 'rejects a printedCount that is %s'`
+- `backend/src/@app/business-partner-portal/anthropic/shared/functions/business-partner-portal-anthropic-map-step-one-answer.function.spec.ts:'expands each distinct line into printedCount equal lines (BR-BPP-SUPPLIER-DOCUMENT-036)' > 'rejects one entry whose printedCount alone passes 2000 lines (a crafted document)'`
+- `backend/src/@app/business-partner-portal/anthropic/shared/functions/business-partner-portal-anthropic-map-step-one-answer.function.spec.ts:'expands each distinct line into printedCount equal lines (BR-BPP-SUPPLIER-DOCUMENT-036)' > 'rejects entries that together expand to 2001 lines'`
+- `backend/src/@app/business-partner-portal/anthropic/shared/functions/business-partner-portal-anthropic-map-step-one-answer.function.spec.ts:'expands each distinct line into printedCount equal lines (BR-BPP-SUPPLIER-DOCUMENT-036)' > 'accepts exactly 2000 expanded lines'`
+- `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-read-printed-invoice-figures.function.spec.ts:'expands a grouped step 1 answer into one printed line per printed line (BR-BPP-SUPPLIER-DOCUMENT-036)' > 'turns an entry with printedCount 3 into three equal printed lines, in order'`
+- `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-read-printed-invoice-figures.function.spec.ts:'expands a grouped step 1 answer into one printed line per printed line (BR-BPP-SUPPLIER-DOCUMENT-036)' > 'counts a printedCount that is %s as 1 (readings stored before v10)'`
+- `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-read-printed-invoice-figures.function.spec.ts:'expands a grouped step 1 answer into one printed line per printed line (BR-BPP-SUPPLIER-DOCUMENT-036)' > 'returns null for a printedCount that is %s'`
+
+### Reglas relacionadas
+
+- **BR-BPP-SUPPLIER-DOCUMENT-030** — el descuento, la comisión y el anticipo deducido son una línea negativa más, que lleva `printedCount` 1.
+- **BR-BPP-SUPPLIER-DOCUMENT-035** — el resto de las instrucciones del prompt de sistema del paso 1 que la versión `step-one-v10` conserva.
+- **BR-BPP-PURCHASE-INVOICE-HEADER-069** — cada cambio del prompt o del esquema sube su versión.
+- **BR-BPP-PURCHASE-INVOICE-HEADER-074** — las sumas de líneas, subtotal y total, que la expansión permite que cuadren.
+
+## BR-BPP-SUPPLIER-DOCUMENT-037 — Extiende -036: el lector del paso 2 de las cifras impresas aplica el mismo tope de 2.000 líneas expandidas y, por encima, devuelve que no hay cifras impresas, sin expandir nada
+
+| Campo      | Valor |
+| ---------- | ----- |
+| Estado     | `active` |
+| Severidad  | `blocking` |
+| Origen     | Revisión de seguridad tras T-425: `ocrData` también se escribe por la API (create y primera escritura del update del documento de proveedor), y el lector expandía cualquier `printedCount` sin tope; un `printedCount` de 1.000.000.000 agotaba la memoria del backend (medido en el test) |
+| Trigger en | business-partner-portal/purchase-invoice-header (paso 2 de la extracción, lectura de `supplier_document.ocrData`) |
+| Efecto en  | business-partner-portal/purchase-invoice-header (las cifras impresas que usa la corrección del IVA de línea) |
+
+### Enunciado
+
+El lector del paso 2 de las cifras impresas (`businessPartnerPortalReadPrintedInvoiceFigures`) suma los `printedCount` de todas las líneas de `ocrData` (cada uno ausente, nulo o menor que 1 cuenta como 1) antes de expandir ninguna. Si la suma pasa del tope de BR-BPP-SUPPLIER-DOCUMENT-036 (2.000; exactamente 2.000 se acepta), devuelve `null`, igual que con un `ocrData` que no tiene la forma esperada: no hay cifras impresas en las que apoyarse. El mapeador del paso 1 y el lector usan la misma constante (`BUSINESS_PARTNER_PORTAL_MAX_EXPANDED_LINES`). La regla protege la lectura de un `ocrData` que no escribió el paso 1: el que escribe el paso 1 ya pasó el tope del mapeador.
+
+### Casos exhaustivos
+
+| # | `ocrData.lines` | Resultado del lector |
+| - | --------------- | -------------------- |
+| 1 | Una entrada con `printedCount` 2.000 | 2.000 líneas impresas |
+| 2 | Una entrada con `printedCount` 2.001 | `null`, sin expandir |
+| 3 | Varias entradas que suman 2.001 | `null`, sin expandir |
+| 4 | Una entrada con `printedCount` 1.000.000.000 | `null`, sin reservar memoria para las líneas |
+| 5 | Entradas que suman 2.000 o menos | La expansión de BR-BPP-SUPPLIER-DOCUMENT-036, sin cambios |
+
+### Implementa
+
+- `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-read-printed-invoice-figures.function.ts` — la suma antes de expandir y la constante `BUSINESS_PARTNER_PORTAL_MAX_EXPANDED_LINES`
+- `backend/src/@app/business-partner-portal/anthropic/shared/functions/business-partner-portal-anthropic-map-step-one-answer.function.ts` — usa la misma constante
+
+### Tests
+
+- `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-read-printed-invoice-figures.function.spec.ts:'expands a grouped step 1 answer into one printed line per printed line (BR-BPP-SUPPLIER-DOCUMENT-036)' > 'expands up to the cap of the step 1 mapper'`
+- `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-read-printed-invoice-figures.function.spec.ts:'expands a grouped step 1 answer into one printed line per printed line (BR-BPP-SUPPLIER-DOCUMENT-036)' > 'returns null when %s expands over the cap, without expanding it'`
+
+### Reglas relacionadas
+
+- **BR-BPP-SUPPLIER-DOCUMENT-036** — la expansión de `printedCount` y el tope del mapeador que esta regla extiende al lector.
+- **BR-BPP-SUPPLIER-DOCUMENT-040** — `ocrData` ya no llega por la API: solo lo escribe el pipeline de extracción (antes la primera escritura podía llegar por la API).
+
+---
+
+## BR-BPP-SUPPLIER-DOCUMENT-038 — Extiende BR-BPP-SUPPLIER-DOCUMENT-030: el prompt de sistema del paso 1 le dice al modelo que un anticipo, un depósito o un pago es una línea de la factura solo si forma parte de la base imponible impresa sobre la que se calcula el impuesto; si esa base lo refleja es una línea negativa, y si no lo refleja (solo reduce el importe a pagar) es informativo y no es una línea; un descuento o una comisión global siguen siendo siempre una línea
+
+| Campo      | Valor |
+| ---------- | ----- |
+| Estado     | `active` |
+| Severidad  | `blocking` |
+| Origen     | Backlog T-428 (factura ASTUREL HOSTAL nº 450123: el paso 1 leía «Depósito Recibo» −1.632 como línea, aunque su base imponible no lo deduce) |
+| Trigger en | business-partner-portal/supplier-document (paso 1 de la extracción) |
+| Efecto en  | business-partner-portal/supplier-document (las líneas de la lectura), purchase-invoice-header (comprobación de las líneas contra el subtotal) |
+
+### Enunciado
+
+El proveedor usa la factura como una hoja en blanco y añade entradas informativas que juegan con los importes para que cuadren subtotal, impuesto y total. La regla BR-BPP-SUPPLIER-DOCUMENT-030 pedía leer como línea negativa todo anticipo o depósito deducido, y el modelo la aplicaba a cualquier entrada negativa. Por eso el prompt de sistema del paso 1 fija un criterio para las entradas de anticipo, depósito o pago: son una línea de la factura solo si forman parte de la base imponible impresa sobre la que se calcula el impuesto, es decir, si una fila de base impresa del resumen de impuestos ya las refleja, lleven las líneas el impuesto incluido o no; el total impreso no decide. Cualquier fila de base del resumen de impuestos cuenta, también las de 0 %, exentas o no sujetas. Si la base impresa las refleja, son una línea negativa (descripción tal como se imprime, `amount` y `unitPrice` negativos, cantidad 1 y su tipo de impuesto, como en BR-BPP-SUPPLIER-DOCUMENT-030). Si no las refleja y solo reducen el importe a pagar, son informativas (un pago recibido, un depósito cobrado, un saldo todavía pendiente) y no son una línea. Un «SUBTOTAL» impreso antes de la deducción no es la base imponible: la base es la del resumen de impuestos, y el `subtotal` de la lectura es la base tras el descuento, la comisión y el anticipo o depósito que la base impresa deduce. Un descuento o una comisión global no entran en este criterio: siguen siendo siempre una línea negativa, como en BR-BPP-SUPPLIER-DOCUMENT-030, incluido su caso 7 (una comisión que el resumen de impuestos impreso ignora sigue siendo una línea y el descuadre acaba en revisión). Los descuentos por línea no cambian. La regla 030 no cambia; esta la acota. Cada cambio del prompt sube la versión (BR-BPP-PURCHASE-INVOICE-HEADER-069): `step-one-v11`.
+
+### Casos exhaustivos
+
+| # | Lo que imprime la factura | Resultado |
+| - | ------------------------- | --------- |
+| 1 | Altoforum 101/26: «PAGO FACTURA DEPOSITO D24/26» −16.625 al 10 %; base impresa al 10 % = 30.670 + 1.320 − 16.625 = 15.365 | La base descuenta la deducción: es una línea negativa de −16.625 al 10 % (BR-BPP-SUPPLIER-DOCUMENT-030) |
+| 2 | ASTUREL 450123: «Depósito Recibo» −1.632; base 1.978 al 10 %, total 2.175,80, que no lo deducen; solo aparece en «TOTAL PAGOS 1.632 → A PAGAR 543,80» | La base no lo deduce: es informativo y no es una línea |
+| 3 | ASTUREL 450123: «Credito» 543,80 (el saldo todavía pendiente) | Informativo: no es una línea |
+| 4 | Altoforum 101/26: «SUBTOTAL» 32.340 impreso antes de la deducción | No es la base imponible: la base del 10 % es 15.365, la del resumen de impuestos |
+| 5 | Factura con las líneas con el impuesto incluido (ASTUREL 450123: líneas 2.175,80 con IVA, base 1.978) y un «Depósito Recibo» −1.632 que la base no deduce | Informativo: no es una línea; decide la fila de base impresa (1.978 al 10 %), que no lo refleja; el «A PAGAR 543,80» no es una base ni lo hace línea |
+| 6 | Líneas con el impuesto incluido y un anticipo cuya deducción refleja la base impresa del resumen de impuestos | La base lo refleja: es una línea negativa, igual que con líneas sin impuesto |
+| 7 | Una comisión o un descuento global, también si el resumen de impuestos impreso lo ignora (caso 7 de BR-BPP-SUPPLIER-DOCUMENT-030) | Sigue siendo una línea negativa, como en la regla 030; el descuadre acaba en `TOTALS_MISMATCH` y revisión |
+| 8 | Un anticipo deducido en una fila de base del 0 % (IGIC 0 %) o exenta | Es una línea negativa con `taxRate` 0 (o nulo si la fila es exenta, como en BR-BPP-SUPPLIER-DOCUMENT-035): cualquier fila de base cuenta |
+
+### Implementa
+
+- `backend/src/@app/business-partner-portal/anthropic/shared/functions/business-partner-portal-anthropic-build-step-one-request.function.ts` — la instrucción del criterio de la base imponible en el prompt de sistema y la versión `step-one-v11`
+- `backend/src/@app/business-partner-portal/anthropic/shared/types/business-partner-portal-anthropic-step-one-answer.types.ts` — las descripciones de `subtotal` y de `amount` del esquema, que también se envían al modelo
+
+### Tests
+
+- `backend/src/@app/business-partner-portal/anthropic/shared/functions/business-partner-portal-anthropic-build-step-one-request.function.spec.ts:'asks for an advance, deposit or payment that the printed tax base reflects as one more negative line (BR-BPP-SUPPLIER-DOCUMENT-030)'`
+- `backend/src/@app/business-partner-portal/anthropic/shared/functions/business-partner-portal-anthropic-build-step-one-request.function.spec.ts:'an advance, deposit or payment is a line only when the printed tax base reflects it (BR-BPP-SUPPLIER-DOCUMENT-038)' > 'states the printed base row as the only criterion, with no reading of the total'`
+- `backend/src/@app/business-partner-portal/anthropic/shared/functions/business-partner-portal-anthropic-build-step-one-request.function.spec.ts:'an advance, deposit or payment is a line only when the printed tax base reflects it (BR-BPP-SUPPLIER-DOCUMENT-038)' > 'leaves out an entry that only reduces the amount to pay'`
+- `backend/src/@app/business-partner-portal/anthropic/shared/functions/business-partner-portal-anthropic-build-step-one-request.function.spec.ts:'an advance, deposit or payment is a line only when the printed tax base reflects it (BR-BPP-SUPPLIER-DOCUMENT-038)' > 'counts any base row of the tax summary, exempt rows included'`
+- `backend/src/@app/business-partner-portal/anthropic/shared/functions/business-partner-portal-anthropic-build-step-one-request.function.spec.ts:'an advance, deposit or payment is a line only when the printed tax base reflects it (BR-BPP-SUPPLIER-DOCUMENT-038)' > 'keeps a global discount or commission as a line, whatever the tax base shows'`
+- `backend/src/@app/business-partner-portal/anthropic/shared/functions/business-partner-portal-anthropic-build-step-one-request.function.spec.ts:'an advance, deposit or payment is a line only when the printed tax base reflects it (BR-BPP-SUPPLIER-DOCUMENT-038)' > 'says that a SUBTOTAL printed before the deduction is not the tax base'`
+- `backend/src/@app/business-partner-portal/anthropic/shared/functions/business-partner-portal-anthropic-build-step-one-request.function.spec.ts:'an advance, deposit or payment is a line only when the printed tax base reflects it (BR-BPP-SUPPLIER-DOCUMENT-038)' > 'defines the subtotal after the advance or deposit that the tax base deducts'`
+- `backend/src/@app/business-partner-portal/anthropic/shared/functions/business-partner-portal-anthropic-build-step-one-request.function.spec.ts:'tells the model in the schema that the subtotal and the amount follow the advance or deposit the tax base deducts (BR-BPP-SUPPLIER-DOCUMENT-038)'`
+- `backend/src/@app/business-partner-portal/anthropic/shared/functions/business-partner-portal-anthropic-build-step-one-request.function.spec.ts:'asks for one entry per distinct printed line with its printedCount (BR-BPP-SUPPLIER-DOCUMENT-036)'`
+- `backend/src/@app/business-partner-portal/anthropic/shared/functions/business-partner-portal-anthropic-build-step-one-request.function.spec.ts:'pins the prompt version recorded in every reading'`
+
+### Reglas relacionadas
+
+- **BR-BPP-SUPPLIER-DOCUMENT-030** — la deducción que la base imponible descuenta es una línea negativa; esta regla acota cuándo una entrada negativa es esa deducción.
+- **BR-BPP-SUPPLIER-DOCUMENT-036** — el resto de las instrucciones del prompt de sistema del paso 1 que la versión `step-one-v11` conserva (una entrada de anticipo o depósito lleva `printedCount` 1).
+- **BR-BPP-PURCHASE-INVOICE-HEADER-069** — cada cambio del prompt sube su versión.
+
+---
+
+## BR-BPP-SUPPLIER-DOCUMENT-039 — Sustituye a BR-BPP-SUPPLIER-DOCUMENT-030 y extiende BR-BPP-SUPPLIER-DOCUMENT-033: el descuento o la comisión impresos en una línea se guardan en `discountAmount` y `discountPercent` de la posición, con `unitPrice` y `subtotal` brutos y `positionTotal` neto; un descuento o una comisión global, un anticipo deducido y una línea negativa siguen como en la regla 030
+
+| Campo      | Valor |
+| ---------- | ----- |
+| Estado     | `active` |
+| Severidad  | `blocking` |
+| Origen     | Backlog T-430 (factura LIN-000001/26: la comisión impresa en cada línea se perdía dentro de `positionTotal`); sustituye a BR-BPP-SUPPLIER-DOCUMENT-030 (que sustituyó a BR-BPP-SUPPLIER-DOCUMENT-029) y extiende BR-BPP-SUPPLIER-DOCUMENT-033 |
+| Trigger en | business-partner-portal/supplier-document (job de extracción) |
+| Efecto en  | business-partner-portal/purchase-invoice-position (`description`, `quantity`, `unitPrice`, `discountPercent`, `discountAmount`, `subtotal`, `positionTotal`), purchase-invoice-position-tax, purchase-invoice-header (`extractedData`) |
+
+### Enunciado
+
+La petición del paso 1 ordena al modelo leer un descuento o una comisión global que la factura deduce, y también un anticipo o depósito ya facturado y deducido en esa factura, como UNA entrada más de `lines`: su descripción tal como se imprime, importe y precio unitario NEGATIVOS, cantidad 1 y el porcentaje del impuesto que le corresponde; nunca como un campo aparte ni dejándolo fuera. La respuesta del modelo no tiene ningún campo de descuento de cabecera, y la cabecera de la factura de compra no tiene `discountAmount`. El mapeo conserva esa línea como cualquier otra: una posición con `positionTotal` negativo y su impuesto, que entra en la conciliación de importes de línea (BR-BPP-SUPPLIER-DOCUMENT-027) y en las sumas de la validación y de la revisión (BR-BPP-PURCHASE-INVOICE-HEADER-074 y BR-BPP-PURCHASE-INVOICE-HEADER-018) sin ningún caso especial; una línea negativa no es por sí sola un descuento (un abono tiene líneas negativas). Cada factura imprime el descuento de una línea a su manera, así que el prompt no nombra las columnas de ningún proveedor ni lleva cifras de una factura real: ordena al modelo cuadrar primero UNA línea con sus columnas (precio unitario x cantidad − descuento = importe de la línea) para deducir qué columna es el precio, cuál es el descuento o la comisión y cuál es solo una base de cálculo que no entra en el importe (el prompt lo ilustra con un ejemplo genérico: una columna que solo imprime la base sobre la que se calcula una comisión), y a leer las demás líneas igual. Cada línea de la respuesta lleva `discountAmount` (el descuento o la comisión impresos en esa línea, positivo) y `discountPercent` (el porcentaje impreso; 0 cuando no se imprime ninguno). Cuando una línea imprime un porcentaje de descuento, el modelo rellena `discountPercent` con él Y `discountAmount`: si la línea no imprime el importe del descuento, lo calcula como lo que ese porcentaje quita a la línea (bruto − neto, es decir, precio unitario x cantidad − importe de la línea). Ambos son números no anulables que valen 0 cuando no hay descuento: así no consumen ninguno de los 16 parámetros con unión que admite la API. `unitPrice` es el precio antes del descuento de la línea y `amount` su importe NETO, después de ese descuento, porque la conciliación (BR-BPP-SUPPLIER-DOCUMENT-027 y BR-BPP-SUPPLIER-DOCUMENT-033) suma `amount` contra el subtotal. La definición de línea idéntica de `printedCount` (BR-BPP-SUPPLIER-DOCUMENT-036) incluye los dos campos nuevos. La posición guarda `unitPrice` y `subtotal` brutos (antes del descuento de la línea y sin impuesto), `discountAmount` con el descuento impreso, `discountPercent` con el porcentaje impreso (si no se imprime ninguno, 0) y `positionTotal` neto, con el mismo significado de siempre. Una línea con el impuesto incluido que se convierte a neto (BR-BPP-SUPPLIER-DOCUMENT-033) escala su importe bruto con el mismo factor que su neto (neto convertido / importe impreso): `subtotal` = bruto impreso x ese factor, `discountAmount` = `subtotal` − `positionTotal` y `unitPrice` = `subtotal` / cantidad, de modo que `subtotal` − `discountAmount` = `positionTotal`; sin descuento da exactamente lo de la regla 033. Un `ocrData` guardado con `step-one-v11` no trae los campos nuevos: se leen como 0 en el paso 2. El descuento o la comisión global (una línea negativa) y el anticipo deducido no cambian: `discountAmount` y `discountPercent` valen 0 en su posición. Versión del prompt: `step-one-v12` (BR-BPP-PURCHASE-INVOICE-HEADER-069). El `subtotal` que lee el modelo es la base imponible tras el descuento, la comisión o el anticipo, y el `total` lo que la factura cobra. Una factura con una comisión cuyo resumen de impuestos impreso la ignora no cuadra con sus líneas: salta la comprobación de duda (BR-BPP-SUPPLIER-DOCUMENT-027) y va al paso 2.
+
+### Casos exhaustivos
+
+| # | Factura | Resultado |
+| - | ------- | --------- |
+| 1 | Comisión global «Agency commission» de −29 con IVA 10 % | Una posición con la descripción impresa, `quantity` 1, `unitPrice` −29, `subtotal` −29 y un impuesto del 10 %; la cabecera no tiene descuento |
+| 2 | Líneas con el impuesto incluido, 290 y −29 (total 261, subtotal 237,27) | La conversión a neto incluye la línea negativa: `positionTotal` 263,63 y −26,36, que suman el subtotal |
+| 3 | La línea negativa y las demás posiciones | `discountPercent` y `discountAmount` a 0 en todas: no hay trato especial |
+| 4 | LIN-000001/26, columnas «Importe \| Base C. \| Desc./Comisión \| Total»: 82,24 \| 150,02 \| 15,00 \| 67,24 | `quantity` 1, `unitPrice` 82,24, `subtotal` 82,24, `discountAmount` 15,00, `discountPercent` 0 y `positionTotal` 67,24; «Base C.» es la base de la comisión y no es el precio |
+| 4a | La misma factura, una línea 525,40 sin comisión | `unitPrice` y `subtotal` 525,40, `discountAmount` 0, `discountPercent` 0, `positionTotal` 525,40 |
+| 4b | Una línea de cantidad 2 a 50,00 con un 10 % de descuento impreso y sin importe de descuento (importe 90,00) | El modelo rellena `discountPercent` 10 y calcula `discountAmount` 10,00 (100,00 − 90,00); la posición guarda `subtotal` 100,00, `discountAmount` 10,00, `discountPercent` 10, `positionTotal` 90,00. Sin porcentaje impreso, `discountPercent` es 0 |
+| 4c | Una línea con el impuesto incluido: 2 x 55,00 = 110,00, descuento 22,00, importe 88,00 al 10 %, neto convertido 80,00 | `positionTotal` 80,00, `subtotal` 100,00, `discountAmount` 20,00 y `unitPrice` 50,00; `subtotal` − `discountAmount` = `positionTotal` |
+| 4d | Una línea con descuento, no convertida, cuya cantidad o precio unitario faltan (la convertida sigue el caso 4c) | `subtotal` = importe + descuento (el bruto); `quantity` 1 si falta la cantidad; `unitPrice` conserva el precio impreso (0 solo si es el precio el que falta) |
+| 4e | `ocrData` guardado con `step-one-v11` (líneas sin `discountAmount` ni `discountPercent`) en la revisión de dudas | Se leen como 0: la ausencia no anula las cifras impresas, y la conversión repetida no pierde ni inventa descuento |
+| 4f | La revisión de dudas repite la conversión de una línea con descuento | La posición conserva el `unitPrice` y el `subtotal` brutos y el `discountAmount`: no se reinician al neto |
+| 5 | Un anticipo o depósito ya facturado y deducido (Altoforum 101/26: «PAGO FACTURA DEPOSITO D24/26», 10 %, −16.625 €) | Una posición con la descripción impresa, `quantity` 1, `unitPrice` y `positionTotal` negativos y su impuesto; entra en la conciliación de líneas como cualquier otra, de modo que las líneas cuadran con la base impresa |
+| 6 | Un abono con líneas negativas | Líneas normales; ninguna se trata como descuento |
+| 7 | Comisión cuyo resumen de impuestos impreso la ignora | `TOTALS_MISMATCH`: documento `DOUBTFUL`, con el paso 2 como revisión |
+
+### Implementa
+
+- `backend/src/@app/business-partner-portal/anthropic/shared/functions/business-partner-portal-anthropic-build-step-one-request.function.ts` — el prompt del paso 1 (`step-one-v12`): cuadrar una línea con sus columnas, `discountAmount`, `discountPercent`, `amount` neto y la línea idéntica con los dos campos; la comisión y el anticipo deducido siguen siendo una línea negativa
+- `backend/src/@app/business-partner-portal/anthropic/shared/types/business-partner-portal-anthropic-step-one-answer.types.ts` — el esquema de la respuesta: `discountAmount` y `discountPercent` no anulables en cada línea
+- `backend/src/@app/business-partner-portal/anthropic/shared/functions/business-partner-portal-anthropic-map-step-one-answer.function.ts` — pasa los dos campos (ausente o nulo = 0) y los repite al expandir `printedCount`
+- `backend/src/@app/business-partner-portal/shared/invoice-ocr/business-partner-portal-invoice-ocr.types.ts` — `BusinessPartnerPortalInvoiceOcrLine` con los dos campos
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-extraction/business-partner-portal-line-amount-columns.function.ts` — `unitPrice` y `subtotal` brutos, `discountAmount`, `discountPercent` y `positionTotal` neto; la línea convertida escala el bruto con el factor del neto
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-extraction/business-partner-portal-map-invoice-ocr-result-to-purchase-invoice.function.ts` — la posición guarda `discountAmount` y `discountPercent` de las columnas
+- `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-read-printed-invoice-figures.function.ts` — lee los campos (ausentes = 0) de un `ocrData` guardado
+- `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-validate-line-tax-corrections.function.ts` — la conversión repetida devuelve y escribe `discountAmount` y `discountPercent`
+
+### Tests
+
+- `backend/src/@app/business-partner-portal/anthropic/shared/functions/business-partner-portal-anthropic-build-step-one-request.function.spec.ts:'asks every line for a non-nullable discountAmount and discountPercent (BR-BPP-SUPPLIER-DOCUMENT-039)'`
+- `backend/src/@app/business-partner-portal/anthropic/shared/functions/business-partner-portal-anthropic-build-step-one-request.function.spec.ts:'teaches the model to reconcile one line with its columns to find price, discount and calculation base (BR-BPP-SUPPLIER-DOCUMENT-039)'`
+- `backend/src/@app/business-partner-portal/anthropic/shared/functions/business-partner-portal-anthropic-build-step-one-request.function.spec.ts:'includes both discount fields in the identical-line definition (BR-BPP-SUPPLIER-DOCUMENT-039)'`
+- `backend/src/@app/business-partner-portal/anthropic/shared/functions/business-partner-portal-anthropic-build-step-one-request.function.spec.ts:'names no vendor column and carries no figure of a real invoice (BR-BPP-SUPPLIER-DOCUMENT-039)'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-extraction/business-partner-portal-line-amount-columns.function.spec.ts:'a line with a printed discount (BR-BPP-SUPPLIER-DOCUMENT-039)' > 'rounds the discount amount and percentage the model computed to the scale of their columns'`
+- `backend/src/@app/business-partner-portal/anthropic/shared/functions/business-partner-portal-anthropic-build-step-one-request.function.spec.ts:'tells the model to fill discountPercent and compute discountAmount from a printed percentage (BR-BPP-SUPPLIER-DOCUMENT-039)'`
+- `backend/src/@app/business-partner-portal/anthropic/shared/functions/business-partner-portal-anthropic-build-step-one-request.function.spec.ts:'asks for a global commission or discount as a negative line with its own tax'`
+- `backend/src/@app/business-partner-portal/anthropic/shared/functions/business-partner-portal-anthropic-build-step-one-request.function.spec.ts:'pins the prompt version recorded in every reading'`
+- `backend/src/@app/business-partner-portal/anthropic/shared/functions/business-partner-portal-anthropic-build-step-one-request.function.spec.ts:'keeps the union-typed parameters of the schema within the limit of the API'`
+- `backend/src/@app/business-partner-portal/anthropic/shared/functions/business-partner-portal-anthropic-map-step-one-answer.function.spec.ts:'carries the discount printed on a line (BR-BPP-SUPPLIER-DOCUMENT-039)' > 'passes discountAmount and discountPercent to the OCR line'`
+- `backend/src/@app/business-partner-portal/anthropic/shared/functions/business-partner-portal-anthropic-map-step-one-answer.function.spec.ts:'carries the discount printed on a line (BR-BPP-SUPPLIER-DOCUMENT-039)' > 'reads an absent or null discount as 0'`
+- `backend/src/@app/business-partner-portal/anthropic/shared/functions/business-partner-portal-anthropic-map-step-one-answer.function.spec.ts:'carries the discount printed on a line (BR-BPP-SUPPLIER-DOCUMENT-039)' > 'expands a printed line with its discount into equal lines that all keep it'`
+- `backend/src/@app/business-partner-portal/anthropic/shared/functions/business-partner-portal-anthropic-map-step-one-answer.function.spec.ts:'carries the discount printed on a line (BR-BPP-SUPPLIER-DOCUMENT-039)' > 'rejects a discount that is not a number'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-extraction/business-partner-portal-line-amount-columns.function.spec.ts:'a line with a printed discount (BR-BPP-SUPPLIER-DOCUMENT-039)' > 'keeps the gross price and the printed commission on a line left as read'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-extraction/business-partner-portal-line-amount-columns.function.spec.ts:'a line with a printed discount (BR-BPP-SUPPLIER-DOCUMENT-039)' > 'keeps the printed percentage beside the discount amount'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-extraction/business-partner-portal-line-amount-columns.function.spec.ts:'a line with a printed discount (BR-BPP-SUPPLIER-DOCUMENT-039)' > 'adds the discount back to the printed amount when the line has no quantity or unit price'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-extraction/business-partner-portal-line-amount-columns.function.spec.ts:'a line with a printed discount (BR-BPP-SUPPLIER-DOCUMENT-039)' > 'scales the gross of a converted line with the same factor as its net (option A)'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-extraction/business-partner-portal-line-amount-columns.function.spec.ts:'a line with a printed discount (BR-BPP-SUPPLIER-DOCUMENT-039)' > 'stores the net everywhere and no discount when a converted line prints a 0 amount'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-extraction/business-partner-portal-line-amount-columns.function.spec.ts:'a line with a printed discount (BR-BPP-SUPPLIER-DOCUMENT-039)' > 'reads a line without discount fields (stored step-one-v11 answer) as having none'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-extraction/business-partner-portal-line-amount-columns.function.spec.ts:'stores the net amount in all three columns of a converted line'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-extraction/business-partner-portal-map-invoice-ocr-result-to-purchase-invoice.function.spec.ts:'positions' > 'stores the gross price, the printed commission and the net total of a discounted line (BR-BPP-SUPPLIER-DOCUMENT-039)'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-extraction/business-partner-portal-map-invoice-ocr-result-to-purchase-invoice.function.spec.ts:'positions' > 'stores the printed percentage of a discounted line (BR-BPP-SUPPLIER-DOCUMENT-039)'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-extraction/business-partner-portal-map-invoice-ocr-result-to-purchase-invoice.function.spec.ts:'a global commission or discount (BR-BPP-SUPPLIER-DOCUMENT-030)' > 'gives the commission no special treatment: no discount on the header or on the position'`
+- `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-read-printed-invoice-figures.function.spec.ts:'the discount printed on a line (BR-BPP-SUPPLIER-DOCUMENT-039)' > 'carries discountAmount and discountPercent of each line'`
+- `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-read-printed-invoice-figures.function.spec.ts:'the discount printed on a line (BR-BPP-SUPPLIER-DOCUMENT-039)' > 'reads a stored step-one-v11 answer, which has no such fields, as a 0 discount and not as null'`
+- `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-read-printed-invoice-figures.function.spec.ts:'the discount printed on a line (BR-BPP-SUPPLIER-DOCUMENT-039)' > 'returns null when a discount is not a number'`
+- `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-validate-line-tax-corrections.function.spec.ts:'the set holds' > 'repeats the conversion of a discounted line without resetting its gross price and discount'`
+
+### Reglas relacionadas
+
+- **BR-BPP-SUPPLIER-DOCUMENT-030** — derogada por esta regla: misma redacción, salvo el descuento de una línea, que ya no queda dentro de `positionTotal`.
+- **BR-BPP-SUPPLIER-DOCUMENT-033** — extendida: las columnas de una línea convertida a neto con descuento (caso 4c); sin descuento, la regla 033 no cambia.
+- **BR-BPP-SUPPLIER-DOCUMENT-036** — la línea idéntica de `printedCount` incluye `discountAmount` y `discountPercent`.
+- **BR-BPP-SUPPLIER-DOCUMENT-038** — el anticipo deducido o informativo no cambia.
+- **BR-BPP-SUPPLIER-DOCUMENT-027** — la conciliación de líneas suma el importe neto de cada línea.
+- **BR-BPP-PURCHASE-INVOICE-HEADER-074** — las sumas de la validación de impuestos no tienen término de descuento de cabecera.
+- **BR-BPP-PURCHASE-INVOICE-HEADER-018** — la derivación de la revisión suma las líneas tal como están.
+- **BR-BPP-PURCHASE-INVOICE-HEADER-069** — el cambio del prompt sube su versión a `step-one-v12`.
+
+---
+
+## BR-BPP-SUPPLIER-DOCUMENT-040 — Sustituye a BR-BPP-SUPPLIER-DOCUMENT-005: `ocrData` es de solo lectura en la API; solo el pipeline de extracción lo escribe, por los servicios de aplicación y solo cuando estaba a `null`
+
+| Campo      | Valor |
+| ---------- | ----- |
+| Estado     | `active` |
+| Severidad  | `blocking` |
+| Origen     | Backlog T-429 (`ocrData` es la respuesta cruda del modelo y la API aceptaba escribirla); sustituye a BR-BPP-SUPPLIER-DOCUMENT-005 |
+| Trigger en | business-partner-portal/supplier-document (create y update por id de la API; job de extracción) |
+| Efecto en  | business-partner-portal/supplier-document (columna `ocrData`) |
+
+### Enunciado
+
+`ocrData` es de solo lectura en la API: ningún create ni update por id de la API lo acepta (por GraphQL, los inputs de create y update por id ya no declaran `ocrData` y la validación de GraphQL rechaza la petición antes de llegar al handler; por REST, el `@ApplySchema` del handler rechaza la clave con 400 `BadRequestException`); solo el pipeline de extracción lo escribe, por los servicios de aplicación, y solo cuando estaba a `null`; una vez escrito no cambia. El YAML lo declara con `readOnly: true`, así que los DTO REST y los inputs GraphQL de escritura no lo traen y los manejadores generados de create y update lo rechazan antes de ejecutar su cuerpo, sea cual sea el valor (nuevo, distinto, eco idéntico o `null`). Los servicios de aplicación no llevan ese decorador y sus tipos de payload sí aceptan `ocrData`: es la vía del pipeline. El job de extracción no escribe nada si el documento ya tiene `ocrData`.
+
+### Casos exhaustivos
+
+| # | Escritor | `ocrData` del payload | Resultado |
+| - | -------- | --------------------- | --------- |
+| 1 | Create de la API | cualquier valor | GraphQL: la validación del input lo rechaza antes del handler; REST: 400 `BadRequestException` del handler. El servicio de recepción NO se llama |
+| 2 | Update por id de la API | valor sobre `null`, valor distinto, eco idéntico o `null` explícito | GraphQL: la validación del input lo rechaza antes del handler; REST: 400 `BadRequestException` del handler. El servicio de update NO se llama |
+| 3 | Update por id de la API | ausente | OK — el cuerpo nunca reenvía `ocrData` |
+| 4 | Pipeline de extracción, por el servicio de update por id, con `ocrData` persistido a `null` | respuesta cruda del modelo | OK — se persiste |
+| 5 | Pipeline de extracción con `ocrData` ya persistido | — | El job termina sin llamar al OCR ni escribir nada |
+
+### Implementa
+
+- `cliter/business-partner-portal/supplier-document.module.yaml` — `ocrData` con `readOnly: true`
+- `backend/src/@app/business-partner-portal/supplier-document/domain/business-partner-portal-supplier-document.field-schema.ts` — la entrada `ocrData` con `readOnly: true`, que `@ApplySchema` rechaza con 400
+- `backend/src/@app/business-partner-portal/supplier-document/application/business-partner-portal-supplier-document.payload-types.ts` — los tipos de payload de los servicios, que sí aceptan `ocrData`
+- `backend/src/@app/business-partner-portal/supplier-document/shared/services/business-partner-portal-supplier-document-extraction.worker.ts` — omite el job si `ocrData` ya tiene valor y escribe `ocrData` por el servicio de update por id
+
+### Tests
+
+- `backend/src/@app/business-partner-portal/supplier-document/application/create/business-partner-portal-create-supplier-document.handler.spec.ts:'rejects a payload carrying ocrData with 400 — reception service NOT called'`
+- `backend/src/@app/business-partner-portal/supplier-document/application/update/business-partner-portal-update-supplier-document-by-id.handler.spec.ts:'ocrData is read-only' > 'rejects %s with 400 — update service NOT called'`
+- `backend/src/@app/business-partner-portal/supplier-document/application/update/business-partner-portal-update-supplier-document-by-id.handler.spec.ts:'ocrData is read-only' > 'an update without ocrData still persists the changed field'`
+- `backend/src/@app/business-partner-portal/supplier-document/shared/services/business-partner-portal-supplier-document-extraction.worker.spec.ts:'ocrData is written only by the pipeline, once (BR-BPP-SUPPLIER-DOCUMENT-040)' > 'does not call the OCR, read the file or write anything when ocrData is already set'`
+
+### Reglas relacionadas
+
+- **BR-BPP-SUPPLIER-DOCUMENT-005** — derogada por esta regla: misma garantía de que el valor no cambia, pero la regla 005 la imponía con un guard de 409 en el handler de update por id y dejaba que la primera escritura llegara por la API.
+- **BR-BPP-SUPPLIER-DOCUMENT-017** — mismo agregado; un documento `LINKED` no se actualiza por la API, ortogonal a `ocrData`.
