@@ -86,7 +86,7 @@ export function businessPartnerPortalReadPrintedInvoiceFigures(
     });
   }
 
-  // ocrData can also be written through the API, so the total is checked before expanding.
+  // ocrData is the raw model answer (untrusted jsonb), so the total is checked before expanding.
   if (
     groups.reduce((sum, { count }) => sum + count, 0) > BUSINESS_PARTNER_PORTAL_MAX_EXPANDED_LINES
   ) {

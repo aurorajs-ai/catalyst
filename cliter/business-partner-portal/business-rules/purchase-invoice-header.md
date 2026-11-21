@@ -1479,7 +1479,7 @@ Derogada el 2026-10-18 a partir del cambio archivado `openspec/changes/archive/2
 
 ### Enunciado
 
-`purchase-invoice-header.extractedData` guarda, con la forma `{ header, positions, taxBreakdowns }` y nombres de campo de Aurora (cada línea con sus impuestos), lo que el pipeline de extracción leyó del documento. Solo lo escribe el pipeline —la extracción, en la misma transacción que crea la factura, y cualquier paso intermedio futuro junto con el campo que corrige—; la revisión humana nunca lo modifica, ningún create o update genérico puede escribirlo y no duplica `supplier-document.ocrData`, que sigue siendo la copia cruda de escritura única (BR-BPP-SUPPLIER-DOCUMENT-005). Es una instantánea deliberada: no se sincroniza con las ediciones posteriores, de modo que conserva lo leído tras corregir la factura y la revisión puede compararlo con lo editado.
+`purchase-invoice-header.extractedData` guarda, con la forma `{ header, positions, taxBreakdowns }` y nombres de campo de Aurora (cada línea con sus impuestos), lo que el pipeline de extracción leyó del documento. Solo lo escribe el pipeline —la extracción, en la misma transacción que crea la factura, y cualquier paso intermedio futuro junto con el campo que corrige—; la revisión humana nunca lo modifica, ningún create o update genérico puede escribirlo y no duplica `supplier-document.ocrData`, que sigue siendo la copia cruda de solo lectura en la API (BR-BPP-SUPPLIER-DOCUMENT-040). Es una instantánea deliberada: no se sincroniza con las ediciones posteriores, de modo que conserva lo leído tras corregir la factura y la revisión puede compararlo con lo editado.
 
 ### Casos exhaustivos
 
@@ -1490,7 +1490,7 @@ Derogada el 2026-10-18 a partir del cambio archivado `openspec/changes/archive/2
 | 3 | El revisor guarda la revisión (cabecera, líneas, impuestos, desglose) | `extractedData` queda idéntico: el guardado no lo escribe aunque corrija la factura |
 | 4 | Un guardado de revisión trae `extractedData` en el payload | Se rechaza: el input GraphQL de guardado no tiene ese campo y el error nombra `extractedData`; la factura no cambia |
 | 5 | Creación o actualización genérica con `extractedData` | `readOnly: true` en el `FieldSchema` (`@ApplySchema` en los handlers genéricos): se rechaza; solo la extracción lo escribe, llamando al servicio de creación sin pasar por el esquema de campos |
-| 6 | El pipeline y `ocrData` | `ocrData` (BR-BPP-SUPPLIER-DOCUMENT-005) sigue siendo la respuesta cruda del OCR de escritura única; `extractedData` es otra columna, ya estructurada y mapeada |
+| 6 | El pipeline y `ocrData` | `ocrData` (BR-BPP-SUPPLIER-DOCUMENT-040) sigue siendo la respuesta cruda del OCR de solo lectura en la API; `extractedData` es otra columna, ya estructurada y mapeada |
 | 7 | Factura extraída antes de existir la columna, o no creada por el pipeline | `extractedData` es `NULL` («sin instantánea»): no hay total leído ni CIF leído de la instantánea y las filas leídas del desglose son las guardadas (BR-BPP-PURCHASE-INVOICE-HEADER-018, casos 11 y 12) |
 
 ### Implementa
@@ -1514,7 +1514,7 @@ Derogada el 2026-10-18 a partir del cambio archivado `openspec/changes/archive/2
 
 ### Reglas relacionadas
 
-- **BR-BPP-SUPPLIER-DOCUMENT-005** — `ocrData` es la extracción cruda de escritura única; `extractedData` es otra columna, estructurada.
+- **BR-BPP-SUPPLIER-DOCUMENT-040** — `ocrData` es la extracción cruda de solo lectura en la API; `extractedData` es otra columna, estructurada.
 - **BR-BPP-SUPPLIER-DOCUMENT-013** — la extracción copia los mismos valores a la factura y escribe esta instantánea.
 - **BR-BPP-PURCHASE-INVOICE-HEADER-018** — la derivación de la revisión lee de la instantánea el total leído y las filas leídas del desglose, y solo para avisar.
 - **BR-BPP-PURCHASE-INVOICE-HEADER-023** — derogada por BR-BPP-PURCHASE-INVOICE-HEADER-068: la instantánea ya no guarda confianza.
@@ -2545,7 +2545,7 @@ Por cada campo que lee, y por cada posición guardada si es de línea, el paso 2
 - **BR-BPP-PURCHASE-INVOICE-HEADER-028** — los errores de infraestructura se reintentan y, agotados, llevan a `EXTENSION_FAILED`.
 - **BR-BPP-PURCHASE-INVOICE-HEADER-026** — qué campos se piden.
 - **BR-BPP-PURCHASE-INVOICE-HEADER-023** — la confianza del paso 1 que la traza copia en `stepOneConfidence`.
-- **BR-BPP-SUPPLIER-DOCUMENT-005** — `ocrData` sigue siendo de escritura única: el paso 2 no lo toca.
+- **BR-BPP-SUPPLIER-DOCUMENT-040** — `ocrData` sigue siendo de solo lectura en la API: el paso 2 no lo toca.
 - **BR-BPP-PURCHASE-INVOICE-HEADER-015** — el mismo tratamiento que el paso 1 da a un rechazo del almacén de valores personalizados: traza y `IN_REVIEW`.
 
 ### Derogación
@@ -2802,7 +2802,7 @@ Derogada el 2026-10-24 a partir del cambio archivado `openspec/changes/archive/2
 - **BR-BPP-PURCHASE-INVOICE-HEADER-017** — la instantánea solo la escribe el pipeline; la revisión nunca; el paso 2 es el paso intermedio que la actualiza junto con el campo que corrige.
 - **BR-BPP-PURCHASE-INVOICE-HEADER-046** — la conciliación que decide qué valor sustituye y cuál se conserva; la baja confianza de los campos extra puede disparar el paso 2.
 - **BR-BPP-SUPPLIER-DOCUMENT-013** — la transacción que crea la factura y escribe la instantánea.
-- **BR-BPP-SUPPLIER-DOCUMENT-005** — `ocrData` sigue siendo la respuesta cruda de escritura única; `extraFields` es la copia estructurada de los campos extra.
+- **BR-BPP-SUPPLIER-DOCUMENT-040** — `ocrData` sigue siendo la respuesta cruda de solo lectura en la API; `extraFields` es la copia estructurada de los campos extra.
 
 ### Derogación
 
@@ -5777,7 +5777,7 @@ Razón: aceptar la revisión no guardaba que la duda estaba resuelta: el reproce
 - **BR-BPP-PURCHASE-INVOICE-HEADER-030** — derogada por esta regla: `extraFields` ya no lleva confianza.
 - **BR-BPP-PURCHASE-INVOICE-HEADER-017** — la instantánea solo la escribe el pipeline; la extiende BR-BPP-PURCHASE-INVOICE-HEADER-069.
 - **BR-BPP-PURCHASE-INVOICE-HEADER-069** — los motivos de duda y las lecturas de cada modelo que acompañan a los valores.
-- **BR-BPP-SUPPLIER-DOCUMENT-005** — `ocrData` sigue siendo la respuesta cruda de escritura única; `extraFields` es la copia estructurada de los campos extra.
+- **BR-BPP-SUPPLIER-DOCUMENT-040** — `ocrData` sigue siendo la respuesta cruda de solo lectura en la API; `extraFields` es la copia estructurada de los campos extra.
 
 ---
 

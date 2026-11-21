@@ -2,7 +2,6 @@ import {
   BusinessPartnerPortalPurchaseInvoiceTraceEventTypeEnum,
   BusinessPartnerPortalSupplierDocumentStatusEnum,
   ToolsCustomFieldDefinitionTypeEnum,
-  type BusinessPartnerPortalUpdateSupplierDocumentByIdInput,
 } from '@api/graphql.js';
 import { BusinessPartnerPortalFindLegalEntityByIdService } from '@app/business-partner-portal/legal-entity/index.js';
 import { BusinessPartnerPortalCreatePurchaseInvoiceHeaderService } from '@app/business-partner-portal/purchase-invoice-header/application/create/business-partner-portal-create-purchase-invoice-header.service.js';
@@ -14,6 +13,7 @@ import { BusinessPartnerPortalCreatePurchaseInvoicePositionTaxService } from '@a
 import { BusinessPartnerPortalCreatePurchaseInvoicePositionService } from '@app/business-partner-portal/purchase-invoice-position/application/create/business-partner-portal-create-purchase-invoice-position.service.js';
 import { BusinessPartnerPortalCreatePurchaseInvoiceTaxBreakdownService } from '@app/business-partner-portal/purchase-invoice-tax-breakdown/application/create/business-partner-portal-create-purchase-invoice-tax-breakdown.service.js';
 import { BusinessPartnerPortalCreatePurchaseInvoiceTraceService } from '@app/business-partner-portal/purchase-invoice-trace/index.js';
+import { type BusinessPartnerPortalUpdateSupplierDocumentByIdPayload } from '@app/business-partner-portal/supplier-document/application/business-partner-portal-supplier-document.payload-types.js';
 import { BusinessPartnerPortalUpdateSupplierDocumentByIdService } from '@app/business-partner-portal/supplier-document/application/update/business-partner-portal-update-supplier-document-by-id.service.js';
 import {
   DRIZZLE_CONNECTION,
@@ -54,7 +54,7 @@ export interface BusinessPartnerPortalPurchaseInvoiceCreateFromExtractionInput {
    * What the extraction decided about the document, written together with the invoice link. Its
    * `status` is superseded by `LINKED`: the document has an invoice from this write on.
    */
-  documentOutcome: Omit<BusinessPartnerPortalUpdateSupplierDocumentByIdInput, 'id'>;
+  documentOutcome: Omit<BusinessPartnerPortalUpdateSupplierDocumentByIdPayload, 'id'>;
   result: BusinessPartnerPortalInvoiceOcrResult;
   /** Why the extraction found the invoice doubtful (empty when it did not); kept in `extractedData.doubt`. */
   doubtReasons: BusinessPartnerPortalDoubtReason[];
