@@ -28,6 +28,28 @@ export interface BusinessPartnerPortalComputePurchaseInvoiceLineAmountsInput {
 }
 
 /**
+ * True when the rounded sent quantity, unit price and discount field equal the stored ones: the
+ * line keeps its stored figures. Only the discount field that was sent is compared.
+ */
+function isUnchangedStoredLine(
+  sent: {
+    quantity: number;
+    unitPrice: number;
+    sentPercent: number | null;
+    sentAmount: number | null;
+  },
+  stored: BusinessPartnerPortalPurchaseInvoiceLineAmounts,
+): boolean {
+  return (
+    round(stored.quantity, QUANTITY_SCALE) === sent.quantity &&
+    round(stored.unitPrice) === sent.unitPrice &&
+    (sent.sentPercent !== null
+      ? round(stored.discountPercent) === sent.sentPercent
+      : round(stored.discountAmount) === sent.sentAmount)
+  );
+}
+
+/**
  * Computes the amounts of a review line on the server; the client never sends the line amount.
  * Every figure is rounded to the scale of its column. A line whose sent quantity, unit price and
  * discount field equal the stored ones keeps its stored figures: a line converted from a
@@ -62,14 +84,7 @@ export function businessPartnerPortalComputePurchaseInvoiceLineAmounts({
   const sentPercent = hasPercent ? round(sent.discountPercent as number) : null;
   const sentAmount = hasAmount ? round(sent.discountAmount as number) : null;
 
-  if (
-    stored &&
-    round(stored.quantity, QUANTITY_SCALE) === quantity &&
-    round(stored.unitPrice) === unitPrice &&
-    (sentPercent !== null
-      ? round(stored.discountPercent) === sentPercent
-      : round(stored.discountAmount) === sentAmount)
-  ) {
+  if (stored && isUnchangedStoredLine({ quantity, unitPrice, sentPercent, sentAmount }, stored)) {
     return {
       quantity: stored.quantity,
       unitPrice: stored.unitPrice,
