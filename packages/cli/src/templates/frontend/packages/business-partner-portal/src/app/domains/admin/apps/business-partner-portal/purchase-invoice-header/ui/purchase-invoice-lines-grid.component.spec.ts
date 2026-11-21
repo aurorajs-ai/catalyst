@@ -257,7 +257,7 @@ describe('PurchaseInvoiceLinesGrid', () => {
       expect(events.unmatchedRemoved).toEqual([{ positionId: 'pos-1', taxRowId: 'ptx-u' }]);
     });
 
-    it('shows the amount the backend derived for each tax of a line, and the warning on an unmatched one', async () => {
+    it('shows the amount the backend derived for each tax of a line, and no warning text under the line', async () => {
       const view = {
         positions: [
           {
@@ -270,7 +270,12 @@ describe('PurchaseInvoiceLinesGrid', () => {
           { id: 'pos-2', taxes: [] },
         ],
         warnings: groupReviewWarnings([
-          { code: 'TAX_UNMATCHED', rowKind: 'POSITION_TAX', rowId: 'ptx-u', detail: {} },
+          {
+            code: 'TAX_UNMATCHED',
+            rowKind: 'POSITION_TAX',
+            rowId: 'ptx-u',
+            detail: { rowKind: 'POSITION_TAX', rowId: 'ptx-u', percentage: 7.5, sent: {} },
+          },
         ] as never),
       } as unknown as PurchaseInvoiceReviewView;
       const { fixture } = setup({ view });
@@ -278,10 +283,184 @@ describe('PurchaseInvoiceLinesGrid', () => {
 
       const amounts = all(fixture, 'line-tax-amount').map((el) => el.textContent?.trim());
       expect(amounts).toEqual(['10,50', '3,75']);
-      expect(one(all(fixture, 'line-row')[0], 'line-tax-warning')?.textContent).toContain(
-        'catalog',
+      expect(all(fixture, 'line-tax-warning')).toEqual([]);
+    });
+  });
+
+  describe('line tax warnings', () => {
+    const IGIC = { id: 'ptx-u', taxId: null, label: 'IGIC', percentage: 0, amount: 0 };
+    const manyLines = (count: number) =>
+      Array.from({ length: count }, (_, index) =>
+        position({
+          id: `pos-${index}`,
+          positionNumber: index + 1,
+          taxes: [{ ...IGIC, id: `ptx-${index}` }],
+        }),
       );
-      expect(one(all(fixture, 'line-row')[1], 'line-tax-warning')).toBeNull();
+    const viewOf = (positions: ReviewPositionModel[], warnings: unknown[]) =>
+      ({
+        positions: positions.map(({ id, taxes }) => ({ id, taxes })),
+        warnings: groupReviewWarnings(warnings as never),
+      }) as unknown as PurchaseInvoiceReviewView;
+    const unmatchedOn = (rowId: string) => ({
+      code: 'TAX_UNMATCHED',
+      rowKind: 'POSITION_TAX',
+      rowId,
+      detail: { rowKind: 'POSITION_TAX', rowId, percentage: 0, sent: {} },
+    });
+    const withCode = (code: string, rowId: string, detail: Record<string, unknown> = {}) => ({
+      code,
+      rowKind: 'POSITION_TAX',
+      rowId,
+      detail: { rowKind: 'POSITION_TAX', rowId, percentage: 0, ...detail },
+    });
+
+    it.each(['view', 'edit'] as const)(
+      'writes one summary row per cause with the line count, not one text per line, in %s mode',
+      async (mode) => {
+        const positions = manyLines(3);
+        const view = viewOf(
+          positions,
+          positions.map(({ id }) => unmatchedOn(id.replace('pos', 'ptx'))),
+        );
+        const { fixture } = setup({ mode, positions, view });
+        await settle(fixture);
+
+        const summary = all(fixture, 'line-tax-warnings-summary');
+        const rows = all(fixture, 'line-tax-warnings-summary-row');
+        expect(summary).toHaveLength(1);
+        expect(summary[0].getAttribute('role')).toBe('alert');
+        expect(rows).toHaveLength(1);
+        expect(rows[0].textContent).toContain('IGIC 0%');
+        expect(rows[0].textContent).toContain('not in the tax catalog');
+        expect(rows[0].textContent).toContain('3 lines');
+        expect(all(fixture, 'line-tax-warning')).toEqual([]);
+      },
+    );
+
+    it('groups amount mismatches with different figures into one generic row, figures in the badges', async () => {
+      const positions = manyLines(2);
+      const view = viewOf(positions, [
+        withCode('TAX_AMOUNT_MISMATCH', 'ptx-0', { expectedAmount: 1, readAmount: 2 }),
+        withCode('TAX_AMOUNT_MISMATCH', 'ptx-1', { expectedAmount: 5, readAmount: 9 }),
+      ]);
+      const { fixture } = setup({ mode: 'view', positions, view });
+      await settle(fixture);
+
+      const rows = all(fixture, 'line-tax-warnings-summary-row');
+      expect(rows).toHaveLength(1);
+      expect(rows[0].textContent).toContain('does not match its base and rate');
+      expect(rows[0].textContent).not.toContain('Expected');
+      expect(rows[0].textContent).toContain('2 lines');
+      const reasons = all(fixture, 'unmatched-tax').map(
+        (badge) => badge.querySelector('.sr-only')!.textContent,
+      );
+      expect(reasons[0]).toContain('Expected 1');
+      expect(reasons[1]).toContain('Expected 5');
+    });
+
+    it('says an ambiguous tax matches several catalog taxes, not that it is missing', async () => {
+      const positions = manyLines(1);
+      const view = viewOf(positions, [withCode('TAX_AMBIGUOUS', 'ptx-0')]);
+      const { fixture } = setup({ mode: 'view', positions, view });
+      await settle(fixture);
+
+      const row = one(fixture.nativeElement, 'line-tax-warnings-summary-row')!.textContent;
+      expect(row).toContain('matches several catalog taxes');
+      expect(row).not.toContain('not in the tax catalog');
+      const [warned] = all(fixture, 'unmatched-tax');
+      expect(warned.querySelector('.sr-only')!.textContent).toContain('several catalog taxes');
+    });
+
+    it('says "1 line" in the singular', async () => {
+      const positions = manyLines(1);
+      const { fixture } = setup({ positions, view: viewOf(positions, [unmatchedOn('ptx-0')]) });
+      await settle(fixture);
+
+      const text = one(fixture.nativeElement, 'line-tax-warnings-summary-row')!.textContent;
+      expect(text).toContain('1 line');
+      expect(text).not.toContain('1 lines');
+    });
+
+    it('marks the warned badge and carries the reason inside it', async () => {
+      const positions = manyLines(2);
+      const { fixture } = setup({
+        mode: 'view',
+        positions,
+        view: viewOf(positions, [unmatchedOn('ptx-0')]),
+      });
+      await settle(fixture);
+
+      const [warned, clean] = all(fixture, 'unmatched-tax');
+      expect(warned.querySelector('.sr-only')!.textContent).toContain('not in the tax catalog');
+      expect(warned.getAttribute('tabindex')).toBe('0');
+      expect(warned.getAttribute('data-variant')).toBe('destructive');
+      expect(warned.querySelector('ng-icon')).not.toBeNull();
+      expect(warned.getAttribute('aria-describedby')).toBeNull();
+      expect(clean.querySelector('.sr-only')).toBeNull();
+      expect(clean.getAttribute('tabindex')).toBeNull();
+      expect(clean.getAttribute('data-variant')).toBe('secondary');
+    });
+
+    it('keeps the remove button of a warned unmatched tax working', async () => {
+      const positions = manyLines(1);
+      const { fixture, events } = setup({
+        mode: 'edit',
+        positions,
+        view: viewOf(positions, [unmatchedOn('ptx-0')]),
+      });
+      await settle(fixture);
+
+      one(fixture.nativeElement, 'unmatched-tax-remove')!.click();
+
+      expect(events.unmatchedRemoved).toEqual([{ positionId: 'pos-0', taxRowId: 'ptx-0' }]);
+    });
+
+    it.each(['view', 'edit'] as const)(
+      'marks a warned catalog tax badge too, in %s mode',
+      async (mode) => {
+        const positions = [
+          position({
+            taxes: [
+              { id: 'ptx-1', taxId: 'tax-21', label: 'VAT', percentage: 21, amount: 10.5 },
+              { id: 'ptx-2', taxId: 'tax-10', label: 'VAT', percentage: 10, amount: 5 },
+            ],
+          }),
+        ];
+        const { fixture } = setup({
+          mode,
+          positions,
+          view: viewOf(positions, [unmatchedOn('ptx-1')]),
+          taxNames: { 'tax-21': 'VAT', 'tax-10': 'VAT' },
+        });
+        await settle(fixture);
+
+        const badges = Array.from(
+          fixture.nativeElement.querySelectorAll('[data-slot="badge"]'),
+        ) as HTMLElement[];
+        const warned = badges.find((b) => b.textContent!.includes('VAT 21%'))!;
+        const clean = badges.find((b) => b.textContent!.includes('VAT 10%'));
+        expect(warned.getAttribute('data-variant')).toBe('destructive');
+        expect(warned.querySelector('ng-icon')).not.toBeNull();
+        expect(warned.querySelector('.sr-only')!.textContent).toContain('not in the tax catalog');
+        expect(warned.getAttribute('aria-describedby')).toBeNull();
+        expect(warned.getAttribute('tabindex')).toBe('0');
+        // Edit mode keeps a clean catalog tax as plain muted text, not a badge.
+        if (mode === 'view') {
+          expect(clean!.getAttribute('tabindex')).toBeNull();
+          expect(clean!.querySelector('.sr-only')).toBeNull();
+        } else {
+          expect(clean).toBeUndefined();
+        }
+      },
+    );
+
+    it('shows no summary when no line tax has a warning', async () => {
+      const positions = manyLines(2);
+      const { fixture } = setup({ positions, view: viewOf(positions, []) });
+      await settle(fixture);
+
+      expect(all(fixture, 'line-tax-warnings-summary')).toEqual([]);
     });
   });
 
