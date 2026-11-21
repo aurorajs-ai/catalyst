@@ -630,12 +630,25 @@ describe('BusinessPartnerPortalExtractionStepTwoWorker', () => {
             positionId: 'pos-1',
             positionNumber: 1,
             tax: { from: 10, to: 22 },
-            columns: { unitPrice: 100, subtotal: 100, positionTotal: 100 },
+            columns: {
+              unitPrice: 100,
+              subtotal: 100,
+              discountAmount: 0,
+              discountPercent: 0,
+              positionTotal: 100,
+            },
             taxRowIds: ['pt-1'],
           },
         ]);
         expect(reconciliation.snapshot.positions[0]).toEqual({
-          position: { positionNumber: 1, unitPrice: 100, subtotal: 100, positionTotal: 100 },
+          position: {
+            positionNumber: 1,
+            unitPrice: 100,
+            subtotal: 100,
+            discountAmount: 0,
+            discountPercent: 0,
+            positionTotal: 100,
+          },
           taxes: [{ percentage: 22 }],
         });
         expect(reconciliation.snapshot.readings.at(-1).replacedFields).toEqual([

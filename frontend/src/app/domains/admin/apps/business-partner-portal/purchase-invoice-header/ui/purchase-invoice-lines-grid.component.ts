@@ -1,4 +1,5 @@
 import { CdkDrag, CdkDragHandle, CdkDropList, type CdkDragDrop } from '@angular/cdk/drag-drop';
+import { NgTemplateOutlet } from '@angular/common';
 import { Component, computed, input, output, signal } from '@angular/core';
 import { FormField, type FieldTree } from '@angular/forms/signals';
 import {
@@ -16,8 +17,10 @@ import {
   lucidePlus,
   lucideSlidersHorizontal,
   lucideTrash2,
+  lucideTriangleAlert,
   lucideX,
 } from '@ng-icons/lucide';
+import { HlmAlertImports } from '@spartan-ng/helm/alert';
 import { HlmBadgeImports } from '@spartan-ng/helm/badge';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
@@ -26,7 +29,9 @@ import { HlmTableImports } from '@spartan-ng/helm/table';
 import { HlmTooltipImports } from '@spartan-ng/helm/tooltip';
 import {
   formatAmount,
+  groupLineTaxWarningCauses,
   lineTaxText,
+  lineTaxWarningCauseText,
   reviewWarningText,
   type PurchaseInvoiceReviewView,
   type PurchaseInvoiceReviewWarning,
@@ -66,6 +71,8 @@ export interface UnmatchedTaxRemoval {
     FormField,
     TranslocoDirective,
     NgIcon,
+    NgTemplateOutlet,
+    HlmAlertImports,
     HlmBadgeImports,
     HlmButtonImports,
     HlmFieldImports,
@@ -83,12 +90,42 @@ export interface UnmatchedTaxRemoval {
       lucidePlus,
       lucideSlidersHorizontal,
       lucideTrash2,
+      lucideTriangleAlert,
       lucideX,
     }),
   ],
   host: { class: 'block' },
   template: `
     <ng-container *transloco="let t; scope: 'business-partner-portal'">
+      @if (warningCauses(); as causes) {
+        @if (causes.length > 0) {
+          <div
+            data-testid="line-tax-warnings-summary"
+            class="mb-3"
+            variant="destructive"
+            hlmAlert
+          >
+            <div hlmAlertDescription>
+              <ul class="flex flex-col gap-1">
+                @for (cause of causes; track $index) {
+                  <li
+                    data-testid="line-tax-warnings-summary-row"
+                    class="flex items-center gap-2"
+                  >
+                    <ng-icon
+                      name="lucideTriangleAlert"
+                      aria-hidden="true"
+                    />
+                    <span class="font-medium">{{ taxText(cause.tax) }}</span>
+                    <span>{{ causeText(cause.warning.code, t) }}</span>
+                    <span class="ml-auto tabular-nums">{{ linesText(cause.lineCount, t) }}</span>
+                  </li>
+                }
+              </ul>
+            </div>
+          </div>
+        }
+      }
       <div hlmTableContainer>
         <table
           [cdkDropListDisabled]="!isEditing()"
@@ -118,7 +155,7 @@ export interface UnmatchedTaxRemoval {
                 {{ t('business-partner-portal.purchase-invoice-header.ColumnTaxes') }}
               </th>
               <th
-                class="w-36 text-right"
+                class="w-40 text-right"
                 hlmTh
               >
                 {{ t('business-partner-portal.purchase-invoice-header.ColumnAmount') }}
@@ -196,7 +233,7 @@ export interface UnmatchedTaxRemoval {
                     </td>
                   }
                   <td
-                    class="align-top"
+                    class="w-2/3 align-top whitespace-normal"
                     hlmTd
                   >
                     @if (isEditing()) {
@@ -216,7 +253,7 @@ export interface UnmatchedTaxRemoval {
                         }
                       </hlm-field>
                     } @else {
-                      <p>{{ position.description }}</p>
+                      <p class="wrap-break-word">{{ position.description }}</p>
                     }
                     @if (position.unitPrice || position.productCode) {
                       <p class="text-muted-foreground mt-1 text-xs">
@@ -248,7 +285,8 @@ export interface UnmatchedTaxRemoval {
                     }
                     <ul class="mt-1 flex flex-col gap-1">
                       @for (tax of taxesOf(position); track tax.id) {
-                        @if (isEditing() && tax.taxId !== null) {
+                        @let reason = taxWarningReason(tax.id, t);
+                        @if (isEditing() && tax.taxId !== null && !reason) {
                           <li class="flex items-center gap-2 text-xs">
                             <span class="text-muted-foreground">{{ taxText(tax) }}</span>
                             <span
@@ -260,12 +298,29 @@ export interface UnmatchedTaxRemoval {
                           </li>
                         } @else if (tax.taxId !== null) {
                           <li class="flex items-center gap-2 text-xs">
-                            <span
-                              variant="outline"
-                              hlmBadge
-                            >
-                              {{ taxText(tax) }}
-                            </span>
+                            <!-- Only a warned badge gets the tooltip: each one registers window listeners. -->
+                            @if (reason) {
+                              <span
+                                tabindex="0"
+                                [hlmTooltip]="reason"
+                                variant="destructive"
+                                hlmBadge
+                              >
+                                <ng-icon
+                                  name="lucideTriangleAlert"
+                                  aria-hidden="true"
+                                />
+                                {{ taxText(tax) }}
+                                <span class="sr-only">{{ reason }}</span>
+                              </span>
+                            } @else {
+                              <span
+                                variant="outline"
+                                hlmBadge
+                              >
+                                {{ taxText(tax) }}
+                              </span>
+                            }
                             <span
                               data-testid="line-tax-amount"
                               class="ml-auto tabular-nums"
@@ -275,12 +330,7 @@ export interface UnmatchedTaxRemoval {
                           </li>
                         } @else {
                           <li class="flex flex-wrap items-center gap-2 text-xs">
-                            <span
-                              data-testid="unmatched-tax"
-                              variant="secondary"
-                              hlmBadge
-                            >
-                              {{ tax.label }} {{ tax.percentage }}%
+                            <ng-template #unmatchedRemove>
                               @if (isEditing()) {
                                 <button
                                   data-testid="unmatched-tax-remove"
@@ -304,7 +354,33 @@ export interface UnmatchedTaxRemoval {
                                   <ng-icon name="lucideX" />
                                 </button>
                               }
-                            </span>
+                            </ng-template>
+                            @if (reason) {
+                              <span
+                                data-testid="unmatched-tax"
+                                tabindex="0"
+                                [hlmTooltip]="reason"
+                                variant="destructive"
+                                hlmBadge
+                              >
+                                <ng-icon
+                                  name="lucideTriangleAlert"
+                                  aria-hidden="true"
+                                />
+                                {{ tax.label }} {{ tax.percentage }}%
+                                <span class="sr-only">{{ reason }}</span>
+                                <ng-container *ngTemplateOutlet="unmatchedRemove" />
+                              </span>
+                            } @else {
+                              <span
+                                data-testid="unmatched-tax"
+                                variant="secondary"
+                                hlmBadge
+                              >
+                                {{ tax.label }} {{ tax.percentage }}%
+                                <ng-container *ngTemplateOutlet="unmatchedRemove" />
+                              </span>
+                            }
                             <span
                               data-testid="line-tax-amount"
                               class="ml-auto tabular-nums"
@@ -313,22 +389,13 @@ export interface UnmatchedTaxRemoval {
                             </span>
                           </li>
                         }
-                        @for (warning of warningsOf(tax.id); track $index) {
-                          <li>
-                            <span
-                              data-testid="line-tax-warning"
-                              role="alert"
-                              class="text-destructive text-xs"
-                            >
-                              {{ warningText(warning, t) }}
-                            </span>
-                          </li>
-                        }
                       }
                     </ul>
                   </td>
+                  <!-- The description cell takes 2/3 of the table, so without a floor this one shrinks
+                       below the width of an edited amount and the number input clips it. -->
                   <td
-                    class="text-right align-top"
+                    class="min-w-40 text-right align-top"
                     hlmTd
                   >
                     @if (isEditing()) {
@@ -501,6 +568,17 @@ export class PurchaseInvoiceLinesGrid {
     () => 3 + (this.isEditing() ? 2 : 0) + (this.hasCustomFields() ? 1 : 0),
   );
 
+  /** One row per cause of the line-tax warnings, so a repeated cause is not written on every line. */
+  protected readonly warningCauses = computed(() => {
+    const lines = this.positions()?.().value() ?? [];
+
+    return groupLineTaxWarningCauses(
+      lines.map((line) => ({ id: line.id, taxes: this.taxesOf(line) })),
+      this.view()?.warnings.positionTaxes ?? {},
+      this.taxNames(),
+    );
+  });
+
   protected readonly amountText = formatAmount;
 
   protected catalogTaxIds(position: ReviewPositionModel): string[] {
@@ -529,8 +607,34 @@ export class PurchaseInvoiceLinesGrid {
     return reviewWarningText(warning, t);
   }
 
+  protected causeText(
+    code: string,
+    t: (key: string, params?: Record<string, unknown>) => string,
+  ): string {
+    return lineTaxWarningCauseText(code, t);
+  }
+
   protected warningsOf(taxRowId: string) {
     return this.view()?.warnings.positionTaxes[taxRowId] ?? [];
+  }
+
+  /** The reasons of a line tax's warnings as one sentence list; empty when it has none. */
+  protected taxWarningReason(
+    taxRowId: string,
+    t: (key: string, params?: Record<string, unknown>) => string,
+  ): string {
+    return this.warningsOf(taxRowId)
+      .map((warning) => this.warningText(warning, t))
+      .join(' ');
+  }
+
+  protected linesText(
+    count: number,
+    t: (key: string, params?: Record<string, unknown>) => string,
+  ): string {
+    const key = count === 1 ? 'LineTaxWarningLinesOne' : 'LineTaxWarningLinesMany';
+
+    return t(`business-partner-portal.purchase-invoice-header.${key}`, { count });
   }
 
   /**

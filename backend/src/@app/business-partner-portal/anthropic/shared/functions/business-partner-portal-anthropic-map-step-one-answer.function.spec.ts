@@ -48,7 +48,15 @@ describe('businessPartnerPortalAnthropicMapStepOneAnswer', () => {
       supplierAddress: { city: 'Madrid', country: 'ES' },
     });
     expect(result.lines).toEqual([
-      { description: 'Room', quantity: 1, unitPrice: 100, amount: 100, taxRate: 21 },
+      {
+        description: 'Room',
+        quantity: 1,
+        unitPrice: 100,
+        discountAmount: 0,
+        discountPercent: 0,
+        amount: 100,
+        taxRate: 21,
+      },
     ]);
     expect(result.taxes).toEqual([{ kind: 'TAX', rate: 21, taxableAmount: 100, taxAmount: 21 }]);
     expect(result.extraFields).toEqual([{ name: 'agencyCode', value: 'MAD01' }]);
@@ -127,8 +135,163 @@ describe('businessPartnerPortalAnthropicMapStepOneAnswer', () => {
       description: 'Agency commission',
       quantity: 1,
       unitPrice: -10,
+      discountAmount: 0,
+      discountPercent: 0,
       amount: -10,
       taxRate: 21,
+    });
+  });
+
+  describe('carries the discount printed on a line (BR-BPP-SUPPLIER-DOCUMENT-039)', () => {
+    const commissioned = {
+      description: 'Booking',
+      quantity: 1,
+      unitPrice: 82.24,
+      discountAmount: 15,
+      discountPercent: 0,
+      amount: 67.24,
+      taxRate: 10,
+    };
+
+    it('passes discountAmount and discountPercent to the OCR line', () => {
+      const result = map(
+        answer({ lines: [{ ...commissioned, discountPercent: 18.24, printedCount: 1 }] }),
+      );
+
+      expect(result.lines[0]).toMatchObject({ discountAmount: 15, discountPercent: 18.24 });
+    });
+
+    it('reads an absent or null discount as 0', () => {
+      const { discountAmount: _a, discountPercent: _p, ...bare } = commissioned;
+      const lines = map(
+        answer({
+          lines: [
+            { ...bare, printedCount: 1 },
+            { ...bare, discountAmount: null, discountPercent: null, printedCount: 1 },
+          ],
+        }),
+      ).lines;
+
+      expect(
+        lines.map(({ discountAmount, discountPercent }) => [discountAmount, discountPercent]),
+      ).toEqual([
+        [0, 0],
+        [0, 0],
+      ]);
+    });
+
+    it('expands a printed line with its discount into equal lines that all keep it', () => {
+      const lines = map(answer({ lines: [{ ...commissioned, printedCount: 3 }] })).lines;
+
+      expect(lines).toHaveLength(3);
+      expect(lines.every((line) => line.discountAmount === 15 && line.amount === 67.24)).toBe(true);
+    });
+
+    it('rejects a discount that is not a number', () => {
+      expect(() =>
+        map(answer({ lines: [{ ...commissioned, discountAmount: '15', printedCount: 1 }] })),
+      ).toThrow();
+    });
+  });
+
+  describe('expands each distinct line into printedCount equal lines (BR-BPP-SUPPLIER-DOCUMENT-036)', () => {
+    const city = {
+      description: 'City Tax',
+      quantity: 1,
+      unitPrice: 2.5,
+      discountAmount: 0,
+      discountPercent: 0,
+      amount: 2.5,
+      taxRate: 10,
+    };
+    const breakfast = {
+      description: 'Standard Desayuno Grupo',
+      quantity: 1,
+      unitPrice: 12,
+      discountAmount: 0,
+      discountPercent: 0,
+      amount: 12,
+      taxRate: 10,
+    };
+
+    it('turns one entry with printedCount 3 into three equal lines, in order, without a printedCount field', () => {
+      const result = map(
+        answer({
+          lines: [
+            { ...city, printedCount: 3 },
+            { ...breakfast, printedCount: 1 },
+          ],
+        }),
+      );
+
+      expect(result.lines).toEqual([city, city, city, breakfast]);
+    });
+
+    it('keeps a line printed once as one line', () => {
+      expect(map(answer({ lines: [{ ...city, printedCount: 1 }] })).lines).toEqual([city]);
+    });
+
+    it('keeps a negative entry (discount, advance or deposit) with printedCount 1 as one line', () => {
+      const advance = { ...city, description: 'Advance', amount: -50, unitPrice: -50 };
+
+      expect(map(answer({ lines: [{ ...advance, printedCount: 1 }] })).lines).toEqual([advance]);
+    });
+
+    it.each([
+      ['absent', undefined],
+      ['null', null],
+      ['0', 0],
+      ['negative', -2],
+    ])('counts a printedCount that is %s as 1', (_label, printedCount) => {
+      expect(map(answer({ lines: [{ ...city, printedCount }] })).lines).toEqual([city]);
+    });
+
+    it('rejects one entry whose printedCount alone passes 2000 lines (a crafted document)', () => {
+      expect(() => map(answer({ lines: [{ ...city, printedCount: 2001 }] }))).toThrow(
+        'The Anthropic answer does not match the expected shape',
+      );
+    });
+
+    it('rejects entries that together expand to 2001 lines', () => {
+      expect(() =>
+        map(
+          answer({
+            lines: [
+              { ...city, printedCount: 1000 },
+              { ...breakfast, printedCount: 1000 },
+              { ...city, printedCount: 1 },
+            ],
+          }),
+        ),
+      ).toThrow('The Anthropic answer does not match the expected shape');
+    });
+
+    it('accepts exactly 2000 expanded lines', () => {
+      const result = map(
+        answer({
+          lines: [
+            { ...city, printedCount: 1000 },
+            { ...breakfast, printedCount: 1000 },
+          ],
+        }),
+      );
+
+      expect(result.lines).toHaveLength(2000);
+    });
+
+    it('keeps the grouped answer as the raw response', () => {
+      const grouped = answer({ lines: [{ ...city, printedCount: 3 }] });
+
+      expect(map(grouped).rawResponse).toEqual(grouped);
+    });
+
+    it.each([
+      ['a fraction', 2.5],
+      ['a text', '3'],
+    ])('rejects a printedCount that is %s', (_label, printedCount) => {
+      expect(() => map(answer({ lines: [{ ...city, printedCount }] }))).toThrow(
+        'The Anthropic answer does not match the expected shape',
+      );
     });
   });
 

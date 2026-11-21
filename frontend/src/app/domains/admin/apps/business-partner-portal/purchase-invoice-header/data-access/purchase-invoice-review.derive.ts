@@ -380,6 +380,41 @@ export function groupReviewWarnings(
   return groups;
 }
 
+/** One cause of line-tax warnings: the same warning on the same tax, however many lines show it. */
+export interface LineTaxWarningCause {
+  warning: PurchaseInvoiceReviewWarning;
+  tax: ReviewViewTax;
+  /** Distinct lines the cause affects. */
+  lineCount: number;
+}
+
+/**
+ * Collapses the line-tax warnings into one row per cause (same warning code on the same tax text), in order of first appearance. A line counts once per cause, however many of its taxes
+ * share it.
+ */
+export function groupLineTaxWarningCauses(
+  positions: ReadonlyArray<{ id: string; taxes: ReadonlyArray<ReviewViewTax> }>,
+  positionTaxWarnings: ReviewWarningGroups['positionTaxes'],
+  taxNames: Record<string, string>,
+): LineTaxWarningCause[] {
+  const causes = new Map<string, LineTaxWarningCause & { lineIds: Set<string> }>();
+
+  for (const position of positions) {
+    for (const tax of position.taxes) {
+      for (const warning of positionTaxWarnings[tax.id] ?? []) {
+        // Never the detail: the backend puts the row's own id and figures in it, so it is unique.
+        const key = JSON.stringify([warning.code, lineTaxText(tax, taxNames)]);
+        const cause = causes.get(key) ?? { warning, tax, lineCount: 0, lineIds: new Set<string>() };
+        cause.lineIds.add(position.id);
+        cause.lineCount = cause.lineIds.size;
+        causes.set(key, cause);
+      }
+    }
+  }
+
+  return [...causes.values()].map(({ warning, tax, lineCount }) => ({ warning, tax, lineCount }));
+}
+
 /** The tax id verdicts the screen shows before any preview answered. */
 export interface ReviewTinVerdicts {
   supplierTin: PurchaseInvoiceReviewView['supplierTin'];
@@ -652,6 +687,26 @@ export function reviewWarningText(
     return translate('business-partner-portal.purchase-invoice-header.TotalMismatch', amounts);
   }
 
+  if (warning.code === 'TAX_AMBIGUOUS') {
+    return translate('business-partner-portal.purchase-invoice-header.TaxAmbiguous');
+  }
+
+  return translate('business-partner-portal.purchase-invoice-header.TaxUnmatched');
+}
+
+/**
+ * The text of a line-tax cause row: one text per warning code, without the figures of any single
+ * line, because the row stands for every line sharing the cause. The per-line text stays in the
+ * badge (`reviewWarningText`).
+ */
+export function lineTaxWarningCauseText(code: string, translate: ReviewTranslate): string {
+  if (code === 'TAX_AMOUNT_MISMATCH') {
+    return translate('business-partner-portal.purchase-invoice-header.TaxAmountMismatchCause');
+  }
+  if (code === 'TAX_AMBIGUOUS') {
+    return translate('business-partner-portal.purchase-invoice-header.TaxAmbiguous');
+  }
+
   return translate('business-partner-portal.purchase-invoice-header.TaxUnmatched');
 }
 
@@ -829,6 +884,11 @@ const AMOUNT_FORMAT = new Intl.NumberFormat('es-ES', {
   useGrouping: true,
 });
 
+/** The translation key of a field code: `totalAmount` reads `...TotalAmount`. */
+export function fieldLabelKey(field: string): string {
+  return `business-partner-portal.purchase-invoice-header.${field.charAt(0).toUpperCase()}${field.slice(1)}`;
+}
+
 /** Display only: the figure was derived by the backend, this just writes it. */
 export function formatAmount(value: number | null | undefined): string {
   return value == null ? '' : AMOUNT_FORMAT.format(value);
@@ -837,38 +897,33 @@ export function formatAmount(value: number | null | undefined): string {
 const OPERATOR_SIGN: Record<string, string> = { add: '+', subtract: '−' };
 
 /**
- * The arithmetic of a step 2 action as the reviewer reads it: `191,21 − 21,34 = 169,87`. A `none`
- * whose single operand displays as its result copies a printed figure, so it reads as that figure
- * alone (`isPrintedFigure`); any other `none` is a rejected operation and reads with every operand
- * and its result, like a false add or subtract. Empty text when the operation cannot be shown.
- * Display only: the code already checked the arithmetic, and the formatted texts are compared, not
- * the backend tolerance.
+ * The operation of a rejected value (`OPERATION_INVALID`) as the reviewer reads it:
+ * `191,21 − 21,34 = 169,87`. A `none` reads with every operand and its result. Empty text when the
+ * operation cannot be shown. Display only: the code already checked the arithmetic.
  *
- * @rule BR-BPP-PURCHASE-INVOICE-HEADER-073
+ * @rule BR-BPP-PURCHASE-INVOICE-HEADER-082
  */
 export function describeDoubtOperation(
   operator: string,
   operands: readonly string[],
   result: number | string,
-): { text: string; isPrintedFigure: boolean } {
+): string {
   const figures = operands.map((operand) =>
     Number.isFinite(Number(operand)) ? formatAmount(Number(operand)) : operand,
   );
   const resultText = formatAmount(Number(result));
 
   if (operator === 'none') {
-    return figures.length === 1 && figures[0] === resultText
-      ? { text: figures[0], isPrintedFigure: true }
-      : { text: [...figures, `= ${resultText}`].join(' '), isPrintedFigure: false };
+    return [...figures, `= ${resultText}`].join(' ');
   }
 
   const sign = OPERATOR_SIGN[operator];
 
   if (!sign || figures.length === 0) {
-    return { text: '', isPrintedFigure: false };
+    return '';
   }
 
-  return { text: `${figures.join(` ${sign} `)} = ${resultText}`, isPrintedFigure: false };
+  return `${figures.join(` ${sign} `)} = ${resultText}`;
 }
 
 /**
