@@ -4,7 +4,7 @@ title: Editar cantidad, precio y descuento de las líneas de la factura de compr
 status: In Progress
 assignee: []
 created_date: '2026-11-21T18:16:00Z'
-updated_date: '2026-11-21T21:30:00Z'
+updated_date: '2026-11-21T21:41:00Z'
 labels:
   - tier:complex
   - lane:frontier
@@ -111,4 +111,6 @@ Files to touch:
 - Engranaje de la rejilla: «Precios con impuestos incluidos», «Columna de producto», «Columnas de cantidad y precio», «Columna de descuento». Cantidad y precio no se pueden ocultar si alguna línea tiene cantidad mayor que uno.
 - FacturaDirecta no convierte el precio: guarda el precio escrito y una marca de impuestos incluidos. 3 × 10,00 con IVA 21 %: base 24,79 y cuota 5,21 calculadas sobre el total de la factura. Al quitar la marca, el mismo 10,00 pasa a neto (base 30,00, total 36,30). Por eso en FacturaDirecta una línea siempre cumple cantidad × precio, y el caso de las líneas convertidas del portal (SUPPLIER-DOCUMENT-039) no existe allí.
 - Una línea vacía se descarta al guardar.
+
+2026-11-21 — Decisión del propietario: una línea guardada cuya cantidad, precio y descuento enviados coinciden con los guardados conserva subtotal, % e importe de descuento y positionTotal guardados (no se recalcula). Una línea editada o nueva se calcula en el servidor. Motivo: las líneas convertidas (SUPPLIER-DOCUMENT-039) no cumplen cantidad × precio al céntimo; recalcularlas cambiaría totales que nadie tocó. Descartado copiar el modelo de FacturaDirecta (precio impreso + marca de impuestos incluidos): el ERP recibe el neto de cada línea, así que el redondeo se movería a datos que el ERP sí ve, y exige cambio de esquema y derogar SUPPLIER-DOCUMENT-033/039. Va en la regla 084.
 <!-- SECTION:NOTES:END -->
