@@ -69,8 +69,8 @@ See proposal.md (Why). Measured state of the chain this change rewires:
 
 - Per-package versions or a compatibility matrix.
 - An `eject` command, a solution catalog inside the CLI, a private npm package, a private CLI.
-- Making the scaffold-build CI job install a framework solution (it has no credentials; see Open
-  Questions).
+- Making the scaffold-build CI job read a framework solution's private repository: it builds a local
+  repository from the packager's output instead.
 - Regenerating `business-partner-portal` modules inside IAG7: the package ships no `*.module.yaml`
   today and this change does not add them.
 
@@ -288,9 +288,12 @@ No spec is renamed; the README text defines the package kinds explicitly to avoi
 - [A CLI release whose solution push fails leaves projects with a `source` entry unable to upgrade to
   that version] → the push runs right after the npm publish, and its failure message names the version
   and the commands that finish the push from the kept clone.
-- [Losing CI build coverage of `business-partner-portal` on a scaffold] → its source still compiles in
-  catalyst's own backend and frontend builds on every PR; coverage on a fresh scaffold waits for CI
-  credentials (Open Question 1).
+- [Losing CI build coverage of `business-partner-portal` on a scaffold] → the scaffold-build job
+  publishes the solution tree from the monorepo with the packager, turns it into a local git
+  repository tagged with the CLI version and runs `catalyst add business-partner-portal --from
+  file://<that repository>` after `sap-integration`, then builds both stacks and loads the graph. It
+  needs no credential. It does not exercise the private repository itself, only what the release
+  step would push to it.
 - [Tradichem's merge silently deletes files] → the procedure restores them from `ORIG_HEAD` before
   anything else, and step 1 guarantees nothing catalyst-only is lost.
 - [Every manifest test helper must declare `kind`] → one default in each helper; the mandatory field

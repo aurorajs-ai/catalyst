@@ -18,15 +18,19 @@ repository tree, and run, in this order: backend build of the `new` project, gra
 `add identity`, backend build, frontend build, `add reporting`, backend build, graph load, frontend
 build; then `add queue-manager`, `add common`, `add storage-account`, `add automation`, `add fiscal`
 and `add sap-integration`, each one followed by a backend build, a graph load and, when the package
-declares a frontend half, a frontend build. Any failing step fails the job. The job installs only
-packages the CLI ships: a framework solution needs read access to its private repository, which the
-job does not have.
+declares a frontend half, a frontend build; then `add business-partner-portal --from <local
+repository>`, followed by a backend build, a graph load and a frontend build. Any failing step fails
+the job. The job installs no client solution. It installs the framework solution
+`business-partner-portal` from a local git repository, built in the job from the packager's output for
+that solution and tagged with the CLI version, so it needs no credential for the solution's private
+repository.
 
 #### Scenario: A pull request that touches the scaffold runs the job
 
 - **WHEN** a pull request modifies `scripts/packager/**`, `packages/cli/src/templates/{backend,frontend,monorepo}/**`,
   `packages/cli/src/commands/{new,add}/**`, `packages/cli/src/generator/**`,
-  `packages/cli/package.json`, `packages/cli/pnpm-lock.yaml` or the workflow itself
+  `packages/cli/package.json`, `packages/cli/pnpm-lock.yaml`, the manifest
+  `cliter/packages/business-partner-portal.yaml`, a source path that manifest declares or the workflow itself
 - **THEN** the job runs on that pull request
 
 #### Scenario: A scaffold that does not compile fails the job
@@ -53,10 +57,18 @@ job does not have.
 - **WHEN** `catalyst add fiscal` has run in the job
 - **THEN** a backend build, a graph load and a frontend build run before `catalyst add sap-integration` starts
 
-#### Scenario: No solution package is installed
+#### Scenario: No client solution is installed
 
 - **WHEN** the job runs
-- **THEN** it runs neither `catalyst add production-planning` nor `catalyst add business-partner-portal`
+- **THEN** it never runs `catalyst add production-planning`
+- **AND** it needs no credential and no network access to a private repository
+
+#### Scenario: The framework solution is installed from a local repository
+
+- **WHEN** `catalyst add sap-integration` and its builds have passed
+- **THEN** the job publishes `business-partner-portal` with the packager into a directory under `$RUNNER_TEMP`, makes it a git repository with one commit tagged with the version of `packages/cli/package.json`, and runs `catalyst add business-partner-portal --from file://<that repository>` with standard input closed
+- **AND** a backend build, a graph load and a frontend build pass after it
+- **AND** the working tree of the checkout stays unmodified
 
 ### Requirement: The supplier-portal packages install in dependency order, build and boot
 
