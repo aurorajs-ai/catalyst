@@ -4,7 +4,7 @@ title: 'Revisión de factura: agrupar los avisos de impuesto de las líneas por 
 status: In Progress
 assignee: []
 created_date: '2026-11-21T08:45:00Z'
-updated_date: '2026-11-21T10:24:00Z'
+updated_date: '2026-11-21T10:33:00Z'
 labels:
   - tier:medium
   - lane:frontier
@@ -51,7 +51,7 @@ Files to touch:
 - [x] #1 Scoped tests pass with the command declared in the task
 - [x] #2 Prettier and barrels lint pass on the diff
 - [x] #3 Every acceptance criterion is checked with evidence
-- [ ] #4 PR opened to main or to the parent branch
+- [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
 
 ## Implementation Plan
@@ -111,4 +111,6 @@ Estrategia de test: Vitest/Angular (`ng test --include`). Test de la función (u
 - `/code-review medium`: la clave incluía `detail` con el `rowId` de cada fila, así que no agrupaba nada con datos reales (los tests usaban `detail: {}`); resumen con cifras de una sola línea; TAX_AMBIGUOUS con texto de impuesto sin catálogo. Arreglados con fixtures en la forma del backend.
 - Re-juicio R3: resuelto; sugerencia aplicada (el test comprueba las cifras en cada badge).
 - Añadido a petición del propietario: ancho máximo y varias líneas para la descripción.
+
+PR #752. Ancho de la descripción ajustado con el propietario: dos tercios de la tabla.
 <!-- SECTION:NOTES:END -->
