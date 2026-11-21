@@ -28,8 +28,8 @@ import { frameworkSolutionManifests, releasePackage, run, askBumpType, probeRegi
 import type { FrameworkSolutionRelease } from './release-helpers.js';
 
 /** One release entry per `framework-solution` manifest (design.md D5). */
-function frameworkSolutionsOf(repoRoot: string): FrameworkSolutionRelease[] {
-  return frameworkSolutionManifests(repoRoot).map(({ name, repository }) => ({
+async function frameworkSolutionsOf(repoRoot: string): Promise<FrameworkSolutionRelease[]> {
+  return (await frameworkSolutionManifests(repoRoot)).map(({ name, repository }) => ({
     name,
     repository,
     // Dynamic import: the packager uses top-level await, which tsx cannot load through a static
@@ -53,7 +53,7 @@ async function main(): Promise<void> {
     run,
     askBumpType,
     probeAuth: probeRegistryAuth,
-    frameworkSolutions: frameworkSolutionsOf(repoRoot),
+    frameworkSolutions: await frameworkSolutionsOf(repoRoot),
   });
 }
 

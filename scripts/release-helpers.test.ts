@@ -1196,17 +1196,25 @@ describe('releasePackage — framework solutions', () => {
   });
 });
 
+describe('release-helpers module graph', () => {
+  it('has no static import from packages/cli (its dependencies are not installed at the root)', () => {
+    const source = fs.readFileSync(path.join(import.meta.dirname, 'release-helpers.ts'), 'utf8');
+
+    assert.doesNotMatch(source, /^import\s[^;]*from\s+['"][^'"]*packages\/cli\//m);
+  });
+});
+
 describe('frameworkSolutionManifests', () => {
   const repoRoot = path.resolve(import.meta.dirname, '..');
 
-  it('lists exactly the framework solutions of the real cliter/packages manifests', () => {
-    assert.deepEqual(frameworkSolutionManifests(repoRoot), [
+  it('lists exactly the framework solutions of the real cliter/packages manifests', async () => {
+    assert.deepEqual(await frameworkSolutionManifests(repoRoot), [
       { name: 'business-partner-portal', repository: 'git@github.com:aurorajs-ai/business-partner-portal.git' },
     ]);
   });
 
-  it('lists no framework package', () => {
-    const names = frameworkSolutionManifests(repoRoot).map((solution) => solution.name);
+  it('lists no framework package', async () => {
+    const names = (await frameworkSolutionManifests(repoRoot)).map((solution) => solution.name);
 
     assert.ok(!names.includes('identity'));
     assert.ok(!names.includes('tools'));

@@ -25,7 +25,6 @@ import os from 'node:os';
 import path from 'node:path';
 import readline from 'node:readline/promises';
 import { execFileSync } from 'node:child_process';
-import { loadPackageManifests } from '../packages/cli/src/generator/domain/package-manifest-loader.js';
 import { computeVersion, writeVersions } from './bump-version.js';
 
 // ── Types ─────────────────────────────────────────────────────────────────────
@@ -72,7 +71,13 @@ export interface FrameworkSolutionRelease {
 }
 
 /** The `framework-solution` manifests of `cliter/packages/`: the repositories published after the CLI. */
-export function frameworkSolutionManifests(repoRoot: string): Array<Pick<FrameworkSolutionRelease, 'name' | 'repository'>> {
+export async function frameworkSolutionManifests(
+  repoRoot: string,
+): Promise<Array<Pick<FrameworkSolutionRelease, 'name' | 'repository'>>> {
+  // Dynamic import: the loader's chain reaches `lodash-es`, installed only under packages/cli.
+  // A static import would crash `release:core-back` / `release:core-front` when the CLI's
+  // dependencies are absent, though neither of them calls this function.
+  const { loadPackageManifests } = await import('../packages/cli/src/generator/domain/package-manifest-loader.js');
   return loadPackageManifests(path.join(repoRoot, 'cliter', 'packages'))
     .filter((manifest) => manifest.kind === 'framework-solution')
     .map((manifest) => ({ name: manifest.name, repository: manifest.repository as string }));
