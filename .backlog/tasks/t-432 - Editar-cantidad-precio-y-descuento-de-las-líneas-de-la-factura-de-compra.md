@@ -1,9 +1,10 @@
 ---
 id: T-432
 title: Editar cantidad, precio y descuento de las líneas de la factura de compra
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-11-21T18:16:00Z'
+updated_date: '2026-11-21T18:28:00Z'
 labels:
   - tier:complex
   - lane:frontier
