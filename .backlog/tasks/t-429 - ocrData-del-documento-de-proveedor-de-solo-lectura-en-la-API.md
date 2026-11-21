@@ -1,10 +1,10 @@
 ---
 id: T-429
 title: ocrData del documento de proveedor de solo lectura en la API
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-11-20T00:46:00Z'
-updated_date: '2026-11-20T00:46:00Z'
+updated_date: '2026-11-21T17:57:00Z'
 labels:
   - tier:medium
   - lane:frontier
