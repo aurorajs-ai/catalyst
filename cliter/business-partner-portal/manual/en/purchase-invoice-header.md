@@ -102,9 +102,9 @@ Two tax ids count as the same even if one carries the country prefix and the oth
 
 The **Lines** section shows, for each line of the document, its **Description**, its **Taxes** and its **Amount**. Under the description, in gray, appear the quantity times the unit price and the product code when the document had them; they cannot be changed. If the invoice has no lines, "This invoice has no lines." appears.
 
-On a line, a tax whose amount differs from the one that results from the base and the percentage shows "Expected …, read …".
+The warnings of the line taxes are not repeated on every line: they are gathered in a red box above the table, with one row per cause (the tax, the reason and how many lines it affects, for example "135 lines"). On each line, the badge of the affected tax is red with a warning icon; hovering it or focusing it with the keyboard shows the reason. The row of the box states the cause in general terms (for example "The tax amount does not match its base and rate."), because it stands for many lines; the figures of each line appear in its badge: a tax whose amount differs from the one that results from the base and the percentage shows "Expected …, read …".
 
-A tax read from the document that is not in the tax catalog of the supplier's country appears as a label with the notice "This tax was read from the document and is not in the tax catalog." That invoice has the **Tax Error** issue until a catalog tax is chosen.
+A tax read from the document that is not in the tax catalog of the supplier's country appears as a red label with the reason "This tax was read from the document and is not in the tax catalog.", which the warnings box gathers in a single row with the number of lines affected. That invoice has the **Tax Error** issue until a catalog tax is chosen.
 
 The **Tax breakdown and totals** section shows one row per tax, with its **Taxable base** and its **Tax amount**, and below it the **Subtotal**, the **Tax Amount** and the **Total Amount**. The application calculates the amounts from the lines: they are not typed, except in manual amounts mode (see [Correct an invoice](/manual/business-partner-portal.purchase-invoice-header#business-partner-portal.purchase-invoice-header.correct-an-invoice)). A text shows the mode in use: **Automatic amounts** or **Manual amounts**.
 
