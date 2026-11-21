@@ -1,10 +1,10 @@
 ---
 id: T-430
 title: 'Paso 1: guardar el descuento o la comisión de cada línea en la posición'
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-11-20T01:19:00Z'
-updated_date: '2026-11-20T23:42:00Z'
+updated_date: '2026-11-21T07:54:00Z'
 labels:
   - tier:medium
   - lane:frontier
@@ -130,4 +130,27 @@ Estrategia de test: Vitest, `pnpm --filter aurora-back test src/@app/business-pa
 - El arreglo del paso 2 entra en T-430.
 
 PR #751 abierta contra main.
+
+## Registro de ejecución
+
+- **Modo:** supervisada — desconocido
+- **Resultado del intento 1:** desconocido
+- **Rondas de corrección:** desconocido — revisor: desconocido
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** desconocido — tipo: desconocido
+- **Fallos de entorno:** desconocido
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #751
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-11-21T07:54:00Z
+
+---
+
+PR mergeado: tarea completada.
+
+---
+<!-- COMMENTS:END -->
