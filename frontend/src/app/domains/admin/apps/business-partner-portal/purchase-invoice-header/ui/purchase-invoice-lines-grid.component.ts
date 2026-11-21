@@ -155,7 +155,7 @@ export interface UnmatchedTaxRemoval {
                 {{ t('business-partner-portal.purchase-invoice-header.ColumnTaxes') }}
               </th>
               <th
-                class="w-36 text-right"
+                class="w-40 text-right"
                 hlmTh
               >
                 {{ t('business-partner-portal.purchase-invoice-header.ColumnAmount') }}
@@ -392,8 +392,10 @@ export interface UnmatchedTaxRemoval {
                       }
                     </ul>
                   </td>
+                  <!-- The description cell takes 2/3 of the table, so without a floor this one shrinks
+                       below the width of an edited amount and the number input clips it. -->
                   <td
-                    class="text-right align-top"
+                    class="min-w-40 text-right align-top"
                     hlmTd
                   >
                     @if (isEditing()) {
