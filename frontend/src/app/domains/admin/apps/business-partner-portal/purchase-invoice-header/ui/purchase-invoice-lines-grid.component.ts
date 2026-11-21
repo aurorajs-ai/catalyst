@@ -233,7 +233,7 @@ export interface UnmatchedTaxRemoval {
                     </td>
                   }
                   <td
-                    class="max-w-md align-top whitespace-normal"
+                    class="w-2/3 align-top whitespace-normal"
                     hlmTd
                   >
                     @if (isEditing()) {
