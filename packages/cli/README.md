@@ -126,7 +126,6 @@ Below, `V` is that version. Use the package names `catalyst add` accepted in `V`
    cliVersion: 2.1.0
    packages:
      - identity
-     - production-planning
      - reporting
      - tools
    ```
@@ -151,7 +150,7 @@ Below, `V` is that version. Use the package names `catalyst add` accepted in `V`
 
    ```sh
    M="$(npm root -g)/@aurorajs.dev/catalyst-cli/dist/templates/backend/packages"
-   for p in identity production-planning reporting tools; do   # the lockfile's packages
+   for p in identity reporting tools; do   # the lockfile's packages
      awk '/^backend:/{h="backend"} /^frontend:/{h="frontend"} /^    - (src|test|public)\//{print h"/"$2}' "$M/$p/package.yaml"
    done | xargs git diff --stat main aurora/scaffold --
    ```

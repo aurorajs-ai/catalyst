@@ -170,9 +170,8 @@ const FRONTEND_MODULE_PATTERN =
 // bounded context, the frontend analogue of backend's `@app/<bc>/shared/functions/`.
 // Without this carve-out they classify as a hand-written MODULE and the nudge says
 // "declare it in cliter/<bc>/ and run the CLI" — nonsense for a validator or a widget.
-// Measured: of the 92 second-level folders, exactly these four names lack a YAML for a
-// reason other than being hand-written modules (iam/shared, production-planning/shared,
-// iam/widgets, o-auth/widgets). The other 15 YAML-less folders — workbench, planner,
+// Measured: of the 92 second-level folders, exactly these names lack a YAML for a
+// reason other than being hand-written modules (iam/shared, iam/widgets, o-auth/widgets). The other 15 YAML-less folders — workbench, planner,
 // report-catalog, the pivot modules — ARE modules, and the nudge is correct for them.
 const FRONTEND_NON_MODULE_FOLDERS = new Set(['shared', 'widgets']);
 const FRONTEND_VENDORED_UI_PATTERN = /frontend\/libs\/ui\//;

@@ -1139,9 +1139,8 @@ export class CodeWriter {
     // into the routes chunk). This is NOT free: the sub-barrel also
     // re-exports detail-config/list-config/graphql alongside the resolvers,
     // plus whatever a hand-written `/* #region customizations */` block adds
-    // to it (measured: `production-order-header.derive.ts` pulls in
-    // `ProductionPlanningProductionOrderHeaderStatusEnum` from
-    // `aurora.types` at runtime). Still the right trade-off — those files
+    // to it (measured: a module's hand-written `derive.ts` pulls in a
+    // generated enum from `aurora.types` at runtime). Still the right trade-off — those files
     // are far smaller than a module's `./features` components — just not
     // literally zero-cost.
     const resolversModulePath = `./${modKebab}/data-access`;

@@ -46,10 +46,10 @@ Ejemplos:
 ```yaml
 ---
 bounded_contexts:
-  - production-planning            # kebab-minúsculas
+  - hub                           # kebab-minúsculas
 aggregates:
-  - production-planning/production-order-header
-  - production-planning/production-order-position-event
+  - hub/app
+  - hub/app-account
 last_updated: 2026-05-03            # ISO YYYY-MM-DD
 keywords:
   - cabecera de orden                # bilingüe deliberado
@@ -57,8 +57,8 @@ keywords:
   - cascada de revert
   - revert cascade
 paths:
-  - backend/src/@app/production-planning/production-order-header/**
-  - frontend/src/app/modules/admin/apps/production-planning/production-order-header/**
+  - backend/src/@app/hub/app/**
+  - frontend/src/app/domains/admin/apps/hub/app/**
 ---
 ```
 

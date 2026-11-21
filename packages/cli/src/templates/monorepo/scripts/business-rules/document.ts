@@ -51,7 +51,7 @@ function parseArgs(): Args {
   const slashIdx = slug.indexOf('/');
   if (slashIdx === -1) {
     console.error(
-      `✗ Formato inválido. Usa <bc>/<aggregate>, p. ej. production-planning/production-order-position-event`,
+      `✗ Formato inválido. Usa <bc>/<aggregate>, p. ej. iam/role`,
     );
     process.exit(1);
   }
