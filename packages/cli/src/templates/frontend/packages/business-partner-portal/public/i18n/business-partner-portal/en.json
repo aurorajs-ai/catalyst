@@ -210,6 +210,7 @@
     "ColumnsQuantityPrice": "Quantity and price columns",
     "ColumnsDiscount": "Discount column",
     "ColumnsLockedByDiscount": "It cannot be hidden while any line has a discount.",
+    "ColumnsLockedByQuantity": "It cannot be hidden while any line has a quantity other than 1.",
     "ColumnActions": "Actions",
     "ReorderLine": "Move line {{position}} (drag, or use the up and down arrows)",
     "SelectTaxes": "Select taxes",

@@ -410,6 +410,18 @@ describe('BusinessPartnerPortalSavePurchaseInvoiceHeaderHandler', () => {
       for (const writer of writers()) expect(writer.main).not.toHaveBeenCalled();
     });
 
+    it('rejects an explicit null discount on the line with 400: an absent key is the only way to not send it', async () => {
+      const withNull = payload();
+      Object.assign(withNull.positions[0], { discountPercent: null, discountAmount: 5 });
+
+      await expect(async () => handler.main(withNull, handlerMeta)).rejects.toThrow(
+        BadRequestException,
+      );
+
+      expect(db.transaction).not.toHaveBeenCalled();
+      for (const writer of writers()) expect(writer.main).not.toHaveBeenCalled();
+    });
+
     it('rejects an INCOMING payment method with 400 before the transaction opens', async () => {
       findPaymentMethodService.main.mockResolvedValue({ id: uid('d4a9'), direction: 'INCOMING' });
 
@@ -545,15 +557,58 @@ describe('BusinessPartnerPortalSavePurchaseInvoiceHeaderHandler', () => {
     });
 
     it('does not rewrite the amounts of a stored line whose quantity, price and discount are the same', async () => {
+      // 3 x 8.26 = 24.78, but the stored line amounts to 24.79 (a tax-included price converted).
+      const base = readContext();
+      contextService.load.mockResolvedValue(
+        readContext({
+          stored: {
+            ...base.stored,
+            positions: [
+              {
+                id: POS_KEEP,
+                positionNumber: 1,
+                description: 'Kept',
+                quantity: 3,
+                unitPrice: 8.26,
+                subtotal: 24.79,
+                discountPercent: 0,
+                discountAmount: 0,
+                positionTotal: 24.79,
+              },
+              base.stored.positions[1],
+            ],
+          },
+        }),
+      );
       const unchanged = payload();
-      Object.assign(unchanged.positions[1], { quantity: 1, unitPrice: 50, discountPercent: 0 });
+      Object.assign(unchanged.positions[1], { quantity: 3, unitPrice: 8.26, discountPercent: 0 });
 
       await handler.main(unchanged, handlerMeta);
 
-      // only its new order is written; the stored 50 is kept
+      // only its new order is written; the stored 24.79 is kept, not recomputed to 24.78
       expect(updatePosition.main).toHaveBeenCalledWith(
         { id: POS_KEEP, positionNumber: 2 },
         undefined,
+        expect.anything(),
+      );
+    });
+
+    it('accepts a line that carries only the discount amount through the field schema', async () => {
+      const amountOnly = payload();
+      const [line] = amountOnly.positions;
+      delete line.discountPercent;
+      line.discountAmount = 4;
+
+      await handler.main(amountOnly, handlerMeta);
+
+      // 1 x 40 = 40, amount 4 = 10 %, total 36
+      expect(createPosition.main).toHaveBeenCalledWith(
+        expect.objectContaining({
+          id: POS_NEW,
+          discountPercent: 10,
+          discountAmount: 4,
+          positionTotal: 36,
+        }),
         expect.anything(),
       );
     });

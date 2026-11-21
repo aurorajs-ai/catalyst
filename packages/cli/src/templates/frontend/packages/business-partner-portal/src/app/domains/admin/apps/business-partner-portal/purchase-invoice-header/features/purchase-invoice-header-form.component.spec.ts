@@ -1233,8 +1233,8 @@ describe('PurchaseInvoiceHeaderFormComponent', () => {
       expect(calls[0].variables['payload']).toMatchObject({
         id: 'inv-1',
         positions: [
-          { id: 'pos-1', quantity: 120, unitPrice: 100, discountPercent: 0, discountAmount: null },
-          { id: 'pos-2', quantity: 5, unitPrice: 10, discountPercent: 0, discountAmount: null },
+          { id: 'pos-1', quantity: 120, unitPrice: 100, discountPercent: 0 },
+          { id: 'pos-2', quantity: 5, unitPrice: 10, discountPercent: 0 },
         ],
       });
     });
@@ -1319,10 +1319,10 @@ describe('PurchaseInvoiceHeaderFormComponent', () => {
           id: 'pos-1',
           quantity: 2,
           unitPrice: 100,
-          discountPercent: null,
           discountAmount: 15,
         }),
       );
+      expect(Object.keys(saved[0].positions[0])).not.toContain('discountPercent');
       expect(Object.keys(saved[0].positions[0])).not.toContain('positionTotal');
     });
 

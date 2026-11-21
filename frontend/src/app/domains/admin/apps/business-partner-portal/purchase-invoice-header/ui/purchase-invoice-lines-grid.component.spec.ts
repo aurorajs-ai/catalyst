@@ -343,18 +343,122 @@ describe('PurchaseInvoiceLinesGrid', () => {
       expect(all(fixture, 'line-discount-percent')).toHaveLength(0);
     });
 
-    it('lets the person hide the quantity columns even when a quantity is not 1 (no other lock)', async () => {
+    it('disables the quantity and unit price toggle, with its own reason, while a line has a quantity other than 1', async () => {
       const { fixture } = setup({ positions: [plain({ quantity: 3 })] });
       await settle(fixture);
       expect(all(fixture, 'line-quantity')).toHaveLength(1);
 
       await openOptions(fixture);
-      const toggle = switchOf('columns-quantity-price-toggle')!;
-      expect(toggle.disabled).toBe(false);
-      toggle.click();
+
+      expect(switchOf('columns-quantity-price-toggle')!.disabled).toBe(true);
+      expect(switchOf('columns-discount-toggle')!.disabled).toBe(false);
+      expect(body('columns-lock-reason')[0].textContent).toContain(
+        scopeEn['purchase-invoice-header'].ColumnsLockedByQuantity,
+      );
+      expect(body('columns-lock-reason')[0].textContent).not.toContain(
+        scopeEn['purchase-invoice-header'].ColumnsLockedByDiscount,
+      );
+      switchOf('columns-quantity-price-toggle')!.click();
+      await settle(fixture);
+      expect(all(fixture, 'line-quantity')).toHaveLength(1);
+    });
+
+    it('releases the quantity lock once every quantity is back to 1', async () => {
+      const { fixture } = setup({ positions: [plain({ quantity: 3 })] });
+      await settle(fixture);
+      await type(
+        fixture,
+        one(all(fixture, 'line-row')[0], 'line-quantity') as HTMLInputElement,
+        '1',
+      );
+
+      await openOptions(fixture);
+
+      expect(switchOf('columns-quantity-price-toggle')!.disabled).toBe(false);
+      expect(body('columns-lock-reason')).toHaveLength(0);
+    });
+
+    it('shows only the discount reason when both locks apply', async () => {
+      const { fixture } = setup({ positions: [plain({ quantity: 3, ...discounted })] });
       await settle(fixture);
 
-      expect(all(fixture, 'line-quantity')).toHaveLength(0);
+      await openOptions(fixture);
+
+      expect(body('columns-lock-reason')).toHaveLength(1);
+      expect(body('columns-lock-reason')[0].textContent).toContain(
+        scopeEn['purchase-invoice-header'].ColumnsLockedByDiscount,
+      );
+    });
+
+    describe('amount typed while quantity and unit price are hidden', () => {
+      it('is an input bound to the unit price, and typing sets quantity 1, no discount, source percent', async () => {
+        const { fixture, model } = setup({
+          positions: [
+            plain({ discountSource: 'amount', discountPercent: null, discountAmount: null }),
+          ],
+        });
+        await settle(fixture);
+        const row = all(fixture, 'line-row')[0];
+        const amount = one(row, 'line-amount') as HTMLInputElement;
+
+        expect(amount.tagName).toBe('INPUT');
+        expect(Number(amount.value)).toBe(100);
+
+        await type(fixture, amount, '75.5');
+
+        expect(model().positions[0]).toMatchObject({
+          quantity: 1,
+          unitPrice: 75.5,
+          discountPercent: 0,
+          discountAmount: 0,
+          discountSource: 'percent',
+        });
+      });
+
+      it('keeps what is typed when the preview writes the line amount back', async () => {
+        const { fixture, model } = setup({ positions: [plain()] });
+        await settle(fixture);
+        const amount = one(all(fixture, 'line-row')[0], 'line-amount') as HTMLInputElement;
+
+        await type(fixture, amount, '75.5');
+        model.update(({ positions }) => ({
+          positions: positions.map((line) => ({ ...line, positionTotal: 75.5 })),
+        }));
+        await settle(fixture);
+
+        expect(Number(amount.value)).toBe(75.5);
+        expect(model().positions[0].unitPrice).toBe(75.5);
+      });
+
+      it('stays read-only text while the quantity and unit price columns are visible', async () => {
+        const { fixture } = setup({ positions: [plain({ quantity: 2, positionTotal: 200 })] });
+        await settle(fixture);
+
+        expect(one(all(fixture, 'line-row')[0], 'line-amount')?.tagName).not.toBe('INPUT');
+      });
+
+      it('is text in view mode', async () => {
+        const { fixture } = setup({ positions: [plain()], mode: 'view' });
+        await settle(fixture);
+
+        expect(one(all(fixture, 'line-row')[0], 'line-amount')?.tagName).not.toBe('INPUT');
+      });
+
+      it('becomes read-only again when a discount is typed in a visible discount column', async () => {
+        const { fixture } = setup({ positions: [plain()] });
+        await settle(fixture);
+        await openOptions(fixture);
+        switchOf('columns-discount-toggle')!.click();
+        await settle(fixture);
+        const row = all(fixture, 'line-row')[0];
+        expect(all(fixture, 'line-quantity')).toHaveLength(0);
+        expect(one(row, 'line-amount')?.tagName).toBe('INPUT');
+
+        await type(fixture, one(row, 'line-discount-percent') as HTMLInputElement, '10');
+
+        expect(all(fixture, 'line-quantity')).toHaveLength(1);
+        expect(one(all(fixture, 'line-row')[0], 'line-amount')?.tagName).not.toBe('INPUT');
+      });
     });
 
     it('disables both toggles, with the reason, while a line has a discount', async () => {

@@ -7124,7 +7124,9 @@ BR-BPP-PURCHASE-INVOICE-HEADER-018 dice que el cliente envía «el importe de ca
 
 La pantalla fija qué descuento cuenta como escrito. Una línea cargada empieza con el importe como descuento escrito cuando su `discountPercent` guardado es 0 y su `discountAmount` no es 0 (la extracción guarda así un descuento impreso solo como importe); en cualquier otro caso empieza con el porcentaje. Así, cambiar la cantidad o el precio de esa línea conserva su descuento en importe en vez de enviar un 0 %. Una línea añadida en la pantalla empieza con cantidad 1, precio unitario 0 y descuento 0 %.
 
-Las columnas opcionales de la rejilla siguen al contenido: cantidad y precio unitario se muestran cuando alguna línea tiene cantidad distinta de 1 o algún descuento, y las de descuento cuando alguna línea tiene descuento. Un control de opciones permite mostrar u ocultar cada grupo sin guardar la elección, y ninguno de los dos grupos se puede ocultar mientras alguna línea tenga descuento. Un descuento vaciado en el campo cuenta como sin descuento.
+Las columnas opcionales de la rejilla siguen al contenido: cantidad y precio unitario se muestran cuando alguna línea tiene cantidad distinta de 1 o algún descuento, y las de descuento cuando alguna línea tiene descuento. Un control de opciones permite mostrar u ocultar cada grupo sin guardar la elección; ninguno de los dos grupos se puede ocultar mientras alguna línea tenga descuento, y el de cantidad y precio unitario tampoco mientras alguna línea tenga una cantidad distinta de 1 (si se dan las dos causas, la pantalla da la razón del descuento). Un descuento vaciado en el campo cuenta como sin descuento.
+
+Mientras las columnas de cantidad y precio unitario están ocultas, en edición el importe de la línea es un campo que la persona escribe, y lo escrito es el precio unitario de la línea con cantidad 1 y sin descuento: al escribir, la pantalla fija `quantity` = 1, `unitPrice` = lo escrito, `discountPercent` = 0, `discountAmount` = 0 y el descuento escrito = porcentaje, y el servidor calcula el `positionTotal` (igual al precio). El campo se enlaza al propio `unitPrice`, así que el importe que devuelve la previsualización no pisa lo que se está escribiendo. Con las columnas visibles el importe es solo texto, y en consulta siempre lo es. Como las columnas solo se pueden ocultar con todas las cantidades en 1 y sin descuento, si la persona escribe un descuento en una columna de descuento visible, el bloqueo del descuento vuelve a mostrar cantidad y precio unitario y el importe pasa a ser solo texto.
 
 ### Casos exhaustivos
 
@@ -7150,6 +7152,12 @@ Las columnas opcionales de la rejilla siguen al contenido: cantidad y precio uni
 | 18 | Alguna línea tiene descuento (porcentaje o importe distinto de 0) | Se muestran las cuatro columnas y ninguno de los dos grupos se puede ocultar desde el control de opciones |
 | 19 | La persona muestra u oculta un grupo desde el control de opciones | Solo afecta a la pantalla; la elección no se guarda |
 | 20 | Cantidad con más de 4 decimales, o precio, porcentaje o importe con más de 2, escritos en la pantalla | Salen redondeados a la escala de su columna, y la previsualización y el guardado reciben el mismo valor |
+| 21 | Alguna línea tiene cantidad distinta de 1, sin descuento | El control de cantidad y precio unitario queda desactivado, con la razón de la cantidad; no se pueden ocultar |
+| 22 | Alguna línea tiene cantidad distinta de 1 y descuento | Ambos controles desactivados; la pantalla da la razón del descuento |
+| 23 | En edición, con cantidad y precio unitario ocultos, la persona escribe 75,5 en el importe de una línea | La línea pasa a `quantity` 1, `unitPrice` 75,5, `discountPercent` 0, `discountAmount` 0 y descuento escrito = porcentaje; el servidor calcula `positionTotal` 75,5 |
+| 24 | Con cantidad y precio unitario visibles | El importe de la línea es solo texto, como antes |
+| 25 | En consulta | El importe es siempre texto |
+| 26 | Con las columnas ocultas, la persona muestra las de descuento y escribe un descuento | Cantidad y precio unitario vuelven a mostrarse (bloqueo del descuento) y el importe pasa a ser solo texto |
 
 ### Implementa
 
@@ -7163,7 +7171,9 @@ Las columnas opcionales de la rejilla siguen al contenido: cantidad y precio uni
 - `frontend/src/app/domains/admin/apps/business-partner-portal/purchase-invoice-header/data-access/purchase-invoice-review.derive.ts:342` — qué envía la pantalla por línea: cantidad, precio y un solo descuento, redondeados y con la otra clave ausente
 - `frontend/src/app/domains/admin/apps/business-partner-portal/purchase-invoice-header/data-access/purchase-invoice-review.derive.ts:822` — línea añadida: cantidad 1, precio 0, descuento 0 %
 - `frontend/src/app/domains/admin/apps/business-partner-portal/purchase-invoice-header/data-access/purchase-invoice-review.derive.ts:1006` — columnas opcionales que necesita la factura
-- `frontend/src/app/domains/admin/apps/business-partner-portal/purchase-invoice-header/ui/purchase-invoice-lines-grid.component.ts:803` — visibilidad de las columnas y control de opciones sin persistencia
+- `frontend/src/app/domains/admin/apps/business-partner-portal/purchase-invoice-header/ui/purchase-invoice-lines-grid.component.ts:834` — visibilidad de las columnas y control de opciones sin persistencia
+- `frontend/src/app/domains/admin/apps/business-partner-portal/purchase-invoice-header/ui/purchase-invoice-lines-grid.component.ts:805` — bloqueo de la ocultación por cantidad distinta de 1 y razón que se muestra
+- `frontend/src/app/domains/admin/apps/business-partner-portal/purchase-invoice-header/ui/purchase-invoice-lines-grid.component.ts:940` — el importe escrito es el precio unitario con cantidad 1 y sin descuento
 
 ### Tests
 
@@ -7186,7 +7196,14 @@ Las columnas opcionales de la rejilla siguen al contenido: cantidad y precio uni
 - `frontend/src/app/domains/admin/apps/business-partner-portal/purchase-invoice-header/data-access/purchase-invoice-review.derive.spec.ts:'omits the discount key the person did not write from the preview payload too'`
 - `frontend/src/app/domains/admin/apps/business-partner-portal/purchase-invoice-header/data-access/purchase-invoice-review.derive.spec.ts:'rounds the sent figures to the scale of their column so preview and save agree'`
 - `frontend/src/app/domains/admin/apps/business-partner-portal/purchase-invoice-header/data-access/purchase-invoice-review.derive.spec.ts:'shows the quantity and unit price columns when a line has a quantity other than 1'`
-- `frontend/src/app/domains/admin/apps/business-partner-portal/purchase-invoice-header/ui/purchase-invoice-lines-grid.component.spec.ts:'lets the person hide the quantity columns even when a quantity is not 1 (no other lock)'`
+- `frontend/src/app/domains/admin/apps/business-partner-portal/purchase-invoice-header/ui/purchase-invoice-lines-grid.component.spec.ts:'disables the quantity and unit price toggle, with its own reason, while a line has a quantity other than 1'`
+- `frontend/src/app/domains/admin/apps/business-partner-portal/purchase-invoice-header/ui/purchase-invoice-lines-grid.component.spec.ts:'releases the quantity lock once every quantity is back to 1'`
+- `frontend/src/app/domains/admin/apps/business-partner-portal/purchase-invoice-header/ui/purchase-invoice-lines-grid.component.spec.ts:'shows only the discount reason when both locks apply'`
+- `frontend/src/app/domains/admin/apps/business-partner-portal/purchase-invoice-header/ui/purchase-invoice-lines-grid.component.spec.ts:'is an input bound to the unit price, and typing sets quantity 1, no discount, source percent'`
+- `frontend/src/app/domains/admin/apps/business-partner-portal/purchase-invoice-header/ui/purchase-invoice-lines-grid.component.spec.ts:'keeps what is typed when the preview writes the line amount back'`
+- `frontend/src/app/domains/admin/apps/business-partner-portal/purchase-invoice-header/ui/purchase-invoice-lines-grid.component.spec.ts:'stays read-only text while the quantity and unit price columns are visible'`
+- `frontend/src/app/domains/admin/apps/business-partner-portal/purchase-invoice-header/ui/purchase-invoice-lines-grid.component.spec.ts:'is text in view mode'`
+- `frontend/src/app/domains/admin/apps/business-partner-portal/purchase-invoice-header/ui/purchase-invoice-lines-grid.component.spec.ts:'becomes read-only again when a discount is typed in a visible discount column'`
 - `frontend/src/app/domains/admin/apps/business-partner-portal/purchase-invoice-header/ui/purchase-invoice-lines-grid.component.spec.ts:'disables both toggles, with the reason, while a line has a discount'`
 
 ### Reglas relacionadas

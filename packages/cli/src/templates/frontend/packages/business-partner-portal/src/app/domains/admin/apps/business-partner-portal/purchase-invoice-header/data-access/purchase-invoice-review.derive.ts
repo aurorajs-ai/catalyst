@@ -127,8 +127,9 @@ export type ReviewSavePayload = Omit<
     description: string;
     quantity: number;
     unitPrice: number;
-    discountPercent: number | null;
-    discountAmount: number | null;
+    // Exactly one is present: the save validates a present null against a non-nullable decimal.
+    discountPercent?: number;
+    discountAmount?: number;
     taxes: { id: string; taxId: string | null }[];
     customFieldValues: { definitionId: string; value: CustomFieldCaptureValue }[];
   }[];
@@ -187,6 +188,20 @@ const byPositionNumber = (a: ReviewPositionModel, b: ReviewPositionModel): numbe
 /** An emptied text input holds '' (Signal Forms); the backend must receive null, not ''. */
 const blankToNull = (value: string): string | null => (value.trim() === '' ? null : value);
 
+/**
+ * Extraction stores an amount-only printed discount as percent 0 with a non-zero amount: that
+ * amount is the figure the line was written with, so editing quantity or price must keep it.
+ *
+ * @rule BR-BPP-PURCHASE-INVOICE-HEADER-084
+ */
+const loadedDiscountSource = (position: {
+  discountPercent?: number | null;
+  discountAmount?: number | null;
+}): DiscountSource =>
+  (position.discountPercent ?? 0) === 0 && (position.discountAmount ?? 0) !== 0
+    ? 'amount'
+    : 'percent';
+
 /** Seeds the edit model from the loaded invoice (positions, taxes, breakdown and custom fields). */
 export function buildReviewModel(
   invoice: BusinessPartnerPortalPurchaseInvoiceHeader,
@@ -214,7 +229,7 @@ export function buildReviewModel(
         unitPrice: position.unitPrice,
         discountPercent: position.discountPercent,
         discountAmount: position.discountAmount,
-        discountSource: 'percent' as const,
+        discountSource: loadedDiscountSource(position),
         positionTotal: position.positionTotal,
         taxes: (position.taxes ?? []).filter(isPresent).map((tax) => ({
           id: tax.id,
@@ -304,9 +319,25 @@ function manualBreakdownAmounts(
 }
 
 /**
+ * Rounds to the scale of the column, half away from zero, as the server does (`toPrecision(15)`
+ * drops the binary noise first), so preview and save receive the very same values.
+ */
+function roundToScale(value: number, scale: number): number {
+  const factor = 10 ** scale;
+  const scaled = Number((Math.abs(value) * factor).toPrecision(15));
+
+  // `+ 0` turns a negative zero into a plain 0.
+  return (Math.sign(value) * Math.round(scaled)) / factor + 0;
+}
+
+const QUANTITY_SCALE = 4;
+const AMOUNT_SCALE = 2;
+
+/**
  * What the person decides about a line's amount: quantity, unit price and ONE discount figure, the
  * one written last (the server derives the other and rejects a line that sends both or neither).
- * An emptied discount input is no discount: 0.
+ * The other key is absent, never null: the save validates a present null against a non-nullable
+ * decimal. An emptied discount input is no discount: 0. Figures leave rounded to their column scale.
  */
 function lineAmountInputs(
   position: ReviewPositionModel,
@@ -314,14 +345,14 @@ function lineAmountInputs(
   ReviewSavePayload['positions'][number],
   'quantity' | 'unitPrice' | 'discountPercent' | 'discountAmount'
 > {
-  const isPercent = position.discountSource === 'percent';
-
-  return {
-    quantity: position.quantity,
-    unitPrice: position.unitPrice,
-    discountPercent: isPercent ? (position.discountPercent ?? 0) : null,
-    discountAmount: isPercent ? null : (position.discountAmount ?? 0),
+  const common = {
+    quantity: roundToScale(position.quantity, QUANTITY_SCALE),
+    unitPrice: roundToScale(position.unitPrice, AMOUNT_SCALE),
   };
+
+  return position.discountSource === 'percent'
+    ? { ...common, discountPercent: roundToScale(position.discountPercent ?? 0, AMOUNT_SCALE) }
+    : { ...common, discountAmount: roundToScale(position.discountAmount ?? 0, AMOUNT_SCALE) };
 }
 
 /**

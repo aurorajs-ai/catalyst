@@ -62,7 +62,7 @@ export interface UnmatchedTaxRemoval {
 
 /**
  * The lines of the invoice as a table: description, optional quantity, unit price and discount
- * columns, taxes and the read-only amount per row, a custom-fields toggle and a delete button per
+ * columns, taxes and the amount per row (read-only; typed only while quantity and unit price are hidden), a custom-fields toggle and a delete button per
  * row, and an expandable panel with the line's custom fields. It binds the form fields it is handed
  * and reports what the reviewer asked for (add, delete, move, taxes picked); applying it to the
  * model belongs to the container. The line amount and the amounts under a tax come from the
@@ -225,7 +225,7 @@ export interface UnmatchedTaxRemoval {
                           <hlm-switch
                             class="mr-2"
                             [checked]="showQuantityPrice()"
-                            [disabled]="hasDiscount()"
+                            [disabled]="hasDiscount() || hasNonUnitQuantity()"
                             (checkedChange)="quantityPriceOverride.set($event)"
                           />
                           {{
@@ -250,16 +250,12 @@ export interface UnmatchedTaxRemoval {
                           {{ t('business-partner-portal.purchase-invoice-header.ColumnsDiscount') }}
                         </label>
                       </hlm-field>
-                      @if (hasDiscount()) {
+                      @if (lockReasonKey(); as reasonKey) {
                         <p
                           data-testid="columns-lock-reason"
                           class="text-muted-foreground text-xs"
                         >
-                          {{
-                            t(
-                              'business-partner-portal.purchase-invoice-header.ColumnsLockedByDiscount'
-                            )
-                          }}
+                          {{ t('business-partner-portal.purchase-invoice-header.' + reasonKey) }}
                         </p>
                       }
                     </hlm-popover-content>
@@ -618,18 +614,41 @@ export interface UnmatchedTaxRemoval {
                       }
                     </ul>
                   </td>
-                  <!-- The amount is computed by the server, never typed: it is text in both modes. -->
+                  <!-- The amount is computed by the server. It is typed only while the quantity and
+                       unit price columns are hidden: then it is the unit price (quantity 1, no discount). -->
                   <td
                     class="min-w-40 text-right align-top"
                     hlmTd
                   >
-                    <span
-                      data-testid="line-amount"
-                      class="tabular-nums"
-                      [class.text-muted-foreground]="isEditing()"
-                    >
-                      {{ amountText(position.positionTotal) }}
-                    </span>
+                    @if (isEditing() && !showQuantityPrice()) {
+                      <hlm-field>
+                        <input
+                          data-testid="line-amount"
+                          type="number"
+                          class="text-right"
+                          [attr.aria-label]="
+                            t('business-partner-portal.purchase-invoice-header.ColumnAmount')
+                          "
+                          [formField]="row.unitPrice"
+                          step="any"
+                          hlmInput
+                          (input)="writeTypedAmount(row)"
+                        />
+                        @for (error of row.unitPrice().errors(); track error.kind) {
+                          <hlm-field-error [validator]="error.kind">
+                            {{ error | validationMessage }}
+                          </hlm-field-error>
+                        }
+                      </hlm-field>
+                    } @else {
+                      <span
+                        data-testid="line-amount"
+                        class="tabular-nums"
+                        [class.text-muted-foreground]="isEditing()"
+                      >
+                        {{ amountText(position.positionTotal) }}
+                      </span>
+                    }
                   </td>
                   @if (hasCustomFields()) {
                     <td
@@ -782,6 +801,18 @@ export class PurchaseInvoiceLinesGrid {
   /** While a line has a discount neither group can be hidden. */
   protected readonly hasDiscount = computed(() => this.detected().discount);
 
+  /** While a line has a quantity other than 1 the quantity and unit price columns cannot be hidden. */
+  protected readonly hasNonUnitQuantity = computed(() =>
+    (this.positions()?.().value() ?? []).some(({ quantity }) => quantity !== 1),
+  );
+
+  /** Why the options are locked; the discount lock wins because it locks both switches. */
+  protected readonly lockReasonKey = computed(() => {
+    if (this.hasDiscount()) return 'ColumnsLockedByDiscount';
+
+    return this.hasNonUnitQuantity() ? 'ColumnsLockedByQuantity' : null;
+  });
+
   /**
    * The person's choice from the options control (null: follow the invoice). Local on purpose: it
    * is not persisted.
@@ -900,6 +931,17 @@ export class PurchaseInvoiceLinesGrid {
   /** The person typed in a discount figure: the other one becomes what the server derives. */
   protected writeDiscount(source: FieldTree<DiscountSource>, written: DiscountSource): void {
     source().value.set(written);
+  }
+
+  /**
+   * The amount typed while quantity and unit price are hidden is the unit price (already bound by
+   * the form field) of a line with quantity 1 and no discount; the server derives the amount.
+   */
+  protected writeTypedAmount(row: FieldTree<ReviewPositionModel>): void {
+    row.quantity().value.set(1);
+    row.discountPercent().value.set(0);
+    row.discountAmount().value.set(0);
+    row.discountSource().value.set('percent');
   }
 
   protected toggleCustomFields(positionId: string): void {
