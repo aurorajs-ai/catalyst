@@ -142,13 +142,6 @@ export class BusinessPartnerPortalUpdateSupplierDocumentByIdDto {
   purchaseInvoiceHeaderId?: string;
 
   @ApiProperty({
-    type: Object,
-    description:
-      'The ORIGINAL OCR extraction results from the processing system, in JSON format. Contains structured data extracted from the document: invoice number, date, line items, amounts, vendor info, tax details, etc. NULL until OCR completes. Write-once: once a value is persisted here, it is never modified afterward — the update-by-id handler rejects a second write that differs from the stored value (an identical echo is accepted). Used to create the purchase invoice and for displaying the extracted data to the supplier for verification. Schema depends on processing system configuration.',
-  })
-  ocrData?: any;
-
-  @ApiProperty({
     type: String,
     description:
       'Timestamp when document was transmitted to the external processing system. NULL until transmission occurs. Used for SLA tracking, processing time metrics, and troubleshooting delays. Set when status transitions to SENT_FOR_PROCESSING.',

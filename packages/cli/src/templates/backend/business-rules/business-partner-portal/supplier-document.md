@@ -3,7 +3,7 @@ bounded_contexts:
   - business-partner-portal
 aggregates:
   - business-partner-portal/supplier-document
-last_updated: 2026-11-20
+last_updated: 2026-11-21
 keywords:
   - supplier document
   - documento de proveedor
@@ -62,7 +62,8 @@ keywords:
   - configuración ausente
   - reception service
   - servicio de recepción
-  - ocrData de escritura única
+  - ocrData de solo lectura
+  - read-only ocrData
   - unidentified document
   - documento sin identificar
   - purchase invoice creation
@@ -303,9 +304,9 @@ Derogada el 2026-10-27 por **BR-BPP-SUPPLIER-DOCUMENT-022** (Backlog T-280). Raz
 
 | Campo      | Valor                                                                                        |
 | ---------- | ---------------------------------------------------------------------------------------------- |
-| Estado     | `active`                                                                                        |
+| Estado     | `derogated`                                                                                     |
 | Severidad  | `blocking`                                                                                      |
-| Origen     | retro-documentada                                                                               |
+| Origen     | retro-documentada; derogada por BR-BPP-SUPPLIER-DOCUMENT-040 (Backlog T-429)                   |
 | Trigger en | business-partner-portal/supplier-document (update-by-id)                                        |
 | Efecto en  | business-partner-portal/supplier-document (columna `ocrData`)                                   |
 
@@ -335,6 +336,10 @@ Una vez que `ocrData` tiene un valor persistido (no `null`), ningún escritor pu
 
 - **BR-BPP-SUPPLIER-DOCUMENT-003** — mismo agregado; gobierna el vínculo 1:1 con la factura de compra, evaluado en el mismo handler antes que este guard.
 
+### Derogación
+
+Derogada el 2026-11-21 por **BR-BPP-SUPPLIER-DOCUMENT-040** (Backlog T-429).
+Razón: `ocrData` pasa a ser de solo lectura en la API (`readOnly: true` en el YAML): el field-schema rechaza la clave en cualquier create o update de la API, así que el guard de escritura única del handler de update por id (409 ante un segundo valor distinto) ya no es alcanzable y se retiró. El Enunciado original («el único camino de escritura es el handler de update por id») ya no describe el sistema. La regla se conserva como entrada histórica; su identificador no se reutiliza.
 
 ---
 
@@ -717,7 +722,7 @@ A veces el OCR devuelve el desglose de impuestos con una sola fila que trae úni
 
 Antes de crear la factura, la extracción deduce el porcentaje si, y solo si, se cumplen las cuatro condiciones a la vez: (1) el desglose leído tiene exactamente UNA fila y esa fila no trae porcentaje ni base, pero sí cuota; (2) el subtotal y el total están leídos, el subtotal no es 0 y `subtotal + cuota` cuadra con el total dentro de la tolerancia (`totalAmountTolerance` de la sociedad del documento, leída antes de la transacción, o un céntimo si el documento no tiene sociedad); (3) EXACTAMENTE un impuesto activo de compras del país de la sociedad (puerto `BUSINESS_PARTNER_PORTAL_PURCHASE_TAX_READER`; sin sociedad no hay país y no se deduce) da la cuota leída, es decir, `redondear(subtotal x porcentaje / 100)` difiere de la cuota leída como mucho la tolerancia de fila de la sociedad (`rowAmountTolerance`, la misma de BR-BPP-PURCHASE-INVOICE-HEADER-011; la tolerancia total solo se usa en la suma de la condición 2). La comparación es por importe y no por el porcentaje `cuota / subtotal`, porque la cuota está redondeada a céntimos y en un subtotal pequeño ese cociente se aparta del porcentaje real (subtotal 9,09, cuota 0,91: 10,01 %). Solo participan los impuestos que suman al total: se excluyen las retenciones (categorías `WITHHOLDING` y `RENTAL_WITHHOLDING`), porque la suma `subtotal + cuota` no se cumple con ellas. La selección territorial es la de la validación de impuestos (BR-BPP-PURCHASE-INVOICE-HEADER-010): entre los impuestos que casan, los de la región de la sociedad ganan a los nacionales cuando hay alguno. (4) ninguna de las condiciones anteriores falla. Si falla cualquiera, no se deduce nada, no se escribe traza y la factura queda como la dejaría BR-BPP-SUPPLIER-DOCUMENT-018.
 
-El catálogo solo se lee cuando las condiciones (1) y (2) ya se cumplen, para que una factura corriente no pague esa lectura. Al deducir: la fila del desglose recibe `base` = el subtotal leído y `percentage` = el del impuesto del catálogo (no el cociente), y la cuota leída no cambia; si las líneas venían con el impuesto incluido (vía 2 de BR-BPP-SUPPLIER-DOCUMENT-018), cada línea sin porcentaje recibe un impuesto con el porcentaje deducido (los importes de línea ya convertidos no cambian). Los valores deducidos se escriben en las filas de la factura y en `extractedData`, igual que los importes convertidos, y `ocrData` no cambia (BR-BPP-SUPPLIER-DOCUMENT-005). La deducción escribe, en la MISMA transacción que la factura, una traza `TAX_RATE_DEDUCED` con el subtotal, la cuota, el total, la tolerancia y el porcentaje deducido. La deducción solo completa datos de la fila; la coincidencia con el catálogo y las validaciones aritméticas posteriores siguen siendo las de la identificación (BR-BPP-PURCHASE-INVOICE-HEADER-012, BR-BPP-PURCHASE-INVOICE-HEADER-045).
+El catálogo solo se lee cuando las condiciones (1) y (2) ya se cumplen, para que una factura corriente no pague esa lectura. Al deducir: la fila del desglose recibe `base` = el subtotal leído y `percentage` = el del impuesto del catálogo (no el cociente), y la cuota leída no cambia; si las líneas venían con el impuesto incluido (vía 2 de BR-BPP-SUPPLIER-DOCUMENT-018), cada línea sin porcentaje recibe un impuesto con el porcentaje deducido (los importes de línea ya convertidos no cambian). Los valores deducidos se escriben en las filas de la factura y en `extractedData`, igual que los importes convertidos, y `ocrData` no cambia (BR-BPP-SUPPLIER-DOCUMENT-040). La deducción escribe, en la MISMA transacción que la factura, una traza `TAX_RATE_DEDUCED` con el subtotal, la cuota, el total, la tolerancia y el porcentaje deducido. La deducción solo completa datos de la fila; la coincidencia con el catálogo y las validaciones aritméticas posteriores siguen siendo las de la identificación (BR-BPP-PURCHASE-INVOICE-HEADER-012, BR-BPP-PURCHASE-INVOICE-HEADER-045).
 
 ### Casos exhaustivos
 
@@ -773,7 +778,7 @@ El catálogo solo se lee cuando las condiciones (1) y (2) ya se cumplen, para qu
 ### Reglas relacionadas
 
 - **BR-BPP-SUPPLIER-DOCUMENT-018** — conciliación de los importes de línea; la deducción se aplica sobre su resultado sin cambiar los importes.
-- **BR-BPP-SUPPLIER-DOCUMENT-005** — `ocrData` sigue siendo de escritura única y la deducción no lo toca.
+- **BR-BPP-SUPPLIER-DOCUMENT-040** — `ocrData` sigue siendo de solo lectura en la API y la deducción no lo toca.
 - **BR-BPP-PURCHASE-INVOICE-HEADER-012** — los avisos de la validación aritmética que una fila sin deducir sigue produciendo.
 - **BR-BPP-PURCHASE-INVOICE-HEADER-045** — la validación fiscal de `PROCESSING` que casa las filas con el catálogo.
 
@@ -2030,7 +2035,7 @@ La clasificación la hace el modelo del paso 1 (BR-BPP-SUPPLIER-DOCUMENT-026) y 
 - **BR-BPP-SUPPLIER-DOCUMENT-028** — fija cómo el fallo del job queda registrado en el documento.
 - **BR-BPP-SUPPLIER-DOCUMENT-029** — un descuento o comisión global es una línea negativa, que entra en la conciliación como cualquier otra.
 - **BR-BPP-SUPPLIER-DOCUMENT-017** — la bandeja del back office excluye los `LINKED`; la lectura tenant no cambia.
-- **BR-BPP-SUPPLIER-DOCUMENT-005** — `ocrData` sigue siendo de escritura única, dentro de la transacción de la factura, y la conversión no lo toca.
+- **BR-BPP-SUPPLIER-DOCUMENT-040** — `ocrData` sigue siendo de solo lectura en la API, dentro de la transacción de la factura, y la conversión no lo toca.
 - **BR-BPP-SUPPLIER-DOCUMENT-016** — la deducción del porcentaje del desglose leído solo con la cuota.
 - **BR-BPP-PURCHASE-INVOICE-HEADER-001** — número interno de la factura creada.
 - **BR-BPP-PURCHASE-INVOICE-HEADER-074** — los avisos de la validación aritmética que la vía 3 deja a la revisión.
@@ -2077,7 +2082,7 @@ La cola de extracción reintenta un job fallido con backoff exponencial; los int
 ### Reglas relacionadas
 
 - **BR-BPP-SUPPLIER-DOCUMENT-007** — derogada por esta regla: misma redacción, sin `ocrConfidenceScore`, que ya no existe.
-- **BR-BPP-SUPPLIER-DOCUMENT-005** — mismo agregado; el rastro del fallo nunca toca `ocrData`.
+- **BR-BPP-SUPPLIER-DOCUMENT-040** — mismo agregado; el rastro del fallo nunca toca `ocrData`.
 - **BR-BPP-SUPPLIER-DOCUMENT-026** — la configuración ausente o inválida es un fallo irrecuperable.
 
 ---
@@ -2422,7 +2427,7 @@ El lector del paso 2 de las cifras impresas (`businessPartnerPortalReadPrintedIn
 ### Reglas relacionadas
 
 - **BR-BPP-SUPPLIER-DOCUMENT-036** — la expansión de `printedCount` y el tope del mapeador que esta regla extiende al lector.
-- **BR-BPP-SUPPLIER-DOCUMENT-005** — `ocrData` se escribe una sola vez, pero esa primera escritura puede llegar por la API.
+- **BR-BPP-SUPPLIER-DOCUMENT-040** — `ocrData` ya no llega por la API: solo lo escribe el pipeline de extracción (antes la primera escritura podía llegar por la API).
 
 ---
 
@@ -2546,3 +2551,41 @@ La petición del paso 1 ordena al modelo leer un descuento o una comisión globa
 - **BR-BPP-PURCHASE-INVOICE-HEADER-074** — las sumas de la validación de impuestos no tienen término de descuento de cabecera.
 - **BR-BPP-PURCHASE-INVOICE-HEADER-018** — la derivación de la revisión suma las líneas tal como están.
 - **BR-BPP-PURCHASE-INVOICE-HEADER-069** — el cambio del prompt sube su versión a `step-one-v12`.
+
+---
+
+## BR-BPP-SUPPLIER-DOCUMENT-040 — Sustituye a BR-BPP-SUPPLIER-DOCUMENT-005: `ocrData` es de solo lectura en la API; solo el pipeline de extracción lo escribe, por los servicios de aplicación y solo cuando estaba a `null`
+
+| Campo      | Valor |
+| ---------- | ----- |
+| Estado     | `active` |
+| Severidad  | `blocking` |
+| Origen     | Backlog T-429 (`ocrData` es la respuesta cruda del modelo y la API aceptaba escribirla); sustituye a BR-BPP-SUPPLIER-DOCUMENT-005 |
+| Trigger en | business-partner-portal/supplier-document (create y update por id de la API; job de extracción) |
+| Efecto en  | business-partner-portal/supplier-document (columna `ocrData`) |
+
+### Enunciado
+
+`ocrData` es de solo lectura en la API: ningún create ni update por id de la API lo acepta (por GraphQL, los inputs de create y update por id ya no declaran `ocrData` y la validación de GraphQL rechaza la petición antes de llegar al handler; por REST, el `@ApplySchema` del handler rechaza la clave con 400 `BadRequestException`); solo el pipeline de extracción lo escribe, por los servicios de aplicación, y solo cuando estaba a `null`; una vez escrito no cambia. El YAML lo declara con `readOnly: true`, así que los DTO REST y los inputs GraphQL de escritura no lo traen y los manejadores generados de create y update lo rechazan antes de ejecutar su cuerpo, sea cual sea el valor (nuevo, distinto, eco idéntico o `null`). Los servicios de aplicación no llevan ese decorador y sus tipos de payload sí aceptan `ocrData`: es la vía del pipeline. El job de extracción no escribe nada si el documento ya tiene `ocrData`.
+
+### Casos exhaustivos
+
+| # | Escritor | `ocrData` del payload | Resultado |
+| - | -------- | --------------------- | --------- |
+| 1 | Create de la API | cualquier valor | GraphQL: la validación del input lo rechaza antes del handler; REST: 400 `BadRequestException` del handler. El servicio de recepción NO se llama |
+| 2 | Update por id de la API | valor sobre `null`, valor distinto, eco idéntico o `null` explícito | GraphQL: la validación del input lo rechaza antes del handler; REST: 400 `BadRequestException` del handler. El servicio de update NO se llama |
+| 3 | Update por id de la API | ausente | OK — el cuerpo nunca reenvía `ocrData` |
+| 4 | Pipeline de extracción, por el servicio de update por id, con `ocrData` persistido a `null` | respuesta cruda del modelo | OK — se persiste |
+| 5 | Pipeline de extracción con `ocrData` ya persistido | — | El job termina sin llamar al OCR ni escribir nada |
+
+### Tests
+
+- `backend/src/@app/business-partner-portal/supplier-document/application/create/business-partner-portal-create-supplier-document.handler.spec.ts:'rejects a payload carrying ocrData with 400 — reception service NOT called'`
+- `backend/src/@app/business-partner-portal/supplier-document/application/update/business-partner-portal-update-supplier-document-by-id.handler.spec.ts:'ocrData is read-only' > 'rejects %s with 400 — update service NOT called'`
+- `backend/src/@app/business-partner-portal/supplier-document/application/update/business-partner-portal-update-supplier-document-by-id.handler.spec.ts:'ocrData is read-only' > 'an update without ocrData still persists the changed field'`
+- `backend/src/@app/business-partner-portal/supplier-document/shared/services/business-partner-portal-supplier-document-extraction.worker.spec.ts:'ocrData is written only by the pipeline, once (BR-BPP-SUPPLIER-DOCUMENT-040)' > 'does not call the OCR, read the file or write anything when ocrData is already set'`
+
+### Reglas relacionadas
+
+- **BR-BPP-SUPPLIER-DOCUMENT-005** — derogada por esta regla: misma garantía de que el valor no cambia, pero la regla 005 la imponía con un guard de 409 en el handler de update por id y dejaba que la primera escritura llegara por la API.
+- **BR-BPP-SUPPLIER-DOCUMENT-017** — mismo agregado; un documento `LINKED` no se actualiza por la API, ortogonal a `ocrData`.
