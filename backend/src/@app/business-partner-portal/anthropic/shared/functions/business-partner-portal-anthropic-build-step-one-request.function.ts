@@ -33,7 +33,7 @@ import { businessPartnerPortalAnthropicBuildDocumentBlock } from './business-par
  * @rule BR-BPP-SUPPLIER-DOCUMENT-036
  * @rule BR-BPP-SUPPLIER-DOCUMENT-038
  */
-export const BUSINESS_PARTNER_PORTAL_ANTHROPIC_STEP_ONE_PROMPT_VERSION = 'step-one-v12';
+export const BUSINESS_PARTNER_PORTAL_ANTHROPIC_STEP_ONE_PROMPT_VERSION = 'step-one-v13';
 
 // Fixed and first in the request, so every document shares the same cacheable prefix.
 const SYSTEM_PROMPT = [
@@ -50,6 +50,7 @@ const SYSTEM_PROMPT = [
   'taxes has one entry per row of the printed tax summary, including 0%, exempt and non-taxable rows, as printed. Give each row its kind: TAX for VAT, IGIC or IPSI (also 0%, exempt and non-taxable rows), WITHHOLDING for a withholding such as IRPF, EQUIVALENCE_SURCHARGE for the recargo de equivalencia. A WITHHOLDING or EQUIVALENCE_SURCHARGE row repeats the base of the tax it applies to: copy it as printed.',
   'totalTax is the sum of the tax amounts of all the tax summary rows with their sign, a withholding being negative, so that subtotal plus totalTax equals total.',
   'supplierTaxId is the tax id of the legal issuer of the invoice, not of a company the credit is assigned to.',
+  'supplierTaxId and customerTaxId are only the identifier: leave out a printed label such as CIF, NIF, NIE, VAT No., RNC or Tax ID and the punctuation that follows it. Keep the country prefix and every other character of the identifier as printed.',
   'When no field is labelled as the invoice number, use the main document reference printed on the invoice.',
   'Set classification.needsReview to true when the printed figures do not reconcile (lines, discount, tax and total do not add up) or a value cannot be determined with confidence, and explain why in reviewReason.',
   'A difference that only comes from rounding each line or each amount to cents is not a reason for classification.needsReview, even when the rounding of many lines adds up to more than one cent: the code checks the arithmetic with its own tolerances.',
