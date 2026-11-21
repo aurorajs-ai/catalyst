@@ -4,7 +4,7 @@ title: Editar cantidad, precio y descuento de las líneas de la factura de compr
 status: In Progress
 assignee: []
 created_date: '2026-11-21T18:16:00Z'
-updated_date: '2026-11-21T22:59:00Z'
+updated_date: '2026-11-21T23:14:00Z'
 labels:
   - tier:complex
   - lane:frontier
@@ -58,7 +58,7 @@ Files to touch:
 - [ ] #3 Si la persona escribe el %, el importe del descuento se deriva; si escribe el importe, se deriva el % (BR-BPP-PURCHASE-INVOICE-HEADER-084)
 - [ ] #4 El guardado escribe cantidad, precio, subtotal, % e importe de descuento y positionTotal de cada línea editada, coherentes entre sí
 - [ ] #5 En edición, con las columnas de cantidad y precio visibles, el importe de la línea se muestra y no se escribe, y cantidad, precio, % e importe de descuento se editan; con ellas ocultas, el importe se escribe y se envía como precio unitario con cantidad 1 y sin descuento (BR-BPP-PURCHASE-INVOICE-HEADER-084)
-- [ ] #6 Las columnas de cantidad/precio y de descuento se muestran según la factura y un control de opciones las muestra u oculta; no se pueden ocultar mientras alguna línea tenga descuento
+- [ ] #6 Las columnas de cantidad/precio y de descuento se muestran según la factura y un control de opciones las muestra u oculta; no se pueden ocultar mientras alguna línea tenga descuento, y las de cantidad/precio tampoco mientras alguna línea tenga una cantidad distinta de 1 (BR-BPP-PURCHASE-INVOICE-HEADER-084)
 - [ ] #7 Una línea nueva empieza con cantidad 1, precio 0 y sin descuento
 - [ ] #8 Procesos y reglas de negocio de `business-partner-portal` revisados: procesos con `/processes:check`, reglas con `/business-rules:check` — sin cambios | actualizados <ids>
 - [ ] #9 Manual de `business-partner-portal` revisado con `catalyst-user-manual` (tarea, diff y capítulo) — sin cambios | actualizado <capítulos>
@@ -127,6 +127,14 @@ created: 2026-11-21T22:59:00Z
 ---
 
 2026-11-21 — Cambio de alcance decidido por el propietario tras judgment-day ronda 1 y una segunda prueba en FacturaDirecta: criterio #5 reescrito. Con las columnas de cantidad y precio ocultas (solo posible si ninguna línea tiene descuento), el importe de la línea se escribe y se envía como precio unitario con cantidad 1 y sin descuento, como hace FacturaDirecta. Sustituye a la decisión anterior «siempre visibles en edición».
+
+---
+
+created: 2026-11-21T23:14:00Z
+
+---
+
+2026-11-22 — Cambio de alcance decidido por el propietario: criterio #6 amplía el bloqueo como FacturaDirecta. Las columnas de cantidad y precio no se pueden ocultar mientras alguna línea tenga una cantidad distinta de 1. Motivo: con B (importe escrito con las columnas ocultas, guardado como precio con cantidad 1), ocultar una línea de cantidad 2 y escribir su importe cambiaría la cantidad a 1 sin que la persona lo viera.
 
 ---
 <!-- COMMENTS:END -->
