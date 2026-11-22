@@ -105,7 +105,7 @@ only inside their customization regions.
 
 ## 8. F1 behavior-level verification and documentation
 
-- [ ] 8.1 Manual verification in the browser (`pnpm dev` from the worktree) with real ElevenLabs and Claude: both
+- [x] 8.1 Manual verification in the browser (`pnpm dev` from the worktree) with real ElevenLabs and Claude: both
       modes, Stop, token expiry, an own turn spoken, time to first audio recorded in the task notes (it decides
       whether streaming the answer is a follow-up)
 - [ ] 8.2 Update the assistant manual chapter `docs/manual/es/04-asistente.md` and `docs/manual/en/04-asistente.md`
