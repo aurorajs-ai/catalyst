@@ -1,10 +1,10 @@
 ---
 id: T-414
 title: Separar BC de framework y de solución en la distribución del CLI
-status: Blocked
+status: In Progress
 assignee: []
 created_date: '2026-11-16T22:55:00Z'
-updated_date: '2026-11-21T23:57:00Z'
+updated_date: '2026-11-22T00:17:00Z'
 labels:
   - tier:complex
   - lane:frontier
@@ -15,7 +15,7 @@ milestone: m-33
 dependencies: []
 priority: medium
 type: spike
-ordinal: 286001
+ordinal: 152000.5
 ---
 
 ## Description
@@ -85,6 +85,17 @@ Tarea 10.3 (2026-11-21): verificador de solo lectura en contexto nuevo, 9 deltas
 Tarea 10.4 (2026-11-22): judgment-day con dos jueces ciegos. Ronda 1: 4 WARNING reales verificados (tag en el error del árbol, --from con otra URL ignorado, mensaje de upgrade/generate sin remedio, filtro del release sin prueba), 1 refutado midiendo. Corregidos en b67bd899c; re-juicio limpio. /code-review high: 1 importante (import estático de release-helpers -> lodash-es rompe release:core-*) + 3 nits verificados (migración purge-production-planning, orden de asserts antes del fetch en upgrade, comentario del hook); corregidos en dc6196cdc, c5865dace, 5ee394077, 2462e5cbd, 21f8f2531; dos jueces de ámbito: sin hallazgos graves. Decisión del responsable: el CI vuelve a construir business-partner-portal desde un repositorio file:// local (0f3b089c0; spec scaffold-build-verification y design.md actualizados; actionlint limpio). JUDGMENT: APPROVED.
 
 Evidencia de los criterios (2026-11-22): #1 criterio de clasificación escrito en design.md y en packages/cli/README.md (# Package kinds and solutions); campo kind obligatorio en cada cliter/packages/*.yaml (package-manifest.ts, regla 'ningún framework requiere una solución'). #2 npm pack --dry-run --ignore-scripts: 0 rutas de production-planning y 0 de business-partner-portal en 6928; ninguno en packages/cli/src/templates; production-planning fuera de cliter/packages y su código en Tradichem (PR syscover/tradichem-pp-aurora#11, fusionada); business-partner-portal conserva su manifiesto en cliter/packages con kind: framework-solution por la decisión D9 (catalyst es su propietario y lo publica en git@github.com:aurorajs-ai/business-partner-portal.git). #3 ciclo de vida y migraciones de un solo uso en packages/cli/README.md (Package kinds and solutions; Leave a package the CLI no longer ships; Install a framework solution from its repository).
+
+## Registro de ejecución
+
+- **Modo:** supervisada — tier complex con decisiones de diseño del responsable (clasificación, D9, repositorio, CI)
+- **Resultado del intento 1:** Done
+- **Rondas de corrección:** 2 — revisor: judgment-day
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** 0 — tipo: ninguna
+- **Fallos de entorno:** ninguno
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #757
 <!-- SECTION:NOTES:END -->
 
 ## Comments
