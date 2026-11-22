@@ -616,6 +616,10 @@ export class ToolsAssistantChat {
     if (state === 'idle') return 'idle';
     return state === 'connecting' || state === 'requesting-mic' ? 'opening' : 'ready';
   });
+  private readonly isAnswering = computed(() => {
+    const state = this.voice.state();
+    return this.voice.mode() === 'push-to-talk' && (state === 'processing' || state === 'speaking');
+  });
   protected readonly labelKey = computed(() =>
     this.phase() === 'opening' ? 'tools.assistant.Voice.Cancel' : 'tools.assistant.Voice.Stop',
   );
@@ -625,7 +629,9 @@ export class ToolsAssistantChat {
     this.prefersReducedMotion ? DOT_COLUMNS : this.voice.levels(),
   );
   protected readonly voiceButtonClass = computed(() => {
-    if (!this.voice.isActive()) return '';
+    // Never empty: Spartan's class manager keeps externally added classes as base classes, so the
+    // pill's background would survive the session unless idle declares its own (measured 2026-11-22).
+    if (!this.voice.isActive()) return 'bg-primary text-primary-foreground hover:bg-primary/80';
     const base = 'h-7 gap-1.5 rounded-lg px-2 text-primary';
     return this.voice.isRecording()
       ? `${base} bg-primary/25 hover:bg-primary/30`
@@ -712,8 +718,10 @@ export class ToolsAssistantChat {
     if (this.holdTimer !== null) {
       clearTimeout(this.holdTimer);
       this.holdTimer = null;
-      // A click while a push-to-talk exchange is answering is not a gesture: only a hold acts.
-      if (!isAbort && !this.voice.isActive()) this.openSession('hands-free');
+      if (isAbort) return;
+      if (!this.voice.isActive()) this.openSession('hands-free');
+      // The pill says Stop while a push-to-talk exchange is answering: a click ends it at once.
+      else if (this.isAnswering()) this.voice.stop();
       return;
     }
     // The service decides: it sends the phrase, or closes a session released before it was ready.

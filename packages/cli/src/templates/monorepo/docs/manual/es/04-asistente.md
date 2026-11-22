@@ -67,13 +67,13 @@ Si tu aplicación tiene la voz activada, el botón de la esquina inferior derech
 | Un clic | **Manos libres** | El asistente escucha de forma continua y responde cuando haces una pausa. No te escucha mientras habla. |
 | Mantenerlo pulsado | **Pulsar para hablar** | Habla mientras mantienes pulsado el botón y suéltalo para enviar. Cada pulsación es un intercambio: al soltar se libera el micrófono, el asistente responde en voz alta y la sesión de voz se cierra sola. |
 
-En pulsar para hablar, un clic corto no envía nada: mantén pulsado mientras hablas. Si sueltas antes de que el chat esté listo, o sin haber dicho nada, no se envía nada y la sesión se cierra. Para preguntar de nuevo, vuelve a mantener pulsado el botón, incluso mientras el asistente aún responde: corta la respuesta y empieza de nuevo. Con el teclado, usa Espacio o Intro del mismo modo: pulsación breve para manos libres, mantenida para pulsar para hablar.
+En pulsar para hablar, un clic corto no envía nada: mantén pulsado mientras hablas. Si sueltas antes de que el chat esté listo, o sin haber dicho nada, no se envía nada y la sesión se cierra. Para preguntar de nuevo, vuelve a mantener pulsado el botón, incluso mientras el asistente aún responde: corta la respuesta y empieza de nuevo. Si solo quieres callarlo, pulsa la píldora (**Detener**) con un clic: corta la voz de inmediato y cierra la sesión. Con el teclado, usa Espacio o Intro del mismo modo: pulsación breve para manos libres, mantenida para pulsar para hablar.
 
 Si tu aplicación solo ofrece uno de los dos modos, el otro gesto no abre ninguna sesión y el chat te indica cuál usar.
 
 Al abrir una sesión, el botón se convierte en una píldora con tres puntos y la palabra **Cancelar**, y el campo de texto muestra **Conectando...**. Cuando el canal está listo, la píldora pasa a **Detener** y el campo muestra **Escuchando...**. Mientras hablas, los puntos se alargan en barras que siguen el volumen de tu voz. Después, el campo indica qué hace el asistente: **Pensando** o **Hablando**. Cada frase tiene una duración máxima; si te pasas, el chat te pide una más corta.
 
-En manos libres, pulsa la píldora para terminar la sesión de voz: mientras se conecta (**Cancelar**) la cancela y después (**Detener**) corta el audio y libera el micrófono. En pulsar para hablar, la píldora es el botón que mantienes pulsado: al soltarlo termina el intercambio. Si tu sesión de la aplicación caduca, la sesión de voz termina y el chat te lo explica.
+En manos libres, pulsa la píldora para terminar la sesión de voz: mientras se conecta (**Cancelar**) la cancela y después (**Detener**) corta el audio y libera el micrófono. En pulsar para hablar, la píldora es el botón que mantienes pulsado: al soltarlo termina el intercambio, y un clic mientras el asistente piensa o habla (**Detener**) corta la respuesta y cierra la sesión. Si tu sesión de la aplicación caduca, la sesión de voz termina y el chat te lo explica.
 
 El asistente solo lee en voz alta el texto de la respuesta. Los botones de acción y las citas del manual se quedan en el chat. Las preguntas de voz cuentan para el límite mensual igual que las escritas.
 
