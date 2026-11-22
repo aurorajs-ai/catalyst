@@ -179,8 +179,8 @@ phrase said meanwhile is neither queued nor sent, and SHALL then resume listenin
 
 The voice socket SHALL accept a connection only with an access token, given in the handshake auth or in
 the `Authorization: Bearer` header, that verifies and is still live. A missing, invalid, expired or
-revoked token SHALL be refused with `unauthorized`. A cross-origin connection SHALL be denied when the
-allowed origin is not configured.
+revoked token SHALL be refused with `unauthorized`. The access token is the only credential of the
+socket (no cookie or other ambient credential), so the socket does not depend on an origin check.
 
 #### Scenario: No token
 
@@ -191,11 +191,6 @@ allowed origin is not configured.
 
 - **WHEN** a client connects with a token that was revoked
 - **THEN** the handshake is refused with `unauthorized`
-
-#### Scenario: Origin not configured
-
-- **WHEN** the allowed origin is not configured and a browser connects cross-origin
-- **THEN** the connection is denied
 
 ### Requirement: The voice socket requires the ask permission and an enabled channel
 
@@ -217,11 +212,13 @@ assistant switch on and at least one mode key `true`. No new permission SHALL ex
 - **WHEN** a client with the permission connects while both mode keys are not `true`
 - **THEN** the handshake is refused
 
-### Requirement: Every voice message re-checks the token and the permission
+### Requirement: Every voice message re-checks the token, the permission and the voice switches
 
 Every message received on an open session SHALL re-assert that the handshake token is still live and the
-account still holds `tools.assistant.ask`. When it fails, the server SHALL emit `voice:session-ended` with
-reason `unauthorized` and disconnect, and SHALL process nothing of that message.
+account still holds `tools.assistant.ask`, and that `tools.assistant.isEnabled` plus at least one mode key
+are still `true`. When the token or the permission check fails, the server SHALL emit `voice:session-ended`
+with reason `unauthorized` and disconnect; when the switches are off, with reason `unavailable`. In both
+cases it SHALL process nothing of that message.
 
 #### Scenario: Token revoked mid-session
 
@@ -232,6 +229,11 @@ reason `unauthorized` and disconnect, and SHALL process nothing of that message.
 
 - **WHEN** the account loses `tools.assistant.ask` while a session is open and the client sends a message
 - **THEN** the session ends with reason `unauthorized`
+
+#### Scenario: Voice switched off mid-session
+
+- **WHEN** `tools.assistant.isEnabled` or both mode keys are turned off while a session is open and the client sends a phrase or a speak request
+- **THEN** the server emits `voice:session-ended` with reason `unavailable`, disconnects and calls no speech provider
 
 ### Requirement: A phrase has bounded size and one request is in flight
 

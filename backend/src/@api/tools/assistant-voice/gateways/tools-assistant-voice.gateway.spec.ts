@@ -294,6 +294,37 @@ describe('ToolsAssistantVoiceGateway', () => {
       },
     );
 
+    it.each(messages)(
+      '%s: turning the channel off mid-session ends the session with unavailable and calls no provider',
+      async (_event, send) => {
+        const client = await openSession();
+        keyValues['tools.assistant.isEnabled'] = false;
+
+        await send(client);
+
+        expect(client.emit).toHaveBeenCalledWith('voice:session-ended', { reason: 'unavailable' });
+        expect(client.disconnect).toHaveBeenCalled();
+        expect(emitted(client)).toEqual(['voice:session-ended']);
+        expect(voiceService.transcribe).not.toHaveBeenCalled();
+        expect(voiceService.speak).not.toHaveBeenCalled();
+      },
+    );
+
+    it.each(messages)(
+      '%s: switching both modes off mid-session ends the session with unavailable',
+      async (_event, send) => {
+        const client = await openSession();
+        keyValues['tools.assistant.isPushToTalkEnabled'] = false;
+
+        await send(client);
+
+        expect(client.emit).toHaveBeenCalledWith('voice:session-ended', { reason: 'unavailable' });
+        expect(client.disconnect).toHaveBeenCalled();
+        expect(voiceService.transcribe).not.toHaveBeenCalled();
+        expect(voiceService.speak).not.toHaveBeenCalled();
+      },
+    );
+
     it('emits session-ended before disconnecting', async () => {
       const client = await openSession();
       permissions = [];

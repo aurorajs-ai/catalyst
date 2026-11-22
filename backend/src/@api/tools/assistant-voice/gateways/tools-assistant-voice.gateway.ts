@@ -51,8 +51,11 @@ const MAX_BUFFER_SIZE = MAX_VOICE_PHRASE_BYTES + 16 * 1024;
 
 const ASK_PERMISSION = 'tools.assistant.ask';
 
-// Decorator options are evaluated at module load, before DI boots, so the env is read here. This
-// socket carries a bearer token: an unset `APP_CORS_ORIGIN` denies every cross-origin connection.
+// Decorator options are evaluated at module load, before DI boots, so the env is read here.
+// engine.io's `cors` only sets the CORS headers of its HTTP polling responses; it never rejects a
+// WebSocket upgrade, which is the only transport the frontend uses. The socket is still safe
+// cross-origin because its only credential is the bearer token (handshake `auth` or
+// `Authorization` header): there is no cookie or other ambient credential a foreign page could ride.
 const corsOriginEnv = process.env.APP_CORS_ORIGIN;
 const assistantVoiceCors = corsOriginEnv
   ? { origin: corsOriginEnv.split(',').map((origin) => origin.trim()), credentials: true }
@@ -60,8 +63,8 @@ const assistantVoiceCors = corsOriginEnv
 
 if (!corsOriginEnv) {
   new Logger('ToolsAssistantVoiceGateway').warn(
-    'APP_CORS_ORIGIN is not set: the /tools-assistant-voice socket namespace will reject every ' +
-      'cross-origin connection. Set APP_CORS_ORIGIN to the frontend origin(s), comma-separated.',
+    'APP_CORS_ORIGIN is not set: the /tools-assistant-voice socket namespace sends no CORS ' +
+      'headers on polling responses. Set APP_CORS_ORIGIN to the frontend origin(s), comma-separated.',
   );
 }
 
@@ -72,6 +75,8 @@ type VoiceErrorCode =
   | 'BUSY'
   | 'TURN_NOT_FOUND'
   | 'VOICE_FAILED';
+
+type ReassertVerdict = { accountId: string } | { endedReason: 'unauthorized' | 'unavailable' };
 
 interface PhrasePayload {
   audio: Uint8Array;
@@ -100,8 +105,9 @@ function isSpeakPayload(value: unknown): value is SpeakPayload {
 /**
  * Voice edge of the help-center assistant: audio in, transcript out; a stored turn id in, audio of
  * its answer out. The handshake copies the production dashboard gateway's and adds the ask
- * permission and the channel switches. Every message re-asserts the handshake token, so a revoked
- * token or a withdrawn permission ends the session on the next message.
+ * permission and the channel switches. Every message re-asserts the handshake token, the permission
+ * and the switches, so a revoked token, a withdrawn permission or a turned-off channel ends the
+ * session on the next message.
  */
 @WebSocketGateway({
   namespace: '/tools-assistant-voice',
@@ -220,13 +226,13 @@ export class ToolsAssistantVoiceGateway implements OnGatewayInit<ToolsAssistantV
     client.data.inFlight = true;
 
     try {
-      const accountId = await this.reassert(client);
-      if (!accountId) {
-        client.emit('voice:session-ended', { reason: 'unauthorized' });
+      const verdict = await this.reassert(client);
+      if ('endedReason' in verdict) {
+        client.emit('voice:session-ended', { reason: verdict.endedReason });
         client.disconnect(true);
         return;
       }
-      await step(accountId);
+      await step(verdict.accountId);
     } catch (error) {
       if (error instanceof ToolsAssistantVoiceTurnNotFoundError) {
         this.fail(client, 'TURN_NOT_FOUND');
@@ -243,15 +249,23 @@ export class ToolsAssistantVoiceGateway implements OnGatewayInit<ToolsAssistantV
     }
   }
 
-  /** Account id when the handshake token is still live and the account still holds the permission. */
-  private async reassert(client: ToolsAssistantVoiceSocket): Promise<string | null> {
+  /**
+   * The account id while the handshake token is live, the account holds the permission and the
+   * channel switches are on; otherwise why the session must end. The switches are re-read per
+   * message because the handshake alone would let a turned-off channel keep spending provider calls
+   * until the token expires.
+   */
+  private async reassert(client: ToolsAssistantVoiceSocket): Promise<ReassertVerdict> {
     const { accountId, tokenId } = client.data;
     if (!accountId || !tokenId) {
-      return null;
+      return { endedReason: 'unauthorized' };
     }
     try {
       const account = await this.accessTokenLiveness.assertLive(tokenId, accountId);
-      return Arr.intersects([ASK_PERMISSION], account.dPermissions.all) ? accountId : null;
+      if (!Arr.intersects([ASK_PERMISSION], account.dPermissions.all)) {
+        return { endedReason: 'unauthorized' };
+      }
+      return (await this.isChannelEnabled()) ? { accountId } : { endedReason: 'unavailable' };
     } catch (error) {
       if (!(error instanceof InvalidTokenError)) {
         this.logger.error(
@@ -259,7 +273,7 @@ export class ToolsAssistantVoiceGateway implements OnGatewayInit<ToolsAssistantV
           error instanceof Error ? error.stack : String(error),
         );
       }
-      return null;
+      return { endedReason: 'unauthorized' };
     }
   }
 

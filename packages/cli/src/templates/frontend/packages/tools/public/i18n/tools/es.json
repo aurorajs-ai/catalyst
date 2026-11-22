@@ -339,6 +339,7 @@
     "Voice.Refused.forbidden": "No tienes permiso para usar la voz.",
     "Voice.Refused.unavailable": "La voz no está disponible en este momento.",
     "Voice.SessionEnded.unauthorized": "La sesión de voz ha terminado porque tu sesión ha caducado.",
+    "Voice.SessionEnded.unavailable": "La sesión de voz ha terminado porque la voz se ha desactivado.",
     "Voice.SessionEnded.disconnected": "La sesión de voz ha terminado porque se perdió la conexión."
   },
   "file-storage": {
