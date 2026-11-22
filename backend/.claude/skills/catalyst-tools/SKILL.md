@@ -849,8 +849,8 @@ Present state: the voice channel of the assistant (`backend/src/@app/tools/assis
 - Gateway `@api/tools/assistant-voice` (namespace `/tools-assistant-voice`, messages `voice:phrase` and
   `voice:speak`): the handshake verifies the access token, its liveness, the `tools.assistant.ask` permission
   and that `tools.assistant.isEnabled` plus at least one mode key are on (refusals `unauthorized`,
-  `forbidden`, `unavailable`); every message re-asserts token and permission, and a failure emits
-  `voice:session-ended` and disconnects. One message in flight per socket. A phrase is bounded to 30 s
+  `forbidden`, `unavailable`); every message re-asserts token, permission and the switches, and a failure emits
+  `voice:session-ended` (`unauthorized` or `unavailable`) and disconnects. One message in flight per socket. A phrase is bounded to 30 s
   (960 000 bytes of PCM16 16 kHz). Error codes: `INVALID_PAYLOAD`, `PHRASE_INVALID`, `PHRASE_TOO_LONG`,
   `BUSY`, `TURN_NOT_FOUND`, `VOICE_FAILED`; a failed step ends that turn, never the session.
 - Contract battery: `describeSpeechToTextContract` / `describeTextToSpeechContract` from

@@ -44,7 +44,7 @@ every adapter passes it.
   `backend/src/@api/production-planning/production-dashboard/gateways/production-planning-production-dashboard.gateway.ts`
   — handshake middleware in `afterInit`, `IHubSessionManager.verifyAccessToken`, then
   `AccessTokenLivenessService.assertLive`, `InvalidTokenError` → `next(new Error('unauthorized'))`,
-  `APP_CORS_ORIGIN` read at module scope, denying cross-origin when unset. It checks no permission. It
+  `APP_CORS_ORIGIN` read at module scope for the engine.io `cors` option. It checks no permission. It
   is exported as an array from the flow barrel and spread by the BC module (HR-FLOWS-001).
 - `AccessTokenLivenessService.assertLive` returns the `AuthenticatedAccount`
   (`backend/src/@aurora/modules/authentication/infrastructure/strategies/access-token-liveness.service.ts:32`),
@@ -203,15 +203,16 @@ spread into `tools.module.ts`'s providers inside its customization region (HR-FL
 HR-CODEGEN-001); `gateways/tools-assistant-voice.gateway.ts` + spec.
 
 - **Handshake** copies the dashboard gateway: token from `auth.token` or `Authorization: Bearer`,
-  `verifyAccessToken`, `assertLive`, refusal with `next(new Error('unauthorized'))`, CORS from
-  `APP_CORS_ORIGIN` denying cross-origin when unset, imports only through the authentication leaf
+  `verifyAccessToken`, `assertLive`, refusal with `next(new Error('unauthorized'))`, CORS headers from
+  `APP_CORS_ORIGIN` (headers on polling responses only; the bearer token is the sole credential), imports only through the authentication leaf
   sub-barrels (HR-MODGRAPH-001, HR-BARRELS-005). New: the account `assertLive` returns must hold
   `tools.assistant.ask` (`Arr.intersects`, the check `AuthorizationPermissionsGuard` does), and the
   session is refused unless `tools.assistant.isEnabled` is `true` and at least one mode key is `true`.
   No new permission.
-- **Every message re-asserts** liveness and the permission with the handshake token's `jti`. A token
-  that expired or was revoked during a long session ends it cleanly: `voice:session-ended` with
-  reason `unauthorized`, then disconnect; the chat shows it and a new session starts with a fresh
+- **Every message re-asserts** liveness and the permission with the handshake token's `jti`, and
+  re-reads the channel switches (cached key-values). A token that expired or was revoked during a
+  long session ends it cleanly: `voice:session-ended` with reason `unauthorized`, then disconnect;
+  switches turned off end it the same way with reason `unavailable`; the chat shows it and a new session starts with a fresh
   token.
 - **Messages.** In: `voice:phrase { audio, lang }`, `voice:speak { turnId, lang }`. Out:
   `voice:transcript { text }`, `voice:audio` (binary chunk), `voice:audio-end`, `voice:error { code }`,
@@ -385,7 +386,7 @@ Backend `pnpm --filter aurora-back test` (Vitest), scoped to the file under test
 - **Voice service** with fake ports: transcribe passes the phrase through; speak reads only the
   account's own turn; each stage's failure ends the turn with a code.
 - **Gateway**: rejects no token, an inactive token, a missing `tools.assistant.ask`, the assistant off,
-  both modes off; re-asserts per message; rejects an oversized phrase and a second in-flight message;
+  both modes off; re-asserts token, permission and switches per message; rejects an oversized phrase and a second in-flight message;
   emits the transcript before anything else.
 - **Composition**: the existing `tools-assistant.providers.spec.ts` extended to the three tokens; the
   barrel-isolation test proves importing `tools` core barrels and `@config/tools-assistant/` does not

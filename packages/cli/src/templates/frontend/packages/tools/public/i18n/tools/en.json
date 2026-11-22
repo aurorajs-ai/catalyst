@@ -339,6 +339,7 @@
     "Voice.Refused.forbidden": "You do not have permission to use voice.",
     "Voice.Refused.unavailable": "Voice is not available right now.",
     "Voice.SessionEnded.unauthorized": "The voice session ended because your session expired.",
+    "Voice.SessionEnded.unavailable": "The voice session ended because voice was turned off.",
     "Voice.SessionEnded.disconnected": "The voice session ended because the connection was lost."
   },
   "file-storage": {

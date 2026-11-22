@@ -846,6 +846,19 @@ describe('ToolsAssistantVoiceService', () => {
       expect(track.stop).toHaveBeenCalled();
     });
 
+    it.each([
+      ['unavailable', `${KEY}.SessionEnded.unavailable`],
+      ['something-else', `${KEY}.SessionEnded.disconnected`],
+    ])('voice:session-ended with reason %s shows %s', async (reason, key) => {
+      const { listen, socket, service, expectState } = setup();
+      await listen('hands-free');
+
+      socket.fire('voice:session-ended', { reason });
+
+      await expectState('idle');
+      expect(service.errorKey()).toBe(key);
+    });
+
     it.each(['unauthorized', 'forbidden', 'unavailable'])(
       'a handshake refused as %s never asks for the mic',
       async (reason) => {

@@ -117,6 +117,7 @@ const ERROR_CODES = [
   'VOICE_FAILED',
 ] as const;
 const REFUSALS = ['unauthorized', 'forbidden', 'unavailable'] as const;
+const SESSION_END_REASONS = ['unauthorized', 'unavailable'] as const;
 
 const isOneOf = <T extends string>(list: readonly T[], value: unknown): value is T =>
   typeof value === 'string' && (list as readonly string[]).includes(value);
@@ -324,7 +325,7 @@ export class ToolsAssistantVoiceService {
         const reason = readField(payload, 'reason');
         this.closeWith(
           id,
-          `${KEY}.SessionEnded.${reason === 'unauthorized' ? reason : 'disconnected'}`,
+          `${KEY}.SessionEnded.${isOneOf(SESSION_END_REASONS, reason) ? reason : 'disconnected'}`,
         );
       }),
     );
