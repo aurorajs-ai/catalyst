@@ -64,7 +64,7 @@ describe('auroraFieldSchemas', () => {
     // `CommonCountryI18n` and `FixtureCustomFieldParentI18n` are the only repositories with no
     // field schema of their own (the CLI folds i18n columns into the parent's schema), so neither
     // can be registered — the contract test pins them as the reviewed exceptions.
-    expect(Object.keys(auroraFieldSchemas)).toHaveLength(109);
+    expect(Object.keys(auroraFieldSchemas)).toHaveLength(97);
   });
 
   it('registers aggregates that declare NO masked property but are parents on a path to one', () => {

@@ -203,14 +203,19 @@ describe('business-partner-portal — purchase invoice review: preview and save 
     overrides: Partial<{
       id: string;
       description: string;
-      positionTotal: number;
+      quantity: number;
+      unitPrice: number;
+      discountPercent: number | null;
+      discountAmount: number | null;
       taxes: { id: string; taxId: string }[];
       customFieldValues: { definitionId: string; value: unknown }[];
     }> = {},
   ) => ({
     id: randomUUID(),
     description: 'E2E line',
-    positionTotal: 100,
+    quantity: 1,
+    unitPrice: 100,
+    discountPercent: 0,
     taxes: [{ id: randomUUID(), taxId: VAT21_ID }],
     ...overrides,
   });
@@ -476,8 +481,20 @@ describe('business-partner-portal — purchase invoice review: preview and save 
       id,
       hasManualTaxAmounts: false,
       positions: [
-        { id: randomUUID(), positionTotal: 100, taxes: [{ id: randomUUID(), taxId: VAT21_ID }] },
-        { id: randomUUID(), positionTotal: 50, taxes: [{ id: randomUUID(), taxId: VAT10_ID }] },
+        {
+          id: randomUUID(),
+          quantity: 1,
+          unitPrice: 100,
+          discountPercent: 0,
+          taxes: [{ id: randomUUID(), taxId: VAT21_ID }],
+        },
+        {
+          id: randomUUID(),
+          quantity: 1,
+          unitPrice: 50,
+          discountPercent: 0,
+          taxes: [{ id: randomUUID(), taxId: VAT10_ID }],
+        },
       ],
       taxBreakdownAmounts: [],
     });
@@ -644,7 +661,7 @@ describe('business-partner-portal — purchase invoice review: preview and save 
       });
       const second = line({
         description: 'Second line',
-        positionTotal: 50,
+        unitPrice: 50,
         taxes: [{ id: randomUUID(), taxId: VAT10_ID }],
       });
       const spy = evaluationSpy();
@@ -717,7 +734,7 @@ describe('business-partner-portal — purchase invoice review: preview and save 
       const kept = line({ description: 'Kept line' });
       const dropped = line({
         description: 'Dropped line',
-        positionTotal: 50,
+        unitPrice: 50,
         taxes: [{ id: randomUUID(), taxId: VAT10_ID }],
         customFieldValues: [{ definitionId: LINE_DEF_ID, value: 'to be dropped' }],
       });
@@ -729,7 +746,7 @@ describe('business-partner-portal — purchase invoice review: preview and save 
 
       const res = await graphql(SAVE, {
         payload: savePayload(id, {
-          positions: [{ ...kept, description: 'Kept line, edited', positionTotal: 200 }],
+          positions: [{ ...kept, description: 'Kept line, edited', unitPrice: 200 }],
         }),
       });
 

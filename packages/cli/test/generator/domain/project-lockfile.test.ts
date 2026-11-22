@@ -22,11 +22,37 @@ describe('project lockfile', () => {
     });
 
     it('sorts and deduplicates package names so the same set gives the same bytes', () => {
-      const a = serializeProjectLockfile({ cliVersion: '2.1.0', packages: ['tools', 'identity', 'tools'] });
-      const b = serializeProjectLockfile({ cliVersion: '2.1.0', packages: ['identity', 'tools'] });
+      const a = serializeProjectLockfile({
+        cliVersion: '2.1.0',
+        packages: [{ name: 'tools' }, { name: 'identity' }, { name: 'tools' }],
+      });
+      const b = serializeProjectLockfile({ cliVersion: '2.1.0', packages: [{ name: 'identity' }, { name: 'tools' }] });
 
       expect(a).to.equal(b);
       expect(a).to.equal('cliVersion: 2.1.0\npackages:\n  - identity\n  - tools\n');
+    });
+
+    it('keeps a source entry as a mapping, a plain entry as a name, sorted by name', () => {
+      const content = serializeProjectLockfile({
+        cliVersion: '3.2.0',
+        packages: [
+          { name: 'tools' },
+          { name: 'business-partner-portal', source: 'https://example.com/org/portal.repo' },
+          { name: 'identity' },
+        ],
+      });
+
+      expect(content).to.equal(
+        [
+          'cliVersion: 3.2.0',
+          'packages:',
+          '  - name: business-partner-portal',
+          '    source: https://example.com/org/portal.repo',
+          '  - identity',
+          '  - tools',
+          '',
+        ].join('\n'),
+      );
     });
 
     it('keeps the version a string even when it looks like a number', () => {
@@ -38,9 +64,47 @@ describe('project lockfile', () => {
 
   describe('parseProjectLockfile', () => {
     it('round-trips what serialize writes', () => {
-      const lockfile = { cliVersion: '2.1.0', packages: ['identity', 'tools'] };
+      const lockfile = { cliVersion: '2.1.0', packages: [{ name: 'identity' }, { name: 'tools' }] };
 
       expect(parseProjectLockfile(serializeProjectLockfile(lockfile))).to.deep.equal(lockfile);
+    });
+
+    it('round-trips a source entry beside plain names', () => {
+      const lockfile = {
+        cliVersion: '3.2.0',
+        packages: [
+          { name: 'business-partner-portal', source: 'https://example.com/org/portal.repo' },
+          { name: 'identity' },
+        ],
+      };
+
+      expect(parseProjectLockfile(serializeProjectLockfile(lockfile))).to.deep.equal(lockfile);
+    });
+
+    it('rejects a mapping without source, naming source', () => {
+      expect(() =>
+        parseProjectLockfile('cliVersion: 3.2.0\npackages:\n  - name: business-partner-portal\n'),
+      ).to.throw(/source/);
+    });
+
+    it('rejects a mapping with an empty source', () => {
+      expect(() =>
+        parseProjectLockfile('cliVersion: 3.2.0\npackages:\n  - name: portal\n    source: ""\n'),
+      ).to.throw(/source/);
+    });
+
+    it('rejects a mapping without name', () => {
+      expect(() =>
+        parseProjectLockfile('cliVersion: 3.2.0\npackages:\n  - source: https://example.com/x.repo\n'),
+      ).to.throw(/name/);
+    });
+
+    it('rejects an unknown field in an entry, naming it', () => {
+      expect(() =>
+        parseProjectLockfile(
+          'cliVersion: 3.2.0\npackages:\n  - name: portal\n    source: https://example.com/x.repo\n    version: 3.2.0\n',
+        ),
+      ).to.throw(/version/);
     });
 
     it('rejects a lockfile without a CLI version', () => {
@@ -68,13 +132,13 @@ describe('project lockfile', () => {
     });
 
     it('writes aurora.lock.yaml at the project root and reads it back', () => {
-      writeProjectLockfile(directory, { cliVersion: '2.1.0', packages: ['tools'] });
+      writeProjectLockfile(directory, { cliVersion: '2.1.0', packages: [{ name: 'tools' }] });
 
       expect(PROJECT_LOCKFILE_FILE).to.equal('aurora.lock.yaml');
       expect(readFileSync(join(directory, 'aurora.lock.yaml'), 'utf8')).to.equal(
         'cliVersion: 2.1.0\npackages:\n  - tools\n',
       );
-      expect(readProjectLockfile(directory)).to.deep.equal({ cliVersion: '2.1.0', packages: ['tools'] });
+      expect(readProjectLockfile(directory)).to.deep.equal({ cliVersion: '2.1.0', packages: [{ name: 'tools' }] });
     });
 
     it('returns undefined when the project has no lockfile', () => {

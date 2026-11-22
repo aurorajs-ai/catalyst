@@ -94,7 +94,7 @@ The adapter imports the supplier's internal service from `@app/<supplier-bc>/...
 
 #### Exception — the supplier ships in a package the consumer is not part of (HR-BRIDGES-003, E3)
 
-A BC imports only BCs that are always present where it is installed. When the supplier ships in a `catalyst add` package that can be installed without the consumer (`iam` ships in `identity`; `production-planning` is a separate package), an adapter in `@bridges/<supplier-bc>/` would make the base package import the optional one, and an application with only the base package would not compile.
+A BC imports only BCs that are always present where it is installed. When the supplier ships in a `catalyst add` package that can be installed without the consumer (`iam` ships in `identity`; its consumers ship in other packages), an adapter in `@bridges/<supplier-bc>/` would make the base package import the optional one, and an application with only the base package would not compile.
 
 In that case:
 
@@ -104,7 +104,7 @@ In that case:
 
 Which package carries a BC is read from the `PACKAGES` catalog in `packages/cli/src/generator/domain/config.ts` (`packageFolder`, `members`), never inferred. If a BC is in no package and nobody has said whether it will ship in one, ask the developer before placing the adapter.
 
-Live example: `@bridges/production-planning/operator-account/adapters/iam-operator-account-reader.adapter.ts`.
+Live example: `@bridges/business-partner-portal/country/adapters/` (the portal consumes `common`, which ships in another package).
 
 A real foreign key between two BCs' tables (YAML relationship without `avoidConstraint: true`) is not a port: the generated `infrastructure/drizzle/*.schema.ts` may import the supplier's table under HR-BRIDGES-003 E4, only when the supplier is always installed with the consumer (otherwise declare `avoidConstraint: true`). Live example: legal entity → `tools` mailbox.
 
@@ -182,7 +182,7 @@ The adapter is a pass-through with no mapping. **Naming exceptions for write por
 
 A write port fits data the supplier must STORE or ACT ON for the caller. Registering a BC's own IAM bounded context and permissions is a hand-off with no answer, so it is not a write port: see "Declaration and collector vs port".
 
-Canonical example — a BC's bootstrap seeder (`business-partner-portal`, `o-auth`, `production-planning`) needs `tools` to store its key-values:
+Canonical example — a BC's bootstrap seeder (`business-partner-portal`, `o-auth`) needs `tools` to store its key-values:
 
 ```ts
 // Port — @bridges/tools/key-value/ports/tools-key-value-seeder.port.ts
@@ -529,7 +529,7 @@ export class BridgesModule {}
 
 **Migration policy:** when migrating canonical → zero-leak, do it for the entire BC at once (all adapters at once). Mixing both variants within the same BC fragments the mental model.
 
-**What the Aurora Catalyst repo uses:** zero-leak across all cross-BC adapters as of 2026-05-24 (Phase 2 refactor). Phase 1 (`iam-client-reader`) and Phase 2 (`credential-verifier`, `account-loader`) are read ports. The write ports that followed (`TOOLS_KEY_VALUE_SEEDER`, `IAM_BOUNDED_CONTEXT_WRITER`, `IAM_PERMISSION_WRITER`) consume `RepositoryOptions` from `@aurorajs.dev/core-back` or the supplier's `*Input` type, and follow the zero-leak variant too. The exception is an adapter whose supplier ships in a package the consumer is not part of (HR-BRIDGES-003, E3): these use the curated export — `iam-operator-account-reader` (production-planning), `common-geography-reader` (fiscal), and `common-country-reader`, `fiscal-purchase-tax-reader` and `sap-integration-pull-queue` (business-partner-portal). The "Differences" table is documentation of the migration history, not a live choice.
+**What the Aurora Catalyst repo uses:** zero-leak across all cross-BC adapters as of 2026-05-24 (Phase 2 refactor). Phase 1 (`iam-client-reader`) and Phase 2 (`credential-verifier`, `account-loader`) are read ports. The write ports that followed (`TOOLS_KEY_VALUE_SEEDER`, `IAM_BOUNDED_CONTEXT_WRITER`, `IAM_PERMISSION_WRITER`) consume `RepositoryOptions` from `@aurorajs.dev/core-back` or the supplier's `*Input` type, and follow the zero-leak variant too. The exception is an adapter whose supplier ships in a package the consumer is not part of (HR-BRIDGES-003, E3): these use the curated export — `common-geography-reader` (fiscal), and `common-country-reader`, `fiscal-purchase-tax-reader` and `sap-integration-pull-queue` (business-partner-portal). The "Differences" table is documentation of the migration history, not a live choice.
 
 ## When NOT to apply this pattern
 

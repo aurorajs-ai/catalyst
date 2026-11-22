@@ -12,7 +12,6 @@ import { CommonModule } from '@api/common/common.module.js';
 import { DashboardModule } from '@api/dashboard/dashboard.module.js';
 import { FiscalModule } from '@api/fiscal/fiscal.module.js';
 import { HubModule } from '@api/hub/hub.module.js';
-import { ProductionPlanningModule } from '@api/production-planning/production-planning.module.js';
 import { QueueManagerModule } from '@api/queue-manager/queue-manager.module.js';
 import { ReportingModule } from '@api/reporting/reporting.module.js';
 import { SapIntegrationModule } from '@api/sap-integration/sap-integration.module.js';
@@ -63,7 +62,6 @@ import { projectModules } from './project.composition.js';
     DashboardModule,
     FiscalModule,
     HubModule,
-    ProductionPlanningModule,
     ReportingModule,
     SapIntegrationModule,
     StorageAccountModule,

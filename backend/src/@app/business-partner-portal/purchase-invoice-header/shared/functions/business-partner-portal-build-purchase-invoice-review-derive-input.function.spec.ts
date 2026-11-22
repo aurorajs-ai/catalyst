@@ -1,4 +1,5 @@
 import type { BusinessPartnerPortalPurchaseTax } from '@bridges/business-partner-portal/purchase-tax/index.js';
+import { BadRequestException } from '@nestjs/common';
 import {
   businessPartnerPortalBuildPurchaseInvoiceReviewDeriveInput,
   type BusinessPartnerPortalPurchaseInvoiceReviewDeriveSource,
@@ -29,7 +30,19 @@ const context = (
   },
   catalog: CATALOG,
   stored: {
-    positions: [{ id: 'pos-1', positionNumber: 1, description: 'Servicio', positionTotal: 100 }],
+    positions: [
+      {
+        id: 'pos-1',
+        positionNumber: 1,
+        description: 'Servicio',
+        quantity: 1,
+        unitPrice: 100,
+        subtotal: 100,
+        discountPercent: 0,
+        discountAmount: 0,
+        positionTotal: 100,
+      },
+    ],
     positionTaxes: [
       {
         id: 'ptx-1',
@@ -62,7 +75,9 @@ const payload = (
   positions: [
     {
       id: 'pos-1',
-      positionTotal: 100,
+      quantity: 1,
+      unitPrice: 100,
+      discountPercent: 0,
       taxes: [{ id: 'ptx-1', taxId: 'vat-21' }, { id: 'ptx-2' }],
     },
   ],
@@ -83,6 +98,11 @@ describe('businessPartnerPortalBuildPurchaseInvoiceReviewDeriveInput', () => {
       positions: [
         {
           id: 'pos-1',
+          quantity: 1,
+          unitPrice: 100,
+          subtotal: 100,
+          discountPercent: 0,
+          discountAmount: 0,
           positionTotal: 100,
           taxes: [
             { id: 'ptx-1', taxId: 'vat-21' },
@@ -143,5 +163,69 @@ describe('businessPartnerPortalBuildPurchaseInvoiceReviewDeriveInput', () => {
 
     expect(omitted.header.fiscalPositionId).toBe('fp-stored');
     expect(cleared.header.fiscalPositionId).toBeNull();
+  });
+
+  describe('line amounts (BR-BPP-PURCHASE-INVOICE-HEADER-084)', () => {
+    const lineOf = (line: Record<string, unknown>) =>
+      payload({
+        positions: [{ id: 'pos-1', quantity: 1, unitPrice: 100, taxes: [], ...line } as never],
+      });
+
+    it('computes the amounts of a line the client edited, from the quantity, price and discount', () => {
+      const input = businessPartnerPortalBuildPurchaseInvoiceReviewDeriveInput({
+        payload: lineOf({ quantity: 2, unitPrice: 50, discountPercent: 10 }),
+        context: context(),
+      });
+
+      expect(input.positions[0]).toMatchObject({
+        quantity: 2,
+        unitPrice: 50,
+        subtotal: 100,
+        discountPercent: 10,
+        discountAmount: 10,
+        positionTotal: 90,
+      });
+    });
+
+    it('keeps the stored amounts of a line whose quantity, price and discount did not change', () => {
+      const stored = {
+        id: 'pos-1',
+        positionNumber: 1,
+        description: 'Servicio',
+        quantity: 3,
+        unitPrice: 8.26,
+        subtotal: 24.79,
+        discountPercent: 0,
+        discountAmount: 0,
+        positionTotal: 24.79,
+      };
+      const input = businessPartnerPortalBuildPurchaseInvoiceReviewDeriveInput({
+        payload: lineOf({ quantity: 3, unitPrice: 8.26, discountPercent: 0 }),
+        context: context({ stored: { ...context().stored, positions: [stored] } }),
+      });
+
+      expect(input.positions[0]).toMatchObject({ subtotal: 24.79, positionTotal: 24.79 });
+    });
+
+    it('computes a line that has no stored row', () => {
+      const input = businessPartnerPortalBuildPurchaseInvoiceReviewDeriveInput({
+        payload: lineOf({ id: 'pos-new', quantity: 3, unitPrice: 8.26, discountPercent: 0 }),
+        context: context(),
+      });
+
+      expect(input.positions[0]).toMatchObject({ subtotal: 24.78, positionTotal: 24.78 });
+    });
+
+    it.each([
+      ['both discount fields', { discountPercent: 10, discountAmount: 5 }],
+      ['no discount field', {}],
+    ])('rejects a line that sends %s', (_case, discount) => {
+      expect(() =>
+        businessPartnerPortalBuildPurchaseInvoiceReviewDeriveInput({
+          payload: lineOf(discount),
+          context: context(),
+        }),
+      ).toThrow(BadRequestException);
+    });
   });
 });

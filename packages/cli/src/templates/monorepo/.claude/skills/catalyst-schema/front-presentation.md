@@ -48,7 +48,7 @@ widgets below show for one of its rows — both the option list and the trigger/
   separator, is emitted verbatim. A `null`/`undefined` field expands to an empty string.
 
 ```yaml
-# cliter/production-planning/product.module.yaml
+# cliter/<bc>/<module>.module.yaml
 front:
   displayField: '{name} ({reference})'
 ```
