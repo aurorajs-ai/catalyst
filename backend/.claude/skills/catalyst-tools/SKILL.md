@@ -829,6 +829,23 @@ port hands over a `loadComponent()` that imports the chat on demand, and the man
 adapter's own file, not the `assistant` barrel: the bindings are eager app providers, so either
 mistake puts the chat in the initial bundle (it pushed it past the 2 MB budget error).
 
+### Voice
+
+Present state: the two speech ports, the voice error and the contract battery
+(`backend/src/@app/tools/assistant-voice/`, rules in its `README.md`). The adapters, the voice service,
+the key-values and the gateway arrive in the following groups of the change `add-assistant-voice-channel`.
+
+- Ports (`domain/`, neutral types, one phrase at a time): `TOOLS_ASSISTANT_STT`
+  (`transcribe({ audio: PCM16 LE mono 16 kHz, lang }) -> { text }`, `''` when nothing was understood) and
+  `TOOLS_ASSISTANT_TTS` (`synthesize({ text, lang })` yields PCM16 LE mono 24 kHz chunks). Every failure,
+  including a missing configuration, is a `ToolsAssistantVoiceError` that never carries provider text or keys.
+- Contract battery: `describeSpeechToTextContract` / `describeTextToSpeechContract` from
+  `assistant-voice/domain/testing/`; every adapter spec calls it with its transport faked.
+- Declared by the change: the listening-mode keys `tools.assistant.isPushToTalkEnabled` and
+  `tools.assistant.isHandsFreeEnabled`, the `voiceId` key, and the gateway `/tools-assistant-voice`.
+- The `assistant-voice` barrel is never re-exported by the `tools` core barrels; provider SDKs live in
+  `@app/tools/<provider>/`.
+
 ### Gotchas
 
 - Raise a limit or cap by editing the policy row or the key value; both are read on every check.
@@ -887,6 +904,7 @@ GET  /tools/file-storage/get-secret-template  # provider
   (quota in `application/quota/`), `backend/src/@aurora/modules/manual/` (section reader), seeds in
   `backend/src/@app/tools/tools.seed.ts`; specs `openspec/specs/tools-assistant-*/` and
   `openspec/specs/user-manual-assistant/`.
+- **Assistant voice**: `backend/src/@app/tools/assistant-voice/` (ports, contract battery, `README.md`).
 - **Mailbox**: ports in `backend/src/@bridges/tools/mailbox/ports/`; reader port and provider
   descriptors in `backend/src/@aurora/modules/mailbox/`; composition point
   `backend/src/@config/mailbox/` (see `catalyst-provider-composition`).

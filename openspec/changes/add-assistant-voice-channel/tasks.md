@@ -11,18 +11,18 @@ only inside their customization regions.
 
 ## 1. Ports, neutral types and the contract battery (A1, A4)
 
-- [ ] 1.1 Write the failing specs for the voice error and the two contract batteries
+- [x] 1.1 Write the failing specs for the voice error and the two contract batteries
       (`describeSpeechToTextContract`, `describeTextToSpeechContract` in
       `backend/src/@app/tools/assistant-voice/domain/testing/`), run against a trivial in-memory fake
       adapter; verify they fail because the ports do not exist
-- [ ] 1.2 Create `backend/src/@app/tools/assistant-voice/domain/` (barrel `index.ts`): `ToolsAssistantSpeechInput`,
+- [x] 1.2 Create `backend/src/@app/tools/assistant-voice/domain/` (barrel `index.ts`): `ToolsAssistantSpeechInput`,
       `ToolsAssistantSpeechToText`, `ToolsAssistantTextToSpeech`, `ToolsAssistantVoiceError`, the tokens
       `TOOLS_ASSISTANT_STT` / `TOOLS_ASSISTANT_TTS` and the batteries; verify the fake adapter passes both
       batteries and each battery fails for a deliberately broken fake (odd-length chunk, leaked provider text)
-- [ ] 1.3 Write `backend/src/@app/tools/assistant-voice/README.md` (what belongs, what does not, the contract
+- [x] 1.3 Write `backend/src/@app/tools/assistant-voice/README.md` (what belongs, what does not, the contract
       battery rules from design A1/A4); verify it states both and that the folder barrel is not re-exported by
       the `tools` core barrels (barrel lint: `pnpm hr:lint-barrels`)
-- [ ] 1.4 Add the one-line pointer to the batteries in `backend/.claude/skills/catalyst-backend-testing/SKILL.md`
+- [x] 1.4 Add the one-line pointer to the batteries in `backend/.claude/skills/catalyst-backend-testing/SKILL.md`
       and a «voice» subsection in `backend/.claude/skills/catalyst-tools/SKILL.md` (ports, keys, gateway, README),
       then run `catalyst-update-skill-registry`; verify `.claude/skills/REGISTRY.md` lists the changed skills
 
