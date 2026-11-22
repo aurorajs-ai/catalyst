@@ -30,60 +30,135 @@ infer nothing: a mode is on only when its own key says so.
 
 ### Requirement: The chat offers exactly the enabled modes
 
-When both modes are enabled the chat SHALL let the user pick the mode before opening the session; when
-only one is enabled the voice button SHALL open that mode directly. The assistant status SHALL expose the
-two mode flags so the chat decides without holding the key-value permission.
+The chat SHALL show one button at the bottom-right of the input box. With the text area empty and at
+least one mode enabled it is the voice button (waves icon); once the user has typed text it is the send
+button (arrow icon); with no mode enabled it is the send button. The voice button's gesture chooses the mode: a click (released before 300 ms)
+opens a hands-free session and a press held 300 ms opens a push-to-talk session. A gesture whose mode is
+not enabled SHALL open no session and the chat SHALL hint the gesture of the enabled mode. The assistant
+status SHALL expose the two mode flags so the chat decides without holding the key-value permission.
 
 #### Scenario: Both modes are enabled
 
 - **WHEN** both mode keys are `true`
-- **THEN** the chat offers a selector with push-to-talk and hands-free
+- **THEN** a click on the voice button opens a hands-free session, a press held 300 ms opens a push-to-talk session, and no mode selector appears
 
 #### Scenario: Only one mode is enabled
 
-- **WHEN** only `tools.assistant.isHandsFreeEnabled` is `true`
-- **THEN** the voice button opens a hands-free session and no selector appears
+- **WHEN** only `tools.assistant.isHandsFreeEnabled` is `true` and the user holds the voice button
+- **THEN** no session opens and the chat hints to click for hands-free
+
+#### Scenario: Only push-to-talk is enabled
+
+- **WHEN** only `tools.assistant.isPushToTalkEnabled` is `true` and the user clicks the voice button
+- **THEN** no session opens and the chat hints to hold the button to speak
 
 #### Scenario: The status carries the flags
 
 - **WHEN** the chat asks for the assistant status
 - **THEN** the response includes both mode flags in addition to the availability flag, and no existing field changes
 
+### Requirement: The session shows its phase in a pill and a level indicator
+
+While a session is open the voice button SHALL become a pill with a level indicator and a label. While the
+channel opens the label is «Cancel» and the waves shrink into three dots; once ready the label is «Stop»
+and the three dots remain. While the user can be heard (hands-free listening, push-to-talk recording) the
+dots SHALL grow into vertical bars that follow the microphone level, measured on the session's own stream,
+and return to dots in pauses. With `prefers-reduced-motion` only dots are drawn. The text area placeholder
+SHALL show the phase during a session and the normal placeholder otherwise. There SHALL be no separate
+Stop button or state badge.
+
+#### Scenario: Opening shows Cancel
+
+- **WHEN** a session is `connecting` or `requesting-mic`
+- **THEN** the pill reads «Cancel», the waves shrink into dots and the placeholder reads «Connecting...» (or the microphone permission wait)
+
+#### Scenario: Ready shows Stop
+
+- **WHEN** the session reaches `listening`
+- **THEN** the pill label changes to «Stop» and the placeholder reads «Listening...»
+
+#### Scenario: Bars follow the voice
+
+- **WHEN** the user speaks while the session is listening (push-to-talk: while recording)
+- **THEN** the dots grow into bars of 5 to 16 px following the microphone level, and return to dots when the user stops
+
+#### Scenario: Teardown releases the meter
+
+- **WHEN** the session ends or the microphone is released
+- **THEN** the animation loop stops and the audio context used for the level is closed
+
 ### Requirement: The voice session is opened and closed manually
 
-A voice session SHALL open only when the user presses the voice button and SHALL stay open until the user
-presses Stop, the connection ends or the server ends it. There SHALL be no wake word and no automatic
+A voice session SHALL open only when the user presses the voice button. A hands-free session SHALL stay open
+until the user clicks the pill (its Stop), the connection ends, the server ends it or the chat is collapsed,
+hidden or destroyed; a push-to-talk session lasts one exchange. There SHALL be no wake word and no automatic
 closing by silence. Audio SHALL leave the browser only while a session is open.
 
 #### Scenario: Opening a session
 
 - **WHEN** the user presses the voice button
-- **THEN** the chat connects, asks for the microphone and shows the state «listening»
+- **THEN** the chat connects, asks for the microphone and shows the pill meanwhile, and the text area placeholder tells the phase («Connecting...», the microphone permission wait, then «Listening...»)
 
 #### Scenario: Silence does not close the session
 
 - **WHEN** a session stays open with nobody speaking
-- **THEN** it stays open until the user presses Stop
+- **THEN** a hands-free session stays open until the user clicks the pill
 
 #### Scenario: Stop from any state
 
-- **WHEN** the user presses Stop while listening, processing or speaking
+- **WHEN** the user clicks the pill while listening, processing or speaking
 - **THEN** the microphone is released, playback stops and the session closes
 
-### Requirement: Push-to-talk records only while the button is held
+#### Scenario: Cancel while the channel opens
 
-In push-to-talk the chat SHALL record only while the user holds the speak button and SHALL send the
-recorded phrase when the user releases it.
+- **WHEN** the user clicks the pill, labelled «Cancel», while the channel is connecting or waiting for the microphone permission
+- **THEN** the session closes, the socket and any late-granted microphone are released and the button shows the waves again
+
+#### Scenario: The chat is collapsed, hidden or destroyed
+
+- **WHEN** a voice session is open and the chat is collapsed, hidden by a guided tour or leaves the page
+- **THEN** the session closes and the microphone and the socket are released, since the Stop control lives in the chat
+
+### Requirement: Push-to-talk is one exchange per hold
+
+In push-to-talk the chat SHALL open the voice channel when the user holds the speak button, record only
+while the button is held, release the microphone and send the recorded phrase when the user releases it,
+and close the session by itself when the exchange ends. The pill is the held control; it SHALL need no click to stop a recording, and a click on it while the answer is processed or spoken SHALL stop the session.
 
 #### Scenario: Hold and release
 
 - **WHEN** the user holds the button, speaks and releases it
-- **THEN** exactly one phrase is sent, with what was recorded while held
+- **THEN** the microphone is released at once, exactly one phrase is sent with what was recorded while held, and the transcript and the spoken answer follow
 
-#### Scenario: Nothing is sent without holding
+#### Scenario: Click on the pill while the answer is processed or spoken
 
-- **WHEN** a push-to-talk session is open and the button is not held
-- **THEN** no audio is sent to the server
+- **WHEN** the user clicks the pill (released before 300 ms) in push-to-talk while the state is processing or speaking
+- **THEN** playback stops at once, the pending answer is discarded, the channel closes and the state goes back to idle
+
+#### Scenario: The exchange ends
+
+- **WHEN** the spoken answer finishes, or the turn ends with an error, an empty transcript or no answer
+- **THEN** the session closes by itself and the state goes back to idle
+
+#### Scenario: Released before the session is ready
+
+- **WHEN** the user holds the button and releases it before the channel is listening
+- **THEN** nothing is sent and the session closes
+
+#### Scenario: Nothing was recorded
+
+- **WHEN** the user releases the button and no audio was recorded
+- **THEN** nothing is sent and the session closes
+
+#### Scenario: A new hold during the answer
+
+- **WHEN** the user holds the button again while the answer is being processed or spoken
+- **THEN** the audio is cut, the pending answer is discarded and a new exchange starts
+
+#### Scenario: The pill is the held control
+
+- **WHEN** a push-to-talk exchange is in progress
+- **THEN** the chat shows the pill, which keeps the hold and release handlers, and no separate Stop button
 
 ### Requirement: Hands-free sends each phrase at its natural pause
 
@@ -110,23 +185,23 @@ phrase said meanwhile is neither queued nor sent, and SHALL then resume listenin
 
 The voice socket SHALL accept a connection only with an access token, given in the handshake auth or in
 the `Authorization: Bearer` header, that verifies and is still live. A missing, invalid, expired or
-revoked token SHALL be refused with `unauthorized`. A cross-origin connection SHALL be denied when the
-allowed origin is not configured.
+revoked token SHALL be refused with `unauthorized`. The access token is the only credential of the
+socket (no cookie or other ambient credential), so the socket does not depend on an origin check.
 
 #### Scenario: No token
 
 - **WHEN** a client connects without a token
 - **THEN** the handshake is refused with `unauthorized`
 
+#### Scenario: Expired token on the client
+
+- **WHEN** the chat opens a session after the stored access token expired while the user was idle
+- **THEN** the client refreshes the session through the application's session recovery and retries the connection once with the new token only when recovery answers to retry; otherwise the `unauthorized` refusal is shown, and a failed refresh also signs the user out to the sign-in page
+
 #### Scenario: Revoked token
 
 - **WHEN** a client connects with a token that was revoked
 - **THEN** the handshake is refused with `unauthorized`
-
-#### Scenario: Origin not configured
-
-- **WHEN** the allowed origin is not configured and a browser connects cross-origin
-- **THEN** the connection is denied
 
 ### Requirement: The voice socket requires the ask permission and an enabled channel
 
@@ -148,11 +223,13 @@ assistant switch on and at least one mode key `true`. No new permission SHALL ex
 - **WHEN** a client with the permission connects while both mode keys are not `true`
 - **THEN** the handshake is refused
 
-### Requirement: Every voice message re-checks the token and the permission
+### Requirement: Every voice message re-checks the token, the permission and the voice switches
 
 Every message received on an open session SHALL re-assert that the handshake token is still live and the
-account still holds `tools.assistant.ask`. When it fails, the server SHALL emit `voice:session-ended` with
-reason `unauthorized` and disconnect, and SHALL process nothing of that message.
+account still holds `tools.assistant.ask`, and that `tools.assistant.isEnabled` plus at least one mode key
+are still `true`. When the token or the permission check fails, the server SHALL emit `voice:session-ended`
+with reason `unauthorized` and disconnect; when the switches are off, with reason `unavailable`. In both
+cases it SHALL process nothing of that message.
 
 #### Scenario: Token revoked mid-session
 
@@ -164,6 +241,11 @@ reason `unauthorized` and disconnect, and SHALL process nothing of that message.
 - **WHEN** the account loses `tools.assistant.ask` while a session is open and the client sends a message
 - **THEN** the session ends with reason `unauthorized`
 
+#### Scenario: Voice switched off mid-session
+
+- **WHEN** `tools.assistant.isEnabled` or both mode keys are turned off while a session is open and the client sends a phrase or a speak request
+- **THEN** the server emits `voice:session-ended` with reason `unavailable`, disconnects and calls no speech provider
+
 ### Requirement: A phrase has bounded size and one request is in flight
 
 A phrase SHALL be at most 30 seconds of audio. An empty phrase, one of odd byte length or one over the
@@ -174,6 +256,11 @@ speak request in flight; a second SHALL be rejected with an error code.
 
 - **WHEN** the client sends more than 30 seconds of audio
 - **THEN** the server answers `voice:error` with a code and calls no provider
+
+#### Scenario: The client caps the phrase before sending
+
+- **WHEN** a recorded phrase reaches 30 seconds on the client
+- **THEN** nothing is sent and the chat shows the phrase-too-long message; push-to-talk closes the session, hands-free keeps listening
 
 #### Scenario: Malformed phrase
 
@@ -190,6 +277,11 @@ speak request in flight; a second SHALL be rejected with an error code.
 For each phrase the server SHALL return its final transcript to the client before anything else happens,
 and the chat SHALL show it as the user's message before asking. A transcript that is empty SHALL ask
 nothing and the session SHALL go back to listening. The transcript is untrusted input, like typed text.
+
+#### Scenario: An earlier question is still being answered
+
+- **WHEN** a transcript arrives while an earlier question of the chat is still pending
+- **THEN** the spoken question waits for it, is asked once it settles, and only the answer to the spoken question is read aloud
 
 #### Scenario: A phrase is transcribed
 
