@@ -145,8 +145,11 @@ function toBytes(payload: unknown): Uint8Array | null {
  * transcript goes through the existing `ToolsAssistantService.ask`, which already shows it as the
  * user message, and the answer's stored turn is then read aloud with `voice:speak`.
  *
- * `idle → connecting → requesting-mic → listening → processing → speaking → listening`; Stop (`stop()`) leaves any
- * state for `idle` and releases the connection, the mic, the VAD and the playback.
+ * Hands-free: `idle → connecting → requesting-mic → listening → processing → speaking → listening`,
+ * until Stop (`stop()`), which leaves any state for `idle` and releases the connection, the mic,
+ * the VAD and the playback. Push-to-talk is one exchange per hold: the session opens with the hold,
+ * the release frees the mic and sends the phrase, and the session closes by itself when the turn
+ * ends (`speaking → idle`).
  */
 @Service()
 export class ToolsAssistantVoiceService {
@@ -230,20 +233,28 @@ export class ToolsAssistantVoiceService {
     this._isRecording.set(true);
   }
 
-  /** Push-to-talk: the button went up; what was recorded while held goes as one phrase. */
+  /**
+   * Push-to-talk: the button went up. The mic is released at once; what was recorded goes as one
+   * phrase. Released before recording could begin, or with nothing recorded, the session closes.
+   */
   stopRecording(): void {
-    if (!this._isRecording()) return;
+    if (this._mode() !== 'push-to-talk') return;
+    if (!this._isRecording()) {
+      const state = this._state();
+      if (state === 'connecting' || state === 'requesting-mic' || state === 'listening') {
+        this.teardown();
+      }
+      return;
+    }
     this._isRecording.set(false);
     const recorded = this.frames;
     this.frames = [];
-    if (recorded.every((frame) => frame.length === 0)) return;
+    this.releaseCapture();
+    if (recorded.every((frame) => frame.length === 0)) {
+      this.teardown();
+      return;
+    }
     this.sendPhrase(recorded);
-  }
-
-  /** Push-to-talk: the press was too short to be a hold; what it recorded is dropped unsent. */
-  cancelRecording(): void {
-    this._isRecording.set(false);
-    this.frames = [];
   }
 
   private listenToSocket(socket: ToolsAssistantVoiceSocket, id: number): void {
@@ -356,7 +367,7 @@ export class ToolsAssistantVoiceService {
     if (this._state() !== 'processing' || this.awaiting) return;
     const question = typeof text === 'string' ? text.trim() : '';
     if (!question) {
-      this.listenAgain();
+      this.finishTurn();
       return;
     }
     this.awaiting = { baseline: this.assistant.messages().length };
@@ -374,7 +385,7 @@ export class ToolsAssistantVoiceService {
       .reverse()
       .find((message) => message.role === 'assistant' && message.turnId !== null);
     if (!answer?.turnId) {
-      this.listenAgain();
+      this.finishTurn();
       return;
     }
     this.socket?.emit('voice:speak', { turnId: answer.turnId, lang: this.lang() });
@@ -424,24 +435,28 @@ export class ToolsAssistantVoiceService {
     if (!this.audioEnded || this.sources.size > 0) return;
     if (state !== 'processing' && state !== 'speaking') return;
     this.stopPlayback();
-    this.listenAgain();
+    this.finishTurn();
   }
 
   private onVoiceError(code: unknown): void {
     const state = this._state();
     if (state === 'idle') return;
     this._errorKey.set(`${KEY}.Error.${isOneOf(ERROR_CODES, code) ? code : 'VOICE_FAILED'}`);
-    // A failed step ends that turn, never the session.
+    // A failed step ends that turn; only push-to-talk closes the session with it.
     if (state === 'processing' || state === 'speaking') {
       this.stopPlayback();
-      this.listenAgain();
+      this.finishTurn();
     }
   }
 
-  /** Back to `listening`; in hands-free this is where the VAD, paused at the phrase end, resumes. */
-  private listenAgain(): void {
+  /** Hands-free: back to `listening`, resuming the VAD paused at the phrase end. Push-to-talk: closes. */
+  private finishTurn(): void {
+    if (this._mode() === 'push-to-talk') {
+      this.teardown();
+      return;
+    }
     this._state.set('listening');
-    if (this._mode() === 'hands-free') void this.vad?.start();
+    void this.vad?.start();
   }
 
   private closeWith(id: number, errorKey: string): void {
@@ -454,15 +469,19 @@ export class ToolsAssistantVoiceService {
     this.session++;
     this.socket?.disconnect();
     this.socket = null;
-    if (this.vad) this.destroyVad(this.vad);
-    this.vad = null;
-    if (this.stream) this.release(this.stream);
-    this.stream = null;
+    this.releaseCapture();
     this.stopPlayback();
     this.frames = [];
     this.awaiting = null;
     this._isRecording.set(false);
     this._state.set('idle');
+  }
+
+  private releaseCapture(): void {
+    if (this.vad) this.destroyVad(this.vad);
+    this.vad = null;
+    if (this.stream) this.release(this.stream);
+    this.stream = null;
   }
 
   private stopPlayback(): void {

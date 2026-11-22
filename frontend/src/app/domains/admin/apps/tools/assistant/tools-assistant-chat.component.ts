@@ -472,10 +472,10 @@ const EXAMPLE_QUESTIONS = ['WhatCanIDo', 'HowToCreate', 'WhichPermissions'] as c
                         <button
                           data-testid="assistant-voice-start"
                           type="button"
+                          class="ml-auto"
                           [attr.aria-label]="waveLabel(t)"
                           [attr.title]="waveLabel(t)"
                           [attr.aria-pressed]="voice.isActive() ? voice.isRecording() : null"
-                          [class.ml-auto]="!voice.isActive()"
                           [variant]="voice.isRecording() ? 'default' : 'outline'"
                           [size]="voice.isActive() ? 'sm' : 'icon-sm'"
                           hlmBtn
@@ -496,7 +496,7 @@ const EXAMPLE_QUESTIONS = ['WhatCanIDo', 'HowToCreate', 'WhichPermissions'] as c
                           }
                         </button>
                       }
-                      @if (voice.isActive()) {
+                      @if (voice.isActive() && voice.mode() === 'hands-free') {
                         <button
                           data-testid="assistant-voice-stop"
                           type="button"
@@ -588,7 +588,6 @@ export class ToolsAssistantChat {
   );
   /** The wave button is down: guards the release, which pointerleave and blur may repeat. */
   private isPressed = false;
-  private pressedAt = 0;
   private holdTimer: ReturnType<typeof setTimeout> | null = null;
   private readonly chat = viewChild<ElementRef<HTMLElement>>('chat');
 
@@ -643,16 +642,7 @@ export class ToolsAssistantChat {
 
   protected press(): void {
     if (this.isPressed) return;
-    if (this.voice.isActive()) {
-      // Inside a push-to-talk session the button only records; a click never switches mode.
-      if (this.voice.mode() !== 'push-to-talk' || this.voice.state() !== 'listening') return;
-      this.isPressed = true;
-      this.pressedAt = Date.now();
-      this.voice.startRecording();
-      return;
-    }
     this.isPressed = true;
-    this.pressedAt = Date.now();
     this.hint.set(null);
     this.holdTimer = setTimeout(() => {
       this.holdTimer = null;
@@ -667,12 +657,12 @@ export class ToolsAssistantChat {
     if (this.holdTimer !== null) {
       clearTimeout(this.holdTimer);
       this.holdTimer = null;
-      if (!isAbort) this.openSession('hands-free');
+      // A click while a push-to-talk exchange is answering is not a gesture: only a hold acts.
+      if (!isAbort && !this.voice.isActive()) this.openSession('hands-free');
       return;
     }
-    if (!this.voice.isRecording()) return;
-    if (Date.now() - this.pressedAt < VOICE_HOLD_THRESHOLD_MS) this.voice.cancelRecording();
-    else this.voice.stopRecording();
+    // The service decides: it sends the phrase, or closes a session released before it was ready.
+    this.voice.stopRecording();
   }
 
   protected onWaveKey(event: Event, isDown: boolean): void {
@@ -699,6 +689,9 @@ export class ToolsAssistantChat {
       );
       return;
     }
+    // A new hold during the answer cuts it and starts over: the mic was released at the last
+    // release, so a fresh connection is the simplest way back to a recording state.
+    if (this.voice.isActive()) this.voice.stop();
     void this.voice.start(mode);
   }
 

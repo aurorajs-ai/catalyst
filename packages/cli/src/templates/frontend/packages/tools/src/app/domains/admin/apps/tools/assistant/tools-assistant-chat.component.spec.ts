@@ -141,7 +141,6 @@ function setup(
     stop: vi.fn(),
     startRecording: vi.fn(),
     stopRecording: vi.fn(),
-    cancelRecording: vi.fn(),
   };
 
   TestBed.configureTestingModule({
@@ -741,7 +740,7 @@ describe('ToolsAssistantChat voice controls', () => {
       expect(voice.stopRecording).toHaveBeenCalledOnce();
     });
 
-    it('sends nothing when released before the session is ready, and stays open listening', async () => {
+    it('tells the service about a release before the session is ready, and never records after it', async () => {
       const { fixture, voice } = await openWithGestureClock(both);
       const wave = $('assistant-voice-start')!;
       press(wave);
@@ -751,10 +750,8 @@ describe('ToolsAssistantChat voice controls', () => {
       voice.state.set('listening');
       fixture.detectChanges();
 
+      expect(voice.stopRecording).toHaveBeenCalledOnce();
       expect(voice.startRecording).not.toHaveBeenCalled();
-      expect(voice.stopRecording).not.toHaveBeenCalled();
-      expect(voice.stop).not.toHaveBeenCalled();
-      expect(voice.isActive()).toBe(true);
     });
 
     it('ignores the pointer leaving before the threshold: no mode starts', async () => {
@@ -783,55 +780,67 @@ describe('ToolsAssistantChat voice controls', () => {
       expect(voice.stopRecording).toHaveBeenCalledOnce();
     });
 
-    describe('in an open push-to-talk session', () => {
-      async function openPushToTalk() {
+    describe('during a push-to-talk exchange', () => {
+      async function openPushToTalk(state: ToolsAssistantVoiceState) {
         const opened = await openChat(both);
-        await activate(opened.fixture, opened.voice, 'listening', 'push-to-talk');
+        await activate(opened.fixture, opened.voice, state, 'push-to-talk');
         vi.useFakeTimers();
         return opened;
       }
 
-      it('records at once on press and sends on a release after the threshold', async () => {
-        const { voice } = await openPushToTalk();
+      it.each(['connecting', 'requesting-mic', 'listening', 'processing', 'speaking'] as const)(
+        'renders the wave button and no Stop while %s',
+        async (state) => {
+          await openPushToTalk(state);
+
+          expect($('assistant-voice-start')).not.toBeNull();
+          expect($('assistant-voice-stop')).toBeNull();
+          expect($('assistant-voice-state')?.dataset['state']).toBe(state);
+        },
+      );
+
+      it.each(['processing', 'speaking'] as const)(
+        'a new hold while %s stops the session, then opens a new exchange',
+        async (state) => {
+          const { voice } = await openPushToTalk(state);
+          const wave = $('assistant-voice-start')!;
+
+          press(wave);
+          vi.advanceTimersByTime(HOLD_MS - 1);
+          expect(voice.stop).not.toHaveBeenCalled();
+          vi.advanceTimersByTime(1);
+
+          expect(voice.stop).toHaveBeenCalledOnce();
+          expect(voice.start).toHaveBeenCalledExactlyOnceWith('push-to-talk');
+          expect(voice.stop.mock.invocationCallOrder[0]).toBeLessThan(
+            voice.start.mock.invocationCallOrder[0],
+          );
+        },
+      );
+
+      it('a click on the button during the answer does nothing', async () => {
+        const { voice } = await openPushToTalk('speaking');
         const wave = $('assistant-voice-start')!;
 
         press(wave);
-        expect(voice.startRecording).toHaveBeenCalledOnce();
-        voice.isRecording.set(true);
-        vi.advanceTimersByTime(HOLD_MS);
-        release(wave);
-
-        expect(voice.stopRecording).toHaveBeenCalledOnce();
-        expect(voice.cancelRecording).not.toHaveBeenCalled();
-      });
-
-      it('discards a press shorter than the threshold and never switches mode', async () => {
-        const { voice } = await openPushToTalk();
-        const wave = $('assistant-voice-start')!;
-
-        press(wave);
-        voice.isRecording.set(true);
-        vi.advanceTimersByTime(HOLD_MS - 1);
         release(wave);
         vi.advanceTimersByTime(HOLD_MS * 2);
 
-        expect(voice.cancelRecording).toHaveBeenCalledOnce();
-        expect(voice.stopRecording).not.toHaveBeenCalled();
+        expect(voice.stop).not.toHaveBeenCalled();
         expect(voice.start).not.toHaveBeenCalled();
       });
 
-      it('does not record while the assistant is processing', async () => {
-        const { fixture, voice } = await openPushToTalk();
-        voice.state.set('processing');
-        fixture.detectChanges();
+      it('does not stop anything on the first hold of an idle chat', async () => {
+        const { voice } = await openWithGestureClock(both);
 
         press($('assistant-voice-start')!);
+        vi.advanceTimersByTime(HOLD_MS);
 
-        expect(voice.startRecording).not.toHaveBeenCalled();
+        expect(voice.stop).not.toHaveBeenCalled();
       });
 
       it('reflects the recording in aria-pressed', async () => {
-        const { fixture, voice } = await openPushToTalk();
+        const { fixture, voice } = await openPushToTalk('listening');
         expect($('assistant-voice-start')?.getAttribute('aria-pressed')).toBe('false');
 
         voice.isRecording.set(true);
