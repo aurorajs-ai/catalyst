@@ -4,7 +4,7 @@ title: Separar BC de framework y de solución en la distribución del CLI
 status: In Progress
 assignee: []
 created_date: '2026-11-16T22:55:00Z'
-updated_date: '2026-11-22T08:14:00Z'
+updated_date: '2026-11-22T14:11:00Z'
 labels:
   - tier:complex
   - lane:frontier
@@ -100,6 +100,8 @@ Evidencia de los criterios (2026-11-22): #1 criterio de clasificación escrito e
 Corrección (2026-11-22): el ERR_REQUIRE_ESM de pnpm --dir packages/cli test NO era un fallo previo de Node 26. Era un error de tipos (TS2741, falta kind) en test/generator/domain/package-install-plan.test.ts: ts-node/esm rechaza el import y mocha muestra el error de su fallback a require. La configuración alternativa de mocha (sin require) no lo detectó. Corregido en c1249344d; pnpm cli:test (comando del CI) 5236/0; tsc de src+test sin errores. El fallo de Scaffold build check fue un 404 transitorio de npm (@inquirer/ansi@2.1.1 publicado 2 minutos antes).
 
 Archivo (2026-11-22): cambio archivado en openspec/changes/archive/2026-11-22-separate-framework-and-solution-distribution/; specs sincronizadas (validate 221/221). business-rules:promote: sin cambios (la propuesta no deroga, extiende ni crea reglas; las 25 BR-PROD-* salen con su BC y siguen activas en Globex).
+
+Documentación técnica (2026-11-22): actualizada con catalyst-docs-from-spec (modo A) — avvale/aurora-catalyst-docs#12 (installable-packages, install-and-upgrade-packages, package-manifest; en+es). Pendiente fuera de la PR: reference/cli-commands/add mostrará --from tras la próxima release del CLI y pnpm sync.
 <!-- SECTION:NOTES:END -->
 
 ## Comments
