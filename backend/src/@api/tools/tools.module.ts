@@ -62,6 +62,9 @@ import {
   ToolsAssistantUsageApiControllers,
   ToolsAssistantUsageApiResolvers,
 } from './assistant-usage/index.js';
+// #region AI customizations — assistant voice gateway
+import { ToolsAssistantVoiceGateways } from './assistant-voice/index.js';
+// #endregion
 import {
   ToolsCustomFieldDefinitionApiControllers,
   ToolsCustomFieldDefinitionApiResolvers,
@@ -147,6 +150,7 @@ import { ToolsSeeder } from './tools.seeder.js';
     // #region AI customizations — assistant model provider (composition point, HR-PORTS-001)
     ...toolsAssistantProviderBindings,
     ToolsAssistantVoiceService,
+    ...ToolsAssistantVoiceGateways,
     // #endregion
     // ToolsCustomFieldDefinitionReaderAdapter implements the open-host
     // IToolsCustomFieldDefinitionReader port, delegating to ToolsCustomFieldDefinitionResolverService
