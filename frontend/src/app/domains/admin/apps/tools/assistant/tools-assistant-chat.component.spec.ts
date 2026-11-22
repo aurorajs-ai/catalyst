@@ -1148,6 +1148,24 @@ describe('ToolsAssistantChat voice controls', () => {
       },
     );
 
+    it('styles the button through data-voice and returns it to idle after a session', async () => {
+      const { fixture, voice } = await openChat({ pushToTalk: true });
+      expect($('assistant-voice-start')?.dataset['voice']).toBe('idle');
+
+      await activate(fixture, voice, 'listening', 'push-to-talk');
+      expect($('assistant-voice-start')?.dataset['voice']).toBe('active');
+
+      voice.isRecording.set(true);
+      await settle(fixture);
+      expect($('assistant-voice-start')?.dataset['voice']).toBe('recording');
+
+      voice.isRecording.set(false);
+      voice.isActive.set(false);
+      voice.state.set('idle');
+      await settle(fixture);
+      expect($('assistant-voice-start')?.dataset['voice']).toBe('idle');
+    });
+
     it('uses the same Cancel and Stop labels in push-to-talk', async () => {
       const { fixture, voice } = await openChat({ pushToTalk: true });
       await activate(fixture, voice, 'connecting', 'push-to-talk');

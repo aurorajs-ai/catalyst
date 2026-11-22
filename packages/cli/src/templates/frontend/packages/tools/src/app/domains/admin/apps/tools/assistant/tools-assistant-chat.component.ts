@@ -497,12 +497,12 @@ const EXAMPLE_QUESTIONS = ['WhatCanIDo', 'HowToCreate', 'WhichPermissions'] as c
                         <button
                           data-testid="assistant-voice-start"
                           type="button"
-                          class="ml-auto transition-colors duration-200 motion-reduce:transition-none"
+                          class="data-[voice=active]:text-primary data-[voice=active]:bg-primary/12 data-[voice=active]:hover:bg-primary/20 data-[voice=active]:hover:text-primary data-[voice=recording]:text-primary data-[voice=recording]:bg-primary/25 data-[voice=recording]:hover:bg-primary/30 data-[voice=recording]:hover:text-primary ml-auto transition-colors duration-200 data-[voice=active]:h-7 data-[voice=active]:gap-1.5 data-[voice=active]:rounded-lg data-[voice=active]:px-2 data-[voice=recording]:h-7 data-[voice=recording]:gap-1.5 data-[voice=recording]:rounded-lg data-[voice=recording]:px-2 motion-reduce:transition-none"
                           [attr.data-phase]="phase()"
                           [attr.aria-label]="voiceLabel(t)"
                           [attr.title]="voiceLabel(t)"
                           [attr.aria-pressed]="voice.isActive() ? voice.isRecording() : null"
-                          [class]="voiceButtonClass()"
+                          [attr.data-voice]="voiceButtonLook()"
                           [size]="voice.isActive() ? 'xs' : 'icon-sm'"
                           [variant]="voice.isActive() ? 'ghost' : 'default'"
                           hlmInputGroupButton
@@ -628,14 +628,14 @@ export class ToolsAssistantChat {
   protected readonly columns = computed<VoiceLevels>(() =>
     this.prefersReducedMotion ? DOT_COLUMNS : this.voice.levels(),
   );
-  protected readonly voiceButtonClass = computed(() => {
-    // Never empty: Spartan's class manager keeps externally added classes as base classes, so the
-    // pill's background would survive the session unless idle declares its own (measured 2026-11-22).
-    if (!this.voice.isActive()) return 'bg-primary text-primary-foreground hover:bg-primary/80';
-    const base = 'h-7 gap-1.5 rounded-lg px-2 text-primary';
-    return this.voice.isRecording()
-      ? `${base} bg-primary/25 hover:bg-primary/30`
-      : `${base} bg-primary/12 hover:bg-primary/20`;
+  /**
+   * Drives the pill styling through `data-voice` variants. A dynamic `[class]` on an hlm element
+   * is unreliable: Spartan's class manager keeps classes added from outside as base classes, and
+   * the pill's `bg-primary/12` outlived the session (measured in the browser, 2026-11-22).
+   */
+  protected readonly voiceButtonLook = computed(() => {
+    if (!this.voice.isActive()) return 'idle';
+    return this.voice.isRecording() ? 'recording' : 'active';
   });
   /** The wave button is down: guards the release, which pointerleave and blur may repeat. */
   private isPressed = false;
