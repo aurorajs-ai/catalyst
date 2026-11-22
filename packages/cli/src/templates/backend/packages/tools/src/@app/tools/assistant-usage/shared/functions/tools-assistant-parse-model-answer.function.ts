@@ -3,23 +3,23 @@ import {
   type AssistantCoverage,
   type ToolsAssistantModelFieldValue,
   type ToolsAssistantModelOutput,
-} from '@app/tools/assistant-usage/domain/index.js';
+} from '../../domain/index.js';
 
-const MISMATCH = 'The Anthropic answer does not match the expected shape';
+const MISMATCH = 'The model answer does not match the expected shape';
 
 /**
  * Narrows the text the model returned to the port's answer, without the usage (the adapter adds
  * it). The text crosses the trust boundary, so every level is checked with a type guard and nothing
  * is cast (HR-ACL-001). A coverage outside the three values is a failure, never a default.
  */
-export function toolsAnthropicParseAssistantAnswer(
+export function toolsAssistantParseModelAnswer(
   text: string,
 ): Omit<ToolsAssistantModelOutput, 'usage'> {
   let json: unknown;
   try {
     json = JSON.parse(text);
   } catch {
-    throw new Error('The Anthropic answer is not valid JSON.');
+    throw new Error('The model answer is not valid JSON.');
   }
 
   if (!isRecord(json)) {
@@ -31,9 +31,7 @@ export function toolsAnthropicParseAssistantAnswer(
   }
 
   if (!isCoverage(json.coverage)) {
-    throw new Error(
-      'The Anthropic answer carries a coverage outside ANSWERED, PARTIAL, NOT_FOUND.',
-    );
+    throw new Error('The model answer carries a coverage outside ANSWERED, PARTIAL, NOT_FOUND.');
   }
 
   if (!isListOfTexts(json.citedSectionIds)) {

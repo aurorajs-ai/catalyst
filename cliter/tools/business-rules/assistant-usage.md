@@ -198,15 +198,15 @@ Los turnos se leen siempre filtrados por la cuenta del token (nunca la del paylo
 - `backend/src/@app/tools/assistant-usage/application/ask-assistant/tools-ask-assistant-assistant-usage.handler.ts:46` — `MAX_ASSISTANT_PREVIOUS_TURNS = 5`.
 - `backend/src/@app/tools/assistant-usage/application/ask-assistant/tools-ask-assistant-assistant-usage.handler.ts:119` — lee la ventana con la cuenta del token (`principal.accountId`).
 - `backend/src/@app/tools/assistant-usage/application/ask-assistant/tools-ask-assistant-assistant-usage.handler.ts:213` — `readPreviousTurns`.
-- `backend/src/@app/tools/anthropic/shared/functions/tools-anthropic-build-assistant-request.function.ts:28` — envía cada turno como un par usuario/asistente antes del mensaje actual.
+- `backend/src/@app/tools/assistant-usage/shared/functions/tools-assistant-build-model-messages.function.ts:38-41` — envía cada turno como un par usuario/asistente antes del mensaje actual.
 
 ### Tests
 
 - `backend/src/@app/tools/assistant-conversation/application/get-window/tools-get-assistant-conversation-window.service.spec.ts:'filters by the given account and conversation and asks for the newest `size` rows'`
 - `backend/src/@app/tools/assistant-conversation/application/get-window/tools-get-assistant-conversation-window.service.spec.ts:'returns the rows oldest first, reduced to question and answer'`
 - `backend/src/@app/tools/assistant-usage/application/ask-assistant/tools-ask-assistant-assistant-usage.handler.spec.ts:'reads the window of the token account and the payload conversation, and sends its turns'`
-- `backend/src/@app/tools/anthropic/shared/functions/tools-anthropic-build-assistant-request.function.spec.ts:'sends each turn as a user and assistant pair before the current message, in order'`
-- `backend/src/@app/tools/anthropic/shared/functions/tools-anthropic-build-assistant-request.function.spec.ts:'keeps the system prompt first and identical whatever the turns'`
+- `backend/src/@app/tools/assistant-usage/shared/functions/tools-assistant-build-model-messages.function.spec.ts:'sends each turn as a user and assistant pair before the current message, in order'`
+- `backend/src/@app/tools/assistant-usage/shared/functions/tools-assistant-build-model-messages.function.spec.ts:'keeps the system prompt first and identical whatever the turns'`
 - `backend/test/acceptance/tools/assistant-ask.e2e-spec.ts:'sends no previous turns on the first question and the first turn on the second'`
 - `backend/test/acceptance/tools/assistant-ask.e2e-spec.ts:'sends only the last turns, oldest first, when more are stored'`
 - `backend/test/acceptance/tools/assistant-ask.e2e-spec.ts:'leaves out the turns of another conversation of the same account'`
@@ -265,7 +265,7 @@ El asistente solo puede ofrecer acciones que una pantalla ha declarado en `actio
 - `backend/src/@app/tools/assistant-usage/application/ask-assistant/tools-ask-assistant-assistant-usage.handler.ts:142-147` — cada acción se envía al modelo con su `prefill` (caso 7).
 - `backend/src/@app/tools/assistant-usage/application/ask-assistant/tools-ask-assistant-assistant-usage.handler.ts:156-163` — descarta acciones no ofrecidas y repetidas, y los valores de campos fuera del `prefill` de la acción (casos 4, 5, 9, 10, 11).
 - `backend/src/@app/tools/assistant-usage/application/ask-assistant/tools-ask-assistant-assistant-usage.handler.ts:191-198` — el recorrido devuelto es el declarado, no el del modelo (caso 6).
-- `backend/src/@app/tools/anthropic/shared/functions/tools-anthropic-build-assistant-request.function.ts:18` y `:71-77` — instrucción al modelo y lista de campos y opciones por acción (caso 9).
+- `backend/src/@app/tools/assistant-usage/shared/functions/tools-assistant-build-model-messages.function.ts:16` y `:63-69` — instrucción al modelo y lista de campos y opciones por acción (caso 9).
 - `frontend/src/@aurora/modules/guided-action/guided-action-runner.service.ts:62-76` — `run`: navega, abre el alta si es `create`, escribe el `prefill` y arranca el recorrido solo si se pide (casos 12-14, 17, 18).
 - `frontend/src/@aurora/modules/guided-action/guided-action-runner.service.ts:85-92` — `openCreation`: activa el control de alta de la lista y se detiene ahí (caso 13).
 - `frontend/src/@aurora/modules/guided-action/guided-action-runner.service.ts:101-114` — `prefillForm`: espera el registro del formulario acotada por `CREATE_CONTROL_TIMEOUT_MS`; si no llega, un `console.warn` y nada escrito (casos 14, 15).
@@ -293,8 +293,8 @@ El asistente solo puede ofrecer acciones que una pantalla ha declarado en `actio
 - `backend/src/@app/tools/assistant-usage/application/ask-assistant/tools-ask-assistant-assistant-usage.handler.spec.ts:'keeps the values of the fields the action declares and drops the others, still returning the action'`
 - `backend/src/@app/tools/assistant-usage/application/ask-assistant/tools-ask-assistant-assistant-usage.handler.spec.ts:'drops every value of an action that declares no prefill field, and keeps the action'`
 - `backend/src/@app/tools/assistant-usage/application/ask-assistant/tools-ask-assistant-assistant-usage.handler.spec.ts:'does not check the value itself: the open form does it when it writes'`
-- `backend/src/@app/tools/anthropic/shared/functions/tools-anthropic-build-assistant-request.function.spec.ts:'lists, in each offered action, its prefill fields with their options'`
-- `backend/src/@app/tools/anthropic/shared/functions/tools-anthropic-build-assistant-request.function.spec.ts:'lists no prefill for an action that declares none'`
+- `backend/src/@app/tools/assistant-usage/shared/functions/tools-assistant-build-model-messages.function.spec.ts:'lists, in each offered action, its prefill fields with their options'`
+- `backend/src/@app/tools/assistant-usage/shared/functions/tools-assistant-build-model-messages.function.spec.ts:'lists no prefill for an action that declares none'`
 - `frontend/src/@aurora/modules/guided-action/guided-action-runner.service.spec.ts:'starts no tour unless the caller asks for it'`
 - `frontend/src/@aurora/modules/guided-action/guided-action-runner.service.spec.ts:'sends no mutation and no query, whatever the action and options'`
 - `frontend/src/@aurora/modules/guided-action/guided-action-runner.service.spec.ts:'waits for the form to register, then patches it with the action prefill'`
@@ -367,7 +367,7 @@ Con cada pregunta hecha desde un formulario abierto, el chat envía una foto del
 - `backend/src/@app/tools/assistant-usage/application/ask-assistant/tools-ask-assistant-assistant-usage.handler.ts:116` y `:206-217` — `readForm`: valida la forma de la foto (caso 7).
 - `backend/src/@app/tools/assistant-usage/application/ask-assistant/tools-ask-assistant-assistant-usage.handler.ts:166-180` — el turno guardado no contiene la foto (caso 6).
 - `backend/src/@app/tools/assistant-usage/application/ask-assistant/tools-ask-assistant-assistant-usage.handler.ts:164` y `:199-200` — escrituras y foco solo para campos de la foto (caso 9).
-- `backend/src/@app/tools/anthropic/shared/functions/tools-anthropic-build-assistant-request.function.ts:19-23` y `:91-113` — instrucciones al modelo y bloque del formulario: un campo enmascarado solo muestra su estado (casos 3, 8, 10, 11, 13).
+- `backend/src/@app/tools/assistant-usage/shared/functions/tools-assistant-build-model-messages.function.ts:17-21` y `:83-105` — instrucciones al modelo y bloque del formulario: un campo enmascarado solo muestra su estado (casos 3, 8, 10, 11, 13).
 
 ### Tests
 
@@ -403,11 +403,11 @@ Con cada pregunta hecha desde un formulario abierto, el chat envía una foto del
 - `backend/src/@app/tools/assistant-usage/application/ask-assistant/tools-ask-assistant-assistant-usage.handler.spec.ts:'drops writes and focus for a field the snapshot does not hold'`
 - `backend/src/@app/tools/assistant-usage/application/ask-assistant/tools-ask-assistant-assistant-usage.handler.spec.ts:'drops writes and focus when the question carried no snapshot'`
 - `backend/src/@app/tools/assistant-usage/application/ask-assistant/tools-ask-assistant-assistant-usage.handler.spec.ts:'stores and logs nothing of the snapshot'`
-- `backend/src/@app/tools/anthropic/shared/functions/tools-anthropic-build-assistant-request.function.spec.ts:'sends no form block when the question is not asked from a form'`
-- `backend/src/@app/tools/anthropic/shared/functions/tools-anthropic-build-assistant-request.function.spec.ts:'shows a masked field by state only, never its value or options'`
-- `backend/src/@app/tools/anthropic/shared/functions/tools-anthropic-build-assistant-request.function.spec.ts:'shows a disabled field as disabled, and an enabled one never'`
-- `backend/src/@app/tools/anthropic/shared/functions/tools-anthropic-build-assistant-request.function.spec.ts:'tells the model when and what it may write, and not to announce the write'`
-- `backend/src/@app/tools/anthropic/shared/functions/tools-anthropic-build-assistant-request.function.spec.ts:'never puts a form block in a previous turn'`
+- `backend/src/@app/tools/assistant-usage/shared/functions/tools-assistant-build-model-messages.function.spec.ts:'sends no form block when the question is not asked from a form'`
+- `backend/src/@app/tools/assistant-usage/shared/functions/tools-assistant-build-model-messages.function.spec.ts:'shows a masked field by state only, never its value or options'`
+- `backend/src/@app/tools/assistant-usage/shared/functions/tools-assistant-build-model-messages.function.spec.ts:'shows a disabled field as disabled, and an enabled one never'`
+- `backend/src/@app/tools/assistant-usage/shared/functions/tools-assistant-build-model-messages.function.spec.ts:'tells the model when and what it may write, and not to announce the write'`
+- `backend/src/@app/tools/assistant-usage/shared/functions/tools-assistant-build-model-messages.function.spec.ts:'never puts a form block in a previous turn'`
 
 ### Reglas relacionadas
 
@@ -455,9 +455,9 @@ Con cada pregunta hecha desde una pantalla que publica su contexto, el chat env�
 - `backend/src/@app/tools/assistant-usage/application/ask-assistant/tools-assistant-read-screen.function.ts:54-81` y `:181-185` — `toolsAssistantReadScreen`: forma cerrada y límites, rechaza y no recorta (casos 5, 6).
 - `backend/src/@app/tools/assistant-usage/application/ask-assistant/tools-ask-assistant-assistant-usage.handler.ts:123` y `:247` — la pantalla se valida antes de `quota.check` (casos 5, 6).
 - `backend/src/@app/tools/assistant-usage/application/ask-assistant/tools-ask-assistant-assistant-usage.handler.ts:159-197` — el contexto llega al modelo, el turno guardado no lo contiene y solo sobreviven las acciones ofrecidas (casos 7, 10).
-- `backend/src/@app/tools/anthropic/shared/functions/tools-anthropic-build-assistant-request.function.ts:13-27` — instrucciones al modelo sobre el bloque de pantalla (casos 8, 9, 10, 11, 12).
-- `backend/src/@app/tools/anthropic/shared/functions/tools-anthropic-build-assistant-request.function.ts:123` — `screenText`: único renderizador, valores entrecomillados en una línea (casos 8, 9, 11).
-- `backend/src/@app/tools/anthropic/shared/types/tools-anthropic-assistant-answer.types.ts:28,33` — `coverage` y `citedSectionIds` para una respuesta solo de pantalla (caso 12).
+- `backend/src/@app/tools/assistant-usage/shared/functions/tools-assistant-build-model-messages.function.ts:11-25` — instrucciones al modelo sobre el bloque de pantalla (casos 8, 9, 10, 11, 12).
+- `backend/src/@app/tools/assistant-usage/shared/functions/tools-assistant-build-model-messages.function.ts:115` — `screenText`: único renderizador, valores entrecomillados en una línea (casos 8, 9, 11).
+- `backend/src/@app/tools/assistant-usage/shared/types/tools-assistant-answer.types.ts:28,33` — `coverage` y `citedSectionIds` para una respuesta solo de pantalla (caso 12).
 
 ### Tests
 
@@ -474,11 +474,11 @@ Con cada pregunta hecha desde una pantalla que publica su contexto, el chat env�
 - `backend/src/@app/tools/assistant-usage/application/ask-assistant/tools-assistant-read-screen.function.spec.ts:'malformed shapes'`
 - `backend/src/@app/tools/assistant-usage/application/ask-assistant/tools-ask-assistant-assistant-usage.handler.spec.ts:'refuses %s before the quota, the provider and any write'`
 - `backend/src/@app/tools/assistant-usage/application/ask-assistant/tools-ask-assistant-assistant-usage.handler.spec.ts:'stores and logs nothing of the screen text'`
-- `backend/src/@app/tools/anthropic/shared/functions/tools-anthropic-build-assistant-request.function.spec.ts:'sends no screen block when the screen publishes nothing'`
-- `backend/src/@app/tools/anthropic/shared/functions/tools-anthropic-build-assistant-request.function.spec.ts:'renders the facts of two screens with the same line shape'`
-- `backend/src/@app/tools/anthropic/shared/functions/tools-anthropic-build-assistant-request.function.spec.ts:'keeps a value with a newline and a quote on one line'`
-- `backend/src/@app/tools/anthropic/shared/functions/tools-anthropic-build-assistant-request.function.spec.ts:'never puts the screen in a previous turn'`
-- `backend/src/@app/tools/anthropic/shared/functions/tools-anthropic-build-assistant-request.function.spec.ts:'describes coverage and citations so an answer from the screen block alone is ANSWERED'`
+- `backend/src/@app/tools/assistant-usage/shared/functions/tools-assistant-build-model-messages.function.spec.ts:'sends no screen block when the screen publishes nothing'`
+- `backend/src/@app/tools/assistant-usage/shared/functions/tools-assistant-build-model-messages.function.spec.ts:'renders the facts of two screens with the same line shape'`
+- `backend/src/@app/tools/assistant-usage/shared/functions/tools-assistant-build-model-messages.function.spec.ts:'keeps a value with a newline and a quote on one line'`
+- `backend/src/@app/tools/assistant-usage/shared/functions/tools-assistant-build-model-messages.function.spec.ts:'never puts the screen in a previous turn'`
+- `backend/src/@app/tools/assistant-usage/shared/types/tools-assistant-answer.types.spec.ts:'describes coverage and citations so an answer from the screen block alone is ANSWERED'`
 
 ### Reglas relacionadas
 

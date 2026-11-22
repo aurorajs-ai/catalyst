@@ -6,12 +6,10 @@ import {
   type ToolsAssistantModelOutput,
   type ToolsAssistantModelUsage,
 } from '@app/tools/assistant-usage/domain/index.js';
+import { toolsAssistantParseModelAnswer } from '@app/tools/assistant-usage/shared/index.js';
 import { ToolsKeyValueConfigService } from '@app/tools/key-value/shared/services/index.js';
 import { Injectable } from '@nestjs/common';
-import {
-  toolsAnthropicBuildAssistantRequest,
-  toolsAnthropicParseAssistantAnswer,
-} from '../shared/index.js';
+import { toolsAnthropicBuildAssistantRequest } from '../shared/index.js';
 
 const API_KEY_ENV = 'ANTHROPIC_API_KEY';
 const KEY_MODEL = 'tools.assistant.model';
@@ -58,7 +56,7 @@ export class ToolsAnthropicAssistantModelService implements ToolsAssistantModel 
     }
 
     try {
-      return { ...toolsAnthropicParseAssistantAnswer(textBlock.text), usage };
+      return { ...toolsAssistantParseModelAnswer(textBlock.text), usage };
     } catch (error) {
       // The parser messages name the shape that failed, never the text of the answer.
       throw new ToolsAssistantModelError(

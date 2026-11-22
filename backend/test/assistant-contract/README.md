@@ -47,11 +47,12 @@ CONTRACT_ABLATE=1 ANTHROPIC_API_KEY=... pnpm test:assistant-contract   # adds th
 
 Each run also writes `results/assistant-contract-<timestamp>.json` (git-ignored).
 
-The suite builds the request with the production builder and parser
-(`toolsAnthropicBuildAssistantRequest`, `toolsAnthropicParseAssistantAnswer`) and sends it through
-the SDK. It does not boot the app, so key-value, quota and the database are not exercised. The
-candidates are the first hits of the manual's own search engine (`ManualOramaSearchEngine`). The
-principal is assumed to hold every permission.
+The suite asks a `ToolsAssistantModel`, so any adapter of the port can run it; the spec wires the
+production Anthropic adapter (`ToolsAnthropicAssistantModelService`) with its key-value faked. The
+prompt and the parser are the shared ones (`toolsAssistantBuildModelMessages`,
+`toolsAssistantParseModelAnswer`). It does not boot the app, so quota and the database are not
+exercised. The candidates are the first hits of the manual's own search engine
+(`ManualOramaSearchEngine`). The principal is assumed to hold every permission.
 
 ## Tuning and validation groups
 
