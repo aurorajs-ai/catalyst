@@ -59,14 +59,17 @@ Solo conoce el registro abierto, no otros. Que un botón aparezca como disponibl
 
 Si tu aplicación tiene la voz activada, junto al campo de texto aparece el botón **Hablar con el asistente**. Puedes alternar texto y voz en la misma conversación. Si no ves el botón, la voz no está activada o tu cuenta no tiene acceso al asistente.
 
-1. Pulsa **Hablar con el asistente**. La primera vez, el navegador te pide permiso para usar el micrófono; mientras decides, el chat muestra **Esperando permiso del micrófono**. Si lo bloqueas, el chat te indica que debes permitir el acceso en el navegador.
-2. Si hay dos modos disponibles, elige uno en **Modo de escucha**.
-3. Habla. Lo que dices aparece en el chat como tu mensaje, antes de la respuesta, que el asistente lee en voz alta.
+1. Elige cómo hablar con el botón **Hablar con el asistente**. La primera vez, el navegador te pide permiso para usar el micrófono; mientras decides, el chat muestra **Esperando permiso del micrófono**. Si lo bloqueas, el chat te indica que debes permitir el acceso en el navegador.
+2. Habla. Lo que dices aparece en el chat como tu mensaje, antes de la respuesta, que el asistente lee en voz alta.
 
-| Modo | Cómo se usa |
-| --- | --- |
-| **Pulsar para hablar** | Mantén pulsado **Mantén pulsado para hablar** mientras hablas y suéltalo para enviar. |
-| **Manos libres** | El asistente escucha de forma continua y responde cuando haces una pausa. No te escucha mientras habla. |
+| Gesto en el botón | Modo | Cómo se usa |
+| --- | --- | --- |
+| Un clic | **Manos libres** | El asistente escucha de forma continua y responde cuando haces una pausa. No te escucha mientras habla. |
+| Mantenerlo pulsado | **Pulsar para hablar** | Habla mientras mantienes pulsado el botón y suéltalo para enviar. La sesión sigue abierta: en las siguientes frases basta con volver a mantenerlo pulsado. |
+
+En pulsar para hablar, un clic corto no envía nada: mantén pulsado mientras hablas. Si sueltas antes de que el chat esté listo, no se envía nada y la sesión queda abierta. Para cambiar de modo, pulsa **Detener** y vuelve a empezar con el otro gesto. Con el teclado, usa Espacio o Intro del mismo modo: pulsación breve para manos libres, mantenida para pulsar para hablar.
+
+Si tu aplicación solo ofrece uno de los dos modos, el otro gesto no abre ninguna sesión y el chat te indica cuál usar.
 
 El chat indica en cada momento qué hace el asistente: **Conectando**, **Escuchando**, **Pensando** o **Hablando**. Cada frase tiene una duración máxima; si te pasas, el chat te pide una más corta.
 

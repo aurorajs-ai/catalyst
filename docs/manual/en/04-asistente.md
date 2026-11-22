@@ -59,14 +59,17 @@ It only knows the open record, not others. A button shown as available means the
 
 If voice is enabled in your application, the **Talk to the assistant** button appears next to the text field. You can switch between text and voice in the same conversation. If you do not see the button, voice is not enabled or your account has no access to the assistant.
 
-1. Press **Talk to the assistant**. The first time, the browser asks for permission to use the microphone; while you decide, the chat shows **Waiting for microphone permission**. If you block it, the chat tells you to allow access in the browser.
-2. If two modes are available, choose one in **Listening mode**.
-3. Speak. What you say appears in the chat as your message, before the answer, which the assistant reads aloud.
+1. Choose how to talk with the **Talk to the assistant** button. The first time, the browser asks for permission to use the microphone; while you decide, the chat shows **Waiting for microphone permission**. If you block it, the chat tells you to allow access in the browser.
+2. Speak. What you say appears in the chat as your message, before the answer, which the assistant reads aloud.
 
-| Mode | How to use it |
-| --- | --- |
-| **Push to talk** | Hold **Hold to speak** while you talk and release it to send. |
-| **Hands-free** | The assistant listens continuously and answers when you pause. It does not listen while it speaks. |
+| Gesture on the button | Mode | How to use it |
+| --- | --- | --- |
+| A click | **Hands-free** | The assistant listens continuously and answers when you pause. It does not listen while it speaks. |
+| Press and hold | **Push to talk** | Speak while you hold the button down and release it to send. The session stays open: for the next phrases, just hold the button again. |
+
+In push to talk, a short click sends nothing: hold the button while you speak. If you release before the chat is ready, nothing is sent and the session stays open. To change mode, press **Stop** and start again with the other gesture. With the keyboard, use Space or Enter the same way: a short press for hands-free, a held press for push to talk.
+
+If your application offers only one of the two modes, the other gesture opens no session and the chat tells you which one to use.
 
 The chat shows what the assistant is doing at every moment: **Connecting**, **Listening**, **Thinking** or **Speaking**. Each phrase has a maximum length; if you go over it, the chat asks you for a shorter one.
 

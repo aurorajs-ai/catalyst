@@ -40,7 +40,7 @@ the scope agreed with the owner on 2026-11-22: phase F1 (voice channel, service 
   in the environment (`ELEVENLABS_API_KEY`), voice in key-value (`tools.assistant.voiceId`).
 - **A Socket.IO gateway** (`/tools-assistant-voice`) authenticates the handshake like the production
   dashboard gateway and additionally requires `tools.assistant.ask` (no new permission).
-- **Frontend**: microphone capture, `@ricky0123/vad-web`, wave button + Stop, mode selector, state
+- **Frontend**: microphone capture, `@ricky0123/vad-web`, wave button (click = hands-free, hold = push-to-talk) + Stop, state
   indicator (listening / processing / speaking), visible transcript, PCM playback.
 
 **F2 — Spike + local adapters on the Mac.**
