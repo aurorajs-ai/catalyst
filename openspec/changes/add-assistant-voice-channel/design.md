@@ -44,7 +44,7 @@ every adapter passes it.
   `backend/src/@api/production-planning/production-dashboard/gateways/production-planning-production-dashboard.gateway.ts`
   — handshake middleware in `afterInit`, `IHubSessionManager.verifyAccessToken`, then
   `AccessTokenLivenessService.assertLive`, `InvalidTokenError` → `next(new Error('unauthorized'))`,
-  `APP_CORS_ORIGIN` read at module scope, denying cross-origin when unset. It checks no permission. It
+  `APP_CORS_ORIGIN` read at module scope for the engine.io `cors` option. It checks no permission. It
   is exported as an array from the flow barrel and spread by the BC module (HR-FLOWS-001).
 - `AccessTokenLivenessService.assertLive` returns the `AuthenticatedAccount`
   (`backend/src/@aurora/modules/authentication/infrastructure/strategies/access-token-liveness.service.ts:32`),
@@ -203,15 +203,16 @@ spread into `tools.module.ts`'s providers inside its customization region (HR-FL
 HR-CODEGEN-001); `gateways/tools-assistant-voice.gateway.ts` + spec.
 
 - **Handshake** copies the dashboard gateway: token from `auth.token` or `Authorization: Bearer`,
-  `verifyAccessToken`, `assertLive`, refusal with `next(new Error('unauthorized'))`, CORS from
-  `APP_CORS_ORIGIN` denying cross-origin when unset, imports only through the authentication leaf
+  `verifyAccessToken`, `assertLive`, refusal with `next(new Error('unauthorized'))`, CORS headers from
+  `APP_CORS_ORIGIN` (headers on polling responses only; the bearer token is the sole credential), imports only through the authentication leaf
   sub-barrels (HR-MODGRAPH-001, HR-BARRELS-005). New: the account `assertLive` returns must hold
   `tools.assistant.ask` (`Arr.intersects`, the check `AuthorizationPermissionsGuard` does), and the
   session is refused unless `tools.assistant.isEnabled` is `true` and at least one mode key is `true`.
   No new permission.
-- **Every message re-asserts** liveness and the permission with the handshake token's `jti`. A token
-  that expired or was revoked during a long session ends it cleanly: `voice:session-ended` with
-  reason `unauthorized`, then disconnect; the chat shows it and a new session starts with a fresh
+- **Every message re-asserts** liveness and the permission with the handshake token's `jti`, and
+  re-reads the channel switches (cached key-values). A token that expired or was revoked during a
+  long session ends it cleanly: `voice:session-ended` with reason `unauthorized`, then disconnect;
+  switches turned off end it the same way with reason `unavailable`; the chat shows it and a new session starts with a fresh
   token.
 - **Messages.** In: `voice:phrase { audio, lang }`, `voice:speak { turnId, lang }`. Out:
   `voice:transcript { text }`, `voice:audio` (binary chunk), `voice:audio-end`, `voice:error { code }`,
@@ -271,23 +272,63 @@ Same shape as `@app/tools/anthropic/` (`index.ts`, `infrastructure/`, `shared/`)
 | `tools.assistant.voiceId` | STRING | ElevenLabs voice the TTS adapter speaks with |
 
 The assistant status gains `isPushToTalkEnabled` and `isHandsFreeEnabled` (additive GraphQL fields,
-same handler), so the chat offers exactly the enabled modes without the key-value permission. Both true
-→ mode selector; one → the wave button opens it; none → no button. Hands-free before any relevance
+same handler), so the chat offers exactly the enabled modes without the key-value permission. The gesture on the one wave
+button chooses the mode (click → hands-free; press and hold ≥ 300 ms → push-to-talk), among the enabled
+modes only: a gesture whose mode is off opens no session and the chat hints the valid gesture; none
+enabled → no button. Hands-free before any relevance
 classifier is the administrator's explicit choice (golden rule 1). The new rules are declared in the
 proposal under `Nuevas`; no existing rule is derogated or extended.
 
 ### D9 — Frontend (`frontend/src/app/domains/admin/apps/tools/assistant/`)
 
-- `tools-assistant-voice.service.ts`: the session state machine `idle → connecting → listening →
-  processing → speaking → listening … → idle` (Stop from any state), the socket client, the mic
+- `tools-assistant-voice.service.ts`: the session state machine `idle → connecting → requesting-mic → listening →
+  processing → speaking → listening … → idle` in hands-free (Stop from any state); push-to-talk runs it
+  once and closes by itself after `speaking` (`→ idle`), the socket client, the mic
   (`getUserMedia`, one `MediaStream` handed to `MicVAD.new({ getStream })`), Float32 → PCM16 16 kHz,
   playback of PCM16 24 kHz through an `AudioContext` queue.
 - Hands-free: VAD on; `onSpeechEnd` sends the phrase; VAD paused from speech end until playback ends
-  (no barge-in, no queued phrases). Push-to-talk: hold the button to record, release to send.
+  (no barge-in, no queued phrases). Push-to-talk: one exchange per hold. The hold opens the channel, records once `listening`; the
+  release frees the mic and the VAD at once and sends the phrase; the session closes by itself when the
+  answer audio ends, or on an error, an empty transcript or nothing recorded.
 - The transcript becomes the user message and goes to the existing `ToolsAssistantService.ask`; when its
   answer arrives, the voice service sends `voice:speak` with its `turnId`. An empty transcript asks
-  nothing and returns to listening.
-- Chat: wave button + Stop, mode selector, state indicator, all Spartan; translated error codes.
+  nothing and returns to listening. `ask` drops a question sent while another is pending, so a
+  transcript that arrives then is deferred until the chat settles, and its answer baseline is taken
+  only when it is asked. The chat stops an open session when it is collapsed, hidden by a tour or
+  destroyed: the Stop control lives in the chat. The client closes a phrase at 30 s (480 000 samples)
+  with the phrase-too-long message instead of sending it, so the gateway's `maxHttpBufferSize` is
+  never the user's first signal. A handshake refused as `unauthorized` goes to
+  `SessionRecoveryCoordinatorService.recoverForOperation()` with the identity generation stamped
+  before the handshake, as the Apollo error link does; only a `retry` outcome reconnects, once, with
+  the refreshed token. On a terminal outcome the coordinator signs out and navigates to sign-in.
+- Chat: one combined button at the bottom-right of the input box, all Spartan; translated error codes. With
+  the text area empty (trimmed) and at least one mode enabled it shows the waves and is the voice button;
+  with typed text it shows the send arrow and sends; with no mode enabled it is the send button. No
+  separate voice row, Stop button or state badge. No mode selector: the gesture on the voice button
+  chooses the mode. Idle, a press released before 300 ms starts
+  hands-free; a press still down at 300 ms opens a push-to-talk session, and recording starts as soon as
+  it is `listening` if the button is still held (released earlier: nothing is sent and the session
+  closes). A new hold while the answer is processed or spoken stops the
+  session (cutting the audio and discarding the pending answer) and opens a fresh one: the mic was
+  released at the last release, so reconnecting is simpler than reusing the socket. A click (released
+  before 300 ms) on the pill while the answer is processed or spoken calls Stop: the audio is cut at
+  once, the pending answer is discarded and the session closes. A click while opening or listening does
+  nothing. Space/Enter follow the same timing, ignoring key repeat.
+- Session pill: while a session is open the button becomes a pill (accent at 12 % opacity, accent text)
+  with a level indicator and a label. Opening the channel (`connecting`, `requesting-mic`): label
+  «Cancel», and the waves shrink into three dots (200 ms); a click ends the opening and the session
+  (`idle`, mic and socket released). Ready (`listening` and later): the label cross-fades to «Stop»; in
+  hands-free a click on the pill ends the session, in push-to-talk the pill keeps the hold handlers, the
+  release ends the recording and a click while processing or speaking stops the session. The phase is also shown in the text area placeholder («Connecting...»,
+  the permission wait, «Listening...», processing, speaking); idle it is the normal placeholder.
+- Level indicator (`tools-assistant-voice-level.ts`, owned by the voice service as the `levels` signal): an
+  inline 20×20 SVG of three 5 px columns (`rx` 2.5, a 5 px column is a circle), centred vertically,
+  5 to 16 px. An `AnalyserNode` on the session's own `MediaStream` (no second `getUserMedia`) measures
+  three voice bands (85-500, 500-1500, 1500-4000 Hz) every animation frame, smoothed (fast attack, slower
+  release, snapping to exact dots in silence). The service exposes the live heights only while the user
+  can be heard (hands-free `listening`, push-to-talk while recording) and dots otherwise; the meter is
+  destroyed (frame loop stopped, `AudioContext` closed) when the mic is released. With
+  `prefers-reduced-motion` the component draws dots only.
 - `angular.json` assets: vad-web's worklet and Silero `.onnx`, onnxruntime-web `.wasm`, served from the
   app (no CDN), with `baseAssetPath`/`onnxWASMBasePath` pointing there.
 - The mic needs a secure context (HTTPS, or `localhost` in development).
@@ -353,13 +394,13 @@ Backend `pnpm --filter aurora-back test` (Vitest), scoped to the file under test
 - **Voice service** with fake ports: transcribe passes the phrase through; speak reads only the
   account's own turn; each stage's failure ends the turn with a code.
 - **Gateway**: rejects no token, an inactive token, a missing `tools.assistant.ask`, the assistant off,
-  both modes off; re-asserts per message; rejects an oversized phrase and a second in-flight message;
+  both modes off; re-asserts token, permission and switches per message; rejects an oversized phrase and a second in-flight message;
   emits the transcript before anything else.
 - **Composition**: the existing `tools-assistant.providers.spec.ts` extended to the three tokens; the
   barrel-isolation test proves importing `tools` core barrels and `@config/tools-assistant/` does not
   load `sherpa-onnx-node` while it is unbound.
-- **Frontend**: the voice state machine; the four key-value combinations decide the button and the
-  selector; transcript shown before `ask` is called; `voice:speak` sent with the answer's `turnId`;
+- **Frontend**: the voice state machine; the four key-value combinations and the click or hold gesture decide the session and the hint;
+  transcript shown before `ask` is called; `voice:speak` sent with the answer's `turnId`;
   VAD paused while processing and speaking.
 - **Manual verification**: F1 in the browser with real ElevenLabs + Claude, measuring time to first
   audio (decides whether streaming the answer is needed); F2 fully offline on the Mac with real models

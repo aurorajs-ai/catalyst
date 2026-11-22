@@ -565,5 +565,35 @@ export const keyValues = [
     description:
       'Model id the assistant provider is asked to use. Null or empty makes every question fail until set.',
   },
+  {
+    id: '05c1227c-f506-4574-a61a-26e08165634b',
+    key: 'tools.assistant.isPushToTalkEnabled',
+    type: ToolsKeyValueTypeEnum.BOOLEAN,
+    value: null,
+    isCached: true,
+    isActive: true,
+    description:
+      'Offers push-to-talk voice input in the assistant chat. Anything but true keeps it off.',
+  },
+  {
+    id: '382bdae0-8848-403b-a024-e15515faa6a8',
+    key: 'tools.assistant.isHandsFreeEnabled',
+    type: ToolsKeyValueTypeEnum.BOOLEAN,
+    value: null,
+    isCached: true,
+    isActive: true,
+    description:
+      'Offers hands-free voice input in the assistant chat. Anything but true keeps it off.',
+  },
+  {
+    id: '1e1875d5-b204-4a48-857f-ddc0c5bb9395',
+    key: 'tools.assistant.voiceId',
+    type: ToolsKeyValueTypeEnum.STRING,
+    value: null,
+    isCached: true,
+    isActive: true,
+    description:
+      'ElevenLabs voice id the assistant speaks with. Null or empty makes speech fail until set.',
+  },
 ];
 // #endregion

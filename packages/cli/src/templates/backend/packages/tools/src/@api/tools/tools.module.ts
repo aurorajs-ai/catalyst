@@ -44,6 +44,7 @@ import {
 import { FileStorageCatalogProvidersModule } from '@config/file-storage/index.js';
 import { MailboxCatalogProvidersModule, MailboxReaderModule } from '@config/mailbox/index.js';
 // #region AI customizations — assistant model provider and manual reader
+import { ToolsAssistantVoiceService } from '@app/tools/assistant-voice/application/index.js';
 import { ManualModule } from '@aurora/modules/manual/index.js';
 import { toolsAssistantProviderBindings } from '@config/tools-assistant/index.js';
 // #endregion
@@ -61,6 +62,10 @@ import {
   ToolsAssistantUsageApiControllers,
   ToolsAssistantUsageApiResolvers,
 } from './assistant-usage/index.js';
+// #region AI customizations — assistant voice gateway
+import { AuthenticationModule } from '@aurora/modules/authentication/index.js';
+import { ToolsAssistantVoiceGateways } from './assistant-voice/index.js';
+// #endregion
 import {
   ToolsCustomFieldDefinitionApiControllers,
   ToolsCustomFieldDefinitionApiResolvers,
@@ -101,6 +106,11 @@ import { ToolsSeeder } from './tools.seeder.js';
     MailboxCatalogProvidersModule,
     ScheduleModule,
     ManualModule,
+    // #region AI customizations — assistant voice gateway
+    // AuthenticationModule: direct import (same pattern as OAuthModule) so the voice gateway can
+    // @Inject(HUB_SESSION_MANAGER) for its handshake.
+    AuthenticationModule,
+    // #endregion
   ],
   controllers: [
     ...ToolsKeyValueApiControllers,
@@ -145,6 +155,8 @@ import { ToolsSeeder } from './tools.seeder.js';
     ToolsAssistantConversationRetentionService,
     // #region AI customizations — assistant model provider (composition point, HR-PORTS-001)
     ...toolsAssistantProviderBindings,
+    ToolsAssistantVoiceService,
+    ...ToolsAssistantVoiceGateways,
     // #endregion
     // ToolsCustomFieldDefinitionReaderAdapter implements the open-host
     // IToolsCustomFieldDefinitionReader port, delegating to ToolsCustomFieldDefinitionResolverService

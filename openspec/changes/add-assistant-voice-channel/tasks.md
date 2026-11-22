@@ -11,109 +11,109 @@ only inside their customization regions.
 
 ## 1. Ports, neutral types and the contract battery (A1, A4)
 
-- [ ] 1.1 Write the failing specs for the voice error and the two contract batteries
+- [x] 1.1 Write the failing specs for the voice error and the two contract batteries
       (`describeSpeechToTextContract`, `describeTextToSpeechContract` in
       `backend/src/@app/tools/assistant-voice/domain/testing/`), run against a trivial in-memory fake
       adapter; verify they fail because the ports do not exist
-- [ ] 1.2 Create `backend/src/@app/tools/assistant-voice/domain/` (barrel `index.ts`): `ToolsAssistantSpeechInput`,
+- [x] 1.2 Create `backend/src/@app/tools/assistant-voice/domain/` (barrel `index.ts`): `ToolsAssistantSpeechInput`,
       `ToolsAssistantSpeechToText`, `ToolsAssistantTextToSpeech`, `ToolsAssistantVoiceError`, the tokens
       `TOOLS_ASSISTANT_STT` / `TOOLS_ASSISTANT_TTS` and the batteries; verify the fake adapter passes both
       batteries and each battery fails for a deliberately broken fake (odd-length chunk, leaked provider text)
-- [ ] 1.3 Write `backend/src/@app/tools/assistant-voice/README.md` (what belongs, what does not, the contract
+- [x] 1.3 Write `backend/src/@app/tools/assistant-voice/README.md` (what belongs, what does not, the contract
       battery rules from design A1/A4); verify it states both and that the folder barrel is not re-exported by
       the `tools` core barrels (barrel lint: `pnpm hr:lint-barrels`)
-- [ ] 1.4 Add the one-line pointer to the batteries in `backend/.claude/skills/catalyst-backend-testing/SKILL.md`
+- [x] 1.4 Add the one-line pointer to the batteries in `backend/.claude/skills/catalyst-backend-testing/SKILL.md`
       and a «voice» subsection in `backend/.claude/skills/catalyst-tools/SKILL.md` (ports, keys, gateway, README),
       then run `catalyst-update-skill-registry`; verify `.claude/skills/REGISTRY.md` lists the changed skills
 
 ## 2. Voice application service
 
-- [ ] 2.1 Write the failing spec `tools-assistant-voice.service.spec.ts` with fake ports and a fake turn repository:
+- [x] 2.1 Write the failing spec `tools-assistant-voice.service.spec.ts` with fake ports and a fake turn repository:
       transcribe passes the phrase through; any adapter failure becomes `ToolsAssistantVoiceError`; speak returns the
       TTS stream of the `answer` only; a turn of another account and an unknown turn give `TURN_NOT_FOUND`; the
       turn lookup is by id AND account; verify the spec fails
-- [ ] 2.2 Implement `backend/src/@app/tools/assistant-voice/application/tools-assistant-voice.service.ts`
+- [x] 2.2 Implement `backend/src/@app/tools/assistant-voice/application/tools-assistant-voice.service.ts`
       (barrel; reads turns through the existing `assistant-conversation` repository, no new table or handler) and
       the module wiring inside the `tools` customization region; cite `@rule BR-TOOLS-ASSISTANT-CONVERSATION-001`
       where the own-account turn read is implemented; verify the spec passes
 
 ## 3. ElevenLabs adapters
 
-- [ ] 3.1 Add `@elevenlabs/elevenlabs-js` 2.79.0 to the backend and verify `pnpm install` leaves the lockfile
+- [x] 3.1 Add `@elevenlabs/elevenlabs-js` 2.79.0 to the backend and verify `pnpm install` leaves the lockfile
       consistent and no other dependency changes
-- [ ] 3.2 Write the failing specs for `ToolsElevenLabsSpeechToTextService` and `ToolsElevenLabsTextToSpeechService`
+- [x] 3.2 Write the failing specs for `ToolsElevenLabsSpeechToTextService` and `ToolsElevenLabsTextToSpeechService`
       under `backend/src/@app/tools/elevenlabs/`: both call the shared batteries with the SDK transport faked, plus
       their own cases (key read on every call, blank key names `ELEVENLABS_API_KEY` and makes no call, Scribe manual
       commit resolves on the committed transcript, TTS requests `pcm_24000` with the voice from key-value,
       provider events narrowed by type guards); verify they fail
-- [ ] 3.3 Implement the two adapters (own barrel, `infrastructure/`, `shared/`, models fixed in the adapter, no
+- [x] 3.3 Implement the two adapters (own barrel, `infrastructure/`, `shared/`, models fixed in the adapter, no
       double cast, key never logged); verify the batteries and the own cases pass
-- [ ] 3.4 Add `ELEVENLABS_API_KEY` to the `tools` package manifest `cliter/packages/tools.yaml` and to the
+- [x] 3.4 Add `ELEVENLABS_API_KEY` to the `tools` package manifest `cliter/packages/tools.yaml` and to the
       backend environment example; verify the manifest declares it next to `ANTHROPIC_API_KEY`
 
 ## 4. Key-values and assistant status
 
-- [ ] 4.1 Write the failing specs: the seed declares `tools.assistant.isPushToTalkEnabled` and
+- [x] 4.1 Write the failing specs: the seed declares `tools.assistant.isPushToTalkEnabled` and
       `tools.assistant.isHandsFreeEnabled` (BOOLEAN) and `tools.assistant.voiceId` (STRING) with `value: null`; the
       status handler returns the two flags true only for a value of exactly `true` and leaves `isAvailable`
       unchanged; verify they fail
-- [ ] 4.2 Add the three keys to `tools.seed.ts` (region `AI customizations — tools.assistant key-values`) and the
+- [x] 4.2 Add the three keys to `tools.seed.ts` (region `AI customizations — tools.assistant key-values`) and the
       two additive fields to the status handler, resolver and GraphQL fragment inside their customization regions;
       verify the specs pass and the GraphQL schema diff is only the two new fields
 
 ## 5. Composition root
 
-- [ ] 5.1 Extend `tools-assistant.providers.spec.ts` with the failing expectations: `TOOLS_ASSISTANT_STT` and
+- [x] 5.1 Extend `tools-assistant.providers.spec.ts` with the failing expectations: `TOOLS_ASSISTANT_STT` and
       `TOOLS_ASSISTANT_TTS` resolve to the ElevenLabs classes beside `TOOLS_ASSISTANT_MODEL`; importing the `tools`
       core barrels and `@config/tools-assistant/` does not load any unbound provider module; verify it fails
-- [ ] 5.2 Bind the two tokens in `backend/src/@config/tools-assistant/tools-assistant.providers.ts`; verify the spec
+- [x] 5.2 Bind the two tokens in `backend/src/@config/tools-assistant/tools-assistant.providers.ts`; verify the spec
       passes and `pnpm hr:lint-barrels` is clean
 
 ## 6. Gateway `/tools-assistant-voice`
 
-- [ ] 6.1 Write the failing gateway spec (`tools-assistant-voice.gateway.spec.ts`): handshake refuses no token,
+- [x] 6.1 Write the failing gateway spec (`tools-assistant-voice.gateway.spec.ts`): handshake refuses no token,
       invalid token, inactive token, missing `tools.assistant.ask`, assistant off, both modes off, and cross-origin
       with `APP_CORS_ORIGIN` unset; every message re-asserts liveness and permission and ends with
       `voice:session-ended` reason `unauthorized`; oversized, empty and odd-length phrases are rejected;
       a second in-flight request is rejected; `voice:transcript` is emitted before anything else;
       `voice:speak` streams `voice:audio` then `voice:audio-end`; errors carry only a code; verify it fails
-- [ ] 6.2 Implement `backend/src/@api/tools/assistant-voice/` (`index.ts` exporting `ToolsAssistantVoiceGateways`,
+- [x] 6.2 Implement `backend/src/@api/tools/assistant-voice/` (`index.ts` exporting `ToolsAssistantVoiceGateways`,
       `gateways/tools-assistant-voice.gateway.ts`) copying the dashboard handshake, importing authentication only
       through its leaf sub-barrels, `maxHttpBufferSize` set to the 30 s limit plus framing, and spread the array into
       `tools.module.ts` inside its customization region; verify the spec passes and `pnpm hr:lint-barrels` is clean
-- [ ] 6.3 Run a real-socket smoke test with a Socket.IO client against the booted backend (no token refused, valid
+- [x] 6.3 Run a real-socket smoke test with a Socket.IO client against the booted backend (no token refused, valid
       token with permission accepted); record the commands and outcome in the task notes
 
 ## 7. Frontend
 
-- [ ] 7.1 Add `@ricky0123/vad-web` 0.0.31 and `onnxruntime-web` to the frontend and wire their worklet, Silero model
+- [x] 7.1 Add `@ricky0123/vad-web` 0.0.31 and `onnxruntime-web` to the frontend and wire their worklet, Silero model
       and `.wasm` assets in `angular.json`; write a failing spec that checks the configured asset paths exist, then
       make it pass
-- [ ] 7.2 Write the failing spec for `tools-assistant-voice.service.ts`: state machine
+- [x] 7.2 Write the failing spec for `tools-assistant-voice.service.ts`: state machine
       `idle → connecting → listening → processing → speaking → listening`, Stop from any state releases the mic and
       playback; hands-free pauses the VAD from speech end until playback ends; push-to-talk sends only while held;
       the transcript reaches the existing `ToolsAssistantService.ask` and is shown before it; an empty transcript asks
       nothing; `voice:speak` is sent with the answer's `turnId`; `voice:error` and `voice:session-ended` map to
       translated messages; verify it fails
-- [ ] 7.3 Implement the voice service (socket client, `getUserMedia` stream shared with `MicVAD`, Float32 to PCM16
+- [x] 7.3 Implement the voice service (socket client, `getUserMedia` stream shared with `MicVAD`, Float32 to PCM16
       16 kHz, PCM16 24 kHz playback queue through an `AudioContext`); verify the spec passes
-- [ ] 7.4 Write the failing spec for the chat controls: the four key-value combinations decide button and selector;
+- [x] 7.4 Write the failing spec for the chat controls: the four key-value combinations decide button and selector;
       wave button, Stop, mode selector and the state indicator (listening / processing / speaking) render with
       Spartan components only; verify it fails
-- [ ] 7.5 Implement the controls in `tools-assistant-chat.component.ts` and add the i18n keys in `es` and `en`
+- [x] 7.5 Implement the controls in `tools-assistant-chat.component.ts` and add the i18n keys in `es` and `en`
       following `transloco-i18n`; verify the spec passes and the translation files hold the same keys in both languages
 
 ## 8. F1 behavior-level verification and documentation
 
-- [ ] 8.1 Manual verification in the browser (`pnpm dev` from the worktree) with real ElevenLabs and Claude: both
+- [x] 8.1 Manual verification in the browser (`pnpm dev` from the worktree) with real ElevenLabs and Claude: both
       modes, Stop, token expiry, an own turn spoken, time to first audio recorded in the task notes (it decides
       whether streaming the answer is a follow-up)
-- [ ] 8.2 Update the assistant manual chapter `docs/manual/es/04-asistente.md` and `docs/manual/en/04-asistente.md`
+- [x] 8.2 Update the assistant manual chapter `docs/manual/es/04-asistente.md` and `docs/manual/en/04-asistente.md`
       with the voice button, the two modes and Stop (user-visible behavior only, per `catalyst-user-manual`), then run
       `pnpm manual:compile`; verify the compile passes
-- [ ] 8.3 Add the Technical Notes paragraph to `cliter/tools/CONTEXT.md` (ports, keys, gateway, privacy note on
+- [x] 8.3 Add the Technical Notes paragraph to `cliter/tools/CONTEXT.md` (ports, keys, gateway, privacy note on
       ElevenLabs retention); verify it names no consumer of another bounded context
-- [ ] 8.4 Run `node scripts/packager/publish.mjs` and verify the regenerated `tools` package trees include
+- [x] 8.4 Run `node scripts/packager/publish.mjs` and verify the regenerated `tools` package trees include
       `assistant-voice`, `elevenlabs` and the gateway, and that `ELEVENLABS_API_KEY` is in the manifest
 
 # Phase F2 — Spike and local adapters on the Mac

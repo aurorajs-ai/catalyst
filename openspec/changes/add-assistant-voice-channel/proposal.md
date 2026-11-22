@@ -14,8 +14,8 @@ the scope agreed with the owner on 2026-11-22: phase F1 (voice channel, service 
 **F1 — Voice channel, service profile.**
 
 - **Manual activation, like Claude Desktop for Mac voice mode.** A sound-wave button in the chat opens
-  a voice session; it stays open until the user presses Stop (no wake word, no auto-close by silence).
-  Two listening modes: **push-to-talk** (hold to speak) and **hands-free** (continuous; the browser VAD —
+  a voice session; a hands-free session stays open until the user clicks the session pill (no wake word, no auto-close by silence).
+  Two listening modes: **push-to-talk** (hold to speak; one exchange per hold, the session closes by itself) and **hands-free** (continuous; the browser VAD —
   voice activity detection, the piece that decides when a person starts and stops speaking — sends each
   phrase at its natural pause).
 - **Two independent key-values decide the modes**: `tools.assistant.isPushToTalkEnabled` and
@@ -40,8 +40,8 @@ the scope agreed with the owner on 2026-11-22: phase F1 (voice channel, service 
   in the environment (`ELEVENLABS_API_KEY`), voice in key-value (`tools.assistant.voiceId`).
 - **A Socket.IO gateway** (`/tools-assistant-voice`) authenticates the handshake like the production
   dashboard gateway and additionally requires `tools.assistant.ask` (no new permission).
-- **Frontend**: microphone capture, `@ricky0123/vad-web`, wave button + Stop, mode selector, state
-  indicator (listening / processing / speaking), visible transcript, PCM playback.
+- **Frontend**: microphone capture, `@ricky0123/vad-web`, combined wave/send button (click = hands-free, hold = push-to-talk) that becomes a session pill (Cancel / Stop) with a live microphone level indicator, phase
+  shown in the text area placeholder, visible transcript, PCM playback.
 
 **F2 — Spike + local adapters on the Mac.**
 
@@ -118,8 +118,9 @@ None. Voice lives inside the chat widget: no screen is added, removed or reorder
 
 - en `tools/assistant-usage` — El canal de voz solo se ofrece con el asistente encendido y al menos un
   modo de escucha activado; el chat ofrece exactamente los modos activados (pulsar para hablar, manos
-  libres) y el audio solo se envía al servidor mientras el usuario mantiene abierta una sesión de voz,
-  que abre con el botón de voz y cierra con Detener.
+  libres) y el audio solo se envía al servidor mientras hay una sesión de voz abierta. La sesión se abre
+  con el botón de voz; en manos libres dura hasta que el usuario pulsa Detener, y en pulsar para hablar
+  dura un solo intercambio. También se cierra cuando el chat se pliega, se oculta o deja la página.
 - en `tools/assistant-usage` — La transcripción de una frase se muestra al usuario antes de preguntarse
   y se pregunta por el mismo camino que una pregunta escrita (mismas defensas, misma cuota, mismo turno
   guardado); la voz cambia solo la forma de entrada y salida y no añade ninguna capacidad: el asistente
