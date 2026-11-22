@@ -4,7 +4,7 @@ title: Separar BC de framework y de solución en la distribución del CLI
 status: In Progress
 assignee: []
 created_date: '2026-11-16T22:55:00Z'
-updated_date: '2026-11-22T00:17:00Z'
+updated_date: '2026-11-22T00:24:00Z'
 labels:
   - tier:complex
   - lane:frontier
@@ -96,6 +96,8 @@ Evidencia de los criterios (2026-11-22): #1 criterio de clasificación escrito e
 - **Fallos de entorno:** ninguno
 - **Tiempo de ciclo:** desconocido
 - **Fuente:** PR #757
+
+Corrección (2026-11-22): el ERR_REQUIRE_ESM de pnpm --dir packages/cli test NO era un fallo previo de Node 26. Era un error de tipos (TS2741, falta kind) en test/generator/domain/package-install-plan.test.ts: ts-node/esm rechaza el import y mocha muestra el error de su fallback a require. La configuración alternativa de mocha (sin require) no lo detectó. Corregido en c1249344d; pnpm cli:test (comando del CI) 5236/0; tsc de src+test sin errores. El fallo de Scaffold build check fue un 404 transitorio de npm (@inquirer/ansi@2.1.1 publicado 2 minutos antes).
 <!-- SECTION:NOTES:END -->
 
 ## Comments

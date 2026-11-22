@@ -1,10 +1,10 @@
 ---
 id: T-432
 title: Editar cantidad, precio y descuento de las líneas de la factura de compra
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-11-21T18:16:00Z'
-updated_date: '2026-11-21T23:49:00Z'
+updated_date: '2026-11-22T00:25:00Z'
 labels:
   - tier:complex
   - lane:frontier
@@ -168,6 +168,14 @@ created: 2026-11-21T23:14:00Z
 ---
 
 2026-11-22 — Cambio de alcance decidido por el propietario: criterio #6 amplía el bloqueo como FacturaDirecta. Las columnas de cantidad y precio no se pueden ocultar mientras alguna línea tenga una cantidad distinta de 1. Motivo: con B (importe escrito con las columnas ocultas, guardado como precio con cantidad 1), ocultar una línea de cantidad 2 y escribir su importe cambiaría la cantidad a 1 sin que la persona lo viera.
+
+---
+
+created: 2026-11-22T00:25:00Z
+
+---
+
+PR mergeado: tarea completada.
 
 ---
 <!-- COMMENTS:END -->
