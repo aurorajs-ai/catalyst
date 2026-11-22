@@ -322,6 +322,7 @@
     "Voice.Mode.push-to-talk": "Push to talk",
     "Voice.Mode.hands-free": "Hands-free",
     "Voice.State.connecting": "Connecting",
+    "Voice.State.requesting-mic": "Waiting for microphone permission",
     "Voice.State.listening": "Listening",
     "Voice.State.processing": "Thinking",
     "Voice.State.speaking": "Speaking",

@@ -17,7 +17,7 @@ import {
 import { ToolsAssistantService, type ToolsAssistantMessage } from './tools-assistant.service';
 
 export type ToolsAssistantVoiceState =
-  'idle' | 'connecting' | 'listening' | 'processing' | 'speaking';
+  'idle' | 'connecting' | 'requesting-mic' | 'listening' | 'processing' | 'speaking';
 
 export type ToolsAssistantVoiceMode = 'push-to-talk' | 'hands-free';
 
@@ -145,7 +145,7 @@ function toBytes(payload: unknown): Uint8Array | null {
  * transcript goes through the existing `ToolsAssistantService.ask`, which already shows it as the
  * user message, and the answer's stored turn is then read aloud with `voice:speak`.
  *
- * `idle → connecting → listening → processing → speaking → listening`; Stop (`stop()`) leaves any
+ * `idle → connecting → requesting-mic → listening → processing → speaking → listening`; Stop (`stop()`) leaves any
  * state for `idle` and releases the connection, the mic, the VAD and the playback.
  */
 @Service()
@@ -294,6 +294,8 @@ export class ToolsAssistantVoiceService {
   }
 
   private async onConnected(id: number): Promise<void> {
+    // The browser may be showing its permission prompt: the user must see what it waits for.
+    this._state.set('requesting-mic');
     let stream: MediaStream;
     try {
       stream = await this.adapters.getUserMedia();
