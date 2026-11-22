@@ -27,3 +27,13 @@ export class ToolsAssistantVoiceError extends Error {
     this.name = 'ToolsAssistantVoiceError';
   }
 }
+
+/** The turn to speak does not exist for the account; an unknown id and a foreign one look the same. */
+export class ToolsAssistantVoiceTurnNotFoundError extends ToolsAssistantVoiceError {
+  readonly code = 'TURN_NOT_FOUND';
+
+  constructor() {
+    super('turn not found');
+    this.name = 'ToolsAssistantVoiceTurnNotFoundError';
+  }
+}

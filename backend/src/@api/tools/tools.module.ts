@@ -44,6 +44,7 @@ import {
 import { FileStorageCatalogProvidersModule } from '@config/file-storage/index.js';
 import { MailboxCatalogProvidersModule, MailboxReaderModule } from '@config/mailbox/index.js';
 // #region AI customizations — assistant model provider and manual reader
+import { ToolsAssistantVoiceService } from '@app/tools/assistant-voice/application/index.js';
 import { ManualModule } from '@aurora/modules/manual/index.js';
 import { toolsAssistantProviderBindings } from '@config/tools-assistant/index.js';
 // #endregion
@@ -145,6 +146,7 @@ import { ToolsSeeder } from './tools.seeder.js';
     ToolsAssistantConversationRetentionService,
     // #region AI customizations — assistant model provider (composition point, HR-PORTS-001)
     ...toolsAssistantProviderBindings,
+    ToolsAssistantVoiceService,
     // #endregion
     // ToolsCustomFieldDefinitionReaderAdapter implements the open-host
     // IToolsCustomFieldDefinitionReader port, delegating to ToolsCustomFieldDefinitionResolverService
