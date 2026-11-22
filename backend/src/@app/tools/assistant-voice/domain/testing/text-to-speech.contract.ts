@@ -50,6 +50,16 @@ export function textToSpeechContractCases(factory: TextToSpeechAdapterFactory): 
       },
     },
     {
+      name: 'yields no audio for an empty text',
+      run: async () => {
+        // The transport would answer audio if it were called: only an adapter that does not send
+        // an empty text to the provider yields nothing.
+        const adapter = factory({ kind: 'chunks', chunks: [Uint8Array.from([1, 2, 3, 4])] });
+
+        expect(await collect(adapter.synthesize({ text: '', lang: 'en' }))).toEqual([]);
+      },
+    },
+    {
       name: 'maps a provider failure without provider text',
       run: async () => {
         const adapter = factory({ kind: 'provider-failure', providerText: PROVIDER_SECRET });

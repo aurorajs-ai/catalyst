@@ -73,7 +73,7 @@ If your application offers only one of the two modes, the other gesture opens no
 
 When a session opens, the button becomes a pill with three dots and the word **Cancel**, and the text field shows **Connecting...**. When the channel is ready, the pill changes to **Stop** and the field shows **Listening...**. While you speak, the dots stretch into bars that follow the volume of your voice. After that, the field shows what the assistant is doing: **Thinking** or **Speaking**. Each phrase has a maximum length; if you go over it, the chat asks you for a shorter one.
 
-In hands-free, press the pill to end the voice session: while it connects (**Cancel**) it cancels it, and afterwards (**Stop**) it cuts the audio and releases the microphone. In push to talk, the pill is the button you hold down: releasing it ends the exchange, and a click while the assistant thinks or speaks (**Stop**) cuts the answer and closes the session. If your application session expires, the voice session ends and the chat explains why.
+In hands-free, press the pill to end the voice session: while it connects (**Cancel**) it cancels it, and afterwards (**Stop**) it cuts the audio and releases the microphone. In push to talk, the pill is the button you hold down: releasing it ends the exchange, and a click while the assistant thinks or speaks (**Stop**) cuts the answer and closes the session. If you collapse the chat or a guided tour hides it, the voice session ends. If your application session expires, the voice session ends and the chat explains why.
 
 The assistant reads aloud only the text of the answer. Action buttons and manual citations stay in the chat. Voice questions count toward the monthly limit like written ones.
 

@@ -6,7 +6,8 @@ import {
 import type { SpeechToTextScenario, TextToSpeechScenario } from './contract.types.js';
 
 export type InMemorySpeechToTextDefect = 'leaks-provider-text' | 'raw-error' | 'sends-empty-audio';
-export type InMemoryTextToSpeechDefect = 'odd-chunks' | 'leaks-provider-text' | 'raw-error';
+export type InMemoryTextToSpeechDefect =
+  'odd-chunks' | 'leaks-provider-text' | 'raw-error' | 'sends-empty-text';
 
 /**
  * A compliant adapter over a scenario-driven fake transport, and, with a `defect`, a broken one. It
@@ -44,7 +45,10 @@ export function createInMemoryTextToSpeech(
   defect?: InMemoryTextToSpeechDefect,
 ): ToolsAssistantTextToSpeech {
   return {
-    async *synthesize() {
+    async *synthesize({ text }) {
+      if (text === '' && defect !== 'sends-empty-text') {
+        return;
+      }
       if (scenario.kind === 'missing-configuration') {
         throw defect === 'raw-error'
           ? new Error('API key missing')

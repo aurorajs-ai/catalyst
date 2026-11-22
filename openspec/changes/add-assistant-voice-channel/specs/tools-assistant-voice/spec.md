@@ -90,7 +90,8 @@ Stop button or state badge.
 ### Requirement: The voice session is opened and closed manually
 
 A voice session SHALL open only when the user presses the voice button. A hands-free session SHALL stay open
-until the user clicks the pill (its Stop), the connection ends or the server ends it; a push-to-talk session lasts one exchange. There SHALL be no wake word and no automatic
+until the user clicks the pill (its Stop), the connection ends, the server ends it or the chat is collapsed,
+hidden or destroyed; a push-to-talk session lasts one exchange. There SHALL be no wake word and no automatic
 closing by silence. Audio SHALL leave the browser only while a session is open.
 
 #### Scenario: Opening a session
@@ -112,6 +113,11 @@ closing by silence. Audio SHALL leave the browser only while a session is open.
 
 - **WHEN** the user clicks the pill, labelled «Cancel», while the channel is connecting or waiting for the microphone permission
 - **THEN** the session closes, the socket and any late-granted microphone are released and the button shows the waves again
+
+#### Scenario: The chat is collapsed, hidden or destroyed
+
+- **WHEN** a voice session is open and the chat is collapsed, hidden by a guided tour or leaves the page
+- **THEN** the session closes and the microphone and the socket are released, since the Stop control lives in the chat
 
 ### Requirement: Push-to-talk is one exchange per hold
 
@@ -187,6 +193,11 @@ socket (no cookie or other ambient credential), so the socket does not depend on
 - **WHEN** a client connects without a token
 - **THEN** the handshake is refused with `unauthorized`
 
+#### Scenario: Expired token on the client
+
+- **WHEN** the chat opens a session after the stored access token expired while the user was idle
+- **THEN** the client refreshes the session through the application's session recovery and retries the connection once with the new token only when recovery answers to retry; otherwise the `unauthorized` refusal is shown, and a failed refresh also signs the user out to the sign-in page
+
 #### Scenario: Revoked token
 
 - **WHEN** a client connects with a token that was revoked
@@ -246,6 +257,11 @@ speak request in flight; a second SHALL be rejected with an error code.
 - **WHEN** the client sends more than 30 seconds of audio
 - **THEN** the server answers `voice:error` with a code and calls no provider
 
+#### Scenario: The client caps the phrase before sending
+
+- **WHEN** a recorded phrase reaches 30 seconds on the client
+- **THEN** nothing is sent and the chat shows the phrase-too-long message; push-to-talk closes the session, hands-free keeps listening
+
 #### Scenario: Malformed phrase
 
 - **WHEN** the client sends an empty phrase or one with an odd number of bytes
@@ -261,6 +277,11 @@ speak request in flight; a second SHALL be rejected with an error code.
 For each phrase the server SHALL return its final transcript to the client before anything else happens,
 and the chat SHALL show it as the user's message before asking. A transcript that is empty SHALL ask
 nothing and the session SHALL go back to listening. The transcript is untrusted input, like typed text.
+
+#### Scenario: An earlier question is still being answered
+
+- **WHEN** a transcript arrives while an earlier question of the chat is still pending
+- **THEN** the spoken question waits for it, is asked once it settles, and only the answer to the spoken question is read aloud
 
 #### Scenario: A phrase is transcribed
 

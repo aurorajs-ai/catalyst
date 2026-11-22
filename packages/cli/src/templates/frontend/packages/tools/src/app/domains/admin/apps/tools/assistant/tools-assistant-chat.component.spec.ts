@@ -828,6 +828,22 @@ describe('ToolsAssistantChat voice controls', () => {
         },
       );
 
+      it('a press armed near the end of the answer opens nothing once the session has ended', async () => {
+        const { voice, fixture } = await openPushToTalk('speaking');
+        const wave = $('assistant-voice-start')!;
+
+        press(wave);
+        vi.advanceTimersByTime(HOLD_MS - 100);
+        voice.isActive.set(false);
+        voice.state.set('idle');
+        TestBed.tick();
+        vi.advanceTimersByTime(HOLD_MS);
+
+        expect(voice.start).not.toHaveBeenCalled();
+        expect(voice.stop).not.toHaveBeenCalled();
+        fixture.destroy();
+      });
+
       it.each(['processing', 'speaking'] as const)(
         'a click on the pill while %s stops the session and starts nothing',
         async (state) => {
@@ -1147,6 +1163,50 @@ describe('ToolsAssistantChat voice controls', () => {
         expect($('assistant-voice-level')?.dataset['visible']).toBe('true');
       },
     );
+
+    it.each([
+      ['collapsed', (m: { assistant: ToolsAssistantService }) => m.assistant.collapse()],
+      [
+        'hidden by a guided tour',
+        (m: { isTourRunning: { set(value: boolean): void } }) => m.isTourRunning.set(true),
+      ],
+    ] as const)('stops an open session when the chat is %s', async (_name, hide) => {
+      const opened = await openChat({ handsFree: true });
+      await activate(opened.fixture, opened.voice, 'listening', 'hands-free');
+      expect(opened.voice.stop).not.toHaveBeenCalled();
+
+      hide({ ...opened, assistant: TestBed.inject(ToolsAssistantService) } as never);
+      await settle(opened.fixture);
+
+      expect(opened.voice.stop).toHaveBeenCalledOnce();
+    });
+
+    it('does not stop anything when the chat is collapsed with no session', async () => {
+      const opened = await openChat({ handsFree: true });
+
+      TestBed.inject(ToolsAssistantService).collapse();
+      await settle(opened.fixture);
+
+      expect(opened.voice.stop).not.toHaveBeenCalled();
+    });
+
+    it('stops an open session when the chat is destroyed', async () => {
+      const { fixture, voice } = await openChat({ handsFree: true });
+      await activate(fixture, voice, 'listening', 'hands-free');
+      expect(voice.stop).not.toHaveBeenCalled();
+
+      fixture.destroy();
+
+      expect(voice.stop).toHaveBeenCalledOnce();
+    });
+
+    it('stops nothing when the chat is destroyed with no session', async () => {
+      const { fixture, voice } = await openChat({ handsFree: true });
+
+      fixture.destroy();
+
+      expect(voice.stop).not.toHaveBeenCalled();
+    });
 
     it('styles the button through data-voice and returns it to idle after a session', async () => {
       const { fixture, voice } = await openChat({ pushToTalk: true });

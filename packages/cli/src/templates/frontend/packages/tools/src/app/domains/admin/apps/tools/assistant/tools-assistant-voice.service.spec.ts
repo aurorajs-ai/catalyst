@@ -1,9 +1,14 @@
 import '@angular/compiler';
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { TokenStore } from '@aurora/modules/authentication';
+import {
+  SessionRecoveryCoordinatorService,
+  TokenStore,
+  type RecoveryOutcome,
+} from '@aurora/modules/authentication';
 import { TranslocoService } from '@jsverse/transloco';
 import { environment } from 'environments/environment';
+import { of } from 'rxjs';
 import { vi } from 'vitest';
 import { VOICE_LEVEL_DOT, type VoiceLevels } from './tools-assistant-voice-level';
 import {
@@ -61,7 +66,24 @@ const int16Of = (audio: Uint8Array): number[] => {
   return Array.from({ length: audio.byteLength / 2 }, (_, i) => view.getInt16(i * 2, true));
 };
 
-function setup(options: { token?: string; micError?: Error; micPending?: boolean } = {}) {
+function setup(
+  options: {
+    token?: string;
+    micError?: Error;
+    micPending?: boolean;
+    recovers?: boolean;
+    /** What the coordinator answers when the refresh does not succeed; defaults to `terminate`. */
+    outcome?: RecoveryOutcome;
+  } = {},
+) {
+  const tokens = { current: options.token ?? 'jwt-1', generation: 4 };
+  const recoverForOperation = vi.fn((_generation: number) => {
+    if (options.recovers) tokens.current = 'jwt-2';
+    const outcome: RecoveryOutcome = options.recovers ? 'retry' : (options.outcome ?? 'terminate');
+    return of(outcome);
+  });
+  // The route guard's entry point: it never navigates, so the voice session must not use it.
+  const recoverForGuard = vi.fn(() => of(true));
   const socket = new FakeSocket();
   const track = { stop: vi.fn() };
   const stream = { getTracks: () => [track] } as unknown as MediaStream;
@@ -112,7 +134,9 @@ function setup(options: { token?: string; micError?: Error; micPending?: boolean
     { id: string; role: 'user' | 'assistant'; text: string; turnId: string | null }[]
   >([{ id: 'old', role: 'assistant', text: 'earlier', turnId: 'turn-old' }]);
   const isPending = signal(false);
+  // Like the real `ask`: a question sent while another is in flight is dropped.
   const ask = vi.fn((question: string) => {
+    if (isPending()) return;
     messages.update((list) => [
       ...list,
       { id: `u${list.length}`, role: 'user', text: question, turnId: null },
@@ -125,7 +149,17 @@ function setup(options: { token?: string; micError?: Error; micPending?: boolean
     providers: [
       { provide: TOOLS_ASSISTANT_VOICE_ADAPTERS, useValue: adapters },
       { provide: ToolsAssistantService, useValue: { ask, isPending, messages } },
-      { provide: TokenStore, useValue: { accessToken: () => options.token ?? 'jwt-1' } },
+      {
+        provide: TokenStore,
+        useValue: {
+          accessToken: () => tokens.current,
+          identityGeneration: () => tokens.generation,
+        },
+      },
+      {
+        provide: SessionRecoveryCoordinatorService,
+        useValue: { recoverForOperation, recoverForGuard },
+      },
       { provide: TranslocoService, useValue: { getActiveLang: () => lang.current } },
     ],
   });
@@ -181,6 +215,9 @@ function setup(options: { token?: string; micError?: Error; micPending?: boolean
     buffers,
     audioContext,
     adapters,
+    recoverForOperation,
+    recoverForGuard,
+    tokens,
     messages,
     isPending,
     ask,
@@ -333,6 +370,62 @@ describe('ToolsAssistantVoiceService', () => {
       expect(socket.speaks()).toEqual([{ turnId: 'turn-9', lang: 'es' }]);
     });
 
+    it('defers the question while an earlier ask is in flight, then speaks only its own answer', async () => {
+      const { listen, hearPhrase, socket, ask, isPending, messages, answerWith, settle } = setup();
+      await listen('hands-free');
+      await hearPhrase(0.1);
+      isPending.set(true); // a typed question is still being answered
+      socket.fire('voice:transcript', { text: 'spoken question' });
+      await settle();
+      expect(ask).not.toHaveBeenCalled();
+
+      // The earlier ask finishes with its own answer: it must not be spoken.
+      messages.update((list) => [
+        ...list,
+        { id: 'a-old', role: 'assistant', text: 'stale', turnId: 'turn-stale' },
+      ]);
+      isPending.set(false);
+      await settle();
+      expect(ask).toHaveBeenCalledWith('spoken question');
+      expect(socket.speaks()).toEqual([]);
+
+      await answerWith('turn-own');
+      expect(socket.speaks()).toEqual([{ turnId: 'turn-own', lang: 'en' }]);
+    });
+
+    it('drops a deferred question on Stop', async () => {
+      const { listen, hearPhrase, socket, ask, isPending, service, settle } = setup();
+      await listen('hands-free');
+      await hearPhrase(0.1);
+      isPending.set(true);
+      socket.fire('voice:transcript', { text: 'old question' });
+      service.stop();
+      isPending.set(false);
+      await settle();
+
+      // A leftover deferred question would block the new session's transcript and be asked instead.
+      await listen('hands-free');
+      await hearPhrase(0.1);
+      socket.fire('voice:transcript', { text: 'new question' });
+      await settle();
+
+      expect(ask).toHaveBeenCalledTimes(1);
+      expect(ask).toHaveBeenCalledWith('new question');
+    });
+
+    it('does not send a phrase of 30 s or more: shows PHRASE_TOO_LONG and keeps listening', async () => {
+      const { listen, socket, service, vad, settle, expectState } = setup();
+      await listen('hands-free');
+
+      vad.options?.onSpeechEnd(new Float32Array(480_000));
+      await settle();
+
+      expect(socket.phrases()).toEqual([]);
+      expect(service.errorKey()).toBe(`${KEY}.Error.PHRASE_TOO_LONG`);
+      await expectState('listening');
+      expect(vad.pause).not.toHaveBeenCalled();
+    });
+
     it('does not speak while the ask is still pending', async () => {
       const { listen, hearPhrase, socket, settle } = setup();
       await listen('hands-free');
@@ -453,6 +546,24 @@ describe('ToolsAssistantVoiceService', () => {
       expect(socket.phrases()).toHaveLength(1);
       expect(int16Of(socket.phrases()[0].audio)).toEqual([0, 32767, -32768]);
       expect(service.state()).toBe('processing');
+    });
+
+    it('ends the recording at 30 s without sending: PHRASE_TOO_LONG and the exchange closes', async () => {
+      const { listen, vad, socket, service, track, settle, expectState } = setup();
+      await listen('push-to-talk');
+      service.startRecording();
+
+      vad.options?.onFrame(new Float32Array(479_999));
+      vad.options?.onFrame(new Float32Array(1));
+      await settle();
+      service.stopRecording(); // the late release must change nothing
+
+      expect(socket.phrases()).toEqual([]);
+      expect(service.errorKey()).toBe(`${KEY}.Error.PHRASE_TOO_LONG`);
+      await expectState('idle');
+      expect(service.isRecording()).toBe(false);
+      expect(track.stop).toHaveBeenCalled();
+      expect(socket.disconnect).toHaveBeenCalled();
     });
 
     it('releases the mic and the VAD at the release, before any answer arrives', async () => {
@@ -858,6 +969,88 @@ describe('ToolsAssistantVoiceService', () => {
       await expectState('idle');
       expect(service.errorKey()).toBe(key);
     });
+
+    it('an unauthorized handshake refreshes the session and retries ONCE with the new token', async () => {
+      const { open, socket, service, adapters, recoverForOperation, recoverForGuard, expectState } =
+        setup({ recovers: true });
+      await open('hands-free');
+
+      socket.fire('connect_error', new Error('unauthorized'));
+
+      await vi.waitFor(() => expect(adapters.connect).toHaveBeenCalledTimes(2));
+      expect(adapters.connect).toHaveBeenLastCalledWith(SOCKET_URL, 'jwt-2');
+      expect(recoverForOperation).toHaveBeenCalledTimes(1);
+      expect(recoverForGuard).not.toHaveBeenCalled();
+      expect(service.errorKey()).toBeNull();
+      socket.fire('connect');
+      await expectState('listening');
+    });
+
+    it('recovers under the identity generation the refused handshake was sent with', async () => {
+      const { open, socket, tokens, recoverForOperation, settle } = setup({ recovers: true });
+      await open('hands-free');
+      tokens.generation = 9; // the identity changed while the handshake was in flight
+
+      socket.fire('connect_error', new Error('unauthorized'));
+      await settle();
+
+      expect(recoverForOperation).toHaveBeenCalledWith(4);
+    });
+
+    it('an unauthorized handshake refused again after the refresh keeps the unauthorized message', async () => {
+      const { open, socket, service, adapters, recoverForOperation, expectState } = setup({
+        recovers: true,
+      });
+      await open('hands-free');
+      socket.fire('connect_error', new Error('unauthorized'));
+      await vi.waitFor(() => expect(adapters.connect).toHaveBeenCalledTimes(2));
+
+      socket.fire('connect_error', new Error('unauthorized'));
+
+      await expectState('idle');
+      expect(service.errorKey()).toBe(`${KEY}.Refused.unauthorized`);
+      expect(adapters.connect).toHaveBeenCalledTimes(2);
+      expect(recoverForOperation).toHaveBeenCalledTimes(1);
+    });
+
+    it('an unauthorized handshake whose refresh ends in terminate keeps the unauthorized message and never reconnects', async () => {
+      const { open, socket, service, adapters, recoverForOperation, expectState } = setup({
+        recovers: false,
+      });
+      await open('hands-free');
+
+      socket.fire('connect_error', new Error('unauthorized'));
+
+      await expectState('idle');
+      expect(service.errorKey()).toBe(`${KEY}.Refused.unauthorized`);
+      expect(recoverForOperation).toHaveBeenCalledTimes(1);
+      expect(adapters.connect).toHaveBeenCalledTimes(1);
+    });
+
+    it('Stop while the session refresh is in flight never reconnects', async () => {
+      const { open, socket, service, adapters, settle } = setup({ recovers: true });
+      await open('hands-free');
+
+      socket.fire('connect_error', new Error('unauthorized'));
+      service.stop();
+      await settle();
+
+      expect(adapters.connect).toHaveBeenCalledTimes(1);
+      expect(service.state()).toBe('idle');
+    });
+
+    it.each(['forbidden', 'unavailable'])(
+      'a handshake refused as %s is not retried',
+      async (reason) => {
+        const { open, socket, recoverForOperation, expectState } = setup({ recovers: true });
+        await open('hands-free');
+
+        socket.fire('connect_error', new Error(reason));
+
+        await expectState('idle');
+        expect(recoverForOperation).not.toHaveBeenCalled();
+      },
+    );
 
     it.each(['unauthorized', 'forbidden', 'unavailable'])(
       'a handshake refused as %s never asks for the mic',

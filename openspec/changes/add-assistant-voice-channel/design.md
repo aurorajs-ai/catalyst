@@ -292,7 +292,15 @@ proposal under `Nuevas`; no existing rule is derogated or extended.
   answer audio ends, or on an error, an empty transcript or nothing recorded.
 - The transcript becomes the user message and goes to the existing `ToolsAssistantService.ask`; when its
   answer arrives, the voice service sends `voice:speak` with its `turnId`. An empty transcript asks
-  nothing and returns to listening.
+  nothing and returns to listening. `ask` drops a question sent while another is pending, so a
+  transcript that arrives then is deferred until the chat settles, and its answer baseline is taken
+  only when it is asked. The chat stops an open session when it is collapsed, hidden by a tour or
+  destroyed: the Stop control lives in the chat. The client closes a phrase at 30 s (480 000 samples)
+  with the phrase-too-long message instead of sending it, so the gateway's `maxHttpBufferSize` is
+  never the user's first signal. A handshake refused as `unauthorized` goes to
+  `SessionRecoveryCoordinatorService.recoverForOperation()` with the identity generation stamped
+  before the handshake, as the Apollo error link does; only a `retry` outcome reconnects, once, with
+  the refreshed token. On a terminal outcome the coordinator signs out and navigates to sign-in.
 - Chat: one combined button at the bottom-right of the input box, all Spartan; translated error codes. With
   the text area empty (trimmed) and at least one mode enabled it shows the waves and is the voice button;
   with typed text it shows the send arrow and sends; with no mode enabled it is the send button. No

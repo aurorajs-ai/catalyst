@@ -7,9 +7,14 @@ import {
   signal,
   untracked,
 } from '@angular/core';
-import { TokenStore } from '@aurora/modules/authentication';
+import {
+  SessionRecoveryCoordinatorService,
+  TokenStore,
+  type RecoveryOutcome,
+} from '@aurora/modules/authentication';
 import { TranslocoService } from '@jsverse/transloco';
 import { environment } from 'environments/environment';
+import { firstValueFrom } from 'rxjs';
 import {
   TOOLS_ASSISTANT_VAD_ASSET_FOLDER,
   TOOLS_ASSISTANT_VAD_MODEL,
@@ -106,6 +111,13 @@ export const TOOLS_ASSISTANT_VOICE_ADAPTERS = new InjectionToken<ToolsAssistantV
 const NAMESPACE = 'tools-assistant-voice';
 const KEY = 'tools.assistant.Voice';
 const PLAYBACK_SAMPLE_RATE = 24_000;
+/**
+ * The gateway rejects a connection whose frame passes ~30.5 s of PCM16 (1009), which the user
+ * would see as a lost connection: a phrase is capped here, before it is sent.
+ */
+const MAX_PHRASE_SECONDS = 30;
+const VAD_SAMPLE_RATE = 16_000;
+const MAX_PHRASE_SAMPLES = MAX_PHRASE_SECONDS * VAD_SAMPLE_RATE;
 const DOTS: VoiceLevels = [VOICE_LEVEL_DOT, VOICE_LEVEL_DOT, VOICE_LEVEL_DOT];
 
 const ERROR_CODES = [
@@ -167,6 +179,7 @@ export class ToolsAssistantVoiceService {
   private readonly adapters = inject(TOOLS_ASSISTANT_VOICE_ADAPTERS);
   private readonly assistant = inject(ToolsAssistantService);
   private readonly tokenStore = inject(TokenStore);
+  private readonly sessionRecovery = inject(SessionRecoveryCoordinatorService);
   private readonly transloco = inject(TranslocoService);
 
   private readonly _state = signal<ToolsAssistantVoiceState>('idle');
@@ -198,8 +211,11 @@ export class ToolsAssistantVoiceService {
   private stream: MediaStream | null = null;
   private vad: ToolsAssistantVoiceVad | null = null;
   private frames: Float32Array[] = [];
+  private recordedSamples = 0;
   /** Set while the transcript is with `ask`: where its answer will appear in the messages. */
   private awaiting: { baseline: number } | null = null;
+  /** A transcript that arrived while an earlier ask was in flight: `ask` would drop it. */
+  private deferredQuestion: string | null = null;
 
   private audioContext: AudioContext | null = null;
   private readonly sources = new Set<AudioBufferSourceNode>();
@@ -224,6 +240,13 @@ export class ToolsAssistantVoiceService {
     this._errorKey.set(null);
     this._state.set('connecting');
 
+    await this.openSocket(id, true);
+  }
+
+  /** Connects with the access token held right now; `canRetry` allows one refresh-and-retry. */
+  private async openSocket(id: number, canRetry: boolean): Promise<void> {
+    // The identity the handshake token belongs to: the coordinator refuses to recover across a change.
+    const generation = this.tokenStore.identityGeneration();
     let socket: ToolsAssistantVoiceSocket;
     try {
       const url = `${new URL(environment.api.rest).origin}/${NAMESPACE}`;
@@ -237,7 +260,33 @@ export class ToolsAssistantVoiceService {
       return;
     }
     this.socket = socket;
-    this.listenToSocket(socket, id);
+    this.listenToSocket(socket, id, canRetry, generation);
+  }
+
+  /**
+   * The handshake used a stored token that may have expired while the user was idle: the app's
+   * session recovery refreshes it and, on a terminal failure, signs out and navigates to sign-in
+   * itself. Only its `retry` outcome reconnects, once, with the new token.
+   */
+  private async refreshAndReconnect(
+    id: number,
+    refused: ToolsAssistantVoiceSocket,
+    generation: number,
+  ): Promise<void> {
+    refused.disconnect();
+    this.socket = null;
+    let outcome: RecoveryOutcome = 'terminate';
+    try {
+      outcome = await firstValueFrom(this.sessionRecovery.recoverForOperation(generation));
+    } catch {
+      outcome = 'terminate';
+    }
+    if (id !== this.session) return;
+    if (outcome !== 'retry') {
+      this.closeWith(id, `${KEY}.Refused.unauthorized`);
+      return;
+    }
+    await this.openSocket(id, false);
   }
 
   /** Stop, from any state. */
@@ -251,6 +300,7 @@ export class ToolsAssistantVoiceService {
       return;
     }
     this.frames = [];
+    this.recordedSamples = 0;
     this._isRecording.set(true);
   }
 
@@ -278,7 +328,12 @@ export class ToolsAssistantVoiceService {
     this.sendPhrase(recorded);
   }
 
-  private listenToSocket(socket: ToolsAssistantVoiceSocket, id: number): void {
+  private listenToSocket(
+    socket: ToolsAssistantVoiceSocket,
+    id: number,
+    canRetry: boolean,
+    generation: number,
+  ): void {
     const guard =
       (handler: (payload?: unknown) => void) =>
       (payload?: unknown): void => {
@@ -293,6 +348,10 @@ export class ToolsAssistantVoiceService {
       'connect_error',
       guard((error) => {
         const reason = readField(error, 'message');
+        if (reason === 'unauthorized' && canRetry) {
+          void this.refreshAndReconnect(id, socket, generation);
+          return;
+        }
         this.closeWith(
           id,
           isOneOf(REFUSALS, reason) ? `${KEY}.Refused.${reason}` : `${KEY}.Error.CONNECTION_FAILED`,
@@ -371,13 +430,22 @@ export class ToolsAssistantVoiceService {
     if (id !== this.session || this._mode() !== 'hands-free' || this._state() !== 'listening') {
       return;
     }
+    if (audio.length >= MAX_PHRASE_SAMPLES) {
+      // The VAD keeps listening: the turn never started.
+      this._errorKey.set(`${KEY}.Error.PHRASE_TOO_LONG`);
+      return;
+    }
     void this.vad?.pause();
     this.sendPhrase([audio]);
   }
 
   private onFrame(id: number, frame: Float32Array): void {
     // The VAD hands out a reused buffer; keep a copy.
-    if (id === this.session && this._isRecording()) this.frames.push(frame.slice());
+    if (id !== this.session || !this._isRecording()) return;
+    this.frames.push(frame.slice());
+    this.recordedSamples += frame.length;
+    if (this.recordedSamples >= MAX_PHRASE_SAMPLES)
+      this.closeWith(id, `${KEY}.Error.PHRASE_TOO_LONG`);
   }
 
   private sendPhrase(frames: readonly Float32Array[]): void {
@@ -386,18 +454,34 @@ export class ToolsAssistantVoiceService {
   }
 
   private onTranscript(text: unknown): void {
-    if (this._state() !== 'processing' || this.awaiting) return;
+    if (this._state() !== 'processing' || this.awaiting || this.deferredQuestion) return;
     const question = typeof text === 'string' ? text.trim() : '';
     if (!question) {
       this.finishTurn();
       return;
     }
+    if (this.assistant.isPending()) {
+      this.deferredQuestion = question;
+      return;
+    }
+    this.askQuestion(question);
+  }
+
+  private askQuestion(question: string): void {
     this.awaiting = { baseline: this.assistant.messages().length };
     // `ask` shows the question as the user message before anything else, then answers.
     this.assistant.ask(question);
   }
 
   private onAskSettled(isPending: boolean, messages: readonly ToolsAssistantMessage[]): void {
+    if (this.deferredQuestion && !isPending && this._state() === 'processing') {
+      // The earlier ask has settled: its answer is not the spoken question's, so the baseline is
+      // taken only now.
+      const question = this.deferredQuestion;
+      this.deferredQuestion = null;
+      this.askQuestion(question);
+      return;
+    }
     const awaiting = this.awaiting;
     if (!awaiting || isPending || this._state() !== 'processing') return;
     this.awaiting = null;
@@ -495,6 +579,7 @@ export class ToolsAssistantVoiceService {
     this.stopPlayback();
     this.frames = [];
     this.awaiting = null;
+    this.deferredQuestion = null;
     this._isRecording.set(false);
     this._state.set('idle');
   }
