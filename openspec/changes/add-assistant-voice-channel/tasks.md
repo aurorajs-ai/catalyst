@@ -39,16 +39,16 @@ only inside their customization regions.
 
 ## 3. ElevenLabs adapters
 
-- [ ] 3.1 Add `@elevenlabs/elevenlabs-js` 2.79.0 to the backend and verify `pnpm install` leaves the lockfile
+- [x] 3.1 Add `@elevenlabs/elevenlabs-js` 2.79.0 to the backend and verify `pnpm install` leaves the lockfile
       consistent and no other dependency changes
-- [ ] 3.2 Write the failing specs for `ToolsElevenLabsSpeechToTextService` and `ToolsElevenLabsTextToSpeechService`
+- [x] 3.2 Write the failing specs for `ToolsElevenLabsSpeechToTextService` and `ToolsElevenLabsTextToSpeechService`
       under `backend/src/@app/tools/elevenlabs/`: both call the shared batteries with the SDK transport faked, plus
       their own cases (key read on every call, blank key names `ELEVENLABS_API_KEY` and makes no call, Scribe manual
       commit resolves on the committed transcript, TTS requests `pcm_24000` with the voice from key-value,
       provider events narrowed by type guards); verify they fail
-- [ ] 3.3 Implement the two adapters (own barrel, `infrastructure/`, `shared/`, models fixed in the adapter, no
+- [x] 3.3 Implement the two adapters (own barrel, `infrastructure/`, `shared/`, models fixed in the adapter, no
       double cast, key never logged); verify the batteries and the own cases pass
-- [ ] 3.4 Add `ELEVENLABS_API_KEY` to the `tools` package manifest `cliter/packages/tools.yaml` and to the
+- [x] 3.4 Add `ELEVENLABS_API_KEY` to the `tools` package manifest `cliter/packages/tools.yaml` and to the
       backend environment example; verify the manifest declares it next to `ANTHROPIC_API_KEY`
 
 ## 4. Key-values and assistant status

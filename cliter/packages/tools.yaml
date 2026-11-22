@@ -2,6 +2,7 @@ name: tools
 label: Tools
 env:
   ANTHROPIC_API_KEY: null
+  ELEVENLABS_API_KEY: null
 backend:
   aggregates:
     tools:
