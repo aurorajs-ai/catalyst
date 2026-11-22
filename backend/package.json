@@ -83,6 +83,7 @@
     "pg": "^8.22.0",
     "reflect-metadata": "^0.2.2",
     "rxjs": "7.8.2",
+    "sherpa-onnx-node": "2.0.2",
     "ssh2-sftp-client": "^12.1.1",
     "ts-morph": "^28.0.0",
     "winston": "^3.19.0",
