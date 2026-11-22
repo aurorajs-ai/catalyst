@@ -281,20 +281,25 @@ proposal under `Nuevas`; no existing rule is derogated or extended.
 ### D9 — Frontend (`frontend/src/app/domains/admin/apps/tools/assistant/`)
 
 - `tools-assistant-voice.service.ts`: the session state machine `idle → connecting → requesting-mic → listening →
-  processing → speaking → listening … → idle` (Stop from any state), the socket client, the mic
+  processing → speaking → listening … → idle` in hands-free (Stop from any state); push-to-talk runs it
+  once and closes by itself after `speaking` (`→ idle`), the socket client, the mic
   (`getUserMedia`, one `MediaStream` handed to `MicVAD.new({ getStream })`), Float32 → PCM16 16 kHz,
   playback of PCM16 24 kHz through an `AudioContext` queue.
 - Hands-free: VAD on; `onSpeechEnd` sends the phrase; VAD paused from speech end until playback ends
-  (no barge-in, no queued phrases). Push-to-talk: hold the button to record, release to send.
+  (no barge-in, no queued phrases). Push-to-talk: one exchange per hold. The hold opens the channel, records once `listening`; the
+  release frees the mic and the VAD at once and sends the phrase; the session closes by itself when the
+  answer audio ends, or on an error, an empty transcript or nothing recorded.
 - The transcript becomes the user message and goes to the existing `ToolsAssistantService.ask`; when its
   answer arrives, the voice service sends `voice:speak` with its `turnId`. An empty transcript asks
   nothing and returns to listening.
-- Chat: one wave button + Stop, state indicator, all Spartan; translated error codes. No mode selector:
+- Chat: one wave button, state indicator, and Stop in hands-free only, all Spartan; translated error codes. No mode selector:
   the gesture on the wave button chooses the mode. Idle, a press released before 300 ms starts
   hands-free; a press still down at 300 ms opens a push-to-talk session, and recording starts as soon as
-  it is `listening` if the button is still held (released earlier: nothing is sent and the session stays
-  open). In an open push-to-talk session the button records while held and a press shorter than 300 ms
-  is discarded; in hands-free only Stop remains. To change mode: Stop, then the other gesture.
+  it is `listening` if the button is still held (released earlier: nothing is sent and the session
+  closes). There is no Stop in push-to-talk. A new hold while the answer is processed or spoken stops the
+  session (cutting the audio and discarding the pending answer) and opens a fresh one: the mic was
+  released at the last release, so reconnecting is simpler than reusing the socket. A click during
+  the answer does nothing. In hands-free only Stop remains.
   Space/Enter follow the same timing, ignoring key repeat.
 - `angular.json` assets: vad-web's worklet and Silero `.onnx`, onnxruntime-web `.wasm`, served from the
   app (no CDN), with `baseAssetPath`/`onnxWASMBasePath` pointing there.

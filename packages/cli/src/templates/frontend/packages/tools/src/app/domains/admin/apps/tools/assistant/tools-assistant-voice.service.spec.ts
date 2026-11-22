@@ -448,31 +448,84 @@ describe('ToolsAssistantVoiceService', () => {
       expect(service.state()).toBe('processing');
     });
 
-    it('sends nothing when released without any audio', async () => {
-      const { listen, socket, service, expectState } = setup();
+    it('releases the mic and the VAD at the release, before any answer arrives', async () => {
+      const { listen, vad, track, socket, service, settle } = setup();
       await listen('push-to-talk');
-
       service.startRecording();
-      service.stopRecording();
+      vad.options?.onFrame(frame(0.1));
+      expect(track.stop).not.toHaveBeenCalled();
 
-      expect(socket.phrases()).toEqual([]);
-      await expectState('listening');
+      service.stopRecording();
+      await settle();
+
+      expect(track.stop).toHaveBeenCalledTimes(1);
+      expect(vad.destroy).toHaveBeenCalledTimes(1);
+      expect(socket.disconnect).not.toHaveBeenCalled();
+      expect(service.state()).toBe('processing');
     });
 
-    it('discards what was recorded when the press is cancelled', async () => {
-      const { listen, vad, socket, service, expectState } = setup();
+    it('closes the session when released without any audio', async () => {
+      const { listen, socket, track, service, expectState } = setup();
       await listen('push-to-talk');
-      service.startRecording();
-      vad.options?.onFrame(frame(0.5, 0.5));
 
-      service.cancelRecording();
-      vad.options?.onFrame(frame(0.9));
       service.startRecording();
       service.stopRecording();
 
-      expect(service.isRecording()).toBe(false);
       expect(socket.phrases()).toEqual([]);
-      await expectState('listening');
+      await expectState('idle');
+      expect(socket.disconnect).toHaveBeenCalled();
+      expect(track.stop).toHaveBeenCalled();
+    });
+
+    it('closes the session when released while still connecting', async () => {
+      const { open, socket, adapters, service, settle } = setup();
+      await open('push-to-talk');
+
+      service.stopRecording();
+      socket.fire('connect');
+      await settle();
+
+      expect(service.state()).toBe('idle');
+      expect(socket.disconnect).toHaveBeenCalled();
+      expect(adapters.getUserMedia).not.toHaveBeenCalled();
+      expect(socket.phrases()).toEqual([]);
+    });
+
+    it('closes the session when released while the mic permission is pending', async () => {
+      const { open, socket, service, track, resolveMic, stream, expectState } = setup({
+        micPending: true,
+      });
+      await open('push-to-talk');
+      socket.fire('connect');
+      await expectState('requesting-mic');
+
+      service.stopRecording();
+      resolveMic(stream);
+      await expectState('idle');
+
+      expect(track.stop).toHaveBeenCalled();
+      expect(socket.phrases()).toEqual([]);
+    });
+
+    it('closes the session when released once listening but before recording started', async () => {
+      const { listen, service, socket, expectState } = setup();
+      await listen('push-to-talk');
+
+      service.stopRecording();
+
+      await expectState('idle');
+      expect(socket.disconnect).toHaveBeenCalled();
+    });
+
+    it('records at once when startRecording is called as soon as it is listening', async () => {
+      const { listen, vad, service, socket } = setup();
+      await listen('push-to-talk');
+
+      service.startRecording();
+      vad.options?.onFrame(frame(0.4));
+      service.stopRecording();
+
+      expect(socket.phrases()).toHaveLength(1);
     });
 
     it('does not record while the assistant is processing', async () => {
@@ -498,20 +551,77 @@ describe('ToolsAssistantVoiceService', () => {
       expect(service.isRecording()).toBe(false);
     });
 
-    it('records again on the next hold once the turn is over', async () => {
-      const { listen, vad, service, socket, expectState } = setup();
-      await listen('push-to-talk');
-      service.startRecording();
-      vad.options?.onFrame(frame(0.1));
-      service.stopRecording();
-      socket.fire('voice:transcript', { text: '' });
-      await expectState('listening');
+    const speakOnePhrase = async (ctx: ReturnType<typeof setup>) => {
+      await ctx.listen('push-to-talk');
+      ctx.service.startRecording();
+      ctx.vad.options?.onFrame(frame(0.1));
+      ctx.service.stopRecording();
+      await ctx.settle();
+    };
 
-      service.startRecording();
-      vad.options?.onFrame(frame(0.2));
-      service.stopRecording();
+    it('closes by itself when the answer audio ends', async () => {
+      const ctx = setup();
+      await speakOnePhrase(ctx);
+      ctx.socket.fire('voice:transcript', { text: 'how?' });
+      await ctx.answerWith('turn-9');
+      ctx.socket.fire('voice:audio', pcm16(1, 2).buffer);
+      await ctx.expectState('speaking');
+      ctx.socket.fire('voice:audio-end');
+      expect(ctx.service.state()).toBe('speaking');
 
-      expect(socket.phrases()).toHaveLength(2);
+      ctx.sources[0].onended?.();
+
+      expect(ctx.service.state()).toBe('idle');
+      expect(ctx.socket.disconnect).toHaveBeenCalled();
+    });
+
+    it('closes by itself when the transcript is empty', async () => {
+      const ctx = setup();
+      await speakOnePhrase(ctx);
+
+      ctx.socket.fire('voice:transcript', { text: '  ' });
+
+      expect(ctx.service.state()).toBe('idle');
+      expect(ctx.socket.disconnect).toHaveBeenCalled();
+    });
+
+    it('closes by itself, keeping the error, when the server fails the turn', async () => {
+      const ctx = setup();
+      await speakOnePhrase(ctx);
+
+      ctx.socket.fire('voice:error', { code: 'PHRASE_INVALID' });
+
+      expect(ctx.service.state()).toBe('idle');
+      expect(ctx.service.errorKey()).toBe(`${KEY}.Error.PHRASE_INVALID`);
+      expect(ctx.socket.disconnect).toHaveBeenCalled();
+    });
+
+    it('closes by itself when the ask ends without an answer', async () => {
+      const ctx = setup();
+      await speakOnePhrase(ctx);
+      ctx.socket.fire('voice:transcript', { text: 'how?' });
+
+      await ctx.answerWith(null);
+
+      expect(ctx.service.state()).toBe('idle');
+      expect(ctx.socket.disconnect).toHaveBeenCalled();
+    });
+
+    it('a new exchange after Stop cuts the audio and opens a fresh connection', async () => {
+      const ctx = setup();
+      await speakOnePhrase(ctx);
+      ctx.socket.fire('voice:transcript', { text: 'how?' });
+      await ctx.answerWith('turn-9');
+      ctx.socket.fire('voice:audio', pcm16(1, 2).buffer);
+      await ctx.expectState('speaking');
+
+      ctx.service.stop();
+      await ctx.service.start('push-to-talk');
+
+      expect(ctx.sources[0].stop).toHaveBeenCalled();
+      expect(ctx.adapters.connect).toHaveBeenCalledTimes(2);
+      expect(ctx.service.state()).toBe('connecting');
+      expect(ctx.socket.speaks()).toEqual([{ turnId: 'turn-9', lang: 'en' }]);
     });
   });
 

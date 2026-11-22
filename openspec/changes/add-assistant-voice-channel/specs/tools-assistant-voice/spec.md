@@ -57,8 +57,8 @@ status SHALL expose the two mode flags so the chat decides without holding the k
 
 ### Requirement: The voice session is opened and closed manually
 
-A voice session SHALL open only when the user presses the voice button and SHALL stay open until the user
-presses Stop, the connection ends or the server ends it. There SHALL be no wake word and no automatic
+A voice session SHALL open only when the user presses the voice button. A hands-free session SHALL stay open
+until the user presses Stop, the connection ends or the server ends it; a push-to-talk session lasts one exchange. There SHALL be no wake word and no automatic
 closing by silence. Audio SHALL leave the browser only while a session is open.
 
 #### Scenario: Opening a session
@@ -69,37 +69,48 @@ closing by silence. Audio SHALL leave the browser only while a session is open.
 #### Scenario: Silence does not close the session
 
 - **WHEN** a session stays open with nobody speaking
-- **THEN** it stays open until the user presses Stop
+- **THEN** a hands-free session stays open until the user presses Stop
 
 #### Scenario: Stop from any state
 
 - **WHEN** the user presses Stop while listening, processing or speaking
 - **THEN** the microphone is released, playback stops and the session closes
 
-### Requirement: Push-to-talk records only while the button is held
+### Requirement: Push-to-talk is one exchange per hold
 
-In push-to-talk the chat SHALL record only while the user holds the speak button and SHALL send the
-recorded phrase when the user releases it.
+In push-to-talk the chat SHALL open the voice channel when the user holds the speak button, record only
+while the button is held, release the microphone and send the recorded phrase when the user releases it,
+and close the session by itself when the exchange ends. It SHALL show no Stop button during the exchange.
 
 #### Scenario: Hold and release
 
 - **WHEN** the user holds the button, speaks and releases it
-- **THEN** exactly one phrase is sent, with what was recorded while held
+- **THEN** the microphone is released at once, exactly one phrase is sent with what was recorded while held, and the transcript and the spoken answer follow
+
+#### Scenario: The exchange ends
+
+- **WHEN** the spoken answer finishes, or the turn ends with an error, an empty transcript or no answer
+- **THEN** the session closes by itself and the state goes back to idle
 
 #### Scenario: Released before the session is ready
 
-- **WHEN** the user opens a push-to-talk session by holding and releases before it is listening
-- **THEN** nothing is sent and the session stays open, listening
+- **WHEN** the user holds the button and releases it before the channel is listening
+- **THEN** nothing is sent and the session closes
 
-#### Scenario: A short press in an open session
+#### Scenario: Nothing was recorded
 
-- **WHEN** a push-to-talk session is open and the user presses the button for less than 300 ms
-- **THEN** nothing is sent and the mode does not change
+- **WHEN** the user releases the button and no audio was recorded
+- **THEN** nothing is sent and the session closes
 
-#### Scenario: Nothing is sent without holding
+#### Scenario: A new hold during the answer
 
-- **WHEN** a push-to-talk session is open and the button is not held
-- **THEN** no audio is sent to the server
+- **WHEN** the user holds the button again while the answer is being processed or spoken
+- **THEN** the audio is cut, the pending answer is discarded and a new exchange starts
+
+#### Scenario: No Stop button
+
+- **WHEN** a push-to-talk exchange is in progress
+- **THEN** the chat shows the state and the speak button, and no Stop button
 
 ### Requirement: Hands-free sends each phrase at its natural pause
 

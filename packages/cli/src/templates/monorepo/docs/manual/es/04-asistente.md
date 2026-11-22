@@ -65,15 +65,15 @@ Si tu aplicación tiene la voz activada, junto al campo de texto aparece el bot�
 | Gesto en el botón | Modo | Cómo se usa |
 | --- | --- | --- |
 | Un clic | **Manos libres** | El asistente escucha de forma continua y responde cuando haces una pausa. No te escucha mientras habla. |
-| Mantenerlo pulsado | **Pulsar para hablar** | Habla mientras mantienes pulsado el botón y suéltalo para enviar. La sesión sigue abierta: en las siguientes frases basta con volver a mantenerlo pulsado. |
+| Mantenerlo pulsado | **Pulsar para hablar** | Habla mientras mantienes pulsado el botón y suéltalo para enviar. Cada pulsación es un intercambio: al soltar se libera el micrófono, el asistente responde en voz alta y la sesión de voz se cierra sola. |
 
-En pulsar para hablar, un clic corto no envía nada: mantén pulsado mientras hablas. Si sueltas antes de que el chat esté listo, no se envía nada y la sesión queda abierta. Para cambiar de modo, pulsa **Detener** y vuelve a empezar con el otro gesto. Con el teclado, usa Espacio o Intro del mismo modo: pulsación breve para manos libres, mantenida para pulsar para hablar.
+En pulsar para hablar, un clic corto no envía nada: mantén pulsado mientras hablas. Si sueltas antes de que el chat esté listo, o sin haber dicho nada, no se envía nada y la sesión se cierra. Para preguntar de nuevo, vuelve a mantener pulsado el botón, incluso mientras el asistente aún responde: corta la respuesta y empieza de nuevo. Pulsar para hablar no tiene botón **Detener**. Con el teclado, usa Espacio o Intro del mismo modo: pulsación breve para manos libres, mantenida para pulsar para hablar.
 
 Si tu aplicación solo ofrece uno de los dos modos, el otro gesto no abre ninguna sesión y el chat te indica cuál usar.
 
 El chat indica en cada momento qué hace el asistente: **Conectando**, **Escuchando**, **Pensando** o **Hablando**. Cada frase tiene una duración máxima; si te pasas, el chat te pide una más corta.
 
-Pulsa **Detener** para terminar la sesión de voz: el audio se corta y el micrófono se libera. Si tu sesión de la aplicación caduca, la sesión de voz termina y el chat te lo explica.
+En manos libres, pulsa **Detener** para terminar la sesión de voz: el audio se corta y el micrófono se libera. Si tu sesión de la aplicación caduca, la sesión de voz termina y el chat te lo explica.
 
 El asistente solo lee en voz alta el texto de la respuesta. Los botones de acción y las citas del manual se quedan en el chat. Las preguntas de voz cuentan para el límite mensual igual que las escritas.
 
