@@ -4,7 +4,7 @@ title: Grafo de dependencias del tablero (generado, no editar)
 status: To Do
 assignee: []
 created_date: 2026-09-17 10:53
-updated_date: '2026-11-22T21:20:00Z'
+updated_date: '2026-11-22T21:35:00Z'
 labels:
   - tier:minor
   - lane:frontier
@@ -39,7 +39,7 @@ LISTAS — sin dependencias abiertas
   T-423 [To Do] - Inventario de instalaciones con versiones, salud y copias de seguridad
   T-424 [To Do] - Procedimiento de despliegue offline con imágenes Docker
   T-426 [To Do] - Renombrar la carpeta cliter/ a blueprint/
-  T-433.2 [To Do] - Voz del asistente F2: perfil local en el Mac con sherpa-onnx y LM Studio
+  T-433.2 [In Progress] - Voz del asistente F2: perfil local en el Mac con sherpa-onnx y LM Studio
   T-434 [To Do] - Operaciones con efectos por voz: confirmación programática y verificación del hablante
   T-435 [To Do] - Palabra de activación «Aurora» para la sesión de voz
 EN ESPERA
