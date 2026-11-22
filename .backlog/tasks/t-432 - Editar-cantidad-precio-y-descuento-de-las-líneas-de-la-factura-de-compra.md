@@ -4,7 +4,7 @@ title: Editar cantidad, precio y descuento de las líneas de la factura de compr
 status: In Progress
 assignee: []
 created_date: '2026-11-21T18:16:00Z'
-updated_date: '2026-11-21T23:47:00Z'
+updated_date: '2026-11-21T23:49:00Z'
 labels:
   - tier:complex
   - lane:frontier
@@ -66,10 +66,10 @@ Files to touch:
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Scoped tests pass with the command declared in the task
-- [ ] #2 Prettier and barrels lint pass on the diff
-- [ ] #3 Every acceptance criterion is checked with evidence
-- [ ] #4 PR opened to main or to the parent branch
+- [x] #1 Scoped tests pass with the command declared in the task
+- [x] #2 Prettier and barrels lint pass on the diff
+- [x] #3 Every acceptance criterion is checked with evidence
+- [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
 
 ## Implementation Plan
@@ -134,6 +134,22 @@ Files to touch:
 
 - judgment-day (Complex, dos jueces): ronda 1 con 1 BLOCKER + 1 CRITICAL + 4 WARNING reales verificados y corregidos; ronda 2 (un juez) con 2 WARNING reales corregidos; ronda 3 APPROVED (1 WARNING teórico preexistente).
 - `/code-review high`: 2 hallazgos reales con una causa (precio unitario 0 de la extracción) corregidos en el origen por decisión del dueño (BR-BPP-SUPPLIER-DOCUMENT-041); 2 teóricos y 2 detalles menores sin incidente, sin cambio. Juez de la corrección: 1 WARNING real (prueba que no discriminaba) corregido y confirmado por mutación.
+
+## Registro de ejecución
+
+- **Modo:** supervisada — Complex con decisiones de producto del dueño (modelo de FacturaDirecta, columnas y bloqueos)
+- **Resultado del intento 1:** Done
+- **Rondas de corrección:** 4 — revisor: judgment-day
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** 3 — tipo: otra
+- **Fallos de entorno:** ninguno
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #756
+
+## Notas del experimento T-351 (doc-14)
+
+- Hallazgos graves por ronda: ronda 1 (dos jueces) 1 BLOCKER + 1 CRITICAL + 4 WARNING reales; ronda 2 (un juez) 2 WARNING reales; ronda 3 APPROVED; `/code-review high` 2 reales con una causa en la extracción; juez de esa corrección 1 WARNING real (prueba que no discriminaba).
+- Intervenciones del dueño: importe tecleado con columnas ocultas (opción B), bloqueo de cantidad/precio con cantidad ≠ 1 (como FacturaDirecta) y corrección del precio unitario 0 en el origen (BR-BPP-SUPPLIER-DOCUMENT-041).
 <!-- SECTION:NOTES:END -->
 
 ## Comments
