@@ -121,9 +121,9 @@ con secciones; un parser markdown + sets de validación es más natural.
     "BR-PROD-HEADER-001": {
       "id": "BR-PROD-HEADER-001",
       "title": "Cascada de IN_PROGRESS al crear el primer evento",
-      "filePath": "cliter/production-planning/business-rules/production-order-header.md",
-      "bounded_contexts": ["production-planning"],
-      "aggregates": ["production-planning/production-order-header", ...],
+      "filePath": "cliter/hub/business-rules/app.md",
+      "bounded_contexts": ["hub"],
+      "aggregates": ["hub/app", ...],
       "paths": ["backend/src/@app/...", "frontend/src/...", ...],
       "keywords": ["production order header", "cabecera de orden", ...],
       "type": "cascade",
@@ -134,7 +134,7 @@ con secciones; un parser markdown + sets de validación es más natural.
     ...
   },
   "byBoundedContext": {           // ← lookup por BC (incluye cross-BC)
-    "production-planning": ["BR-PROD-HEADER-001", "BR-PROD-HEADER-002", ...]
+    "hub": ["BR-PROD-HEADER-001", "BR-PROD-HEADER-002", ...]
   },
   "byAggregate": { ... },         // ← lookup por agregado
   "byKeyword": { ... },           // ← lookup por keyword (lowercase)
@@ -521,7 +521,7 @@ Developer/IA
 openspec/config.yaml inyecta context + rules
    │
    │  IA al escribir proposal.md:
-   │   1. Identifica BCs candidatos (production-planning, iam)
+   │   1. Identifica BCs candidatos (hub, iam)
    │   2. Carga reglas relevantes del índice
    │   3. Pregunta a sí misma: ¿hay conflicto?
    │   4. Si hay, halt y pregunta al user (a/b/c)
@@ -560,7 +560,7 @@ INDEX.md y JSON index al día.
 ```
 Developer
    │
-   │  /business-rules:document production-planning/<aggregate>
+   │  /business-rules:document hub/<aggregate>
    ▼
 document.ts:
    1. Valida que <aggregate>.module.yaml existe
@@ -606,7 +606,7 @@ Cliente recibe explicación con referencia "según BR-PROD-HEADER-002, ..."
 ```
 Developer detecta que BR-PROD-EVENT-005 ya no refleja la realidad
    │
-   │  Edita cliter/production-planning/business-rules/<agg>.md:
+   │  Edita cliter/hub/business-rules/<agg>.md:
    │   1. Cambia Estado a `derogated`
    │   2. Añade sección ### Derogación con fecha + razón
    │   3. Crea nueva regla BR-PROD-EVENT-XXX (siguiente seq) con la nueva semántica

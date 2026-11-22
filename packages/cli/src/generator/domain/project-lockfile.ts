@@ -1,6 +1,6 @@
 /**
  * Contract of `aurora.lock.yaml`: the project lockfile the CLI writes at the project root. It records
- * the installed package names and the CLI version that rendered the tip of `aurora/scaffold`; there
+ * the installed packages and the CLI version that rendered the tip of `aurora/scaffold`; there
  * is no per-package version because CLI, core and packages share one version. Pure and
  * deterministic: no I/O.
  */
@@ -12,14 +12,36 @@ export const PROJECT_LOCKFILE_FILE = 'aurora.lock.yaml';
 /** Refusal of every command that needs the installed package set; adoption is a manual, documented step. */
 export const PROJECT_LOCKFILE_NOT_FOUND = `${PROJECT_LOCKFILE_FILE} not found at the project root: without it the installed packages are unknown, so nothing was changed. Adopt the project first: see "Adopt an installed project" in the catalyst-cli README.`;
 
-export interface ProjectLockfile {
-  cliVersion: string;
-  packages: string[];
+/**
+ * A locked package. Without `source` the CLI ships it (written as a bare name); with `source` it is
+ * fetched from that git URL at the tag equal to `cliVersion` (written as a `{ name, source }` mapping).
+ */
+export interface LockedPackage {
+  name: string;
+  source?: string;
 }
 
-/** Same package set, same bytes: names are deduplicated and sorted. */
+export interface ProjectLockfile {
+  cliVersion: string;
+  packages: LockedPackage[];
+}
+
+/** The names of the locked packages, source entries included. */
+export function lockedPackageNames(lockfile: ProjectLockfile): string[] {
+  return lockfile.packages.map((entry) => entry.name);
+}
+
+/** Same package set, same bytes: entries are deduplicated by name, sorted by name, each in its own form. */
 export function serializeProjectLockfile(lockfile: ProjectLockfile): string {
-  const packages = [...new Set(lockfile.packages)].sort();
+  const byName = new Map<string, LockedPackage>();
+
+  for (const entry of lockfile.packages) {
+    if (!byName.has(entry.name)) byName.set(entry.name, entry);
+  }
+
+  const packages = [...byName.values()]
+    .sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0))
+    .map((entry) => (entry.source === undefined ? entry.name : { name: entry.name, source: entry.source }));
 
   return stringify({ cliVersion: lockfile.cliVersion, packages }, { defaultStringType: 'PLAIN' });
 }
@@ -42,9 +64,34 @@ export function parseProjectLockfile(content: string): ProjectLockfile {
     throw new Error('"cliVersion" must be a non-empty string');
   }
 
-  if (!Array.isArray(packages) || !packages.every((name) => typeof name === 'string')) {
-    throw new Error('"packages" must be a list of package names');
+  if (!Array.isArray(packages)) {
+    throw new TypeError('"packages" must be a list of package names or { name, source } mappings');
   }
 
-  return { cliVersion, packages: packages as string[] };
+  return { cliVersion, packages: packages.map((entry) => parseLockedPackage(entry)) };
+}
+
+function parseLockedPackage(entry: unknown): LockedPackage {
+  if (typeof entry === 'string') return { name: entry };
+
+  if (typeof entry !== 'object' || entry === null || Array.isArray(entry)) {
+    throw new Error('"packages" must be a list of package names or { name, source } mappings');
+  }
+
+  const { name, source, ...unknown } = entry as Record<string, unknown>;
+  const unknownFields = Object.keys(unknown);
+
+  if (unknownFields.length > 0) {
+    throw new Error(`unknown field "${unknownFields[0]}" in a "packages" entry`);
+  }
+
+  if (typeof name !== 'string' || name === '') {
+    throw new Error('a "packages" mapping needs a non-empty "name"');
+  }
+
+  if (typeof source !== 'string' || source === '') {
+    throw new Error(`"source" of package "${name}" must be a non-empty git URL`);
+  }
+
+  return { name, source };
 }

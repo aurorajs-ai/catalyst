@@ -99,6 +99,11 @@ export interface PackageManifestFrontendHalf extends PackageManifestHalf {
   widgets: string[];
 }
 
+/** `framework` ships in the public CLI; `framework-solution` is published to its own private repository. */
+export const PACKAGE_KINDS = ['framework', 'framework-solution'] as const;
+
+export type PackageKind = (typeof PACKAGE_KINDS)[number];
+
 export interface PackageManifest {
   backend: PackageManifestBackendHalf;
   /**
@@ -107,10 +112,13 @@ export interface PackageManifest {
    */
   env: Record<string, null | string>;
   frontend: PackageManifestFrontendHalf;
+  kind: PackageKind;
   label: string;
   name: string;
   /** Names of the packages that must be installed with this one; never version ranges. */
   requires: string[];
+  /** Git URL of the private repository; declared by a `framework-solution` and by no other kind. */
+  repository?: string;
 }
 
 export interface PackageManifestSource {
@@ -133,8 +141,10 @@ const MANIFEST_FIELDS = new Set([
   'backend',
   'env',
   'frontend',
+  'kind',
   'label',
   'name',
+  'repository',
   'requires',
 ]);
 const FRONTEND_FIELDS = new Set([
@@ -931,6 +941,23 @@ function readManifest(
   if (!isNonEmptyString(label))
     problems.push(`${at('label')}: required, a non-empty string`);
 
+  const { kind, repository } = content;
+  const validKind = PACKAGE_KINDS.find((candidate) => candidate === kind);
+
+  if (!validKind) {
+    problems.push(
+      `${at('kind')}: required, one of ${PACKAGE_KINDS.join(' | ')}${kind === undefined ? '' : ` (got ${JSON.stringify(kind)})`}`,
+    );
+  }
+
+  if (validKind === 'framework-solution' && !isNonEmptyString(repository)) {
+    problems.push(`${at('repository')}: required for a framework-solution, a non-empty git URL`);
+  }
+
+  if (validKind === 'framework' && repository !== undefined) {
+    problems.push(`${at('repository')}: only a framework-solution declares a repository`);
+  }
+
   let requires: string[] = [];
 
   if (content.requires !== undefined) {
@@ -964,8 +991,10 @@ function readManifest(
     backend: readBackendHalf(content.backend, at, problems),
     env,
     frontend: readFrontendHalf(content.frontend, at, problems),
+    kind: validKind ?? 'framework',
     label: typeof label === 'string' ? label : '',
     name: typeof name === 'string' ? name : '',
+    ...(validKind === 'framework-solution' && isNonEmptyString(repository) ? { repository } : {}),
     requires,
   };
 }
@@ -1034,6 +1063,20 @@ export function parsePackageManifests(
       if (!known.has(required)) {
         problems.push(
           `${fileByName.get(manifest.name)} requires: unknown package "${required}"`,
+        );
+      }
+    }
+  }
+
+  const kindByName = new Map(manifests.map((manifest) => [manifest.name, manifest.kind]));
+
+  for (const manifest of manifests) {
+    if (manifest.kind !== 'framework') continue;
+
+    for (const required of manifest.requires) {
+      if (kindByName.get(required) === 'framework-solution') {
+        problems.push(
+          `${fileByName.get(manifest.name)} requires: framework package "${manifest.name}" requires "${required}", a framework-solution (framework never depends on a solution)`,
         );
       }
     }

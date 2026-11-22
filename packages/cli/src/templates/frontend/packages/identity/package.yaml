@@ -1,5 +1,6 @@
 name: identity
 label: Identity (IAM + OAuth)
+kind: framework
 requires:
   - tools
 env:

@@ -20,7 +20,7 @@ Focused, fast validation against the business-rules catalog. Four modes:
 
 ```bash
 # Mode 1 — aggregate
-pnpm br:check production-planning/production-order-position-event
+pnpm br:check hub/app-account
 
 # Mode 2 — rule
 pnpm br:check BR-PROD-HEADER-001

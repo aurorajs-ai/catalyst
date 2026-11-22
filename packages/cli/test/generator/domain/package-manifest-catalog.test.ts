@@ -41,13 +41,28 @@ describe('cliter/packages manifests', () => {
     expect(() => loadPackageManifests(MANIFESTS_DIRECTORY)).to.not.throw();
   });
 
-  it('name exactly the packages of the PACKAGES catalog', () => {
-    const names = loadPackageManifests(MANIFESTS_DIRECTORY).map(
-      (manifest) => manifest.name,
-    );
+  it('name exactly the packages of the PACKAGES catalog, framework packages only', () => {
+    const names = loadPackageManifests(MANIFESTS_DIRECTORY)
+      .filter((manifest) => manifest.kind === 'framework')
+      .map((manifest) => manifest.name);
 
     expect(names).to.have.members(PACKAGES.map((entry) => entry.packageFolder));
     expect(names).to.have.lengthOf(PACKAGES.length);
+  });
+
+  it('classify the catalog: the portal is the one framework solution among the known names', () => {
+    const kinds = new Map(
+      loadPackageManifests(MANIFESTS_DIRECTORY).map((manifest) => [manifest.name, manifest.kind]),
+    );
+
+    for (const name of [
+      'authorization-code', 'automation', 'common', 'dashboard', 'fiscal', 'hub', 'identity',
+      'queue-manager', 'reporting', 'sap-integration', 'storage-account', 'tools',
+    ]) {
+      expect(kinds.get(name), name).to.equal('framework');
+    }
+
+    expect(kinds.get('business-partner-portal')).to.equal('framework-solution');
   });
 
   it('install the halves the catalog declares', () => {

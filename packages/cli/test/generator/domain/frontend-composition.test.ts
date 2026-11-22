@@ -79,7 +79,7 @@ const PORTS_DOC = `/**
 
 function source(name: string, content: Record<string, unknown>) {
   return {
-    content: { label: name, name, ...content },
+    content: { kind: 'framework', label: name, name, ...content },
     file: `cliter/packages/${name}.yaml`,
   };
 }

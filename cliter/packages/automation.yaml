@@ -1,5 +1,6 @@
 name: automation
 label: Automation
+kind: framework
 requires:
   - identity
 backend:

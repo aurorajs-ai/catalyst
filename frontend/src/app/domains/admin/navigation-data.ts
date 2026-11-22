@@ -22,8 +22,6 @@ import { iamNavigation } from './apps/iam';
 import { iamIcons } from './apps/iam/iam-icons.providers';
 import { oAuthNavigation } from './apps/o-auth';
 import { oAuthIcons } from './apps/o-auth/o-auth-icons.providers';
-import { productionPlanningNavigation } from './apps/production-planning';
-import { productionPlanningIcons } from './apps/production-planning/production-planning-icons.providers';
 import { queueManagerNavigation } from './apps/queue-manager';
 import { queueManagerIcons } from './apps/queue-manager/queue-manager-icons.providers';
 import { reportingNavigation } from './apps/reporting';
@@ -38,7 +36,6 @@ export const navigationData = () => ({
   // "Projects": the dashboard and business domains (projects).
   projects: [
     ...dashboardNavigation,
-    ...productionPlanningNavigation,
     ...businessPartnerPortalNavigation,
     ...projectNavigation.projects,
   ] satisfies NavItem[],
@@ -70,7 +67,6 @@ export const navigationIcons = {
   ...dashboardIcons,
   ...fiscalIcons,
   ...hubIcons,
-  ...productionPlanningIcons,
   ...reportingIcons,
   ...sapIntegrationIcons,
   ...businessPartnerPortalIcons,

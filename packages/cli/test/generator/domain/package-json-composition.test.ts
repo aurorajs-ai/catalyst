@@ -30,7 +30,7 @@ function manifest(
 ): PackageManifest[] {
   return parsePackageManifests([
     {
-      content: { backend: { dependencies: backend }, frontend: { dependencies: frontend }, label: name, name },
+      content: { backend: { dependencies: backend }, frontend: { dependencies: frontend }, kind: 'framework', label: name, name },
       file: `cliter/packages/${name}.yaml`,
     },
   ]);
@@ -41,7 +41,7 @@ function manifests(
 ): PackageManifest[] {
   return parsePackageManifests(
     entries.map(([name, dependencies]) => ({
-      content: { backend: { dependencies }, label: name, name },
+      content: { backend: { dependencies }, kind: 'framework', label: name, name },
       file: `cliter/packages/${name}.yaml`,
     })),
   );

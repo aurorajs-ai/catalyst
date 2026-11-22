@@ -64,13 +64,6 @@ export default [
         loadChildren: () => import('./apps/hub/hub.routes').then((m) => m.hubRoutes),
       },
       {
-        path: 'production-planning',
-        loadChildren: () =>
-          import('./apps/production-planning/production-planning.routes').then(
-            (m) => m.productionPlanningRoutes,
-          ),
-      },
-      {
         path: 'reporting',
         loadChildren: () =>
           import('./apps/reporting/reporting.routes').then((m) => m.reportingRoutes),

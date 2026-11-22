@@ -1,5 +1,6 @@
 name: fiscal
 label: Fiscal
+kind: framework
 requires:
   - identity
   - common
