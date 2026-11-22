@@ -155,16 +155,16 @@ only inside their customization regions.
       voice's tokens removed); verify they fail
 - [x] 11.3 Implement the two sherpa adapters and the normalizer (own barrel, `decodeAsync` and `generateAsync` with
       `onProgress`, the voice chosen by the spike); verify the batteries and own cases pass
-- [ ] 11.4 Write the failing spec for `ToolsOpenAiCompatibleAssistantModelService` under
+- [x] 11.4 Write the failing spec for `ToolsOpenAiCompatibleAssistantModelService` under
       `backend/src/@app/tools/openai-compatible/`: URL from `TOOLS_ASSISTANT_LOCAL_MODEL_URL` read on every question
       and named when blank (no call, no usage), model id from `tools.assistant.model`, `response_format` from the
       shared schema, usage mapped to `{ inputTokens, outputTokens }`, provider payload narrowed by type guards;
       verify it fails
-- [ ] 11.5 Implement the OpenAI-compatible adapter with the `openai` SDK; verify the spec passes
-- [ ] 11.6 Declare `TOOLS_ASSISTANT_LOCAL_MODEL_URL` and the local model path variables in `cliter/packages/tools.yaml`;
+- [x] 11.5 Implement the OpenAI-compatible adapter with the `openai` SDK; verify the spec passes
+- [x] 11.6 Declare `TOOLS_ASSISTANT_LOCAL_MODEL_URL` and the local model path variables in `cliter/packages/tools.yaml`;
       extend the composition spec to show the local profile is the same file with the local classes and that the
       barrel-isolation test proves `sherpa-onnx-node` is not loaded while unbound
-- [ ] 11.7 Document the local profile in `cliter/tools/CONTEXT.md` and in the voice subsection of
+- [x] 11.7 Document the local profile in `cliter/tools/CONTEXT.md` and in the voice subsection of
       `backend/.claude/skills/catalyst-tools/SKILL.md`, then run `catalyst-update-skill-registry`; verify the registry
       is in sync
 
