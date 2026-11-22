@@ -120,13 +120,13 @@ only inside their customization regions.
 
 ## 9. Spike (time-boxed, M3 Max)
 
-- [ ] 9.1 Spike item 1, local Spanish TTS: try `vits-coqui-es-css10` on sherpa-onnx-node 2.x and verify its weights
+- [x] 9.1 Spike item 1, local Spanish TTS: try `vits-coqui-es-css10` on sherpa-onnx-node 2.x and verify its weights
       licence; if it fails, try Piper `es_ES-davefx-medium` with an own Spanish grapheme-to-phoneme as
       `phonemeCodepoints`; record the chosen voice, licence and measured result in the task notes
-- [ ] 9.2 Spike item 2, LM Studio with a local Spanish model returns JSON accepted by the answer parser with
+- [x] 9.2 Spike item 2, LM Studio with a local Spanish model returns JSON accepted by the answer parser with
       `response_format: json_schema` for the real answer schema; record the model, the result and LM Studio's licence
       terms for production on a customer server
-- [ ] 9.3 Spike item 3, Whisper `large-v3-turbo` with `decodeAsync`: record the latency per phrase and memory;
+- [x] 9.3 Spike item 3, Whisper `large-v3-turbo` with `decodeAsync`: record the latency per phrase and memory;
       record a go / no-go for each of the three items before any task below starts
 
 ## 10. Shared model prompt extraction (D11)
