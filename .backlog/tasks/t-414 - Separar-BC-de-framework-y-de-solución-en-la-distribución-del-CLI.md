@@ -1,10 +1,10 @@
 ---
 id: T-414
 title: Separar BC de framework y de solución en la distribución del CLI
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-11-16T22:55:00Z'
-updated_date: '2026-11-22T14:11:00Z'
+updated_date: '2026-11-22T14:25:00Z'
 labels:
   - tier:complex
   - lane:frontier
@@ -128,6 +128,14 @@ created: 2026-11-22T08:14:00Z
 ---
 
 Done escrito a mano revertido a In Progress: la rama task/T-414 existe pero GitHub no reporta su PR como mergeada (estado: OPEN).
+
+---
+
+created: 2026-11-22T14:25:00Z
+
+---
+
+PR mergeado: tarea completada.
 
 ---
 <!-- COMMENTS:END -->
