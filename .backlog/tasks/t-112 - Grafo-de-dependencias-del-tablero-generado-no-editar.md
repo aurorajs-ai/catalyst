@@ -4,7 +4,7 @@ title: Grafo de dependencias del tablero (generado, no editar)
 status: To Do
 assignee: []
 created_date: 2026-09-17 10:53
-updated_date: '2026-11-22T14:34:00Z'
+updated_date: '2026-11-22T21:20:00Z'
 labels:
   - tier:minor
   - lane:frontier
@@ -39,13 +39,13 @@ LISTAS — sin dependencias abiertas
   T-423 [To Do] - Inventario de instalaciones con versiones, salud y copias de seguridad
   T-424 [To Do] - Procedimiento de despliegue offline con imágenes Docker
   T-426 [To Do] - Renombrar la carpeta cliter/ a blueprint/
-  T-433.1 [In Progress] - Voz del asistente F1: perfil servicio con ElevenLabs
+  T-433.2 [To Do] - Voz del asistente F2: perfil local en el Mac con sherpa-onnx y LM Studio
+  T-434 [To Do] - Operaciones con efectos por voz: confirmación programática y verificación del hablante
+  T-435 [To Do] - Palabra de activación «Aurora» para la sesión de voz
 EN ESPERA
   T-341 [To Do] - Instalar el portal de proveedores en la aplicación de ACME y desplegarlo en su VM de Azure  espera a: T-341.1
-  T-433.2 [To Do] - Voz del asistente F2: perfil local en el Mac con sherpa-onnx y LM Studio  espera a: T-433.1
-  T-434 [To Do] - Operaciones con efectos por voz: confirmación programática y verificación del hablante  espera a: T-433.1
-  T-435 [To Do] - Palabra de activación «Aurora» para la sesión de voz  espera a: T-433.1
-  T-433 [In Progress] - Canal de voz para el asistente con perfil local y perfil servicio  espera a: T-433.1, T-433.2
+  T-433 [In Progress] - Canal de voz para el asistente con perfil local y perfil servicio  espera a: T-433.2
   T-436 [To Do] - Métricas del canal de voz y batería comparativa en español  espera a: T-433.2
+  T-438 [To Do] - Voz del asistente: conversación natural con interrupción, respuestas para el oído y voz en streaming  espera a: T-433.2
   T-437 [To Do] - Clasificador de relevancia para el modo manos libres  espera a: T-436
 <!-- SECTION:DESCRIPTION:END -->
