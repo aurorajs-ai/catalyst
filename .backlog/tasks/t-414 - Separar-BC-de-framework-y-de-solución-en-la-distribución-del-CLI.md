@@ -1,10 +1,10 @@
 ---
 id: T-414
 title: Separar BC de framework y de solución en la distribución del CLI
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-11-16T22:55:00Z'
-updated_date: '2026-11-22T00:24:00Z'
+updated_date: '2026-11-22T07:40:00Z'
 labels:
   - tier:complex
   - lane:frontier
@@ -108,6 +108,14 @@ created: 2026-11-20T23:46:00Z
 ---
 
 In Progress huérfano: sin lock en .backlog/.dispatch/locks/, sin slot en slots.json, sin carpeta de intento .backlog/.dispatch/T-414/, y con updated_date de hace 24.2h (umbral 24.0h). Si era una sesión interactiva viva, corrígelo a mano y refresca la tarea.
+
+---
+
+created: 2026-11-22T07:40:00Z
+
+---
+
+PR mergeado: tarea completada.
 
 ---
 <!-- COMMENTS:END -->
