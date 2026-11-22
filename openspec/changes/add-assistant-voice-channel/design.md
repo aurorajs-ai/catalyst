@@ -371,6 +371,12 @@ Constraints the spike adds to the adapters:
   Recognizer and TTS engine created once, lazily on first use, and reused (load time and memory). Model
   file paths in env vars (machine-specific, files outside the repo). The synchronous streaming ASR is
   not used: it blocks the event loop.
+- Spanish text normalizer inside the sherpa TTS adapter (owner decision 2026-11-22, after the spike):
+  the chosen voice drops every character outside its token set, so the adapter would not speak the text
+  it receives. Before synthesis it spells out integers and decimals, `%`, `€` and clock times in Spanish
+  and removes the characters the voice's `tokens.txt` does not contain. It lives in the sherpa adapter
+  because the defect belongs to this voice: ElevenLabs reads numbers itself, and a spoken-style answer
+  from the model (T-438) does not guarantee text without digits or symbols.
 - `@app/tools/openai-compatible/`: `ToolsOpenAiCompatibleAssistantModelService` with the `openai` SDK
   against `TOOLS_ASSISTANT_LOCAL_MODEL_URL`; model id from key-value `tools.assistant.model` (as
   today); usage from the response's `usage`, mapped to the port's `{ inputTokens, outputTokens }` so the

@@ -150,9 +150,11 @@ only inside their customization regions.
 - [ ] 11.2 Write the failing specs for `ToolsSherpaSpeechToTextService` and `ToolsSherpaTextToSpeechService` under
       `backend/src/@app/tools/sherpa/`: both call the shared batteries with the native binding replaced by a fake
       module; model paths read from env and named when missing; engines created lazily once and reused; TTS resamples
-      to 24 kHz; verify they fail
-- [ ] 11.3 Implement the two sherpa adapters (own barrel, `decodeAsync` and `generateAsync` with `onProgress`, the
-      voice chosen by the spike); verify the batteries and own cases pass
+      to 24 kHz; STT sets `max_tokens_per_second` on each stream; TTS synthesizes the normalized text; plus the
+      failing spec of the Spanish text normalizer (integers, decimals, `%`, `€`, clock times, characters outside the
+      voice's tokens removed); verify they fail
+- [ ] 11.3 Implement the two sherpa adapters and the normalizer (own barrel, `decodeAsync` and `generateAsync` with
+      `onProgress`, the voice chosen by the spike); verify the batteries and own cases pass
 - [ ] 11.4 Write the failing spec for `ToolsOpenAiCompatibleAssistantModelService` under
       `backend/src/@app/tools/openai-compatible/`: URL from `TOOLS_ASSISTANT_LOCAL_MODEL_URL` read on every question
       and named when blank (no call, no usage), model id from `tools.assistant.model`, `response_format` from the
