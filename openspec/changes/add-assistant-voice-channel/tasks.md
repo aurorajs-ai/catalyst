@@ -63,10 +63,10 @@ only inside their customization regions.
 
 ## 5. Composition root
 
-- [ ] 5.1 Extend `tools-assistant.providers.spec.ts` with the failing expectations: `TOOLS_ASSISTANT_STT` and
+- [x] 5.1 Extend `tools-assistant.providers.spec.ts` with the failing expectations: `TOOLS_ASSISTANT_STT` and
       `TOOLS_ASSISTANT_TTS` resolve to the ElevenLabs classes beside `TOOLS_ASSISTANT_MODEL`; importing the `tools`
       core barrels and `@config/tools-assistant/` does not load any unbound provider module; verify it fails
-- [ ] 5.2 Bind the two tokens in `backend/src/@config/tools-assistant/tools-assistant.providers.ts`; verify the spec
+- [x] 5.2 Bind the two tokens in `backend/src/@config/tools-assistant/tools-assistant.providers.ts`; verify the spec
       passes and `pnpm hr:lint-barrels` is clean
 
 ## 6. Gateway `/tools-assistant-voice`
