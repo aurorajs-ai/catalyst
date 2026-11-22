@@ -71,13 +71,13 @@ only inside their customization regions.
 
 ## 6. Gateway `/tools-assistant-voice`
 
-- [ ] 6.1 Write the failing gateway spec (`tools-assistant-voice.gateway.spec.ts`): handshake refuses no token,
+- [x] 6.1 Write the failing gateway spec (`tools-assistant-voice.gateway.spec.ts`): handshake refuses no token,
       invalid token, inactive token, missing `tools.assistant.ask`, assistant off, both modes off, and cross-origin
       with `APP_CORS_ORIGIN` unset; every message re-asserts liveness and permission and ends with
       `voice:session-ended` reason `unauthorized`; oversized, empty and odd-length phrases are rejected;
       a second in-flight request is rejected; `voice:transcript` is emitted before anything else;
       `voice:speak` streams `voice:audio` then `voice:audio-end`; errors carry only a code; verify it fails
-- [ ] 6.2 Implement `backend/src/@api/tools/assistant-voice/` (`index.ts` exporting `ToolsAssistantVoiceGateways`,
+- [x] 6.2 Implement `backend/src/@api/tools/assistant-voice/` (`index.ts` exporting `ToolsAssistantVoiceGateways`,
       `gateways/tools-assistant-voice.gateway.ts`) copying the dashboard handshake, importing authentication only
       through its leaf sub-barrels, `maxHttpBufferSize` set to the 30 s limit plus framing, and spread the array into
       `tools.module.ts` inside its customization region; verify the spec passes and `pnpm hr:lint-barrels` is clean
