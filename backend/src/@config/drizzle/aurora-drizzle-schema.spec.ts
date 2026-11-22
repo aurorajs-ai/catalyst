@@ -36,10 +36,6 @@ import { hubRelations, hubSchema } from '@app/hub/hub.relations.js';
 import { iamRelations, iamSchema } from '@app/iam/iam.relations.js';
 import { northwindSchema } from '@app/northwind/northwind.relations.js';
 import { oAuthRelations, oAuthSchema } from '@app/o-auth/o-auth.relations.js';
-import {
-  productionPlanningRelations,
-  productionPlanningSchema,
-} from '@app/production-planning/production-planning.relations.js';
 import { queueManagerSchema } from '@app/queue-manager/queue-manager.relations.js';
 import { reportingRelations, reportingSchema } from '@app/reporting/reporting.relations.js';
 import { sapIntegrationSchema } from '@app/sap-integration/sap-integration.relations.js';
@@ -49,7 +45,7 @@ import { auroraDrizzleRelations, auroraDrizzleSchema } from './aurora-drizzle-sc
 
 /**
  * Canonical inventory of every declared cross-BC relation, measured against
- * `backend/src/@config/drizzle/aurora-drizzle-schema.ts`: **24 tables, 35
+ * `backend/src/@config/drizzle/aurora-drizzle-schema.ts`: **21 tables, 35
  * entries**.
  *
  * It started at 13 tables / 16 entries — the hand-written block before that
@@ -142,21 +138,6 @@ const CROSS_BC_INVENTORY: {
     tableKey: 'businessPartnerPortalSupplierDocument',
   },
   {
-    crossBc: [{ label: 'account', targetKey: 'iamAccount' }],
-    ownRelations: productionPlanningRelations.productionPlanningProductionOrderPositionEvent,
-    tableKey: 'productionPlanningProductionOrderPositionEvent',
-  },
-  {
-    crossBc: [{ label: 'account', targetKey: 'iamAccount' }],
-    ownRelations: productionPlanningRelations.productionPlanningAccountProductionOrderPosition,
-    tableKey: 'productionPlanningAccountProductionOrderPosition',
-  },
-  {
-    crossBc: [{ label: 'accounts', targetKey: 'iamAccount' }],
-    ownRelations: productionPlanningRelations.productionPlanningProductionOrderPosition,
-    tableKey: 'productionPlanningProductionOrderPosition',
-  },
-  {
     crossBc: [
       { label: 'administrativeAreaLevel1', targetKey: 'commonAdministrativeAreaLevel1' },
       { label: 'administrativeAreaLevel2', targetKey: 'commonAdministrativeAreaLevel2' },
@@ -230,7 +211,6 @@ describe('auroraDrizzleSchema / auroraDrizzleRelations', () => {
     northwindSchema,
     sapIntegrationSchema,
     businessPartnerPortalSchema,
-    productionPlanningSchema,
     fixtureSchema,
     fiscalSchema,
     automationSchema,
@@ -335,12 +315,13 @@ describe('auroraDrizzleSchema / auroraDrizzleRelations', () => {
   // `businessPartnerPortalLegalEntity.archiveFileStorage -> toolsFileStorage` (the file storage the
   // invoice archive writes to, with a real foreign key). 37 -> 38 across the same 24 tables adds
   // `businessPartnerPortalPurchaseInvoiceHeader.erpStatus -> automationStateMachineState` (T-369,
-  // the accounting state reported by the ERP). The count is pinned so a
+  // the accounting state reported by the ERP). 38 -> 35 across 24 -> 21 tables removes the three
+  // `productionPlanning*` entries when that bounded context left the monorepo. The count is pinned so a
   // FURTHER change has to be deliberate, not so it can never move.
-  it('pins the TOTAL cross-BC entry count at 38 across 24 tables', () => {
-    expect(CROSS_BC_INVENTORY).toHaveLength(24);
+  it('pins the TOTAL cross-BC entry count at 35 across 21 tables', () => {
+    expect(CROSS_BC_INVENTORY).toHaveLength(21);
     const totalEntries = CROSS_BC_INVENTORY.reduce((sum, { crossBc }) => sum + crossBc.length, 0);
-    expect(totalEntries).toBe(38);
+    expect(totalEntries).toBe(35);
   });
 
   // The union invariant (design.md D2, spec.md "a module's own-BC entries

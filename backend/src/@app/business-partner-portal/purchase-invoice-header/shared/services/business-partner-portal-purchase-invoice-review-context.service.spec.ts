@@ -65,7 +65,17 @@ describe('BusinessPartnerPortalPurchaseInvoiceReviewContextService', () => {
       administrativeAreaLevel1Id: 'region-s',
     });
     getPositionsService.main.mockResolvedValue([
-      { id: 'pos-1', positionNumber: 1, description: 'Servicio', positionTotal: '100.00' },
+      {
+        id: 'pos-1',
+        positionNumber: 1,
+        description: 'Servicio',
+        quantity: '3.0000',
+        unitPrice: '8.26',
+        subtotal: '24.79',
+        discountPercent: '5.00',
+        discountAmount: '1.24',
+        positionTotal: '23.55',
+      },
     ]);
     getPositionTaxesService.main.mockResolvedValue([
       {
@@ -354,7 +364,17 @@ describe('BusinessPartnerPortalPurchaseInvoiceReviewContextService', () => {
       );
       expect(context.stored).toEqual({
         positions: [
-          { id: 'pos-1', positionNumber: 1, description: 'Servicio', positionTotal: 100 },
+          {
+            id: 'pos-1',
+            positionNumber: 1,
+            description: 'Servicio',
+            quantity: 3,
+            unitPrice: 8.26,
+            subtotal: 24.79,
+            discountPercent: 5,
+            discountAmount: 1.24,
+            positionTotal: 23.55,
+          },
         ],
         positionTaxes: [
           {

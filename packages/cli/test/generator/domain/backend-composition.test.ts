@@ -124,7 +124,7 @@ export class BridgesModule {}
 
 function source(name: string, content: Record<string, unknown>) {
   return {
-    content: { label: name, name, ...content },
+    content: { kind: 'framework', label: name, name, ...content },
     file: `cliter/packages/${name}.yaml`,
   };
 }
@@ -436,6 +436,7 @@ export * from './reporting-queue.module.js';
               },
             },
           },
+          kind: 'framework',
           label: 'automation',
           name: 'automation',
         },

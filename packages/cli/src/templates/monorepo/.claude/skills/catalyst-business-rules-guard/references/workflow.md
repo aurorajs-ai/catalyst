@@ -62,8 +62,8 @@ Estructura mínima:
 - extiende BR-PROD-HEADER-001 — relación.
 
 ### Nuevas
-- en `production-planning/production-order-position-event` — Validación de cancelación.
-- BR-PROD-EVENT en `production-planning/production-order-position-event` — Validación de cancelación.
+- en `hub/app-account` — Validación de cancelación.
+- BR-PROD-EVENT en `hub/app-account` — Validación de cancelación.
   (forma con prefijo de ID explícito; necesaria solo si el archivo destino no tiene reglas previas
   de las que el script pueda inferir el prefijo)
 ```
@@ -237,7 +237,7 @@ Cascada delete(event) → position PENDING → header PENDING + startDate=null
                                                   (vive aquí)
 ```
 
-→ Vive en `cliter/production-planning/business-rules/production-order-header.md`.
+→ Vive en `cliter/hub/business-rules/app.md`.
 
 #### Apuntadores
 
@@ -247,12 +247,11 @@ Los archivos de los demás agregados/BCs llevan apuntadores cortos. Plantillas e
 
 ```yaml
 bounded_contexts:
-  - production-planning
+  - hub
   - iam                    # si la regla es cross-BC
 aggregates:
-  - production-planning/production-order-header
-  - production-planning/production-order-position
-  - production-planning/production-order-position-event
+  - hub/app
+  - hub/app-account
   - iam/role               # si afecta a un agregado de iam
 ```
 
@@ -293,7 +292,7 @@ interrumpida del Workflow A (sub-paso 5.b). Si ves uno, completa el body antes d
  * Cancela un evento de producción.
  *
  * @rule BR-PROD-EVENT-001 — No cancelar eventos DONE
- * @see cliter/production-planning/business-rules/production-order-position-event.md
+ * @see cliter/hub/business-rules/app-account.md
  */
 async cancel(eventId: string): Promise<void> {
   ...

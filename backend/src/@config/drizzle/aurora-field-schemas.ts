@@ -81,18 +81,6 @@ import { OAuthCredentialFieldSchema } from '@app/o-auth/credential/domain/index.
 import { OAuthRefreshTokenFieldSchema } from '@app/o-auth/refresh-token/domain/index.js';
 import { OAuthScopeFieldSchema } from '@app/o-auth/scope/domain/index.js';
 import { OAuthSessionFieldSchema } from '@app/o-auth/session/domain/index.js';
-import { ProductionPlanningAccountProductionOrderPositionFieldSchema } from '@app/production-planning/account-production-order-position/domain/index.js';
-import { ProductionPlanningEquipmentFormatFieldSchema } from '@app/production-planning/equipment-format/domain/index.js';
-import { ProductionPlanningEquipmentProcessFieldSchema } from '@app/production-planning/equipment-process/domain/index.js';
-import { ProductionPlanningEquipmentFieldSchema } from '@app/production-planning/equipment/domain/index.js';
-import { ProductionPlanningIssueTypeFieldSchema } from '@app/production-planning/issue-type/domain/index.js';
-import { ProductionPlanningProcessFieldSchema } from '@app/production-planning/process/domain/index.js';
-import { ProductionPlanningProductFieldSchema } from '@app/production-planning/product/domain/index.js';
-import { ProductionPlanningProductionCenterFieldSchema } from '@app/production-planning/production-center/domain/index.js';
-import { ProductionPlanningProductionOrderHeaderFieldSchema } from '@app/production-planning/production-order-header/domain/index.js';
-import { ProductionPlanningProductionOrderPositionEventFieldSchema } from '@app/production-planning/production-order-position-event/domain/index.js';
-import { ProductionPlanningProductionOrderPositionFieldSchema } from '@app/production-planning/production-order-position/domain/index.js';
-import { ProductionPlanningRoomFieldSchema } from '@app/production-planning/room/domain/index.js';
 import { QueueManagerQueueLoadSnapshotFieldSchema } from '@app/queue-manager/queue-load-snapshot/domain/index.js';
 import { ReportingReportCategoryFieldSchema } from '@app/reporting/report-category/domain/index.js';
 import { ReportingReportFavoriteFieldSchema } from '@app/reporting/report-favorite/domain/index.js';
@@ -188,20 +176,6 @@ export const auroraFieldSchemas: Record<string, FieldSchema[]> = {
   FiscalTaxPosition: FiscalTaxPositionFieldSchema,
   HubApp: HubAppFieldSchema,
   HubAppAccount: HubAppAccountFieldSchema,
-  ProductionPlanningAccountProductionOrderPosition:
-    ProductionPlanningAccountProductionOrderPositionFieldSchema,
-  ProductionPlanningEquipment: ProductionPlanningEquipmentFieldSchema,
-  ProductionPlanningEquipmentFormat: ProductionPlanningEquipmentFormatFieldSchema,
-  ProductionPlanningEquipmentProcess: ProductionPlanningEquipmentProcessFieldSchema,
-  ProductionPlanningIssueType: ProductionPlanningIssueTypeFieldSchema,
-  ProductionPlanningProcess: ProductionPlanningProcessFieldSchema,
-  ProductionPlanningProduct: ProductionPlanningProductFieldSchema,
-  ProductionPlanningProductionCenter: ProductionPlanningProductionCenterFieldSchema,
-  ProductionPlanningProductionOrderHeader: ProductionPlanningProductionOrderHeaderFieldSchema,
-  ProductionPlanningProductionOrderPosition: ProductionPlanningProductionOrderPositionFieldSchema,
-  ProductionPlanningProductionOrderPositionEvent:
-    ProductionPlanningProductionOrderPositionEventFieldSchema,
-  ProductionPlanningRoom: ProductionPlanningRoomFieldSchema,
   ReportingReport: ReportingReportFieldSchema,
   ReportingReportCategory: ReportingReportCategoryFieldSchema,
   ReportingReportFavorite: ReportingReportFavoriteFieldSchema,

@@ -139,10 +139,10 @@ cannot justify it from the schema, stop and ask the user — golden rule of the 
 
 `tenantColumns` is **optional per alias**: declare an entry ONLY for a table that carries its
 OWN tenant column in its owning bounded context. A table with none — a pivot, a lookup, or
-a whole BC declaring `hasTenant: false` in its YAML (e.g. `production-planning`) — gets NO
+a whole BC declaring `hasTenant: false` in its YAML (e.g. `queue-manager`) — gets NO
 entry and the engine adds NO predicate for it. This is what makes a cube over a
 tenant-less BC expressible at all (the whole point of this rule: a cube joining
-`production-planning` tables, which have no tenant column anywhere, needs `tenantColumns: {}`
+`queue-manager` tables, which have no tenant column anywhere, needs `tenantColumns: {}`
 or an entry only for the tables that do have one).
 
 | Declaration | Generated predicate |

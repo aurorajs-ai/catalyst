@@ -324,7 +324,7 @@ Esto es lo que tienes ahora **en stage** que pertenece al sistema:
 
 ```
 docs/business-rules/                                  (nuevo dir, 5 archivos)
-cliter/production-planning/business-rules/            (nuevo, 3 archivos — REGLAS, no sistema)
+cliter/<bc>/business-rules/                         (nuevo, 3 archivos — REGLAS, no sistema)
 cliter/business-rules-index.json                      (nuevo, generado)
 scripts/business-rules/                               (nuevo dir, 10 archivos)
 .claude/hooks/inject-prompt-context.ts                 (nuevo)
@@ -355,10 +355,10 @@ git add docs/business-rules/ scripts/business-rules/ \
 git commit -m "feat(business-rules): add catalog system with tooling, hooks, CI and skill"
 
 # Commit 2 — Catálogo piloto (las reglas reales)
-git add cliter/production-planning/business-rules/ \
+git add cliter/<bc>/business-rules/ \
         cliter/business-rules-index.json \
         docs/business-rules/INDEX.md
-git commit -m "feat(business-rules): bootstrap pilot catalog for production-planning"
+git commit -m "feat(business-rules): bootstrap pilot catalog for <bc>"
 
 # Commit 3 — OpenSpec change (registro del proceso)
 git add openspec/changes/add-business-rules-system/

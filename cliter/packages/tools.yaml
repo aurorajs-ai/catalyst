@@ -1,5 +1,6 @@
 name: tools
 label: Tools
+kind: framework
 env:
   ANTHROPIC_API_KEY: null
   ELEVENLABS_API_KEY: null
