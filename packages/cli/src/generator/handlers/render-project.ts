@@ -4,8 +4,13 @@ import { dirname, join } from 'node:path';
 import { generateBackendComposition, orderPackageManifests } from '../domain/backend-composition.js';
 import { generateFrontendComposition } from '../domain/frontend-composition.js';
 import { renderPackageJson } from '../domain/package-json-composition.js';
-import { ownedBoundedContexts, type PackageManifest } from '../domain/package-manifest.js';
+import {
+  ownedBoundedContexts,
+  PACKAGE_MANIFESTS_FOLDER,
+  type PackageManifest,
+} from '../domain/package-manifest.js';
 import { writeProjectLockfile } from '../domain/project-lockfile-io.js';
+import type { LockedPackage } from '../domain/project-lockfile.js';
 import { copyDirRecursive, mergeNavigationI18n } from './handler-utils.js';
 import { renderScaffold } from './monorepo.handler.js';
 
@@ -83,22 +88,28 @@ function copySidecars(templatesDir: string, dest: string, manifest: PackageManif
  * package's declared paths, the composition files and the `package.json` of both halves generated
  * from the whole set, the navigation i18n fragments, the sidecars and the lockfile listing the set.
  * A pure function of the templates, the set and the CLI version, so the same inputs render the same
- * bytes. Shared by `catalyst add` and, with the locked set, `catalyst upgrade`.
+ * bytes. `packageRoots` gives the template root of a package fetched from a repository (by name).
+ * Shared by `catalyst add` and, with the locked set, `catalyst upgrade`. The lockfile is
+ * written from `locked`, not from the manifests, so a `source` entry survives every render.
  */
 export function renderProject(
   templatesDir: string,
   dest: string,
   cliVersion: string,
   manifests: PackageManifest[],
+  locked: LockedPackage[],
+  packageRoots: ReadonlyMap<string, string> = new Map(),
 ): void {
   const ordered = orderPackageManifests(manifests);
+  // A package the CLI ships reads from `templatesDir`; a fetched one from the root it was cloned into.
+  const rootOf = (manifest: PackageManifest): string => packageRoots.get(manifest.name) ?? templatesDir;
 
   renderScaffold(templatesDir, dest, cliVersion);
 
   for (const manifest of ordered) {
-    copyDeclaredPaths(templatesDir, dest, manifest, 'backend');
-    copyDeclaredPaths(templatesDir, dest, manifest, 'frontend');
-    copySidecars(templatesDir, dest, manifest);
+    copyDeclaredPaths(rootOf(manifest), dest, manifest, 'backend');
+    copyDeclaredPaths(rootOf(manifest), dest, manifest, 'frontend');
+    copySidecars(rootOf(manifest), dest, manifest);
   }
 
   for (const [path, content] of Object.entries(generateBackendComposition(ordered))) {
@@ -109,6 +120,23 @@ export function renderProject(
     writeFile(join(dest, 'frontend', path), content);
   }
 
+  // A framework solution's manifest reaches the project as a file, so `catalyst generate` knows its
+  // bounded contexts without fetching it again (ownership reads `cliter/packages/`).
+  for (const { name, source } of locked) {
+    if (source === undefined) continue;
+
+    const root = packageRoots.get(name);
+    const published = (['backend', 'frontend'] as const)
+      .map((half) => join(root ?? '', half, 'packages', name, 'package.yaml'))
+      .find((file) => root !== undefined && fs.existsSync(file));
+
+    if (!published) {
+      throw new Error(`Package "${name}" is locked with a source (${source}) but no fetched tree carries its manifest.`);
+    }
+
+    writeFile(join(dest, 'cliter', PACKAGE_MANIFESTS_FOLDER, `${name}.yaml`), fs.readFileSync(published, 'utf8'));
+  }
+
   for (const half of ['backend', 'frontend'] as const) {
     const file = join(dest, half, 'package.json');
 
@@ -117,10 +145,10 @@ export function renderProject(
 
   for (const manifest of ordered) {
     mergeNavigationI18n(
-      join(templatesDir, 'frontend', 'navigation-i18n', manifest.name),
+      join(rootOf(manifest), 'frontend', 'navigation-i18n', manifest.name),
       join(dest, 'frontend'),
     );
   }
 
-  writeProjectLockfile(dest, { cliVersion, packages: ordered.map((manifest) => manifest.name) });
+  writeProjectLockfile(dest, { cliVersion, packages: locked });
 }

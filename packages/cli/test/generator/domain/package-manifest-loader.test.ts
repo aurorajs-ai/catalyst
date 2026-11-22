@@ -20,11 +20,11 @@ describe('loadPackageManifests', () => {
   it('loads every yaml file in name order and ignores other entries', () => {
     writeFileSync(
       join(directory, 'reporting.yaml'),
-      'name: reporting\nlabel: Reporting\nrequires: [tools]\n',
+      'name: reporting\nlabel: Reporting\nkind: framework\nrequires: [tools]\n',
     );
     writeFileSync(
       join(directory, 'tools.yaml'),
-      'name: tools\nlabel: Tools\nbackend:\n  paths: [src/@app/tools]\n',
+      'name: tools\nlabel: Tools\nkind: framework\nbackend:\n  paths: [src/@app/tools]\n',
     );
     writeFileSync(join(directory, 'README.md'), '# not a manifest');
 
@@ -37,7 +37,7 @@ describe('loadPackageManifests', () => {
   it('names the offending file when a manifest is invalid', () => {
     writeFileSync(
       join(directory, 'tools.yaml'),
-      'name: tools\nlabel: Tools\npostInstall: x\n',
+      'name: tools\nlabel: Tools\nkind: framework\npostInstall: x\n',
     );
 
     expect(() => loadPackageManifests(directory)).to.throw(

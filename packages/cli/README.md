@@ -12,6 +12,9 @@ A new CLI generated with oclif
 * [Commands](#commands)
 * [Command Topics](#command-topics)
 * [Adopt an installed project](#adopt-an-installed-project)
+* [Package kinds and solutions](#package-kinds-and-solutions)
+* [Leave a package the CLI no longer ships](#leave-a-package-the-cli-no-longer-ships)
+* [Install a framework solution from its repository](#install-a-framework-solution-from-its-repository)
 * [Sheets (Google Sheets Sync)](#sheets-google-sheets-sync)
 * [List configured bounded contexts](#list-configured-bounded-contexts)
 * [Validate connection to a spreadsheet](#validate-connection-to-a-spreadsheet)
@@ -123,7 +126,6 @@ Below, `V` is that version. Use the package names `catalyst add` accepted in `V`
    cliVersion: 2.1.0
    packages:
      - identity
-     - production-planning
      - reporting
      - tools
    ```
@@ -148,7 +150,7 @@ Below, `V` is that version. Use the package names `catalyst add` accepted in `V`
 
    ```sh
    M="$(npm root -g)/@aurorajs.dev/catalyst-cli/dist/templates/backend/packages"
-   for p in identity production-planning reporting tools; do   # the lockfile's packages
+   for p in identity reporting tools; do   # the lockfile's packages
      awk '/^backend:/{h="backend"} /^frontend:/{h="frontend"} /^    - (src|test|public)\//{print h"/"$2}' "$M/$p/package.yaml"
    done | xargs git diff --stat main aurora/scaffold --
    ```
@@ -164,6 +166,84 @@ Below, `V` is that version. Use the package names `catalyst add` accepted in `V`
 8. Resolve each conflict taking the generated side, and move the project's own registrations (modules, providers, routes, navigation) into `project.composition.ts` of each stack. Then `git add`, `git commit` and run the post-merge steps the command printed (on conflict it names them without running them), and commit the tracked output they change. The order of entries inside a generated file is not a registration: a reordering the project made there is lost. To discard the attempt: `git merge --abort`.
 9. Push both branches: `git push origin main aurora/scaffold`.
 10. Remove the scratch project: `rm -rf ../base`.
+
+# Package kinds and solutions
+
+A package is one of three kinds. "Solution" here names a package kind; it is not the "solution" of the `framework-solution-boundary` spec, which means the application in `backend/src/@app/` that consumes `packages/core-back`.
+
+| Kind | Where it ships | Who owns it | How a project gets it |
+| --- | --- | --- | --- |
+| `framework` | The public CLI tarball | catalyst | `catalyst add <package>` |
+| `framework-solution` | Its own private git repository, tagged with the CLI version; never the CLI | catalyst, distributed to several clients | `catalyst add <package> --from <repository-url>` |
+| client solution | Its client's repository; catalyst holds no manifest for it | the client | It is the project's own code |
+
+The manifest's `kind` field and the rule that decides the kind are in `src/generator/domain/README.md`.
+
+## A client solution
+
+A client solution is a project created with `catalyst new` in its own repository. Its bounded contexts are project-owned: no manifest lists them, so no render writes them and `catalyst generate` registers them in `project.composition.ts`.
+
+`catalyst upgrade` brings it to the running CLI version through `aurora/scaffold`: it renders the scaffold plus the packages in `aurora.lock.yaml` and merges the result (`catalyst upgrade --help` lists the steps). The render never touches the project's own modules, so the team adapts them to whatever the new version changed and resolves the conflicts the merge reports in the files both sides edited.
+
+## A framework solution
+
+A framework solution is a package that catalyst owns and that the public CLI does not ship. Its repository has the CLI template layout (`backend/packages/<name>/package.yaml`, the code under `backend/` and `frontend/`, and the business-rules, manual and navigation i18n sidecars), is tagged with the CLI version literally (`3.2.0`) at every CLI release, and holds exactly one package (`scripts/packager/README.md`, "Releasing framework solutions").
+
+Install it from the root of the project, on the branch that should receive it:
+
+```sh
+catalyst add <package> --from <repository-url>
+```
+
+- `<repository-url>` is the `repository` of the package's manifest. The CLI names no repository: the project always supplies the URL.
+- The CLI clones it at the tag equal to the `cliVersion` of `aurora.lock.yaml`, with your own git credentials. A failed fetch or a missing tag stops the command before anything is written.
+- The package name must not be one the CLI ships, and the running CLI must equal `cliVersion` (otherwise run `catalyst upgrade` first).
+- The command records the package in `aurora.lock.yaml` as a `{ name, source }` entry and writes its manifest to `cliter/packages/<name>.yaml`, which `catalyst generate` reads to know the package's bounded contexts without network access. Never edit that file: the next render rewrites it.
+
+```yaml
+packages:
+  - identity
+  - name: business-partner-portal
+    source: <repository-url>
+```
+
+From then on `catalyst upgrade` and `catalyst add` fetch every `source` entry at the version they render with, so the repository must carry a tag for each CLI release a project upgrades to. A package the project locks by bare name that the CLI no longer ships is migrated once, by hand: "Install a framework solution from its repository" below.
+
+# Leave a package the CLI no longer ships
+
+A package the CLI stopped shipping leaves its files in the project, but the new CLI refuses to upgrade a lockfile that still locks it, and a render without it drops its registrations from the generated composition files. Taking it over as project-owned code is a one-time manual procedure. The example is `production-planning` in `globex-pp-aurora`.
+
+1. In the monorepo, before the release that removes the package: copy to the project whatever the monorepo holds for the package and the project lacks. For `production-planning` that is the four business-rule files, the ten `*.module.yaml` and `cliter/production-planning/.locks/`. A package never ships its module definitions, so without them `catalyst generate` has nothing to regenerate from.
+2. In the project, on a clean `main`: remove the package from `aurora.lock.yaml` and commit.
+3. Run `catalyst upgrade` with the new CLI. A clean merge is committed at once. It deletes every package file the project never changed and drops the package's registrations from the generated composition files (`app.module.ts`, `routes.ts`, the Drizzle and field-schema aggregators and the rest). A file the project changed shows as a modify/delete conflict.
+4. Restore the deleted files from the commit before the merge, which `ORIG_HEAD` names:
+
+   ```sh
+   git checkout ORIG_HEAD -- <paths>
+   ```
+
+   `<paths>` are the package's `backend.paths` and `frontend.paths` as they stood in the CLI version the project was on, prefixed with `backend/` or `frontend/` (read the `package.yaml` under `dist/templates/{backend,frontend}/packages/<package>/` of that version's tarball: `npm pack @aurorajs.dev/catalyst-cli@<version>`), plus `cliter/<bc>/` and the package's `navigation.<Key>` entries in `public/i18n/navigation/{lang}.json` when the merge removed them. On a conflicted merge, resolve each modify/delete by keeping the file (`git add <file>`).
+5. Register the bounded context by hand in `backend/src/project.composition.ts` and `frontend/src/app/project.composition.ts`, which a render never rewrites. Backend: the module, the bridges provider and its adapter, the Drizzle schema and relations (the cross-BC relations the manifest declared: three to `iamAccount` for `production-planning`) and the field schemas of its aggregates (twelve for `production-planning`). Frontend: the route, the `projects` navigation and the icons.
+6. Run `pnpm back:graphql:types`, build both stacks, commit, and push `main` and `aurora/scaffold` (`git push origin main aurora/scaffold`).
+
+From then on the package is project-owned: nothing in the CLI mentions it, and `catalyst generate` registers its bounded contexts in `project.composition.ts` like any other bounded context of the project.
+
+# Install a framework solution from its repository
+
+A project that locks a framework solution by bare name (`- business-partner-portal`, as ACME does) is in a deadlock once the CLI stops shipping it: `catalyst upgrade` refuses the plain name, and `catalyst add <package> --from <url>` refuses because the lockfile `cliVersion` differs from the running CLI. Break it once by editing the lockfile by hand.
+
+1. On a clean `main` with `aurora/scaffold` present, replace the bare entry of `aurora.lock.yaml` with a `source` entry (the URL is the `repository` of the package's manifest):
+
+   ```yaml
+   packages:
+     - name: business-partner-portal
+       source: <repository-url>
+   ```
+
+2. Commit it: `git commit -am "chore(scaffold): lock business-partner-portal with its source"`.
+3. Run `catalyst upgrade`. It fetches the repository at the tag equal to the running CLI version, renders the package from that clone like a shipped one, writes `cliter/packages/<name>.yaml` and merges; the merge carries the ordinary upgrade delta. If the tag does not exist, the command stops before changing anything and names the entry, the URL and the tag.
+4. Resolve conflicts, if any, as in "Path A" step 5, then run the post-merge steps the command prints.
+5. Push both branches: `git push origin main aurora/scaffold`.
 
 # Sheets (Google Sheets Sync)
 

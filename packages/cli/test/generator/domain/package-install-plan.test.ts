@@ -32,6 +32,7 @@ function manifest(name: string, requires: string[] = []): PackageManifest {
       routes: [],
       widgets: [],
     },
+    kind: 'framework',
     label: name,
     name,
     requires,

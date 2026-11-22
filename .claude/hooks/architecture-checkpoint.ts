@@ -161,7 +161,7 @@ const HELPER_FUNCTION_PATTERN = /@app\/.*\/shared\/functions\/[^/]+\.function\.t
 // `data-access/`). Measured against the real tree, that convention has legitimate
 // exceptions everywhere — 5 components sit at module root, `*.derive.ts` lives in
 // `data-access/` (5), `ui/` (9), `features/` (5) and `dialogs/` (2) alike. Bespoke
-// modules (workbench, report-catalog, dashboard) are allowed not to look like the
+// modules (report-catalog, dashboard, assistant) are allowed not to look like the
 // generated CRUD shape, so a path rule would fire on legitimate code.
 const FRONTEND_MODULE_PATTERN =
   /frontend\/src\/app\/domains\/[^/]+\/apps\/([^/]+)\/([^/]+)\//;
@@ -170,10 +170,10 @@ const FRONTEND_MODULE_PATTERN =
 // bounded context, the frontend analogue of backend's `@app/<bc>/shared/functions/`.
 // Without this carve-out they classify as a hand-written MODULE and the nudge says
 // "declare it in cliter/<bc>/ and run the CLI" — nonsense for a validator or a widget.
-// Measured: of the 92 second-level folders, exactly these four names lack a YAML for a
-// reason other than being hand-written modules (iam/shared, production-planning/shared,
-// iam/widgets, o-auth/widgets). The other 15 YAML-less folders — workbench, planner,
-// report-catalog, the pivot modules — ARE modules, and the nudge is correct for them.
+// Measured: of the 92 second-level folders, exactly these names lack a YAML for a
+// reason other than being hand-written modules (iam/shared, iam/widgets, o-auth/widgets,
+// queue-manager/widgets, reporting/widgets). The other 13 YAML-less folders — report-catalog,
+// launchpad, assistant, the pivot modules — ARE modules, and the nudge is correct for them.
 const FRONTEND_NON_MODULE_FOLDERS = new Set(['shared', 'widgets']);
 const FRONTEND_VENDORED_UI_PATTERN = /frontend\/libs\/ui\//;
 // Anchored on `frontend/` so it never collides with `backend/src/@aurora/`, which
@@ -669,7 +669,7 @@ exists, so most of this module is \`catalyst generate\` output (74% of files und
   if (c.kind === 'frontend-hand-written') {
     return `
 Frontend module \`${c.bc}/${c.module}\` with NO matching \`cliter/${c.bc}/${c.module}.module.yaml\` — hand-written territory.
-  • Bespoke modules are allowed not to follow the generated CRUD shape (workbench, report-catalog and
+  • Bespoke modules are allowed not to follow the generated CRUD shape (report-catalog, assistant and
     dashboard don't). Placement inside the module is your call.
   • Skill 'catalyst-project-structure' (frontend) → "Decision Tree" for the shapes that DO have a
     convention: \`*.page.ts\` for non-CRUD screens, \`*.derive.ts\` for logic you want to unit-test,

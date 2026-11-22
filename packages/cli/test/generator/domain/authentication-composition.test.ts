@@ -79,7 +79,7 @@ export const authenticationLocalProviders: Provider[] = [
 
 function manifest(name: string): PackageManifest {
   const [parsed] = parsePackageManifests([
-    { content: { label: name, name }, file: `cliter/packages/${name}.yaml` },
+    { content: { kind: 'framework', label: name, name }, file: `cliter/packages/${name}.yaml` },
   ]);
 
   return parsed;

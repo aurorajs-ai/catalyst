@@ -45,8 +45,6 @@ import { IAM_PERMISSION_WRITER } from '@bridges/iam/permission/index.js';
 import { IAM_TENANT_WRITER } from '@bridges/iam/tenant/index.js';
 import { OAUTH_APPLICATION_PROVISIONER } from '@bridges/o-auth/application/index.js';
 import { OAUTH_SECOND_FACTOR } from '@bridges/o-auth/second-factor/index.js';
-import { IamOperatorAccountReaderAdapter } from '@bridges/production-planning/operator-account/adapters/index.js';
-import { PRODUCTION_PLANNING_OPERATOR_ACCOUNT_READER } from '@bridges/production-planning/operator-account/index.js';
 import {
   accessTokenStateReaderBridge,
   accountCacheInvalidatorBridge,
@@ -69,7 +67,6 @@ import {
   iamTenantWriterBridge,
   oAuthApplicationProvisionerBridge,
   oAuthSecondFactorBridge,
-  productionPlanningOperatorAccountReaderBridge,
   storageAccountFileManagerBridge,
   storageAccountSignedUrlBridge,
   toolsCustomFieldDefinitionReaderBridge,
@@ -152,8 +149,6 @@ import { projectBridges } from '../project.composition.js';
     iamBoundedContextWriterBridge,
     iamPermissionWriterBridge,
     oAuthApplicationProvisionerBridge,
-    IamOperatorAccountReaderAdapter,
-    productionPlanningOperatorAccountReaderBridge,
     storageAccountFileManagerBridge,
     storageAccountSignedUrlBridge,
     CommonCountryReaderAdapter,
@@ -192,7 +187,6 @@ import { projectBridges } from '../project.composition.js';
     IAM_BOUNDED_CONTEXT_WRITER,
     IAM_PERMISSION_WRITER,
     OAUTH_APPLICATION_PROVISIONER,
-    PRODUCTION_PLANNING_OPERATOR_ACCOUNT_READER,
     STORAGE_ACCOUNT_FILE_MANAGER,
     STORAGE_ACCOUNT_SIGNED_URL,
     BUSINESS_PARTNER_PORTAL_COUNTRY_READER,

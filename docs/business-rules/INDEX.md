@@ -2,12 +2,12 @@
 
 > Generado automáticamente. **No editar a mano**. Regenera con `pnpm br:generate`.
 
-- Generado: `2026-11-21T23:46:00.882Z`
-- Reglas totales: **374**
-  - Activas: 255
-  - Derogadas: 119
+- Generado: `2026-11-22T00:26:33.161Z`
+- Reglas totales: **349**
+  - Activas: 231
+  - Derogadas: 118
   - Propuestas: 0
-- Archivos: 46
+- Archivos: 42
 
 ## Catálogo
 
@@ -305,31 +305,6 @@
 | `BR-OAUTH-HUBSESSION-008` | Toda hub_session nace en un único punto de convergencia tras verificar un factor de login, sin emitir tokens | o-auth | hub-session | `derogated` | `blocking` | 2026-10-05 | [link](../../cliter/o-auth/business-rules/hub-session.md) |
 | `BR-OAUTH-HUBSESSION-009` | La sesión de un usuario con 2FA nace en el punto de convergencia solo tras verificar su código con un reto de un solo uso y vida corta (sucesora de BR-OAUTH-HUBSESSION-008) | o-auth | hub-session | `active` | `blocking` | 2026-10-05 | [link](../../cliter/o-auth/business-rules/hub-session.md) |
 | `BR-OAUTH-REFRESHTOKEN-001` | Rotación atómica del refresh token; la reutilización de un refresh token revocado revoca toda su familia | o-auth | refresh-token | `active` | `blocking` | 2026-10-01 | [link](../../cliter/o-auth/business-rules/refresh-token.md) |
-| `BR-PROD-EQUIPMENT-001` | Un equipment debe tener al menos un proceso asignado | production-planning | equipment, process | `active` | `blocking` | 2026-09-27 | [link](../../cliter/production-planning/business-rules/equipment.md) |
-| `BR-PROD-EQUIPMENT-002` | Un process con equipos asignados no puede dejar de requerir equipo | production-planning | equipment, process | `active` | `blocking` | 2026-09-27 | [link](../../cliter/production-planning/business-rules/equipment.md) |
-| `BR-PROD-EVENT-001` | Causa identificable obligatoria al finalizar con typeStop = ISSUE | production-planning | production-order-position-event | `active` | `blocking` | 2026-10-08 | [link](../../cliter/production-planning/business-rules/production-order-position-event.md) |
-| `BR-PROD-EVENT-002` | Alcance del panel del operador: posiciones vivas, no la seleccionada | production-planning | production-order-position-event | `active` | `blocking` | 2026-10-08 | [link](../../cliter/production-planning/business-rules/production-order-position-event.md) |
-| `BR-PROD-EVENT-003` | Validaciones de la edición de evento (endAt solo en DONE, endAt no anterior a startAt) y status/totalDuration de solo lectura | production-planning | production-order-position-event | `active` | `blocking` | 2026-10-08 | [link](../../cliter/production-planning/business-rules/production-order-position-event.md) |
-| `BR-PROD-EVENT-004` | Los instantes se persisten como ISO UTC (endAt de finish-production) | production-planning | production-order-position-event | `active` | `blocking` | 2026-10-08 | [link](../../cliter/production-planning/business-rules/production-order-position-event.md) |
-| `BR-PROD-HEADER-001` | Cascada de IN_PROGRESS al crear el primer evento | production-planning | production-order-header, production-order-position, production-order-position-event | `active` | `blocking` | 2026-10-08 | [link](../../cliter/production-planning/business-rules/production-order-header.md) |
-| `BR-PROD-HEADER-002` | Revert por borrado del último evento | production-planning | production-order-header, production-order-position, production-order-position-event | `active` | `blocking` | 2026-10-08 | [link](../../cliter/production-planning/business-rules/production-order-header.md) |
-| `BR-PROD-HEADER-003` | Cascada al finalizar evento (transición a DONE) | production-planning | production-order-header, production-order-position, production-order-position-event | `active` | `blocking` | 2026-10-08 | [link](../../cliter/production-planning/business-rules/production-order-header.md) |
-| `BR-PROD-HEADER-004` | Acumulación de duración en position y header al finalizar evento | production-planning | production-order-header, production-order-position, production-order-position-event | `active` | `blocking` | 2026-10-08 | [link](../../cliter/production-planning/business-rules/production-order-header.md) |
-| `BR-PROD-HEADER-005` | Cascada de DONE al header al cerrar el último position | production-planning | production-order-header, production-order-position, production-order-position-event | `active` | `blocking` | 2026-10-08 | [link](../../cliter/production-planning/business-rules/production-order-header.md) |
-| `BR-PROD-HEADER-006` | Re-apertura del header al crear position sobre campaña DONE + guard CANCELLED en creación | production-planning | production-order-header, production-order-position, production-order-position-event | `active` | `blocking` | 2026-10-08 | [link](../../cliter/production-planning/business-rules/production-order-header.md) |
-| `BR-PROD-HEADER-007` | Reevaluación del header tras borrar position + guard CANCELLED en borrado | production-planning | production-order-header, production-order-position, production-order-position-event | `active` | `blocking` | 2026-10-08 | [link](../../cliter/production-planning/business-rules/production-order-header.md) |
-| `BR-PROD-HEADER-008` | Provision con `targetStatus` parametrizado por positions DONE históricos | production-planning | production-order-header, production-order-position, production-order-position-event | `active` | `blocking` | 2026-10-08 | [link](../../cliter/production-planning/business-rules/production-order-header.md) |
-| `BR-PROD-HEADER-009` | Recálculo de la duración y cascada por delta a lote y campaña al editar un evento DONE, atómica y en una transacción | production-planning | production-order-header, production-order-position, production-order-position-event | `active` | `blocking` | 2026-10-08 | [link](../../cliter/production-planning/business-rules/production-order-header.md) |
-| `BR-PROD-POSITION-001` | Acumulación de pesos por tipo de proceso al finalizar evento | production-planning | production-order-position | `active` | `blocking` | 2026-10-08 | [link](../../cliter/production-planning/business-rules/production-order-position.md) |
-| `BR-PROD-POSITION-002` | Composición de procesos disponibles para crear evento sobre un position. | production-planning | production-order-position | `derogated` | `blocking` | 2026-10-08 | [link](../../cliter/production-planning/business-rules/production-order-position.md) |
-| `BR-PROD-POSITION-003` | Sello de `position.startDate` al crear el primer evento | production-planning | production-order-position | `active` | `blocking` | 2026-10-08 | [link](../../cliter/production-planning/business-rules/production-order-position.md) |
-| `BR-PROD-POSITION-004` | Reset de `position.startDate` al borrar el último evento | production-planning | production-order-position | `active` | `blocking` | 2026-10-08 | [link](../../cliter/production-planning/business-rules/production-order-position.md) |
-| `BR-PROD-POSITION-005` | Cierre manual del position (ON_HOLD → DONE) | production-planning | production-order-position | `active` | `blocking` | 2026-10-08 | [link](../../cliter/production-planning/business-rules/production-order-position.md) |
-| `BR-PROD-POSITION-006` | Composición de procesos disponibles para crear evento, filtrada por equipos asignados al position | production-planning | production-order-position | `active` | `blocking` | 2026-10-08 | [link](../../cliter/production-planning/business-rules/production-order-position.md) |
-| `BR-PROD-POSITION-007` | Oferta de combinaciones de equipos asignables | production-planning | production-order-position | `active` | `blocking` | 2026-10-08 | [link](../../cliter/production-planning/business-rules/production-order-position.md) |
-| `BR-PROD-POSITION-008` | Refresco del snapshot solo en reasignación | production-planning | production-order-position | `active` | `blocking` | 2026-10-08 | [link](../../cliter/production-planning/business-rules/production-order-position.md) |
-| `BR-PROD-POSITION-009` | Oferta de operarios asignables por el role configurado | production-planning | production-order-position | `active` | `blocking` | 2026-10-08 | [link](../../cliter/production-planning/business-rules/production-order-position.md) |
-| `BR-PROD-POSITION-010` | Cascada por delta del peso por cubo de proceso al editar un evento DONE, incluido el traslado entre cubos al cambiar de proceso | production-planning | production-order-position | `active` | `blocking` | 2026-10-08 | [link](../../cliter/production-planning/business-rules/production-order-position.md) |
 | `BR-QUEUE-MANAGER-QUEUE-LOAD-SNAPSHOT-001` | La ocupación de una cola es su tiempo de trabajo real sobre sus huecos, y su estado sale de la ocupación y de la tendencia de lo pendiente | queue-manager | queue-load-snapshot | `active` | `informational` | 2026-10-30 | [link](../../cliter/queue-manager/business-rules/queue-load-snapshot.md) |
 | `BR-QUEUE-MANAGER-QUEUE-LOAD-SNAPSHOT-002` | El indicador global de carga es la cola con mayor ocupación, con su nombre, nunca la media | queue-manager | queue-load-snapshot | `active` | `informational` | 2026-10-30 | [link](../../cliter/queue-manager/business-rules/queue-load-snapshot.md) |
 | `BR-REPORT-001` | El motor SIEMPRE scopea por tenant en cada tabla del cubo | reporting | report | `derogated` | `blocking` | 2026-09-28 | [link](../../cliter/reporting/business-rules/report.md) |

@@ -17,20 +17,19 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { describe, it } from 'node:test';
 import { SIDECAR_ROOT_FILES } from './lib/index.mjs';
+import { publishSolutionTree } from './lib/publish-solution-tree.mjs';
 
 const REPO_ROOT = path.resolve(import.meta.dirname, '..', '..');
 const SIDECAR_DIR = path.join(REPO_ROOT, 'packages', 'cli', 'src', 'templates', 'backend', 'manual');
 const PACKAGED_BOUNDED_CONTEXTS = [
   'authorization-code',
   'automation',
-  'business-partner-portal',
   'common',
   'dashboard',
   'fiscal',
   'hub',
   'iam',
   'o-auth',
-  'production-planning',
   'queue-manager',
   'reporting',
   'sap-integration',
@@ -98,4 +97,22 @@ describe('the committed manual sidecar', () => {
       }
     });
   }
+});
+
+describe('the manual sidecar of a framework solution', () => {
+  it('is published byte-identical into the solution tree, never into the CLI mirror', async () => {
+    const solution = await publishSolutionTree('business-partner-portal');
+    const expected = expectedSidecar('business-partner-portal');
+    const sidecarDir = path.join(solution, 'backend', 'manual', 'business-partner-portal');
+
+    assert.ok(expected.size > 0, 'business-partner-portal must have manual sources');
+    assert.deepEqual(listFiles(sidecarDir), [...expected.keys()].sort());
+    for (const [file, source] of expected) {
+      assert.ok(
+        fs.readFileSync(path.join(sidecarDir, file)).equals(fs.readFileSync(source)),
+        `business-partner-portal/${file} differs from its source`,
+      );
+    }
+    assert.ok(!fs.existsSync(path.join(SIDECAR_DIR, 'business-partner-portal')));
+  });
 });

@@ -312,7 +312,6 @@ index_name = snake_case(boundedContextName) + "_" + snake_case(moduleName) + "_"
 
 | Bounded Context           | Abbrev |
 | ------------------------- | ------ |
-| `production-planning`     | `pp`   |
 | `business-partner-portal` | `bpp`  |
 | `common`                  | `cmn`  |
 
