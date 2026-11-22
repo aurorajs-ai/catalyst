@@ -381,8 +381,9 @@ Constraints the spike adds to the adapters:
   against `TOOLS_ASSISTANT_LOCAL_MODEL_URL`; model id from key-value `tools.assistant.model` (as
   today); usage from the response's `usage`, mapped to the port's `{ inputTokens, outputTokens }` so the
   ledger keeps working (BR-TOOLS-ASSISTANT-USAGE-001).
-- `sherpa-onnx-node` needs `DYLD_LIBRARY_PATH`/`LD_LIBRARY_PATH` per its README; documented in the
-  submodule README, set by whoever binds it.
+- `sherpa-onnx-node` 2.0.2 needs no library path variable on darwin-arm64 (measured) and its README
+  names none; Linux is not measured. Model directories come from `TOOLS_ASSISTANT_LOCAL_STT_MODEL_DIR`
+  and `TOOLS_ASSISTANT_LOCAL_TTS_MODEL_DIR`, with fixed file names, documented in the submodule README.
 
 ### D11 — Shared model prompt: extract the neutral half of `@app/tools/anthropic/shared/` (F2)
 
