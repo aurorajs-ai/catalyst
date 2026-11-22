@@ -86,16 +86,16 @@ only inside their customization regions.
 
 ## 7. Frontend
 
-- [ ] 7.1 Add `@ricky0123/vad-web` 0.0.31 and `onnxruntime-web` to the frontend and wire their worklet, Silero model
+- [x] 7.1 Add `@ricky0123/vad-web` 0.0.31 and `onnxruntime-web` to the frontend and wire their worklet, Silero model
       and `.wasm` assets in `angular.json`; write a failing spec that checks the configured asset paths exist, then
       make it pass
-- [ ] 7.2 Write the failing spec for `tools-assistant-voice.service.ts`: state machine
+- [x] 7.2 Write the failing spec for `tools-assistant-voice.service.ts`: state machine
       `idle → connecting → listening → processing → speaking → listening`, Stop from any state releases the mic and
       playback; hands-free pauses the VAD from speech end until playback ends; push-to-talk sends only while held;
       the transcript reaches the existing `ToolsAssistantService.ask` and is shown before it; an empty transcript asks
       nothing; `voice:speak` is sent with the answer's `turnId`; `voice:error` and `voice:session-ended` map to
       translated messages; verify it fails
-- [ ] 7.3 Implement the voice service (socket client, `getUserMedia` stream shared with `MicVAD`, Float32 to PCM16
+- [x] 7.3 Implement the voice service (socket client, `getUserMedia` stream shared with `MicVAD`, Float32 to PCM16
       16 kHz, PCM16 24 kHz playback queue through an `AudioContext`); verify the spec passes
 - [ ] 7.4 Write the failing spec for the chat controls: the four key-value combinations decide button and selector;
       wave button, Stop, mode selector and the state indicator (listening / processing / speaking) render with
