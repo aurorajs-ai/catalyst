@@ -118,8 +118,9 @@ None. Voice lives inside the chat widget: no screen is added, removed or reorder
 
 - en `tools/assistant-usage` — El canal de voz solo se ofrece con el asistente encendido y al menos un
   modo de escucha activado; el chat ofrece exactamente los modos activados (pulsar para hablar, manos
-  libres) y el audio solo se envía al servidor mientras el usuario mantiene abierta una sesión de voz,
-  que abre con el botón de voz y cierra con Detener.
+  libres) y el audio solo se envía al servidor mientras hay una sesión de voz abierta. La sesión se abre
+  con el botón de voz; en manos libres dura hasta que el usuario pulsa Detener, y en pulsar para hablar
+  dura un solo intercambio. También se cierra cuando el chat se pliega, se oculta o deja la página.
 - en `tools/assistant-usage` — La transcripción de una frase se muestra al usuario antes de preguntarse
   y se pregunta por el mismo camino que una pregunta escrita (mismas defensas, misma cuota, mismo turno
   guardado); la voz cambia solo la forma de entrada y salida y no añade ninguna capacidad: el asistente
