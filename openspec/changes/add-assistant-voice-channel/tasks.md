@@ -108,12 +108,12 @@ only inside their customization regions.
 - [x] 8.1 Manual verification in the browser (`pnpm dev` from the worktree) with real ElevenLabs and Claude: both
       modes, Stop, token expiry, an own turn spoken, time to first audio recorded in the task notes (it decides
       whether streaming the answer is a follow-up)
-- [ ] 8.2 Update the assistant manual chapter `docs/manual/es/04-asistente.md` and `docs/manual/en/04-asistente.md`
+- [x] 8.2 Update the assistant manual chapter `docs/manual/es/04-asistente.md` and `docs/manual/en/04-asistente.md`
       with the voice button, the two modes and Stop (user-visible behavior only, per `catalyst-user-manual`), then run
       `pnpm manual:compile`; verify the compile passes
-- [ ] 8.3 Add the Technical Notes paragraph to `cliter/tools/CONTEXT.md` (ports, keys, gateway, privacy note on
+- [x] 8.3 Add the Technical Notes paragraph to `cliter/tools/CONTEXT.md` (ports, keys, gateway, privacy note on
       ElevenLabs retention); verify it names no consumer of another bounded context
-- [ ] 8.4 Run `node scripts/packager/publish.mjs` and verify the regenerated `tools` package trees include
+- [x] 8.4 Run `node scripts/packager/publish.mjs` and verify the regenerated `tools` package trees include
       `assistant-voice`, `elevenlabs` and the gateway, and that `ELEVENLABS_API_KEY` is in the manifest
 
 # Phase F2 — Spike and local adapters on the Mac
