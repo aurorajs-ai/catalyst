@@ -170,7 +170,7 @@ only inside their customization regions.
 
 ## 12. F2 verification
 
-- [ ] 12.1 Run the on-demand contract suite against the OpenAI-compatible adapter with the local model and record the
+- [x] 12.1 Run the on-demand contract suite against the OpenAI-compatible adapter with the local model and record the
       scores next to the Anthropic ones in the task notes
 - [ ] 12.2 Manual verification fully offline on the Mac with the three ports bound locally (network disabled): a spoken
       question is transcribed, answered and spoken; record per-stage latency in the task notes
