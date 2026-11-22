@@ -55,6 +55,25 @@ On some screens, such as the review of a purchase invoice, the assistant also se
 
 It only knows the open record, not others. A button shown as available means the screen displays it, not that the operation will be accepted. The assistant never presses screen buttons: you do.
 
+## Talk to the assistant
+
+If voice is enabled in your application, the **Talk to the assistant** button appears next to the text field. You can switch between text and voice in the same conversation. If you do not see the button, voice is not enabled or your account has no access to the assistant.
+
+1. Press **Talk to the assistant**. The first time, the browser asks for permission to use the microphone; while you decide, the chat shows **Waiting for microphone permission**. If you block it, the chat tells you to allow access in the browser.
+2. If two modes are available, choose one in **Listening mode**.
+3. Speak. What you say appears in the chat as your message, before the answer, which the assistant reads aloud.
+
+| Mode | How to use it |
+| --- | --- |
+| **Push to talk** | Hold **Hold to speak** while you talk and release it to send. |
+| **Hands-free** | The assistant listens continuously and answers when you pause. It does not listen while it speaks. |
+
+The chat shows what the assistant is doing at every moment: **Connecting**, **Listening**, **Thinking** or **Speaking**. Each phrase has a maximum length; if you go over it, the chat asks you for a shorter one.
+
+Press **Stop** to end the voice session: the audio is cut and the microphone is released. If your application session expires, the voice session ends and the chat explains why.
+
+The assistant reads aloud only the text of the answer. Action buttons and manual citations stay in the chat. Voice questions count toward the monthly limit like written ones.
+
 ## Search with the command palette
 
 The command palette is another way in. Open it with `Cmd K` (Mac) or `Ctrl K`, or with the **Search…** button in the header, and type what you want to do:
