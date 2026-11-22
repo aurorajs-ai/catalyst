@@ -1,5 +1,14 @@
 import { Dialog } from '@angular/cdk/dialog';
-import { Component, effect, ElementRef, inject, signal, untracked, viewChild } from '@angular/core';
+import {
+  Component,
+  computed,
+  effect,
+  ElementRef,
+  inject,
+  signal,
+  untracked,
+  viewChild,
+} from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { CurrentAccountService } from '@aurora/modules/authentication';
@@ -8,6 +17,7 @@ import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import {
   lucideAppWindow,
+  lucideAudioLines,
   lucideBookOpen,
   lucideBot,
   lucideCheck,
@@ -16,9 +26,11 @@ import {
   lucideMinus,
   lucideRoute,
   lucideSendHorizontal,
+  lucideSquare,
   lucideThumbsDown,
   lucideThumbsUp,
 } from '@ng-icons/lucide';
+import { HlmBadgeImports } from '@spartan-ng/helm/badge';
 import { HlmBubbleImports } from '@spartan-ng/helm/bubble';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmCardImports } from '@spartan-ng/helm/card';
@@ -28,11 +40,16 @@ import { HlmMessageImports } from '@spartan-ng/helm/message';
 import { HlmMessageScrollerImports } from '@spartan-ng/helm/message-scroller';
 import { HlmPopoverImports } from '@spartan-ng/helm/popover';
 import { HlmSpinner } from '@spartan-ng/helm/spinner';
+import { HlmToggleGroupImports } from '@spartan-ng/helm/toggle-group';
 import { HlmTraceImports } from '@spartan-ng/helm/trace';
 import {
   ToolsAssistantConversationFeedbackEnum,
   ToolsAssistantConversationFeedbackReasonEnum,
 } from '@src/src/app/aurora.types';
+import {
+  ToolsAssistantVoiceService,
+  type ToolsAssistantVoiceMode,
+} from './tools-assistant-voice.service';
 import {
   ToolsAssistantService,
   type ToolsAssistantMessage,
@@ -56,6 +73,7 @@ const EXAMPLE_QUESTIONS = ['WhatCanIDo', 'HowToCreate', 'WhichPermissions'] as c
     ReactiveFormsModule,
     TranslocoDirective,
     NgIcon,
+    HlmBadgeImports,
     HlmBubbleImports,
     HlmButtonImports,
     HlmCardImports,
@@ -65,12 +83,14 @@ const EXAMPLE_QUESTIONS = ['WhatCanIDo', 'HowToCreate', 'WhichPermissions'] as c
     HlmMessageScrollerImports,
     HlmPopoverImports,
     HlmSpinner,
+    HlmToggleGroupImports,
     HlmTraceImports,
   ],
   providers: [
     provideTranslocoScope('tools'),
     provideIcons({
       lucideAppWindow,
+      lucideAudioLines,
       lucideBookOpen,
       lucideBot,
       lucideCheck,
@@ -79,6 +99,7 @@ const EXAMPLE_QUESTIONS = ['WhatCanIDo', 'HowToCreate', 'WhichPermissions'] as c
       lucideMinus,
       lucideRoute,
       lucideSendHorizontal,
+      lucideSquare,
       lucideThumbsDown,
       lucideThumbsUp,
     }),
@@ -424,9 +445,112 @@ const EXAMPLE_QUESTIONS = ['WhatCanIDo', 'HowToCreate', 'WhichPermissions'] as c
                 </div>
 
                 <footer
-                  class="border-t p-3"
+                  class="flex-col items-stretch gap-2 border-t p-3"
                   hlmCardFooter
                 >
+                  @if (hasVoice() || voice.isActive() || voice.errorKey()) {
+                    <div
+                      data-testid="assistant-voice"
+                      class="flex flex-wrap items-center gap-2"
+                    >
+                      @if (voice.isActive()) {
+                        <span
+                          data-testid="assistant-voice-state"
+                          role="status"
+                          [attr.data-state]="voice.state()"
+                          hlmBadge
+                          variant="secondary"
+                        >
+                          {{ t('tools.assistant.Voice.State.' + voice.state()) }}
+                        </span>
+                        @if (voice.mode() === 'push-to-talk' && voice.state() === 'listening') {
+                          <!-- Hold to record, release to send: pointer and Space/Enter alike. -->
+                          <button
+                            data-testid="assistant-voice-speak"
+                            type="button"
+                            [attr.aria-label]="t('tools.assistant.Voice.Speak')"
+                            [attr.aria-pressed]="voice.isRecording()"
+                            [variant]="voice.isRecording() ? 'default' : 'outline'"
+                            hlmBtn
+                            size="sm"
+                            (pointerdown)="holdSpeak()"
+                            (pointerup)="releaseSpeak()"
+                            (pointerleave)="releaseSpeak()"
+                            (pointercancel)="releaseSpeak()"
+                            (blur)="releaseSpeak()"
+                            (keydown)="onSpeakKey($event, true)"
+                            (keyup)="onSpeakKey($event, false)"
+                          >
+                            <ng-icon
+                              name="lucideAudioLines"
+                              aria-hidden="true"
+                            />
+                            {{ t('tools.assistant.Voice.Speak') }}
+                          </button>
+                        }
+                        <button
+                          data-testid="assistant-voice-stop"
+                          type="button"
+                          class="ml-auto"
+                          hlmBtn
+                          size="sm"
+                          variant="destructive"
+                          (click)="voice.stop()"
+                        >
+                          <ng-icon
+                            name="lucideSquare"
+                            aria-hidden="true"
+                          />
+                          {{ t('tools.assistant.Voice.Stop') }}
+                        </button>
+                      } @else if (hasVoice()) {
+                        @if (voiceModes().length > 1) {
+                          <hlm-toggle-group
+                            data-testid="assistant-voice-mode"
+                            type="single"
+                            [attr.aria-label]="t('tools.assistant.Voice.ModeLabel')"
+                            [value]="voiceMode()"
+                            variant="outline"
+                            size="sm"
+                            (valueChange)="selectMode($event)"
+                          >
+                            @for (mode of voiceModes(); track mode) {
+                              <button
+                                data-testid="assistant-voice-mode-option"
+                                type="button"
+                                [attr.data-mode]="mode"
+                                [value]="mode"
+                                hlmToggleGroupItem
+                              >
+                                {{ t('tools.assistant.Voice.Mode.' + mode) }}
+                              </button>
+                            }
+                          </hlm-toggle-group>
+                        }
+                        <button
+                          data-testid="assistant-voice-start"
+                          type="button"
+                          class="ml-auto"
+                          [attr.aria-label]="t('tools.assistant.Voice.Start')"
+                          hlmBtn
+                          size="icon-sm"
+                          variant="outline"
+                          (click)="voice.start(voiceMode())"
+                        >
+                          <ng-icon name="lucideAudioLines" />
+                        </button>
+                      }
+                      @if (voice.errorKey(); as errorKey) {
+                        <p
+                          data-testid="assistant-voice-error"
+                          role="alert"
+                          class="text-destructive basis-full text-xs"
+                        >
+                          {{ t(errorKey) }}
+                        </p>
+                      }
+                    </div>
+                  }
                   <hlm-input-group>
                     <textarea
                       data-testid="assistant-input"
@@ -465,6 +589,7 @@ const EXAMPLE_QUESTIONS = ['WhatCanIDo', 'HowToCreate', 'WhichPermissions'] as c
 })
 export class ToolsAssistantChat {
   protected readonly assistant = inject(ToolsAssistantService);
+  protected readonly voice = inject(ToolsAssistantVoiceService);
   private readonly account = inject(CurrentAccountService);
   private readonly manualHelp = inject(ManualHelpService);
 
@@ -474,6 +599,22 @@ export class ToolsAssistantChat {
   /** Answer whose «not useful» is waiting for its reason. Local: it is a transient picker. */
   protected readonly reasonFor = signal<string | null>(null);
   protected readonly focusOnOpen = signal(false);
+  /** Modes the administrator enabled, in the order the selector shows them. */
+  protected readonly voiceModes = computed(() => {
+    const modes: ToolsAssistantVoiceMode[] = [];
+    if (this.assistant.isPushToTalkEnabled()) modes.push('push-to-talk');
+    if (this.assistant.isHandsFreeEnabled()) modes.push('hands-free');
+    return modes;
+  });
+  protected readonly hasVoice = computed(() => this.voiceModes().length > 0);
+  private readonly chosenMode = signal<ToolsAssistantVoiceMode>('push-to-talk');
+  /** The chosen mode when the selector is on screen; else the only enabled one. */
+  protected readonly voiceMode = computed(() => {
+    const modes = this.voiceModes();
+    return modes.length === 1 ? modes[0] : this.chosenMode();
+  });
+  /** The speak button is down: guards the release, which pointerleave and blur may repeat. */
+  private isHoldingSpeak = false;
   private readonly chat = viewChild<ElementRef<HTMLElement>>('chat');
 
   constructor() {
@@ -492,6 +633,10 @@ export class ToolsAssistantChat {
     effect(() => {
       if (!this.assistant.isVisible() || !this.assistant.isOpen()) this.focusOnOpen.set(false);
     });
+    // The speak button can vanish while held (the session ends); its release never arrives.
+    effect(() => {
+      if (!this.voice.isActive()) this.isHoldingSpeak = false;
+    });
     // The status query is forbidden without the permission, so it waits for the account's
     // permissions and re-reads when the account (or its permissions) change.
     effect(() => {
@@ -504,6 +649,31 @@ export class ToolsAssistantChat {
   protected toggleFromLauncher(): void {
     this.focusOnOpen.set(true);
     this.assistant.toggle();
+  }
+
+  protected selectMode(mode: unknown): void {
+    if (mode === 'push-to-talk' || mode === 'hands-free') this.chosenMode.set(mode);
+  }
+
+  protected holdSpeak(): void {
+    if (this.isHoldingSpeak) return;
+    this.isHoldingSpeak = true;
+    this.voice.startRecording();
+  }
+
+  protected releaseSpeak(): void {
+    if (!this.isHoldingSpeak) return;
+    this.isHoldingSpeak = false;
+    this.voice.stopRecording();
+  }
+
+  protected onSpeakKey(event: Event, isDown: boolean): void {
+    const { key } = event as KeyboardEvent;
+    if (key !== ' ' && key !== 'Enter') return;
+    // Without this the browser also fires a click, and Space scrolls the page.
+    event.preventDefault();
+    if (isDown) this.holdSpeak();
+    else this.releaseSpeak();
   }
 
   protected onEnter(event: Event): void {

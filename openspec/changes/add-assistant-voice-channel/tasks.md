@@ -97,10 +97,10 @@ only inside their customization regions.
       translated messages; verify it fails
 - [x] 7.3 Implement the voice service (socket client, `getUserMedia` stream shared with `MicVAD`, Float32 to PCM16
       16 kHz, PCM16 24 kHz playback queue through an `AudioContext`); verify the spec passes
-- [ ] 7.4 Write the failing spec for the chat controls: the four key-value combinations decide button and selector;
+- [x] 7.4 Write the failing spec for the chat controls: the four key-value combinations decide button and selector;
       wave button, Stop, mode selector and the state indicator (listening / processing / speaking) render with
       Spartan components only; verify it fails
-- [ ] 7.5 Implement the controls in `tools-assistant-chat.component.ts` and add the i18n keys in `es` and `en`
+- [x] 7.5 Implement the controls in `tools-assistant-chat.component.ts` and add the i18n keys in `es` and `en`
       following `transloco-i18n`; verify the spec passes and the translation files hold the same keys in both languages
 
 ## 8. F1 behavior-level verification and documentation
