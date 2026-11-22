@@ -28,11 +28,11 @@ only inside their customization regions.
 
 ## 2. Voice application service
 
-- [ ] 2.1 Write the failing spec `tools-assistant-voice.service.spec.ts` with fake ports and a fake turn repository:
+- [x] 2.1 Write the failing spec `tools-assistant-voice.service.spec.ts` with fake ports and a fake turn repository:
       transcribe passes the phrase through; any adapter failure becomes `ToolsAssistantVoiceError`; speak returns the
       TTS stream of the `answer` only; a turn of another account and an unknown turn give `TURN_NOT_FOUND`; the
       turn lookup is by id AND account; verify the spec fails
-- [ ] 2.2 Implement `backend/src/@app/tools/assistant-voice/application/tools-assistant-voice.service.ts`
+- [x] 2.2 Implement `backend/src/@app/tools/assistant-voice/application/tools-assistant-voice.service.ts`
       (barrel; reads turns through the existing `assistant-conversation` repository, no new table or handler) and
       the module wiring inside the `tools` customization region; cite `@rule BR-TOOLS-ASSISTANT-CONVERSATION-001`
       where the own-account turn read is implemented; verify the spec passes
