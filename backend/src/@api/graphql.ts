@@ -1469,14 +1469,20 @@ export interface BusinessPartnerPortalReviewPurchaseInvoiceHeaderPositionTaxInpu
 export interface BusinessPartnerPortalSavePurchaseInvoiceHeaderPositionInput {
     id: string;
     description: GraphQLString;
-    positionTotal: GraphQLFloat;
+    quantity: GraphQLFloat;
+    unitPrice: GraphQLFloat;
+    discountPercent?: Nullable<GraphQLFloat>;
+    discountAmount?: Nullable<GraphQLFloat>;
     taxes: BusinessPartnerPortalReviewPurchaseInvoiceHeaderPositionTaxInput[];
     customFieldValues?: Nullable<BusinessPartnerPortalPurchaseInvoiceHeaderCustomFieldValueInput[]>;
 }
 
 export interface BusinessPartnerPortalPreviewPurchaseInvoiceHeaderPositionInput {
     id: string;
-    positionTotal: GraphQLFloat;
+    quantity: GraphQLFloat;
+    unitPrice: GraphQLFloat;
+    discountPercent?: Nullable<GraphQLFloat>;
+    discountAmount?: Nullable<GraphQLFloat>;
     taxes: BusinessPartnerPortalReviewPurchaseInvoiceHeaderPositionTaxInput[];
 }
 
@@ -5165,6 +5171,12 @@ export interface BusinessPartnerPortalPurchaseInvoiceHeaderPreviewPositionTax {
 
 export interface BusinessPartnerPortalPurchaseInvoiceHeaderPreviewPosition {
     id: string;
+    quantity: GraphQLFloat;
+    unitPrice: GraphQLFloat;
+    subtotal: GraphQLFloat;
+    discountPercent: GraphQLFloat;
+    discountAmount: GraphQLFloat;
+    positionTotal: GraphQLFloat;
     taxes: BusinessPartnerPortalPurchaseInvoiceHeaderPreviewPositionTax[];
 }
 

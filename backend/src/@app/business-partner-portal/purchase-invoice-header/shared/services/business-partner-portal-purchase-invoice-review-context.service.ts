@@ -296,6 +296,11 @@ export class BusinessPartnerPortalPurchaseInvoiceReviewContextService {
         id: position.id,
         positionNumber: position.positionNumber,
         description: position.description,
+        quantity: toNumber(position.quantity),
+        unitPrice: toNumber(position.unitPrice),
+        subtotal: toNumber(position.subtotal),
+        discountPercent: toNumber(position.discountPercent),
+        discountAmount: toNumber(position.discountAmount),
         positionTotal: toNumber(position.positionTotal),
       })),
       positionTaxes: positionTaxes.map((tax) => ({
