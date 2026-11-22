@@ -6,7 +6,7 @@ title: >-
 status: To Do
 assignee: []
 created_date: '2026-11-22T21:03:00Z'
-updated_date: '2026-11-22T21:03:00Z'
+updated_date: '2026-11-22T21:04:00Z'
 labels:
   - tier:complex
   - lane:frontier
@@ -16,6 +16,7 @@ labels:
 milestone: m-34
 dependencies:
   - T-433.1
+  - T-433.2
 priority: medium
 type: feature
 ordinal: 312001
