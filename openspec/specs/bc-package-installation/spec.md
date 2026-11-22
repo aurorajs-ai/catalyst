@@ -7,7 +7,7 @@ Installs and updates bounded-context packages in an Aurora project through the `
 
 ### Requirement: An installed project SHALL record its packages in a lockfile
 
-An installed project SHALL keep one lockfile at its root, under version control, that records the names of the installed packages and the CLI version that rendered the current tip of `aurora/scaffold`. The CLI SHALL write the lockfile; it SHALL be part of every rendered tree, so it reaches the project's branch through the merge. The CLI SHALL determine the installed packages only from the lockfile of the checked-out branch, never by inspecting folders. The lockfile records no per-package version: CLI version, core version and package version are one version.
+An installed project SHALL keep one lockfile at its root, under version control, that records the installed packages and the CLI version that rendered the current tip of `aurora/scaffold`. A package the CLI ships is recorded by name; a package fetched from a repository is recorded with its `source`. The CLI SHALL write the lockfile; it SHALL be part of every rendered tree, so it reaches the project's branch through the merge. The CLI SHALL determine the installed packages only from the lockfile of the checked-out branch, never by inspecting folders. The lockfile records no per-package version: CLI version, core version and package version are one version, and a `source` entry is fetched at the tag equal to that version.
 
 #### Scenario: A new project starts with an empty package list
 
@@ -103,7 +103,7 @@ The scaffold SHALL ship exactly one developer-owned composition file per stack. 
 
 ### Requirement: `catalyst generate` SHALL register a bounded context by its owner
 
-`catalyst generate` SHALL read the owner of each bounded context from `aurora.lock.yaml` and the manifests the CLI ships, never from the project's folders. A bounded context that a locked package ships (its backend `@api/<bc>` or `@app/<bc>` paths, or its frontend `apps/<bc>` paths) is package-owned; any other is project-owned. Without `aurora.lock.yaml`, `catalyst generate` SHALL refuse with the message shared with `catalyst add` and `catalyst upgrade`, which names the adoption guide, and write nothing. A lockfile that locks a package the CLI does not ship SHALL make `catalyst generate` refuse, naming the package.
+`catalyst generate` SHALL read the owner of each bounded context from `aurora.lock.yaml`, the manifests the CLI ships and the manifests under the project's `cliter/packages/`, never from the project's folders. A render SHALL write the manifest of every `source` entry to `cliter/packages/<package>.yaml` of the rendering. A bounded context that a locked package ships (its backend `@api/<bc>` or `@app/<bc>` paths, or its frontend `apps/<bc>` paths) is package-owned; any other is project-owned. Without `aurora.lock.yaml`, `catalyst generate` SHALL refuse with the message shared with `catalyst add` and `catalyst upgrade`, which names the adoption guide, and write nothing. A lockfile that locks a package whose manifest neither the CLI nor the project's `cliter/packages/` carries SHALL make `catalyst generate` refuse, naming the package.
 
 For a project-owned bounded context, `catalyst generate` SHALL register the module, the aggregate field schemas and the Drizzle schema and relations spreads in `backend/src/project.composition.ts`, and the route in `projectRoutes`, the navigation in `projectNavigation.navMain` and the icons in `projectNavigationIcons` of `frontend/src/app/project.composition.ts`, each once per bounded context. A cross-BC relation of a project-owned module SHALL be written in `backend/src/project.composition.ts`: an entry in `projectCrossBcRelations`, a `defineRelationsPart` over `projectDrizzleSchema` plus the target bounded context's schema, and an override of the owner in `projectDrizzleRelations` that merges its own relations with `projectCrossBcRelations.<owner>.relations`.
 
@@ -147,6 +147,16 @@ For a package-owned bounded context, `catalyst generate` SHALL register nothing 
 - **WHEN** `projectRoutes` declares `{ path: '', redirectTo: 'hub/launchpad', pathMatch: 'full' }`
 - **THEN** the generated `routes.ts` includes `projectRoutes` before the placeholder home route, so `/` redirects to `hub/launchpad`
 
+#### Scenario: A framework solution from a repository is package-owned
+
+- **WHEN** the lockfile lists a `source` entry for `business-partner-portal`, its rendered manifest sits at `cliter/packages/business-partner-portal.yaml`, and `catalyst generate` creates a module of the project-owned bounded context `iag7`
+- **THEN** the command does not refuse, `business-partner-portal` is package-owned, `iag7` registers in `project.composition.ts`, and no network access happens
+
+#### Scenario: The monorepo resolves the framework solution it develops
+
+- **WHEN** `catalyst generate` runs in catalyst, whose lockfile lists `business-partner-portal` by name and whose `cliter/packages/business-partner-portal.yaml` is the source manifest
+- **THEN** `business-partner-portal` is package-owned and the command does not refuse
+
 ### Requirement: Package-specific composition SHALL be declared, never scripted
 
 Every composition change a package needs SHALL be expressed by a manifest field (module, aggregate, relation, route, navigation, widget, queue, bridge, binding, dependency, environment value) or by a composition point the scaffold provides. A default-adapter swap SHALL be a binding declared in the manifest. The selection of the authentication guards and of the local authentication defaults SHALL be a scaffold composition point outside `@aurora/modules/authentication/authentication.module.ts`, which stays a leaf (HR-MODGRAPH-001).
@@ -172,8 +182,8 @@ After a merge that completes without conflict, `catalyst add` and `catalyst upgr
 
 #### Scenario: A clean add ends with the migration banner
 
-- **WHEN** `catalyst add production-planning` merges without conflict
-- **THEN** dependencies are installed, GraphQL types are regenerated, and the banner names `pnpm db:generate --name production-planning`
+- **WHEN** `catalyst add reporting` merges without conflict
+- **THEN** dependencies are installed, GraphQL types are regenerated, and the banner names `pnpm db:generate --name reporting`
 - **AND** no migration is generated or applied
 
 #### Scenario: The banner lists the required keys still missing
@@ -184,7 +194,7 @@ After a merge that completes without conflict, `catalyst add` and `catalyst upgr
 
 #### Scenario: The banner names the tools SQL scripts the merge added
 
-- **WHEN** `catalyst add business-partner-portal` merges without conflict
+- **WHEN** `catalyst add business-partner-portal --from <its repository>` merges without conflict
 - **THEN** the banner names `0005_create_purchase_invoice_header_invoice_number_sequence`, `business_partner_portal_set_purchase_invoice_header_invoice_number` and `business_partner_portal_trg_set_purchase_invoice_header_invoice_number`
 - **AND** it names `POST /tools/migration/run-scripts` and `POST /tools/procedure/run-scripts` with the step to activate each record first
 - **AND** a package whose merge added no such file adds no scripts line
@@ -211,3 +221,70 @@ A package SHALL ship no schema migration. Schema changes SHALL reach the databas
 
 - **WHEN** `catalyst add` installs through the vendor branch
 - **THEN** `packages/cli/src/generator/packages/installers/` contains no installer of a catalog package
+
+### Requirement: The lockfile SHALL declare the source of a package the CLI does not ship
+
+A lockfile `packages` entry SHALL be either a package name, for a package the CLI ships, or a mapping with exactly `name` and `source`, `source` being the git URL the package is fetched from. A mapping without `source`, with an empty one, or with any other field SHALL be rejected naming the field. The CLI SHALL keep each entry's form when it rewrites the lockfile, sorted by name.
+
+#### Scenario: A source entry is accepted and kept
+
+- **WHEN** the lockfile lists `identity` and `{ name: business-partner-portal, source: git@github.com:org/aurora-business-partner-portal.git }` and a render rewrites it
+- **THEN** the rewritten lockfile holds both entries in the same forms, sorted by name
+
+#### Scenario: A mapping without source is rejected
+
+- **WHEN** the lockfile lists `{ name: business-partner-portal }`
+- **THEN** every command that reads the lockfile fails naming `aurora.lock.yaml` and `source`, and nothing changes
+
+#### Scenario: An unknown field in an entry is rejected
+
+- **WHEN** the lockfile lists `{ name: business-partner-portal, source: git@host:org/x.git, version: 3.2.0 }`
+- **THEN** every command that reads the lockfile fails naming `aurora.lock.yaml` and `version`, and nothing changes
+
+### Requirement: `catalyst add --from` SHALL install a package from its repository
+
+`catalyst add <package> --from <url>` SHALL fetch `<url>` at the tag equal to the lockfile's `cliVersion`, require the fetched tree to carry the manifest of `<package>` and no other, resolve its `requires` against the packages the CLI ships and the other `source` entries, render and merge as `catalyst add` does, and record `{ name: <package>, source: <url> }`. A name the CLI also ships SHALL fail before any git write.
+
+#### Scenario: A framework solution is added from its repository
+
+- **WHEN** `catalyst add business-partner-portal --from git@github.com:org/aurora-business-partner-portal.git` runs on a project whose lockfile records `cliVersion: 3.2.0`
+- **THEN** the package tree is fetched at tag `3.2.0`, its missing framework requirements are added in the same rendering and merge, and the lockfile lists `{ name: business-partner-portal, source: git@github.com:org/aurora-business-partner-portal.git }`
+
+#### Scenario: A missing tag fails before any write
+
+- **WHEN** the repository given to `--from` has no tag equal to `cliVersion`
+- **THEN** the command fails naming the URL and the tag, and neither `aurora/scaffold` nor the working tree changes
+
+#### Scenario: A tree without the requested manifest fails before any write
+
+- **WHEN** the fetched tree carries no `package.yaml` named `<package>`, or carries another package as well
+- **THEN** the command fails naming the URL and the package, and nothing changes
+
+#### Scenario: A name the CLI ships cannot come from a repository
+
+- **WHEN** `catalyst add identity --from git@host:org/x.git` runs
+- **THEN** the command fails naming `identity` as a package the CLI ships, and nothing changes
+
+#### Scenario: The CLI names no solution
+
+- **WHEN** `catalyst add` runs without a package and offers its picker
+- **THEN** the picker lists only the packages the CLI ships
+
+### Requirement: `catalyst add` and `catalyst upgrade` SHALL fetch every source entry at the CLI version
+
+Every render of `catalyst add` and `catalyst upgrade` SHALL fetch each `source` entry of the lockfile at the tag equal to the CLI version it renders with, and render that package with the framework packages from the same rendering, as one package set. A failed fetch, a missing tag or a tree without that package's manifest SHALL stop the command before any git write, naming the entry, the URL and the tag.
+
+#### Scenario: Upgrade renders the solution at the new version
+
+- **WHEN** the lockfile lists `identity` and a `source` entry for `business-partner-portal`, and `catalyst upgrade` runs with CLI `3.3.0`
+- **THEN** the rendering carries `business-partner-portal` as published at tag `3.3.0` of its `source`, with composition files generated for the whole set, and the lockfile names `3.3.0` and keeps the `source` entry
+
+#### Scenario: An unreachable source stops the upgrade
+
+- **WHEN** a `source` entry's repository cannot be read with the developer's git credentials
+- **THEN** `catalyst upgrade` fails naming the entry, the URL and the tag, and neither `aurora/scaffold` nor the working tree changes
+
+#### Scenario: A plain entry the CLI no longer ships is still refused
+
+- **WHEN** the lockfile lists `production-planning` as a plain name and the running CLI does not ship it
+- **THEN** `catalyst upgrade` refuses naming `production-planning`, and nothing changes
