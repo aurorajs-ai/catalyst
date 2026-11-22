@@ -5,6 +5,7 @@ import { TokenStore } from '@aurora/modules/authentication';
 import { TranslocoService } from '@jsverse/transloco';
 import { environment } from 'environments/environment';
 import { vi } from 'vitest';
+import { VOICE_LEVEL_DOT, type VoiceLevels } from './tools-assistant-voice-level';
 import {
   TOOLS_ASSISTANT_VOICE_ADAPTERS,
   ToolsAssistantVoiceService,
@@ -87,6 +88,10 @@ function setup(options: { token?: string; micError?: Error; micPending?: boolean
     }),
     close: vi.fn(() => Promise.resolve()),
   };
+  const meter = {
+    levels: signal<VoiceLevels>([VOICE_LEVEL_DOT, VOICE_LEVEL_DOT, VOICE_LEVEL_DOT]),
+    destroy: vi.fn(),
+  };
   let resolveMic: (value: MediaStream) => void = () => undefined;
   const pendingMic = new Promise<MediaStream>((resolve) => (resolveMic = resolve));
   const adapters = {
@@ -100,6 +105,7 @@ function setup(options: { token?: string; micError?: Error; micPending?: boolean
       return Promise.resolve(vad);
     }),
     createAudioContext: vi.fn(() => audioContext as unknown as AudioContext),
+    createLevelMeter: vi.fn((_stream: MediaStream) => meter),
   };
 
   const messages = signal<
@@ -170,6 +176,7 @@ function setup(options: { token?: string; micError?: Error; micPending?: boolean
     stream,
     resolveMic,
     vad,
+    meter,
     sources,
     buffers,
     audioContext,
@@ -622,6 +629,103 @@ describe('ToolsAssistantVoiceService', () => {
       expect(ctx.adapters.connect).toHaveBeenCalledTimes(2);
       expect(ctx.service.state()).toBe('connecting');
       expect(ctx.socket.speaks()).toEqual([{ turnId: 'turn-9', lang: 'en' }]);
+    });
+  });
+
+  describe('microphone level', () => {
+    const DOTS = [VOICE_LEVEL_DOT, VOICE_LEVEL_DOT, VOICE_LEVEL_DOT];
+    const LOUD: VoiceLevels = [8, 16, 11];
+
+    it('measures the SAME stream as the session, never a second capture', async () => {
+      const { adapters, stream, listen } = setup();
+
+      await listen('hands-free');
+
+      expect(adapters.createLevelMeter).toHaveBeenCalledExactlyOnceWith(stream);
+      expect(adapters.getUserMedia).toHaveBeenCalledOnce();
+    });
+
+    it('is three dots before the session listens', async () => {
+      const { service, meter, open } = setup();
+      meter.levels.set(LOUD);
+
+      expect(service.levels()).toEqual(DOTS);
+      await open('hands-free');
+      expect(service.levels()).toEqual(DOTS);
+    });
+
+    it('follows the mic while listening in hands-free', async () => {
+      const { service, meter, listen } = setup();
+      await listen('hands-free');
+
+      meter.levels.set(LOUD);
+
+      expect(service.levels()).toEqual(LOUD);
+    });
+
+    it('goes back to dots while the assistant processes, whatever the mic hears', async () => {
+      const { service, meter, listen, hearPhrase } = setup();
+      await listen('hands-free');
+      await hearPhrase(0.1);
+      meter.levels.set(LOUD);
+
+      expect(service.state()).toBe('processing');
+      expect(service.levels()).toEqual(DOTS);
+    });
+
+    it('in push-to-talk follows the mic only while recording', async () => {
+      const { service, meter, listen } = setup();
+      await listen('push-to-talk');
+      meter.levels.set(LOUD);
+      expect(service.levels()).toEqual(DOTS);
+
+      service.startRecording();
+
+      expect(service.levels()).toEqual(LOUD);
+    });
+
+    it('releases the meter on Stop', async () => {
+      const { service, meter, listen } = setup();
+      await listen('hands-free');
+
+      service.stop();
+
+      expect(meter.destroy).toHaveBeenCalledOnce();
+      expect(service.levels()).toEqual(DOTS);
+    });
+
+    it('releases the meter when the push-to-talk mic is released', async () => {
+      const { service, meter, listen, vad } = setup();
+      await listen('push-to-talk');
+      service.startRecording();
+      vad.options?.onFrame(Float32Array.of(0.2));
+
+      service.stopRecording();
+
+      expect(meter.destroy).toHaveBeenCalledOnce();
+    });
+
+    it('releases the meter when the session closes with an error', async () => {
+      const { meter, socket, listen } = setup();
+      await listen('hands-free');
+
+      socket.fire('disconnect');
+
+      expect(meter.destroy).toHaveBeenCalledOnce();
+    });
+
+    it('does not keep a meter for a stream that arrives after Stop', async () => {
+      const { service, adapters, socket, resolveMic, stream, open, settle } = setup({
+        micPending: true,
+      });
+      await open('hands-free');
+      socket.fire('connect');
+      service.stop();
+
+      resolveMic(stream);
+      await settle();
+
+      expect(adapters.createLevelMeter).not.toHaveBeenCalled();
     });
   });
 

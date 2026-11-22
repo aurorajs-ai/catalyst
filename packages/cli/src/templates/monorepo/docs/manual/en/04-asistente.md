@@ -15,7 +15,7 @@ If you do not see the button, your account has no access to the assistant or it 
 ## Ask a question
 
 1. Type your question in **Ask a question**. `Shift + Enter` adds a line break.
-2. Press **Send question** or `Enter`.
+2. Press **Send question** (the arrow at the bottom-right of the field, which appears as you type) or `Enter`.
 
 While it prepares the answer, the chat shows what it is doing: **Reading the manual**, **Writing the answer**. When the chat is empty, you can also press one of the example questions, such as **What can I do on this screen?**.
 
@@ -57,9 +57,9 @@ It only knows the open record, not others. A button shown as available means the
 
 ## Talk to the assistant
 
-If voice is enabled in your application, the **Talk to the assistant** button appears next to the text field. You can switch between text and voice in the same conversation. If you do not see the button, voice is not enabled or your account has no access to the assistant.
+If voice is enabled in your application, the button at the bottom-right of the text field shows waves (**Talk to the assistant**) while the field is empty, and an arrow (**Send question**) as soon as you type. You can switch between text and voice in the same conversation. If you do not see the waves, voice is not enabled or your account has no access to the assistant.
 
-1. Choose how to talk with the **Talk to the assistant** button. The first time, the browser asks for permission to use the microphone; while you decide, the chat shows **Waiting for microphone permission**. If you block it, the chat tells you to allow access in the browser.
+1. Choose how to talk with the **Talk to the assistant** button. The first time, the browser asks for permission to use the microphone; while you decide, the text field shows **Waiting for microphone permission**. If you block it, the chat tells you to allow access in the browser.
 2. Speak. What you say appears in the chat as your message, before the answer, which the assistant reads aloud.
 
 | Gesture on the button | Mode | How to use it |
@@ -67,13 +67,13 @@ If voice is enabled in your application, the **Talk to the assistant** button ap
 | A click | **Hands-free** | The assistant listens continuously and answers when you pause. It does not listen while it speaks. |
 | Press and hold | **Push to talk** | Speak while you hold the button down and release it to send. Each hold is one exchange: the microphone is released when you let go, the assistant answers aloud and the voice session closes by itself. |
 
-In push to talk, a short click sends nothing: hold the button while you speak. If you release before the chat is ready, or without having said anything, nothing is sent and the session closes. To ask again, hold the button once more, even while the assistant is still answering: it cuts the answer and starts over. Push to talk has no **Stop** button. With the keyboard, use Space or Enter the same way: a short press for hands-free, a held press for push to talk.
+In push to talk, a short click sends nothing: hold the button while you speak. If you release before the chat is ready, or without having said anything, nothing is sent and the session closes. To ask again, hold the button once more, even while the assistant is still answering: it cuts the answer and starts over. With the keyboard, use Space or Enter the same way: a short press for hands-free, a held press for push to talk.
 
 If your application offers only one of the two modes, the other gesture opens no session and the chat tells you which one to use.
 
-The chat shows what the assistant is doing at every moment: **Connecting**, **Listening**, **Thinking** or **Speaking**. Each phrase has a maximum length; if you go over it, the chat asks you for a shorter one.
+When a session opens, the button becomes a pill with three dots and the word **Cancel**, and the text field shows **Connecting...**. When the channel is ready, the pill changes to **Stop** and the field shows **Listening...**. While you speak, the dots stretch into bars that follow the volume of your voice. After that, the field shows what the assistant is doing: **Thinking** or **Speaking**. Each phrase has a maximum length; if you go over it, the chat asks you for a shorter one.
 
-In hands-free, press **Stop** to end the voice session: the audio is cut and the microphone is released. If your application session expires, the voice session ends and the chat explains why.
+In hands-free, press the pill to end the voice session: while it connects (**Cancel**) it cancels it, and afterwards (**Stop**) it cuts the audio and releases the microphone. In push to talk, the pill is the button you hold down: releasing it ends the exchange. If your application session expires, the voice session ends and the chat explains why.
 
 The assistant reads aloud only the text of the answer. Action buttons and manual citations stay in the chat. Voice questions count toward the monthly limit like written ones.
 

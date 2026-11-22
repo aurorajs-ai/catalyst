@@ -14,6 +14,12 @@ import {
   TOOLS_ASSISTANT_VAD_ASSET_FOLDER,
   TOOLS_ASSISTANT_VAD_MODEL,
 } from './tools-assistant-voice-assets';
+import {
+  createVoiceLevelMeter,
+  VOICE_LEVEL_DOT,
+  type VoiceLevelMeter,
+  type VoiceLevels,
+} from './tools-assistant-voice-level';
 import { ToolsAssistantService, type ToolsAssistantMessage } from './tools-assistant.service';
 
 export type ToolsAssistantVoiceState =
@@ -50,6 +56,8 @@ export interface ToolsAssistantVoiceAdapters {
   /** Resolves with a VAD already listening. */
   createVad(options: ToolsAssistantVoiceVadOptions): Promise<ToolsAssistantVoiceVad>;
   createAudioContext(): AudioContext;
+  /** Measures the mic level of the session's stream; it must not open a capture of its own. */
+  createLevelMeter(stream: MediaStream): VoiceLevelMeter;
 }
 
 // Both libraries are imported on demand: onnxruntime-web is megabytes and only a voice session
@@ -87,6 +95,7 @@ const DEFAULT_ADAPTERS: ToolsAssistantVoiceAdapters = {
     });
   },
   createAudioContext: () => new AudioContext(),
+  createLevelMeter: (stream) => createVoiceLevelMeter(stream),
 };
 
 export const TOOLS_ASSISTANT_VOICE_ADAPTERS = new InjectionToken<ToolsAssistantVoiceAdapters>(
@@ -97,6 +106,7 @@ export const TOOLS_ASSISTANT_VOICE_ADAPTERS = new InjectionToken<ToolsAssistantV
 const NAMESPACE = 'tools-assistant-voice';
 const KEY = 'tools.assistant.Voice';
 const PLAYBACK_SAMPLE_RATE = 24_000;
+const DOTS: VoiceLevels = [VOICE_LEVEL_DOT, VOICE_LEVEL_DOT, VOICE_LEVEL_DOT];
 
 const ERROR_CODES = [
   'INVALID_PAYLOAD',
@@ -162,6 +172,7 @@ export class ToolsAssistantVoiceService {
   private readonly _mode = signal<ToolsAssistantVoiceMode>('hands-free');
   private readonly _isRecording = signal(false);
   private readonly _errorKey = signal<string | null>(null);
+  private readonly _meter = signal<VoiceLevelMeter | null>(null);
 
   readonly state = this._state.asReadonly();
   readonly mode = this._mode.asReadonly();
@@ -170,6 +181,15 @@ export class ToolsAssistantVoiceService {
   /** Translation key of the last failure; cleared when a session opens. */
   readonly errorKey = this._errorKey.asReadonly();
   readonly isActive = computed(() => this._state() !== 'idle');
+  /**
+   * Column heights of the level indicator. The mic is measured only while the user can be heard:
+   * hands-free while listening, push-to-talk while recording; any other time it rests as dots.
+   */
+  readonly levels = computed<VoiceLevels>(() => {
+    const meter = this._meter();
+    if (!meter || this._state() !== 'listening') return DOTS;
+    return this._mode() === 'hands-free' || this._isRecording() ? meter.levels() : DOTS;
+  });
 
   /** Identifies the open session: every async continuation compares it, so Stop cancels them. */
   private session = 0;
@@ -325,6 +345,7 @@ export class ToolsAssistantVoiceService {
       return;
     }
     this.stream = stream;
+    this._meter.set(this.adapters.createLevelMeter(stream));
 
     let vad: ToolsAssistantVoiceVad;
     try {
@@ -480,6 +501,8 @@ export class ToolsAssistantVoiceService {
   private releaseCapture(): void {
     if (this.vad) this.destroyVad(this.vad);
     this.vad = null;
+    this._meter()?.destroy();
+    this._meter.set(null);
     if (this.stream) this.release(this.stream);
     this.stream = null;
   }
