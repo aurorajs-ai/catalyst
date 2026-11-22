@@ -131,16 +131,16 @@ only inside their customization regions.
 
 ## 10. Shared model prompt extraction (D11)
 
-- [ ] 10.1 Update `backend/test/assistant-contract/harness/run.ts` and its spec so the harness calls a
+- [x] 10.1 Update `backend/test/assistant-contract/harness/run.ts` and its spec so the harness calls a
       `ToolsAssistantModel` instead of Anthropic directly; verify `run.spec.ts` fails first with a fake model, then
       passes, and that the on-demand suite still runs against the Anthropic adapter
-- [ ] 10.2 Write failing specs for the neutral builder `toolsAssistantBuildModelMessages`, the answer JSON schema and
+- [x] 10.2 Write failing specs for the neutral builder `toolsAssistantBuildModelMessages`, the answer JSON schema and
       `toolsAssistantParseModelAnswer` in `backend/src/@app/tools/assistant-usage/shared/` (moved from
       `anthropic/shared/`, same cases), and for the Anthropic builder keeping only `model`, `max_tokens`,
       `output_config` and `effort`; verify they fail
-- [ ] 10.3 Move the neutral prompt, schema and parser, rename them without the provider name and adapt the Anthropic
+- [x] 10.3 Move the neutral prompt, schema and parser, rename them without the provider name and adapt the Anthropic
       builder; verify all the Anthropic specs still pass unchanged in behavior
-- [ ] 10.4 Update the `Implementa` paths of BR-TOOLS-ASSISTANT-USAGE-006 that point at the Anthropic builder and the
+- [x] 10.4 Update the `Implementa` paths of BR-TOOLS-ASSISTANT-USAGE-006 that point at the Anthropic builder and the
       `@rule` citations of the moved functions; verify `pnpm br:validate` and `pnpm br:validate:citations` pass
 
 ## 11. Local adapters
