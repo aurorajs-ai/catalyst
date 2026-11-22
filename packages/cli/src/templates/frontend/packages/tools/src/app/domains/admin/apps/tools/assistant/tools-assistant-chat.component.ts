@@ -2,6 +2,7 @@ import { Dialog } from '@angular/cdk/dialog';
 import {
   Component,
   computed,
+  DestroyRef,
   effect,
   ElementRef,
   inject,
@@ -659,8 +660,24 @@ export class ToolsAssistantChat {
       if (!this.assistant.isVisible() || !this.assistant.isOpen()) this.focusOnOpen.set(false);
     });
     // The wave button can vanish while held (the session ends); its release never arrives.
+    // A press armed near the end of the answer must not open a session after it.
     effect(() => {
-      if (!this.voice.isActive()) this.isPressed = false;
+      if (this.voice.isActive()) return;
+      this.isPressed = false;
+      if (this.holdTimer !== null) clearTimeout(this.holdTimer);
+      this.holdTimer = null;
+    });
+    // The Stop control lives in the chat: a session must not outlive it hidden or collapsed.
+    effect(() => {
+      if (this.assistant.isVisible() && this.assistant.isOpen()) return;
+      untracked(() => {
+        if (this.voice.isActive()) this.voice.stop();
+      });
+    });
+    // The voice service is a root singleton: it would keep the mic and socket open after the chat
+    // leaves the page (e.g. a sign-out navigation out of the admin layout).
+    inject(DestroyRef).onDestroy(() => {
+      if (this.voice.isActive()) this.voice.stop();
     });
     // A hold opens the session before the mic is ready: recording begins once it is listening,
     // if the button is still down.

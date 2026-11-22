@@ -75,6 +75,13 @@ describe('ToolsElevenLabsTextToSpeechService', () => {
     });
   });
 
+  it('makes no provider call for an empty text', async () => {
+    expect(await collect(synthesize('   '))).toEqual([]);
+
+    expect(sdk.client).not.toHaveBeenCalled();
+    expect(sdk.stream).not.toHaveBeenCalled();
+  });
+
   it('reads the voice on every call', async () => {
     await collect(synthesize());
     values[VOICE_KEY] = 'voice-changed';

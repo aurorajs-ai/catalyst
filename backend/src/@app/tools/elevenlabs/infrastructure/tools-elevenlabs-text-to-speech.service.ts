@@ -25,6 +25,10 @@ export class ToolsElevenLabsTextToSpeechService implements ToolsAssistantTextToS
   constructor(private readonly keyValueConfig: ToolsKeyValueConfigService) {}
 
   async *synthesize(input: { text: string; lang: string }): AsyncGenerator<Uint8Array> {
+    // Nothing to speak: the provider would reject or bill an empty request.
+    if (input.text.trim() === '') {
+      return;
+    }
     // Both read on every call, so a rotated key or a changed voice applies to the next phrase.
     const apiKey = toolsElevenLabsReadApiKey();
     const voiceId = await this.readVoiceId();

@@ -49,6 +49,7 @@ describe('the contract batteries catch a broken adapter', () => {
     ['odd-chunks', 'yields only even-length chunks that keep every sample'],
     ['leaks-provider-text', 'maps a provider failure without provider text'],
     ['raw-error', 'reports a missing configuration as a voice error'],
+    ['sends-empty-text', 'yields no audio for an empty text'],
   ])('text to speech with %s fails «%s»', async (defect, caseName) => {
     const cases = textToSpeechContractCases((scenario) =>
       createInMemoryTextToSpeech(scenario, defect),
