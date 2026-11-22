@@ -5,11 +5,13 @@
 #   - cli-template-drift-check.yml: the committed mirror is FRESH (equal to a regeneration of itself).
 #   - this workflow: what the mirror emits SERVES — the backend of `new`, then both stacks after each
 #     `add`, and the backend module graph loads. The packages install in this order, each on top of
-#     the previous ones because each requires them: identity, reporting, dashboard,
-#     production-planning, queue-manager, common, storage-account, automation, fiscal, sap-integration,
-#     business-partner-portal. Reporting goes in before production-planning so the first one proves
-#     it compiles with no cube but the identity one; production-planning then contributes its cube to
-#     the same registry. `storage-account` has no frontend half, so it gets no frontend build.
+#     the previous ones because each requires them: identity, reporting, dashboard, queue-manager,
+#     common, storage-account, automation, fiscal, sap-integration, then the framework solution
+#     business-partner-portal. `storage-account` has no frontend half, so it gets no frontend build.
+#   - business-partner-portal is not in the CLI tarball: a project fetches it from its private
+#     repository, which this job cannot read. The job publishes the solution tree from this checkout
+#     with the packager, turns it into a local git repository tagged with the CLI version and runs
+#     `catalyst add business-partner-portal --from file://<that repository>`. No credential is needed.
 # Fresh does not imply compiling: the drift check was green while the scaffold had hundreds of errors.
 #
 # The CLI under test is the one built from this commit and installed from its own `npm pack`
@@ -30,6 +32,22 @@ on:
   pull_request:
     paths:
       - 'scripts/packager/**'
+      - 'cliter/packages/business-partner-portal.yaml'
+      - 'backend/src/@api/business-partner-portal/**'
+      - 'backend/src/@app/business-partner-portal/**'
+      - 'backend/src/@bridges/business-partner-portal/**'
+      - 'backend/src/@bridges/providers/business-partner-portal-*.bridge.ts'
+      - 'backend/src/@bridges/providers/iam-account-provisioner.bridge.ts'
+      - 'backend/src/@bridges/providers/iam-tenant-writer.bridge.ts'
+      - 'backend/src/@config/business-partner-portal/**'
+      - 'backend/src/@config/bullmq/business-partner-portal-queue.*'
+      - 'backend/src/i18n/*/businessPartnerPortal.json'
+      - 'backend/src/assets/email/templates/business-partner-portal-notice.mjml'
+      - 'backend/src/database/migrations/0005_create_purchase_invoice_header_invoice_number_sequence.sql'
+      - 'backend/src/database/procedures/business_partner_portal_*/**'
+      - 'backend/test/acceptance/business-partner-portal/**'
+      - 'frontend/src/app/domains/admin/apps/business-partner-portal/**'
+      - 'frontend/public/i18n/business-partner-portal/**'
       - 'packages/cli/src/templates/backend/**'
       - 'packages/cli/src/templates/frontend/**'
       - 'packages/cli/src/templates/monorepo/**'
@@ -164,22 +182,6 @@ jobs:
         working-directory: ${{ runner.temp }}/app
         run: pnpm --filter aurora-front build
 
-      - name: Install the production-planning package with catalyst add
-        working-directory: ${{ runner.temp }}/app
-        run: $CATALYST_BIN add production-planning < /dev/null
-
-      - name: Build the backend with production-planning installed
-        working-directory: ${{ runner.temp }}/app
-        run: pnpm --filter aurora-back build
-
-      - name: Load the compiled backend module graph with production-planning installed
-        working-directory: ${{ runner.temp }}/app/backend
-        run: node -e "await import('./dist/src/app.module.js')"
-
-      - name: Build the frontend with production-planning installed
-        working-directory: ${{ runner.temp }}/app
-        run: pnpm --filter aurora-front build
-
       - name: Install the queue-manager package with catalyst add
         working-directory: ${{ runner.temp }}/app
         run: $CATALYST_BIN add queue-manager < /dev/null
@@ -272,9 +274,35 @@ jobs:
         working-directory: ${{ runner.temp }}/app
         run: pnpm --filter aurora-front build
 
+      # The solution repository is built from this checkout under `$RUNNER_TEMP`, so nothing is written
+      # in the working tree. The tag is the CLI version because `catalyst add --from` clones the tag
+      # equal to the version the CLI renders with; the bare clone is the remote `file://` reads.
+      - name: Build the local business-partner-portal repository
+        env:
+          SOLUTION: ${{ runner.temp }}/bpp-work
+          PUBLISH_DIR: ${{ runner.temp }}/bpp-publish
+        run: |
+          VERSION=$(node -p "require('./packages/cli/package.json').version")
+          mkdir -p "$SOLUTION"
+          node --input-type=module -e "
+            const { publishPackage } = await import('./scripts/packager/lib/index.mjs');
+            await publishPackage({
+              name: 'business-partner-portal',
+              root: '.',
+              solutionRoot: process.env.SOLUTION,
+              publishDir: process.env.PUBLISH_DIR,
+            });
+          "
+          git -C "$SOLUTION" init --quiet --initial-branch=main
+          git -C "$SOLUTION" add --all
+          git -C "$SOLUTION" commit --quiet --message "chore(release): $VERSION"
+          git -C "$SOLUTION" tag "$VERSION"
+          git clone --quiet --bare "$SOLUTION" "$RUNNER_TEMP/bpp.git"
+          echo "BPP_REPOSITORY=file://$RUNNER_TEMP/bpp.git" >> "$GITHUB_ENV"
+
       - name: Install the business-partner-portal package with catalyst add
         working-directory: ${{ runner.temp }}/app
-        run: $CATALYST_BIN add business-partner-portal < /dev/null
+        run: $CATALYST_BIN add business-partner-portal --from "$BPP_REPOSITORY" < /dev/null
 
       - name: Build the backend with business-partner-portal installed
         working-directory: ${{ runner.temp }}/app

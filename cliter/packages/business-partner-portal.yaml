@@ -1,5 +1,7 @@
 name: business-partner-portal
 label: Business Partner Portal
+kind: framework-solution
+repository: git@github.com:aurorajs-ai/business-partner-portal.git
 requires:
   - identity
   - queue-manager

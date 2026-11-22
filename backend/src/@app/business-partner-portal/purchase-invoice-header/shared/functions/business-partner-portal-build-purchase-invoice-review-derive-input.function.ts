@@ -1,5 +1,6 @@
 import type { BusinessPartnerPortalPurchaseInvoiceHeader } from '@api/graphql.js';
 import type { BusinessPartnerPortalPurchaseInvoiceReviewContext } from '../services/business-partner-portal-purchase-invoice-review-context.service.js';
+import { businessPartnerPortalComputePurchaseInvoiceLineAmounts } from './business-partner-portal-compute-purchase-invoice-line-amounts.function.js';
 import type { BusinessPartnerPortalDerivePurchaseInvoiceReviewInput } from './business-partner-portal-derive-purchase-invoice-review.function.js';
 
 /** What the screen edited: the part of the preview and save payloads the derivation reads. */
@@ -10,7 +11,11 @@ export interface BusinessPartnerPortalPurchaseInvoiceReviewDeriveSource {
     fiscalPositionId?: string | null;
     positions: {
       id: string;
-      positionTotal: number;
+      quantity: number;
+      unitPrice: number;
+      /** Exactly one of the two discount fields is sent; the server derives the other. */
+      discountPercent?: number | null;
+      discountAmount?: number | null;
       taxes: { id: string; taxId?: string | null }[];
     }[];
     taxBreakdownAmounts: { key: string; amount: number }[];
@@ -34,11 +39,17 @@ export interface BusinessPartnerPortalPurchaseInvoiceReviewDeriveSource {
  * derivation, so the preview and the save derive from the same arguments and a previewed invoice is
  * stored as shown. The client sends which taxes a line carries and the manual breakdown amounts,
  * never a percentage or any other amount; the total is derived, the one read only feeds a warning.
+ * A line carries quantity, unit price and one discount field; its amounts are computed here, so
+ * the preview and the save derive from the same ones.
+ *
+ * @rule BR-BPP-PURCHASE-INVOICE-HEADER-084
  */
 export function businessPartnerPortalBuildPurchaseInvoiceReviewDeriveInput({
   payload,
   context,
 }: BusinessPartnerPortalPurchaseInvoiceReviewDeriveSource): BusinessPartnerPortalDerivePurchaseInvoiceReviewInput {
+  const storedPositionById = new Map(context.stored.positions.map((row) => [row.id, row]));
+
   return {
     header: {
       hasManualTaxAmounts: payload.hasManualTaxAmounts,
@@ -48,9 +59,12 @@ export function businessPartnerPortalBuildPurchaseInvoiceReviewDeriveInput({
           : payload.fiscalPositionId,
       readTotalAmount: context.readTotalAmount,
     },
-    positions: payload.positions.map(({ id, positionTotal, taxes }) => ({
+    positions: payload.positions.map(({ id, taxes, ...sent }) => ({
       id,
-      positionTotal,
+      ...businessPartnerPortalComputePurchaseInvoiceLineAmounts({
+        sent,
+        stored: storedPositionById.get(id),
+      }),
       taxes: taxes.map((tax) => ({ id: tax.id, taxId: tax.taxId ?? null })),
     })),
     manualAmounts: payload.taxBreakdownAmounts.map(({ key, amount }) => ({ key, amount })),

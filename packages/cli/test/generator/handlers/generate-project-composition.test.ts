@@ -254,7 +254,7 @@ describe('catalyst generate and project.composition.ts', () => {
 
       const lockfile = {
         cliVersion: '0.0.0-test',
-        packages: ['identity', 'tools'],
+        packages: [{ name: 'identity' }, { name: 'tools' }],
       };
       const catalog = loadTemplatePackageManifests(TEMPLATES);
 
@@ -262,7 +262,8 @@ describe('catalyst generate and project.composition.ts', () => {
         TEMPLATES,
         project,
         lockfile.cliVersion,
-        catalog.filter((manifest) => lockfile.packages.includes(manifest.name)),
+        catalog.filter((manifest) => lockfile.packages.some((entry) => entry.name === manifest.name)),
+        lockfile.packages,
       );
       owners = resolvePackageOwnedBoundedContexts(catalog, lockfile);
 

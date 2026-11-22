@@ -5,10 +5,13 @@ import * as fs from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, relative } from 'node:path';
 
+import type { LockedPackage } from '../../../src/generator/domain/project-lockfile.js';
+import { parsePackageManifests } from '../../../src/generator/domain/package-manifest.js';
 import { loadTemplatePackageManifests } from '../../../src/generator/domain/package-manifest-loader.js';
 import { getBaseTemplatesDir } from '../../../src/generator/engine/template-engine.js';
 import { renderScaffold } from '../../../src/generator/handlers/monorepo.handler.js';
 import { renderProject } from '../../../src/generator/handlers/render-project.js';
+import { writeTree } from './scaffold-fixtures.js';
 
 /** Every file under `root` keyed by relative path, with its content. */
 function snapshot(root: string): Map<string, string> {
@@ -62,6 +65,10 @@ function templatesWithFixtureManual(templates: string, tempDir: string): string 
   return fixture;
 }
 
+/** The lockfile entries of a set the CLI ships: bare names. */
+const lockedNames = (manifests: Array<{ name: string }>): LockedPackage[] =>
+  manifests.map(({ name }) => ({ name }));
+
 describe('renderProject', () => {
   let tempDir: string;
   const templates = getBaseTemplatesDir();
@@ -77,7 +84,7 @@ describe('renderProject', () => {
 
   it('renders the bare scaffold byte for byte when the package set is empty', () => {
     renderScaffold(templates, join(tempDir, 'scaffold'), '2.1.0');
-    renderProject(templates, join(tempDir, 'project'), '2.1.0', []);
+    renderProject(templates, join(tempDir, 'project'), '2.1.0', [], []);
 
     expect(snapshot(join(tempDir, 'project'))).to.deep.equal(snapshot(join(tempDir, 'scaffold')));
   });
@@ -85,8 +92,8 @@ describe('renderProject', () => {
   it('renders the whole catalog twice into identical trees, lockfile listing every package', () => {
     const catalog = loadTemplatePackageManifests(templates);
 
-    renderProject(templates, join(tempDir, 'first'), '2.1.0', catalog);
-    renderProject(templates, join(tempDir, 'second'), '2.1.0', catalog);
+    renderProject(templates, join(tempDir, 'first'), '2.1.0', catalog, lockedNames(catalog));
+    renderProject(templates, join(tempDir, 'second'), '2.1.0', catalog, lockedNames(catalog));
 
     const first = snapshot(join(tempDir, 'first'));
 
@@ -96,11 +103,123 @@ describe('renderProject', () => {
     expect(first.has('frontend/package.yaml')).to.equal(false);
   });
 
+  describe('a package whose templates live in a second root', () => {
+    const PORTAL_REPOSITORY = 'https://example.com/org/portal.repo';
+
+    function portalRoot(): string {
+      const root = join(tempDir, 'portal-tree');
+
+      writeTree(root, {
+        'backend/business-rules/portal/portal-rule.md': '# rule\n',
+        'backend/manual/portal/CONTEXT.md': '# Portal\n',
+        'backend/manual/portal/en/portal.md': 'portal chapter\n',
+        'backend/packages/portal/package.yaml': `name: portal\nlabel: Portal\nkind: framework-solution\nrepository: ${PORTAL_REPOSITORY}\nbackend:\n  modules: [portal]\n  paths: [src/@app/portal]\nfrontend:\n  paths: [src/app/domains/admin/apps/portal]\n`,
+        'backend/packages/portal/src/@app/portal/portal.ts': '// portal back\n',
+        'frontend/navigation-i18n/portal/en.json': '{ "PortalNavigation": "Portal" }\n',
+        'frontend/packages/portal/src/app/domains/admin/apps/portal/portal.ts': '// portal front\n',
+      });
+
+      return root;
+    }
+
+    function portalManifest() {
+      return parsePackageManifests([
+        {
+          content: {
+            backend: { modules: ['portal'], paths: ['src/@app/portal'] },
+            frontend: { paths: ['src/app/domains/admin/apps/portal'] },
+            kind: 'framework-solution',
+            label: 'Portal',
+            name: 'portal',
+            repository: PORTAL_REPOSITORY,
+          },
+          file: 'cliter/packages/portal.yaml',
+        },
+      ]);
+    }
+
+    it('reads declared paths, sidecars and navigation i18n from that root, never from the CLI one', () => {
+      const root = portalRoot();
+
+      renderProject(templates, project(), '3.2.0', portalManifest(), [{ name: 'portal', source: PORTAL_REPOSITORY }], new Map([['portal', root]]));
+
+      expect(fs.readFileSync(project('backend/src/@app/portal/portal.ts'), 'utf8')).to.equal('// portal back\n');
+      expect(fs.readFileSync(project('frontend/src/app/domains/admin/apps/portal/portal.ts'), 'utf8')).to.equal('// portal front\n');
+      expect(fs.readFileSync(project('cliter/portal/business-rules/portal-rule.md'), 'utf8')).to.equal('# rule\n');
+      expect(fs.readFileSync(project('cliter/portal/CONTEXT.md'), 'utf8')).to.equal('# Portal\n');
+      expect(fs.readFileSync(project('cliter/portal/manual/en/portal.md'), 'utf8')).to.equal('portal chapter\n');
+      expect(fs.readFileSync(project('frontend/public/i18n/navigation/en.json'), 'utf8')).to.contain('"PortalNavigation"');
+    });
+
+    it('writes the lockfile from the locked entries, keeping a source entry in its own form', () => {
+      const tools = loadTemplatePackageManifests(templates).filter(({ name }) => name === 'tools');
+
+      renderProject(
+        templates,
+        project(),
+        '3.2.0',
+        [...tools, ...portalManifest()],
+        [{ name: 'tools' }, { name: 'portal', source: PORTAL_REPOSITORY }],
+        new Map([['portal', portalRoot()]]),
+      );
+
+      expect(fs.readFileSync(project('aurora.lock.yaml'), 'utf8')).to.equal(
+        `cliVersion: 3.2.0\npackages:\n  - name: portal\n    source: ${PORTAL_REPOSITORY}\n  - tools\n`,
+      );
+    });
+
+    it('writes the manifest of every source entry to cliter/packages/<name>.yaml, byte for byte, and none for a plain entry', () => {
+      const tools = loadTemplatePackageManifests(templates).filter(({ name }) => name === 'tools');
+      const root = portalRoot();
+
+      renderProject(
+        templates,
+        project(),
+        '3.2.0',
+        [...tools, ...portalManifest()],
+        [{ name: 'tools' }, { name: 'portal', source: PORTAL_REPOSITORY }],
+        new Map([['portal', root]]),
+      );
+
+      expect(fs.readFileSync(project('cliter/packages/portal.yaml'), 'utf8')).to.equal(
+        fs.readFileSync(join(root, 'backend/packages/portal/package.yaml'), 'utf8'),
+      );
+      expect(fs.readdirSync(project('cliter/packages'))).to.deep.equal(['portal.yaml']);
+    });
+
+    it('fails naming the package when a source entry has no fetched tree', () => {
+      expect(() =>
+        renderProject(templates, project(), '3.2.0', [], [{ name: 'portal', source: PORTAL_REPOSITORY }]),
+      ).to.throw(/portal/);
+    });
+
+    it('fails naming the package when the second root lacks a declared path', () => {
+      fs.mkdirSync(join(tempDir, 'empty-root'), { recursive: true });
+
+      expect(() =>
+        renderProject(templates, project(), '3.2.0', portalManifest(), [{ name: 'portal', source: PORTAL_REPOSITORY }], new Map([['portal', join(tempDir, 'empty-root')]])),
+      ).to.throw(/portal.*src\/@app\/portal/);
+    });
+
+    it('generates the composition for the whole set, the CLI packages and the fetched one together', () => {
+      const root = portalRoot();
+      const tools = loadTemplatePackageManifests(templates).filter(({ name }) => name === 'tools');
+      const manifests = [...tools, ...portalManifest()];
+
+      renderProject(templates, project(), '3.2.0', manifests, [{ name: 'tools' }, { name: 'portal', source: PORTAL_REPOSITORY }], new Map([['portal', root]]));
+
+      const appModule = fs.readFileSync(project('backend/src/app.module.ts'), 'utf8');
+
+      expect(appModule).to.contain('PortalModule');
+      expect(fs.existsSync(project('backend/src/@app/tools'))).to.equal(true);
+    });
+  });
+
   describe('manual sidecar', () => {
     it('copies processes.yaml and CONTEXT.md into cliter/<bc>/, not into manual/', () => {
       const catalog = loadTemplatePackageManifests(templates);
 
-      renderProject(templatesWithFixtureManual(templates, tempDir), project(), '2.1.0', catalog);
+      renderProject(templatesWithFixtureManual(templates, tempDir), project(), '2.1.0', catalog, lockedNames(catalog));
 
       expect(fs.readFileSync(project('cliter', 'tools', 'processes.yaml'), 'utf8')).to.equal('processes: []\n');
       expect(fs.readFileSync(project('cliter', 'tools', 'CONTEXT.md'), 'utf8')).to.equal('# Tools\n');
@@ -111,7 +230,7 @@ describe('renderProject', () => {
     it('copies actions.yaml into cliter/<bc>/, not into manual/', () => {
       const catalog = loadTemplatePackageManifests(templates);
 
-      renderProject(templatesWithFixtureManual(templates, tempDir), project(), '2.1.0', catalog);
+      renderProject(templatesWithFixtureManual(templates, tempDir), project(), '2.1.0', catalog, lockedNames(catalog));
 
       expect(fs.readFileSync(project('cliter', 'tools', 'actions.yaml'), 'utf8')).to.equal('- id: create-key-value\n');
       expect(fs.existsSync(project('cliter', 'tools', 'manual', 'actions.yaml'))).to.equal(false);
@@ -120,7 +239,7 @@ describe('renderProject', () => {
     it('copies the chapters into cliter/<bc>/manual/, language folders included, beside the catalog', () => {
       const catalog = loadTemplatePackageManifests(templates);
 
-      renderProject(templatesWithFixtureManual(templates, tempDir), project(), '2.1.0', catalog);
+      renderProject(templatesWithFixtureManual(templates, tempDir), project(), '2.1.0', catalog, lockedNames(catalog));
 
       expect(fs.readFileSync(project('cliter', 'tools', 'manual', 'en', 'key-value.md'), 'utf8')).to.equal('kv\n');
       expect(fs.readFileSync(project('cliter', 'tools', 'manual', 'es', 'key-value.md'), 'utf8')).to.equal(
@@ -132,7 +251,7 @@ describe('renderProject', () => {
     it('installs a bounded context that ships only CONTEXT.md, with no manual/ folder', () => {
       const catalog = loadTemplatePackageManifests(templates);
 
-      renderProject(templatesWithFixtureManual(templates, tempDir), project(), '2.1.0', catalog);
+      renderProject(templatesWithFixtureManual(templates, tempDir), project(), '2.1.0', catalog, lockedNames(catalog));
 
       expect(fs.readFileSync(project('cliter', 'iam', 'CONTEXT.md'), 'utf8')).to.equal('# Iam\n');
       expect(fs.existsSync(project('cliter', 'iam', 'manual'))).to.equal(false);
@@ -142,7 +261,7 @@ describe('renderProject', () => {
     it('copies the sidecars of the rendered packages only, not of the rest of the catalog', () => {
       const catalog = loadTemplatePackageManifests(templates).filter(({ name }) => name === 'tools');
 
-      renderProject(templatesWithFixtureManual(templates, tempDir), project(), '2.1.0', catalog);
+      renderProject(templatesWithFixtureManual(templates, tempDir), project(), '2.1.0', catalog, lockedNames(catalog));
 
       expect(fs.existsSync(project('cliter', 'tools', 'CONTEXT.md'))).to.equal(true);
       expect(fs.existsSync(project('cliter', 'iam'))).to.equal(false);

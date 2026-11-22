@@ -105,10 +105,9 @@ function modulePathOf(schema: ModuleDefinitionSchema): string {
  * matches, leaving the caller to fall back.
  *
  * Matching is by `modulePath` rather than declaration order WHENEVER the two
- * sides differ — measured
- * (`cliter/production-planning/production-order-position.module.yaml`): that
- * pivot declares the TARGET's `accountId` first and the owner's
- * `productionOrderPositionId` second, so an order-based rule would swap them.
+ * sides differ — measured on a real pivot that declares the TARGET's
+ * `accountId` first and the owner's id second, so an order-based rule would
+ * swap them.
  *
  * KNOWN LIMIT, stated rather than implied: a SELF-REFERENCING many-to-many
  * points both FKs at the SAME module, so both predicates match the same set
