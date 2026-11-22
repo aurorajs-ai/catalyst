@@ -6,6 +6,7 @@ import {
   breakdownTaxText,
   buildReviewModel,
   describeDoubtOperation,
+  detectLineColumns,
   fieldLabelKey,
   flowActionsOf,
   formatAmount,
@@ -18,6 +19,7 @@ import {
   mergePreviewIntoView,
   movePosition,
   reconcileBreakdowns,
+  reconcilePositionAmounts,
   removePosition,
   removeUnmatchedTax,
   reviewWarningText,
@@ -80,6 +82,9 @@ function loadedInvoice(
         quantity: 5,
         unitPrice: 10,
         productCode: 'P-2',
+        subtotal: 50,
+        discountPercent: 0,
+        discountAmount: 0,
         positionTotal: 50,
         taxes: [{ id: 'ptx-2', taxId: 'tax-10', label: 'VAT 10', percentage: 10, amount: 5 }],
         customFieldValues: [],
@@ -91,6 +96,9 @@ function loadedInvoice(
         quantity: 1,
         unitPrice: 100,
         productCode: 'P-1',
+        subtotal: 100,
+        discountPercent: 0,
+        discountAmount: 0,
         positionTotal: 100,
         taxes: [
           { id: 'ptx-1', taxId: 'tax-21', label: 'VAT 21', percentage: 21, amount: 21 },
@@ -120,12 +128,49 @@ describe('buildReviewModel', () => {
       positionTotal: 100,
       quantity: 1,
       unitPrice: 100,
+      discountPercent: 0,
+      discountAmount: 0,
+      // A loaded line starts with its stored percent as the discount the person wrote.
+      discountSource: 'percent',
       productCode: 'P-1',
     });
     expect(model.positions[0].taxes.map(({ id, taxId }) => [id, taxId])).toEqual([
       ['ptx-1', 'tax-21'],
       ['ptx-u', null],
     ]);
+  });
+
+  it('starts a line printed with an amount-only discount with the amount as the written figure', () => {
+    const base = loadedInvoice();
+    const invoice = loadedInvoice({
+      positions: base.positions?.map((position) =>
+        position?.id === 'pos-2'
+          ? { ...position, discountPercent: 0, discountAmount: 5 }
+          : position,
+      ),
+    });
+
+    const model = buildReviewModel(invoice, DEFINITIONS);
+
+    expect(model.positions.map(({ id, discountSource }) => [id, discountSource])).toEqual([
+      ['pos-1', 'percent'],
+      ['pos-2', 'amount'],
+    ]);
+  });
+
+  it('keeps the percent as the written figure when the stored percent is not 0', () => {
+    const base = loadedInvoice();
+    const invoice = loadedInvoice({
+      positions: base.positions?.map((position) =>
+        position?.id === 'pos-2'
+          ? { ...position, discountPercent: 10, discountAmount: 5 }
+          : position,
+      ),
+    });
+
+    const model = buildReviewModel(invoice, DEFINITIONS);
+
+    expect(model.positions[1].discountSource).toBe('percent');
   });
 
   it('copies the header fields and starts with no selection flag', () => {
@@ -226,7 +271,7 @@ describe('toSavePayload', () => {
     });
   });
 
-  it('carries no amount but the line total, and only id and taxId per line tax', () => {
+  it('carries no amount at all (not even the line total), and only id and taxId per line tax', () => {
     const payload = toSavePayload(buildReviewModel(loadedInvoice(), DEFINITIONS), DEFINITIONS);
     const keys = new Set<string>();
     JSON.stringify(payload, (key, value: unknown) => {
@@ -248,12 +293,107 @@ describe('toSavePayload', () => {
     ]) {
       expect(keys.has(forbidden), forbidden).toBe(false);
     }
-    expect(payload.positions[0].positionTotal).toBe(100);
+    expect(keys.has('positionTotal')).toBe(false);
     expect(payload.positions[0].taxes).toEqual([
       { id: 'ptx-1', taxId: 'tax-21' },
       { id: 'ptx-u', taxId: null },
     ]);
     expect(payload.taxBreakdownAmounts).toEqual([]);
+  });
+
+  it('sends quantity, unit price and only the discount percent while percent is the source', () => {
+    const model = buildReviewModel(loadedInvoice(), DEFINITIONS);
+    const edited = {
+      ...model,
+      positions: model.positions.map((position) =>
+        position.id === 'pos-1'
+          ? { ...position, quantity: 3, unitPrice: 12.5, discountPercent: 10, discountAmount: 3.75 }
+          : position,
+      ),
+    };
+
+    const [line] = toSavePayload(edited, DEFINITIONS).positions;
+
+    expect(line).toMatchObject({ id: 'pos-1', quantity: 3, unitPrice: 12.5, discountPercent: 10 });
+    expect(line).not.toHaveProperty('discountAmount');
+  });
+
+  it('sends only the discount amount once the amount is the source', () => {
+    const model = buildReviewModel(loadedInvoice(), DEFINITIONS);
+    const edited = {
+      ...model,
+      positions: model.positions.map((position) =>
+        position.id === 'pos-1'
+          ? {
+              ...position,
+              discountSource: 'amount' as const,
+              discountPercent: 5,
+              discountAmount: 7,
+            }
+          : position,
+      ),
+    };
+
+    const [line] = toSavePayload(edited, DEFINITIONS).positions;
+
+    expect(line.discountAmount).toBe(7);
+    expect(line).not.toHaveProperty('discountPercent');
+  });
+
+  it('omits the discount key the person did not write from the preview payload too', () => {
+    const model = buildReviewModel(loadedInvoice(), DEFINITIONS);
+    const [percentLine, amountLine] = toPreviewPayload({
+      ...model,
+      positions: model.positions.map((position, index) =>
+        index === 1 ? { ...position, discountSource: 'amount' as const } : position,
+      ),
+    }).positions;
+
+    expect(percentLine).not.toHaveProperty('discountAmount');
+    expect(amountLine).not.toHaveProperty('discountPercent');
+  });
+
+  it('rounds the sent figures to the scale of their column so preview and save agree', () => {
+    const model = buildReviewModel(loadedInvoice(), DEFINITIONS);
+    const edited = {
+      ...model,
+      positions: model.positions.map((position, index) =>
+        index === 0
+          ? { ...position, quantity: 1.23456, unitPrice: 1.005, discountPercent: 12.345 }
+          : {
+              ...position,
+              discountSource: 'amount' as const,
+              discountAmount: -0.005,
+            },
+      ),
+    };
+
+    const [first, second] = toSavePayload(edited, DEFINITIONS).positions;
+
+    expect(first).toMatchObject({ quantity: 1.2346, unitPrice: 1.01, discountPercent: 12.35 });
+    expect(second.discountAmount).toBe(-0.01);
+    expect(toPreviewPayload(edited).positions[0]).toMatchObject({
+      quantity: 1.2346,
+      unitPrice: 1.01,
+      discountPercent: 12.35,
+    });
+  });
+
+  it('sends discount percent 0 for a line with no discount, and 0 for an emptied discount input', () => {
+    const model = buildReviewModel(loadedInvoice(), DEFINITIONS);
+    const emptied = {
+      ...model,
+      positions: model.positions.map((position) => ({ ...position, discountPercent: null })),
+    };
+
+    const lines = toSavePayload(emptied, DEFINITIONS).positions;
+
+    expect(
+      lines.map(({ discountPercent, discountAmount }) => [discountPercent, discountAmount]),
+    ).toEqual([
+      [0, undefined],
+      [0, undefined],
+    ]);
   });
 
   it('sends the typed breakdown amounts only in manual mode', () => {
@@ -349,13 +489,21 @@ describe('toPreviewPayload', () => {
       positions: [
         {
           id: 'pos-1',
-          positionTotal: 100,
+          quantity: 1,
+          unitPrice: 100,
+          discountPercent: 0,
           taxes: [
             { id: 'ptx-1', taxId: 'tax-21' },
             { id: 'ptx-u', taxId: null },
           ],
         },
-        { id: 'pos-2', positionTotal: 50, taxes: [{ id: 'ptx-2', taxId: 'tax-10' }] },
+        {
+          id: 'pos-2',
+          quantity: 5,
+          unitPrice: 10,
+          discountPercent: 0,
+          taxes: [{ id: 'ptx-2', taxId: 'tax-10' }],
+        },
       ],
       taxBreakdownAmounts: [
         { key: 'tax-21', amount: 21 },
@@ -617,6 +765,9 @@ describe('addPosition', () => {
       positionTotal: 0,
       quantity: 1,
       unitPrice: 0,
+      discountPercent: 0,
+      discountAmount: 0,
+      discountSource: 'percent',
       productCode: null,
       taxes: [],
       customFieldValues: { 'def-line': '' },
@@ -1297,5 +1448,137 @@ describe('lineTaxWarningCauseText and ambiguous warning text', () => {
     } as unknown as PurchaseInvoiceReviewWarning;
 
     expect(reviewWarningText(warning, translate)).toBe(`${P}TaxAmbiguous`);
+  });
+});
+
+describe('reconcilePositionAmounts', () => {
+  const previewOf = (
+    ...positions: {
+      id: string;
+      positionTotal: number;
+      discountPercent: number;
+      discountAmount: number;
+    }[]
+  ) => ({ ...PREVIEW, positions }) as unknown as PurchaseInvoiceReviewPreview;
+
+  it('writes the derived line amount and the discount figure the person did not write', () => {
+    const model = buildReviewModel(loadedInvoice(), DEFINITIONS);
+    const edited = {
+      ...model,
+      positions: model.positions.map((position) =>
+        position.id === 'pos-2'
+          ? { ...position, discountSource: 'amount' as const, discountAmount: 5 }
+          : { ...position, discountPercent: 10 },
+      ),
+    };
+
+    const next = reconcilePositionAmounts(
+      edited,
+      previewOf(
+        { id: 'pos-1', positionTotal: 90, discountPercent: 10, discountAmount: 10 },
+        { id: 'pos-2', positionTotal: 45, discountPercent: 10, discountAmount: 5 },
+      ),
+    );
+
+    // Percent is the source of pos-1: its percent stays, the amount is derived.
+    expect(next.positions[0]).toMatchObject({
+      positionTotal: 90,
+      discountPercent: 10,
+      discountAmount: 10,
+    });
+    // Amount is the source of pos-2: its amount stays, the percent is derived.
+    expect(next.positions[1]).toMatchObject({
+      positionTotal: 45,
+      discountPercent: 10,
+      discountAmount: 5,
+    });
+  });
+
+  it('never overwrites the figure the person wrote', () => {
+    const model = buildReviewModel(loadedInvoice(), DEFINITIONS);
+    const typed = {
+      ...model,
+      positions: model.positions.map((position) =>
+        position.id === 'pos-1' ? { ...position, discountPercent: 12.345 } : position,
+      ),
+    };
+
+    const next = reconcilePositionAmounts(
+      typed,
+      previewOf({
+        id: 'pos-1',
+        positionTotal: 87.66,
+        discountPercent: 12.35,
+        discountAmount: 12.34,
+      }),
+    );
+
+    expect(next.positions[0].discountPercent).toBe(12.345);
+    expect(next.positions[0].discountAmount).toBe(12.34);
+  });
+
+  it('returns the same model when nothing changes, so the preview it triggers cannot trigger another', () => {
+    const model = buildReviewModel(loadedInvoice(), DEFINITIONS);
+
+    const next = reconcilePositionAmounts(
+      model,
+      previewOf(
+        { id: 'pos-1', positionTotal: 100, discountPercent: 0, discountAmount: 0 },
+        { id: 'pos-2', positionTotal: 50, discountPercent: 0, discountAmount: 0 },
+      ),
+    );
+
+    expect(next).toBe(model);
+  });
+
+  it('keeps a line the preview omits', () => {
+    const model = buildReviewModel(loadedInvoice(), DEFINITIONS);
+
+    const next = reconcilePositionAmounts(model, previewOf());
+
+    expect(next).toBe(model);
+  });
+});
+
+describe('detectLineColumns', () => {
+  const line = (overrides: Record<string, unknown> = {}) =>
+    ({
+      quantity: 1,
+      unitPrice: 10,
+      discountPercent: 0,
+      discountAmount: 0,
+      ...overrides,
+    }) as Parameters<typeof detectLineColumns>[0][number];
+
+  it('shows neither group when every line has quantity 1 and no discount', () => {
+    expect(detectLineColumns([line(), line()])).toEqual({ quantityPrice: false, discount: false });
+  });
+
+  it('shows the quantity and unit price columns when a line has a quantity other than 1', () => {
+    expect(detectLineColumns([line(), line({ quantity: 2 })])).toEqual({
+      quantityPrice: true,
+      discount: false,
+    });
+  });
+
+  it('shows both groups when a line has a discount percent', () => {
+    expect(detectLineColumns([line({ discountPercent: 5 })])).toEqual({
+      quantityPrice: true,
+      discount: true,
+    });
+  });
+
+  it('shows both groups when a line has a discount amount only', () => {
+    expect(detectLineColumns([line({ discountAmount: 3 })])).toEqual({
+      quantityPrice: true,
+      discount: true,
+    });
+  });
+
+  it('treats an emptied discount input as no discount', () => {
+    expect(detectLineColumns([line({ discountPercent: null, discountAmount: null })])).toEqual({
+      quantityPrice: false,
+      discount: false,
+    });
   });
 });

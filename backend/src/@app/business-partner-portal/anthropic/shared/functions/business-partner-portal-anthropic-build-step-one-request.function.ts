@@ -11,7 +11,7 @@ import { businessPartnerPortalAnthropicBuildDocumentBlock } from './business-par
  * Identifies the prompt and the schema of step 1. Every reading records it, so a change of either
  * one MUST bump it (BR-BPP-PURCHASE-INVOICE-HEADER-069). The prompt reads a global discount or
  * commission, and an advance or deposit that the printed tax base deducts, as a negative line
- * (BR-BPP-SUPPLIER-DOCUMENT-039, BR-BPP-SUPPLIER-DOCUMENT-038) and a customer tax id that differs from ours is
+ * (BR-BPP-SUPPLIER-DOCUMENT-041, BR-BPP-SUPPLIER-DOCUMENT-038) and a customer tax id that differs from ours is
  * no reason for `needsReview`, because the code compares it (BR-BPP-SUPPLIER-DOCUMENT-032). Nor
  * is a rounding difference or tax-inclusive lines that reconcile, because the code checks the
  * arithmetic and converts the lines (BR-BPP-SUPPLIER-DOCUMENT-034). When the lines print no tax
@@ -24,9 +24,9 @@ import { businessPartnerPortalAnthropicBuildDocumentBlock } from './business-par
  * not deduct is informative, and a SUBTOTAL printed before the deduction is not the base
  * (BR-BPP-SUPPLIER-DOCUMENT-038). The discount or commission printed on a line goes in that line's
  * `discountAmount` / `discountPercent`, with `unitPrice` before it and `amount` after it
- * (BR-BPP-SUPPLIER-DOCUMENT-039).
+ * (BR-BPP-SUPPLIER-DOCUMENT-041).
  *
- * @rule BR-BPP-SUPPLIER-DOCUMENT-039
+ * @rule BR-BPP-SUPPLIER-DOCUMENT-041
  * @rule BR-BPP-SUPPLIER-DOCUMENT-032
  * @rule BR-BPP-SUPPLIER-DOCUMENT-034
  * @rule BR-BPP-SUPPLIER-DOCUMENT-035
