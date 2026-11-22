@@ -1,5 +1,6 @@
 name: sap-integration
 label: SAP Integration
+kind: framework
 requires:
   - identity
   - queue-manager

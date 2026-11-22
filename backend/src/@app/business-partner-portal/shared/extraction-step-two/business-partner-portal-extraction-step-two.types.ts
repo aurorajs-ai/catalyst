@@ -44,7 +44,7 @@ export interface BusinessPartnerPortalExtractionStepTwoRequestedField {
 
 /**
  * A stored line, so the model can answer a LINE field per `positionNumber`. `unitPrice` is before
- * the line discount and `positionTotal` after it (BR-BPP-SUPPLIER-DOCUMENT-039); both discount
+ * the line discount and `positionTotal` after it (BR-BPP-SUPPLIER-DOCUMENT-041); both discount
  * figures are 0 on a line without discount.
  *
  * @rule BR-BPP-PURCHASE-INVOICE-HEADER-083

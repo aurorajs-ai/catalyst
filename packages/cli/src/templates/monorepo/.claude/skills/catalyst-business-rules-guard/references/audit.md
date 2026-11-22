@@ -47,7 +47,7 @@ Reglas activas:    47
 Reglas derogadas:  3
 Reglas propuestas: 2
 Total:             52 en 14 archivos
-BCs cubiertos:     production-planning, iam, business-partner-portal
+BCs cubiertos:     hub, iam, business-partner-portal
 Tamaño estimado:   ~36,400 tokens
 Bucket de tamaño:  OK
 ```
@@ -138,7 +138,7 @@ hace 30+ días.
 
 ```
 ⚠ Marcadores con > 30 días (2):
-  - [BR-PROD-HEADER-007] [VERIFICAR caso 4] (47 días) en cliter/production-planning/business-rules/production-order-header.md
+  - [BR-PROD-HEADER-007] [VERIFICAR caso 4] (47 días) en cliter/hub/business-rules/app.md
   - [BR-PROD-POSITION-003] [ASUNCIÓN] (35 días) en ...
 ```
 
@@ -177,7 +177,7 @@ no existe un apuntador en el archivo del BC adicional.
    ```markdown
    ## Excepciones por <concepto> que afectan a otros BCs
    - <Trigger> → ver **BR-PROD-EVENT-006** (<título corto> en
-     `cliter/production-planning/business-rules/production-order-position-event.md`).
+     `cliter/hub/business-rules/app-account.md`).
    ```
 
 3. `pnpm br:generate && pnpm br:validate` (o lo hace la pre-commit hook).

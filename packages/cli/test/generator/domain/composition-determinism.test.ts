@@ -63,7 +63,7 @@ describe('composition determinism', () => {
       .to.include('ReportingModule')
       .and.to.include('QueueManagerModule')
       .and.to.include('DashboardModule')
-      .and.to.include('ProductionPlanningModule');
+      .and.to.include('FiscalModule');
     expect(reference['src/app/domains/admin/routes.ts']).to.include("path: 'o-auth'").and.to.include("path: 'dashboard'");
     expect(reference['src/app/aurora-port.providers.ts']).to.include('CurrentAccountIamAdapter');
     expect(Object.keys(reference)).to.have.lengthOf(13);

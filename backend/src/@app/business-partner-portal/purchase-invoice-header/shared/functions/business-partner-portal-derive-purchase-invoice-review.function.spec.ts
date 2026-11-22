@@ -22,12 +22,22 @@ const VAT_10 = tax({ id: 'vat-10', percentage: 10 });
 const IRPF_15 = tax({ id: 'irpf-15', percentage: 15, category: 'WITHHOLDING' });
 const PASS_THROUGH = tax({ id: 'suplido', percentage: 0, category: 'PASS_THROUGH' });
 
+/** The amounts of a line the builder already computed: a bare amount with quantity 1 and no discount. */
+const amounts = (total: number) => ({
+  quantity: 1,
+  unitPrice: total,
+  subtotal: total,
+  discountPercent: 0,
+  discountAmount: 0,
+  positionTotal: total,
+});
+
 /** One line of 100 with VAT 21 % and a read total of 121: consistent, so each test breaks one thing. */
 const baseInput = (
   overrides: Partial<BusinessPartnerPortalDerivePurchaseInvoiceReviewInput> = {},
 ): BusinessPartnerPortalDerivePurchaseInvoiceReviewInput => ({
   header: { hasManualTaxAmounts: false, fiscalPositionId: null, readTotalAmount: 121 },
-  positions: [{ id: 'pos-1', positionTotal: 100, taxes: [{ id: 'ptx-1', taxId: 'vat-21' }] }],
+  positions: [{ id: 'pos-1', ...amounts(100), taxes: [{ id: 'ptx-1', taxId: 'vat-21' }] }],
   manualAmounts: [],
   stored: { positionTaxes: [], breakdowns: [] },
   readBreakdowns: [],
@@ -49,12 +59,47 @@ const codes = (result: { warnings: { code: EventType }[] }) =>
   result.warnings.map((warning) => warning.code);
 
 describe('businessPartnerPortalDerivePurchaseInvoiceReview', () => {
+  describe('line amounts (BR-BPP-PURCHASE-INVOICE-HEADER-084)', () => {
+    const discounted = {
+      quantity: 2,
+      unitPrice: 50,
+      subtotal: 100,
+      discountPercent: 10,
+      discountAmount: 10,
+      positionTotal: 90,
+    };
+
+    it('returns the computed amounts of each line next to its taxes', () => {
+      const result = businessPartnerPortalDerivePurchaseInvoiceReview(
+        baseInput({
+          positions: [{ id: 'pos-1', ...discounted, taxes: [{ id: 'ptx-1', taxId: 'vat-21' }] }],
+        }),
+      );
+
+      expect(result.positions[0]).toMatchObject(discounted);
+    });
+
+    it('taxes and totals the line by its computed positionTotal, not by the subtotal', () => {
+      const result = businessPartnerPortalDerivePurchaseInvoiceReview(
+        baseInput({
+          positions: [{ id: 'pos-1', ...discounted, taxes: [{ id: 'ptx-1', taxId: 'vat-21' }] }],
+        }),
+      );
+
+      // 90 x 21 % = 18.9; a base of 100 would give 21
+      expect(result.positions[0].taxes[0].amount).toBe(18.9);
+      expect(result.taxBreakdowns[0]).toMatchObject({ base: 90, amount: 18.9 });
+      expect(result.subtotal).toBe(90);
+      expect(result.totalAmount).toBe(108.9);
+    });
+  });
+
   describe('line taxes', () => {
     it('derives the amount as line amount x percentage rounded to cents', () => {
       const result = businessPartnerPortalDerivePurchaseInvoiceReview(
         baseInput({
           positions: [
-            { id: 'pos-1', positionTotal: 33.33, taxes: [{ id: 'ptx-1', taxId: 'vat-21' }] },
+            { id: 'pos-1', ...amounts(33.33), taxes: [{ id: 'ptx-1', taxId: 'vat-21' }] },
           ],
         }),
       );
@@ -85,7 +130,7 @@ describe('businessPartnerPortalDerivePurchaseInvoiceReview', () => {
     it('keeps the stored percentage and label of an unmatched row (no taxId)', () => {
       const result = businessPartnerPortalDerivePurchaseInvoiceReview(
         baseInput({
-          positions: [{ id: 'pos-1', positionTotal: 200, taxes: [{ id: 'ptx-1', taxId: null }] }],
+          positions: [{ id: 'pos-1', ...amounts(200), taxes: [{ id: 'ptx-1', taxId: null }] }],
           stored: {
             positionTaxes: [{ id: 'ptx-1', taxId: null, percentage: 7, label: 'Tasa local' }],
             breakdowns: [],
@@ -105,9 +150,9 @@ describe('businessPartnerPortalDerivePurchaseInvoiceReview', () => {
         baseInput({
           header: { hasManualTaxAmounts: false, fiscalPositionId: null, readTotalAmount: 181.5 },
           positions: [
-            { id: 'pos-1', positionTotal: 100, taxes: [{ id: 'a', taxId: 'vat-21' }] },
-            { id: 'pos-2', positionTotal: 50, taxes: [{ id: 'b', taxId: 'vat-21' }] },
-            { id: 'pos-3', positionTotal: 10, taxes: [{ id: 'c', taxId: 'vat-10' }] },
+            { id: 'pos-1', ...amounts(100), taxes: [{ id: 'a', taxId: 'vat-21' }] },
+            { id: 'pos-2', ...amounts(50), taxes: [{ id: 'b', taxId: 'vat-21' }] },
+            { id: 'pos-3', ...amounts(10), taxes: [{ id: 'c', taxId: 'vat-10' }] },
           ],
         }),
       );
@@ -121,7 +166,7 @@ describe('businessPartnerPortalDerivePurchaseInvoiceReview', () => {
     it('keys a row without a catalog tax by UNMATCHED:<percentage>', () => {
       const result = businessPartnerPortalDerivePurchaseInvoiceReview(
         baseInput({
-          positions: [{ id: 'pos-1', positionTotal: 100, taxes: [{ id: 'ptx-1', taxId: null }] }],
+          positions: [{ id: 'pos-1', ...amounts(100), taxes: [{ id: 'ptx-1', taxId: null }] }],
           stored: {
             positionTaxes: [{ id: 'ptx-1', taxId: null, percentage: 7, label: 'Tasa local' }],
             breakdowns: [],
@@ -202,7 +247,7 @@ describe('businessPartnerPortalDerivePurchaseInvoiceReview', () => {
       const result = businessPartnerPortalDerivePurchaseInvoiceReview(
         baseInput({
           header: { hasManualTaxAmounts: true, fiscalPositionId: null, readTotalAmount: 107.5 },
-          positions: [{ id: 'pos-1', positionTotal: 100, taxes: [{ id: 'ptx-1', taxId: null }] }],
+          positions: [{ id: 'pos-1', ...amounts(100), taxes: [{ id: 'ptx-1', taxId: null }] }],
           stored: {
             positionTaxes: [{ id: 'ptx-1', taxId: null, percentage: 7, label: null }],
             breakdowns: [{ taxId: null, percentage: 7, label: null, amount: 7.5 }],
@@ -220,8 +265,8 @@ describe('businessPartnerPortalDerivePurchaseInvoiceReview', () => {
         baseInput({
           header: { hasManualTaxAmounts: false, fiscalPositionId: null, readTotalAmount: 130 },
           positions: [
-            { id: 'pos-1', positionTotal: 60, taxes: [{ id: 'a', taxId: 'vat-21' }] },
-            { id: 'pos-2', positionTotal: 40, taxes: [{ id: 'b', taxId: 'vat-21' }] },
+            { id: 'pos-1', ...amounts(60), taxes: [{ id: 'a', taxId: 'vat-21' }] },
+            { id: 'pos-2', ...amounts(40), taxes: [{ id: 'b', taxId: 'vat-21' }] },
           ],
         }),
       );
@@ -275,8 +320,8 @@ describe('businessPartnerPortalDerivePurchaseInvoiceReview', () => {
         baseInput({
           header: { hasManualTaxAmounts: false, fiscalPositionId: null, readTotalAmount: 141 },
           positions: [
-            { id: 'pos-1', positionTotal: 100, taxes: [{ id: 'a', taxId: 'vat-21' }] },
-            { id: 'pos-2', positionTotal: 20, taxes: [{ id: 'b', taxId: 'suplido' }] },
+            { id: 'pos-1', ...amounts(100), taxes: [{ id: 'a', taxId: 'vat-21' }] },
+            { id: 'pos-2', ...amounts(20), taxes: [{ id: 'b', taxId: 'suplido' }] },
           ],
         }),
       );
@@ -296,8 +341,8 @@ describe('businessPartnerPortalDerivePurchaseInvoiceReview', () => {
         baseInput({
           header: { hasManualTaxAmounts: true, fiscalPositionId: null, readTotalAmount: 141 },
           positions: [
-            { id: 'pos-1', positionTotal: 100, taxes: [{ id: 'a', taxId: 'vat-21' }] },
-            { id: 'pos-2', positionTotal: 20, taxes: [{ id: 'b', taxId: 'suplido' }] },
+            { id: 'pos-1', ...amounts(100), taxes: [{ id: 'a', taxId: 'vat-21' }] },
+            { id: 'pos-2', ...amounts(20), taxes: [{ id: 'b', taxId: 'suplido' }] },
           ],
           manualAmounts: [{ key: 'suplido', amount: 5 }],
         }),
@@ -313,7 +358,7 @@ describe('businessPartnerPortalDerivePurchaseInvoiceReview', () => {
           positions: [
             {
               id: 'pos-1',
-              positionTotal: 100,
+              ...amounts(100),
               taxes: [
                 { id: 'a', taxId: 'vat-21' },
                 { id: 'b', taxId: 'irpf-15' },
@@ -336,7 +381,7 @@ describe('businessPartnerPortalDerivePurchaseInvoiceReview', () => {
           positions: [
             {
               id: 'pos-1',
-              positionTotal: -100,
+              ...amounts(-100),
               taxes: [
                 { id: 'a', taxId: 'vat-21' },
                 { id: 'b', taxId: 'irpf-15' },
@@ -357,8 +402,8 @@ describe('businessPartnerPortalDerivePurchaseInvoiceReview', () => {
         baseInput({
           header: { hasManualTaxAmounts: false, fiscalPositionId: null, readTotalAmount: 95.5 },
           positions: [
-            { id: 'pos-1', positionTotal: 100, taxes: [{ id: 'a', taxId: 'vat-10' }] },
-            { id: 'pos-2', positionTotal: -13.18, taxes: [{ id: 'b', taxId: 'vat-10' }] },
+            { id: 'pos-1', ...amounts(100), taxes: [{ id: 'a', taxId: 'vat-10' }] },
+            { id: 'pos-2', ...amounts(-13.18), taxes: [{ id: 'b', taxId: 'vat-10' }] },
           ],
         }),
       );
@@ -375,7 +420,7 @@ describe('businessPartnerPortalDerivePurchaseInvoiceReview', () => {
       const result = businessPartnerPortalDerivePurchaseInvoiceReview(
         baseInput({
           header: { hasManualTaxAmounts: false, fiscalPositionId: null, readTotalAmount: null },
-          positions: [{ id: 'pos-1', positionTotal: -100, taxes: [{ id: 'a', taxId: null }] }],
+          positions: [{ id: 'pos-1', ...amounts(-100), taxes: [{ id: 'a', taxId: null }] }],
           stored: {
             positionTaxes: [{ id: 'a', taxId: null, percentage: 15, label: null }],
             breakdowns: [],
@@ -392,7 +437,7 @@ describe('businessPartnerPortalDerivePurchaseInvoiceReview', () => {
       const ambiguousInput = (sendWithAmbiguousTaxes: boolean) =>
         baseInput({
           header: { hasManualTaxAmounts: false, fiscalPositionId: null, readTotalAmount: null },
-          positions: [{ id: 'pos-1', positionTotal: -100, taxes: [{ id: 'a', taxId: null }] }],
+          positions: [{ id: 'pos-1', ...amounts(-100), taxes: [{ id: 'a', taxId: null }] }],
           stored: {
             positionTaxes: [{ id: 'a', taxId: null, percentage: 15, label: null }],
             breakdowns: [],
@@ -416,7 +461,7 @@ describe('businessPartnerPortalDerivePurchaseInvoiceReview', () => {
       const result = businessPartnerPortalDerivePurchaseInvoiceReview(
         baseInput({
           header: { hasManualTaxAmounts: false, fiscalPositionId: null, readTotalAmount: 100 },
-          positions: [{ id: 'pos-1', positionTotal: 100, taxes: [] }],
+          positions: [{ id: 'pos-1', ...amounts(100), taxes: [] }],
         }),
       );
 
@@ -460,7 +505,7 @@ describe('businessPartnerPortalDerivePurchaseInvoiceReview', () => {
       const result = businessPartnerPortalDerivePurchaseInvoiceReview(
         baseInput({
           header: { hasManualTaxAmounts: true, fiscalPositionId: null, readTotalAmount: 20 },
-          positions: [{ id: 'pos-2', positionTotal: 20, taxes: [{ id: 'b', taxId: 'suplido' }] }],
+          positions: [{ id: 'pos-2', ...amounts(20), taxes: [{ id: 'b', taxId: 'suplido' }] }],
         }),
       );
 
@@ -495,7 +540,7 @@ describe('businessPartnerPortalDerivePurchaseInvoiceReview', () => {
           supplier: null,
           catalog: [],
           header: { hasManualTaxAmounts: false, fiscalPositionId: null, readTotalAmount: 999 },
-          positions: [{ id: 'pos-1', positionTotal: 100, taxes: [{ id: 'ptx-1', taxId: null }] }],
+          positions: [{ id: 'pos-1', ...amounts(100), taxes: [{ id: 'ptx-1', taxId: null }] }],
           stored: {
             positionTaxes: [{ id: 'ptx-1', taxId: null, percentage: 7, label: null }],
             breakdowns: [],
@@ -511,7 +556,7 @@ describe('businessPartnerPortalDerivePurchaseInvoiceReview', () => {
         baseInput({
           customerTin: { hasLegalEntity: false, read: null, master: null },
           header: { hasManualTaxAmounts: false, fiscalPositionId: null, readTotalAmount: 999 },
-          positions: [{ id: 'pos-1', positionTotal: 100, taxes: [{ id: 'ptx-1', taxId: null }] }],
+          positions: [{ id: 'pos-1', ...amounts(100), taxes: [{ id: 'ptx-1', taxId: null }] }],
           stored: {
             positionTaxes: [{ id: 'ptx-1', taxId: null, percentage: 7, label: null }],
             breakdowns: [],
@@ -540,7 +585,7 @@ describe('businessPartnerPortalDerivePurchaseInvoiceReview', () => {
       const result = businessPartnerPortalDerivePurchaseInvoiceReview(
         baseInput({
           header: { hasManualTaxAmounts: false, fiscalPositionId: null, readTotalAmount: 107 },
-          positions: [{ id: 'pos-1', positionTotal: 100, taxes: [{ id: 'ptx-1', taxId: null }] }],
+          positions: [{ id: 'pos-1', ...amounts(100), taxes: [{ id: 'ptx-1', taxId: null }] }],
           stored: {
             positionTaxes: [{ id: 'ptx-1', taxId: null, percentage: 7, label: null }],
             breakdowns: [],
@@ -693,7 +738,7 @@ describe('businessPartnerPortalDerivePurchaseInvoiceReview', () => {
     const noTaxLines = (readBreakdowns: ReturnType<typeof read>[], rowAmountTolerance = 0.02) =>
       baseInput({
         header: { hasManualTaxAmounts: false, fiscalPositionId: null, readTotalAmount: 100 },
-        positions: [{ id: 'pos-1', positionTotal: 100, taxes: [] }],
+        positions: [{ id: 'pos-1', ...amounts(100), taxes: [] }],
         readBreakdowns,
         legalEntity: {
           sendWithUnmatchedTaxes: false,

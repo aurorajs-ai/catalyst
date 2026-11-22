@@ -50,7 +50,15 @@ describe('BusinessPartnerPortalPreviewPurchaseInvoiceHeaderHandler', () => {
     businessPartnerId: 'partner-2',
     fiscalPositionId: null,
     hasManualTaxAmounts: false,
-    positions: [{ id: 'pos-1', positionTotal: 100, taxes: [{ id: 'ptx-1', taxId: 'vat-21' }] }],
+    positions: [
+      {
+        id: 'pos-1',
+        quantity: 1,
+        unitPrice: 100,
+        discountPercent: 0,
+        taxes: [{ id: 'ptx-1', taxId: 'vat-21' }],
+      },
+    ],
     taxBreakdownAmounts: [],
     ...overrides,
   });
@@ -88,6 +96,12 @@ describe('BusinessPartnerPortalPreviewPurchaseInvoiceHeaderHandler', () => {
     expect(result.positions).toEqual([
       {
         id: 'pos-1',
+        quantity: 1,
+        unitPrice: 100,
+        subtotal: 100,
+        discountPercent: 0,
+        discountAmount: 0,
+        positionTotal: 100,
         taxes: [{ id: 'ptx-1', taxId: 'vat-21', label: null, percentage: 21, amount: 21 }],
       },
     ]);
@@ -136,6 +150,32 @@ describe('BusinessPartnerPortalPreviewPurchaseInvoiceHeaderHandler', () => {
     });
   });
 
+  it('computes the line amount from quantity, price and discount, and taxes the discounted amount (BR-BPP-PURCHASE-INVOICE-HEADER-084)', async () => {
+    const result = await handler.main(
+      payload({
+        positions: [
+          {
+            id: 'pos-1',
+            quantity: 2,
+            unitPrice: 50,
+            discountAmount: 10,
+            taxes: [{ id: 'ptx-1', taxId: 'vat-21' }],
+          },
+        ],
+      }),
+      handlerMeta,
+    );
+
+    expect(result.positions[0]).toMatchObject({
+      subtotal: 100,
+      discountPercent: 10,
+      discountAmount: 10,
+      positionTotal: 90,
+    });
+    expect(result.positions[0].taxes[0].amount).toBe(18.9);
+    expect(result.subtotal).toBe(90);
+  });
+
   it('returns the read rows no derived row explains (NOVOTEL: lines without taxes, one row with only an amount)', async () => {
     contextService.load.mockResolvedValue(
       readContext({
@@ -144,7 +184,9 @@ describe('BusinessPartnerPortalPreviewPurchaseInvoiceHeaderHandler', () => {
     );
 
     const result = await handler.main(
-      payload({ positions: [{ id: 'pos-1', positionTotal: 100, taxes: [] }] }),
+      payload({
+        positions: [{ id: 'pos-1', quantity: 1, unitPrice: 100, discountPercent: 0, taxes: [] }],
+      }),
     );
 
     expect(result.unassignedReadTaxBreakdowns).toEqual([

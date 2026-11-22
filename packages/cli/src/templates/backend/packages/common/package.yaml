@@ -1,5 +1,6 @@
 name: common
 label: Common
+kind: framework
 requires:
   - identity
 backend:
