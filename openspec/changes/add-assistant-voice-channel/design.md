@@ -301,14 +301,16 @@ proposal under `Nuevas`; no existing rule is derogated or extended.
   it is `listening` if the button is still held (released earlier: nothing is sent and the session
   closes). A new hold while the answer is processed or spoken stops the
   session (cutting the audio and discarding the pending answer) and opens a fresh one: the mic was
-  released at the last release, so reconnecting is simpler than reusing the socket. A click during
-  the answer does nothing. Space/Enter follow the same timing, ignoring key repeat.
+  released at the last release, so reconnecting is simpler than reusing the socket. A click (released
+  before 300 ms) on the pill while the answer is processed or spoken calls Stop: the audio is cut at
+  once, the pending answer is discarded and the session closes. A click while opening or listening does
+  nothing. Space/Enter follow the same timing, ignoring key repeat.
 - Session pill: while a session is open the button becomes a pill (accent at 12 % opacity, accent text)
   with a level indicator and a label. Opening the channel (`connecting`, `requesting-mic`): label
   «Cancel», and the waves shrink into three dots (200 ms); a click ends the opening and the session
   (`idle`, mic and socket released). Ready (`listening` and later): the label cross-fades to «Stop»; in
-  hands-free a click on the pill ends the session, in push-to-talk the pill keeps the hold handlers and
-  the release ends the exchange. The phase is also shown in the text area placeholder («Connecting...»,
+  hands-free a click on the pill ends the session, in push-to-talk the pill keeps the hold handlers, the
+  release ends the recording and a click while processing or speaking stops the session. The phase is also shown in the text area placeholder («Connecting...»,
   the permission wait, «Listening...», processing, speaking); idle it is the normal placeholder.
 - Level indicator (`tools-assistant-voice-level.ts`, owned by the voice service as the `levels` signal): an
   inline 20×20 SVG of three 5 px columns (`rx` 2.5, a 5 px column is a circle), centred vertically,

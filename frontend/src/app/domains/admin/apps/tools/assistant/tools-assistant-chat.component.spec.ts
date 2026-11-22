@@ -828,16 +828,45 @@ describe('ToolsAssistantChat voice controls', () => {
         },
       );
 
-      it('a click on the button during the answer does nothing', async () => {
+      it.each(['processing', 'speaking'] as const)(
+        'a click on the pill while %s stops the session and starts nothing',
+        async (state) => {
+          const { voice } = await openPushToTalk(state);
+          const wave = $('assistant-voice-start')!;
+
+          press(wave);
+          release(wave);
+          vi.advanceTimersByTime(HOLD_MS * 2);
+
+          expect(voice.stop).toHaveBeenCalledOnce();
+          expect(voice.start).not.toHaveBeenCalled();
+        },
+      );
+
+      it.each(['connecting', 'requesting-mic', 'listening'] as const)(
+        'a click on the button while %s does nothing',
+        async (state) => {
+          const { voice } = await openPushToTalk(state);
+          const wave = $('assistant-voice-start')!;
+
+          press(wave);
+          release(wave);
+          vi.advanceTimersByTime(HOLD_MS * 2);
+
+          expect(voice.stop).not.toHaveBeenCalled();
+          expect(voice.start).not.toHaveBeenCalled();
+        },
+      );
+
+      it('a pointer leaving the pill during the answer is not a click', async () => {
         const { voice } = await openPushToTalk('speaking');
         const wave = $('assistant-voice-start')!;
 
         press(wave);
-        release(wave);
+        wave.dispatchEvent(new PointerEvent('pointerleave'));
         vi.advanceTimersByTime(HOLD_MS * 2);
 
         expect(voice.stop).not.toHaveBeenCalled();
-        expect(voice.start).not.toHaveBeenCalled();
       });
 
       it('does not stop anything on the first hold of an idle chat', async () => {

@@ -117,12 +117,17 @@ closing by silence. Audio SHALL leave the browser only while a session is open.
 
 In push-to-talk the chat SHALL open the voice channel when the user holds the speak button, record only
 while the button is held, release the microphone and send the recorded phrase when the user releases it,
-and close the session by itself when the exchange ends. The pill is the held control; it SHALL need no click to stop.
+and close the session by itself when the exchange ends. The pill is the held control; it SHALL need no click to stop a recording, and a click on it while the answer is processed or spoken SHALL stop the session.
 
 #### Scenario: Hold and release
 
 - **WHEN** the user holds the button, speaks and releases it
 - **THEN** the microphone is released at once, exactly one phrase is sent with what was recorded while held, and the transcript and the spoken answer follow
+
+#### Scenario: Click on the pill while the answer is processed or spoken
+
+- **WHEN** the user clicks the pill (released before 300 ms) in push-to-talk while the state is processing or speaking
+- **THEN** playback stops at once, the pending answer is discarded, the channel closes and the state goes back to idle
 
 #### Scenario: The exchange ends
 
