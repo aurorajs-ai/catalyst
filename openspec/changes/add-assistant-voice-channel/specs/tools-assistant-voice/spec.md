@@ -30,19 +30,25 @@ infer nothing: a mode is on only when its own key says so.
 
 ### Requirement: The chat offers exactly the enabled modes
 
-When both modes are enabled the chat SHALL let the user pick the mode before opening the session; when
-only one is enabled the voice button SHALL open that mode directly. The assistant status SHALL expose the
-two mode flags so the chat decides without holding the key-value permission.
+The chat SHALL show one voice button whose gesture chooses the mode: a click (released before 300 ms)
+opens a hands-free session and a press held 300 ms opens a push-to-talk session. A gesture whose mode is
+not enabled SHALL open no session and the chat SHALL hint the gesture of the enabled mode. The assistant
+status SHALL expose the two mode flags so the chat decides without holding the key-value permission.
 
 #### Scenario: Both modes are enabled
 
 - **WHEN** both mode keys are `true`
-- **THEN** the chat offers a selector with push-to-talk and hands-free
+- **THEN** a click on the voice button opens a hands-free session, a press held 300 ms opens a push-to-talk session, and no mode selector appears
 
 #### Scenario: Only one mode is enabled
 
-- **WHEN** only `tools.assistant.isHandsFreeEnabled` is `true`
-- **THEN** the voice button opens a hands-free session and no selector appears
+- **WHEN** only `tools.assistant.isHandsFreeEnabled` is `true` and the user holds the voice button
+- **THEN** no session opens and the chat hints to click for hands-free
+
+#### Scenario: Only push-to-talk is enabled
+
+- **WHEN** only `tools.assistant.isPushToTalkEnabled` is `true` and the user clicks the voice button
+- **THEN** no session opens and the chat hints to hold the button to speak
 
 #### Scenario: The status carries the flags
 
@@ -79,6 +85,16 @@ recorded phrase when the user releases it.
 
 - **WHEN** the user holds the button, speaks and releases it
 - **THEN** exactly one phrase is sent, with what was recorded while held
+
+#### Scenario: Released before the session is ready
+
+- **WHEN** the user opens a push-to-talk session by holding and releases before it is listening
+- **THEN** nothing is sent and the session stays open, listening
+
+#### Scenario: A short press in an open session
+
+- **WHEN** a push-to-talk session is open and the user presses the button for less than 300 ms
+- **THEN** nothing is sent and the mode does not change
 
 #### Scenario: Nothing is sent without holding
 

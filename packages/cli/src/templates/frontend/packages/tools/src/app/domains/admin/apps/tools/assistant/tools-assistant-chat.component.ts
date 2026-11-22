@@ -40,7 +40,6 @@ import { HlmMessageImports } from '@spartan-ng/helm/message';
 import { HlmMessageScrollerImports } from '@spartan-ng/helm/message-scroller';
 import { HlmPopoverImports } from '@spartan-ng/helm/popover';
 import { HlmSpinner } from '@spartan-ng/helm/spinner';
-import { HlmToggleGroupImports } from '@spartan-ng/helm/toggle-group';
 import { HlmTraceImports } from '@spartan-ng/helm/trace';
 import {
   ToolsAssistantConversationFeedbackEnum,
@@ -57,6 +56,9 @@ import {
   type ToolsAssistantStep,
   type ToolsGuidedAction,
 } from './tools-assistant.service';
+
+/** A press at least this long on the wave button is a hold (push-to-talk); shorter is a click. */
+const VOICE_HOLD_THRESHOLD_MS = 300;
 
 /** Questions offered by the empty state; they ask when chosen. Translation keys, not texts. */
 const EXAMPLE_QUESTIONS = ['WhatCanIDo', 'HowToCreate', 'WhichPermissions'] as const;
@@ -83,7 +85,6 @@ const EXAMPLE_QUESTIONS = ['WhatCanIDo', 'HowToCreate', 'WhichPermissions'] as c
     HlmMessageScrollerImports,
     HlmPopoverImports,
     HlmSpinner,
-    HlmToggleGroupImports,
     HlmTraceImports,
   ],
   providers: [
@@ -463,31 +464,39 @@ const EXAMPLE_QUESTIONS = ['WhatCanIDo', 'HowToCreate', 'WhichPermissions'] as c
                         >
                           {{ t('tools.assistant.Voice.State.' + voice.state()) }}
                         </span>
-                        @if (voice.mode() === 'push-to-talk' && voice.state() === 'listening') {
-                          <!-- Hold to record, release to send: pointer and Space/Enter alike. -->
-                          <button
-                            data-testid="assistant-voice-speak"
-                            type="button"
-                            [attr.aria-label]="t('tools.assistant.Voice.Speak')"
-                            [attr.aria-pressed]="voice.isRecording()"
-                            [variant]="voice.isRecording() ? 'default' : 'outline'"
-                            hlmBtn
-                            size="sm"
-                            (pointerdown)="holdSpeak()"
-                            (pointerup)="releaseSpeak()"
-                            (pointerleave)="releaseSpeak()"
-                            (pointercancel)="releaseSpeak()"
-                            (blur)="releaseSpeak()"
-                            (keydown)="onSpeakKey($event, true)"
-                            (keyup)="onSpeakKey($event, false)"
-                          >
-                            <ng-icon
-                              name="lucideAudioLines"
-                              aria-hidden="true"
-                            />
+                      }
+                      <!-- One button for the whole voice flow: the gesture chooses the mode (click =
+                           hands-free, hold = push-to-talk). It must stay the same element while a hold
+                           opens the session, or the release would never reach it. -->
+                      @if (!voice.isActive() || voice.mode() === 'push-to-talk') {
+                        <button
+                          data-testid="assistant-voice-start"
+                          type="button"
+                          [attr.aria-label]="waveLabel(t)"
+                          [attr.title]="waveLabel(t)"
+                          [attr.aria-pressed]="voice.isActive() ? voice.isRecording() : null"
+                          [class.ml-auto]="!voice.isActive()"
+                          [variant]="voice.isRecording() ? 'default' : 'outline'"
+                          [size]="voice.isActive() ? 'sm' : 'icon-sm'"
+                          hlmBtn
+                          (pointerdown)="press()"
+                          (pointerup)="release()"
+                          (pointerleave)="release(true)"
+                          (pointercancel)="release(true)"
+                          (blur)="release(true)"
+                          (keydown)="onWaveKey($event, true)"
+                          (keyup)="onWaveKey($event, false)"
+                        >
+                          <ng-icon
+                            name="lucideAudioLines"
+                            aria-hidden="true"
+                          />
+                          @if (voice.isActive()) {
                             {{ t('tools.assistant.Voice.Speak') }}
-                          </button>
-                        }
+                          }
+                        </button>
+                      }
+                      @if (voice.isActive()) {
                         <button
                           data-testid="assistant-voice-stop"
                           type="button"
@@ -503,42 +512,15 @@ const EXAMPLE_QUESTIONS = ['WhatCanIDo', 'HowToCreate', 'WhichPermissions'] as c
                           />
                           {{ t('tools.assistant.Voice.Stop') }}
                         </button>
-                      } @else if (hasVoice()) {
-                        @if (voiceModes().length > 1) {
-                          <hlm-toggle-group
-                            data-testid="assistant-voice-mode"
-                            type="single"
-                            [attr.aria-label]="t('tools.assistant.Voice.ModeLabel')"
-                            [value]="voiceMode()"
-                            variant="outline"
-                            size="sm"
-                            (valueChange)="selectMode($event)"
-                          >
-                            @for (mode of voiceModes(); track mode) {
-                              <button
-                                data-testid="assistant-voice-mode-option"
-                                type="button"
-                                [attr.data-mode]="mode"
-                                [value]="mode"
-                                hlmToggleGroupItem
-                              >
-                                {{ t('tools.assistant.Voice.Mode.' + mode) }}
-                              </button>
-                            }
-                          </hlm-toggle-group>
-                        }
-                        <button
-                          data-testid="assistant-voice-start"
-                          type="button"
-                          class="ml-auto"
-                          [attr.aria-label]="t('tools.assistant.Voice.Start')"
-                          hlmBtn
-                          size="icon-sm"
-                          variant="outline"
-                          (click)="voice.start(voiceMode())"
+                      }
+                      @if (hint(); as hintKey) {
+                        <p
+                          data-testid="assistant-voice-hint"
+                          role="status"
+                          class="text-muted-foreground basis-full text-xs"
                         >
-                          <ng-icon name="lucideAudioLines" />
-                        </button>
+                          {{ t(hintKey) }}
+                        </p>
                       }
                       @if (voice.errorKey(); as errorKey) {
                         <p
@@ -599,22 +581,15 @@ export class ToolsAssistantChat {
   /** Answer whose «not useful» is waiting for its reason. Local: it is a transient picker. */
   protected readonly reasonFor = signal<string | null>(null);
   protected readonly focusOnOpen = signal(false);
-  /** Modes the administrator enabled, in the order the selector shows them. */
-  protected readonly voiceModes = computed(() => {
-    const modes: ToolsAssistantVoiceMode[] = [];
-    if (this.assistant.isPushToTalkEnabled()) modes.push('push-to-talk');
-    if (this.assistant.isHandsFreeEnabled()) modes.push('hands-free');
-    return modes;
-  });
-  protected readonly hasVoice = computed(() => this.voiceModes().length > 0);
-  private readonly chosenMode = signal<ToolsAssistantVoiceMode>('push-to-talk');
-  /** The chosen mode when the selector is on screen; else the only enabled one. */
-  protected readonly voiceMode = computed(() => {
-    const modes = this.voiceModes();
-    return modes.length === 1 ? modes[0] : this.chosenMode();
-  });
-  /** The speak button is down: guards the release, which pointerleave and blur may repeat. */
-  private isHoldingSpeak = false;
+  /** Gesture on the wave button not valid for the enabled modes: names the one that is. */
+  protected readonly hint = signal<string | null>(null);
+  protected readonly hasVoice = computed(
+    () => this.assistant.isPushToTalkEnabled() || this.assistant.isHandsFreeEnabled(),
+  );
+  /** The wave button is down: guards the release, which pointerleave and blur may repeat. */
+  private isPressed = false;
+  private pressedAt = 0;
+  private holdTimer: ReturnType<typeof setTimeout> | null = null;
   private readonly chat = viewChild<ElementRef<HTMLElement>>('chat');
 
   constructor() {
@@ -633,9 +608,17 @@ export class ToolsAssistantChat {
     effect(() => {
       if (!this.assistant.isVisible() || !this.assistant.isOpen()) this.focusOnOpen.set(false);
     });
-    // The speak button can vanish while held (the session ends); its release never arrives.
+    // The wave button can vanish while held (the session ends); its release never arrives.
     effect(() => {
-      if (!this.voice.isActive()) this.isHoldingSpeak = false;
+      if (!this.voice.isActive()) this.isPressed = false;
+    });
+    // A hold opens the session before the mic is ready: recording begins once it is listening,
+    // if the button is still down.
+    effect(() => {
+      if (this.voice.state() !== 'listening' || this.voice.mode() !== 'push-to-talk') return;
+      untracked(() => {
+        if (this.isPressed) this.voice.startRecording();
+      });
     });
     // The status query is forbidden without the permission, so it waits for the account's
     // permissions and re-reads when the account (or its permissions) change.
@@ -651,29 +634,72 @@ export class ToolsAssistantChat {
     this.assistant.toggle();
   }
 
-  protected selectMode(mode: unknown): void {
-    if (mode === 'push-to-talk' || mode === 'hands-free') this.chosenMode.set(mode);
+  /** Label of the wave button: names the gestures that the enabled modes offer. */
+  protected waveLabel(t: (key: string) => string): string {
+    if (this.voice.isActive()) return t('tools.assistant.Voice.Speak');
+    const both = this.assistant.isPushToTalkEnabled() && this.assistant.isHandsFreeEnabled();
+    return t(both ? 'tools.assistant.Voice.StartBoth' : 'tools.assistant.Voice.Start');
   }
 
-  protected holdSpeak(): void {
-    if (this.isHoldingSpeak) return;
-    this.isHoldingSpeak = true;
-    this.voice.startRecording();
+  protected press(): void {
+    if (this.isPressed) return;
+    if (this.voice.isActive()) {
+      // Inside a push-to-talk session the button only records; a click never switches mode.
+      if (this.voice.mode() !== 'push-to-talk' || this.voice.state() !== 'listening') return;
+      this.isPressed = true;
+      this.pressedAt = Date.now();
+      this.voice.startRecording();
+      return;
+    }
+    this.isPressed = true;
+    this.pressedAt = Date.now();
+    this.hint.set(null);
+    this.holdTimer = setTimeout(() => {
+      this.holdTimer = null;
+      this.openSession('push-to-talk');
+    }, VOICE_HOLD_THRESHOLD_MS);
   }
 
-  protected releaseSpeak(): void {
-    if (!this.isHoldingSpeak) return;
-    this.isHoldingSpeak = false;
-    this.voice.stopRecording();
+  /** `isAbort`: the pointer left or the button lost focus, which never counts as a click. */
+  protected release(isAbort = false): void {
+    if (!this.isPressed) return;
+    this.isPressed = false;
+    if (this.holdTimer !== null) {
+      clearTimeout(this.holdTimer);
+      this.holdTimer = null;
+      if (!isAbort) this.openSession('hands-free');
+      return;
+    }
+    if (!this.voice.isRecording()) return;
+    if (Date.now() - this.pressedAt < VOICE_HOLD_THRESHOLD_MS) this.voice.cancelRecording();
+    else this.voice.stopRecording();
   }
 
-  protected onSpeakKey(event: Event, isDown: boolean): void {
-    const { key } = event as KeyboardEvent;
+  protected onWaveKey(event: Event, isDown: boolean): void {
+    const { key, repeat } = event as KeyboardEvent;
     if (key !== ' ' && key !== 'Enter') return;
     // Without this the browser also fires a click, and Space scrolls the page.
     event.preventDefault();
-    if (isDown) this.holdSpeak();
-    else this.releaseSpeak();
+    if (isDown) {
+      if (!repeat) this.press();
+    } else this.release();
+  }
+
+  /** The gesture only chooses among the modes the administrator enabled. */
+  private openSession(mode: ToolsAssistantVoiceMode): void {
+    const isEnabled =
+      mode === 'push-to-talk'
+        ? this.assistant.isPushToTalkEnabled()
+        : this.assistant.isHandsFreeEnabled();
+    if (!isEnabled) {
+      this.hint.set(
+        mode === 'push-to-talk'
+          ? 'tools.assistant.Voice.HintHandsFree'
+          : 'tools.assistant.Voice.Speak',
+      );
+      return;
+    }
+    void this.voice.start(mode);
   }
 
   protected onEnter(event: Event): void {

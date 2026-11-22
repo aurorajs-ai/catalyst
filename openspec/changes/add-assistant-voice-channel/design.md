@@ -271,8 +271,10 @@ Same shape as `@app/tools/anthropic/` (`index.ts`, `infrastructure/`, `shared/`)
 | `tools.assistant.voiceId` | STRING | ElevenLabs voice the TTS adapter speaks with |
 
 The assistant status gains `isPushToTalkEnabled` and `isHandsFreeEnabled` (additive GraphQL fields,
-same handler), so the chat offers exactly the enabled modes without the key-value permission. Both true
-→ mode selector; one → the wave button opens it; none → no button. Hands-free before any relevance
+same handler), so the chat offers exactly the enabled modes without the key-value permission. The gesture on the one wave
+button chooses the mode (click → hands-free; press and hold ≥ 300 ms → push-to-talk), among the enabled
+modes only: a gesture whose mode is off opens no session and the chat hints the valid gesture; none
+enabled → no button. Hands-free before any relevance
 classifier is the administrator's explicit choice (golden rule 1). The new rules are declared in the
 proposal under `Nuevas`; no existing rule is derogated or extended.
 
@@ -287,7 +289,13 @@ proposal under `Nuevas`; no existing rule is derogated or extended.
 - The transcript becomes the user message and goes to the existing `ToolsAssistantService.ask`; when its
   answer arrives, the voice service sends `voice:speak` with its `turnId`. An empty transcript asks
   nothing and returns to listening.
-- Chat: wave button + Stop, mode selector, state indicator, all Spartan; translated error codes.
+- Chat: one wave button + Stop, state indicator, all Spartan; translated error codes. No mode selector:
+  the gesture on the wave button chooses the mode. Idle, a press released before 300 ms starts
+  hands-free; a press still down at 300 ms opens a push-to-talk session, and recording starts as soon as
+  it is `listening` if the button is still held (released earlier: nothing is sent and the session stays
+  open). In an open push-to-talk session the button records while held and a press shorter than 300 ms
+  is discarded; in hands-free only Stop remains. To change mode: Stop, then the other gesture.
+  Space/Enter follow the same timing, ignoring key repeat.
 - `angular.json` assets: vad-web's worklet and Silero `.onnx`, onnxruntime-web `.wasm`, served from the
   app (no CDN), with `baseAssetPath`/`onnxWASMBasePath` pointing there.
 - The mic needs a secure context (HTTPS, or `localhost` in development).
@@ -358,8 +366,8 @@ Backend `pnpm --filter aurora-back test` (Vitest), scoped to the file under test
 - **Composition**: the existing `tools-assistant.providers.spec.ts` extended to the three tokens; the
   barrel-isolation test proves importing `tools` core barrels and `@config/tools-assistant/` does not
   load `sherpa-onnx-node` while it is unbound.
-- **Frontend**: the voice state machine; the four key-value combinations decide the button and the
-  selector; transcript shown before `ask` is called; `voice:speak` sent with the answer's `turnId`;
+- **Frontend**: the voice state machine; the four key-value combinations and the click or hold gesture decide the session and the hint;
+  transcript shown before `ask` is called; `voice:speak` sent with the answer's `turnId`;
   VAD paused while processing and speaking.
 - **Manual verification**: F1 in the browser with real ElevenLabs + Claude, measuring time to first
   audio (decides whether streaming the answer is needed); F2 fully offline on the Mac with real models

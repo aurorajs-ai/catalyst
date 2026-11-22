@@ -240,6 +240,12 @@ export class ToolsAssistantVoiceService {
     this.sendPhrase(recorded);
   }
 
+  /** Push-to-talk: the press was too short to be a hold; what it recorded is dropped unsent. */
+  cancelRecording(): void {
+    this._isRecording.set(false);
+    this.frames = [];
+  }
+
   private listenToSocket(socket: ToolsAssistantVoiceSocket, id: number): void {
     const guard =
       (handler: (payload?: unknown) => void) =>

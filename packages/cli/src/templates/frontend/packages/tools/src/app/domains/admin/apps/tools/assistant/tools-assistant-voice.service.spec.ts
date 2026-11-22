@@ -459,6 +459,22 @@ describe('ToolsAssistantVoiceService', () => {
       await expectState('listening');
     });
 
+    it('discards what was recorded when the press is cancelled', async () => {
+      const { listen, vad, socket, service, expectState } = setup();
+      await listen('push-to-talk');
+      service.startRecording();
+      vad.options?.onFrame(frame(0.5, 0.5));
+
+      service.cancelRecording();
+      vad.options?.onFrame(frame(0.9));
+      service.startRecording();
+      service.stopRecording();
+
+      expect(service.isRecording()).toBe(false);
+      expect(socket.phrases()).toEqual([]);
+      await expectState('listening');
+    });
+
     it('does not record while the assistant is processing', async () => {
       const { listen, vad, socket, service, settle } = setup();
       await listen('push-to-talk');
