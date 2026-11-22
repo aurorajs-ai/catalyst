@@ -292,15 +292,32 @@ proposal under `Nuevas`; no existing rule is derogated or extended.
 - The transcript becomes the user message and goes to the existing `ToolsAssistantService.ask`; when its
   answer arrives, the voice service sends `voice:speak` with its `turnId`. An empty transcript asks
   nothing and returns to listening.
-- Chat: one wave button, state indicator, and Stop in hands-free only, all Spartan; translated error codes. No mode selector:
-  the gesture on the wave button chooses the mode. Idle, a press released before 300 ms starts
+- Chat: one combined button at the bottom-right of the input box, all Spartan; translated error codes. With
+  the text area empty (trimmed) and at least one mode enabled it shows the waves and is the voice button;
+  with typed text it shows the send arrow and sends; with no mode enabled it is the send button. No
+  separate voice row, Stop button or state badge. No mode selector: the gesture on the voice button
+  chooses the mode. Idle, a press released before 300 ms starts
   hands-free; a press still down at 300 ms opens a push-to-talk session, and recording starts as soon as
   it is `listening` if the button is still held (released earlier: nothing is sent and the session
-  closes). There is no Stop in push-to-talk. A new hold while the answer is processed or spoken stops the
+  closes). A new hold while the answer is processed or spoken stops the
   session (cutting the audio and discarding the pending answer) and opens a fresh one: the mic was
   released at the last release, so reconnecting is simpler than reusing the socket. A click during
-  the answer does nothing. In hands-free only Stop remains.
-  Space/Enter follow the same timing, ignoring key repeat.
+  the answer does nothing. Space/Enter follow the same timing, ignoring key repeat.
+- Session pill: while a session is open the button becomes a pill (accent at 12 % opacity, accent text)
+  with a level indicator and a label. Opening the channel (`connecting`, `requesting-mic`): label
+  «Cancel», and the waves shrink into three dots (200 ms); a click ends the opening and the session
+  (`idle`, mic and socket released). Ready (`listening` and later): the label cross-fades to «Stop»; in
+  hands-free a click on the pill ends the session, in push-to-talk the pill keeps the hold handlers and
+  the release ends the exchange. The phase is also shown in the text area placeholder («Connecting...»,
+  the permission wait, «Listening...», processing, speaking); idle it is the normal placeholder.
+- Level indicator (`tools-assistant-voice-level.ts`, owned by the voice service as the `levels` signal): an
+  inline 20×20 SVG of three 5 px columns (`rx` 2.5, a 5 px column is a circle), centred vertically,
+  5 to 16 px. An `AnalyserNode` on the session's own `MediaStream` (no second `getUserMedia`) measures
+  three voice bands (85-500, 500-1500, 1500-4000 Hz) every animation frame, smoothed (fast attack, slower
+  release, snapping to exact dots in silence). The service exposes the live heights only while the user
+  can be heard (hands-free `listening`, push-to-talk while recording) and dots otherwise; the meter is
+  destroyed (frame loop stopped, `AudioContext` closed) when the mic is released. With
+  `prefers-reduced-motion` the component draws dots only.
 - `angular.json` assets: vad-web's worklet and Silero `.onnx`, onnxruntime-web `.wasm`, served from the
   app (no CDN), with `baseAssetPath`/`onnxWASMBasePath` pointing there.
 - The mic needs a secure context (HTTPS, or `localhost` in development).

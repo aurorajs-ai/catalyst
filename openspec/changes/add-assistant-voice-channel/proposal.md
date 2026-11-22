@@ -14,7 +14,7 @@ the scope agreed with the owner on 2026-11-22: phase F1 (voice channel, service 
 **F1 — Voice channel, service profile.**
 
 - **Manual activation, like Claude Desktop for Mac voice mode.** A sound-wave button in the chat opens
-  a voice session; a hands-free session stays open until the user presses Stop (no wake word, no auto-close by silence).
+  a voice session; a hands-free session stays open until the user clicks the session pill (no wake word, no auto-close by silence).
   Two listening modes: **push-to-talk** (hold to speak; one exchange per hold, the session closes by itself) and **hands-free** (continuous; the browser VAD —
   voice activity detection, the piece that decides when a person starts and stops speaking — sends each
   phrase at its natural pause).
@@ -40,8 +40,8 @@ the scope agreed with the owner on 2026-11-22: phase F1 (voice channel, service 
   in the environment (`ELEVENLABS_API_KEY`), voice in key-value (`tools.assistant.voiceId`).
 - **A Socket.IO gateway** (`/tools-assistant-voice`) authenticates the handshake like the production
   dashboard gateway and additionally requires `tools.assistant.ask` (no new permission).
-- **Frontend**: microphone capture, `@ricky0123/vad-web`, wave button (click = hands-free, hold = push-to-talk) + Stop in hands-free, state
-  indicator (listening / processing / speaking), visible transcript, PCM playback.
+- **Frontend**: microphone capture, `@ricky0123/vad-web`, combined wave/send button (click = hands-free, hold = push-to-talk) that becomes a session pill (Cancel / Stop) with a live microphone level indicator, phase
+  shown in the text area placeholder, visible transcript, PCM playback.
 
 **F2 — Spike + local adapters on the Mac.**
 

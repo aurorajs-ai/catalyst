@@ -30,7 +30,9 @@ infer nothing: a mode is on only when its own key says so.
 
 ### Requirement: The chat offers exactly the enabled modes
 
-The chat SHALL show one voice button whose gesture chooses the mode: a click (released before 300 ms)
+The chat SHALL show one button at the bottom-right of the input box. With the text area empty and at
+least one mode enabled it is the voice button (waves icon); once the user has typed text it is the send
+button (arrow icon); with no mode enabled it is the send button. The voice button's gesture chooses the mode: a click (released before 300 ms)
 opens a hands-free session and a press held 300 ms opens a push-to-talk session. A gesture whose mode is
 not enabled SHALL open no session and the chat SHALL hint the gesture of the enabled mode. The assistant
 status SHALL expose the two mode flags so the chat decides without holding the key-value permission.
@@ -55,32 +57,67 @@ status SHALL expose the two mode flags so the chat decides without holding the k
 - **WHEN** the chat asks for the assistant status
 - **THEN** the response includes both mode flags in addition to the availability flag, and no existing field changes
 
+### Requirement: The session shows its phase in a pill and a level indicator
+
+While a session is open the voice button SHALL become a pill with a level indicator and a label. While the
+channel opens the label is «Cancel» and the waves shrink into three dots; once ready the label is «Stop»
+and the three dots remain. While the user can be heard (hands-free listening, push-to-talk recording) the
+dots SHALL grow into vertical bars that follow the microphone level, measured on the session's own stream,
+and return to dots in pauses. With `prefers-reduced-motion` only dots are drawn. The text area placeholder
+SHALL show the phase during a session and the normal placeholder otherwise. There SHALL be no separate
+Stop button or state badge.
+
+#### Scenario: Opening shows Cancel
+
+- **WHEN** a session is `connecting` or `requesting-mic`
+- **THEN** the pill reads «Cancel», the waves shrink into dots and the placeholder reads «Connecting...» (or the microphone permission wait)
+
+#### Scenario: Ready shows Stop
+
+- **WHEN** the session reaches `listening`
+- **THEN** the pill label changes to «Stop» and the placeholder reads «Listening...»
+
+#### Scenario: Bars follow the voice
+
+- **WHEN** the user speaks while the session is listening (push-to-talk: while recording)
+- **THEN** the dots grow into bars of 5 to 16 px following the microphone level, and return to dots when the user stops
+
+#### Scenario: Teardown releases the meter
+
+- **WHEN** the session ends or the microphone is released
+- **THEN** the animation loop stops and the audio context used for the level is closed
+
 ### Requirement: The voice session is opened and closed manually
 
 A voice session SHALL open only when the user presses the voice button. A hands-free session SHALL stay open
-until the user presses Stop, the connection ends or the server ends it; a push-to-talk session lasts one exchange. There SHALL be no wake word and no automatic
+until the user clicks the pill (its Stop), the connection ends or the server ends it; a push-to-talk session lasts one exchange. There SHALL be no wake word and no automatic
 closing by silence. Audio SHALL leave the browser only while a session is open.
 
 #### Scenario: Opening a session
 
 - **WHEN** the user presses the voice button
-- **THEN** the chat connects, asks for the microphone, shows «waiting for microphone permission» meanwhile and then shows the state «listening»
+- **THEN** the chat connects, asks for the microphone and shows the pill meanwhile, and the text area placeholder tells the phase («Connecting...», the microphone permission wait, then «Listening...»)
 
 #### Scenario: Silence does not close the session
 
 - **WHEN** a session stays open with nobody speaking
-- **THEN** a hands-free session stays open until the user presses Stop
+- **THEN** a hands-free session stays open until the user clicks the pill
 
 #### Scenario: Stop from any state
 
-- **WHEN** the user presses Stop while listening, processing or speaking
+- **WHEN** the user clicks the pill while listening, processing or speaking
 - **THEN** the microphone is released, playback stops and the session closes
+
+#### Scenario: Cancel while the channel opens
+
+- **WHEN** the user clicks the pill, labelled «Cancel», while the channel is connecting or waiting for the microphone permission
+- **THEN** the session closes, the socket and any late-granted microphone are released and the button shows the waves again
 
 ### Requirement: Push-to-talk is one exchange per hold
 
 In push-to-talk the chat SHALL open the voice channel when the user holds the speak button, record only
 while the button is held, release the microphone and send the recorded phrase when the user releases it,
-and close the session by itself when the exchange ends. It SHALL show no Stop button during the exchange.
+and close the session by itself when the exchange ends. The pill is the held control; it SHALL need no click to stop.
 
 #### Scenario: Hold and release
 
@@ -107,10 +144,10 @@ and close the session by itself when the exchange ends. It SHALL show no Stop bu
 - **WHEN** the user holds the button again while the answer is being processed or spoken
 - **THEN** the audio is cut, the pending answer is discarded and a new exchange starts
 
-#### Scenario: No Stop button
+#### Scenario: The pill is the held control
 
 - **WHEN** a push-to-talk exchange is in progress
-- **THEN** the chat shows the state and the speak button, and no Stop button
+- **THEN** the chat shows the pill, which keeps the hold and release handlers, and no separate Stop button
 
 ### Requirement: Hands-free sends each phrase at its natural pause
 
