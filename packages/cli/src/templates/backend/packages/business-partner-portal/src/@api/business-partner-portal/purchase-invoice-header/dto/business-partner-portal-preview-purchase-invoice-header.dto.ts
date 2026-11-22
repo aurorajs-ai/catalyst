@@ -14,8 +14,28 @@ export class BusinessPartnerPortalPreviewPurchaseInvoiceHeaderPositionDto {
   @ApiProperty({ type: String, description: 'Client-generated UUID of the line.' })
   id: string;
 
-  @ApiProperty({ type: Number, description: 'Amount of the line the taxes apply to.' })
-  positionTotal: number;
+  @ApiProperty({ type: Number, description: 'Quantity of the line, up to 4 decimals.' })
+  quantity: number;
+
+  @ApiProperty({ type: Number, description: 'Unit price of the line, up to 2 decimals.' })
+  unitPrice: number;
+
+  @ApiProperty({
+    type: Number,
+    required: false,
+    nullable: true,
+    description:
+      'Discount of the line in percent. Send exactly one of discountPercent and discountAmount (the one written last; no discount is discountPercent 0); the server derives the other and rejects a line that sends both or neither with a 400.',
+  })
+  discountPercent?: number | null;
+
+  @ApiProperty({
+    type: Number,
+    required: false,
+    nullable: true,
+    description: 'Discount of the line as an amount. See discountPercent: send exactly one.',
+  })
+  discountAmount?: number | null;
 
   @ApiProperty({
     type: [BusinessPartnerPortalReviewPurchaseInvoiceHeaderPositionTaxDto],
@@ -90,6 +110,30 @@ export class BusinessPartnerPortalPurchaseInvoiceHeaderPreviewPositionTaxDto {
 export class BusinessPartnerPortalPurchaseInvoiceHeaderPreviewPositionDto {
   @ApiProperty({ type: String })
   id: string;
+
+  @ApiProperty({ type: Number, description: 'Quantity as stored, rounded to 4 decimals.' })
+  quantity: number;
+
+  @ApiProperty({ type: Number, description: 'Unit price as stored, rounded to cents.' })
+  unitPrice: number;
+
+  @ApiProperty({ type: Number, description: 'Quantity x unit price, before the discount.' })
+  subtotal: number;
+
+  @ApiProperty({
+    type: Number,
+    description: 'Discount in percent (derived when an amount was sent).',
+  })
+  discountPercent: number;
+
+  @ApiProperty({ type: Number, description: 'Discount amount (derived when a percent was sent).' })
+  discountAmount: number;
+
+  @ApiProperty({
+    type: Number,
+    description: 'Subtotal minus the discount amount: the line amount.',
+  })
+  positionTotal: number;
 
   @ApiProperty({ type: [BusinessPartnerPortalPurchaseInvoiceHeaderPreviewPositionTaxDto] })
   taxes: BusinessPartnerPortalPurchaseInvoiceHeaderPreviewPositionTaxDto[];

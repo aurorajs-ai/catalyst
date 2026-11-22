@@ -35,7 +35,7 @@ describe('businessPartnerPortalLineAmountColumns', () => {
     });
   });
 
-  it('falls back to the printed amount when the line has no quantity or unit price', () => {
+  it('falls back to the printed amount and derives the unit price from it when the line has no quantity or unit price (BR-BPP-SUPPLIER-DOCUMENT-041)', () => {
     expect(
       businessPartnerPortalLineAmountColumns({
         line: { quantity: null, unitPrice: null, amount: 87 },
@@ -44,12 +44,39 @@ describe('businessPartnerPortalLineAmountColumns', () => {
       }),
     ).toEqual({
       quantity: 1,
-      unitPrice: 0,
+      unitPrice: 87,
       subtotal: 87,
       discountAmount: 0,
       discountPercent: 0,
       positionTotal: 87,
     });
+  });
+
+  it('divides the printed amount by the printed quantity when only the unit price is missing, rounded to cents (BR-BPP-SUPPLIER-DOCUMENT-041)', () => {
+    expect(
+      businessPartnerPortalLineAmountColumns({
+        line: { quantity: 3, unitPrice: null, amount: 10 },
+        amount: 10,
+        isConverted: false,
+      }),
+    ).toEqual({
+      quantity: 3,
+      unitPrice: 3.33,
+      subtotal: 10,
+      discountAmount: 0,
+      discountPercent: 0,
+      positionTotal: 10,
+    });
+  });
+
+  it('keeps a printed unit price of 0 as read (BR-BPP-SUPPLIER-DOCUMENT-041)', () => {
+    expect(
+      businessPartnerPortalLineAmountColumns({
+        line: { quantity: null, unitPrice: 0, amount: 10 },
+        amount: 10,
+        isConverted: false,
+      }),
+    ).toMatchObject({ quantity: 1, unitPrice: 0, subtotal: 10, positionTotal: 10 });
   });
 
   it('stores 0 for a line without amount', () => {
@@ -154,7 +181,12 @@ describe('businessPartnerPortalLineAmountColumns', () => {
           amount: 67.24,
           isConverted: false,
         }),
-      ).toMatchObject({ unitPrice: 0, subtotal: 82.24, discountAmount: 15, positionTotal: 67.24 });
+      ).toMatchObject({
+        unitPrice: 82.24,
+        subtotal: 82.24,
+        discountAmount: 15,
+        positionTotal: 67.24,
+      });
     });
 
     it('scales the gross of a converted line with the same factor as its net (option A)', () => {

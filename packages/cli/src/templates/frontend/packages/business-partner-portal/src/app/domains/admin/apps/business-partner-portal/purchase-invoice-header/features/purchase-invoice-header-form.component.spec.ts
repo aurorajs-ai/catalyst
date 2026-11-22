@@ -179,6 +179,9 @@ function invoice(
         quantity: 1,
         unitPrice: 100,
         productCode: 'P-1',
+        subtotal: 100,
+        discountPercent: 0,
+        discountAmount: 0,
         positionTotal: 100,
         taxes: [{ id: 'ptx-1', taxId: 'tax-21', label: 'VAT', percentage: 21, amount: 21 }],
         customFieldValues: [],
@@ -190,6 +193,9 @@ function invoice(
         quantity: 5,
         unitPrice: 10,
         productCode: 'P-2',
+        subtotal: 50,
+        discountPercent: 0,
+        discountAmount: 0,
         positionTotal: 50,
         taxes: [],
         customFieldValues: [],
@@ -1214,9 +1220,9 @@ describe('PurchaseInvoiceHeaderFormComponent', () => {
       await tick(fixture, 1000);
       apollo.query.mockClear();
 
-      await typeInto(fixture, 'line-amount', '110');
+      await typeInto(fixture, 'line-quantity', '110');
       await tick(fixture, 100);
-      await typeInto(fixture, 'line-amount', '120');
+      await typeInto(fixture, 'line-quantity', '120');
       await tick(fixture, 299);
       expect(previewCalls(apollo)).toHaveLength(0);
 
@@ -1227,10 +1233,109 @@ describe('PurchaseInvoiceHeaderFormComponent', () => {
       expect(calls[0].variables['payload']).toMatchObject({
         id: 'inv-1',
         positions: [
-          { id: 'pos-1', positionTotal: 120 },
-          { id: 'pos-2', positionTotal: 50 },
+          { id: 'pos-1', quantity: 120, unitPrice: 100, discountPercent: 0 },
+          { id: 'pos-2', quantity: 5, unitPrice: 10, discountPercent: 0 },
         ],
       });
+    });
+
+    it('shows what the preview derived for the line (amount and the discount figure not typed) without asking again', async () => {
+      vi.useFakeTimers();
+      const { fixture, apollo } = setup({
+        invoice: invoice({
+          positions: [
+            {
+              id: 'pos-1',
+              positionNumber: 1,
+              description: 'First',
+              quantity: 1,
+              unitPrice: 100,
+              productCode: null,
+              subtotal: 100,
+              discountPercent: 10,
+              discountAmount: 10,
+              positionTotal: 90,
+              taxes: [],
+              customFieldValues: [],
+            },
+          ] as never,
+        }),
+        preview: previewOf({
+          positions: [
+            {
+              id: 'pos-1',
+              quantity: 1,
+              unitPrice: 100,
+              subtotal: 100,
+              discountPercent: 20,
+              discountAmount: 20,
+              positionTotal: 80,
+              taxes: [],
+            },
+          ] as never,
+        }),
+      });
+      await tick(fixture, 1000);
+      await typeInto(fixture, 'line-discount-percent', '20');
+      await tick(fixture, 1000);
+
+      expect((el(fixture, 'line-discount-amount') as HTMLInputElement).value).toBe('20');
+      expect(el(fixture, 'line-amount')?.textContent).toContain('80,00');
+      // Initial preview + the one for the typed percent; writing the derived figures back is not a change.
+      expect(previewCalls(apollo)).toHaveLength(2);
+    });
+
+    it('sends the quantity, the unit price and the one discount figure typed last, never the amount', async () => {
+      vi.useFakeTimers();
+      const { fixture, saved } = setup({
+        invoice: invoice({
+          positions: [
+            {
+              id: 'pos-1',
+              positionNumber: 1,
+              description: 'First',
+              quantity: 2,
+              unitPrice: 100,
+              productCode: null,
+              subtotal: 200,
+              discountPercent: 10,
+              discountAmount: 20,
+              positionTotal: 180,
+              taxes: [],
+              customFieldValues: [],
+            },
+          ] as never,
+        }),
+      });
+      await tick(fixture, 1000);
+      await typeInto(fixture, 'line-discount-amount', '15');
+      await tick(fixture, 1000);
+
+      fixture.componentInstance.submit();
+      await tick(fixture);
+
+      expect(saved[0].positions[0]).toEqual(
+        expect.objectContaining({
+          id: 'pos-1',
+          quantity: 2,
+          unitPrice: 100,
+          discountAmount: 15,
+        }),
+      );
+      expect(Object.keys(saved[0].positions[0])).not.toContain('discountPercent');
+      expect(Object.keys(saved[0].positions[0])).not.toContain('positionTotal');
+    });
+
+    it('does not save while the unit price of a line is empty', async () => {
+      vi.useFakeTimers();
+      const { fixture, saved } = setup();
+      await tick(fixture, 1000);
+
+      await typeInto(fixture, 'line-unit-price', '');
+      fixture.componentInstance.submit();
+      await tick(fixture);
+
+      expect(saved).toHaveLength(0);
     });
 
     it('shows the amounts the preview derived and sends none of its own', async () => {

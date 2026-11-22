@@ -21,6 +21,7 @@ import {
 } from '@app/business-partner-portal/shared/purchase-invoice-tax-validation/business-partner-portal-purchase-invoice-tax-rules.function.js';
 import { businessPartnerPortalRoundAmount as round } from '@app/business-partner-portal/shared/purchase-invoice-tax-validation/business-partner-portal-round-amount.function.js';
 import type { BusinessPartnerPortalPurchaseTax } from '@bridges/business-partner-portal/purchase-tax/index.js';
+import type { BusinessPartnerPortalPurchaseInvoiceLineAmounts } from './business-partner-portal-compute-purchase-invoice-line-amounts.function.js';
 
 const PASS_THROUGH_CATEGORY = 'PASS_THROUGH';
 // Float noise of a difference of two cents-rounded amounts: 21.02 - 21 is 0.0199999..., not 0.02.
@@ -58,12 +59,15 @@ export interface BusinessPartnerPortalDerivePurchaseInvoiceReviewInput {
     /** The total the document read (null when there is no snapshot): only the warning compares it. */
     readTotalAmount: number | null;
   };
-  /** The edited lines; the client sends which taxes a line carries, never a percentage or amount. */
-  positions: {
+  /**
+   * The edited lines, with the amounts the server already computed from the quantity, unit price and
+   * discount the client sent (`businessPartnerPortalComputePurchaseInvoiceLineAmounts`); the client
+   * sends which taxes a line carries, never a percentage or an amount.
+   */
+  positions: ({
     id: string;
-    positionTotal: number;
     taxes: { id: string; taxId: string | null }[];
-  }[];
+  } & BusinessPartnerPortalPurchaseInvoiceLineAmounts)[];
   /** Amounts typed per breakdown row key; used only in manual mode. */
   manualAmounts: { key: string; amount: number }[];
   stored: {
@@ -128,7 +132,10 @@ export interface BusinessPartnerPortalDerivedWarning {
 export type BusinessPartnerPortalDerivedTinVerdict = TinVerdict;
 
 export interface BusinessPartnerPortalDerivePurchaseInvoiceReviewResult {
-  positions: { id: string; taxes: BusinessPartnerPortalDerivedPositionTax[] }[];
+  positions: ({
+    id: string;
+    taxes: BusinessPartnerPortalDerivedPositionTax[];
+  } & BusinessPartnerPortalPurchaseInvoiceLineAmounts)[];
   taxBreakdowns: BusinessPartnerPortalDerivedTaxBreakdown[];
   unassignedReadTaxBreakdowns: BusinessPartnerPortalDerivedUnassignedReadBreakdown[];
   subtotal: number;
@@ -219,6 +226,9 @@ function findUnassignedReadBreakdowns(
  * Derives every amount of the purchase invoice review from what the reviewer edited, with no I/O,
  * so the preview and the save compute the same figures and a previewed invoice is stored as shown.
  *
+ * Each line arrives with its computed amounts and leaves with them unchanged; the taxes and the
+ * breakdown apply to its `positionTotal`, the amount after the discount.
+ *
  * A line tax with a catalog `taxId` takes the catalog percentage (the client never sends one); a
  * tax without it keeps the stored percentage and label of its row. The line tax amount is the line
  * amount x percentage, rounded to cents. Line taxes group into one breakdown row per key (the
@@ -247,6 +257,7 @@ function findUnassignedReadBreakdowns(
  * @rule BR-BPP-PURCHASE-INVOICE-HEADER-018
  * @rule BR-BPP-PURCHASE-INVOICE-HEADER-082
  * @rule BR-BPP-PURCHASE-INVOICE-HEADER-079
+ * @rule BR-BPP-PURCHASE-INVOICE-HEADER-084
  */
 export function businessPartnerPortalDerivePurchaseInvoiceReview(
   input: BusinessPartnerPortalDerivePurchaseInvoiceReviewInput,
@@ -279,6 +290,11 @@ export function businessPartnerPortalDerivePurchaseInvoiceReview(
 
     return {
       id: position.id,
+      quantity: position.quantity,
+      unitPrice: position.unitPrice,
+      subtotal: position.subtotal,
+      discountPercent: position.discountPercent,
+      discountAmount: position.discountAmount,
       positionTotal: round(position.positionTotal),
       taxes,
       isPassThrough: taxes.some(
@@ -473,7 +489,7 @@ export function businessPartnerPortalDerivePurchaseInvoiceReview(
   warnings.push(...doubtWarnings(input.doubt));
 
   return {
-    positions: positions.map(({ id, taxes }) => ({ id, taxes })),
+    positions: positions.map(({ isPassThrough: _isPassThrough, ...position }) => position),
     taxBreakdowns,
     unassignedReadTaxBreakdowns: unassigned.map(({ label, percentage, base, amount }) => ({
       label,

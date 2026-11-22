@@ -79,7 +79,7 @@ const rateKey = (rate: number | null): number => (rate === null ? 0 : round(rate
  * A review that proposes nothing is applied with no change, without any of the conditions.
  *
  * @rule BR-BPP-PURCHASE-INVOICE-HEADER-080
- * @rule BR-BPP-SUPPLIER-DOCUMENT-039
+ * @rule BR-BPP-SUPPLIER-DOCUMENT-041
  */
 export function businessPartnerPortalValidateLineTaxCorrections(
   input: BusinessPartnerPortalValidateLineTaxCorrectionsInput,
