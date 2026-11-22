@@ -48,7 +48,7 @@ export interface BusinessPartnerPortalInvoiceOcrLine {
   // Price before the discount of the line.
   unitPrice: number | null;
   // Discount or commission printed on the line, positive; absent counts as 0, and the step 1 mapper
-  // always sets it (BR-BPP-SUPPLIER-DOCUMENT-039).
+  // always sets it (BR-BPP-SUPPLIER-DOCUMENT-041).
   discountAmount?: number;
   // Only when the invoice prints a percentage; absent or 0 otherwise.
   discountPercent?: number;

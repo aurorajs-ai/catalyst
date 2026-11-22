@@ -79,6 +79,7 @@ export class BusinessPartnerPortalSavePurchaseInvoiceHeaderHandler {
    * @rule BR-BPP-PURCHASE-INVOICE-HEADER-074
    * @rule BR-BPP-PURCHASE-INVOICE-HEADER-017
    * @rule BR-BPP-PURCHASE-INVOICE-HEADER-018
+   * @rule BR-BPP-PURCHASE-INVOICE-HEADER-084
    */
   @ApplySchema({
     schema: BusinessPartnerPortalPurchaseInvoiceHeaderFieldSchema,
@@ -111,11 +112,10 @@ export class BusinessPartnerPortalSavePurchaseInvoiceHeaderHandler {
       invoiceId: payload.id,
       stored: context.stored,
       desired: {
-        positions: positions.map(({ id, description, positionTotal }) => ({
-          id,
-          description,
-          positionTotal,
-          taxes: derived.positions.find((position) => position.id === id)?.taxes ?? [],
+        // The derived lines carry the computed amounts and keep the payload order.
+        positions: derived.positions.map((line, index) => ({
+          ...line,
+          description: positions[index].description,
         })),
         taxBreakdowns: derived.taxBreakdowns,
       },

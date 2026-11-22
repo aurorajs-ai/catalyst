@@ -39,12 +39,12 @@ export const BUSINESS_PARTNER_PORTAL_MAX_EXPANDED_LINES = 2000;
  * mapper (BR-BPP-SUPPLIER-DOCUMENT-036). Absent, null or lower than 1 counts as 1. Since
  * `step-one-v12` each line also carries the discount printed on it; an answer stored before that
  * has no such fields, so absent or null counts as 0 and is no reason to return null
- * (BR-BPP-SUPPLIER-DOCUMENT-039).
+ * (BR-BPP-SUPPLIER-DOCUMENT-041).
  *
  * @rule BR-BPP-PURCHASE-INVOICE-HEADER-080
  * @rule BR-BPP-SUPPLIER-DOCUMENT-036
  * @rule BR-BPP-SUPPLIER-DOCUMENT-037
- * @rule BR-BPP-SUPPLIER-DOCUMENT-039
+ * @rule BR-BPP-SUPPLIER-DOCUMENT-041
  */
 export function businessPartnerPortalReadPrintedInvoiceFigures(
   ocrData: unknown,

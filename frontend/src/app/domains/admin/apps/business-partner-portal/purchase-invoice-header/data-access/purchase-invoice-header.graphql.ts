@@ -324,6 +324,8 @@ export const findByIdQuery: TypedDocumentNode<
         productCode
         quantity
         unitPrice
+        discountPercent
+        discountAmount
         positionTotal
         taxes {
           id
@@ -498,6 +500,9 @@ export const previewPurchaseInvoiceHeaderQuery: TypedDocumentNode<
     businessPartnerPortalPreviewPurchaseInvoiceHeader(payload: $payload) {
       positions {
         id
+        positionTotal
+        discountPercent
+        discountAmount
         taxes {
           id
           taxId
@@ -565,6 +570,8 @@ export const savePurchaseInvoiceHeaderMutation: TypedDocumentNode<
         productCode
         quantity
         unitPrice
+        discountPercent
+        discountAmount
         positionTotal
         taxes {
           id
