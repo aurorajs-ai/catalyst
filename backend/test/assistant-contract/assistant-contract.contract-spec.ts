@@ -6,7 +6,9 @@
  */
 
 import { ToolsAnthropicAssistantModelService } from '@app/tools/anthropic/index.js';
+import type { ToolsAssistantModel } from '@app/tools/assistant-usage/domain/index.js';
 import type { ToolsKeyValueConfigService } from '@app/tools/key-value/shared/services/index.js';
+import { ToolsOpenAiCompatibleAssistantModelService } from '@app/tools/openai-compatible/index.js';
 import {
   DEFAULT_MANUAL_ASSETS_DIR,
   loadManualCatalog,
@@ -27,7 +29,8 @@ import { summarize, type Summary } from './harness/scoring.js';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const API_KEY = process.env.ANTHROPIC_API_KEY;
-const MODEL = process.env.CONTRACT_MODEL ?? 'claude-haiku-5-5';
+const IS_LOCAL = process.env.CONTRACT_ADAPTER === 'openai-compatible';
+const MODEL = process.env.CONTRACT_MODEL ?? (IS_LOCAL ? '' : 'claude-haiku-5-5');
 const LANG = process.env.CONTRACT_LANG ?? 'es';
 const CANDIDATES = Number(process.env.CONTRACT_CANDIDATES ?? 5);
 const COMPARE = (process.env.CONTRACT_COMPARE ?? '3,10').split(',').map(Number);
@@ -50,6 +53,15 @@ vi.mock('@app/tools/assistant-usage/shared/index.js', async (importOriginal) => 
   };
 });
 
+// The production adapter: the key (or the server URL) comes from the environment and the model id
+// from the same key-value the application reads, faked here so the suite needs no database.
+function buildAdapter(): ToolsAssistantModel {
+  const keyValue = { getKeyValue: async () => MODEL } as unknown as ToolsKeyValueConfigService;
+  return IS_LOCAL
+    ? new ToolsOpenAiCompatibleAssistantModelService(keyValue)
+    : new ToolsAnthropicAssistantModelService(keyValue);
+}
+
 const percent = (value: number) => `${(value * 100).toFixed(0)}%`;
 
 const summarizeRun = ({ scored, errors }: RunResult): Summary => summarize(scored, errors);
@@ -69,7 +81,12 @@ const row = (label: string, summary: Summary) => ({
   avgOutputTokens: Math.round(summary.averageOutputTokens),
 });
 
-describe.skipIf(!API_KEY)(`assistant contract (${MODEL}, ${LANG})`, () => {
+// The local adapter needs no key, but it needs the server URL and an explicit model id.
+const IS_RUNNABLE = IS_LOCAL
+  ? Boolean(process.env.TOOLS_ASSISTANT_LOCAL_MODEL_URL && MODEL)
+  : Boolean(API_KEY);
+
+describe.skipIf(!IS_RUNNABLE)(`assistant contract (${MODEL}, ${LANG})`, () => {
   let base: Omit<RunOptions, 'candidates'>;
   const report: Record<string, unknown> = {};
 
@@ -93,11 +110,7 @@ describe.skipIf(!API_KEY)(`assistant contract (${MODEL}, ${LANG})`, () => {
     }
 
     base = {
-      // The production adapter: the key comes from ANTHROPIC_API_KEY and the model from the same
-      // key-value the application reads, faked here so the suite needs no database.
-      model: new ToolsAnthropicAssistantModelService({
-        getKeyValue: async () => MODEL,
-      } as unknown as ToolsKeyValueConfigService),
+      model: buildAdapter(),
       lang: LANG,
       search,
       language,
@@ -136,7 +149,7 @@ describe.skipIf(!API_KEY)(`assistant contract (${MODEL}, ${LANG})`, () => {
 
     expect(summary.failedIds).toEqual([]);
     expect(summary.erroredIds).toEqual([]);
-  }, 600_000);
+  }, 3_600_000);
 
   it('compares candidate counts: accuracy against input tokens', async () => {
     const rows = [];
