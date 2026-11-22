@@ -53,11 +53,11 @@ only inside their customization regions.
 
 ## 4. Key-values and assistant status
 
-- [ ] 4.1 Write the failing specs: the seed declares `tools.assistant.isPushToTalkEnabled` and
+- [x] 4.1 Write the failing specs: the seed declares `tools.assistant.isPushToTalkEnabled` and
       `tools.assistant.isHandsFreeEnabled` (BOOLEAN) and `tools.assistant.voiceId` (STRING) with `value: null`; the
       status handler returns the two flags true only for a value of exactly `true` and leaves `isAvailable`
       unchanged; verify they fail
-- [ ] 4.2 Add the three keys to `tools.seed.ts` (region `AI customizations — tools.assistant key-values`) and the
+- [x] 4.2 Add the three keys to `tools.seed.ts` (region `AI customizations — tools.assistant key-values`) and the
       two additive fields to the status handler, resolver and GraphQL fragment inside their customization regions;
       verify the specs pass and the GraphQL schema diff is only the two new fields
 
