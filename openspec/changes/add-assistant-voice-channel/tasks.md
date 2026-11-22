@@ -81,7 +81,7 @@ only inside their customization regions.
       `gateways/tools-assistant-voice.gateway.ts`) copying the dashboard handshake, importing authentication only
       through its leaf sub-barrels, `maxHttpBufferSize` set to the 30 s limit plus framing, and spread the array into
       `tools.module.ts` inside its customization region; verify the spec passes and `pnpm hr:lint-barrels` is clean
-- [ ] 6.3 Run a real-socket smoke test with a Socket.IO client against the booted backend (no token refused, valid
+- [x] 6.3 Run a real-socket smoke test with a Socket.IO client against the booted backend (no token refused, valid
       token with permission accepted); record the commands and outcome in the task notes
 
 ## 7. Frontend
