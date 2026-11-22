@@ -12319,6 +12319,8 @@ export type ToolsAssistantScreenTableInput = {
 export type ToolsAssistantStatus = {
   __typename?: 'ToolsAssistantStatus';
   isAvailable: Scalars['Boolean']['output'];
+  isHandsFreeEnabled: Scalars['Boolean']['output'];
+  isPushToTalkEnabled: Scalars['Boolean']['output'];
 };
 
 export type ToolsAssistantUsage = {
@@ -37589,6 +37591,8 @@ export type ToolsGetAssistantStatusAssistantUsageQuery = {
   toolsGetAssistantStatusAssistantUsage: {
     __typename?: 'ToolsAssistantStatus';
     isAvailable: boolean;
+    isPushToTalkEnabled: boolean;
+    isHandsFreeEnabled: boolean;
   };
 };
 
