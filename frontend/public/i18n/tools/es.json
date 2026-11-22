@@ -322,6 +322,7 @@
     "Voice.Mode.push-to-talk": "Pulsar para hablar",
     "Voice.Mode.hands-free": "Manos libres",
     "Voice.State.connecting": "Conectando",
+    "Voice.State.requesting-mic": "Esperando permiso del micrófono",
     "Voice.State.listening": "Escuchando",
     "Voice.State.processing": "Pensando",
     "Voice.State.speaking": "Hablando",

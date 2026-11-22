@@ -700,7 +700,7 @@ describe('ToolsAssistantChat voice controls', () => {
   });
 
   describe('during a session', () => {
-    it.each(['listening', 'processing', 'speaking'] as const)(
+    it.each(['requesting-mic', 'listening', 'processing', 'speaking'] as const)(
       'shows the %s indicator and Stop, and hides the wave button',
       async (state) => {
         const { fixture, voice } = await openChat({ handsFree: true });

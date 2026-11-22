@@ -58,7 +58,7 @@ closing by silence. Audio SHALL leave the browser only while a session is open.
 #### Scenario: Opening a session
 
 - **WHEN** the user presses the voice button
-- **THEN** the chat connects, asks for the microphone and shows the state «listening»
+- **THEN** the chat connects, asks for the microphone, shows «waiting for microphone permission» meanwhile and then shows the state «listening»
 
 #### Scenario: Silence does not close the session
 

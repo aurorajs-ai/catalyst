@@ -60,7 +60,7 @@ const int16Of = (audio: Uint8Array): number[] => {
   return Array.from({ length: audio.byteLength / 2 }, (_, i) => view.getInt16(i * 2, true));
 };
 
-function setup(options: { token?: string; micError?: Error } = {}) {
+function setup(options: { token?: string; micError?: Error; micPending?: boolean } = {}) {
   const socket = new FakeSocket();
   const track = { stop: vi.fn() };
   const stream = { getTracks: () => [track] } as unknown as MediaStream;
@@ -87,11 +87,14 @@ function setup(options: { token?: string; micError?: Error } = {}) {
     }),
     close: vi.fn(() => Promise.resolve()),
   };
+  let resolveMic: (value: MediaStream) => void = () => undefined;
+  const pendingMic = new Promise<MediaStream>((resolve) => (resolveMic = resolve));
   const adapters = {
     connect: vi.fn((_url: string, _token: string) => Promise.resolve(socket)),
-    getUserMedia: vi.fn(() =>
-      options.micError ? Promise.reject(options.micError) : Promise.resolve(stream),
-    ),
+    getUserMedia: vi.fn(() => {
+      if (options.micPending) return pendingMic;
+      return options.micError ? Promise.reject(options.micError) : Promise.resolve(stream);
+    }),
     createVad: vi.fn((vadOptions: ToolsAssistantVoiceVadOptions) => {
       vad.options = vadOptions;
       return Promise.resolve(vad);
@@ -164,6 +167,8 @@ function setup(options: { token?: string; micError?: Error } = {}) {
     service,
     socket,
     track,
+    stream,
+    resolveMic,
     vad,
     sources,
     buffers,
@@ -200,6 +205,39 @@ describe('ToolsAssistantVoiceService', () => {
       socket.fire('connect');
       await expectState('listening');
       expect(adapters.getUserMedia).toHaveBeenCalledTimes(1);
+    });
+
+    it('shows requesting-mic while the browser waits for the mic permission, then listens', async () => {
+      const { service, open, socket, adapters, resolveMic, stream, expectState } = setup({
+        micPending: true,
+      });
+      await open('hands-free');
+      expect(service.state()).toBe('connecting');
+
+      socket.fire('connect');
+
+      await expectState('requesting-mic');
+      expect(adapters.getUserMedia).toHaveBeenCalledTimes(1);
+      resolveMic(stream);
+      await expectState('listening');
+    });
+
+    it('Stop while the permission is pending goes idle and releases a late-granted stream', async () => {
+      const { service, open, socket, resolveMic, track, stream, adapters, settle, expectState } =
+        setup({ micPending: true });
+      await open('hands-free');
+      socket.fire('connect');
+      await expectState('requesting-mic');
+
+      service.stop();
+      expect(service.state()).toBe('idle');
+      resolveMic(stream);
+      await settle();
+
+      expect(service.state()).toBe('idle');
+      expect(track.stop).toHaveBeenCalledTimes(1);
+      expect(adapters.createVad).not.toHaveBeenCalled();
+      expect(socket.disconnect).toHaveBeenCalled();
     });
 
     it('hands the SAME stream to the VAD', async () => {

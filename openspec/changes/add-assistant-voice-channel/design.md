@@ -278,7 +278,7 @@ proposal under `Nuevas`; no existing rule is derogated or extended.
 
 ### D9 — Frontend (`frontend/src/app/domains/admin/apps/tools/assistant/`)
 
-- `tools-assistant-voice.service.ts`: the session state machine `idle → connecting → listening →
+- `tools-assistant-voice.service.ts`: the session state machine `idle → connecting → requesting-mic → listening →
   processing → speaking → listening … → idle` (Stop from any state), the socket client, the mic
   (`getUserMedia`, one `MediaStream` handed to `MicVAD.new({ getStream })`), Float32 → PCM16 16 kHz,
   playback of PCM16 24 kHz through an `AudioContext` queue.
