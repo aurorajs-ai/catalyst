@@ -1,6 +1,16 @@
 import { Dialog } from '@angular/cdk/dialog';
-import { Component, effect, ElementRef, inject, signal, untracked, viewChild } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import {
+  Component,
+  computed,
+  DestroyRef,
+  effect,
+  ElementRef,
+  inject,
+  signal,
+  untracked,
+  viewChild,
+} from '@angular/core';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { CurrentAccountService } from '@aurora/modules/authentication';
 import { ManualHelpService } from '@aurora/modules/manual';
@@ -8,6 +18,7 @@ import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import {
   lucideAppWindow,
+  lucideAudioLines,
   lucideBookOpen,
   lucideBot,
   lucideCheck,
@@ -33,6 +44,12 @@ import {
   ToolsAssistantConversationFeedbackEnum,
   ToolsAssistantConversationFeedbackReasonEnum,
 } from '@src/src/app/aurora.types';
+import { VOICE_LEVEL_DOT, type VoiceLevels } from './tools-assistant-voice-level';
+import {
+  ToolsAssistantVoiceService,
+  type ToolsAssistantVoiceMode,
+  type ToolsAssistantVoiceState,
+} from './tools-assistant-voice.service';
 import {
   ToolsAssistantService,
   type ToolsAssistantMessage,
@@ -40,6 +57,21 @@ import {
   type ToolsAssistantStep,
   type ToolsGuidedAction,
 } from './tools-assistant.service';
+
+/** A press at least this long on the wave button is a hold (push-to-talk); shorter is a click. */
+const VOICE_HOLD_THRESHOLD_MS = 300;
+
+const DOT_COLUMNS: VoiceLevels = [VOICE_LEVEL_DOT, VOICE_LEVEL_DOT, VOICE_LEVEL_DOT];
+
+/** Text area placeholder per phase of a voice session; the idle one is the normal placeholder. */
+const PLACEHOLDER_KEYS: Record<ToolsAssistantVoiceState, string> = {
+  idle: 'tools.assistant.InputPlaceholder',
+  connecting: 'tools.assistant.Voice.Placeholder.Connecting',
+  'requesting-mic': 'tools.assistant.Voice.State.requesting-mic',
+  listening: 'tools.assistant.Voice.Placeholder.Listening',
+  processing: 'tools.assistant.Voice.State.processing',
+  speaking: 'tools.assistant.Voice.State.speaking',
+};
 
 /** Questions offered by the empty state; they ask when chosen. Translation keys, not texts. */
 const EXAMPLE_QUESTIONS = ['WhatCanIDo', 'HowToCreate', 'WhichPermissions'] as const;
@@ -71,6 +103,7 @@ const EXAMPLE_QUESTIONS = ['WhatCanIDo', 'HowToCreate', 'WhichPermissions'] as c
     provideTranslocoScope('tools'),
     provideIcons({
       lucideAppWindow,
+      lucideAudioLines,
       lucideBookOpen,
       lucideBot,
       lucideCheck,
@@ -424,34 +457,126 @@ const EXAMPLE_QUESTIONS = ['WhatCanIDo', 'HowToCreate', 'WhichPermissions'] as c
                 </div>
 
                 <footer
-                  class="border-t p-3"
+                  class="flex-col items-stretch gap-2 border-t p-3"
                   hlmCardFooter
                 >
+                  @if (hint(); as hintKey) {
+                    <p
+                      data-testid="assistant-voice-hint"
+                      role="status"
+                      class="text-muted-foreground text-xs"
+                    >
+                      {{ t(hintKey) }}
+                    </p>
+                  }
+                  @if (voice.errorKey(); as errorKey) {
+                    <p
+                      data-testid="assistant-voice-error"
+                      role="alert"
+                      class="text-destructive text-xs"
+                    >
+                      {{ t(errorKey) }}
+                    </p>
+                  }
                   <hlm-input-group>
                     <textarea
                       data-testid="assistant-input"
                       class="max-h-32 min-h-10"
                       [attr.aria-label]="t('tools.assistant.InputPlaceholder')"
                       [formControl]="draft"
-                      [placeholder]="t('tools.assistant.InputPlaceholder')"
+                      [placeholder]="t(placeholderKey())"
                       hlmInputGroupTextarea
                       rows="1"
                       (keydown.enter)="onEnter($event)"
                     ></textarea>
                     <hlm-input-group-addon align="block-end">
-                      <button
-                        data-testid="assistant-send"
-                        type="button"
-                        class="ml-auto"
-                        [attr.aria-label]="t('tools.assistant.Send')"
-                        [disabled]="assistant.isPending() || !draft.value.trim()"
-                        hlmInputGroupButton
-                        size="icon-sm"
-                        variant="default"
-                        (click)="send()"
-                      >
-                        <ng-icon name="lucideSendHorizontal" />
-                      </button>
+                      @if (isVoiceButton()) {
+                        <!-- One button for the whole voice flow: idle it is the waves (the gesture chooses
+                             the mode: click = hands-free, hold = push-to-talk); in a session it becomes a pill.
+                             It must stay the same element while a hold opens the session, or the release
+                             would never reach it. -->
+                        <button
+                          data-testid="assistant-voice-start"
+                          type="button"
+                          class="data-[voice=active]:text-primary data-[voice=active]:bg-primary/12 data-[voice=active]:hover:bg-primary/20 data-[voice=active]:hover:text-primary data-[voice=recording]:text-primary data-[voice=recording]:bg-primary/25 data-[voice=recording]:hover:bg-primary/30 data-[voice=recording]:hover:text-primary ml-auto transition-colors duration-200 data-[voice=active]:h-7 data-[voice=active]:gap-1.5 data-[voice=active]:rounded-lg data-[voice=active]:px-2 data-[voice=recording]:h-7 data-[voice=recording]:gap-1.5 data-[voice=recording]:rounded-lg data-[voice=recording]:px-2 motion-reduce:transition-none"
+                          [attr.data-phase]="phase()"
+                          [attr.aria-label]="voiceLabel(t)"
+                          [attr.title]="voiceLabel(t)"
+                          [attr.aria-pressed]="voice.isActive() ? voice.isRecording() : null"
+                          [attr.data-voice]="voiceButtonLook()"
+                          [size]="voice.isActive() ? 'xs' : 'icon-sm'"
+                          [variant]="voice.isActive() ? 'ghost' : 'default'"
+                          hlmInputGroupButton
+                          (pointerdown)="press()"
+                          (pointerup)="release()"
+                          (pointerleave)="release(true)"
+                          (pointercancel)="release(true)"
+                          (blur)="release(true)"
+                          (keydown)="onWaveKey($event, true)"
+                          (keyup)="onWaveKey($event, false)"
+                        >
+                          <!-- The waves shrink into the dots when the session opens. -->
+                          <span class="relative grid size-5 shrink-0 place-items-center">
+                            <ng-icon
+                              name="lucideAudioLines"
+                              data-testid="assistant-voice-wave"
+                              aria-hidden="true"
+                              class="col-start-1 row-start-1 transition-all duration-200 motion-reduce:transition-none"
+                              [attr.data-shrunk]="voice.isActive()"
+                              [class.scale-0]="voice.isActive()"
+                              [class.opacity-0]="voice.isActive()"
+                              size="20"
+                            />
+                            <svg
+                              data-testid="assistant-voice-level"
+                              aria-hidden="true"
+                              class="col-start-1 row-start-1 transition-opacity duration-200 motion-reduce:transition-none"
+                              [attr.data-visible]="voice.isActive()"
+                              [class.opacity-0]="!voice.isActive()"
+                              width="20"
+                              height="20"
+                              viewBox="0 0 20 20"
+                              fill="currentColor"
+                            >
+                              @for (height of columns(); track $index) {
+                                <rect
+                                  data-testid="assistant-voice-bar"
+                                  [attr.x]="$index * 7.5"
+                                  [attr.y]="10 - height / 2"
+                                  [attr.height]="height"
+                                  width="5"
+                                  rx="2.5"
+                                />
+                              }
+                            </svg>
+                          </span>
+                          @if (voice.isActive()) {
+                            <!-- Keyed by the label: a new label is a new element, which fades in. -->
+                            @for (key of [labelKey()]; track key) {
+                              <span
+                                data-testid="assistant-voice-label"
+                                class="animate-in fade-in text-xs font-medium whitespace-nowrap duration-200 motion-reduce:animate-none"
+                              >
+                                {{ t(key) }}
+                              </span>
+                            }
+                          }
+                        </button>
+                      } @else {
+                        <button
+                          data-testid="assistant-send"
+                          type="button"
+                          class="ml-auto"
+                          [attr.aria-label]="t('tools.assistant.Send')"
+                          [disabled]="assistant.isPending() || !hasText()"
+                          hlmInputGroupButton
+                          size="icon-sm"
+                          variant="default"
+                          (click)="send()"
+                        >
+                          <ng-icon name="lucideSendHorizontal" />
+                        </button>
+                      }
                     </hlm-input-group-addon>
                   </hlm-input-group>
                 </footer>
@@ -465,6 +590,7 @@ const EXAMPLE_QUESTIONS = ['WhatCanIDo', 'HowToCreate', 'WhichPermissions'] as c
 })
 export class ToolsAssistantChat {
   protected readonly assistant = inject(ToolsAssistantService);
+  protected readonly voice = inject(ToolsAssistantVoiceService);
   private readonly account = inject(CurrentAccountService);
   private readonly manualHelp = inject(ManualHelpService);
 
@@ -474,6 +600,54 @@ export class ToolsAssistantChat {
   /** Answer whose «not useful» is waiting for its reason. Local: it is a transient picker. */
   protected readonly reasonFor = signal<string | null>(null);
   protected readonly focusOnOpen = signal(false);
+  /** Gesture on the wave button not valid for the enabled modes: names the one that is. */
+  protected readonly hint = signal<string | null>(null);
+  /**
+   * @rule BR-TOOLS-ASSISTANT-USAGE-007
+   */
+  protected readonly hasVoice = computed(
+    () => this.assistant.isPushToTalkEnabled() || this.assistant.isHandsFreeEnabled(),
+  );
+  private readonly draftText = toSignal(this.draft.valueChanges, { initialValue: '' });
+  protected readonly hasText = computed(() => this.draftText().trim().length > 0);
+  /**
+   * The one button of the input box: the voice button unless the user is writing.
+   *
+   * @rule BR-TOOLS-ASSISTANT-USAGE-007
+   */
+  protected readonly isVoiceButton = computed(
+    () => this.voice.isActive() || (this.hasVoice() && !this.hasText()),
+  );
+  /** `opening` is the wait for the channel (cancelable); `ready` is everything after it. */
+  protected readonly phase = computed<'idle' | 'opening' | 'ready'>(() => {
+    const state = this.voice.state();
+    if (state === 'idle') return 'idle';
+    return state === 'connecting' || state === 'requesting-mic' ? 'opening' : 'ready';
+  });
+  private readonly isAnswering = computed(() => {
+    const state = this.voice.state();
+    return this.voice.mode() === 'push-to-talk' && (state === 'processing' || state === 'speaking');
+  });
+  protected readonly labelKey = computed(() =>
+    this.phase() === 'opening' ? 'tools.assistant.Voice.Cancel' : 'tools.assistant.Voice.Stop',
+  );
+  protected readonly placeholderKey = computed(() => PLACEHOLDER_KEYS[this.voice.state()]);
+  private readonly prefersReducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  protected readonly columns = computed<VoiceLevels>(() =>
+    this.prefersReducedMotion ? DOT_COLUMNS : this.voice.levels(),
+  );
+  /**
+   * Drives the pill styling through `data-voice` variants. A dynamic `[class]` on an hlm element
+   * is unreliable: Spartan's class manager keeps classes added from outside as base classes, and
+   * the pill's `bg-primary/12` outlived the session (measured in the browser, 2026-11-22).
+   */
+  protected readonly voiceButtonLook = computed(() => {
+    if (!this.voice.isActive()) return 'idle';
+    return this.voice.isRecording() ? 'recording' : 'active';
+  });
+  /** The wave button is down: guards the release, which pointerleave and blur may repeat. */
+  private isPressed = false;
+  private holdTimer: ReturnType<typeof setTimeout> | null = null;
   private readonly chat = viewChild<ElementRef<HTMLElement>>('chat');
 
   constructor() {
@@ -492,6 +666,34 @@ export class ToolsAssistantChat {
     effect(() => {
       if (!this.assistant.isVisible() || !this.assistant.isOpen()) this.focusOnOpen.set(false);
     });
+    // The wave button can vanish while held (the session ends); its release never arrives.
+    // A press armed near the end of the answer must not open a session after it.
+    effect(() => {
+      if (this.voice.isActive()) return;
+      this.isPressed = false;
+      if (this.holdTimer !== null) clearTimeout(this.holdTimer);
+      this.holdTimer = null;
+    });
+    // The Stop control lives in the chat: a session must not outlive it hidden or collapsed.
+    effect(() => {
+      if (this.assistant.isVisible() && this.assistant.isOpen()) return;
+      untracked(() => {
+        if (this.voice.isActive()) this.voice.stop();
+      });
+    });
+    // The voice service is a root singleton: it would keep the mic and socket open after the chat
+    // leaves the page (e.g. a sign-out navigation out of the admin layout).
+    inject(DestroyRef).onDestroy(() => {
+      if (this.voice.isActive()) this.voice.stop();
+    });
+    // A hold opens the session before the mic is ready: recording begins once it is listening,
+    // if the button is still down.
+    effect(() => {
+      if (this.voice.state() !== 'listening' || this.voice.mode() !== 'push-to-talk') return;
+      untracked(() => {
+        if (this.isPressed) this.voice.startRecording();
+      });
+    });
     // The status query is forbidden without the permission, so it waits for the account's
     // permissions and re-reads when the account (or its permissions) change.
     effect(() => {
@@ -504,6 +706,84 @@ export class ToolsAssistantChat {
   protected toggleFromLauncher(): void {
     this.focusOnOpen.set(true);
     this.assistant.toggle();
+  }
+
+  /** Label of the voice button: the gestures when idle, the pill's action once a session is open. */
+  protected voiceLabel(t: (key: string) => string): string {
+    if (this.voice.isActive()) {
+      return t(
+        this.voice.mode() === 'hands-free' ? this.labelKey() : 'tools.assistant.Voice.Speak',
+      );
+    }
+    const both = this.assistant.isPushToTalkEnabled() && this.assistant.isHandsFreeEnabled();
+    return t(both ? 'tools.assistant.Voice.StartBoth' : 'tools.assistant.Voice.Start');
+  }
+
+  protected press(): void {
+    // In hands-free the pill is a plain button: pressing it cancels or stops. It acts on the press,
+    // not on a click, because the click that follows a press opening the session would end it.
+    if (this.voice.isActive() && this.voice.mode() === 'hands-free') {
+      this.voice.stop();
+      return;
+    }
+    if (this.isPressed) return;
+    this.isPressed = true;
+    this.hint.set(null);
+    this.holdTimer = setTimeout(() => {
+      this.holdTimer = null;
+      this.openSession('push-to-talk');
+    }, VOICE_HOLD_THRESHOLD_MS);
+  }
+
+  /** `isAbort`: the pointer left or the button lost focus, which never counts as a click. */
+  protected release(isAbort = false): void {
+    if (!this.isPressed) return;
+    this.isPressed = false;
+    if (this.holdTimer !== null) {
+      clearTimeout(this.holdTimer);
+      this.holdTimer = null;
+      if (isAbort) return;
+      if (!this.voice.isActive()) this.openSession('hands-free');
+      // The pill says Stop while a push-to-talk exchange is answering: a click ends it at once.
+      else if (this.isAnswering()) this.voice.stop();
+      return;
+    }
+    // The service decides: it sends the phrase, or closes a session released before it was ready.
+    this.voice.stopRecording();
+  }
+
+  protected onWaveKey(event: Event, isDown: boolean): void {
+    const { key, repeat } = event as KeyboardEvent;
+    if (key !== ' ' && key !== 'Enter') return;
+    // Without this the browser also fires a click, and Space scrolls the page.
+    event.preventDefault();
+    if (isDown) {
+      if (!repeat) this.press();
+    } else this.release();
+  }
+
+  /**
+   * The gesture only chooses among the modes the administrator enabled.
+   *
+   * @rule BR-TOOLS-ASSISTANT-USAGE-007
+   */
+  private openSession(mode: ToolsAssistantVoiceMode): void {
+    const isEnabled =
+      mode === 'push-to-talk'
+        ? this.assistant.isPushToTalkEnabled()
+        : this.assistant.isHandsFreeEnabled();
+    if (!isEnabled) {
+      this.hint.set(
+        mode === 'push-to-talk'
+          ? 'tools.assistant.Voice.HintHandsFree'
+          : 'tools.assistant.Voice.Speak',
+      );
+      return;
+    }
+    // A new hold during the answer cuts it and starts over: the mic was released at the last
+    // release, so a fresh connection is the simplest way back to a recording state.
+    if (this.voice.isActive()) this.voice.stop();
+    void this.voice.start(mode);
   }
 
   protected onEnter(event: Event): void {

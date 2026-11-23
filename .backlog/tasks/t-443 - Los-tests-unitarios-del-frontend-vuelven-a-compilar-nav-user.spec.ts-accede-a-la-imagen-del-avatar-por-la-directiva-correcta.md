@@ -3,9 +3,10 @@ id: T-443
 title: >-
   Los tests unitarios del frontend vuelven a compilar: nav-user.spec.ts accede a
   la imagen del avatar por la directiva correcta
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-11-23T11:33:00Z'
+updated_date: '2026-11-23T21:09:00Z'
 labels:
   - tier:minor
   - lane:frontier
@@ -36,10 +37,10 @@ Files to touch:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 nav-user.spec.ts compila y sus tests pasan con el Test command de la tarea
-- [ ] #2 pnpm --filter aurora-front test compila el bundle completo; el resultado de la suite completa queda registrado en las notas
-- [ ] #3 Procesos y reglas de negocio de iam revisados: procesos con /processes:check, reglas con /business-rules:check — sin cambios | actualizados <ids>
-- [ ] #4 Manual de iam revisado con catalyst-user-manual (tarea, diff y capítulo) — sin cambios | actualizado <capítulos>
+- [x] #1 nav-user.spec.ts compila y sus tests pasan con el Test command de la tarea
+- [x] #2 pnpm --filter aurora-front test compila el bundle completo; el resultado de la suite completa queda registrado en las notas
+- [x] #3 Procesos y reglas de negocio de iam revisados: procesos con /processes:check, reglas con /business-rules:check — sin cambios | actualizados <ids>
+- [x] #4 Manual de iam revisado con catalyst-user-manual (tarea, diff y capítulo) — sin cambios | actualizado <capítulos>
 <!-- AC:END -->
 
 ## Definition of Done
@@ -49,3 +50,14 @@ Files to touch:
 - [ ] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Evidencias (2026-11-23, rama task/T-443, commit 6217c42e5):
+- AC1: Test command de la tarea → 1 fichero, 11 tests pasados.
+- AC2: pnpm --filter aurora-front test compila el bundle completo → 284 ficheros, 4105 tests pasados, exit 0. La primera ejecución dio 1 fallo con la misma causa en account-profile-dialog.component.spec.ts:475 (TypeError avatar._image is not a function); el usuario aprobó corregirlo en esta tarea.
+- AC3: sin cambios. El diff toca solo dos .spec.ts y no cambia comportamiento de iam; no afecta a procesos ni a reglas de negocio.
+- AC4: sin cambios. El diff no cambia nada visible para el usuario; el manual de iam no se toca.
+- DoD: Prettier sin cambios en el diff; hr:lint-barrels sin violaciones en los ficheros staged (39 hallazgos previos fuera del diff).
+<!-- SECTION:NOTES:END -->

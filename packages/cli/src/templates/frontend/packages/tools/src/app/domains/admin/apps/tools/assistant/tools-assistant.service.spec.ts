@@ -123,6 +123,8 @@ interface Options {
   url?: string;
   permitted?: boolean;
   available?: boolean;
+  pushToTalk?: boolean;
+  handsFree?: boolean;
   accountId?: string | null;
 }
 
@@ -136,7 +138,11 @@ function setup(options: Options = {}) {
     request.query === getAssistantStatusAssistantUsageQuery
       ? of({
           data: {
-            toolsGetAssistantStatusAssistantUsage: { isAvailable: options.available ?? true },
+            toolsGetAssistantStatusAssistantUsage: {
+              isAvailable: options.available ?? true,
+              isPushToTalkEnabled: options.pushToTalk ?? false,
+              isHandsFreeEnabled: options.handsFree ?? false,
+            },
           },
         })
       : (options.onManualSearch?.(),
@@ -236,6 +242,27 @@ describe('ToolsAssistantService', () => {
       service.loadStatus();
 
       expect(service.isAvailable()).toBe(true);
+    });
+
+    it('exposes the two listening modes the status reports', () => {
+      const { service } = setup({ pushToTalk: true, handsFree: false });
+      expect(service.isPushToTalkEnabled()).toBe(false);
+
+      service.loadStatus();
+
+      expect(service.isPushToTalkEnabled()).toBe(true);
+      expect(service.isHandsFreeEnabled()).toBe(false);
+    });
+
+    it('reports no listening mode when the status fails', () => {
+      const { service, query } = setup({ pushToTalk: true, handsFree: true });
+      service.loadStatus();
+      query.mockReturnValueOnce(throwError(() => new Error('down')));
+
+      service.loadStatus();
+
+      expect(service.isPushToTalkEnabled()).toBe(false);
+      expect(service.isHandsFreeEnabled()).toBe(false);
     });
 
     it('is unavailable when the status says the switch is off', () => {
