@@ -1,10 +1,10 @@
 ---
 id: T-444
 title: Cuadrar la suma de las cuotas de línea de cada tipo con la cuota del desglose
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-11-23T12:52:00Z'
-updated_date: '2026-11-23T12:52:00Z'
+updated_date: '2026-11-23T15:46:00Z'
 labels:
   - tier:medium
   - lane:frontier
