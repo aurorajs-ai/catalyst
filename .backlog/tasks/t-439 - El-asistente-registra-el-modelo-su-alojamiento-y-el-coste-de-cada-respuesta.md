@@ -6,7 +6,7 @@ title: >-
 status: To Do
 assignee: []
 created_date: '2026-11-23T08:25:00Z'
-updated_date: '2026-11-23T09:16:00Z'
+updated_date: '2026-11-23T09:37:00Z'
 labels:
   - tier:medium
   - lane:frontier
@@ -62,3 +62,9 @@ Files to touch:
 - [ ] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Hallazgo 2026-11-23 (T-433.2, 12.2): LM Studio respondió con google/gemma-4-e4b aunque la petición pedía claude-haiku-5-5 (único modelo cargado). El modelo a guardar es el que devuelve la respuesta (`response.model` en OpenAI y en Anthropic), no el valor de `tools.assistant.model`.
+<!-- SECTION:NOTES:END -->
