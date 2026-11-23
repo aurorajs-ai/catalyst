@@ -12,6 +12,10 @@
 
 import { BOOTSTRAP_OAUTH_CLIENT_ID } from '@api/o-auth/o-auth-bootstrap.seeder.js';
 import { JWT_SIGNER, type IJwtSigner } from '@aurora/modules/authentication/domain/ports/index.js';
+import type {
+  ManualIndexRecord,
+  ManualSectionRecord,
+} from '@aurora/modules/manual/domain/index.js';
 import { MANUAL_ASSETS_DIR } from '@aurora/modules/manual/index.js';
 import { DRIZZLE_CONNECTION } from '@aurorajs.dev/core-back';
 import { INestApplication } from '@nestjs/common';
@@ -33,14 +37,24 @@ import {
 const ACCOUNT_PERMISSION = 'e2e.manual.search.account.get';
 const ROLE_PERMISSION = 'e2e.manual.search.role.get';
 
-const fixtureIndex = [
-  { id: 'welcome', title: 'Bienvenida', route: null, permission: null, sectionIds: ['welcome#a'] },
+const fixtureIndex: ManualIndexRecord[] = [
+  {
+    id: 'welcome',
+    title: 'Bienvenida',
+    route: null,
+    permission: null,
+    sectionIds: ['welcome#a'],
+    tour: null,
+    actions: [],
+  },
   {
     id: 'accounts',
     title: 'Cuentas',
     route: '/accounts',
     permission: ACCOUNT_PERMISSION,
     sectionIds: ['accounts#a'],
+    tour: null,
+    actions: [],
   },
   {
     id: 'roles',
@@ -48,6 +62,8 @@ const fixtureIndex = [
     route: '/roles',
     permission: ROLE_PERMISSION,
     sectionIds: ['roles#a'],
+    tour: null,
+    actions: [],
   },
 ];
 
@@ -58,11 +74,21 @@ const section = (
   route: string | null,
   title: string,
   text: string,
-) => ({ id, chapterId, route, permission, title, html: `<p>${text}</p>`, text });
+) => ({
+  id,
+  chapterId,
+  route,
+  permission,
+  actions: [],
+  links: [],
+  title,
+  html: `<p>${text}</p>`,
+  text,
+});
 
 // The accounts text only has «bloquean» / «cuentas», so the query «bloquear cuenta» matches it
 // through stemming alone. Each chapter owns words the others lack.
-const fixtureSections = [
+const fixtureSections: ManualSectionRecord[] = [
   section('welcome#a', 'welcome', null, null, 'Bienvenida', 'Este manual explica cada pantalla.'),
   section(
     'accounts#a',

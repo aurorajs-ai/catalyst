@@ -13,6 +13,10 @@
 
 import { BOOTSTRAP_OAUTH_CLIENT_ID } from '@api/o-auth/o-auth-bootstrap.seeder.js';
 import { JWT_SIGNER, type IJwtSigner } from '@aurora/modules/authentication/domain/ports/index.js';
+import type {
+  ManualIndexRecord,
+  ManualSectionRecord,
+} from '@aurora/modules/manual/domain/index.js';
 import { MANUAL_ASSETS_DIR } from '@aurora/modules/manual/index.js';
 import { DRIZZLE_CONNECTION } from '@aurorajs.dev/core-back';
 import { INestApplication } from '@nestjs/common';
@@ -34,14 +38,24 @@ import {
 const ACCOUNT_PERMISSION = 'e2e.manual.account.get';
 const ROLE_PERMISSION = 'e2e.manual.role.get';
 
-const fixtureIndex = [
-  { id: 'welcome', title: 'Welcome', route: null, permission: null, sectionIds: ['welcome#a'] },
+const fixtureIndex: ManualIndexRecord[] = [
+  {
+    id: 'welcome',
+    title: 'Welcome',
+    route: null,
+    permission: null,
+    sectionIds: ['welcome#a'],
+    tour: null,
+    actions: [],
+  },
   {
     id: 'accounts',
     title: 'Accounts',
     route: '/accounts',
     permission: ACCOUNT_PERMISSION,
     sectionIds: ['accounts#a', 'accounts#b'],
+    tour: null,
+    actions: [],
   },
   {
     id: 'roles',
@@ -49,6 +63,8 @@ const fixtureIndex = [
     route: '/roles',
     permission: ROLE_PERMISSION,
     sectionIds: ['roles#a'],
+    tour: null,
+    actions: [],
   },
 ];
 
@@ -57,12 +73,14 @@ const section = (id: string, chapterId: string, permission: string | null) => ({
   chapterId,
   route: null,
   permission,
+  actions: [],
+  links: [],
   title: `Section ${id}`,
   html: `<p>${id}</p>`,
   text: id,
 });
 
-const fixtureSections = [
+const fixtureSections: ManualSectionRecord[] = [
   section('welcome#a', 'welcome', null),
   section('accounts#a', 'accounts', ACCOUNT_PERMISSION),
   section('accounts#b', 'accounts', ACCOUNT_PERMISSION),
