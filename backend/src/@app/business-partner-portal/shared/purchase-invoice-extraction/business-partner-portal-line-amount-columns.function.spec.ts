@@ -52,7 +52,7 @@ describe('businessPartnerPortalLineAmountColumns', () => {
     });
   });
 
-  it('divides the printed amount by the printed quantity when only the unit price is missing, rounded to cents (BR-BPP-SUPPLIER-DOCUMENT-041)', () => {
+  it('divides the printed amount by the printed quantity when only the unit price is missing, at 4 decimals (BR-BPP-SUPPLIER-DOCUMENT-041)', () => {
     expect(
       businessPartnerPortalLineAmountColumns({
         line: { quantity: 3, unitPrice: null, amount: 10 },
@@ -61,7 +61,7 @@ describe('businessPartnerPortalLineAmountColumns', () => {
       }),
     ).toEqual({
       quantity: 3,
-      unitPrice: 3.33,
+      unitPrice: 3.3333,
       subtotal: 10,
       discountAmount: 0,
       discountPercent: 0,

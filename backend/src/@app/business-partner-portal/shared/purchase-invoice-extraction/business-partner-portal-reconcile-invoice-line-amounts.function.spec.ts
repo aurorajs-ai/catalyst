@@ -51,10 +51,10 @@ describe('businessPartnerPortalReconcileInvoiceLineAmounts', () => {
       tolerance: 0.01,
     });
 
-    it('converts each amount with the percentage of its line', () => {
+    it('converts each amount with the percentage of its line, keeping 4 decimals (BR-BPP-SUPPLIER-DOCUMENT-043)', () => {
       expect(businessPartnerPortalReconcileInvoiceLineAmounts(corvela(10))).toEqual({
         reading: 'TAX_INCLUSIVE',
-        amounts: [100, 80, 57.27],
+        amounts: [100, 80, 57.2727],
         converted: [true, true, true],
       });
     });
@@ -62,12 +62,12 @@ describe('businessPartnerPortalReconcileInvoiceLineAmounts', () => {
     it('converts proportionally by subtotal / total when the lines carry no percentage', () => {
       expect(businessPartnerPortalReconcileInvoiceLineAmounts(corvela(null))).toEqual({
         reading: 'TAX_INCLUSIVE',
-        amounts: [100, 80, 57.27],
+        amounts: [99.9989, 79.9991, 57.2721],
         converted: [true, true, true],
       });
     });
 
-    it('puts the rounding remainder on the largest line so the sum is exactly the subtotal', () => {
+    it('moves no rounding remainder onto the largest line: the sum is rounded once by its reader', () => {
       const result = businessPartnerPortalReconcileInvoiceLineAmounts({
         lines: [line(10), line(20), line(30.01)],
         subtotal: 50,
@@ -75,15 +75,15 @@ describe('businessPartnerPortalReconcileInvoiceLineAmounts', () => {
         tolerance: 0.01,
       });
 
-      // Proportional: 8.33 + 16.66 + 25.00 = 49.99; the missing cent goes to the 30.01 line.
+      // Proportional at 4 decimals: the sum is 49.9999, which rounds to the subtotal 50.00.
       expect(result).toEqual({
         reading: 'TAX_INCLUSIVE',
-        amounts: [8.33, 16.66, 25.01],
+        amounts: [8.3319, 16.6639, 25.0042],
         converted: [true, true, true],
       });
     });
 
-    it('takes a negative remainder from the largest line', () => {
+    it('keeps a negative rounding remainder out of the largest line too', () => {
       const result = businessPartnerPortalReconcileInvoiceLineAmounts({
         lines: [line(100), line(50), line(50.5)],
         subtotal: 180,
@@ -91,10 +91,10 @@ describe('businessPartnerPortalReconcileInvoiceLineAmounts', () => {
         tolerance: 0.01,
       });
 
-      // Proportional: 89.78 + 44.89 + 45.34 = 180.01; the extra cent leaves the 100.00 line.
+      // Proportional at 4 decimals: the sum is 180.0001, which rounds to the subtotal 180.00.
       expect(result).toEqual({
         reading: 'TAX_INCLUSIVE',
-        amounts: [89.77, 44.89, 45.34],
+        amounts: [89.7756, 44.8878, 45.3367],
         converted: [true, true, true],
       });
     });
@@ -114,7 +114,7 @@ describe('businessPartnerPortalReconcileInvoiceLineAmounts', () => {
       });
     });
 
-    it('puts a non-zero rounding remainder of a mixed reading on the largest line', () => {
+    it('leaves the remainder of a mixed reading where the roundings put it', () => {
       const result = businessPartnerPortalReconcileInvoiceLineAmounts({
         lines: [line(110, 10), line(10)],
         subtotal: 109.1,
@@ -122,10 +122,10 @@ describe('businessPartnerPortalReconcileInvoiceLineAmounts', () => {
         tolerance: 0.01,
       });
 
-      // 110 / 1.10 = 100.00; 10 x 109.10 / 120 = 9.09; the missing cent goes to the 110 line.
+      // 110 / 1.10 = 100; 10 x 109.10 / 120 = 9.0917: the sum rounds to the subtotal 109.10.
       expect(result).toEqual({
         reading: 'TAX_INCLUSIVE',
-        amounts: [100.01, 9.09],
+        amounts: [100, 9.0917],
         converted: [true, true],
       });
     });
@@ -146,7 +146,7 @@ describe('businessPartnerPortalReconcileInvoiceLineAmounts', () => {
       });
     });
 
-    it('accepts the rounding drift of several lines beyond the tolerance', () => {
+    it('accepts the footer rounding of several lines beyond the tolerance', () => {
       const result = businessPartnerPortalReconcileInvoiceLineAmounts({
         lines: [line(4.24, 21), line(4.24, 21), line(4.24, 21), line(4.24, 21)],
         subtotal: 14.02,
@@ -154,11 +154,11 @@ describe('businessPartnerPortalReconcileInvoiceLineAmounts', () => {
         tolerance: 0.01,
       });
 
-      // 4.24 / 1.21 = 3.504 -> 3.50 per line, 14.00 in all: 0.02 short of the subtotal, half a
-      // cent per line at most, so it is rounding; the first line (tie) takes it.
+      // 4.24 / 1.21 = 3.5041 per line, 14.0164 in all: 0.0036 short of the subtotal, within half a
+      // cent per line, so it is rounding and nothing is added to any line.
       expect(result).toEqual({
         reading: 'TAX_INCLUSIVE',
-        amounts: [3.52, 3.5, 3.5, 3.5],
+        amounts: [3.5041, 3.5041, 3.5041, 3.5041],
         converted: [true, true, true, true],
       });
     });
@@ -218,7 +218,7 @@ describe('businessPartnerPortalReconcileInvoiceLineAmounts', () => {
       });
     });
 
-    it('puts the rounding remainder on a converted line, never on the exempt one', () => {
+    it('converts a line with percentage at 4 decimals and leaves the exempt line as read', () => {
       const result = businessPartnerPortalReconcileInvoiceLineAmounts({
         lines: [line(11.1, 10), line(50)],
         subtotal: 60.1,
@@ -226,10 +226,10 @@ describe('businessPartnerPortalReconcileInvoiceLineAmounts', () => {
         tolerance: 0.01,
       });
 
-      // 11.10 / 1.10 = 10.09; the missing cent goes to it although the exempt 50 is the largest.
+      // 11.10 / 1.10 = 10.0909: the sum 60.0909 rounds to the subtotal 60.10 within the tolerance.
       expect(result).toEqual({
         reading: 'TAX_INCLUSIVE',
-        amounts: [10.1, 50],
+        amounts: [10.0909, 50],
         converted: [true, false],
       });
     });
@@ -314,10 +314,11 @@ describe('businessPartnerPortalReconcileInvoiceLineAmounts', () => {
       const sum = result.amounts.reduce<number>((acc, amount) => acc + (amount ?? 0), 0);
 
       expect(result.reading).toBe('TAX_INCLUSIVE');
-      expect(result.amounts.slice(0, 58)).toEqual(Array(58).fill(79.09));
-      expect(result.amounts.slice(58, 100)).toEqual(Array(42).fill(24.55));
+      expect(result.amounts.slice(0, 58)).toEqual(Array(58).fill(79.0909));
+      expect(result.amounts.slice(58, 100)).toEqual(Array(42).fill(24.5455));
       expect(result.amounts.slice(100)).toEqual([...Array(58).fill(2), ...Array(4).fill(87), 0]);
-      expect(Math.round(sum * 100) / 100).toBe(6082.32);
+      // The 14 cents the supplier's own footer rounding adds are not pushed onto any line.
+      expect(Math.round(sum * 100) / 100).toBe(6082.18);
       expect(result.converted.filter(Boolean)).toHaveLength(100);
       expect(result.converted.slice(0, 100).every(Boolean)).toBe(true);
     });
@@ -380,7 +381,7 @@ describe('businessPartnerPortalReconcileInvoiceLineAmounts', () => {
       });
 
       expect(result.reading).toBe('TAX_INCLUSIVE');
-      expect(result.amounts).toEqual([87, 87, 87, 87, 27.27, 24.55, 27.27]);
+      expect(result.amounts).toEqual([87, 87, 87, 87, 27.2727, 24.5455, 27.2727]);
       expect(result.converted).toEqual([false, false, false, false, true, true, true]);
       expect(result.amounts.slice(4).reduce<number>((acc, amount) => acc + amount!, 0)).toBeCloseTo(
         79.09,

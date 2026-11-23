@@ -1,4 +1,7 @@
-import { businessPartnerPortalRoundAmount as round } from '../purchase-invoice-tax-validation/business-partner-portal-round-amount.function.js';
+import {
+  BUSINESS_PARTNER_PORTAL_LINE_AMOUNT_SCALE,
+  businessPartnerPortalRoundAmount as round,
+} from '../purchase-invoice-tax-validation/business-partner-portal-round-amount.function.js';
 
 const MAX_LINE_ROUNDING_DRIFT = 0.005;
 
@@ -36,15 +39,17 @@ export interface BusinessPartnerPortalReconcileInvoiceLineAmountsResult {
  * A tax-inclusive reading converts the lines with a percentage to net
  * (`amount / (1 + percentage / 100)`). The lines without percentage are first taken as exempt and
  * left as read; when that does not make the lines add up to the subtotal they are converted
- * proportionally instead (`amount x subtotal / total`). The rounding remainder goes to the largest
- * converted line (the first one on a tie, never an exempt line), so the sum of the lines is exactly
- * the subtotal; a remainder above the tolerance plus half a cent per converted line is not rounding
- * (a line percentage disagrees with the footer) and counts as no match. A line without amount stays
- * null and out of the sums. When the lines match neither total, no attempt fits, or one of the two
- * totals was not read, nothing is converted: the tax validation of the invoice reports the
- * mismatch. `converted` tells which lines the reading converted.
+ * proportionally instead (`amount x subtotal / total`). Every net keeps 4 decimals and no rounding
+ * remainder is moved to any line: the sum of the lines is rounded to cents once, by whoever reads
+ * it. A remainder between that sum and the subtotal above the tolerance plus half a cent per
+ * converted line is not rounding (a line percentage disagrees with the footer) and counts as no
+ * match. A line without amount stays null and out of the sums. When the lines match neither
+ * total, no attempt fits, or one of the two totals was not read, nothing is converted: the tax
+ * validation of the invoice reports the mismatch. `converted` tells which lines the reading
+ * converted.
  *
  * @rule BR-BPP-SUPPLIER-DOCUMENT-033
+ * @rule BR-BPP-SUPPLIER-DOCUMENT-043
  */
 export function businessPartnerPortalReconcileInvoiceLineAmounts({
   lines,
@@ -73,31 +78,17 @@ export function businessPartnerPortalReconcileInvoiceLineAmounts({
       if (amount === null || !converted[index]) return amount;
 
       return taxRate === null
-        ? round((amount * subtotal) / total)
-        : round(amount / (1 + taxRate / 100));
+        ? round((amount * subtotal) / total, BUSINESS_PARTNER_PORTAL_LINE_AMOUNT_SCALE)
+        : round(amount / (1 + taxRate / 100), BUSINESS_PARTNER_PORTAL_LINE_AMOUNT_SCALE);
     });
 
     const remainder = round(subtotal - sumOf(amounts));
-    // Rounding each converted line to cents drifts by half a cent at most.
+    // The sum of the lines is compared to the footer in cents; each converted line may still
+    // disagree with it by half a cent.
     const convertedCount = converted.filter(Boolean).length;
     const maxRoundingDrift = round(tolerance + MAX_LINE_ROUNDING_DRIFT * convertedCount);
 
     if (Math.abs(remainder) > maxRoundingDrift) return null;
-
-    if (remainder !== 0) {
-      let largest = -1;
-
-      amounts.forEach((amount, index) => {
-        if (
-          converted[index] &&
-          (largest === -1 || Math.abs(amount!) > Math.abs(amounts[largest]!))
-        ) {
-          largest = index;
-        }
-      });
-
-      if (largest !== -1) amounts[largest] = round(amounts[largest]! + remainder);
-    }
 
     return { reading: 'TAX_INCLUSIVE' as const, amounts, converted };
   };
