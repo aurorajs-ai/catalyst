@@ -1,10 +1,10 @@
 ---
 id: T-433
 title: Canal de voz para el asistente con perfil local y perfil servicio
-status: Queued
+status: Blocked
 assignee: []
 created_date: '2026-11-21T23:13:00Z'
-updated_date: '2026-11-23T13:19:00Z'
+updated_date: '2026-11-23T13:21:00Z'
 labels:
   - tier:complex
   - lane:frontier
@@ -68,3 +68,15 @@ Cierre de la tarea madre (2026-11-23). PRs #759 (T-433.1) y #761 (T-433.2) fusio
 - #7: manual actualizado en `docs/manual/{es,en}/04-asistente.md`, sección «Hablar con el asistente» (T-433.1); F2 sin cambios visibles.
 - #9: la sesión se abre y se cierra a mano (gesto sobre el botón y chat); sin palabra de activación y sin cierre por silencio (spec `tools-assistant-voice`, requisito de sesión, escenario «Silence does not close the session»). Palabra de activación aplazada a T-435.
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-11-23T13:21:00Z
+
+---
+
+Bloqueado: la tarea está declarada mode:supervised — necesita una persona en sesión, nunca se despacha a un worker headless. Dos salidas: trabájala en una sesión interactiva, o quítale la etiqueta y ponle la otra en el MISMO edit — backlog task edit <id> --remove-label mode:supervised --add-label mode:headless — y vuelve a encolarla (--add-label por sí solo AÑADE, no sustituye, y dejaría las dos etiquetas mode: puestas a la vez).
+
+---
+<!-- COMMENTS:END -->
