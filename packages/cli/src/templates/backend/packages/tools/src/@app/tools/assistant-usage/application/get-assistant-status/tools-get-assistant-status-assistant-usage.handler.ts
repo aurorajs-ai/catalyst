@@ -10,6 +10,9 @@ import { Injectable } from '@nestjs/common';
 export class ToolsGetAssistantStatusAssistantUsageHandler {
   constructor(private readonly keyValueConfig: ToolsKeyValueConfigService) {}
 
+  /**
+   * @rule BR-TOOLS-ASSISTANT-USAGE-007
+   */
   async main(): Promise<{
     isAvailable: boolean;
     isPushToTalkEnabled: boolean;
