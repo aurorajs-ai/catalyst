@@ -94,8 +94,54 @@ describe('businessPartnerPortalDerivePurchaseInvoiceReview', () => {
     });
   });
 
+  describe('Barcelo 2026/000031: 4-decimal lines, one rounding in the footer (BR-BPP-PURCHASE-INVOICE-HEADER-085)', () => {
+    // The lines as the extraction stores them: the tax-included print divided by 1 + rate, at 4
+    // decimals. Printed taxable bases 2345.45 and 3508.36, printed taxes 492.55 and 350.84.
+    const net = (printed: number, rate: number) =>
+      Math.round((printed / (1 + rate / 100)) * 1e4) / 1e4;
+    const lines = [
+      ...[990, 990, 120, 120, 108, 108, 300, 300, -198].map((printed) => ({
+        total: net(printed, 21),
+        taxId: 'vat-21',
+      })),
+      ...[560, 560, 360, 280.8, 1123.2, 1123.2, 280.8, -428.8].map((printed) => ({
+        total: net(printed, 10),
+        taxId: 'vat-10',
+      })),
+    ];
+    const result = businessPartnerPortalDerivePurchaseInvoiceReview(
+      baseInput({
+        header: { hasManualTaxAmounts: false, fiscalPositionId: null, readTotalAmount: 6697.2 },
+        positions: lines.map(({ total, taxId }, index) => ({
+          id: `pos-${index}`,
+          ...amounts(total),
+          taxes: [{ id: `ptx-${index}`, taxId }],
+        })),
+      }),
+    );
+
+    it('derives the breakdown base and amount of each rate as the invoice prints them', () => {
+      expect(result.taxBreakdowns).toMatchObject([
+        { key: 'vat-21', base: 2345.45, amount: 492.55 },
+        { key: 'vat-10', base: 3508.36, amount: 350.84 },
+      ]);
+    });
+
+    it('keeps each line at 4 decimals and each line tax with its fraction of a cent', () => {
+      expect(result.positions[0]).toMatchObject({ positionTotal: 818.1818 });
+      expect(result.positions[0].taxes[0].amount).toBe(171.8182);
+    });
+
+    it('rounds the footer once and raises no false mismatch for the 4-decimal line taxes', () => {
+      // The unrounded sum of the lines is 5853.8181, which is one cent above the printed 5853.81.
+      expect(result.subtotal).toBe(5853.82);
+      expect(result.taxAmount).toBe(843.39);
+      expect(codes(result)).toEqual([]);
+    });
+  });
+
   describe('line taxes', () => {
-    it('derives the amount as line amount x percentage rounded to cents', () => {
+    it('derives the amount as line amount x percentage at 4 decimals', () => {
       const result = businessPartnerPortalDerivePurchaseInvoiceReview(
         baseInput({
           positions: [
@@ -104,9 +150,9 @@ describe('businessPartnerPortalDerivePurchaseInvoiceReview', () => {
         }),
       );
 
-      // 33.33 x 21 / 100 = 6.9993
+      // 33.33 x 21 / 100 = 6.9993: the cent rounding happens once, on the sum of the lines
       expect(result.positions[0].taxes).toEqual([
-        { id: 'ptx-1', taxId: 'vat-21', label: null, percentage: 21, amount: 7 },
+        { id: 'ptx-1', taxId: 'vat-21', label: null, percentage: 21, amount: 6.9993 },
       ]);
     });
 
