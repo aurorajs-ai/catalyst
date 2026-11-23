@@ -4,7 +4,7 @@ title: Grafo de dependencias del tablero (generado, no editar)
 status: To Do
 assignee: []
 created_date: 2026-09-17 10:53
-updated_date: '2026-11-23T22:26:00Z'
+updated_date: '2026-11-23T22:41:00Z'
 labels:
   - tier:minor
   - lane:frontier
@@ -46,7 +46,6 @@ LISTAS — sin dependencias abiertas
   T-439 [To Do] - El asistente registra el modelo, su alojamiento y el coste estimado de cada respuesta
   T-440 [To Do] - Spike: voz femenina en español para el perfil local del asistente
   T-441 [In Progress] - El asistente conoce cómo se llega a cada pantalla por los menús de la aplicación
-  T-444 [In Progress] - Cuadrar la suma de las cuotas de línea de cada tipo con la cuota del desglose
 EN ESPERA
   T-341 [To Do] - Instalar el portal de proveedores en la aplicación de IAG7 y desplegarlo en su VM de Azure  espera a: T-341.1
   T-437 [To Do] - Clasificador de relevancia para el modo manos libres  espera a: T-436
