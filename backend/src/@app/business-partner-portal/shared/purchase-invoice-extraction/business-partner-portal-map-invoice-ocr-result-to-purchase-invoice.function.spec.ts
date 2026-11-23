@@ -1232,4 +1232,42 @@ describe('businessPartnerPortalMapInvoiceOcrResultToPurchaseInvoice', () => {
       expect(nets).toContain(-163.6364);
     });
   });
+
+  describe('Robleda Servizi: the supplier rounds each line net to cents (BR-BPP-SUPPLIER-DOCUMENT-043)', () => {
+    const printed = (amount: number, taxRate: number | null) => ({
+      description: 'L',
+      quantity: 1,
+      unitPrice: amount,
+      amount,
+      taxRate,
+    });
+    const mapped = businessPartnerPortalMapInvoiceOcrResultToPurchaseInvoice(
+      ocrResult({
+        header: { ...ocrResult().header, subtotal: 6082.32, totalTax: 561.68, total: 6644 },
+        lines: [
+          ...Array.from({ length: 58 }, () => printed(87, 10)),
+          ...Array.from({ length: 42 }, () => printed(27, 10)),
+          ...Array.from({ length: 58 }, () => printed(2, null)),
+          ...Array.from({ length: 4 }, () => printed(87, null)),
+          printed(0, null),
+        ],
+        taxes: [
+          { kind: 'TAX', rate: 10, taxableAmount: 5618.32, taxAmount: 561.68 },
+          { kind: 'TAX', rate: null, taxableAmount: 464, taxAmount: 0 },
+        ],
+      }),
+      { legalEntityId: null, totalAmountTolerance: 0.01 },
+    );
+    const totals = mapped.positions.map(({ position }) => position.positionTotal);
+
+    it('stores each net rounded to cents because the printed base proves that method', () => {
+      expect(totals[0]).toBe(79.09);
+      expect(totals[58]).toBe(24.55);
+      expect(mapped.positions[0].position).toMatchObject({ unitPrice: 79.09, subtotal: 79.09 });
+    });
+
+    it('adds the lines up to the printed subtotal exactly', () => {
+      expect(Math.round(totals.reduce((sum, total) => sum + total, 0) * 100) / 100).toBe(6082.32);
+    });
+  });
 });

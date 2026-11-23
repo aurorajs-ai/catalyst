@@ -139,6 +139,7 @@ export function businessPartnerPortalValidateLineTaxCorrections(
     subtotal: printed.subtotal,
     total: printed.total,
     tolerance: tolerances.totalAmountTolerance,
+    printedTaxes: printed.taxes,
   });
 
   if (reconciliation.reading === 'UNMATCHED') {

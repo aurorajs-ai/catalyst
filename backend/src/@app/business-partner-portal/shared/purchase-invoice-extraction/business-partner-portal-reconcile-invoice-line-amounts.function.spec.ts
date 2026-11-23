@@ -1,4 +1,13 @@
-import { businessPartnerPortalReconcileInvoiceLineAmounts } from './business-partner-portal-reconcile-invoice-line-amounts.function.js';
+import {
+  businessPartnerPortalReconcileInvoiceLineAmounts as reconcileWithTaxes,
+  type BusinessPartnerPortalReconcileInvoiceLineAmountsInput,
+} from './business-partner-portal-reconcile-invoice-line-amounts.function.js';
+
+// Most cases have no printed breakdown to prove a rounding method: the nets keep 4 decimals.
+const businessPartnerPortalReconcileInvoiceLineAmounts = (
+  input: Omit<BusinessPartnerPortalReconcileInvoiceLineAmountsInput, 'printedTaxes'> &
+    Partial<Pick<BusinessPartnerPortalReconcileInvoiceLineAmountsInput, 'printedTaxes'>>,
+) => reconcileWithTaxes({ printedTaxes: [], ...input });
 
 const line = (amount: number | null, taxRate: number | null = null) => ({ amount, taxRate });
 
@@ -226,7 +235,7 @@ describe('businessPartnerPortalReconcileInvoiceLineAmounts', () => {
         tolerance: 0.01,
       });
 
-      // 11.10 / 1.10 = 10.0909: the sum 60.0909 rounds to the subtotal 60.10 within the tolerance.
+      // 11.10 / 1.10 = 10.0909: the sum 60.0909 is 60.09 in cents, one cent from the subtotal 60.10, within the tolerance.
       expect(result).toEqual({
         reading: 'TAX_INCLUSIVE',
         amounts: [10.0909, 50],
@@ -295,7 +304,7 @@ describe('businessPartnerPortalReconcileInvoiceLineAmounts', () => {
       });
     });
 
-    it('reproduces the Robleda Servizi invoice: 10 % lines converted, exempt lines as printed', () => {
+    it('keeps 4 decimals for a rate whose printed breakdown row has no base: Robleda lines sum 6082.18', () => {
       const lines = [
         ...Array.from({ length: 58 }, () => line(87, 10)),
         ...Array.from({ length: 42 }, () => line(27, 10)),
@@ -317,10 +326,110 @@ describe('businessPartnerPortalReconcileInvoiceLineAmounts', () => {
       expect(result.amounts.slice(0, 58)).toEqual(Array(58).fill(79.0909));
       expect(result.amounts.slice(58, 100)).toEqual(Array(42).fill(24.5455));
       expect(result.amounts.slice(100)).toEqual([...Array(58).fill(2), ...Array(4).fill(87), 0]);
-      // The 14 cents the supplier's own footer rounding adds are not pushed onto any line.
+      // The 14 cents the supplier's own method adds are not pushed onto any line.
       expect(Math.round(sum * 100) / 100).toBe(6082.18);
       expect(result.converted.filter(Boolean)).toHaveLength(100);
       expect(result.converted.slice(0, 100).every(Boolean)).toBe(true);
+    });
+
+    describe('the rounding method each rate proves (BR-BPP-SUPPLIER-DOCUMENT-043)', () => {
+      // Robleda Servizi: the supplier rounds each line net to cents, so its printed base of the
+      // 10 % rate (5618.32) is the sum of the cent nets; the exempt row is 464.00.
+      const robledaLines = () => [
+        ...Array.from({ length: 58 }, () => line(87, 10)),
+        ...Array.from({ length: 42 }, () => line(27, 10)),
+        ...Array.from({ length: 58 }, () => line(2)),
+        ...Array.from({ length: 4 }, () => line(87)),
+        line(0),
+      ];
+      const robledaTaxes = [
+        { kind: 'TAX', rate: 10, taxableAmount: 5618.32 },
+        { kind: 'TAX', rate: null, taxableAmount: 464 },
+      ];
+      const sumOf = (amounts: (number | null)[]) =>
+        Math.round(amounts.reduce<number>((acc, amount) => acc + (amount ?? 0), 0) * 100) / 100;
+
+      it('rounds each net to cents when only that method adds up to the printed base: sum 6082.32', () => {
+        const result = businessPartnerPortalReconcileInvoiceLineAmounts({
+          lines: robledaLines(),
+          subtotal: 6082.32,
+          total: 6644,
+          tolerance: 0.01,
+          printedTaxes: robledaTaxes,
+        });
+
+        expect(result.reading).toBe('TAX_INCLUSIVE');
+        expect(result.amounts.slice(0, 58)).toEqual(Array(58).fill(79.09));
+        expect(result.amounts.slice(58, 100)).toEqual(Array(42).fill(24.55));
+        expect(sumOf(result.amounts)).toBe(6082.32);
+      });
+
+      it('keeps 4 decimals for Montaro, whose printed bases the 4-decimal nets add up to', () => {
+        const gross21 = [990, 990, 120, 120, 108, 108, 300, 300, -198];
+        const gross10 = [560, 560, 360, 280.8, 1123.2, 1123.2, 280.8, -428.8];
+        const result = businessPartnerPortalReconcileInvoiceLineAmounts({
+          lines: [
+            ...gross21.map((amount) => line(amount, 21)),
+            ...gross10.map((amount) => line(amount, 10)),
+          ],
+          subtotal: 5853.81,
+          total: 6697.2,
+          tolerance: 0.01,
+          printedTaxes: [
+            { kind: 'TAX', rate: 10, taxableAmount: 3508.36 },
+            { kind: 'TAX', rate: 21, taxableAmount: 2345.45 },
+            { kind: 'TAX', rate: null, taxableAmount: -626.8 },
+          ],
+        });
+
+        expect(result.amounts[0]).toBe(818.1818);
+        expect(sumOf(result.amounts.slice(0, 9))).toBe(2345.45);
+        expect(sumOf(result.amounts.slice(9))).toBe(3508.36);
+      });
+
+      it('keeps 4 decimals when both methods add up to the printed base', () => {
+        const result = businessPartnerPortalReconcileInvoiceLineAmounts({
+          lines: [line(110, 10), line(220, 10)],
+          subtotal: 300,
+          total: 330,
+          tolerance: 0.01,
+          printedTaxes: [{ kind: 'TAX', rate: 10, taxableAmount: 300 }],
+        });
+
+        expect(result.amounts).toEqual([100, 200]);
+      });
+
+      it('chooses the method of each rate on its own', () => {
+        // 10 %: cents prove it (58 x 87 -> 79.09); 21 %: the 4-decimal sum is the printed base.
+        const result = businessPartnerPortalReconcileInvoiceLineAmounts({
+          lines: [
+            ...Array.from({ length: 58 }, () => line(87, 10)),
+            ...[990, 990, 120, 120, 108, 108, 300, 300, -198].map((amount) => line(amount, 21)),
+          ],
+          subtotal: 6932.67,
+          total: 7884,
+          tolerance: 0.01,
+          printedTaxes: [
+            { kind: 'TAX', rate: 10, taxableAmount: 4587.22 },
+            { kind: 'TAX', rate: 21, taxableAmount: 2345.45 },
+          ],
+        });
+
+        expect(result.amounts[0]).toBe(79.09);
+        expect(result.amounts[58]).toBe(818.1818);
+      });
+
+      it('ignores the rows that are not a tax (a withholding repeats the base of its tax)', () => {
+        const result = businessPartnerPortalReconcileInvoiceLineAmounts({
+          lines: robledaLines(),
+          subtotal: 6082.32,
+          total: 6644,
+          tolerance: 0.01,
+          printedTaxes: [...robledaTaxes, { kind: 'WITHHOLDING', rate: 10, taxableAmount: 1 }],
+        });
+
+        expect(result.amounts[0]).toBe(79.09);
+      });
     });
   });
 
