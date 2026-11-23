@@ -3,10 +3,10 @@ id: T-442
 title: >-
   Guardar la cuota del impuesto de línea en la extracción y descartar las filas
   del desglose sin porcentaje ni cuota
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-11-23T11:12:00Z'
-updated_date: '2026-11-23T11:49:00Z'
+updated_date: '2026-11-23T13:25:00Z'
 labels:
   - tier:medium
   - lane:frontier
@@ -44,7 +44,7 @@ Files to touch:
 <!-- AC:BEGIN -->
 - [x] #1 El paso 1 y el paso 2 de la extracción guardan en cada impuesto de línea con porcentaje su cuota: positionTotal × porcentaje / 100, redondeada a céntimos (también cuando el paso 2 cambia el porcentaje)
 - [x] #2 Una fila del cuadro de impuestos que el OCR lee sin porcentaje y sin cuota no se guarda en el desglose ni en extractedData.taxBreakdowns; ocrData la conserva
-- [ ] #3 Reextraer la factura 4000012345 de Montaró da 17 impuestos de línea con cuota y un desglose de dos filas (10 % y 21 %), y su envío a BTP lleva en cada línea totalAmount = netAmount + cuota
+- [x] #3 Reextraer la factura 4000012345 de Montaró da 17 impuestos de línea con cuota y un desglose de dos filas (10 % y 21 %), y su envío a BTP lleva en cada línea totalAmount = netAmount + cuota
 - [x] #4 Regla de negocio nueva BR-BPP-SUPPLIER-DOCUMENT-042 que extiende BR-BPP-SUPPLIER-DOCUMENT-033 y BR-BPP-PURCHASE-INVOICE-HEADER-080 con los dos comportamientos (la 015 está derogada desde el 2026-10-13), citada con @rule en el código que los implementa
 - [x] #5 Procesos y reglas de negocio de `business-partner-portal` revisados: procesos con `/processes:check`, reglas con `/business-rules:check` — sin cambios | actualizados <ids>
 - [x] #6 Manual de `business-partner-portal` revisado con `catalyst-user-manual` (tarea, diff y capítulo) — sin cambios | actualizado <capítulos>
@@ -54,8 +54,8 @@ Files to touch:
 <!-- DOD:BEGIN -->
 - [x] #1 Scoped tests pass with the command declared in the task
 - [x] #2 Prettier and barrels lint pass on the diff
-- [ ] #3 Every acceptance criterion is checked with evidence
-- [ ] #4 PR opened to main or to the parent branch
+- [x] #3 Every acceptance criterion is checked with evidence
+- [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
 
 ## Implementation Plan
@@ -98,4 +98,30 @@ Evidencia de criterios:
 - #6: manual es/en purchase-invoice-header y supplier-document revisados con catalyst-user-manual: sin cambios.
 Verificación (doc-14): judgment-day ronda 1: 1 hallazgo grave verificado (WARNING real: la lectura de campos del paso 2 dejaba la cuota vieja), corregido; ronda 2: 0 graves, 2 sugerencias. /code-review medium: 5 menores, 1 aplicado (comentarios en inglés), 1 refutado, 3 sin incidente.
 Tests: pnpm --filter aurora-back test src/@app/business-partner-portal/shared/ → 75 ficheros, 1449 tests en verde. Prettier y hr:lint-barrels sin violaciones en el diff.
+
+- #3: reextraída como 2026/000031 (id 77c5e7e0-5e40-4bfa-a7e6-a790b91caed8): 17/17 impuestos de línea con cuota = positionTotal × porcentaje / 100 (db:query); desglose de 2 filas, 10 % (3.508,36 / 350,84) y 21 % (2.345,45 / 492,55), sin «Non Hotel Sup»; extractedData.taxBreakdowns con 2 filas; total 6.697,20. Envío a BTP no ejecutado (acción externa): acme-purchase-invoice-sender.adapter.ts:103 calcula totalAmount = positionTotal + cuota y la cuota ya no es nula.
+- Diferencia de un céntimo por tipo entre la suma de cuotas de línea y el desglose (redondeo por línea): se sigue en T-444.
+
+## Registro de ejecución
+
+- **Modo:** supervisada — sesión interactiva (/task T-442)
+- **Resultado del intento 1:** Done
+- **Rondas de corrección:** 1 — revisor: judgment-day
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** 3 — tipo: corrección de triaje, otra
+- **Fallos de entorno:** ninguno
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #762
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-11-23T13:25:00Z
+
+---
+
+PR mergeado: tarea completada.
+
+---
+<!-- COMMENTS:END -->

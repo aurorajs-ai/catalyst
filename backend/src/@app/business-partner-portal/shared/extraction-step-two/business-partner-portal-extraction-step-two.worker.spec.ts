@@ -63,6 +63,7 @@ describe('BusinessPartnerPortalExtractionStepTwoWorker', () => {
     customFields: {},
     isDoubtUnresolved: false,
     stepTwoDiscrepancies: [],
+    positionTaxes: [],
     ...overrides,
   });
 
@@ -605,6 +606,92 @@ describe('BusinessPartnerPortalExtractionStepTwoWorker', () => {
         });
       const written = () => writer.main.mock.calls[0]!;
 
+      // BR-BPP-SUPPLIER-DOCUMENT-042: the field read can replace the total of a line too.
+      const lineTotalField = {
+        scope: Scope.LINE,
+        origin: Origin.FIXED,
+        code: 'positionTotal',
+        dictionaryContext: null,
+        profileContext: null,
+        admittedValues: [],
+        choices: null,
+        isRequired: false,
+        valueType: 'NUMBER',
+      };
+      const replacingLineTotal = (value: string, lineTaxCorrections: unknown[] = []) =>
+        stepTwo.submit.mockResolvedValue({
+          status: 'completed',
+          answer: {
+            header: [],
+            lines: [{ positionNumber: 1, fields: [{ code: 'positionTotal', value }] }],
+            review: {
+              ...REVIEW,
+              fields: { header: [], lines: [], taxBreakdowns: [] },
+              actions: [],
+              reasonAnswers: [answer(0)],
+              lineTaxCorrections,
+            },
+          },
+          reading: READING,
+        });
+      const positionTaxes = [{ positionId: 'pos-1', taxes: [{ id: 'pt-1', percentage: 10 }] }];
+
+      it('updates the tax amount of the row and of the snapshot when the field read replaces the line total and no correction applies (BR-BPP-SUPPLIER-DOCUMENT-042)', async () => {
+        resolvable({ requestedFields: [lineTotalField], positionTaxes });
+        replacingLineTotal('200');
+
+        await worker.process(job() as never, 'token');
+
+        const [, reconciliation, , record] = written();
+        expect(reconciliation.writes.positions[0].fixed).toEqual({ positionTotal: 200 });
+        expect(record.lineTaxWrites).toEqual([
+          {
+            positionId: 'pos-1',
+            positionNumber: 1,
+            tax: null,
+            columns: null,
+            taxAmount: 20,
+            taxRowIds: ['pt-1'],
+          },
+        ]);
+        expect(reconciliation.snapshot.positions[0].taxes).toEqual([
+          { percentage: 10, amount: 20 },
+        ]);
+      });
+
+      it('computes the amount of a tax-only correction from the total the field read replaced, not the stored one', async () => {
+        resolvable({
+          requestedFields: [lineTotalField],
+          positionTaxes,
+          // Stored total 100 is already the net the printed 122 converts to at 22 %: tax-only.
+          current: {
+            header: { fixed: { invoiceDate: '2026-10-01' }, custom: {} },
+            positions: [
+              { id: 'pos-1', positionNumber: 1, fixed: { positionTotal: '100.00' }, custom: {} },
+            ],
+          },
+          snapshot: snapshotWithPosition(100),
+        });
+        replacingLineTotal('200', [correction(22)]);
+
+        await worker.process(job() as never, 'token');
+
+        const [, reconciliation, , record] = written();
+        expect(record.lineTaxWrites).toEqual([
+          {
+            positionId: 'pos-1',
+            positionNumber: 1,
+            tax: { from: 10, to: 22 },
+            columns: null,
+            taxAmount: 44,
+            taxRowIds: ['pt-1'],
+          },
+        ]);
+        expect(reconciliation.snapshot.positions[0].taxes).toEqual([
+          { percentage: 22, amount: 44 },
+        ]);
+      });
+
       it('moves to EXTRACTED with isDoubtResolved and no issue when every reason is answered and the corrections are applied (AC 7)', async () => {
         resolvable();
         answerWith();
@@ -637,6 +724,7 @@ describe('BusinessPartnerPortalExtractionStepTwoWorker', () => {
               discountPercent: 0,
               positionTotal: 100,
             },
+            taxAmount: 22,
             taxRowIds: ['pt-1'],
           },
         ]);
@@ -649,7 +737,7 @@ describe('BusinessPartnerPortalExtractionStepTwoWorker', () => {
             discountPercent: 0,
             positionTotal: 100,
           },
-          taxes: [{ percentage: 22 }],
+          taxes: [{ percentage: 22, amount: 22 }],
         });
         expect(reconciliation.snapshot.readings.at(-1).replacedFields).toEqual([
           'positions[1].positionTotal',
