@@ -4,7 +4,7 @@ title: Grafo de dependencias del tablero (generado, no editar)
 status: To Do
 assignee: []
 created_date: 2026-09-17 10:53
-updated_date: '2026-11-23T16:44:00Z'
+updated_date: '2026-11-23T21:11:00Z'
 labels:
   - tier:minor
   - lane:frontier
@@ -46,7 +46,7 @@ LISTAS — sin dependencias abiertas
   T-439 [To Do] - El asistente registra el modelo, su alojamiento y el coste estimado de cada respuesta
   T-440 [To Do] - Spike: voz femenina en español para el perfil local del asistente
   T-441 [To Do] - El asistente conoce cómo se llega a cada pantalla por los menús de la aplicación
-  T-443 [To Do] - Los tests unitarios del frontend vuelven a compilar: nav-user.spec.ts accede a la imagen del avatar por la directiva correcta
+  T-443 [In Progress] - Los tests unitarios del frontend vuelven a compilar: nav-user.spec.ts accede a la imagen del avatar por la directiva correcta
   T-444 [In Progress] - Cuadrar la suma de las cuotas de línea de cada tipo con la cuota del desglose
 EN ESPERA
   T-341 [To Do] - Instalar el portal de proveedores en la aplicación de IAG7 y desplegarlo en su VM de Azure  espera a: T-341.1
