@@ -43,6 +43,7 @@ export class ManualCatalogSectionReader extends ManualSectionReader {
       text: section.text,
       screen: section.route === null ? null : (chapters.get(section.chapterId)?.title ?? null),
       route: section.route,
+      navPath: section.navPath,
       linkedFrom,
       actions: section.actions
         .filter((declared) => isManualChapterAllowed(declared, permissions))

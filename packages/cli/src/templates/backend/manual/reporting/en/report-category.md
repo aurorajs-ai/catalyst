@@ -12,11 +12,10 @@ A new installation already comes with the categories Ventas, Finanzas, RRHH, Ope
 
 ## Create a category
 
-1. Open **Report categories** inside **Report manager**.
-2. Click **New Report category**.
-3. Type the **Name** (required, up to 128 characters), for example `Purchasing`.
-4. Choose the **Color** (required): open the selector and click one of the swatches, drag over the palette, or type the code in `#rrggbb` format, for example `#f97316`.
-5. Click **Create**.
+1. Click **New Report category**.
+2. Type the **Name** (required, up to 128 characters), for example `Purchasing`.
+3. Choose the **Color** (required): open the selector and click one of the swatches, drag over the palette, or type the code in `#rrggbb` format, for example `#f97316`.
+4. Click **Create**.
 
 The category appears in the list. A report only uses a category once it is assigned to it; creating one does not change the catalog.
 

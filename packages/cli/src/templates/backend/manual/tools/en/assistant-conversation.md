@@ -8,7 +8,7 @@ This screen stores every question asked to the help assistant, with its answer a
 
 ## View the conversations
 
-Open **Conversations** in the **Assistant** section of the **Tools** menu. To search, filter, sort, choose columns and export, see [Lists](/manual/general.02-listados).
+To search, filter, sort, choose columns and export, see [Lists](/manual/general.02-listados).
 
 The list shows one row per question (a turn of the conversation). When there is no data, it shows "No conversations stored."
 

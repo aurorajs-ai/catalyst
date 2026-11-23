@@ -10,8 +10,7 @@ La tabla de un reporte comparte con los listados de la aplicación la ordenació
 
 ## Consultar un reporte
 
-1. Abre **Reportes** en el menú lateral.
-2. En **Catálogo de reportes**, pulsa la tarjeta del reporte que quieres ver.
+1. En **Catálogo de reportes**, pulsa la tarjeta del reporte que quieres ver.
 
 Mientras se prepara el resultado, la zona de la derecha muestra una tabla en gris. Después ves el nombre del reporte, su descripción y una etiqueta con su categoría. Si el reporte indica cada cuánto se actualiza, o cuándo se ejecutó por última vez, también lo ves ahí. Debajo está la tabla con el resultado.
 

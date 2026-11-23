@@ -99,7 +99,7 @@ frontend `pnpm --filter aurora-front test --include src/app/domains/admin/layout
 
 ## 6. Mirror and catalog reviews
 
-- [ ] 6.1 Regenerate the CLI template mirror with `node scripts/packager/publish.mjs`. Verify `git status`
+- [x] 6.1 Regenerate the CLI template mirror with `node scripts/packager/publish.mjs`. Verify `git status`
   lists the mirrored compile, backend, frontend, i18n and `docs/manual` files, and `pnpm test:packager`
   and `pnpm cli:test` pass.
 - [ ] 6.2 Run `/processes:check` and `/business-rules:check` over the branch for `tools`. Verify and

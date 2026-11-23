@@ -8,7 +8,7 @@ A transition is an allowed step from one state to another within a machine. An i
 
 ## View the transitions
 
-Open **StateMachineTransitions** in the **State machine** group of the **Automation** menu. To search, filter, sort, choose columns and export, see [Lists](/manual/general.02-listados).
+To search, filter, sort, choose columns and export, see [Lists](/manual/general.02-listados).
 
 The list shows one row per transition, with its **Machine**, the origin state, the destination state, whether it is **IsAutomatic** and its **Roles**. The two states appear in columns with the same title, **State**: the first is the origin and the second is the destination. If there are none, the screen shows "No state machine transitions found.".
 

@@ -10,7 +10,7 @@ Action types are not created or deleted on this screen: the application adds the
 
 ## View the action types
 
-Open **Action types** in the **Rules engine** group of the **Automation** menu. To search, filter, sort, choose columns and export, see [Lists](/manual/general.02-listados).
+To search, filter, sort, choose columns and export, see [Lists](/manual/general.02-listados).
 
 The list shows one row per action type, with its **Entity**, its **Code** and its **Label**. If there are none, the screen shows "No rules engine action types found.".
 

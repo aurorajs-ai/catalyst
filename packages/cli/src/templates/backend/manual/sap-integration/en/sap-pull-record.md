@@ -8,7 +8,7 @@ Each row is a record read from SAP by a [pull source](/manual/sap-integration.sa
 
 ## View the extracted records
 
-Open **SAP pull records** in the **SAP Integration** menu. To search, filter, sort, choose columns and export, see [Lists](/manual/general.02-listados).
+To search, filter, sort, choose columns and export, see [Lists](/manual/general.02-listados).
 
 The list shows, for each record, its **BusinessObjectCode** (the business object of its source), its **SapKey** (the record key in SAP), the **Payload** (the record as SAP returned it), its **Status**, the **Attempts**, the **ErrorMessage** and when it was processed (**ProcessedAt**). If there are none, the screen shows "No sap pull records found.".
 

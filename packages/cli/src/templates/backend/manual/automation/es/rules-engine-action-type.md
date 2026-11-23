@@ -10,7 +10,7 @@ Los tipos de acción no se crean ni se eliminan desde esta pantalla: los da de a
 
 ## Consultar los tipos de acción
 
-Abre **Tipos de acción** en el grupo **Motor de reglas** del menú **Automatización**. Para buscar, filtrar, ordenar, elegir columnas y exportar, consulta [Listados](/manual/general.02-listados).
+Para buscar, filtrar, ordenar, elegir columnas y exportar, consulta [Listados](/manual/general.02-listados).
 
 La lista muestra una fila por tipo de acción, con su **Entidad**, su **Código** y su **Etiqueta**. Si no hay ninguno, aparece «No se encontraron tipos de acción.».
 

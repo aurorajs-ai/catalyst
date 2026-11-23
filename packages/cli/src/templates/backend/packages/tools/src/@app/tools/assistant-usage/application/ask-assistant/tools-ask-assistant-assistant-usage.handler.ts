@@ -141,12 +141,13 @@ export class ToolsAskAssistantAssistantUsageHandler {
       {
         question: payload.question,
         lang: payload.lang,
-        sections: sections.map(({ id, title, text, screen, route, linkedFrom }) => ({
+        sections: sections.map(({ id, title, text, screen, route, navPath, linkedFrom }) => ({
           id,
           title,
           text,
           screen,
           route,
+          navPath,
           linkedFrom,
         })),
         actions: [...offeredActions.values()].map(({ id, label, kind, prefill }) => ({

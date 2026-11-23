@@ -10,8 +10,7 @@ A report table shares sorting, pagination and column choice with the lists of th
 
 ## View a report
 
-1. Open **Reporting** in the side menu.
-2. In **Report catalog**, click the card of the report you want to see.
+1. In **Report catalog**, click the card of the report you want to see.
 
 While the result is being prepared, the area on the right shows a grey table. Then you see the report name, its description and a tag with its category. If the report states how often it is updated, or when it last ran, you see that too. The table with the result is below.
 

@@ -8,7 +8,7 @@ This screen shows the database changes the application knows about (the migratio
 
 ## Browse the migrations
 
-Open **Migrations** in the **Tools** menu. To search, filter, sort, choose columns and export, see [Lists](/manual/general.02-listados).
+To search, filter, sort, choose columns and export, see [Lists](/manual/general.02-listados).
 
 The list shows, for each migration, its **Row ID**, its **Name**, whether it is **Active** and whether it is **Installed**, its **Up script**, its **Down script**, its **Order** and the date it was installed (**Installed at**). If there are no results, the message "No migrations found." appears.
 
