@@ -39,6 +39,10 @@ import { businessPartnerPortalMergeExtractionStepTwoDiscrepancies } from './busi
 import { businessPartnerPortalReconcileExtractionStepTwo } from './business-partner-portal-reconcile-extraction-step-two.function.js';
 import { businessPartnerPortalRecordExtractionStepTwo } from './business-partner-portal-record-extraction-step-two.function.js';
 import {
+  businessPartnerPortalSettleLineTaxAmounts,
+  type BusinessPartnerPortalLineTaxAmountOnlyChange,
+} from './business-partner-portal-settle-line-tax-amounts.function.js';
+import {
   businessPartnerPortalValidateLineTaxCorrections,
   type BusinessPartnerPortalValidateLineTaxCorrectionsResult,
 } from './business-partner-portal-validate-line-tax-corrections.function.js';
@@ -206,7 +210,7 @@ export class BusinessPartnerPortalExtractionStepTwoWorker extends WorkerHost {
     const answer = checked
       ? businessPartnerPortalDropRejectedAnswerValues(profileAnswer, checked.rejectedFields)
       : profileAnswer;
-    const lineTax = checked ? this.validateLineTax(context, checked.review) : null;
+    const validated = checked ? this.validateLineTax(context, checked.review) : null;
     const reconciled = businessPartnerPortalReconcileExtractionStepTwo({
       requestedFields: context.requestedFields,
       current: context.current,
@@ -214,6 +218,16 @@ export class BusinessPartnerPortalExtractionStepTwoWorker extends WorkerHost {
       answer,
       review: checked?.review.fields ?? null,
       customFields: context.customFields,
+    });
+    // A field read can replace a line total too: the tax amounts follow it (BR-BPP-SUPPLIER-DOCUMENT-042).
+    const { lineTax, amountOnly } = businessPartnerPortalSettleLineTaxAmounts({
+      lineTax: validated,
+      positionWrites: reconciled.writes.positions,
+      positions: context.positionTaxes.map(({ positionId, taxes }) => ({
+        positionNumber: context.current.positions.find(({ id }) => id === positionId)!
+          .positionNumber,
+        taxRate: taxes[0]?.percentage ?? null,
+      })),
     });
     const reconciliation = {
       ...reconciled,
@@ -223,6 +237,7 @@ export class BusinessPartnerPortalExtractionStepTwoWorker extends WorkerHost {
         invalidOperationReasons: checked?.reasons ?? [],
         askedReasons: context.request.doubtReview?.reasons ?? [],
         lineTax,
+        taxAmountChanges: amountOnly,
         askedFields: asked,
         reading,
         entries: reconciled.entries,
@@ -241,13 +256,16 @@ export class BusinessPartnerPortalExtractionStepTwoWorker extends WorkerHost {
           }
         : null,
       isSnapshotChanged: reading !== null,
-      lineTaxWrites: lineTax?.isApplied ? this.lineTaxWritesOf(context, lineTax) : [],
+      lineTaxWrites: [
+        ...(lineTax?.isApplied ? this.lineTaxWritesOf(context, lineTax) : []),
+        ...this.amountOnlyWritesOf(context, amountOnly),
+      ],
     };
     const isDoubtResolved = businessPartnerPortalIsDoubtResolved({
       askedReasonCount: context.request.doubtReview?.reasons.length ?? 0,
       review: checked?.review ?? null,
       invalidOperationCount: checked?.reasons.length ?? 0,
-      lineTax,
+      lineTax: validated,
       hasCatalog: context.lineTax?.catalog != null,
     });
 
@@ -300,7 +318,7 @@ export class BusinessPartnerPortalExtractionStepTwoWorker extends WorkerHost {
     context: StepTwoContext,
     lineTax: Extract<BusinessPartnerPortalValidateLineTaxCorrectionsResult, { isApplied: true }>,
   ): BusinessPartnerPortalExtractionStepTwoLineTaxWrite[] {
-    return lineTax.positions.map(({ positionNumber, tax, columns }) => {
+    return lineTax.positions.map(({ positionNumber, tax, columns, taxAmount }) => {
       const position = context.current.positions.find(
         (candidate) => candidate.positionNumber === positionNumber,
       )!;
@@ -310,9 +328,33 @@ export class BusinessPartnerPortalExtractionStepTwoWorker extends WorkerHost {
         positionNumber,
         tax,
         columns,
+        taxAmount,
         taxRowIds: (
           context.lineTax?.positionTaxes.find(({ positionId }) => positionId === position.id)
             ?.taxes ?? []
+        ).map(({ id }) => id),
+      };
+    });
+  }
+
+  /** The writes that only refresh the tax row amount of a position whose total the field read replaced. */
+  private amountOnlyWritesOf(
+    context: StepTwoContext,
+    amountOnly: BusinessPartnerPortalLineTaxAmountOnlyChange[],
+  ): BusinessPartnerPortalExtractionStepTwoLineTaxWrite[] {
+    return amountOnly.map(({ positionNumber, taxAmount }) => {
+      const position = context.current.positions.find(
+        (candidate) => candidate.positionNumber === positionNumber,
+      )!;
+
+      return {
+        positionId: position.id,
+        positionNumber,
+        tax: null,
+        columns: null,
+        taxAmount,
+        taxRowIds: (
+          context.positionTaxes.find(({ positionId }) => positionId === position.id)?.taxes ?? []
         ).map(({ id }) => id),
       };
     });

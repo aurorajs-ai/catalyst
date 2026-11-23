@@ -13,6 +13,7 @@ import type {
   BusinessPartnerPortalInvoiceOcrExtraField,
   BusinessPartnerPortalInvoiceOcrResult,
 } from '../invoice-ocr/business-partner-portal-invoice-ocr.types.js';
+import { businessPartnerPortalLineTaxAmount } from '../purchase-invoice-tax-validation/business-partner-portal-line-tax-amount.function.js';
 import type { BusinessPartnerPortalDeducedBreakdownTaxRate } from './business-partner-portal-deduce-breakdown-tax-rate.function.js';
 import { businessPartnerPortalLineAmountColumns } from './business-partner-portal-line-amount-columns.function.js';
 import { businessPartnerPortalReconcileInvoiceLineAmounts } from './business-partner-portal-reconcile-invoice-line-amounts.function.js';
@@ -168,6 +169,12 @@ export const businessPartnerPortalToCountryCode = (
  * without percentage a tax with the deduced percentage; the amounts were already converted, so the
  * deduced rate never changes them. Without a deduction nothing of this applies.
  *
+ * Every line tax with a percentage also stores its amount: `positionTotal` x percentage / 100,
+ * rounded to cents (`businessPartnerPortalLineTaxAmount`, the review derivation formula), in the rows
+ * and in the snapshot. A breakdown row left with neither percentage nor tax amount (after the
+ * deduction) is not stored in the rows nor in the snapshot (BR-BPP-SUPPLIER-DOCUMENT-042); the raw
+ * OCR keeps it.
+ *
  * A global discount or commission is just one more line, with a negative amount and its own tax:
  * it gets no special treatment, and the header carries no discount. The header also carries
  * `hasManualTaxAmounts: true` (the breakdown stores the amounts the OCR read) and `extractedData`,
@@ -181,6 +188,7 @@ export const businessPartnerPortalToCountryCode = (
  * @rule BR-BPP-SUPPLIER-DOCUMENT-033
  * @rule BR-BPP-SUPPLIER-DOCUMENT-016
  * @rule BR-BPP-SUPPLIER-DOCUMENT-041
+ * @rule BR-BPP-SUPPLIER-DOCUMENT-042
  * @rule BR-BPP-PURCHASE-INVOICE-HEADER-017
  * @rule BR-BPP-PURCHASE-INVOICE-HEADER-018
  * @rule BR-BPP-PURCHASE-INVOICE-HEADER-068
@@ -263,24 +271,31 @@ export function businessPartnerPortalMapInvoiceOcrResultToPurchaseInvoice(
         subtotal: columns.subtotal,
         positionTotal: columns.positionTotal,
       },
-      taxes:
-        line.taxRate !== null
-          ? [{ percentage: line.taxRate }]
-          : deducedLineRate != null
-            ? [{ percentage: deducedLineRate }]
-            : [],
+      taxes: [],
     };
+
+    const linePercentage = line.taxRate ?? deducedLineRate ?? null;
+    if (linePercentage !== null) {
+      row.taxes = [
+        {
+          percentage: linePercentage,
+          amount: businessPartnerPortalLineTaxAmount(columns.positionTotal, linePercentage),
+        },
+      ];
+    }
 
     snapshotPositions.push({ position: row.position, taxes: row.taxes });
 
     return row;
   });
 
-  const taxBreakdowns: MappedTaxBreakdowns = result.taxes.map((tax) => ({
-    percentage: deduction ? deduction.percentage : tax.rate,
-    base: deduction ? deduction.subtotal : tax.taxableAmount,
-    amount: tax.taxAmount,
-  }));
+  const taxBreakdowns: MappedTaxBreakdowns = result.taxes
+    .map((tax) => ({
+      percentage: deduction ? deduction.percentage : tax.rate,
+      base: deduction ? deduction.subtotal : tax.taxableAmount,
+      amount: tax.taxAmount,
+    }))
+    .filter((breakdown) => breakdown.percentage !== null || breakdown.amount !== null);
 
   return {
     header: {
