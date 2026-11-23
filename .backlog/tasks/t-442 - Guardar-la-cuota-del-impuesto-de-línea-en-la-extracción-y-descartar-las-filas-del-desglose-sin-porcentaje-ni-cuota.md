@@ -3,10 +3,10 @@ id: T-442
 title: >-
   Guardar la cuota del impuesto de línea en la extracción y descartar las filas
   del desglose sin porcentaje ni cuota
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-11-23T11:12:00Z'
-updated_date: '2026-11-23T12:53:00Z'
+updated_date: '2026-11-23T13:25:00Z'
 labels:
   - tier:medium
   - lane:frontier
@@ -113,3 +113,15 @@ Tests: pnpm --filter aurora-back test src/@app/business-partner-portal/shared/ �
 - **Tiempo de ciclo:** desconocido
 - **Fuente:** PR #762
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-11-23T13:25:00Z
+
+---
+
+PR mergeado: tarea completada.
+
+---
+<!-- COMMENTS:END -->
