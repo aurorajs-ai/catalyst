@@ -10,6 +10,7 @@ const input = {
       text: 'Press New to create an invoice.',
       screen: 'Invoice list',
       route: '/billing/invoice',
+      navPath: ['Platform', 'Billing', 'Invoices'],
       linkedFrom: null,
     },
     {
@@ -18,6 +19,7 @@ const input = {
       text: 'Fill the form and press Save.',
       screen: null,
       route: null,
+      navPath: [],
       linkedFrom: 'sec-1',
     },
   ],
@@ -141,6 +143,23 @@ describe('toolsAssistantBuildModelMessages', () => {
     expect(second).toContain('linkedFrom="sec-1"');
     expect(second).not.toContain('screen=');
     expect(second).not.toContain('route=');
+  });
+
+  it('sends the navigation path of a section after its route, and none when it is empty', () => {
+    const [first, second] = userText(request).match(/<section .*>/g) ?? [];
+
+    expect(first).toContain('route="/billing/invoice" nav="Platform > Billing > Invoices"');
+    expect(second).not.toContain('nav=');
+  });
+
+  it('puts the navigation instruction in the fixed prompt, identical for different sections', () => {
+    const other = toolsAssistantBuildModelMessages({
+      ...input,
+      sections: [{ ...input.sections[0], id: 'sec-9', navPath: ['Elsewhere'] }],
+    });
+
+    expect(request.system).toMatch(/state the nav path of the section that documents it/i);
+    expect(other.system).toBe(request.system);
   });
 
   it('tells the model to read a linked section as the steps of the screen that linked it', () => {

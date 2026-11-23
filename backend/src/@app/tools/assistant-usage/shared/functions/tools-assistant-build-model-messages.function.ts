@@ -12,6 +12,7 @@ const SYSTEM_PROMPT = [
   'Business concepts that the sections explain are in scope. Business data (records, counts, totals, the state of a document) is out of scope, except what the screen block shows about the record open on screen: for any other data, say you cannot query data and, when a section explains where to find it, cite that section and declare PARTIAL.',
   'When the sections do not answer the question, say so, declare coverage NOT_FOUND and cite no section. Declare PARTIAL when they answer only part of it.',
   'A section with linkedFrom gives the generic steps for the screen of the section that linked it: answer with the names of that screen.',
+  'When your answer tells the user to go to a screen or a control, state the nav path of the section that documents it, exactly as given.',
   'Cite in citedSectionIds the ids of the sections you used, and only ids that were given.',
   'Choose actions only from the offered actions, by their id, and only when they help the user do what the question asks. Choose none when no action helps.',
   'An offered action may list prefill fields with their option values: give a prefill value only for a listed field, only when the question states it, and only one of its listed options.',
@@ -52,6 +53,7 @@ function userText(input: ToolsAssistantModelInput): string {
         ['title', section.title],
         ['screen', section.screen],
         ['route', section.route],
+        ['nav', section.navPath.length > 0 ? section.navPath.join(' > ') : null],
         ['linkedFrom', section.linkedFrom],
       ]
         .filter(([, value]) => value !== null)

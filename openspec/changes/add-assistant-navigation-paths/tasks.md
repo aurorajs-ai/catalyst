@@ -39,18 +39,18 @@ frontend `pnpm --filter aurora-front test --include src/app/domains/admin/layout
 
 ## 2. Backend: the path reaches the model (design D6)
 
-- [ ] 2.1 Write failing specs: `manual-catalog-section-reader.spec.ts` (searched and link-added sections
+- [x] 2.1 Write failing specs: `manual-catalog-section-reader.spec.ts` (searched and link-added sections
   carry their record's `navPath`), `tools-assistant-build-model-messages.function.spec.ts` (`nav="A > B
   > C"` after `route` when non-empty, absent when empty, the system prompt holds the navigation line and
   is identical for two inputs with different sections), and the ask handler spec (`navPath` reaches the
   model input). Verify they fail with the scoped backend runner.
-- [ ] 2.2 Add `navPath: string[]` to `ManualSectionRecord` (`manual.types.ts`) and `ManualReadSection`
+- [x] 2.2 Add `navPath: string[]` to `ManualSectionRecord` (`manual.types.ts`) and `ManualReadSection`
   (`manual-section-reader.port.ts`), copy it in `ManualCatalogSectionReader.toRead` keeping its
   `@rule BR-TOOLS-ASSISTANT-USAGE-004` citation; add it to `ToolsAssistantModelSection`
   (`tools-assistant-model.port.ts`), map it in `tools-ask-assistant-assistant-usage.handler.ts`, render
   the attribute and the prompt line in `tools-assistant-build-model-messages.function.ts`. Verify 2.1
   passes and the adapter specs (`anthropic`, `openai-compatible`) still pass with the scoped runner.
-- [ ] 2.3 Add a `validate` row to `backend/test/assistant-contract/questions.es.json` for «¿Cómo creo
+- [x] 2.3 Add a `validate` row to `backend/test/assistant-contract/questions.es.json` for «¿Cómo creo
   una cuenta de servicio?» (route `/iam/account`, coverage `ANSWERED`, expected section
   `iam.account.crear-una-cuenta`). Verify the harness specs (`pnpm --filter aurora-back test
   test/assistant-contract/harness`) load the file without error.

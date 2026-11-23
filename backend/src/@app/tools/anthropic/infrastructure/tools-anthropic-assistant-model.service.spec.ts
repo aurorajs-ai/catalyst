@@ -41,6 +41,7 @@ const input = {
       text: 'Press New.',
       screen: 'Invoice list',
       route: '/billing/invoice',
+      navPath: ['Platform', 'Billing', 'Invoices'],
       linkedFrom: null,
     },
   ],
