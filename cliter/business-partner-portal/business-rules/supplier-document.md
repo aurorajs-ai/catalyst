@@ -3,7 +3,7 @@ bounded_contexts:
   - business-partner-portal
 aggregates:
   - business-partner-portal/supplier-document
-last_updated: 2026-11-21
+last_updated: 2026-11-23
 keywords:
   - supplier document
   - documento de proveedor
@@ -2995,3 +2995,76 @@ La petición del paso 1 ordena al modelo leer un descuento o una comisión globa
 - **BR-BPP-PURCHASE-INVOICE-HEADER-074** — las sumas de la validación de impuestos no tienen término de descuento de cabecera.
 - **BR-BPP-PURCHASE-INVOICE-HEADER-018** — la derivación de la revisión suma las líneas tal como están.
 - **BR-BPP-PURCHASE-INVOICE-HEADER-069** — el cambio del prompt sube su versión a `step-one-v12`.
+
+
+## BR-BPP-SUPPLIER-DOCUMENT-042 — Extiende BR-BPP-SUPPLIER-DOCUMENT-033 y BR-BPP-PURCHASE-INVOICE-HEADER-080: cada impuesto de línea con porcentaje se guarda con su cuota (`positionTotal` × porcentaje / 100, a céntimos), también cuando el paso 2 cambia el porcentaje o el importe de la línea; una fila del desglose que el OCR lee sin porcentaje ni cuota no se guarda
+
+| Campo      | Valor |
+| ---------- | ----- |
+| Estado     | `active` |
+| Severidad  | `blocking` |
+| Origen     | Backlog T-442 (el paso 1 guardaba el impuesto de línea solo con porcentaje, y el envío al BTP convertía la cuota nula en 0, de modo que el total de línea igualaba el neto; la fila «Non Hotel Sup -626,80» de la factura Barceló 4000079792 se guardaba en el desglose pese a no sumar al total: 3.859,20 + 2.838,00 = 6.697,20); extiende BR-BPP-SUPPLIER-DOCUMENT-033 y BR-BPP-PURCHASE-INVOICE-HEADER-080 |
+| Trigger en | business-partner-portal/supplier-document (job de extracción, pasos 1 y 2) |
+| Efecto en  | business-partner-portal/purchase-invoice-position-tax (`amount`), purchase-invoice-tax-breakdown (filas), purchase-invoice-header (`extractedData.positions[].taxes`, `extractedData.taxBreakdowns`) |
+
+### Enunciado
+
+(1) El paso 1 y el paso 2 escriben en cada impuesto de línea que tiene porcentaje su cuota: `positionTotal` neto de la línea × porcentaje / 100, con el porcentaje redondeado antes a céntimos y la cuota redondeada a céntimos, la misma fórmula que la derivación de la revisión (BR-BPP-PURCHASE-INVOICE-HEADER-018). El paso 1 la calcula con el `positionTotal` ya conciliado y con descuento aplicado (BR-BPP-SUPPLIER-DOCUMENT-033 y BR-BPP-SUPPLIER-DOCUMENT-041), tanto con el porcentaje leído de la línea como con el deducido (BR-BPP-SUPPLIER-DOCUMENT-016); una línea negativa (descuento o anticipo) da una cuota negativa. El paso 2 deja la fila con la cuota calculada con el `positionTotal` y el porcentaje resultantes: si cambia el porcentaje (fila nueva o existente), si cambia el importe de la línea aunque el porcentaje no cambie (la fila existente se actualiza, no queda con una cuota vieja) o si cambian los dos; lo mismo vale cuando el `positionTotal` lo reemplaza la lectura genérica de campos (sin corrección de impuestos, o junto a una corrección solo de porcentaje): el importe final es el de la corrección de impuestos, si la hay, y si no el de la lectura; una línea sin fila de impuesto no recibe fila; si el porcentaje pasa a `null`, la fila se borra como antes. `extractedData.positions[].taxes` lleva la misma cuota que la fila, en los dos pasos. (2) Una fila del desglose de impuestos que el OCR lee sin porcentaje ni cuota, con o sin base, no se guarda en `purchase_invoice_tax_breakdown` ni en `extractedData.taxBreakdowns`; la decisión se toma después de la deducción del porcentaje (BR-BPP-SUPPLIER-DOCUMENT-016), así que una fila que la deducción completa se conserva. Una fila con porcentaje y sin cuota, o con cuota y sin porcentaje, se conserva. El `ocrData` (OCR crudo) conserva todas las filas leídas.
+
+### Casos exhaustivos
+
+| # | Situación | Resultado |
+| - | --------- | --------- |
+| 1 | Paso 1, línea neta de 20,00 al 21 % | Impuesto de línea con porcentaje 21 y cuota 4,20; la misma en `extractedData` |
+| 2 | Paso 1, línea con el impuesto incluido convertida a neto (110 → 100,00 al 10 %) | Cuota 10,00, calculada con el `positionTotal` convertido |
+| 3 | Paso 1, línea negativa (comisión −26,36 al 10 %) | Cuota −2,64 |
+| 4 | Paso 1, línea sin porcentaje leído y porcentaje deducido del desglose (016) | La fila lleva el porcentaje deducido y su cuota |
+| 5 | Paso 1, línea de 5,00 al 0 % | Fila con porcentaje 0 y cuota 0,00 |
+| 6 | Paso 1, línea sin porcentaje y sin deducción | Sin impuesto de línea, como antes |
+| 7 | Paso 2 cambia el porcentaje y el importe de la línea no cambia (10 % → 21 % sobre 100,00) | La fila queda con porcentaje 21 y cuota 21,00; `extractedData` igual |
+| 8 | Paso 2 cambia el importe de la línea y el porcentaje no (27,27 al 10 %) | La fila existente conserva el porcentaje y su cuota pasa a 2,73; no queda la cuota vieja |
+| 9 | Paso 2 cambia los dos (10 % → 22 % y 100,00) | Cuota 22,00 |
+| 10 | Paso 2 crea la fila de una línea que no tenía impuesto | Fila nueva con porcentaje y cuota |
+| 11 | Paso 2 quita el impuesto de la línea (`to` nulo) | Las filas se borran; `extractedData` queda sin impuestos en esa línea |
+| 12 | Fila del desglose sin porcentaje ni cuota y con base («Non Hotel Sup −626,80», Barceló 4000079792) | No se guarda en el desglose ni en `extractedData.taxBreakdowns`; el `ocrData` la conserva |
+| 13 | Fila del desglose sin porcentaje, sin cuota y sin base | No se guarda |
+| 14 | Fila con porcentaje y sin cuota, o con cuota y sin porcentaje | Se guarda |
+| 15 | Fila sin porcentaje y con cuota cuyo porcentaje deduce la regla 016 | Se guarda con el porcentaje deducido |
+| 16 | Paso 2: la lectura de campos reemplaza el `positionTotal` de una línea con impuesto del 10 % (a 27,27) y no hay corrección de impuestos | La fila existente conserva el porcentaje y su cuota pasa a 2,73; `extractedData.positions[].taxes` igual |
+| 17 | Paso 2: la lectura de campos reemplaza el `positionTotal` (a 200,00) y una corrección de solo porcentaje lo pasa del 10 % al 22 % | Cuota 44,00, calculada con el importe reemplazado y no con el guardado |
+| 18 | Paso 2: la lectura de campos reemplaza el `positionTotal` de una línea sin impuesto | No se crea fila |
+
+### Implementa
+
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-tax-validation/business-partner-portal-line-tax-amount.function.ts` — la fórmula de la cuota, compartida por el paso 1 y el paso 2
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-extraction/business-partner-portal-map-invoice-ocr-result-to-purchase-invoice.function.ts` — paso 1: la cuota de cada impuesto de línea (filas y `extractedData`) y el descarte de las filas del desglose sin porcentaje ni cuota
+- `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-validate-line-tax-corrections.function.ts` — paso 2: calcula `taxAmount` con el `positionTotal` y el porcentaje resultantes de cada posición cambiada
+- `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-extraction-step-two-line-tax.types.ts` — `taxAmount` en la escritura de la línea
+- `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-extraction-step-two.worker.ts` — pasa `taxAmount` al escritor
+- `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-settle-line-tax-amounts.function.ts` — paso 2: ajusta la cuota de las líneas cuyo `positionTotal` reemplazó la lectura de campos
+- `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-extraction-step-two-writer.service.ts` — escribe la cuota al crear o actualizar la fila, y la actualiza cuando solo cambia el importe de la línea
+- `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-record-extraction-step-two.function.ts` — la instantánea del paso 2 lleva la misma cuota
+- `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-extraction-step-two-values.types.ts` — `amount` en los impuestos de línea de la instantánea
+
+### Tests
+
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-tax-validation/business-partner-portal-line-tax-amount.function.spec.ts:'computes the position total x percentage / 100, rounded to cents'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-extraction/business-partner-portal-map-invoice-ocr-result-to-purchase-invoice.function.spec.ts:'positions' > 'writes the tax amount of a line with a rate: net total x rate / 100, rounded to cents (BR-BPP-SUPPLIER-DOCUMENT-042)'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-extraction/business-partner-portal-map-invoice-ocr-result-to-purchase-invoice.function.spec.ts:'positions' > 'writes a negative tax amount for a negative line (discount or advance)'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-extraction/business-partner-portal-map-invoice-ocr-result-to-purchase-invoice.function.spec.ts:'tax breakdown' > 'drops a row read with neither rate nor tax amount, with or without a base, from the rows and the snapshot'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-extraction/business-partner-portal-map-invoice-ocr-result-to-purchase-invoice.function.spec.ts:'tax breakdown' > 'keeps a row with a rate and no tax amount, and a row with a tax amount and no rate'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-extraction/business-partner-portal-map-invoice-ocr-result-to-purchase-invoice.function.spec.ts:'tax breakdown' > 'does not touch the raw OCR result: the dropped row stays in it'`
+- `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-validate-line-tax-corrections.function.spec.ts:'carries the amount of the tax row when only the percentage changes: the stored total x the new rate'`
+- `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-extraction-step-two-writer.service.spec.ts:'updates the amount of the existing tax row when only the line amount changes, leaving its percentage and taxId alone'`
+- `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-record-extraction-step-two.function.spec.ts:'updates the amount of the snapshot tax when only the line amount changed, keeping its percentage'`
+- `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-record-extraction-step-two.function.spec.ts:'updates the amount of the snapshot tax of a position whose total the field read replaced, with no line tax change'`
+- `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-settle-line-tax-amounts.function.spec.ts:'computes the amount of a tax-only correction from the replaced total, not the stored one'`
+- `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-extraction-step-two.worker.spec.ts:'updates the tax amount of the row and of the snapshot when the field read replaces the line total and no correction applies (BR-BPP-SUPPLIER-DOCUMENT-042)'`
+
+### Reglas relacionadas
+
+- **BR-BPP-SUPPLIER-DOCUMENT-033** — extendida: la línea con el impuesto incluido convertida a neto alimenta la cuota con su `positionTotal` neto.
+- **BR-BPP-PURCHASE-INVOICE-HEADER-080** — extendida: la corrección de impuestos de línea del paso 2 deja la cuota de la fila calculada.
+- **BR-BPP-SUPPLIER-DOCUMENT-016** — el porcentaje deducido también lleva cuota, y el descarte de filas vacías del desglose se decide tras la deducción.
+- **BR-BPP-PURCHASE-INVOICE-HEADER-018** — la derivación de la revisión usa la misma fórmula de cuota.
+- **BR-BPP-PURCHASE-INVOICE-HEADER-078** — relacionada: el desglose que se guarda alimenta las comprobaciones del total.

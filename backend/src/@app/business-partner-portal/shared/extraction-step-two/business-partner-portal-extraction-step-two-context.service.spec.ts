@@ -242,6 +242,19 @@ describe('BusinessPartnerPortalExtractionStepTwoContextService', () => {
     expect(request.positions[0]?.taxRate).toBe(10);
   });
 
+  it('exposes the tax rows of each position with no doubt review, for the line tax amount (BR-BPP-SUPPLIER-DOCUMENT-042)', async () => {
+    positionTaxesService.main.mockResolvedValue([
+      { id: 'pt-1', purchaseInvoicePositionId: 'pos-1', taxId: null, percentage: '10.00' },
+    ]);
+
+    const { positionTaxes, lineTax } = await service.main('inv-1');
+
+    expect(lineTax).toBeNull();
+    expect(positionTaxes).toEqual([
+      { positionId: 'pos-1', taxes: [{ id: 'pt-1', percentage: 10 }] },
+    ]);
+  });
+
   it('requests the fields the decision chose, with their contexts', async () => {
     const { request } = await service.main('inv-1');
 

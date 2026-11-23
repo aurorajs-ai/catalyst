@@ -17,6 +17,7 @@ import type {
   BusinessPartnerPortalExtractionStepTwoReading,
   BusinessPartnerPortalExtractionStepTwoReviewAnswer,
 } from './business-partner-portal-extraction-step-two.types.js';
+import type { BusinessPartnerPortalLineTaxAmountOnlyChange } from './business-partner-portal-settle-line-tax-amounts.function.js';
 import type { BusinessPartnerPortalValidateLineTaxCorrectionsResult } from './business-partner-portal-validate-line-tax-corrections.function.js';
 
 /**
@@ -35,6 +36,7 @@ import type { BusinessPartnerPortalValidateLineTaxCorrectionsResult } from './bu
  * @rule BR-BPP-PURCHASE-INVOICE-HEADER-069
  * @rule BR-BPP-PURCHASE-INVOICE-HEADER-081
  * @rule BR-BPP-PURCHASE-INVOICE-HEADER-080
+ * @rule BR-BPP-SUPPLIER-DOCUMENT-042
  */
 export function businessPartnerPortalRecordExtractionStepTwo(input: {
   snapshot: BusinessPartnerPortalExtractionStepTwoSnapshot | null;
@@ -44,6 +46,8 @@ export function businessPartnerPortalRecordExtractionStepTwo(input: {
   askedReasons?: readonly BusinessPartnerPortalDoubtReason[];
   /** The verdict on the line tax corrections of the review; null when none was validated. */
   lineTax?: BusinessPartnerPortalValidateLineTaxCorrectionsResult | null;
+  /** The tax amounts of positions whose total the field read replaced, outside any line tax change. */
+  taxAmountChanges?: readonly BusinessPartnerPortalLineTaxAmountOnlyChange[];
   askedFields: readonly BusinessPartnerPortalExtractionStepTwoAskedField[];
   reading: BusinessPartnerPortalExtractionStepTwoReading | null;
   entries: readonly BusinessPartnerPortalExtractionStepTwoFieldRead[];
@@ -111,6 +115,16 @@ export function businessPartnerPortalRecordExtractionStepTwo(input: {
 
   const lineTaxFields = applyLineTax(snapshot, input.lineTax ?? null);
 
+  for (const { positionNumber, taxAmount } of input.taxAmountChanges ?? []) {
+    const entry = snapshot.positions.find(
+      ({ position }) => position.positionNumber === positionNumber,
+    );
+
+    if (entry?.taxes?.[0]) {
+      entry.taxes[0] = { ...entry.taxes[0], amount: taxAmount };
+    }
+  }
+
   recordAskedFields(snapshot, input.askedFields);
 
   snapshot.readings = [
@@ -141,6 +155,8 @@ export function businessPartnerPortalRecordExtractionStepTwo(input: {
 /**
  * Writes into the snapshot the tax and the amounts an applied line tax set changed, and returns
  * the names of the fields it replaced (`positions[N].taxes`, `positions[N].positionTotal`).
+ *
+ * @rule BR-BPP-SUPPLIER-DOCUMENT-042
  */
 function applyLineTax(
   snapshot: BusinessPartnerPortalExtractionStepTwoSnapshot,
@@ -150,7 +166,7 @@ function applyLineTax(
 
   const replaced: string[] = [];
 
-  for (const { positionNumber, tax, columns } of lineTax.positions) {
+  for (const { positionNumber, tax, columns, taxAmount } of lineTax.positions) {
     const entry = snapshot.positions.find(
       ({ position }) => position.positionNumber === positionNumber,
     );
@@ -162,8 +178,14 @@ function applyLineTax(
       replaced.push(`positions[${positionNumber}].positionTotal`);
     }
     if (tax) {
-      entry.taxes = tax.to === null ? [] : [{ percentage: tax.to }];
+      entry.taxes =
+        tax.to === null
+          ? []
+          : [{ percentage: tax.to, ...(taxAmount === null ? {} : { amount: taxAmount }) }];
       replaced.push(`positions[${positionNumber}].taxes`);
+    } else if (taxAmount !== null && entry.taxes?.[0]) {
+      // Only the line amount changed: the snapshot tax keeps its percentage and takes the new tax amount.
+      entry.taxes[0] = { ...entry.taxes[0], amount: taxAmount };
     }
   }
 

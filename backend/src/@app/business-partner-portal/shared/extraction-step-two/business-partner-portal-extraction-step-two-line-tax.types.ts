@@ -44,5 +44,10 @@ export interface BusinessPartnerPortalExtractionStepTwoLineTaxWrite {
     discountPercent: number;
     positionTotal: number;
   } | null;
+  /**
+   * The amount the tax row ends with (resulting position total x resulting percentage); null when
+   * the position ends without a tax.
+   */
+  taxAmount: number | null;
   taxRowIds: string[];
 }

@@ -15,8 +15,8 @@ export type BusinessPartnerPortalExtractionStepTwoSnapshotHeader = Record<string
 
 export interface BusinessPartnerPortalExtractionStepTwoSnapshotPosition {
   position: Record<string, unknown>;
-  /** The tax percentages the line carried when step 1 wrote it; absent in an older snapshot. */
-  taxes?: { percentage?: number | null }[];
+  /** The line taxes (percentage and amount) step 1 wrote; absent in an older snapshot. */
+  taxes?: { percentage?: number | null; amount?: number | null }[];
 }
 
 /**
