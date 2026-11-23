@@ -4,13 +4,13 @@ title: Cuadrar la suma de las cuotas de línea de cada tipo con la cuota del des
 status: In Progress
 assignee: []
 created_date: '2026-11-23T12:52:00Z'
-updated_date: '2026-11-23T17:54:00Z'
+updated_date: '2026-11-23T20:41:00Z'
 labels:
-  - tier:medium
   - lane:frontier
   - path:direct
   - mode:headless
   - bc:business-partner-portal
+  - tier:complex
 milestone: m-21
 dependencies:
   - T-442
@@ -38,9 +38,9 @@ Test command: pnpm --filter aurora-back test src/@app/business-partner-portal/
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
 - [ ] #1 Las columnas unitPrice, subtotal, discountAmount y positionTotal de purchase-invoice-position y amount de purchase-invoice-position-tax tienen 4 decimales en el YAML, el código regenerado (back y front) y una migración; su descripción dice que son datos de cálculo. Las columnas monetarias de purchase-invoice-header y purchase-invoice-tax-breakdown siguen a 2 decimales y su descripción dice que son cifras finales de la factura, leídas o derivadas una vez de las líneas
-- [ ] #2 La extracción (paso 1 y paso 2) y la derivación de la revisión (previsualización y guardado) calculan los valores de línea a 4 decimales, sin redondear a céntimos; la cuota de línea es positionTotal × porcentaje / 100 a 4 decimales. Las cifras de cabecera y de desglose que salen de las líneas se redondean una sola vez a céntimos
-- [ ] #3 Reextraer la factura 4000012345 de Montaró da, por tipo, bases de 3508,36 y 2345,45 y cuotas de 350,84 y 492,55 al sumar las líneas y redondear una vez, y guardar su revisión no lo cambia
-- [ ] #4 Regla de negocio nueva que extiende BR-BPP-SUPPLIER-DOCUMENT-042 y BR-BPP-PURCHASE-INVOICE-HEADER-018 con la precisión de 4 decimales de la línea y el redondeo único en el pie, citada con @rule en el código que lo implementa
+- [ ] #2 La extracción (paso 1 y paso 2) y la derivación de la revisión (previsualización y guardado) calculan los valores de línea a 4 decimales, sin redondear a céntimos; la cuota de línea es positionTotal × porcentaje / 100 a 4 decimales; la conversión a neto no mueve ningún resto a la línea mayor. Las cifras de cabecera y de desglose que salen de las líneas se redondean una sola vez a céntimos
+- [ ] #3 Con las líneas impresas de la factura 4000012345 de Montaró, la extracción da, por tipo, bases de 3508,36 y 2345,45 y cuotas de 350,84 y 492,55 al sumar las líneas y redondear una vez, y la derivación de la revisión (guardado) da las mismas cifras de desglose
+- [ ] #4 Reglas de negocio nuevas: BR-BPP-SUPPLIER-DOCUMENT-043 extiende 033 y 042 (paso 1 y paso 2: 4 decimales y sin resto en la línea mayor); BR-BPP-PURCHASE-INVOICE-HEADER-085 extiende 018 y 084 (revisión: 4 decimales en la línea y redondeo único en el pie). Citadas con @rule en el código que las implementa
 - [ ] #5 Procesos y reglas de negocio de `business-partner-portal` revisados: procesos con `/processes:check`, reglas con `/business-rules:check` — sin cambios | actualizados <ids>
 - [ ] #6 Manual de `business-partner-portal` revisado con `catalyst-user-manual` (tarea, diff y capítulo) — sin cambios | actualizado <capítulos>
 <!-- AC:END -->
@@ -52,3 +52,15 @@ Test command: pnpm --filter aurora-back test src/@app/business-partner-portal/
 - [ ] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Experimento: vía directa con plan. Reclasificada de Medium a Complex el 2026-11-23 al medir el alcance (dos stacks, regeneración de dos módulos, migración, unas 8 funciones de cálculo y unos 60 tests); el responsable ordenó seguir por la vía directa con plan.
+
+Decisiones del responsable (2026-11-23):
+- Sin reparto de la cuota del desglose: los valores de línea pasan a 4 decimales y se redondean una sola vez en el pie.
+- Cabecera y desglose siguen a 2 decimales.
+- Se quita el resto del redondeo en la línea mayor de la conversión a neto (BR-BPP-SUPPLIER-DOCUMENT-033): regla nueva que la extiende.
+- El envío a ACME manda la cuota de línea tal cual.
+<!-- SECTION:NOTES:END -->
