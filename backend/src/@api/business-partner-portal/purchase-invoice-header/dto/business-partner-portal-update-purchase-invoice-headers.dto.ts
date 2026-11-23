@@ -160,14 +160,14 @@ export class BusinessPartnerPortalUpdatePurchaseInvoiceHeadersDto {
   @ApiProperty({
     type: Number,
     description:
-      'Taxable base of the invoice, after any discount or commission: the sum of the net amount (positionTotal) of the lines that carry no pass-through tax. A global discount or commission is a line of its own with a negative amount, so it lowers this sum; the header has no discount field. Calculated by the server in the review (the client never sends it) and, on extraction, read from the document. Stored in the invoice currency. Required field, defaults to 0.00 for new invoices. Base for the tax calculations.',
+      'Taxable base of the invoice, after any discount or commission: the sum of the net amount (positionTotal) of the lines that carry no pass-through tax. A global discount or commission is a line of its own with a negative amount, so it lowers this sum; the header has no discount field. Calculated by the server in the review (the client never sends it) and, on extraction, read from the document. Stored in the invoice currency. Required field, defaults to 0.00 for new invoices. Base for the tax calculations. Final invoice figure in cents, as the invoice prints it: read from the invoice or derived once from the lines and rounded; no line calculation starts from it.',
   })
   subtotal?: number;
 
   @ApiProperty({
     type: Number,
     description:
-      'Total tax amount on the invoice (VAT, sales tax, etc.). Sum of all taxes from invoice lines. Stored in the invoice currency. Required field, defaults to 0.00. Used for tax recovery/deduction, accounting entries, and financial reporting. Tax treatment depends on applicable regulations and company tax status.',
+      'Total tax amount on the invoice (VAT, sales tax, etc.). Sum of all taxes from invoice lines. Stored in the invoice currency. Required field, defaults to 0.00. Used for tax recovery/deduction, accounting entries, and financial reporting. Tax treatment depends on applicable regulations and company tax status. Final invoice figure in cents, as the invoice prints it: read from the invoice or derived once from the lines and rounded; no line calculation starts from it.',
   })
   taxAmount?: number;
 
@@ -181,14 +181,14 @@ export class BusinessPartnerPortalUpdatePurchaseInvoiceHeadersDto {
   @ApiProperty({
     type: Number,
     description:
-      'Total the invoice charges, which is the amount we must pay: subtotal + taxAmount, where taxAmount adds each tax breakdown row with its sign (a credit line contributes negatively and its withholding positively) and a pass-through row adds its base as is. A discount or commission is already a negative line inside subtotal and its tax, so nothing else is subtracted. Calculated by the server in the review; on extraction, read from the document. Stored in the invoice currency. Required field, defaults to 0.00. Used in accounts payable, payment processing, cash flow planning, and expense reporting. Indexed for filtering and sorting.',
+      'Total the invoice charges, which is the amount we must pay: subtotal + taxAmount, where taxAmount adds each tax breakdown row with its sign (a credit line contributes negatively and its withholding positively) and a pass-through row adds its base as is. A discount or commission is already a negative line inside subtotal and its tax, so nothing else is subtracted. Calculated by the server in the review; on extraction, read from the document. Stored in the invoice currency. Required field, defaults to 0.00. Used in accounts payable, payment processing, cash flow planning, and expense reporting. Indexed for filtering and sorting. Final invoice figure in cents, as the invoice prints it: read from the invoice or derived once from the lines and rounded; no line calculation starts from it.',
   })
   totalAmount?: number;
 
   @ApiProperty({
     type: Number,
     description:
-      'Amount already paid to the supplier. Accumulated from payment transactions. Stored in the invoice currency. Required field, defaults to 0.00 for new invoices. Used to calculate outstanding balance (totalAmount - paidAmount). Important for cash flow tracking.',
+      'Amount already paid to the supplier. Accumulated from payment transactions. Stored in the invoice currency. Required field, defaults to 0.00 for new invoices. Used to calculate outstanding balance (totalAmount - paidAmount). Important for cash flow tracking. Final invoice figure in cents, as the invoice prints it: read from the invoice or derived once from the lines and rounded; no line calculation starts from it.',
   })
   paidAmount?: number;
 

@@ -29,11 +29,11 @@
       "path": "frontend/src/app/domains/admin/apps/business-partner-portal/purchase-invoice-position-tax/data-access/index.ts"
     },
     {
-      "integrity": "sha1:2ead70bb7a9cb683306596e30423d2e75fad6224",
+      "integrity": "sha1:4102d542a8b32d0192d3745cd1ccbad4241b1322",
       "path": "frontend/src/app/domains/admin/apps/business-partner-portal/purchase-invoice-position-tax/features/purchase-invoice-position-tax-detail.component.ts"
     },
     {
-      "integrity": "sha1:aeb6d388f07e4c4144fb404739f6ee69ecaa79d0",
+      "integrity": "sha1:2bcda2a5f7be45fc92649da15390dd602ab4a7bf",
       "path": "frontend/src/app/domains/admin/apps/business-partner-portal/purchase-invoice-position-tax/features/purchase-invoice-position-tax-form.component.ts"
     },
     {
@@ -41,11 +41,11 @@
       "path": "frontend/src/app/domains/admin/apps/business-partner-portal/purchase-invoice-position-tax/features/purchase-invoice-position-tax-list-actions-cell.component.ts"
     },
     {
-      "integrity": "sha1:b32e79b054ef0fcea6247cea5e73a9a32ce93cd3",
+      "integrity": "sha1:c4b76edc95e6ae4c37195baf4521f202129a7b68",
       "path": "frontend/src/app/domains/admin/apps/business-partner-portal/purchase-invoice-position-tax/features/purchase-invoice-position-tax-list.component.ts"
     },
     {
-      "integrity": "sha1:55793754b3ba81c6b1db170e6af4bcfad4da33b9",
+      "integrity": "sha1:523171fb2b3c94fa657a5089a0e6149494e94255",
       "path": "frontend/src/app/domains/admin/apps/business-partner-portal/purchase-invoice-position-tax/features/index.ts"
     },
     {
