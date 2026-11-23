@@ -132,10 +132,14 @@ describe('businessPartnerPortalDerivePurchaseInvoiceReview', () => {
       expect(result.positions[0].taxes[0].amount).toBe(171.8182);
     });
 
-    it('rounds the footer once and raises no false mismatch for the 4-decimal line taxes', () => {
-      // The unrounded sum of the lines is 5853.8181, which is one cent above the printed 5853.81.
-      expect(result.subtotal).toBe(5853.82);
+    it('sums the per-type groups, each rounded once: the subtotal and total the invoice prints', () => {
+      // 3508.36 + 2345.45; one rounding of the 5853.8181 sum of every line would give 5853.82.
+      expect(result.subtotal).toBe(5853.81);
       expect(result.taxAmount).toBe(843.39);
+      expect(result.totalAmount).toBe(6697.2);
+    });
+
+    it('raises no false mismatch for the 4-decimal line taxes', () => {
       expect(codes(result)).toEqual([]);
     });
   });
