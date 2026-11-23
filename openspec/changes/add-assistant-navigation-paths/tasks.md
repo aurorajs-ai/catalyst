@@ -71,15 +71,15 @@ frontend `pnpm --filter aurora-front test --include src/app/domains/admin/layout
 
 ## 4. Manual content (design D7; `catalyst-user-manual`)
 
-- [ ] 4.1 Write `docs/manual/es/01-navegacion.md` and `docs/manual/en/01-navegacion.md`: intro about the
+- [x] 4.1 Write `docs/manual/es/01-navegacion.md` and `docs/manual/en/01-navegacion.md`: intro about the
   sidebar groups, one H2 per control in header order (search, help, language, fullscreen, palette,
   theme) then profile menu (Account, User manual, Log out), each with its `nav:` marker; the palette
   section says it appears only when the installation offers it; the theme section names the options as
   the translated menu shows them («Claro», «Oscuro», «Sistema» in es; «Light», «Dark», «System» in en). Verify `pnpm manual:compile` passes
   and `general.01-navegacion.idioma` carries `navPath` `["Idioma"]` in `manual.es.json`.
-- [ ] 4.2 Remove the hand-written menu lines from the `tools` chapters (es and en) and rewrite the steps
+- [x] 4.2 Remove the hand-written menu lines from the `tools` chapters (es and en) and rewrite the steps
   that began with them, following `catalyst-user-manual`. Verify `grep -rn "en el menú \*\*\|in the \*\*.*menu" cliter/tools/manual` returns nothing and `pnpm manual:compile` passes.
-- [ ] 4.3 Do the same in the chapters of `automation`, `business-partner-portal`, `dashboard`, `hub`,
+- [x] 4.3 Do the same in the chapters of `automation`, `business-partner-portal`, `dashboard`, `hub`,
   `iam`, `lacrem`, `queue-manager`, `reporting` (including «Abre **Reportes** en el menú lateral») and
   `sap-integration`; add `<!-- nav: business-partner-portal.legal-entity.Contacts -->` to the contacts
   section of `legal-entity.md` (es, en). Verify `grep -rnE "Abre \*\*.*en el menú|Open \*\*.* menu" cliter/*/manual`

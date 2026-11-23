@@ -8,7 +8,7 @@ This screen gathers the mailboxes the platform logs into: to read the mail that 
 
 ## View the mailboxes
 
-Open **Mailboxes** in the tool menu. To search, filter, sort, choose columns and export, see [Lists](/manual/general.02-listados).
+To search, filter, sort, choose columns and export, see [Lists](/manual/general.02-listados).
 
 The list shows, for each mailbox, its **Name**, its **Status**, its e-mail **Address**, the **Sender name**, the **Inbound provider**, the **Outbound provider** and its **RowId**. If there are no results, the message "No mailboxes found." appears.
 

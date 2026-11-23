@@ -8,7 +8,7 @@ Resume la salud de cada canal de sincronización con SAP: cuántas sincronizacio
 
 ## Comprobar la salud de una sincronización
 
-Abre **Sincronización** en el menú **SAP Integration**. Para buscar, filtrar, ordenar y exportar, consulta [Listados](/manual/general.02-listados).
+Para buscar, filtrar, ordenar y exportar, consulta [Listados](/manual/general.02-listados).
 
 | Columna | Qué indica |
 | --- | --- |

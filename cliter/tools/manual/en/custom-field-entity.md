@@ -8,7 +8,7 @@ This screen lists the items of the application that can have custom fields attac
 
 ## View the registered entities
 
-Open **Entities** in the **Tools** menu. To search, filter, sort, choose columns and export, see [Lists](/manual/general.02-listados).
+To search, filter, sort, choose columns and export, see [Lists](/manual/general.02-listados).
 
 The list shows, for each entity, its **Row ID**, its **Entity type**, its **Label** and whether it is **Active**. When there are no results, the message "No field entities found." appears.
 

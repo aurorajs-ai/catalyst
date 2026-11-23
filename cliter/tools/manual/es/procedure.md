@@ -8,7 +8,7 @@ Esta pantalla muestra los procedimientos, funciones y triggers de la base de dat
 
 ## Consultar los procedures
 
-Abre **Procedures** en el menú de la herramienta. Para buscar, filtrar, ordenar, elegir columnas y exportar, consulta [Listados](/manual/general.02-listados).
+Para buscar, filtrar, ordenar, elegir columnas y exportar, consulta [Listados](/manual/general.02-listados).
 
 La lista muestra, para cada procedure:
 

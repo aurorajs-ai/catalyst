@@ -10,7 +10,7 @@ Dictionary fields are not created or deleted by hand: the context is the only th
 
 ## View the dictionary
 
-Open **Extraction > Extraction dictionary** in the portal menu. To search, filter, sort, choose columns and export, see [Lists](/manual/general.02-listados).
+To search, filter, sort, choose columns and export, see [Lists](/manual/general.02-listados).
 
 For each field the list shows its **Scope**, **Code**, **Origin** and **Context**. When there are no results, the message "No extraction fields found." appears.
 

@@ -8,7 +8,7 @@ Records the events SAP sends to the application to say that something has change
 
 ## View the events
 
-Open **SAP Event Logs** in the **SAP Integration** menu. To search, filter, sort, choose columns and export, see [Lists](/manual/general.02-listados).
+To search, filter, sort, choose columns and export, see [Lists](/manual/general.02-listados).
 
 | Column | What it shows |
 | --- | --- |

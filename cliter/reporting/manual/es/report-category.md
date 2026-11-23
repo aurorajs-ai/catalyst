@@ -12,11 +12,10 @@ Una instalación nueva trae ya las categorías Ventas, Finanzas, RRHH, Operacion
 
 ## Crear una categoría
 
-1. Abre **Categorías** dentro de **Gestor de reportes**.
-2. Pulsa **Nuevo Categoría de reporte**.
-3. Escribe el **Nombre** (obligatorio, hasta 128 caracteres), por ejemplo `Compras`.
-4. Elige el **Color** (obligatorio): abre el selector y pulsa una de las muestras, arrastra por la paleta, o escribe el código en formato `#rrggbb`, por ejemplo `#f97316`.
-5. Pulsa **Crear**.
+1. Pulsa **Nuevo Categoría de reporte**.
+2. Escribe el **Nombre** (obligatorio, hasta 128 caracteres), por ejemplo `Compras`.
+3. Elige el **Color** (obligatorio): abre el selector y pulsa una de las muestras, arrastra por la paleta, o escribe el código en formato `#rrggbb`, por ejemplo `#f97316`.
+4. Pulsa **Crear**.
 
 La categoría aparece en la lista. Un reporte solo usa una categoría cuando se le asigna; crearla no cambia el catálogo.
 

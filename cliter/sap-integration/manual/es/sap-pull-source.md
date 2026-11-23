@@ -10,7 +10,7 @@ Una fuente por objeto de negocio: añadir un objeto nuevo es crear una fuente, n
 
 ## Consultar las fuentes
 
-Abre **Fuentes de extracción SAP** en el menú **SAP Integration**. Para buscar, filtrar, ordenar, elegir columnas y exportar, consulta [Listados](/manual/general.02-listados).
+Para buscar, filtrar, ordenar, elegir columnas y exportar, consulta [Listados](/manual/general.02-listados).
 
 La lista muestra una fila por fuente, con sus ajustes (entre ellos **BusinessObjectCode**, **Service**, **EntitySet**, **IntervalMinutes** e **IsActive**). Si no hay ninguna, aparece «No se encontraron sap pull sources.».
 

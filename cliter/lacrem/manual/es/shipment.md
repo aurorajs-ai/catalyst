@@ -8,7 +8,7 @@ Esta pantalla es el histórico de la sincronización diaria del stock con Lacrem
 
 ## Consultar el histórico de envíos
 
-Abre **Shipments** en el menú **Lacrem**. Para buscar, filtrar, ordenar, elegir columnas y exportar, consulta [Listados](/manual/general.02-listados).
+Para buscar, filtrar, ordenar, elegir columnas y exportar, consulta [Listados](/manual/general.02-listados).
 
 La lista muestra, para cada intento de envío:
 

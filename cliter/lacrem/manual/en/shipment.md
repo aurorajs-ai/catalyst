@@ -8,7 +8,7 @@ This screen is the history of the daily stock synchronization with Lacrem: each 
 
 ## Review the shipment history
 
-Open **Shipments** in the **Lacrem** menu. To search, filter, sort, choose columns and export, see [Lists](/manual/general.02-listados).
+To search, filter, sort, choose columns and export, see [Lists](/manual/general.02-listados).
 
 The list shows, for each send attempt:
 
