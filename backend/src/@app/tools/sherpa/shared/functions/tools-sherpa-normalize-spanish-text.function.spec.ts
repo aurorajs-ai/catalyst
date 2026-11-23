@@ -17,6 +17,12 @@ describe('toolsSherpaNormalizeSpanishText', () => {
     ['3.5', 'tres coma cinco'],
     ['0,05', 'cero coma cero cinco'],
     ['3,14', 'tres coma catorce'],
+    ['1.234,56', 'mil doscientos treinta y cuatro coma cincuenta y seis'],
+    [
+      '12.345.678,9',
+      'doce millones trescientos cuarenta y cinco mil seiscientos setenta y ocho coma nueve',
+    ],
+    ['31000', 'treinta y un mil'],
   ])('spells the number %s', (text, expected) => {
     expect(normalize(text)).toBe(expected);
   });
@@ -27,6 +33,14 @@ describe('toolsSherpaNormalizeSpanishText', () => {
     ['5 €', 'cinco euros'],
     ['5€', 'cinco euros'],
     ['21,5 %', 'veintiuno coma cinco por ciento'],
+    ['31 %', 'treinta y uno por ciento'],
+    ['21 €', 'veintiún euros'],
+    ['31 €', 'treinta y un euros'],
+    ['1 €', 'un euro'],
+    ['1€', 'un euro'],
+    ['21.000 €', 'veintiún mil euros'],
+    ['1.234,56 €', 'mil doscientos treinta y cuatro coma cincuenta y seis euros'],
+    ['1,5 €', 'uno coma cinco euros'],
   ])('spells the symbol in %s', (text, expected) => {
     expect(normalize(text)).toBe(expected);
   });
@@ -36,6 +50,8 @@ describe('toolsSherpaNormalizeSpanishText', () => {
     ['10:00', 'diez en punto'],
     ['9:05', 'nueve cero cinco'],
     ['1:15', 'una quince'],
+    ['21:00', 'veintiuna en punto'],
+    ['21:30', 'veintiuna treinta'],
     ['23:45', 'veintitrés cuarenta y cinco'],
   ])('spells the clock time %s', (text, expected) => {
     expect(normalize(text)).toBe(expected);
