@@ -364,6 +364,19 @@ Constraints the spike adds to the adapters:
   between loads).
 - `DYLD_LIBRARY_PATH` is not needed on darwin-arm64 (the addon carries `@loader_path` rpath).
 
+**Local model choice (owner decision 2026-11-23, after 12.1 and 12.2):** demos and common servers use
+`google/gemma-4-e4b`; `qwen/qwen3.8-27b` is kept for installations with dedicated AI hardware. The choice
+is runtime configuration (key-value `tools.assistant.model`), not code. Measured on the M3 Max, same
+40-question contract suite:
+
+| Model | Contract accuracy | Seconds per question (4 parallel) | Voice turn, model time |
+| ----- | ----------------- | --------------------------------- | ---------------------- |
+| `qwen/qwen3.8-27b` | 82.5 % | ≈ 20 | 50 s cold, 8–21 s warm (prompt reading ≈ 200 tokens/s) |
+| `google/gemma-4-e4b` | 72.5 % | ≈ 2.3 | 12 s cold, 5 s warm |
+| `google/gemma-4-26b-a4b-qat` | 25 % (28 of 30 failures: `PARTIAL` where `ANSWERED` is expected) | ≈ 2.7 | not measured |
+
+Known Gemma 4B defect seen in 12.2: it can corrupt a cited section id (one malformed id in two turns).
+
 **Adapters:**
 
 - `@app/tools/sherpa/`: `ToolsSherpaSpeechToTextService` (offline Whisper, `decodeAsync`) and
