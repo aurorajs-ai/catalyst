@@ -602,12 +602,19 @@ export class ToolsAssistantChat {
   protected readonly focusOnOpen = signal(false);
   /** Gesture on the wave button not valid for the enabled modes: names the one that is. */
   protected readonly hint = signal<string | null>(null);
+  /**
+   * @rule BR-TOOLS-ASSISTANT-USAGE-007
+   */
   protected readonly hasVoice = computed(
     () => this.assistant.isPushToTalkEnabled() || this.assistant.isHandsFreeEnabled(),
   );
   private readonly draftText = toSignal(this.draft.valueChanges, { initialValue: '' });
   protected readonly hasText = computed(() => this.draftText().trim().length > 0);
-  /** The one button of the input box: the voice button unless the user is writing. */
+  /**
+   * The one button of the input box: the voice button unless the user is writing.
+   *
+   * @rule BR-TOOLS-ASSISTANT-USAGE-007
+   */
   protected readonly isVoiceButton = computed(
     () => this.voice.isActive() || (this.hasVoice() && !this.hasText()),
   );
@@ -755,7 +762,11 @@ export class ToolsAssistantChat {
     } else this.release();
   }
 
-  /** The gesture only chooses among the modes the administrator enabled. */
+  /**
+   * The gesture only chooses among the modes the administrator enabled.
+   *
+   * @rule BR-TOOLS-ASSISTANT-USAGE-007
+   */
   private openSession(mode: ToolsAssistantVoiceMode): void {
     const isEnabled =
       mode === 'push-to-talk'
