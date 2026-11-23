@@ -4,7 +4,7 @@ title: Cuadrar la suma de las cuotas de línea de cada tipo con la cuota del des
 status: In Progress
 assignee: []
 created_date: '2026-11-23T12:52:00Z'
-updated_date: '2026-11-23T20:41:00Z'
+updated_date: '2026-11-23T20:42:00Z'
 labels:
   - lane:frontier
   - path:direct
@@ -52,6 +52,41 @@ Test command: pnpm --filter aurora-back test src/@app/business-partner-portal/
 - [ ] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+## 1. Consulta de catálogos
+- Reglas de negocio (bc business-partner-portal): 033, 041, 042 (supplier-document) y 018, 074, 084 (purchase-invoice-header). Contradicción con 033 (resto en la línea mayor) resuelta con el responsable: regla nueva que la extiende.
+- Reglas del harness por `backend/src/@app/**`: HR-BARRELS-001..005, HR-CODEGEN-001, HR-PERSISTENCE-001, HR-ACL-001, HR-FLOWS-001 (no aplica), HR-MODES-001 (derogada).
+
+## 2. Declaraciones
+- Procesos afectados: None (`review-supplier-invoice` no cambia de pasos; la extracción no tiene proceso).
+- Reglas de negocio: mantiene 041 y 074; extiende 033 y 042 → nueva BR-BPP-SUPPLIER-DOCUMENT-043; extiende 018 y 084 → nueva BR-BPP-PURCHASE-INVOICE-HEADER-085.
+- Reglas del harness: HR-CODEGEN-001 COMPLY (regeneración con --force y conciliación de cada .origin); HR-BARRELS COMPLY (imports nuevos por barrel o por el patrón que ya usa la carpeta); HR-PERSISTENCE-001 COMPLY (el delta sigue con Obj.diffAtomic); HR-ACL-001 COMPLY.
+
+## 3. Diseño
+Enfoque único, decidido con el responsable. El reparto de la cuota quedó descartado porque fuerza líneas.
+- Escala: unitPrice, subtotal, discountAmount, positionTotal y la cuota de línea a 4 decimales. discountPercent y percentage siguen a 2. Cabecera y desglose a 2.
+- Paso 1: el neto de una línea con IVA incluido es importe / (1 + porcentaje) a 4 decimales; la vía proporcional es importe × subtotal / total a 4 decimales; sin resto en la línea mayor. La prueba de vía 2 / vía 3 (tolerancia + medio céntimo por línea convertida) no cambia.
+- Cuota de línea: positionTotal × round(porcentaje, 2) / 100 a 4 decimales (`businessPartnerPortalLineTaxAmount`).
+- Paso 2: las comparaciones de cambio de una línea se hacen a 4 decimales; las sumas por tipo frente al desglose impreso redondean una vez la suma.
+- Revisión: el cálculo de línea (compute) a 4 decimales; derive redondea una vez a céntimos la base de cada fila (suma sin redondear), el subtotal y el total. La cuota automática de la fila sale de la base sin redondear: con Montaró da 2345,4545 × 21 % = 492,5455 → 492,55, igual que la factura.
+- Validación (regla 3): suma de positionTotal sin redondear por línea, redondeo una vez.
+- Envío a ACME: sin cambios de código; netAmount y cuota salen a 4 decimales; el total de línea ya se redondea a céntimos.
+- Frontend: regenerar los dos módulos; en el código propio de la revisión, el espejo del cálculo usa escala 4 para los valores de línea; la rejilla muestra los importes de línea a 2 decimales (redondeo visual) y los inputs conservan el valor de 4 decimales; una línea no editada no se reenvía redondeada.
+- YAML: descripción de cada columna de 4 decimales: dato de cálculo. Descripción de cada columna monetaria de cabecera y desglose: cifra final de la factura, leída o derivada una vez de las líneas, sin cálculos de línea a partir de ella.
+- Test runner: `pnpm --filter aurora-back test src/@app/business-partner-portal/` y el test acotado de front (`ng test --include`).
+
+## 4. Pasos (TDD: test que falla antes de cada implementación)
+1. YAML (4 ficheros) → `pnpm cli:build` → `catalyst generate back|front module` de purchase-invoice-position y purchase-invoice-position-tax con --force → conciliar cada .origin → `pnpm db:generate --name widen-purchase-invoice-line-amounts-to-4-decimals` y `pnpm db:check`.
+2. Test Montaró en el mapper (13 líneas impresas) que falla → reconcile y line-amount-columns a 4 decimales, sin resto.
+3. Tests de line-tax-amount y del paso 2 que fallan → cuota y comparaciones a 4 decimales.
+4. Test Montaró en derive (guardado) y tests de compute que fallan → revisión a 4 decimales en la línea y redondeo único en el pie; regla 3 de la validación.
+5. DTO de guardado (texto «up to 2 decimals» del precio) y frontend (espejo del cálculo, formato, specs).
+6. Reglas 043 y 085 con catalyst-business-rules-guard, @rule en el código, índice; actualizar los tests existentes que afirmaban 2 decimales.
+7. Verificación: tests acotados back y front, Prettier, barrels lint; judgment-day con dos jueces + adenda de conformidad + comprobación de requisitos de dominio (doc-14); /processes:check, /business-rules:check, manual.
+<!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
 
