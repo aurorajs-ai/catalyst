@@ -51,7 +51,7 @@ Files to touch:
 - [x] #1 Scoped tests pass with the command declared in the task
 - [x] #2 Prettier and barrels lint pass on the diff
 - [x] #3 Every acceptance criterion is checked with evidence
-- [ ] #4 PR opened to main or to the parent branch
+- [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
 
 ## Implementation Notes
@@ -80,4 +80,17 @@ Hallazgos medidos:
 - Coste del G2P para la mejor candidata con fonemas (sharvard sid 1), estimado sin medir: reglas propias en TypeScript 3–5 días más ajuste por oído; o binario espeak-ng externo 1–2 días, que reintroduce GPL-3 en la instalación del cliente. No procede porque no hay cambio de voz.
 
 Scripts y muestras (fuera del repo): scratchpad de la sesión, `t440/script/measure.mjs` y `measure-phonemes.mjs`.
+
+Evidencia #5/#6: el diff solo toca `backend/src/@app/tools/sherpa/README.md` (sin cambio de comportamiento). `cliter/tools/processes.yaml` no menciona la voz ni TTS; la única regla de voz (BR-TOOLS-ASSISTANT-USAGE-007, disponibilidad del canal) no depende de la voz elegida; ningún capítulo de `cliter/tools/manual/` trata la voz. Procesos, reglas y manual: sin cambios. Revisión por búsqueda dirigida, sin ejecutar los comandos /processes:check ni /business-rules:check.
+
+## Registro de ejecución
+
+- **Modo:** supervisada — spike que necesita al dueño para escuchar las muestras
+- **Resultado del intento 1:** Done
+- **Rondas de corrección:** 0 — revisor: ninguno
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** 3 — tipo: otra
+- **Fallos de entorno:** ninguno
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #767
 <!-- SECTION:NOTES:END -->

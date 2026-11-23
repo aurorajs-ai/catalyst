@@ -3,10 +3,10 @@ id: T-439
 title: >-
   El asistente registra el modelo, su alojamiento y el coste estimado de cada
   respuesta
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-11-23T08:25:00Z'
-updated_date: '2026-11-23T09:37:00Z'
+updated_date: '2026-11-23T23:01:00Z'
 labels:
   - tier:medium
   - lane:frontier
