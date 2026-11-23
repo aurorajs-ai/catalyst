@@ -40,6 +40,8 @@ export interface ManualSectionRecord {
   actions: ManualActionRecord[];
   /** Manual links of the section in document order, without repeats. */
   links: ManualLink[];
+  /** Names the user follows to reach the section, in the language of the manual; empty when none. */
+  navPath: string[];
   title: string;
   html: string;
   text: string;

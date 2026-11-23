@@ -15,6 +15,8 @@ export interface ToolsAssistantModelSection {
   /** Title of the screen the section documents; `null` for a common chapter. */
   screen: string | null;
   route: string | null;
+  /** Names the user follows to reach the section; empty when it has none. */
+  navPath: string[];
   /** Id of the section whose link added this one; `null` for a searched section. */
   linkedFrom: string | null;
 }
