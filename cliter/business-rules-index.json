@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-23T21:59:22.592Z",
+  "generatedAt": "2026-11-23T22:08:06.132Z",
   "totalFiles": 42,
   "totalRules": 352,
   "activeRules": 234,
@@ -11854,7 +11854,7 @@
     },
     "BR-BPP-PURCHASE-INVOICE-HEADER-085": {
       "id": "BR-BPP-PURCHASE-INVOICE-HEADER-085",
-      "title": "Extiende -018 y -084: la revisión (previsualización y guardado) calcula los valores de línea a 4 decimales y la cuota de línea a 4 decimales; la base de cada fila del desglose es la suma sin redondear de sus líneas redondeada una vez a céntimos, su cuota automática es esa suma × porcentaje / 100 redondeada a céntimos, el subtotal es la suma de los grupos por tipo cada uno redondeado una vez y el total es el subtotal más las cuotas del desglose con su signo",
+      "title": "Extiende -011, -018, -074 y -084: la revisión (previsualización y guardado) calcula los valores de línea a 4 decimales y la cuota de línea a 4 decimales; la base de cada fila del desglose es la suma sin redondear de sus líneas redondeada una vez a céntimos, su cuota automática es esa suma × porcentaje / 100 redondeada a céntimos, el subtotal es la suma de los grupos por tipo cada uno redondeado una vez y el total es el subtotal más las cuotas del desglose con su signo",
       "filePath": "cliter/business-partner-portal/business-rules/purchase-invoice-header.md",
       "bounded_contexts": [
         "business-partner-portal"
@@ -15703,7 +15703,7 @@
     },
     "BR-BPP-SUPPLIER-DOCUMENT-043": {
       "id": "BR-BPP-SUPPLIER-DOCUMENT-043",
-      "title": "Extiende BR-BPP-SUPPLIER-DOCUMENT-033 y BR-BPP-SUPPLIER-DOCUMENT-042: los valores de línea (`unitPrice`, `subtotal`, `discountAmount`, `positionTotal` y la cuota del impuesto de línea) son datos de cálculo a 4 decimales; el neto de una línea con impuesto incluido es importe / (1 + porcentaje / 100) y la conversión proporcional importe × subtotal / total, ambos a 4 decimales y sin mover ningún resto de redondeo a la línea mayor; la cuota de línea es `positionTotal` × porcentaje / 100 a 4 decimales; el redondeo a céntimos ocurre una sola vez, al sumar",
+      "title": "Extiende BR-BPP-SUPPLIER-DOCUMENT-033, BR-BPP-SUPPLIER-DOCUMENT-035, BR-BPP-SUPPLIER-DOCUMENT-041 y BR-BPP-SUPPLIER-DOCUMENT-042: los valores de línea (`unitPrice`, `subtotal`, `discountAmount`, `positionTotal` y la cuota del impuesto de línea) son datos de cálculo a 4 decimales; el neto de una línea con impuesto incluido es importe / (1 + porcentaje / 100) a 4 decimales, o a céntimos solo en el tipo cuya base impresa en el desglose prueba que el proveedor redondea cada línea a céntimos, y la conversión proporcional importe × subtotal / total va a 4 decimales; ningún resto de redondeo se mueve a la línea mayor; la cuota de línea es `positionTotal` × porcentaje / 100 a 4 decimales; el redondeo a céntimos de la suma ocurre una sola vez",
       "filePath": "cliter/business-partner-portal/business-rules/supplier-document.md",
       "bounded_contexts": [
         "business-partner-portal"
