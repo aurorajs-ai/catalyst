@@ -11,7 +11,7 @@ import { provideRouter, Router, type UrlTree } from '@angular/router';
 import { avatarColorClass, CurrentAccountService } from '@aurora';
 import { ManualService } from '@aurora/modules/manual';
 import { TRANSLOCO_LOADER, TRANSLOCO_SCOPE, TranslocoTestingModule } from '@jsverse/transloco';
-import { HlmAvatar } from '@spartan-ng/helm/avatar';
+import { BrnAvatarImage } from '@spartan-ng/brain/avatar';
 import { of, throwError } from 'rxjs';
 import { NavUser } from './nav-user';
 
@@ -74,15 +74,15 @@ async function openMenu(fixture: ComponentFixture<NavUser>): Promise<HTMLElement
 }
 
 /**
- * Spartan's avatar only attaches its `<img>` after the browser fires `load`, which jsdom never
- * does: this fires it by hand on the avatar's image directive and returns the attached element.
+ * Spartan's avatar keeps its `<img>` hidden until the browser fires `load`, which jsdom never
+ * does: this dispatches it by hand, so the image directive's own `(load)` listener runs.
  */
 function loadAvatarImage(fixture: ComponentFixture<NavUser>): HTMLImageElement {
-  const avatar = fixture.debugElement.query(By.directive(HlmAvatar)).componentInstance as HlmAvatar;
-  // Both members are `protected` in Brain; bracket access is the test-only way in.
-  avatar['_image']()?.['_onLoad']();
+  const image = fixture.debugElement.query(By.directive(BrnAvatarImage))
+    .nativeElement as HTMLImageElement;
+  image.dispatchEvent(new Event('load'));
   fixture.detectChanges();
-  return fixture.nativeElement.querySelector('img');
+  return image;
 }
 
 function itemByTestId(root: HTMLElement, testId: string): HTMLElement {
