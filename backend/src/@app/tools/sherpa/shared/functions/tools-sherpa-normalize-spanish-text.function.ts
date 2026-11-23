@@ -31,14 +31,21 @@ function spellNumber(text: string): string {
   return `${toolsSherpaSpellInteger(integer)} coma ${spellDecimalPart(text.slice(separator + 1))}`;
 }
 
+// "un millón de euros": the preposition is needed when the spelled amount ends in the noun "millón(es)".
+function withEurosNoun(spelledAmount: string): string {
+  return /\bmill(?:ón|ones)$/.test(spelledAmount)
+    ? `${spelledAmount} de euros`
+    : `${spelledAmount} euros`;
+}
+
 function spellAmountInEuros(amount: string): string {
   if (/^\d+$/.test(amount)) {
     return amount.replace(/^0+(?=\d)/, '') === '1'
       ? 'un euro'
-      : `${toolsSherpaApocopateOne(spellNumber(amount))} euros`;
+      : withEurosNoun(toolsSherpaApocopateOne(spellNumber(amount)));
   }
   if (GROUPED_INTEGER.test(amount)) {
-    return `${toolsSherpaApocopateOne(spellNumber(amount))} euros`;
+    return withEurosNoun(toolsSherpaApocopateOne(spellNumber(amount)));
   }
   return `${spellNumber(amount)} euros`;
 }
@@ -51,6 +58,13 @@ function spellClockTime(hours: string, minutes: string): string {
     ? `cero ${toolsSherpaSpellInteger(minutes)}`
     : toolsSherpaSpellInteger(minutes);
   return `${hour} ${padded}`;
+}
+
+// A capital the voice lacks (the real tokens.txt has no "I") is spoken as its lowercase form, not dropped.
+function toSpeakableCharacter(character: string, tokens: ReadonlySet<string>): string {
+  if (tokens.has(character)) return character;
+  const lowercase = character.toLowerCase();
+  return tokens.has(lowercase) ? lowercase : ' ';
 }
 
 /**
@@ -70,7 +84,7 @@ export function toolsSherpaNormalizeSpanishText(text: string, tokens: ReadonlySe
     .replace(NUMBER, (match) => ` ${spellNumber(match)} `);
 
   return [...spelled]
-    .map((character) => (tokens.has(character) ? character : ' '))
+    .map((character) => toSpeakableCharacter(character, tokens))
     .join('')
     .replace(/\s+/g, ' ')
     .trim();
