@@ -4,7 +4,7 @@ title: Grafo de dependencias del tablero (generado, no editar)
 status: To Do
 assignee: []
 created_date: 2026-09-17 10:53
-updated_date: '2026-11-23T11:49:00Z'
+updated_date: '2026-11-23T13:04:00Z'
 labels:
   - tier:minor
   - lane:frontier
@@ -50,6 +50,7 @@ EN ESPERA
   T-433 [In Progress] - Canal de voz para el asistente con perfil local y perfil servicio  espera a: T-433.2
   T-436 [To Do] - Métricas del canal de voz y batería comparativa en español  espera a: T-433.2
   T-438 [To Do] - Voz del asistente: conversación natural con interrupción, respuestas para el oído y voz en streaming  espera a: T-433.2
+  T-444 [To Do] - Cuadrar la suma de las cuotas de línea de cada tipo con la cuota del desglose  espera a: T-442
   T-437 [To Do] - Clasificador de relevancia para el modo manos libres  espera a: T-436
   T-439 [To Do] - El asistente registra el modelo, su alojamiento y el coste estimado de cada respuesta  espera a: T-433
   T-440 [To Do] - Spike: voz femenina en español para el perfil local del asistente  espera a: T-433

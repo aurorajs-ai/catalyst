@@ -4,7 +4,7 @@ title: Canal de voz para el asistente con perfil local y perfil servicio
 status: In Progress
 assignee: []
 created_date: '2026-11-21T23:13:00Z'
-updated_date: '2026-11-22T14:34:00Z'
+updated_date: '2026-11-23T13:03:00Z'
 labels:
   - tier:complex
   - lane:frontier
@@ -42,11 +42,11 @@ Test command: pnpm --filter aurora-back test src/@app/tools/
 - [x] #2 APIs, SDKs, modelos y licencias de ElevenLabs, Anthropic, vad-web, openWakeWord, whisper.cpp/mlx-whisper, SpeechBrain y sherpa-onnx verificados en su documentación actual
 - [x] #3 Choques del PRD con el código (NATS, Angular 21, componentes au-*) decididos por el usuario y registrados en el design.md
 - [x] #4 Cada fase creada como subtarea de esta tarea, en el hito m-34
-- [ ] #5 Ninguna operación con efectos se ejecuta por voz sin la confirmación programática existente
-- [ ] #6 Procesos y reglas de negocio de `tools` revisados: procesos con `/processes:check`, reglas con `/business-rules:check` — sin cambios | actualizados <ids>
-- [ ] #7 Manual de `tools` revisado con `catalyst-user-manual` (tarea, diff y capítulo) — sin cambios | actualizado <capítulos>
+- [x] #5 Ninguna operación con efectos se ejecuta por voz sin la confirmación programática existente
+- [x] #6 Procesos y reglas de negocio de `tools` revisados: procesos con `/processes:check`, reglas con `/business-rules:check` — sin cambios | actualizados <ids>
+- [x] #7 Manual de `tools` revisado con `catalyst-user-manual` (tarea, diff y capítulo) — sin cambios | actualizado <capítulos>
 - [ ] #8 Documentación técnica revisada con `catalyst-docs-from-spec` (tarea y diff) — sin cambios | actualizada <PR de docs>
-- [ ] #9 La sesión de voz se abre y se cierra manualmente desde el asistente, replicando el modelo de Claude Desktop para Mac (verificado en su documentación actual); la palabra de activación queda aplazada a T-435
+- [x] #9 La sesión de voz se abre y se cierra manualmente desde el asistente, replicando el modelo de Claude Desktop para Mac (verificado en su documentación actual); la palabra de activación queda aplazada a T-435
 <!-- AC:END -->
 
 ## Definition of Done
@@ -61,4 +61,10 @@ Test command: pnpm --filter aurora-back test src/@app/tools/
 
 <!-- SECTION:NOTES:BEGIN -->
 Diseño (2026-11-22): change `openspec/changes/add-assistant-voice-channel` completo y válido (`openspec validate --strict`). Fases creadas como subtareas en m-34: T-433.1 (F1, perfil servicio) y T-433.2 (F2, perfil local). Aplazadas con su motivo: T-434 operaciones con efectos + confirmación + verificación del hablante; T-435 palabra de activación; T-436 métricas y batería comparativa (antes del piloto); T-437 clasificador de relevancia (solo tras incidencia en piloto). Artefactos A1 (módulo `assistant-voice`) y A4 (batería de contrato por puerto) consentidos por el usuario. Choques del PRD (NATS/Python, Angular 21, `au-*`) decididos y registrados en design.md (D1) y proposal.md.
+
+Cierre de la tarea madre (2026-11-23). PRs #759 (T-433.1) y #761 (T-433.2) fusionadas en `task/T-433`; las 46 tareas de `tasks.md` marcadas; `origin/main` fusionada en la rama sin conflictos (4c331381d; ningún fichero tocado en los dos lados).
+- #5: la voz no añade operaciones ni otro camino de pregunta (D1, D2). Medido: el handler `ask-assistant` no cambia en la rama; en `tools-assistant.service.ts` solo cambian los dos campos de estado de los modos de escucha.
+- #6: procesos de `tools` sin cambios (T-433.1 y T-433.2). Reglas: enunciados sin cambios; referencias de implementación de BR-TOOLS-ASSISTANT-USAGE-003/-004/-005/-006 actualizadas al builder compartido (D11); 3 reglas nuevas declaradas en proposal.md para `/business-rules:promote` tras archivar.
+- #7: manual actualizado en `docs/manual/{es,en}/04-asistente.md`, sección «Hablar con el asistente» (T-433.1); F2 sin cambios visibles.
+- #9: la sesión se abre y se cierra a mano (gesto sobre el botón y chat); sin palabra de activación y sin cierre por silencio (spec `tools-assistant-voice`, requisito de sesión, escenario «Silence does not close the session»). Palabra de activación aplazada a T-435.
 <!-- SECTION:NOTES:END -->
