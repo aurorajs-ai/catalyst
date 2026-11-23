@@ -1,6 +1,7 @@
 import type { BusinessPartnerPortalPurchaseTax } from '@bridges/business-partner-portal/purchase-tax/index.js';
 import { businessPartnerPortalLineAmountColumns } from '../purchase-invoice-extraction/business-partner-portal-line-amount-columns.function.js';
 import { businessPartnerPortalReconcileInvoiceLineAmounts } from '../purchase-invoice-extraction/business-partner-portal-reconcile-invoice-line-amounts.function.js';
+import { businessPartnerPortalLineTaxAmount } from '../purchase-invoice-tax-validation/business-partner-portal-line-tax-amount.function.js';
 import { businessPartnerPortalSignedTaxContribution } from '../purchase-invoice-tax-validation/business-partner-portal-purchase-invoice-tax-rules.function.js';
 import { businessPartnerPortalRoundAmount as round } from '../purchase-invoice-tax-validation/business-partner-portal-round-amount.function.js';
 import {
@@ -42,6 +43,11 @@ export interface BusinessPartnerPortalLineTaxPositionChange {
     discountPercent: number;
     positionTotal: number;
   } | null;
+  /**
+   * The amount the tax row ends with: the resulting position total x the resulting percentage;
+   * null when the position ends without a tax (BR-BPP-SUPPLIER-DOCUMENT-042).
+   */
+  taxAmount: number | null;
 }
 
 export type BusinessPartnerPortalValidateLineTaxCorrectionsResult =
@@ -80,6 +86,7 @@ const rateKey = (rate: number | null): number => (rate === null ? 0 : round(rate
  *
  * @rule BR-BPP-PURCHASE-INVOICE-HEADER-080
  * @rule BR-BPP-SUPPLIER-DOCUMENT-041
+ * @rule BR-BPP-SUPPLIER-DOCUMENT-042
  */
 export function businessPartnerPortalValidateLineTaxCorrections(
   input: BusinessPartnerPortalValidateLineTaxCorrectionsInput,
@@ -194,6 +201,9 @@ export function businessPartnerPortalValidateLineTaxCorrections(
       );
     }
 
+    const resultingPercentage = isTaxChanged ? (to ?? null) : position.taxRate;
+    const resultingPositionTotal = isAmountChanged ? columns.positionTotal : position.positionTotal;
+
     changes.push({
       positionNumber,
       tax: isTaxChanged ? { from: position.taxRate, to: to ?? null } : null,
@@ -206,6 +216,10 @@ export function businessPartnerPortalValidateLineTaxCorrections(
             positionTotal: columns.positionTotal,
           }
         : null,
+      taxAmount:
+        resultingPercentage === null
+          ? null
+          : businessPartnerPortalLineTaxAmount(resultingPositionTotal, resultingPercentage),
     });
   }
 

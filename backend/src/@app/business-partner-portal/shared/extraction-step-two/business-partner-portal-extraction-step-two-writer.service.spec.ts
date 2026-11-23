@@ -237,6 +237,7 @@ describe('BusinessPartnerPortalExtractionStepTwoWriterService', () => {
       positionNumber: 5,
       tax: null,
       columns: null,
+      taxAmount: null,
       taxRowIds: [],
       ...overrides,
     });
@@ -288,11 +289,11 @@ describe('BusinessPartnerPortalExtractionStepTwoWriterService', () => {
         'inv-1',
         reconciliation(),
         txMeta,
-        record(lineTaxWrite({ tax: { from: 10, to: 22 }, taxRowIds: ['pt-1'] })),
+        record(lineTaxWrite({ tax: { from: 10, to: 22 }, taxAmount: 22, taxRowIds: ['pt-1'] })),
       );
 
       expect(updatePositionTaxService.main).toHaveBeenCalledWith(
-        { id: 'pt-1', percentage: 22, taxId: null },
+        { id: 'pt-1', percentage: 22, amount: 22, taxId: null },
         undefined,
         txMeta,
       );
@@ -303,13 +304,95 @@ describe('BusinessPartnerPortalExtractionStepTwoWriterService', () => {
         'inv-1',
         reconciliation(),
         txMeta,
-        record(lineTaxWrite({ tax: { from: null, to: 22 } })),
+        record(lineTaxWrite({ tax: { from: null, to: 22 }, taxAmount: 22 })),
       );
 
       expect(createPositionTaxService.main).toHaveBeenCalledWith(
-        { id: expect.any(String), purchaseInvoicePositionId: 'pos-5', percentage: 22 },
+        {
+          id: expect.any(String),
+          purchaseInvoicePositionId: 'pos-5',
+          percentage: 22,
+          amount: 22,
+        },
         txMeta,
       );
+    });
+
+    // BR-BPP-SUPPLIER-DOCUMENT-042: a changed line amount leaves the tax row with a stale tax amount.
+    it('updates the amount of the existing tax row when only the line amount changes, leaving its percentage and taxId alone', async () => {
+      await service.main(
+        'inv-1',
+        reconciliation(),
+        txMeta,
+        record(
+          lineTaxWrite({
+            columns: {
+              unitPrice: 27.27,
+              subtotal: 27.27,
+              discountAmount: 0,
+              discountPercent: 0,
+              positionTotal: 27.27,
+            },
+            taxAmount: 2.73,
+            taxRowIds: ['pt-1'],
+          }),
+        ),
+      );
+
+      expect(updatePositionTaxService.main).toHaveBeenCalledWith(
+        { id: 'pt-1', amount: 2.73 },
+        undefined,
+        txMeta,
+      );
+      expect(createPositionTaxService.main).not.toHaveBeenCalled();
+    });
+
+    it('writes no tax row amount when only the line amount changes and the position ends without a tax amount, even if a row exists', async () => {
+      await service.main(
+        'inv-1',
+        reconciliation(),
+        txMeta,
+        record(
+          lineTaxWrite({
+            columns: {
+              unitPrice: 1,
+              subtotal: 1,
+              discountAmount: 0,
+              discountPercent: 0,
+              positionTotal: 1,
+            },
+            taxAmount: null,
+            taxRowIds: ['pt-1'],
+          }),
+        ),
+      );
+
+      expect(updatePositionTaxService.main).not.toHaveBeenCalled();
+      expect(createPositionTaxService.main).not.toHaveBeenCalled();
+    });
+
+    it('writes no tax row when only the line amount changes and the position has a tax amount but no tax row', async () => {
+      await service.main(
+        'inv-1',
+        reconciliation(),
+        txMeta,
+        record(
+          lineTaxWrite({
+            columns: {
+              unitPrice: 1,
+              subtotal: 1,
+              discountAmount: 0,
+              discountPercent: 0,
+              positionTotal: 1,
+            },
+            taxAmount: 2.73,
+            taxRowIds: [],
+          }),
+        ),
+      );
+
+      expect(updatePositionTaxService.main).not.toHaveBeenCalled();
+      expect(createPositionTaxService.main).not.toHaveBeenCalled();
     });
 
     it('writes them after the reconciliation of the positions and before the trace', async () => {
