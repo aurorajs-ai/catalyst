@@ -68,8 +68,15 @@ describe('businessPartnerPortalGroupedLinesSubtotal (BR-BPP-PURCHASE-INVOICE-HEA
 
   it('keys a tax without catalog entry by its percentage', () => {
     const unmatched = (percentage: number) => ({ taxId: null, percentage, category: null });
-    const lines = [line(0.004, unmatched(7)), line(0.004, unmatched(7)), line(0.004, unmatched(8))];
+    const lines = [
+      line(0.004, unmatched(7)),
+      line(0.004, unmatched(7)),
+      line(0.004, unmatched(8)),
+      line(0.004, unmatched(9)),
+    ];
 
+    // 7 %: 0.008 -> 0.01; 8 % and 9 %: 0.004 -> 0.00 each. One group of all would be 0.02 and one
+    // group per line 0.00.
     expect(businessPartnerPortalGroupedLinesSubtotal(lines)).toBe(0.01);
   });
 

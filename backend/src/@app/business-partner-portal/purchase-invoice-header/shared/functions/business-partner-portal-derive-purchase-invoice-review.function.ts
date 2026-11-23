@@ -235,9 +235,11 @@ function findUnassignedReadBreakdowns(
  * breakdown apply to its `positionTotal`, the amount after the discount.
  *
  * A line tax with a catalog `taxId` takes the catalog percentage (the client never sends one); a
- * tax without it keeps the stored percentage and label of its row. The line  Line taxes group into one breakdown row per key (the
- * `taxId`, or `UNMATCHED:<percentage>`) with the sum of its lines as base. Row amount: automatic
- * mode is base x percentage; manual mode is the amount typed for the key, else the stored amount of
+ * tax without it keeps the stored percentage and label of its row. The line tax amount is the line
+ * amount x percentage at 4 decimals (`businessPartnerPortalLineTaxAmount`). Line taxes group into
+ * one breakdown row per key (the `taxId`, or `UNMATCHED:<percentage>`) with the sum of its lines as
+ * base, rounded to cents once. Row amount: automatic mode is the unrounded sum of the group x
+ * percentage, rounded to cents; manual mode is the amount typed for the key, else the stored amount of
  * the same key, else base x percentage. The row of a `PASS_THROUGH` tax is the exception: its
  * amount is its base in both modes, because a pass-through expense is added to the total as is.
  *
