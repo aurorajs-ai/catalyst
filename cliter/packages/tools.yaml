@@ -3,6 +3,10 @@ label: Tools
 kind: framework
 env:
   ANTHROPIC_API_KEY: null
+  ELEVENLABS_API_KEY: null
+  TOOLS_ASSISTANT_LOCAL_MODEL_URL: null
+  TOOLS_ASSISTANT_LOCAL_STT_MODEL_DIR: null
+  TOOLS_ASSISTANT_LOCAL_TTS_MODEL_DIR: null
 backend:
   aggregates:
     tools:

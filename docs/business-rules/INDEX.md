@@ -2,9 +2,9 @@
 
 > Generado automáticamente. **No editar a mano**. Regenera con `pnpm br:generate`.
 
-- Generado: `2026-11-23T11:49:13.944Z`
-- Reglas totales: **350**
-  - Activas: 232
+- Generado: `2026-11-23T15:52:05.905Z`
+- Reglas totales: **353**
+  - Activas: 235
   - Derogadas: 118
   - Propuestas: 0
 - Archivos: 42
@@ -339,6 +339,9 @@
 | `BR-TOOLS-ASSISTANT-USAGE-004` | El asistente solo ofrece acciones declaradas por la pantalla, a pantallas que la cuenta puede abrir; al ejecutarlas navega, abre el formulario de alta, lanza el recorrido y rellena solo los campos de su `prefill` compilado con valores que están entre las opciones del formulario abierto; nunca envía ni guarda un formulario | tools | assistant-usage | `active` | `blocking` | 2026-11-11 | [link](../../cliter/tools/business-rules/assistant-usage.md) |
 | `BR-TOOLS-ASSISTANT-USAGE-005` | Dentro de un formulario abierto, el asistente recibe su foto sin el valor de los campos `password`, `encrypted` ni de los que declaran `hasAssistant: false`, no la guarda en el turno, explica cualquier campo y solo escribe selectores de opciones fijas cuando el usuario lo pide, resaltando el campo y anunciándolo; nunca escribe texto ni relaciones ni guarda | tools | assistant-usage | `active` | `blocking` | 2026-11-11 | [link](../../cliter/tools/business-rules/assistant-usage.md) |
 | `BR-TOOLS-ASSISTANT-USAGE-006` | Con cada pregunta hecha desde una pantalla que publica su contexto, el asistente recibe solo lo que esa pantalla muestra, validado y acotado antes de la cuota; no lo guarda en el turno ni lo registra, y no ejecuta ninguna acción de la pantalla | tools | assistant-usage | `active` | `blocking` | 2026-11-11 | [link](../../cliter/tools/business-rules/assistant-usage.md) |
+| `BR-TOOLS-ASSISTANT-USAGE-007` | El canal de voz solo se ofrece con el asistente encendido y al menos un modo de escucha activado; el chat ofrece exactamente los modos activados y el audio solo sale del navegador mientras hay una sesión de voz abierta, que se cierra por gesto, por fin de intercambio o cuando el chat se pliega, se oculta o deja la página | tools | assistant-usage | `active` | `blocking` | 2026-11-11 | [link](../../cliter/tools/business-rules/assistant-usage.md) |
+| `BR-TOOLS-ASSISTANT-USAGE-008` | La transcripción de una frase se muestra al usuario antes de preguntarse y se pregunta por el mismo camino que una pregunta escrita; la voz cambia solo la forma de entrada y salida y no añade ninguna capacidad | tools | assistant-usage | `active` | `blocking` | 2026-11-11 | [link](../../cliter/tools/business-rules/assistant-usage.md) |
+| `BR-TOOLS-ASSISTANT-USAGE-009` | El asistente solo pronuncia la respuesta de un turno guardado de la cuenta del token; las citas y las acciones siguen siendo botones del chat y nunca se pronuncian ni se ejecutan por voz | tools | assistant-usage | `active` | `blocking` | 2026-11-11 | [link](../../cliter/tools/business-rules/assistant-usage.md) |
 | `BR-TOOLS-ASSISTANT-USAGE-POLICY-001` | El límite mensual de una cuenta es el mayor entre las políticas de sus roles | tools | assistant-usage-policy | `active` | `blocking` | 2026-11-03 | [link](../../cliter/tools/business-rules/assistant-usage-policy.md) |
 | `BR-TOOLS-CUSTOM-FIELD-001` | Una definición de campo personalizado pertenece a un grupo y su key es inmutable | tools | custom-field-definition, custom-field-group, custom-field-option | `active` | `blocking` | 2026-11-01 | [link](../../cliter/tools/business-rules/custom-field.md) |
 | `BR-TOOLS-CUSTOM-FIELD-004` | Un grupo aflora sólo a las entidades listadas en `entity_types` (resolución fail-closed) | tools | custom-field-definition, custom-field-group, custom-field-option | `active` | `blocking` | 2026-11-01 | [link](../../cliter/tools/business-rules/custom-field.md) |

@@ -6385,6 +6385,8 @@ export interface ToolsAssistantAnswer {
 
 export interface ToolsAssistantStatus {
     isAvailable: boolean;
+    isPushToTalkEnabled: boolean;
+    isHandsFreeEnabled: boolean;
 }
 
 export interface ToolsCustomFieldDefinition {

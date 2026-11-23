@@ -86,6 +86,8 @@ export class ToolsAssistantService {
   private readonly screenContext = inject(ScreenContextService);
 
   private readonly _isStatusOn = signal(false);
+  private readonly _isPushToTalkEnabled = signal(false);
+  private readonly _isHandsFreeEnabled = signal(false);
   private readonly _isOpen = signal(false);
   private readonly _isPending = signal(false);
   private readonly _messages = signal<ToolsAssistantMessage[]>([]);
@@ -101,6 +103,10 @@ export class ToolsAssistantService {
 
   /** The account holds the permission AND the backend says the assistant switch is on. */
   readonly isAvailable: Signal<boolean> = computed(() => this._isStatusOn() && this.isPermitted());
+
+  /** Listening modes the administrator enabled; they decide the voice controls of the chat. */
+  readonly isPushToTalkEnabled: Signal<boolean> = this._isPushToTalkEnabled.asReadonly();
+  readonly isHandsFreeEnabled: Signal<boolean> = this._isHandsFreeEnabled.asReadonly();
 
   /** The chat is on screen: available and no guided tour is running (D7, option A). */
   readonly isVisible: Signal<boolean> = computed(
@@ -130,13 +136,21 @@ export class ToolsAssistantService {
       .query({ query: getAssistantStatusAssistantUsageQuery, fetchPolicy: 'network-only' })
       .subscribe({
         next: (result) =>
-          this._isStatusOn.set(
-            result.error
-              ? false
-              : (result.data?.toolsGetAssistantStatusAssistantUsage.isAvailable ?? false),
+          this.setStatus(
+            result.error ? undefined : result.data?.toolsGetAssistantStatusAssistantUsage,
           ),
-        error: () => this._isStatusOn.set(false),
+        error: () => this.setStatus(undefined),
       });
+  }
+
+  private setStatus(
+    status:
+      | { isAvailable: boolean; isPushToTalkEnabled: boolean; isHandsFreeEnabled: boolean }
+      | undefined,
+  ): void {
+    this._isStatusOn.set(status?.isAvailable ?? false);
+    this._isPushToTalkEnabled.set(status?.isPushToTalkEnabled ?? false);
+    this._isHandsFreeEnabled.set(status?.isHandsFreeEnabled ?? false);
   }
 
   open(): void {
@@ -402,7 +416,7 @@ export class ToolsAssistantService {
   }
 
   private reset(): void {
-    this._isStatusOn.set(false);
+    this.setStatus(undefined);
     this._isOpen.set(false);
     this._isPending.set(false);
     this._steps.set([]);
