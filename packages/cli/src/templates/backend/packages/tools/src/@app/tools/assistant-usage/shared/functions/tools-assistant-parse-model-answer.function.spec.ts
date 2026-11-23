@@ -1,4 +1,4 @@
-import { toolsAnthropicParseAssistantAnswer } from './tools-anthropic-parse-assistant-answer.function.js';
+import { toolsAssistantParseModelAnswer } from './tools-assistant-parse-model-answer.function.js';
 
 const answer = (overrides: Record<string, unknown> = {}): string =>
   JSON.stringify({
@@ -11,9 +11,9 @@ const answer = (overrides: Record<string, unknown> = {}): string =>
     ...overrides,
   });
 
-describe('toolsAnthropicParseAssistantAnswer', () => {
+describe('toolsAssistantParseModelAnswer', () => {
   it('maps a valid answer: chosen actions with their prefill, form writes and focus fields', () => {
-    expect(toolsAnthropicParseAssistantAnswer(answer())).toEqual({
+    expect(toolsAssistantParseModelAnswer(answer())).toEqual({
       answer: 'Open the invoices screen.',
       coverage: 'ANSWERED',
       citedSectionIds: ['s-1'],
@@ -24,20 +24,18 @@ describe('toolsAnthropicParseAssistantAnswer', () => {
   });
 
   it.each(['ANSWERED', 'PARTIAL', 'NOT_FOUND'])('accepts the coverage %s', (coverage) => {
-    expect(toolsAnthropicParseAssistantAnswer(answer({ coverage })).coverage).toBe(coverage);
+    expect(toolsAssistantParseModelAnswer(answer({ coverage })).coverage).toBe(coverage);
   });
 
   it('rejects a coverage outside the three values', () => {
-    expect(() => toolsAnthropicParseAssistantAnswer(answer({ coverage: 'MAYBE' }))).toThrow(
-      /coverage/,
-    );
-    expect(() => toolsAnthropicParseAssistantAnswer(answer({ coverage: 'answered' }))).toThrow(
+    expect(() => toolsAssistantParseModelAnswer(answer({ coverage: 'MAYBE' }))).toThrow(/coverage/);
+    expect(() => toolsAssistantParseModelAnswer(answer({ coverage: 'answered' }))).toThrow(
       /coverage/,
     );
   });
 
   it('rejects text that is not JSON', () => {
-    expect(() => toolsAnthropicParseAssistantAnswer('not json')).toThrow(/not valid JSON/);
+    expect(() => toolsAssistantParseModelAnswer('not json')).toThrow(/not valid JSON/);
   });
 
   it.each([
@@ -59,8 +57,18 @@ describe('toolsAnthropicParseAssistantAnswer', () => {
     ['focus fields that are not a list', { focusFields: 'p' }],
     ['a focus field that is not text', { focusFields: [1] }],
   ])('rejects %s', (_name, overrides) => {
-    expect(() => toolsAnthropicParseAssistantAnswer(answer(overrides))).toThrow(
+    expect(() => toolsAssistantParseModelAnswer(answer(overrides))).toThrow(
       /does not match the expected shape/,
     );
+  });
+});
+
+describe('toolsAssistantParseModelAnswer error messages', () => {
+  it.each([
+    ['text that is not JSON', 'not json'],
+    ['a coverage outside the three values', answer({ coverage: 'MAYBE' })],
+    ['a shape mismatch', answer({ answer: '' })],
+  ])('does not name a provider for %s', (_name, text) => {
+    expect(() => toolsAssistantParseModelAnswer(text)).toThrow(/^(?!.*Anthropic)/);
   });
 });

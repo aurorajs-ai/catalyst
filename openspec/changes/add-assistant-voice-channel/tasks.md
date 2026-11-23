@@ -120,74 +120,76 @@ only inside their customization regions.
 
 ## 9. Spike (time-boxed, M3 Max)
 
-- [ ] 9.1 Spike item 1, local Spanish TTS: try `vits-coqui-es-css10` on sherpa-onnx-node 2.x and verify its weights
+- [x] 9.1 Spike item 1, local Spanish TTS: try `vits-coqui-es-css10` on sherpa-onnx-node 2.x and verify its weights
       licence; if it fails, try Piper `es_ES-davefx-medium` with an own Spanish grapheme-to-phoneme as
       `phonemeCodepoints`; record the chosen voice, licence and measured result in the task notes
-- [ ] 9.2 Spike item 2, LM Studio with a local Spanish model returns JSON accepted by the answer parser with
+- [x] 9.2 Spike item 2, LM Studio with a local Spanish model returns JSON accepted by the answer parser with
       `response_format: json_schema` for the real answer schema; record the model, the result and LM Studio's licence
       terms for production on a customer server
-- [ ] 9.3 Spike item 3, Whisper `large-v3-turbo` with `decodeAsync`: record the latency per phrase and memory;
+- [x] 9.3 Spike item 3, Whisper `large-v3-turbo` with `decodeAsync`: record the latency per phrase and memory;
       record a go / no-go for each of the three items before any task below starts
 
 ## 10. Shared model prompt extraction (D11)
 
-- [ ] 10.1 Update `backend/test/assistant-contract/harness/run.ts` and its spec so the harness calls a
+- [x] 10.1 Update `backend/test/assistant-contract/harness/run.ts` and its spec so the harness calls a
       `ToolsAssistantModel` instead of Anthropic directly; verify `run.spec.ts` fails first with a fake model, then
       passes, and that the on-demand suite still runs against the Anthropic adapter
-- [ ] 10.2 Write failing specs for the neutral builder `toolsAssistantBuildModelMessages`, the answer JSON schema and
+- [x] 10.2 Write failing specs for the neutral builder `toolsAssistantBuildModelMessages`, the answer JSON schema and
       `toolsAssistantParseModelAnswer` in `backend/src/@app/tools/assistant-usage/shared/` (moved from
       `anthropic/shared/`, same cases), and for the Anthropic builder keeping only `model`, `max_tokens`,
       `output_config` and `effort`; verify they fail
-- [ ] 10.3 Move the neutral prompt, schema and parser, rename them without the provider name and adapt the Anthropic
+- [x] 10.3 Move the neutral prompt, schema and parser, rename them without the provider name and adapt the Anthropic
       builder; verify all the Anthropic specs still pass unchanged in behavior
-- [ ] 10.4 Update the `Implementa` paths of BR-TOOLS-ASSISTANT-USAGE-006 that point at the Anthropic builder and the
+- [x] 10.4 Update the `Implementa` paths of BR-TOOLS-ASSISTANT-USAGE-006 that point at the Anthropic builder and the
       `@rule` citations of the moved functions; verify `pnpm br:validate` and `pnpm br:validate:citations` pass
 
 ## 11. Local adapters
 
-- [ ] 11.1 Add `sherpa-onnx-node` 2.0.2 and verify installation on the Mac; document the library path variables in the
+- [x] 11.1 Add `sherpa-onnx-node` 2.0.2 and verify installation on the Mac; document the library path variables in the
       submodule README
-- [ ] 11.2 Write the failing specs for `ToolsSherpaSpeechToTextService` and `ToolsSherpaTextToSpeechService` under
+- [x] 11.2 Write the failing specs for `ToolsSherpaSpeechToTextService` and `ToolsSherpaTextToSpeechService` under
       `backend/src/@app/tools/sherpa/`: both call the shared batteries with the native binding replaced by a fake
       module; model paths read from env and named when missing; engines created lazily once and reused; TTS resamples
-      to 24 kHz; verify they fail
-- [ ] 11.3 Implement the two sherpa adapters (own barrel, `decodeAsync` and `generateAsync` with `onProgress`, the
-      voice chosen by the spike); verify the batteries and own cases pass
-- [ ] 11.4 Write the failing spec for `ToolsOpenAiCompatibleAssistantModelService` under
+      to 24 kHz; STT sets `max_tokens_per_second` on each stream; TTS synthesizes the normalized text; plus the
+      failing spec of the Spanish text normalizer (integers, decimals, `%`, `€`, clock times, characters outside the
+      voice's tokens removed); verify they fail
+- [x] 11.3 Implement the two sherpa adapters and the normalizer (own barrel, `decodeAsync` and `generateAsync` with
+      `onProgress`, the voice chosen by the spike); verify the batteries and own cases pass
+- [x] 11.4 Write the failing spec for `ToolsOpenAiCompatibleAssistantModelService` under
       `backend/src/@app/tools/openai-compatible/`: URL from `TOOLS_ASSISTANT_LOCAL_MODEL_URL` read on every question
       and named when blank (no call, no usage), model id from `tools.assistant.model`, `response_format` from the
       shared schema, usage mapped to `{ inputTokens, outputTokens }`, provider payload narrowed by type guards;
       verify it fails
-- [ ] 11.5 Implement the OpenAI-compatible adapter with the `openai` SDK; verify the spec passes
-- [ ] 11.6 Declare `TOOLS_ASSISTANT_LOCAL_MODEL_URL` and the local model path variables in `cliter/packages/tools.yaml`;
+- [x] 11.5 Implement the OpenAI-compatible adapter with the `openai` SDK; verify the spec passes
+- [x] 11.6 Declare `TOOLS_ASSISTANT_LOCAL_MODEL_URL` and the local model path variables in `cliter/packages/tools.yaml`;
       extend the composition spec to show the local profile is the same file with the local classes and that the
       barrel-isolation test proves `sherpa-onnx-node` is not loaded while unbound
-- [ ] 11.7 Document the local profile in `cliter/tools/CONTEXT.md` and in the voice subsection of
+- [x] 11.7 Document the local profile in `cliter/tools/CONTEXT.md` and in the voice subsection of
       `backend/.claude/skills/catalyst-tools/SKILL.md`, then run `catalyst-update-skill-registry`; verify the registry
       is in sync
 
 ## 12. F2 verification
 
-- [ ] 12.1 Run the on-demand contract suite against the OpenAI-compatible adapter with the local model and record the
+- [x] 12.1 Run the on-demand contract suite against the OpenAI-compatible adapter with the local model and record the
       scores next to the Anthropic ones in the task notes
-- [ ] 12.2 Manual verification fully offline on the Mac with the three ports bound locally (network disabled): a spoken
+- [x] 12.2 Manual verification fully offline on the Mac with the three ports bound locally (network disabled): a spoken
       question is transcribed, answered and spoken; record per-stage latency in the task notes
 
 # Closing gates (fresh context, not run by the implementer)
 
 ## 13. Conformity, security and defect review
 
-- [ ] 13.1 SPEC CONFORMITY: a read-only verifier (Read/Grep/Glob plus Bash for scoped tests, no edits) walks every
+- [x] 13.1 SPEC CONFORMITY: a read-only verifier (Read/Grep/Glob plus Bash for scoped tests, no edits) walks every
       requirement and scenario of both delta specs (`tools-assistant-voice`, `user-manual-assistant`) and classifies each
       as implemented, partial or missing with file:line and the covering test; any partial or missing item goes back to
       implementation before 13.2
-- [ ] 13.2 SECURITY REVIEW: run `/security-review` over the diff in fresh context (the gateway touches token
+- [x] 13.2 SECURITY REVIEW: run `/security-review` over the diff in fresh context (the gateway touches token
       verification, permissions, a new socket endpoint, secrets in the environment and raw audio input); fix confirmed
       findings before 13.3
-- [ ] 13.3 FINAL VERIFICATION: `judgment-day` with two blind judges (Complex; the change touches an authorization
+- [x] 13.3 FINAL VERIFICATION: `judgment-day` with two blind judges (Complex; the change touches an authorization
       boundary), orchestrator verifies every severe finding, fix, one scoped re-judge; the review also judges test quality
       (would each new test fail if the logic it covers broke?)
-- [ ] 13.4 Run the CI-equivalent gates and verify they pass: `pnpm --filter aurora-back test`, `pnpm --filter aurora-front test`,
+- [x] 13.4 Run the CI-equivalent gates and verify they pass: `pnpm --filter aurora-back test`, `pnpm --filter aurora-front test`,
       `pnpm hr:validate`, `pnpm br:validate`, `pnpm br:validate:citations`, and the packager mirror check
 
 ## Workflow follow-up

@@ -1,4 +1,9 @@
-import type Anthropic from '@anthropic-ai/sdk';
+import {
+  ToolsAssistantModelError,
+  type ToolsAssistantModel,
+  type ToolsAssistantModelInput,
+  type ToolsAssistantModelOutput,
+} from '@app/tools/assistant-usage/domain/index.js';
 import type { ManualLanguage, ManualSearchEngine } from '@aurora/modules/manual/domain/index.js';
 import { runQuestions } from './run.js';
 import type { ContractQuestion } from './scoring.js';
@@ -27,34 +32,43 @@ const question = (id: string): ContractQuestion => ({
   expectedActionIds: [],
 });
 
-const textMessage = (text: string) => ({
-  content: [{ type: 'text', text }],
-  usage: { input_tokens: 100, output_tokens: 10 },
+const usage = { inputTokens: 100, outputTokens: 10 };
+
+const modelAnswer = (
+  overrides: Partial<ToolsAssistantModelOutput> = {},
+): ToolsAssistantModelOutput => ({
+  answer: 'Press New.',
+  coverage: 'ANSWERED',
+  citedSectionIds: ['s1'],
+  chosenActions: [],
+  formWrites: [],
+  focusFields: [],
+  usage,
+  ...overrides,
 });
+
+const fakeModel = (
+  ask: (input: ToolsAssistantModelInput) => Promise<ToolsAssistantModelOutput>,
+) => {
+  const spy = vi.fn(ask);
+  return { model: { ask: spy } satisfies ToolsAssistantModel, ask: spy };
+};
 
 describe('runQuestions', () => {
   it('survives an API error and an unparseable answer and still scores the valid question', async () => {
-    const apiError = new Error('429: question-api leaked in the message');
-    apiError.name = 'RateLimitError';
-    const create = vi.fn(async ({ messages }: { messages: { content: string }[] }) => {
-      const prompt = JSON.stringify(messages);
-      if (prompt.includes('question-api')) throw apiError;
-      if (prompt.includes('question-parse')) return textMessage('not json');
-      return textMessage(
-        JSON.stringify({
-          answer: 'Press New.',
-          coverage: 'ANSWERED',
-          citedSectionIds: ['s1'],
-          chosenActions: [],
-          formWrites: [],
-          focusFields: [],
-        }),
-      );
+    // The port's contract: a failure before the provider answered carries no usage, one after it does.
+    const { model } = fakeModel(async ({ question: asked }) => {
+      if (asked === 'question-api') {
+        throw new ToolsAssistantModelError('429: question-api leaked in the message');
+      }
+      if (asked === 'question-parse') {
+        throw new ToolsAssistantModelError('The answer is not valid JSON.', usage);
+      }
+      return modelAnswer();
     });
 
     const run = await runQuestions({
-      client: { messages: { create } } as unknown as Anthropic,
-      model: 'test-model',
+      model,
       lang: 'es',
       search: { search: async () => [{ id: 's1' }] } as unknown as ManualSearchEngine,
       language,
@@ -67,26 +81,16 @@ describe('runQuestions', () => {
       ['ok', true],
     ]);
     expect(run.scored[0]).toMatchObject({ layer: 'harness', isParseFailure: true });
-    expect(run.errors).toEqual([{ id: 'api', errorName: 'RateLimitError' }]);
+    expect(run.errors).toEqual([{ id: 'api', errorName: 'ToolsAssistantModelError' }]);
   });
 
   it('carries the usage and the declared answer of a failed question into its record', async () => {
-    const create = vi.fn(async () =>
-      textMessage(
-        JSON.stringify({
-          answer: 'Nothing here.',
-          coverage: 'NOT_FOUND',
-          citedSectionIds: [],
-          chosenActions: [],
-          formWrites: [],
-          focusFields: [],
-        }),
-      ),
+    const { model } = fakeModel(async () =>
+      modelAnswer({ answer: 'Nothing here.', coverage: 'NOT_FOUND', citedSectionIds: [] }),
     );
 
     const run = await runQuestions({
-      client: { messages: { create } } as unknown as Anthropic,
-      model: 'test-model',
+      model,
       lang: 'es',
       search: { search: async () => [{ id: 's1' }] } as unknown as ManualSearchEngine,
       language,
@@ -122,23 +126,12 @@ describe('runQuestions', () => {
         links: [],
       })),
     } as unknown as ManualLanguage;
-    const answer = textMessage(
-      JSON.stringify({
-        answer: 'x',
-        coverage: 'ANSWERED',
-        citedSectionIds: [],
-        chosenActions: [],
-        formWrites: [],
-        focusFields: [],
-      }),
-    );
 
     // The only candidate sent is the first hit, so the prompt shows which section ranked first.
     const sentPrompt = async (route?: string): Promise<string> => {
-      const create = vi.fn(async () => answer);
+      const { model, ask } = fakeModel(async () => modelAnswer({ citedSectionIds: [] }));
       await runQuestions({
-        client: { messages: { create } } as unknown as Anthropic,
-        model: 'test-model',
+        model,
         lang: 'es',
         search: {
           search: async () => [{ id: 's1' }, { id: 's2' }],
@@ -147,7 +140,7 @@ describe('runQuestions', () => {
         questions: [{ ...question('q'), ...(route ? { route } : {}) }],
         candidates: 1,
       });
-      return JSON.stringify(create.mock.calls[0]);
+      return JSON.stringify(ask.mock.calls[0]?.[0]);
     };
 
     it('ranks the sections of that route first, as the chat does', async () => {

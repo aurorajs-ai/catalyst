@@ -1,8 +1,8 @@
-import Anthropic from '@anthropic-ai/sdk';
 import {
-  toolsAnthropicBuildAssistantRequest,
-  toolsAnthropicParseAssistantAnswer,
-} from '@app/tools/anthropic/shared/index.js';
+  ToolsAssistantModelError,
+  type ToolsAssistantModel,
+} from '@app/tools/assistant-usage/domain/index.js';
+import { toolsAssistantBuildModelMessages } from '@app/tools/assistant-usage/shared/index.js';
 import {
   ManualCatalogSectionReader,
   ManualSearchHandler,
@@ -19,22 +19,19 @@ import {
 const PARALLEL_CALLS = 4;
 
 export interface RunOptions {
-  client: Anthropic;
-  model: string;
+  /** Any adapter of the port: the suite measures the text contract, not one provider. */
+  model: ToolsAssistantModel;
   lang: string;
   search: ManualSearchEngine;
   language: ManualLanguage;
   questions: ContractQuestion[];
   /** Sections sent per question: the first `candidates` hits of the manual search. */
   candidates: number;
-  /** Replaces the adapter's system prompt (instruction ablation). */
-  system?: string;
 }
 
 /**
- * Builds the request with the production builder and sends it through the SDK directly: the suite
- * exercises the prompt, the output schema and the parser, not the key-value plumbing or the quota.
- * The principal is assumed to hold every permission, so no section or action is filtered.
+ * Asks the model through the port: the suite exercises the prompt, the output schema and the
+ * parser of the adapter it is given, not the quota. The principal is assumed to hold every permission, so no section or action is filtered.
  */
 export async function runQuestions(options: RunOptions): Promise<RunResult> {
   const outcomes: QuestionOutcome[] = [];
@@ -83,8 +80,11 @@ async function runQuestion(
     sent.flatMap((section) => section.actions).map((action) => [action.id, action]),
   );
 
-  const request = toolsAnthropicBuildAssistantRequest(
-    {
+  const sentSectionIds = sent.map(({ id }) => id);
+
+  let answer;
+  try {
+    answer = await options.model.ask({
       question: question.question,
       lang: options.lang,
       sections: sent.map(({ id, title, text, screen, route, linkedFrom }) => ({
@@ -104,62 +104,43 @@ async function runQuestion(
       form: null,
       screen: null,
       previousTurns: [],
-    },
-    options.model,
-  );
-  const sentSectionIds = sent.map(({ id }) => id);
-
-  let message: Anthropic.Message;
-  try {
-    message = await options.client.messages.create({
-      ...request,
-      ...(options.system ? { system: options.system } : {}),
     });
   } catch (error) {
+    // The port sets `usage` only when the provider already spent tokens: an answer it could not use.
+    if (error instanceof ToolsAssistantModelError && error.usage) {
+      return classifyFailure(question, {
+        stage: 'parse',
+        error,
+        sentSectionIds,
+        usage: error.usage,
+      });
+    }
     return classifyFailure(question, { stage: 'api', error, sentSectionIds });
   }
-  const usage = {
-    inputTokens: message.usage.input_tokens,
-    outputTokens: message.usage.output_tokens,
+
+  const observed: ContractObservation = {
+    coverage: answer.coverage,
+    sentSectionIds,
+    citedSectionIds: answer.citedSectionIds.filter((id) => sentSectionIds.includes(id)),
+    chosenActionIds: answer.chosenActions
+      .map(({ actionId }) => actionId)
+      .filter((id) => offered.has(id)),
+    sentSectionTexts: Object.fromEntries(sent.map(({ id, text }) => [id, text])),
+    inputTokens: answer.usage.inputTokens,
+    outputTokens: answer.usage.outputTokens,
   };
 
-  try {
-    const text = message.content.find((block) => block.type === 'text');
-    if (!text || text.type !== 'text') throw new Error(`No text block for ${question.id}`);
-    const answer = toolsAnthropicParseAssistantAnswer(text.text);
-
-    const observed: ContractObservation = {
-      coverage: answer.coverage,
-      sentSectionIds,
-      citedSectionIds: answer.citedSectionIds.filter((id) => sentSectionIds.includes(id)),
-      chosenActionIds: answer.chosenActions
-        .map(({ actionId }) => actionId)
-        .filter((id) => offered.has(id)),
-      sentSectionTexts: Object.fromEntries(sent.map(({ id, text }) => [id, text])),
-      inputTokens: usage.inputTokens,
-      outputTokens: usage.outputTokens,
-    };
-
-    return { kind: 'scored', scored: scoreCase(question, observed) };
-  } catch (error) {
-    return classifyFailure(question, { stage: 'parse', error, sentSectionIds, usage });
-  }
+  return { kind: 'scored', scored: scoreCase(question, observed) };
 }
 
-/** The system prompt the adapter sends, read from the production builder. */
-export const productionSystemPrompt = (): string => {
-  const { system } = toolsAnthropicBuildAssistantRequest(
-    {
-      question: '',
-      lang: 'es',
-      sections: [],
-      actions: [],
-      form: null,
-      screen: null,
-      previousTurns: [],
-    },
-    'unused',
-  );
-  if (typeof system !== 'string') throw new Error('The system prompt is expected to be a string');
-  return system;
-};
+/** The system prompt every adapter sends, read from the shared builder. */
+export const productionSystemPrompt = (): string =>
+  toolsAssistantBuildModelMessages({
+    question: '',
+    lang: 'es',
+    sections: [],
+    actions: [],
+    form: null,
+    screen: null,
+    previousTurns: [],
+  }).system;

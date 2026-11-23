@@ -34,24 +34,29 @@ pnpm manual:compile                                   # once: the suite reads ba
 cd backend
 ANTHROPIC_API_KEY=sk-ant-... pnpm test:assistant-contract
 CONTRACT_ABLATE=1 ANTHROPIC_API_KEY=... pnpm test:assistant-contract   # adds the ablation mode
+# Local model through LM Studio (no key, no cost):
+CONTRACT_ADAPTER=openai-compatible CONTRACT_MODEL=qwen/qwen3.8-27b \
+  TOOLS_ASSISTANT_LOCAL_MODEL_URL=http://localhost:1234/v1 pnpm test:assistant-contract
 ```
 
-| Variable              | Default            | Meaning                                                       |
-| --------------------- | ------------------ | ------------------------------------------------------------- |
-| `ANTHROPIC_API_KEY`   | none (suite skips) | Key of the provider.                                          |
-| `CONTRACT_MODEL`      | `claude-haiku-5-5` | Model id, as `tools.assistant.model` would hold it.           |
-| `CONTRACT_LANG`       | `es`               | Language of the manual and of `questions.<lang>.json`.        |
-| `CONTRACT_CANDIDATES` | `5`                | Sections sent per question in the main run and the ablation.  |
-| `CONTRACT_COMPARE`    | `3,10`             | Candidate counts of the comparison.                           |
-| `CONTRACT_ABLATE`     | off                | `1` runs the ablation: one full run per instruction (costly). |
+| Variable              | Default            | Meaning                                                                                       |
+| --------------------- | ------------------ | --------------------------------------------------------------------------------------------- |
+| `ANTHROPIC_API_KEY`   | none (suite skips) | Key of the provider.                                                                          |
+| `CONTRACT_MODEL`      | `claude-haiku-5-5` | Model id, as `tools.assistant.model` would hold it (required with the local adapter).         |
+| `CONTRACT_ADAPTER`    | Anthropic          | `openai-compatible` runs the local adapter (no key; needs `TOOLS_ASSISTANT_LOCAL_MODEL_URL`). |
+| `CONTRACT_LANG`       | `es`               | Language of the manual and of `questions.<lang>.json`.                                        |
+| `CONTRACT_CANDIDATES` | `5`                | Sections sent per question in the main run and the ablation.                                  |
+| `CONTRACT_COMPARE`    | `3,10`             | Candidate counts of the comparison.                                                           |
+| `CONTRACT_ABLATE`     | off                | `1` runs the ablation: one full run per instruction (costly).                                 |
 
 Each run also writes `results/assistant-contract-<timestamp>.json` (git-ignored).
 
-The suite builds the request with the production builder and parser
-(`toolsAnthropicBuildAssistantRequest`, `toolsAnthropicParseAssistantAnswer`) and sends it through
-the SDK. It does not boot the app, so key-value, quota and the database are not exercised. The
-candidates are the first hits of the manual's own search engine (`ManualOramaSearchEngine`). The
-principal is assumed to hold every permission.
+The suite asks a `ToolsAssistantModel`, so any adapter of the port can run it; the spec wires the
+production Anthropic adapter (`ToolsAnthropicAssistantModelService`) with its key-value faked. The
+prompt and the parser are the shared ones (`toolsAssistantBuildModelMessages`,
+`toolsAssistantParseModelAnswer`). It does not boot the app, so quota and the database are not
+exercised. The candidates are the first hits of the manual's own search engine
+(`ManualOramaSearchEngine`). The principal is assumed to hold every permission.
 
 ## Tuning and validation groups
 
