@@ -2263,6 +2263,7 @@ La clasificación la hace el modelo del paso 1 (BR-BPP-SUPPLIER-DOCUMENT-026) y 
 
 ### Reglas relacionadas
 
+- **BR-BPP-SUPPLIER-DOCUMENT-043** — extiende esta regla: los netos de la conversión van a 4 decimales y el resto del redondeo ya no se mueve a la línea mayor (casos 19 a 21, 21b y 28).
 - **BR-BPP-SUPPLIER-DOCUMENT-027** — derogada por esta regla: misma redacción, más la prueba de las líneas sin porcentaje como exentas antes que proporcionales y la conversión de `unitPrice` y `subtotal` de las líneas convertidas.
 - **BR-BPP-SUPPLIER-DOCUMENT-025** — derogada antes por BR-BPP-SUPPLIER-DOCUMENT-027: la clasificación ya no usa la confianza del OCR ni los umbrales de key-value, y el id fiscal del proveedor ya no se toma del texto del documento.
 - **BR-BPP-SUPPLIER-DOCUMENT-024**, **BR-BPP-SUPPLIER-DOCUMENT-023**, **BR-BPP-SUPPLIER-DOCUMENT-018** y **BR-BPP-SUPPLIER-DOCUMENT-015** — derogadas antes, en cadena; el documento con factura termina en `LINKED` con `linkedAt` y se concilian los importes de línea.
@@ -3063,8 +3064,89 @@ La petición del paso 1 ordena al modelo leer un descuento o una comisión globa
 
 ### Reglas relacionadas
 
+- **BR-BPP-SUPPLIER-DOCUMENT-043** — extiende esta regla: la cuota de línea se calcula a 4 decimales y no a céntimos.
 - **BR-BPP-SUPPLIER-DOCUMENT-033** — extendida: la línea con el impuesto incluido convertida a neto alimenta la cuota con su `positionTotal` neto.
 - **BR-BPP-PURCHASE-INVOICE-HEADER-080** — extendida: la corrección de impuestos de línea del paso 2 deja la cuota de la fila calculada.
 - **BR-BPP-SUPPLIER-DOCUMENT-016** — el porcentaje deducido también lleva cuota, y el descarte de filas vacías del desglose se decide tras la deducción.
 - **BR-BPP-PURCHASE-INVOICE-HEADER-018** — la derivación de la revisión usa la misma fórmula de cuota.
 - **BR-BPP-PURCHASE-INVOICE-HEADER-078** — relacionada: el desglose que se guarda alimenta las comprobaciones del total.
+
+---
+
+## BR-BPP-SUPPLIER-DOCUMENT-043 — Extiende BR-BPP-SUPPLIER-DOCUMENT-033 y BR-BPP-SUPPLIER-DOCUMENT-042: los valores de línea (`unitPrice`, `subtotal`, `discountAmount`, `positionTotal` y la cuota del impuesto de línea) son datos de cálculo a 4 decimales; el neto de una línea con impuesto incluido es importe / (1 + porcentaje / 100) y la conversión proporcional importe × subtotal / total, ambos a 4 decimales y sin mover ningún resto de redondeo a la línea mayor; la cuota de línea es `positionTotal` × porcentaje / 100 a 4 decimales; el redondeo a céntimos ocurre una sola vez, al sumar
+
+| Campo      | Valor |
+| ---------- | ----- |
+| Estado     | `active` |
+| Severidad  | `blocking` |
+| Origen     | Backlog T-444 (en la factura Barceló 4000079792, id 77c5e7e0-5e40-4bfa-a7e6-a790b91caed8, la suma de las cuotas de línea de cada tipo difería en céntimos de la cuota del desglose: 10 % sumaba 350,85 frente a 350,84 y 21 % 492,56 frente a 492,55, porque cada línea se redondeaba a céntimos por separado y el resto del redondeo se añadía a la línea mayor); extiende BR-BPP-SUPPLIER-DOCUMENT-033 y BR-BPP-SUPPLIER-DOCUMENT-042 |
+| Trigger en | business-partner-portal/supplier-document (job de extracción, pasos 1 y 2) |
+| Efecto en  | business-partner-portal/purchase-invoice-position (`unitPrice`, `subtotal`, `discountAmount`, `positionTotal`), purchase-invoice-position-tax (`amount`), purchase-invoice-header (`extractedData.positions`); las cifras de la cabecera y del desglose no cambian de escala |
+
+### Enunciado
+
+(1) Los valores de una línea de factura son datos de cálculo y se guardan con 4 decimales (columnas `numeric(12,4)`): `unitPrice`, `subtotal`, `discountAmount`, `positionTotal` y la `amount` de cada impuesto de línea; `discountPercent` sigue a 2 decimales y `quantity` a 4. Las cifras de la cabecera (`subtotal`, `taxAmount`, `totalAmount`) y las filas del desglose (`base`, `amount`) siguen tal como se leen, a 2 decimales: el redondeo a céntimos ocurre una sola vez, cuando se suman las líneas. Esto sustituye el redondeo a céntimos de cada línea que describían BR-BPP-SUPPLIER-DOCUMENT-033 y BR-BPP-SUPPLIER-DOCUMENT-042.
+
+(2) Paso 1, conciliación de las líneas con los totales leídos (la de BR-BPP-SUPPLIER-DOCUMENT-033): el neto de una línea con porcentaje y el impuesto incluido es `importe / (1 + porcentaje / 100)` y el de una conversión proporcional es `importe × subtotal / total`, los dos redondeados a 4 decimales. Ya no se mueve ningún resto de redondeo a la línea convertida mayor: la suma de las líneas queda como salga y quien la lee la redondea a céntimos una vez. La decisión entre la vía 2 y la vía 3 no cambia: el resto entre el subtotal leído y la suma de las líneas, redondeado a céntimos, debe quedar dentro de la tolerancia más medio céntimo por línea convertida; si no, nada se convierte (vía 3). La vía 2a (las líneas sin porcentaje se prueban primero como exentas) y la 2b (proporcional) se eligen como antes.
+
+(3) Las columnas de la línea (`businessPartnerPortalLineAmountColumns`) guardan a 4 decimales: una línea leída tal cual conserva lo impreso (cantidad × precio unitario, o el importe más su descuento) y un precio unitario ausente es el bruto dividido por la cantidad; una línea convertida guarda el neto en `positionTotal`, el bruto escalado con el mismo factor de la conversión (`neto convertido / importe impreso`) en `subtotal` y `discountAmount = subtotal − positionTotal`, todo a 4 decimales.
+
+(4) La cuota de un impuesto de línea es `positionTotal × redondear(porcentaje, 2) / 100`, redondeada a 4 decimales: la misma fórmula que la derivación de la revisión (BR-BPP-PURCHASE-INVOICE-HEADER-085). Sustituye al «a céntimos» de BR-BPP-SUPPLIER-DOCUMENT-042; el resto de aquella regla no cambia: el paso 1 y el paso 2 escriben y recalculan la cuota en los mismos casos.
+
+(5) Paso 2: las comparaciones de importes de línea se hacen a 4 decimales: una línea cuyo neto guardado ya es el de la conversión repetida no cambia, y el cambio de `positionTotal`, o su corrección por una persona, se detecta a 4 decimales. La base que se compara con el total impreso (condición 5 de BR-BPP-PURCHASE-INVOICE-HEADER-080) es la suma de los valores de línea a 4 decimales redondeada a céntimos una vez.
+
+### Casos exhaustivos
+
+| # | Situación | Resultado |
+| - | --------- | --------- |
+| 1 | Paso 1, línea 990,00 con el 21 % incluido (Barceló 4000079792) | `positionTotal`, `subtotal` y `unitPrice` 818,1818 (no 818,18); cuota de línea 171,8182 |
+| 2 | Paso 1, línea negativa −198,00 con el 21 % incluido | `positionTotal` −163,6364; cuota −34,3636 |
+| 3 | Barceló, las líneas al 21 % | Suman 2345,4546, que redondeado una vez es 2345,45, la base del desglose; las dos líneas iguales de 990 valen lo mismo y ninguna recibe un resto |
+| 4 | Barceló, las cuotas de las líneas al 21 % | Suman 492,5455, que redondeado una vez es 492,55, la cuota del desglose (antes sumaban 492,56) |
+| 5 | Barceló, las líneas y las cuotas al 10 % | Bases que suman 3508,36 y cuotas que suman 350,84, las del desglose (antes sumaban 350,85) |
+| 6 | Paso 1, ninguna línea con porcentaje y las líneas suman el total (vía 2b) | `positionTotal` = importe × subtotal / total a 4 decimales; no se mueve ningún resto, ni positivo ni negativo, a la línea mayor |
+| 7 | Paso 1, unas líneas con porcentaje y otras sin él (vía 2a) | Las que tienen porcentaje se convierten a 4 decimales y las demás quedan como se leyeron; el resto entre su suma y el subtotal no se reparte |
+| 8 | Malpensa Gestioni (d1a0c566): 58 líneas de 87,00 y 42 de 27,00 al 10 %, 58 líneas exentas de 2,00, 4 de 87,00 y una de 0, subtotal 6082,32, total 6644,00 | Vía 2a: las líneas al 10 % valen 79,0909 y 24,5455, las exentas quedan como se leyeron y las líneas suman 6082,18; los 0,14 que el pie del proveedor redondea de más caben en la tolerancia más medio céntimo por línea convertida y la conversión se acepta sin mover nada a ninguna línea |
+| 9 | Las líneas suman el total, pero el resto supera la tolerancia más medio céntimo por línea convertida (líneas 110 y 110 al 21 % con subtotal 200 y total 220: resto 18,18) | Vía 3, como en BR-BPP-SUPPLIER-DOCUMENT-033: `positionTotal` tal como se leyó, sin traza; la revisión avisa con `LINES_VS_SUBTOTAL` |
+| 10 | Línea convertida con descuento impreso | `subtotal` = bruto impreso × neto / importe impreso, `discountAmount` = `subtotal` − `positionTotal`, los dos a 4 decimales; `discountPercent` a 2 |
+| 11 | Línea sin conversión con descuento impreso en importe | `discountAmount` a 4 decimales y `discountPercent` a 2 |
+| 12 | Línea sin precio unitario impreso | `unitPrice` = bruto / cantidad a 4 decimales |
+| 13 | Impuesto de línea con porcentaje 10,006 sobre 1000,00 | El porcentaje se redondea a 2 decimales antes (10,01): cuota 100,10 |
+| 14 | Línea con el 21 % sobre 10,05 | Cuota 2,1105, no 2,11 |
+| 15 | Paso 2 repite la conversión de una línea cuyo neto guardado ya es el de la conversión a 4 decimales | La línea no cambia: no se propone ni se escribe nada por una diferencia de céntimos de redondeo |
+| 16 | Paso 2, condición 5 con la base de las líneas a 4 decimales | La base es la suma de las líneas redondeada a céntimos una vez y se compara con el total impreso como en BR-BPP-PURCHASE-INVOICE-HEADER-080 |
+| 17 | Cabecera y desglose leídos del documento (subtotal 5853,81, base 2345,45) | Se guardan tal como se leyeron, a 2 decimales; no se recalculan desde las líneas |
+
+### Implementa
+
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-tax-validation/business-partner-portal-round-amount.function.ts:5` — `BUSINESS_PARTNER_PORTAL_LINE_AMOUNT_SCALE = 4`, la escala de los valores de línea
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-extraction/business-partner-portal-reconcile-invoice-line-amounts.function.ts:54` — vías 2a y 2b: netos a 4 decimales y ningún resto movido a la línea mayor; la decisión por la tolerancia más medio céntimo por línea convertida no cambia (el resto se compara en la línea 85)
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-extraction/business-partner-portal-line-amount-columns.function.ts:54` — columnas de la línea a 4 decimales, leída tal cual o convertida (`convertedColumns` en la línea 92)
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-tax-validation/business-partner-portal-line-tax-amount.function.ts:15` — cuota de línea a 4 decimales, compartida por el paso 1, el paso 2 y la derivación de la revisión
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-extraction/business-partner-portal-map-invoice-ocr-result-to-purchase-invoice.function.ts:198` — paso 1: escribe en las filas y en `extractedData` los valores de línea a 4 decimales y su cuota
+- `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-validate-line-tax-corrections.function.ts:96` — paso 2: base de las líneas sumada y redondeada una vez (línea 163) y detección de cambios a 4 decimales (líneas 199 y 275)
+- `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-settle-line-tax-amounts.function.ts:23` — paso 2: la cuota de las líneas cuyo `positionTotal` reemplazó la lectura de campos, con la fórmula a 4 decimales
+
+### Tests
+
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-extraction/business-partner-portal-map-invoice-ocr-result-to-purchase-invoice.function.spec.ts:'Barcelo 2026/000031: line values keep 4 decimals and round once per rate (BR-BPP-SUPPLIER-DOCUMENT-043)' > 'stores the net of a line at 4 decimals instead of rounding it to cents'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-extraction/business-partner-portal-map-invoice-ocr-result-to-purchase-invoice.function.spec.ts:'Barcelo 2026/000031: line values keep 4 decimals and round once per rate (BR-BPP-SUPPLIER-DOCUMENT-043)' > 'adds the lines of each rate up to the printed base once rounded to cents'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-extraction/business-partner-portal-map-invoice-ocr-result-to-purchase-invoice.function.spec.ts:'Barcelo 2026/000031: line values keep 4 decimals and round once per rate (BR-BPP-SUPPLIER-DOCUMENT-043)' > 'adds the line taxes of each rate up to the printed tax once rounded to cents'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-extraction/business-partner-portal-map-invoice-ocr-result-to-purchase-invoice.function.spec.ts:'Barcelo 2026/000031: line values keep 4 decimals and round once per rate (BR-BPP-SUPPLIER-DOCUMENT-043)' > 'moves no rounding remainder onto the largest line'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-extraction/business-partner-portal-map-invoice-ocr-result-to-purchase-invoice.function.spec.ts:'keeps the net of a converted line at 4 decimals and adds no rounding remainder to it'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-extraction/business-partner-portal-reconcile-invoice-line-amounts.function.spec.ts:'converts each amount with the percentage of its line, keeping 4 decimals (BR-BPP-SUPPLIER-DOCUMENT-043)'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-extraction/business-partner-portal-reconcile-invoice-line-amounts.function.spec.ts:'moves no rounding remainder onto the largest line: the sum is rounded once by its reader'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-extraction/business-partner-portal-reconcile-invoice-line-amounts.function.spec.ts:'keeps a negative rounding remainder out of the largest line too'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-extraction/business-partner-portal-reconcile-invoice-line-amounts.function.spec.ts:'leaves the remainder of a mixed reading where the roundings put it'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-extraction/business-partner-portal-reconcile-invoice-line-amounts.function.spec.ts:'accepts the footer rounding of several lines beyond the tolerance'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-extraction/business-partner-portal-reconcile-invoice-line-amounts.function.spec.ts:'reproduces the Malpensa Gestioni invoice: 10 % lines converted, exempt lines as printed'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-tax-validation/business-partner-portal-line-tax-amount.function.spec.ts:'computes the position total x percentage / 100 at 4 decimals, not in cents'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-tax-validation/business-partner-portal-line-tax-amount.function.spec.ts:'rounds the percentage to two decimals before applying it, like the review derivation'`
+- `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-validate-line-tax-corrections.function.spec.ts:'leaves a line alone when its stored 4-decimal net already equals the repeated conversion (BR-BPP-SUPPLIER-DOCUMENT-043)'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-extraction/business-partner-portal-line-amount-columns.function.spec.ts:'divides the printed amount by the printed quantity when only the unit price is missing, at 4 decimals (BR-BPP-SUPPLIER-DOCUMENT-041)'`
+
+### Reglas relacionadas
+
+- **BR-BPP-SUPPLIER-DOCUMENT-033** — extendida: los casos 19 a 21, 21b y 28 reparten el resto del redondeo a la línea mayor; esa parte ya no rige, los netos van a 4 decimales y no se mueve ningún resto. La decisión entre vías no cambia.
+- **BR-BPP-SUPPLIER-DOCUMENT-042** — extendida: la cuota de línea deja de redondearse a céntimos y se calcula a 4 decimales.
+- **BR-BPP-PURCHASE-INVOICE-HEADER-085** — la revisión aplica la misma escala a los valores de línea y suma el subtotal y el desglose con un solo redondeo a céntimos.
