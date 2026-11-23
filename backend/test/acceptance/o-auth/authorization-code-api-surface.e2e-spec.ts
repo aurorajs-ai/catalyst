@@ -63,8 +63,12 @@ describe('authorization-code — API surface (e2e)', () => {
     `);
   };
 
-  const rows = async (query: ReturnType<typeof sql>): Promise<Row[]> =>
-    (await db.execute(query)).rows as Row[];
+  const rows = async (query: ReturnType<typeof sql>): Promise<Row[]> => {
+    const result = await db.execute(query);
+    // execute() is also typed for multi-statement SQL, which returns one result per statement.
+    if (Array.isArray(result)) throw new Error('rows() expects a single-statement query');
+    return result.rows as Row[];
+  };
 
   const graphql = (query: string, variables: Record<string, unknown>) =>
     request(app.getHttpServer())
