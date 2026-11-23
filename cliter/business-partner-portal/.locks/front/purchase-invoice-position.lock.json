@@ -13,7 +13,7 @@
       "path": "frontend/src/app/domains/admin/apps/business-partner-portal/purchase-invoice-position/data-access/purchase-invoice-position.detail-config.ts"
     },
     {
-      "integrity": "sha1:f9ea058c716a328a70661ade18eb6340f7369059",
+      "integrity": "sha1:287f9a8b37c7ce5bd54626c626934dc28a3b091b",
       "path": "frontend/src/app/domains/admin/apps/business-partner-portal/purchase-invoice-position/data-access/purchase-invoice-position.graphql.ts"
     },
     {
@@ -29,11 +29,11 @@
       "path": "frontend/src/app/domains/admin/apps/business-partner-portal/purchase-invoice-position/data-access/index.ts"
     },
     {
-      "integrity": "sha1:57de218644aff9cb56bc20eed9263b8288209d5a",
+      "integrity": "sha1:b6207501c05aeb74d45e86fecdbd6c1860cb5a26",
       "path": "frontend/src/app/domains/admin/apps/business-partner-portal/purchase-invoice-position/features/purchase-invoice-position-detail.component.ts"
     },
     {
-      "integrity": "sha1:d40c45f3eb03339d55ff733fba4b92e5a1917308",
+      "integrity": "sha1:59c0072e93158d504ce58a8fb5adbb57791a9311",
       "path": "frontend/src/app/domains/admin/apps/business-partner-portal/purchase-invoice-position/features/purchase-invoice-position-form.component.ts"
     },
     {
@@ -41,11 +41,11 @@
       "path": "frontend/src/app/domains/admin/apps/business-partner-portal/purchase-invoice-position/features/purchase-invoice-position-list-actions-cell.component.ts"
     },
     {
-      "integrity": "sha1:d8a95d30f2c69909c2c9619c2946add4a0313da5",
+      "integrity": "sha1:3a21e79b0ff82fa4a44ff9ae5df165d835796be8",
       "path": "frontend/src/app/domains/admin/apps/business-partner-portal/purchase-invoice-position/features/purchase-invoice-position-list.component.ts"
     },
     {
-      "integrity": "sha1:de0e46e541a928353f9fe8c657eef3ced68fab7a",
+      "integrity": "sha1:0559cf50945acc6a2b4d6795a9d842a34472bd5d",
       "path": "frontend/src/app/domains/admin/apps/business-partner-portal/purchase-invoice-position/features/index.ts"
     },
     {

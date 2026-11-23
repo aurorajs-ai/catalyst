@@ -45,7 +45,7 @@ export class BusinessPartnerPortalUpdatePurchaseInvoicePositionTaxByIdDto {
   @ApiProperty({
     type: Number,
     description:
-      'Tax amount as printed on the invoice, in the invoice currency. NULL when the invoice shows no amount for the tax or the extraction does not detect it.',
+      'Tax amount of the line in the invoice currency, computed as positionTotal × percentage / 100 at 4 decimals. NULL when the position has no tax amount. Value used in calculations; stored with 4 decimals so that rounding to cents happens once, in the invoice totals.',
   })
   amount?: number;
 }
