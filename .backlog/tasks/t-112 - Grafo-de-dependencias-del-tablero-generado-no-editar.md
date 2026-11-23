@@ -4,7 +4,7 @@ title: Grafo de dependencias del tablero (generado, no editar)
 status: To Do
 assignee: []
 created_date: 2026-09-17 10:53
-updated_date: '2026-11-22T08:48:00Z'
+updated_date: '2026-11-23T11:49:00Z'
 labels:
   - tier:minor
   - lane:frontier
@@ -35,18 +35,22 @@ LISTAS — sin dependencias abiertas
   T-341.1 [To Do] - Documentar las medidas del ENS de categoría media aplicadas al despliegue del portal en la VM de Azure de ACME
   T-351 [To Do] - Experimento: vía directa con plan para las tareas de solución, frente a SDD y a la vía directa sin plan
   T-360 [To Do] - front.displayField admite rutas anidadas para mostrar la razón social del partner
-  T-414 [In Progress] - Separar BC de framework y de solución en la distribución del CLI
   T-415 [To Do] - El tablero y el dispatcher funcionan con varios programadores en un repositorio de solución
   T-423 [To Do] - Inventario de instalaciones con versiones, salud y copias de seguridad
   T-424 [To Do] - Procedimiento de despliegue offline con imágenes Docker
   T-426 [To Do] - Renombrar la carpeta cliter/ a blueprint/
-  T-433.1 [To Do] - Voz del asistente F1: perfil servicio con ElevenLabs
+  T-433.2 [In Progress] - Voz del asistente F2: perfil local en el Mac con sherpa-onnx y LM Studio
+  T-434 [To Do] - Operaciones con efectos por voz: confirmación programática y verificación del hablante
+  T-435 [To Do] - Palabra de activación «Aurora» para la sesión de voz
+  T-441 [To Do] - El asistente conoce cómo se llega a cada pantalla por los menús de la aplicación
+  T-442 [In Progress] - Guardar la cuota del impuesto de línea en la extracción y descartar las filas del desglose sin porcentaje ni cuota
+  T-443 [To Do] - Los tests unitarios del frontend vuelven a compilar: nav-user.spec.ts accede a la imagen del avatar por la directiva correcta
 EN ESPERA
   T-341 [To Do] - Instalar el portal de proveedores en la aplicación de ACME y desplegarlo en su VM de Azure  espera a: T-341.1
-  T-433.2 [To Do] - Voz del asistente F2: perfil local en el Mac con sherpa-onnx y LM Studio  espera a: T-433.1
-  T-434 [To Do] - Operaciones con efectos por voz: confirmación programática y verificación del hablante  espera a: T-433.1
-  T-435 [To Do] - Palabra de activación «Aurora» para la sesión de voz  espera a: T-433.1
-  T-433 [To Do] - Canal de voz para el asistente con perfil local y perfil servicio  espera a: T-433.1, T-433.2
+  T-433 [In Progress] - Canal de voz para el asistente con perfil local y perfil servicio  espera a: T-433.2
   T-436 [To Do] - Métricas del canal de voz y batería comparativa en español  espera a: T-433.2
+  T-438 [To Do] - Voz del asistente: conversación natural con interrupción, respuestas para el oído y voz en streaming  espera a: T-433.2
   T-437 [To Do] - Clasificador de relevancia para el modo manos libres  espera a: T-436
+  T-439 [To Do] - El asistente registra el modelo, su alojamiento y el coste estimado de cada respuesta  espera a: T-433
+  T-440 [To Do] - Spike: voz femenina en español para el perfil local del asistente  espera a: T-433
 <!-- SECTION:DESCRIPTION:END -->
