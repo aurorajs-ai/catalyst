@@ -359,25 +359,48 @@ describe('toSavePayload', () => {
       ...model,
       positions: model.positions.map((position, index) =>
         index === 0
-          ? { ...position, quantity: 1.23456, unitPrice: 1.005, discountPercent: 12.345 }
+          ? { ...position, quantity: 1.23456, unitPrice: 1.00005, discountPercent: 12.345 }
           : {
               ...position,
               discountSource: 'amount' as const,
-              discountAmount: -0.005,
+              discountAmount: -0.00005,
             },
       ),
     };
 
     const [first, second] = toSavePayload(edited, DEFINITIONS).positions;
 
-    expect(first).toMatchObject({ quantity: 1.2346, unitPrice: 1.01, discountPercent: 12.35 });
-    expect(second.discountAmount).toBe(-0.01);
+    expect(first).toMatchObject({ quantity: 1.2346, unitPrice: 1.0001, discountPercent: 12.35 });
+    expect(second.discountAmount).toBe(-0.0001);
     expect(toPreviewPayload(edited).positions[0]).toMatchObject({
       quantity: 1.2346,
-      unitPrice: 1.01,
+      unitPrice: 1.0001,
       discountPercent: 12.35,
     });
   });
+
+  /* #region AI customizations */
+  it('re-sends the 4-decimal unit price and discount amount of an unedited line untouched', () => {
+    const model = buildReviewModel(loadedInvoice(), DEFINITIONS);
+    const loaded = {
+      ...model,
+      positions: model.positions.map((position) => ({
+        ...position,
+        unitPrice: 818.1818,
+        discountSource: 'amount' as const,
+        discountAmount: 12.3456,
+      })),
+    };
+
+    const [line] = toSavePayload(loaded, DEFINITIONS).positions;
+
+    expect(line).toMatchObject({ unitPrice: 818.1818, discountAmount: 12.3456 });
+    expect(toPreviewPayload(loaded).positions[0]).toMatchObject({
+      unitPrice: 818.1818,
+      discountAmount: 12.3456,
+    });
+  });
+  /* #endregion AI customizations */
 
   it('sends discount percent 0 for a line with no discount, and 0 for an emptied discount input', () => {
     const model = buildReviewModel(loadedInvoice(), DEFINITIONS);
