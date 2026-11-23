@@ -1,10 +1,10 @@
 ---
 id: T-433
 title: Canal de voz para el asistente con perfil local y perfil servicio
-status: In Progress
+status: Queued
 assignee: []
 created_date: '2026-11-21T23:13:00Z'
-updated_date: '2026-11-23T13:03:00Z'
+updated_date: '2026-11-23T13:19:00Z'
 labels:
   - tier:complex
   - lane:frontier
