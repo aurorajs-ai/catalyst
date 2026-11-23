@@ -14,6 +14,7 @@ import {
   businessPartnerPortalTinKeys,
   businessPartnerPortalTinsMatch,
 } from '@app/business-partner-portal/shared/purchase-invoice-identification/business-partner-portal-tin-keys.function.js';
+import { businessPartnerPortalGroupedLinesSubtotal } from '@app/business-partner-portal/shared/purchase-invoice-tax-validation/business-partner-portal-grouped-lines-subtotal.function.js';
 import { businessPartnerPortalLineTaxAmount } from '@app/business-partner-portal/shared/purchase-invoice-tax-validation/business-partner-portal-line-tax-amount.function.js';
 import {
   businessPartnerPortalPurchaseInvoiceTaxContribution,
@@ -240,7 +241,8 @@ function findUnassignedReadBreakdowns(
  * the same key, else base x percentage. The row of a `PASS_THROUGH` tax is the exception: its
  * amount is its base in both modes, because a pass-through expense is added to the total as is.
  *
- * The subtotal (taxable base) adds the lines that carry no `PASS_THROUGH` tax; `taxAmount` adds the
+ * The subtotal (taxable base) is the sum of the per-type groups of the lines that carry no
+ * `PASS_THROUGH` tax, each group rounded to cents once (`businessPartnerPortalGroupedLinesSubtotal`); `taxAmount` adds the
  * breakdown rows with the sign of the validation (the base of each row sets it, so a credit line
  * contributes negatively and its withholding positively); the expected total is
  * their sum and the read total is passed through untouched.
@@ -361,11 +363,16 @@ export function businessPartnerPortalDerivePurchaseInvoiceReview(
     },
   );
 
-  const subtotal = round(
-    positions.reduce(
-      (sum, { isPassThrough, positionTotal }) => sum + (isPassThrough ? 0 : positionTotal),
-      0,
-    ),
+  // The invoice prints its subtotal as the sum of its per-type bases, each rounded once.
+  const subtotal = businessPartnerPortalGroupedLinesSubtotal(
+    positions.map(({ positionTotal, taxes }) => ({
+      positionTotal,
+      taxes: taxes.map(({ taxId, percentage }) => ({
+        taxId,
+        percentage,
+        category: (taxId && catalogById.get(taxId)?.category) || null,
+      })),
+    })),
   );
 
   // Without a supplier or a legal entity the control does not run, as in `PROCESSING`: no matches,

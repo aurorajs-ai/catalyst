@@ -1,5 +1,6 @@
 import { BusinessPartnerPortalPurchaseInvoiceTraceEventTypeEnum as EventType } from '@api/graphql.js';
 import type { BusinessPartnerPortalPurchaseTax } from '@bridges/business-partner-portal/purchase-tax/index.js';
+import { businessPartnerPortalGroupedLinesSubtotal } from './business-partner-portal-grouped-lines-subtotal.function.js';
 import {
   BUSINESS_PARTNER_PORTAL_LINE_AMOUNT_SCALE as LINE_SCALE,
   businessPartnerPortalRoundAmount as round,
@@ -206,7 +207,8 @@ export function businessPartnerPortalSignedTaxContribution(
  * base or amount has nothing to compare and is not evaluated.
  *
  * Rule 3, sums, within `totalAmountTolerance` (`TOTAL_AMOUNT_MISMATCH`): the net amounts of the
- * lines add up to the subtotal, and subtotal plus the breakdown rows equals the total. The base of
+ * lines, grouped by ordinary tax with each group rounded once (`businessPartnerPortalGroupedLinesSubtotal`),
+ * add up to the subtotal, and subtotal plus the breakdown rows equals the total. The base of
  * a breakdown row gives its sign and the read amount only its magnitude: a matched or stored tax
  * adds `sign(base) x |amount|`, a WITHHOLDING or RENTAL_WITHHOLDING one `-sign(base) x |amount|`,
  * whatever sign was read. A row without catalog tax (unmatched, ambiguous, or a stored tax absent
@@ -215,7 +217,7 @@ export function businessPartnerPortalSignedTaxContribution(
  * just an added row: it sits outside the subtotal.
  *
  * Amounts are rounded to cents before every comparison, except the sum of the lines (rule 3, the
- * line values keep 4 decimals and their sum is rounded once) and the row amount of a position tax
+ * line values keep 4 decimals and each tax group is rounded once) and the row amount of a position tax
  * (rule 2, compared at the 4 decimals of a line value).
  *
  * @rule BR-BPP-PURCHASE-INVOICE-HEADER-011
@@ -335,7 +337,16 @@ export function businessPartnerPortalValidatePurchaseInvoiceTaxes(
 
   checkSum(
     'LINES_VS_SUBTOTAL',
-    positions.reduce((sum, position) => sum + position.positionTotal, 0),
+    businessPartnerPortalGroupedLinesSubtotal(
+      positions.map((position) => ({
+        positionTotal: position.positionTotal,
+        taxes: position.taxes.map((tax) => ({
+          taxId: tax.taxId,
+          percentage: tax.percentage,
+          category: matchedTax.get(`POSITION_TAX:${tax.id}`)?.category ?? null,
+        })),
+      })),
+    ),
     header.subtotal,
   );
   checkSum(
