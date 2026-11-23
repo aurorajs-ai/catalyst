@@ -189,7 +189,7 @@ only inside their customization regions.
 - [x] 13.3 FINAL VERIFICATION: `judgment-day` with two blind judges (Complex; the change touches an authorization
       boundary), orchestrator verifies every severe finding, fix, one scoped re-judge; the review also judges test quality
       (would each new test fail if the logic it covers broke?)
-- [ ] 13.4 Run the CI-equivalent gates and verify they pass: `pnpm --filter aurora-back test`, `pnpm --filter aurora-front test`,
+- [x] 13.4 Run the CI-equivalent gates and verify they pass: `pnpm --filter aurora-back test`, `pnpm --filter aurora-front test`,
       `pnpm hr:validate`, `pnpm br:validate`, `pnpm br:validate:citations`, and the packager mirror check
 
 ## Workflow follow-up
