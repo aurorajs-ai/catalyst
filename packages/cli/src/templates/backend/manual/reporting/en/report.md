@@ -4,7 +4,7 @@ route: /reporting/report
 
 # Report definitions
 
-Every report that appears in the [Reports catalog](/manual/reporting.report-catalog) has its definition here: name, description, owner, update frequency and the data it shows. The reports come with the application: this screen does not create new reports. People who administer the catalog use this screen; it opens from **Report definitions**, inside **Report manager** in the side menu. It does not run reports: to see the result of a report, open **Reports**.
+Every report that appears in the [Reports catalog](/manual/reporting.report-catalog) has its definition here: name, description, owner, update frequency and the data it shows. The reports come with the application: this screen does not create new reports. People who administer the catalog use this screen. It does not run reports: to see the result of a report, open **Reports**.
 
 The list and the edit dialog work like the rest of the application: see [Lists](/manual/general.02-listados) and [Forms](/manual/general.03-formularios). The category of each report is administered in [Report categories](/manual/reporting.report-category).
 

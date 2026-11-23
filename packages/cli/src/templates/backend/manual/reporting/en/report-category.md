@@ -4,7 +4,7 @@ route: /reporting/report-category
 
 # Report categories
 
-A category groups reports in the catalog and gives them their color: the name is the title of the group in the [Reports](/manual/reporting.report-catalog) list, and the color tints the icon and the dot of every report in the group. People who administer the report catalog use this screen; it opens from **Report manager** in the side menu.
+A category groups reports in the catalog and gives them their color: the name is the title of the group in the [Reports](/manual/reporting.report-catalog) list, and the color tints the icon and the dot of every report in the group. People who administer the report catalog use this screen.
 
 The list and the forms work like the rest of the application: see [Lists](/manual/general.02-listados) and [Forms](/manual/general.03-formularios).
 
