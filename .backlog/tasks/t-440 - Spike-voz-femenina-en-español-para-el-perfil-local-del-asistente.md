@@ -1,10 +1,10 @@
 ---
 id: T-440
 title: 'Spike: voz femenina en español para el perfil local del asistente'
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-11-23T09:39:00Z'
-updated_date: '2026-11-23T09:40:00Z'
+updated_date: '2026-11-23T22:37:00Z'
 labels:
   - tier:medium
   - lane:frontier
