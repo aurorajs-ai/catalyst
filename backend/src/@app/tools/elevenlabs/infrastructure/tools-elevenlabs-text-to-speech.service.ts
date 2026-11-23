@@ -13,7 +13,9 @@ import {
 
 const KEY_VOICE_ID = 'tools.assistant.voiceId';
 // Fixed here: F1 supports one value, so a key-value would be configuration nobody needs yet.
-const MODEL_ID = 'eleven_flash_v2_5';
+// v4 Turbo spells out amounts, dates and tax ids on its own; Flash v2.5 skips that normalization by
+// default and stumbles over them. v4 Turbo ignores a speed setting: pacing comes from the voice.
+const MODEL_ID = 'eleven_v4_turbo';
 const OUTPUT_FORMAT = 'pcm_24000';
 
 const requestFailed = (): ToolsAssistantVoiceError =>
