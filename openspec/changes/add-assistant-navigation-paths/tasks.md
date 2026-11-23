@@ -7,34 +7,34 @@ frontend `pnpm --filter aurora-front test --include src/app/domains/admin/layout
 
 ## 1. Compile: navigation paths, `nav:` marker and rendered path (design D1–D5)
 
-- [ ] 1.1 Update the fixture of `scripts/manual/compile.test.ts`: `translation` on every fixture
+- [x] 1.1 Update the fixture of `scripts/manual/compile.test.ts`: `translation` on every fixture
   navigation item, `i18nDir` in `roots`, and `frontend/public/i18n/{navigation,manual,alpha}/{es,en}.json`
   fixtures (group labels, item names, `manual.chapter.NavigationPath`, a tab key); update «reserves
   the intro id» to expect `intro` plus `intro-2`. Verify the suite fails only on the missing `i18nDir`
   / `navPath` behavior, not on fixture errors.
-- [ ] 1.2 Write failing tests for the chapter path: Spanish and English paths of a `navMain` item with
+- [x] 1.2 Write failing tests for the chapter path: Spanish and English paths of a `navMain` item with
   its parent (`Plataforma > Alpha > Widgets`-style), a `projects` item starting with the projects
   label, a `navSecondary` item with no group name, a general section with `[]`, a missing translation
   failing with key and language, an item on a path without `translation` failing with its url, and an
   unrelated item with a missing translation NOT failing. Verify they fail.
-- [ ] 1.3 Implement D2 + D3 in `scripts/manual/compile.ts`: extend `NavigationEntry` (translation,
+- [x] 1.3 Implement D2 + D3 in `scripts/manual/compile.ts`: extend `NavigationEntry` (translation,
   parents, group), `NAVIGATION_GROUP_LABELS` (comment naming `app-sidebar.ts`), `i18nDir` in
   `ManualCompileRoots` and `isMain`, the cached translation resolver, and `navPath` on `ManualSection`.
   Verify 1.2 passes and `pnpm test:processes` still passes (`validate.ts` reads `url` only).
-- [ ] 1.4 Write failing tests for the marker: append in a routed chapter (only that section changes),
+- [x] 1.4 Write failing tests for the marker: append in a routed chapter (only that section changes),
   full path in a general chapter, several comma-separated keys, unknown key failing with chapter, key
   and language, two markers in one section failing with chapter and section. Verify they fail.
-- [ ] 1.5 Implement D4 (`NAV_MARKER`, resolved per section after the H2 split). Verify 1.4 passes.
-- [ ] 1.6 Write failing tests for the rendered path: intro of a routed chapter starts with
+- [x] 1.5 Implement D4 (`NAV_MARKER`, resolved per section after the H2 split). Verify 1.4 passes.
+- [x] 1.6 Write failing tests for the rendered path: intro of a routed chapter starts with
   `<label>: <strong>A &gt; B &gt; C</strong>` in `html` and `label: A > B > C` in `text`; a routed
   chapter without intro text gets an `intro` section holding the path; the marker is replaced by the
   section's full path and never appears in `html`. Verify they fail.
-- [ ] 1.7 Implement D5 (mdast paragraph, label `manual.chapter.NavigationPath`) and add that key to
+- [x] 1.7 Implement D5 (mdast paragraph, label `manual.chapter.NavigationPath`) and add that key to
   `frontend/public/i18n/manual/es.json` («Dónde está») and `en.json` («Where to find it»). Verify 1.6
   passes, `pnpm test:manual` passes, and `pnpm manual:compile` succeeds on the repository with
   `navPath` `["Plataforma","IAM","Cuentas"]` on `iam.account.crear-una-cuenta` in
   `backend/src/assets/manual/manual.es.json`.
-- [ ] 1.8 Add one line about the `nav:` marker to `scripts/manual/README.md`, beside the video marker.
+- [x] 1.8 Add one line about the `nav:` marker to `scripts/manual/README.md`, beside the video marker.
   Verify the README names the marker and its two meanings.
 
 ## 2. Backend: the path reaches the model (design D6)
