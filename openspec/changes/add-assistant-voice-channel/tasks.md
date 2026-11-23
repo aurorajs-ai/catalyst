@@ -179,7 +179,7 @@ only inside their customization regions.
 
 ## 13. Conformity, security and defect review
 
-- [ ] 13.1 SPEC CONFORMITY: a read-only verifier (Read/Grep/Glob plus Bash for scoped tests, no edits) walks every
+- [x] 13.1 SPEC CONFORMITY: a read-only verifier (Read/Grep/Glob plus Bash for scoped tests, no edits) walks every
       requirement and scenario of both delta specs (`tools-assistant-voice`, `user-manual-assistant`) and classifies each
       as implemented, partial or missing with file:line and the covering test; any partial or missing item goes back to
       implementation before 13.2
