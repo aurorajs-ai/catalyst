@@ -183,7 +183,7 @@ only inside their customization regions.
       requirement and scenario of both delta specs (`tools-assistant-voice`, `user-manual-assistant`) and classifies each
       as implemented, partial or missing with file:line and the covering test; any partial or missing item goes back to
       implementation before 13.2
-- [ ] 13.2 SECURITY REVIEW: run `/security-review` over the diff in fresh context (the gateway touches token
+- [x] 13.2 SECURITY REVIEW: run `/security-review` over the diff in fresh context (the gateway touches token
       verification, permissions, a new socket endpoint, secrets in the environment and raw audio input); fix confirmed
       findings before 13.3
 - [ ] 13.3 FINAL VERIFICATION: `judgment-day` with two blind judges (Complex; the change touches an authorization
