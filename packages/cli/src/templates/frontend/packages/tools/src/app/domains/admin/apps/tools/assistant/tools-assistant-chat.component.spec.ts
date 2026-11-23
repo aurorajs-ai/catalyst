@@ -16,6 +16,12 @@ import {
   getAssistantStatusAssistantUsageQuery,
 } from '../assistant-usage/data-access';
 import { ToolsAssistantChat } from './tools-assistant-chat.component';
+import { VOICE_LEVEL_DOT, type VoiceLevels } from './tools-assistant-voice-level';
+import {
+  ToolsAssistantVoiceService,
+  type ToolsAssistantVoiceMode,
+  type ToolsAssistantVoiceState,
+} from './tools-assistant-voice.service';
 import { ToolsAssistantService, type ToolsGuidedAction } from './tools-assistant.service';
 
 @Component({ selector: 'au-test-dialog', template: '<p>dialog</p>' })
@@ -50,10 +56,13 @@ function setup(
   options: {
     permitted?: boolean;
     available?: boolean;
+    pushToTalk?: boolean;
+    handsFree?: boolean;
     actions?: ToolsGuidedAction[];
     /** Writes the model proposed, and what the registry reports it really wrote. */
     formWrites?: { field: string; value: string }[];
     written?: string[];
+    reducedMotion?: boolean;
   } = {},
 ) {
   const permitted = signal(options.permitted ?? true);
@@ -62,7 +71,11 @@ function setup(
     request.query === getAssistantStatusAssistantUsageQuery
       ? of({
           data: {
-            toolsGetAssistantStatusAssistantUsage: { isAvailable: options.available ?? true },
+            toolsGetAssistantStatusAssistantUsage: {
+              isAvailable: options.available ?? true,
+              isPushToTalkEnabled: options.pushToTalk ?? false,
+              isHandsFreeEnabled: options.handsFree ?? false,
+            },
           },
         })
       : of({ data: { manualSearch: [{ id: 'iam.account.intro' }] } }),
@@ -114,8 +127,32 @@ function setup(
     clearHighlight: vi.fn(),
   };
 
+  const voice = {
+    state: signal<ToolsAssistantVoiceState>('idle'),
+    mode: signal<ToolsAssistantVoiceMode>('hands-free'),
+    isRecording: signal(false),
+    errorKey: signal<string | null>(null),
+    isActive: signal(false),
+    levels: signal<VoiceLevels>([VOICE_LEVEL_DOT, VOICE_LEVEL_DOT, VOICE_LEVEL_DOT]),
+    // Like the real service, opening a session is visible at once.
+    start: vi.fn((mode: ToolsAssistantVoiceMode) => {
+      voice.mode.set(mode);
+      voice.state.set('connecting');
+      voice.isActive.set(true);
+      return Promise.resolve();
+    }),
+    stop: vi.fn(),
+    startRecording: vi.fn(),
+    stopRecording: vi.fn(),
+  };
+
+  vi.stubGlobal(
+    'matchMedia',
+    vi.fn((query: string) => ({ matches: options.reducedMotion ?? false, media: query })),
+  );
   TestBed.configureTestingModule({
     providers: [
+      { provide: ToolsAssistantVoiceService, useValue: voice },
       { provide: Apollo, useValue: { query, mutate } },
       {
         provide: CurrentAccountService,
@@ -136,7 +173,7 @@ function setup(
     ],
   });
   TestBed.inject(TranslocoService).setActiveLang('en');
-  return { permitted, isTourRunning, query, mutate, run, openHelp, helpOpen, assistedForm };
+  return { permitted, isTourRunning, query, mutate, run, openHelp, helpOpen, assistedForm, voice };
 }
 
 async function mount(): Promise<ComponentFixture<ToolsAssistantChat>> {
@@ -599,5 +636,695 @@ describe('ToolsAssistantChat', () => {
         ).toBeTruthy();
       });
     });
+  });
+});
+
+describe('ToolsAssistantChat voice controls', () => {
+  afterEach(() => {
+    TestBed.resetTestingModule();
+    document.body.replaceChildren();
+    vi.unstubAllGlobals();
+  });
+
+  async function openChat(options: Parameters<typeof setup>[0] = {}) {
+    const mocks = setup(options);
+    const fixture = await mount();
+    TestBed.inject(ToolsAssistantService).loadStatus();
+    await settle(fixture);
+    $('assistant-launcher')?.click();
+    await settle(fixture);
+    return { fixture, ...mocks };
+  }
+
+  /** The session is open: the fake reports what the real service would. */
+  async function activate(
+    fixture: ComponentFixture<unknown>,
+    voice: ReturnType<typeof setup>['voice'],
+    state: ToolsAssistantVoiceState,
+    mode: ToolsAssistantVoiceMode,
+  ): Promise<void> {
+    voice.state.set(state);
+    voice.mode.set(mode);
+    voice.isActive.set(true);
+    await settle(fixture);
+  }
+
+  describe('the gesture on the wave button chooses the mode', () => {
+    const HOLD_MS = 300;
+    const press = (el: HTMLElement): void => {
+      el.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
+    };
+    const release = (el: HTMLElement): void => {
+      el.dispatchEvent(new PointerEvent('pointerup', { bubbles: true }));
+    };
+    const key = (el: HTMLElement, type: 'keydown' | 'keyup', k: string, repeat = false): void => {
+      el.dispatchEvent(new KeyboardEvent(type, { key: k, bubbles: true, repeat }));
+    };
+    const both = { pushToTalk: true, handsFree: true };
+
+    afterEach(() => vi.useRealTimers());
+
+    // The chat is opened with real timers; only the gestures run on the fake clock.
+    async function openWithGestureClock(options: Parameters<typeof setup>[0]) {
+      const opened = await openChat(options);
+      vi.useFakeTimers();
+      return opened;
+    }
+
+    it('offers no voice button when no mode is enabled: only the send button', async () => {
+      await openWithGestureClock({ pushToTalk: false, handsFree: false });
+
+      expect($('assistant-voice-start')).toBeNull();
+      expect($('assistant-send')).not.toBeNull();
+    });
+
+    it('renders no mode selector', async () => {
+      await openWithGestureClock(both);
+
+      expect($('assistant-voice-mode')).toBeNull();
+      expect($$('assistant-voice-mode-option')).toEqual([]);
+    });
+
+    it('starts hands-free on a click released before the threshold', async () => {
+      const { voice } = await openWithGestureClock(both);
+      const wave = $('assistant-voice-start')!;
+
+      press(wave);
+      vi.advanceTimersByTime(HOLD_MS - 1);
+      expect(voice.start).not.toHaveBeenCalled();
+      release(wave);
+
+      expect(voice.start).toHaveBeenCalledExactlyOnceWith('hands-free');
+      vi.advanceTimersByTime(HOLD_MS * 2);
+      expect(voice.start).toHaveBeenCalledOnce();
+    });
+
+    it('starts push-to-talk once the press lasts the threshold, and not on release', async () => {
+      const { voice } = await openWithGestureClock(both);
+      const wave = $('assistant-voice-start')!;
+
+      press(wave);
+      vi.advanceTimersByTime(HOLD_MS);
+      expect(voice.start).toHaveBeenCalledExactlyOnceWith('push-to-talk');
+      release(wave);
+
+      expect(voice.start).toHaveBeenCalledOnce();
+    });
+
+    it('records as soon as the session is listening while the button is still held', async () => {
+      const { fixture, voice } = await openWithGestureClock(both);
+      press($('assistant-voice-start')!);
+      vi.advanceTimersByTime(HOLD_MS);
+      expect(voice.startRecording).not.toHaveBeenCalled();
+
+      voice.state.set('requesting-mic');
+      fixture.detectChanges();
+      expect(voice.startRecording).not.toHaveBeenCalled();
+      voice.state.set('listening');
+      fixture.detectChanges();
+      expect(voice.startRecording).toHaveBeenCalledOnce();
+
+      voice.isRecording.set(true);
+      release($('assistant-voice-start')!);
+      expect(voice.stopRecording).toHaveBeenCalledOnce();
+    });
+
+    it('tells the service about a release before the session is ready, and never records after it', async () => {
+      const { fixture, voice } = await openWithGestureClock(both);
+      const wave = $('assistant-voice-start')!;
+      press(wave);
+      vi.advanceTimersByTime(HOLD_MS);
+
+      release(wave);
+      voice.state.set('listening');
+      fixture.detectChanges();
+
+      expect(voice.stopRecording).toHaveBeenCalledOnce();
+      expect(voice.startRecording).not.toHaveBeenCalled();
+    });
+
+    it('ignores the pointer leaving before the threshold: no mode starts', async () => {
+      const { voice } = await openWithGestureClock(both);
+      const wave = $('assistant-voice-start')!;
+
+      press(wave);
+      wave.dispatchEvent(new PointerEvent('pointerleave', { bubbles: true }));
+      vi.advanceTimersByTime(HOLD_MS * 2);
+
+      expect(voice.start).not.toHaveBeenCalled();
+    });
+
+    it('stops recording when the pointer leaves while held, and not twice', async () => {
+      const { fixture, voice } = await openWithGestureClock(both);
+      const wave = $('assistant-voice-start')!;
+      press(wave);
+      vi.advanceTimersByTime(HOLD_MS);
+      voice.state.set('listening');
+      fixture.detectChanges();
+      voice.isRecording.set(true);
+
+      wave.dispatchEvent(new PointerEvent('pointerleave', { bubbles: true }));
+      release(wave);
+
+      expect(voice.stopRecording).toHaveBeenCalledOnce();
+    });
+
+    describe('during a push-to-talk exchange', () => {
+      async function openPushToTalk(state: ToolsAssistantVoiceState) {
+        const opened = await openChat(both);
+        await activate(opened.fixture, opened.voice, state, 'push-to-talk');
+        vi.useFakeTimers();
+        return opened;
+      }
+
+      it.each(['connecting', 'requesting-mic', 'listening', 'processing', 'speaking'] as const)(
+        'keeps the held voice button as the only control while %s: no Stop, no badge',
+        async (state) => {
+          await openPushToTalk(state);
+
+          expect($$('assistant-voice-start')).toHaveLength(1);
+          expect($('assistant-send')).toBeNull();
+          expect($('assistant-voice-stop')).toBeNull();
+          expect($('assistant-voice-state')).toBeNull();
+        },
+      );
+
+      it.each(['processing', 'speaking'] as const)(
+        'a new hold while %s stops the session, then opens a new exchange',
+        async (state) => {
+          const { voice } = await openPushToTalk(state);
+          const wave = $('assistant-voice-start')!;
+
+          press(wave);
+          vi.advanceTimersByTime(HOLD_MS - 1);
+          expect(voice.stop).not.toHaveBeenCalled();
+          vi.advanceTimersByTime(1);
+
+          expect(voice.stop).toHaveBeenCalledOnce();
+          expect(voice.start).toHaveBeenCalledExactlyOnceWith('push-to-talk');
+          expect(voice.stop.mock.invocationCallOrder[0]).toBeLessThan(
+            voice.start.mock.invocationCallOrder[0],
+          );
+        },
+      );
+
+      it('a press armed near the end of the answer opens nothing once the session has ended', async () => {
+        const { voice, fixture } = await openPushToTalk('speaking');
+        const wave = $('assistant-voice-start')!;
+
+        press(wave);
+        vi.advanceTimersByTime(HOLD_MS - 100);
+        voice.isActive.set(false);
+        voice.state.set('idle');
+        TestBed.tick();
+        vi.advanceTimersByTime(HOLD_MS);
+
+        expect(voice.start).not.toHaveBeenCalled();
+        expect(voice.stop).not.toHaveBeenCalled();
+        fixture.destroy();
+      });
+
+      it.each(['processing', 'speaking'] as const)(
+        'a click on the pill while %s stops the session and starts nothing',
+        async (state) => {
+          const { voice } = await openPushToTalk(state);
+          const wave = $('assistant-voice-start')!;
+
+          press(wave);
+          release(wave);
+          vi.advanceTimersByTime(HOLD_MS * 2);
+
+          expect(voice.stop).toHaveBeenCalledOnce();
+          expect(voice.start).not.toHaveBeenCalled();
+        },
+      );
+
+      it.each(['connecting', 'requesting-mic', 'listening'] as const)(
+        'a click on the button while %s does nothing',
+        async (state) => {
+          const { voice } = await openPushToTalk(state);
+          const wave = $('assistant-voice-start')!;
+
+          press(wave);
+          release(wave);
+          vi.advanceTimersByTime(HOLD_MS * 2);
+
+          expect(voice.stop).not.toHaveBeenCalled();
+          expect(voice.start).not.toHaveBeenCalled();
+        },
+      );
+
+      it('a pointer leaving the pill during the answer is not a click', async () => {
+        const { voice } = await openPushToTalk('speaking');
+        const wave = $('assistant-voice-start')!;
+
+        press(wave);
+        wave.dispatchEvent(new PointerEvent('pointerleave'));
+        vi.advanceTimersByTime(HOLD_MS * 2);
+
+        expect(voice.stop).not.toHaveBeenCalled();
+      });
+
+      it('does not stop anything on the first hold of an idle chat', async () => {
+        const { voice } = await openWithGestureClock(both);
+
+        press($('assistant-voice-start')!);
+        vi.advanceTimersByTime(HOLD_MS);
+
+        expect(voice.stop).not.toHaveBeenCalled();
+      });
+
+      it('reflects the recording in aria-pressed', async () => {
+        const { fixture, voice } = await openPushToTalk('listening');
+        expect($('assistant-voice-start')?.getAttribute('aria-pressed')).toBe('false');
+
+        voice.isRecording.set(true);
+        fixture.detectChanges();
+
+        expect($('assistant-voice-start')?.getAttribute('aria-pressed')).toBe('true');
+      });
+    });
+
+    describe('in a hands-free session the pill ends it', () => {
+      it.each(['connecting', 'requesting-mic', 'listening', 'processing', 'speaking'] as const)(
+        'a click on the pill while %s stops the session and starts nothing',
+        async (state) => {
+          const { fixture, voice } = await openChat(both);
+          await activate(fixture, voice, state, 'hands-free');
+          vi.useFakeTimers();
+          const pill = $('assistant-voice-start')!;
+
+          press(pill);
+          release(pill);
+          vi.advanceTimersByTime(HOLD_MS * 2);
+
+          expect(voice.stop).toHaveBeenCalledOnce();
+          expect(voice.start).not.toHaveBeenCalled();
+        },
+      );
+
+      it('a keyboard activation of the pill stops the session too', async () => {
+        const { fixture, voice } = await openChat(both);
+        await activate(fixture, voice, 'listening', 'hands-free');
+        vi.useFakeTimers();
+        const pill = $('assistant-voice-start')!;
+
+        key(pill, 'keydown', 'Enter');
+        key(pill, 'keyup', 'Enter');
+        vi.advanceTimersByTime(HOLD_MS * 2);
+
+        expect(voice.stop).toHaveBeenCalledOnce();
+        expect(voice.start).not.toHaveBeenCalled();
+      });
+
+      it('holding the pill never turns the session into push-to-talk', async () => {
+        const { fixture, voice } = await openChat(both);
+        await activate(fixture, voice, 'listening', 'hands-free');
+        vi.useFakeTimers();
+
+        press($('assistant-voice-start')!);
+        vi.advanceTimersByTime(HOLD_MS * 2);
+
+        expect(voice.start).not.toHaveBeenCalled();
+      });
+
+      it.each([
+        ['connecting', 'tools.assistant.Voice.Cancel'],
+        ['requesting-mic', 'tools.assistant.Voice.Cancel'],
+        ['listening', 'tools.assistant.Voice.Stop'],
+      ] as const)('names its action in aria-label and title while %s', async (state, label) => {
+        const { fixture, voice } = await openChat(both);
+        await activate(fixture, voice, state, 'hands-free');
+
+        expect($('assistant-voice-start')?.getAttribute('aria-label')).toContain(label);
+        expect($('assistant-voice-start')?.getAttribute('title')).toContain(label);
+      });
+    });
+
+    describe('keyboard', () => {
+      it.each([' ', 'Enter'])('%j pressed and released quickly starts hands-free', async (k) => {
+        const { voice } = await openWithGestureClock(both);
+        const wave = $('assistant-voice-start')!;
+
+        key(wave, 'keydown', k);
+        vi.advanceTimersByTime(HOLD_MS - 1);
+        key(wave, 'keyup', k);
+
+        expect(voice.start).toHaveBeenCalledExactlyOnceWith('hands-free');
+      });
+
+      it.each([' ', 'Enter'])('%j held for the threshold starts push-to-talk', async (k) => {
+        const { voice } = await openWithGestureClock(both);
+        const wave = $('assistant-voice-start')!;
+
+        key(wave, 'keydown', k);
+        key(wave, 'keydown', k, true);
+        vi.advanceTimersByTime(HOLD_MS);
+        key(wave, 'keydown', k, true);
+        key(wave, 'keyup', k);
+
+        expect(voice.start).toHaveBeenCalledExactlyOnceWith('push-to-talk');
+      });
+
+      it('ignores other keys', async () => {
+        const { voice } = await openWithGestureClock(both);
+        const wave = $('assistant-voice-start')!;
+
+        key(wave, 'keydown', 'a');
+        key(wave, 'keyup', 'a');
+        vi.advanceTimersByTime(HOLD_MS);
+
+        expect(voice.start).not.toHaveBeenCalled();
+      });
+    });
+
+    describe('when the gesture names a disabled mode', () => {
+      it('hints the hold and opens nothing on a click with only push-to-talk enabled', async () => {
+        const { fixture, voice } = await openWithGestureClock({ pushToTalk: true });
+        const wave = $('assistant-voice-start')!;
+
+        press(wave);
+        release(wave);
+        fixture.detectChanges();
+
+        expect(voice.start).not.toHaveBeenCalled();
+        expect($('assistant-voice-hint')?.textContent).toContain('tools.assistant.Voice.Speak');
+      });
+
+      it('hints the click and opens nothing on a hold with only hands-free enabled', async () => {
+        const { fixture, voice } = await openWithGestureClock({ handsFree: true });
+        const wave = $('assistant-voice-start')!;
+
+        press(wave);
+        vi.advanceTimersByTime(HOLD_MS);
+        release(wave);
+        fixture.detectChanges();
+
+        expect(voice.start).not.toHaveBeenCalled();
+        expect($('assistant-voice-hint')?.textContent).toContain(
+          'tools.assistant.Voice.HintHandsFree',
+        );
+      });
+
+      it('starts the enabled mode with its own gesture and shows no hint', async () => {
+        const { fixture, voice } = await openWithGestureClock({ pushToTalk: true });
+        const wave = $('assistant-voice-start')!;
+
+        press(wave);
+        vi.advanceTimersByTime(HOLD_MS);
+        release(wave);
+        fixture.detectChanges();
+
+        expect(voice.start).toHaveBeenCalledExactlyOnceWith('push-to-talk');
+        expect($('assistant-voice-hint')).toBeNull();
+      });
+    });
+
+    it('tells both gestures in the label when both modes are enabled', async () => {
+      await openWithGestureClock(both);
+
+      expect($('assistant-voice-start')?.getAttribute('aria-label')).toContain(
+        'tools.assistant.Voice.StartBoth',
+      );
+      expect($('assistant-voice-start')?.getAttribute('title')).toContain(
+        'tools.assistant.Voice.StartBoth',
+      );
+    });
+  });
+
+  describe('the combined button', () => {
+    const both = { pushToTalk: true, handsFree: true };
+    const type = async (fixture: ComponentFixture<unknown>, text: string) => {
+      const input = $<HTMLTextAreaElement>('assistant-input')!;
+      input.value = text;
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+      await settle(fixture);
+    };
+
+    it('shows the waves, not the arrow, when the field is empty and voice is on', async () => {
+      await openChat(both);
+
+      expect($('assistant-voice-start')).not.toBeNull();
+      expect($('assistant-send')).toBeNull();
+    });
+
+    it('treats a field with only spaces as empty', async () => {
+      const { fixture } = await openChat(both);
+
+      await type(fixture, '   ');
+
+      expect($('assistant-voice-start')).not.toBeNull();
+      expect($('assistant-send')).toBeNull();
+    });
+
+    it('shows the arrow and sends once the user has typed text', async () => {
+      const { fixture, mutate } = await openChat(both);
+
+      await type(fixture, 'how do I create one?');
+      expect($('assistant-voice-start')).toBeNull();
+      $('assistant-send')!.click();
+      await settle(fixture);
+
+      expect(JSON.stringify(mutate.mock.calls)).toContain('how do I create one?');
+    });
+
+    it('goes back to the waves when the text is cleared', async () => {
+      const { fixture } = await openChat(both);
+      await type(fixture, 'hello');
+
+      await type(fixture, '');
+
+      expect($('assistant-voice-start')).not.toBeNull();
+      expect($('assistant-send')).toBeNull();
+    });
+
+    it('is only the send button when no voice mode is enabled', async () => {
+      const { fixture } = await openChat({});
+      expect($('assistant-voice-start')).toBeNull();
+      expect($<HTMLButtonElement>('assistant-send')?.disabled).toBe(true);
+
+      await type(fixture, 'hello');
+
+      expect($('assistant-voice-start')).toBeNull();
+      expect($<HTMLButtonElement>('assistant-send')?.disabled).toBe(false);
+    });
+
+    it('renders no separate voice row, Stop button or state badge', async () => {
+      const { fixture, voice } = await openChat(both);
+      await activate(fixture, voice, 'listening', 'hands-free');
+
+      expect($('assistant-voice')).toBeNull();
+      expect($('assistant-voice-stop')).toBeNull();
+      expect($('assistant-voice-state')).toBeNull();
+    });
+
+    it('puts the voice button inside the input box, where the send button is', async () => {
+      await openChat(both);
+
+      const group = $('assistant-voice-start')!.closest('hlm-input-group');
+      expect(group?.querySelector('[data-testid="assistant-input"]')).not.toBeNull();
+    });
+  });
+
+  describe('during a session', () => {
+    const phaseOf = () => $('assistant-voice-start')?.dataset['phase'];
+
+    it('is a plain wave button while idle: no label, dots hidden', async () => {
+      await openChat({ handsFree: true });
+
+      expect(phaseOf()).toBe('idle');
+      expect($('assistant-voice-label')).toBeNull();
+      expect($('assistant-voice-wave')?.dataset['shrunk']).toBe('false');
+      expect($('assistant-voice-level')?.dataset['visible']).toBe('false');
+    });
+
+    it.each(['connecting', 'requesting-mic'] as const)(
+      'while %s the pill says Cancel and the waves shrink into the dots',
+      async (state) => {
+        const { fixture, voice } = await openChat({ handsFree: true });
+        await activate(fixture, voice, state, 'hands-free');
+
+        expect(phaseOf()).toBe('opening');
+        expect($('assistant-voice-label')?.textContent).toContain('tools.assistant.Voice.Cancel');
+        expect($('assistant-voice-wave')?.dataset['shrunk']).toBe('true');
+        expect($('assistant-voice-level')?.dataset['visible']).toBe('true');
+      },
+    );
+
+    it.each(['listening', 'processing', 'speaking'] as const)(
+      'while %s the pill says Stop, not Listening',
+      async (state) => {
+        const { fixture, voice } = await openChat({ handsFree: true });
+        await activate(fixture, voice, state, 'hands-free');
+
+        expect(phaseOf()).toBe('ready');
+        expect($('assistant-voice-label')?.textContent).toContain('tools.assistant.Voice.Stop');
+        expect($('assistant-voice-label')?.textContent).not.toContain('Listening');
+        expect($('assistant-voice-level')?.dataset['visible']).toBe('true');
+      },
+    );
+
+    it.each([
+      ['collapsed', (m: { assistant: ToolsAssistantService }) => m.assistant.collapse()],
+      [
+        'hidden by a guided tour',
+        (m: { isTourRunning: { set(value: boolean): void } }) => m.isTourRunning.set(true),
+      ],
+    ] as const)('stops an open session when the chat is %s', async (_name, hide) => {
+      const opened = await openChat({ handsFree: true });
+      await activate(opened.fixture, opened.voice, 'listening', 'hands-free');
+      expect(opened.voice.stop).not.toHaveBeenCalled();
+
+      hide({ ...opened, assistant: TestBed.inject(ToolsAssistantService) } as never);
+      await settle(opened.fixture);
+
+      expect(opened.voice.stop).toHaveBeenCalledOnce();
+    });
+
+    it('does not stop anything when the chat is collapsed with no session', async () => {
+      const opened = await openChat({ handsFree: true });
+
+      TestBed.inject(ToolsAssistantService).collapse();
+      await settle(opened.fixture);
+
+      expect(opened.voice.stop).not.toHaveBeenCalled();
+    });
+
+    it('stops an open session when the chat is destroyed', async () => {
+      const { fixture, voice } = await openChat({ handsFree: true });
+      await activate(fixture, voice, 'listening', 'hands-free');
+      expect(voice.stop).not.toHaveBeenCalled();
+
+      fixture.destroy();
+
+      expect(voice.stop).toHaveBeenCalledOnce();
+    });
+
+    it('stops nothing when the chat is destroyed with no session', async () => {
+      const { fixture, voice } = await openChat({ handsFree: true });
+
+      fixture.destroy();
+
+      expect(voice.stop).not.toHaveBeenCalled();
+    });
+
+    it('styles the button through data-voice and returns it to idle after a session', async () => {
+      const { fixture, voice } = await openChat({ pushToTalk: true });
+      expect($('assistant-voice-start')?.dataset['voice']).toBe('idle');
+
+      await activate(fixture, voice, 'listening', 'push-to-talk');
+      expect($('assistant-voice-start')?.dataset['voice']).toBe('active');
+
+      voice.isRecording.set(true);
+      await settle(fixture);
+      expect($('assistant-voice-start')?.dataset['voice']).toBe('recording');
+
+      voice.isRecording.set(false);
+      voice.isActive.set(false);
+      voice.state.set('idle');
+      await settle(fixture);
+      expect($('assistant-voice-start')?.dataset['voice']).toBe('idle');
+    });
+
+    it('uses the same Cancel and Stop labels in push-to-talk', async () => {
+      const { fixture, voice } = await openChat({ pushToTalk: true });
+      await activate(fixture, voice, 'connecting', 'push-to-talk');
+      expect($('assistant-voice-label')?.textContent).toContain('tools.assistant.Voice.Cancel');
+
+      voice.state.set('listening');
+      await settle(fixture);
+
+      expect($('assistant-voice-label')?.textContent).toContain('tools.assistant.Voice.Stop');
+    });
+
+    it.each([
+      ['idle', 'tools.assistant.InputPlaceholder'],
+      ['connecting', 'tools.assistant.Voice.Placeholder.Connecting'],
+      ['requesting-mic', 'tools.assistant.Voice.State.requesting-mic'],
+      ['listening', 'tools.assistant.Voice.Placeholder.Listening'],
+      ['processing', 'tools.assistant.Voice.State.processing'],
+      ['speaking', 'tools.assistant.Voice.State.speaking'],
+    ] as const)('shows the %s phase in the text area placeholder', async (state, key) => {
+      const { fixture, voice } = await openChat({ handsFree: true });
+      if (state !== 'idle') await activate(fixture, voice, state, 'hands-free');
+
+      expect($<HTMLTextAreaElement>('assistant-input')?.placeholder).toBe(key);
+    });
+
+    it('restores the normal placeholder when the session ends', async () => {
+      const { fixture, voice } = await openChat({ handsFree: true });
+      await activate(fixture, voice, 'listening', 'hands-free');
+
+      voice.state.set('idle');
+      voice.isActive.set(false);
+      await settle(fixture);
+
+      expect($<HTMLTextAreaElement>('assistant-input')?.placeholder).toBe(
+        'tools.assistant.InputPlaceholder',
+      );
+    });
+
+    describe('level indicator', () => {
+      const bars = () => $$('assistant-voice-bar');
+      const heights = () => bars().map((bar) => Number(bar.getAttribute('height')));
+      const ys = () => bars().map((bar) => Number(bar.getAttribute('y')));
+
+      it('draws three 5 px columns with round ends, centred on the 20 px box', async () => {
+        const { fixture, voice } = await openChat({ handsFree: true });
+        await activate(fixture, voice, 'listening', 'hands-free');
+
+        expect(bars()).toHaveLength(3);
+        expect(bars().map((bar) => bar.getAttribute('width'))).toEqual(['5', '5', '5']);
+        expect(bars().map((bar) => bar.getAttribute('rx'))).toEqual(['2.5', '2.5', '2.5']);
+        expect(heights()).toEqual([5, 5, 5]);
+        expect(ys()).toEqual([7.5, 7.5, 7.5]);
+      });
+
+      it('grows the columns with the microphone level, keeping them centred', async () => {
+        const { fixture, voice } = await openChat({ handsFree: true });
+        await activate(fixture, voice, 'listening', 'hands-free');
+
+        voice.levels.set([8, 16, 11]);
+        await settle(fixture);
+
+        expect(heights()).toEqual([8, 16, 11]);
+        expect(ys()).toEqual([6, 2, 4.5]);
+      });
+
+      it('shows dots again when the service reports silence', async () => {
+        const { fixture, voice } = await openChat({ handsFree: true });
+        await activate(fixture, voice, 'listening', 'hands-free');
+        voice.levels.set([8, 16, 11]);
+        await settle(fixture);
+
+        voice.levels.set([5, 5, 5]);
+        await settle(fixture);
+
+        expect(heights()).toEqual([5, 5, 5]);
+      });
+
+      it('respects prefers-reduced-motion: dots only, whatever the level', async () => {
+        const { fixture, voice } = await openChat({ handsFree: true, reducedMotion: true });
+        await activate(fixture, voice, 'listening', 'hands-free');
+
+        voice.levels.set([8, 16, 11]);
+        await settle(fixture);
+
+        expect(heights()).toEqual([5, 5, 5]);
+      });
+    });
+  });
+
+  it('renders the failure of the session translated', async () => {
+    const { fixture, voice } = await openChat({ handsFree: true });
+    expect($('assistant-voice-error')).toBeNull();
+
+    voice.errorKey.set('tools.assistant.Voice.Error.MIC_DENIED');
+    await settle(fixture);
+
+    expect($('assistant-voice-error')?.textContent).toContain(
+      'tools.assistant.Voice.Error.MIC_DENIED',
+    );
+    expect($('assistant-voice-error')?.getAttribute('role')).toBe('alert');
   });
 });

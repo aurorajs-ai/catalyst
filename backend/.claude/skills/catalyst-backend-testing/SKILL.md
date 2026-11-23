@@ -383,6 +383,10 @@ Aurora Catalyst reference app they live in `backend/test/load/`, run with `pnpm 
 throwaway database and Redis, never in CI; read `backend/test/load/README.md` before adding or
 running one. The CLI scaffold does not ship that directory: a generated project has none.
 
+A port with several adapters gets a shared contract battery (`describe<Port>Contract(factory)` in the port's
+`domain/testing/`, each adapter spec calling it with a faked transport): see the `assistant-voice` README
+(`backend/src/@app/tools/assistant-voice/README.md`).
+
 ## Anti-patterns
 
 1. **`handler.execute(...)`.** → Catalyst handlers have `main()`, not `execute()`.

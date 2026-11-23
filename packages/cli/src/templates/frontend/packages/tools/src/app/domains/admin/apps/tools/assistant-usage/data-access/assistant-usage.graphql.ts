@@ -100,6 +100,8 @@ export const getAssistantStatusAssistantUsageQuery: TypedDocumentNode<
   query ToolsGetAssistantStatusAssistantUsage {
     toolsGetAssistantStatusAssistantUsage {
       isAvailable
+      isPushToTalkEnabled
+      isHandsFreeEnabled
     }
   }
 `;

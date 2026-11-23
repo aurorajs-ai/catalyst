@@ -829,6 +829,47 @@ port hands over a `loadComponent()` that imports the chat on demand, and the man
 adapter's own file, not the `assistant` barrel: the bindings are eager app providers, so either
 mistake puts the chat in the initial bundle (it pushed it past the 2 MB budget error).
 
+### Voice
+
+Present state: the voice channel of the assistant (`backend/src/@app/tools/assistant-voice/`, rules in its
+`README.md`).
+
+- Ports (`domain/`, neutral types, one phrase at a time): `TOOLS_ASSISTANT_STT`
+  (`transcribe({ audio: PCM16 LE mono 16 kHz, lang }) -> { text }`, `''` when nothing was understood) and
+  `TOOLS_ASSISTANT_TTS` (`synthesize({ text, lang })` yields PCM16 LE mono 24 kHz chunks). Every failure,
+  including a missing configuration, is a `ToolsAssistantVoiceError` that never carries provider text or keys.
+- Voice service (`application/`): `transcribe` and `speak(accountId, turnId, lang)`, which streams the speech
+  of the `answer` of one stored turn read by id AND account; a turn of another account is a not-found.
+- Adapters (`@app/tools/elevenlabs/`, bound in `@config/tools-assistant/`): speech to text and text to speech.
+  The API key is read from `ELEVENLABS_API_KEY` on every call (never cached), the voice from the key-value
+  `tools.assistant.voiceId`. The provider SDK never leaves that folder.
+- Keys: `tools.assistant.isPushToTalkEnabled` and `tools.assistant.isHandsFreeEnabled` (only `true` enables
+  each mode), `tools.assistant.voiceId`. The assistant status exposes the two modes as
+  `isPushToTalkEnabled` / `isHandsFreeEnabled`. Key-values are cached per backend process.
+- Gateway `@api/tools/assistant-voice` (namespace `/tools-assistant-voice`, messages `voice:phrase` and
+  `voice:speak`): the handshake verifies the access token, its liveness, the `tools.assistant.ask` permission
+  and that `tools.assistant.isEnabled` plus at least one mode key are on (refusals `unauthorized`,
+  `forbidden`, `unavailable`); every message re-asserts token, permission and the switches, and a failure emits
+  `voice:session-ended` (`unauthorized` or `unavailable`) and disconnects. One message in flight per socket. A phrase is bounded to 30 s
+  (960 000 bytes of PCM16 16 kHz). Error codes: `INVALID_PAYLOAD`, `PHRASE_INVALID`, `PHRASE_TOO_LONG`,
+  `BUSY`, `TURN_NOT_FOUND`, `VOICE_FAILED`; a failed step ends that turn, never the session.
+- Contract battery: `describeSpeechToTextContract` / `describeTextToSpeechContract` from
+  `assistant-voice/domain/testing/`; every adapter spec calls it with its transport faked.
+- The `assistant-voice` barrel is never re-exported by the `tools` core barrels; provider SDKs live in
+  `@app/tools/<provider>/`. Rules and what does not belong: `assistant-voice/README.md`.
+- Local profile (offline): in `@config/tools-assistant/tools-assistant.providers.ts` bind
+  `TOOLS_ASSISTANT_MODEL` to `ToolsOpenAiCompatibleAssistantModelService` (`@app/tools/openai-compatible/`),
+  `TOOLS_ASSISTANT_STT` to `ToolsSherpaSpeechToTextService` and `TOOLS_ASSISTANT_TTS` to
+  `ToolsSherpaTextToSpeechService` (`@app/tools/sherpa/`); each port is bound on its own, so any mix with the
+  cloud adapters is valid. Env vars, read on every use: `TOOLS_ASSISTANT_LOCAL_MODEL_URL`,
+  `TOOLS_ASSISTANT_LOCAL_STT_MODEL_DIR`, `TOOLS_ASSISTANT_LOCAL_TTS_MODEL_DIR` (a blank one fails the call
+  naming it); the model id is the key-value `tools.assistant.model`. Measured constraints: the model request
+  sends `reasoning_effort: 'none'` and reads `content` only (Qwen 3.x otherwise returns it empty); set the model
+  context length at load in LM Studio; the TTS adapter normalizes Spanish text first (known limit: acronyms are
+  read as words); Whisper needs no `DYLD_LIBRARY_PATH` on darwin-arm64; model files stay outside the repo and
+  out of CI. Never re-export `sherpa/` or `openai-compatible/` from a `tools` barrel (the isolation spec
+  `tools-local-adapter-isolation.spec.ts` guards it).
+
 ### Gotchas
 
 - Raise a limit or cap by editing the policy row or the key value; both are read on every check.
@@ -887,6 +928,7 @@ GET  /tools/file-storage/get-secret-template  # provider
   (quota in `application/quota/`), `backend/src/@aurora/modules/manual/` (section reader), seeds in
   `backend/src/@app/tools/tools.seed.ts`; specs `openspec/specs/tools-assistant-*/` and
   `openspec/specs/user-manual-assistant/`.
+- **Assistant voice**: `backend/src/@app/tools/assistant-voice/` (ports, voice service, contract battery, `README.md`), `backend/src/@app/tools/elevenlabs/`, `sherpa/` and `openai-compatible/` (adapters), `backend/src/@api/tools/assistant-voice/` (gateway).
 - **Mailbox**: ports in `backend/src/@bridges/tools/mailbox/ports/`; reader port and provider
   descriptors in `backend/src/@aurora/modules/mailbox/`; composition point
   `backend/src/@config/mailbox/` (see `catalyst-provider-composition`).

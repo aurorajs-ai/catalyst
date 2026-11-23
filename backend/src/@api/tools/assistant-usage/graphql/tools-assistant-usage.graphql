@@ -172,6 +172,8 @@ type ToolsAssistantAnswer {
 
 type ToolsAssistantStatus {
   isAvailable: Boolean!
+  isPushToTalkEnabled: Boolean!
+  isHandsFreeEnabled: Boolean!
 }
 
 type Query {

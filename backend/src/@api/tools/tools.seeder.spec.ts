@@ -28,6 +28,16 @@ describe('ToolsSeeder', () => {
     expect(conflictUpdateFields.length).toBeGreaterThan(0);
   });
 
+  it.each([
+    ['tools.assistant.isPushToTalkEnabled', 'BOOLEAN'],
+    ['tools.assistant.isHandsFreeEnabled', 'BOOLEAN'],
+    ['tools.assistant.voiceId', 'STRING'],
+  ])('declares the voice key-value %s as %s with a null value', (key, type) => {
+    expect(keyValues.filter((keyValue) => keyValue.key === key)).toEqual([
+      expect.objectContaining({ key, type, value: null }),
+    ]);
+  });
+
   it('waits for the seeding to finish, so a failure surfaces at boot instead of being dropped', async () => {
     seedAll.mockRejectedValue(new Error('db down'));
 
