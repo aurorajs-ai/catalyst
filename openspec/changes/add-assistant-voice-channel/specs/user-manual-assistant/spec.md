@@ -17,7 +17,8 @@ handler, the transport or the frontend (HR-PORTS-001, HR-ACL-001). The system pr
 #### Scenario: Every adapter passes the same contract suite
 
 - **WHEN** an adapter is added
-- **THEN** it passes the shared contract suite of real questions with their expected cited sections
+- **THEN** it runs the shared contract suite of real questions with their expected cited sections
+- **AND** its scores are recorded beside those of the other adapters
 
 #### Scenario: The contract suite calls the port
 

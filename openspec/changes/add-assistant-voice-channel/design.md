@@ -345,6 +345,39 @@ proposal under `Nuevas`; no existing rule is derogated or extended.
    with `response_format: json_schema`; LM Studio's licence terms for production on a customer server.
 3. Whisper `large-v3-turbo` (MIT weights) latency per phrase with `decodeAsync`.
 
+**Spike outcome (measured 2026-11-22, M3 Max 48 GB, Node 26.8.1, `sherpa-onnx-node` 2.0.2):**
+
+| Item | Decision | Measured |
+| ---- | -------- | -------- |
+| 1. TTS | GO, option 1 `vits-coqui-es-css10` | Loads with `OfflineTts.createAsync` (character tokens, `dataDir: ''`), 22 050 Hz, one speaker; load 434 ms; RTF ≈ 0.035; RSS 220 MB after load; `onProgress` fires once per sentence; `generateAsync` keeps the event loop free. Whisper round trip: 4/5 phrases exact. Weights BSD-3-Clause (Coqui `.models.json`, HF `neongeckocom/tts-vits-css10-es`; tag only, no LICENSE file in the HF repo); CSS10 repo Apache-2.0, audio from LibriVox. Option 2 not needed. |
+| 2. LM Studio | GO with conditions | LM Studio 0.4.26, `qwen/qwen3.8-27b` (Apache-2.0), `openai` 7.62.0. `response_format: json_schema` with the real schema accepted 10/10, valid JSON 10/10, parser accepted 9/10 (empty `answer` on a prompt-injection question, rightly refused). 7/10 matched the expected coverage; one answer in English. TTFT 10–15 s, total 13–37 s (median ≈ 18 s), 11–14 tokens/s. `usage.prompt_tokens`/`completion_tokens` present (streaming: final chunk with `include_usage`). Licence: Desktop App Terms (lmstudio.ai/terms, version 2026-08-23) grant use "solely for Your personal and / or internal business purposes" and forbid "service bureau … application service provider … software-as-a-service"; no separate terms found for the headless `llmster`. |
+| 3. STT | GO, Whisper `large-v3-turbo` int8 (MIT) | Encoder 675 MB + decoder 361 MB; load 0.7–1.5 s; RSS 1.3–1.8 GB; warm `decodeAsync` 1.1–2.5 s per phrase of 3–5 s (one 4 s outlier), WER 0 on 5 phrases (`say -v Mónica`); event loop free. |
+
+Constraints the spike adds to the adapters:
+
+- STT: sherpa 2.x truncates the transcript at `max_tokens_per_second = 6` by default; the adapter sets
+  `stream.setOption('max_tokens_per_second', '15')` per stream.
+- TTS: the character frontend silently drops characters outside its token set (digits, `%`, `¿`):
+  "21 % de IVA" became "el ediva"; spelled-out text is read correctly.
+- Model: Qwen 3.x puts the JSON in `reasoning_content` and leaves `content` empty unless the request sends
+  `reasoning_effort: 'none'`; the context length is set explicitly at model load (LM Studio's default changed
+  between loads).
+- `DYLD_LIBRARY_PATH` is not needed on darwin-arm64 (the addon carries `@loader_path` rpath).
+
+**Local model choice (owner decision 2026-11-23, after 12.1 and 12.2):** demos and common servers use
+`google/gemma-4-e4b`; `qwen/qwen3.8-27b` is kept for installations with dedicated AI hardware. The choice
+is runtime configuration (key-value `tools.assistant.model`), not code. Measured on the M3 Max, same
+40-question contract suite:
+
+| Model | Contract accuracy | Seconds per question (4 parallel) | Voice turn, model time |
+| ----- | ----------------- | --------------------------------- | ---------------------- |
+| `qwen/qwen3.8-27b` | 82.5 % | ≈ 20 | 50 s cold, 8–21 s warm (prompt reading ≈ 200 tokens/s) |
+| `google/gemma-4-e4b` | 72.5 % | ≈ 2.3 | 12 s cold, 5 s warm |
+| `qwen/qwen3.6-35b-a3b` (6-bit) | 68 % (validate 57 %; mostly fewer sections cited than expected) | ≈ 2.9 | not measured |
+| `google/gemma-4-26b-a4b-qat` | 25 % (28 of 30 failures: `PARTIAL` where `ANSWERED` is expected) | ≈ 2.7 | not measured |
+
+Known Gemma 4B defect seen in 12.2: it can corrupt a cited section id (one malformed id in two turns).
+
 **Adapters:**
 
 - `@app/tools/sherpa/`: `ToolsSherpaSpeechToTextService` (offline Whisper, `decodeAsync`) and
@@ -352,12 +385,19 @@ proposal under `Nuevas`; no existing rule is derogated or extended.
   Recognizer and TTS engine created once, lazily on first use, and reused (load time and memory). Model
   file paths in env vars (machine-specific, files outside the repo). The synchronous streaming ASR is
   not used: it blocks the event loop.
+- Spanish text normalizer inside the sherpa TTS adapter (owner decision 2026-11-22, after the spike):
+  the chosen voice drops every character outside its token set, so the adapter would not speak the text
+  it receives. Before synthesis it spells out integers and decimals, `%`, `€` and clock times in Spanish
+  and removes the characters the voice's `tokens.txt` does not contain. It lives in the sherpa adapter
+  because the defect belongs to this voice: ElevenLabs reads numbers itself, and a spoken-style answer
+  from the model (T-438) does not guarantee text without digits or symbols.
 - `@app/tools/openai-compatible/`: `ToolsOpenAiCompatibleAssistantModelService` with the `openai` SDK
   against `TOOLS_ASSISTANT_LOCAL_MODEL_URL`; model id from key-value `tools.assistant.model` (as
   today); usage from the response's `usage`, mapped to the port's `{ inputTokens, outputTokens }` so the
   ledger keeps working (BR-TOOLS-ASSISTANT-USAGE-001).
-- `sherpa-onnx-node` needs `DYLD_LIBRARY_PATH`/`LD_LIBRARY_PATH` per its README; documented in the
-  submodule README, set by whoever binds it.
+- `sherpa-onnx-node` 2.0.2 needs no library path variable on darwin-arm64 (measured) and its README
+  names none; Linux is not measured. Model directories come from `TOOLS_ASSISTANT_LOCAL_STT_MODEL_DIR`
+  and `TOOLS_ASSISTANT_LOCAL_TTS_MODEL_DIR`, with fixed file names, documented in the submodule README.
 
 ### D11 — Shared model prompt: extract the neutral half of `@app/tools/anthropic/shared/` (F2)
 
