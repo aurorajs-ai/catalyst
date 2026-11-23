@@ -27,7 +27,8 @@ answers only from manual sections chosen by id».
 #### Scenario: The client cannot send a path
 
 - **WHEN** a client sends a navigation path in the request payload
-- **THEN** the request fails validation and no provider is called
+- **THEN** the path never reaches the provider: the GraphQL input declares no such field, and the ask
+  flow reads only the section ids and takes every path from the compiled manual
 
 ### Requirement: The assistant states the navigation path when it sends the user somewhere
 

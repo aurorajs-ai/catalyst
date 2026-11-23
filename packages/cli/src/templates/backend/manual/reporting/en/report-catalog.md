@@ -4,7 +4,7 @@ route: /reporting
 
 # Reports
 
-The report catalog gathers the data queries your account can see. You pick a report from the list on the left and its result appears on the right, in a table you can sort, filter by date and export. Anyone with access to **Reporting** in the side menu uses it.
+The report catalog gathers the data queries your account can see. You pick a report from the list on the left and its result appears on the right, in a table you can sort, filter by date and export. Anyone with access to reporting uses it.
 
 A report table shares sorting, pagination and column choice with the lists of the application: see [Lists](/manual/general.02-listados). This chapter covers what is specific to reports.
 

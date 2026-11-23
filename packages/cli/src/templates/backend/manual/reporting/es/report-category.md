@@ -4,7 +4,7 @@ route: /reporting/report-category
 
 # Categorías de reporte
 
-Una categoría agrupa reportes en el catálogo y les da su color: el nombre es el título del grupo en la lista de [Reportes](/manual/reporting.report-catalog) y el color tiñe el icono y el punto de cada reporte del grupo. Esta pantalla la usan las personas que administran el catálogo de reportes; se abre desde **Gestor de reportes** en el menú lateral.
+Una categoría agrupa reportes en el catálogo y les da su color: el nombre es el título del grupo en la lista de [Reportes](/manual/reporting.report-catalog) y el color tiñe el icono y el punto de cada reporte del grupo. Esta pantalla la usan las personas que administran el catálogo de reportes.
 
 La lista y los formularios funcionan como en el resto de la aplicación: consulta [Listados](/manual/general.02-listados) y [Formularios](/manual/general.03-formularios).
 
