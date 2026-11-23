@@ -373,6 +373,7 @@ is runtime configuration (key-value `tools.assistant.model`), not code. Measured
 | ----- | ----------------- | --------------------------------- | ---------------------- |
 | `qwen/qwen3.8-27b` | 82.5 % | ≈ 20 | 50 s cold, 8–21 s warm (prompt reading ≈ 200 tokens/s) |
 | `google/gemma-4-e4b` | 72.5 % | ≈ 2.3 | 12 s cold, 5 s warm |
+| `qwen/qwen3.6-35b-a3b` (6-bit) | 68 % (validate 57 %; mostly fewer sections cited than expected) | ≈ 2.9 | not measured |
 | `google/gemma-4-26b-a4b-qat` | 25 % (28 of 30 failures: `PARTIAL` where `ANSWERED` is expected) | ≈ 2.7 | not measured |
 
 Known Gemma 4B defect seen in 12.2: it can corrupt a cited section id (one malformed id in two turns).
