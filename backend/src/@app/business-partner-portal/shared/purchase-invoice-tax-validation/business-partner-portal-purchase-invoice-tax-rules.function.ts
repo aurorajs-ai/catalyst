@@ -201,8 +201,8 @@ export function businessPartnerPortalSignedTaxContribution(
  * finding and is not rewritten, but rules 2 and 3 still run on it.
  *
  * Rule 2, row amount: independent of the catalog and of the flag, `base x percentage / 100`
- * rounded to cents must equal the amount read within `rowAmountTolerance`
- * (`TAX_AMOUNT_MISMATCH`). The base of a position tax is the net amount of its line; the base of a
+ * must equal the amount read within `rowAmountTolerance` (`TAX_AMOUNT_MISMATCH`), both rounded to
+ * the scale of the row kind: 4 decimals for a position tax (a line value), cents for a breakdown row. The base of a position tax is the net amount of its line; the base of a
  * breakdown row is its own. Magnitudes are compared: the sign belongs to rule 3. A row without
  * base or amount has nothing to compare and is not evaluated.
  *

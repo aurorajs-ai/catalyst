@@ -388,15 +388,17 @@ describe('businessPartnerPortalReconcileInvoiceLineAmounts', () => {
       });
 
       it('keeps 4 decimals when both methods add up to the printed base', () => {
+        // 3 x 87 at 10 %: the 4-decimal nets (79.0909) add up to 237.27 and so do the cent nets
+        // (79.09), yet the nets differ between the two scales.
         const result = businessPartnerPortalReconcileInvoiceLineAmounts({
-          lines: [line(110, 10), line(220, 10)],
-          subtotal: 300,
-          total: 330,
+          lines: [line(87, 10), line(87, 10), line(87, 10)],
+          subtotal: 237.27,
+          total: 261,
           tolerance: 0.01,
-          printedTaxes: [{ kind: 'TAX', rate: 10, taxableAmount: 300 }],
+          printedTaxes: [{ kind: 'TAX', rate: 10, taxableAmount: 237.27 }],
         });
 
-        expect(result.amounts).toEqual([100, 200]);
+        expect(result.amounts).toEqual([79.0909, 79.0909, 79.0909]);
       });
 
       it('chooses the method of each rate on its own', () => {

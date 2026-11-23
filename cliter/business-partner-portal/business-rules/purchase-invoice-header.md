@@ -989,8 +989,8 @@ La base de una fila de línea es el importe neto de su línea (`positionTotal`, 
 
 ### Implementa
 
-- `backend/src/@app/business-partner-portal/shared/purchase-invoice-tax-validation/business-partner-portal-purchase-invoice-tax-rules.function.ts:223` — comprobación de la cuota de cada fila, con magnitudes y tolerancia de la sociedad
-- `backend/src/@app/business-partner-portal/shared/purchase-invoice-tax-validation/business-partner-portal-round-amount.function.ts:6` — redondeo a la escala del campo
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-tax-validation/business-partner-portal-purchase-invoice-tax-rules.function.ts:295` — comprobación de la cuota de cada fila, con magnitudes y tolerancia de la sociedad
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-tax-validation/business-partner-portal-round-amount.function.ts:13` — redondeo a la escala del campo
 - `backend/src/@app/business-partner-portal/shared/purchase-invoice-extraction/business-partner-portal-map-invoice-ocr-result-to-purchase-invoice.function.ts` — el mapeador usa el mismo redondeo al calcular el subtotal de línea
 - `cliter/business-partner-portal/purchase-invoice-trace.module.yaml` — tipo de evento `TAX_AMOUNT_MISMATCH` y su `detail`
 
@@ -1008,6 +1008,7 @@ La base de una fila de línea es el importe neto de su línea (`positionTotal`, 
 
 ### Reglas relacionadas
 
+- **BR-BPP-PURCHASE-INVOICE-HEADER-085** — extiende esta regla: la cuota de la fila de un impuesto de línea se compara a 4 decimales y la de una fila del desglose a céntimos.
 - **BR-BPP-PURCHASE-INVOICE-HEADER-010** — define el paso que ejecuta esta comprobación y el casado de cada fila con el catálogo.
 - **BR-BPP-PURCHASE-INVOICE-HEADER-012** — usa el signo para las sumas; esta regla solo mira magnitudes.
 
@@ -6225,10 +6226,10 @@ La derivación de la revisión usa la misma función de aportación para calcula
 
 ### Implementa
 
-- `backend/src/@app/business-partner-portal/shared/purchase-invoice-tax-validation/business-partner-portal-purchase-invoice-tax-rules.function.ts:143` — aportación de una fila: `signo(base) × |cuota|` (impuesto) o `−signo(base) × |cuota|` (retención); sin impuesto del catálogo suma lo leído; sin base la retención resta su valor absoluto y el resto suma lo leído
-- `backend/src/@app/business-partner-portal/shared/purchase-invoice-tax-validation/business-partner-portal-purchase-invoice-tax-rules.function.ts:285` — las dos sumas y su traza `TOTAL_AMOUNT_MISMATCH`
-- `backend/src/@app/business-partner-portal/shared/purchase-invoice-tax-validation/business-partner-portal-purchase-invoice-tax-rules.function.ts:305` — la suma del total pasa la base de cada fila del desglose a la función de aportación
-- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/functions/business-partner-portal-derive-purchase-invoice-review.function.ts:369` — la derivación calcula `taxAmount` (y de él `totalAmount`) con la misma función de aportación, pasando la base de cada fila
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-tax-validation/business-partner-portal-purchase-invoice-tax-rules.function.ts:151` — aportación de una fila: `signo(base) × |cuota|` (impuesto) o `−signo(base) × |cuota|` (retención); sin impuesto del catálogo suma lo leído; sin base la retención resta su valor absoluto y el resto suma lo leído
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-tax-validation/business-partner-portal-purchase-invoice-tax-rules.function.ts:323` — las dos sumas y su traza `TOTAL_AMOUNT_MISMATCH`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-tax-validation/business-partner-portal-purchase-invoice-tax-rules.function.ts:352` — la suma del total pasa la base de cada fila del desglose a la función de aportación
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/functions/business-partner-portal-derive-purchase-invoice-review.function.ts:425` — la derivación calcula `taxAmount` (y de él `totalAmount`) con la misma función de aportación, pasando la base de cada fila
 - `cliter/business-partner-portal/purchase-invoice-trace.module.yaml` — tipo de evento `TOTAL_AMOUNT_MISMATCH` y su `detail`
 
 ### Tests
@@ -6263,6 +6264,7 @@ La derivación de la revisión usa la misma función de aportación para calcula
 
 ### Reglas relacionadas
 
+- **BR-BPP-PURCHASE-INVOICE-HEADER-085** — extiende esta regla: `LINES_VS_SUBTOTAL` compara con el subtotal la suma de los grupos por tipo, cada uno redondeado una vez.
 - **BR-BPP-PURCHASE-INVOICE-HEADER-020** — derogada por esta regla: misma redacción y mismos casos, sin la frase sobre el descuento de cabecera, que ya no existe.
 - **BR-BPP-PURCHASE-INVOICE-HEADER-012** — derogada antes por BR-BPP-PURCHASE-INVOICE-HEADER-020: la categoría del impuesto ya no decide sola el signo; lo decide el signo de la base.
 - **BR-BPP-PURCHASE-INVOICE-HEADER-045** — el casado con el catálogo decide la categoría de cada fila, y con ella el sentido de su signo.
@@ -7217,13 +7219,13 @@ Mientras las columnas de cantidad y precio unitario están ocultas, en edición 
 
 ---
 
-## BR-BPP-PURCHASE-INVOICE-HEADER-085 — Extiende -018 y -084: la revisión (previsualización y guardado) calcula los valores de línea a 4 decimales y la cuota de línea a 4 decimales; la base de cada fila del desglose es la suma sin redondear de sus líneas redondeada una vez a céntimos, su cuota automática es esa suma × porcentaje / 100 redondeada a céntimos, el subtotal es la suma de los grupos por tipo cada uno redondeado una vez y el total es el subtotal más las cuotas del desglose con su signo
+## BR-BPP-PURCHASE-INVOICE-HEADER-085 — Extiende -011, -018, -074 y -084: la revisión (previsualización y guardado) calcula los valores de línea a 4 decimales y la cuota de línea a 4 decimales; la base de cada fila del desglose es la suma sin redondear de sus líneas redondeada una vez a céntimos, su cuota automática es esa suma × porcentaje / 100 redondeada a céntimos, el subtotal es la suma de los grupos por tipo cada uno redondeado una vez y el total es el subtotal más las cuotas del desglose con su signo
 
 | Campo      | Valor |
 | ---------- | ----- |
 | Estado     | `active` |
 | Severidad  | `blocking` |
-| Origen     | Backlog T-444 (la cuota de cada impuesto de línea se redondeaba línea a línea y la del desglose se calculaba sobre la base de cada tipo, de modo que la suma de las cuotas de línea de un tipo difería en céntimos de la cuota del desglose; guardar la revisión recalculaba línea a línea, así que cuadrar solo la extracción no bastaba; factura Montaró 4000012345, id 77c5e7e0-5e40-4bfa-a7e6-a790b91caed8); extiende BR-BPP-PURCHASE-INVOICE-HEADER-018 y BR-BPP-PURCHASE-INVOICE-HEADER-084 |
+| Origen     | Backlog T-444 (la cuota de cada impuesto de línea se redondeaba línea a línea y la del desglose se calculaba sobre la base de cada tipo, de modo que la suma de las cuotas de línea de un tipo difería en céntimos de la cuota del desglose; guardar la revisión recalculaba línea a línea, así que cuadrar solo la extracción no bastaba; factura Montaró 4000012345, id 77c5e7e0-5e40-4bfa-a7e6-a790b91caed8); extiende BR-BPP-PURCHASE-INVOICE-HEADER-011, BR-BPP-PURCHASE-INVOICE-HEADER-018, BR-BPP-PURCHASE-INVOICE-HEADER-074 y BR-BPP-PURCHASE-INVOICE-HEADER-084 |
 | Trigger en | business-partner-portal/purchase-invoice-header (operaciones de previsualización y de guardado de la revisión) |
 | Efecto en  | business-partner-portal/purchase-invoice-position (`unitPrice`, `subtotal`, `discountAmount`, `positionTotal`), purchase-invoice-position-tax (`amount`), purchase-invoice-tax-breakdown (`base`, `amount`), purchase-invoice-header (`subtotal`, `taxAmount`, `totalAmount`) |
 
@@ -7237,7 +7239,7 @@ Mientras las columnas de cantidad y precio unitario están ocultas, en edición 
 
 (4) Subtotal y total. El subtotal de la cabecera es la suma de los grupos por tipo, cada grupo redondeado una sola vez a céntimos (`businessPartnerPortalGroupedLinesSubtotal`): así lo imprime la factura. La clave del grupo de una línea es el conjunto de sus impuestos ordinarios (`taxId`, o `UNMATCHED:<porcentaje>` sin impuesto del catálogo), ordenado; las retenciones (`WITHHOLDING`, `RENTAL_WITHHOLDING`) no entran en la clave, así que una línea con IVA y retención cuenta una sola vez, bajo su IVA; una línea con dos impuestos ordinarios forma su grupo propio; las líneas sin impuesto ordinario (ninguno, o solo retenciones) forman un grupo; una línea con un impuesto `PASS_THROUGH` queda fuera del subtotal. El total es el subtotal más las cuotas de las filas del desglose con su signo, como en BR-BPP-PURCHASE-INVOICE-HEADER-018.
 
-(5) Validación de impuestos. La comparación `LINES_VS_SUBTOTAL` de la regla 3 de BR-BPP-PURCHASE-INVOICE-HEADER-011 usa la misma suma agrupada, y no la suma de líneas redondeadas una a una. La regla 2 compara la cuota de las filas de impuesto de línea a 4 decimales (base y cuota) y la de las filas del desglose a céntimos, para no avisar de un descuadre que solo es el redondeo de una misma cifra.
+(5) Validación de impuestos (los números de regla 2 y 3 son los de la función de validación, no los de este catálogo). La comprobación `LINES_VS_SUBTOTAL` de BR-BPP-PURCHASE-INVOICE-HEADER-074 (regla 3 de la función) usa la misma suma agrupada, y no la suma de líneas redondeadas una a una. La comprobación de la cuota de cada fila de BR-BPP-PURCHASE-INVOICE-HEADER-011 (regla 2 de la función) compara la base y la cuota de las filas de impuesto de línea a 4 decimales y las de las filas del desglose a céntimos, para no avisar de un descuadre que solo es el redondeo de una misma cifra.
 
 ### Casos exhaustivos
 
@@ -7256,18 +7258,18 @@ Mientras las columnas de cantidad y precio unitario están ocultas, en edición 
 | 11 | Líneas sin impuesto ordinario | Un solo grupo, redondeado una vez |
 | 12 | Impuesto sin entrada del catálogo | La clave es `UNMATCHED:<porcentaje>`, como la de la fila del desglose |
 | 13 | Sin líneas | Subtotal 0 |
-| 14 | Línea al 21 % con la cuota guardada con 4 decimales (171,8182) | La regla 2 de impuestos compara a 4 decimales y no avisa por el redondeo; una diferencia real sigue avisando con `rowAmountTolerance` |
-| 15 | Fila del desglose con base y cuota leídas a céntimos | La regla 2 las compara a céntimos |
+| 14 | Línea al 21 % con la cuota guardada con 4 decimales (171,8182) | La comprobación de BR-BPP-PURCHASE-INVOICE-HEADER-011 compara a 4 decimales y no avisa por el redondeo; una diferencia real sigue avisando con `rowAmountTolerance` |
+| 15 | Fila del desglose con base y cuota leídas a céntimos | La comprobación de BR-BPP-PURCHASE-INVOICE-HEADER-011 las compara a céntimos |
 | 16 | Modo manual de la cuota del desglose | La cuota tecleada manda; la base sigue siendo la suma redondeada una vez |
 | 17 | La pantalla muestra un precio unitario de 818,1818 | Se ve 818,18 en lectura, y el valor que se conserva y se reenvía sigue siendo 818,1818 |
 
 ### Implementa
 
 - `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/functions/business-partner-portal-compute-purchase-invoice-line-amounts.function.ts:70` — valores de línea a 4 decimales: `unitPrice` y `discountAmount` a 4, `discountPercent` a 2, `quantity` a 4
-- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/functions/business-partner-portal-derive-purchase-invoice-review.function.ts:268` — la derivación: cuota de línea (línea 293), base sin redondear del grupo (línea 320), cuota automática desde esa base (línea 350) y subtotal por grupos (línea 367)
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/functions/business-partner-portal-derive-purchase-invoice-review.function.ts:270` — la derivación: cuota de línea (línea 298), base sin redondear del grupo (línea 322), cuota automática desde esa base (línea 352) y subtotal por grupos (línea 369)
 - `backend/src/@app/business-partner-portal/shared/purchase-invoice-tax-validation/business-partner-portal-line-tax-amount.function.ts:15` — la cuota de línea a 4 decimales
 - `backend/src/@app/business-partner-portal/shared/purchase-invoice-tax-validation/business-partner-portal-grouped-lines-subtotal.function.ts:31` — la suma de los grupos por tipo, cada uno redondeado una vez
-- `backend/src/@app/business-partner-portal/shared/purchase-invoice-tax-validation/business-partner-portal-purchase-invoice-tax-rules.function.ts:228` — la validación: la escala de la regla 2 por clase de fila (línea 301) y `LINES_VS_SUBTOTAL` con la suma agrupada (línea 339)
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-tax-validation/business-partner-portal-purchase-invoice-tax-rules.function.ts:228` — la validación: la escala de la comprobación de la cuota de cada fila de la regla 011 por clase de fila (línea 301) y `LINES_VS_SUBTOTAL` de la regla 074 con la suma agrupada (línea 339)
 - `frontend/src/app/domains/admin/apps/business-partner-portal/purchase-invoice-header/data-access/purchase-invoice-review.derive.ts:350` — envía `unitPrice` y `discountAmount` a 4 decimales y `discountPercent` a 2
 - `frontend/src/app/domains/admin/apps/business-partner-portal/purchase-invoice-header/ui/purchase-invoice-lines-grid.component.ts:477` — el campo del descuento en importe avanza de 0,0001 en 0,0001
 
@@ -7299,6 +7301,8 @@ Mientras las columnas de cantidad y precio unitario están ocultas, en edición 
 
 ### Reglas relacionadas
 
+- **BR-BPP-PURCHASE-INVOICE-HEADER-011** — extendida: la cuota de la fila de un impuesto de línea se compara a 4 decimales y la de una fila del desglose a céntimos.
+- **BR-BPP-PURCHASE-INVOICE-HEADER-074** — extendida: `LINES_VS_SUBTOTAL` suma los grupos por tipo, cada uno redondeado una vez.
 - **BR-BPP-PURCHASE-INVOICE-HEADER-018** — extendida: la cuota de línea se calcula a 4 decimales, la base del desglose se redondea una vez a céntimos desde la suma sin redondear y el subtotal suma los grupos por tipo.
 - **BR-BPP-PURCHASE-INVOICE-HEADER-084** — extendida: los importes de la línea se calculan a 4 decimales y no a céntimos.
 - **BR-BPP-SUPPLIER-DOCUMENT-043** — la extracción guarda los valores de línea con la misma escala y la misma fórmula de cuota.
