@@ -4,7 +4,7 @@ title: Grafo de dependencias del tablero (generado, no editar)
 status: To Do
 assignee: []
 created_date: 2026-09-17 10:53
-updated_date: '2026-11-23T22:56:00Z'
+updated_date: '2026-11-23T23:11:00Z'
 labels:
   - tier:minor
   - lane:frontier
@@ -42,7 +42,7 @@ LISTAS — sin dependencias abiertas
   T-434 [To Do] - Operaciones con efectos por voz: confirmación programática y verificación del hablante
   T-435 [To Do] - Palabra de activación «Aurora» para la sesión de voz
   T-436 [To Do] - Métricas del canal de voz y batería comparativa en español
-  T-438 [To Do] - Voz del asistente: conversación natural con interrupción, respuestas para el oído y voz en streaming
+  T-438 [In Progress] - Voz del asistente: conversación natural con interrupción, respuestas para el oído y voz en streaming
   T-439 [To Do] - El asistente registra el modelo, su alojamiento y el coste estimado de cada respuesta
   T-440 [In Progress] - Spike: voz femenina en español para el perfil local del asistente
   T-441 [In Progress] - El asistente conoce cómo se llega a cada pantalla por los menús de la aplicación
