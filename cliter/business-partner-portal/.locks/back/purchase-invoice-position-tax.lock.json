@@ -57,7 +57,7 @@
       "path": "backend/src/@app/business-partner-portal/purchase-invoice-position-tax/application/update/business-partner-portal-update-purchase-invoice-position-tax-by-id.service.ts"
     },
     {
-      "integrity": "sha1:471f8d358d6c1d34c7970d85c95720d1c601b293",
+      "integrity": "sha1:32cc867f5eb960a3be4e1af7ee551120c97b2dfa",
       "path": "backend/src/@app/business-partner-portal/purchase-invoice-position-tax/domain/business-partner-portal-purchase-invoice-position-tax.field-schema.ts"
     },
     {
@@ -73,7 +73,7 @@
       "path": "backend/src/@app/business-partner-portal/purchase-invoice-position-tax/infrastructure/drizzle/business-partner-portal-drizzle-purchase-invoice-position-tax.repository.ts"
     },
     {
-      "integrity": "sha1:0314435f6f6b484abc8828f08943f15af049085e",
+      "integrity": "sha1:da2a27a17a2a95a131a95d87c40f52e37165fd7e",
       "path": "backend/src/@app/business-partner-portal/purchase-invoice-position-tax/infrastructure/drizzle/business-partner-portal-drizzle-purchase-invoice-position-tax.schema.ts"
     },
     {
@@ -97,15 +97,15 @@
       "path": "backend/src/@api/business-partner-portal/purchase-invoice-position-tax/controllers/business-partner-portal-paginate-purchase-invoice-position-taxes.controller.ts"
     },
     {
-      "integrity": "sha1:99162f40f3ab2d634f794b375d00429b403130f0",
+      "integrity": "sha1:e4bf4fe5a8b16829fe1d674d987cc9b4e39116a2",
       "path": "backend/src/@api/business-partner-portal/purchase-invoice-position-tax/dto/business-partner-portal-purchase-invoice-position-tax.dto.ts"
     },
     {
-      "integrity": "sha1:ccf45b5b1998fb79f36054ccdb8a4307a78e0da2",
+      "integrity": "sha1:8c114818b82fcaf3d52a6be31e5603caeccb192a",
       "path": "backend/src/@api/business-partner-portal/purchase-invoice-position-tax/dto/business-partner-portal-update-purchase-invoice-position-tax-by-id.dto.ts"
     },
     {
-      "integrity": "sha1:79bc64dcce1daaadc8b4fda738e6738692427384",
+      "integrity": "sha1:ffc5f05ccbfccbad3873c9637ba324f173bba88d",
       "path": "backend/src/@api/business-partner-portal/purchase-invoice-position-tax/dto/business-partner-portal-update-purchase-invoice-position-taxes.dto.ts"
     },
     {
@@ -113,7 +113,7 @@
       "path": "backend/src/@api/business-partner-portal/purchase-invoice-position-tax/dto/index.ts"
     },
     {
-      "integrity": "sha1:685c23d96416db1e8074bd4e64f09c505898ecb1",
+      "integrity": "sha1:207377758e6d8b1b4b19baba40ace541ac605047",
       "path": "backend/src/@api/business-partner-portal/purchase-invoice-position-tax/graphql/business-partner-portal-purchase-invoice-position-tax.graphql"
     },
     {

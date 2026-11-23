@@ -145,7 +145,7 @@ import { type BusinessPartnerPortalPurchaseInvoicePosition } from '@src/src/app/
               aria-required="true"
               type="number"
               [formField]="signalForm.unitPrice"
-              step="0.01"
+              step="0.0001"
               hlmInput
             />
             @for (error of signalForm.unitPrice().errors(); track error.kind) {
@@ -193,7 +193,7 @@ import { type BusinessPartnerPortalPurchaseInvoicePosition } from '@src/src/app/
               aria-required="true"
               type="number"
               [formField]="signalForm.discountAmount"
-              step="0.01"
+              step="0.0001"
               hlmInput
             />
             @for (error of signalForm.discountAmount().errors(); track error.kind) {
@@ -217,7 +217,7 @@ import { type BusinessPartnerPortalPurchaseInvoicePosition } from '@src/src/app/
               aria-required="true"
               type="number"
               [formField]="signalForm.subtotal"
-              step="0.01"
+              step="0.0001"
               hlmInput
             />
             @for (error of signalForm.subtotal().errors(); track error.kind) {
@@ -241,7 +241,7 @@ import { type BusinessPartnerPortalPurchaseInvoicePosition } from '@src/src/app/
               aria-required="true"
               type="number"
               [formField]="signalForm.positionTotal"
-              step="0.01"
+              step="0.0001"
               hlmInput
             />
             @for (error of signalForm.positionTotal().errors(); track error.kind) {

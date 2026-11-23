@@ -57,7 +57,7 @@ export const BusinessPartnerPortalPurchaseInvoicePositionFieldSchema: FieldSchem
     name: 'unitPrice',
     type: 'decimal',
     nullable: false,
-    decimals: [12, 2],
+    decimals: [12, 4],
   },
   {
     name: 'discountPercent',
@@ -69,19 +69,19 @@ export const BusinessPartnerPortalPurchaseInvoicePositionFieldSchema: FieldSchem
     name: 'discountAmount',
     type: 'decimal',
     nullable: false,
-    decimals: [12, 2],
+    decimals: [12, 4],
   },
   {
     name: 'subtotal',
     type: 'decimal',
     nullable: false,
-    decimals: [12, 2],
+    decimals: [12, 4],
   },
   {
     name: 'positionTotal',
     type: 'decimal',
     nullable: false,
-    decimals: [12, 2],
+    decimals: [12, 4],
   },
   {
     name: 'expenseCategory',
