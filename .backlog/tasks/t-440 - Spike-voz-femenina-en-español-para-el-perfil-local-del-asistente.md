@@ -1,10 +1,10 @@
 ---
 id: T-440
 title: 'Spike: voz femenina en español para el perfil local del asistente'
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-11-23T09:39:00Z'
-updated_date: '2026-11-23T22:56:00Z'
+updated_date: '2026-11-23T23:17:00Z'
 labels:
   - tier:medium
   - lane:frontier
@@ -94,3 +94,15 @@ Evidencia #5/#6: el diff solo toca `backend/src/@app/tools/sherpa/README.md` (si
 - **Tiempo de ciclo:** desconocido
 - **Fuente:** PR #767
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-11-23T23:17:00Z
+
+---
+
+PR mergeado: tarea completada.
+
+---
+<!-- COMMENTS:END -->
