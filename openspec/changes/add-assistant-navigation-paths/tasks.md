@@ -90,11 +90,11 @@ frontend `pnpm --filter aurora-front test --include src/app/domains/admin/layout
 
 ## 5. Authoring convention (design D7)
 
-- [ ] 5.1 Document the `nav:` marker in the chapter template of `.claude/skills/catalyst-user-manual/SKILL.md`:
+- [x] 5.1 Document the `nav:` marker in the chapter template of `.claude/skills/catalyst-user-manual/SKILL.md`:
   what belongs (a tab or a shell control the tree cannot know, as translation keys) and what does not
   (the screen's own menu path, literal text, a key without scope), and that a chapter never writes its
   menu path. Verify the template section names the marker and both lists.
-- [ ] 5.2 Run `catalyst-update-skill-registry` to regenerate `.claude/skills/REGISTRY.md`. Verify the
+- [x] 5.2 Run `catalyst-update-skill-registry` to regenerate `.claude/skills/REGISTRY.md`. Verify the
   registry diff reflects the edited skill and nothing else drifts.
 
 ## 6. Mirror and catalog reviews
