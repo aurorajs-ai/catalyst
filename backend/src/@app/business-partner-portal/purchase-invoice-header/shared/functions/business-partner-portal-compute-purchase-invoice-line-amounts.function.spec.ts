@@ -63,19 +63,19 @@ describe('businessPartnerPortalComputePurchaseInvoiceLineAmounts', () => {
       ).toMatchObject({ subtotal: 0, discountPercent: 0, discountAmount: 5, positionTotal: -5 });
     });
 
-    it('rounds every figure half away from zero to cents', () => {
-      // subtotal: 1.005 x 1 is a printed half
+    it('rounds the amounts half away from zero to 4 decimals, not to cents (BR-BPP-PURCHASE-INVOICE-HEADER-085)', () => {
+      // subtotal: 1.00005 x 1 is a half at the fourth decimal
       expect(
         businessPartnerPortalComputePurchaseInvoiceLineAmounts({
-          sent: { quantity: 1.005, unitPrice: 1, discountPercent: 0 },
+          sent: { quantity: 1.00005, unitPrice: 1, discountPercent: 0 },
         }),
-      ).toMatchObject({ quantity: 1.005, subtotal: 1.01 });
-      // percent path: 33.33 % of 10.01 = 3.336333 -> 3.34
+      ).toMatchObject({ quantity: 1.0001, subtotal: 1.0001 });
+      // percent path: 33.33 % of 10.01 = 3.336333 -> 3.3363, positionTotal 6.6737
       expect(
         businessPartnerPortalComputePurchaseInvoiceLineAmounts({
           sent: { quantity: 1, unitPrice: 10.01, discountPercent: 33.33 },
         }),
-      ).toMatchObject({ discountAmount: 3.34, positionTotal: 6.67 });
+      ).toMatchObject({ discountAmount: 3.3363, positionTotal: 6.6737 });
       // amount path: 1 / 3 of the subtotal -> 33.33 %
       expect(
         businessPartnerPortalComputePurchaseInvoiceLineAmounts({
@@ -85,12 +85,12 @@ describe('businessPartnerPortalComputePurchaseInvoiceLineAmounts', () => {
     });
 
     it('rounds half away from zero on a negative line', () => {
-      // 10 % of -10.05 is -1.005, which rounds away from zero to -1.01
+      // 10 % of -10.0005 is -1.00005, which rounds away from zero to -1.0001
       expect(
         businessPartnerPortalComputePurchaseInvoiceLineAmounts({
-          sent: { quantity: 1, unitPrice: -10.05, discountPercent: 10 },
+          sent: { quantity: 1, unitPrice: -10.0005, discountPercent: 10 },
         }),
-      ).toMatchObject({ subtotal: -10.05, discountAmount: -1.01, positionTotal: -9.04 });
+      ).toMatchObject({ subtotal: -10.0005, discountAmount: -1.0001, positionTotal: -9.0004 });
     });
 
     it('computes a credit line with a negative unit price and an amount discount', () => {
@@ -106,12 +106,12 @@ describe('businessPartnerPortalComputePurchaseInvoiceLineAmounts', () => {
       });
     });
 
-    it('rounds the sent quantity to 4 decimals, the unit price and the percent to 2', () => {
+    it('rounds the sent quantity and unit price to 4 decimals and the percent to 2', () => {
       expect(
         businessPartnerPortalComputePurchaseInvoiceLineAmounts({
-          sent: { quantity: 1.00005, unitPrice: 2.005, discountPercent: 12.345 },
+          sent: { quantity: 1.00005, unitPrice: 2.00005, discountPercent: 12.345 },
         }),
-      ).toMatchObject({ quantity: 1.0001, unitPrice: 2.01, discountPercent: 12.35 });
+      ).toMatchObject({ quantity: 1.0001, unitPrice: 2.0001, discountPercent: 12.35 });
     });
 
     it('computes a line with no stored row', () => {
@@ -161,6 +161,34 @@ describe('businessPartnerPortalComputePurchaseInvoiceLineAmounts', () => {
       ).toEqual(stored);
     });
 
+    it('keeps a stored line whose 4-decimal unit price is sent back unchanged', () => {
+      // 990 / 1.21 of a tax-included line: a 2-decimal comparison would see 818.18 and recompute.
+      const stored = {
+        quantity: 1,
+        unitPrice: 818.1818,
+        subtotal: 818.1818,
+        discountPercent: 0,
+        discountAmount: 0,
+        positionTotal: 818.1818,
+      };
+
+      expect(
+        businessPartnerPortalComputePurchaseInvoiceLineAmounts({
+          sent: { quantity: 1, unitPrice: 818.1818, discountPercent: 0 },
+          stored,
+        }),
+      ).toEqual(stored);
+    });
+
+    it('recomputes a line whose unit price differs from the stored one only after the cents', () => {
+      expect(
+        businessPartnerPortalComputePurchaseInvoiceLineAmounts({
+          sent: { quantity: 3, unitPrice: 8.2601, discountPercent: 0 },
+          stored: CONVERTED,
+        }),
+      ).toMatchObject({ unitPrice: 8.2601, subtotal: 24.7803, positionTotal: 24.7803 });
+    });
+
     it('treats float noise below the column scale as unchanged', () => {
       expect(
         businessPartnerPortalComputePurchaseInvoiceLineAmounts({
@@ -175,7 +203,7 @@ describe('businessPartnerPortalComputePurchaseInvoiceLineAmounts', () => {
     it.each([
       ['quantity', { quantity: 4, unitPrice: 8.26, discountPercent: 0 }, 33.04],
       ['unit price', { quantity: 3, unitPrice: 8.27, discountPercent: 0 }, 24.81],
-      ['discount percent', { quantity: 3, unitPrice: 8.26, discountPercent: 10 }, 22.3],
+      ['discount percent', { quantity: 3, unitPrice: 8.26, discountPercent: 10 }, 22.302],
       ['discount amount', { quantity: 3, unitPrice: 8.26, discountAmount: 1 }, 23.78],
     ])('recomputes when the %s changes', (_field, sent, positionTotal) => {
       expect(

@@ -14,12 +14,16 @@ import {
   businessPartnerPortalTinKeys,
   businessPartnerPortalTinsMatch,
 } from '@app/business-partner-portal/shared/purchase-invoice-identification/business-partner-portal-tin-keys.function.js';
+import { businessPartnerPortalLineTaxAmount } from '@app/business-partner-portal/shared/purchase-invoice-tax-validation/business-partner-portal-line-tax-amount.function.js';
 import {
   businessPartnerPortalPurchaseInvoiceTaxContribution,
   type BusinessPartnerPortalPurchaseInvoiceTaxRulesInput,
   businessPartnerPortalValidatePurchaseInvoiceTaxes,
 } from '@app/business-partner-portal/shared/purchase-invoice-tax-validation/business-partner-portal-purchase-invoice-tax-rules.function.js';
-import { businessPartnerPortalRoundAmount as round } from '@app/business-partner-portal/shared/purchase-invoice-tax-validation/business-partner-portal-round-amount.function.js';
+import {
+  BUSINESS_PARTNER_PORTAL_LINE_AMOUNT_SCALE as LINE_SCALE,
+  businessPartnerPortalRoundAmount as round,
+} from '@app/business-partner-portal/shared/purchase-invoice-tax-validation/business-partner-portal-round-amount.function.js';
 import type { BusinessPartnerPortalPurchaseTax } from '@bridges/business-partner-portal/purchase-tax/index.js';
 import type { BusinessPartnerPortalPurchaseInvoiceLineAmounts } from './business-partner-portal-compute-purchase-invoice-line-amounts.function.js';
 
@@ -230,8 +234,7 @@ function findUnassignedReadBreakdowns(
  * breakdown apply to its `positionTotal`, the amount after the discount.
  *
  * A line tax with a catalog `taxId` takes the catalog percentage (the client never sends one); a
- * tax without it keeps the stored percentage and label of its row. The line tax amount is the line
- * amount x percentage, rounded to cents. Line taxes group into one breakdown row per key (the
+ * tax without it keeps the stored percentage and label of its row. The line  Line taxes group into one breakdown row per key (the
  * `taxId`, or `UNMATCHED:<percentage>`) with the sum of its lines as base. Row amount: automatic
  * mode is base x percentage; manual mode is the amount typed for the key, else the stored amount of
  * the same key, else base x percentage. The row of a `PASS_THROUGH` tax is the exception: its
@@ -258,6 +261,7 @@ function findUnassignedReadBreakdowns(
  * @rule BR-BPP-PURCHASE-INVOICE-HEADER-082
  * @rule BR-BPP-PURCHASE-INVOICE-HEADER-079
  * @rule BR-BPP-PURCHASE-INVOICE-HEADER-084
+ * @rule BR-BPP-PURCHASE-INVOICE-HEADER-085
  */
 export function businessPartnerPortalDerivePurchaseInvoiceReview(
   input: BusinessPartnerPortalDerivePurchaseInvoiceReviewInput,
@@ -284,7 +288,10 @@ export function businessPartnerPortalDerivePurchaseInvoiceReview(
         taxId: positionTax.taxId,
         label: catalogTax ? null : (storedTax?.label ?? null),
         percentage,
-        amount: percentage === null ? 0 : round((position.positionTotal * round(percentage)) / 100),
+        amount:
+          percentage === null
+            ? 0
+            : businessPartnerPortalLineTaxAmount(position.positionTotal, percentage),
       };
     });
 
@@ -295,7 +302,7 @@ export function businessPartnerPortalDerivePurchaseInvoiceReview(
       subtotal: position.subtotal,
       discountPercent: position.discountPercent,
       discountAmount: position.discountAmount,
-      positionTotal: round(position.positionTotal),
+      positionTotal: round(position.positionTotal, LINE_SCALE),
       taxes,
       isPassThrough: taxes.some(
         ({ taxId }) => taxId !== null && catalogById.get(taxId)?.category === PASS_THROUGH_CATEGORY,
@@ -303,9 +310,14 @@ export function businessPartnerPortalDerivePurchaseInvoiceReview(
     };
   });
 
+  // `exactBase` is the sum of the 4-decimal line values; it is rounded to cents once, when the row
+  // leaves, and the automatic amount starts from it, not from the cent base.
   const groups = new Map<
     string,
-    Omit<BusinessPartnerPortalDerivedTaxBreakdown, 'amount'> & { isPassThrough: boolean }
+    Omit<BusinessPartnerPortalDerivedTaxBreakdown, 'amount' | 'base'> & {
+      exactBase: number;
+      isPassThrough: boolean;
+    }
   >();
 
   for (const position of positions) {
@@ -314,7 +326,8 @@ export function businessPartnerPortalDerivePurchaseInvoiceReview(
       const group = groups.get(key);
 
       if (group) {
-        group.base = round(group.base + position.positionTotal);
+        // Both addends have 4 decimals: rounding to 4 only drops the binary noise.
+        group.exactBase = round(group.exactBase + position.positionTotal, LINE_SCALE);
         continue;
       }
       groups.set(key, {
@@ -322,7 +335,7 @@ export function businessPartnerPortalDerivePurchaseInvoiceReview(
         taxId: tax.taxId,
         label: tax.label ?? storedBreakdownByKey.get(key)?.label ?? null,
         percentage: tax.percentage,
-        base: position.positionTotal,
+        exactBase: position.positionTotal,
         isPassThrough:
           tax.taxId !== null && catalogById.get(tax.taxId)?.category === PASS_THROUGH_CATEGORY,
       });
@@ -330,9 +343,10 @@ export function businessPartnerPortalDerivePurchaseInvoiceReview(
   }
 
   const taxBreakdowns = [...groups.values()].map(
-    ({ isPassThrough, ...row }): BusinessPartnerPortalDerivedTaxBreakdown => {
+    ({ isPassThrough, exactBase, ...group }): BusinessPartnerPortalDerivedTaxBreakdown => {
+      const row = { ...group, base: round(exactBase) };
       const automatic =
-        row.percentage === null ? 0 : round((row.base * round(row.percentage)) / 100);
+        row.percentage === null ? 0 : round((exactBase * round(row.percentage)) / 100);
       const amount = isPassThrough
         ? row.base
         : header.hasManualTaxAmounts
