@@ -51,7 +51,7 @@ export class BusinessPartnerPortalUpdatePurchaseInvoicePositionsDto {
   @ApiProperty({
     type: Number,
     description:
-      "Price per unit in the invoice currency charged by the supplier. Required field, defaults to 0.00 (for complimentary items or to be set later). Used to calculate position subtotal before discounts and taxes (quantity × unitPrice). Should match the unit price on the supplier's invoice. Used for cost analysis and price variance tracking. Stored with 2 decimal places for standard currency precision.",
+      'Price per unit in the invoice currency charged by the supplier. Required field, defaults to 0. Used to calculate position subtotal before discounts and taxes (quantity × unitPrice). For a tax-included invoice reading it is the net unit price derived from the printed amount. Used for cost analysis and price variance tracking. Value used in calculations; stored with 4 decimals so that rounding to cents happens once, in the invoice totals.',
   })
   unitPrice?: number;
 
@@ -65,21 +65,21 @@ export class BusinessPartnerPortalUpdatePurchaseInvoicePositionsDto {
   @ApiProperty({
     type: Number,
     description:
-      'Absolute discount amount in the invoice currency. Calculated from discountPercent or entered directly for fixed-amount discounts provided by supplier. Required field, defaults to 0.00. Subtracted from subtotalBeforeDiscount to calculate net subtotal. Used for both percentage-based and fixed-amount discounts. Should not exceed subtotalBeforeDiscount. Important for accurate cost tracking.',
+      'Absolute discount amount in the invoice currency. Calculated from discountPercent or entered directly for fixed-amount discounts provided by supplier. Required field, defaults to 0.00. Subtracted from subtotalBeforeDiscount to calculate net subtotal. Used for both percentage-based and fixed-amount discounts. Should not exceed subtotalBeforeDiscount. Important for accurate cost tracking. Value used in calculations; stored with 4 decimals so that rounding to cents happens once, in the invoice totals.',
   })
   discountAmount?: number;
 
   @ApiProperty({
     type: Number,
     description:
-      'Position subtotal before discounts and taxes. Calculated as quantity × unitPrice. Required field, defaults to 0.00. Used as the base for applying discounts; the taxes of the position live in its child tax records. Important for expense tracking and cost analysis. This is the gross cost before any adjustments. Part of invoice subtotal calculation. Used for comparing costs across time periods and suppliers.',
+      'Position subtotal before discounts and taxes. Calculated as quantity × unitPrice. Required field, defaults to 0.00. Used as the base for applying discounts; the taxes of the position live in its child tax records. Important for expense tracking and cost analysis. This is the gross cost before any adjustments. Part of invoice subtotal calculation. Used for comparing costs across time periods and suppliers. Value used in calculations; stored with 4 decimals so that rounding to cents happens once, in the invoice totals.',
   })
   subtotal?: number;
 
   @ApiProperty({
     type: Number,
     description:
-      'Net amount of this position, without taxes (the taxes of the position live in its child tax records, purchase-invoice-position-tax). Required field, defaults to 0.00. When the invoice prints the line amounts with the tax included, the extraction converts them to net (BR-BPP-SUPPLIER-DOCUMENT-018). The sum of the position totals across the invoice should equal the invoice subtotal. Used for displaying itemized costs and calculating the invoice subtotal. Critical for expense reporting.',
+      'Net amount of this position, without taxes (the taxes of the position live in its child tax records, purchase-invoice-position-tax). Required field, defaults to 0.00. When the invoice prints the line amounts with the tax included, the extraction converts them to net (BR-BPP-SUPPLIER-DOCUMENT-018). The sum of the position totals across the invoice should equal the invoice subtotal. Used for displaying itemized costs and calculating the invoice subtotal. Critical for expense reporting. Value used in calculations; stored with 4 decimals so that rounding to cents happens once, in the invoice totals.',
   })
   positionTotal?: number;
 

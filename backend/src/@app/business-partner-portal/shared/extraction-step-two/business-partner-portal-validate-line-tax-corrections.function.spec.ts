@@ -61,6 +61,74 @@ const validate = (
 
 describe('businessPartnerPortalValidateLineTaxCorrections', () => {
   describe('the set holds', () => {
+    it('accepts the cent nets of a supplier that rounds each line: the base sums to the printed 6082.32 (BR-BPP-SUPPLIER-DOCUMENT-043)', () => {
+      // Malpensa Gestioni: 58 x 87 and 42 x 27 at 10 %, 62 exempt lines, one of 0.
+      const lines = [
+        ...Array.from({ length: 58 }, () => printedLine(87, 10)),
+        ...Array.from({ length: 42 }, () => printedLine(27, 10)),
+        ...Array.from({ length: 58 }, () => printedLine(2, null)),
+        ...Array.from({ length: 4 }, () => printedLine(87, null)),
+        printedLine(0, null),
+      ];
+      const stored = lines.map((line, index) => {
+        const total =
+          line.taxRate === null ? line.amount : Math.round((line.amount / 1.1) * 1e4) / 1e4;
+
+        return {
+          positionNumber: index + 1,
+          positionTotal: total,
+          taxRate: line.taxRate,
+          stepOnePositionTotal: total,
+          stepOneTaxRate: line.taxRate,
+        };
+      });
+
+      const result = validate({
+        corrections: [{ positionNumber: 163, to: null, evidence: 'Exempt' }],
+        printed: {
+          lines,
+          subtotal: 6082.32,
+          total: 6644,
+          taxes: [
+            { kind: 'TAX', rate: 10, taxableAmount: 5618.32, taxAmount: 561.68 },
+            { kind: 'TAX', rate: null, taxableAmount: 464, taxAmount: 0 },
+          ],
+        },
+        positions: stored,
+      });
+
+      expect(result.isApplied).toBe(true);
+      expect(result.isApplied && result.positions[0]).toMatchObject({
+        positionNumber: 1,
+        columns: { positionTotal: 79.09 },
+      });
+    });
+
+    it('leaves a line alone when its stored 4-decimal net already equals the repeated conversion (BR-BPP-SUPPLIER-DOCUMENT-043)', () => {
+      const stored = [27.2727, 24.5455, 27.2727];
+      const result = validate({
+        positions: positions.map((position, index) =>
+          index >= 4
+            ? {
+                ...position,
+                positionTotal: stored[index - 4],
+                stepOnePositionTotal: stored[index - 4],
+              }
+            : position,
+        ),
+      });
+
+      expect(result).toEqual({
+        isApplied: true,
+        positions: [1, 2, 3, 4].map((positionNumber) => ({
+          positionNumber,
+          tax: { from: 10, to: null },
+          columns: null,
+          taxAmount: null,
+        })),
+      });
+    });
+
     it('applies it: the cancellations lose the tax and the conversion of the accommodation is repeated (path 2a)', () => {
       expect(validate()).toEqual({
         isApplied: true,
@@ -73,37 +141,37 @@ describe('businessPartnerPortalValidateLineTaxCorrections', () => {
             positionNumber: 5,
             tax: null,
             columns: {
-              unitPrice: 27.27,
-              subtotal: 27.27,
+              unitPrice: 27.2727,
+              subtotal: 27.2727,
               discountAmount: 0,
               discountPercent: 0,
-              positionTotal: 27.27,
+              positionTotal: 27.2727,
             },
-            taxAmount: 2.73,
+            taxAmount: 2.7273,
           },
           {
             positionNumber: 6,
             tax: null,
             columns: {
-              unitPrice: 24.55,
-              subtotal: 24.55,
+              unitPrice: 24.5455,
+              subtotal: 24.5455,
               discountAmount: 0,
               discountPercent: 0,
-              positionTotal: 24.55,
+              positionTotal: 24.5455,
             },
-            taxAmount: 2.46,
+            taxAmount: 2.4546,
           },
           {
             positionNumber: 7,
             tax: null,
             columns: {
-              unitPrice: 27.27,
-              subtotal: 27.27,
+              unitPrice: 27.2727,
+              subtotal: 27.2727,
               discountAmount: 0,
               discountPercent: 0,
-              positionTotal: 27.27,
+              positionTotal: 27.2727,
             },
-            taxAmount: 2.73,
+            taxAmount: 2.7273,
           },
         ],
       });

@@ -1,6 +1,10 @@
 import { BusinessPartnerPortalPurchaseInvoiceTraceEventTypeEnum as EventType } from '@api/graphql.js';
 import type { BusinessPartnerPortalPurchaseTax } from '@bridges/business-partner-portal/purchase-tax/index.js';
-import { businessPartnerPortalRoundAmount as round } from './business-partner-portal-round-amount.function.js';
+import { businessPartnerPortalGroupedLinesSubtotal } from './business-partner-portal-grouped-lines-subtotal.function.js';
+import {
+  BUSINESS_PARTNER_PORTAL_LINE_AMOUNT_SCALE as LINE_SCALE,
+  businessPartnerPortalRoundAmount as round,
+} from './business-partner-portal-round-amount.function.js';
 
 export type BusinessPartnerPortalPurchaseInvoiceTaxRowKind = 'POSITION_TAX' | 'TAX_BREAKDOWN';
 
@@ -197,13 +201,14 @@ export function businessPartnerPortalSignedTaxContribution(
  * finding and is not rewritten, but rules 2 and 3 still run on it.
  *
  * Rule 2, row amount: independent of the catalog and of the flag, `base x percentage / 100`
- * rounded to cents must equal the amount read within `rowAmountTolerance`
- * (`TAX_AMOUNT_MISMATCH`). The base of a position tax is the net amount of its line; the base of a
+ * must equal the amount read within `rowAmountTolerance` (`TAX_AMOUNT_MISMATCH`), both rounded to
+ * the scale of the row kind: 4 decimals for a position tax (a line value), cents for a breakdown row. The base of a position tax is the net amount of its line; the base of a
  * breakdown row is its own. Magnitudes are compared: the sign belongs to rule 3. A row without
  * base or amount has nothing to compare and is not evaluated.
  *
  * Rule 3, sums, within `totalAmountTolerance` (`TOTAL_AMOUNT_MISMATCH`): the net amounts of the
- * lines add up to the subtotal, and subtotal plus the breakdown rows equals the total. The base of
+ * lines, grouped by ordinary tax with each group rounded once (`businessPartnerPortalGroupedLinesSubtotal`),
+ * add up to the subtotal, and subtotal plus the breakdown rows equals the total. The base of
  * a breakdown row gives its sign and the read amount only its magnitude: a matched or stored tax
  * adds `sign(base) x |amount|`, a WITHHOLDING or RENTAL_WITHHOLDING one `-sign(base) x |amount|`,
  * whatever sign was read. A row without catalog tax (unmatched, ambiguous, or a stored tax absent
@@ -211,11 +216,14 @@ export function businessPartnerPortalSignedTaxContribution(
  * breakdown rows uses the header `taxAmount`, as read, as the tax term. A pass-through expense is
  * just an added row: it sits outside the subtotal.
  *
- * Amounts are rounded to cents before every comparison.
+ * Amounts are rounded to cents before every comparison, except the sum of the lines (rule 3, the
+ * line values keep 4 decimals and each tax group is rounded once) and the row amount of a position tax
+ * (rule 2, compared at the 4 decimals of a line value).
  *
  * @rule BR-BPP-PURCHASE-INVOICE-HEADER-011
  * @rule BR-BPP-PURCHASE-INVOICE-HEADER-074
  * @rule BR-BPP-PURCHASE-INVOICE-HEADER-079
+ * @rule BR-BPP-PURCHASE-INVOICE-HEADER-085
  */
 export function businessPartnerPortalValidatePurchaseInvoiceTaxes(
   input: BusinessPartnerPortalPurchaseInvoiceTaxRulesInput,
@@ -288,8 +296,11 @@ export function businessPartnerPortalValidatePurchaseInvoiceTaxes(
   for (const { rowKind, rowId, percentage, base, amount } of rows) {
     if (percentage === null || base === null || amount === null) continue;
 
-    const expectedAmount = round((base * round(percentage)) / 100);
-    const difference = round(Math.abs(expectedAmount) - Math.abs(round(amount)));
+    // A position tax carries 4 decimals (its net and its tax are line values): comparing it in
+    // cents would raise a mismatch from two roundings of one figure.
+    const scale = rowKind === 'POSITION_TAX' ? LINE_SCALE : 2;
+    const expectedAmount = round((base * round(percentage)) / 100, scale);
+    const difference = round(Math.abs(expectedAmount) - Math.abs(round(amount, scale)), scale);
 
     if (Math.abs(difference) > legalEntity.rowAmountTolerance) {
       traces.push({
@@ -298,9 +309,9 @@ export function businessPartnerPortalValidatePurchaseInvoiceTaxes(
           rowKind,
           rowId,
           percentage,
-          base: round(base),
+          base: round(base, scale),
           expectedAmount,
-          readAmount: round(amount),
+          readAmount: round(amount, scale),
           tolerance: legalEntity.rowAmountTolerance,
         },
       });
@@ -326,7 +337,16 @@ export function businessPartnerPortalValidatePurchaseInvoiceTaxes(
 
   checkSum(
     'LINES_VS_SUBTOTAL',
-    positions.reduce((sum, position) => sum + round(position.positionTotal), 0),
+    businessPartnerPortalGroupedLinesSubtotal(
+      positions.map((position) => ({
+        positionTotal: position.positionTotal,
+        taxes: position.taxes.map((tax) => ({
+          taxId: tax.taxId,
+          percentage: tax.percentage,
+          category: matchedTax.get(`POSITION_TAX:${tax.id}`)?.category ?? null,
+        })),
+      })),
+    ),
     header.subtotal,
   );
   checkSum(

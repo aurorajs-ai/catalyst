@@ -170,7 +170,7 @@ export const businessPartnerPortalToCountryCode = (
  * deduced rate never changes them. Without a deduction nothing of this applies.
  *
  * Every line tax with a percentage also stores its amount: `positionTotal` x percentage / 100,
- * rounded to cents (`businessPartnerPortalLineTaxAmount`, the review derivation formula), in the rows
+ * at 4 decimals (`businessPartnerPortalLineTaxAmount`, the review derivation formula), in the rows
  * and in the snapshot. A breakdown row left with neither percentage nor tax amount (after the
  * deduction) is not stored in the rows nor in the snapshot (BR-BPP-SUPPLIER-DOCUMENT-042); the raw
  * OCR keeps it.
@@ -189,6 +189,7 @@ export const businessPartnerPortalToCountryCode = (
  * @rule BR-BPP-SUPPLIER-DOCUMENT-016
  * @rule BR-BPP-SUPPLIER-DOCUMENT-041
  * @rule BR-BPP-SUPPLIER-DOCUMENT-042
+ * @rule BR-BPP-SUPPLIER-DOCUMENT-043
  * @rule BR-BPP-PURCHASE-INVOICE-HEADER-017
  * @rule BR-BPP-PURCHASE-INVOICE-HEADER-018
  * @rule BR-BPP-PURCHASE-INVOICE-HEADER-068
@@ -245,6 +246,7 @@ export function businessPartnerPortalMapInvoiceOcrResultToPurchaseInvoice(
     subtotal: header.subtotal,
     total: header.total,
     tolerance: context.totalAmountTolerance,
+    printedTaxes: result.taxes,
   });
 
   const deduction = context.taxRateDeduction ?? null;

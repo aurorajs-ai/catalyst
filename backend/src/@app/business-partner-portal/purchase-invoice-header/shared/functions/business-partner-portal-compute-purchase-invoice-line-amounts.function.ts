@@ -1,7 +1,11 @@
-import { businessPartnerPortalRoundAmount as round } from '@app/business-partner-portal/shared/purchase-invoice-tax-validation/business-partner-portal-round-amount.function.js';
+import {
+  BUSINESS_PARTNER_PORTAL_LINE_AMOUNT_SCALE as LINE_SCALE,
+  businessPartnerPortalRoundAmount as round,
+} from '@app/business-partner-portal/shared/purchase-invoice-tax-validation/business-partner-portal-round-amount.function.js';
 import { BadRequestException } from '@nestjs/common';
 
-// Column scales of purchase_invoice_position: quantity numeric(10,4), every other figure 2 decimals.
+// Column scales of purchase_invoice_position: quantity numeric(10,4), the amounts numeric(12,4)
+// (LINE_SCALE), the discount percent 2 decimals.
 const QUANTITY_SCALE = 4;
 
 // A type alias, not an interface: the write plan diffs it as a `Record<string, unknown>`.
@@ -42,24 +46,26 @@ function isUnchangedStoredLine(
 ): boolean {
   return (
     round(stored.quantity, QUANTITY_SCALE) === sent.quantity &&
-    round(stored.unitPrice) === sent.unitPrice &&
+    round(stored.unitPrice, LINE_SCALE) === sent.unitPrice &&
     (sent.sentPercent !== null
       ? round(stored.discountPercent) === sent.sentPercent
-      : round(stored.discountAmount) === sent.sentAmount)
+      : round(stored.discountAmount, LINE_SCALE) === sent.sentAmount)
   );
 }
 
 /**
  * Computes the amounts of a review line on the server; the client never sends the line amount.
- * Every figure is rounded to the scale of its column. A line whose sent quantity, unit price and
+ * Every figure is rounded to the scale of its column: 4 decimals for the amounts (calculation
+ * data, rounded to cents once in the invoice footer), 2 for the discount percent. A line whose sent quantity, unit price and
  * discount field equal the stored ones keeps its stored figures: a line converted from a
- * tax-included price does not satisfy subtotal = quantity x unit price to the cent, and recomputing
+ * tax-included price does not satisfy subtotal = quantity x unit price to the last decimal, and recomputing
  * it would change totals nobody touched. Otherwise: subtotal = quantity x unit price; a percent
  * gives discountAmount = subtotal x percent / 100, an amount gives discountPercent =
  * discountAmount / subtotal x 100 (0 when the subtotal is 0); positionTotal = subtotal - discountAmount.
  * A request that sends both discount fields, or neither, is rejected with a 400.
  *
  * @rule BR-BPP-PURCHASE-INVOICE-HEADER-084
+ * @rule BR-BPP-PURCHASE-INVOICE-HEADER-085
  */
 export function businessPartnerPortalComputePurchaseInvoiceLineAmounts({
   sent,
@@ -80,9 +86,9 @@ export function businessPartnerPortalComputePurchaseInvoiceLineAmounts({
   }
 
   const quantity = round(sent.quantity, QUANTITY_SCALE);
-  const unitPrice = round(sent.unitPrice);
+  const unitPrice = round(sent.unitPrice, LINE_SCALE);
   const sentPercent = hasPercent ? round(sent.discountPercent as number) : null;
-  const sentAmount = hasAmount ? round(sent.discountAmount as number) : null;
+  const sentAmount = hasAmount ? round(sent.discountAmount as number, LINE_SCALE) : null;
 
   if (stored && isUnchangedStoredLine({ quantity, unitPrice, sentPercent, sentAmount }, stored)) {
     return {
@@ -95,8 +101,9 @@ export function businessPartnerPortalComputePurchaseInvoiceLineAmounts({
     };
   }
 
-  const subtotal = round(quantity * unitPrice);
-  const discountAmount = sentAmount ?? round((subtotal * (sentPercent as number)) / 100);
+  const subtotal = round(quantity * unitPrice, LINE_SCALE);
+  const discountAmount =
+    sentAmount ?? round((subtotal * (sentPercent as number)) / 100, LINE_SCALE);
   const discountPercent =
     sentPercent ?? (subtotal === 0 ? 0 : round((discountAmount / subtotal) * 100));
 
@@ -106,6 +113,6 @@ export function businessPartnerPortalComputePurchaseInvoiceLineAmounts({
     subtotal,
     discountPercent,
     discountAmount,
-    positionTotal: round(subtotal - discountAmount),
+    positionTotal: round(subtotal - discountAmount, LINE_SCALE),
   };
 }
