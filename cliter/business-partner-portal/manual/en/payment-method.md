@@ -8,7 +8,7 @@ The payment method catalog lists the ways of collecting from or paying partners 
 
 ## Browse the catalog
 
-Open **Payment methods** in the **Master** group of the **Business Partner Portal** menu. To search, filter, sort, choose columns and export, see [Lists](/manual/general.02-listados).
+To search, filter, sort, choose columns and export, see [Lists](/manual/general.02-listados).
 
 The list shows one row per payment method, with its **External ID**, **Code**, **Name**, **Description**, **Type**, **Direction**, **Requires Account Number**, **Requires Routing Info**, **Supports Recurring Payments**, **Sort Order** and **Active**. When there are none, it shows "No payment methods found.".
 

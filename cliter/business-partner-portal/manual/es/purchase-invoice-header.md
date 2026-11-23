@@ -8,7 +8,7 @@ Aquí se ven todas las facturas que reciben las sociedades, en cualquier fase de
 
 ## Consultar las facturas y sus estados
 
-Abre **Facturas de compra** en el menú **Portal de Partners**. Para buscar, filtrar, ordenar, elegir columnas y exportar, consulta [Listados](/manual/general.02-listados).
+Para buscar, filtrar, ordenar, elegir columnas y exportar, consulta [Listados](/manual/general.02-listados).
 
 La lista muestra una fila por factura. Estas son las columnas que más se usan:
 

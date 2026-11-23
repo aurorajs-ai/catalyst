@@ -8,7 +8,7 @@ This screen shows the application's background job queues (email sending, integr
 
 ## View the queues
 
-Open **Queue Manager** in the side menu. The screen refreshes itself every few seconds; press **Refresh** to reload it right away.
+The screen refreshes itself every few seconds; press **Refresh** to reload it right away.
 
 At the top, cards summarize the service where the queues are stored (Redis): **Memory used** (with its percentage of the total), **Peak memory**, **Fragmentation**, **Connected clients**, **Blocked clients** and **Redis version** with its **Uptime**, the time it has been running.
 

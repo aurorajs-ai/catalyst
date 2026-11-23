@@ -8,7 +8,7 @@ Aquí se registra, para cada partner, con qué formas de pago de [Formas de pago
 
 ## Consultar las formas de pago de los partners
 
-Abre **Formas de pago del partner** en el menú **Portal de Partners**. Para buscar, filtrar, ordenar, elegir columnas y exportar, consulta [Listados](/manual/general.02-listados).
+Para buscar, filtrar, ordenar, elegir columnas y exportar, consulta [Listados](/manual/general.02-listados).
 
 La lista muestra una fila por forma de pago asignada, con el **NIF/CIF** del partner, su **Forma de pago**, **Etiqueta**, **Titular de la cuenta**, **Banco**, **Moneda**, **Fecha de caducidad**, **Principal**, **Activo**, **Notas** y **Último uso**. La lista no muestra el **Número de cuenta**, el **Número de ruta bancaria**, el **IBAN** ni el **Código SWIFT**. Si no hay ninguna, aparece «No se encontraron formas de pago del partner.».
 

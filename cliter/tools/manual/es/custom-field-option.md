@@ -8,7 +8,7 @@ Esta pantalla reúne las opciones entre las que se elige en los campos personali
 
 ## Consultar las opciones
 
-Abre **Opciones** dentro de **Campos** en el menú de la herramienta. Para buscar, filtrar, ordenar, elegir columnas y exportar, consulta [Listados](/manual/general.02-listados).
+Para buscar, filtrar, ordenar, elegir columnas y exportar, consulta [Listados](/manual/general.02-listados).
 
 La lista muestra, para cada opción, su **ID de fila**, la **Definición** a la que pertenece, su **Código** y su **Etiqueta** en el idioma que estás usando. Puedes buscar por **Definición**, **Código** y **Etiqueta**. Si no hay resultados, aparece el mensaje «No se encontraron opciones de campos personalizados.»
 

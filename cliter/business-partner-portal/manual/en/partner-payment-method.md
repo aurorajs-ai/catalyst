@@ -8,7 +8,7 @@ Here you record, for each partner, which payment methods from [Payment methods](
 
 ## Browse the partners' payment methods
 
-Open **Partner payment methods** in the **Business Partner Portal** menu. To search, filter, sort, choose columns and export, see [Lists](/manual/general.02-listados).
+To search, filter, sort, choose columns and export, see [Lists](/manual/general.02-listados).
 
 The list shows one row per assigned payment method, with the partner's **Tax ID (TIN)**, its **Payment method**, **Label**, **Account Holder Name**, **Bank Name**, **Currency**, **Expiration Date**, **Primary**, **Active**, **Notes** and **Last Used At**. The list does not show **Account Number**, **Routing Number**, **IBAN** or **SWIFT Code**. When there are none, it shows "No partner payment methods found.".
 

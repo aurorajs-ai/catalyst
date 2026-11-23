@@ -8,7 +8,7 @@ A legal entity is a company of the group that receives supplier invoices. This s
 
 ## View the legal entities
 
-Open **Master > Legal Entities** in the portal menu. To search, filter, sort, choose columns and export, see [Lists](/manual/general.02-listados).
+To search, filter, sort, choose columns and export, see [Lists](/manual/general.02-listados).
 
 Besides the company data, the list shows the linked **Mailbox** and the **Configuration complete** column, which tells whether the company has everything it needs to receive invoices by e-mail. That column cannot be sorted or filtered. When there are no results, the message "No legal entities found." appears.
 
@@ -99,6 +99,8 @@ The **Test archive connection** button only appears while editing a company, and
 If the test works, the company's invoices that stayed unarchived while the connection was failing are archived again.
 
 ## Manage the company contacts
+
+<!-- nav: business-partner-portal.legal-entity.Contacts -->
 
 A contact is a person who receives, by e-mail, the notices about the company's invoice processing. Each contact belongs to a single company. Contacts are managed from the **Contacts** tab of the company: there is no separate screen in the menu.
 
