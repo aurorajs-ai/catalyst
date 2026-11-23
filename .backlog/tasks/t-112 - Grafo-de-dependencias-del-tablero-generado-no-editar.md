@@ -4,7 +4,7 @@ title: Grafo de dependencias del tablero (generado, no editar)
 status: To Do
 assignee: []
 created_date: 2026-09-17 10:53
-updated_date: '2026-11-23T11:34:00Z'
+updated_date: '2026-11-23T11:49:00Z'
 labels:
   - tier:minor
   - lane:frontier
@@ -44,6 +44,7 @@ LISTAS — sin dependencias abiertas
   T-435 [To Do] - Palabra de activación «Aurora» para la sesión de voz
   T-441 [To Do] - El asistente conoce cómo se llega a cada pantalla por los menús de la aplicación
   T-442 [In Progress] - Guardar la cuota del impuesto de línea en la extracción y descartar las filas del desglose sin porcentaje ni cuota
+  T-443 [To Do] - Los tests unitarios del frontend vuelven a compilar: nav-user.spec.ts accede a la imagen del avatar por la directiva correcta
 EN ESPERA
   T-341 [To Do] - Instalar el portal de proveedores en la aplicación de ACME y desplegarlo en su VM de Azure  espera a: T-341.1
   T-433 [In Progress] - Canal de voz para el asistente con perfil local y perfil servicio  espera a: T-433.2
