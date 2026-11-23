@@ -246,6 +246,7 @@ export function businessPartnerPortalMapInvoiceOcrResultToPurchaseInvoice(
     subtotal: header.subtotal,
     total: header.total,
     tolerance: context.totalAmountTolerance,
+    printedTaxes: result.taxes,
   });
 
   const deduction = context.taxRateDeduction ?? null;
