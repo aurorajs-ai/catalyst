@@ -170,16 +170,36 @@ export class BusinessPartnerPortalExtractionStepTwoWriterService {
   /**
    * The amounts of a position and its tax row, through the generated services. A changed percentage
    * clears `taxId`, so the tax validation of `PROCESSING` matches the row with the catalog again.
+   * Whatever changes, the tax row ends with the amount the validation computed from the resulting
+   * position total and percentage, so it is never left stale.
+   *
+   * @rule BR-BPP-SUPPLIER-DOCUMENT-042
    */
   private async writeLineTax(
-    { positionId, tax, columns, taxRowIds }: BusinessPartnerPortalExtractionStepTwoLineTaxWrite,
+    {
+      positionId,
+      tax,
+      columns,
+      taxAmount,
+      taxRowIds,
+    }: BusinessPartnerPortalExtractionStepTwoLineTaxWrite,
     handlerMeta: HandlerMeta,
   ): Promise<void> {
     if (columns) {
       await this.updatePositionService.main({ id: positionId, ...columns }, undefined, handlerMeta);
     }
 
-    if (!tax) return;
+    if (!tax) {
+      // Only the line amount changed: the tax row keeps its percentage and takes the new tax amount.
+      if (taxAmount !== null && taxRowIds.length > 0) {
+        await this.updatePositionTaxService.main(
+          { id: taxRowIds[0]!, amount: taxAmount },
+          undefined,
+          handlerMeta,
+        );
+      }
+      return;
+    }
 
     if (tax.to === null) {
       for (const id of taxRowIds) {
@@ -187,13 +207,18 @@ export class BusinessPartnerPortalExtractionStepTwoWriterService {
       }
     } else if (taxRowIds.length > 0) {
       await this.updatePositionTaxService.main(
-        { id: taxRowIds[0]!, percentage: tax.to, taxId: null },
+        { id: taxRowIds[0]!, percentage: tax.to, amount: taxAmount, taxId: null },
         undefined,
         handlerMeta,
       );
     } else {
       await this.createPositionTaxService.main(
-        { id: uuid(), purchaseInvoicePositionId: positionId, percentage: tax.to },
+        {
+          id: uuid(),
+          purchaseInvoicePositionId: positionId,
+          percentage: tax.to,
+          amount: taxAmount,
+        },
         handlerMeta,
       );
     }

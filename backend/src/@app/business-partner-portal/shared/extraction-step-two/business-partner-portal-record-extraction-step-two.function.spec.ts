@@ -184,7 +184,7 @@ describe('businessPartnerPortalRecordExtractionStepTwo', () => {
       const lineTax = {
         isApplied: true as const,
         positions: [
-          { positionNumber: 1, tax: { from: 10, to: null }, columns: null },
+          { positionNumber: 1, tax: { from: 10, to: null }, columns: null, taxAmount: null },
           {
             positionNumber: 2,
             tax: { from: 10, to: 22 },
@@ -195,6 +195,7 @@ describe('businessPartnerPortalRecordExtractionStepTwo', () => {
               discountPercent: 0,
               positionTotal: 27.27,
             },
+            taxAmount: 6,
           },
         ],
       };
@@ -216,10 +217,45 @@ describe('businessPartnerPortalRecordExtractionStepTwo', () => {
               discountPercent: 0,
               positionTotal: 27.27,
             },
-            taxes: [{ percentage: 22 }],
+            taxes: [{ percentage: 22, amount: 6 }],
           },
           withPositions().positions[2],
         ]);
+      });
+
+      // BR-BPP-SUPPLIER-DOCUMENT-042: the snapshot carries the same tax amount the tax row is left with.
+      it('updates the amount of the snapshot tax when only the line amount changed, keeping its percentage', () => {
+        const result = record({
+          snapshot: withPositions(),
+          lineTax: {
+            isApplied: true,
+            positions: [
+              {
+                positionNumber: 3,
+                tax: null,
+                columns: {
+                  unitPrice: 4.5,
+                  subtotal: 4.5,
+                  discountAmount: 0,
+                  discountPercent: 0,
+                  positionTotal: 4.5,
+                },
+                taxAmount: 0.45,
+              },
+            ],
+          },
+        });
+
+        expect(result?.positions?.[2]?.taxes).toEqual([{ percentage: 10, amount: 0.45 }]);
+      });
+
+      it('updates the amount of the snapshot tax of a position whose total the field read replaced, with no line tax change', () => {
+        const result = record({
+          snapshot: withPositions(),
+          taxAmountChanges: [{ positionNumber: 3, taxAmount: 0.45 }],
+        });
+
+        expect(result?.positions?.[2]?.taxes).toEqual([{ percentage: 10, amount: 0.45 }]);
       });
 
       it('records what it replaced as positions[N].taxes and positions[N].positionTotal', () => {

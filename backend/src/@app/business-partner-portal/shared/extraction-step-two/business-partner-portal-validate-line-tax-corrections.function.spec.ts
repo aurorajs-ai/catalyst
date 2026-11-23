@@ -65,10 +65,10 @@ describe('businessPartnerPortalValidateLineTaxCorrections', () => {
       expect(validate()).toEqual({
         isApplied: true,
         positions: [
-          { positionNumber: 1, tax: { from: 10, to: null }, columns: null },
-          { positionNumber: 2, tax: { from: 10, to: null }, columns: null },
-          { positionNumber: 3, tax: { from: 10, to: null }, columns: null },
-          { positionNumber: 4, tax: { from: 10, to: null }, columns: null },
+          { positionNumber: 1, tax: { from: 10, to: null }, columns: null, taxAmount: null },
+          { positionNumber: 2, tax: { from: 10, to: null }, columns: null, taxAmount: null },
+          { positionNumber: 3, tax: { from: 10, to: null }, columns: null, taxAmount: null },
+          { positionNumber: 4, tax: { from: 10, to: null }, columns: null, taxAmount: null },
           {
             positionNumber: 5,
             tax: null,
@@ -79,6 +79,7 @@ describe('businessPartnerPortalValidateLineTaxCorrections', () => {
               discountPercent: 0,
               positionTotal: 27.27,
             },
+            taxAmount: 2.73,
           },
           {
             positionNumber: 6,
@@ -90,6 +91,7 @@ describe('businessPartnerPortalValidateLineTaxCorrections', () => {
               discountPercent: 0,
               positionTotal: 24.55,
             },
+            taxAmount: 2.46,
           },
           {
             positionNumber: 7,
@@ -101,6 +103,7 @@ describe('businessPartnerPortalValidateLineTaxCorrections', () => {
               discountPercent: 0,
               positionTotal: 27.27,
             },
+            taxAmount: 2.73,
           },
         ],
       });
@@ -145,6 +148,7 @@ describe('businessPartnerPortalValidateLineTaxCorrections', () => {
           discountPercent: 0,
           positionTotal: 80,
         },
+        taxAmount: 8,
       });
     });
 
@@ -303,8 +307,36 @@ describe('businessPartnerPortalValidateLineTaxCorrections', () => {
               discountPercent: 0,
               positionTotal: 100,
             },
+            taxAmount: 22,
           },
         ],
+      });
+    });
+
+    it('carries the amount of the tax row when only the percentage changes: the stored total x the new rate', () => {
+      const result = validate({
+        corrections: [{ positionNumber: 1, to: 21, evidence: 'VAT 21%' }],
+        catalog: [tax(10), tax(21)],
+        printed: {
+          lines: [printedLine(100, null)],
+          subtotal: 100,
+          total: 121,
+          taxes: [{ kind: 'TAX', rate: 21, taxableAmount: 100, taxAmount: 21 }],
+        },
+        positions: [
+          {
+            positionNumber: 1,
+            positionTotal: 100,
+            taxRate: 10,
+            stepOnePositionTotal: 100,
+            stepOneTaxRate: 10,
+          },
+        ],
+      });
+
+      expect(result).toEqual({
+        isApplied: true,
+        positions: [{ positionNumber: 1, tax: { from: 10, to: 21 }, columns: null, taxAmount: 21 }],
       });
     });
 
