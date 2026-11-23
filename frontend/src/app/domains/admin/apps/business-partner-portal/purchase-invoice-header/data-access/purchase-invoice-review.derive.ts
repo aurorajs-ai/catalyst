@@ -330,14 +330,22 @@ function roundToScale(value: number, scale: number): number {
   return (Math.sign(value) * Math.round(scaled)) / factor + 0;
 }
 
+/* #region AI customizations */
 const QUANTITY_SCALE = 4;
-const AMOUNT_SCALE = 2;
+/** Line money columns (unit price, discount amount) hold 4 decimals; the screen shows cents. */
+const LINE_AMOUNT_SCALE = 4;
+const PERCENT_SCALE = 2;
+/* #endregion AI customizations */
 
 /**
  * What the person decides about a line's amount: quantity, unit price and ONE discount figure, the
  * one written last (the server derives the other and rejects a line that sends both or neither).
  * The other key is absent, never null: the save validates a present null against a non-nullable
- * decimal. An emptied discount input is no discount: 0. Figures leave rounded to their column scale.
+ * decimal. An emptied discount input is no discount: 0. Figures leave rounded to their column scale:
+ * unit price and discount amount at 4 decimals (a stored 4-decimal value goes back untouched),
+ * discount percent at 2.
+ *
+ * @rule BR-BPP-PURCHASE-INVOICE-HEADER-085
  */
 function lineAmountInputs(
   position: ReviewPositionModel,
@@ -347,12 +355,12 @@ function lineAmountInputs(
 > {
   const common = {
     quantity: roundToScale(position.quantity, QUANTITY_SCALE),
-    unitPrice: roundToScale(position.unitPrice, AMOUNT_SCALE),
+    unitPrice: roundToScale(position.unitPrice, LINE_AMOUNT_SCALE),
   };
 
   return position.discountSource === 'percent'
-    ? { ...common, discountPercent: roundToScale(position.discountPercent ?? 0, AMOUNT_SCALE) }
-    : { ...common, discountAmount: roundToScale(position.discountAmount ?? 0, AMOUNT_SCALE) };
+    ? { ...common, discountPercent: roundToScale(position.discountPercent ?? 0, PERCENT_SCALE) }
+    : { ...common, discountAmount: roundToScale(position.discountAmount ?? 0, LINE_AMOUNT_SCALE) };
 }
 
 /**

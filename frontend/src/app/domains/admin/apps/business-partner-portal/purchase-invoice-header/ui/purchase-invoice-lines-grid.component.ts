@@ -474,7 +474,7 @@ export interface UnmatchedTaxRemoval {
                             )
                           "
                           [formField]="row.discountAmount"
-                          step="0.01"
+                          step="0.0001"
                           hlmInput
                           (input)="writeDiscount(row.discountSource, 'amount')"
                         />
