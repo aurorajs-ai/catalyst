@@ -30,6 +30,8 @@ export interface ManualCompileRoots {
   generalDir: string;
   /** The `navigation-data.ts` whose arrays define order and permissions. */
   navigationFile: string;
+  /** The frontend translation files, `<scope>/<lang>.json`; navigation names and marker keys resolve through them. */
+  i18nDir: string;
   /** Directory the frontend publishes as `/manual`; video MP4 files are copied to `<bc>/<slug>.mp4` (`general/<slug>.mp4` for general chapters). */
   publicManualDir: string;
   /** Receives non-fatal findings (e.g. a bounded context with active processes and no manual); defaults to `console.warn`. */
@@ -81,6 +83,8 @@ export interface ManualSection {
   actions: ManualAction[];
   /** The manual links of the section, in document order and without repeats. */
   links: ManualLink[];
+  /** Names the user follows to reach the section, in the language of the output; empty when none. */
+  navPath: string[];
   title: string;
   html: string;
   text: string;
@@ -131,9 +135,16 @@ export interface CompiledLanguage {
 
 export type CompiledManual = Record<string, CompiledLanguage>;
 
+type NavigationGroup = 'projects' | 'navMain' | 'navSecondary' | 'packages';
+
 interface NavigationEntry {
   url: string;
   permission: string | null;
+  /** Translation key of the item; null when the item declares none. */
+  translation: string | null;
+  /** Translation keys of the enclosing items, outermost first; null for an ancestor with no key. */
+  parents: (string | null)[];
+  group: NavigationGroup;
 }
 
 interface MdastNode {
@@ -155,7 +166,15 @@ interface HastNode {
 }
 
 // Section order of the navigation tree: dashboard and domains, platform, secondary, packages.
-const NAVIGATION_GROUPS = ['projects', 'navMain', 'navSecondary', 'packages'];
+const NAVIGATION_GROUPS: NavigationGroup[] = ['projects', 'navMain', 'navSecondary', 'packages'];
+
+// Mirrors app-sidebar.ts: projects and navMain show a label, navSecondary shows none and packages is not rendered.
+const NAVIGATION_GROUP_LABELS: Record<NavigationGroup, string | null> = {
+  projects: 'navigation.Projects',
+  navMain: 'navigation.Platform',
+  navSecondary: null,
+  packages: null,
+};
 
 const BLOCK_TAGS = new Set([
   'p', 'li', 'ul', 'ol', 'tr', 'table', 'pre', 'blockquote', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'br', 'div', 'video',
@@ -220,7 +239,12 @@ const resolveSpread = (expression: Node): Expression | undefined => {
     ?.getInitializer();
 };
 
-const collectFromArray = (expression: Expression, into: NavigationEntry[]): void => {
+const collectFromArray = (
+  expression: Expression,
+  into: NavigationEntry[],
+  group: NavigationGroup,
+  parents: (string | null)[] = [],
+): void => {
   const array = unwrapExpression(expression);
   if (!Node.isArrayLiteralExpression(array)) {
     throw new Error(`Navigation: expected an array literal at ${array.getSourceFile().getFilePath()}:${array.getStartLineNumber()}`);
@@ -232,16 +256,17 @@ const collectFromArray = (expression: Expression, into: NavigationEntry[]): void
       if (!initializer) {
         throw new Error(`Navigation: cannot resolve spread "${element.getText()}" in ${element.getSourceFile().getFilePath()}`);
       }
-      collectFromArray(initializer, into);
+      collectFromArray(initializer, into, group, parents);
       continue;
     }
 
     const item = unwrapExpression(element);
     if (!Node.isObjectLiteralExpression(item)) continue;
     const url = stringProperty(item, 'url');
-    if (url) into.push({ url, permission: stringProperty(item, 'permission') });
+    const translation = stringProperty(item, 'translation');
+    if (url) into.push({ url, permission: stringProperty(item, 'permission'), translation, parents, group });
     const children = item.getProperty('items')?.asKind(ts.SyntaxKind.PropertyAssignment)?.getInitializer();
-    if (children) collectFromArray(children, into);
+    if (children) collectFromArray(children, into, group, [...parents, translation]);
   }
 };
 
@@ -261,14 +286,53 @@ export const readNavigationTree = (navigationFile: string): NavigationEntry[] =>
   const entries: NavigationEntry[] = [];
   for (const group of NAVIGATION_GROUPS) {
     const initializer = returned.getProperty(group)?.asKindOrThrow(ts.SyntaxKind.PropertyAssignment).getInitializer();
-    if (initializer) collectFromArray(initializer, entries);
+    if (initializer) collectFromArray(initializer, entries, group);
   }
   return entries;
+};
+
+export interface TranslationResolver {
+  (key: string, lang: string): string;
+}
+
+/**
+ * Resolves a key `<scope>.<nested.path>` against `<i18nDir>/<scope>/<lang>.json`, reading each file
+ * once per run. Anything but a string at the end of the path throws.
+ */
+const createTranslationResolver = (i18nDir: string): TranslationResolver => {
+  const files = new Map<string, unknown>();
+  const read = (scope: string, lang: string): unknown => {
+    const file = join(i18nDir, scope, `${lang}.json`);
+    if (!files.has(file)) files.set(file, existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) : null);
+    return files.get(file);
+  };
+
+  return (key, lang) => {
+    const [scope, ...path] = key.split('.');
+    let value: unknown = read(scope, lang);
+    for (const segment of path) value = isRecord(value) ? value[segment] : undefined;
+    if (path.length === 0 || typeof value !== 'string') {
+      throw new Error(`Translation key "${key}" has no "${lang}" text in ${scope}/${lang}.json`);
+    }
+    return value;
+  };
+};
+
+/** The path of a screen: its group label (when shown), its parents and its own name, in `lang`. */
+const resolveScreenPath = (entry: NavigationEntry, lang: string, translate: TranslationResolver): string[] => {
+  const groupLabel = NAVIGATION_GROUP_LABELS[entry.group];
+  const keys = [...entry.parents, entry.translation].map((key) => {
+    if (key === null) throw new Error(`Navigation item "${entry.url}" is on a path but declares no translation`);
+    return key;
+  });
+  return [...(groupLabel ? [groupLabel] : []), ...keys].map((key) => translate(key, lang));
 };
 
 const INTRO_SLUG = 'intro';
 
 const VIDEO_MARKER = /^<!--\s*video:\s*([a-z0-9-]+)\s*-->$/;
+
+const NAV_MARKER = /^<!--\s*nav:\s*(.+?)\s*-->$/;
 
 const PROCESS_MARKER = /^<!--\s*process:\s*([a-z0-9-]+)\s*-->$/;
 
@@ -303,6 +367,34 @@ const collectManualLinkTargets = (nodes: MdastNode[]): string[] => {
   nodes.forEach(visit);
   return [...new Set(urls)];
 };
+
+/** Names of a `nav:` marker, one per comma-separated translation key; a failure names the chapter. */
+const resolveMarkerPath = (
+  marker: MdastNode,
+  lang: string,
+  displayPath: string,
+  translate: TranslationResolver,
+): string[] =>
+  NAV_MARKER.exec(marker.value ?? '')![1]
+    .split(',')
+    .map((key) => key.trim())
+    .map((key) => {
+      if (key === '') throw new Error(`Manual chapter ${displayPath} has an empty key in a nav marker`);
+      try {
+        return translate(key, lang);
+      } catch (error) {
+        throw new Error(`Manual chapter ${displayPath}: ${error instanceof Error ? error.message : String(error)}`);
+      }
+    });
+
+/** `<label>: **A > B > C**`, an mdast paragraph so it is sanitised and indexed like any other text. */
+const pathParagraph = (names: string[], lang: string, translate: TranslationResolver): MdastNode => ({
+  type: 'paragraph',
+  children: [
+    { type: 'text', value: `${translate('manual.chapter.NavigationPath', lang)}: ` },
+    { type: 'strong', children: [{ type: 'text', value: names.join(' > ') }] },
+  ],
+});
 
 const renderSection = async (
   nodes: MdastNode[],
@@ -339,6 +431,8 @@ const compileChapter = async (
   permission: string | null,
   displayPath: string,
   locations: VideoLocations,
+  screenPath: string[],
+  translate: TranslationResolver,
 ): Promise<{
   sections: ManualSection[];
   entry: ManualIndexEntry;
@@ -400,13 +494,21 @@ const compileChapter = async (
     }
     current.push(node);
   }
-  if (intro.length > 0) groups.unshift({ title: chapterTitle, slug: INTRO_SLUG, nodes: intro });
+  // A screen chapter always opens with its path, so it always has an introduction.
+  const introNodes = source.route ? [pathParagraph(screenPath, source.lang, translate), ...intro] : intro;
+  if (introNodes.length > 0) groups.unshift({ title: chapterTitle, slug: INTRO_SLUG, nodes: introNodes });
 
   const actions = (source.actions ?? []).filter((action) => action.route === source.route);
   const sections: ManualSection[] = [];
   const linkTargets = new Map<string, string[]>();
   for (const group of groups) {
-    const { html, text } = await renderSection(group.nodes);
+    const markers = group.nodes.filter((node) => node.type === 'html' && NAV_MARKER.test(node.value ?? ''));
+    if (markers.length > 1) {
+      throw new Error(`Manual chapter ${displayPath} section "${group.title}" has more than one nav marker`);
+    }
+    const navPath = markers.length === 0 ? screenPath : [...screenPath, ...resolveMarkerPath(markers[0], source.lang, displayPath, translate)];
+    const nodes = group.nodes.map((node) => (node === markers[0] ? pathParagraph(navPath, source.lang, translate) : node));
+    const { html, text } = await renderSection(nodes);
     linkTargets.set(`${source.id}.${group.slug}`, collectManualLinkTargets(group.nodes));
     sections.push({
       id: `${source.id}.${group.slug}`,
@@ -415,6 +517,7 @@ const compileChapter = async (
       permission,
       actions,
       links: [],
+      navPath,
       title: group.title,
       html,
       text,
@@ -692,6 +795,7 @@ export const collectTourIds = (roots: Pick<ManualCompileRoots, 'boundedContextsD
 
 export const compileManual = async (roots: ManualCompileRoots): Promise<CompiledManual> => {
   const navigation = readNavigationTree(roots.navigationFile);
+  const translate = createTranslationResolver(roots.i18nDir);
   const root = dirname(roots.boundedContextsDir);
   const displayPath = (file: string): string => relative(root, file);
 
@@ -820,15 +924,15 @@ export const compileManual = async (roots: ManualCompileRoots): Promise<Compiled
     const index: ManualIndexEntry[] = [];
     const linkTargets = new Map<string, { file: string; urls: string[] }>();
     for (const source of ordered) {
-      const permission = source.route
-        ? (navigation.find((entry) => entry.url === source.route)?.permission ?? null)
-        : null;
+      const screen = source.route ? navigation.find((entry) => entry.url === source.route) : undefined;
+      const permission = screen?.permission ?? null;
+      const screenPath = screen ? resolveScreenPath(screen, lang, translate) : [];
       const locations = {
         boundedContextsDir: roots.boundedContextsDir,
         generalDir: roots.generalDir,
         publicManualDir: roots.publicManualDir,
       };
-      const chapter = await compileChapter(source, permission, displayPath(source.file), locations);
+      const chapter = await compileChapter(source, permission, displayPath(source.file), locations, screenPath, translate);
       sections.push(...chapter.sections);
       index.push(chapter.entry);
       for (const [sectionId, urls] of chapter.linkTargets) {
@@ -940,6 +1044,7 @@ if (isMain) {
     boundedContextsDir: join(repoRoot, 'cliter'),
     generalDir: join(repoRoot, 'docs/manual'),
     navigationFile: join(repoRoot, 'frontend/src/app/domains/admin/navigation-data.ts'),
+    i18nDir: join(repoRoot, 'frontend/public/i18n'),
     publicManualDir: join(repoRoot, 'frontend/public/manual'),
   })
     .then((compiled) => {
