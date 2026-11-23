@@ -33,7 +33,10 @@ import { BusinessPartnerPortalExtractionStepTwoCurrentValuesService } from './bu
 import { BusinessPartnerPortalExtractionStepTwoDecisionService } from './business-partner-portal-extraction-step-two-decision.service.js';
 import type { BusinessPartnerPortalExtractionStepTwoDecisionField } from './business-partner-portal-extraction-step-two-decision.types.js';
 import { BUSINESS_PARTNER_PORTAL_EXTRACTION_STEP_TWO_FIXED_VALUE_TYPES } from './business-partner-portal-extraction-step-two-field-values.function.js';
-import type { BusinessPartnerPortalExtractionStepTwoLineTaxContext } from './business-partner-portal-extraction-step-two-line-tax.types.js';
+import type {
+  BusinessPartnerPortalExtractionStepTwoLineTaxContext,
+  BusinessPartnerPortalExtractionStepTwoPositionTaxes,
+} from './business-partner-portal-extraction-step-two-line-tax.types.js';
 import { BusinessPartnerPortalExtractionStepTwoUnrecoverableError } from './business-partner-portal-extraction-step-two-unrecoverable.error.js';
 import {
   BUSINESS_PARTNER_PORTAL_EXTRACTION_STEP_TWO_VALUE_TYPE as VALUE_TYPE,
@@ -83,6 +86,8 @@ export interface BusinessPartnerPortalExtractionStepTwoContext {
   stepTwoDiscrepancies: BusinessPartnerPortalPurchaseInvoiceStepTwoDiscrepancy[];
   /** What validating the line tax corrections of a doubt review needs; null without a review. */
   lineTax: BusinessPartnerPortalExtractionStepTwoLineTaxContext | null;
+  /** The tax rows each stored position carries now, with or without a review (BR-BPP-SUPPLIER-DOCUMENT-042). */
+  positionTaxes: BusinessPartnerPortalExtractionStepTwoPositionTaxes[];
 }
 
 // Tolerance of an invoice whose document has no legal entity: one cent.
@@ -141,6 +146,7 @@ export class BusinessPartnerPortalExtractionStepTwoContextService {
         isDoubtUnresolved,
         stepTwoDiscrepancies,
         lineTax: null,
+        positionTaxes: [],
       };
     }
 
@@ -197,6 +203,7 @@ export class BusinessPartnerPortalExtractionStepTwoContextService {
       isDoubtUnresolved,
       stepTwoDiscrepancies,
       lineTax,
+      positionTaxes,
     };
   }
 
