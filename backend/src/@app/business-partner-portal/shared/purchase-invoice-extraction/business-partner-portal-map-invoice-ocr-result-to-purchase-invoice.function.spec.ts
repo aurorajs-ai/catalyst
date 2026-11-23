@@ -340,7 +340,7 @@ describe('businessPartnerPortalMapInvoiceOcrResultToPurchaseInvoice', () => {
         { legalEntityId: null, totalAmountTolerance: 0.01 },
       );
 
-      expect(positions[0].position).toMatchObject({ subtotal: 10, positionTotal: 10.5 });
+      expect(positions[0].position).toMatchObject({ subtotal: 9.999, positionTotal: 10.5 });
     });
 
     it('takes the subtotal from the printed amount when quantity or unit price is missing', () => {
@@ -381,7 +381,7 @@ describe('businessPartnerPortalMapInvoiceOcrResultToPurchaseInvoice', () => {
       expect(positions[0].position.description).toHaveLength(510);
     });
 
-    it('writes the tax amount of a line with a rate: net total x rate / 100, rounded to cents (BR-BPP-SUPPLIER-DOCUMENT-042)', () => {
+    it('writes the tax amount of a line with a rate: net total x rate / 100, at 4 decimals (BR-BPP-SUPPLIER-DOCUMENT-042)', () => {
       const { positions, header } = businessPartnerPortalMapInvoiceOcrResultToPurchaseInvoice(
         ocrResult({
           header: { ...ocrResult().header, subtotal: 10.05, totalTax: 2.11, total: 12.16 },
@@ -392,8 +392,8 @@ describe('businessPartnerPortalMapInvoiceOcrResultToPurchaseInvoice', () => {
         { legalEntityId: null, totalAmountTolerance: 0.01 },
       );
 
-      expect(positions[0].taxes).toEqual([{ percentage: 21, amount: 2.11 }]);
-      expect(header.extractedData.positions[0].taxes).toEqual([{ percentage: 21, amount: 2.11 }]);
+      expect(positions[0].taxes).toEqual([{ percentage: 21, amount: 2.1105 }]);
+      expect(header.extractedData.positions[0].taxes).toEqual([{ percentage: 21, amount: 2.1105 }]);
     });
 
     it('writes a negative tax amount for a negative line (discount or advance)', () => {
@@ -617,15 +617,15 @@ describe('businessPartnerPortalMapInvoiceOcrResultToPurchaseInvoice', () => {
       const totals = (positions: { position: { positionTotal: number } }[]) =>
         positions.map(({ position }) => position.positionTotal);
 
-      expect(totals(mapped.positions)).toEqual([100, 80, 57.27]);
-      expect(totals(mapped.header.extractedData.positions)).toEqual([100, 80, 57.27]);
+      expect(totals(mapped.positions)).toEqual([100, 80, 57.2727]);
+      expect(totals(mapped.header.extractedData.positions)).toEqual([100, 80, 57.2727]);
     });
 
     it('converts proportionally when the lines carry no percentage', () => {
       const mapped = novotel(null);
 
       expect(mapped.positions.map(({ position }) => position.positionTotal)).toEqual([
-        100, 80, 57.27,
+        99.9989, 79.9991, 57.2721,
       ]);
     });
 
@@ -644,7 +644,7 @@ describe('businessPartnerPortalMapInvoiceOcrResultToPurchaseInvoice', () => {
         lines: [
           { positionNumber: 1, before: 110, after: 100 },
           { positionNumber: 2, before: 88, after: 80 },
-          { positionNumber: 3, before: 63, after: 57.27 },
+          { positionNumber: 3, before: 63, after: 57.2727 },
         ],
       });
     });
@@ -716,13 +716,13 @@ describe('businessPartnerPortalMapInvoiceOcrResultToPurchaseInvoice', () => {
 
         expect(mapped.positions[0].position).toMatchObject({
           quantity: 1,
-          unitPrice: 79.09,
-          subtotal: 79.09,
-          positionTotal: 79.09,
+          unitPrice: 79.0909,
+          subtotal: 79.0909,
+          positionTotal: 79.0909,
         });
         expect(mapped.header.extractedData.positions[0].position).toMatchObject({
-          unitPrice: 79.09,
-          subtotal: 79.09,
+          unitPrice: 79.0909,
+          subtotal: 79.0909,
         });
       });
 
@@ -753,7 +753,7 @@ describe('businessPartnerPortalMapInvoiceOcrResultToPurchaseInvoice', () => {
         });
       });
 
-      it('includes the rounding remainder in the subtotal of the line that took it', () => {
+      it('keeps the net of a converted line at 4 decimals and adds no rounding remainder to it', () => {
         const mapped = mapLines(
           [
             { quantity: 1, unitPrice: 11.1, amount: 11.1, taxRate: 10 },
@@ -763,9 +763,9 @@ describe('businessPartnerPortalMapInvoiceOcrResultToPurchaseInvoice', () => {
         );
 
         expect(mapped.positions[0].position).toMatchObject({
-          unitPrice: 10.1,
-          subtotal: 10.1,
-          positionTotal: 10.1,
+          unitPrice: 10.0909,
+          subtotal: 10.0909,
+          positionTotal: 10.0909,
         });
       });
 
@@ -950,17 +950,17 @@ describe('businessPartnerPortalMapInvoiceOcrResultToPurchaseInvoice', () => {
       expect(commission.position).toMatchObject({
         description: 'Agency commission',
         quantity: 1,
-        unitPrice: -26.36,
-        subtotal: -26.36,
+        unitPrice: -26.3636,
+        subtotal: -26.3636,
       });
-      expect(commission.taxes).toEqual([{ percentage: 10, amount: -2.64 }]);
+      expect(commission.taxes).toEqual([{ percentage: 10, amount: -2.6364 }]);
     });
 
     it('passes the tax-inclusive conversion with the negative line: the net amounts add up to the subtotal', () => {
       const mapped = withCommission();
       const totals = mapped.positions.map(({ position }) => position.positionTotal);
 
-      expect(totals).toEqual([263.63, -26.36]);
+      expect(totals).toEqual([263.6364, -26.3636]);
       expect(totals.reduce((sum, total) => sum + total, 0)).toBeCloseTo(237.27, 2);
       expect(mapped.lineAmountsConversion).not.toBeNull();
     });
@@ -1030,9 +1030,9 @@ describe('businessPartnerPortalMapInvoiceOcrResultToPurchaseInvoice', () => {
 
       expect(mapped.lineAmountsConversion).not.toBeNull();
       expect(mapped.positions.map(({ taxes }) => taxes)).toEqual([
-        [{ percentage: 10, amount: 10 }],
-        [{ percentage: 10, amount: 8 }],
-        [{ percentage: 10, amount: 5.73 }],
+        [{ percentage: 10, amount: 9.9999 }],
+        [{ percentage: 10, amount: 7.9999 }],
+        [{ percentage: 10, amount: 5.7273 }],
       ]);
       expect(mapped.header.extractedData.positions.map(({ taxes }) => taxes)).toEqual(
         mapped.positions.map(({ taxes }) => taxes),
@@ -1069,7 +1069,7 @@ describe('businessPartnerPortalMapInvoiceOcrResultToPurchaseInvoice', () => {
       expect(mapped.lineAmountsConversion).not.toBeNull();
       expect(mapped.positions.map(({ taxes }) => taxes)).toEqual([
         [{ percentage: 21, amount: 21 }],
-        [{ percentage: 10, amount: 11.57 }],
+        [{ percentage: 10, amount: 11.5701 }],
       ]);
     });
 
@@ -1096,7 +1096,7 @@ describe('businessPartnerPortalMapInvoiceOcrResultToPurchaseInvoice', () => {
       expect(mapped.positions.map(({ taxes }) => taxes)).toEqual([
         [],
         [],
-        [{ percentage: 10, amount: 5.73 }],
+        [{ percentage: 10, amount: 5.7273 }],
       ]);
     });
 
@@ -1172,6 +1172,64 @@ describe('businessPartnerPortalMapInvoiceOcrResultToPurchaseInvoice', () => {
       });
 
       expect(result).toEqual(before);
+    });
+  });
+
+  describe('Barcelo 2026/000031: line values keep 4 decimals and round once per rate (BR-BPP-SUPPLIER-DOCUMENT-043)', () => {
+    // Printed lines with the tax included, already expanded by printedCount (the step 1 answer
+    // maps one entry per printed line). They add up to the total 6697.20.
+    const printed = (amount: number, taxRate: number) => ({
+      description: 'L',
+      quantity: 1,
+      unitPrice: amount,
+      amount,
+      taxRate,
+    });
+    const lines = [
+      ...[990, 990, 120, 120, 108, 108, 300, 300, -198].map((amount) => printed(amount, 21)),
+      ...[560, 560, 360, 280.8, 1123.2, 1123.2, 280.8, -428.8].map((amount) => printed(amount, 10)),
+    ];
+    const mapped = businessPartnerPortalMapInvoiceOcrResultToPurchaseInvoice(
+      ocrResult({
+        header: { ...ocrResult().header, subtotal: 5853.81, totalTax: 843.39, total: 6697.2 },
+        lines,
+        taxes: [
+          { kind: 'TAX', rate: 10, taxableAmount: 3508.36, taxAmount: 350.84 },
+          { kind: 'TAX', rate: 21, taxableAmount: 2345.45, taxAmount: 492.55 },
+          { kind: 'TAX', rate: null, taxableAmount: -626.8, taxAmount: null },
+        ],
+      }),
+      { legalEntityId: null, totalAmountTolerance: 0.01 },
+    );
+    const sumRounded = (values: number[]) =>
+      Math.round(values.reduce((acc, value) => acc + value, 0) * 100) / 100;
+    const ofRate = (rate: number) =>
+      mapped.positions.filter(({ taxes }) => taxes[0]?.percentage === rate);
+
+    it('stores the net of a line at 4 decimals instead of rounding it to cents', () => {
+      expect(mapped.positions[0].position).toMatchObject({
+        unitPrice: 818.1818,
+        subtotal: 818.1818,
+        positionTotal: 818.1818,
+      });
+    });
+
+    it('adds the lines of each rate up to the printed base once rounded to cents', () => {
+      expect(sumRounded(ofRate(21).map(({ position }) => position.positionTotal))).toBe(2345.45);
+      expect(sumRounded(ofRate(10).map(({ position }) => position.positionTotal))).toBe(3508.36);
+    });
+
+    it('adds the line taxes of each rate up to the printed tax once rounded to cents', () => {
+      expect(sumRounded(ofRate(21).map(({ taxes }) => taxes[0].amount!))).toBe(492.55);
+      expect(sumRounded(ofRate(10).map(({ taxes }) => taxes[0].amount!))).toBe(350.84);
+    });
+
+    it('moves no rounding remainder onto the largest line', () => {
+      // 990 / 1.21 = 818.1818...: every equal line keeps the same value.
+      const nets = ofRate(21).map(({ position }) => position.positionTotal);
+
+      expect(nets.filter((net) => net === 818.1818)).toHaveLength(2);
+      expect(nets).toContain(-163.6364);
     });
   });
 });

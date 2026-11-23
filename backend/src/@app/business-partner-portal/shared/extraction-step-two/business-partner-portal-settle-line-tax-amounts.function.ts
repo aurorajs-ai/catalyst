@@ -18,6 +18,7 @@ export interface BusinessPartnerPortalLineTaxAmountOnlyChange {
  * amount-only change; a position without a tax gets nothing. Pure.
  *
  * @rule BR-BPP-SUPPLIER-DOCUMENT-042
+ * @rule BR-BPP-SUPPLIER-DOCUMENT-043
  */
 export function businessPartnerPortalSettleLineTaxAmounts(input: {
   lineTax: BusinessPartnerPortalValidateLineTaxCorrectionsResult | null;

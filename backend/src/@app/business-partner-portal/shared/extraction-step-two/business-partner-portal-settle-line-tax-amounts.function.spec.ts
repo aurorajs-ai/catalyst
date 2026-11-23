@@ -33,7 +33,7 @@ describe('businessPartnerPortalSettleLineTaxAmounts (BR-BPP-SUPPLIER-DOCUMENT-04
       positions: [{ positionNumber: 1, taxRate: 10 }],
     });
 
-    expect(result.amountOnly).toEqual([{ positionNumber: 1, taxAmount: 2.73 }]);
+    expect(result.amountOnly).toEqual([{ positionNumber: 1, taxAmount: 2.727 }]);
   });
 
   it('emits no change for a replaced total of a position without a tax', () => {

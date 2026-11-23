@@ -61,6 +61,31 @@ const validate = (
 
 describe('businessPartnerPortalValidateLineTaxCorrections', () => {
   describe('the set holds', () => {
+    it('leaves a line alone when its stored 4-decimal net already equals the repeated conversion (BR-BPP-SUPPLIER-DOCUMENT-043)', () => {
+      const stored = [27.2727, 24.5455, 27.2727];
+      const result = validate({
+        positions: positions.map((position, index) =>
+          index >= 4
+            ? {
+                ...position,
+                positionTotal: stored[index - 4],
+                stepOnePositionTotal: stored[index - 4],
+              }
+            : position,
+        ),
+      });
+
+      expect(result).toEqual({
+        isApplied: true,
+        positions: [1, 2, 3, 4].map((positionNumber) => ({
+          positionNumber,
+          tax: { from: 10, to: null },
+          columns: null,
+          taxAmount: null,
+        })),
+      });
+    });
+
     it('applies it: the cancellations lose the tax and the conversion of the accommodation is repeated (path 2a)', () => {
       expect(validate()).toEqual({
         isApplied: true,
@@ -73,37 +98,37 @@ describe('businessPartnerPortalValidateLineTaxCorrections', () => {
             positionNumber: 5,
             tax: null,
             columns: {
-              unitPrice: 27.27,
-              subtotal: 27.27,
+              unitPrice: 27.2727,
+              subtotal: 27.2727,
               discountAmount: 0,
               discountPercent: 0,
-              positionTotal: 27.27,
+              positionTotal: 27.2727,
             },
-            taxAmount: 2.73,
+            taxAmount: 2.7273,
           },
           {
             positionNumber: 6,
             tax: null,
             columns: {
-              unitPrice: 24.55,
-              subtotal: 24.55,
+              unitPrice: 24.5455,
+              subtotal: 24.5455,
               discountAmount: 0,
               discountPercent: 0,
-              positionTotal: 24.55,
+              positionTotal: 24.5455,
             },
-            taxAmount: 2.46,
+            taxAmount: 2.4546,
           },
           {
             positionNumber: 7,
             tax: null,
             columns: {
-              unitPrice: 27.27,
-              subtotal: 27.27,
+              unitPrice: 27.2727,
+              subtotal: 27.2727,
               discountAmount: 0,
               discountPercent: 0,
-              positionTotal: 27.27,
+              positionTotal: 27.2727,
             },
-            taxAmount: 2.73,
+            taxAmount: 2.7273,
           },
         ],
       });
