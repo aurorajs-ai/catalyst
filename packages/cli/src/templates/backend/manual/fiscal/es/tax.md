@@ -10,7 +10,7 @@ La lista y los formularios funcionan como en el resto de la aplicación: consult
 
 ## Consultar el catálogo
 
-Abre **Impuestos** dentro de **Fiscal**. La lista muestra el **Código SAP**, el **Código**, el **Nombre**, el **Porcentaje**, el **Grupo**, la **Categoría**, el **Ámbito**, el **País**, la **Región**, las **Posiciones fiscales** y si el impuesto está **Activo**. Si no hay resultados, aparece «No se encontraron impuestos.»
+La lista muestra el **Código SAP**, el **Código**, el **Nombre**, el **Porcentaje**, el **Grupo**, la **Categoría**, el **Ámbito**, el **País**, la **Región**, las **Posiciones fiscales** y si el impuesto está **Activo**. Si no hay resultados, aparece «No se encontraron impuestos.»
 
 Una instalación nueva trae un catálogo por defecto de España, Portugal e Italia, para compras y ventas, con sus territorios (Canarias, Madeira y Azores). El **Código SAP** viene vacío: cada instalación lo rellena con el suyo. Si hace falta un impuesto que no está en el catálogo por defecto, créalo como se explica a continuación.
 

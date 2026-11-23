@@ -11,7 +11,7 @@ import { betaNavigation } from './apps/beta';
 
 export const navigationData = () => ({
   projects: [
-    { title: 'Dashboard', url: '/dashboard', permission: 'dashboard.layout.access' },
+    { title: 'Dashboard', translation: 'navigation.Dashboard', url: '/dashboard', permission: 'dashboard.layout.access' },
     ...betaNavigation,
   ],
   navMain: [...alphaNavigation],
@@ -24,11 +24,12 @@ const ALPHA_NAVIGATION = `
 export const alphaNavigation = [
   {
     title: 'Alpha',
+    translation: 'navigation.Alpha',
     url: '/alpha',
     permission: 'alpha.access',
     items: [
-      { title: 'Widgets', url: '/alpha/widget', permission: 'alpha.widget.access' },
-      { title: 'Gadgets', url: '/alpha/gadget', permission: 'alpha.gadget.access' },
+      { title: 'Widgets', translation: 'navigation.Widgets', url: '/alpha/widget', permission: 'alpha.widget.access' },
+      { title: 'Gadgets', translation: 'navigation.Gadgets', url: '/alpha/gadget', permission: 'alpha.gadget.access' },
     ],
   },
 ];
@@ -36,9 +37,28 @@ export const alphaNavigation = [
 
 const BETA_NAVIGATION = `
 export const betaNavigation = [
-  { title: 'Beta', url: '/beta/thing', permission: 'beta.thing.access' },
+  { title: 'Beta', translation: 'navigation.Beta', url: '/beta/thing', permission: 'beta.thing.access' },
 ];
 `;
+
+const I18N_NAMES = {
+  es: {
+    navigation: {
+      Projects: 'Proyectos', Platform: 'Plataforma', Dashboard: 'Panel', Alpha: 'Alfa', Widgets: 'Artilugios',
+      Gadgets: 'Cacharros', Beta: 'Beta',
+    },
+    manual: { chapter: { NavigationPath: 'Dónde está' } },
+    alpha: { widget: { Settings: 'Ajustes' }, Orphan: 'Huérfano' },
+  },
+  en: {
+    navigation: {
+      Projects: 'Projects', Platform: 'Platform', Dashboard: 'Dashboard', Alpha: 'Alpha', Widgets: 'Widgets',
+      Gadgets: 'Gadgets', Beta: 'Beta',
+    },
+    manual: { chapter: { NavigationPath: 'Where to find it' } },
+    alpha: { widget: { Settings: 'Settings' }, Orphan: 'Orphan' },
+  },
+};
 
 describe('compileManual', () => {
   let root: string;
@@ -59,10 +79,16 @@ describe('compileManual', () => {
     write('frontend/apps/alpha/index.ts', "export * from './alpha.navigation';\n");
     write('frontend/apps/alpha/alpha.navigation.ts', ALPHA_NAVIGATION);
     write('frontend/apps/beta.ts', BETA_NAVIGATION);
+    for (const [lang, names] of Object.entries(I18N_NAMES)) {
+      write(`frontend/public/i18n/navigation/${lang}.json`, JSON.stringify(names.navigation));
+      write(`frontend/public/i18n/manual/${lang}.json`, JSON.stringify(names.manual));
+      write(`frontend/public/i18n/alpha/${lang}.json`, JSON.stringify(names.alpha));
+    }
     roots = {
       boundedContextsDir: join(root, 'cliter'),
       generalDir: join(root, 'docs/manual'),
       navigationFile: join(root, 'frontend/navigation-data.ts'),
+      i18nDir: join(root, 'frontend/public/i18n'),
       publicManualDir: join(root, 'frontend/public/manual'),
     };
   });
@@ -98,7 +124,7 @@ describe('compileManual', () => {
 
     const { sections } = (await compileManual(roots)).es;
 
-    assert.deepEqual(sections.map((section) => section.id), ['alpha.widget.intro-2']);
+    assert.deepEqual(sections.map((section) => section.id), ['alpha.widget.intro', 'alpha.widget.intro-2']);
   });
 
   it('reads the entries of a spread that names a property of an imported object', async () => {
@@ -118,7 +144,7 @@ export const navigationData = () => ({
       'frontend/project.composition.ts',
       `export const projectNavigation = {
   projects: [],
-  navMain: [{ title: 'Gadgets', url: '/alpha/gadget', permission: 'alpha.gadget.access' }],
+  navMain: [{ title: 'Gadgets', translation: 'navigation.Gadgets', url: '/alpha/gadget', permission: 'alpha.gadget.access' }],
   navSecondary: [],
   packages: [],
 };
@@ -169,7 +195,7 @@ export const navigationData = () => ({
       ),
     );
 
-    const html = (await compileManual(roots)).es.sections[0].html;
+    const html = (await compileManual(roots)).es.sections.at(-1)!.html;
 
     assert.doesNotMatch(html, /<script/i);
     assert.doesNotMatch(html, /alert\(1\)/);
@@ -187,7 +213,7 @@ export const navigationData = () => ({
       ),
     );
 
-    const html = (await compileManual(roots)).es.sections[0].html;
+    const html = (await compileManual(roots)).es.sections.at(-1)!.html;
 
     for (const attribute of ['autoplay', 'muted', 'loop', 'playsinline', 'src="/media/demo.mp4"']) {
       assert.ok(html.includes(attribute), `missing ${attribute} in ${html}`);
@@ -229,8 +255,8 @@ export const navigationData = () => ({
     const es = JSON.parse(readFileSync(join(outDir, 'manual.es.json'), 'utf8'));
     const en = JSON.parse(readFileSync(join(outDir, 'manual.en.json'), 'utf8'));
     const enIndex = JSON.parse(readFileSync(join(outDir, 'manual-index.en.json'), 'utf8'));
-    assert.equal(es[0].text, 'hola');
-    assert.equal(en[0].text, 'hello');
+    assert.equal(es.find((section: { title: string }) => section.title === 'A').text, 'hola');
+    assert.equal(en.find((section: { title: string }) => section.title === 'A').text, 'hello');
     assert.equal(enIndex[0].id, 'alpha.widget');
   });
 
@@ -348,7 +374,7 @@ export const navigationData = () => ({
       write('cliter/alpha/manual/es/widget.md', chapterWithMarker('create-widget'));
       write('cliter/alpha/manual/media/create-widget.mp4', 'mp4-bytes');
 
-      const html = (await compileManual(roots)).es.sections[0].html;
+      const html = (await compileManual(roots)).es.sections.at(-1)!.html;
 
       assert.match(html, /<video[^>]*src="\/manual\/alpha\/create-widget\.mp4"/);
       for (const attribute of ['autoplay', 'muted', 'loop', 'playsinline']) {
@@ -1213,6 +1239,210 @@ export const navigationData = () => ({
       const entry = (await compileManual(roots)).es.index.find((candidate) => candidate.id === 'alpha.widget');
 
       assert.equal(entry?.tour?.screen, null);
+    });
+  });
+
+  describe('navigation path of a chapter', () => {
+    const sectionsOf = async (lang: string, chapterId: string) =>
+      (await compileManual(roots))[lang].sections.filter((section) => section.chapterId === chapterId);
+
+    it('resolves group label, parent and item in Spanish for a navMain screen', async () => {
+      write('cliter/alpha/manual/es/widget.md', chapter('/alpha/widget', '# W\n\n## Use\n\nText\n'));
+
+      const sections = await sectionsOf('es', 'alpha.widget');
+
+      assert.ok(sections.length > 0);
+      for (const section of sections) assert.deepEqual(section.navPath, ['Plataforma', 'Alfa', 'Artilugios']);
+    });
+
+    it('resolves the same screen in English', async () => {
+      write('cliter/alpha/manual/en/widget.md', chapter('/alpha/widget', '# W\n\n## Use\n\nText\n'));
+
+      const sections = await sectionsOf('en', 'alpha.widget');
+
+      for (const section of sections) assert.deepEqual(section.navPath, ['Platform', 'Alpha', 'Widgets']);
+    });
+
+    it('starts with the projects label for an item of the projects group', async () => {
+      write('cliter/beta/manual/es/thing.md', chapter('/beta/thing', '# T\n\n## Use\n\nText\n'));
+
+      const sections = await sectionsOf('es', 'beta.thing');
+
+      for (const section of sections) assert.deepEqual(section.navPath, ['Proyectos', 'Beta']);
+    });
+
+    it('starts with the outermost item for a group that shows no label', async () => {
+      write(
+        'frontend/navigation-data.ts',
+        `export const navigationData = () => ({
+  projects: [],
+  navMain: [],
+  navSecondary: [{ title: 'Gadgets', translation: 'navigation.Gadgets', url: '/alpha/gadget', permission: null }],
+  packages: [],
+});
+`,
+      );
+      write('cliter/alpha/manual/es/gadget.md', chapter('/alpha/gadget', '# G\n\n## Use\n\nText\n'));
+
+      const sections = await sectionsOf('es', 'alpha.gadget');
+
+      for (const section of sections) assert.deepEqual(section.navPath, ['Cacharros']);
+    });
+
+    it('gives a general section with no marker an empty path', async () => {
+      write('docs/manual/es/01-intro.md', chapter(null, '# Intro\n\nHello\n\n## Part\n\nText\n'));
+
+      const sections = await sectionsOf('es', 'general.01-intro');
+
+      assert.ok(sections.length > 0);
+      for (const section of sections) assert.deepEqual(section.navPath, []);
+    });
+
+    it('fails naming the key and the language when a translation is missing', async () => {
+      write('frontend/public/i18n/navigation/es.json', JSON.stringify({ Platform: 'Plataforma', Alpha: 'Alfa' }));
+      write('cliter/alpha/manual/es/widget.md', chapter('/alpha/widget', '# W\n\n## Use\n\nText\n'));
+
+      await assert.rejects(
+        compileManual(roots),
+        (error: Error) => error.message.includes('navigation.Widgets') && error.message.includes('"es"'),
+      );
+    });
+
+    it('fails naming the url when an item on the path has no translation', async () => {
+      write(
+        'frontend/navigation-data.ts',
+        `export const navigationData = () => ({
+  projects: [],
+  navMain: [{ title: 'Gadgets', url: '/alpha/gadget', permission: null }],
+  navSecondary: [],
+  packages: [],
+});
+`,
+      );
+      write('cliter/alpha/manual/es/gadget.md', chapter('/alpha/gadget', '# G\n\n## Use\n\nText\n'));
+
+      await assert.rejects(compileManual(roots), /\/alpha\/gadget/);
+    });
+
+    it('does not fail for an item outside every chapter path that lacks its translation', async () => {
+      write('frontend/public/i18n/navigation/es.json', JSON.stringify({ Platform: 'Plataforma', Alpha: 'Alfa', Widgets: 'Artilugios' }));
+      write('cliter/alpha/manual/es/widget.md', chapter('/alpha/widget', '# W\n\n## Use\n\nText\n'));
+
+      const sections = await sectionsOf('es', 'alpha.widget');
+
+      assert.deepEqual(sections[0].navPath, ['Plataforma', 'Alfa', 'Artilugios']);
+    });
+  });
+
+  describe('nav marker', () => {
+    const sectionById = async (lang: string, id: string) =>
+      (await compileManual(roots))[lang].sections.find((section) => section.id === id);
+
+    it('appends to the screen path in a routed chapter and leaves the other sections alone', async () => {
+      write(
+        'cliter/alpha/manual/es/widget.md',
+        chapter('/alpha/widget', '# W\n\nIntro\n\n## Tune\n\n<!-- nav: alpha.widget.Settings -->\n\nText\n\n## Other\n\nText\n'),
+      );
+
+      assert.deepEqual((await sectionById('es', 'alpha.widget.tune'))?.navPath, ['Plataforma', 'Alfa', 'Artilugios', 'Ajustes']);
+      assert.deepEqual((await sectionById('es', 'alpha.widget.other'))?.navPath, ['Plataforma', 'Alfa', 'Artilugios']);
+    });
+
+    it('is the full path in a general chapter', async () => {
+      write('docs/manual/es/01-shell.md', chapter(null, '# Shell\n\n## Panel\n\n<!-- nav: navigation.Dashboard -->\n\nText\n'));
+
+      assert.deepEqual((await sectionById('es', 'general.01-shell.panel'))?.navPath, ['Panel']);
+    });
+
+    it('resolves several comma-separated keys in order', async () => {
+      write(
+        'docs/manual/en/01-shell.md',
+        chapter(null, '# Shell\n\n## Where\n\n<!-- nav: navigation.Platform, navigation.Alpha ,alpha.widget.Settings -->\n\nText\n'),
+      );
+
+      assert.deepEqual((await sectionById('en', 'general.01-shell.where'))?.navPath, ['Platform', 'Alpha', 'Settings']);
+    });
+
+    it('fails naming chapter, key and language when a key is unknown', async () => {
+      write('docs/manual/es/01-shell.md', chapter(null, '# Shell\n\n## X\n\n<!-- nav: navigation.DoesNotExist -->\n'));
+
+      await assert.rejects(
+        compileManual(roots),
+        (error: Error) =>
+          error.message.includes('01-shell.md') &&
+          error.message.includes('navigation.DoesNotExist') &&
+          error.message.includes('"es"'),
+      );
+    });
+
+    it('fails naming chapter and section when a section carries two markers', async () => {
+      write(
+        'docs/manual/es/01-shell.md',
+        chapter(null, '# Shell\n\n## Twice\n\n<!-- nav: navigation.Alpha -->\n\n<!-- nav: navigation.Beta -->\n'),
+      );
+
+      await assert.rejects(
+        compileManual(roots),
+        (error: Error) => error.message.includes('01-shell.md') && error.message.includes('Twice'),
+      );
+    });
+  });
+
+  describe('rendered navigation path', () => {
+    const sectionById = async (lang: string, id: string) =>
+      (await compileManual(roots))[lang].sections.find((section) => section.id === id);
+
+    it('starts the introduction of a routed chapter with the labelled path, in html and in text', async () => {
+      write('cliter/alpha/manual/es/widget.md', chapter('/alpha/widget', '# W\n\nIntro text.\n\n## Use\n\nText\n'));
+
+      const intro = await sectionById('es', 'alpha.widget.intro');
+
+      assert.ok(intro?.html.startsWith('<p>Dónde está: <strong>Plataforma > Alfa > Artilugios</strong></p>'), intro?.html);
+      assert.match(intro.html, /<p>Intro text\.<\/p>/);
+      assert.ok(intro.text.startsWith('Dónde está: Plataforma > Alfa > Artilugios'), intro.text);
+    });
+
+    it('writes the label in the language of the chapter', async () => {
+      write('cliter/alpha/manual/en/widget.md', chapter('/alpha/widget', '# W\n\nIntro text.\n'));
+
+      const intro = await sectionById('en', 'alpha.widget.intro');
+
+      assert.ok(intro?.text.startsWith('Where to find it: Platform > Alpha > Widgets'), intro?.text);
+    });
+
+    it('gives a routed chapter with no introduction text an intro section that holds the path', async () => {
+      write('cliter/alpha/manual/es/widget.md', chapter('/alpha/widget', '# Widgets\n\n## Use\n\nText\n'));
+
+      const { sections, index } = (await compileManual(roots)).es;
+
+      const intro = sections.find((section) => section.id === 'alpha.widget.intro');
+      assert.equal(intro?.title, 'Widgets');
+      assert.match(intro.html, /<strong>Plataforma > Alfa > Artilugios<\/strong>/);
+      assert.deepEqual(index.find((entry) => entry.id === 'alpha.widget')?.sectionIds, ['alpha.widget.intro', 'alpha.widget.use']);
+    });
+
+    it('replaces the marker with the full path of its section and never keeps the marker', async () => {
+      write(
+        'cliter/alpha/manual/es/widget.md',
+        chapter('/alpha/widget', '# W\n\nIntro\n\n## Tune\n\nBefore.\n\n<!-- nav: alpha.widget.Settings -->\n\nAfter.\n'),
+      );
+
+      const tune = await sectionById('es', 'alpha.widget.tune');
+
+      assert.match(tune?.html ?? '', /<p>Before\.<\/p>\s*<p>Dónde está: <strong>Plataforma > Alfa > Artilugios > Ajustes<\/strong><\/p>\s*<p>After\.<\/p>/);
+      assert.doesNotMatch(tune?.html ?? '', /nav:/);
+      assert.doesNotMatch(tune?.text ?? '', /nav:/);
+      assert.match(tune?.text ?? '', /Dónde está: Plataforma > Alfa > Artilugios > Ajustes/);
+    });
+
+    it('shows the full path of a marker in a general chapter and nothing in one without marker', async () => {
+      write('docs/manual/es/01-shell.md', chapter(null, '# Shell\n\nIntro\n\n## Panel\n\n<!-- nav: navigation.Dashboard -->\n'));
+
+      const intro = await sectionById('es', 'general.01-shell.intro');
+      const panel = await sectionById('es', 'general.01-shell.panel');
+
+      assert.doesNotMatch(intro?.html ?? '', /Dónde está/);
+      assert.match(panel?.html ?? '', /<strong>Panel<\/strong>/);
     });
   });
 

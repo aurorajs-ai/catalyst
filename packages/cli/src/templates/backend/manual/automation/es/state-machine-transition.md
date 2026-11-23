@@ -8,7 +8,7 @@ Una transición es un paso permitido de un estado a otro dentro de una máquina.
 
 ## Consultar las transiciones
 
-Abre **Transiciones** en el grupo **Máquina de estados** del menú **Automatización**. Para buscar, filtrar, ordenar, elegir columnas y exportar, consulta [Listados](/manual/general.02-listados).
+Para buscar, filtrar, ordenar, elegir columnas y exportar, consulta [Listados](/manual/general.02-listados).
 
 La lista muestra una fila por transición, con su **Máquina**, el estado de origen, el estado de destino, si es **Automática** y sus **Roles autorizados**. Los dos estados aparecen en columnas con el mismo título, **Estado**: la primera es el origen y la segunda, el destino. Si no hay ninguna, aparece «No se encontraron transiciones.».
 

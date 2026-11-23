@@ -102,6 +102,7 @@ const sections = [
     text: 'Press New.',
     screen: 'Invoice list',
     route: '/billing/invoice',
+    navPath: ['Platform', 'Billing', 'Invoices'],
     linkedFrom: null,
     actions: [
       action('act-1', {
@@ -119,6 +120,7 @@ const sections = [
     text: 'States.',
     screen: null,
     route: null,
+    navPath: [],
     linkedFrom: 'sec-1',
     actions: [
       action('act-1', {
@@ -349,6 +351,7 @@ describe('ToolsAskAssistantAssistantUsageHandler', () => {
             text: 'Press New.',
             screen: 'Invoice list',
             route: '/billing/invoice',
+            navPath: ['Platform', 'Billing', 'Invoices'],
             linkedFrom: null,
           },
           {
@@ -357,6 +360,7 @@ describe('ToolsAskAssistantAssistantUsageHandler', () => {
             text: 'States.',
             screen: null,
             route: null,
+            navPath: [],
             linkedFrom: 'sec-1',
           },
         ],

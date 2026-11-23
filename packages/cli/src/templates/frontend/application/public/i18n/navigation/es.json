@@ -25,5 +25,13 @@
     "OperationNotCompletedNotice": "Esta acción no se ha podido completar. Vuelve a intentarlo."
   },
   "Tags": "Etiquetas",
-  "UserManual": "Manual de usuario"
+  "UserManual": "Manual de usuario",
+  "Language": "Idioma",
+  "Fullscreen": "Pantalla completa",
+  "ExitFullscreen": "Salir de pantalla completa",
+  "Palette": "Paleta",
+  "Theme": "Tema",
+  "ThemeLight": "Claro",
+  "ThemeDark": "Oscuro",
+  "ThemeSystem": "Sistema"
 }

@@ -10,7 +10,7 @@ Las entidades no se crean ni se eliminan desde esta pantalla: las da de alta la 
 
 ## Consultar las entidades
 
-Abre **Entidades** en el grupo **Motor de reglas** del menú **Automatización**. Para buscar, filtrar, ordenar, elegir columnas y exportar, consulta [Listados](/manual/general.02-listados).
+Para buscar, filtrar, ordenar, elegir columnas y exportar, consulta [Listados](/manual/general.02-listados).
 
 La lista muestra una fila por entidad, con su **Tipo de entidad** y su **Etiqueta**. Si no hay ninguna, aparece «No se encontraron entidades.».
 
