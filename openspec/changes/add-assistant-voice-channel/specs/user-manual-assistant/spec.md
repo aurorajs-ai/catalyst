@@ -14,7 +14,7 @@ handler, the transport or the frontend (HR-PORTS-001, HR-ACL-001). The system pr
 - **WHEN** an installation switches its adapter from one provider to another
 - **THEN** only the composition point in `@config/` changes
 
-#### Scenario: Every adapter runs the same contract suite
+#### Scenario: Every adapter passes the same contract suite
 
 - **WHEN** an adapter is added
 - **THEN** it runs the shared contract suite of real questions with their expected cited sections
