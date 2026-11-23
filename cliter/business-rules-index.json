@@ -1,8 +1,8 @@
 {
-  "generatedAt": "2026-11-23T22:08:06.132Z",
+  "generatedAt": "2026-11-23T22:08:51.575Z",
   "totalFiles": 42,
-  "totalRules": 352,
-  "activeRules": 234,
+  "totalRules": 355,
+  "activeRules": 237,
   "derogatedRules": 118,
   "proposedRules": 0,
   "byId": {
@@ -25997,6 +25997,126 @@
       "severity": "blocking",
       "last_updated": "2026-11-11"
     },
+    "BR-TOOLS-ASSISTANT-USAGE-007": {
+      "id": "BR-TOOLS-ASSISTANT-USAGE-007",
+      "title": "El canal de voz solo se ofrece con el asistente encendido y al menos un modo de escucha activado; el chat ofrece exactamente los modos activados y el audio solo sale del navegador mientras hay una sesión de voz abierta, que se cierra por gesto, por fin de intercambio o cuando el chat se pliega, se oculta o deja la página",
+      "filePath": "cliter/tools/business-rules/assistant-usage.md",
+      "bounded_contexts": [
+        "tools"
+      ],
+      "aggregates": [
+        "tools/assistant-usage"
+      ],
+      "paths": [
+        "cliter/tools/assistant-usage.module.yaml",
+        "backend/src/@app/tools/assistant-usage/**",
+        "backend/src/@api/tools/assistant-usage/**",
+        "backend/src/@aurora/modules/manual/application/manual-catalog-section-reader.ts",
+        "frontend/src/app/domains/admin/apps/tools/assistant/**",
+        "frontend/src/@aurora/modules/assisted-form/**",
+        "frontend/src/@aurora/modules/guided-action/**",
+        "scripts/manual/compile.ts"
+      ],
+      "keywords": [
+        "uso del asistente",
+        "assistant usage",
+        "registro de tokens",
+        "token ledger",
+        "cuota",
+        "quota",
+        "tope global",
+        "global cap",
+        "límite de la cuenta",
+        "account limit",
+        "acciones guiadas",
+        "guided actions",
+        "proveedor",
+        "provider"
+      ],
+      "state": "active",
+      "severity": "blocking",
+      "last_updated": "2026-11-11"
+    },
+    "BR-TOOLS-ASSISTANT-USAGE-008": {
+      "id": "BR-TOOLS-ASSISTANT-USAGE-008",
+      "title": "La transcripción de una frase se muestra al usuario antes de preguntarse y se pregunta por el mismo camino que una pregunta escrita; la voz cambia solo la forma de entrada y salida y no añade ninguna capacidad",
+      "filePath": "cliter/tools/business-rules/assistant-usage.md",
+      "bounded_contexts": [
+        "tools"
+      ],
+      "aggregates": [
+        "tools/assistant-usage"
+      ],
+      "paths": [
+        "cliter/tools/assistant-usage.module.yaml",
+        "backend/src/@app/tools/assistant-usage/**",
+        "backend/src/@api/tools/assistant-usage/**",
+        "backend/src/@aurora/modules/manual/application/manual-catalog-section-reader.ts",
+        "frontend/src/app/domains/admin/apps/tools/assistant/**",
+        "frontend/src/@aurora/modules/assisted-form/**",
+        "frontend/src/@aurora/modules/guided-action/**",
+        "scripts/manual/compile.ts"
+      ],
+      "keywords": [
+        "uso del asistente",
+        "assistant usage",
+        "registro de tokens",
+        "token ledger",
+        "cuota",
+        "quota",
+        "tope global",
+        "global cap",
+        "límite de la cuenta",
+        "account limit",
+        "acciones guiadas",
+        "guided actions",
+        "proveedor",
+        "provider"
+      ],
+      "state": "active",
+      "severity": "blocking",
+      "last_updated": "2026-11-11"
+    },
+    "BR-TOOLS-ASSISTANT-USAGE-009": {
+      "id": "BR-TOOLS-ASSISTANT-USAGE-009",
+      "title": "El asistente solo pronuncia la respuesta de un turno guardado de la cuenta del token; las citas y las acciones siguen siendo botones del chat y nunca se pronuncian ni se ejecutan por voz",
+      "filePath": "cliter/tools/business-rules/assistant-usage.md",
+      "bounded_contexts": [
+        "tools"
+      ],
+      "aggregates": [
+        "tools/assistant-usage"
+      ],
+      "paths": [
+        "cliter/tools/assistant-usage.module.yaml",
+        "backend/src/@app/tools/assistant-usage/**",
+        "backend/src/@api/tools/assistant-usage/**",
+        "backend/src/@aurora/modules/manual/application/manual-catalog-section-reader.ts",
+        "frontend/src/app/domains/admin/apps/tools/assistant/**",
+        "frontend/src/@aurora/modules/assisted-form/**",
+        "frontend/src/@aurora/modules/guided-action/**",
+        "scripts/manual/compile.ts"
+      ],
+      "keywords": [
+        "uso del asistente",
+        "assistant usage",
+        "registro de tokens",
+        "token ledger",
+        "cuota",
+        "quota",
+        "tope global",
+        "global cap",
+        "límite de la cuenta",
+        "account limit",
+        "acciones guiadas",
+        "guided actions",
+        "proveedor",
+        "provider"
+      ],
+      "state": "active",
+      "severity": "blocking",
+      "last_updated": "2026-11-11"
+    },
     "BR-TOOLS-CUSTOM-FIELD-001": {
       "id": "BR-TOOLS-CUSTOM-FIELD-001",
       "title": "Una definición de campo personalizado pertenece a un grupo y su key es inmutable",
@@ -27323,6 +27443,9 @@
       "BR-TOOLS-ASSISTANT-USAGE-004",
       "BR-TOOLS-ASSISTANT-USAGE-005",
       "BR-TOOLS-ASSISTANT-USAGE-006",
+      "BR-TOOLS-ASSISTANT-USAGE-007",
+      "BR-TOOLS-ASSISTANT-USAGE-008",
+      "BR-TOOLS-ASSISTANT-USAGE-009",
       "BR-TOOLS-CUSTOM-FIELD-001",
       "BR-TOOLS-CUSTOM-FIELD-004",
       "BR-TOOLS-CUSTOM-FIELD-005",
@@ -28391,7 +28514,10 @@
       "BR-TOOLS-ASSISTANT-USAGE-003",
       "BR-TOOLS-ASSISTANT-USAGE-004",
       "BR-TOOLS-ASSISTANT-USAGE-005",
-      "BR-TOOLS-ASSISTANT-USAGE-006"
+      "BR-TOOLS-ASSISTANT-USAGE-006",
+      "BR-TOOLS-ASSISTANT-USAGE-007",
+      "BR-TOOLS-ASSISTANT-USAGE-008",
+      "BR-TOOLS-ASSISTANT-USAGE-009"
     ],
     "tools/custom-field-definition": [
       "BR-TOOLS-CUSTOM-FIELD-001",
@@ -29100,7 +29226,10 @@
       "BR-TOOLS-ASSISTANT-USAGE-003",
       "BR-TOOLS-ASSISTANT-USAGE-004",
       "BR-TOOLS-ASSISTANT-USAGE-005",
-      "BR-TOOLS-ASSISTANT-USAGE-006"
+      "BR-TOOLS-ASSISTANT-USAGE-006",
+      "BR-TOOLS-ASSISTANT-USAGE-007",
+      "BR-TOOLS-ASSISTANT-USAGE-008",
+      "BR-TOOLS-ASSISTANT-USAGE-009"
     ],
     "iam tenant provisioning": [
       "BR-BPP-001",
@@ -44343,7 +44472,10 @@
       "BR-TOOLS-ASSISTANT-USAGE-003",
       "BR-TOOLS-ASSISTANT-USAGE-004",
       "BR-TOOLS-ASSISTANT-USAGE-005",
-      "BR-TOOLS-ASSISTANT-USAGE-006"
+      "BR-TOOLS-ASSISTANT-USAGE-006",
+      "BR-TOOLS-ASSISTANT-USAGE-007",
+      "BR-TOOLS-ASSISTANT-USAGE-008",
+      "BR-TOOLS-ASSISTANT-USAGE-009"
     ],
     "global cap": [
       "BR-TOOLS-ASSISTANT-USAGE-POLICY-001",
@@ -44352,7 +44484,10 @@
       "BR-TOOLS-ASSISTANT-USAGE-003",
       "BR-TOOLS-ASSISTANT-USAGE-004",
       "BR-TOOLS-ASSISTANT-USAGE-005",
-      "BR-TOOLS-ASSISTANT-USAGE-006"
+      "BR-TOOLS-ASSISTANT-USAGE-006",
+      "BR-TOOLS-ASSISTANT-USAGE-007",
+      "BR-TOOLS-ASSISTANT-USAGE-008",
+      "BR-TOOLS-ASSISTANT-USAGE-009"
     ],
     "rol sin política": [
       "BR-TOOLS-ASSISTANT-USAGE-POLICY-001"
@@ -44366,7 +44501,10 @@
       "BR-TOOLS-ASSISTANT-USAGE-003",
       "BR-TOOLS-ASSISTANT-USAGE-004",
       "BR-TOOLS-ASSISTANT-USAGE-005",
-      "BR-TOOLS-ASSISTANT-USAGE-006"
+      "BR-TOOLS-ASSISTANT-USAGE-006",
+      "BR-TOOLS-ASSISTANT-USAGE-007",
+      "BR-TOOLS-ASSISTANT-USAGE-008",
+      "BR-TOOLS-ASSISTANT-USAGE-009"
     ],
     "assistant usage": [
       "BR-TOOLS-ASSISTANT-USAGE-001",
@@ -44374,7 +44512,10 @@
       "BR-TOOLS-ASSISTANT-USAGE-003",
       "BR-TOOLS-ASSISTANT-USAGE-004",
       "BR-TOOLS-ASSISTANT-USAGE-005",
-      "BR-TOOLS-ASSISTANT-USAGE-006"
+      "BR-TOOLS-ASSISTANT-USAGE-006",
+      "BR-TOOLS-ASSISTANT-USAGE-007",
+      "BR-TOOLS-ASSISTANT-USAGE-008",
+      "BR-TOOLS-ASSISTANT-USAGE-009"
     ],
     "registro de tokens": [
       "BR-TOOLS-ASSISTANT-USAGE-001",
@@ -44382,7 +44523,10 @@
       "BR-TOOLS-ASSISTANT-USAGE-003",
       "BR-TOOLS-ASSISTANT-USAGE-004",
       "BR-TOOLS-ASSISTANT-USAGE-005",
-      "BR-TOOLS-ASSISTANT-USAGE-006"
+      "BR-TOOLS-ASSISTANT-USAGE-006",
+      "BR-TOOLS-ASSISTANT-USAGE-007",
+      "BR-TOOLS-ASSISTANT-USAGE-008",
+      "BR-TOOLS-ASSISTANT-USAGE-009"
     ],
     "token ledger": [
       "BR-TOOLS-ASSISTANT-USAGE-001",
@@ -44390,7 +44534,10 @@
       "BR-TOOLS-ASSISTANT-USAGE-003",
       "BR-TOOLS-ASSISTANT-USAGE-004",
       "BR-TOOLS-ASSISTANT-USAGE-005",
-      "BR-TOOLS-ASSISTANT-USAGE-006"
+      "BR-TOOLS-ASSISTANT-USAGE-006",
+      "BR-TOOLS-ASSISTANT-USAGE-007",
+      "BR-TOOLS-ASSISTANT-USAGE-008",
+      "BR-TOOLS-ASSISTANT-USAGE-009"
     ],
     "cuota": [
       "BR-TOOLS-ASSISTANT-USAGE-001",
@@ -44398,7 +44545,10 @@
       "BR-TOOLS-ASSISTANT-USAGE-003",
       "BR-TOOLS-ASSISTANT-USAGE-004",
       "BR-TOOLS-ASSISTANT-USAGE-005",
-      "BR-TOOLS-ASSISTANT-USAGE-006"
+      "BR-TOOLS-ASSISTANT-USAGE-006",
+      "BR-TOOLS-ASSISTANT-USAGE-007",
+      "BR-TOOLS-ASSISTANT-USAGE-008",
+      "BR-TOOLS-ASSISTANT-USAGE-009"
     ],
     "quota": [
       "BR-TOOLS-ASSISTANT-USAGE-001",
@@ -44406,7 +44556,10 @@
       "BR-TOOLS-ASSISTANT-USAGE-003",
       "BR-TOOLS-ASSISTANT-USAGE-004",
       "BR-TOOLS-ASSISTANT-USAGE-005",
-      "BR-TOOLS-ASSISTANT-USAGE-006"
+      "BR-TOOLS-ASSISTANT-USAGE-006",
+      "BR-TOOLS-ASSISTANT-USAGE-007",
+      "BR-TOOLS-ASSISTANT-USAGE-008",
+      "BR-TOOLS-ASSISTANT-USAGE-009"
     ],
     "límite de la cuenta": [
       "BR-TOOLS-ASSISTANT-USAGE-001",
@@ -44414,7 +44567,10 @@
       "BR-TOOLS-ASSISTANT-USAGE-003",
       "BR-TOOLS-ASSISTANT-USAGE-004",
       "BR-TOOLS-ASSISTANT-USAGE-005",
-      "BR-TOOLS-ASSISTANT-USAGE-006"
+      "BR-TOOLS-ASSISTANT-USAGE-006",
+      "BR-TOOLS-ASSISTANT-USAGE-007",
+      "BR-TOOLS-ASSISTANT-USAGE-008",
+      "BR-TOOLS-ASSISTANT-USAGE-009"
     ],
     "account limit": [
       "BR-TOOLS-ASSISTANT-USAGE-001",
@@ -44422,7 +44578,10 @@
       "BR-TOOLS-ASSISTANT-USAGE-003",
       "BR-TOOLS-ASSISTANT-USAGE-004",
       "BR-TOOLS-ASSISTANT-USAGE-005",
-      "BR-TOOLS-ASSISTANT-USAGE-006"
+      "BR-TOOLS-ASSISTANT-USAGE-006",
+      "BR-TOOLS-ASSISTANT-USAGE-007",
+      "BR-TOOLS-ASSISTANT-USAGE-008",
+      "BR-TOOLS-ASSISTANT-USAGE-009"
     ],
     "acciones guiadas": [
       "BR-TOOLS-ASSISTANT-USAGE-001",
@@ -44430,7 +44589,10 @@
       "BR-TOOLS-ASSISTANT-USAGE-003",
       "BR-TOOLS-ASSISTANT-USAGE-004",
       "BR-TOOLS-ASSISTANT-USAGE-005",
-      "BR-TOOLS-ASSISTANT-USAGE-006"
+      "BR-TOOLS-ASSISTANT-USAGE-006",
+      "BR-TOOLS-ASSISTANT-USAGE-007",
+      "BR-TOOLS-ASSISTANT-USAGE-008",
+      "BR-TOOLS-ASSISTANT-USAGE-009"
     ],
     "guided actions": [
       "BR-TOOLS-ASSISTANT-USAGE-001",
@@ -44438,7 +44600,10 @@
       "BR-TOOLS-ASSISTANT-USAGE-003",
       "BR-TOOLS-ASSISTANT-USAGE-004",
       "BR-TOOLS-ASSISTANT-USAGE-005",
-      "BR-TOOLS-ASSISTANT-USAGE-006"
+      "BR-TOOLS-ASSISTANT-USAGE-006",
+      "BR-TOOLS-ASSISTANT-USAGE-007",
+      "BR-TOOLS-ASSISTANT-USAGE-008",
+      "BR-TOOLS-ASSISTANT-USAGE-009"
     ],
     "provider": [
       "BR-TOOLS-ASSISTANT-USAGE-001",
@@ -44446,7 +44611,10 @@
       "BR-TOOLS-ASSISTANT-USAGE-003",
       "BR-TOOLS-ASSISTANT-USAGE-004",
       "BR-TOOLS-ASSISTANT-USAGE-005",
-      "BR-TOOLS-ASSISTANT-USAGE-006"
+      "BR-TOOLS-ASSISTANT-USAGE-006",
+      "BR-TOOLS-ASSISTANT-USAGE-007",
+      "BR-TOOLS-ASSISTANT-USAGE-008",
+      "BR-TOOLS-ASSISTANT-USAGE-009"
     ],
     "campos personalizados": [
       "BR-TOOLS-CUSTOM-FIELD-001",
@@ -51076,7 +51244,10 @@
         "BR-TOOLS-ASSISTANT-USAGE-003",
         "BR-TOOLS-ASSISTANT-USAGE-004",
         "BR-TOOLS-ASSISTANT-USAGE-005",
-        "BR-TOOLS-ASSISTANT-USAGE-006"
+        "BR-TOOLS-ASSISTANT-USAGE-006",
+        "BR-TOOLS-ASSISTANT-USAGE-007",
+        "BR-TOOLS-ASSISTANT-USAGE-008",
+        "BR-TOOLS-ASSISTANT-USAGE-009"
       ]
     },
     {
@@ -51087,7 +51258,10 @@
         "BR-TOOLS-ASSISTANT-USAGE-003",
         "BR-TOOLS-ASSISTANT-USAGE-004",
         "BR-TOOLS-ASSISTANT-USAGE-005",
-        "BR-TOOLS-ASSISTANT-USAGE-006"
+        "BR-TOOLS-ASSISTANT-USAGE-006",
+        "BR-TOOLS-ASSISTANT-USAGE-007",
+        "BR-TOOLS-ASSISTANT-USAGE-008",
+        "BR-TOOLS-ASSISTANT-USAGE-009"
       ]
     },
     {
@@ -51098,7 +51272,10 @@
         "BR-TOOLS-ASSISTANT-USAGE-003",
         "BR-TOOLS-ASSISTANT-USAGE-004",
         "BR-TOOLS-ASSISTANT-USAGE-005",
-        "BR-TOOLS-ASSISTANT-USAGE-006"
+        "BR-TOOLS-ASSISTANT-USAGE-006",
+        "BR-TOOLS-ASSISTANT-USAGE-007",
+        "BR-TOOLS-ASSISTANT-USAGE-008",
+        "BR-TOOLS-ASSISTANT-USAGE-009"
       ]
     },
     {
@@ -51109,7 +51286,10 @@
         "BR-TOOLS-ASSISTANT-USAGE-003",
         "BR-TOOLS-ASSISTANT-USAGE-004",
         "BR-TOOLS-ASSISTANT-USAGE-005",
-        "BR-TOOLS-ASSISTANT-USAGE-006"
+        "BR-TOOLS-ASSISTANT-USAGE-006",
+        "BR-TOOLS-ASSISTANT-USAGE-007",
+        "BR-TOOLS-ASSISTANT-USAGE-008",
+        "BR-TOOLS-ASSISTANT-USAGE-009"
       ]
     },
     {
@@ -51120,7 +51300,10 @@
         "BR-TOOLS-ASSISTANT-USAGE-003",
         "BR-TOOLS-ASSISTANT-USAGE-004",
         "BR-TOOLS-ASSISTANT-USAGE-005",
-        "BR-TOOLS-ASSISTANT-USAGE-006"
+        "BR-TOOLS-ASSISTANT-USAGE-006",
+        "BR-TOOLS-ASSISTANT-USAGE-007",
+        "BR-TOOLS-ASSISTANT-USAGE-008",
+        "BR-TOOLS-ASSISTANT-USAGE-009"
       ]
     },
     {
@@ -51131,7 +51314,10 @@
         "BR-TOOLS-ASSISTANT-USAGE-003",
         "BR-TOOLS-ASSISTANT-USAGE-004",
         "BR-TOOLS-ASSISTANT-USAGE-005",
-        "BR-TOOLS-ASSISTANT-USAGE-006"
+        "BR-TOOLS-ASSISTANT-USAGE-006",
+        "BR-TOOLS-ASSISTANT-USAGE-007",
+        "BR-TOOLS-ASSISTANT-USAGE-008",
+        "BR-TOOLS-ASSISTANT-USAGE-009"
       ]
     },
     {
@@ -51142,7 +51328,10 @@
         "BR-TOOLS-ASSISTANT-USAGE-003",
         "BR-TOOLS-ASSISTANT-USAGE-004",
         "BR-TOOLS-ASSISTANT-USAGE-005",
-        "BR-TOOLS-ASSISTANT-USAGE-006"
+        "BR-TOOLS-ASSISTANT-USAGE-006",
+        "BR-TOOLS-ASSISTANT-USAGE-007",
+        "BR-TOOLS-ASSISTANT-USAGE-008",
+        "BR-TOOLS-ASSISTANT-USAGE-009"
       ]
     },
     {
@@ -51153,7 +51342,10 @@
         "BR-TOOLS-ASSISTANT-USAGE-003",
         "BR-TOOLS-ASSISTANT-USAGE-004",
         "BR-TOOLS-ASSISTANT-USAGE-005",
-        "BR-TOOLS-ASSISTANT-USAGE-006"
+        "BR-TOOLS-ASSISTANT-USAGE-006",
+        "BR-TOOLS-ASSISTANT-USAGE-007",
+        "BR-TOOLS-ASSISTANT-USAGE-008",
+        "BR-TOOLS-ASSISTANT-USAGE-009"
       ]
     },
     {
