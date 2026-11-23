@@ -41,6 +41,12 @@ describe('toolsSherpaNormalizeSpanishText', () => {
     ['21.000 €', 'veintiún mil euros'],
     ['1.234,56 €', 'mil doscientos treinta y cuatro coma cincuenta y seis euros'],
     ['1,5 €', 'uno coma cinco euros'],
+    ['1.000.000 €', 'un millón de euros'],
+    ['2.000.000 €', 'dos millones de euros'],
+    ['1000000 €', 'un millón de euros'],
+    ['1.500.000 €', 'un millón quinientos mil euros'],
+    ['4.300 €', 'cuatro mil trescientos euros'],
+    ['3.000.000,50 €', 'tres millones coma cincuenta euros'],
   ])('spells the symbol in %s', (text, expected) => {
     expect(normalize(text)).toBe(expected);
   });
@@ -81,5 +87,25 @@ describe('toolsSherpaNormalizeSpanishText', () => {
     expect(normalize('Hola, soy el asistente de Aurora.')).toBe(
       'Hola, soy el asistente de Aurora.',
     );
+  });
+
+  describe('letters missing from the voice tokens', () => {
+    const TOKENS_WITHOUT_CAPITAL_I: ReadonlySet<string> = new Set(
+      [...TOKENS].filter((token) => token !== 'I'),
+    );
+    const normalizeWithoutCapitalI = (text: string): string =>
+      toolsSherpaNormalizeSpanishText(text, TOKENS_WITHOUT_CAPITAL_I);
+
+    it('keeps the lowercase form of a capital the voice lacks', () => {
+      expect(normalizeWithoutCapitalI('El IVA es del 21 %.')).toBe(
+        'El iVA es del veintiuno por ciento .',
+      );
+      expect(normalizeWithoutCapitalI('Ir a Inicio')).toBe('ir a inicio');
+      expect(normalizeWithoutCapitalI('IAM › Cuentas')).toBe('iAM Cuentas');
+    });
+
+    it('still removes a character with no in-set lowercase form', () => {
+      expect(normalizeWithoutCapitalI('a/b ¿Sí?')).toBe('a b Sí?');
+    });
   });
 });
