@@ -1,5 +1,8 @@
 import { ToolsAssistantModelError } from '@app/tools/assistant-usage/domain/index.js';
-import { TOOLS_ASSISTANT_ANSWER_JSON_SCHEMA } from '@app/tools/assistant-usage/shared/index.js';
+import {
+  TOOLS_ASSISTANT_ANSWER_JSON_SCHEMA,
+  toolsAssistantBuildModelMessages,
+} from '@app/tools/assistant-usage/shared/index.js';
 import { ToolsOpenAiCompatibleAssistantModelService } from './tools-openai-compatible-assistant-model.service.js';
 
 // The SDK is mocked at its boundary only: the client constructor and the call the adapter makes.
@@ -131,7 +134,10 @@ describe('ToolsOpenAiCompatibleAssistantModelService', () => {
     await service().ask(input);
 
     const { messages } = sdk.create.mock.calls[0][0];
-    expect(messages[0].role).toBe('system');
+    expect(messages[0]).toEqual({
+      role: 'system',
+      content: toolsAssistantBuildModelMessages(input).system,
+    });
     expect(messages.slice(1, 3)).toEqual([
       { role: 'user', content: 'Hello?' },
       { role: 'assistant', content: 'Hi.' },
