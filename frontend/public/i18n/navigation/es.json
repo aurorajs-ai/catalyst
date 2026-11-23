@@ -164,5 +164,13 @@
   "AssistantUsages": "Consumo",
   "Assistant": "Asistente",
   "AssistantConversations": "Conversaciones",
-  "FileStorages": "Almacenamiento"
+  "FileStorages": "Almacenamiento",
+  "Language": "Idioma",
+  "Fullscreen": "Pantalla completa",
+  "ExitFullscreen": "Salir de pantalla completa",
+  "Palette": "Paleta",
+  "Theme": "Tema",
+  "ThemeLight": "Claro",
+  "ThemeDark": "Oscuro",
+  "ThemeSystem": "Sistema"
 }
