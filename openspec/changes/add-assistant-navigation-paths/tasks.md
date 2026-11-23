@@ -57,12 +57,12 @@ frontend `pnpm --filter aurora-front test --include src/app/domains/admin/layout
 
 ## 3. Frontend: translated header controls (design D7)
 
-- [ ] 3.1 Write failing tests in `site-header.spec.ts`: the language, fullscreen (and exit fullscreen),
+- [x] 3.1 Write failing tests in `site-header.spec.ts`: the language, fullscreen (and exit fullscreen),
   palette and theme tooltips render `navigation.Language`, `navigation.Fullscreen`,
   `navigation.ExitFullscreen`, `navigation.Palette`, `navigation.Theme`, and the three options of the
   theme menu render `navigation.ThemeLight`, `navigation.ThemeDark`, `navigation.ThemeSystem`. Verify
   they fail with the scoped frontend runner.
-- [ ] 3.2 Add the eight keys to `frontend/public/i18n/navigation/es.json` (Idioma, Pantalla completa,
+- [x] 3.2 Add the eight keys to `frontend/public/i18n/navigation/es.json` (Idioma, Pantalla completa,
   Salir de pantalla completa, Paleta, Tema, Claro, Oscuro, Sistema) and `en.json` (Language,
   Fullscreen, Exit fullscreen, Palette, Theme, Light, Dark, System), and use them in `site-header.ts`
   through `*transloco` (tooltips, and the literal options at lines 248, 259 and 270). Verify 3.1
