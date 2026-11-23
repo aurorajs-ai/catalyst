@@ -3,10 +3,10 @@ id: T-441
 title: >-
   El asistente conoce cómo se llega a cada pantalla por los menús de la
   aplicación
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-11-23T09:47:00Z'
-updated_date: '2026-11-23T10:16:00Z'
+updated_date: '2026-11-23T22:02:00Z'
 labels:
   - tier:complex
   - lane:frontier
