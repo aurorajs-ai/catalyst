@@ -411,3 +411,177 @@ Con cada pregunta hecha desde una pantalla que publica su contexto, el chat env�
 - **BR-TOOLS-ASSISTANT-USAGE-004** — las acciones de pantalla son contexto, no acciones guiadas: el modelo no puede elegirlas (caso 10).
 - **BR-TOOLS-ASSISTANT-USAGE-005** — la foto del formulario viaja junto al contexto de pantalla sin cambiar (caso 3).
 - **BR-TOOLS-ASSISTANT-CONVERSATION-001** — el contexto de pantalla no forma parte del turno (caso 7).
+
+---
+
+## BR-TOOLS-ASSISTANT-USAGE-007 — El canal de voz solo se ofrece con el asistente encendido y al menos un modo de escucha activado; el chat ofrece exactamente los modos activados y el audio solo sale del navegador mientras hay una sesión de voz abierta, que se cierra por gesto, por fin de intercambio o cuando el chat se pliega, se oculta o deja la página
+
+| Campo     | Valor                                                                         |
+| --------- | ----------------------------------------------------------------------------- |
+| Estado    | `active`                                                                      |
+| Severidad | `blocking`                                                                    |
+| Origen    | `openspec/changes/archive/2026-11-23-add-assistant-voice-channel/proposal.md` |
+
+### Enunciado
+
+El canal de voz solo se ofrece con `tools.assistant.isEnabled` y al menos uno de `tools.assistant.isPushToTalkEnabled` o `tools.assistant.isHandsFreeEnabled` a `true` (cualquier otro valor cuenta como apagado, sin inferencias): el chat muestra el botón de voz solo en ese caso, el gesto del botón elige el modo y un gesto cuyo modo no está activado no abre sesión. La sesión de voz se abre solo con el botón, en manos libres dura hasta que el usuario pulsa la píldora (Detener o Cancelar) y en pulsar para hablar dura un solo intercambio; también se cierra cuando el chat se pliega, se oculta por una visita guiada o deja la página, y el audio solo viaja al servidor mientras la sesión está abierta. El servidor repite la comprobación de los interruptores en el handshake y en cada mensaje.
+
+### Casos exhaustivos
+
+| #   | Situación                                                                                                       | Resultado                                                                                                                                                                                              |
+| --- | --------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 1   | `tools.assistant.isEnabled` no es `true`                                                                        | El estado devuelve `isAvailable: false`, el chat y su lanzador no se muestran (tampoco el botón de voz); el handshake del socket se rechaza con `unavailable`                                           |
+| 2   | Asistente encendido y ningún modo en `true`                                                                     | El chat no muestra botón de voz, solo el de envío; el handshake se rechaza con `unavailable`                                                                                                            |
+| 3   | Una clave de modo vale `"yes"`, `1`, `null` o está vacía                                                        | Ese modo cuenta como apagado: solo `=== true` lo enciende                                                                                                                                               |
+| 4   | Ambos modos activados                                                                                           | Con el cuadro de texto vacío se muestra el botón de voz: un clic (soltado antes de 300 ms) abre manos libres y una pulsación de 300 ms abre pulsar para hablar; no hay selector de modo                  |
+| 5   | Un solo modo activado y el usuario hace el gesto del otro                                                       | No se abre sesión y el chat muestra la pista del gesto del modo activado                                                                                                                                |
+| 6   | El usuario ha escrito texto en el cuadro                                                                        | El botón es el de envío, no el de voz                                                                                                                                                                   |
+| 7   | Sin sesión abierta                                                                                              | No hay socket ni micrófono; ninguna frase sale del navegador (en pulsar para hablar no se envía nada sin mantener pulsado; en manos libres no se envía la voz detectada durante `processing` o `speaking`) |
+| 8   | Manos libres, sesión abierta y nadie habla                                                                      | La sesión sigue abierta: el silencio nunca la cierra, solo la píldora (Cancelar mientras abre, Detener después) la cierra desde cualquier estado                                                        |
+| 9   | Pulsar para hablar                                                                                              | Un intercambio: la sesión se cierra sola cuando termina el audio de la respuesta, la transcripción llega vacía, el turno falla o no hay respuesta; también si se suelta sin audio o antes de estar lista |
+| 10  | Sesión abierta y el chat se pliega, una visita guiada lo oculta, o el componente se destruye (sale de la página) | La sesión se detiene: se liberan el micrófono, el socket y la reproducción                                                                                                                              |
+| 11  | Sesión abierta y el asistente se apaga, o ambos modos pasan a `false`, antes del siguiente mensaje              | El siguiente mensaje recibe `voice:session-ended` con motivo `unavailable`, el servidor desconecta y no llama a ningún proveedor de voz                                                                 |
+| 12  | La apertura falla o el servidor o la conexión terminan la sesión (micrófono denegado, VAD, desconexión)         | La sesión se cierra con un mensaje de error traducido y sin dejar micrófono ni socket abiertos, aunque el cierre no lo haya ordenado el usuario                                                         |
+
+### Asunciones a verificar
+
+- **[ASUNCIÓN]**: el estado devuelve los dos indicadores de modo con independencia de `isAvailable` (no los combina); la oferta del chat depende de `isAvailable` porque el chat entero solo se renderiza con `isVisible`. Si el botón de voz se renderizara alguna vez fuera de ese `@if`, el caso 1 dejaría de cumplirse en el frontend.
+
+### Tests
+
+- `backend/src/@app/tools/assistant-usage/application/get-assistant-status/tools-get-assistant-status-assistant-usage.handler.spec.ts:'is available when the switch is on'`
+- `backend/src/@app/tools/assistant-usage/application/get-assistant-status/tools-get-assistant-status-assistant-usage.handler.spec.ts:'reads each key-value into its own flag'`
+- `backend/src/@api/tools/assistant-voice/gateways/tools-assistant-voice.gateway.spec.ts:'refuses when tools.assistant.isEnabled is %j'`
+- `backend/src/@api/tools/assistant-voice/gateways/tools-assistant-voice.gateway.spec.ts:'refuses when both mode keys are not true (%j, %j)'`
+- `backend/src/@api/tools/assistant-voice/gateways/tools-assistant-voice.gateway.spec.ts:'accepts with only the hands-free mode enabled'`
+- `backend/src/@api/tools/assistant-voice/gateways/tools-assistant-voice.gateway.spec.ts:'refuses (fail closed) when the key-value read fails'`
+- `backend/src/@api/tools/assistant-voice/gateways/tools-assistant-voice.gateway.spec.ts:'%s: turning the channel off mid-session ends the session with unavailable and calls no provider'`
+- `backend/src/@api/tools/assistant-voice/gateways/tools-assistant-voice.gateway.spec.ts:'%s: switching both modes off mid-session ends the session with unavailable'`
+- `frontend/src/app/domains/admin/apps/tools/assistant/tools-assistant.service.spec.ts:'exposes the two listening modes the status reports'`
+- `frontend/src/app/domains/admin/apps/tools/assistant/tools-assistant.service.spec.ts:'reports no listening mode when the status fails'`
+- `frontend/src/app/domains/admin/apps/tools/assistant/tools-assistant.service.spec.ts:'is unavailable when the status says the switch is off'`
+- `frontend/src/app/domains/admin/apps/tools/assistant/tools-assistant-chat.component.spec.ts:'offers no voice button when no mode is enabled: only the send button'`
+- `frontend/src/app/domains/admin/apps/tools/assistant/tools-assistant-chat.component.spec.ts:'renders no mode selector'`
+- `frontend/src/app/domains/admin/apps/tools/assistant/tools-assistant-chat.component.spec.ts:'starts hands-free on a click released before the threshold'`
+- `frontend/src/app/domains/admin/apps/tools/assistant/tools-assistant-chat.component.spec.ts:'starts push-to-talk once the press lasts the threshold, and not on release'`
+- `frontend/src/app/domains/admin/apps/tools/assistant/tools-assistant-chat.component.spec.ts:'hints the hold and opens nothing on a click with only push-to-talk enabled'`
+- `frontend/src/app/domains/admin/apps/tools/assistant/tools-assistant-chat.component.spec.ts:'hints the click and opens nothing on a hold with only hands-free enabled'`
+- `frontend/src/app/domains/admin/apps/tools/assistant/tools-assistant-chat.component.spec.ts:'shows the arrow and sends once the user has typed text'`
+- `frontend/src/app/domains/admin/apps/tools/assistant/tools-assistant-chat.component.spec.ts:'stops an open session when the chat is %s'`
+- `frontend/src/app/domains/admin/apps/tools/assistant/tools-assistant-chat.component.spec.ts:'stops an open session when the chat is destroyed'`
+- `frontend/src/app/domains/admin/apps/tools/assistant/tools-assistant-chat.component.spec.ts:'does not stop anything when the chat is collapsed with no session'`
+- `frontend/src/app/domains/admin/apps/tools/assistant/tools-assistant-voice.service.spec.ts:'stays open with nobody speaking: silence never ends the session'`
+- `frontend/src/app/domains/admin/apps/tools/assistant/tools-assistant-voice.service.spec.ts:'sends nothing without holding, whatever the mic hears'`
+- `frontend/src/app/domains/admin/apps/tools/assistant/tools-assistant-voice.service.spec.ts:'does not send speech that ends while it is processing or speaking'`
+- `frontend/src/app/domains/admin/apps/tools/assistant/tools-assistant-voice.service.spec.ts:'closes by itself when the answer audio ends'`
+- `frontend/src/app/domains/admin/apps/tools/assistant/tools-assistant-voice.service.spec.ts:'Stop while the permission is pending goes idle and releases a late-granted stream'`
+- `frontend/src/app/domains/admin/apps/tools/assistant/tools-assistant-voice.service.spec.ts:'a connection that drops while open maps to a session-ended key'`
+
+### Reglas relacionadas
+
+- **BR-TOOLS-ASSISTANT-USAGE-008** — qué ocurre con la frase una vez la sesión está abierta (la transcripción y su camino de pregunta).
+- **BR-TOOLS-ASSISTANT-USAGE-009** — qué se pronuncia de la respuesta.
+
+## BR-TOOLS-ASSISTANT-USAGE-008 — La transcripción de una frase se muestra al usuario antes de preguntarse y se pregunta por el mismo camino que una pregunta escrita; la voz cambia solo la forma de entrada y salida y no añade ninguna capacidad
+
+| Campo     | Valor                                                                         |
+| --------- | ----------------------------------------------------------------------------- |
+| Estado    | `active`                                                                      |
+| Severidad | `blocking`                                                                    |
+| Origen    | `openspec/changes/archive/2026-11-23-add-assistant-voice-channel/proposal.md` |
+
+### Enunciado
+
+El servidor solo transcribe: devuelve el texto final de cada frase (`voice:transcript`) y no pregunta nada; el chat muestra esa transcripción como mensaje del usuario y la pregunta con `ToolsAssistantService.ask`, el mismo camino que una pregunta escrita, con las mismas defensas, la misma cuota y el mismo turno guardado. La voz no añade ningún camino de pregunta ni capacidad: el asistente sigue sin guardar, enviar, crear, editar ni borrar, y las acciones y las citas siguen siendo botones del chat.
+
+### Casos exhaustivos
+
+| #   | Situación                                                                                        | Resultado                                                                                                                                                                                       |
+| --- | ------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | Una frase se transcribe con texto                                                                | El servidor emite `voice:transcript` con el texto como único evento; el chat la recorta y llama a `ask(texto)`, que añade el mensaje del usuario antes de consultar el manual y al modelo        |
+| 2   | La transcripción llega vacía o solo con espacios                                                 | No se pregunta nada y no se muestra error: manos libres vuelve a escuchar y pulsar para hablar cierra la sesión                                                                                 |
+| 3   | Hay otra pregunta del chat pendiente cuando llega la transcripción                               | La pregunta hablada espera a que la anterior termine, se pregunta entonces y solo se pronuncia la respuesta a la hablada                                                                        |
+| 4   | La pregunta hablada supera la cuota de la cuenta                                                 | Se rechaza exactamente igual que la misma pregunta escrita (BR-TOOLS-ASSISTANT-USAGE-001 y BR-TOOLS-ASSISTANT-USAGE-POLICY-001): la voz no añade ruta de pregunta ni orquestación en el servidor |
+| 5   | La pregunta hablada se hace desde una pantalla o un formulario que publican contexto             | Lleva la foto del formulario y el contexto de pantalla como una escrita, con sus mismos filtros (BR-TOOLS-ASSISTANT-USAGE-005 y BR-TOOLS-ASSISTANT-USAGE-006)                                    |
+| 6   | El usuario dice «guarda el formulario» (o cualquier orden de guardar, enviar, crear, editar o borrar) | El asistente responde como a la petición escrita; el servicio de voz no ejecuta acciones ni llama a ningún guardado (BR-TOOLS-ASSISTANT-USAGE-004)                                              |
+| 7   | Falla el proveedor de voz a texto                                                                | El cliente recibe `voice:error` con un código, sin texto del proveedor; no se pregunta nada y la sesión sigue abierta en manos libres (en pulsar para hablar el turno fallido cierra la sesión)  |
+| 8   | La transcripción llega con el servicio fuera de `processing` (p. ej. tras Stop)                  | Se ignora: ni se muestra ni se pregunta                                                                                                                                                         |
+
+### Asunciones a verificar
+
+- **[ASUNCIÓN]**: «mismas defensas» se cumple por construcción, no por una comprobación propia de la voz: el único camino de pregunta es `ask` y el gateway no depende de ningún handler de pregunta. Ningún test lo vigila de forma directa; se apoya en `'asks with the transcript, only after the transcript arrives'` (la voz solo llama a `ask`) y en las reglas 001, 004, 005 y 006, que protegen el camino escrito.
+
+### Tests
+
+- `backend/src/@api/tools/assistant-voice/gateways/tools-assistant-voice.gateway.spec.ts:'transcribes the phrase and emits the transcript as the first and only event'`
+- `backend/src/@api/tools/assistant-voice/gateways/tools-assistant-voice.gateway.spec.ts:'emits an empty transcript as is, so the client can return to listening'`
+- `backend/src/@api/tools/assistant-voice/gateways/tools-assistant-voice.gateway.spec.ts:'maps a provider failure to VOICE_FAILED without provider text and keeps the session open'`
+- `backend/src/@app/tools/assistant-voice/application/tools-assistant-voice.service.spec.ts:'passes the phrase and the language to the port and returns its transcript'`
+- `backend/src/@app/tools/assistant-voice/application/tools-assistant-voice.service.spec.ts:'turns a foreign adapter failure into a voice error without its text'`
+- `frontend/src/app/domains/admin/apps/tools/assistant/tools-assistant-voice.service.spec.ts:'asks with the transcript, only after the transcript arrives'`
+- `frontend/src/app/domains/admin/apps/tools/assistant/tools-assistant-voice.service.spec.ts:'asks nothing for an empty transcript and goes back to listening with the VAD resumed'`
+- `frontend/src/app/domains/admin/apps/tools/assistant/tools-assistant-voice.service.spec.ts:'defers the question while an earlier ask is in flight, then speaks only its own answer'`
+- `frontend/src/app/domains/admin/apps/tools/assistant/tools-assistant-voice.service.spec.ts:'closes by itself when the transcript is empty'`
+- `frontend/src/app/domains/admin/apps/tools/assistant/tools-assistant-voice.service.spec.ts:'closes by itself, keeping the error, when the server fails the turn'`
+- `frontend/src/app/domains/admin/apps/tools/assistant/tools-assistant.service.spec.ts:'ignores a blank question and a question asked while another is pending'`
+- `frontend/src/app/domains/admin/apps/tools/assistant/tools-assistant.service.spec.ts:'stores the question and the answer with citations, actions and turn id'`
+
+### Reglas relacionadas
+
+- **BR-TOOLS-ASSISTANT-USAGE-001** — la cuota se cobra y rechaza igual que en una pregunta escrita (caso 4).
+- **BR-TOOLS-ASSISTANT-USAGE-003** — la pregunta hablada entra en la ventana de turnos como su transcripción.
+- **BR-TOOLS-ASSISTANT-USAGE-004** — la voz no ejecuta acciones: solo se ofrecen como botones (caso 6).
+- **BR-TOOLS-ASSISTANT-USAGE-005** — la foto del formulario y sus escrituras no cambian con la voz (caso 5).
+- **BR-TOOLS-ASSISTANT-USAGE-006** — el contexto de pantalla viaja con la pregunta hablada (caso 5).
+- **BR-TOOLS-ASSISTANT-USAGE-POLICY-001** — el límite de la cuenta aplica a las preguntas habladas (caso 4).
+- **BR-TOOLS-ASSISTANT-USAGE-007** — cuándo existe la sesión que produce la frase.
+
+## BR-TOOLS-ASSISTANT-USAGE-009 — El asistente solo pronuncia la respuesta de un turno guardado de la cuenta del token; las citas y las acciones siguen siendo botones del chat y nunca se pronuncian ni se ejecutan por voz
+
+| Campo     | Valor                                                                         |
+| --------- | ----------------------------------------------------------------------------- |
+| Estado    | `active`                                                                      |
+| Severidad | `blocking`                                                                    |
+| Origen    | `openspec/changes/archive/2026-11-23-add-assistant-voice-channel/proposal.md` |
+
+### Enunciado
+
+Cuando llega la respuesta, el chat pide al servidor que la pronuncie por el id del turno guardado; el servidor lee ese turno filtrando por su id Y por la cuenta del token del handshake (nunca por una cuenta del mensaje), sintetiza solo el texto `answer` y emite el audio y el fin. Un turno desconocido o de otra cuenta recibe `TURN_NOT_FOUND` sin audio, el socket nunca sintetiza texto libre y las citas y las acciones del turno no se pronuncian ni se ejecutan.
+
+### Casos exhaustivos
+
+| #   | Situación                                                                     | Resultado                                                                                                                                      |
+| --- | ----------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | El cliente pide pronunciar el id de un turno de su propia cuenta              | El servidor sintetiza el `answer` de ese turno, emite `voice:audio` por cada trozo y después `voice:audio-end`                                 |
+| 2   | El id es de un turno de otra cuenta, o no existe                              | `voice:error` con `TURN_NOT_FOUND`, sin audio: una cuenta ajena es indistinguible de un turno inexistente                                      |
+| 3   | El mensaje incluye un `accountId` distinto del del handshake                  | Se ignora: la cuenta es siempre la del token del handshake                                                                                     |
+| 4   | El turno tiene citas y acciones                                               | Solo se sintetiza el texto `answer`; las citas y las acciones siguen como botones del chat y no se pronuncian ni se ejecutan por voz           |
+| 5   | La petición de pronunciar llega sin `turnId` o sin idioma                     | `voice:error` con `INVALID_PAYLOAD`; no hay ruta para sintetizar texto libre                                                                   |
+| 6   | La respuesta aún no ha llegado (la pregunta sigue pendiente)                  | El chat no pide pronunciar nada                                                                                                                |
+| 7   | La pregunta hablada termina sin turno guardado (sin respuesta, error)         | No se pide pronunciar; manos libres vuelve a escuchar y pulsar para hablar cierra la sesión                                                    |
+| 8   | Hay una respuesta anterior en el chat, de una pregunta escrita                | Solo se pronuncia el turno de la respuesta a la pregunta hablada, nunca uno anterior                                                           |
+| 9   | El usuario pulsa Detener antes de que llegue la respuesta                     | La respuesta posterior no se pronuncia                                                                                                         |
+| 10  | La síntesis falla antes o durante el flujo                                    | `voice:error` con `VOICE_FAILED` sin texto del proveedor y sin `voice:audio-end`; el turno termina y, en manos libres, la sesión sigue abierta |
+| 11  | Otra petición del mismo socket sigue en curso                                 | `voice:error` con `BUSY`; el cerrojo es por socket y se libera al terminar o fallar el paso                                                    |
+
+### Tests
+
+- `backend/src/@app/tools/assistant-voice/application/tools-assistant-voice.service.spec.ts:'reads the turn by id AND account and streams the TTS of its answer only'`
+- `backend/src/@app/tools/assistant-voice/application/tools-assistant-voice.service.spec.ts:'answers TURN_NOT_FOUND and synthesizes nothing when no row matches id and account'`
+- `backend/src/@app/tools/assistant-voice/application/tools-assistant-voice.service.spec.ts:'turns a failure of the TTS stream into a voice error without its text'`
+- `backend/src/@api/tools/assistant-voice/gateways/tools-assistant-voice.gateway.spec.ts:'speaks with the handshake account, never the payload one, streaming chunks then audio-end'`
+- `backend/src/@api/tools/assistant-voice/gateways/tools-assistant-voice.gateway.spec.ts:'answers a foreign or unknown turn with TURN_NOT_FOUND and sends no audio'`
+- `backend/src/@api/tools/assistant-voice/gateways/tools-assistant-voice.gateway.spec.ts:'maps a synthesis failure mid-stream to VOICE_FAILED and sends no audio-end'`
+- `backend/src/@api/tools/assistant-voice/gateways/tools-assistant-voice.gateway.spec.ts:'releases the lock after a speak finishes'`
+- `backend/src/@api/tools/assistant-voice/gateways/tools-assistant-voice.gateway.spec.ts:'rejects a speak while a phrase is in flight'`
+- `frontend/src/app/domains/admin/apps/tools/assistant/tools-assistant-voice.service.spec.ts:'speaks the turn of the NEW answer, not an earlier one'`
+- `frontend/src/app/domains/admin/apps/tools/assistant/tools-assistant-voice.service.spec.ts:'defers the question while an earlier ask is in flight, then speaks only its own answer'`
+- `frontend/src/app/domains/admin/apps/tools/assistant/tools-assistant-voice.service.spec.ts:'does not speak while the ask is still pending'`
+- `frontend/src/app/domains/admin/apps/tools/assistant/tools-assistant-voice.service.spec.ts:'goes back to listening when the ask ends without an answer'`
+- `frontend/src/app/domains/admin/apps/tools/assistant/tools-assistant-voice.service.spec.ts:'does not speak an answer that arrives after Stop'`
+
+### Reglas relacionadas
+
+- **BR-TOOLS-ASSISTANT-CONVERSATION-001** — la lectura del turno por cuenta es la misma que protege el acceso a los turnos; el audio es una lectura interna más y no cambia la API de lectura ni su permiso.
+- **BR-TOOLS-ASSISTANT-USAGE-004** — las acciones no se ejecutan por voz; siguen ofrecidas como botones.
+- **BR-TOOLS-ASSISTANT-USAGE-008** — la pregunta hablada cuya respuesta se pronuncia.
