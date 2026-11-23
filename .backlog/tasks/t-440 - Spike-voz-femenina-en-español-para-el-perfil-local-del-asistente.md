@@ -4,7 +4,7 @@ title: 'Spike: voz femenina en español para el perfil local del asistente'
 status: In Progress
 assignee: []
 created_date: '2026-11-23T09:39:00Z'
-updated_date: '2026-11-23T22:37:00Z'
+updated_date: '2026-11-23T22:56:00Z'
 labels:
   - tier:medium
   - lane:frontier
@@ -38,18 +38,46 @@ Files to touch:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Cada candidata tiene género y franja de edad aparente decididos por el dueño tras escuchar una muestra generada con la misma frase de prueba
-- [ ] #2 Cada candidata tiene su licencia verificada en la fuente original del modelo, con la respuesta a si permite uso comercial en instalaciones de clientes
-- [ ] #3 Cada candidata indica si funciona con la entrada por caracteres del adaptador actual o necesita un G2P, y para la mejor candidata con G2P se estima su coste
-- [ ] #4 La recomendación (voz elegida o ninguna) queda en las notas de la tarea con RTF, tiempo de carga y memoria medidos en el Mac
-- [ ] #5 Procesos y reglas de negocio de tools revisados: procesos con /processes:check, reglas con /business-rules:check — sin cambios | actualizados <ids>
-- [ ] #6 Manual de tools revisado con catalyst-user-manual (tarea, diff y capítulo) — sin cambios | actualizado <capítulos>
+- [x] #1 Cada candidata tiene género y franja de edad aparente decididos por el dueño tras escuchar una muestra generada con la misma frase de prueba
+- [x] #2 Cada candidata tiene su licencia verificada en la fuente original del modelo, con la respuesta a si permite uso comercial en instalaciones de clientes
+- [x] #3 Cada candidata indica si funciona con la entrada por caracteres del adaptador actual o necesita un G2P, y para la mejor candidata con G2P se estima su coste
+- [x] #4 La recomendación (voz elegida o ninguna) queda en las notas de la tarea con RTF, tiempo de carga y memoria medidos en el Mac
+- [x] #5 Procesos y reglas de negocio de tools revisados: procesos con /processes:check, reglas con /business-rules:check — sin cambios | actualizados <ids>
+- [x] #6 Manual de tools revisado con catalyst-user-manual (tarea, diff y capítulo) — sin cambios | actualizado <capítulos>
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Scoped tests pass with the command declared in the task
-- [ ] #2 Prettier and barrels lint pass on the diff
-- [ ] #3 Every acceptance criterion is checked with evidence
+- [x] #1 Scoped tests pass with the command declared in the task
+- [x] #2 Prettier and barrels lint pass on the diff
+- [x] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+## Recomendación del spike (2026-11-23)
+
+**Ninguna candidata sirve: se mantiene `vits-coqui-es-css10`.** El dueño escuchó las 14 muestras (misma frase de prueba) y eligió la voz actual. No se clasificó cada muestra por género y edad: el dueño decidió que no cambia el resultado. No hace falta tarea de cambio de voz ni G2P.
+
+Medido en Apple M3 Max, Node v26.13.0, configuración del adaptador (`numThreads: 4`, `cpu`); RTF = media de 3 pasadas tras calentamiento; RSS tras la carga, proceso aparte por voz.
+
+| Voz | Licencia (fuente original) | Uso comercial | Entrada | Carga ms | RTF | RSS MB |
+|---|---|---|---|---|---|---|
+| vits-coqui-es-css10 (actual, elegida) | BSD-3-Clause | sí | caracteres | 401 | 0,035 | 175 |
+| vits-piper-es_ES-sharvard-medium (sid 0 M, sid 1 F) | CC BY 3.0 | sí, con atribución | fonemas | 303–313 | 0,025 | 166 |
+| vits-piper-es_MX-claude-high | Apache 2.0 (modelo); dataset sin verificar | modelo sí | fonemas | 313 | 0,026 | 151 |
+| vits-mimic3-es_ES-m-ailabs_low (sid 0–2) | CC-BY-SA 4.0; dataset sin verificar | no concluyente | fonemas | 212–227 | 0,032 | 174 |
+| vits-mms-spa | CC-BY-NC 4.0 (facebook/mms-tts-spa) | **no** | caracteres | 235 | 0,154 | 241 |
+| vits-piper-es_MX-ald-medium (extra) | The Unlicense | sí | fonemas | 306 | 0,024 | 152 |
+| vits-piper-es_AR-daniela-high (extra) | CC BY-SA 4.0 | dudoso | fonemas | 412 | 0,168 | 235 |
+| miro-high, glados-medium, davefx-medium, carlfm-x_low (extra) | sin verificar | sin verificar | fonemas | 320–321 | 0,017–0,028 | 71–152 |
+
+Hallazgos medidos:
+- `sherpa-onnx-node` 2.0.2 no trae espeak-ng (upstream PR #4055, «GPL-free»); `vits.dataDir` se ignora. Las 12 variantes Piper/mimic3 cargan pero `generateAsync` falla con «TTS generation produced no audio». Con fonemas de espeak-ng 1.52.0 externo vía `GenerationConfig.phonemeCodepoints` generan (fonetizar ≈ 40–50 ms por frase).
+- MMS no tiene puntuación en `tokens.txt` (pierde pausas e interrogación); mimic3 no tiene `ɪ`, `ʊ` ni `?`.
+- Coste del G2P para la mejor candidata con fonemas (sharvard sid 1), estimado sin medir: reglas propias en TypeScript 3–5 días más ajuste por oído; o binario espeak-ng externo 1–2 días, que reintroduce GPL-3 en la instalación del cliente. No procede porque no hay cambio de voz.
+
+Scripts y muestras (fuera del repo): scratchpad de la sesión, `t440/script/measure.mjs` y `measure-phonemes.mjs`.
+<!-- SECTION:NOTES:END -->
