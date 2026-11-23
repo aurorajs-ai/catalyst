@@ -6,7 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-11-23T09:47:00Z'
-updated_date: '2026-11-23T22:02:00Z'
+updated_date: '2026-11-23T23:15:00Z'
 labels:
   - tier:complex
   - lane:frontier
@@ -52,3 +52,11 @@ Test command: pnpm --filter aurora-back test src/@app/tools/
 - [ ] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Manual de tools revisado (catalyst-user-manual): actualizado tools — retiradas las líneas de menú escritas a mano de los 14 capítulos (es y en); el camino lo escribe la compilación.
+
+Procesos y reglas de tools revisados: /processes:check — sin cambios (solo capítulos del manual en cliter/, ningún marcador process:/video: retirado; processes:validate y manual:compile en verde). /business-rules:check — sin cambios (BR-TOOLS-ASSISTANT-USAGE-001..009 coinciden por ruta; ninguna fija los atributos de una sección; navPath sale del manual compilado, no del cliente; br:validate 0 errores, 0 warnings).
+<!-- SECTION:NOTES:END -->
