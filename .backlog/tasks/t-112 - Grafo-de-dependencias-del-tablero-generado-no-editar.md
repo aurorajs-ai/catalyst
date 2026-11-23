@@ -4,7 +4,7 @@ title: Grafo de dependencias del tablero (generado, no editar)
 status: To Do
 assignee: []
 created_date: 2026-09-17 10:53
-updated_date: '2026-11-23T16:02:00Z'
+updated_date: '2026-11-23T16:44:00Z'
 labels:
   - tier:minor
   - lane:frontier
@@ -39,17 +39,16 @@ LISTAS — sin dependencias abiertas
   T-423 [To Do] - Inventario de instalaciones con versiones, salud y copias de seguridad
   T-424 [To Do] - Procedimiento de despliegue offline con imágenes Docker
   T-426 [To Do] - Renombrar la carpeta cliter/ a blueprint/
-  T-433 [In Progress] - Canal de voz para el asistente con perfil local y perfil servicio
   T-434 [To Do] - Operaciones con efectos por voz: confirmación programática y verificación del hablante
   T-435 [To Do] - Palabra de activación «Aurora» para la sesión de voz
   T-436 [To Do] - Métricas del canal de voz y batería comparativa en español
   T-438 [To Do] - Voz del asistente: conversación natural con interrupción, respuestas para el oído y voz en streaming
+  T-439 [To Do] - El asistente registra el modelo, su alojamiento y el coste estimado de cada respuesta
+  T-440 [To Do] - Spike: voz femenina en español para el perfil local del asistente
   T-441 [To Do] - El asistente conoce cómo se llega a cada pantalla por los menús de la aplicación
   T-443 [To Do] - Los tests unitarios del frontend vuelven a compilar: nav-user.spec.ts accede a la imagen del avatar por la directiva correcta
   T-444 [In Progress] - Cuadrar la suma de las cuotas de línea de cada tipo con la cuota del desglose
 EN ESPERA
   T-341 [To Do] - Instalar el portal de proveedores en la aplicación de ACME y desplegarlo en su VM de Azure  espera a: T-341.1
   T-437 [To Do] - Clasificador de relevancia para el modo manos libres  espera a: T-436
-  T-439 [To Do] - El asistente registra el modelo, su alojamiento y el coste estimado de cada respuesta  espera a: T-433
-  T-440 [To Do] - Spike: voz femenina en español para el perfil local del asistente  espera a: T-433
 <!-- SECTION:DESCRIPTION:END -->
