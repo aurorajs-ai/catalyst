@@ -6,7 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-11-23T11:12:00Z'
-updated_date: '2026-11-23T11:25:00Z'
+updated_date: '2026-11-23T11:49:00Z'
 labels:
   - tier:medium
   - lane:frontier
@@ -42,12 +42,12 @@ Files to touch:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 El paso 1 y el paso 2 de la extracción guardan en cada impuesto de línea con porcentaje su cuota: positionTotal × porcentaje / 100, redondeada a céntimos (también cuando el paso 2 cambia el porcentaje)
-- [ ] #2 Una fila del cuadro de impuestos que el OCR lee sin porcentaje y sin cuota no se guarda en el desglose ni en extractedData.taxBreakdowns; ocrData la conserva
+- [x] #1 El paso 1 y el paso 2 de la extracción guardan en cada impuesto de línea con porcentaje su cuota: positionTotal × porcentaje / 100, redondeada a céntimos (también cuando el paso 2 cambia el porcentaje)
+- [x] #2 Una fila del cuadro de impuestos que el OCR lee sin porcentaje y sin cuota no se guarda en el desglose ni en extractedData.taxBreakdowns; ocrData la conserva
 - [ ] #3 Reextraer la factura 4000079792 de Barceló da 17 impuestos de línea con cuota y un desglose de dos filas (10 % y 21 %), y su envío a BTP lleva en cada línea totalAmount = netAmount + cuota
-- [ ] #4 Regla de negocio nueva BR-BPP-SUPPLIER-DOCUMENT-042 que extiende BR-BPP-SUPPLIER-DOCUMENT-033 y BR-BPP-PURCHASE-INVOICE-HEADER-080 con los dos comportamientos (la 015 está derogada desde el 2026-10-13), citada con @rule en el código que los implementa
-- [ ] #5 Procesos y reglas de negocio de `business-partner-portal` revisados: procesos con `/processes:check`, reglas con `/business-rules:check` — sin cambios | actualizados <ids>
-- [ ] #6 Manual de `business-partner-portal` revisado con `catalyst-user-manual` (tarea, diff y capítulo) — sin cambios | actualizado <capítulos>
+- [x] #4 Regla de negocio nueva BR-BPP-SUPPLIER-DOCUMENT-042 que extiende BR-BPP-SUPPLIER-DOCUMENT-033 y BR-BPP-PURCHASE-INVOICE-HEADER-080 con los dos comportamientos (la 015 está derogada desde el 2026-10-13), citada con @rule en el código que los implementa
+- [x] #5 Procesos y reglas de negocio de `business-partner-portal` revisados: procesos con `/processes:check`, reglas con `/business-rules:check` — sin cambios | actualizados <ids>
+- [x] #6 Manual de `business-partner-portal` revisado con `catalyst-user-manual` (tarea, diff y capítulo) — sin cambios | actualizado <capítulos>
 <!-- AC:END -->
 
 ## Definition of Done
@@ -85,3 +85,17 @@ c. Paso 2: cuota escrita al cambiar porcentaje, al cambiar importe y al crear fi
 d. Regla BR-BPP-SUPPLIER-DOCUMENT-042 + índice + @rule.
 e. Verificación manual (criterio #3): reextraer 4000079792 con la API real en una terminal aparte.
 <!-- SECTION:PLAN:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Evidencia de criterios:
+- #1: paso 1 businessPartnerPortalMapInvoiceOcrResultToPurchaseInvoice + businessPartnerPortalLineTaxAmount; paso 2 validate-line-tax-corrections, settle-line-tax-amounts (vía de lectura de campos), writer writeLineTax, record applyLineTax. Tests en sus spec.
+- #2: filtro de filas sin porcentaje ni cuota en el mapeador del paso 1, antes de la tabla y de extractedData.taxBreakdowns; spec 'does not touch the raw OCR result'.
+- #3: pendiente de verificación manual (reextraer 4000079792 con la API real).
+- #4: BR-BPP-SUPPLIER-DOCUMENT-042 (extiende 033 y HEADER-080), citada con @rule en los 5 ficheros; br:validate 0 errores, 0 warnings.
+- #5: /processes:check sin cambios (processes:validate OK); /business-rules:check actualizados BR-BPP-SUPPLIER-DOCUMENT-042 (nueva), ninguna activa contradicha.
+- #6: manual es/en purchase-invoice-header y supplier-document revisados con catalyst-user-manual: sin cambios.
+Verificación (doc-14): judgment-day ronda 1: 1 hallazgo grave verificado (WARNING real: la lectura de campos del paso 2 dejaba la cuota vieja), corregido; ronda 2: 0 graves, 2 sugerencias. /code-review medium: 5 menores, 1 aplicado (comentarios en inglés), 1 refutado, 3 sin incidente.
+Tests: pnpm --filter aurora-back test src/@app/business-partner-portal/shared/ → 75 ficheros, 1449 tests en verde. Prettier y hr:lint-barrels sin violaciones en el diff.
+<!-- SECTION:NOTES:END -->
