@@ -71,8 +71,12 @@ function below1000(n: number): string {
   return rest === 0 ? HUNDREDS[hundreds] : `${HUNDREDS[hundreds]} ${below100(rest)}`;
 }
 
-/** "veintiuno" becomes "veintiún" before a scale word ("veintiún mil"); the rest is unchanged. */
-const beforeScale = (words: string): string => words.replace(/uno$/, 'ún');
+/**
+ * Apocope of a trailing "uno" before a noun or scale word: "veintiuno" becomes "veintiún" ("veintiún
+ * mil") and any other "uno" becomes "un" ("treinta y un mil"); the rest is unchanged.
+ */
+export const toolsSherpaApocopateOne = (words: string): string =>
+  words.replace(/veintiuno$/, 'veintiún').replace(/uno$/, 'un');
 
 function spell(n: number): string {
   if (n < 1000) return below1000(n);
@@ -83,10 +87,12 @@ function spell(n: number): string {
   const rest = n % 1000;
 
   if (millions > 0) {
-    parts.push(millions === 1 ? 'un millón' : `${beforeScale(spell(millions))} millones`);
+    parts.push(
+      millions === 1 ? 'un millón' : `${toolsSherpaApocopateOne(spell(millions))} millones`,
+    );
   }
   if (thousands > 0) {
-    parts.push(thousands === 1 ? 'mil' : `${beforeScale(spell(thousands))} mil`);
+    parts.push(thousands === 1 ? 'mil' : `${toolsSherpaApocopateOne(spell(thousands))} mil`);
   }
   if (rest > 0) {
     parts.push(below1000(rest));
