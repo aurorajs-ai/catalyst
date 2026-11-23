@@ -4,7 +4,7 @@ title: Canal de voz para el asistente con perfil local y perfil servicio
 status: Blocked
 assignee: []
 created_date: '2026-11-21T23:13:00Z'
-updated_date: '2026-11-23T13:21:00Z'
+updated_date: '2026-11-23T15:43:00Z'
 labels:
   - tier:complex
   - lane:frontier
@@ -67,6 +67,8 @@ Cierre de la tarea madre (2026-11-23). PRs #759 (T-433.1) y #761 (T-433.2) fusio
 - #6: procesos de `tools` sin cambios (T-433.1 y T-433.2). Reglas: enunciados sin cambios; referencias de implementación de BR-TOOLS-ASSISTANT-USAGE-003/-004/-005/-006 actualizadas al builder compartido (D11); 3 reglas nuevas declaradas en proposal.md para `/business-rules:promote` tras archivar.
 - #7: manual actualizado en `docs/manual/{es,en}/04-asistente.md`, sección «Hablar con el asistente» (T-433.1); F2 sin cambios visibles.
 - #9: la sesión se abre y se cierra a mano (gesto sobre el botón y chat); sin palabra de activación y sin cierre por silencio (spec `tools-assistant-voice`, requisito de sesión, escenario «Silence does not close the session»). Palabra de activación aplazada a T-435.
+
+Business rules promovidas (commit 9dfd1a1a6, archivo 2026-11-23-add-assistant-voice-channel): BR-TOOLS-ASSISTANT-USAGE-007 (oferta y vida de la sesión de voz), BR-TOOLS-ASSISTANT-USAGE-008 (la transcripción se pregunta por el camino escrito), BR-TOOLS-ASSISTANT-USAGE-009 (solo se pronuncia un turno guardado de la cuenta del token). Las tres en active/blocking.
 <!-- SECTION:NOTES:END -->
 
 ## Comments
