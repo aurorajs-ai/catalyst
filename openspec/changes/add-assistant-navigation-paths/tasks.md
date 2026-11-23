@@ -26,7 +26,7 @@ frontend `pnpm --filter aurora-front test --include src/app/domains/admin/layout
   and language, two markers in one section failing with chapter and section. Verify they fail.
 - [x] 1.5 Implement D4 (`NAV_MARKER`, resolved per section after the H2 split). Verify 1.4 passes.
 - [x] 1.6 Write failing tests for the rendered path: intro of a routed chapter starts with
-  `<label>: <strong>A &gt; B &gt; C</strong>` in `html` and `label: A > B > C` in `text`; a routed
+  `<label>: <strong>A > B > C</strong>` in `html` and `label: A > B > C` in `text`; a routed
   chapter without intro text gets an `intro` section holding the path; the marker is replaced by the
   section's full path and never appears in `html`. Verify they fail.
 - [x] 1.7 Implement D5 (mdast paragraph, label `manual.chapter.NavigationPath`) and add that key to
@@ -85,7 +85,7 @@ frontend `pnpm --filter aurora-front test --include src/app/domains/admin/layout
   section of `legal-entity.md` (es, en). Verify `grep -rnE "Abre \*\*.*en el menú|Open \*\*.* menu" cliter/*/manual`
   returns nothing, `pnpm manual:compile` passes, and the contacts section carries
   `["Proyectos","Portal de Partners","Maestros","Sociedades","Contactos"]`.
-- [ ] 4.4 Review the `tools` manual with `catalyst-user-manual` («Keeping a chapter current») and
+- [x] 4.4 Review the `tools` manual with `catalyst-user-manual` («Keeping a chapter current») and
   record the outcome (`sin cambios | actualizado <chapters>`) on T-441's manual criterion.
 
 ## 5. Authoring convention (design D7)
