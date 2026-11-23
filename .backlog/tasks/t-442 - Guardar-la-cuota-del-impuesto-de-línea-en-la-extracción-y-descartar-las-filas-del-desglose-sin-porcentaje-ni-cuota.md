@@ -3,9 +3,10 @@ id: T-442
 title: >-
   Guardar la cuota del impuesto de línea en la extracción y descartar las filas
   del desglose sin porcentaje ni cuota
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-11-23T11:12:00Z'
+updated_date: '2026-11-23T11:25:00Z'
 labels:
   - tier:medium
   - lane:frontier
@@ -44,7 +45,7 @@ Files to touch:
 - [ ] #1 El paso 1 y el paso 2 de la extracción guardan en cada impuesto de línea con porcentaje su cuota: positionTotal × porcentaje / 100, redondeada a céntimos (también cuando el paso 2 cambia el porcentaje)
 - [ ] #2 Una fila del cuadro de impuestos que el OCR lee sin porcentaje y sin cuota no se guarda en el desglose ni en extractedData.taxBreakdowns; ocrData la conserva
 - [ ] #3 Reextraer la factura 4000012345 de Montaró da 17 impuestos de línea con cuota y un desglose de dos filas (10 % y 21 %), y su envío a BTP lleva en cada línea totalAmount = netAmount + cuota
-- [ ] #4 Regla de negocio nueva que sustituye a BR-BPP-SUPPLIER-DOCUMENT-015 con los dos comportamientos, citada con @rule en el código que los implementa
+- [ ] #4 Regla de negocio nueva BR-BPP-SUPPLIER-DOCUMENT-042 que extiende BR-BPP-SUPPLIER-DOCUMENT-033 y BR-BPP-PURCHASE-INVOICE-HEADER-080 con los dos comportamientos (la 015 está derogada desde el 2026-10-13), citada con @rule en el código que los implementa
 - [ ] #5 Procesos y reglas de negocio de `business-partner-portal` revisados: procesos con `/processes:check`, reglas con `/business-rules:check` — sin cambios | actualizados <ids>
 - [ ] #6 Manual de `business-partner-portal` revisado con `catalyst-user-manual` (tarea, diff y capítulo) — sin cambios | actualizado <capítulos>
 <!-- AC:END -->
@@ -56,3 +57,31 @@ Files to touch:
 - [ ] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+1. Catálogos consultados
+- Reglas de negocio: ninguna activa enuncia la cuota del impuesto de línea que escribe la extracción (033 paso 1, HEADER-080 paso 2 solo dicen porcentaje y taxId nulo) ni el filtrado de filas del desglose (016 solo describe el síntoma). Sin contradicción.
+- Reglas del harness (byPath backend/src/@app/**): HR-BARRELS-001/003/004/005, HR-MODES-001, HR-CODEGEN-001, HR-PERSISTENCE-001, HR-FLOWS-001, HR-ACL-001.
+
+2. Declaraciones
+- Procesos afectados: se revisa con /processes:check al cerrar.
+- Reglas de negocio: Nuevas: BR-BPP-SUPPLIER-DOCUMENT-042, extiende BR-BPP-SUPPLIER-DOCUMENT-033 y BR-BPP-PURCHASE-INVOICE-HEADER-080. Mantiene 016, 041, HEADER-018, HEADER-078.
+- Reglas del harness: COMPLY HR-BARRELS-* (imports por barrel), COMPLY HR-MODES-001 (solo los campos afectados), resto no aplica.
+
+3. Diseño
+- Cuota = businessPartnerPortalRoundAmount(positionTotal × round(porcentaje) / 100), la misma fórmula que la derivación de la revisión (HEADER-018).
+- Paso 1: el mapeador añade amount a cada impuesto de línea con porcentaje (también al deducido por 016); extractedData.positions[].taxes lleva lo mismo.
+- Paso 2: toda escritura de línea (porcentaje nuevo o importe nuevo) deja la cuota de su fila de impuesto calculada con el positionTotal resultante; el snapshot del paso 2 también.
+- Desglose: el mapeador descarta, tras la deducción de 016, las filas con percentage y amount nulos antes de construir la tabla y extractedData.taxBreakdowns; ocrData no cambia.
+- Alternativa descartada: calcular la cuota al enviar a BTP. Taparía el dato nulo en origen (regla de oro 2).
+- Test: vitest, pnpm --filter aurora-back test src/@app/business-partner-portal/shared/
+
+4. Pasos (TDD: test que falla primero)
+a. Mapeador paso 1: cuota en impuestos de línea (con y sin conversión, línea negativa, porcentaje deducido).
+b. Mapeador paso 1: fila del desglose sin porcentaje ni cuota descartada de la tabla y de extractedData; ocrData intacto.
+c. Paso 2: cuota escrita al cambiar porcentaje, al cambiar importe y al crear fila; snapshot con cuota.
+d. Regla BR-BPP-SUPPLIER-DOCUMENT-042 + índice + @rule.
+e. Verificación manual (criterio #3): reextraer 4000012345 con la API real en una terminal aparte.
+<!-- SECTION:PLAN:END -->
