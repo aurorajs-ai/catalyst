@@ -17,6 +17,9 @@ export class ToolsAssistantVoiceService {
     private readonly repository: ToolsDrizzleAssistantConversationRepository,
   ) {}
 
+  /**
+   * @rule BR-TOOLS-ASSISTANT-USAGE-008
+   */
   async transcribe(audio: Uint8Array, lang: string): Promise<{ text: string }> {
     try {
       return await this.stt.transcribe({ audio, lang });
@@ -30,6 +33,7 @@ export class ToolsAssistantVoiceService {
    * id AND account, so a turn of another account is indistinguishable from a missing one.
    *
    * @rule BR-TOOLS-ASSISTANT-CONVERSATION-001
+   * @rule BR-TOOLS-ASSISTANT-USAGE-009
    */
   async speak(accountId: string, turnId: string, lang: string): Promise<AsyncIterable<Uint8Array>> {
     const [turn] = await this.repository.get({

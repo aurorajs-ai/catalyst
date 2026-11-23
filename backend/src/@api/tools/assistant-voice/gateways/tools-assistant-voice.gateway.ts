@@ -125,6 +125,9 @@ export class ToolsAssistantVoiceGateway implements OnGatewayInit<ToolsAssistantV
     private readonly voiceService: ToolsAssistantVoiceService,
   ) {}
 
+  /**
+   * @rule BR-TOOLS-ASSISTANT-USAGE-007
+   */
   afterInit(server: ToolsAssistantVoiceServer): void {
     server.use(async (socket, next) => {
       const token = this.extractToken(socket);
@@ -169,6 +172,9 @@ export class ToolsAssistantVoiceGateway implements OnGatewayInit<ToolsAssistantV
     });
   }
 
+  /**
+   * @rule BR-TOOLS-ASSISTANT-USAGE-008
+   */
   @SubscribeMessage('voice:phrase')
   async onPhrase(
     @ConnectedSocket() client: ToolsAssistantVoiceSocket,
@@ -191,6 +197,9 @@ export class ToolsAssistantVoiceGateway implements OnGatewayInit<ToolsAssistantV
     });
   }
 
+  /**
+   * @rule BR-TOOLS-ASSISTANT-USAGE-009
+   */
   @SubscribeMessage('voice:speak')
   async onSpeak(
     @ConnectedSocket() client: ToolsAssistantVoiceSocket,
@@ -214,6 +223,9 @@ export class ToolsAssistantVoiceGateway implements OnGatewayInit<ToolsAssistantV
    * Common frame of every message: takes the per-socket lock synchronously (two messages arriving
    * together cannot both pass), re-asserts the token and the permission, runs the step and maps
    * any failure to a code. A failed step ends that turn, never the session.
+   *
+   * @rule BR-TOOLS-ASSISTANT-USAGE-007
+   * @rule BR-TOOLS-ASSISTANT-USAGE-009
    */
   private async run(
     client: ToolsAssistantVoiceSocket,
@@ -254,6 +266,8 @@ export class ToolsAssistantVoiceGateway implements OnGatewayInit<ToolsAssistantV
    * channel switches are on; otherwise why the session must end. The switches are re-read per
    * message because the handshake alone would let a turned-off channel keep spending provider calls
    * until the token expires.
+   *
+   * @rule BR-TOOLS-ASSISTANT-USAGE-007
    */
   private async reassert(client: ToolsAssistantVoiceSocket): Promise<ReassertVerdict> {
     const { accountId, tokenId } = client.data;
@@ -277,6 +291,9 @@ export class ToolsAssistantVoiceGateway implements OnGatewayInit<ToolsAssistantV
     }
   }
 
+  /**
+   * @rule BR-TOOLS-ASSISTANT-USAGE-007
+   */
   private async isChannelEnabled(): Promise<boolean> {
     const [isEnabled, isPushToTalkEnabled, isHandsFreeEnabled] = await Promise.all([
       this.keyValueConfig.getKeyValue('tools.assistant.isEnabled'),

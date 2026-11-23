@@ -232,7 +232,11 @@ export class ToolsAssistantVoiceService {
     });
   }
 
-  /** Opens a session: connects, then asks for the mic (the refusals arrive in the handshake). */
+  /**
+   * Opens a session: connects, then asks for the mic (the refusals arrive in the handshake).
+   *
+   * @rule BR-TOOLS-ASSISTANT-USAGE-007
+   */
   async start(mode: ToolsAssistantVoiceMode): Promise<void> {
     if (this._state() !== 'idle') return;
     const id = ++this.session;
@@ -289,7 +293,11 @@ export class ToolsAssistantVoiceService {
     await this.openSocket(id, false);
   }
 
-  /** Stop, from any state. */
+  /**
+   * Stop, from any state.
+   *
+   * @rule BR-TOOLS-ASSISTANT-USAGE-007
+   */
   stop(): void {
     this.teardown();
   }
@@ -453,6 +461,9 @@ export class ToolsAssistantVoiceService {
     this.socket?.emit('voice:phrase', { audio: toPcm16(frames), lang: this.lang() });
   }
 
+  /**
+   * @rule BR-TOOLS-ASSISTANT-USAGE-008
+   */
   private onTranscript(text: unknown): void {
     if (this._state() !== 'processing' || this.awaiting || this.deferredQuestion) return;
     const question = typeof text === 'string' ? text.trim() : '';
@@ -467,12 +478,18 @@ export class ToolsAssistantVoiceService {
     this.askQuestion(question);
   }
 
+  /**
+   * @rule BR-TOOLS-ASSISTANT-USAGE-008
+   */
   private askQuestion(question: string): void {
     this.awaiting = { baseline: this.assistant.messages().length };
     // `ask` shows the question as the user message before anything else, then answers.
     this.assistant.ask(question);
   }
 
+  /**
+   * @rule BR-TOOLS-ASSISTANT-USAGE-009
+   */
   private onAskSettled(isPending: boolean, messages: readonly ToolsAssistantMessage[]): void {
     if (this.deferredQuestion && !isPending && this._state() === 'processing') {
       // The earlier ask has settled: its answer is not the spoken question's, so the baseline is
@@ -555,7 +572,11 @@ export class ToolsAssistantVoiceService {
     }
   }
 
-  /** Hands-free: back to `listening`, resuming the VAD paused at the phrase end. Push-to-talk: closes. */
+  /**
+   * Hands-free: back to `listening`, resuming the VAD paused at the phrase end. Push-to-talk: closes.
+   *
+   * @rule BR-TOOLS-ASSISTANT-USAGE-007
+   */
   private finishTurn(): void {
     if (this._mode() === 'push-to-talk') {
       this.teardown();
@@ -571,6 +592,9 @@ export class ToolsAssistantVoiceService {
     this._errorKey.set(errorKey);
   }
 
+  /**
+   * @rule BR-TOOLS-ASSISTANT-USAGE-007
+   */
   private teardown(): void {
     this.session++;
     this.socket?.disconnect();
