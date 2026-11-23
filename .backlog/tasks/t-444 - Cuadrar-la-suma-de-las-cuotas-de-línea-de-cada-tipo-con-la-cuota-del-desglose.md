@@ -4,7 +4,7 @@ title: Cuadrar la suma de las cuotas de línea de cada tipo con la cuota del des
 status: In Progress
 assignee: []
 created_date: '2026-11-23T12:52:00Z'
-updated_date: '2026-11-23T20:42:00Z'
+updated_date: '2026-11-23T22:10:00Z'
 labels:
   - lane:frontier
   - path:direct
@@ -37,20 +37,20 @@ Test command: pnpm --filter aurora-back test src/@app/business-partner-portal/
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Las columnas unitPrice, subtotal, discountAmount y positionTotal de purchase-invoice-position y amount de purchase-invoice-position-tax tienen 4 decimales en el YAML, el código regenerado (back y front) y una migración; su descripción dice que son datos de cálculo. Las columnas monetarias de purchase-invoice-header y purchase-invoice-tax-breakdown siguen a 2 decimales y su descripción dice que son cifras finales de la factura, leídas o derivadas una vez de las líneas
-- [ ] #2 La extracción (paso 1 y paso 2) y la derivación de la revisión (previsualización y guardado) calculan los valores de línea a 4 decimales, sin redondear a céntimos; la cuota de línea es positionTotal × porcentaje / 100 a 4 decimales; la conversión a neto no mueve ningún resto a la línea mayor. Las cifras de cabecera y de desglose que salen de las líneas se redondean una sola vez a céntimos
-- [ ] #3 Con las líneas impresas de la factura 4000012345 de Montaró, la extracción da, por tipo, bases de 3508,36 y 2345,45 y cuotas de 350,84 y 492,55 al sumar las líneas y redondear una vez, y la derivación de la revisión (guardado) da las mismas cifras de desglose
-- [ ] #4 Reglas de negocio nuevas: BR-BPP-SUPPLIER-DOCUMENT-043 extiende 033 y 042 (paso 1 y paso 2: 4 decimales y sin resto en la línea mayor); BR-BPP-PURCHASE-INVOICE-HEADER-085 extiende 018 y 084 (revisión: 4 decimales en la línea y redondeo único en el pie). Citadas con @rule en el código que las implementa
-- [ ] #5 Procesos y reglas de negocio de `business-partner-portal` revisados: procesos con `/processes:check`, reglas con `/business-rules:check` — sin cambios | actualizados <ids>
-- [ ] #6 Manual de `business-partner-portal` revisado con `catalyst-user-manual` (tarea, diff y capítulo) — sin cambios | actualizado <capítulos>
+- [x] #1 Las columnas unitPrice, subtotal, discountAmount y positionTotal de purchase-invoice-position y amount de purchase-invoice-position-tax tienen 4 decimales en el YAML, el código regenerado (back y front) y una migración; su descripción dice que son datos de cálculo. Las columnas monetarias de purchase-invoice-header y purchase-invoice-tax-breakdown siguen a 2 decimales y su descripción dice que son cifras finales de la factura, leídas o derivadas una vez de las líneas
+- [x] #2 La extracción (paso 1 y paso 2) y la derivación de la revisión (previsualización y guardado) calculan los valores de línea a 4 decimales, sin redondear a céntimos; la cuota de línea es positionTotal × porcentaje / 100 a 4 decimales; la conversión a neto no mueve ningún resto a la línea mayor. Las cifras de cabecera y de desglose que salen de las líneas se redondean una sola vez a céntimos
+- [x] #3 Con las líneas impresas de la factura 4000012345 de Montaró, la extracción da, por tipo, bases de 3508,36 y 2345,45 y cuotas de 350,84 y 492,55 al sumar las líneas y redondear una vez, y la derivación de la revisión (guardado) da las mismas cifras de desglose
+- [x] #4 Reglas de negocio nuevas: BR-BPP-SUPPLIER-DOCUMENT-043 extiende 033 y 042 (paso 1 y paso 2: 4 decimales y sin resto en la línea mayor); BR-BPP-PURCHASE-INVOICE-HEADER-085 extiende 018 y 084 (revisión: 4 decimales en la línea y redondeo único en el pie). Citadas con @rule en el código que las implementa
+- [x] #5 Procesos y reglas de negocio de `business-partner-portal` revisados: procesos con `/processes:check`, reglas con `/business-rules:check` — sin cambios | actualizados <ids>
+- [x] #6 Manual de `business-partner-portal` revisado con `catalyst-user-manual` (tarea, diff y capítulo) — sin cambios | actualizado <capítulos>
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Scoped tests pass with the command declared in the task
-- [ ] #2 Prettier and barrels lint pass on the diff
-- [ ] #3 Every acceptance criterion is checked with evidence
-- [ ] #4 PR opened to main or to the parent branch
+- [x] #1 Scoped tests pass with the command declared in the task
+- [x] #2 Prettier and barrels lint pass on the diff
+- [x] #3 Every acceptance criterion is checked with evidence
+- [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
 
 ## Implementation Plan
@@ -98,4 +98,16 @@ Decisiones del responsable (2026-11-23):
 - Cabecera y desglose siguen a 2 decimales.
 - Se quita el resto del redondeo en la línea mayor de la conversión a neto (BR-BPP-SUPPLIER-DOCUMENT-033): regla nueva que la extiende.
 - El envío a ACME manda la cuota de línea tal cual.
+
+Evidencia de los criterios (2026-11-23):
+- #1: YAML [12,4] en purchase-invoice-position (unitPrice, subtotal, discountAmount, positionTotal) y purchase-invoice-position-tax (amount); regeneración back y front; migración 20261123204932_widen-purchase-invoice-line-amounts-to-4-decimals; db:check sin drift. Cabecera y desglose a 2 decimales con descripción de cifra final (paidAmount: «Stored in cents.»).
+- #2: reconcile, line-amount-columns, line-tax-amount, validate-line-tax-corrections, compute y derive a 4 decimales; sin resto en la línea mayor; método por tipo (céntimos solo si la base impresa lo prueba, Robleda); subtotal = suma de grupos por tipo (businessPartnerPortalGroupedLinesSubtotal).
+- #3: tests Montaró en el mapper y en derive: 2345,45/492,55 y 3508,36/350,84; guardado: subtotal 5853,81 y total 6697,20.
+- #4: BR-BPP-SUPPLIER-DOCUMENT-043 (extiende 033, 035, 041, 042) y BR-BPP-PURCHASE-INVOICE-HEADER-085 (extiende 011, 018, 074, 084), citadas con @rule; br:validate 0 errores, 0 avisos.
+- #5: /processes:check — sin cambios. /business-rules:check — actualizados BR-BPP-SUPPLIER-DOCUMENT-043, BR-BPP-PURCHASE-INVOICE-HEADER-085 (nuevas) y relaciones recíprocas en 011, 033, 035, 041, 042, 074, 018, 084.
+- #6: manual — actualizado purchase-invoice-header (es, en): importe de línea a 4 decimales mostrado a céntimos, redondeo único por fila del desglose.
+Verificación: backend 2851 tests, frontend 552 tests, tsc limpio en los dos stacks.
+judgment-day: ronda 1 con dos jueces, 1 hallazgo grave verificado (proveedores que redondean por línea, Robleda) y 2 avisos reales verificados (tests que no podían fallar); ronda 2 con un juez: todo resuelto, 3 sugerencias corregidas.
+
+PR: https://github.com/avvale/aurora-catalyst/pull/766
 <!-- SECTION:NOTES:END -->
