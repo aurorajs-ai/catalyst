@@ -162,7 +162,7 @@ describe('businessPartnerPortalComputePurchaseInvoiceLineAmounts', () => {
     });
 
     it('keeps a stored line whose 4-decimal unit price is sent back unchanged', () => {
-      // 990 / 1.21 of a tax-included line: a 2-decimal comparison would see 818.18 and recompute.
+      // 990 / 1.21 of a tax-included line, sent back as the client got it.
       const stored = {
         quantity: 1,
         unitPrice: 818.1818,
@@ -178,6 +178,25 @@ describe('businessPartnerPortalComputePurchaseInvoiceLineAmounts', () => {
           stored,
         }),
       ).toEqual(stored);
+    });
+
+    it('recomputes a line whose unit price the client rounded to cents: 818.1818 stored, 818.18 sent', () => {
+      const stored = {
+        quantity: 1,
+        unitPrice: 818.1818,
+        subtotal: 818.1818,
+        discountPercent: 0,
+        discountAmount: 0,
+        positionTotal: 818.1818,
+      };
+
+      // A cent comparison would see 818.18 on both sides and keep the stored row.
+      expect(
+        businessPartnerPortalComputePurchaseInvoiceLineAmounts({
+          sent: { quantity: 1, unitPrice: 818.18, discountPercent: 0 },
+          stored,
+        }),
+      ).toMatchObject({ unitPrice: 818.18, subtotal: 818.18, positionTotal: 818.18 });
     });
 
     it('recomputes a line whose unit price differs from the stored one only after the cents', () => {

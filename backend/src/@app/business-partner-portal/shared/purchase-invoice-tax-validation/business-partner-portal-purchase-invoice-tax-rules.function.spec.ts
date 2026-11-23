@@ -820,16 +820,16 @@ describe('businessPartnerPortalValidatePurchaseInvoiceTaxes', () => {
     });
 
     it('compares a position tax at the 4 decimals of a line value: no mismatch from two cent roundings (BR-BPP-PURCHASE-INVOICE-HEADER-085)', () => {
-      // 10.0023 x 21 % = 2.100483 -> 2.1005 at 4 decimals. Rounded to cents each, the expected
-      // amount would be 2.10 and the read one 2.11: a false mismatch with a zero tolerance.
+      // 10.0238 x 21 % = 2.104998, stored as 2.1050 at 4 decimals. Compared in cents the expected
+      // amount is 2.10 and the stored one 2.11: a false mismatch with a zero tolerance.
       const input = baseInput({
         breakdowns: [],
-        header: { subtotal: 10.0023, totalAmount: 10.0023, fiscalPositionId: null, taxAmount: 0 },
+        header: { subtotal: 10.0238, totalAmount: 10.0238, fiscalPositionId: null, taxAmount: 0 },
         positions: [
           {
             id: 'pos-1',
-            positionTotal: 10.0023,
-            taxes: [{ id: 'ptx-1', percentage: 21, amount: 2.1005, taxId: null }],
+            positionTotal: 10.0238,
+            taxes: [{ id: 'ptx-1', percentage: 21, amount: 2.105, taxId: null }],
           },
         ],
       });
