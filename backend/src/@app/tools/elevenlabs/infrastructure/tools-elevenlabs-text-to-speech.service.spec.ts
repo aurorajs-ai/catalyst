@@ -69,7 +69,7 @@ describe('ToolsElevenLabsTextToSpeechService', () => {
 
     expect(sdk.stream).toHaveBeenCalledWith(FICTITIOUS_VOICE, {
       text: 'Press New.',
-      modelId: 'eleven_flash_v2_5',
+      modelId: 'eleven_v4_turbo',
       outputFormat: 'pcm_24000',
       languageCode: 'es',
     });
