@@ -4,7 +4,7 @@ title: La revisión de dudas quita una fila del desglose que no es un impuesto
 status: In Progress
 assignee: []
 created_date: '2026-11-24T12:43:00Z'
-updated_date: '2026-11-24T12:44:00Z'
+updated_date: '2026-11-24T15:09:00Z'
 labels:
   - tier:medium
   - lane:frontier
@@ -41,12 +41,12 @@ Files to touch:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 La respuesta de la revisión de dudas admite una lista de filas del desglose a quitar, cada una con su evidencia impresa; el prompt pasa a step-two-v8 (BR-BPP-PURCHASE-INVOICE-HEADER-086)
-- [ ] #2 El código aplica la lista solo si, sin esas filas, subtotal + filas restantes = total dentro de la tolerancia; si no, no quita ninguna y deja un motivo de rechazo (BR-BPP-PURCHASE-INVOICE-HEADER-086)
-- [ ] #3 Una fila quitada se borra de la tabla del desglose y de extractedData.taxBreakdowns en la misma escritura, y la traza del paso 2 la registra (BR-BPP-PURCHASE-INVOICE-HEADER-086)
-- [ ] #4 BR-BPP-PURCHASE-INVOICE-HEADER-086 sustituye a -081 y extiende -080 y -083; CONTEXT.md cita step-two-v8
-- [ ] #5 Procesos y reglas de negocio de `business-partner-portal` revisados: procesos con `/processes:check`, reglas con `/business-rules:check` — sin cambios | actualizados <ids>
-- [ ] #6 Manual de `business-partner-portal` revisado con `catalyst-user-manual` (tarea, diff y capítulo) — sin cambios | actualizado <capítulos>
+- [x] #1 La respuesta de la revisión de dudas admite una lista de filas del desglose a quitar, cada una con su evidencia impresa; el prompt pasa a step-two-v8 (BR-BPP-PURCHASE-INVOICE-HEADER-086)
+- [x] #2 El código aplica la lista solo si, sin esas filas, subtotal + filas restantes = total dentro de la tolerancia; si no, no quita ninguna y deja un motivo de rechazo (BR-BPP-PURCHASE-INVOICE-HEADER-086)
+- [x] #3 Una fila quitada se borra de la tabla del desglose y de extractedData.taxBreakdowns en la misma escritura, y la traza del paso 2 la registra (BR-BPP-PURCHASE-INVOICE-HEADER-086)
+- [x] #4 BR-BPP-PURCHASE-INVOICE-HEADER-086 sustituye a -081 y extiende -080 y -083; CONTEXT.md cita step-two-v8
+- [x] #5 Procesos y reglas de negocio de `business-partner-portal` revisados: procesos con `/processes:check`, reglas con `/business-rules:check` — sin cambios | actualizados <ids>
+- [x] #6 Manual de `business-partner-portal` revisado con `catalyst-user-manual` (tarea, diff y capítulo) — sin cambios | actualizado <capítulos>
 <!-- AC:END -->
 
 ## Definition of Done
@@ -85,3 +85,34 @@ Files to touch:
 6. Prompt step-two-v8: test del texto en build-step-two-request.
 7. BR-086 con catalyst-business-rules-guard; -081 pasa a superseded; CONTEXT.md cita step-two-v8; índice regenerado.
 <!-- SECTION:PLAN:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+## Evidencia de los criterios
+
+- #1: `removedTaxBreakdowns` (`{ breakdownNumber, evidence }`) en el esquema y el mapper (`anthropic/shared/types/business-partner-portal-anthropic-step-two-answer.types.ts`, `map-step-two-answer.function.ts`); prompt `step-two-v8` (`build-step-two-request.function.ts:30`). Un lote v7 sin el campo se lee como lista vacía. Esquema v8 aceptado por la API en vivo (2026-11-24: `OK chars=6481 types=64`); techo del test fijado a v8 (3175/64/3/2).
+- #2: `business-partner-portal-validate-tax-breakdown-removals.function.ts` (todo o nada: bases restantes = subtotal y subtotal + cuotas restantes = total con `totalAmountTolerance`); rechazo `TAX_BREAKDOWN_REMOVAL_REJECTED` con causa `UNKNOWN_BREAKDOWN | HUMAN_CORRECTION | TOTALS_MISMATCH`; `HUMAN_CORRECTION` también si una fila no tiene lectura del paso 1 o el número de filas difiere de la primera lectura (worker `validateTaxBreakdownRemoval`).
+- #3: writer borra por id en la transacción del paso 2 y la traza `EXTRACTION_STEP_TWO_FIELDS_READ` lleva `removedTaxBreakdowns`; `record-extraction-step-two.function.ts` quita las filas de `extractedData.taxBreakdowns`.
+- #4: BR-086 activa; -081 derogada con sección «Derogación»; -080 y -082 citan -081 como derogada en reglas relacionadas; `CONTEXT.md` cita `step-two-v8`. `br:validate` 0 errores, 0 avisos.
+- #5: procesos — sin cambios (`processes:validate` y `manual:compile` limpios; el diff no cambia pantallas ni caminos). Reglas — actualizados BR-BPP-PURCHASE-INVOICE-HEADER-086 (nueva), -081 (derogada).
+- #6: actualizado `purchase-invoice-header` (es, en): la segunda lectura puede quitar una fila que no es un impuesto, y el motivo nuevo con sus tres causas.
+- Arreglo adyacente aprobado por el usuario: frontend traduce `TAX_BREAKDOWN_REMOVAL_REJECTED` por causa (`purchase-invoice-header-form.component.ts`, `public/i18n/business-partner-portal/{es,en}.json`).
+
+## Verificación
+
+- Tests: backend `src/@app/business-partner-portal/` 171 ficheros / 2779 tests en verde; frontend `purchase-invoice-header` 454 en verde; `tsc` limpio; packager sin cambios.
+- judgment-day (doc-14, un juez + conformidad): ronda 1 — 1 hallazgo grave verificado (validador con aritmética distinta de BR-074; el usuario eligió A: la regla enuncia la condición real). `/code-review medium`: 2 graves verificados (guarda de corrección humana que fallaba abierta; lote v7 en vuelo) + 1 test tautológico. Ronda 2 (re-juicio acotado): 0 graves, ledger resuelto.
+- Hallazgos graves verificados por ronda: ronda 1 = 3, ronda 2 = 0.
+
+## Registro de ejecución
+
+- **Modo:** supervisada — se trabajó en sesión: el cambio contradecía BR-081 y necesitaba una medición en vivo de la API
+- **Resultado del intento 1:** Done
+- **Rondas de corrección:** 1 — revisor: judgment-day
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** 7 — tipo: otra
+- **Fallos de entorno:** ninguno
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #777
+<!-- SECTION:NOTES:END -->
