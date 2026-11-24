@@ -208,6 +208,71 @@ import { type ToolsAssistantConversation } from '@src/src/app/aurora.types';
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-12">
           <label hlmFieldLabel>
+            {{ t('tools.assistant-conversation.Model') }}
+          </label>
+          <input
+            id="model"
+            [formField]="signalForm.model"
+            hlmInput
+          />
+          @for (error of signalForm.model().errors(); track error.kind) {
+            <hlm-field-error [validator]="error.kind">
+              {{ error | validationMessage }}
+            </hlm-field-error>
+          }
+        </hlm-field>
+        <hlm-field class="col-span-12 md:col-span-3">
+          <label hlmFieldLabel>
+            {{ t('tools.assistant-conversation.ModelHosting') }}
+          </label>
+          <hlm-select [formField]="signalForm.modelHosting">
+            <hlm-select-trigger
+              class="w-full"
+              buttonId="modelHosting"
+            >
+              <hlm-select-placeholder>{{ t('Select') }}</hlm-select-placeholder>
+              <ng-template
+                hlmSelectValueTemplate
+                let-value
+              >
+                {{ t('tools.assistant-conversation.ModelHosting.' + value) }}
+              </ng-template>
+            </hlm-select-trigger>
+            <hlm-select-content *hlmSelectPortal>
+              <hlm-select-item value="HOSTED">
+                {{ t('tools.assistant-conversation.ModelHosting.HOSTED') }}
+              </hlm-select-item>
+              <hlm-select-item value="SELF_HOSTED">
+                {{ t('tools.assistant-conversation.ModelHosting.SELF_HOSTED') }}
+              </hlm-select-item>
+            </hlm-select-content>
+          </hlm-select>
+          @for (error of signalForm.modelHosting().errors(); track error.kind) {
+            <hlm-field-error [validator]="error.kind">
+              {{ error | validationMessage }}
+            </hlm-field-error>
+          }
+        </hlm-field>
+
+        <hlm-field class="col-span-12 md:col-span-4">
+          <label hlmFieldLabel>
+            {{ t('tools.assistant-conversation.EstimatedCost') }}
+          </label>
+          <input
+            id="estimatedCost"
+            type="number"
+            [formField]="signalForm.estimatedCost"
+            step="0.00000001"
+            hlmInput
+          />
+          @for (error of signalForm.estimatedCost().errors(); track error.kind) {
+            <hlm-field-error [validator]="error.kind">
+              {{ error | validationMessage }}
+            </hlm-field-error>
+          }
+        </hlm-field>
+        <hlm-field class="col-span-12 md:col-span-12">
+          <label hlmFieldLabel>
             {{ t('tools.assistant-conversation.OpenedActionId') }}
           </label>
           <input
@@ -350,6 +415,9 @@ export class AssistantConversationFormComponent {
     citedSectionIds: string[];
     inputTokens: number | null;
     outputTokens: number | null;
+    model: string;
+    modelHosting: string | null;
+    estimatedCost: number | null;
     offeredActionIds: string[];
     openedActionId: string;
     isTourCompleted: boolean;
@@ -370,6 +438,9 @@ export class AssistantConversationFormComponent {
       citedSectionIds: init?.citedSectionIds ?? [],
       inputTokens: init?.inputTokens ?? 0,
       outputTokens: init?.outputTokens ?? 0,
+      model: init?.model ?? '',
+      modelHosting: init?.modelHosting ?? null,
+      estimatedCost: init?.estimatedCost ?? null,
       offeredActionIds: init?.offeredActionIds ?? [],
       openedActionId: init?.openedActionId ?? '',
       isTourCompleted: init?.isTourCompleted ?? false,
@@ -389,6 +460,7 @@ export class AssistantConversationFormComponent {
     required(path.citedSectionIds);
     required(path.inputTokens);
     required(path.outputTokens);
+    maxLength(path.model, 255);
     required(path.offeredActionIds);
     maxLength(path.openedActionId, 255);
   });

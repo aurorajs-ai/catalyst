@@ -8,7 +8,7 @@ Esta pantalla muestra los tokens que cada cuenta ha gastado en el asistente de a
 
 ## Consultar el consumo
 
-Abre **Consumo** en la sección **Asistente** del menú **Herramientas**. Para buscar, filtrar, ordenar, elegir columnas y exportar, consulta [Listados](/manual/general.02-listados).
+Para buscar, filtrar, ordenar, elegir columnas y exportar, consulta [Listados](/manual/general.02-listados).
 
 La lista muestra una fila por cada cuenta y mes, con su **ID de fila**, la **Cuenta**, el **Periodo**, los **Tokens de entrada** y los **Tokens de salida**. Si no hay consumo registrado, aparece el mensaje «No hay consumo registrado.»
 

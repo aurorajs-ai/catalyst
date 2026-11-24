@@ -102,6 +102,7 @@ const sections = [
     text: 'Press New.',
     screen: 'Invoice list',
     route: '/billing/invoice',
+    navPath: ['Platform', 'Billing', 'Invoices'],
     linkedFrom: null,
     actions: [
       action('act-1', {
@@ -119,6 +120,7 @@ const sections = [
     text: 'States.',
     screen: null,
     route: null,
+    navPath: [],
     linkedFrom: 'sec-1',
     actions: [
       action('act-1', {
@@ -132,6 +134,11 @@ const sections = [
   },
 ];
 
+const MODELS_TABLE = {
+  'claude-haiku-5-5': { hosting: 'HOSTED', inputPricePerMTok: 0.1, outputPricePerMTok: 0.5 },
+  'google/gemma-4-e4b': { hosting: 'SELF_HOSTED', inputPricePerMTok: 0, outputPricePerMTok: 0 },
+};
+
 const modelOutput = (overrides: Record<string, unknown> = {}) => ({
   answer: ANSWER,
   coverage: 'ANSWERED',
@@ -140,6 +147,7 @@ const modelOutput = (overrides: Record<string, unknown> = {}) => ({
   formWrites: [],
   focusFields: [],
   usage: { inputTokens: 120, outputTokens: 30 },
+  model: 'claude-haiku-5-5',
   ...overrides,
 });
 
@@ -173,7 +181,9 @@ describe('ToolsAskAssistantAssistantUsageHandler', () => {
     model.ask.mockResolvedValue(modelOutput());
     turns.main.mockResolvedValue(undefined);
     conversationWindow.main.mockResolvedValue([]);
-    keyValueConfig.getKeyValue.mockResolvedValue(2000);
+    keyValueConfig.getKeyValue.mockImplementation(async (key: string) =>
+      key === 'tools.assistant.models' ? MODELS_TABLE : 2000,
+    );
 
     for (const method of ['log', 'warn', 'error', 'debug', 'verbose', 'fatal'] as const) {
       logSpies.push(vi.spyOn(Logger.prototype, method).mockImplementation(() => undefined));
@@ -238,7 +248,11 @@ describe('ToolsAskAssistantAssistantUsageHandler', () => {
       await ask();
       await ask();
 
-      expect(keyValueConfig.getKeyValue).toHaveBeenCalledTimes(2);
+      expect(
+        keyValueConfig.getKeyValue.mock.calls.filter(
+          ([key]) => key === 'tools.assistant.maxQuestionLength',
+        ),
+      ).toHaveLength(2);
     });
   });
 
@@ -315,6 +329,21 @@ describe('ToolsAskAssistantAssistantUsageHandler', () => {
     });
   });
 
+  describe('unreadable models table', () => {
+    it('fails before the model is called and spends nothing', async () => {
+      keyValueConfig.getKeyValue.mockImplementation(async (key: string) => {
+        if (key === 'tools.assistant.models') throw new SyntaxError('Unexpected token');
+        return 2000;
+      });
+
+      await expect(ask()).rejects.toThrow(SyntaxError);
+
+      expect(model.ask).not.toHaveBeenCalled();
+      expect(quota.record).not.toHaveBeenCalled();
+      expect(turns.main).not.toHaveBeenCalled();
+    });
+  });
+
   describe('what is sent to the model', () => {
     it('reads the sections with the permissions of the principal', async () => {
       await ask();
@@ -350,6 +379,7 @@ describe('ToolsAskAssistantAssistantUsageHandler', () => {
             text: 'Press New.',
             screen: 'Invoice list',
             route: '/billing/invoice',
+            navPath: ['Platform', 'Billing', 'Invoices'],
             linkedFrom: null,
           },
           {
@@ -358,6 +388,7 @@ describe('ToolsAskAssistantAssistantUsageHandler', () => {
             text: 'States.',
             screen: null,
             route: null,
+            navPath: [],
             linkedFrom: 'sec-1',
           },
         ],
@@ -744,11 +775,58 @@ describe('ToolsAskAssistantAssistantUsageHandler', () => {
           citedSectionIds: ['sec-1'],
           inputTokens: 120,
           outputTokens: 30,
+          model: 'claude-haiku-5-5',
+          modelHosting: 'HOSTED',
+          estimatedCost: expect.closeTo(0.000027, 10),
           offeredActionIds: ['act-1', 'act-2'],
           isTourCompleted: false,
         },
         { timezone: 'UTC' },
       );
+    });
+
+    describe('model, hosting and estimated cost', () => {
+      it('stores the model the provider returned, not the configured one', async () => {
+        keyValueConfig.getKeyValue.mockImplementation(async (key: string) =>
+          key === 'tools.assistant.models'
+            ? MODELS_TABLE
+            : key === 'tools.assistant.model'
+              ? 'claude-haiku-5-5'
+              : 2000,
+        );
+        model.ask.mockResolvedValue(modelOutput({ model: 'google/gemma-4-e4b' }));
+
+        await ask();
+
+        expect(turns.main.mock.calls[0][0]).toMatchObject({
+          model: 'google/gemma-4-e4b',
+          modelHosting: 'SELF_HOSTED',
+          estimatedCost: 0,
+        });
+      });
+
+      it('leaves hosting and cost null, never 0, when the model is absent from the table', async () => {
+        model.ask.mockResolvedValue(modelOutput({ model: 'unlisted/model' }));
+
+        await ask();
+
+        const stored = turns.main.mock.calls[0][0];
+        expect(stored.model).toBe('unlisted/model');
+        expect(stored.modelHosting).toBeNull();
+        expect(stored.estimatedCost).toBeNull();
+      });
+
+      it('leaves hosting and cost null when the table key has no value', async () => {
+        keyValueConfig.getKeyValue.mockImplementation(async (key: string) =>
+          key === 'tools.assistant.models' ? null : 2000,
+        );
+
+        await ask();
+
+        const stored = turns.main.mock.calls[0][0];
+        expect(stored.modelHosting).toBeNull();
+        expect(stored.estimatedCost).toBeNull();
+      });
     });
 
     it('stores the turn of the account of the token, never one named by the payload', async () => {
@@ -846,6 +924,18 @@ describe('ToolsAskAssistantAssistantUsageHandler', () => {
         const prepared = await prepare({ form, screen });
 
         expect(prepared.modelInput).toEqual(sentByMain);
+      });
+
+      it('fails on a malformed models table before the model is called and spends nothing', async () => {
+        keyValueConfig.getKeyValue.mockImplementation(async (key: string) => {
+          if (key === 'tools.assistant.models') throw new SyntaxError('Unexpected token');
+          return 2000;
+        });
+
+        await expect(prepare({}, 'voice')).rejects.toThrow(SyntaxError);
+
+        expect(model.ask).not.toHaveBeenCalled();
+        expect(quota.record).not.toHaveBeenCalled();
       });
 
       it('refuses an invalid form before a too long question, and an invalid screen before it too', async () => {
@@ -952,6 +1042,43 @@ describe('ToolsAskAssistantAssistantUsageHandler', () => {
           answer: ANSWER,
           sentSectionIds: ['sec-1', 'sec-2'],
           offeredActionIds: ['act-1', 'act-2'],
+        });
+      });
+
+      it('stores the model, hosting and estimated cost of the voice turn exactly as main stores them', async () => {
+        const output = modelOutput({ model: 'claude-haiku-5-5' });
+        model.ask.mockResolvedValue(output);
+        await ask();
+        const storedByMain = turns.main.mock.calls[0][0];
+        vi.clearAllMocks();
+        turns.main.mockResolvedValue(undefined);
+        quota.record.mockResolvedValue(undefined);
+
+        const prepared = await prepare({}, 'voice');
+        await handler.finish(prepared, output as never, principal);
+
+        const stored = turns.main.mock.calls[0][0];
+        expect(stored).toMatchObject({
+          model: 'claude-haiku-5-5',
+          modelHosting: 'HOSTED',
+          estimatedCost: storedByMain.estimatedCost,
+        });
+        expect(stored.estimatedCost).toBeCloseTo(0.000027, 10);
+      });
+
+      it('leaves hosting and cost null for a model that is not in the table', async () => {
+        const prepared = await prepare({}, 'voice');
+
+        await handler.finish(
+          prepared,
+          modelOutput({ model: 'unlisted/model' }) as never,
+          principal,
+        );
+
+        expect(turns.main.mock.calls[0][0]).toMatchObject({
+          model: 'unlisted/model',
+          modelHosting: null,
+          estimatedCost: null,
         });
       });
 

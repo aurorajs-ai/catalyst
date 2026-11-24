@@ -8,7 +8,7 @@ El catálogo de formas de pago recoge las maneras de cobrar o pagar a los partne
 
 ## Consultar el catálogo
 
-Abre **Formas de pago** en el grupo **Maestros** del menú **Portal de Partners**. Para buscar, filtrar, ordenar, elegir columnas y exportar, consulta [Listados](/manual/general.02-listados).
+Para buscar, filtrar, ordenar, elegir columnas y exportar, consulta [Listados](/manual/general.02-listados).
 
 La lista muestra una fila por forma de pago, con su **ID externo**, **Código**, **Nombre**, **Descripción**, **Tipo**, **Dirección**, **Requiere número de cuenta**, **Requiere datos de ruta bancaria**, **Admite pagos recurrentes**, **Orden** y **Activo**. Si no hay ninguna, aparece «No se encontraron formas de pago.».
 

@@ -10,7 +10,7 @@ Operators are not created or deleted on this screen. Here you only change their 
 
 ## View the operators
 
-Open **Operators** in the **Rules engine** group of the **Automation** menu. To search, filter, sort, choose columns and export, see [Lists](/manual/general.02-listados).
+To search, filter, sort, choose columns and export, see [Lists](/manual/general.02-listados).
 
 The list shows one row per operator:
 

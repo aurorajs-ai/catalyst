@@ -13,6 +13,7 @@ function section(id: string, chapterId: string, permission: string | null) {
     text: id,
     actions: [],
     links: [],
+    navPath: [],
   };
 }
 

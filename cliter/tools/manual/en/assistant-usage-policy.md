@@ -8,7 +8,7 @@ This screen sets how many tokens per month the help assistant may spend for the 
 
 ## View the policies
 
-Open **Usage policies** in the **Assistant** section of the **Tools** menu. To search, filter, sort, choose columns and export, see [Lists](/manual/general.02-listados).
+To search, filter, sort, choose columns and export, see [Lists](/manual/general.02-listados).
 
 The list shows, for each policy, its **Row ID**, the **Role** it applies to and its **Monthly token limit**. When nothing matches, it shows "No usage policies found."
 

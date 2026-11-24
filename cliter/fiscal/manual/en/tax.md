@@ -10,7 +10,7 @@ The list and the forms work like the rest of the application: see [Lists](/manua
 
 ## Browse the catalog
 
-Open **Taxes** under **Fiscal**. The list shows the **SAP Tax Code**, the **Code**, the **Name**, the **Percentage**, the **Tax Group**, the **Category**, the **Scope**, the **Country**, the **Region**, the **Fiscal Positions** and whether the tax is **Active**. If there are no results, the message "No taxes found." appears.
+The list shows the **SAP Tax Code**, the **Code**, the **Name**, the **Percentage**, the **Tax Group**, the **Category**, the **Scope**, the **Country**, the **Region**, the **Fiscal Positions** and whether the tax is **Active**. If there are no results, the message "No taxes found." appears.
 
 A new installation comes with a default catalog for Spain, Portugal and Italy, for purchases and sales, with their territories (Canary Islands, Madeira and the Azores). The **SAP Tax Code** is empty: each installation fills in its own. If you need a tax that is not in the default catalog, create it as explained below.
 

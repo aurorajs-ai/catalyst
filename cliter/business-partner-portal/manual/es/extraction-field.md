@@ -10,7 +10,7 @@ Los campos del diccionario no se crean ni se eliminan a mano: lo único que se e
 
 ## Consultar el diccionario
 
-Abre **Extracción > Diccionario de extracción** en el menú del portal. Para buscar, filtrar, ordenar, elegir columnas y exportar, consulta [Listados](/manual/general.02-listados).
+Para buscar, filtrar, ordenar, elegir columnas y exportar, consulta [Listados](/manual/general.02-listados).
 
 La lista muestra, para cada campo, su **Ámbito**, su **Código**, su **Origen** y su **Contexto**. Si no hay resultados, aparece «No se encontraron campos de extracción.»
 

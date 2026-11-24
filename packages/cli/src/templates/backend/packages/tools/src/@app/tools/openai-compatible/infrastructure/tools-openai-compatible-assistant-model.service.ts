@@ -45,7 +45,7 @@ export class ToolsOpenAiCompatibleAssistantModelService implements ToolsAssistan
     const choice = completion.choices[0];
     const content: unknown = choice?.message.content;
 
-    return this.readAnswer(content, choice?.finish_reason, readUsage(completion));
+    return this.readAnswer(content, choice?.finish_reason, readUsage(completion), completion.model);
   }
 
   /**
@@ -64,6 +64,7 @@ export class ToolsOpenAiCompatibleAssistantModelService implements ToolsAssistan
     let content = '';
     let finishReason: string | null | undefined;
     let usage: ToolsAssistantModelUsage | null = null;
+    let answeredModel: unknown;
 
     try {
       const stream = await new OpenAI({ baseURL, apiKey: 'local' }).chat.completions.create({
@@ -74,6 +75,7 @@ export class ToolsOpenAiCompatibleAssistantModelService implements ToolsAssistan
 
       for await (const chunk of stream) {
         usage = readUsage(chunk) ?? usage;
+        answeredModel = chunk.model ?? answeredModel;
 
         const choice = chunk.choices[0];
         if (choice?.finish_reason) finishReason = choice.finish_reason;
@@ -92,7 +94,10 @@ export class ToolsOpenAiCompatibleAssistantModelService implements ToolsAssistan
       );
     }
 
-    yield { type: 'complete', output: this.readAnswer(content || undefined, finishReason, usage) };
+    yield {
+      type: 'complete',
+      output: this.readAnswer(content || undefined, finishReason, usage, answeredModel),
+    };
   }
 
   private buildRequest(input: ToolsAssistantModelInput, model: string) {
@@ -125,6 +130,7 @@ export class ToolsOpenAiCompatibleAssistantModelService implements ToolsAssistan
     content: unknown,
     finishReason: string | null | undefined,
     usage: ToolsAssistantModelUsage | null,
+    answeredModel: unknown,
   ): ToolsAssistantModelOutput {
     if (!usage) {
       throw new ToolsAssistantModelError('The local model answer reports no token usage.');
@@ -141,8 +147,13 @@ export class ToolsOpenAiCompatibleAssistantModelService implements ToolsAssistan
       throw new ToolsAssistantModelError('The local model answer carries no text.', usage);
     }
 
+    // The id the server RETURNED: a local server can answer with another loaded model.
+    if (typeof answeredModel !== 'string' || answeredModel.length === 0) {
+      throw new ToolsAssistantModelError('The local model answer does not name its model.', usage);
+    }
+
     try {
-      return { ...toolsAssistantParseModelAnswer(content), usage };
+      return { ...toolsAssistantParseModelAnswer(content), usage, model: answeredModel };
     } catch (error) {
       // The parser messages name the shape that failed, never the text of the answer.
       throw new ToolsAssistantModelError(

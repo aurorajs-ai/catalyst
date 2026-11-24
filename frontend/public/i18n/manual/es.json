@@ -1,4 +1,7 @@
 {
+  "chapter": {
+    "NavigationPath": "Dónde está"
+  },
   "help": {
     "Back": "Atrás",
     "Description": "Ayuda de esta pantalla.",

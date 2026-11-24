@@ -4,14 +4,13 @@ route: /reporting
 
 # Reportes
 
-El catálogo de reportes reúne las consultas de datos que tu cuenta puede ver. Eliges un reporte de la lista de la izquierda y su resultado aparece a la derecha, en una tabla que puedes ordenar, filtrar por fechas y exportar. Lo usa cualquier persona con acceso a **Reportes** en el menú lateral.
+El catálogo de reportes reúne las consultas de datos que tu cuenta puede ver. Eliges un reporte de la lista de la izquierda y su resultado aparece a la derecha, en una tabla que puedes ordenar, filtrar por fechas y exportar. Lo usa cualquier persona con acceso a los reportes.
 
 La tabla de un reporte comparte con los listados de la aplicación la ordenación, la paginación y la elección de columnas: consulta [Listados](/manual/general.02-listados). Aquí se explica lo propio de los reportes.
 
 ## Consultar un reporte
 
-1. Abre **Reportes** en el menú lateral.
-2. En **Catálogo de reportes**, pulsa la tarjeta del reporte que quieres ver.
+1. En **Catálogo de reportes**, pulsa la tarjeta del reporte que quieres ver.
 
 Mientras se prepara el resultado, la zona de la derecha muestra una tabla en gris. Después ves el nombre del reporte, su descripción y una etiqueta con su categoría. Si el reporte indica cada cuánto se actualiza, o cuándo se ejecutó por última vez, también lo ves ahí. Debajo está la tabla con el resultado.
 

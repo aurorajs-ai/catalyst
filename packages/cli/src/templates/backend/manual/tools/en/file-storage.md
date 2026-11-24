@@ -8,7 +8,7 @@ This screen gathers the remote places the platform writes files to. Each file st
 
 ## View the file storages
 
-Open **File storages** in the **Tools** menu. To search, filter, sort, choose columns and export, see [Lists](/manual/general.02-listados).
+To search, filter, sort, choose columns and export, see [Lists](/manual/general.02-listados).
 
 The list shows, for each file storage, its **RowId**, its **Name**, its **Provider** and its **Status**. When nothing matches, it shows "No file storages found."
 

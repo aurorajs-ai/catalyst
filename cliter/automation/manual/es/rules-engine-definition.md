@@ -10,8 +10,6 @@ Una regla se cumple cuando se cumplen todas sus condiciones; una regla sin condi
 
 ## Consultar las reglas de una entidad
 
-Abre **Reglas** en el grupo **Motor de reglas** del menú **Automatización**.
-
 1. Elige la entidad en el selector **Entidad**.
 2. Revisa sus definiciones: cada una es una tarjeta con su nombre, su descripción (si la tiene) y su tabla.
 

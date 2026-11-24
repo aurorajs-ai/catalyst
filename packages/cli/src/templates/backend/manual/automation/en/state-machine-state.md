@@ -10,7 +10,7 @@ The states the application's code needs already exist and are marked **IsMinimum
 
 ## View the states
 
-Open **StateMachineStates** in the **State machine** group of the **Automation** menu. To search, filter, sort, choose columns and export, see [Lists](/manual/general.02-listados).
+To search, filter, sort, choose columns and export, see [Lists](/manual/general.02-listados).
 
 The list shows one row per state, with its **Machine**, **Category**, **Code**, **Name**, **Color**, whether it is **IsInitial** or **IsMinimum**, and its **Sort**. If there are none, the screen shows "No state machine states found.".
 

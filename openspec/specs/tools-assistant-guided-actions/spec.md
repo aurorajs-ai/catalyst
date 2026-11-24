@@ -88,6 +88,20 @@ returned. The backend SHALL return the kept values with the action.
 - **WHEN** the provider returns that action with any prefill value
 - **THEN** the response carries the action without values
 
+### Requirement: A response that declares NOT_FOUND offers no action
+
+The assistant SHALL instruct the model to choose no action whenever it declares coverage `NOT_FOUND`:
+an answer that found nothing in the manual never sends the user to a screen, so its action list is
+empty.
+
+#### Scenario: The model is told to offer no action with NOT_FOUND
+
+- **GIVEN** a question whose candidate sections carry an offered action, such as opening the reports
+- **WHEN** the assistant builds the request to the model
+- **THEN** the system prompt tells the model to choose no action when it declares `NOT_FOUND`
+- **AND** no code drops an action the model still chooses: the instruction is the only control, and
+  the contract battery measures how the model follows it
+
 ### Requirement: The assistant never submits or saves a form
 
 No guided action SHALL submit, save or delete anything. Executing an action SHALL at most navigate,

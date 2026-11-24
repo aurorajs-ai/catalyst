@@ -15,6 +15,8 @@ export interface ToolsAssistantModelSection {
   /** Title of the screen the section documents; `null` for a common chapter. */
   screen: string | null;
   route: string | null;
+  /** Names the user follows to reach the section; empty when it has none. */
+  navPath: string[];
   /** Id of the section whose link added this one; `null` for a searched section. */
   linkedFrom: string | null;
 }
@@ -139,6 +141,8 @@ export interface ToolsAssistantModelOutput {
   /** Fields the answer is about, most relevant first; the handler keeps the first the snapshot holds. */
   focusFields: string[];
   usage: ToolsAssistantModelUsage;
+  /** Id of the model the provider answered with, which may differ from the one requested. */
+  model: string;
 }
 
 /** What a streamed call yields: the decoded `answer` text in order, then the parsed result. */

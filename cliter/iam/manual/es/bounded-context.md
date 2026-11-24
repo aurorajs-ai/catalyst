@@ -8,7 +8,7 @@ Un bounded context es un área funcional de la aplicación (por ejemplo, la gest
 
 ## Consultar los bounded contexts
 
-Abre **Bounded contexts** en el menú **IAM**. Para buscar, filtrar, ordenar, elegir columnas y exportar, consulta [Listados](/manual/general.02-listados).
+Para buscar, filtrar, ordenar, elegir columnas y exportar, consulta [Listados](/manual/general.02-listados).
 
 La lista muestra, para cada uno, su **Id de fila**, **Nombre**, **Raíz**, **Ordenar** y si está **Activo**. Si no hay resultados, aparece «No se encontraron bounded contexts.»
 

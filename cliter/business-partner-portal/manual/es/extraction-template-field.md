@@ -8,7 +8,7 @@ La plantilla de extracción es el nivel global del perfil de extracción: para c
 
 ## Consultar la plantilla
 
-Abre **Extracción > Plantilla de extracción** en el menú del portal. Para buscar, filtrar, ordenar, elegir columnas y exportar, consulta [Listados](/manual/general.02-listados).
+Para buscar, filtrar, ordenar, elegir columnas y exportar, consulta [Listados](/manual/general.02-listados).
 
 La lista muestra, para cada fila, el **Campo de extracción**, si es **Obligatorio**, su **Contexto** y sus **Valores admitidos**. Si no hay resultados, aparece «No se encontraron campos de la plantilla de extracción.»
 

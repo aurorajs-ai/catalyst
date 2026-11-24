@@ -10,8 +10,6 @@ A rule holds when all its conditions hold; a rule with no conditions always hold
 
 ## View the rules of an entity
 
-Open **Rules** in the **Rules engine** group of the **Automation** menu.
-
 1. Choose the entity in the **Entity** selector.
 2. Review its definitions: each one is a card with its name, its description (when it has one) and its table.
 

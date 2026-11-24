@@ -8,7 +8,7 @@ The Launchpad gathers the applications of the ecosystem your account can access,
 
 ## Open an application
 
-Open **Launchpad** in the **HUB** menu. Each application appears as a card with its icon, its name and its description.
+Each application appears as a card with its icon, its name and its description.
 
 1. Click the application's card.
 
