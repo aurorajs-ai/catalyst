@@ -197,11 +197,10 @@ Weak signals:
   `MAX_ASSISTANT_SECTIONS`, the run cuts sections production sends. Measured offline (compiled
   manual, 2026-11-24): with 10 candidates every question reaches its expected sections; with 5,
   `here-delete-tenant` (its section is the 7th of `/iam/tenant`) and `out-invoices` (the 7 sections
-  of `/tools/key-value` push the invoice section out) do not. With 10 candidates,
-  `here-what-country` and `here-create-role` still fail at the generation layer (two real runs,
-  2026-11-24): the model receives the open screen's sections among others, but nothing tells it
-  which screen is open, so it declares `NOT_FOUND` or cites the common form sections. With 5
-  candidates both pass, because almost every section sent belongs to the open screen.
+  of `/tools/key-value` push the invoice section out) do not. The sections sent mix the open screen
+  with others, so the message also names the open screen (`Open screen:`), resolved from the route
+  by the same rule as the search (`toolsAssistantReadOpenScreen`, which the run calls as the handler
+  does). With 10 candidates every `here-*` question passes (two real runs, 2026-11-24).
 - Known limit of that order: on a screen with `MAX_ASSISTANT_SECTIONS` sections or more (six screens
   in the compiled manual, up to 17 sections on `/business-partner-portal/purchase-invoice-header`),
   the open screen fills every slot, so a question about another screen asked from it sends no
