@@ -41,7 +41,7 @@ const payload: {
   sectionIds: string[];
   form?: unknown;
   screen?: unknown;
-  route?: string;
+  route?: unknown;
 } = {
   lang: 'en',
   conversationId: CONVERSATION_ID,
@@ -261,6 +261,8 @@ describe('ToolsAskAssistantAssistantUsageHandler', () => {
     it.each([
       ['a conversationId that is not a UUID', { conversationId: 'not-a-uuid' }],
       ['a lang longer than its column', { lang: 'x'.repeat(11) }],
+      ['a route that is not a string', { route: 5 }],
+      ['a route longer than its limit', { route: `/${'x'.repeat(200)}` }],
     ])('refuses %s before the quota, the model and any write', async (_label, overrides) => {
       const error = await rejection(ask(overrides));
 
@@ -273,6 +275,12 @@ describe('ToolsAskAssistantAssistantUsageHandler', () => {
       expect(model.ask).not.toHaveBeenCalled();
       expect(quota.record).not.toHaveBeenCalled();
       expect(turns.main).not.toHaveBeenCalled();
+    });
+
+    it('allows a route of exactly its limit', async () => {
+      await expect(ask({ route: `/${'x'.repeat(199)}` })).resolves.toMatchObject({
+        coverage: 'ANSWERED',
+      });
     });
 
     it('allows a lang of exactly the column length', async () => {
