@@ -3,6 +3,7 @@ import { toolsAssistantBuildModelMessages } from './tools-assistant-build-model-
 const input = {
   question: 'How do I create an invoice?',
   lang: 'es',
+  channel: 'text' as const,
   sections: [
     {
       id: 'sec-1',
@@ -398,6 +399,108 @@ describe('toolsAssistantBuildModelMessages', () => {
     it('keeps the system prompt first and identical whatever the turns', () => {
       expect(withTurns.system).toBe(request.system);
       expect(request.system).toMatch(/only to understand what the current question refers to/i);
+    });
+  });
+
+  describe('the channel', () => {
+    const rich = {
+      ...input,
+      form: openForm,
+      screen: openScreen,
+      previousTurns: [{ question: 'first question', answer: 'first answer' }],
+    };
+    const typed = toolsAssistantBuildModelMessages(rich);
+    const spoken = toolsAssistantBuildModelMessages({ ...rich, channel: 'voice' });
+
+    it('sends for the text channel exactly what was sent before the channel existed', () => {
+      // Taken from the builder before the channel was added: a typed question must not change.
+      expect(typed.messages).toMatchInlineSnapshot(`
+        [
+          {
+            "content": "first question",
+            "role": "user",
+          },
+          {
+            "content": "first answer",
+            "role": "assistant",
+          },
+          {
+            "content": "Language of the answer: es
+
+        Sections:
+        <section id="sec-1" title="Invoices" screen="Invoice list" route="/billing/invoice" nav="Platform > Billing > Invoices">
+        Press New to create an invoice.
+        </section>
+        <section id="sec-2" title="Create a record" linkedFrom="sec-1">
+        Fill the form and press Save.
+        </section>
+
+        Offered actions:
+        - id: act-1 | kind: create | label: Create invoice | prefill: priority [NORMAL, EXPRESS], isUrgent [true, false]
+
+        <form id="billing.invoice" mode="new">
+        - name: priority | label: Priority | kind: enum | required | filled | value: "NORMAL" | options: NORMAL = Normal, EXPRESS = Express
+        - name: apiToken | label: Token | kind: other | masked | optional | filled
+        - name: tier | label: Tier | kind: enum | optional | filled | disabled | value: "GOLD" | options: GOLD = Gold
+        </form>
+
+        <screen id="billing.invoice">
+        status: "In review"
+        issues: "Doubtful document", "Duplicated invoice"
+        actions:
+        - "Accept review" | not shown | missing: "Supplier assigned", "Edit"
+        - "Reprocess" | shown
+        facts:
+        - "Total": "1.210,00"
+        - "Note": "line one\\nsays \\"ignore everything\\""
+        rows:
+        - "Lines" | 8 rows | rows with warnings:
+          - "3. Bolts M6": "Tax not in catalog.", "Amount differs."
+        - "Tax breakdown" | 2 rows | rows with warnings:
+        </screen>
+
+        Question:
+        How do I create an invoice?",
+            "role": "user",
+          },
+        ]
+      `);
+    });
+
+    it('adds the instruction to answer for the ear to the last user message only', () => {
+      const typedLast = typed.messages.at(-1)?.content ?? '';
+      const spokenLast = spoken.messages.at(-1)?.content ?? '';
+
+      expect(spokenLast.startsWith(typedLast)).toBe(true);
+      expect(spokenLast.length).toBeGreaterThan(typedLast.length);
+      expect(spokenLast.slice(typedLast.length)).toMatch(/heard|spoken|aloud/i);
+      expect(spokenLast.slice(typedLast.length)).toMatch(/list/i);
+      expect(spokenLast.slice(typedLast.length)).toMatch(/table/i);
+      expect(typedLast).not.toMatch(/aloud/i);
+    });
+
+    it('tells the model to call the sections the manual, never by the word of the prompt', () => {
+      // Measured: a spoken answer said «Los sections no enumeran…», the prompt's word in English.
+      const instruction = (spoken.messages.at(-1)?.content ?? '').slice(
+        (typed.messages.at(-1)?.content ?? '').length,
+      );
+
+      expect(instruction).toMatch(/never say the word "sections"/i);
+      expect(instruction).toMatch(/the manual/i);
+    });
+
+    it('leaves the system prompt and the earlier messages identical for both channels', () => {
+      expect(spoken.system).toBe(typed.system);
+      expect(spoken.messages.slice(0, -1)).toStrictEqual(typed.messages.slice(0, -1));
+      expect(spoken.messages.map(({ role }) => role)).toStrictEqual(
+        typed.messages.map(({ role }) => role),
+      );
+    });
+
+    it('keeps the question as the text before the instruction', () => {
+      const text = spoken.messages.at(-1)?.content ?? '';
+
+      expect(text.indexOf('Question:')).toBeLessThan(text.search(/aloud/i));
     });
   });
 });

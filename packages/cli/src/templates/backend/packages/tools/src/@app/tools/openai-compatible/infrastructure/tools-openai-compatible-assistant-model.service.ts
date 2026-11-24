@@ -3,11 +3,13 @@ import {
   type ToolsAssistantModel,
   type ToolsAssistantModelInput,
   type ToolsAssistantModelOutput,
+  type ToolsAssistantModelStreamEvent,
   type ToolsAssistantModelUsage,
 } from '@app/tools/assistant-usage/domain/index.js';
 import {
   TOOLS_ASSISTANT_ANSWER_JSON_SCHEMA,
   toolsAssistantBuildModelMessages,
+  toolsAssistantExtractAnswerDeltas,
   toolsAssistantParseModelAnswer,
 } from '@app/tools/assistant-usage/shared/index.js';
 import { ToolsKeyValueConfigService } from '@app/tools/key-value/shared/services/index.js';
@@ -27,26 +29,12 @@ export class ToolsOpenAiCompatibleAssistantModelService implements ToolsAssistan
     // an unset value is a configuration error.
     const baseURL = this.readUrl();
     const model = await this.readText(KEY_MODEL);
-    const { system, messages } = toolsAssistantBuildModelMessages(input);
-
     let completion: OpenAI.Chat.ChatCompletion;
     try {
       // The SDK refuses to build a client without a key; a local server ignores it.
-      completion = await new OpenAI({ baseURL, apiKey: 'local' }).chat.completions.create({
-        model,
-        messages: [{ role: 'system', content: system }, ...messages],
-        response_format: {
-          type: 'json_schema',
-          json_schema: {
-            name: 'assistant_answer',
-            strict: true,
-            schema: TOOLS_ASSISTANT_ANSWER_JSON_SCHEMA,
-          },
-        },
-        // Reasoning models (Qwen 3.x) put the JSON in `reasoning_content` and leave `content`
-        // empty unless reasoning is off.
-        reasoning_effort: 'none',
-      });
+      completion = await new OpenAI({ baseURL, apiKey: 'local' }).chat.completions.create(
+        this.buildRequest(input, model),
+      );
     } catch (error) {
       // Neither the SDK message nor its cause is kept: a failed request may echo the text.
       throw new ToolsAssistantModelError(
@@ -54,26 +42,114 @@ export class ToolsOpenAiCompatibleAssistantModelService implements ToolsAssistan
       );
     }
 
-    const usage = readUsage(completion);
+    const choice = completion.choices[0];
+    const content: unknown = choice?.message.content;
+
+    return this.readAnswer(content, choice?.finish_reason, readUsage(completion), completion.model);
+  }
+
+  /**
+   * Streams the same request as `ask`. A failure while the stream runs carries no usage; the usage
+   * is the last chunk, the one with no choices (`include_usage`), as in T-438's spike.
+   *
+   * @rule BR-TOOLS-ASSISTANT-USAGE-001
+   */
+  async *askStream(
+    input: ToolsAssistantModelInput,
+  ): AsyncGenerator<ToolsAssistantModelStreamEvent> {
+    const baseURL = this.readUrl();
+    const model = await this.readText(KEY_MODEL);
+    const extractAnswerDelta = toolsAssistantExtractAnswerDeltas();
+
+    let content = '';
+    let finishReason: string | null | undefined;
+    let usage: ToolsAssistantModelUsage | null = null;
+    let answeredModel = '';
+
+    try {
+      const stream = await new OpenAI({ baseURL, apiKey: 'local' }).chat.completions.create({
+        ...this.buildRequest(input, model),
+        stream: true,
+        stream_options: { include_usage: true },
+      });
+
+      for await (const chunk of stream) {
+        usage = readUsage(chunk) ?? usage;
+        // An empty id in a later chunk never hides the one an earlier chunk named.
+        answeredModel = chunk.model || answeredModel;
+
+        const choice = chunk.choices[0];
+        if (choice?.finish_reason) finishReason = choice.finish_reason;
+
+        const delta: unknown = choice?.delta?.content;
+        if (typeof delta !== 'string' || delta.length === 0) continue;
+
+        content += delta;
+        const text = extractAnswerDelta(delta);
+        if (text.length > 0) yield { type: 'answer-delta', text };
+      }
+    } catch (error) {
+      // Neither the SDK message nor its cause is kept: a failed request may echo the text.
+      throw new ToolsAssistantModelError(
+        `The local model request failed${error instanceof Error ? ` (${error.name})` : ''}.`,
+      );
+    }
+
+    yield {
+      type: 'complete',
+      output: this.readAnswer(content || undefined, finishReason, usage, answeredModel),
+    };
+  }
+
+  private buildRequest(input: ToolsAssistantModelInput, model: string) {
+    const { system, messages } = toolsAssistantBuildModelMessages(input);
+
+    return {
+      model,
+      messages: [{ role: 'system' as const, content: system }, ...messages],
+      response_format: {
+        type: 'json_schema' as const,
+        json_schema: {
+          name: 'assistant_answer',
+          strict: true,
+          schema: TOOLS_ASSISTANT_ANSWER_JSON_SCHEMA,
+        },
+      },
+      // Reasoning models (Qwen 3.x) put the JSON in `reasoning_content` and leave `content`
+      // empty unless reasoning is off.
+      reasoning_effort: 'none' as const,
+    };
+  }
+
+  /**
+   * Turns what the provider returned into the port's output. A missing usage is a failure with
+   * none; every later failure carries it so the handler records the tokens.
+   *
+   * @rule BR-TOOLS-ASSISTANT-USAGE-001
+   */
+  private readAnswer(
+    content: unknown,
+    finishReason: string | null | undefined,
+    usage: ToolsAssistantModelUsage | null,
+    answeredModel: string,
+  ): ToolsAssistantModelOutput {
     if (!usage) {
       throw new ToolsAssistantModelError('The local model answer reports no token usage.');
     }
 
-    const choice = completion.choices[0];
-    if (choice?.finish_reason === 'length' || choice?.finish_reason === 'content_filter') {
+    if (finishReason === 'length' || finishReason === 'content_filter') {
       throw new ToolsAssistantModelError(
-        `The local model did not finish the answer (finish_reason: ${choice.finish_reason}).`,
+        `The local model did not finish the answer (finish_reason: ${finishReason}).`,
         usage,
       );
     }
 
-    const content: unknown = choice?.message.content;
     if (typeof content !== 'string') {
       throw new ToolsAssistantModelError('The local model answer carries no text.', usage);
     }
 
     try {
-      return { ...toolsAssistantParseModelAnswer(content), usage, model: completion.model };
+      return { ...toolsAssistantParseModelAnswer(content), usage, model: answeredModel };
     } catch (error) {
       // The parser messages name the shape that failed, never the text of the answer.
       throw new ToolsAssistantModelError(

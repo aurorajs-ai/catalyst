@@ -3,11 +3,12 @@ import { Router } from '@angular/router';
 import {
   AssistedFormService,
   type AssistedFormRegistrationToken,
+  type AssistedFormSnapshot,
 } from '@aurora/modules/assisted-form';
 import { CurrentAccountService } from '@aurora/modules/authentication';
 import { GuidedActionRunner } from '@aurora/modules/guided-action';
 import { ManualHelpService, manualSearchQuery, TourRunnerService } from '@aurora/modules/manual';
-import { ScreenContextService } from '@aurora/modules/screen-context';
+import { ScreenContextService, type ScreenContextSnapshot } from '@aurora/modules/screen-context';
 import { TranslocoService } from '@jsverse/transloco';
 import {
   ToolsAssistantConversationFeedbackEnum,
@@ -42,6 +43,20 @@ export type ToolsAssistantRating =
       feedback: ToolsAssistantConversationFeedbackEnum.NOT_USEFUL;
       reason: ToolsAssistantConversationFeedbackReasonEnum;
     };
+
+/**
+ * What a question carries besides its text, taken at one moment. `sentFrom` is the form the
+ * question was sent from: its answer may only act on that same registration.
+ */
+export interface ToolsAssistantAskContext {
+  lang: string;
+  conversationId: string;
+  /** Path of the screen on display, without query string or fragment. */
+  route: string;
+  form: AssistedFormSnapshot | null;
+  screen: ScreenContextSnapshot | null;
+  sentFrom: AssistedFormRegistrationToken | null;
+}
 
 export interface ToolsAssistantMessage {
   id: string;
@@ -176,7 +191,6 @@ export class ToolsAssistantService {
     const question = rawQuestion.trim();
     if (!question || this._isPending()) return;
 
-    const lang = this.transloco.getActiveLang();
     this.assistedForm.clearHighlight();
     this._messages.update((messages) => [...messages, this.newMessage('user', question)]);
     this._isPending.set(true);
@@ -191,10 +205,10 @@ export class ToolsAssistantService {
       .query({
         query: manualSearchQuery,
         variables: {
-          lang,
+          lang: this.transloco.getActiveLang(),
           query: question,
           isFailureLogged: false,
-          route: this.router.url.split(/[?#]/)[0],
+          route: this.currentRoute(),
         },
         fetchPolicy: 'network-only',
       })
@@ -211,19 +225,18 @@ export class ToolsAssistantService {
         ),
         switchMap((sectionIds) => {
           // Taken when the question is sent, not when it was typed: the manual search is async.
-          const snapshot = this.assistedForm.snapshot();
-          const screen = this.screenContext.snapshot();
-          sentFrom = this.assistedForm.currentRegistration();
+          const context = this.captureAskContext();
+          sentFrom = context.sentFrom;
           return this.apollo.mutate({
             mutation: askAssistantAssistantUsageMutation,
             variables: {
               payload: {
-                lang,
-                conversationId: this.conversationId,
+                lang: context.lang,
+                conversationId: context.conversationId,
                 question,
                 sectionIds,
-                ...(snapshot ? { form: snapshot } : {}),
-                ...(screen ? { screen } : {}),
+                ...(context.form ? { form: context.form } : {}),
+                ...(context.screen ? { screen: context.screen } : {}),
               },
             },
           });
@@ -240,6 +253,56 @@ export class ToolsAssistantService {
         },
         error: () => undefined,
       });
+  }
+
+  /**
+   * The context of a question, read at this moment: the typed `ask` takes it when its request
+   * leaves (the manual search is async) and the voice channel when the phrase is sent, so both
+   * report the same form, screen and registration.
+   *
+   * @rule BR-TOOLS-ASSISTANT-USAGE-005 — the form snapshot is taken here, sent and never stored.
+   * @rule BR-TOOLS-ASSISTANT-USAGE-006 — the screen context is taken here, sent and never stored.
+   */
+  captureAskContext(): ToolsAssistantAskContext {
+    return {
+      lang: this.transloco.getActiveLang(),
+      conversationId: this.conversationId,
+      route: this.currentRoute(),
+      form: this.assistedForm.snapshot(),
+      screen: this.screenContext.snapshot(),
+      sentFrom: this.assistedForm.currentRegistration(),
+    };
+  }
+
+  /**
+   * A question asked by voice: the transcript is shown as the user message and the chat is pending
+   * until `applyVoiceTurn` or `failVoiceTurn`. Nothing is sent: the server asks over the socket.
+   */
+  openVoiceQuestion(question: string): void {
+    this.assistedForm.clearHighlight();
+    this._messages.update((messages) => [...messages, this.newMessage('user', question)]);
+    this._isPending.set(true);
+    this._steps.set([{ key: 'WritingAnswer', status: 'running' }]);
+  }
+
+  /** The stored voice turn: shown and applied exactly as the answer to a typed question. */
+  applyVoiceTurn(turn: ToolsAssistantAnswer, sentFrom: AssistedFormRegistrationToken | null): void {
+    this.settleVoiceTurn();
+    this.pushAnswer(turn, sentFrom);
+  }
+
+  /** The voice turn ended without an answer: the question stays and the chat is free again. */
+  failVoiceTurn(): void {
+    this.settleVoiceTurn();
+  }
+
+  private settleVoiceTurn(): void {
+    this._isPending.set(false);
+    this._steps.set([]);
+  }
+
+  private currentRoute(): string {
+    return this.router.url.split(/[?#]/)[0];
   }
 
   /** Starts an empty conversation: the next question goes out with no previous turns. */
