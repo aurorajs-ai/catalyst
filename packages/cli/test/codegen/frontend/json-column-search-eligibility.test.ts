@@ -5,15 +5,15 @@
  * list search box then sends `{ <jsonField>: { iLike: '%v%' } }`, and
  * Postgres rejects it — 42883 "No operator matches the given name and
  * argument types" — because `iLike` has no `json` overload. Reproduced on
- * `common/country.administrativeAreas` (`cliter/common/country.module.yaml`).
+ * `common/country.administrativeAreas` (`blueprint/common/country.module.yaml`).
  *
  * Measured defect (T-208): `UNACCENT_MAP.jsonb` was left `true` — out of
  * T-183's approved scope — and the same class of error hit `jsonb` columns:
  * `operator does not exist: jsonb ~~* unknown` (error 42883), reproduced on
- * `iam/tenant.logo` (`cliter/iam/tenant.module.yaml`). Both `json` and
+ * `iam/tenant.logo` (`blueprint/iam/tenant.module.yaml`). Both `json` and
  * `jsonb` are corrected here.
  *
- * Fixture: `__fixtures__/cliter/iam/json-column-search-eligibility.module.yaml`
+ * Fixture: `__fixtures__/blueprint/iam/json-column-search-eligibility.module.yaml`
  * — one `varchar` control (must stay searchable), one `json` control and one
  * `jsonb` control (neither may be searchable).
  */

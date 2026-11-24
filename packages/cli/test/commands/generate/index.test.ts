@@ -54,7 +54,7 @@ describe('generate', () => {
 
     it('fails before writing anything when the module declares a relationship.modulePath with no matching schema', async () => {
       writeFileSync(join(cwd, 'aurora.lock.yaml'), 'cliVersion: 0.0.0\npackages: []\n', 'utf8');
-      const dir = join(cwd, 'cliter', 'iam');
+      const dir = join(cwd, 'blueprint', 'iam');
       mkdirSync(dir, { recursive: true });
       writeFileSync(
         join(dir, 'widget.module.yaml'),
@@ -109,11 +109,49 @@ describe('generate', () => {
     });
 
     it('refuses without aurora.lock.yaml, with the adoption pointer, and writes nothing', async () => {
+      mkdirSync(join(cwd, 'blueprint'));
+
       const { error } = await runCommand('generate back module --name=sales/order');
 
       expect(error?.message).to.contain(PROJECT_LOCKFILE_NOT_FOUND);
       expect(error?.message).to.contain('Adopt an installed project');
       expect(existsSync(join(cwd, 'backend'))).to.equal(false);
+    });
+  });
+
+  // The blueprint folder is the first thing `generate` checks: before the ownership load that reads
+  // `blueprint/packages/` and before any file is read or written.
+  describe('blueprint folder', () => {
+    let cwd: string;
+    let previousCwd: string;
+
+    beforeEach(() => {
+      cwd = mkdtempSync(join(tmpdir(), 'generate-blueprint-'));
+      previousCwd = process.cwd();
+      process.chdir(cwd);
+    });
+
+    afterEach(() => {
+      process.chdir(previousCwd);
+      rmSync(cwd, { force: true, recursive: true });
+    });
+
+    it('fails naming blueprint/ and writes nothing when the folder is missing', async () => {
+      const { error } = await runCommand('generate back module --name=iam/account');
+
+      expect(error?.message).to.contain('blueprint/ folder not found');
+      expect(error?.message).to.not.contain(PROJECT_LOCKFILE_NOT_FOUND);
+      expect(existsSync(join(cwd, 'backend'))).to.equal(false);
+    });
+
+    it('names no folder other than blueprint/ when another folder holds the module definitions', async () => {
+      const other = join(cwd, 'declarations', 'iam');
+      mkdirSync(other, { recursive: true });
+      writeFileSync(join(other, 'account.module.yaml'), 'moduleName: account\n', 'utf8');
+
+      const { error } = await runCommand('generate back module --name=iam/account');
+
+      expect(error?.message.replace(process.cwd(), '<cwd>')).to.equal('blueprint/ folder not found in <cwd>');
     });
   });
 });

@@ -46,7 +46,7 @@ export interface PushResult {
 export interface PushContext {
   allBcConfigs: Record<string, { spreadsheetId: string }>;
   boundedContextName: string;
-  cliterPath: string;
+  blueprintPath: string;
   sheetsApi: sheets_v4.Sheets;
   spreadsheetId: string;
 }
@@ -72,7 +72,7 @@ export async function pushBoundedContext(
   };
 
   try {
-    const bcPath = join(context.cliterPath, context.boundedContextName);
+    const bcPath = join(context.blueprintPath, context.boundedContextName);
 
     if (!existsSync(bcPath)) {
       throw new Error(`Bounded context path not found: ${bcPath}`);

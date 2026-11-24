@@ -1,6 +1,6 @@
 /**
 * @aurora-catalyst-generated
-* @source cliter/iam/baseline-dialog.module.yaml
+* @source blueprint/iam/baseline-dialog.module.yaml
 */
 export { IamUpdateBaselineDialogsDto } from './iam-update-baseline-dialogs.dto.js';
 export { IamUpdateBaselineDialogByIdDto } from './iam-update-baseline-dialog-by-id.dto.js';

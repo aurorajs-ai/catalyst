@@ -3,7 +3,7 @@
 <%_ const bcAccessId = it.filters.uuid(bcKebab + '.access'); _%>
 /**
 * @aurora-catalyst-generated
-* @source cliter/<%= bcKebab %>
+* @source <%= it.config.BLUEPRINT_FOLDER %>/<%= bcKebab %>
 */
 export const boundedContexts = [
   {

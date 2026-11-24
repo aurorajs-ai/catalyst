@@ -38,6 +38,7 @@ import { SyntaxKind } from 'ts-morph';
 import { CallExpressionDriver } from '../engine/code-writer/drivers/call-expression.driver.js';
 import { ImportDriver } from '../engine/code-writer/drivers/import.driver.js';
 import { ObjectDriver } from '../engine/code-writer/drivers/object.driver.js';
+import { BLUEPRINT_FOLDER } from '../domain/config.js';
 import { toCamelCase } from './string-utils.js';
 
 /** One relation accessor inside a module's `defineRelations` entry. */
@@ -75,7 +76,7 @@ export function emptyBcRelationsSkeleton(boundedContextName: string): string {
 
   return `/**
 * @aurora-catalyst-generated
-* @source cliter/${boundedContextName}
+* @source ${BLUEPRINT_FOLDER}/${boundedContextName}
 */
 import { defineRelations } from 'drizzle-orm';
 

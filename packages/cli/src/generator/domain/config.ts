@@ -14,6 +14,8 @@ export const DASHBOARD_TRANSLATIONS = 'public/i18n';
 export const AURORA_CORE_BACK = '@aurorajs.dev/core-back';
 export const AURORA_CORE_FRONT = '@aurorajs.dev/core-front';
 export const AURORA_LOCAL_PACKAGE = '@aurora';
+/** Folder, relative to the project root, that holds everything the project declares: module definitions, locks, manifests and sidecars. */
+export const BLUEPRINT_FOLDER = 'blueprint';
 export const SCHEMA_DEFINITION_EXTENSION = '.module.yaml';
 export const CONFIG_YAML_VERSION = '0.0.1';
 export const LOCK_JSON_VERSION = '0.2.0';
@@ -28,7 +30,7 @@ export const FILE_TAGS = {
   ignoredHtmlFile: '4e6c548816bc0b2087633182f1e7e0f75ecba428',
 } as const;
 
-export const SKIP_DIRECTORIES = ['node_modules', 'dist', 'coverage', 'cliter'];
+export const SKIP_DIRECTORIES = ['node_modules', 'dist', 'coverage', BLUEPRINT_FOLDER];
 
 export const ALLOWED_RENDER_EXTENSIONS = [
   '.ts',
@@ -447,7 +449,7 @@ export interface PackageDefinition {
 
 /**
  * The `framework` packages the CLI ships and the halves each one carries (a `framework-solution` is never listed). `catalyst add` installs from the
- * manifests in `cliter/packages/`; `package-manifest-catalog.test.ts` pins that this list and the
+ * manifests in `blueprint/packages/`; `package-manifest-catalog.test.ts` pins that this list and the
  * manifests name the same packages and halves. `storage-account` and `authorization-code` ship no
  * frontend.
  */

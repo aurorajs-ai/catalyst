@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/iam/baseline-view.module.yaml
+ * @source blueprint/iam/baseline-view.module.yaml
  */
 import { getBaselineViewStandaloneColumns } from '../baseline-view.columns';
 import { BASELINE_VIEW_LIST_CONFIG } from '../data-access/baseline-view.list-config';

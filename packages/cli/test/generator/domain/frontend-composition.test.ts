@@ -11,7 +11,7 @@ import {
 
 const HEADER = `/**
  * @aurora-catalyst-generated
- * @source cliter/packages
+ * @source blueprint/packages
  *
  * Composed from the installed package manifests on every render. Register project entries in
  * project.composition.ts instead of editing this file.
@@ -80,7 +80,7 @@ const PORTS_DOC = `/**
 function source(name: string, content: Record<string, unknown>) {
   return {
     content: { kind: 'framework', label: name, name, ...content },
-    file: `cliter/packages/${name}.yaml`,
+    file: `blueprint/packages/${name}.yaml`,
   };
 }
 

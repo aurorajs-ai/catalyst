@@ -8,7 +8,7 @@
  * one-to-many navigation field emits identically whether its target is
  * same-BC or cross-BC. `hub.app.accounts` is absent from the COMMITTED
  * `backend/src/@api/hub/app/graphql/hub-app.graphql` only because that file
- * is stale relative to `cliter/hub/app.module.yaml` (git history: the file
+ * is stale relative to `blueprint/hub/app.module.yaml` (git history: the file
  * was touched several times after `accounts` was added to the YAML without
  * the field ever landing — a regen-without-`--force` or a rejected `.origin`
  * proposal, not a generator defect). This suite is therefore a REGRESSION
@@ -82,8 +82,8 @@ describe('backend codegen — cross-BC navigation list field in the GraphQL SDL 
     expect(aggregateBlock).to.not.include('gadgets: [ProbeTargetGadget]!');
   });
 
-  describe('hub.app.accounts — end to end against the REAL cliter/ (tasks.md 6.3)', () => {
-    // Reads the real `cliter/hub/app.module.yaml` (read-only — no write
+  describe('hub.app.accounts — end to end against the REAL blueprint/ (tasks.md 6.3)', () => {
+    // Reads the real `blueprint/hub/app.module.yaml` (read-only — no write
     // touches `backend/`) so this is verified against the actual declared
     // relation, not a stand-in. Both halves must be present: a schema field
     // without the relations entry fails at runtime; a relations entry

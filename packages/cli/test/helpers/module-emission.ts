@@ -4,7 +4,7 @@
  * emitted file — rendered files, in-place patches (barrels, routes) and the
  * module lock entries — as a path → content map.
  *
- * `cliter/<bc>/<module>.module.yaml` is left out on purpose: the generator
+ * `blueprint/<bc>/<module>.module.yaml` is left out on purpose: the generator
  * re-saves the raw YAML declaration there, and two spellings of the same
  * exclusion legitimately serialize differently.
  *

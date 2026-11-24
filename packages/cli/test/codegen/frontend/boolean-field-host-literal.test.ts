@@ -15,8 +15,8 @@
  * miss it. Parsing catches the whole class (design.md D7).
  *
  * Fixtures:
- *   - `cliter/o-auth/refresh-token.module.yaml` — declares `isRevoked: boolean`.
- *   - `cliter/iam/readonly-widget.module.yaml` — no boolean property at all
+ *   - `blueprint/o-auth/refresh-token.module.yaml` — declares `isRevoked: boolean`.
+ *   - `blueprint/iam/readonly-widget.module.yaml` — no boolean property at all
  *     (complementary case: guards against a vacuous "always parses" test).
  *
  * Run: pnpm exec mocha --forbid-only "test/codegen/frontend/boolean-field-host-literal.test.ts"

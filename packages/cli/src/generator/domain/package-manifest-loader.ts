@@ -2,6 +2,7 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { basename, dirname, join } from 'node:path';
 import { parse } from 'yaml';
 
+import { BLUEPRINT_FOLDER } from './config.js';
 import {
   type PackageManifest,
   type PackageManifestSource,
@@ -9,7 +10,7 @@ import {
   parsePackageManifests,
 } from './package-manifest.js';
 
-/** Reads every `<package>.yaml` of a manifests directory (`cliter/packages/`) and validates the set. */
+/** Reads every `<package>.yaml` of a manifests directory (`blueprint/packages/`) and validates the set. */
 export function loadPackageManifests(directory: string): PackageManifest[] {
   const files = readdirSync(directory)
     .filter((entry) => entry.endsWith('.yaml'))
@@ -96,20 +97,20 @@ export function loadPackageSet(templatesDir: string, fetchedRoots: readonly stri
 
 /**
  * The manifests ownership is read from: the CLI's own plus those a render wrote to the project's
- * `cliter/packages/` (or, in the monorepo, the source manifests kept there), validated as ONE set.
+ * `blueprint/packages/` (or, in the monorepo, the source manifests kept there), validated as ONE set.
  * A CLI manifest wins on a name clash. No network: a fetched package reaches the project as a file.
  */
 export function loadOwnershipManifests(templatesDir: string, projectDir: string): PackageManifest[] {
   const cliSources = readTemplateManifestSources(templatesDir);
   const cliNames = new Set(cliSources.map((source) => fileStem(source.file)));
-  const directory = join(projectDir, 'cliter', PACKAGE_MANIFESTS_FOLDER);
+  const directory = join(projectDir, BLUEPRINT_FOLDER, PACKAGE_MANIFESTS_FOLDER);
   const projectSources = existsSync(directory)
     ? readdirSync(directory)
         .filter((entry) => entry.endsWith('.yaml'))
         .sort()
         .map((entry) => ({
           content: parse(readFileSync(join(directory, entry), 'utf8')) as unknown,
-          file: join('cliter', PACKAGE_MANIFESTS_FOLDER, entry),
+          file: join(BLUEPRINT_FOLDER, PACKAGE_MANIFESTS_FOLDER, entry),
         }))
         .filter((source) => !cliNames.has(fileStem(source.file)))
     : [];

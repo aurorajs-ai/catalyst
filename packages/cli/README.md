@@ -99,7 +99,7 @@ Both paths need `aurora/scaffold` to exist locally (`git branch --list aurora/sc
 
    The next render writes the same bytes, so the merge adds the file once, without a conflict.
 3. Commit it: `git add aurora.lock.yaml && git commit -m "chore(scaffold): add the package lockfile"`.
-4. Run `catalyst upgrade`. It renders the scaffold of the running CLI, commits it on `aurora/scaffold` and runs `git merge --no-edit aurora/scaffold`. After a clean merge it runs the post-merge steps itself: dependency install, GraphQL types and the business-rules index. Their output (`pnpm-lock.yaml`, `backend/src/@api/graphql.ts`, `cliter/business-rules-index.json`, `docs/business-rules/INDEX.md`) is never part of the scaffold commit.
+4. Run `catalyst upgrade`. It renders the scaffold of the running CLI, commits it on `aurora/scaffold` and runs `git merge --no-edit aurora/scaffold`. After a clean merge it runs the post-merge steps itself: dependency install, GraphQL types and the business-rules index. Their output (`pnpm-lock.yaml`, `backend/src/@api/graphql.ts`, `blueprint/business-rules-index.json`, `docs/business-rules/INDEX.md`) is never part of the scaffold commit.
 5. On conflicts the command exits non-zero and leaves the merge in progress. The composition files (the ones whose header says `@aurora-catalyst-generated`, such as `backend/src/app.module.ts`) are now generated, so a conflict there means the project edited them: take the generated side and move your lines into `project.composition.ts` (`backend/src/project.composition.ts`, `frontend/src/app/project.composition.ts`), which a render never rewrites. Then `git add`, `git commit` and run the post-merge steps the command printed. To discard the attempt: `git merge --abort`.
 6. Push both branches: `git push origin main aurora/scaffold`.
 
@@ -138,7 +138,7 @@ Below, `V` is that version. Use the package names `catalyst add` accepted in `V`
    export GIT_INDEX_FILE=$(mktemp -u)
    git --work-tree=../base add -A
    git rm -q -f --cached --ignore-unmatch pnpm-lock.yaml backend/src/@api/graphql.ts \
-     cliter/business-rules-index.json docs/business-rules/INDEX.md
+     blueprint/business-rules-index.json docs/business-rules/INDEX.md
    COMMIT=$(git commit-tree "$(git write-tree)" -p aurora/scaffold -m "chore(scaffold): catalyst-cli V with its packages")
    git update-ref refs/heads/aurora/scaffold "$COMMIT" "$PREV"
    unset GIT_INDEX_FILE
@@ -198,7 +198,7 @@ catalyst add <package> --from <repository-url>
 - `<repository-url>` is the `repository` of the package's manifest. The CLI names no repository: the project always supplies the URL.
 - The CLI clones it at the tag equal to the `cliVersion` of `aurora.lock.yaml`, with your own git credentials. A failed fetch or a missing tag stops the command before anything is written.
 - The package name must not be one the CLI ships, and the running CLI must equal `cliVersion` (otherwise run `catalyst upgrade` first).
-- The command records the package in `aurora.lock.yaml` as a `{ name, source }` entry and writes its manifest to `cliter/packages/<name>.yaml`, which `catalyst generate` reads to know the package's bounded contexts without network access. Never edit that file: the next render rewrites it.
+- The command records the package in `aurora.lock.yaml` as a `{ name, source }` entry and writes its manifest to `blueprint/packages/<name>.yaml`, which `catalyst generate` reads to know the package's bounded contexts without network access. Never edit that file: the next render rewrites it.
 
 ```yaml
 packages:
@@ -213,7 +213,7 @@ From then on `catalyst upgrade` and `catalyst add` fetch every `source` entry at
 
 A package the CLI stopped shipping leaves its files in the project, but the new CLI refuses to upgrade a lockfile that still locks it, and a render without it drops its registrations from the generated composition files. Taking it over as project-owned code is a one-time manual procedure. The example is `production-planning` in `tradichem-pp-aurora`.
 
-1. In the monorepo, before the release that removes the package: copy to the project whatever the monorepo holds for the package and the project lacks. For `production-planning` that is the four business-rule files, the ten `*.module.yaml` and `cliter/production-planning/.locks/`. A package never ships its module definitions, so without them `catalyst generate` has nothing to regenerate from.
+1. In the monorepo, before the release that removes the package: copy to the project whatever the monorepo holds for the package and the project lacks. For `production-planning` that is the four business-rule files, the ten `*.module.yaml` and `blueprint/production-planning/.locks/`. A package never ships its module definitions, so without them `catalyst generate` has nothing to regenerate from.
 2. In the project, on a clean `main`: remove the package from `aurora.lock.yaml` and commit.
 3. Run `catalyst upgrade` with the new CLI. A clean merge is committed at once. It deletes every package file the project never changed and drops the package's registrations from the generated composition files (`app.module.ts`, `routes.ts`, the Drizzle and field-schema aggregators and the rest). A file the project changed shows as a modify/delete conflict.
 4. Restore the deleted files from the commit before the merge, which `ORIG_HEAD` names:
@@ -222,7 +222,7 @@ A package the CLI stopped shipping leaves its files in the project, but the new 
    git checkout ORIG_HEAD -- <paths>
    ```
 
-   `<paths>` are the package's `backend.paths` and `frontend.paths` as they stood in the CLI version the project was on, prefixed with `backend/` or `frontend/` (read the `package.yaml` under `dist/templates/{backend,frontend}/packages/<package>/` of that version's tarball: `npm pack @aurorajs.dev/catalyst-cli@<version>`), plus `cliter/<bc>/` and the package's `navigation.<Key>` entries in `public/i18n/navigation/{lang}.json` when the merge removed them. On a conflicted merge, resolve each modify/delete by keeping the file (`git add <file>`).
+   `<paths>` are the package's `backend.paths` and `frontend.paths` as they stood in the CLI version the project was on, prefixed with `backend/` or `frontend/` (read the `package.yaml` under `dist/templates/{backend,frontend}/packages/<package>/` of that version's tarball: `npm pack @aurorajs.dev/catalyst-cli@<version>`), plus `blueprint/<bc>/` and the package's `navigation.<Key>` entries in `public/i18n/navigation/{lang}.json` when the merge removed them. On a conflicted merge, resolve each modify/delete by keeping the file (`git add <file>`).
 5. Register the bounded context by hand in `backend/src/project.composition.ts` and `frontend/src/app/project.composition.ts`, which a render never rewrites. Backend: the module, the bridges provider and its adapter, the Drizzle schema and relations (the cross-BC relations the manifest declared: three to `iamAccount` for `production-planning`) and the field schemas of its aggregates (twelve for `production-planning`). Frontend: the route, the `projects` navigation and the icons.
 6. Run `pnpm back:graphql:types`, build both stacks, commit, and push `main` and `aurora/scaffold` (`git push origin main aurora/scaffold`).
 
@@ -241,7 +241,7 @@ A project that locks a framework solution by bare name (`- business-partner-port
    ```
 
 2. Commit it: `git commit -am "chore(scaffold): lock business-partner-portal with its source"`.
-3. Run `catalyst upgrade`. It fetches the repository at the tag equal to the running CLI version, renders the package from that clone like a shipped one, writes `cliter/packages/<name>.yaml` and merges; the merge carries the ordinary upgrade delta. If the tag does not exist, the command stops before changing anything and names the entry, the URL and the tag.
+3. Run `catalyst upgrade`. It fetches the repository at the tag equal to the running CLI version, renders the package from that clone like a shipped one, writes `blueprint/packages/<name>.yaml` and merges; the merge carries the ordinary upgrade delta. If the tag does not exist, the command stops before changing anything and names the entry, the URL and the tag.
 4. Resolve conflicts, if any, as in "Path A" step 5, then run the post-merge steps the command prints.
 5. Push both branches: `git push origin main aurora/scaffold`.
 
@@ -282,7 +282,7 @@ sheets:
       description: 'Common module schemas'
 ```
 
-YAML schemas are expected in `./cliter/{bounded_context}/*.module.yaml`.
+YAML schemas are expected in `./blueprint/{bounded_context}/*.module.yaml`.
 
 ## Usage
 

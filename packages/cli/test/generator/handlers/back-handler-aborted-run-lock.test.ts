@@ -29,7 +29,7 @@ import type {
 
 import { generateBackModule } from '../../../src/generator/handlers/back.handler.js';
 
-const LOCK_PATH = path.join('cliter', 'iam', '.locks', 'back', 'probe.lock.json');
+const LOCK_PATH = path.join('blueprint', 'iam', '.locks', 'back', 'probe.lock.json');
 
 function makeSchema(): ModuleDefinitionSchema {
   return {

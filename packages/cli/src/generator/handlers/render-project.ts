@@ -2,6 +2,7 @@ import * as fs from 'node:fs';
 import { dirname, join } from 'node:path';
 
 import { generateBackendComposition, orderPackageManifests } from '../domain/backend-composition.js';
+import { BLUEPRINT_FOLDER } from '../domain/config.js';
 import { generateFrontendComposition } from '../domain/frontend-composition.js';
 import { renderPackageJson } from '../domain/package-json-composition.js';
 import {
@@ -44,11 +45,11 @@ function copyDeclaredPaths(templatesDir: string, dest: string, manifest: Package
 }
 
 interface Sidecar {
-  /** Destination under `cliter/<bc>/`. */
+  /** Destination under `blueprint/<bc>/`. */
   readonly destination: string;
   /** Folder under `templates/backend/`, one subfolder per bounded context. */
   readonly folder: string;
-  /** Files at the sidecar's root that belong to `cliter/<bc>/` itself, not to `destination`. */
+  /** Files at the sidecar's root that belong to `blueprint/<bc>/` itself, not to `destination`. */
   readonly rootFiles: ReadonlySet<string>;
 }
 
@@ -58,10 +59,10 @@ const SIDECARS: readonly Sidecar[] = [
   { destination: 'manual', folder: 'manual', rootFiles: new Set(['actions.yaml', 'CONTEXT.md', 'processes.yaml']) },
 ];
 
-/** The sidecars of the package's own bounded contexts, under `cliter/<bc>/`. */
+/** The sidecars of the package's own bounded contexts, under `blueprint/<bc>/`. */
 function copySidecars(templatesDir: string, dest: string, manifest: PackageManifest): void {
   for (const boundedContext of ownedBoundedContexts(manifest)) {
-    const boundedContextDir = join(dest, 'cliter', boundedContext);
+    const boundedContextDir = join(dest, BLUEPRINT_FOLDER, boundedContext);
 
     for (const { destination, folder, rootFiles } of SIDECARS) {
       const source = join(templatesDir, 'backend', folder, boundedContext);
@@ -121,7 +122,7 @@ export function renderProject(
   }
 
   // A framework solution's manifest reaches the project as a file, so `catalyst generate` knows its
-  // bounded contexts without fetching it again (ownership reads `cliter/packages/`).
+  // bounded contexts without fetching it again (ownership reads `blueprint/packages/`).
   for (const { name, source } of locked) {
     if (source === undefined) continue;
 
@@ -134,7 +135,7 @@ export function renderProject(
       throw new Error(`Package "${name}" is locked with a source (${source}) but no fetched tree carries its manifest.`);
     }
 
-    writeFile(join(dest, 'cliter', PACKAGE_MANIFESTS_FOLDER, `${name}.yaml`), fs.readFileSync(published, 'utf8'));
+    writeFile(join(dest, BLUEPRINT_FOLDER, PACKAGE_MANIFESTS_FOLDER, `${name}.yaml`), fs.readFileSync(published, 'utf8'));
   }
 
   for (const half of ['backend', 'frontend'] as const) {
