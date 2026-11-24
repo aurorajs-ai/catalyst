@@ -142,9 +142,9 @@ it.
 
 ## Weak signals today
 
-The battery has 41 questions (31 `ANSWERED`, 1 `PARTIAL`, 9 `NOT_FOUND`) against a manual of 71
+The battery has 45 questions (35 `ANSWERED`, 1 `PARTIAL`, 9 `NOT_FOUND`) against a manual of 71
 chapters and 372 sections. The questions cover the three kinds of question of the retrieval design
-(D16):
+(D16), plus questions that point at the screen without naming it (`here-*`):
 
 - A common action of a concrete screen (`list-*`, `delete-*`): the common section of
   `general.02-listados` where the steps live is expected (`list-*` expect only that one,
@@ -189,6 +189,15 @@ Weak signals:
   (the user asks from the right screen). Form questions carry the form route
   (`/tools/key-value/new`, `/tools/key-value/edit/1`), which ranks as its screen. A question asked
   from another screen ranks by relevance only.
+- The `here-*` questions point at the screen without naming it («¿Cómo borro uno?», «¿Qué se hace
+  aquí?»), so only the route says which screen they are about. Measured on a real run (2026-11-24, 5
+  candidates): `here-create-role` and `here-purpose-tenant` pass; `here-delete-tenant` and
+  `here-what-country` fail at the retrieval layer. The route only reorders the hits of the search
+  (`openScreenFirst` in `manual-search.handler.ts`): a section of the screen whose text shares no
+  word with the question («borro», «aquí») is never sent. Without it, the model cites a section of
+  another screen (`iam.account.eliminar-una-cuenta`) or declares `NOT_FOUND`. Telling the model
+  which screen is open does not fix this, because the section it needs is still not sent. These two
+  rows fail until the retrieval sends the open screen's sections.
 - Actions come from the `cliter/<bc>/actions.yaml` files (the compiled manual attaches them to the
   sections of their screen), so this README does not list them. An action is expected only when the
   question asks to do what the action opens: `create-steps`, `create-register`, `secret-how`,
