@@ -72,8 +72,8 @@ src/@app/tools/`; frontend runner: `pnpm --filter aurora-front test -- --include
 
 ## 10. Verification gates
 
-- [ ] 10.1 SPEC CONFORMITY in fresh context, read-only verifier (not the implementer): walk every requirement and scenario of `specs/tools-assistant-voice/spec.md` and `specs/user-manual-assistant/spec.md`, classify each implemented / partial / missing with file:line and covering test; send any partial or missing item back to its group before 10.2
-- [ ] 10.2 `/security-review` over the diff in fresh context (socket authorization and principal, new socket messages and payloads, permissions passed to the manual search, error texts); fix confirmed findings before 10.3
+- [x] 10.1 SPEC CONFORMITY in fresh context, read-only verifier (not the implementer): walk every requirement and scenario of `specs/tools-assistant-voice/spec.md` and `specs/user-manual-assistant/spec.md`, classify each implemented / partial / missing with file:line and covering test; send any partial or missing item back to its group before 10.2
+- [x] 10.2 `/security-review` over the diff in fresh context (socket authorization and principal, new socket messages and payloads, permissions passed to the manual search, error texts); fix confirmed findings before 10.3
 - [ ] 10.3 `judgment-day` (two blind judges, orchestrator verifies every severe finding, fix, one scoped re-judge); verify APROBADO
 - [ ] 10.4 DoD: `pnpm --filter aurora-back test src/@app/tools/` and the frontend assistant specs green; Prettier and `hr:lint-barrels` clean on the diff; every acceptance criterion of T-438 ticked with evidence before the PR
 
