@@ -51,7 +51,16 @@ const fakeModel = (
   ask: (input: ToolsAssistantModelInput) => Promise<ToolsAssistantModelOutput>,
 ) => {
   const spy = vi.fn(ask);
-  return { model: { ask: spy } satisfies ToolsAssistantModel, ask: spy };
+  return {
+    // The harness asks with `ask` only; streaming is covered by the adapters' own specs.
+    model: {
+      ask: spy,
+      askStream: () => {
+        throw new Error('The contract harness does not stream.');
+      },
+    } satisfies ToolsAssistantModel,
+    ask: spy,
+  };
 };
 
 describe('runQuestions', () => {

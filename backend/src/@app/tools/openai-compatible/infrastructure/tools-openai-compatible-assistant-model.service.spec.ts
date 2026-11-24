@@ -309,4 +309,182 @@ describe('ToolsOpenAiCompatibleAssistantModelService', () => {
     expect(error.message).not.toContain('secret answer text');
     expect(error.message).not.toContain('How do I create an invoice?');
   });
+
+  describe('askStream', () => {
+    const json = JSON.stringify(ANSWER);
+
+    const chunk = (
+      content: string | null,
+      finishReason: string | null = null,
+    ): Record<string, unknown> => ({
+      id: 'chatcmpl-fictitious',
+      object: 'chat.completion.chunk',
+      choices: [
+        {
+          index: 0,
+          delta: content === null ? {} : { content },
+          finish_reason: finishReason,
+        },
+      ],
+    });
+
+    const usageChunk = (usage: unknown = { prompt_tokens: 120, completion_tokens: 30 }) => ({
+      id: 'chatcmpl-fictitious',
+      object: 'chat.completion.chunk',
+      choices: [],
+      usage,
+    });
+
+    const streamOf = (chunks: unknown[], failAfter?: Error) => ({
+      async *[Symbol.asyncIterator]() {
+        for (const item of chunks) yield item;
+        if (failAfter) throw failAfter;
+      },
+    });
+
+    const contentChunks = (text: string, finishReason = 'stop'): unknown[] => {
+      const pieces = Array.from({ length: Math.ceil(text.length / 5) }, (_, i) =>
+        text.slice(i * 5, (i + 1) * 5),
+      );
+      return [
+        {
+          ...chunk(''),
+          choices: [{ index: 0, delta: { role: 'assistant' }, finish_reason: null }],
+        },
+        ...pieces.map((piece) => chunk(piece)),
+        chunk(null, finishReason),
+      ];
+    };
+
+    const collect = async (iterable: AsyncIterable<unknown>): Promise<{ type: string }[]> => {
+      const events: { type: string }[] = [];
+      for await (const event of iterable) events.push(event as { type: string });
+      return events;
+    };
+
+    const textOf = (events: { type: string }[]): string =>
+      events
+        .filter((event) => event.type === 'answer-delta')
+        .map((event) => (event as unknown as { text: string }).text)
+        .join('');
+
+    it('yields the answer pieces, whose join equals the final answer, then completes with the final usage chunk', async () => {
+      sdk.create.mockResolvedValue(streamOf([...contentChunks(json), usageChunk()]));
+
+      const events = await collect(service().askStream(input));
+      const last = events.at(-1) as unknown as {
+        type: string;
+        output: { answer: string; usage: unknown };
+      };
+
+      expect(last.type).toBe('complete');
+      expect(last.output).toMatchObject({
+        ...ANSWER,
+        usage: { inputTokens: 120, outputTokens: 30 },
+      });
+      expect(textOf(events)).toBe(last.output.answer);
+      expect(events.filter((event) => event.type === 'answer-delta').length).toBeGreaterThan(0);
+    });
+
+    it('asks for a stream with usage, the same schema and no reasoning', async () => {
+      sdk.create.mockResolvedValue(streamOf([...contentChunks(json), usageChunk()]));
+
+      await collect(service().askStream(input));
+
+      const params = sdk.create.mock.calls[0][0];
+      expect(params.stream).toBe(true);
+      expect(params.stream_options).toEqual({ include_usage: true });
+      expect(params.model).toBe(FICTITIOUS_MODEL);
+      expect(params.reasoning_effort).toBe('none');
+      expect(params.response_format.json_schema.strict).toBe(true);
+      expect(sdk.client.mock.calls[0][0].baseURL).toBe(FICTITIOUS_URL);
+    });
+
+    it('accepts a usage chunk that arrives before the finish chunk', async () => {
+      const chunks = contentChunks(json);
+      chunks.splice(-1, 0, usageChunk());
+      sdk.create.mockResolvedValue(streamOf(chunks));
+
+      const events = await collect(service().askStream(input));
+
+      expect(events.at(-1)?.type).toBe('complete');
+    });
+
+    it.each(['length', 'content_filter'])(
+      'raises a provider error with the usage when the finish reason is %s',
+      async (reason) => {
+        sdk.create.mockResolvedValue(streamOf([...contentChunks(json, reason), usageChunk()]));
+
+        const error = await rejection(collect(service().askStream(input)));
+
+        expect(error).toBeInstanceOf(ToolsAssistantModelError);
+        expect(error.usage).toEqual({ inputTokens: 120, outputTokens: 30 });
+      },
+    );
+
+    it('raises a provider error with the usage for an unparsable JSON', async () => {
+      sdk.create.mockResolvedValue(streamOf([...contentChunks('oops, not json'), usageChunk()]));
+
+      const error = await rejection(collect(service().askStream(input)));
+
+      expect(error).toBeInstanceOf(ToolsAssistantModelError);
+      expect(error.usage).toEqual({ inputTokens: 120, outputTokens: 30 });
+    });
+
+    it('raises a provider error with the usage when the stream carries no text', async () => {
+      sdk.create.mockResolvedValue(streamOf([chunk(null, 'stop'), usageChunk()]));
+
+      const error = await rejection(collect(service().askStream(input)));
+
+      expect(error.usage).toEqual({ inputTokens: 120, outputTokens: 30 });
+    });
+
+    it.each([undefined, { prompt_tokens: 5 }, { prompt_tokens: 'x', completion_tokens: 1 }])(
+      'raises a provider error without usage when the server reports %j',
+      async (usage) => {
+        sdk.create.mockResolvedValue(
+          streamOf(
+            usage === undefined ? contentChunks(json) : [...contentChunks(json), usageChunk(usage)],
+          ),
+        );
+
+        const error = await rejection(collect(service().askStream(input)));
+
+        expect(error).toBeInstanceOf(ToolsAssistantModelError);
+        expect(error.usage).toBeUndefined();
+      },
+    );
+
+    it('raises a provider error without usage and without SDK text when the request fails', async () => {
+      sdk.create.mockRejectedValue(new Error('connect ECONNREFUSED secret-host'));
+
+      const error = await rejection(collect(service().askStream(input)));
+
+      expect(error).toBeInstanceOf(ToolsAssistantModelError);
+      expect(error.usage).toBeUndefined();
+      expect(error.message).not.toContain('secret-host');
+      expect(String(error.cause)).not.toContain('secret-host');
+    });
+
+    it('raises a provider error without usage when the stream breaks midway', async () => {
+      sdk.create.mockResolvedValue(
+        streamOf(contentChunks(json).slice(0, 3), new Error('socket hang up secret-host')),
+      );
+
+      const error = await rejection(collect(service().askStream(input)));
+
+      expect(error.usage).toBeUndefined();
+      expect(error.message).not.toContain('secret-host');
+    });
+
+    it('fails without calling the server when the URL variable is missing', async () => {
+      delete process.env[URL_ENV];
+
+      const error = await rejection(collect(service().askStream(input)));
+
+      expect(error.message).toContain(URL_ENV);
+      expect(sdk.create).not.toHaveBeenCalled();
+      expect(sdk.client).not.toHaveBeenCalled();
+    });
+  });
 });

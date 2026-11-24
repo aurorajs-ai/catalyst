@@ -24,6 +24,7 @@ import {
   type ToolsAssistantModel,
   type ToolsAssistantModelInput,
   type ToolsAssistantModelOutput,
+  type ToolsAssistantModelStreamEvent,
 } from '@app/tools/assistant-usage/domain/index.js';
 import { ToolsKeyValueConfigService } from '@app/tools/key-value/shared/services/index.js';
 import { JWT_SIGNER, type IJwtSigner } from '@aurora/modules/authentication/domain/ports/index.js';
@@ -115,6 +116,13 @@ class FakeAssistantModel implements ToolsAssistantModel {
     this.calls.push(input);
     if (this.failure) throw this.failure;
     return this.output;
+  }
+
+  // The typed ask never streams; the voice turn is covered by its own specs.
+  async *askStream(
+    input: ToolsAssistantModelInput,
+  ): AsyncGenerator<ToolsAssistantModelStreamEvent> {
+    yield { type: 'complete', output: await this.ask(input) };
   }
 }
 
