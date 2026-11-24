@@ -3,10 +3,10 @@ id: T-438
 title: >-
   Voz del asistente: conversación natural con interrupción, respuestas para el
   oído y voz en streaming
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-11-22T21:03:00Z'
-updated_date: '2026-11-24T12:22:00Z'
+updated_date: '2026-11-24T12:53:00Z'
 labels:
   - tier:complex
   - lane:frontier
@@ -145,3 +145,15 @@ PR #774 abierta a main.
 - **Tiempo de ciclo:** desconocido
 - **Fuente:** PR #774
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-11-24T12:53:00Z
+
+---
+
+PR mergeado: tarea completada.
+
+---
+<!-- COMMENTS:END -->

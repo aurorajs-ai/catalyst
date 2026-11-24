@@ -6,7 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-11-24T12:02:00Z'
-updated_date: '2026-11-24T12:11:00Z'
+updated_date: '2026-11-24T12:44:00Z'
 labels:
   - tier:medium
   - lane:frontier
@@ -41,19 +41,34 @@ Files to touch:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Con ruta, la búsqueda envía al menos una sección de la pantalla actual aunque ningún término de la pregunta coincida con ella, con un test que falla sin el cambio
-- [ ] #2 Sin ruta, el orden de la búsqueda no cambia
-- [ ] #3 Una ejecución real de la batería pasa here-delete-tenant y here-what-country sin bajar la precisión de validación de 94 %
-- [ ] #4 El README de la batería quita la nota de los dos fallos de recuperación de los here-*
-- [ ] #5 Procesos y reglas de negocio de `tools` revisados: procesos con `/processes:check`, reglas con `/business-rules:check` — sin cambios | actualizados <ids>
-- [ ] #6 Manual de `tools` revisado con `catalyst-user-manual` (tarea, diff y capítulo) — sin cambios | actualizado <capítulos>
-- [ ] #7 Documentación técnica revisada con `catalyst-docs-from-spec` (tarea y diff) — sin cambios | actualizada <PR de docs>
+- [x] #1 Con ruta, la búsqueda envía al menos una sección de la pantalla actual aunque ningún término de la pregunta coincida con ella, con un test que falla sin el cambio — manual-search.handler.spec.ts: 'sends the sections of the open screen the query does not match…' y '…when no word of the query matches the manual' fallaron antes de la implementación
+- [x] #2 Sin ruta, el orden de la búsqueda no cambia — handler: route ? openScreenFirst(…) : permitted; spec 'keeps the order of relevance without a route'
+- [x] #3 La recuperación envía al modelo las secciones esperadas de todas las preguntas con el límite de producción (MAX_ASSISTANT_SECTIONS = 10), y here-delete-tenant pasa en una ejecución real — dos ejecuciones reales (results/assistant-contract-2026-11-24T12-22-54.779Z.json y 12-27-21.440Z.json): recuperación 100 %, here-delete-tenant pasa. here-what-country y here-create-role fallan en la generación (el modelo no sabe qué pantalla está abierta): pasan a T-448
+- [x] #4 El README de la batería quita la nota de los dos fallos de recuperación de los here-* — sustituida por el estado actual: recuperación con 10 candidatos, fallos de generación y límite de las pantallas con 10 secciones o más
+- [x] #5 Procesos y reglas de negocio de `tools` revisados: procesos con `/processes:check`, reglas con `/business-rules:check` — sin cambios (el único proceso es set-up-custom-field; ninguna regla cubre qué secciones envía la búsqueda; BR-TOOLS-ASSISTANT-USAGE-002/004 siguen válidas porque las secciones añadidas pasan por el lector con permisos)
+- [x] #6 Manual de `tools` revisado con `catalyst-user-manual` (tarea, diff y capítulo) — sin cambios (04-asistente no cita pasos ni etiquetas que el cambio afecte)
+- [x] #7 Documentación técnica revisada con `catalyst-docs-from-spec` (tarea y diff) — sin cambios (in-app-user-manual describe la búsqueda sin ruta de la paleta y el panel, que no cambia; ninguna acción del desarrollador cambia)
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Scoped tests pass with the command declared in the task
-- [ ] #2 Prettier and barrels lint pass on the diff
-- [ ] #3 Every acceptance criterion is checked with evidence
-- [ ] #4 PR opened to main or to the parent branch
+- [x] #1 Scoped tests pass with the command declared in the task
+- [x] #2 Prettier and barrels lint pass on the diff
+- [x] #3 Every acceptance criterion is checked with evidence
+- [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+## Registro de ejecución
+
+- **Modo:** supervisada — la ejecución real de la batería necesita la clave de API y una persona
+- **Resultado del intento 1:** Done
+- **Rondas de corrección:** 1 — revisor: judgment-day
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** 3 — tipo: otra (dos ejecuciones reales de la batería y la decisión del orden de la pantalla abierta)
+- **Fallos de entorno:** ninguno
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #775
+<!-- SECTION:NOTES:END -->

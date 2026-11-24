@@ -353,7 +353,7 @@ export class ToolsAssistantVoiceService {
   /**
    * Opens a session: connects, then asks for the mic (the refusals arrive in the handshake).
    *
-   * @rule BR-TOOLS-ASSISTANT-USAGE-007
+   * @rule BR-TOOLS-ASSISTANT-USAGE-010
    */
   async start(mode: ToolsAssistantVoiceMode): Promise<void> {
     if (this._state() !== 'idle') return;
@@ -414,7 +414,7 @@ export class ToolsAssistantVoiceService {
   /**
    * Stop, from any state.
    *
-   * @rule BR-TOOLS-ASSISTANT-USAGE-007
+   * @rule BR-TOOLS-ASSISTANT-USAGE-010
    */
   stop(): void {
     this.teardown(true);
@@ -584,7 +584,7 @@ export class ToolsAssistantVoiceService {
    * of the turn and tells the server to stop speaking it. Only the audio is cut: the turn goes on
    * and is stored whole.
    *
-   * @rule BR-TOOLS-ASSISTANT-USAGE-007
+   * @rule BR-TOOLS-ASSISTANT-USAGE-010
    */
   private onSpeechRealStart(id: number): void {
     if (id !== this.session || this._mode() !== 'hands-free') return;
@@ -601,7 +601,7 @@ export class ToolsAssistantVoiceService {
    * A phrase at its natural pause. It is sent at once when nothing is running, otherwise it waits
    * its turn: the server runs one turn per socket and answers a second phrase with `BUSY`.
    *
-   * @rule BR-TOOLS-ASSISTANT-USAGE-007
+   * @rule BR-TOOLS-ASSISTANT-USAGE-010
    */
   private onSpeechEnd(id: number, audio: Float32Array): void {
     if (id !== this.session || this._mode() !== 'hands-free') return;
@@ -657,7 +657,7 @@ export class ToolsAssistantVoiceService {
    * The transcript of the phrase of turn `id`: the chat shows it as the user message. An empty one
    * ends the turn (the server asks nothing and sends no turn).
    *
-   * @rule BR-TOOLS-ASSISTANT-USAGE-008
+   * @rule BR-TOOLS-ASSISTANT-USAGE-011
    */
   private onTranscript(id: number, text: unknown): void {
     const turn = this.turnOf(id);
@@ -780,7 +780,7 @@ export class ToolsAssistantVoiceService {
    * Hands-free: listens again and sends what was held. Push-to-talk: closes once the audio has
    * played out and the turn is stored.
    *
-   * @rule BR-TOOLS-ASSISTANT-USAGE-007
+   * @rule BR-TOOLS-ASSISTANT-USAGE-010
    */
   private afterTurnEnds(): void {
     if (this._mode() === 'push-to-talk') {
@@ -824,7 +824,7 @@ export class ToolsAssistantVoiceService {
    * Closes the session. A turn in flight keeps its socket (`keepTurn`) until it is stored, so Stop
    * never loses the answer; any other close drops the question the turn had opened.
    *
-   * @rule BR-TOOLS-ASSISTANT-USAGE-007
+   * @rule BR-TOOLS-ASSISTANT-USAGE-010
    */
   private teardown(keepTurn: boolean): void {
     const { socket, turn } = this;
