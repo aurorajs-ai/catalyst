@@ -108,26 +108,26 @@ mocha's `--grep` while iterating.
   returns zero (AC #4).
 - [x] 5.3 Tick T-426's acceptance criteria #1, #2 and #4 with their evidence (test names, the 3.4
   output, the 5.2 `rg` output); verify no unticked criterion of this repository remains.
-- [ ] 5.4 Commit, push and merge without delay; if `main` moved, repeat 5.1–5.2 first. After the
+- [x] 5.4 Commit, push and merge without delay; if `main` moved, repeat 5.1–5.2 first. After the
   merge, pull the main checkout and restart `pnpm dev`; verify the hooks run on the next prompt.
 
 ## 6. Release and the other repositories (D9)
 
-- [ ] 6.1 `pnpm release:cli` with a major bump (4.1.1 → 5.0.0); verify the tag
+- [x] 6.1 `pnpm release:cli` with a major bump (4.1.1 → 5.0.0); verify the tag
   `catalyst-cli-v5.0.0`, the npm version, and the `5.0.0` tag on the `business-partner-portal`
   solution repository whose tree names `blueprint/`.
-- [ ] 6.2 `aurorajs-ai/schema`: branch, set `catalog.json` `fileMatch` to exactly
+- [x] 6.2 `aurorajs-ai/schema`: branch, set `catalog.json` `fileMatch` to exactly
   `["**/blueprint/*/*.module.yaml"]`, `npx prettier --write catalog.json`, `npm test`, PR; verify the
   diff touches only that array (AC #5).
-- [ ] 6.3 After the schema PR merges: prepare the upstream
+- [x] 6.3 After the schema PR merges: prepare the upstream
   `SchemaStore/schemastore` pull request with the same `fileMatch`; verify the owner opened it.
-- [ ] 6.4 acme: branch, run the script, commit, install CLI 5.0.0, regenerate one back and one front
+- [x] 6.4 acme: branch, run the script, commit, install CLI 5.0.0, regenerate one back and one front
   module (no diff, no `.origin`), then `catalyst upgrade` and verify the merge needs no manual
   resolution, `rg -i` for the legacy name returns zero after it, and no `.origin` appears (D8). If the
   merge conflicts on renamed paths, apply the D8 fallback (rewrite commit on `aurora/scaffold`) and
   record it. Push `aurora/scaffold` with the branch; open the PR. Tick AC #3 for acme with this
   evidence.
-- [ ] 6.5 globex: branch, run the script, commit, install CLI 5.0.0, regenerate one module (no
+- [x] 6.5 globex: branch, run the script, commit, install CLI 5.0.0, regenerate one module (no
   diff, no `.origin`); if the CLI refuses because of the `production-planning` lock entry, stop there,
   report it to the owner and keep the script's own evidence (zero `rg`, lock report). Open the PR.
   Tick AC #3 for globex.
