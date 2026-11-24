@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/automation/rules-engine-rule.module.yaml
+ * @source blueprint/automation/rules-engine-rule.module.yaml
  */
 import { AutomationDrizzleRulesEngineRuleRepository } from '@app/automation/rules-engine-rule/infrastructure/drizzle/automation-drizzle-rules-engine-rule.repository.js';
 import { HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';

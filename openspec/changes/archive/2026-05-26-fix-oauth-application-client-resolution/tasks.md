@@ -30,7 +30,7 @@
 
 ## 5. Module wiring
 
-- [x] 5.1 Ensure `OAuthFindApplicationService` (and `OAuthFindClientService` if used) are resolvable in the `o-auth.module.ts` provider graph for the flow services. They are Cliter-generated services exported from `@app/o-auth/application` / `@app/o-auth/client` — confirm the barrels export them and the module imports resolve.
+- [x] 5.1 Ensure `OAuthFindApplicationService` (and `OAuthFindClientService` if used) are resolvable in the `o-auth.module.ts` provider graph for the flow services. They are Catalyst-generated services exported from `@app/o-auth/application` / `@app/o-auth/client` — confirm the barrels export them and the module imports resolve.
 - [x] 5.2 Remove `OAuthFindClientByIdService` from the flow services' imports if no longer referenced anywhere in `flows/`.
 
 ## 6. Tests — resolution helper

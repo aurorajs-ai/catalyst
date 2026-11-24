@@ -15,27 +15,27 @@
 - [x] 1.2 Run `pnpm cli:build`, so the global `catalyst` binary runs the current generator. Verify
       that `dist/` is newer than `packages/cli/src/`.
 
-## 2. YAML: create `cliter/automation`, empty `cliter/tools`
+## 2. YAML: create `blueprint/automation`, empty `blueprint/tools`
 
-- [x] 2.1 `git mv` the five `cliter/tools/state-machine-*.aurora.yaml` to `cliter/automation/`.
+- [x] 2.1 `git mv` the five `blueprint/tools/state-machine-*.aurora.yaml` to `blueprint/automation/`.
       Apply the rename map to `boundedContextName`, every `aggregateName`/`modulePath` that points
       at a state-machine module (the `iam/role` targets stay), the pivot's `boundedContextName`,
       the `indexName` (`automation_state_machine_transition_edge`), the `excludedFiles` paths, and
       the `tools` mentions in descriptions. Verify that
-      `rg -n "tools" cliter/automation/*.aurora.yaml` returns nothing.
-- [x] 2.2 Delete the 10 `cliter/tools/.locks/{back,front}/state-machine-*.lock.json`. Verify that
-      `git ls-files cliter/tools | rg state-machine` returns nothing.
-- [x] 2.3 Write `cliter/automation/CONTEXT.md`: its purpose (the workflow capability: the state
+      `rg -n "tools" blueprint/automation/*.aurora.yaml` returns nothing.
+- [x] 2.2 Delete the 10 `blueprint/tools/.locks/{back,front}/state-machine-*.lock.json`. Verify that
+      `git ls-files blueprint/tools | rg state-machine` returns nothing.
+- [x] 2.3 Write `blueprint/automation/CONTEXT.md`: its purpose (the workflow capability: the state
       machine now, the rules engine in T-134), the six-module table and the "State machine
-      capability" section moved from `cliter/tools/CONTEXT.md` with automation names, and its
+      capability" section moved from `blueprint/tools/CONTEXT.md` with automation names, and its
       dependencies (`iam` role through the declarative pivot; used by `fixture`). Remove those rows
-      and that section from `cliter/tools/CONTEXT.md`, together with its `Uses: iam` dependency and
+      and that section from `blueprint/tools/CONTEXT.md`, together with its `Uses: iam` dependency and
       the state-machine mention in its Purpose. Verify that
-      `rg -n -i "state.machine" cliter/tools/CONTEXT.md` returns nothing.
-- [x] 2.4 In `cliter/fixture/stateful-item.aurora.yaml`, point `stateId` to
+      `rg -n -i "state.machine" blueprint/tools/CONTEXT.md` returns nothing.
+- [x] 2.4 In `blueprint/fixture/stateful-item.aurora.yaml`, point `stateId` to
       `automation/state-machine-state` / `AutomationStateMachineState`, and update
-      `cliter/fixture/CONTEXT.md` (the three `tools` mentions, including
-      `TOOLS_STATE_MACHINE_TRANSITIONER`). Verify with `rg -n "tools" cliter/fixture`.
+      `blueprint/fixture/CONTEXT.md` (the three `tools` mentions, including
+      `TOOLS_STATE_MACHINE_TRANSITIONER`). Verify with `rg -n "tools" blueprint/fixture`.
 
 ## 3. Backend: generate `automation`, overlay the carried code (design D2)
 
@@ -149,9 +149,9 @@
 
 ## 7. Business rules (design D7)
 
-- [x] 7.1 `git mv cliter/tools/business-rules/state-machine.md cliter/automation/business-rules/state-machine.md`.
+- [x] 7.1 `git mv blueprint/tools/business-rules/state-machine.md blueprint/automation/business-rules/state-machine.md`.
       Update the frontmatter (`bounded_contexts: [automation]`, `aggregates: automation/…`,
-      `paths` pointing at `cliter/automation/`, `@app/automation/` and `@bridges/automation/`),
+      `paths` pointing at `blueprint/automation/`, `@app/automation/` and `@bridges/automation/`),
       every `Implementa`/`Tests` path and line, and the quoted identifiers (error keys, tokens,
       port path, interfaces). Re-identify the rules as `BR-AUTOMATION-STATE-MACHINE-001..007`,
       including their cross-references, and add the former id plus T-224 to each `Origen` row.
@@ -212,9 +212,9 @@
 - 1.2 `pnpm --dir packages/cli install` then `pnpm cli:build`. `packages/cli/dist` mtime
   (1790800116) is newer than `packages/cli/src` (1790791530). The generator is run from this
   worktree with `node packages/cli/bin/run.js` (version 2.0.0).
-- 2.2 `git ls-files cliter/tools | rg state-machine` lists only `cliter/tools/business-rules/state-machine.md`,
-  which belongs to group 7 (no YAML or lock remains). 2.4: `rg -n "tools" cliter/fixture` leaves only the
-  custom-field port line in `cliter/fixture/CONTEXT.md` (it names `tools` legitimately); the
+- 2.2 `git ls-files blueprint/tools | rg state-machine` lists only `blueprint/tools/business-rules/state-machine.md`,
+  which belongs to group 7 (no YAML or lock remains). 2.4: `rg -n "tools" blueprint/fixture` leaves only the
+  custom-field port line in `blueprint/fixture/CONTEXT.md` (it names `tools` legitimately); the
   state-machine mentions were more than three and all moved to `automation`.
 - 3.1 `automation.seed.ts` holds 36 unique `automation.stateMachine*` permission names, no duplicate.
   `@api/automation/automation.module.ts` exists and `AutomationModule` is imported in `app.module.ts`.
@@ -309,7 +309,7 @@
   `apps/tools` and `public/i18n/tools` returns nothing.
 - 6.6 `pnpm front:build` exit 0; `pnpm front:test` 189 files / 2230 tests passed (no pre-change
   frontend baseline was recorded).
-- 7.1 `git mv` to `cliter/automation/business-rules/state-machine.md`. Frontmatter (`bounded_contexts`,
+- 7.1 `git mv` to `blueprint/automation/business-rules/state-machine.md`. Frontmatter (`bounded_contexts`,
   `aggregates`, `paths`), every `Implementa`/`Tests` path and the quoted identifiers updated; rules
   re-identified as `BR-AUTOMATION-STATE-MACHINE-001..007` (cross-references included); each `Origen`
   row keeps the archive change and adds "antes `BR-TOOLS-STATE-MACHINE-NNN`, movida a `automation` por

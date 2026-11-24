@@ -7,7 +7,7 @@ The admin sidebar (`navigation-data.ts` → `app-sidebar.ts` → `nav-user.ts`) 
 - There is NO working "my account" read query: `iamCheckPasswordMeAccount` is a stub (`return []`); generic account CRUD is permission-gated.
 - The sibling me-ops use `@Auth('iam.account.get')` (permission-gated) — the anti-pattern we avoid.
 - `@Auth()` with no permission = authenticated-only (`auth.decorator.ts` variadic + `authorization-permissions.guard.ts:15-17` "if no permissions are defined, allow access"); permissions metadata is read from the resolver/controller CLASS.
-- `account` already declares me-ops as `additionalApis` in `cliter/iam/account.aurora.yaml`. `iam-account.graphql` is in `excludedFiles` (hand-maintained). Frontend `account.graphql.ts` is `@aurora-catalyst-generated`.
+- `account` already declares me-ops as `additionalApis` in `blueprint/iam/account.aurora.yaml`. `iam-account.graphql` is in `excludedFiles` (hand-maintained). Frontend `account.graphql.ts` is `@aurora-catalyst-generated`.
 
 ## Goals / Non-Goals
 
@@ -20,7 +20,7 @@ The admin sidebar (`navigation-data.ts` → `app-sidebar.ts` → `nav-user.ts`) 
 - Per-user avatar (the `AuthenticatedAccount` lacks it — UI keeps a default).
 - Editing the profile; displaying roles/tenants/permissions.
 - Touching the stubbed `iamCheckPasswordMeAccount`.
-- DB re-fetch of the full Cliter account shape.
+- DB re-fetch of the full Catalyst account shape.
 
 ## Decisions
 

@@ -2,13 +2,13 @@
 
 ## Why
 
-El BC `business-partner-portal` (portal de proveedores: partners, contactos, facturas de compra/venta, modos de pago y documentos de proveedor) vive hoy solo en el repo legacy `aurora`; en `aurora-catalyst` existen los esquemas (`cliter/business-partner-portal/`, sincronizados en junio) pero **cero código generado**. El cliente necesita el BC operativo en catalyst, y cada semana que ambos repos divergen crece el drift (ya hay uno real: el estado `VALIDATED` de supplier-document, introducido en legacy el 13-may, no llegó a la copia de catalyst).
+El BC `business-partner-portal` (portal de proveedores: partners, contactos, facturas de compra/venta, modos de pago y documentos de proveedor) vive hoy solo en el repo legacy `aurora`; en `aurora-catalyst` existen los esquemas (`blueprint/business-partner-portal/`, sincronizados en junio) pero **cero código generado**. El cliente necesita el BC operativo en catalyst, y cada semana que ambos repos divergen crece el drift (ya hay uno real: el estado `VALIDATED` de supplier-document, introducido en legacy el 13-may, no llegó a la copia de catalyst).
 
 ## What Changes
 
 Este change es la **base** de la migración (fase 1 de 3). Los dos follow-ups quedan declarados fuera de alcance al final de esta sección.
 
-- **Conciliación de esquemas** (`cliter/business-partner-portal/`), con legacy como verdad:
+- **Conciliación de esquemas** (`blueprint/business-partner-portal/`), con legacy como verdad:
   - `supplier-document.aurora.yaml`: restaurar el estado `VALIDATED` (sustituye a `VALIDATING`) en el enum de `status` y su descripción, conservando el formato moderno de catalyst (`widget`, `dateTime`).
   - `business-partner.aurora.yaml`: **quitar el campo `addresses`** (relación 1:N con `partner-address`). `partner-address` se pospone a fase 2 porque depende del BC `common` (country + administrative areas), que aún no está generado en catalyst. El campo se restaurará cuando se migre.
   - `CONTEXT.md`: fusionar la versión legacy (11-may, más reciente) con la adaptación de catalyst, marcando como aspiracional lo no implementado (validaciones de upload, enum `SENT_TO_SAP` inexistente).
@@ -35,14 +35,14 @@ None
 
 ## Business rules affected
 
-No hay reglas existentes en el catálogo de catalyst para `business-partner-portal` (verificado en `cliter/business-rules-index.json`); ninguna regla de otros BCs se contradice — el change no toca lógica de dominio, solo esquemas y generación estándar.
+No hay reglas existentes en el catálogo de catalyst para `business-partner-portal` (verificado en `blueprint/business-rules-index.json`); ninguna regla de otros BCs se contradice — el change no toca lógica de dominio, solo esquemas y generación estándar.
 
 ### Nuevas
 
 - BR-BPP-SUPPLIER-DOCUMENT-001 en `business-partner-portal/supplier-document` — Transición de validación restringida a origen UPLOADED (importada verbatim del catálogo legacy, identificador preservado).
 - BR-BPP-SUPPLIER-DOCUMENT-002 en `business-partner-portal/supplier-document` — Transición de recuperación restringida a origen REJECTED con limpieza de `rejectionNotes` (importada verbatim del catálogo legacy, identificador preservado).
 
-Nota: ambas reglas se importan como fichero completo (`cliter/business-partner-portal/business-rules/supplier-document.md`) + regeneración del índice (`pnpm br:generate`), no vía `/business-rules:promote` (no son reglas nuevas de este change, son catálogo migrado). Sus secciones `### Implementa` referencian código que llegará en el follow-up 2; se anotará esa condición al importar y se actualizarán las rutas al aterrizar ese change.
+Nota: ambas reglas se importan como fichero completo (`blueprint/business-partner-portal/business-rules/supplier-document.md`) + regeneración del índice (`pnpm br:generate`), no vía `/business-rules:promote` (no son reglas nuevas de este change, son catálogo migrado). Sus secciones `### Implementa` referencian código que llegará en el follow-up 2; se anotará esa condición al importar y se actualizarán las rutas al aterrizar ese change.
 
 ## Harness rules applicable
 
@@ -57,7 +57,7 @@ Nota: ambas reglas se importan como fichero completo (`cliter/business-partner-p
 
 ## Impact
 
-- **`cliter/business-partner-portal/`**: 3 ficheros editados (`supplier-document.aurora.yaml`, `business-partner.aurora.yaml`, `CONTEXT.md`) + 1 importado (`business-rules/supplier-document.md`) + índice `cliter/business-rules-index.json` regenerado.
+- **`blueprint/business-partner-portal/`**: 3 ficheros editados (`supplier-document.aurora.yaml`, `business-partner.aurora.yaml`, `CONTEXT.md`) + 1 importado (`business-rules/supplier-document.md`) + índice `blueprint/business-rules-index.json` regenerado.
 - **Backend**: nuevo árbol generado `backend/src/@app/business-partner-portal/` + `backend/src/@api/business-partner-portal/` (9 módulos), registro en el módulo raíz/seeder según patrón del generador; seed de permisos y key-values.
 - **Frontend**: nuevo árbol generado bajo `frontend/src/app/domains/` para el BC (9 módulos list+detail), rutas, navegación, i18n.
 - **Base de datos**: tablas nuevas de los 9 aggregates vía mecanismo estándar del generador; los 3 key-values se siembran con `value: null` (los valores reales por entorno los fija el follow-up 1 / operación).

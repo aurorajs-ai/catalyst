@@ -2,8 +2,8 @@
 
 Prerequisite: owner consent for the two new modules (proposal, "NEW ARCHITECTURAL ARTIFACTS") is already given in the approved design. No code is written in this section.
 
-- [x] 1.1 Create `cliter/sap-integration/sap-pull-source.aurora.yaml` with the D13 fields, defaults, `businessObjectCode` `index: unique`, `hasOAuth: true`, `hasTenant: false`, `hasAuditing: true`. Verify with the `catalyst-schema` skill checklist and that the YAML validates against the current `aurora-N.N.json` schema. (D2, D12, D13; spec: Each business object is declared as a pull source in an editable table)
-- [x] 1.2 Create `cliter/sap-integration/sap-pull-record.aurora.yaml` with the D14 fields, `status` enum default `PENDING`, `indexFields: [businessObjectCode, status]`, `hasAuditing: false`, `excludedOperations` mirroring the siblings. Verify it validates and keeps `createBatch`, update and delete. (D3, D14; spec: Each extracted record is stored as a row with its payload and status)
+- [x] 1.1 Create `blueprint/sap-integration/sap-pull-source.aurora.yaml` with the D13 fields, defaults, `businessObjectCode` `index: unique`, `hasOAuth: true`, `hasTenant: false`, `hasAuditing: true`. Verify with the `catalyst-schema` skill checklist and that the YAML validates against the current `aurora-N.N.json` schema. (D2, D12, D13; spec: Each business object is declared as a pull source in an editable table)
+- [x] 1.2 Create `blueprint/sap-integration/sap-pull-record.aurora.yaml` with the D14 fields, `status` enum default `PENDING`, `indexFields: [businessObjectCode, status]`, `hasAuditing: false`, `excludedOperations` mirroring the siblings. Verify it validates and keeps `createBatch`, update and delete. (D3, D14; spec: Each extracted record is stored as a row with its payload and status)
 - [x] 1.3 Add `front` meta (icon, `displayField`, `detailMode`) for both modules in the YAMLs, following the sibling `sap-sync-state.aurora.yaml`, and verify no property needed by the panel lives only in code. (D2; catalyst-cli: schema-first)
 
 ## 2. Generation and `.origin` reconcile
@@ -66,9 +66,9 @@ Prerequisite: owner consent for the two new modules (proposal, "NEW ARCHITECTURA
 
 ## 11. Docs
 
-- [x] 11.1 Update `cliter/sap-integration/CONTEXT.md` in present state: remove the poller section (the `SAP_SYNC_POLL_*` block), add the two modules, the pull path, the per-source fields with a worked `A_BusinessPartner` example (`CreationDate`/`CreationTime`/`LastChangeDate`/`LastChangeTime`, key `BusinessPartner`) and the `sap-pull` queue. Verify no narrative before/after wording remains. (D10, D21)
-- [x] 11.2 Update `cliter/sap-integration/docs/sap-integration-flow.html`: replace the poller box with the pull path (scheduler, worker, lock, rows, doorbell) and correct the inaccurate "Projector ... No hace I/O" line; open the file and check the diagram renders. (D10, D21)
-- [x] 11.3 Fix the `source` and `eventId` descriptions in `cliter/sap-integration/sap-sync-error.aurora.yaml` so they no longer name `BusinessPartnerPollingSync`; if the descriptions flow into generated files, regenerate that module with `catalyst generate` and reconcile `.origin` one file at a time. Verify `grep -rn BusinessPartnerPollingSync cliter backend frontend` returns nothing. (D21)
+- [x] 11.1 Update `blueprint/sap-integration/CONTEXT.md` in present state: remove the poller section (the `SAP_SYNC_POLL_*` block), add the two modules, the pull path, the per-source fields with a worked `A_BusinessPartner` example (`CreationDate`/`CreationTime`/`LastChangeDate`/`LastChangeTime`, key `BusinessPartner`) and the `sap-pull` queue. Verify no narrative before/after wording remains. (D10, D21)
+- [x] 11.2 Update `blueprint/sap-integration/docs/sap-integration-flow.html`: replace the poller box with the pull path (scheduler, worker, lock, rows, doorbell) and correct the inaccurate "Projector ... No hace I/O" line; open the file and check the diagram renders. (D10, D21)
+- [x] 11.3 Fix the `source` and `eventId` descriptions in `blueprint/sap-integration/sap-sync-error.aurora.yaml` so they no longer name `BusinessPartnerPollingSync`; if the descriptions flow into generated files, regenerate that module with `catalyst generate` and reconcile `.origin` one file at a time. Verify `grep -rn BusinessPartnerPollingSync blueprint backend frontend` returns nothing. (D21)
 - [x] 11.4 Run `pnpm br:validate` and verify no warning appears (warnings fail CI); BR-SAP-EVENT-LOG-001 stays untouched. (proposal: Business rules affected)
 
 ## 12. Verification

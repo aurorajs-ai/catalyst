@@ -28,7 +28,7 @@ design builds on:
   and its REST DTO `dto/automation-save-rules-engine-definition.dto.ts`. The definition YAML does not
   change, so that module is NOT regenerated and its "MANUALLY MAINTAINED" save handler needs no edit:
   `values` reaches it through the payload type.
-- `cliter/automation/rules-engine-definition-column.aurora.yaml:92-98` (`allowedValues`, `array` of
+- `blueprint/automation/rules-engine-definition-column.aurora.yaml:92-98` (`allowedValues`, `array` of
   `varchar`, emitted as `varchar(255)[]`) is the precedent for `values`;
   `rules-engine-field.aurora.yaml:58-69` (`valueType`, `readOnly`, `defaultValue` only so the
   migration can add a NOT NULL column) is the precedent for `isLine` and `valueKind`.
@@ -148,7 +148,7 @@ condition outcome is `error` with a new code `LINE_FACT_NOT_A_LIST` (added to
 
 ### D7 — YAML, regeneration and `.origin` reconciliation
 
-YAML edits (`cliter/automation/`):
+YAML edits (`blueprint/automation/`):
 
 - `rules-engine-field`: `isLine`, `boolean`, `nullable: false`, `readOnly: true`, `defaultValue: false`.
 - `rules-engine-operator`: `valueKind`, `enum` [`NONE`, `SINGLE`, `LIST`], `nullable: false`,
@@ -158,7 +158,7 @@ YAML edits (`cliter/automation/`):
 - `rules-engine-condition` and `rules-engine-definition-cell`: `values`, `array` of `varchar`,
   `nullable: true`, beside `value`; `value` descriptions say "for a SINGLE operator".
 - `rules-engine-condition` and `rules-engine-definition-column`: the `operatorId` descriptions name
-  `valueKind` instead of `requiresValue`. `cliter/automation/CONTEXT.md:18` too.
+  `valueKind` instead of `requiresValue`. `blueprint/automation/CONTEXT.md:18` too.
 
 Regeneration (after `pnpm cli:build`, always with `--force`): back `rules-engine-field`,
 `rules-engine-operator`, `rules-engine-condition`, `rules-engine-definition-cell`,

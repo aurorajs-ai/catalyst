@@ -17,7 +17,7 @@ keywords:
   - un solo uso
   - invalid_grant
 paths:
-  - cliter/o-auth/refresh-token.module.yaml
+  - blueprint/o-auth/refresh-token.module.yaml
   - backend/src/@app/o-auth/refresh-token/**
   - backend/src/@app/o-auth/flows/application/create-token/**
   - backend/src/@app/o-auth/flows/application/revoke-token/**

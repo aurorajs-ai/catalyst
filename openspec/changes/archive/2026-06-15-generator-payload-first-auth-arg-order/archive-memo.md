@@ -17,8 +17,8 @@ NO `payloadIndex` override — the payload at index 0 makes the default correct.
 
 **No backend regeneration is needed today.** No `hasTenant: true` module has
 been generated in the consumer repo (`aurora-catalyst`). The two schemas that
-declare `hasTenant: true` — `cliter/message/inbox.aurora.yaml` and
-`cliter/message/message.aurora.yaml` — have never been generated.
+declare `hasTenant: true` — `blueprint/message/inbox.aurora.yaml` and
+`blueprint/message/message.aurora.yaml` — have never been generated.
 
 When those modules (or any future `hasTenant: true` module) are generated for
 the first time, they will inherit the corrected payload-first ordering

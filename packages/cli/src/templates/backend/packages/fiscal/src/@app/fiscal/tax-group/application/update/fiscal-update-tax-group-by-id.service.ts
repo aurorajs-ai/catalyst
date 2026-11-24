@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/fiscal/tax-group.module.yaml
+ * @source blueprint/fiscal/tax-group.module.yaml
  */
 import { FiscalUpdateTaxGroupByIdInput } from '@api/graphql.js';
 import { FiscalDrizzleTaxGroupRepository } from '@app/fiscal/tax-group/infrastructure/drizzle/fiscal-drizzle-tax-group.repository.js';

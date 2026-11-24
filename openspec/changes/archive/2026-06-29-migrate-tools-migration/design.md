@@ -2,7 +2,7 @@
 
 El agregado `migration` (BC `tools`) gobierna en Aurora legacy las migraciones de base de datos: scripts imperativos de un solo uso que evolucionan el esquema o los datos (DDL/DML). Es una **capa de gobernanza** —no es lógica de negocio— con tres operaciones: instalar (up), desinstalar (down) y desplegar el batch pendiente (run-scripts).
 
-El esquema destino ya existe en `cliter/tools/migration.aurora.yaml`. Difiere del legacy en `timestamp`→`dateTime` (igual que pasó con key-value y procedure, ya migrados) y en la **eliminación del campo `version`** que introduce este change (D2). El módulo **no está generado**: el BC `tools` ya existe en aurora-catalyst (lo creó key-value, y procedure ya añadió su agregado), pero `migration` no tiene código.
+El esquema destino ya existe en `blueprint/tools/migration.aurora.yaml`. Difiere del legacy en `timestamp`→`dateTime` (igual que pasó con key-value y procedure, ya migrados) y en la **eliminación del campo `version`** que introduce este change (D2). El módulo **no está generado**: el BC `tools` ya existe en aurora-catalyst (lo creó key-value, y procedure ya añadió su agregado), pero `migration` no tiene código.
 
 El legacy es la referencia funcional, NO el patrón a copiar. Tiene los MISMOS defectos que procedure ya corrigió, más uno propio (el gate de versión):
 
@@ -53,7 +53,7 @@ Una migración es un script imperativo de un solo uso, NO un objeto vivo del cat
 
 ### D2 — Eliminar el campo `version` + orden puramente correlativo (sin gate de app)
 
-Se **elimina** la propiedad `version` (`varchar(16)` semver) y su índice de `cliter/tools/migration.aurora.yaml`. Modelo final: `id`, `rowId`, `name`, `executionOrder`, `isActive`, `isExecuted`, `upScript`, `downScript`, `executedAt`, `createdAt`, `updatedAt`, `deletedAt`.
+Se **elimina** la propiedad `version` (`varchar(16)` semver) y su índice de `blueprint/tools/migration.aurora.yaml`. Modelo final: `id`, `rowId`, `name`, `executionOrder`, `isActive`, `isExecuted`, `upScript`, `downScript`, `executedAt`, `createdAt`, `updatedAt`, `deletedAt`.
 
 Consecuencia directa sobre el gating de `run-scripts`:
 

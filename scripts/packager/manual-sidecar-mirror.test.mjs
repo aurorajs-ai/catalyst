@@ -1,6 +1,6 @@
 /**
  * Coverage of the committed manual sidecar mirror: `packages/cli/src/templates/backend/manual/` holds exactly
- * the bounded contexts a catalog package installs AND that have a `cliter/<bc>/manual/` directory,
+ * the bounded contexts a catalog package installs AND that have a `blueprint/<bc>/manual/` directory,
  * a `processes.yaml` or a `CONTEXT.md`, each folder identical to those sources (the manual tree plus
  * the root files that exist). Inspects the real mirror, like
  * `business-rules-sidecar-mirror.test.mjs`: a source chapter that changes without a packager run
@@ -37,9 +37,9 @@ const PACKAGED_BOUNDED_CONTEXTS = [
   'tools',
 ];
 
-const manualDirOf = (boundedContext) => path.join(REPO_ROOT, 'cliter', boundedContext, 'manual');
+const manualDirOf = (boundedContext) => path.join(REPO_ROOT, 'blueprint', boundedContext, 'manual');
 const rootFilesOf = (boundedContext) =>
-  SIDECAR_ROOT_FILES.filter((file) => fs.existsSync(path.join(REPO_ROOT, 'cliter', boundedContext, file)));
+  SIDECAR_ROOT_FILES.filter((file) => fs.existsSync(path.join(REPO_ROOT, 'blueprint', boundedContext, file)));
 
 /** Every file the sidecar of a bounded context must hold, as sidecar-relative path -> source path. */
 function expectedSidecar(boundedContext) {
@@ -49,7 +49,7 @@ function expectedSidecar(boundedContext) {
     for (const file of listFiles(manualDir)) files.set(file, path.join(manualDir, file));
   }
   for (const file of rootFilesOf(boundedContext)) {
-    files.set(file, path.join(REPO_ROOT, 'cliter', boundedContext, file));
+    files.set(file, path.join(REPO_ROOT, 'blueprint', boundedContext, file));
   }
   return files;
 }
@@ -80,7 +80,7 @@ describe('the committed manual sidecar', () => {
   it('carries the guided-action catalog as a root file, never inside a manual folder', () => {
     assert.ok(SIDECAR_ROOT_FILES.includes('actions.yaml'));
     assert.ok(fs.existsSync(path.join(SIDECAR_DIR, 'tools', 'actions.yaml')));
-    assert.ok(!fs.existsSync(path.join(REPO_ROOT, 'cliter', 'tools', 'manual', 'actions.yaml')));
+    assert.ok(!fs.existsSync(path.join(REPO_ROOT, 'blueprint', 'tools', 'manual', 'actions.yaml')));
   });
 
   for (const boundedContext of shipped) {

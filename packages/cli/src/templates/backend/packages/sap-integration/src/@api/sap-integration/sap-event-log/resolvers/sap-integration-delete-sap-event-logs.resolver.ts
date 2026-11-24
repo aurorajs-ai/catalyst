@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/sap-integration/sap-event-log.module.yaml
+ * @source blueprint/sap-integration/sap-event-log.module.yaml
  */
 import { SapIntegrationSapEventLog } from '@api/graphql.js';
 import { SapIntegrationDeleteSapEventLogsHandler } from '@app/sap-integration/sap-event-log/index.js';

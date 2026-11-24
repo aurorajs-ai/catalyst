@@ -97,7 +97,7 @@ None.
 
 ## Impact
 
-- **YAML (`cliter/automation/`)**: `rules-engine-field` (`valueType` gains `BOOLEAN`),
+- **YAML (`blueprint/automation/`)**: `rules-engine-field` (`valueType` gains `BOOLEAN`),
   `rules-engine-operator` (new `valueTypes`, `readOnly`). Regenerated back and front modules, GraphQL
   types, `aurora.types.ts`, and one Drizzle migration that adds the operator column.
 - **Backend `@bridges/automation/rules-engine/`**: declaration DTO (value, parameter and operator
@@ -111,5 +111,5 @@ None.
 - **business-partner-portal**: the rules-engine dictionary-fields service
   (`...-header-rules-engine-dictionary-fields.service.ts`, where T-277 moved the header and line
   custom-field mapping and the discrepancy fields) and its spec; the JSDoc of the discrepancy fact function.
-- **Docs**: `cliter/automation/CONTEXT.md`, `backend/.claude/skills/catalyst-automation/SKILL.md`,
+- **Docs**: `blueprint/automation/CONTEXT.md`, `backend/.claude/skills/catalyst-automation/SKILL.md`,
   the business-rules catalog via `/business-rules:promote`.

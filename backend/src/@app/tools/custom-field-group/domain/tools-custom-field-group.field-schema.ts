@@ -1,11 +1,11 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/tools/custom-field-group.module.yaml
+ * @source blueprint/tools/custom-field-group.module.yaml
  */
 import { FieldSchema } from '@aurorajs.dev/core-back';
 
 /**
- * Field schema for ToolsCustomFieldGroup, derived from cliter/tools/custom-field-group.module.yaml.
+ * Field schema for ToolsCustomFieldGroup, derived from blueprint/tools/custom-field-group.module.yaml.
  * Used by @Sanitize decorator, @Format decorator and @ApplySchema decorator.
  */
 export const ToolsCustomFieldGroupFieldSchema: FieldSchema[] = [

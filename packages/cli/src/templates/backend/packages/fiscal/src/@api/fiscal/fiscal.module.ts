@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/fiscal
+ * @source blueprint/fiscal
  */
 import { boundedContexts, permissions } from '@app/fiscal/fiscal.seed.js';
 import { FiscalHandlers, FiscalRepositories, FiscalServices } from '@app/fiscal/index.js';

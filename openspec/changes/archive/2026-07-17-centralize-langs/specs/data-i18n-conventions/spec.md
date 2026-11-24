@@ -8,7 +8,7 @@ La convención de autoría SHALL declarar la traducción de datos con `isI18n: t
 
 #### Scenario: country como ejemplo canónico de estrategia tabla
 
-- **WHEN** se inspecciona `cliter/common/country.aurora.yaml` adaptado
+- **WHEN** se inspecciona `blueprint/common/country.aurora.yaml` adaptado
 - **THEN** solo los campos de negocio traducibles llevan `isI18n: true`, el aggregate declara `i18nStrategy: table`, y no existen los bloques manuales del legacy (`id`/`rowId`/`countryId`/`langId` repetidos con `isI18n`)
 
 ### Requirement: Naming de columnas embedded controlado por el generador

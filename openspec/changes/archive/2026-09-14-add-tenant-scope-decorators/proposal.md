@@ -13,7 +13,7 @@ three imports that resolve to nothing in this repo:
 
 Only `@CurrentAccount` resolves. The defect has never broken a build because no `hasTenant: true`
 module has ever been generated into the backend: 2 of 93 `*.aurora.yaml` declare the flag
-(`cliter/message/inbox.aurora.yaml:7`, `cliter/message/message.aurora.yaml:7`) and
+(`blueprint/message/inbox.aurora.yaml:7`, `blueprint/message/message.aurora.yaml:7`) and
 `backend/src/@app/message` does not exist. The CLI tests do not catch it either — they assert rendered
 TEXT only (`packages/cli/test/codegen/backend/aggregation-api-layer.test.ts:99`:
 `expect(out).to.contain('@TenantConstraint()')`); no test asserts an emitted import SPECIFIER.
@@ -143,8 +143,8 @@ Declaring it here would promote an unenforced rule into the catalog. It is defer
 - **HR-MODULES-001** (`blocking`) — **COMPLY**. No parallel module is created. The tenant behavior lands
   in the existing generated module and in the existing core-back decorators folder.
 - **HR-FLOWS-001** (`blocking`) — **COMPLY**. No hand-written protocol flow is added. The five existing
-  `additionalApis` (`cliter/business-partner-portal/partner-contact.aurora.yaml:186-201`) keep their
-  Cliter-convention structure; this change does not regenerate `partner-contact`, so their generated
+  `additionalApis` (`blueprint/business-partner-portal/partner-contact.aurora.yaml:186-201`) keep their
+  Catalyst-convention structure; this change does not regenerate `partner-contact`, so their generated
   signatures are unchanged — they will change when Backlog task T-82 activates the module.
 - **HR-PERSISTENCE-001** (`blocking`) — **COMPLY**. The update handler's `Obj.diffAtomic` call is
   untouched — this change does not regenerate `partner-contact`, so no reconcile happens here. When
@@ -180,7 +180,7 @@ No `blocking` rule is VIOLATED, so proposal generation does not halt.
 - `packages/cli/src/templates/codegen/backend/@api/__module_name__/{resolvers,controllers}/*.eta` — 32
   files: import specifiers and decorator arguments.
 - `packages/cli/test/codegen/backend/aggregation-api-layer.test.ts` — the import-specifier assertion.
-- `cliter/business-partner-portal/partner-contact.aurora.yaml` — **unchanged**, `hasTenant: false`.
+- `blueprint/business-partner-portal/partner-contact.aurora.yaml` — **unchanged**, `hasTenant: false`.
   Activation was attempted, measured, and withdrawn (design.md D11); this file is byte-identical to
   `main`.
 - `backend/src/@{app,api}/business-partner-portal/partner-contact/**` — **unchanged**, byte-identical to

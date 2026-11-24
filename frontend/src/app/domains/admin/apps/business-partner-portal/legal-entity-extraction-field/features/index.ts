@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/business-partner-portal/legal-entity-extraction-field.module.yaml
+ * @source blueprint/business-partner-portal/legal-entity-extraction-field.module.yaml
  */
 export * from './legal-entity-extraction-field-form-embed.component';
 export * from './legal-entity-extraction-field-form.component';

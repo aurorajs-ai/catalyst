@@ -20,7 +20,7 @@ Exact shape from `backend/src/@app/iam/tag/application/create/iam-create-tag.han
 ```typescript
 /**
  * @aurora-catalyst-generated
- * @source cliter/iam/tag.module.yaml
+ * @source blueprint/iam/tag.module.yaml
  */
 import { IamCreateTagInput, IamTag } from '@api/graphql';
 import { IamCreateTagService, IamFindTagByIdService } from '@app/iam/tag';

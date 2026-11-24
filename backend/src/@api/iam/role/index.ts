@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/iam/role.module.yaml
+ * @source blueprint/iam/role.module.yaml
  */
 // 1 - export DTOs
 export { IamRoleDto } from './dto/iam-role.dto.js';

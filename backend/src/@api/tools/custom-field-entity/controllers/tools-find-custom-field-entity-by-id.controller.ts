@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/tools/custom-field-entity.module.yaml
+ * @source blueprint/tools/custom-field-entity.module.yaml
  */
 import { ToolsCustomFieldEntityDto } from '@api/tools/custom-field-entity/index.js';
 import { ToolsFindCustomFieldEntityByIdHandler } from '@app/tools/custom-field-entity/index.js';

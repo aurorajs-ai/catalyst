@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/o-auth
+ * @source blueprint/o-auth
  */
 import type { Routes } from '@angular/router';
 import { accessTokenListResolver } from './access-token/data-access';

@@ -30,8 +30,8 @@ narrows the 8 live columns.
 | `fixture/custom-field-parent` | none declared — `valueNumber` (`type: 'decimal'`, no `decimals`) is emitted by the `hasCustomFields` generator, not by the module's own YAML; unconstrained precision is outside the CLI gate by design (D3) and is bounded on write instead (`Number(x).toFixed(scale)`) | Yes — `fixture-get-custom-field-parents.handler.ts:23` (`@Format(FixtureCustomFieldParentFieldSchema)`) |
 | `fixture/custom-field-child` | none declared — same `valueNumber` shape as the parent | Yes — `fixture-get-custom-field-children.handler.ts:23` (`@Format(FixtureCustomFieldChildFieldSchema)`) |
 
-All 7 modules' precisions were verified in both the YAML (`cliter/business-partner-portal/*.aurora.yaml`,
-`cliter/fixture/*.aurora.yaml`) and the generated `*.field-schema.ts` — no `decimals` entry above `[12,2]`
+All 7 modules' precisions were verified in both the YAML (`blueprint/business-partner-portal/*.aurora.yaml`,
+`blueprint/fixture/*.aurora.yaml`) and the generated `*.field-schema.ts` — no `decimals` entry above `[12,2]`
 appears anywhere.
 
 **Gap found, out of scope for this change (no incident, YAGNI):** `business-partner-portal/supplier-document`

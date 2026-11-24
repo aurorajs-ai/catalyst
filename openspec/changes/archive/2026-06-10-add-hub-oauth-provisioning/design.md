@@ -3,7 +3,7 @@
 The HUB (milestone H0, archived) registers satellite apps as pure metadata. Milestone **H1**
 (this change) makes registration also provision the satellite's OAuth identity in the `o-auth`
 bounded context, so the app can do SSO via the Authorization Code flow described in
-`cliter/hub/CONTEXT.md` ("Registro de una aplicación").
+`blueprint/hub/CONTEXT.md` ("Registro de una aplicación").
 
 Current state, verified on disk:
 
@@ -67,7 +67,7 @@ not a regeneration + DB-column-removal effort. No `oauth_clients.secret` column 
 ### D1 — Anchor on OAuthApplication, one-to-one, avoidConstraint
 
 `HubApp` links to `OAuthApplication` (the holder of `code` = public `client_id` and `secret` =
-client_secret), NOT to `OAuthClient`. New YAML field in `cliter/hub/app.aurora.yaml`:
+client_secret), NOT to `OAuthClient`. New YAML field in `blueprint/hub/app.aurora.yaml`:
 
 ```yaml
 - name: applicationId
@@ -244,7 +244,7 @@ the post-sanitize shape.
 
 ## Migration Plan
 
-1. Edit `cliter/hub/app.aurora.yaml` (add `applicationId`); `catalyst generate back/front module
+1. Edit `blueprint/hub/app.aurora.yaml` (add `applicationId`); `catalyst generate back/front module
    --name=hub/app`; reconcile `.origin`. DB gets a new `application_id` column (unique index, no FK).
 2. Add the cross-BC write port + adapter + bridge; register/export the adapter in `OAuthModule`; add
    the bridge entry + token export in `BridgesModule`.

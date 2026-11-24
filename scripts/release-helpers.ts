@@ -70,7 +70,7 @@ export interface FrameworkSolutionRelease {
   publish: (solutionRoot: string) => Promise<void>;
 }
 
-/** The `framework-solution` manifests of `cliter/packages/`: the repositories published after the CLI. */
+/** The `framework-solution` manifests of `blueprint/packages/`: the repositories published after the CLI. */
 export async function frameworkSolutionManifests(
   repoRoot: string,
 ): Promise<Array<Pick<FrameworkSolutionRelease, 'name' | 'repository'>>> {
@@ -78,7 +78,7 @@ export async function frameworkSolutionManifests(
   // A static import would crash `release:core-back` / `release:core-front` when the CLI's
   // dependencies are absent, though neither of them calls this function.
   const { loadPackageManifests } = await import('../packages/cli/src/generator/domain/package-manifest-loader.js');
-  return loadPackageManifests(path.join(repoRoot, 'cliter', 'packages'))
+  return loadPackageManifests(path.join(repoRoot, 'blueprint', 'packages'))
     .filter((manifest) => manifest.kind === 'framework-solution')
     .map((manifest) => ({ name: manifest.name, repository: manifest.repository as string }));
 }

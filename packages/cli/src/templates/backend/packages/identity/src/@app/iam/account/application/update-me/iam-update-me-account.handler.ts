@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/iam/account.module.yaml
+ * @source blueprint/iam/account.module.yaml
  */
 import { IamAccount, IamUpdateMeAccountInput, IamUpdateMeUserInput } from '@api/graphql.js';
 import { IamFindAccountByIdService } from '@app/iam/account/application/find/iam-find-account-by-id.service.js';

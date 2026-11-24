@@ -87,7 +87,7 @@ banner. `scripts/packager/backend/dashboard.mjs` copies `@api/dashboard`, `@app/
 optional acceptance/Postman dirs, and writes the business-rules and manual sidecars. The business-rules
 sidecar test drops `dashboard` from its "no package" list and adds it to the shipped list.
 HR-ARTIFACTS-001: every new mirror tree sits under a root the drift gate already covers (`backend/**`,
-`frontend/**`, `cliter/*/business-rules/*.md`), so `cli-template-drift-check.yml` needs no new path.
+`frontend/**`, `blueprint/*/business-rules/*.md`), so `cli-template-drift-check.yml` needs no new path.
 
 **D6 — The frontend dashboard publisher emits its navigation i18n fragment** with
 `writeNavigationI18nFragment`, as every other frontend publisher does: the page and the new navigation

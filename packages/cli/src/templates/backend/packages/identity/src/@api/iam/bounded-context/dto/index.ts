@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/iam/bounded-context.module.yaml
+ * @source blueprint/iam/bounded-context.module.yaml
  */
 export { IamBoundedContextDto } from './iam-bounded-context.dto.js';
 export { IamUpdateBoundedContextByIdDto } from './iam-update-bounded-context-by-id.dto.js';

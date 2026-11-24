@@ -23,7 +23,7 @@ interface CommonGeographyTransactionalConnection {
 /**
  * Boot-time seed of `common`'s core geography — `CommonCountry` (with every language row) and
  * `CommonAdministrativeAreaLevel1` — from the literal data in `common.seed.ts` (see
- * `cliter/common/CONTEXT.md`). `FiscalCatalogSeeder` resolves ES/PT/IT and their territories
+ * `blueprint/common/CONTEXT.md`). `FiscalCatalogSeeder` resolves ES/PT/IT and their territories
  * through this data, so it needs to have run first — see the ordering note in
  * `common.module.ts`.
  *

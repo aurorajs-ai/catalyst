@@ -261,7 +261,7 @@ Pivot tables stay clean. Imports are tree-shakeable at the bundler level.
 
 7. **Smoke test** by regenerating `iam/permission` and verifying the FK
    dropdown renders correctly. Then test each `webComponent.type` against a
-   representative module from `cliter/`.
+   representative module from `blueprint/`.
 
 8. **Update CLAUDE.md**: move the FK-select caveat from "known caveat" to
    "historical context", document the 5 partials and the form's

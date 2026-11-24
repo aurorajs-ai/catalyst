@@ -51,7 +51,7 @@ None.
 
 ## Impact
 
-- `cliter/tools/custom-field-group.aurora.yaml`, `cliter/tools/custom-field-definition.aurora.yaml` and their locks.
+- `blueprint/tools/custom-field-group.aurora.yaml`, `blueprint/tools/custom-field-definition.aurora.yaml` and their locks.
 - `backend/src/@app/tools/custom-field-group/`, `backend/src/@app/tools/custom-field-definition/` (regenerated), the `@api` DTOs and GraphQL SDL, `backend/src/database/migrations/drizzle/` (new migration).
 - `frontend/src/app/domains/admin/apps/tools/custom-field-group/`, `.../custom-field-definition/` (regenerated admin screens, catalog query and adapter).
 - `frontend/src/@aurora/components/custom-field-capture-form/` (types, new lib file, component).

@@ -1,13 +1,13 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/reporting/report.module.yaml
+ * @source blueprint/reporting/report.module.yaml
  */
 import { IamAccountFieldSchema } from '@app/iam/account/domain/index.js';
 import { ReportingReportCategoryFieldSchema } from '@app/reporting/report-category/domain/index.js';
 import { FieldSchema } from '@aurorajs.dev/core-back';
 
 /**
- * Field schema for ReportingReport, derived from cliter/reporting/report.module.yaml.
+ * Field schema for ReportingReport, derived from blueprint/reporting/report.module.yaml.
  * Used by @Sanitize decorator, @Format decorator and @ApplySchema decorator.
  */
 export const ReportingReportFieldSchema: FieldSchema[] = [

@@ -4,8 +4,8 @@
 
 ## 2. Esquema (source of truth) — código CLI-generado, sin TDD
 
-- [x] 2.1 En `cliter/business-partner-portal/purchase-invoice-header.aurora.yaml` añadir el campo `supplierDocument` (`type: relationship`, `relationship.type: one-to-one`, `key: purchaseInvoiceHeaderId`, `field: purchaseInvoiceHeader`, `avoidConstraint: true`) con su `description`.
-- [x] 2.2 En `cliter/business-partner-portal/supplier-document.aurora.yaml` cambiar el índice de `purchaseInvoiceHeaderId` de `index: index` a `index: unique` (mantener `indexName: bpp_sup_doc_pur_inv_hdr_id`).
+- [x] 2.1 En `blueprint/business-partner-portal/purchase-invoice-header.aurora.yaml` añadir el campo `supplierDocument` (`type: relationship`, `relationship.type: one-to-one`, `key: purchaseInvoiceHeaderId`, `field: purchaseInvoiceHeader`, `avoidConstraint: true`) con su `description`.
+- [x] 2.2 En `blueprint/business-partner-portal/supplier-document.aurora.yaml` cambiar el índice de `purchaseInvoiceHeaderId` de `index: index` a `index: unique` (mantener `indexName: bpp_sup_doc_pur_inv_hdr_id`).
 - [x] 2.3 En el mismo YAML, eliminar de `excludedFiles` las dos entradas muertas que referencian `frontend/src/app/modules/.../supplier-document-detail.component.{html,ts}` (ruta legacy inexistente).
 
 ## 3. Regeneración — código CLI-generado, sin TDD

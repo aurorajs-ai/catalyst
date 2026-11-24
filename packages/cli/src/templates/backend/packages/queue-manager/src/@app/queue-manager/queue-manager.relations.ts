@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/queue-manager
+ * @source blueprint/queue-manager
  */
 import { queueManagerQueueLoadSnapshotTable } from '@app/queue-manager/queue-load-snapshot/index.js';
 import { defineRelations } from 'drizzle-orm';

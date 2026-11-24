@@ -29,7 +29,7 @@
 - [x] 5.1 Write the general chapters `docs/manual/es/02-listados.md` (search, filter, columns, export, row menu, delete) and `docs/manual/es/03-formularios.md` (create, edit, required fields, save, cancel), following the content rules of the `catalyst-user-manual` skill. Verify `pnpm manual:compile` succeeds
 - [x] 5.2 Write the general tours `docs/manual/es/tours/02-listados.yaml` (`screen: list`) and `tours/03-formularios.yaml` (`screen: form`) with role targets. Verify `pnpm manual:compile` succeeds and, with `pnpm dev`, the merged first visit on `/tools/key-value` and the form tour on `/tools/key-value/new` run in the browser
 - [x] 5.3 Write the steps file `docs/manual/es/videos/<slug>.yaml` (create, edit and delete a user account on `/iam/account`, demonstration data only), add its marker to the general chapter, and record it with `pnpm manual:record --general es` (stop `pnpm dev` first). Verify the MP4 exists and `pnpm manual:compile` succeeds
-- [x] 5.4 Revise `cliter/tools/manual/es/key-value.md` (keep purpose, fields, types, secret value and its rules; link the general chapters for generic actions) and `tours/key-value.yaml` (keep only key-value specific steps, or delete the file if none remain), and adjust or retire `videos/crear-una-clave-valor.yaml` and its MP4 accordingly. Verify `pnpm manual:compile` succeeds
+- [x] 5.4 Revise `blueprint/tools/manual/es/key-value.md` (keep purpose, fields, types, secret value and its rules; link the general chapters for generic actions) and `tours/key-value.yaml` (keep only key-value specific steps, or delete the file if none remain), and adjust or retire `videos/crear-una-clave-valor.yaml` and its MP4 accordingly. Verify `pnpm manual:compile` succeeds
 
 ## 6. Authoring rules
 

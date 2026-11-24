@@ -8,8 +8,8 @@
 
 ## 1. Schema + modelos (`aurora-catalyst`)
 
-- [x] 1.1 Añadir `index: unique` a la propiedad `name` en `cliter/iam/permission.aurora.yaml`.
-- [x] 1.2 Añadir `index: unique` a la propiedad `root` en `cliter/iam/bounded-context.aurora.yaml`.
+- [x] 1.1 Añadir `index: unique` a la propiedad `name` en `blueprint/iam/permission.aurora.yaml`.
+- [x] 1.2 Añadir `index: unique` a la propiedad `root` en `blueprint/iam/bounded-context.aurora.yaml`.
 - [x] 1.3 Regenerar los modelos Sequelize de `iam/permission` e `iam/bounded-context` desde el CLI actualizado.
 - [x] 1.4 Verificar que el modelo de permission emite `{ fields: ['name'], unique: true }` y el de bounded-context `{ fields: ['root'], unique: true }`. Si el generador no emite el índice (precedente del índice compuesto), aplicar la corrección mínima en el template del modelo y reflejar el porqué.
 

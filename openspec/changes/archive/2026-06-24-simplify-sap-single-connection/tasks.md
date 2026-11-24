@@ -1,8 +1,8 @@
 ## 1. Schema changes (schema-first, HR-CODEGEN-001)
 
-- [x] 1.1 Delete `cliter/sap-integration/sap-connection.aurora.yaml`.
-- [x] 1.2 In `cliter/sap-integration/sap-event-log.aurora.yaml`, change `connectionId` from `type: id` + `relationship` (one-to-one → `SapIntegrationSapConnection`, `avoidConstraint`) to a plain **nullable `varchar`** scalar (logical label, no FK, no `relationship`, no `webComponent`); update its `description` to describe a label and drop the `SapConnection` reference. Also remove the `SapConnection` mention from the module `description`.
-- [x] 1.3 In `cliter/sap-integration/sap-sync-state.aurora.yaml`, change `connectionId` to a **nullable `varchar`** scalar; keep `index: index`; update the `description` to a label that still forms the conceptual `(connectionId, entityType)` key, keeping the deferred composite-unique migration note (now over scalar columns); drop the `SapConnection` FK wording.
+- [x] 1.1 Delete `blueprint/sap-integration/sap-connection.aurora.yaml`.
+- [x] 1.2 In `blueprint/sap-integration/sap-event-log.aurora.yaml`, change `connectionId` from `type: id` + `relationship` (one-to-one → `SapIntegrationSapConnection`, `avoidConstraint`) to a plain **nullable `varchar`** scalar (logical label, no FK, no `relationship`, no `webComponent`); update its `description` to describe a label and drop the `SapConnection` reference. Also remove the `SapConnection` mention from the module `description`.
+- [x] 1.3 In `blueprint/sap-integration/sap-sync-state.aurora.yaml`, change `connectionId` to a **nullable `varchar`** scalar; keep `index: index`; update the `description` to a label that still forms the conceptual `(connectionId, entityType)` key, keeping the deferred composite-unique migration note (now over scalar columns); drop the `SapConnection` FK wording.
 
 ## 2. Regenerate + prune + preserve providers (HR-CODEGEN-001 / HR-MODULES-001)
 
@@ -24,7 +24,7 @@
 
 ## 5. Docs
 
-- [x] 5.1 Update `cliter/sap-integration/CONTEXT.md`: remove the `sap-connection` module row and the "DB-stored connection" notion; document that connection config is env/SOPS only and add the optional `SAP_CONNECTION_ID` logical-label env var (non-secret).
+- [x] 5.1 Update `blueprint/sap-integration/CONTEXT.md`: remove the `sap-connection` module row and the "DB-stored connection" notion; document that connection config is env/SOPS only and add the optional `SAP_CONNECTION_ID` logical-label env var (non-secret).
 
 ## 6. Verification
 

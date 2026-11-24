@@ -131,7 +131,7 @@ interface CatalogIndex {
 }
 
 function loadIndex(repoRoot: string): CatalogIndex | null {
-  const path = resolve(repoRoot, 'cliter/business-rules-index.json');
+  const path = resolve(repoRoot, 'blueprint/business-rules-index.json');
   if (!existsSync(path)) return null;
   return JSON.parse(readFileSync(path, 'utf-8')) as CatalogIndex;
 }
@@ -239,7 +239,7 @@ function applyNewRuleScaffold(
   const aggregateQualified = `${action.boundedContext}/${action.aggregate}`;
   const filePath = resolve(
     repoRoot,
-    'cliter',
+    'blueprint',
     action.boundedContext,
     'business-rules',
     `${action.aggregate}.md`,

@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/fiscal/tax-group.module.yaml
+ * @source blueprint/fiscal/tax-group.module.yaml
  */
 import { FiscalDrizzleTaxGroupRepository } from '@app/fiscal/tax-group/infrastructure/drizzle/fiscal-drizzle-tax-group.repository.js';
 import { HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';

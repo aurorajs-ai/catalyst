@@ -1,6 +1,6 @@
 # Guided action
 
-Runs a guided action declared in `cliter/<bc>/actions.yaml` for any part of the application that
+Runs a guided action declared in `blueprint/<bc>/actions.yaml` for any part of the application that
 shows actions: the assistant chat and the command palette.
 
 ## What belongs here

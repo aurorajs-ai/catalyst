@@ -1,0 +1,141 @@
+{
+  "files": [
+    {
+      "integrity": "sha1:364ac5cccce9b665082cf4228e36ad198d47ce21",
+      "path": "backend/src/@app/automation/automation.seed.ts"
+    },
+    {
+      "integrity": "sha1:baf88b0bd811921c8f1b481757a344659efef51f",
+      "path": "backend/src/@app/automation/rules-engine-action/application/create/automation-create-rules-engine-action.handler.ts"
+    },
+    {
+      "integrity": "sha1:717635910c9fab256bd5ceb103f7a3b6bd6d74f4",
+      "path": "backend/src/@app/automation/rules-engine-action/application/create/automation-create-rules-engine-action.service.ts"
+    },
+    {
+      "integrity": "sha1:6ea2f9ba665d0c111593853291a7bffb8928af50",
+      "path": "backend/src/@app/automation/rules-engine-action/application/delete/automation-delete-rules-engine-action-by-id.handler.ts"
+    },
+    {
+      "integrity": "sha1:1ac01825b56ebc7326ebc0353ab8cee9d16156ef",
+      "path": "backend/src/@app/automation/rules-engine-action/application/delete/automation-delete-rules-engine-action-by-id.service.ts"
+    },
+    {
+      "integrity": "sha1:0d3b37629edd206aaa0bb68ac994e41ffbdc97b5",
+      "path": "backend/src/@app/automation/rules-engine-action/application/find/automation-find-rules-engine-action-by-id.handler.ts"
+    },
+    {
+      "integrity": "sha1:8f57094800e2daa586b8628b6b2d7ac44bbe61a2",
+      "path": "backend/src/@app/automation/rules-engine-action/application/find/automation-find-rules-engine-action-by-id.service.ts"
+    },
+    {
+      "integrity": "sha1:43ad153dd8f36530c2543e7e03d2abae360aec8f",
+      "path": "backend/src/@app/automation/rules-engine-action/application/find/automation-find-rules-engine-action.handler.ts"
+    },
+    {
+      "integrity": "sha1:dc3d8ead95be405ed802237cf9e306ecb5528b1a",
+      "path": "backend/src/@app/automation/rules-engine-action/application/find/automation-find-rules-engine-action.service.ts"
+    },
+    {
+      "integrity": "sha1:77069ed3cd6e3c974e3eae6c397d61a35a1de1cf",
+      "path": "backend/src/@app/automation/rules-engine-action/application/get/automation-get-rules-engine-actions.handler.ts"
+    },
+    {
+      "integrity": "sha1:6ea4c170c3382930bce5ad50157fc48db433d198",
+      "path": "backend/src/@app/automation/rules-engine-action/application/get/automation-get-rules-engine-actions.service.ts"
+    },
+    {
+      "integrity": "sha1:64c212d8f4e1b4425efcd87993c550770e813ec1",
+      "path": "backend/src/@app/automation/rules-engine-action/application/paginate/automation-paginate-rules-engine-actions.handler.ts"
+    },
+    {
+      "integrity": "sha1:71c1425de033640e647eb3bd38f339485ea41d59",
+      "path": "backend/src/@app/automation/rules-engine-action/application/paginate/automation-paginate-rules-engine-actions.service.ts"
+    },
+    {
+      "integrity": "sha1:969b46a90745d0ff207301502f56886bd690b1ce",
+      "path": "backend/src/@app/automation/rules-engine-action/domain/automation-rules-engine-action.field-schema.ts"
+    },
+    {
+      "integrity": "sha1:6f0260deb4035d96c6b272312d4ecee45ce2fa6d",
+      "path": "backend/src/@app/automation/rules-engine-action/domain/index.ts"
+    },
+    {
+      "integrity": "sha1:4abc2e24feb09a3e4708f24c37e220b389754fc0",
+      "path": "backend/src/@app/automation/rules-engine-action/index.ts"
+    },
+    {
+      "integrity": "sha1:6300bc77d273f03928e42b0a3316c5166d68a233",
+      "path": "backend/src/@app/automation/rules-engine-action/infrastructure/drizzle/automation-drizzle-rules-engine-action.repository.ts"
+    },
+    {
+      "integrity": "sha1:78cbcc6bee004872bccb26e9f2e8443512d2cf70",
+      "path": "backend/src/@app/automation/rules-engine-action/infrastructure/drizzle/automation-drizzle-rules-engine-action.schema.ts"
+    },
+    {
+      "integrity": "sha1:97482fc050ea01a835516d31b37c22879fd13001",
+      "path": "backend/src/@app/automation/index.ts"
+    },
+    {
+      "integrity": "sha1:a5bde6aa1b35ebb4d20260c560d7ad84d744f19f",
+      "path": "backend/src/@api/automation/automation.module.ts"
+    },
+    {
+      "integrity": "sha1:f2ac65b07ed14675586bf9214379e2243c2d6eef",
+      "path": "backend/src/@api/automation/rules-engine-action/controllers/automation-find-rules-engine-action-by-id.controller.ts"
+    },
+    {
+      "integrity": "sha1:d0031530eceac59ea681dc1ccd0af0ddecc8571c",
+      "path": "backend/src/@api/automation/rules-engine-action/controllers/automation-find-rules-engine-action.controller.ts"
+    },
+    {
+      "integrity": "sha1:67d8cb7150af60265cea9c90f684223e2ef7a4c2",
+      "path": "backend/src/@api/automation/rules-engine-action/controllers/automation-get-rules-engine-actions.controller.ts"
+    },
+    {
+      "integrity": "sha1:0935ac96252272b8758ee426b45e3569a0de6376",
+      "path": "backend/src/@api/automation/rules-engine-action/controllers/automation-paginate-rules-engine-actions.controller.ts"
+    },
+    {
+      "integrity": "sha1:e419104904cbd692dc794be394426e27a821e5ce",
+      "path": "backend/src/@api/automation/rules-engine-action/dto/automation-rules-engine-action.dto.ts"
+    },
+    {
+      "integrity": "sha1:79949d8592e7ca24fa1364b0121f696c1423285c",
+      "path": "backend/src/@api/automation/rules-engine-action/dto/automation-update-rules-engine-action-by-id.dto.ts"
+    },
+    {
+      "integrity": "sha1:f0575d4638abff03994ba9ced3ac9f304820bb0d",
+      "path": "backend/src/@api/automation/rules-engine-action/dto/automation-update-rules-engine-actions.dto.ts"
+    },
+    {
+      "integrity": "sha1:7ef23e857f9f590e0260268e6252a9805d69afda",
+      "path": "backend/src/@api/automation/rules-engine-action/dto/index.ts"
+    },
+    {
+      "integrity": "sha1:0fb6c57379f4c5df8052e5c06d7f1edf80575dc0",
+      "path": "backend/src/@api/automation/rules-engine-action/graphql/automation-rules-engine-action.graphql"
+    },
+    {
+      "integrity": "sha1:22f55fcd90d6b3e71afe7f4b89521e0190fccf8e",
+      "path": "backend/src/@api/automation/rules-engine-action/index.ts"
+    },
+    {
+      "integrity": "sha1:4c05dde8bd9819bfd26b595c712115648970a9a5",
+      "path": "backend/src/@api/automation/rules-engine-action/resolvers/automation-find-rules-engine-action-by-id.resolver.ts"
+    },
+    {
+      "integrity": "sha1:ea657e544077426009e0f42067bde390616d34eb",
+      "path": "backend/src/@api/automation/rules-engine-action/resolvers/automation-find-rules-engine-action.resolver.ts"
+    },
+    {
+      "integrity": "sha1:d3c569437c2f9ccb1a4ba6e7f1330c3e0906ba6e",
+      "path": "backend/src/@api/automation/rules-engine-action/resolvers/automation-get-rules-engine-actions.resolver.ts"
+    },
+    {
+      "integrity": "sha1:e175d62a93b57953195bb6a2a4c3b8ed64fc74b2",
+      "path": "backend/src/@api/automation/rules-engine-action/resolvers/automation-paginate-rules-engine-actions.resolver.ts"
+    }
+  ],
+  "version": "0.2.0"
+}

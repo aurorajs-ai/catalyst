@@ -2,7 +2,7 @@
 
 ### Requirement: Harness-rules-guard skill
 
-The project SHALL provide a `harness-rules-guard` skill at `.claude/skills/harness-rules-guard/` (SKILL.md + references) that guides an agent to consult active Harness Rules with CONSTRAINT framing (not the post-implementation "memory" framing of business-rules-guard), references `cliter/harness-rules-index.json` by `byPath`/`byKeyword`, documents the `HR-<TOPIC>-<NNN>` identifier convention, and explains the COMPLY/VIOLATE semantics.
+The project SHALL provide a `harness-rules-guard` skill at `.claude/skills/harness-rules-guard/` (SKILL.md + references) that guides an agent to consult active Harness Rules with CONSTRAINT framing (not the post-implementation "memory" framing of business-rules-guard), references `blueprint/harness-rules-index.json` by `byPath`/`byKeyword`, documents the `HR-<TOPIC>-<NNN>` identifier convention, and explains the COMPLY/VIOLATE semantics.
 
 #### Scenario: Skill auto-invokes on harness-topic work
 
@@ -16,7 +16,7 @@ The project SHALL provide a `harness-rules-guard` skill at `.claude/skills/harne
 
 ### Requirement: Prompt-time harness-rule injection
 
-The `UserPromptSubmit` hook (`.claude/hooks/inject-prompt-context.ts`) MUST, in addition to its existing Business Rules injection, load `cliter/harness-rules-index.json` and inject the most relevant active Harness Rules as a SEPARATE labeled block with constraint framing, using its own top-N budget so HR and BR do not compete for slots.
+The `UserPromptSubmit` hook (`.claude/hooks/inject-prompt-context.ts`) MUST, in addition to its existing Business Rules injection, load `blueprint/harness-rules-index.json` and inject the most relevant active Harness Rules as a SEPARATE labeled block with constraint framing, using its own top-N budget so HR and BR do not compete for slots.
 
 #### Scenario: Relevant HR injected alongside BR
 
@@ -49,7 +49,7 @@ When the existing `architecture-checkpoint.ts` `PreToolUse` hook blocks a Write 
 
 #### Scenario: Degrades when HR index missing
 
-- **WHEN** `cliter/harness-rules-index.json` does not exist
+- **WHEN** `blueprint/harness-rules-index.json` does not exist
 - **THEN** the checkpoint emits exactly its prior structural message without error
 
 ### Requirement: Content-based enforcement of mechanical rules
@@ -64,7 +64,7 @@ The project SHALL provide a `PreToolUse` hook (`.claude/hooks/harness-rules-cont
 #### Scenario: Catalog-driven, not hardcoded
 
 - **WHEN** a maintainer inspects `harness-rules-content-guard.ts`
-- **THEN** the set of detection patterns is derived from the active rules' `detect` fields in `cliter/harness-rules-index.json`, with no rule-specific pattern literal embedded in the hook
+- **THEN** the set of detection patterns is derived from the active rules' `detect` fields in `blueprint/harness-rules-index.json`, with no rule-specific pattern literal embedded in the hook
 
 #### Scenario: Semantic rules are not content-blocked
 
@@ -78,7 +78,7 @@ The project SHALL provide a `PreToolUse` hook (`.claude/hooks/harness-rules-cont
 
 ### Requirement: Detect field in the harness-rules schema and index
 
-The harness-rules frontmatter schema (`docs/harness-rules/_schema.json`) MUST allow an OPTIONAL `detect` object (`pattern` string, `message` string), and `pnpm hr:generate` MUST propagate a present `detect` into the rule's entry in `cliter/harness-rules-index.json`. Adding `detect` MUST NOT change the validity or count of existing rules.
+The harness-rules frontmatter schema (`docs/harness-rules/_schema.json`) MUST allow an OPTIONAL `detect` object (`pattern` string, `message` string), and `pnpm hr:generate` MUST propagate a present `detect` into the rule's entry in `blueprint/harness-rules-index.json`. Adding `detect` MUST NOT change the validity or count of existing rules.
 
 #### Scenario: Rule with detect validates and indexes
 
@@ -97,7 +97,7 @@ The harness-rules frontmatter schema (`docs/harness-rules/_schema.json`) MUST al
 
 ### Requirement: Propose-time harness-rule conflict detection
 
-`openspec/config.yaml` MUST extend the keys OpenSpec actually injects — the `context:` block and the `rules.proposal` list — with Harness Rules guidance (OpenSpec reads only `schema`/`context`/`rules`; an unknown top-level key such as `harness_rules:` is silently ignored and would be inert). The guidance MUST instruct that, during `/opsx:propose`, the agent loads `cliter/harness-rules-index.json`, finds active HR rules whose `byPath` matches the change's file paths, and records a `## Harness rules applicable` section in the proposal declaring COMPLY / VIOLATE / DEROGATE per rule, halting only when the approach VIOLATES a blocking HR. The existing Business Rules guidance in `context`/`rules` MUST be preserved verbatim.
+`openspec/config.yaml` MUST extend the keys OpenSpec actually injects — the `context:` block and the `rules.proposal` list — with Harness Rules guidance (OpenSpec reads only `schema`/`context`/`rules`; an unknown top-level key such as `harness_rules:` is silently ignored and would be inert). The guidance MUST instruct that, during `/opsx:propose`, the agent loads `blueprint/harness-rules-index.json`, finds active HR rules whose `byPath` matches the change's file paths, and records a `## Harness rules applicable` section in the proposal declaring COMPLY / VIOLATE / DEROGATE per rule, halting only when the approach VIOLATES a blocking HR. The existing Business Rules guidance in `context`/`rules` MUST be preserved verbatim.
 
 #### Scenario: Proposal declares applicable HR
 

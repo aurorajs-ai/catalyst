@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/business-partner-portal/legal-entity.module.yaml
+ * @source blueprint/business-partner-portal/legal-entity.module.yaml
  */
 import { toolsFileStorageTable } from '@app/tools/file-storage/infrastructure/drizzle/tools-drizzle-file-storage.schema.js';
 import { toolsMailboxTable } from '@app/tools/mailbox/infrastructure/drizzle/tools-drizzle-mailbox.schema.js';

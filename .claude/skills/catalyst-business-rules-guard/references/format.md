@@ -10,7 +10,7 @@ el workflow de uso (crear/derogar/modificar), ver `workflow.md`.
 ## Layout del archivo
 
 ```
-cliter/<bounded-context>/business-rules/<aggregate>.md
+blueprint/<bounded-context>/business-rules/<aggregate>.md
 ```
 
 - Un archivo por agregado.
@@ -70,7 +70,7 @@ Campos:
 | `aggregates`       | string[]     | Plural. Cada uno como `<bc>/<aggregate>` en kebab-minúsculas.        |
 | `last_updated`     | string (date)| Formato `YYYY-MM-DD`. Refrescar tras cualquier cambio significativo. |
 | `keywords`         | string[]     | Bilingüe deliberado (español + inglés). Usado por inject hook + audit.|
-| `paths`            | string[]     | Globs respecto a la raíz del repo. Top-level: `backend/`, `frontend/`, `cliter/`, `scripts/`, `docs/`. |
+| `paths`            | string[]     | Globs respecto a la raíz del repo. Top-level: `backend/`, `frontend/`, `blueprint/`, `scripts/`, `docs/`. |
 
 Validado contra `docs/business-rules/_schema.json` por `pnpm br:validate`.
 

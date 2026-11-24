@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/tools/key-value.module.yaml
+ * @source blueprint/tools/key-value.module.yaml
  */
 import { ToolsUpdateKeyValueByIdInput } from '@api/graphql.js';
 import { ToolsDrizzleKeyValueRepository } from '@app/tools/key-value/infrastructure/drizzle/tools-drizzle-key-value.repository.js';

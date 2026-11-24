@@ -89,7 +89,7 @@ and compiling, mirroring the backend installer.
 ## Harness rules applicable
 
 The touched paths are all under the CLI repo (`src/**`, `openspec/**`) and the emitted consumer
-frontend (`frontend/src/app/**`). Looking up `cliter/harness-rules-index.json`:
+frontend (`frontend/src/app/**`). Looking up `blueprint/harness-rules-index.json`:
 
 - **HR-CODEGEN-001** (`informational`) — COMPLY. The frontend BC files carry the
   `@aurora-catalyst-generated` header. This change does NOT hand-edit generated files in the

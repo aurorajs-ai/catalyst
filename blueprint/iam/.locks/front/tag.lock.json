@@ -1,0 +1,53 @@
+{
+  "files": [
+    {
+      "integrity": "sha1:baff15e528477b21fb44fbec392658e1315b4958",
+      "path": "frontend/src/app/domains/admin/apps/iam/iam.types.ts"
+    },
+    {
+      "integrity": "sha1:d7075b5457c0b144c61b6b2d1b973d30d862cc5c",
+      "path": "frontend/src/app/domains/admin/apps/iam/tag/tag.columns.ts"
+    },
+    {
+      "integrity": "sha1:1ced4f330e1df7fffb3443f7c28ac71301741ba8",
+      "path": "frontend/src/app/domains/admin/apps/iam/tag/data-access/tag.detail-config.ts"
+    },
+    {
+      "integrity": "sha1:b5803fc0fe640a7dc6e036e8acecf405eedc083b",
+      "path": "frontend/src/app/domains/admin/apps/iam/tag/data-access/tag.graphql.ts"
+    },
+    {
+      "integrity": "sha1:fbda3e9df400025185ace59a5250dd48bdb0ae5a",
+      "path": "frontend/src/app/domains/admin/apps/iam/tag/data-access/tag.list-config.ts"
+    },
+    {
+      "integrity": "sha1:b550559f4e6230bf8c64fdd40d28fa924a5cbc0d",
+      "path": "frontend/src/app/domains/admin/apps/iam/tag/data-access/tag.resolvers.ts"
+    },
+    {
+      "integrity": "sha1:31c61874c919a9115340bb3b3c3ff845c631cc9e",
+      "path": "frontend/src/app/domains/admin/apps/iam/tag/data-access/index.ts"
+    },
+    {
+      "integrity": "sha1:2122adb0cf1a26cf36169b74d77a094b1368d344",
+      "path": "frontend/src/app/domains/admin/apps/iam/tag/features/tag-form.component.ts"
+    },
+    {
+      "integrity": "sha1:c8b5b886f6a65c85720b76176d9f77ea1dbee8f2",
+      "path": "frontend/src/app/domains/admin/apps/iam/tag/features/tag-list-actions-cell.component.ts"
+    },
+    {
+      "integrity": "sha1:821fe113f222352e6c3e941e60fd968332e43664",
+      "path": "frontend/src/app/domains/admin/apps/iam/tag/features/tag-list.component.ts"
+    },
+    {
+      "integrity": "sha1:e61234d3c089b26edfb5f5c972914b7fdaeec7d2",
+      "path": "frontend/src/app/domains/admin/apps/iam/tag/features/index.ts"
+    },
+    {
+      "integrity": "sha1:866588069e93503f08634129255412edd5ab6a26",
+      "path": "frontend/src/app/domains/admin/apps/iam/tag/index.ts"
+    }
+  ],
+  "version": "0.2.0"
+}

@@ -13,7 +13,7 @@ Constraint from the task: no assertion that passes today in `iam-update-account-
 **Goals:**
 
 - One enforcement point for the three derived columns, covering create, update-by-id and bulk update identically — the bulk handler has no defence at all today.
-- Express the intent in `cliter/iam/account.aurora.yaml` so the next regeneration reproduces it instead of fighting it.
+- Express the intent in `blueprint/iam/account.aurora.yaml` so the next regeneration reproduces it instead of fighting it.
 - Keep the server-side recompute writing the three columns in the SAME write, with no second UPDATE and no second audit entry.
 
 **Non-Goals:**
@@ -27,7 +27,7 @@ Constraint from the task: no assertion that passes today in `iam-update-account-
 
 ### D1: `readonly: true` in the YAML, not a strip moved earlier in the handler
 
-The behaviour chosen for a client-supplied derived column is **rejection**, declared once in `cliter/iam/account.aurora.yaml` on the three properties, and enforced by the generated field schema.
+The behaviour chosen for a client-supplied derived column is **rejection**, declared once in `blueprint/iam/account.aurora.yaml` on the three properties, and enforced by the generated field schema.
 
 Rejected alternatives — the task named three, and each is rejected on its own ground:
 
@@ -57,7 +57,7 @@ The hand-written destructure at `iam-update-account-by-id.handler.ts:186-190` is
 
 ### D3: `readonly: true` + `nullable: false` is safe here — verified, not assumed
 
-`catalyst-schema` warns that `readonly: true` on a `nullable: false` property with no `defaultValue`, trigger or procedure makes every INSERT fail, because no client can supply the value and nothing else will. All three columns are `nullable: false` (`cliter/iam/account.aurora.yaml:100,107,113`) and none has a default. The warning does not bite because a fourth mechanism fills them: `iam-create-account.handler.ts:155-157` sets all three from computed values in the same object it hands to the service, and the two direct service callers (`iam-bootstrap.seeder.ts:218-220`, `business-partner-portal-iam-provisioning.service.ts` via the provisioner) supply their own. The internal `IamCreateAccountPayload` is what keeps that legal after the properties leave `IamCreateAccountInput`. This is a precondition to verify during apply, not a claim to carry on faith: a create that ends with a NOT NULL violation means D3 is wrong and the change stops.
+`catalyst-schema` warns that `readonly: true` on a `nullable: false` property with no `defaultValue`, trigger or procedure makes every INSERT fail, because no client can supply the value and nothing else will. All three columns are `nullable: false` (`blueprint/iam/account.aurora.yaml:100,107,113`) and none has a default. The warning does not bite because a fourth mechanism fills them: `iam-create-account.handler.ts:155-157` sets all three from computed values in the same object it hands to the service, and the two direct service callers (`iam-bootstrap.seeder.ts:218-220`, `business-partner-portal-iam-provisioning.service.ts` via the provisioner) supply their own. The internal `IamCreateAccountPayload` is what keeps that legal after the properties leave `IamCreateAccountInput`. This is a precondition to verify during apply, not a claim to carry on faith: a create that ends with a NOT NULL violation means D3 is wrong and the change stops.
 
 ### D4: the BPP provisioning placeholders go away, and the compiler finds them
 

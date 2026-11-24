@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/common/administrative-area-level-2.module.yaml
+ * @source blueprint/common/administrative-area-level-2.module.yaml
  */
 export { default as AdministrativeAreaLevel2DetailComponent } from './administrative-area-level-2-detail.component';
 export * from './administrative-area-level-2-form.component';

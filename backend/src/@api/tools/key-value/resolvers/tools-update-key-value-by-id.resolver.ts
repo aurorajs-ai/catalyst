@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/tools/key-value.module.yaml
+ * @source blueprint/tools/key-value.module.yaml
  */
 import { ToolsKeyValue, ToolsUpdateKeyValueByIdInput } from '@api/graphql.js';
 import { ToolsUpdateKeyValueByIdHandler } from '@app/tools/key-value/index.js';

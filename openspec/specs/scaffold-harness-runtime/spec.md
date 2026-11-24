@@ -49,32 +49,32 @@ The emitted monorepo template MUST contain `scripts/harness-rules/` in full, inc
 
 ### Requirement: The distributed template ships the harness-rules catalog and its index
 
-The emitted monorepo template MUST contain the nine `cliter/harness-rules/*.md` topic files and
-`cliter/harness-rules-index.json`. Without the index the shipped hooks load but govern nothing, and
+The emitted monorepo template MUST contain the nine `blueprint/harness-rules/*.md` topic files and
+`blueprint/harness-rules-index.json`. Without the index the shipped hooks load but govern nothing, and
 the `docs/harness-rules/INDEX.md` the template already emitted links to files that do not exist. The
 ten rules are framework constraints, not any consumer's business invariants.
 
 #### Scenario: Catalog files present in the emitted template
 
-- **WHEN** `packages/cli/src/templates/monorepo/cliter/harness-rules/` is inspected
+- **WHEN** `packages/cli/src/templates/monorepo/blueprint/harness-rules/` is inspected
 - **THEN** it contains `barrels.md`, `bridges.md`, `dev-modes.md`, `generated-code.md`,
   `module-graph.md`, `modules.md`, `ports-adapters.md`, `protocol-flows.md` and `types-acl.md`
 
 #### Scenario: Machine index present and complete
 
-- **WHEN** `packages/cli/src/templates/monorepo/cliter/harness-rules-index.json` is read
+- **WHEN** `packages/cli/src/templates/monorepo/blueprint/harness-rules-index.json` is read
 - **THEN** its `byId` map contains the ten active rules of the source catalog, and its `byPath` array
   preserves the path patterns the hooks look rules up by
 
 #### Scenario: The emitted human index no longer dangles
 
-- **WHEN** the `../../cliter/harness-rules/*.md` links in the emitted `docs/harness-rules/INDEX.md`
+- **WHEN** the `../../blueprint/harness-rules/*.md` links in the emitted `docs/harness-rules/INDEX.md`
   are resolved against the template tree
 - **THEN** every link resolves to a file that exists inside the template
 
 ### Requirement: The emitted harness index carries a normalized generation timestamp
 
-The `generatedAt` field of the emitted `cliter/harness-rules-index.json` MUST be rewritten to the
+The `generatedAt` field of the emitted `blueprint/harness-rules-index.json` MUST be rewritten to the
 fixed sentinel at copy time, as the `- Generado:` line of the emitted `docs/harness-rules/INDEX.md` is.
 The source value is wall-clock (stamped by `pnpm hr:generate`) and the drift check compares whole
 directories rather than lines, so an unrelated `hr:generate` run would otherwise report drift on an
@@ -237,8 +237,8 @@ where the import never got far enough to evaluate that.
 
 ### Requirement: The distributed template carries no business-rules index
 
-The emitted monorepo template MUST NOT contain `cliter/business-rules-index.json` nor
-`docs/business-rules/INDEX.md`. Both are derived from the `cliter/*/business-rules/*.md` files on
+The emitted monorepo template MUST NOT contain `blueprint/business-rules-index.json` nor
+`docs/business-rules/INDEX.md`. Both are derived from the `blueprint/*/business-rules/*.md` files on
 disk, and the template ships none of those files, so an index copied from this repository would
 describe bounded contexts the project does not have. Keeping them out of the template also keeps them
 out of `aurora/scaffold`, so `catalyst upgrade` never merges them. The rest of the business-rules
@@ -249,7 +249,7 @@ tooling keeps shipping: `scripts/business-rules/`, the `br:*` scripts, the `run_
 #### Scenario: Neither index file is emitted
 
 - **WHEN** the packager finishes and `packages/cli/src/templates/monorepo/` is inspected
-- **THEN** neither `cliter/business-rules-index.json` nor `docs/business-rules/INDEX.md` exists
+- **THEN** neither `blueprint/business-rules-index.json` nor `docs/business-rules/INDEX.md` exists
 
 #### Scenario: The rest of the business-rules documentation still ships
 
@@ -260,7 +260,7 @@ tooling keeps shipping: `scripts/business-rules/`, the `br:*` scripts, the `run_
 
 `catalyst new <app>` MUST run `pnpm br:generate` at the project root after `pnpm install` has
 finished, because the script runs through `tsx`, which the install provides. The generated
-`cliter/business-rules-index.json` and `docs/business-rules/INDEX.md` are install-time artifacts: they
+`blueprint/business-rules-index.json` and `docs/business-rules/INDEX.md` are install-time artifacts: they
 exist in the working tree of `main` and are not part of the `aurora/scaffold` commit. A project with no
 rule files gets an empty but valid index, so the catalog scripts that require an index find one from
 the first moment.
@@ -268,13 +268,13 @@ the first moment.
 #### Scenario: A new project has its own empty index
 
 - **WHEN** `catalyst new <app>` finishes
-- **THEN** `<app>/cliter/business-rules-index.json` exists and reports `totalRules` `0`
+- **THEN** `<app>/blueprint/business-rules-index.json` exists and reports `totalRules` `0`
 - **AND** `<app>/docs/business-rules/INDEX.md` exists
 
 #### Scenario: The index stays out of the scaffold commit
 
 - **WHEN** the files of the `aurora/scaffold` commit of a new project are listed
-- **THEN** neither `cliter/business-rules-index.json` nor `docs/business-rules/INDEX.md` is among them
+- **THEN** neither `blueprint/business-rules-index.json` nor `docs/business-rules/INDEX.md` is among them
 
 #### Scenario: The catalog scripts find an index in a new project
 

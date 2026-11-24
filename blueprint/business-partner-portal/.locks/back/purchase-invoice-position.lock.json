@@ -1,0 +1,161 @@
+{
+  "files": [
+    {
+      "integrity": "sha1:c3876d44c1b54d7b514a5e12d08755f73760bd9e",
+      "path": "backend/src/@app/business-partner-portal/purchase-invoice-position/application/create/business-partner-portal-create-purchase-invoice-position.handler.ts"
+    },
+    {
+      "integrity": "sha1:9c12dd8d5a8fa89cb31a1f95dbd781db0802f527",
+      "path": "backend/src/@app/business-partner-portal/purchase-invoice-position/application/create/business-partner-portal-create-purchase-invoice-position.service.ts"
+    },
+    {
+      "integrity": "sha1:591f07b8d0fed427925336dd76205310b6908b72",
+      "path": "backend/src/@app/business-partner-portal/purchase-invoice-position/application/delete/business-partner-portal-delete-purchase-invoice-position-by-id.handler.ts"
+    },
+    {
+      "integrity": "sha1:d48675759c446ebe84cca18f1d8bbcc8eec3e639",
+      "path": "backend/src/@app/business-partner-portal/purchase-invoice-position/application/delete/business-partner-portal-delete-purchase-invoice-position-by-id.service.ts"
+    },
+    {
+      "integrity": "sha1:a63af71123919fdf13f9c246d2a3d3be8a4a5693",
+      "path": "backend/src/@app/business-partner-portal/purchase-invoice-position/application/find/business-partner-portal-find-purchase-invoice-position-by-id.handler.ts"
+    },
+    {
+      "integrity": "sha1:402f2022529585b125b0a36c16e81c6012e1f916",
+      "path": "backend/src/@app/business-partner-portal/purchase-invoice-position/application/find/business-partner-portal-find-purchase-invoice-position-by-id.service.ts"
+    },
+    {
+      "integrity": "sha1:85ba6404ecbe6b9a9ac3546c91d9766e25056336",
+      "path": "backend/src/@app/business-partner-portal/purchase-invoice-position/application/find/business-partner-portal-find-purchase-invoice-position.handler.ts"
+    },
+    {
+      "integrity": "sha1:bda18138a4ab1e0aee0e878112ee9f58bf2801cc",
+      "path": "backend/src/@app/business-partner-portal/purchase-invoice-position/application/find/business-partner-portal-find-purchase-invoice-position.service.ts"
+    },
+    {
+      "integrity": "sha1:2f446ca24f6cd6121e7314f497943cc67bb17812",
+      "path": "backend/src/@app/business-partner-portal/purchase-invoice-position/application/get/business-partner-portal-get-purchase-invoice-positions.handler.ts"
+    },
+    {
+      "integrity": "sha1:ccaf36e85d6bdb277438c05c1e37303838d1dae6",
+      "path": "backend/src/@app/business-partner-portal/purchase-invoice-position/application/get/business-partner-portal-get-purchase-invoice-positions.service.ts"
+    },
+    {
+      "integrity": "sha1:b7b610da55b0a5c8ed1347170ff71f4ce255c5f7",
+      "path": "backend/src/@app/business-partner-portal/purchase-invoice-position/application/paginate/business-partner-portal-paginate-purchase-invoice-positions.handler.ts"
+    },
+    {
+      "integrity": "sha1:17fc5604653e3b6f7b8369d5fa1c8e065bae7565",
+      "path": "backend/src/@app/business-partner-portal/purchase-invoice-position/application/paginate/business-partner-portal-paginate-purchase-invoice-positions.service.ts"
+    },
+    {
+      "integrity": "sha1:7dea514b1020a5a282032954d26380208fc55bb1",
+      "path": "backend/src/@app/business-partner-portal/purchase-invoice-position/application/update/business-partner-portal-update-purchase-invoice-position-by-id.handler.ts"
+    },
+    {
+      "integrity": "sha1:bd2e761b17145afd5838a23e9c35b323c04421ff",
+      "path": "backend/src/@app/business-partner-portal/purchase-invoice-position/application/update/business-partner-portal-update-purchase-invoice-position-by-id.service.ts"
+    },
+    {
+      "integrity": "sha1:1585e196ef7b269be8ece04131dd3260311c7a6a",
+      "path": "backend/src/@app/business-partner-portal/purchase-invoice-position/domain/business-partner-portal-purchase-invoice-position.field-schema.ts"
+    },
+    {
+      "integrity": "sha1:e8abff32b4a00162b5d6070e66273d7b0ba65395",
+      "path": "backend/src/@app/business-partner-portal/purchase-invoice-position/domain/index.ts"
+    },
+    {
+      "integrity": "sha1:a769f1d618ac5932c1b6ac5ec4ea985f93843169",
+      "path": "backend/src/@app/business-partner-portal/purchase-invoice-position/index.ts"
+    },
+    {
+      "integrity": "sha1:71f0a0a44f46374d73b4c09fcb2fa4d067dd568f",
+      "path": "backend/src/@app/business-partner-portal/purchase-invoice-position/infrastructure/drizzle/business-partner-portal-drizzle-purchase-invoice-position.repository.ts"
+    },
+    {
+      "integrity": "sha1:0bc6713a9d06cc9988511236b974231e1a020d63",
+      "path": "backend/src/@app/business-partner-portal/purchase-invoice-position/infrastructure/drizzle/business-partner-portal-drizzle-purchase-invoice-position.schema.ts"
+    },
+    {
+      "integrity": "sha1:58d29288a5f6bb76b75c84b04d48c6ae4ebcae37",
+      "path": "backend/src/@api/business-partner-portal/business-partner-portal.seeder.ts"
+    },
+    {
+      "integrity": "sha1:813de52fb873a57c97157c49467f47fba577ec27",
+      "path": "backend/src/@api/business-partner-portal/purchase-invoice-position/controllers/business-partner-portal-find-purchase-invoice-position-by-id.controller.ts"
+    },
+    {
+      "integrity": "sha1:3f25f1838484b1f0e2dee11f62bda080b8b2f0d8",
+      "path": "backend/src/@api/business-partner-portal/purchase-invoice-position/controllers/business-partner-portal-find-purchase-invoice-position.controller.ts"
+    },
+    {
+      "integrity": "sha1:d5c5d789cf6ec5a78ed2557f32835e868adc3c4f",
+      "path": "backend/src/@api/business-partner-portal/purchase-invoice-position/controllers/business-partner-portal-get-purchase-invoice-positions.controller.ts"
+    },
+    {
+      "integrity": "sha1:d70f9b340d9b29cf985d5420f7f8ff478b9327aa",
+      "path": "backend/src/@api/business-partner-portal/purchase-invoice-position/controllers/business-partner-portal-paginate-purchase-invoice-positions.controller.ts"
+    },
+    {
+      "integrity": "sha1:91807f1965dd9e6793081bda5f2022466fd107c5",
+      "path": "backend/src/@api/business-partner-portal/purchase-invoice-position/dto/business-partner-portal-purchase-invoice-position.dto.ts"
+    },
+    {
+      "integrity": "sha1:06b7f09a96dfad49450094ea2a2e4bce0c900123",
+      "path": "backend/src/@api/business-partner-portal/purchase-invoice-position/dto/business-partner-portal-update-purchase-invoice-position-by-id.dto.ts"
+    },
+    {
+      "integrity": "sha1:4d349b3397ef2c7d86c7e32e5734efbf187441c5",
+      "path": "backend/src/@api/business-partner-portal/purchase-invoice-position/dto/business-partner-portal-update-purchase-invoice-positions.dto.ts"
+    },
+    {
+      "integrity": "sha1:bb8db36693675cac04dc2af7e28208adbd2128cd",
+      "path": "backend/src/@api/business-partner-portal/purchase-invoice-position/dto/index.ts"
+    },
+    {
+      "integrity": "sha1:bac3600fa26c3bfde385a2d064eb26b5891c3c15",
+      "path": "backend/src/@api/business-partner-portal/purchase-invoice-position/graphql/business-partner-portal-purchase-invoice-position.graphql"
+    },
+    {
+      "integrity": "sha1:08595540f89d3147e42b1f8229fd36c7e42b87ca",
+      "path": "backend/src/@api/business-partner-portal/purchase-invoice-position/index.ts"
+    },
+    {
+      "integrity": "sha1:0b38e1531f8738421783b682a14c650b2ace954d",
+      "path": "backend/src/@api/business-partner-portal/purchase-invoice-position/resolvers/business-partner-portal-find-purchase-invoice-position-by-id.resolver.ts"
+    },
+    {
+      "integrity": "sha1:c186f9145f0ec1661e67507d8ef81a4fe2d0c815",
+      "path": "backend/src/@api/business-partner-portal/purchase-invoice-position/resolvers/business-partner-portal-find-purchase-invoice-position.resolver.ts"
+    },
+    {
+      "integrity": "sha1:f190b2b17d3df20b4c8546625c41295ffab5f21e",
+      "path": "backend/src/@api/business-partner-portal/purchase-invoice-position/resolvers/business-partner-portal-get-purchase-invoice-positions.resolver.ts"
+    },
+    {
+      "integrity": "sha1:38ba7651a8d1b7477a489ea38764515633bacf7e",
+      "path": "backend/src/@api/business-partner-portal/purchase-invoice-position/resolvers/business-partner-portal-paginate-purchase-invoice-positions.resolver.ts"
+    },
+    {
+      "integrity": "sha1:61cdb5200c4b601eea9f835cff0e6caa3d1ac9e8",
+      "path": "backend/src/@app/business-partner-portal/purchase-invoice-position/application/custom-field-entity-registration/business-partner-portal-purchase-invoice-position-custom-field-entity-registration.provider.ts"
+    },
+    {
+      "integrity": "sha1:37dafca9b2ecc2b5856124d0a95a16a5955c5a9d",
+      "path": "backend/src/@app/business-partner-portal/purchase-invoice-position/application/custom-field-value/business-partner-portal-purchase-invoice-position-custom-field-value.service.ts"
+    },
+    {
+      "integrity": "sha1:b07a97f488e21363138bbb19ff5f2654f16b9075",
+      "path": "backend/src/@app/business-partner-portal/purchase-invoice-position/infrastructure/drizzle/business-partner-portal-drizzle-purchase-invoice-position-custom-field-value.repository.ts"
+    },
+    {
+      "integrity": "sha1:f515abefe6e6069fa42a6dd4aa2d19565ef8b58c",
+      "path": "backend/src/@app/business-partner-portal/purchase-invoice-position/infrastructure/drizzle/business-partner-portal-drizzle-purchase-invoice-position-custom-field-value.schema.ts"
+    },
+    {
+      "integrity": "sha1:54aa6b03aa243b123929dd6ea4f9783cafdf3ece",
+      "path": "backend/src/@api/business-partner-portal/purchase-invoice-position/dto/business-partner-portal-purchase-invoice-position-custom-field-value.dto.ts"
+    }
+  ],
+  "version": "0.2.0"
+}

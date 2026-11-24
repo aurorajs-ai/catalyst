@@ -14,7 +14,7 @@ import { runCheck, runCatalogMain } from '../_catalog-runtime';
 
 function main(): void {
   runCheck({
-    indexPath: 'cliter/business-rules-index.json',
+    indexPath: 'blueprint/business-rules-index.json',
     generateCmd: 'br:generate',
     ruleIdRegex: /^BR-[A-Z0-9-]+$/,
     messages: {

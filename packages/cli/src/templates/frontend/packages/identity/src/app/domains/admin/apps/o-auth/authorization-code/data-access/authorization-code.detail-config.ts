@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/o-auth/authorization-code.module.yaml
+ * @source blueprint/o-auth/authorization-code.module.yaml
  */
 import { findByIdQuery } from './authorization-code.graphql';
 

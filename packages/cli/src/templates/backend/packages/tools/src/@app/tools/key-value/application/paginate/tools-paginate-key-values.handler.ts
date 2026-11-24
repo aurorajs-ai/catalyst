@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/tools/key-value.module.yaml
+ * @source blueprint/tools/key-value.module.yaml
  */
 import { Pagination } from '@api/graphql.js';
 import { ToolsPaginateKeyValuesService } from '@app/tools/key-value/application/paginate/tools-paginate-key-values.service.js';

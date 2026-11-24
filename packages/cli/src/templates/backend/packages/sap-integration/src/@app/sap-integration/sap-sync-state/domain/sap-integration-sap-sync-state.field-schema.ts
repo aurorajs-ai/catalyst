@@ -1,11 +1,11 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/sap-integration/sap-sync-state.module.yaml
+ * @source blueprint/sap-integration/sap-sync-state.module.yaml
  */
 import { FieldSchema } from '@aurorajs.dev/core-back';
 
 /**
- * Field schema for SapIntegrationSapSyncState, derived from cliter/sap-integration/sap-sync-state.module.yaml.
+ * Field schema for SapIntegrationSapSyncState, derived from blueprint/sap-integration/sap-sync-state.module.yaml.
  * Used by @Sanitize decorator, @Format decorator and @ApplySchema decorator.
  */
 export const SapIntegrationSapSyncStateFieldSchema: FieldSchema[] = [

@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/hub/app.module.yaml
+ * @source blueprint/hub/app.module.yaml
  */
 import { HubDrizzleAppRepository } from '@app/hub/app/infrastructure/drizzle/hub-drizzle-app.repository.js';
 import { HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';

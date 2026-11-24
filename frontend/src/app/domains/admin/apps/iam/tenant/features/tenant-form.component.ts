@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/iam/tenant.module.yaml
+ * @source blueprint/iam/tenant.module.yaml
  */
 import { Component, input, linkedSignal, output } from '@angular/core';
 import { disabled, form, FormField, maxLength, required, submit } from '@angular/forms/signals';

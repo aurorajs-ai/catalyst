@@ -35,7 +35,7 @@
 
 ## 5. YAMLs in aurora-catalyst (17 files)
 
-- [x] 5.1 From `/Users/carlos/Projects/aurora/aurora-catalyst/`, run `sd 'webComponent:' 'widget:' cliter/**/*.aurora.yaml`. Verify with `rg 'webComponent' cliter/` returns empty.
+- [x] 5.1 From `/Users/carlos/Projects/aurora/aurora-catalyst/`, run `sd 'webComponent:' 'widget:' blueprint/**/*.aurora.yaml`. Verify with `rg 'webComponent' blueprint/` returns empty.
 - [x] 5.2 Spot-check one YAML per bounded context (iam, business-partner-portal, production-planning, common, kitchen-sink, o-auth) to confirm the structure is preserved (only the key changed, indentation intact, sub-keys unchanged).
 
 ## 6. Active OpenSpec specs
@@ -60,5 +60,5 @@
 - [x] 9.2 `openspec validate rename-web-component-to-widget --strict`: passes.
 - [x] 9.3 Eta compile sweep — 117 templates, 117 OK, 0 FAIL. Bonus fix: `grid-elements-manager-web-component.eta` line 8 had backtick + apostrophe combo that broke eta parser; simplified to plain prose.
 - [x] 9.4 Active codebase clean — only matches remaining are inside this change's own artifacts (proposal/design/specs/tasks) where the term is necessarily quoted to explain the rename. No live source code, no active spec, no live doc.
-- [x] 9.5 `aurora-catalyst/cliter` (63 YAML files) + `aurora-catalyst/frontend/.claude/skills/catalyst-form-composer-auditor`: zero matches for `webComponent`.
+- [x] 9.5 `aurora-catalyst/blueprint` (63 YAML files) + `aurora-catalyst/frontend/.claude/skills/catalyst-form-composer-auditor`: zero matches for `webComponent`.
 - [ ] 9.6 Smoke test post-landing: regenerate `iam/permission` and confirm output is byte-identical (mod preservation regions) to pre-rename. Pending user verification.

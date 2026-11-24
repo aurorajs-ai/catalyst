@@ -21,7 +21,7 @@ en una sola pasada.
 ┌───────────────────────────────────────────────────────────────────────────┐
 │  1. /openspec-propose <descripción>                                       │
 │     - El config.yaml inyecta instrucciones de business-rules.             │
-│     - Claude consulta cliter/<bc>/business-rules/* relevantes.            │
+│     - Claude consulta blueprint/<bc>/business-rules/* relevantes.            │
 │     - Si detecta conflicto, presenta opciones al user (a/b/c).            │
 │     - Genera proposal.md con sección "Business rules affected".           │
 │  2. (Si hay conflicto) Tú resuelves; Claude registra la decisión.         │
@@ -108,7 +108,7 @@ Aplicable cuando:
 
 El script:
 
-1. Verifica que el agregado existe (busca `cliter/<bc>/<aggregate>.module.yaml`).
+1. Verifica que el agregado existe (busca `blueprint/<bc>/<aggregate>.module.yaml`).
 2. Crea el archivo del catálogo con frontmatter scaffold (si no existe).
 3. Lista las fuentes que el LLM debe consultar (YAML, CONTEXT.md, código, tests).
 4. Imprime guidance para que el LLM identifique reglas implícitas.
@@ -237,7 +237,7 @@ Cascada delete(event) → position PENDING → header PENDING + startDate=null
                                                   (vive aquí)
 ```
 
-→ Vive en `cliter/hub/business-rules/app.md`.
+→ Vive en `blueprint/hub/business-rules/app.md`.
 
 #### Apuntadores
 
@@ -292,7 +292,7 @@ interrumpida del Workflow A (sub-paso 5.b). Si ves uno, completa el body antes d
  * Cancela un evento de producción.
  *
  * @rule BR-PROD-EVENT-001 — No cancelar eventos DONE
- * @see cliter/hub/business-rules/app-account.md
+ * @see blueprint/hub/business-rules/app-account.md
  */
 async cancel(eventId: string): Promise<void> {
   ...

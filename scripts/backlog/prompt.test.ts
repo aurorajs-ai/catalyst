@@ -172,13 +172,13 @@ describe('matchSkillPaths', () => {
       {
         name: 'catalyst-business-rules-guard',
         path: '.claude/skills/catalyst-business-rules-guard/SKILL.md',
-        triggers: ['cliter/business-rules', 'derogar'],
+        triggers: ['blueprint/business-rules', 'derogar'],
       },
     ],
   };
 
   it('matches a skill whose trigger appears in a declared file path', () => {
-    const matched = matchSkillPaths(['cliter/business-rules/o-auth.md'], triggersIndex);
+    const matched = matchSkillPaths(['blueprint/business-rules/o-auth.md'], triggersIndex);
     assert.deepEqual(matched, ['.claude/skills/catalyst-business-rules-guard/SKILL.md']);
   });
 
@@ -199,7 +199,7 @@ describe('matchSkillPaths', () => {
   });
 
   it('returns matches sorted alphabetically by path', () => {
-    const matched = matchSkillPaths(['cliter/business-rules/x.md (i18n)'], triggersIndex);
+    const matched = matchSkillPaths(['blueprint/business-rules/x.md (i18n)'], triggersIndex);
     assert.deepEqual(matched, [
       '.claude/skills/catalyst-business-rules-guard/SKILL.md',
       '.claude/skills/catalyst-langs/SKILL.md',

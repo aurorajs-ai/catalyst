@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/business-partner-portal/purchase-invoice-header.module.yaml
+ * @source blueprint/business-partner-portal/purchase-invoice-header.module.yaml
  */
 export * from './purchase-invoice-header.detail-config';
 export * from './purchase-invoice-header.graphql';

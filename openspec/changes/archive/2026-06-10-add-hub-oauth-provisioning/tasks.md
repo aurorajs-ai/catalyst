@@ -22,7 +22,7 @@ CLI-generated files (`@aurora-catalyst-generated`) are EXCLUDED from TDD — the
 
 ## 2. Schema — applicationId anchor (CLI-generated; NO TDD)
 
-- [ ] 2.1 Edit `cliter/hub/app.aurora.yaml`: add `applicationId` (`type: id`, `nullable: false`,
+- [ ] 2.1 Edit `blueprint/hub/app.aurora.yaml`: add `applicationId` (`type: id`, `nullable: false`,
   `index: unique`, one-to-one → `o-auth/application`, `field: application`, `avoidConstraint: true`)
   per design D1. No `length` on `id` type; verify index name `hub_app_application_id` < 63 chars.
 - [ ] 2.2 `catalyst generate back module --name=hub/app`; reconcile any `.origin`

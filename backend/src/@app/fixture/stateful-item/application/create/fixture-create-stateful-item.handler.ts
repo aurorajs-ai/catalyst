@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/fixture/stateful-item.module.yaml
+ * @source blueprint/fixture/stateful-item.module.yaml
  */
 import { FixtureCreateStatefulItemInput, FixtureStatefulItem } from '@api/graphql.js';
 import {

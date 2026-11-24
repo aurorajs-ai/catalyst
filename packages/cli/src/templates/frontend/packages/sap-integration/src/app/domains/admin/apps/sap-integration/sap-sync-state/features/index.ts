@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/sap-integration/sap-sync-state.module.yaml
+ * @source blueprint/sap-integration/sap-sync-state.module.yaml
  */
 export * from './sap-sync-state-form.component';
 export * from './sap-sync-state-list-actions-cell.component';

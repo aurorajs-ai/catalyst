@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/o-auth/scope.module.yaml
+ * @source blueprint/o-auth/scope.module.yaml
  */
 import { OAuthScope, OAuthUpdateScopeByIdInput } from '@api/graphql.js';
 import { OAuthFindScopeByIdService } from '@app/o-auth/scope/application/find/o-auth-find-scope-by-id.service.js';
@@ -35,7 +35,7 @@ export class OAuthUpdateScopeByIdHandler {
     // Obj.diff recurses into arrays/objects and would emit only the changed
     // fragment, which then overwrites the whole column on persist (silent
     // data loss, reproduced twice in production) — see
-    // cliter/harness-rules/persistence-integrity.md.
+    // blueprint/harness-rules/persistence-integrity.md.
     const dataToUpdate = Obj.diffAtomic(payload, scope);
     await this.updateByIdService.main(
       {

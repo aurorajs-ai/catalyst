@@ -22,7 +22,7 @@ import { REPORT_DB_POOL } from './report-db-pool.token.js';
  * FAILURE, not a silent fallback — running the report engine against the main
  * write-capable connection with no read-only safety net is unacceptable in prod.
  *
- * Environment variables (document in `cliter/reporting/CONTEXT.md`):
+ * Environment variables (document in `blueprint/reporting/CONTEXT.md`):
  *   REPORTS_DATABASE_USER     — read-only PostgreSQL role (SOPS-managed in prod)
  *   REPORTS_DATABASE_PASSWORD — password for the read-only role (SOPS-managed in prod)
  *   REPORTS_DATABASE_HOST     — DB host; falls back to DATABASE_HOST or 'localhost'

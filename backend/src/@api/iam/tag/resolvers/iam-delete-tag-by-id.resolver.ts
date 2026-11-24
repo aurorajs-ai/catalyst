@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/iam/tag.module.yaml
+ * @source blueprint/iam/tag.module.yaml
  */
 import { IamTag } from '@api/graphql.js';
 import { IamDeleteTagByIdHandler } from '@app/iam/tag/index.js';

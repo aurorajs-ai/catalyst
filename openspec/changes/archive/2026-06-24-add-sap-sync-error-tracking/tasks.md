@@ -1,6 +1,6 @@
 ## 1. Schema + codegen (HR-CODEGEN-001)
 
-- [x] 1.1 Create `cliter/sap-integration/sap-sync-error.aurora.yaml` mirroring the sibling aggregates' conventions (`hasOAuth: true`, `hasTenant: false`, `hasAuditing: true`; `front` icons; description in Spanish): fields `id` (id, pk), `rowId` (bigint, autoIncrement, unique), `source` (enum `EVENT_MESH|POLLING`), `entityType` (varchar, index), `entityKey` (varchar, nullable), `stage` (enum `FETCH|PROJECT`), `errorMessage` (text), `payload` (json, nullable), `eventId` (varchar, nullable), `connectionId` (varchar, nullable), `occurredAt` (dateTime), `createdAt`/`updatedAt`/`deletedAt`; `excludedOperations` matching the siblings. Validate index-name lengths (< 63 chars).
+- [x] 1.1 Create `blueprint/sap-integration/sap-sync-error.aurora.yaml` mirroring the sibling aggregates' conventions (`hasOAuth: true`, `hasTenant: false`, `hasAuditing: true`; `front` icons; description in Spanish): fields `id` (id, pk), `rowId` (bigint, autoIncrement, unique), `source` (enum `EVENT_MESH|POLLING`), `entityType` (varchar, index), `entityKey` (varchar, nullable), `stage` (enum `FETCH|PROJECT`), `errorMessage` (text), `payload` (json, nullable), `eventId` (varchar, nullable), `connectionId` (varchar, nullable), `occurredAt` (dateTime), `createdAt`/`updatedAt`/`deletedAt`; `excludedOperations` matching the siblings. Validate index-name lengths (< 63 chars).
 - [x] 1.2 Run `catalyst generate` for the backend `sap-sync-error` module; verify the emitted migration creates `sap_integration_sap_sync_error`.
 - [x] 1.3 Run `catalyst generate` for the frontend `sap-sync-error` module.
 - [x] 1.4 Reconcile any `.origin` files in `@api/sap-integration/sap-integration.module.ts` and confirm the manually-maintained providers (adapters, `SapClient`, ingestion flow, worker, state services, monitoring query, polling sync) are preserved after regen.
@@ -29,7 +29,7 @@
 
 ## 6. Docs
 
-- [x] 6.1 Update `cliter/sap-integration/CONTEXT.md`: add the `sap-sync-error` module row to the Modules table and document the SyncErrors dashboard surface + the two-axes (`source`/`stage`) rationale.
+- [x] 6.1 Update `blueprint/sap-integration/CONTEXT.md`: add the `sap-sync-error` module row to the Modules table and document the SyncErrors dashboard surface + the two-axes (`source`/`stage`) rationale.
 
 ## 7. Quality gates (FRESH context — not the implementer)
 

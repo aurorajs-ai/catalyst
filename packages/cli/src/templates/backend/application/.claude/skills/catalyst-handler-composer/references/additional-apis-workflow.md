@@ -38,7 +38,7 @@ that in the YAML instead of listing resolver files in `excludedFiles` and trimmi
 frontend document by hand (a regeneration re-proposes every hand-trimmed hunk as an `.origin`):
 
 ```yaml
-# cliter/iam/user.module.yaml
+# blueprint/iam/user.module.yaml
 additionalApis:
   - path: iam/user/forgot-password
     resolverType: mutation
@@ -143,7 +143,7 @@ braces on the way to disk, so a generated file reads K&R where the template emit
 declares:
 
 ```yaml
-# cliter/iam/role.module.yaml
+# blueprint/iam/role.module.yaml
 additionalApis:
   - path: iam/role/clone-role
     resolverType: mutation

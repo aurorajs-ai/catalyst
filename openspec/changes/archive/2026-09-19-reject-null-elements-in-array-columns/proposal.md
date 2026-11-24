@@ -80,7 +80,7 @@ Nuevas: ninguna.
 ## Harness rules applicable
 
 `None`. Ninguna regla activa del catálogo gobierna la ruta que este change toca: el array `byPath`
-de `cliter/harness-rules-index.json` sólo declara patrones bajo `backend/src/**` y
+de `blueprint/harness-rules-index.json` sólo declara patrones bajo `backend/src/**` y
 `frontend/src/**`, y no existe ningún patrón que case `packages/core-back/**`. Las once reglas
 activas quedan fuera de alcance por ruta, no por vacuidad de contenido.
 

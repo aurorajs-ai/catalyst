@@ -251,7 +251,7 @@ plain `excludedOperations` entry plus `excludedFiles` for their api controllers,
 following the `rules-engine-entity` / `rules-engine-field` precedent; the column, row and cell writes
 are removed the same way. `update`/`delete`/bulk remain fully excluded as today. Reads stay.
 Because YAML cannot remove the list screens or navigation entries, their frontend folders are
-deleted with their routes, navigation entries, icons and i18n; `cliter/automation/CONTEXT.md`
+deleted with their routes, navigation entries, icons and i18n; `blueprint/automation/CONTEXT.md`
 records that their frontend must not be regenerated (doing so would only bring back read-only
 screens: a visible failure). The four new modules get no generated frontend either (D13).
 

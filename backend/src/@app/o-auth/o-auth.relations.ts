@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/o-auth
+ * @source blueprint/o-auth
  */
 import { defineRelations } from 'drizzle-orm';
 

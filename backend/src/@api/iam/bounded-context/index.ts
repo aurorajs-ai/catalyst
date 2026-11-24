@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/iam/bounded-context.module.yaml
+ * @source blueprint/iam/bounded-context.module.yaml
  */
 // 1 - export DTOs
 export { IamBoundedContextDto } from './dto/iam-bounded-context.dto.js';

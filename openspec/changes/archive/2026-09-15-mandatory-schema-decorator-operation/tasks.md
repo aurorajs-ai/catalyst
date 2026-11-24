@@ -363,8 +363,8 @@ guarantees an `.origin` pair for it on every future regen (design.md D5).
       diffs confirmed 1-line each. `grep -rn '^\s*@ApplySchema([A-Za-z]' backend/src` → 0 matches.
       **Correction (measured after the fact):** "no lockfile to diverge" is FALSE for 2 of the 9 —
       `o-auth/access-token` and `northwind/shipment` DO have lock entries for their hand-edited create
-      handlers (`cliter/o-auth/.locks/back/access-token.lock.json:157`,
-      `cliter/northwind/.locks/back/shipment.lock.json:9`), and neither entry's `integrity` hash was
+      handlers (`blueprint/o-auth/.locks/back/access-token.lock.json:157`,
+      `blueprint/northwind/.locks/back/shipment.lock.json:9`), and neither entry's `integrity` hash was
       updated to match the edit. The consequence is benign, not silent: `mergeLockFiles` preserves
       the stale entry as-is, and `excludedOperations` means `handleExistingFile` never compares it
       for this operation, so no regen is affected today. If the exclusion were ever lifted, the

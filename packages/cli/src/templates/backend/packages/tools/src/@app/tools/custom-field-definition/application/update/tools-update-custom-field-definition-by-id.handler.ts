@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/tools/custom-field-definition.module.yaml
+ * @source blueprint/tools/custom-field-definition.module.yaml
  */
 import {
   ToolsCustomFieldDefinition,
@@ -77,7 +77,7 @@ export class ToolsUpdateCustomFieldDefinitionByIdHandler {
     // Obj.diff recurses into arrays/objects and would emit only the changed
     // fragment, which then overwrites the whole column on persist (silent
     // data loss, reproduced twice in production) — see
-    // cliter/harness-rules/persistence-integrity.md.
+    // blueprint/harness-rules/persistence-integrity.md.
     const dataToUpdate = Obj.diffAtomic(payload, customFieldDefinition);
     if (payload.labelI18n !== undefined) {
       await this.i18nService.assertActiveLocales(payload.labelI18n, 'labelI18n');

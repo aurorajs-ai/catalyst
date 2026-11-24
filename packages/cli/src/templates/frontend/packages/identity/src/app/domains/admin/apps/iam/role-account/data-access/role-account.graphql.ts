@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/iam/role-account.module.yaml
+ * @source blueprint/iam/role-account.module.yaml
  */
 import { type TypedDocumentNode } from '@apollo/client/core';
 import { type IamRoleAccountFieldsFragment } from '@src/src/app/aurora.types';

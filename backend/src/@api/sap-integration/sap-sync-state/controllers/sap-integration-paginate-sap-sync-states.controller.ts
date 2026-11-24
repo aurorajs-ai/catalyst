@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/sap-integration/sap-sync-state.module.yaml
+ * @source blueprint/sap-integration/sap-sync-state.module.yaml
  */
 import { SapIntegrationPaginateSapSyncStatesHandler } from '@app/sap-integration/sap-sync-state/index.js';
 import { Auth } from '@aurora/decorators/index.js';

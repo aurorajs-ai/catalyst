@@ -391,7 +391,7 @@ proposal: motor → visor → catálogo), test-first donde haya lógica hand-wri
    modos `client` (cap) y `server` (count grupos, orden estable, WHERE/HAVING). TDD.
 3. **Rol read-only + segundo pool + preflight fail-fast** (provisión fuera de
    banda + secreto SOPS documentados).
-4. **BC `reporting`**: `cliter/reporting/**` (YAML aggregate `report` + pivot
+4. **BC `reporting`**: `blueprint/reporting/**` (YAML aggregate `report` + pivot
    favoritos + `CONTEXT.md`), handlers (catálogo, favoritos lazy-upsert, cache de
    última ejecución), registro barrel-and-spread del endpoint en el
    `reporting.module.ts` generado.

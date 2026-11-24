@@ -57,7 +57,7 @@ Aurora's value proposition is that the YAML is the source of truth. The generato
 
 Before editing any generated file, ask:
 
-> Is this change something I could express in `cliter/<bc>/<module>.module.yaml`?
+> Is this change something I could express in `blueprint/<bc>/<module>.module.yaml`?
 
 If **yes** → edit the YAML, regenerate, and let the codegen propagate the change to every file that depends on it. If you change the icon by hand in `<bc>.navigation.ts`, the next regen will fight you (an `.origin` file appears, your edit is at risk).
 
@@ -168,7 +168,7 @@ catalyst generate <scope> module --name=<bc>/<module> --verbose
 ```
 
 `generate front module` also appends the module's creation action to the bounded context catalog
-`cliter/<bc>/actions.yaml` (see `catalyst-user-manual`, "What the CLI generates"). That file has no
+`blueprint/<bc>/actions.yaml` (see `catalyst-user-manual`, "What the CLI generates"). That file has no
 `.origin` and no lock entry: the generator only appends a missing entry and never rewrites, so there is
 nothing to reconcile. Its labels are provisional; polish them by hand.
 
@@ -350,7 +350,7 @@ triage in [`references/origin-conciliation.md`](references/origin-conciliation.m
 ## The blind spot: files the regen rewrites with NO `.origin`
 
 The whole `.origin` workflow above rests on the integrity lock, and **the lock is
-per-module** (`cliter/<bc>/.locks/`). Three files do not belong to a module — they belong to
+per-module** (`blueprint/<bc>/.locks/`). Three files do not belong to a module — they belong to
 the **whole bounded context**:
 
 | File | Holds |
@@ -396,7 +396,7 @@ The decision logic lives in `scripts/catalyst/regen-review.ts` with its own unit
 
 ## Packages: `catalyst add` and `catalyst upgrade`
 
-A package is declared by one manifest, `cliter/packages/<package>.yaml`. What it may declare, and what it may not (hooks, free text, versions per package, files inside another bounded context), is in `packages/cli/src/generator/domain/README.md`; how the packager publishes it is in `scripts/packager/README.md`.
+A package is declared by one manifest, `blueprint/packages/<package>.yaml`. What it may declare, and what it may not (hooks, free text, versions per package, files inside another bounded context), is in `packages/cli/src/generator/domain/README.md`; how the packager publishes it is in `scripts/packager/README.md`.
 
 | Fact | Consequence |
 | --- | --- |
@@ -406,7 +406,7 @@ A package is declared by one manifest, `cliter/packages/<package>.yaml`. What it
 | `catalyst add` has no `--force` | Restore a pristine file with `git checkout aurora/scaffold -- <path>`; undo with `git merge --abort` (conflict) or `git reset --hard ORIG_HEAD` (completed merge) |
 | Composition files (`app.module.ts`, bridges, Drizzle aggregators, routes, navigation, widget and port providers) are generated whole and carry `@aurora-catalyst-generated` | Never register your own wiring in them. `catalyst generate` and the developer use `backend/src/project.composition.ts` and `frontend/src/app/project.composition.ts`, which no render rewrites |
 | `catalyst generate` reads the owner of each bounded context from `aurora.lock.yaml` and the shipped manifests, and refuses without the lockfile | A project-owned bounded context, its cross-BC relations included, registers in `project.composition.ts`. A package-owned one registers nowhere, except the field schema of an aggregate its manifest does not declare; a cross-BC relation it owns is skipped with a log line naming the package |
-| A manifest declares a `kind`: `framework` ships in the CLI, `framework-solution` ships from its own private repository (`repository`) | A framework solution is installed with `catalyst add <package> --from <url>` and locked as `{ name, source }`; `add` and `upgrade` fetch every `source` at the CLI version (tag = `cliVersion`) with your git credentials, and `generate` reads its manifest offline from `cliter/packages/<name>.yaml` (render-written, never hand-edited). Kinds and lifecycle: `packages/cli/README.md`, `# Package kinds and solutions` |
+| A manifest declares a `kind`: `framework` ships in the CLI, `framework-solution` ships from its own private repository (`repository`) | A framework solution is installed with `catalyst add <package> --from <url>` and locked as `{ name, source }`; `add` and `upgrade` fetch every `source` at the CLI version (tag = `cliVersion`) with your git credentials, and `generate` reads its manifest offline from `blueprint/packages/<name>.yaml` (render-written, never hand-edited). Kinds and lifecycle: `packages/cli/README.md`, `# Package kinds and solutions` |
 | A lockfile that locks by bare name a package the CLI no longer ships makes `upgrade` and `generate` refuse | Migrate once by hand: `packages/cli/README.md`, `# Leave a package the CLI no longer ships` (make it project-owned) or `# Install a framework solution from its repository` (add its `source`) |
 | Schema migrations are never generated or run by the commands | After a merge, run the `pnpm db:generate --name <package>` the banner names, and set the required `.env` keys it lists |
 

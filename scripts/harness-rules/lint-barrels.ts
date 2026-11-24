@@ -4,7 +4,7 @@
  * HR-BARRELS-005 sustituye a la derogada HR-BARRELS-004 (T-235): idéntica salvo la exención de los
  * imports entre módulos del MISMO BC de `@app` (ver `classifyImport`). HR-BARRELS-004 sustituyó a la derogada HR-BARRELS-003 (T-45: defecto de proceso — la excepción
  * por `import()` dinámico se había editado en sitio sobre HR-BARRELS-003 en vez de derogar+crear;
- * ver `cliter/harness-rules/barrels.md`). HR-BARRELS-003, a su vez, sustituyó a la derogada
+ * ver `blueprint/harness-rules/barrels.md`). HR-BARRELS-003, a su vez, sustituyó a la derogada
  * HR-BARRELS-001 (change reduce-frontend-eager-payload, task 5.5): mismos chequeos de deep-path,
  * ahora atribuidos al id activo. El discriminante de
  * unidad gobernada (`unitOf`) se extendió para tratar cada superficie declarada del @aurora
@@ -397,7 +397,7 @@ export function extractSpecifiers(source: string): ExtractedSpecifier[] {
  * Algoritmo (D2 del design):
  *   T = resolveSpecifier(specifier)
  *   isDynamicImport              → OK (T-45: import() dinámico — chunk boundary deliberado, ver
- *                                  HR-BARRELS-005 caso 10 en cliter/harness-rules/barrels.md)
+ *                                  HR-BARRELS-005 caso 10 en blueprint/harness-rules/barrels.md)
  *   @app/<bc> → @app/<bc>       → OK (T-235: mismo BC de @app, cualquier forma de specifier)
  *   unidad(T) = undefined       → OK (target sin unidad: @api/graphql, seeds, @aurora/decorators…)
  *   unidad(T) = unidad(importer)→ OK (mismo módulo, cualquier forma)
@@ -716,7 +716,7 @@ interface RuleMeta {
 }
 
 function loadRuleMeta(repoRoot: string): { rule005: RuleMeta; rule002: RuleMeta } {
-  const indexPath = path.join(repoRoot, 'cliter', 'harness-rules-index.json');
+  const indexPath = path.join(repoRoot, 'blueprint', 'harness-rules-index.json');
   const raw = fs.readFileSync(indexPath, 'utf-8');
   const index = JSON.parse(raw) as { byId: Record<string, { severity: string; state: string }> };
 

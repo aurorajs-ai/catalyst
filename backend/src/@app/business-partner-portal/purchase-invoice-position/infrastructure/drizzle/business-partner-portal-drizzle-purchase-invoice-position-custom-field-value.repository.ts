@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/business-partner-portal/purchase-invoice-position.module.yaml
+ * @source blueprint/business-partner-portal/purchase-invoice-position.module.yaml
  *
  * The module's custom-field value repository: a thin wrapper over `DrizzleRepositoryBase`'s
  * protected primitives (a satellite table, not a first-class module). It implements `tools`'

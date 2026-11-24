@@ -8,8 +8,8 @@ the implementation. Runner: `pnpm --filter aurora-back test <path under test>`.
       «Tools frontend installed — …»), a back banner in `installers/tools.ts` (it has none today;
       precedent `installers/production-planning.ts`), and the `PACKAGES` comment in
       `packages/cli/src/generator/domain/config.ts`; adjust the installer tests (`pnpm cli:test`).
-- [x] 1.2 Write `cliter/tools/assistant-usage-policy.aurora.yaml` and
-      `cliter/tools/assistant-usage.aurora.yaml` with `catalyst-schema` (D2): policy `roleId`
+- [x] 1.2 Write `blueprint/tools/assistant-usage-policy.aurora.yaml` and
+      `blueprint/tools/assistant-usage.aurora.yaml` with `catalyst-schema` (D2): policy `roleId`
       many-to-one to `iam/role`, unique, `onDelete: cascade`, `monthlyTokenLimit`; usage `accountId`
       plain id, `period`, `inputTokens`, `outputTokens`, unique `(accountId, period)`, write operations
       excluded, `additionalApis` `tools/assistant-usage/ask-assistant` (mutation) and
@@ -46,13 +46,13 @@ the implementation. Runner: `pnpm --filter aurora-back test <path under test>`.
 - [x] 2.1 Confirm `add-in-app-user-manual` is archived before this change, so the
       `user-manual-assistant` delta applies to a main spec.
 - [x] 2.2 Document the consented artifacts D12 (a) (concepts chapter) and D12 (b)
-      (`cliter/<bc>/manual/actions.yaml`) in `catalyst-user-manual` with their «belongs / does not»
+      (`blueprint/<bc>/manual/actions.yaml`) in `catalyst-user-manual` with their «belongs / does not»
       lists, point to them from `/manual:write`, and run `catalyst-update-skill-registry`.
 - [x] 2.3 Failing tests (`pnpm test:manual`), then implementation, of the guided-action compile in
       `scripts/manual/compile.ts`: keys `id`, `route`, `kind`, `tourId`, `label` only (unknown keys
       rejected); route resolved against the navigation tree; tour ids against the compiled tour files;
       declarations in `manual.<lang>.json`; the section reader returns them, permission-filtered.
-- [x] 2.4 Write `cliter/tools/assistant-conversation.aurora.yaml` with `catalyst-schema` (D14):
+- [x] 2.4 Write `blueprint/tools/assistant-conversation.aurora.yaml` with `catalyst-schema` (D14):
       `hasTenant: false`, the turn fields, writes excluded, `additionalApis`
       `tools/assistant-conversation/rate-assistant-answer` and
       `tools/assistant-conversation/report-assistant-action`; `catalyst generate` back and front,
@@ -155,4 +155,4 @@ the implementation. Runner: `pnpm --filter aurora-back test <path under test>`.
 ## 4. Business rules
 
 - [x] 4.1 After `/opsx:archive`, run `/business-rules:promote` for the four new rules in
-      `cliter/tools/business-rules/`, then `pnpm br:generate && pnpm br:validate`.
+      `blueprint/tools/business-rules/`, then `pnpm br:generate && pnpm br:validate`.

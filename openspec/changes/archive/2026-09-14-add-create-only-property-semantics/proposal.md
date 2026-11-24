@@ -96,7 +96,7 @@ A third writability state, declared in the YAML and honored end to end with no h
   `packages/core-back/src/modules/type-handlers/TYPE-HANDLERS.md`,
   `.claude/skills/catalyst-schema/types-reference.md`, and the two key descriptions in
   `aurora-2.0.json`.
-- This repo's 33 `readonly:` occurrences across `cliter/**/*.aurora.yaml` are renamed, and the
+- This repo's 33 `readonly:` occurrences across `blueprint/**/*.aurora.yaml` are renamed, and the
   `readonly:` key is edited in place in the 7 generated `*.field-schema.ts` files that carry it.
   **No module is regenerated in this change** — see `## Impact`.
 
@@ -215,7 +215,7 @@ flag, not a domain invariant.
   or modified and nothing under `@aurora/` is touched.
 - `frontend/src/**` — not touched. The frontend work is entirely in the CLI's `.eta` templates; no
   frontend module is regenerated, so `HR-MODES-001` / `HR-CODEGEN-001` do not fire on that path.
-- `packages/cli/**`, `packages/core-back/**`, `cliter/**`, `openspec/**`, `.claude/**` — **no active
+- `packages/cli/**`, `packages/core-back/**`, `blueprint/**`, `openspec/**`, `.claude/**` — **no active
   rule governs them**: the catalog's `byPath` globs cover `backend/src/@(api|app|aurora|bridges)/**`
   and `frontend/src/**` only. The bar for `packages/core-back` is its own shared-library bar
   (additive public surface, backward compatible, tested), per design D17 of
@@ -266,7 +266,7 @@ No `blocking` rule is VIOLATED — no halt.
   **RELEASE ACTION FOR THE USER, NOT FOR THIS CHANGE**: raising that floor is only a valid contract
   once `@aurorajs.dev/core-back@2.5.0` is actually published. Until then a freshly scaffolded
   project cannot resolve the dependency.
-- **This repo's schemas**: 33 `readonly:` occurrences across `cliter/**/*.aurora.yaml` renamed to
+- **This repo's schemas**: 33 `readonly:` occurrences across `blueprint/**/*.aurora.yaml` renamed to
   `readOnly:`.
 - **This repo's generated code**: the `readonly:` key is renamed in place in the 7
   `*.field-schema.ts` files that carry it (`production-planning/production-order-{header,position}`,

@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/reporting/report-favorite.module.yaml
+ * @source blueprint/reporting/report-favorite.module.yaml
  */
 // 1 - export DTOs
 export { ReportingCreateReportFavoriteDto } from './dto/reporting-create-report-favorite.dto.js';

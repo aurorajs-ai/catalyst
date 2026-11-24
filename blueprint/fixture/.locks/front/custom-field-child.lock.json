@@ -1,0 +1,57 @@
+{
+  "files": [
+    {
+      "integrity": "sha1:5f7494ce7d3222c1451666c031bc89f17bb61541",
+      "path": "frontend/src/app/domains/admin/apps/fixture/fixture.types.ts"
+    },
+    {
+      "integrity": "sha1:4542a802d6a8934ed3cce5d4aa5db6460ebaa8c0",
+      "path": "frontend/src/app/domains/admin/apps/fixture/custom-field-child/custom-field-child.columns.ts"
+    },
+    {
+      "integrity": "sha1:281aca38e41202b248b7c0624e17e7a130df290c",
+      "path": "frontend/src/app/domains/admin/apps/fixture/custom-field-child/data-access/custom-field-child.detail-config.ts"
+    },
+    {
+      "integrity": "sha1:182127eebd4fe09b40b595775b15236e22c9b4cf",
+      "path": "frontend/src/app/domains/admin/apps/fixture/custom-field-child/data-access/custom-field-child.graphql.ts"
+    },
+    {
+      "integrity": "sha1:ef3d65a1add63131e69c020dcef1f4abbe2f9ae4",
+      "path": "frontend/src/app/domains/admin/apps/fixture/custom-field-child/data-access/custom-field-child.list-config.ts"
+    },
+    {
+      "integrity": "sha1:257afaf3e08e5eb3fbdc1bbd14193c68fca80d17",
+      "path": "frontend/src/app/domains/admin/apps/fixture/custom-field-child/data-access/custom-field-child.resolvers.ts"
+    },
+    {
+      "integrity": "sha1:710c1a7d0ecc161805c47fe1475f5b4d1da78299",
+      "path": "frontend/src/app/domains/admin/apps/fixture/custom-field-child/data-access/index.ts"
+    },
+    {
+      "integrity": "sha1:53f8a2c34507ea056f6ac183e845b0e17bb59f60",
+      "path": "frontend/src/app/domains/admin/apps/fixture/custom-field-child/features/custom-field-child-form-embed.component.ts"
+    },
+    {
+      "integrity": "sha1:0ff47aceaec339830c04a41c9f9e257342944c4f",
+      "path": "frontend/src/app/domains/admin/apps/fixture/custom-field-child/features/custom-field-child-form.component.ts"
+    },
+    {
+      "integrity": "sha1:b2464fcbeb9a8ef9655415351f5984fba969ef5f",
+      "path": "frontend/src/app/domains/admin/apps/fixture/custom-field-child/features/custom-field-child-list-actions-cell.component.ts"
+    },
+    {
+      "integrity": "sha1:c25461c4206c2d7ebd9a12cb0fd0efd53797e691",
+      "path": "frontend/src/app/domains/admin/apps/fixture/custom-field-child/features/custom-field-child-list.component.ts"
+    },
+    {
+      "integrity": "sha1:6500a07e347d021516ec44ae1eed947ede1d7615",
+      "path": "frontend/src/app/domains/admin/apps/fixture/custom-field-child/features/index.ts"
+    },
+    {
+      "integrity": "sha1:2f411cbb1c821a8328cca5b273d0fa3a82a6a235",
+      "path": "frontend/src/app/domains/admin/apps/fixture/custom-field-child/index.ts"
+    }
+  ],
+  "version": "0.2.0"
+}

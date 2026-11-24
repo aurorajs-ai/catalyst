@@ -83,7 +83,7 @@ the checks, and the business table runs last, only for an invoice with no issue.
 
 ## Business rules affected
 
-Catalog: `cliter/business-partner-portal/business-rules/purchase-invoice-header.md` and
+Catalog: `blueprint/business-partner-portal/business-rules/purchase-invoice-header.md` and
 `supplier-document.md`. Every derogation below was chosen by the owner on 2026-10-23 (T-314): the
 new model replaces the old behavior; no exception coexists with it.
 
@@ -171,15 +171,15 @@ new model replaces the old behavior; no exception coexists with it.
   completion, step 2, a new processing job and timeout scheduler, send and archive workers, edition
   service, transition, force-duplicate and release-hold handlers, a new reprocess operation, business-partner released
   listener, state-entered service) and `backend/src/@api/business-partner-portal/` (module wiring).
-- Schema: `cliter/business-partner-portal/purchase-invoice-header.aurora.yaml` (`issues`,
+- Schema: `blueprint/business-partner-portal/purchase-invoice-header.aurora.yaml` (`issues`,
   `stepTwoDiscrepancies`, `additionalApis` `reprocess`), regenerated with the catalyst CLI; one Drizzle schema migration for the two
   columns and one custom migration that purges only `MOVE_TO_STATE` and `STATE` from the invoice
   business table.
 - Frontend: `frontend/src/app/domains/admin/apps/business-partner-portal/purchase-invoice-header/`
   (issues on the detail, edit lock, reprocess button).
 - Configuration: new key-value `businessPartnerPortal.processing.timeoutMinutes`. The rule "APPROVE
-  with no conditions, last" is client configuration, documented in `cliter/acme/CONTEXT.md`.
-- Docs: `cliter/business-partner-portal/CONTEXT.md`, `cliter/acme/CONTEXT.md`, the ACME PRD
+  with no conditions, last" is client configuration, documented in `blueprint/acme/CONTEXT.md`.
+- Docs: `blueprint/business-partner-portal/CONTEXT.md`, `blueprint/acme/CONTEXT.md`, the ACME PRD
   (`PRD del portal`), the business-rules catalog after archive.
 - Not touched: the `automation` BC. No invoice data migration: production has no data, and the
   development machine is adjusted by hand after merge.

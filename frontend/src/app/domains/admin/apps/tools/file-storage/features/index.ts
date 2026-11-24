@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/tools/file-storage.module.yaml
+ * @source blueprint/tools/file-storage.module.yaml
  */
 export { default as FileStorageDetailComponent } from './file-storage-detail.component';
 export * from './file-storage-form.component';

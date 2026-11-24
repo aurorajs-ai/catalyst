@@ -114,7 +114,7 @@ announced by `catalyst new` and by the identity installer.
 - The 16 `*.schema.ts` get `.generatedByDefaultAsIdentity()` on `rowId`, edited in place to match the
   template output (HR-CODEGEN-001). A full `catalyst generate` of the three bounded contexts is not
   used: it would rewrite far more than the column.
-- `cliter/tools/procedure.aurora.yaml` declares the composite unique index on the `name` property with
+- `blueprint/tools/procedure.aurora.yaml` declares the composite unique index on the `name` property with
   `index: unique`, `indexName: tools_procedure_name_version_unique` and `indexFields: [name, version]`,
   the shape `automation/state-machine-transition` already uses. The procedure schema is regenerated
   or aligned to the template output.

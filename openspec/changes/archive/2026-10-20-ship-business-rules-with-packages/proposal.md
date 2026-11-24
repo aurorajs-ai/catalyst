@@ -1,8 +1,8 @@
 ## Why
 
 The scaffold mirror copies this repository's generated business-rules catalog into every project:
-`scripts/packager/monorepo.mjs:27` ships `cliter/business-rules-index.json` and the `docs/**` glob
-ships `docs/business-rules/INDEX.md`, both built from aurora-catalyst's own `cliter/*/business-rules/*.md`.
+`scripts/packager/monorepo.mjs:27` ships `blueprint/business-rules-index.json` and the `docs/**` glob
+ships `docs/business-rules/INDEX.md`, both built from aurora-catalyst's own `blueprint/*/business-rules/*.md`.
 A project receives the index of 12 bounded contexts and 255 rules while it holds none of those `.md`
 files. Measured 2026-10-20 on `globex-pp-aurora` (4 bounded contexts installed, 0 rule files): the
 prompt hook injects `BR-AUTOMATION-RULES-ENGINE-001..003` for a bounded context the project does not
@@ -15,7 +15,7 @@ Backlog task: T-301.
 
 ## What Changes
 
-- The scaffold mirror no longer carries `cliter/business-rules-index.json` nor
+- The scaffold mirror no longer carries `blueprint/business-rules-index.json` nor
   `docs/business-rules/INDEX.md`, so neither ever enters `aurora/scaffold`: `catalyst upgrade` can
   neither overwrite, conflict on nor hybridize a generated file. The packager stops copying them and
   stops normalizing their timestamps.
@@ -24,8 +24,8 @@ Backlog task: T-301.
   without one (`br:check`, `br:audit`, `br:validate:citations`) work from the first moment.
 - A package ships the business-rule `.md` files of its bounded contexts — `members ?? [packageFolder]`,
   the same set the navigation-i18n fragment uses — as a sidecar next to its templates, built by the
-  packager from `cliter/<bc>/business-rules/*.md`.
-- `catalyst add <package>` copies those files into the project's `cliter/<bc>/business-rules/`
+  packager from `blueprint/<bc>/business-rules/*.md`.
+- `catalyst add <package>` copies those files into the project's `blueprint/<bc>/business-rules/`
   (overwriting with `--force`, skipping existing files without it, like the rest of the package) and
   then regenerates the project's index from the `.md` on disk.
 - `catalyst upgrade` carries no business-rule content at all: neither the index nor any rule file is

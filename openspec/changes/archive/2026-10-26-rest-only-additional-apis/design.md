@@ -63,7 +63,7 @@ In `aurora-2.0.json` the `layers` array of the qualified `excludedOperations` it
 
 ### D7 — Migration of `iam/user` proves the feature
 
-`cliter/iam/user.aurora.yaml` declares `excludedLayers: [graphql, ui]` on `forgot-password` and `reset-password` and drops the two resolver lines from `excludedFiles`. Regenerating back and front with the worktree's freshly built CLI must propose no GraphQL hunk: the SDL and frontend document the generator emits now equal the hand-trimmed files. BR-IAM-USER-007 (case 10) and BR-IAM-USER-008 keep holding; the e2e `password-reset.e2e-spec.ts` "exposes neither password-reset operation over GraphQL" is the behavioural check. The packager mirror carries both files, so it is regenerated with `scripts/packager/publish.mjs`.
+`blueprint/iam/user.aurora.yaml` declares `excludedLayers: [graphql, ui]` on `forgot-password` and `reset-password` and drops the two resolver lines from `excludedFiles`. Regenerating back and front with the worktree's freshly built CLI must propose no GraphQL hunk: the SDL and frontend document the generator emits now equal the hand-trimmed files. BR-IAM-USER-007 (case 10) and BR-IAM-USER-008 keep holding; the e2e `password-reset.e2e-spec.ts` "exposes neither password-reset operation over GraphQL" is the behavioural check. The packager mirror carries both files, so it is regenerated with `scripts/packager/publish.mjs`.
 
 ### D8 — Test strategy
 

@@ -13,7 +13,7 @@ database-free seam to plug into instead of a scattering of call sites.
 
 ## What Changes
 
-- **Seven new aggregates in `cliter/biller/`**, all CLI-generated: `billing-run` (the execution and
+- **Seven new aggregates in `blueprint/biller/`**, all CLI-generated: `billing-run` (the execution and
   its state machine), `billing-run-stage` (per-stage counters), `billing-run-error` (per-customer
   dead-letter detail), `billing-period` (the one-vigent-run-per-period registry), `invoice`,
   `invoice-line` and `remittance`.
@@ -65,7 +65,7 @@ database-free seam to plug into instead of a scattering of call sites.
 
 ## Business rules affected
 
-Existing rules, per the catalog at `cliter/biller/business-rules/`:
+Existing rules, per the catalog at `blueprint/biller/business-rules/`:
 
 - **BR-BILLER-001** — `mantiene`. The calculator input carries `device.deliveredAt` verbatim; this
   change computes nothing from it.
@@ -104,7 +104,7 @@ No contradiction was found, so no user resolution is pending.
 
 ## Harness rules applicable
 
-Governing rules for the paths this change touches (`cliter/biller/**`, `backend/src/@app/biller/**`,
+Governing rules for the paths this change touches (`blueprint/biller/**`, `backend/src/@app/biller/**`,
 `backend/src/@api/biller/**`, `backend/src/@app/queue-manager/queue-registry.providers.ts`,
 `backend/src/@config/bullmq/**`, `backend/src/database/migrations/**`):
 
@@ -133,7 +133,7 @@ No `blocking` rule is violated, so nothing halts.
 
 ## Impact
 
-- **Schemas**: seven new `cliter/biller/*.aurora.yaml`, plus `cliter/biller/CONTEXT.md` updated to
+- **Schemas**: seven new `blueprint/biller/*.aurora.yaml`, plus `blueprint/biller/CONTEXT.md` updated to
   describe thirteen modules instead of six.
 - **Backend, generated**: seven module trees under `backend/src/@app/biller/` and
   `backend/src/@api/biller/`, the bounded-context seeder and `biller.relations.ts` regenerated, and

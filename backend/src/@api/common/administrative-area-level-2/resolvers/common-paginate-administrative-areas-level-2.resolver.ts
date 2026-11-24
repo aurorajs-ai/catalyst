@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/common/administrative-area-level-2.module.yaml
+ * @source blueprint/common/administrative-area-level-2.module.yaml
  */
 import { Pagination } from '@api/graphql.js';
 import { CommonPaginateAdministrativeAreasLevel2Handler } from '@app/common/administrative-area-level-2/index.js';

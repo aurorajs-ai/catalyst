@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/tools/assistant-usage.module.yaml
+ * @source blueprint/tools/assistant-usage.module.yaml
  */
 import { Component, inject } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';

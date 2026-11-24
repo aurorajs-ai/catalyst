@@ -15,7 +15,7 @@
   Build sample lines as quoted strings joined with `\n`, never as multi-line template literals. Verify they fail with `pnpm --dir packages/cli exec mocha --forbid-only "test/generator/domain/module-file-migration.test.ts"`.
 - [x] 2.2 RED: add failing unit tests for `nextLockIntegrity`: the new hash is returned only when the stored integrity equals `sha1:` of the content before the rewrite; otherwise the stored value is returned unchanged. Verify they fail.
 - [x] 2.3 RED: add failing tests for `migrateModuleFiles`, run against a temporary git repository built inside the test. Cases:
-  - `git mv` rename of `cliter/<bc>/<m>.aurora.yaml`, recorded as a rename;
+  - `git mv` rename of `blueprint/<bc>/<m>.aurora.yaml`, recorded as a rename;
   - header rewrite in a tracked generated file;
   - lock integrity updated for an unmodified file and kept for a modified one;
   - lock JSON written back in the `saveLockFiles` shape, with only integrity strings differing;
@@ -57,8 +57,8 @@
 - [x] 4.3 GREEN, templates: by hand, change `.aurora.yaml` to `.module.yaml` in the 100 `@source` lines and the 1 `derived from` line under `packages/cli/src/templates/codegen/`, without touching any whitespace-control tag (eta-templating skill). Verify that `rg -n '\.aurora\.yaml' packages/cli/src/templates/codegen` returns nothing.
 - [x] 4.4 Run `pnpm cli:build`, then the D4 one-off command from the worktree root. Verify:
   - the printed result lists 116 renames;
-  - `fd -H -g '*.aurora.yaml' cliter` returns nothing;
-  - `git status` shows renames under `cliter/`, rewritten headers in `backend/`, `frontend/`, the goldens and the mirrors, and changed `.lock.json` files.
+  - `fd -H -g '*.aurora.yaml' blueprint` returns nothing;
+  - `git status` shows renames under `blueprint/`, rewritten headers in `backend/`, `frontend/`, the goldens and the mirrors, and changed `.lock.json` files.
 - [x] 4.5 Verify `pnpm cli:test` is green (the baseline goldens now match the new templates). Then verify no `.origin` noise: `catalyst generate back module --name=iam/account --noGraphQLTypes` and the front equivalent (`node packages/cli/bin/run.js`) produce no new `.origin` for files whose lock matched. Discard any regeneration output with `git checkout -- .`, then commit steps 4.1–4.4 together as `feat(cli)!: read module definitions only from <module>.module.yaml`.
 
 ## 5. Package mirrors (design D6)
@@ -73,12 +73,12 @@
 ## 6. Harness scripts and routing rule (design D7, D8)
 
 - [x] 6.1 RED: add failing tests where tests exist:
-  - `.claude/hooks/architecture-checkpoint.test.ts`: a `cliter/<bc>/<m>.module.yaml` makes the path classify as generated, and `listYamlAggregates` lists `*.module.yaml` only;
-  - `scripts/manual/dossier.test.ts`: `cliter/<bc>/<m>.module.yaml` maps to module `<m>`.
+  - `.claude/hooks/architecture-checkpoint.test.ts`: a `blueprint/<bc>/<m>.module.yaml` makes the path classify as generated, and `listYamlAggregates` lists `*.module.yaml` only;
+  - `scripts/manual/dossier.test.ts`: `blueprint/<bc>/<m>.module.yaml` maps to module `<m>`.
 
   Verify they fail with `pnpm test:hooks` and `pnpm test:manual`.
-- [x] 6.2 GREEN: declare `const MODULE_FILE_SUFFIX = '.module.yaml'` once in each of `scripts/manual/dossier.ts`, `scripts/business-rules/document.ts` and `.claude/hooks/architecture-checkpoint.ts`, and use it at every former literal site. Verify `pnpm test:hooks` and `pnpm test:manual` are green, and that `scripts/business-rules/document.ts`, run for one existing aggregate (for example `iam/account`), finds its `cliter/iam/account.module.yaml` and does not print the "No existe" error.
-- [x] 6.3 `git mv .claude/rules/route-aurora-yaml.md .claude/rules/route-module-yaml.md`, set its frontmatter `paths` glob to `cliter/**/*.module.yaml`, and update the rules list of the root `CLAUDE.md` footer index. Verify by reading a `cliter/<bc>/<m>.module.yaml` in a fresh session that the rule loads. Commit 6.1–6.3.
+- [x] 6.2 GREEN: declare `const MODULE_FILE_SUFFIX = '.module.yaml'` once in each of `scripts/manual/dossier.ts`, `scripts/business-rules/document.ts` and `.claude/hooks/architecture-checkpoint.ts`, and use it at every former literal site. Verify `pnpm test:hooks` and `pnpm test:manual` are green, and that `scripts/business-rules/document.ts`, run for one existing aggregate (for example `iam/account`), finds its `blueprint/iam/account.module.yaml` and does not print the "No existe" error.
+- [x] 6.3 `git mv .claude/rules/route-aurora-yaml.md .claude/rules/route-module-yaml.md`, set its frontmatter `paths` glob to `blueprint/**/*.module.yaml`, and update the rules list of the root `CLAUDE.md` footer index. Verify by reading a `blueprint/<bc>/<m>.module.yaml` in a fresh session that the rule loads. Commit 6.1–6.3.
 
 ## 7. Mechanical substitution (design D9)
 
@@ -88,7 +88,7 @@
   - `scripts/`;
   - the root and `packages/cli` `CLAUDE.md`, READMEs, `docs/`;
   - `openspec/specs/` (23 files);
-  - `cliter/**` docs (business-rule `### Implementa` paths, `CONTEXT.md`, `cliter/harness-rules/protocol-flows.md`, a broken-path edit only);
+  - `blueprint/**` docs (business-rule `### Implementa` paths, `CONTEXT.md`, `blueprint/harness-rules/protocol-flows.md`, a broken-path edit only);
   - comments in `backend/` and `frontend/`;
   - the four active changes `add-encrypted-property-type`, `add-tools-unsaved-secret-connection-test`, `extend-iam-account-form-with-user-and-tooltips` and `generate-date-type-as-real-date-column`.
 
@@ -100,7 +100,7 @@
 
 ## 8. External follow-up (design D10)
 
-- [x] 8.1 (T-383) Create a Backlog task, with the `catalyst-backlog` skill, for the SchemaStore `fileMatch` update. It adds a path-qualified glob such as `**/cliter/*/*.module.yaml` and keeps `*.aurora.yaml` while unmigrated projects exist. Entry point: `scripts/publish-to-schemastore.js` in the `aurora-json-schema` repository. It also owns the catalog snippet in `.claude/skills/catalyst-cli/references/schema-versioning.md`. Verify that the task exists, with its id recorded in this checkbox. Nothing is implemented here.
+- [x] 8.1 (T-383) Create a Backlog task, with the `catalyst-backlog` skill, for the SchemaStore `fileMatch` update. It adds a path-qualified glob such as `**/blueprint/*/*.module.yaml` and keeps `*.aurora.yaml` while unmigrated projects exist. Entry point: `scripts/publish-to-schemastore.js` in the `aurora-json-schema` repository. It also owns the catalog snippet in `.claude/skills/catalyst-cli/references/schema-versioning.md`. Verify that the task exists, with its id recorded in this checkbox. Nothing is implemented here.
 
 ## 9. Verification
 

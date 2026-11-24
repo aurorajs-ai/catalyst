@@ -38,4 +38,4 @@
 
 ## 6. Business rules
 
-- [ ] 6.1 After `/opsx:archive`, run `/business-rules:promote` to crystallize BR-OAUTH-CREDENTIAL (revocación de sesión en logout) into `cliter/o-auth/business-rules/credential.md`
+- [ ] 6.1 After `/opsx:archive`, run `/business-rules:promote` to crystallize BR-OAUTH-CREDENTIAL (revocación de sesión en logout) into `blueprint/o-auth/business-rules/credential.md`

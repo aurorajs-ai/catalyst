@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated (scaffold — hand-written logic applied)
- * @source cliter/reporting/report.module.yaml
+ * @source blueprint/reporting/report.module.yaml
  *
  * ExecuteReport — protocol-flow composite handler.
  *

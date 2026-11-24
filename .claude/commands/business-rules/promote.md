@@ -38,8 +38,8 @@ This is the bridge between OpenSpec (where the change describes what rules are t
      - `mantiene BR-...` → no-op (the rule is referenced but unchanged).
      - `deroga BR-...` → flips `Estado` to `derogated`, appends a derogation note pointing to the archive.
      - `extiende BR-...` → leaves the rule active; reports a reminder to update "Reglas relacionadas" manually.
-     - new rules declared as `- en \`<bc>/<aggregate>\` — <title>` → creates a scaffold inside the destination `cliter/<bc>/business-rules/<aggregate>.md` with: real sequential ID, `Estado: proposed`, body sections marked `[VERIFICAR]`.
-   - Regenerates `cliter/business-rules-index.json` and `docs/business-rules/INDEX.md`.
+     - new rules declared as `- en \`<bc>/<aggregate>\` — <title>` → creates a scaffold inside the destination `blueprint/<bc>/business-rules/<aggregate>.md` with: real sequential ID, `Estado: proposed`, body sections marked `[VERIFICAR]`.
+   - Regenerates `blueprint/business-rules-index.json` and `docs/business-rules/INDEX.md`.
 
 3. **Fill the body of each new rule (in this same session)**
 
@@ -50,7 +50,7 @@ This is the bridge between OpenSpec (where the change describes what rules are t
       - `openspec/changes/archive/<name>/design.md` and `specs/` if present.
       - The implementing code under `backend/src/@app/<bc>/<aggregate>/`, `backend/src/@api/<bc>/<aggregate>/`, and `frontend/src/app/.../<aggregate>/`.
       - Tests for the aggregate (`*.spec.ts`).
-      - The aggregate's `*.module.yaml` and `cliter/<bc>/CONTEXT.md`.
+      - The aggregate's `*.module.yaml` and `blueprint/<bc>/CONTEXT.md`.
 
    b. For each new rule scaffold, replace each `[VERIFICAR]` section with real content:
       - **Enunciado**: one or two sentences in Spanish describing the rule.
@@ -83,7 +83,7 @@ This is the bridge between OpenSpec (where the change describes what rules are t
 
 - Always run `--dry-run` first when the archive declares multiple rules or any derogation.
 - The script never deletes a rule entry. Derogated rules remain visible with their identifier permanently taken; this is intentional for historical citation traceability.
-- If the script reports `(no encontrada en el catálogo)` for an existing-rule action, double-check the identifier in `proposal.md` is correctly typed and matches an entry in `cliter/business-rules-index.json`.
+- If the script reports `(no encontrada en el catálogo)` for an existing-rule action, double-check the identifier in `proposal.md` is correctly typed and matches an entry in `blueprint/business-rules-index.json`.
 - New rule entries should never reuse a derogated rule's identifier (the script handles this automatically by always picking the next sequential).
 - Do NOT leave rules in `Estado: proposed` with `[VERIFICAR]` markers in the committed catalog unless there is a deliberate reason (e.g., documenting an intent that has not been implemented yet, like a known gap product wants closed). The whole point of step 3 is to bring each rule to `active` with real body in the same session.
 - Before confirming step 3, the rule should not have any `[VERIFICAR]` markers in section headers (only inside specific table rows where you genuinely cannot derive the answer from code).

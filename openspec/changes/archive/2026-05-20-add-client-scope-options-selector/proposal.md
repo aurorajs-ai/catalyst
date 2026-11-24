@@ -25,7 +25,7 @@ la nueva UI tiene una regresión funcional respecto al producto anterior.
   disponibles", pero la UI solo trabaja con `string[]` para evitar un toggle adicional. El
   backend recibe `[]` y debe seguir comportándose como hoy.
 - Declarar `widget: { type: multiple-search-select, span: 12 }` para `scopeOptions` en
-  `cliter/o-auth/client.aurora.yaml`. Es DOC INTENT: no se regenera en este change. El codegen
+  `blueprint/o-auth/client.aurora.yaml`. Es DOC INTENT: no se regenera en este change. El codegen
   actual no sabe construir multi-selects alimentados por un aggregate distinto, pero dejar el
   intent escrito guía la futura iteración de Framework mode.
 - Añadir las traducciones de UI (`o-auth.client.ScopeOptions`, opcional `NoScopes`) al scope
@@ -55,7 +55,7 @@ Fuera de alcance:
 
 ## Business rules affected
 
-None. El bounded context `o-auth` no tiene catálogo de reglas (no existe `cliter/o-auth/business-rules/`), y este change no introduce invariantes nuevas: solo expone en UI un campo
+None. El bounded context `o-auth` no tiene catálogo de reglas (no existe `blueprint/o-auth/business-rules/`), y este change no introduce invariantes nuevas: solo expone en UI un campo
 ya persistido. Si más adelante se documentan reglas para `OAuthClient` (p.ej. "un client con
 `scopeOptions = []` autoriza todos los scopes del system"), se promueven en otro change.
 
@@ -70,5 +70,5 @@ ya persistido. Si más adelante se documentan reglas para `OAuthClient` (p.ej. "
     `<hlm-field>` en la plantilla.
 - Frontend i18n: `o-auth.client.ScopeOptions` (y opcional `NoScopes`) en los archivos del
   scope `o-auth`.
-- YAML: `cliter/o-auth/client.aurora.yaml` — añadir bloque `widget:` al campo `scopeOptions`.
+- YAML: `blueprint/o-auth/client.aurora.yaml` — añadir bloque `widget:` al campo `scopeOptions`.
 - Sin cambios en backend, sin cambios en el codegen del CLI, sin cambios en `@aurora/`.

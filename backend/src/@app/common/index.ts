@@ -27,7 +27,7 @@ import {
 
 /**
  * @aurora-catalyst-generated
- * @source cliter/common
+ * @source blueprint/common
  */
 export const CommonHandlers = [
   ...CommonLangHandlers,

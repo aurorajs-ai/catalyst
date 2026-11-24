@@ -138,7 +138,7 @@ hace 30+ días.
 
 ```
 ⚠ Marcadores con > 30 días (2):
-  - [BR-PROD-HEADER-007] [VERIFICAR caso 4] (47 días) en cliter/hub/business-rules/app.md
+  - [BR-PROD-HEADER-007] [VERIFICAR caso 4] (47 días) en blueprint/hub/business-rules/app.md
   - [BR-PROD-POSITION-003] [ASUNCIÓN] (35 días) en ...
 ```
 
@@ -161,7 +161,7 @@ hace 30+ días.
 
 ```
 ⚠ Apuntadores faltantes (1):
-  - BR-PROD-EVENT-006 no aparece en cliter/iam/business-rules/<some-aggregate>.md
+  - BR-PROD-EVENT-006 no aparece en blueprint/iam/business-rules/<some-aggregate>.md
 ```
 
 **Causa**: la regla declara varios `bounded_contexts` en su frontmatter, pero
@@ -171,13 +171,13 @@ no existe un apuntador en el archivo del BC adicional.
 
 1. Identificar el agregado relevante en el BC mencionado (p. ej. el agregado
    del rol/permission afectado en `iam`).
-2. Editar `cliter/iam/business-rules/<aggregate>.md` añadiendo una sección
+2. Editar `blueprint/iam/business-rules/<aggregate>.md` añadiendo una sección
    apuntador (ver plantilla en `format.md`):
 
    ```markdown
    ## Excepciones por <concepto> que afectan a otros BCs
    - <Trigger> → ver **BR-PROD-EVENT-006** (<título corto> en
-     `cliter/hub/business-rules/app-account.md`).
+     `blueprint/hub/business-rules/app-account.md`).
    ```
 
 3. `pnpm br:generate && pnpm br:validate` (o lo hace la pre-commit hook).

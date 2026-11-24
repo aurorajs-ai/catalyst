@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/business-partner-portal/legal-entity-extraction-field.module.yaml
+ * @source blueprint/business-partner-portal/legal-entity-extraction-field.module.yaml
  */
 import { Pagination } from '@api/graphql.js';
 import { BusinessPartnerPortalPaginateLegalEntityExtractionFieldsService } from '@app/business-partner-portal/legal-entity-extraction-field/application/paginate/business-partner-portal-paginate-legal-entity-extraction-fields.service.js';

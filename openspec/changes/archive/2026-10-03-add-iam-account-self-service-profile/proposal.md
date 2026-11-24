@@ -125,8 +125,8 @@ password without it. Backlog task T-229 (milestone m-25) closes this gap.
 
 ## Impact
 
-- **YAML:** `cliter/iam/account.aurora.yaml` (`additionalApis`: add `change-password-me` and
-  `me-avatar`; remove `check-password-me`), `cliter/iam/user.aurora.yaml` (`avatar` → `text`).
+- **YAML:** `blueprint/iam/account.aurora.yaml` (`additionalApis`: add `change-password-me` and
+  `me-avatar`; remove `check-password-me`), `blueprint/iam/user.aurora.yaml` (`avatar` → `text`).
 - **Backend:** `@app/iam/account/application/{update-me,change-password-me,me-avatar}/`, their
   resolvers/controllers/DTOs and `iam-account.graphql` in `@api/iam/account/`; a shared avatar
   validation function in `@app/iam/shared/functions/`; the user and account paginate handlers;

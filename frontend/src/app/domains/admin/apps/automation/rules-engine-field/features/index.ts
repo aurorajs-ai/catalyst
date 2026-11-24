@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/automation/rules-engine-field.module.yaml
+ * @source blueprint/automation/rules-engine-field.module.yaml
  */
 export { default as RulesEngineFieldDetailComponent } from './rules-engine-field-detail.component';
 export * from './rules-engine-field-form.component';

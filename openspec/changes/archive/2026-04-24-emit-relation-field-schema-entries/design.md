@@ -50,7 +50,7 @@ Many-to-many añade un bloque `pivot` anidado que define un aggregate pivot con 
 
 El generador actual procesa correctamente las propiedades scalar (`id`, `varchar`, `password`, `timestamp`, etc.) y emite entries válidas para el `FieldSchema`. Pero no emite nada derivado de los bloques `relationship`: por eso el pipeline upstream no recursa en niveles anidados.
 
-**Auditoría de referencia** (63 YAMLs en `/Users/carlos/Projects/aurora/aurora/cliter/`, ver `investigation-notes.md`): 57 many-to-one shape-1, 5 one-to-one shape-1 (owning side), 2 one-to-one shape-2 (inverse side), 12 one-to-many, 10 many-to-many, 10 pivots, cero colisiones, cero casos que ejerciten el fallback "minus Id" (todos tienen `field` explícito).
+**Auditoría de referencia** (63 YAMLs en `/Users/carlos/Projects/aurora/aurora/blueprint/`, ver `investigation-notes.md`): 57 many-to-one shape-1, 5 one-to-one shape-1 (owning side), 2 one-to-one shape-2 (inverse side), 12 one-to-many, 10 many-to-many, 10 pivots, cero colisiones, cero casos que ejerciten el fallback "minus Id" (todos tienen `field` explícito).
 
 Stakeholders: el mantenedor del CLI (coherencia del generador), los consumers (aurora, aurora-catalyst, aurora-dev — todos los proyectos que regeneran desde YAML), y la capability `schema-pipeline` upstream que depende de que los schemas emitidos sean compatibles con su variant `FieldSchemaRelation`.
 

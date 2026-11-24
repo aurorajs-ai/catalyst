@@ -22,7 +22,7 @@
 
 ## 5. Regeneration verification
 
-- [x] 5.1 Run the codegen entry point against `aurora-catalyst/cliter/iam/*.aurora.yaml` so the seven `iam/*` modules regenerate (`tag`, `user`, `role`, `bounded-context`, `account`, `tenant`, `permission`).
+- [x] 5.1 Run the codegen entry point against `aurora-catalyst/blueprint/iam/*.aurora.yaml` so the seven `iam/*` modules regenerate (`tag`, `user`, `role`, `bounded-context`, `account`, `tenant`, `permission`).
 - [x] 5.2 Inspect the diff per module: every scalar and FK column gained `size` (and optionally `minSize`) per the heuristic; every scalar non-boolean cell function ends in `?? ''}\``; the `actions` and `select` columns in each list-component gained `sticky: 'left'`.
 - [ ] 5.3 Visual smoke-test in the running frontend: load `iam/permission` (FK + boolean + multi-string) at narrow viewport, verify `actions` + `select` remain anchored left and only data columns scroll horizontally; paginate through pages and confirm the table width does not jitter; load a dataset row with a `null` scalar field and confirm the cell renders empty (not `"null"`).
 

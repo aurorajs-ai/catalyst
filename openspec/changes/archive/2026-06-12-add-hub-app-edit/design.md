@@ -18,7 +18,7 @@ Restricciones de dominio: `code` es el `client_id` OAuth público del satélite 
 **Non-Goals:**
 
 - No regenerar el módulo con `catalyst generate` (la divergencia manual lo hace antieconómico).
-- No tocar `cliter/hub/app.aurora.yaml` (es correcto tal cual).
+- No tocar `blueprint/hub/app.aurora.yaml` (es correcto tal cual).
 - No habilitar el bulk update (`hubUpdateApps`) ni añadir validación de `redirectUri` en edit.
 - No reprovisionar OAuth desde el update (BR-HUB-APP-009 caso 4).
 - No migrar el form a Signal Forms (migración planificada aparte).

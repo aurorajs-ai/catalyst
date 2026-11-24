@@ -47,7 +47,7 @@ TDD is active for every hand-written piece: write the failing test, see it fail,
 ## 8. Documentation and the CLI mirror
 
 - [x] 8.1 Add the decision-tree line of design A1.4 to `frontend/.claude/skills/catalyst-project-structure/SKILL.md`, then run `catalyst-update-skill-registry`; verify `.claude/skills/REGISTRY.md` is regenerated with no drift
-- [x] 8.2 Add the «Technical Notes» paragraph of design A2.4 to `cliter/tools/CONTEXT.md`; verify it names `screenText`, the handler order and the frontend README
+- [x] 8.2 Add the «Technical Notes» paragraph of design A2.4 to `blueprint/tools/CONTEXT.md`; verify it names `screenText`, the handler order and the frontend README
 - [x] 8.3 Run `node scripts/packager/publish.mjs`, review that the mirror diff contains only this change's files (`@aurora/modules/screen-context`, the barrel, the `tools` and `business-partner-portal` trees, sidecars), and run `pnpm test:packager`; verify both succeed and the diff is committed
 
 ## 9. Catalog and manual reviews

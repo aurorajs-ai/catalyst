@@ -39,7 +39,7 @@ import { IamDrizzleUserRepository, IamUserHandlers, IamUserServices } from './us
 
 /**
  * @aurora-catalyst-generated
- * @source cliter/iam
+ * @source blueprint/iam
  */
 export const IamHandlers = [
   ...IamTagHandlers,

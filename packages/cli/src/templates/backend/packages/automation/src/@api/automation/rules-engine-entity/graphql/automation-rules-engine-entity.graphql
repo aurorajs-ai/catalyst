@@ -1,5 +1,5 @@
 # @aurora-catalyst-generated
-# @source cliter/automation/rules-engine-entity.module.yaml
+# @source blueprint/automation/rules-engine-entity.module.yaml
 #
 # MANUALLY MAINTAINED — re-apply after regen: the options query input and result below, and the
 # signature of automationGetOptionsRulesEngineEntity (the scaffold takes a QueryStatement).

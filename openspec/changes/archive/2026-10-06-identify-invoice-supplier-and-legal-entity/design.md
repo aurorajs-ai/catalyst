@@ -240,10 +240,10 @@ interleaved pattern 441 ms (useless); a normalized keys column with GIN and `&&`
    (`replace(/[^A-Z0-9]/g, '')`). ASCII on purpose: the same definition is written in SQL for the
    backfill as `regexp_replace(upper(tin), '[^A-Z0-9]', '', 'g')`, with no locale-dependent class
    (`[:alnum:]`, `\p{L}`) that could make the two sides disagree. Key rule unchanged.
-2. **`business-partner.tinKeys`** (`cliter/business-partner-portal/business-partner.aurora.yaml`):
+2. **`business-partner.tinKeys`** (`blueprint/business-partner-portal/business-partner.aurora.yaml`):
    `type: array`, `arrayOptions.type: varchar`, `nullable: true`, `readOnly: true`, `index: index`,
    `indexUsing: GIN`, `indexName: bpp_business_partner_tin_keys`. Precedents: `entityTypes` in
-   `cliter/tools/custom-field-group.aurora.yaml` (varchar array, `indexUsing: GIN`, emitted as
+   `blueprint/tools/custom-field-group.aurora.yaml` (varchar array, `indexUsing: GIN`, emitted as
    `index(...).using('GIN', …)`), and `readOnly: true` as on `invoiceNumber`/`stateId` (removed from
    every generated input and rejected by `@ApplySchema`; the create and update SERVICES still write it).
    Regen back + front of `business-partner` with `--force`, per-file `.origin` reconciliation (its

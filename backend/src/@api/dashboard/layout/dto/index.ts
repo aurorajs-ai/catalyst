@@ -1,5 +1,5 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/dashboard/layout.module.yaml
+ * @source blueprint/dashboard/layout.module.yaml
  */
 export { DashboardLayoutDto } from './dashboard-layout.dto.js';

@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/tools/key-value.module.yaml
+ * @source blueprint/tools/key-value.module.yaml
  */
 export { default as KeyValueDetailComponent } from './key-value-detail.component';
 export * from './key-value-form.component';

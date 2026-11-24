@@ -20,7 +20,7 @@ Runner for this group: `pnpm cli:test` scoped to the touched test files. Run `pn
 
 ## 3. CLI — masked read surfaces (TDD)
 
-- [x] 3.1 RED: extend `test/generator/domain/property-predicates.test.ts` (`isMaskedReadProperty` true and `isSecretProperty` false for `encrypted`), `test/codegen/frontend/secret-property-omission.test.ts` or a sibling `encrypted-property-omission.test.ts` (fragment own + nested relation, list columns), `test/codegen/backend/masked-property-nullable-output.test.ts` (nullable SDL output, non-null `Create*Input`), `test/generator/handlers/back-handler-masked-getraw-guard.test.ts` and `back-handler-masked-i18n-guard.test.ts` (both refusals fire for `encrypted`). Add the fixture YAMLs they need under the existing `__fixtures__/cliter/` folders. Verify: the new cases fail.
+- [x] 3.1 RED: extend `test/generator/domain/property-predicates.test.ts` (`isMaskedReadProperty` true and `isSecretProperty` false for `encrypted`), `test/codegen/frontend/secret-property-omission.test.ts` or a sibling `encrypted-property-omission.test.ts` (fragment own + nested relation, list columns), `test/codegen/backend/masked-property-nullable-output.test.ts` (nullable SDL output, non-null `Create*Input`), `test/generator/handlers/back-handler-masked-getraw-guard.test.ts` and `back-handler-masked-i18n-guard.test.ts` (both refusals fire for `encrypted`). Add the fixture YAMLs they need under the existing `__fixtures__/blueprint/` folders. Verify: the new cases fail.
 - [x] 3.2 GREEN: add `encrypted` to `isMaskedReadProperty` in `domain/property-predicates.ts` and update its comment to name the three types. Verify: 3.1 passes (fragments and list columns: acceptance criterion 4, first half).
 
 ## 4. CLI — write-only form input with omit-on-empty (TDD)

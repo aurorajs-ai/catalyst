@@ -3,7 +3,7 @@
 See proposal.md for the motivation. This section lists only the facts the approach depends on.
 They were measured on branch `task/T-224` on 2026-09-30.
 
-- **YAMLs**: 5 files, `cliter/tools/state-machine-{machine,category,state,transition,history}.aurora.yaml`,
+- **YAMLs**: 5 files, `blueprint/tools/state-machine-{machine,category,state,transition,history}.aurora.yaml`,
   plus 10 locks (`.locks/{back,front}/`). The sixth module, the pivot
   `state-machine-transition-role`, has no YAML of its own: it is declared inside
   `state-machine-transition.aurora.yaml`. The task counts 6 modules, which matches the 6 generated
@@ -44,7 +44,7 @@ They were measured on branch `task/T-224` on 2026-09-30.
   and the pivot's two columns are declared `avoidConstraint`.
 - **Tests**: 13 unit specs and 1 acceptance suite
   (`backend/test/acceptance/fixture/state-machine-capability.e2e-spec.ts`).
-- **Business rules**: `cliter/tools/business-rules/state-machine.md` holds 7 rules
+- **Business rules**: `blueprint/tools/business-rules/state-machine.md` holds 7 rules
   (`BR-TOOLS-STATE-MACHINE-001..007`). No `@rule` citation exists in code. The rule text quotes
   `tools` paths, tokens and error keys.
 - **The CLI only adds.** `catalyst generate` registers a new BC in `app.module.ts`,
@@ -115,7 +115,7 @@ The resulting names follow mechanically from the CLI (`<bc>_<module>` tables,
 
 The steps, in order:
 
-1. Move the five YAMLs to `cliter/automation/` and rewrite their `tools` names with the rename
+1. Move the five YAMLs to `blueprint/automation/` and rewrite their `tools` names with the rename
    map.
 2. Run `catalyst generate back module` and `catalyst generate front module` for each of the five
    modules. That produces the locks, the `@api/automation/automation.module.ts` composition root,
@@ -222,8 +222,8 @@ cannot be measured from here (see Risks).
 
 ### D7 — Business rules move with their aggregates (owner decision 2026-09-30: new ids, same numbers)
 
-`cliter/tools/business-rules/state-machine.md` moves to
-`cliter/automation/business-rules/state-machine.md`. Its frontmatter (`bounded_contexts`,
+`blueprint/tools/business-rules/state-machine.md` moves to
+`blueprint/automation/business-rules/state-machine.md`. Its frontmatter (`bounded_contexts`,
 `aggregates`, `paths`) and every `Implementa`/`Tests` path are updated to the new locations. The
 names the rule text quotes are identifiers, not meaning, so they are updated in place as a path fix
 (allowed by `business-rules-guard`): the error keys, tokens, port path and interfaces.
@@ -232,7 +232,7 @@ names the rule text quotes are identifiers, not meaning, so they are updated in 
 keeping the numbers, with no derogation. The meaning does not change, so derogating would be the
 wrong verb. The old identifiers are retired, never reused. Each rule's `Origen` row keeps its
 original change and adds the former id and T-224. The reasons: a `BR-TOOLS-…` identifier inside
-`cliter/automation/` would send every future reader to the wrong folder, and T-134's rules will be
+`blueprint/automation/` would send every future reader to the wrong folder, and T-134's rules will be
 `BR-AUTOMATION-RULE-…` beside them. No code cites the old ids. The only citations are frozen
 archive documents.
 
@@ -275,7 +275,7 @@ list is a legacy baseline, not the mechanism). The mirror is regenerated LAST, a
   the regen-review hook reports no duplicate permission.
 - [The acceptance suite needs the shared database, and the classifier blocks sub-agents from
   running it] → The owner runs it by hand (`!`), and the result is recorded before the PR.
-- [The packager mirror drifts on any change to `backend/`, `frontend/`, `cliter/`, `.claude/` or
+- [The packager mirror drifts on any change to `backend/`, `frontend/`, `blueprint/`, `.claude/` or
   `docs/`] → `node scripts/packager/publish.mjs` plus `pnpm test:packager` run in the same step as
   the push, after every other writer.
 

@@ -4,7 +4,7 @@ See `proposal.md` (Why) for the motivation and the specs of this change for the 
 
 The current shape that the approach builds on:
 
-- **Guided actions.** Only `cliter/tools/manual/actions.yaml` declares any (one: `create-key-value`).
+- **Guided actions.** Only `blueprint/tools/manual/actions.yaml` declares any (one: `create-key-value`).
   `scripts/manual/compile.ts` validates them (`readActions`) and copies onto every section of a chapter
   the actions whose route equals the chapter's route (line 396). The index entry (`ManualIndexEntry`)
   carries no actions. The backend reads them only per section, for the assistant
@@ -165,7 +165,7 @@ ordinary nouns. The stored documents keep their accents, so excerpts show the or
 - **Adapter (`tools`):** `ToolsCommandPaletteAssistant`, in its own file
   `apps/tools/assistant/tools-command-palette-assistant.ts`. `isAvailable` is
   `ToolsAssistantService.isAvailable`. `ask(text)` calls `open()` then `ask(text)` on the service.
-- **Binding:** a second entry in `frontend.bindings` of `cliter/packages/tools.yaml`, the same shape as
+- **Binding:** a second entry in `frontend.bindings` of `blueprint/packages/tools.yaml`, the same shape as
   `HelpAssistantEntry`. This is a data entry in an existing manifest field, rendered by the existing
   generator code: the generation contract does not change. The monorepo's generated
   `aurora-port.providers.ts` is edited to match the render (HR-CODEGEN-001), and

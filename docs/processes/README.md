@@ -8,10 +8,10 @@
 
 | File | What it is |
 | --- | --- |
-| `cliter/<bc>/processes.yaml` | The processes of one bounded context. |
-| `cliter/<bc>/manual/` | The narrative of each process, marked with `<!-- process: <id> -->`. |
-| `cliter/<bc>/business-rules/` | The laws that limit a process, cited by id from the catalog. |
-| `cliter/<bc>/CONTEXT.md` | Developer context only; it holds no processes or rules. |
+| `blueprint/<bc>/processes.yaml` | The processes of one bounded context. |
+| `blueprint/<bc>/manual/` | The narrative of each process, marked with `<!-- process: <id> -->`. |
+| `blueprint/<bc>/business-rules/` | The laws that limit a process, cited by id from the catalog. |
+| `blueprint/<bc>/CONTEXT.md` | Developer context only; it holds no processes or rules. |
 
 ## How to operate it
 

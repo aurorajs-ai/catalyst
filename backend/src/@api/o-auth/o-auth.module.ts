@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/o-auth
+ * @source blueprint/o-auth
  */
 import { OAuthFlowsHandlers, OAuthFlowsServices } from '@app/o-auth/flows/index.js';
 import { OAuthHandlers, OAuthRepositories, OAuthServices } from '@app/o-auth/index.js';

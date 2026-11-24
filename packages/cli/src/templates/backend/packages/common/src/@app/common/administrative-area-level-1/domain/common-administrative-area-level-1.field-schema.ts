@@ -1,12 +1,12 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/common/administrative-area-level-1.module.yaml
+ * @source blueprint/common/administrative-area-level-1.module.yaml
  */
 import { CommonCountryFieldSchema } from '@app/common/country/domain/index.js';
 import { FieldSchema } from '@aurorajs.dev/core-back';
 
 /**
- * Field schema for CommonAdministrativeAreaLevel1, derived from cliter/common/administrative-area-level-1.module.yaml.
+ * Field schema for CommonAdministrativeAreaLevel1, derived from blueprint/common/administrative-area-level-1.module.yaml.
  * Used by @Sanitize decorator, @Format decorator and @ApplySchema decorator.
  */
 export const CommonAdministrativeAreaLevel1FieldSchema: FieldSchema[] = [

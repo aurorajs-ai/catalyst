@@ -29,7 +29,7 @@ Además, al investigarlo aparece un **drift entre dos specs vigentes** que hay q
 
 ## What Changes
 
-- **YAML** (`cliter/tools/custom-field-option.aurora.yaml`): sustituir los tres campos i18n
+- **YAML** (`blueprint/tools/custom-field-option.aurora.yaml`): sustituir los tres campos i18n
   escritos a mano por un único campo `label` con `isI18n: true`, `type: varchar`, `maxLength: 128`
   (simetría exacta con `custom-field-definition`). Las columnas técnicas las deriva el generador.
 - **Regeneración** back + front con `--force`, reconciliando los `.origin`. Emite el SDL con
@@ -106,7 +106,7 @@ Ninguna regla `blocking` es VIOLADA — no hay halt.
 
 ## Impact
 
-- **Schema fuente**: `cliter/tools/custom-field-option.aurora.yaml`.
+- **Schema fuente**: `blueprint/tools/custom-field-option.aurora.yaml`.
 - **Base de datos**: tabla `tools_custom_field_option` — 2 renombrados de columna + 1 cast. Requiere
   una migración drizzle-kit generada con `--hints` (drizzle v8 exige declarar rename-vs-create por
   columna; sin ellos generaría drop+create y perdería datos).

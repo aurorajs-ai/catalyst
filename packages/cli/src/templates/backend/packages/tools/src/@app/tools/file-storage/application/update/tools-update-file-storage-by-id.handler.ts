@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/tools/file-storage.module.yaml
+ * @source blueprint/tools/file-storage.module.yaml
  */
 import { ToolsFileStorage, ToolsUpdateFileStorageByIdInput } from '@api/graphql.js';
 import { ToolsFindFileStorageByIdService } from '@app/tools/file-storage/application/find/tools-find-file-storage-by-id.service.js';
@@ -40,7 +40,7 @@ export class ToolsUpdateFileStorageByIdHandler {
     // Obj.diff recurses into arrays/objects and would emit only the changed
     // fragment, which then overwrites the whole column on persist (silent
     // data loss, reproduced twice in production) — see
-    // cliter/harness-rules/persistence-integrity.md.
+    // blueprint/harness-rules/persistence-integrity.md.
     // #region customizations
     // The persisted record comes from the service, so its secret is raw ciphertext, not masked.
     const resolved = toolsFileStorageResolveSecret(this.fileStorageProviders, fileStorage, payload);

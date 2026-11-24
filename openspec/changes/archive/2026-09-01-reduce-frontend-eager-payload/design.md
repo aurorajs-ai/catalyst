@@ -199,7 +199,7 @@ rule work is deferred.
 
 ### D4 — Derogate HR-BARRELS-001, create HR-BARRELS-003
 
-What breaks is narrow and factual. The glossary of `cliter/harness-rules/barrels.md` says the
+What breaks is narrow and factual. The glossary of `blueprint/harness-rules/barrels.md` says the
 frontend `@aurora` is "un alias a un ÚNICO barrel (`src/@aurora/index.ts`), siempre `from '@aurora'`";
 the Enunciado's Alcance repeats it; Caso #9 records "nunca subrutas (**el alias no las resuelve**)";
 the Anchor patterns repeat the parenthetical. That parenthetical is a statement of fact about the

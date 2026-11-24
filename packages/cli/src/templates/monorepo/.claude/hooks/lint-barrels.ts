@@ -59,7 +59,7 @@ function isGoverned(filePath: string): boolean {
 // Resolución de la raíz del repositorio
 // ---------------------------------------------------------------------------
 /** Marcador de raíz: lo lee `loadRuleMeta`, así que su ausencia ya rompería el hook. */
-const ROOT_MARKER = path.join('cliter', 'harness-rules-index.json');
+const ROOT_MARKER = path.join('blueprint', 'harness-rules-index.json');
 
 /**
  * Deriva la raíz del checkout que REALMENTE contiene el fichero editado,
@@ -111,7 +111,7 @@ interface RuleIndex {
 }
 
 function loadRuleMeta(repoRoot: string): RuleIndex {
-  const indexPath = path.join(repoRoot, 'cliter', 'harness-rules-index.json');
+  const indexPath = path.join(repoRoot, 'blueprint', 'harness-rules-index.json');
   const raw = fs.readFileSync(indexPath, 'utf-8');
   const index = JSON.parse(raw) as {
     byId: Record<string, { severity: string; state: string }>;
@@ -129,7 +129,7 @@ function loadRuleMeta(repoRoot: string): RuleIndex {
   // HR-BARRELS-001 was derogated and replaced by HR-BARRELS-003 (task 5.1/5.5), which was in
   // turn derogated and replaced by HR-BARRELS-004 (T-45: the dynamic-import exception had been
   // edited in place onto HR-BARRELS-003 instead of derogate+create — see
-  // cliter/harness-rules/barrels.md), itself replaced by HR-BARRELS-005 (T-235: intra-BC `@app`
+  // blueprint/harness-rules/barrels.md), itself replaced by HR-BARRELS-005 (T-235: intra-BC `@app`
   // exemption). The deep-path check is now governed by the new id,
   // matching the shared script's own `loadRuleMeta` (scripts/harness-rules/lint-barrels.ts).
   const rule005 = toMeta('HR-BARRELS-005');
@@ -260,7 +260,7 @@ async function main(): Promise<void> {
         `${ruleIds} (blocking): violación de barrel en ${path.relative(repoRoot, filePath)}.`,
         ...lines,
         '',
-        `Cómo corregir: consulta los casos exhaustivos de ${ruleIds} en cliter/harness-rules/barrels.md.`,
+        `Cómo corregir: consulta los casos exhaustivos de ${ruleIds} en blueprint/harness-rules/barrels.md.`,
       ].join('\n');
 
       process.stdout.write(JSON.stringify({ decision: 'block', reason }));

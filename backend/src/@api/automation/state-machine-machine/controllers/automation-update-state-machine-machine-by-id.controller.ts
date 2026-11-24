@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/automation/state-machine-machine.module.yaml
+ * @source blueprint/automation/state-machine-machine.module.yaml
  */
 import {
   AutomationStateMachineMachineDto,

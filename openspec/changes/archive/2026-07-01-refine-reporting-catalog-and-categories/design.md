@@ -16,7 +16,7 @@ no se reabren.
 Restricciones de partida que condicionan el diseño:
 
 - **No hay tipo `color` en Aurora.** La precedente del proyecto (verificada en
-  `cliter/hub/app.aurora.yaml`) es un hex declarado como
+  `blueprint/hub/app.aurora.yaml`) es un hex declarado como
   `type: varchar, maxLength: 8, widget: { type: color-picker }`. Se calca.
 - **El subsistema es pre-producción.** No hay datos que migrar más allá del
   reporte de sistema auto-sembrado idempotentemente. `sync({ alter: true })`
@@ -97,7 +97,7 @@ string, añadir `categoryId` FK + nuevo aggregate), se regenera, y en dev
 filas de `report_category` (colores del handoff §7 + una para `IAM`) y luego
 resolver el nombre de categoría del cubo a su `categoryId` UUID.
 
-**Nota de operador (documentar en `cliter/reporting/CONTEXT.md`):** un
+**Nota de operador (documentar en `blueprint/reporting/CONTEXT.md`):** un
 desarrollador con un esquema `reporting` local existente debe **dropear esas
 tablas una vez** (`report`, `report_favorite`, y las nuevas) para que
 `sync({ alter: true })` las recree con la FK. `alter` no siempre reconcilia el
@@ -308,10 +308,10 @@ un failing test** — no se fabricará TDD teatro para ellos (ver Migration Plan
 Cambio **aditivo + un reemplazo de campo**, sin migración de datos (D2). Orden
 **schema-first** obligatorio (la YAML es la fuente de la verdad):
 
-1. **YAML** — crear `cliter/reporting/report-category.aurora.yaml` (aggregate con
+1. **YAML** — crear `blueprint/reporting/report-category.aurora.yaml` (aggregate con
    `name`, `color` color-picker, inverso `reports`); editar
-   `cliter/reporting/report.aurora.yaml` (borrar `category` string, añadir
-   `categoryId` FK). Actualizar `cliter/reporting/CONTEXT.md` con la nota de
+   `blueprint/reporting/report.aurora.yaml` (borrar `category` string, añadir
+   `categoryId` FK). Actualizar `blueprint/reporting/CONTEXT.md` con la nota de
    operador (drop-and-recreate en dev).
 2. **`catalyst generate reporting`** — scaffold del CRUD `report_category`
    (backend `@app`/`@api`, frontend), regen de `report` y de `@api/graphql.ts`.

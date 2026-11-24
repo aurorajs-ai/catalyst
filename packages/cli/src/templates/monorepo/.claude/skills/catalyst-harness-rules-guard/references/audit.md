@@ -35,7 +35,7 @@ exists; promote / document do NOT»).
 | ------ | -------------------------------------------------------------------------------------------------------------------------- |
 | `0`    | Limpio. Nada que leer.                                                                                                     |
 | `2`    | Hay al menos un aviso. **No es un fallo de build**: es «hay algo que leer».                                                 |
-| `1`    | El guion falló. Casi siempre falta `cliter/harness-rules-index.json`, o está corrupto — corre `pnpm hr:generate`.           |
+| `1`    | El guion falló. Casi siempre falta `blueprint/harness-rules-index.json`, o está corrupto — corre `pnpm hr:generate`.           |
 
 Ocho condiciones elevan la salida a `2`: las comprobaciones **1a, 2 (muertos), 2
 (demasiado amplios), 3, 4, 5 (huérfanas), 5 (zombis) y 6**, más **un bucket de
@@ -62,7 +62,7 @@ A) SALUD
 
 | Línea              | De dónde sale                                                       |
 | ------------------ | ------------------------------------------------------------------- |
-| Conteos por estado | Del índice `cliter/harness-rules-index.json`, no se recuentan aquí. |
+| Conteos por estado | Del índice `blueprint/harness-rules-index.json`, no se recuentan aquí. |
 | Topics cubiertos   | El nombre de cada archivo del catálogo sin la extensión.            |
 | Tamaño estimado    | `reglas totales × 700` tokens. Es una estimación, no una medición.  |
 | Bucket de tamaño   | Se clasifica por **reglas activas**, no por el total.               |
@@ -139,7 +139,7 @@ Dos detalles mecánicos explican por qué un ancla tuya puede no aparecer nunca 
 esta lista:
 
 - Solo se extraen tokens entre backticks que empiecen por `backend/`, `frontend/`,
-  `cliter/`, `scripts/` o `docs/`. Una heurística en prosa («interfaces locales
+  `blueprint/`, `scripts/` o `docs/`. Una heurística en prosa («interfaces locales
   con prefijo `Raw`») no se comprueba jamás.
 - Se descarta todo token con `<`, `>`, `(`, `)`, `|` o `...`, porque son prosa
   ilustrativa, no rutas. `backend/src/@app/<bc>/**` nunca se comprueba;
@@ -220,10 +220,10 @@ precisión. Si no, estrecha `detect.pattern` o baja la regla a advisory quitánd
 
 ```
   ⚠ Reglas bc-bound con BC desinstalado (1):
-    - [HR-XXX-001] BC "sap" (cliter/sap/ no existe)
+    - [HR-XXX-001] BC "sap" (blueprint/sap/ no existe)
 ```
 
-La regla declara `scope: bc-bound` y su BC, pero `cliter/<bc>/` no existe. La
+La regla declara `scope: bc-bound` y su BC, pero `blueprint/<bc>/` no existe. La
 regla no puede aparecer en el índice, así que no gobierna nada.
 
 **Acción**: si el BC va a instalarse, deja la regla y no hagas nada. Si el BC se
@@ -247,7 +247,7 @@ exactamente uno, `multi-bc` exige dos o más. La semántica completa está en
 
 Las citas se buscan **solo** en `backend/src/**/*.{ts,tsx}` y
 `frontend/src/**/*.{ts,tsx,html}`, con el patrón `@rule HR-…`. No se busca en
-`cliter/`, ni en `docs/`, ni en `.claude/`.
+`blueprint/`, ni en `docs/`, ni en `.claude/`.
 
 **Citación huérfana**: el código cita un id que no está en el índice.
 
@@ -284,7 +284,7 @@ que existan citas.
 
 ```
   ⚠ Marcadores con > 30 días (1):
-    - [HR-XXX-001] [ASUNCIÓN: el guard corre antes del hook] (45 días) en cliter/harness-rules/bridges.md
+    - [HR-XXX-001] [ASUNCIÓN: el guard corre antes del hook] (45 días) en blueprint/harness-rules/bridges.md
 ```
 
 Un marcador señala una afirmación que se escribió sin medir. Solo se escanean los

@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/dashboard/layout-item.module.yaml
+ * @source blueprint/dashboard/layout-item.module.yaml
  */
 import { DashboardLayoutItem } from '@api/graphql.js';
 import { DashboardDrizzleLayoutItemRepository } from '@app/dashboard/layout-item/infrastructure/drizzle/dashboard-drizzle-layout-item.repository.js';

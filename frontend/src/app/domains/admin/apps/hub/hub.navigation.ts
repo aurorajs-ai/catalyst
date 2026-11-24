@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/hub
+ * @source blueprint/hub
  *
  * DIVERGENCE NOTE (design D6 / HR-CODEGEN-001):
  * The `permission` fields on the group and children were added by hand (change

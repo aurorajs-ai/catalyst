@@ -20,7 +20,7 @@
 
 ## 5. Documentation
 
-- [x] 5.1 Document `MULTILINE_TEXT` in `backend/.claude/skills/catalyst-automation/SKILL.md` (what it is, when to pick it over `TEXT`, that it is a parameter type only) and in `cliter/automation/CONTEXT.md` (the list of parameter types). Verify: both files name the type and the skill keeps its frontmatter.
+- [x] 5.1 Document `MULTILINE_TEXT` in `backend/.claude/skills/catalyst-automation/SKILL.md` (what it is, when to pick it over `TEXT`, that it is a parameter type only) and in `blueprint/automation/CONTEXT.md` (the list of parameter types). Verify: both files name the type and the skill keeps its frontmatter.
 - [x] 5.2 Run the `catalyst-update-skill-registry` skill. Verify: `.claude/skills/REGISTRY.md` is regenerated and its diff only reflects the edited skill (5.1 changed only the body of the skill, not its frontmatter, so the registry has no diff; 42 SKILL.md on disk, 42 rows, none missing).
 
 ## 6. Verification

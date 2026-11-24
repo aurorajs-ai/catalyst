@@ -70,7 +70,7 @@ incident are the evidence, not the subject.
 ## Harness rules applicable
 
 No active Harness Rule declares a `byPath` pattern that matches `packages/cli/**` — the catalog's
-path globs cover `backend/src/**`, `frontend/src/**`, `cliter/**`, `scripts/**` and `docs/**`. The
+path globs cover `backend/src/**`, `frontend/src/**`, `blueprint/**`, `scripts/**` and `docs/**`. The
 rules below are nevertheless declared because this change decides the SHAPE of code the generator
 emits INTO those governed paths, and the criterion-#2 test pins that shape.
 
@@ -98,7 +98,7 @@ emits INTO those governed paths, and the criterion-#2 test pins that shape.
 - **Code touched**: `packages/cli/` only — new test files under `packages/cli/test/codegen/`, and
   (conditionally, only where the probe confirms a failure) templates under
   `packages/cli/src/templates/codegen/` or helpers under `packages/cli/src/generator/domain/`.
-- **No backend or frontend source edits.** No `cliter/*.aurora.yaml` edits. No regeneration of any
+- **No backend or frontend source edits.** No `blueprint/*.aurora.yaml` edits. No regeneration of any
   real module is part of this change.
 - **Test runner**: `pnpm cli:test` from the repo root (→ `pnpm --dir packages/cli test` → mocha plus a
   `posttest` eslint pass). Note that `pnpm --filter` does NOT reach `packages/cli`; it exits 0 having

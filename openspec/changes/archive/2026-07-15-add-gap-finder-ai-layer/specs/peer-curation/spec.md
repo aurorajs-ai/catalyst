@@ -21,7 +21,7 @@ The peer-curation pilot SHALL send the already-resolved peer candidates to the L
 
 ### Requirement: curationReason column added to peer-group via schema
 
-The `peer-group` aggregate SHALL gain a nullable `curationReason` field (varchar) declared in `cliter/gap-finder/peer-group.aurora.yaml` and regenerated via `catalyst generate`, so the LLM's reason is persisted with the peer it explains. The existing `source` enum MUST NOT be repurposed for the curation reason (it is provenance, not a curation outcome), and `isActive` continues to carry the keep/discard state.
+The `peer-group` aggregate SHALL gain a nullable `curationReason` field (varchar) declared in `blueprint/gap-finder/peer-group.aurora.yaml` and regenerated via `catalyst generate`, so the LLM's reason is persisted with the peer it explains. The existing `source` enum MUST NOT be repurposed for the curation reason (it is provenance, not a curation outcome), and `isActive` continues to carry the keep/discard state.
 
 #### Scenario: Reason persisted on the peer it explains
 

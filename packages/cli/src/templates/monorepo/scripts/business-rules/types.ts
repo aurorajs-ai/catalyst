@@ -1,7 +1,7 @@
 /**
  * Types for business-rules tooling.
  *
- * The catalog lives at `cliter/<bc>/business-rules/<aggregate>.md`. Each file has a
+ * The catalog lives at `blueprint/<bc>/business-rules/<aggregate>.md`. Each file has a
  * file-level frontmatter (validated against `docs/business-rules/_schema.json`) and a
  * body containing one section per rule. Rule-level metadata is parsed from the body.
  *

@@ -1,5 +1,5 @@
 /**
- * Generates `cliter/business-rules-index.json` and `docs/business-rules/INDEX.md`
+ * Generates `blueprint/business-rules-index.json` and `docs/business-rules/INDEX.md`
  * by walking the catalog. Fails on duplicate identifiers, malformed frontmatter,
  * or rules without a parseable metadata table.
  *
@@ -62,7 +62,7 @@ async function main(): Promise<void> {
     totalFilesMode: TOTAL_FILES_MODE.ALL_PARSED,
   });
 
-  const indexJsonPath = resolve(repoRoot, 'cliter/business-rules-index.json');
+  const indexJsonPath = resolve(repoRoot, 'blueprint/business-rules-index.json');
   ensureDir(indexJsonPath);
   writeFileSync(indexJsonPath, JSON.stringify(index, null, 2) + '\n', 'utf-8');
 

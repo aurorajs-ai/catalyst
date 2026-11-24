@@ -23,7 +23,7 @@ El proyecto está en framework mode y `iam`/`o-auth` son módulos core. La calid
   - **Revertir** `IamModule.imports = [OAuthModule]` (vuelve a `[SharedModule, SequelizeModule.forFeature(...)]`).
   - Actualizar `backend/test/mocks/` si fuera necesario; actualizar los tests unitarios de los handlers para mockear `IClientReader` con un objeto literal (más simple que mockear el service concreto).
 - **Crear skill `.claude/skills/catalyst-cross-bc-ports/SKILL.md`** que documenta el patrón: cuándo usarlo, los tres archivos a crear, la convención de naming, ejemplos basados en el caso iam→o-auth, y los antipatterns a evitar (importar OtherModule directamente, exportar servicios completos sin curaduría, hacer @Global cualquier módulo sin justificación).
-- **Actualizar `cliter/iam/CONTEXT.md`** para reflejar que la lectura de OAuthClient.applications desde iam se realiza vía el port `IClientReader`, no consultando o-auth directamente.
+- **Actualizar `blueprint/iam/CONTEXT.md`** para reflejar que la lectura de OAuthClient.applications desde iam se realiza vía el port `IClientReader`, no consultando o-auth directamente.
 - **Excluir del codegen** los archivos del backend introducidos manualmente para este patrón (port + adapter + bridge entry + bridges.module + handlers modificados). Algunos ya están en `excludedFiles` del cambio archivado; este change añade los nuevos.
 - **BREAKING** para devs: cualquier código nuevo que necesite una dependencia cross-BC MUST seguir el patrón ports/adapters/bridges; importar módulos enteros entre BCs queda prohibido por convención (auditable vía skill y revisión).
 
@@ -62,11 +62,11 @@ None.
   - `backend/src/@app/iam/account/application/update/iam-update-account-by-id.handler.ts` — análogo.
   - Tests unitarios de ambos handlers — actualizar mocks (de `findClientByIdService.main(...)` a `clientReader.findByIdWithApplications(...)`).
 - **YAML schemas**:
-  - `cliter/iam/account.aurora.yaml` — `excludedFiles` ya incluye los handlers; sin cambios adicionales necesarios.
+  - `blueprint/iam/account.aurora.yaml` — `excludedFiles` ya incluye los handlers; sin cambios adicionales necesarios.
 - **Documentación / skills**:
   - `.claude/skills/catalyst-cross-bc-ports/SKILL.md` — nuevo skill que documenta el patrón.
   - `.claude/skills/REGISTRY.md` — añadir entrada del nuevo skill.
-  - `cliter/iam/CONTEXT.md` — actualizar nota sobre lectura de OAuthClient.
+  - `blueprint/iam/CONTEXT.md` — actualizar nota sobre lectura de OAuthClient.
 - **Dependencias externas**: ninguna nueva. El patrón usa únicamente `@nestjs/common` (decoradores `@Inject`, `@Global`) y TypeScript (interfaces + Symbol DI tokens).
 - **Sistemas externos**: ninguno afectado.
 - **Cambios desbloqueados**: ninguno bloqueado por este específicamente; el frontend change `extend-iam-account-form-with-user-and-tooltips` puede continuar después del archive de este change porque la API GraphQL no cambia. Pero antes de su task 1.4 conviene que este change esté merged para que el caso iam→o-auth esté refactorizado.

@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/fixture/stateful-item.module.yaml
+ * @source blueprint/fixture/stateful-item.module.yaml
  */
 import { FixturePaginateStatefulItemsHandler } from '@app/fixture/stateful-item/index.js';
 import { Auth } from '@aurora/decorators/index.js';

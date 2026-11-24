@@ -385,7 +385,7 @@ review?» or «which line has the error?» have no answerable input today.
 | `GuidedActionRunner` (`@aurora/modules/guided-action`) | No | Runs declared actions (navigate, open create, tour): effects, not perception. |
 | Manual module (`ManualHelpService`, route ranking in `manualSearch`) | No | Static documentation per route; no runtime record data. |
 | Command palette ports (`CommandPaletteNavigation`, `CommandPaletteAssistant`) | No | Navigation and an entry point to `ask`; «On this screen» lists static chapter and actions. |
-| `cliter/<bc>/actions.yaml` | No | Declarative and per screen, not per record: it cannot say whether Accept review is shown for this invoice. |
+| `blueprint/<bc>/actions.yaml` | No | Declarative and per screen, not per record: it cannot say whether Accept review is shown for this invoice. |
 | Route resolvers / `useBreadcrumbs` | No | Resolvers load the invoice, but `mode`, the preview and its warnings live in components; breadcrumbs are labels. |
 
 Conclusion: nothing holds runtime screen state for the assistant; extending `AssistedFormService` is the
@@ -445,7 +445,7 @@ sending it, then the function, the renderer and the prompt lines.
 
 - JSDoc on `TOOLS_ASSISTANT_SCREEN_LIMITS` and `toolsAssistantReadScreen`: limits reject, never truncate,
   and why.
-- A `cliter/tools/CONTEXT.md` «Technical Notes» paragraph: the ask operation carries `form` and `screen`;
+- A `blueprint/tools/CONTEXT.md` «Technical Notes» paragraph: the ask operation carries `form` and `screen`;
   `screen` is validated in the handler before the quota, rendered only by `screenText`, never stored;
   pointer to the frontend README for the vocabulary.
 - Belongs: sections of the closed vocabulary, translated text, what the screen shows. Does not belong:

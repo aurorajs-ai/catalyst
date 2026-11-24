@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/sap-integration/sap-sync-state.module.yaml
+ * @source blueprint/sap-integration/sap-sync-state.module.yaml
  */
 import { SapIntegrationSapSyncState } from '@api/graphql.js';
 import { SapIntegrationFindSapSyncStateService } from '@app/sap-integration/sap-sync-state/application/find/sap-integration-find-sap-sync-state.service.js';

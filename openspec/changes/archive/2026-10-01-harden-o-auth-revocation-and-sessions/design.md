@@ -9,7 +9,7 @@ See proposal.md (Why) for the defects and their evidence. Constraints that shape
 - The account cache (`jwt-account:<id>`, 5 min) is per-process memory: it cannot be invalidated
   across instances, so it must never carry revocation state.
 - `o_auth_access_token` / `o_auth_refresh_token` / `o_auth_credential` / `iam_user` are generated
-  from `cliter/**/*.aurora.yaml`; schema change = YAML → `catalyst generate --force` → `.origin`
+  from `blueprint/**/*.aurora.yaml`; schema change = YAML → `catalyst generate --force` → `.origin`
   reconciliation → `pnpm db:generate` (catalyst-schema-migrations: the CLI never writes migrations).
 - Precedent for atomic single use: `OAuthDrizzleAuthorizationCodeRepository.consumeCode`
   (`UPDATE … WHERE id = $1 AND is_used = false RETURNING id`), a hand-written method on the
@@ -191,7 +191,7 @@ resetFailures(user.id) if counters non-zero; return user
 `PasswordTypeHandler`. `recordFailure` is one statement:
 `UPDATE iam_user SET failed_login_attempts = CASE WHEN failed_login_attempts + 1 >= $max THEN 0 ELSE failed_login_attempts + 1 END, locked_until = CASE WHEN failed_login_attempts + 1 >= $max THEN now() + $lock ELSE locked_until END WHERE id = $1` —
 a hand-written repository method (no lost update under concurrency). Columns in
-`cliter/iam/user.aurora.yaml`: `failedLoginAttempts` (`int`, `defaultValue: 0`, `nullable: false`,
+`blueprint/iam/user.aurora.yaml`: `failedLoginAttempts` (`int`, `defaultValue: 0`, `nullable: false`,
 `readOnly: true`), `lockedUntil` (`dateTime`, `nullable: true`, `readOnly: true`).
 
 Parameters from env (`OAUTH_LOGIN_MAX_ATTEMPTS`=5, `OAUTH_LOGIN_LOCK_SECONDS`=900), read with
@@ -200,7 +200,7 @@ change them without a deploy; env keeps them next to the other `OAUTH_*` setting
 
 ### D7 — Hub session row (`o-auth/session`, owner consent given)
 
-`cliter/o-auth/session.aurora.yaml`, aggregate `OAuthSession`: `id` (`id`, PK), `accountId` (`id`,
+`blueprint/o-auth/session.aurora.yaml`, aggregate `OAuthSession`: `id` (`id`, PK), `accountId` (`id`,
 `index: index`, no relationship — cross-BC), `isRevoked` (`boolean`, default `false`), `expiresAt`
 (`dateTime`), `createdAt`, `updatedAt`. No `rowId`, no `deletedAt` (owner decision; `deletedAt` is
 legacy). `excludedOperations` lists every operation, so no controller/resolver/handler is emitted;

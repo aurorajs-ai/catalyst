@@ -1,11 +1,11 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/tools/assistant-usage.module.yaml
+ * @source blueprint/tools/assistant-usage.module.yaml
  */
 import { FieldSchema } from '@aurorajs.dev/core-back';
 
 /**
- * Field schema for ToolsAssistantUsage, derived from cliter/tools/assistant-usage.module.yaml.
+ * Field schema for ToolsAssistantUsage, derived from blueprint/tools/assistant-usage.module.yaml.
  * Used by @Sanitize decorator, @Format decorator and @ApplySchema decorator.
  */
 export const ToolsAssistantUsageFieldSchema: FieldSchema[] = [

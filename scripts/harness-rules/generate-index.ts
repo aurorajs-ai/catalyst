@@ -1,11 +1,11 @@
 /**
- * Generates `cliter/harness-rules-index.json` and `docs/harness-rules/INDEX.md`
+ * Generates `blueprint/harness-rules-index.json` and `docs/harness-rules/INDEX.md`
  * by walking the catalog. Fails (exit 1) on duplicate identifiers or malformed
  * frontmatter (the offending field is named, fix #11).
  *
  * Discovery globs both locations (see HR_GLOBS below):
- *   - core scope:              cliter/harness-rules/<topic>.md
- *   - bc-bound / multi-bc:     cliter/<bc>/harness-rules/<topic>.md
+ *   - core scope:              blueprint/harness-rules/<topic>.md
+ *   - bc-bound / multi-bc:     blueprint/<bc>/harness-rules/<topic>.md
  *
  * The index-building and human-index logic lives in the shared catalog runtime
  * (`../_catalog-runtime/build-index`, fix #15): this script shrinks to
@@ -16,7 +16,7 @@
  * not silently from the physical path):
  *   - `project`:  always installed (core/global).
  *   - `bc-bound`: installed when the BC is installed — taken from the path
- *     `cliter/<bc>/harness-rules/`, or from the sole declared BC otherwise.
+ *     `blueprint/<bc>/harness-rules/`, or from the sole declared BC otherwise.
  *   - `multi-bc`: installed ONLY when `bounded_contexts` is non-empty AND every
  *     declared BC is installed (fix #3 — an empty `bounded_contexts` must NOT be
  *     vacuously included via `[].every()`).
@@ -37,7 +37,7 @@ import type { ReadFieldsResult, IndexFields, ParsedFile } from '../_catalog-runt
 import { HARNESS_SCOPE } from './types';
 import type { HrFrontmatter, HarnessScope, RuleDetect } from './types';
 
-const HR_GLOBS = ['cliter/harness-rules/*.md', 'cliter/*/harness-rules/*.md'];
+const HR_GLOBS = ['blueprint/harness-rules/*.md', 'blueprint/*/harness-rules/*.md'];
 
 const VALID_SCOPES = new Set<string>(Object.values(HARNESS_SCOPE));
 
@@ -108,10 +108,10 @@ function hrReadFields(frontmatter: HrFrontmatter): ReadFieldsResult {
   };
 }
 
-/** Extracts the `<bc>` segment from a `cliter/<bc>/harness-rules/<topic>.md` path. */
+/** Extracts the `<bc>` segment from a `blueprint/<bc>/harness-rules/<topic>.md` path. */
 function boundedContextFromPath(relativePath: string): string | null {
   const segments = relativePath.split('/');
-  if (segments.length >= 3 && segments[0] === 'cliter' && segments[2] === 'harness-rules') {
+  if (segments.length >= 3 && segments[0] === 'blueprint' && segments[2] === 'harness-rules') {
     return segments[1];
   }
   return null;
@@ -119,7 +119,7 @@ function boundedContextFromPath(relativePath: string): string | null {
 
 /**
  * Builds the HR inclusion predicate. Memoizes installed-BC lookups in a `Set`
- * populated lazily so the same `cliter/<bc>` existence check collapses to one
+ * populated lazily so the same `blueprint/<bc>` existence check collapses to one
  * syscall per distinct BC ([existsSync] fix). Inclusion is derived from the
  * DECLARED `scope` + `bounded_contexts` (fix #4), not the physical path alone.
  */
@@ -131,7 +131,7 @@ function makeHrIsFileInstalled(
   function isBoundedContextInstalled(bc: string): boolean {
     const cached = installedCache.get(bc);
     if (cached !== undefined) return cached;
-    const installed = existsSync(resolve(repoRoot, 'cliter', bc));
+    const installed = existsSync(resolve(repoRoot, 'blueprint', bc));
     installedCache.set(bc, installed);
     return installed;
   }
@@ -193,7 +193,7 @@ async function main(): Promise<void> {
     }
   }
 
-  const indexJsonPath = resolve(repoRoot, 'cliter/harness-rules-index.json');
+  const indexJsonPath = resolve(repoRoot, 'blueprint/harness-rules-index.json');
   ensureDir(indexJsonPath);
   writeFileSync(indexJsonPath, JSON.stringify(index, null, 2) + '\n', 'utf-8');
 

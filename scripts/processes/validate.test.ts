@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import { afterEach, describe, it } from 'node:test';
 import { validateCatalog, validateReferences, validateSchema, type RawProcessFile } from './validate';
 
-const FILE = 'cliter/iam/processes.yaml';
+const FILE = 'blueprint/iam/processes.yaml';
 
 const validProcess = (overrides: Record<string, unknown> = {}): Record<string, unknown> => ({
   id: 'grant-access',
@@ -98,7 +98,7 @@ const context = {
 
 const file = (bc: string, processes: Record<string, unknown>[]): RawProcessFile => ({
   bc,
-  file: `cliter/${bc}/processes.yaml`,
+  file: `blueprint/${bc}/processes.yaml`,
   document: { processes },
 });
 
@@ -187,7 +187,7 @@ describe('validateCatalog', () => {
     for (const dir of dirs.splice(0)) rmSync(dir, { recursive: true, force: true });
   });
 
-  const makeCliter = (files: Record<string, string>): string => {
+  const makeBlueprint = (files: Record<string, string>): string => {
     const dir = mkdtempSync(join(tmpdir(), 'processes-'));
     dirs.push(dir);
     for (const [bc, content] of Object.entries(files)) {
@@ -198,8 +198,8 @@ describe('validateCatalog', () => {
   };
 
   it('passes and counts 0 files when no bounded context declares processes', () => {
-    const cliterDir = makeCliter({ iam: '', tools: '' });
-    assert.deepEqual(validateCatalog({ cliterDir, ...context }), { files: 0, errors: [] });
+    const blueprintDir = makeBlueprint({ iam: '', tools: '' });
+    assert.deepEqual(validateCatalog({ blueprintDir, ...context }), { files: 0, errors: [] });
   });
 
   it('reads each processes.yaml and reports its errors', () => {
@@ -213,14 +213,14 @@ describe('validateCatalog', () => {
       '    status: active',
       '',
     ].join('\n');
-    const result = validateCatalog({ cliterDir: makeCliter({ iam: yaml }), ...context });
+    const result = validateCatalog({ blueprintDir: makeBlueprint({ iam: yaml }), ...context });
     assert.equal(result.files, 1);
     assert.equal(result.errors.length, 1);
     assert.match(result.errors[0], /iam\.user/);
   });
 
   it('reports a file that is not valid YAML', () => {
-    const result = validateCatalog({ cliterDir: makeCliter({ iam: 'processes: [' }), ...context });
+    const result = validateCatalog({ blueprintDir: makeBlueprint({ iam: 'processes: [' }), ...context });
     assert.equal(result.errors.length, 1);
     assert.match(result.errors[0], /iam\/processes\.yaml/);
   });

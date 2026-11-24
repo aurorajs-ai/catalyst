@@ -2,8 +2,8 @@
 
 Shared runtime for the markdown-driven rule catalogs in this repo:
 
-- **Business Rules** (`scripts/business-rules/`, catalog under `cliter/<bc>/business-rules/*.md`).
-- **Harness Rules** (`scripts/harness-rules/`, catalog under `cliter/harness-rules/*.md` and `cliter/<bc>/harness-rules/*.md`).
+- **Business Rules** (`scripts/business-rules/`, catalog under `blueprint/<bc>/business-rules/*.md`).
+- **Harness Rules** (`scripts/harness-rules/`, catalog under `blueprint/harness-rules/*.md` and `blueprint/<bc>/harness-rules/*.md`).
 
 It holds ONLY logic that is genuinely common to every catalog. Each catalog CLI
 (`scripts/business-rules/`, `scripts/harness-rules/`) shrinks to config + a call

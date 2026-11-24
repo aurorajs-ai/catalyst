@@ -57,8 +57,8 @@ None.
   - Tarea de verificación (spike) sobre `IamCreateAccountService` y `IamUpdateAccountByIdService` para confirmar que el `user` anidado del payload se persiste correctamente. Si no, ajuste mínimo en el handler. Sin cambios estructurales planeados.
   - **Resultado del spike (2026-05-09)**: el catalyst NO tenía la orquestación necesaria. Se entrega vía dos changes backend separados (ver sección "Backend dependencies").
 - **YAML schemas**:
-  - `cliter/iam/account.module.yaml` — añadir `excludedFiles` para los archivos del form combinado que no deben regenerarse.
-  - `cliter/iam/user.module.yaml` — añadir `excludedFiles` para los archivos UI del agregado user (form, list, detail, columns).
+  - `blueprint/iam/account.module.yaml` — añadir `excludedFiles` para los archivos del form combinado que no deben regenerarse.
+  - `blueprint/iam/user.module.yaml` — añadir `excludedFiles` para los archivos UI del agregado user (form, list, detail, columns).
 - **Dependencias**: ninguna nueva en frontend. El componente `HlmPasswordStrength` se construye con primitives spartan-ng existentes (`hlm-progress` o equivalente) y Tailwind. Los validators usan únicamente `@angular/forms` + `rxjs`.
 - **Sistemas externos**: ninguno afectado.
 

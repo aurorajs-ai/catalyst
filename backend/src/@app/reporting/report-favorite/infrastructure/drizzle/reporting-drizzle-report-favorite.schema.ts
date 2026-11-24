@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/reporting/report-favorite.module.yaml
+ * @source blueprint/reporting/report-favorite.module.yaml
  */
 import { boolean, pgTable, primaryKey, uuid } from 'drizzle-orm/pg-core';
 

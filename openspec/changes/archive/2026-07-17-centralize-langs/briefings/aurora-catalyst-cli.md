@@ -210,7 +210,7 @@ declara ninguna de estas columnas técnicas — el CLI las deriva:
 
 ### Antes (legacy, patrón manual — a eliminar)
 
-`cliter/common/country.aurora.yaml` en su estado actual (repo `aurora-catalyst`, NO
+`blueprint/common/country.aurora.yaml` en su estado actual (repo `aurora-catalyst`, NO
 tocar aquí — es solo la referencia de lo que hay que dejar de requerir) repite a mano
 los 11 campos técnicos de la tabla i18n dentro del MISMO array `aggregateProperties`,
 cada uno marcado `isI18n: true`: `id`, `rowId`, `countryId` (con `relationship` completa
@@ -324,7 +324,7 @@ aplicativa del delete handler.
 como componentes de `@aurora` en ESTE change (el del CLI) — no existen todavía, no hay
 nada que reutilizar.
 
-**Piloto**: `country` (repo `aurora-catalyst`, `cliter/common/country.aurora.yaml`) es el
+**Piloto**: `country` (repo `aurora-catalyst`, `blueprint/common/country.aurora.yaml`) es el
 caso real contra el que validar esta UI una vez el CLI soporte `i18nStrategy: table`.
 
 ## 9. Quirk detectado — `excludedOperations` no respeta `update`/`delete`
@@ -366,8 +366,8 @@ no consulta `excludedOperations`, a diferencia del resto.
 
 ## 11. Ejemplo ejecutable
 
-`cliter/common/country.aurora.yaml` en el repo `aurora-catalyst` (ruta completa:
-`/Users/carlos/Projects/aurora/aurora-catalyst/cliter/common/country.aurora.yaml`) es el
+`blueprint/common/country.aurora.yaml` en el repo `aurora-catalyst` (ruta completa:
+`/Users/carlos/Projects/aurora/aurora-catalyst/blueprint/common/country.aurora.yaml`) es el
 ejemplo real, versionado, que hoy sigue el patrón legacy manual (§7 "Antes"). Es el caso
 piloto de estrategia `table` — úsalo como fixture de test para validar el codegen nuevo:
 generar contra su forma "Después" (§7) debe producir una tabla companion equivalente a la

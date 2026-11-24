@@ -17,7 +17,7 @@ import { FiscalDrizzleTaxRepository, FiscalTaxHandlers, FiscalTaxServices } from
 
 /**
  * @aurora-catalyst-generated
- * @source cliter/fiscal
+ * @source blueprint/fiscal
  */
 export const FiscalHandlers = [
   ...FiscalTaxGroupHandlers,

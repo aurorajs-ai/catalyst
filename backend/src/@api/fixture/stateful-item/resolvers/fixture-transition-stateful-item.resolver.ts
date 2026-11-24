@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/fixture/stateful-item.module.yaml
+ * @source blueprint/fixture/stateful-item.module.yaml
  *
  * MANUALLY MAINTAINED — re-apply after regen:
  *  - payload is FixtureTransitionStatefulItemInput and the mutation returns the item.

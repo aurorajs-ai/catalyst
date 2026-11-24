@@ -203,7 +203,7 @@ None
     modes, scoping de tenant app-level, puerto de registro de cubos
     (`provideReport`/`AURORA_REPORT`), preflight de arranque del rol read-only.
 - **Backend — BC `reporting` (`@app` / `@api`)**:
-  - `cliter/reporting/**` — schema YAML del BC (aggregate `report` + pivot de
+  - `blueprint/reporting/**` — schema YAML del BC (aggregate `report` + pivot de
     favoritos por cuenta) y `CONTEXT.md`.
   - `backend/src/@app/reporting/**` — handlers (catálogo, favoritos lazy-upsert,
     cubos del BC, cache de última ejecución).

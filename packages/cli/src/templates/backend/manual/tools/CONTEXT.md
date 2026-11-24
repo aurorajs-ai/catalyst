@@ -57,7 +57,7 @@ seeder.
   The concrete adapter lives in the `tools` domain and is bound in `app/aurora.provider.ts`; an
   application that installs `tools` must add that binding, because the packager strips it from the
   scaffold.
-- **Live example.** `cliter/fixture/` (`custom-field-parent`, `i18nStrategy: table`;
+- **Live example.** `blueprint/fixture/` (`custom-field-parent`, `i18nStrategy: table`;
   `custom-field-child`, no i18n) exercises the whole capability end to end, covered by
   `backend/test/acceptance/fixture/custom-field-capability.e2e-spec.ts`.
 - **Layout (add-custom-field-layout).** Order and tab placement: BR-TOOLS-CUSTOM-FIELD-009,

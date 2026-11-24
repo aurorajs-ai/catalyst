@@ -33,7 +33,7 @@ Solution-mode defensive workarounds, not to this), built on the widget module al
   the operation(s) it consumes (visibility = access). Not BREAKING — `string` stays valid.
 - Establish the **schema-first path for aggregations**: `count/sum/max/min/getRaw` are commonly in
   each aggregate's `excludedOperations`; powering an aggregation widget means enabling the op in
-  `cliter/<bc>/<aggregate>.aurora.yaml` + `catalyst generate`, gating it with `@Auth`, and
+  `blueprint/<bc>/<aggregate>.aurora.yaml` + `catalyst generate`, gating it with `@Auth`, and
   reflecting that permission in the widget. Cross-references `catalyst-cli` / `catalyst-schema`.
 - Establish a **volumetry guardrail**: data sources aggregate server-side and return scalars/small
   series; never `getRaw` or a large `limit` to compute client-side; time-window where relevant;
@@ -70,7 +70,7 @@ Solution-mode defensive workarounds, not to this), built on the widget module al
   (data sources). No new third-party dependency (ECharts and Iconify already present).
 - **IAM widgets** (`iam.widgets.ts` + the two widget components): migrated to archetypes.
 - **Backend / schema**: for validation widgets that need aggregations, enable ops in
-  `cliter/<bc>/<aggregate>.aurora.yaml` `excludedOperations` + `catalyst generate` (adds
+  `blueprint/<bc>/<aggregate>.aurora.yaml` `excludedOperations` + `catalyst generate` (adds
   `@Auth`-gated GraphQL operations — a deliberate, reviewed API-surface change per widget).
 - **Skill (adoption ramp)**: `catalyst-widget-creator` (frontend) with the two-path gate
   (fit-archetype declarative vs bespoke-pattern), the enable-op-in-YAML step, the volumetry gate,

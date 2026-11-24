@@ -80,7 +80,7 @@ the set of ports it publishes (key-value, custom-fields, mailbox, file-storage; 
 
 **What it is.** A typed, application-wide configuration store. Any BC can read or write a value by
 key without coupling to env vars or hardcoded constants. Aggregate: `ToolsKeyValue`
-(`cliter/tools/key-value.module.yaml`).
+(`blueprint/tools/key-value.module.yaml`).
 
 **When to choose it.** SMTP settings, feature toggles, third-party API base URLs, integration
 config objects, and — crucially — **secrets** (type `SECRET` is encrypted at rest with the Aurora
@@ -195,7 +195,7 @@ layers and what each signal points at. Run it with `pnpm --filter aurora-back te
 
 **What it is.** Lifecycle management for DB-side FUNCTIONs, PROCEDUREs and TRIGGERs: register what is
 installed, detect drift (the live object's hash vs. what you shipped), deploy/rollback idempotently
-and transactionally. Aggregate: `ToolsProcedure` (`cliter/tools/procedure.module.yaml`).
+and transactionally. Aggregate: `ToolsProcedure` (`blueprint/tools/procedure.module.yaml`).
 
 **When to choose it.** A heavy calculation better expressed in SQL, an audit trigger on a critical
 table, any procedural object you want **versioned with rollback and drift detection** instead of
@@ -239,7 +239,7 @@ DROP FUNCTION IF EXISTS calculate_order_total(uuid);
 
 **What it is.** In-platform DDL/DML migrations with activation, ordering, idempotency and rollback —
 an alternative to Flyway/Liquibase living inside Aurora. Aggregate: `ToolsMigration`
-(`cliter/tools/migration.module.yaml`). Same shape as procedures but simpler: **no hash, no
+(`blueprint/tools/migration.module.yaml`). Same shape as procedures but simpler: **no hash, no
 versioning** (migrations are one-shot; idempotency comes from the `isExecuted` flag).
 
 **When to choose it.** Add/alter a column, create a table, or backfill/transform existing data, with
@@ -390,7 +390,7 @@ value - even when the update sends no `customFieldValues` at all.
 **Consequence an operator will hit:** once a new `required: true` definition is associated with an
 entity type, every existing record of that type is blocked from `updateById` until someone submits
 a value for it. This is accepted, not a bug to work around - crystallized in the `tools/custom-field`
-business rule (`cliter/tools/business-rules/custom-field.md`).
+business rule (`blueprint/tools/business-rules/custom-field.md`).
 
 ### Bulk operations reject values
 
@@ -473,7 +473,7 @@ difference with YAML `widget.span`, which the generator writes literally into th
 
 ### Live example
 
-`cliter/fixture/` (`custom-field-parent`, `i18nStrategy: table`; `custom-field-child`, no i18n)
+`blueprint/fixture/` (`custom-field-parent`, `i18nStrategy: table`; `custom-field-child`, no i18n)
 exercises the whole capability end to end - write, read, required rejection, a definition added
 after creation blocking updates, filtering, and bulk rejection - in
 `backend/test/acceptance/fixture/custom-field-capability.e2e-spec.ts`. Read it before wiring a real
@@ -499,7 +499,7 @@ consumer; it is the reference implementation the generator produces.
 
 ## mailbox — catalog of e-mail addresses the platform logs into
 
-**What it is.** One `ToolsMailbox` row (`cliter/tools/mailbox.module.yaml`, table `tools_mailbox`) is
+**What it is.** One `ToolsMailbox` row (`blueprint/tools/mailbox.module.yaml`, table `tools_mailbox`) is
 ONE e-mail address the platform authenticates against, to read it (inbound), to send from it
 (outbound) or both. Each direction has its own provider, encrypted secret and status. A consumer
 stores only the row's `id` (`mailboxId`) and never a connection of its own.
@@ -642,7 +642,7 @@ carries provider text.
 A consumer declares `mailboxId` as `relationship: many-to-one` to `ToolsMailbox` with
 `avoidConstraint: false` and `onDelete: restrict` (the business-partner-portal legal entity is the
 reference). The generated Drizzle schema imports `toolsMailboxTable`, which is exception E4 of
-HR-BRIDGES-004 (`cliter/harness-rules/bridges.md`): only for a YAML-declared real FK to a supplier
+HR-BRIDGES-004 (`blueprint/harness-rules/bridges.md`): only for a YAML-declared real FK to a supplier
 always installed with the consumer. Deleting an in-use mailbox makes Postgres raise `23503`;
 `toolsMailboxTranslateDeleteError` turns it into `409` `tools.error.mailboxInUse` (unlink first).
 `tools` never names the consumers.
@@ -662,7 +662,7 @@ always installed with the consumer. Deleting an in-use mailbox makes Postgres ra
 
 ## file-storage — catalog of external storages the platform writes files to
 
-**What it is.** One `ToolsFileStorage` row (`cliter/tools/file-storage.module.yaml`, table
+**What it is.** One `ToolsFileStorage` row (`blueprint/tools/file-storage.module.yaml`, table
 `tools_file_storage`) is ONE remote place the platform writes files to, with a provider (`SFTP` is the
 only one), an encrypted secret and a status. A consumer stores only the row's `id` and never a
 connection of its own. "File storage" here is a remote endpoint the platform logs into, not a mounted
@@ -744,7 +744,7 @@ testConnection(fileStorageId: string): Promise<{ success: boolean; errorCode?: F
 A consumer declares `<name>FileStorageId` as `relationship: many-to-one` to `ToolsFileStorage` with
 `avoidConstraint: false` and `onDelete: restrict` (the business-partner-portal legal entity's
 `archiveFileStorageId` is the reference). The generated Drizzle schema imports
-`toolsFileStorageTable`, which is exception E4 of HR-BRIDGES-004 (`cliter/harness-rules/bridges.md`):
+`toolsFileStorageTable`, which is exception E4 of HR-BRIDGES-004 (`blueprint/harness-rules/bridges.md`):
 only for a YAML-declared real FK to a supplier always installed with the consumer. Deleting an in-use
 file storage makes Postgres raise `23503`; `toolsFileStorageTranslateDeleteError` turns it into `409`
 `tools.error.fileStorageInUse` (unlink first). `tools` never names the consumers.
@@ -766,12 +766,12 @@ operation itself, conversations and guided actions are not implemented yet; the 
 
 **What it is.** Two generated modules under the «Assistant» navigation section (`/tools/assistant`):
 
-- `ToolsAssistantUsagePolicy` (`cliter/tools/assistant-usage-policy.module.yaml`): one row per role,
+- `ToolsAssistantUsagePolicy` (`blueprint/tools/assistant-usage-policy.module.yaml`): one row per role,
   `roleId` (unique, real FK to `iam_role`, `onDelete: cascade`, so deleting the role deletes its
   policy) and `monthlyTokenLimit` (integer; 0 blocks from the first token). Admin CRUD under
   `tools.assistantUsagePolicy.*`. The FK is allowed by HR-BRIDGES-004 E4 only because the standalone
   `Tools` package requires Identity (D11).
-- `ToolsAssistantUsage` (`cliter/tools/assistant-usage.module.yaml`): the ledger, one row per
+- `ToolsAssistantUsage` (`blueprint/tools/assistant-usage.module.yaml`): the ledger, one row per
   `(accountId, period)` with `period` as `YYYY-MM` in UTC, `inputTokens`, `outputTokens`. `accountId`
   is a plain id with no FK, so a deleted account's tokens keep counting toward the month's total.
   Reads and `sum` are generated; every write operation is excluded, so the ledger is NOT writable
@@ -823,7 +823,7 @@ provider port is `TOOLS_ASSISTANT_MODEL`, bound to the Anthropic adapter in `@co
 
 **Frontend mount.** The admin layout renders the chat through the port `HelpAssistantEntry`
 (`frontend/src/@aurora/modules/manual/`), never by importing `tools`. The `tools` manifest
-(`cliter/packages/tools.yaml`, `frontend.bindings`) binds it to `ToolsHelpAssistantEntry`; the scaffold
+(`blueprint/packages/tools.yaml`, `frontend.bindings`) binds it to `ToolsHelpAssistantEntry`; the scaffold
 binds nothing, so its layout shows no assistant. One assistant per app: the last binding wins. The
 port hands over a `loadComponent()` that imports the chat on demand, and the manifest imports the
 adapter's own file, not the `assistant` barrel: the bindings are eager app providers, so either
@@ -906,7 +906,7 @@ Present state: the voice channel of the assistant (`backend/src/@app/tools/assis
 | Read an administrator-configured mailbox                 | **mailbox**    | `<bc>/<module>.module.yaml` (`mailboxId` FK) | Inject `TOOLS_MAILBOX_INBOUND`, `resolveConnection` → `MailboxReaderService` |
 | Send e-mail from an administrator-configured mailbox     | **mailbox**    | same `mailboxId` FK                          | Inject `TOOLS_MAILBOX_SENDER`, `send` |
 | Write a file to an administrator-configured external storage | **file-storage** | `<bc>/<module>.module.yaml` (`fileStorageId` FK) | Inject `TOOLS_FILE_STORAGE_WRITER`, `write` |
-| Bound per-account / global monthly tokens of the assistant | **assistant** | `cliter/tools/assistant-usage-policy.module.yaml` (policy rows) + key-value caps | Call `ToolsAssistantQuotaService.check` before the provider; record with `increment` |
+| Bound per-account / global monthly tokens of the assistant | **assistant** | `blueprint/tools/assistant-usage-policy.module.yaml` (policy rows) + key-value caps | Call `ToolsAssistantQuotaService.check` before the provider; record with `increment` |
 | A lifecycle or client-edited rules for your aggregate | `automation` BC | See `catalyst-automation` | See `catalyst-automation` |
 
 ## Commands
@@ -934,13 +934,13 @@ GET  /tools/file-storage/get-secret-template  # provider
 
 - **Cross-BC wiring**: `backend/.claude/skills/catalyst-cross-bounded-context-ports/SKILL.md` — the
   port/adapter mechanics behind `TOOLS_KEY_VALUE_CONFIG`.
-- **Domain doc**: `cliter/tools/CONTEXT.md` — business overview of the `tools` BC, including the
+- **Domain doc**: `blueprint/tools/CONTEXT.md` — business overview of the `tools` BC, including the
   custom-field modules and capability.
-- **Schemas**: `cliter/tools/*.module.yaml` — source of truth for each aggregate.
+- **Schemas**: `blueprint/tools/*.module.yaml` — source of truth for each aggregate.
 - **Custom-field ports**: `backend/src/@bridges/tools/custom-field/ports/` (definition reader) and
   `backend/src/@bridges/tools/custom-field-entity/ports/` (entity registrar).
-- **Custom-field live example**: `cliter/fixture/`, `backend/test/acceptance/fixture/`.
-- **Assistant**: `cliter/tools/assistant-usage*.module.yaml`, `backend/src/@app/tools/assistant-usage/`
+- **Custom-field live example**: `blueprint/fixture/`, `backend/test/acceptance/fixture/`.
+- **Assistant**: `blueprint/tools/assistant-usage*.module.yaml`, `backend/src/@app/tools/assistant-usage/`
   (quota in `application/quota/`), `backend/src/@aurora/modules/manual/` (section reader), seeds in
   `backend/src/@app/tools/tools.seed.ts`; specs `openspec/specs/tools-assistant-*/` and
   `openspec/specs/user-manual-assistant/`.

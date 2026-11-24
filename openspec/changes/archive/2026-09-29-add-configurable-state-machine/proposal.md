@@ -5,7 +5,7 @@ Every module that has a lifecycle hard-codes it: `purchase-invoice-header.status
 `RECOVERABLE_STATUSES`), so a client that wants one more state needs a deploy. PRD ACME F9 asks for
 states and transitions stored in tables, and the owner decided (2026-09-18) that the machine is a
 cross-cutting platform capability any module can adopt, not a portal-only feature. No context under
-`cliter/` offers a configurable machine today (T-133).
+`blueprint/` offers a configurable machine today (T-133).
 
 ## What Changes
 
@@ -40,7 +40,7 @@ cross-cutting platform capability any module can adopt, not a portal-only featur
 - The `fixture` bounded context adopts the machine with one new entity (`fixture/stateful-item`) to
   prove registration, entry, manual and automatic transitions, rejections and the category filter
   end to end.
-- `cliter/tools/CONTEXT.md` purpose becomes "cross-cutting platform capabilities" (owner consent),
+- `blueprint/tools/CONTEXT.md` purpose becomes "cross-cutting platform capabilities" (owner consent),
   and documents the state-machine modules. The `catalyst-tools` skill gains a state-machine section
   stating what belongs in the machine and what does not.
 
@@ -77,7 +77,7 @@ ports follow; its requirements do not change.
 - BR-TOOLS-STATE-MACHINE en `tools/state-machine` — El estado actual lo guarda el consumidor en un `stateId` de solo lectura para la API genérica y solo cambia a través del puerto de transición.
 
 > Los identificadores definitivos los asigna `/business-rules:promote` tras `/opsx:archive`,
-> creando el scaffold en `cliter/tools/business-rules/state-machine.md` con estado `proposed`.
+> creando el scaffold en `blueprint/tools/business-rules/state-machine.md` con estado `proposed`.
 
 ## Harness rules applicable
 
@@ -105,8 +105,8 @@ ports follow; its requirements do not change.
 
 ## Impact
 
-- **YAML**: six new `cliter/tools/state-machine-*.aurora.yaml` (pivot declared inside the
-  transition YAML); one new `cliter/fixture/stateful-item.aurora.yaml`.
+- **YAML**: six new `blueprint/tools/state-machine-*.aurora.yaml` (pivot declared inside the
+  transition YAML); one new `blueprint/fixture/stateful-item.aurora.yaml`.
 - **Backend generated**: `@app/tools/state-machine-*`, `@api/tools/state-machine-*`,
   `@app/fixture/stateful-item`, `@api/fixture/stateful-item`, `tools.relations.ts`,
   `fixture.relations.ts`, `crossBcRelations` in `backend/src/@config/drizzle/aurora-drizzle-schema.ts`
@@ -118,7 +118,7 @@ ports follow; its requirements do not change.
   `tools.error.stateMachine*` keys in `backend/src/i18n/{en,es}/tools.json`.
 - **Frontend generated**: admin screens for the tools modules and the fixture entity, their
   navigation, icons and i18n.
-- **Docs**: `cliter/tools/CONTEXT.md`, `cliter/fixture/CONTEXT.md`,
+- **Docs**: `blueprint/tools/CONTEXT.md`, `blueprint/fixture/CONTEXT.md`,
   `backend/.claude/skills/catalyst-tools/SKILL.md` (plus `REGISTRY.md` regeneration).
 - **Not shipped to scaffolds**: the packager strips the `tools` BC
   (`scripts/packager/backend/application.mjs:40`, `:220`) and `catalyst add` offers only

@@ -92,7 +92,7 @@ to load with a descriptive `TypeError` from the schema validator.
   one-shot sweep is small; the cost of dual-loading logic + deprecation
   warnings + coordination of removal is larger.
 - *Migration command (`aurora migrate-yaml`).* Rejected for the same reason
-  — a single `sd 'webComponent:' 'widget:' cliter/**/*.yaml` covers every
+  — a single `sd 'webComponent:' 'widget:' blueprint/**/*.yaml` covers every
   file in the same commit as the CLI rename.
 
 **Rationale:** Zero deuda técnica. The rename is committed atomically across
@@ -109,7 +109,7 @@ the `webComponent` property and the `webComponentDefinition` definition to
 - *Bump to `aurora-1.5.json` as a new file.* Standard convention for
   versioned schemas. Rejected because:
   - The 1.4 file has not been consumed by external projects (verified: no
-    references in `aurora-catalyst/cliter/**` to a `$schema` URI pointing
+    references in `aurora-catalyst/blueprint/**` to a `$schema` URI pointing
     to 1.4 specifically).
   - Maintaining two parallel files for an internal pure-rename adds
     maintenance cost without protecting anyone real.
@@ -142,11 +142,11 @@ are historical snapshots — they document what was decided at that moment.
 
 ## Risks / Trade-offs
 
-- **[Risk]** Aurora schema 1.4 is consumed by `aurora-catalyst/cliter/*.yaml`
+- **[Risk]** Aurora schema 1.4 is consumed by `aurora-catalyst/blueprint/*.yaml`
   via VS Code / IntelliJ schema integration. After rename, any developer
   with an open IDE will see "unknown property `webComponent`" errors until
   they pull. → **Mitigation:** the rename lands in the same commit/PR for
-  CLI + schema + cliter YAMLs; any pull integrates everything together.
+  CLI + schema + blueprint YAMLs; any pull integrates everything together.
 - **[Risk]** External monorepos (other Aurora installations beyond
   aurora-catalyst) may be using the schema. → **Mitigation:** none today —
   the user has confirmed no external consumers. If one surfaces later, a
@@ -181,8 +181,8 @@ are historical snapshots — they document what was decided at that moment.
    form, detail, list, resolver, all 5 relationship partials, the deprecated
    `grid-elements-manager-web-component.eta` reference file).
 
-4. **Update YAMLs in `aurora-catalyst/cliter/`**: 17 files. Single sweep
-   `sd 'webComponent:' 'widget:' cliter/**/*.aurora.yaml` from the project
+4. **Update YAMLs in `aurora-catalyst/blueprint/`**: 17 files. Single sweep
+   `sd 'webComponent:' 'widget:' blueprint/**/*.aurora.yaml` from the project
    root.
 
 5. **Update docs**: `CLAUDE.md`, `ROADMAP.md`, the active target spec

@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/fiscal/position.module.yaml
+ * @source blueprint/fiscal/position.module.yaml
  */
 import { FiscalPosition } from '@api/graphql.js';
 import { FiscalDeletePositionsService } from '@app/fiscal/position/application/delete/fiscal-delete-positions.service.js';

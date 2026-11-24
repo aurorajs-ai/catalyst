@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/tools/procedure.module.yaml
+ * @source blueprint/tools/procedure.module.yaml
  */
 import { ToolsCreateProcedureInput, ToolsProcedure } from '@api/graphql.js';
 import { ToolsCreateProcedureHandler } from '@app/tools/procedure/index.js';

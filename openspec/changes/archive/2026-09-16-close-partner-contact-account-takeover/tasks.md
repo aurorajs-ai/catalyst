@@ -8,7 +8,7 @@
 - [x] 2.1 Write the FAILING unit tests beside `business-partner-portal-update-partner-contacts.handler.ts`, one per property (`accountId`, `isUser`, `isPrincipal`), plus one asserting an ordinary payload still succeeds, plus one asserting a multi-property payload is rejected in full. Verify each new test FAILS before any implementation, and that it fails because the property was accepted, not because of a wiring error.
 - [x] 2.2 Extend the bulk update handler's rejection to the three properties, reusing the shape the existing `businessPartnerId` rejection already uses (same exception type, same translatable message key convention, offending property named). Verify the tests of 2.1 pass.
 - [x] 2.3 If task 1.1 found a bulk CREATE handler on the same footing, repeat 2.1 and 2.2 for it. Verify with its own failing-then-passing tests; if no such handler exists, record that explicitly.
-      **No bulk create handler exists.** `cliter/business-partner-portal/partner-contact.aurora.yaml:202-204` lists `createBatch` under `excludedOperations`, so the CLI emits none, and the module barrel (`backend/src/@app/business-partner-portal/partner-contact/index.ts`) exports exactly one plural write handler: `BusinessPartnerPortalUpdatePartnerContactsHandler`. Nothing to repeat.
+      **No bulk create handler exists.** `blueprint/business-partner-portal/partner-contact.aurora.yaml:202-204` lists `createBatch` under `excludedOperations`, so the CLI emits none, and the module barrel (`backend/src/@app/business-partner-portal/partner-contact/index.ts`) exports exactly one plural write handler: `BusinessPartnerPortalUpdatePartnerContactsHandler`. Nothing to repeat.
 
 ## 3. Provenance guard (spec: account synchronisation verifies provenance)
 

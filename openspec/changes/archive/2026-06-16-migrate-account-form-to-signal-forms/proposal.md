@@ -53,7 +53,7 @@ backend/HUB concerns and are left untouched.
 ## Harness rules applicable
 
 - **HR-CODEGEN-001** (blocking) — COMPLY. `account-form.component.ts` is an `excludedFiles`
-  hand-written override (`cliter/iam/account.aurora.yaml:291`); the migration edits it in
+  hand-written override (`blueprint/iam/account.aurora.yaml:291`); the migration edits it in
   place, creates no shadow/parallel module, and leaves `.origin` reconciliation untouched.
 - **HR-MODES-001** (informational) — COMPLY. Solution mode: the change consumes the established
   Signal Forms pattern and `@aurora` building blocks on the affected form only; account-specific

@@ -2,7 +2,7 @@
 
 When a satellite application is registered in the HUB it can do nothing useful yet: it has no OAuth
 identity, so it cannot participate in the SSO (Authorization Code) flow described in
-`cliter/hub/CONTEXT.md` ("Registro de una aplicación"). Today a `HubApp` is just metadata. This
+`blueprint/hub/CONTEXT.md` ("Registro de una aplicación"). Today a `HubApp` is just metadata. This
 change (milestone **H1** of the HUB; H0 registry+dashboard is archived) makes registration
 **provision the satellite's OAuth identity** in the `o-auth` bounded context atomically, and hand
 the operator the one-time credentials the satellite needs in its `.env`.
@@ -66,9 +66,9 @@ without modifying either:
   `post_logout_redirect_uri`. The HUB sets it; the rule still owns its validation. No change.
 
 Conflict detection (mandatory): the `o-auth` catalog (`authorization-code.md`, `hub-session.md`) and
-the as-yet-empty `hub` catalog were consulted via `cliter/business-rules-index.json`. No
+the as-yet-empty `hub` catalog were consulted via `blueprint/business-rules-index.json`. No
 contradiction: H1 only WRITES the `redirect` these rules read; it neither relaxes the exact-match nor
-the same-origin checks. No HUB rule governs `cliter/hub/` today.
+the same-origin checks. No HUB rule governs `blueprint/hub/` today.
 
 ### Nuevas
 
@@ -87,7 +87,7 @@ New rules to crystallize post-archive via `/business-rules:promote`:
 ## Harness rules applicable
 
 Touched paths: `backend/src/@bridges/**`, `backend/src/@app/hub/**`, `backend/src/@api/hub/**`,
-`cliter/hub/**`, `frontend/src/app/**`. Governing ACTIVE rules (via `byPath`):
+`blueprint/hub/**`, `frontend/src/app/**`. Governing ACTIVE rules (via `byPath`):
 
 - `HR-BRIDGES-001` (blocking) — **COMPLY**. The cross-BC write port + adapter + bridge live entirely
   under `@bridges/`; `@app/hub` never imports `@app/o-auth`. The HUB handler injects the port token
@@ -98,7 +98,7 @@ Touched paths: `backend/src/@bridges/**`, `backend/src/@app/hub/**`, `backend/sr
   (`OAuthCreateApplicationInput`, etc.); no `as unknown as` double cast. The write port reuses the
   supplier's upstream input shape verbatim (no near-duplicate local DTO).
 - `HR-CODEGEN-001` (blocking) — **COMPLY**. The `applicationId` field is added in
-  `cliter/hub/app.aurora.yaml` and the hub module is regenerated with `catalyst generate`; generated
+  `blueprint/hub/app.aurora.yaml` and the hub module is regenerated with `catalyst generate`; generated
   files are edited in place and `.origin` reconciles. The hand-written transaction orchestration in
   the create handler is the only non-generated logic.
 - `HR-BARRELS-001` (informational) — **COMPLY**. New port/adapter exports go through `@bridges`
@@ -112,7 +112,7 @@ shadow module — provisioning rides on the existing generated `create` operatio
 
 ## Impact
 
-- **Schema**: `cliter/hub/app.aurora.yaml` gains `applicationId` (one-to-one → `o-auth/application`,
+- **Schema**: `blueprint/hub/app.aurora.yaml` gains `applicationId` (one-to-one → `o-auth/application`,
   `avoidConstraint`). Regenerate the hub module (back + front).
 - **Backend (`o-auth` supplier)**: new write port `IOAuthApplicationProvisioner`
   (`@bridges/o-auth/application/ports/`), adapter (`@bridges/o-auth/application/adapters/`)

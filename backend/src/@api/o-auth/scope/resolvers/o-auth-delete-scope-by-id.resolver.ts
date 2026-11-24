@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/o-auth/scope.module.yaml
+ * @source blueprint/o-auth/scope.module.yaml
  */
 import { OAuthScope } from '@api/graphql.js';
 import { OAuthDeleteScopeByIdHandler } from '@app/o-auth/scope/index.js';

@@ -14,10 +14,10 @@ pnpm test:packager                           # this folder's tests
 
 | Step | Source | Output under `packages/cli/src/templates/` |
 | --- | --- | --- |
-| `monorepo.mjs` | the monorepo root (`.claude/`, `CLAUDE.md`, `cliter/harness-rules/`, `scripts/`, ...) | `monorepo/` |
+| `monorepo.mjs` | the monorepo root (`.claude/`, `CLAUDE.md`, `blueprint/harness-rules/`, `scripts/`, ...) | `monorepo/` |
 | `backend/application.mjs` | `backend/`, without its bounded contexts | `backend/application/` |
 | `frontend/application.mjs` | `frontend/`, without its bounded contexts | `frontend/application/` |
-| `publishPackage` (`lib/package-pipeline.mjs`), once per name in `MANIFEST_PACKAGES` of `publish.mjs` (`kind: framework` only) | `cliter/packages/<package>.yaml` | `{backend,frontend}/packages/<package>/`, `backend/{business-rules,manual}/<bc>/`, `frontend/navigation-i18n/<package>/` |
+| `publishPackage` (`lib/package-pipeline.mjs`), once per name in `MANIFEST_PACKAGES` of `publish.mjs` (`kind: framework` only) | `blueprint/packages/<package>.yaml` | `{backend,frontend}/packages/<package>/`, `backend/{business-rules,manual}/<bc>/`, `frontend/navigation-i18n/<package>/` |
 
 ## How a package is published
 
@@ -26,7 +26,7 @@ A package is whatever its manifest declares, and nothing else:
 1. The manifest set is validated by the CLI's own validator (`packages/cli/src/generator/domain/package-manifest.ts`); the packager imports it instead of restating the rules.
 2. A bounded context declared by two manifests, or a declared path inside a bounded context the package does not own, stops the run naming the manifest and the path.
 3. Each declared path of each half must exist; a missing one is an error. The manifest is copied into the tree as `package.yaml`.
-4. The business rules and the manual (with the `CONTEXT.md`, `processes.yaml` and `actions.yaml` of `cliter/<bc>/` at its root when present; `SIDECAR_ROOT_FILES` in `lib/manual-sidecar.mjs`) of the package's own bounded contexts, and the navigation i18n fragment, are written beside the tree.
+4. The business rules and the manual (with the `CONTEXT.md`, `processes.yaml` and `actions.yaml` of `blueprint/<bc>/` at its root when present; `SIDECAR_ROOT_FILES` in `lib/manual-sidecar.mjs`) of the package's own bounded contexts, and the navigation i18n fragment, are written beside the tree.
 
 ## Routing by `kind`
 

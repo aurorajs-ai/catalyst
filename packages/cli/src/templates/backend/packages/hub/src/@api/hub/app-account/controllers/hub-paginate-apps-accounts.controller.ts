@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/hub/app-account.module.yaml
+ * @source blueprint/hub/app-account.module.yaml
  */
 import { HubPaginateAppsAccountsHandler } from '@app/hub/app-account/index.js';
 import { Auth } from '@aurora/decorators/index.js';

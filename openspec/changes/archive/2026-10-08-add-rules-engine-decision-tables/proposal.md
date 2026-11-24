@@ -80,14 +80,14 @@ Mechanisms evaluated for the whole change (each artifact below refers back here)
 
 | Existing mechanism | Fits? | Why |
 | ------------------ | ----- | --- |
-| `tools` custom fields (`cliter/tools/custom-field-definition.aurora.yaml:60-69`, types `TEXT`…`ENCRYPTED`) | Pattern only | They are client-defined fields whose VALUES are captured on a consuming aggregate. The rules vocabulary is declared in code and bound to code (resolvers, handlers); a decision table is not a value capture. Reusing their tables would couple `tools` to rules semantics. What is reused is the idea of a typed vocabulary and the frontend typed-control approach of `frontend/src/@aurora/components/custom-field-capture-form/custom-field-capture-form.component.ts:38-44`. |
+| `tools` custom fields (`blueprint/tools/custom-field-definition.aurora.yaml:60-69`, types `TEXT`…`ENCRYPTED`) | Pattern only | They are client-defined fields whose VALUES are captured on a consuming aggregate. The rules vocabulary is declared in code and bound to code (resolvers, handlers); a decision table is not a value capture. Reusing their tables would couple `tools` to rules semantics. What is reused is the idea of a typed vocabulary and the frontend typed-control approach of `frontend/src/@aurora/components/custom-field-capture-form/custom-field-capture-form.component.ts:38-44`. |
 | Existing catalog tables (`rules-engine-field`, `rules-engine-action-type`) | Yes, extended | They already hold one row per code; adding two `readOnly` metadata columns is cheaper and more declarative than a parallel metadata table. |
-| Generated `grid-elements-manager` (rule detail, `cliter/automation/rules-engine-rule.aurora.yaml:73-90`) | No | Every child row is a separate request with no shared transaction (the partial-write failure above), and it edits one rule at a time; it cannot express rows × columns. |
+| Generated `grid-elements-manager` (rule detail, `blueprint/automation/rules-engine-rule.aurora.yaml:73-90`) | No | Every child row is a separate request with no shared transaction (the partial-write failure above), and it edits one rule at a time; it cannot express rows × columns. |
 | `tools` key-value | No | Runtime configuration and flags. Definitions stored as JSON blobs would lose foreign keys, querying and the rule link. |
 
 ### A1 — Four new aggregates in `automation`, plus two link columns on `rules-engine-rule`
 
-1. **Reason.** There is no structure above a rule: `cliter/automation/rules-engine-rule.aurora.yaml:16-105`
+1. **Reason.** There is no structure above a rule: `blueprint/automation/rules-engine-rule.aurora.yaml:16-105`
    holds name, priority and active flag only, and writes are per aggregate with bulk operations
    excluded (`:106-116`). A decision table needs a definition, its columns, its rows and one cell per
    row and column. Cells cannot live in a jsonb keyed by column id: that is a foreign id inside
@@ -101,7 +101,7 @@ Mechanisms evaluated for the whole change (each artifact below refers back here)
    `automation_rules_engine_rule` (requires purging legacy rules first), new generated permissions.
    From now on a rule exists only as the projection of a row. Removing the artifact later means
    dropping four tables and the two columns and restoring the rule write operations.
-4. **Documentation for future AI executions.** Task: update `cliter/automation/CONTEXT.md` (modules
+4. **Documentation for future AI executions.** Task: update `blueprint/automation/CONTEXT.md` (modules
    table and "Rules engine capability") and `backend/.claude/skills/catalyst-automation/SKILL.md`
    (decision tables, the single write door, what NOT to write directly).
 
@@ -109,7 +109,7 @@ Mechanisms evaluated for the whole change (each artifact below refers back here)
 
 1. **Reason.** `backend/src/@bridges/automation/rules-engine/ports/automation-rules-engine-declaration.dto.ts:38-57`
    declares only `code`, `label` and the implementation; the action `parameters` is opaque jsonb
-   (`cliter/automation/rules-engine-action.aurora.yaml:58-62`) edited through a JSON textarea
+   (`blueprint/automation/rules-engine-action.aurora.yaml:58-62`) edited through a JSON textarea
    (`frontend/src/app/domains/admin/apps/automation/rules-engine-action/features/rules-engine-action-parameters.ts:1-19`).
    A panel cannot render a typed control from that.
 2. **Conflicts.** Custom-field types (table above) cover value capture, not code-bound vocabulary.
@@ -122,7 +122,7 @@ Mechanisms evaluated for the whole change (each artifact below refers back here)
    validator extension, metadata sync on every boot. Removing it later means dropping the two
    columns and the declaration members.
 4. **Documentation.** Task: `catalyst-automation` skill ("Register at boot" example, value and
-   parameter types, resolvers) and `cliter/automation/CONTEXT.md` ("Registration").
+   parameter types, resolvers) and `blueprint/automation/CONTEXT.md` ("Registration").
 
 ### A3 — New `additionalApis`: save definition, reorder definitions, reorder rows
 
@@ -138,7 +138,7 @@ Mechanisms evaluated for the whole change (each artifact below refers back here)
    GraphQL inputs in the module schema, a hand-filled cascade in `deleteById`. They become the only
    write door of the engine. Removing them later means restoring the generated rule writes.
 4. **Documentation.** Task: `catalyst-automation` skill (APIs, permissions, transaction contract)
-   and `cliter/automation/CONTEXT.md`.
+   and `blueprint/automation/CONTEXT.md`.
 
 ### A4 — Generic options query
 
@@ -179,7 +179,7 @@ Mechanisms evaluated for the whole change (each artifact below refers back here)
 3. **Impact.** Write operations of three modules leave the API and UI; their frontend folders are
    deleted, and regenerating their frontend would bring read-only screens back (a visible failure,
    documented). The panel becomes the only place where rules are authored.
-4. **Documentation.** Task: `cliter/automation/CONTEXT.md` (do not regenerate the frontend of rule,
+4. **Documentation.** Task: `blueprint/automation/CONTEXT.md` (do not regenerate the frontend of rule,
    condition and action) and `catalyst-automation` skill.
 
 ## Business rules affected
@@ -221,7 +221,7 @@ Mechanisms evaluated for the whole change (each artifact below refers back here)
 
 ## Impact
 
-- **Backend**: `cliter/automation/` (four new YAMLs, rule/condition/action/field/action-type YAML
+- **Backend**: `blueprint/automation/` (four new YAMLs, rule/condition/action/field/action-type YAML
   edits, three YAMLs deleted), `backend/src/@app/automation/**`, `backend/src/@api/automation/**`,
   `backend/src/@bridges/automation/rules-engine/**`, `backend/src/@app/automation/automation.seed.ts`,
   `backend/src/@config/drizzle/*` registries, `backend/src/@app/fixture/shared/services/fixture-rules-engine.registration.ts`,
@@ -235,7 +235,7 @@ Mechanisms evaluated for the whole change (each artifact below refers back here)
 - **APIs**: new mutations (save definition, reorder definitions, reorder rows) and one query
   (options); removed write mutations/routes of rule, condition and action and all destination
   operations.
-- **Docs**: `cliter/automation/CONTEXT.md`, `cliter/fixture/CONTEXT.md`,
+- **Docs**: `blueprint/automation/CONTEXT.md`, `blueprint/fixture/CONTEXT.md`,
   `backend/.claude/skills/catalyst-automation/SKILL.md`, `openspec/specs/rules-engine*`.
 - **Not in scope**: hit policies other than COLLECT, a per-definition trigger/moment, the ACME
   invoice consumer (T-135) and its mail and SAP actions (T-140).

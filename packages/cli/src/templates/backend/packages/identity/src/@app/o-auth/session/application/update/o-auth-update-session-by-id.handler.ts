@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/o-auth/session.module.yaml
+ * @source blueprint/o-auth/session.module.yaml
  */
 import { OAuthSession, OAuthUpdateSessionByIdInput } from '@api/graphql.js';
 import { OAuthFindSessionByIdService } from '@app/o-auth/session/application/find/o-auth-find-session-by-id.service.js';
@@ -35,7 +35,7 @@ export class OAuthUpdateSessionByIdHandler {
     // Obj.diff recurses into arrays/objects and would emit only the changed
     // fragment, which then overwrites the whole column on persist (silent
     // data loss, reproduced twice in production) — see
-    // cliter/harness-rules/persistence-integrity.md.
+    // blueprint/harness-rules/persistence-integrity.md.
     const dataToUpdate = Obj.diffAtomic(payload, session);
     await this.updateByIdService.main(
       {

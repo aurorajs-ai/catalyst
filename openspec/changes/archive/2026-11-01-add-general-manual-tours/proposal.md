@@ -66,7 +66,7 @@ None.
   tests.
 - `frontend/src/@aurora/modules/manual/` (tour model, runner, `ManualService`, help panel) and the
   `manual` i18n scope.
-- `docs/manual/es/` (new) and `cliter/tools/manual/es/` (Key Values chapter revised, its tour removed).
+- `docs/manual/es/` (new) and `blueprint/tools/manual/es/` (Key Values chapter revised, its tour removed).
 - `.claude/skills/catalyst-user-manual/SKILL.md` and `.claude/commands/manual/write.md`.
 - `packages/cli/src/templates/` (monorepo scripts, frontend `@aurora/modules/manual`, scaffold
   `docs/manual`, `tools` manual, skill and commands).

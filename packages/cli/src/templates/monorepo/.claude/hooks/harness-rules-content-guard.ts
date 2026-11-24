@@ -12,7 +12,7 @@
  * working tree is the exhaustive backstop; this hook just catches the common
  * case the moment it is written.
  *
- * The hook knows NO rule by hand. It reads `cliter/harness-rules-index.json`,
+ * The hook knows NO rule by hand. It reads `blueprint/harness-rules-index.json`,
  * iterates `byId`, and acts only on rules that are `state: 'active'` and declare
  * a `detect` block. Adding a new mechanical rule is therefore a CATALOG edit
  * (declare `detect` in the rule's `.md`, run `pnpm hr:generate`), never a hook
@@ -72,7 +72,7 @@ interface HookInput {
 }
 
 const CONTENT_TOOLS = new Set(['Write', 'Edit', 'MultiEdit']);
-const HR_INDEX_FILE = 'cliter/harness-rules-index.json';
+const HR_INDEX_FILE = 'blueprint/harness-rules-index.json';
 
 // Test files are excluded from content enforcement: the double-cast pattern
 // (`as ... as`) is idiomatic in test mocks, and HR-ACL-001 targets PRODUCTION

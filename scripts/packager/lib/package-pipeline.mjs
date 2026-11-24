@@ -29,7 +29,7 @@ const MANIFEST_MODULE = path.resolve(
 const { ownedBoundedContexts } = await tsImport(pathToFileURL(MANIFEST_MODULE).href, import.meta.url);
 const FRONTEND_APPS = 'src/app/domains/admin/apps/';
 
-/** Reads and validates every manifest of `cliter/packages/` (the set `requires` resolves against). */
+/** Reads and validates every manifest of `blueprint/packages/` (the set `requires` resolves against). */
 export async function loadManifests(directory) {
   const { loadPackageManifests } = await tsImport(pathToFileURL(LOADER).href, import.meta.url);
   return loadPackageManifests(directory);
@@ -78,7 +78,7 @@ export function findForeignBoundedContextPaths({ boundedContexts, manifest }) {
 export async function publishPackage({
   name,
   root = '.',
-  manifestsDir = `${root}/cliter/packages`,
+  manifestsDir = `${root}/blueprint/packages`,
   appDir = `${root}/backend/src/@app`,
   templatesRoot = `${root}/packages/cli/src/templates`,
   solutionRoot,
@@ -136,12 +136,12 @@ export async function publishPackage({
       writeBusinessRulesSidecar({
         boundedContext,
         outRoot: `${outRoot}/backend/business-rules`,
-        sourceRoot: `${root}/cliter`,
+        sourceRoot: `${root}/blueprint`,
       });
       writeManualSidecar({
         boundedContext,
         outRoot: `${outRoot}/backend/manual`,
-        sourceRoot: `${root}/cliter`,
+        sourceRoot: `${root}/blueprint`,
       });
     }
   }

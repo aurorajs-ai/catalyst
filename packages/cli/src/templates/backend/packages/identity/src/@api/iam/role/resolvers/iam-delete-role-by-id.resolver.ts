@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/iam/role.module.yaml
+ * @source blueprint/iam/role.module.yaml
  */
 import { IamRole } from '@api/graphql.js';
 import { IamDeleteRoleByIdHandler } from '@app/iam/role/index.js';

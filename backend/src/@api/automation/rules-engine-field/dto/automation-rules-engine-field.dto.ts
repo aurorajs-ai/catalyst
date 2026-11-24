@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/automation/rules-engine-field.module.yaml
+ * @source blueprint/automation/rules-engine-field.module.yaml
  */
 import { AutomationRulesEngineEntityDto } from '@api/automation/rules-engine-entity/index.js';
 import { AutomationRulesEngineFieldValueTypeEnum } from '@api/graphql.js';

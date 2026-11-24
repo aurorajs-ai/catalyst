@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/o-auth/credential.module.yaml
+ * @source blueprint/o-auth/credential.module.yaml
  */
 // 1 - export domain
 export * from './domain/index.js';

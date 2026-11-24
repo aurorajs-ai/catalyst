@@ -27,11 +27,11 @@ None.
 
 ## Business rules affected
 
-None. `packages/core-back` is the framework; no bounded-context rule covers the read engine (index checked: `cliter/business-rules-index.json` has no framework BC).
+None. `packages/core-back` is the framework; no bounded-context rule covers the read engine (index checked: `blueprint/business-rules-index.json` has no framework BC).
 
 ## Harness rules applicable
 
-None. No active Harness Rule's `byPath` pattern matches `packages/core-back/**`, `backend/test/acceptance/**` or `backend/test/load/**` (checked in `cliter/harness-rules-index.json`).
+None. No active Harness Rule's `byPath` pattern matches `packages/core-back/**`, `backend/test/acceptance/**` or `backend/test/load/**` (checked in `blueprint/harness-rules-index.json`).
 
 ## Impact
 

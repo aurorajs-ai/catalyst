@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/hub/app.module.yaml
+ * @source blueprint/hub/app.module.yaml
  *
  * MANUALLY MAINTAINED: strip of immutable fields before Obj.diff.
  *   - `code` is the OAuth client_id of the satellite — immutable after registration.
@@ -93,7 +93,7 @@ export class HubUpdateAppByIdHandler {
     // Obj.diff recurses into arrays/objects and would emit only the changed
     // fragment, which then overwrites the whole column on persist (silent
     // data loss, reproduced twice in production) — see
-    // cliter/harness-rules/persistence-integrity.md.
+    // blueprint/harness-rules/persistence-integrity.md.
     const dataToUpdate = Obj.diffAtomic(payload, app);
 
     const updateApp = (meta?: HandlerMeta): Promise<void> =>

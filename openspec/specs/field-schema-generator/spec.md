@@ -187,7 +187,7 @@ Si la expansión shape 1 (FK + relation con alias) produce un `name` que colisio
 
 ### Requirement: Header and source trace preserved in generated output
 
-El generador SHALL mantener el header `@aurora-catalyst-generated` + `@source cliter/<path>.module.yaml` al inicio del fichero generado. Las entries `relation` añadidas NO SHALL alterar la presencia ni el formato de este header.
+El generador SHALL mantener el header `@aurora-catalyst-generated` + `@source blueprint/<path>.module.yaml` al inicio del fichero generado. Las entries `relation` añadidas NO SHALL alterar la presencia ni el formato de este header.
 
 #### Scenario: Header remains at top of file
 
@@ -197,8 +197,8 @@ El generador SHALL mantener el header `@aurora-catalyst-generated` + `@source cl
 #### Scenario: The source trace names the module definition file
 
 - **WHEN** se genera el `*.field-schema.ts` del módulo `iam/account`
-- **THEN** el header contiene `@source cliter/iam/account.module.yaml`
-- **AND** el comentario de documentación del field schema dice `derived from cliter/iam/account.module.yaml.`
+- **THEN** el header contiene `@source blueprint/iam/account.module.yaml`
+- **AND** el comentario de documentación del field schema dice `derived from blueprint/iam/account.module.yaml.`
 - **AND** ninguna línea del fichero contiene `.aurora.yaml`
 
 ### Requirement: Upstream dependency bump to core-back with schema-pipeline
@@ -341,7 +341,7 @@ A precision of exactly 15, and a `decimal` without `decimals`, SHALL load as the
 
 #### Scenario: No schema in the repository declares a precision above 15
 
-- **WHEN** every `cliter/**/*.module.yaml` in the repository is loaded (as every `catalyst generate`
+- **WHEN** every `blueprint/**/*.module.yaml` in the repository is loaded (as every `catalyst generate`
   run does while it discovers cross-BC relations)
 - **THEN** none of them is rejected by this gate — `latitude` is declared `decimals: [9, 7]` and
   `longitude` `decimals: [10, 7]` wherever they appear, `business-partner-portal/partner-address`

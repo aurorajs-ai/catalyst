@@ -177,8 +177,8 @@ and keeps the read path calm.
 
 ### D7 — Aggregates `DashboardLayout` + `DashboardLayoutItem`
 
-Authored as `cliter/dashboard/layout.aurora.yaml` (parent) and
-`cliter/dashboard/layout-item.aurora.yaml` (child), then `catalyst generate back
+Authored as `blueprint/dashboard/layout.aurora.yaml` (parent) and
+`blueprint/dashboard/layout-item.aurora.yaml` (child), then `catalyst generate back
 module`. Field ordering follows the mandatory convention (`id`, `rowId`, FKs,
 domain fields, relationship navigation, `createdAt/updatedAt/deletedAt`), calquing
 `production-order-header` / `production-order-position`.

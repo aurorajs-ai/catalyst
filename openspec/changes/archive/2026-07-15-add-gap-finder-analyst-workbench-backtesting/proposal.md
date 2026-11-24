@@ -53,7 +53,7 @@ Esta es la **change 1 de un programa multi-change** (tier Complex). Su alcance s
 
 ## Business rules affected
 
-None. La vista V9 es **read-only** sobre datos ya persistidos por el runner de backtesting; no crea ni modifica ninguna invariante de dominio. Las reglas `BR-GAPFINDER-*` que gobiernan el motor/backtest siguen intactas y no se citan desde código de UI. (Consultado `cliter/gap-finder/business-rules/` vía el índice: ninguna regla gobierna la capa de presentación.)
+None. La vista V9 es **read-only** sobre datos ya persistidos por el runner de backtesting; no crea ni modifica ninguna invariante de dominio. Las reglas `BR-GAPFINDER-*` que gobiernan el motor/backtest siguen intactas y no se citan desde código de UI. (Consultado `blueprint/gap-finder/business-rules/` vía el índice: ninguna regla gobierna la capa de presentación.)
 
 ## Harness rules applicable
 

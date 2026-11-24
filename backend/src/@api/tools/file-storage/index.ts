@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/tools/file-storage.module.yaml
+ * @source blueprint/tools/file-storage.module.yaml
  */
 // 1 - export DTOs
 export { ToolsCreateFileStorageDto } from './dto/tools-create-file-storage.dto.js';

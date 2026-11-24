@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/tools/assistant-usage.module.yaml
+ * @source blueprint/tools/assistant-usage.module.yaml
  */
 import { ToolsAssistantUsageDto } from '@api/tools/assistant-usage/index.js';
 import { ToolsFindAssistantUsageByIdHandler } from '@app/tools/assistant-usage/index.js';

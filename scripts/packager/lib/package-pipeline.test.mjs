@@ -41,7 +41,7 @@ function makeRepo(manifestYaml, name = 'alpha') {
   ]) {
     write(root, file);
   }
-  write(root, `cliter/packages/${name}.yaml`, manifestYaml);
+  write(root, `blueprint/packages/${name}.yaml`, manifestYaml);
   return root;
 }
 
@@ -95,8 +95,8 @@ describe('publishPackage of a framework-solution', () => {
   function makeSolutionRepo() {
     const root = makeRepo(SOLUTION);
     for (const lang of ['en', 'es']) write(root, `frontend/public/i18n/navigation/${lang}.json`, '{}');
-    write(root, 'cliter/alpha/CONTEXT.md', '# alpha context\n');
-    write(root, 'cliter/alpha/business-rules/BR-ALPHA-001.md', '# rule\n');
+    write(root, 'blueprint/alpha/CONTEXT.md', '# alpha context\n');
+    write(root, 'blueprint/alpha/business-rules/BR-ALPHA-001.md', '# rule\n');
     return root;
   }
 
@@ -105,7 +105,7 @@ describe('publishPackage of a framework-solution', () => {
 
     await assert.rejects(
       publishSolution(root),
-      (error) => error.message.includes('cliter/packages/alpha.yaml') && error.message.includes('solutionRoot'),
+      (error) => error.message.includes('blueprint/packages/alpha.yaml') && error.message.includes('solutionRoot'),
     );
     assert.equal(fs.existsSync(path.join(root, 'packages')), false);
   });
@@ -171,10 +171,10 @@ describe('publishPackage', () => {
   it('publishes CONTEXT.md and processes.yaml of the owned bounded context, not of a foreign one', async () => {
     const root = makeRepo(VALID);
     for (const lang of ['en', 'es']) write(root, `frontend/public/i18n/navigation/${lang}.json`, '{}');
-    write(root, 'cliter/alpha/CONTEXT.md', '# alpha context\n');
-    write(root, 'cliter/alpha/processes.yaml', 'processes: []\n');
-    write(root, 'cliter/beta/CONTEXT.md', '# beta context\n');
-    write(root, 'cliter/beta/processes.yaml', 'processes: []\n');
+    write(root, 'blueprint/alpha/CONTEXT.md', '# alpha context\n');
+    write(root, 'blueprint/alpha/processes.yaml', 'processes: []\n');
+    write(root, 'blueprint/beta/CONTEXT.md', '# beta context\n');
+    write(root, 'blueprint/beta/processes.yaml', 'processes: []\n');
 
     await publish(root);
 
@@ -231,7 +231,7 @@ describe('publishPackage', () => {
     const root = makeRepo(VALID);
     write(
       root,
-      'cliter/packages/gamma.yaml',
+      'blueprint/packages/gamma.yaml',
       'name: gamma\nlabel: Gamma\nkind: framework\nbackend:\n  paths:\n    - src/@app/alpha\n',
     );
 
@@ -339,7 +339,7 @@ describe('findBoundedContextCollisions', () => {
 
 describe('the real manifests', () => {
   it('declare no path inside another bounded context of backend/src/@app', async () => {
-    const manifests = await loadManifests('cliter/packages');
+    const manifests = await loadManifests('blueprint/packages');
     const boundedContexts = fs
       .readdirSync('backend/src/@app', { withFileTypes: true })
       .filter((entry) => entry.isDirectory())

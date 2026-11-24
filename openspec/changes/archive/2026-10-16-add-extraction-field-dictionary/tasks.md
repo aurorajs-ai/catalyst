@@ -4,7 +4,7 @@
 
 ## 2. Schema (YAML first)
 
-- [x] 2.1 Create `cliter/business-partner-portal/extraction-field.aurora.yaml` per design D1: aggregate `BusinessPartnerPortalExtractionField`, `hasOAuth: true`, `hasTenant: false`, `hasAuditing: true`, `front.detailMode: dialog`, `front.displayField: code`; properties `id`, `rowId` (index `bpp_extraction_field_row_id`), `scope` and `origin` (enums, `nullable: false`, `createOnly: true`), `code` (`varchar(64)`, `createOnly: true`), `context` (`text`, nullable), `createdAt`/`updatedAt`/`deletedAt`; composite unique `(scope, origin, code)` named `bpp_extraction_field_scope_origin_code`; verify the file validates against the Aurora schema (`catalyst-schema` skill)
+- [x] 2.1 Create `blueprint/business-partner-portal/extraction-field.aurora.yaml` per design D1: aggregate `BusinessPartnerPortalExtractionField`, `hasOAuth: true`, `hasTenant: false`, `hasAuditing: true`, `front.detailMode: dialog`, `front.displayField: code`; properties `id`, `rowId` (index `bpp_extraction_field_row_id`), `scope` and `origin` (enums, `nullable: false`, `createOnly: true`), `code` (`varchar(64)`, `createOnly: true`), `context` (`text`, nullable), `createdAt`/`updatedAt`/`deletedAt`; composite unique `(scope, origin, code)` named `bpp_extraction_field_scope_origin_code`; verify the file validates against the Aurora schema (`catalyst-schema` skill)
 - [x] 2.2 Declare `excludedOperations` per D1 (`count`, `create`, `deleteById`, `getRaw`, `max`, `min`, `sum`, `update`, `updateAndIncrement`, `upsert` everywhere; `createBatch` and `delete` in `api` and `ui` only) and verify by reading `packages/cli/src/generator/domain/excluded-operations.ts` that every entry parses in its layer-qualified form
 
 ## 3. Generation
@@ -47,13 +47,13 @@
 
 ## 9. Documentation and conventions
 
-- [x] 9.1 Update `cliter/business-partner-portal/CONTEXT.md` (Spanish prose): a row in the Modules table and a section on the dictionary (content, seed, reconciliation and its triggers, context editing, lookup); verify with `git diff` that no other section changed
+- [x] 9.1 Update `blueprint/business-partner-portal/CONTEXT.md` (Spanish prose): a row in the Modules table and a section on the dictionary (content, seed, reconciliation and its triggers, context editing, lookup); verify with `git diff` that no other section changed
 - [x] 9.2 Check that every implementation task above that implements an active rule carries its `@rule` JSDoc (5.2 cites the two tools rules; the three new BR-BPP-EXTRACTION-FIELD rules are cited after promote assigns ids); verify with `grep -rn "@rule" backend/src/@app/business-partner-portal/extraction-field/`
 
 ## 10. Verification
 
 - [x] 10.1 Run `pnpm --filter aurora-back test src/@app/business-partner-portal/extraction-field/` and verify all new specs pass; then run `src/@app/business-partner-portal/` to check no regression
-- [x] 10.2 Run Prettier on the hand-written files of the diff only (not `cliter/` or `scripts/`) and `pnpm hr:lint-barrels`; verify both exit 0
+- [x] 10.2 Run Prettier on the hand-written files of the diff only (not `blueprint/` or `scripts/`) and `pnpm hr:lint-barrels`; verify both exit 0
 - [x] 10.3 Run `pnpm --filter aurora-back build` and `pnpm --filter aurora-front build`; verify both succeed
 - [x] 10.4 Run `pnpm db:check` and `pnpm br:validate`; verify exit 0 (no drift, no warnings)
 - [x] 10.5 SPEC CONFORMITY: in FRESH context, not the implementer, a read-only verifier walks every requirement and scenario of `specs/business-partner-portal-extraction-field-dictionary/spec.md`, classifies each as implemented, partial or missing with file:line and covering test; send any partial or missing item back to implementation before the next gate

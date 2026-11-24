@@ -1,6 +1,6 @@
 ## Context
 
-The `sap-integration` BC (see `cliter/sap-integration/CONTEXT.md`) models the SAP S/4
+The `sap-integration` BC (see `blueprint/sap-integration/CONTEXT.md`) models the SAP S/4
 integration pipeline: an append-only `SapEventLog`, a per-channel `SapSyncState`, and a
 `SapConnection` aggregate meant to represent "a configured SAP connection". In practice the
 actual connection config (base URL, token URL, client id/secret, transport type) lives in
@@ -47,7 +47,7 @@ This is an ADDITIVE/SUBTRACTIVE refactor on the existing BC — Tier **Medium** 
 
 ### D1 — Delete the `SapConnection` aggregate via schema-first regen (HR-CODEGEN-001)
 
-Delete `cliter/sap-integration/sap-connection.aurora.yaml` and run `catalyst generate` for
+Delete `blueprint/sap-integration/sap-connection.aurora.yaml` and run `catalyst generate` for
 the BC. The generated backend (`@app/sap-integration/sap-connection/**`,
 `@api/sap-integration/sap-connection/**`) and the `sap-connection` frontend module are the
 output of that YAML; expressing the removal in YAML + regen is the HR-CODEGEN-001-compliant

@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/tools/key-value.module.yaml
+ * @source blueprint/tools/key-value.module.yaml
  */
 export { ToolsCreateKeyValueDto } from './tools-create-key-value.dto.js';
 export { ToolsKeyValueDto } from './tools-key-value.dto.js';

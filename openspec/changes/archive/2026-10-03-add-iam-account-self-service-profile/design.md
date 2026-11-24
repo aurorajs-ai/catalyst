@@ -2,7 +2,7 @@
 
 See proposal.md (Why) for the motivation. The measured starting point:
 
-- `cliter/iam/account.aurora.yaml:272-290` declares `me`, `update-me`, `check-password-me`,
+- `blueprint/iam/account.aurora.yaml:272-290` declares `me`, `update-me`, `check-password-me`,
   `check-unique-username`, `check-unique-email` and `paginate-with-tenant-constraint` as
   `additionalApis`. `update-me` and `check-password-me` are untouched scaffolds:
   `IamUpdateMeAccountHandler` returns `true`, the check handler returns `[]`, and both resolvers carry
@@ -337,7 +337,7 @@ circular crop exports a correct Blob; if it fails, work stops and escalates. Add
 
 ### D15 — Schema first, then a hand-adjusted migration
 
-`avatar` changes in `cliter/iam/user.aurora.yaml` to `type: text` (nullable), with a description of the
+`avatar` changes in `blueprint/iam/user.aurora.yaml` to `type: text` (nullable), with a description of the
 data-URI contract. `pnpm cli:build`, then `catalyst generate back module --name=iam/user --force` and
 the same for `iam/account` (new `additionalApis`) and for the frontend; every `.origin` is reconciled
 file by file, and the three BC-scope files (`iam.seed.ts`, `iam.navigation.ts`,

@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/automation/state-machine-transition.module.yaml
+ * @source blueprint/automation/state-machine-transition.module.yaml
  */
 import { AutomationStateMachineTransitionDto } from '@api/automation/state-machine-transition/index.js';
 import { AutomationGetStateMachineTransitionsHandler } from '@app/automation/state-machine-transition/index.js';

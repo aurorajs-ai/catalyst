@@ -1,0 +1,57 @@
+{
+  "files": [
+    {
+      "integrity": "sha1:c765011ef589cb7234574a9db3f19ab2d0c627bc",
+      "path": "frontend/src/app/domains/admin/apps/business-partner-portal/business-partner-portal.types.ts"
+    },
+    {
+      "integrity": "sha1:6165758b9ae51f49634c57942bb28e668fe6600a",
+      "path": "frontend/src/app/domains/admin/apps/business-partner-portal/purchase-invoice-position-tax/purchase-invoice-position-tax.columns.ts"
+    },
+    {
+      "integrity": "sha1:18aeed81b08ab68a9cbebb65232cdb063d1abdd0",
+      "path": "frontend/src/app/domains/admin/apps/business-partner-portal/purchase-invoice-position-tax/data-access/purchase-invoice-position-tax.detail-config.ts"
+    },
+    {
+      "integrity": "sha1:ca029be2aef252c7cd57ce94df0f66972a151d61",
+      "path": "frontend/src/app/domains/admin/apps/business-partner-portal/purchase-invoice-position-tax/data-access/purchase-invoice-position-tax.graphql.ts"
+    },
+    {
+      "integrity": "sha1:b346cc3865d4b7c9bd0decde6f9f63b47b36ef51",
+      "path": "frontend/src/app/domains/admin/apps/business-partner-portal/purchase-invoice-position-tax/data-access/purchase-invoice-position-tax.list-config.ts"
+    },
+    {
+      "integrity": "sha1:ccb7261786023132dbb0914f16cab3f537e6c814",
+      "path": "frontend/src/app/domains/admin/apps/business-partner-portal/purchase-invoice-position-tax/data-access/purchase-invoice-position-tax.resolvers.ts"
+    },
+    {
+      "integrity": "sha1:83d5be2d362eeb002623ff28d121d2c36e47fc97",
+      "path": "frontend/src/app/domains/admin/apps/business-partner-portal/purchase-invoice-position-tax/data-access/index.ts"
+    },
+    {
+      "integrity": "sha1:4102d542a8b32d0192d3745cd1ccbad4241b1322",
+      "path": "frontend/src/app/domains/admin/apps/business-partner-portal/purchase-invoice-position-tax/features/purchase-invoice-position-tax-detail.component.ts"
+    },
+    {
+      "integrity": "sha1:427913ea0f1d60a719307cc013b2f8fe6a011358",
+      "path": "frontend/src/app/domains/admin/apps/business-partner-portal/purchase-invoice-position-tax/features/purchase-invoice-position-tax-form.component.ts"
+    },
+    {
+      "integrity": "sha1:1465db31a7cbb70387c0238c09deb496796cfffd",
+      "path": "frontend/src/app/domains/admin/apps/business-partner-portal/purchase-invoice-position-tax/features/purchase-invoice-position-tax-list-actions-cell.component.ts"
+    },
+    {
+      "integrity": "sha1:c4b76edc95e6ae4c37195baf4521f202129a7b68",
+      "path": "frontend/src/app/domains/admin/apps/business-partner-portal/purchase-invoice-position-tax/features/purchase-invoice-position-tax-list.component.ts"
+    },
+    {
+      "integrity": "sha1:523171fb2b3c94fa657a5089a0e6149494e94255",
+      "path": "frontend/src/app/domains/admin/apps/business-partner-portal/purchase-invoice-position-tax/features/index.ts"
+    },
+    {
+      "integrity": "sha1:4207a2efee52eca441e92ee5b81c5916d21c7cb6",
+      "path": "frontend/src/app/domains/admin/apps/business-partner-portal/purchase-invoice-position-tax/index.ts"
+    }
+  ],
+  "version": "0.2.0"
+}

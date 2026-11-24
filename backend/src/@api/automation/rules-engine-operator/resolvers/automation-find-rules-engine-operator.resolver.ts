@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/automation/rules-engine-operator.module.yaml
+ * @source blueprint/automation/rules-engine-operator.module.yaml
  */
 import { AutomationRulesEngineOperator } from '@api/graphql.js';
 import { AutomationFindRulesEngineOperatorHandler } from '@app/automation/rules-engine-operator/index.js';

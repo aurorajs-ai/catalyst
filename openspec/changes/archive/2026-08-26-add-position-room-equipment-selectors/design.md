@@ -19,7 +19,7 @@ campaña (`shell.initial()`, líneas 153-163) pero **no se propaga**.
 `hlm-field` los renderiza. Es lienzo en blanco: no hay nada que sustituir.
 
 **El tipo del snapshot no existe en TypeScript.** `PositionEquipments` está documentado como prosa en
-`cliter/production-planning/production-order-position.aurora.yaml:82-108`. El tipo generado lo
+`blueprint/production-planning/production-order-position.aurora.yaml:82-108`. El tipo generado lo
 declara `any` (`frontend/src/app/aurora.types.ts`, `equipments?: Maybe<Scalars['JSON']['output']>`) y
 el modelo del formulario lo declara `string | null`, que es incorrecto para un `jsonb` de array.
 
@@ -250,7 +250,7 @@ edición fila a fila, donde la campaña depende del registro elegido.
 ### D6 — Todo lo escrito sobre generados va en `#region AI customizations` y es reconciliable
 
 Los seis ficheros generados que se tocan tienen entrada en los locks del BC
-(`cliter/production-planning/.locks/front/production-order-position.lock.json`,
+(`blueprint/production-planning/.locks/front/production-order-position.lock.json`,
 `production-order-header.lock.json` y `equipment.lock.json`), verificado fichero a fichero. Los locks
 son por módulo y no se consultan entre sí, así que la comprobación hay que hacerla en el lock del
 módulo dueño de cada fichero — de ahí que el fragmento de equipment se verifique en su propio lock y
@@ -342,7 +342,7 @@ puerta de verificación (`/code-review`, un pase — tier Medium) y un smoke man
 `equipmentFormats { id rowId name }` entra en `productionPlanningEquipmentFields`
 (`equipment/data-access/equipment.graphql.ts:29-51`), el fragmento que comparten el listado, el
 detalle y los resolvers de equipment. El fichero está cubierto por
-`cliter/production-planning/.locks/front/equipment.lock.json` (verificado), así que el regen deja
+`blueprint/production-planning/.locks/front/equipment.lock.json` (verificado), así que el regen deja
 `.origin` y no pisa.
 
 Se piden solo tres campos: `id` (para la clave compuesta), `name` (para la etiqueta) y `rowId` (por

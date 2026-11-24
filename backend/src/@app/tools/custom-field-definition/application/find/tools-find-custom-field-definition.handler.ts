@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/tools/custom-field-definition.module.yaml
+ * @source blueprint/tools/custom-field-definition.module.yaml
  */
 import { ToolsCustomFieldDefinition } from '@api/graphql.js';
 import { ToolsFindCustomFieldDefinitionService } from '@app/tools/custom-field-definition/application/find/tools-find-custom-field-definition.service.js';

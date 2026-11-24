@@ -32,8 +32,8 @@ Use this when:
    ```
 
    The script:
-   - Validates the aggregate exists (`cliter/<bc>/<aggregate>.module.yaml`).
-   - Creates a frontmatter scaffold at `cliter/<bc>/business-rules/<aggregate>.md` if it does not exist.
+   - Validates the aggregate exists (`blueprint/<bc>/<aggregate>.module.yaml`).
+   - Creates a frontmatter scaffold at `blueprint/<bc>/business-rules/<aggregate>.md` if it does not exist.
    - Lists every source file you (the LLM) should consult.
    - Prints guidance for the analysis step.
 
@@ -74,7 +74,7 @@ Use this when:
 6. **Persist and validate**
 
    After confirmation:
-   - Write the rules into `cliter/<bc>/business-rules/<aggregate>.md`.
+   - Write the rules into `blueprint/<bc>/business-rules/<aggregate>.md`.
    - Run `pnpm br:generate` to refresh the index.
    - Run `pnpm br:validate` to ensure structural integrity.
    - Commit with `chore(business-rules): document <bc>/<aggregate>`.

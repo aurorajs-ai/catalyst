@@ -1,7 +1,7 @@
 ## 1. Schema
 
-- [x] 1.1 Rename `customCode` to `externalId` in the five `cliter/common/*.aurora.yaml` (`lang`, `country`, `administrative-area-level-1/2/3`), keeping type, length, nullability and index kind, and aligning the description with the `externalId` wording of `support/issue`; verify `grep -n customCode cliter/common/*.aurora.yaml` returns nothing
-- [x] 1.2 Update `cliter/common/CONTEXT.md` so the field is documented as `externalId`; verify `grep -n -i customCode cliter/common/CONTEXT.md` returns nothing
+- [x] 1.1 Rename `customCode` to `externalId` in the five `blueprint/common/*.aurora.yaml` (`lang`, `country`, `administrative-area-level-1/2/3`), keeping type, length, nullability and index kind, and aligning the description with the `externalId` wording of `support/issue`; verify `grep -n customCode blueprint/common/*.aurora.yaml` returns nothing
+- [x] 1.2 Update `blueprint/common/CONTEXT.md` so the field is documented as `externalId`; verify `grep -n -i customCode blueprint/common/CONTEXT.md` returns nothing
 
 ## 2. Regeneration
 

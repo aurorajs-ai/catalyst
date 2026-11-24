@@ -1,11 +1,11 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/sap-integration/sap-pull-record.module.yaml
+ * @source blueprint/sap-integration/sap-pull-record.module.yaml
  */
 import { FieldSchema } from '@aurorajs.dev/core-back';
 
 /**
- * Field schema for SapIntegrationSapPullRecord, derived from cliter/sap-integration/sap-pull-record.module.yaml.
+ * Field schema for SapIntegrationSapPullRecord, derived from blueprint/sap-integration/sap-pull-record.module.yaml.
  * Used by @Sanitize decorator, @Format decorator and @ApplySchema decorator.
  */
 export const SapIntegrationSapPullRecordFieldSchema: FieldSchema[] = [

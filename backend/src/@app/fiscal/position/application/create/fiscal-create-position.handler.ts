@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/fiscal/position.module.yaml
+ * @source blueprint/fiscal/position.module.yaml
  */
 import { FiscalCreatePositionInput, FiscalPosition } from '@api/graphql.js';
 import { FiscalCreatePositionService } from '@app/fiscal/position/application/create/fiscal-create-position.service.js';

@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/automation/rules-engine-definition-column.module.yaml
+ * @source blueprint/automation/rules-engine-definition-column.module.yaml
  */
 import {
   AutomationCreateRulesEngineDefinitionColumnInput,

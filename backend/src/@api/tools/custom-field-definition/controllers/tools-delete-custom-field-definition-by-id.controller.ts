@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/tools/custom-field-definition.module.yaml
+ * @source blueprint/tools/custom-field-definition.module.yaml
  */
 import { ToolsCustomFieldDefinitionDto } from '@api/tools/custom-field-definition/index.js';
 import { ToolsDeleteCustomFieldDefinitionByIdHandler } from '@app/tools/custom-field-definition/index.js';

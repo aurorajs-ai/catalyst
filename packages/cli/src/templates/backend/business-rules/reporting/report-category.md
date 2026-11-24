@@ -17,7 +17,7 @@ paths:
   - backend/src/@app/reporting/report-category/**
   - backend/src/@app/reporting/reporting.seed.ts
   - backend/src/@app/reporting/shared/services/reporting-system-report-loader.service.ts
-  - cliter/reporting/report-category.module.yaml
+  - blueprint/reporting/report-category.module.yaml
   - frontend/public/i18n/reporting/**
 ---
 
@@ -83,7 +83,7 @@ El campo `color` de una `ReportCategory` DEBE ser un código hexadecimal RGB de 
 
 ### Enunciado
 
-El campo `name` de una `ReportCategory` DEBE ser único en la tabla `reporting_report_category`: no puede existir más de una fila con el mismo nombre. La unicidad está garantizada por un índice único en la columna `name`, declarado vía `index: unique` en `cliter/reporting/report-category.module.yaml` y materializado en el modelo Sequelize. La categoría es la unidad de clasificación y agrupación del catálogo de reportes; nombres duplicados romperían la agrupación visual y la asociación de color, que asume una correspondencia uno-a-uno entre nombre y fila de categoría. El seed de arranque (`ReportingSeedReportCategoriesService`) aprovecha esta unicidad para implementar idempotencia vía inserción INSERT-ONLY (`ignoreDuplicates: true`).
+El campo `name` de una `ReportCategory` DEBE ser único en la tabla `reporting_report_category`: no puede existir más de una fila con el mismo nombre. La unicidad está garantizada por un índice único en la columna `name`, declarado vía `index: unique` en `blueprint/reporting/report-category.module.yaml` y materializado en el modelo Sequelize. La categoría es la unidad de clasificación y agrupación del catálogo de reportes; nombres duplicados romperían la agrupación visual y la asociación de color, que asume una correspondencia uno-a-uno entre nombre y fila de categoría. El seed de arranque (`ReportingSeedReportCategoriesService`) aprovecha esta unicidad para implementar idempotencia vía inserción INSERT-ONLY (`ignoreDuplicates: true`).
 
 ### Casos exhaustivos
 

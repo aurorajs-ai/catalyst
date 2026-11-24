@@ -9,7 +9,7 @@ Audit (`rg -n 'getTemplateDisplayFieldExpr' src -g '!*.test.ts'`) confirms `getT
 
 The simplest justification for keeping two attributes — disambiguation between an identifier and a template — does not hold: a bare JS identifier never contains `{` or `}`, so a template can be detected unambiguously by the presence of a `{<identifier>}` placeholder. One attribute carrying both shapes is information-equivalent to the current pair.
 
-The catalyst monorepo (`cliter/**/*.aurora.yaml`) declares zero usages of `templateDisplayField` today, so the breakage surface is zero. Acting now — before the first composite-label aggregate appears and lock-in begins — costs ~10 small edits and converts dead code into a live, single-attribute API.
+The catalyst monorepo (`blueprint/**/*.aurora.yaml`) declares zero usages of `templateDisplayField` today, so the breakage surface is zero. Acting now — before the first composite-label aggregate appears and lock-in begins — costs ~10 small edits and converts dead code into a live, single-attribute API.
 
 ## Goals / Non-Goals
 
@@ -82,7 +82,7 @@ This is a deliberate degradation: composite labels were never meant to drive FK 
 
 ### Decision 5: Migration is YAML find/replace, not codegen-driven
 
-Today: zero `templateDisplayField` usages in `cliter/`. Future hypothetical migration: one-line per occurrence (`templateDisplayField: 'X'` → `displayField: 'X'`, removing the original `displayField` if redundant). No `aurora` CLI subcommand is added for this; it is a documentation note in the archive memo.
+Today: zero `templateDisplayField` usages in `blueprint/`. Future hypothetical migration: one-line per occurrence (`templateDisplayField: 'X'` → `displayField: 'X'`, removing the original `displayField` if redundant). No `aurora` CLI subcommand is added for this; it is a documentation note in the archive memo.
 
 ## Risks / Trade-offs
 
@@ -94,7 +94,7 @@ Today: zero `templateDisplayField` usages in `cliter/`. Future hypothetical migr
 
 - **[Trade-off]** Two-attribute schema is more "explicit" (you see at-a-glance which mode an aggregate uses). One-attribute is more **compact** and forces fewer concepts on the YAML reader. The dead-code status of `templateDisplayField` tips the balance: its presence is a worse cognitive cost than auto-detection. The composite-label scenario remains addressable with one extra YAML character (`{`).
 
-- **[Trade-off]** Removing a documented schema attribute is a breaking change for downstream consumers of `aurora-catalyst-cli` outside this monorepo. Surface is unknown, but given templateDisplayField was never wired to a template, no `cliter` schema in any consumer can depend on its emission. The breakage is theoretical only.
+- **[Trade-off]** Removing a documented schema attribute is a breaking change for downstream consumers of `aurora-catalyst-cli` outside this monorepo. Surface is unknown, but given templateDisplayField was never wired to a template, no `blueprint` schema in any consumer can depend on its emission. The breakage is theoretical only.
 
 ## Migration Plan
 

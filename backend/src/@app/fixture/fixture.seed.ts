@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/fixture
+ * @source blueprint/fixture
  */
 export const boundedContexts = [
   {

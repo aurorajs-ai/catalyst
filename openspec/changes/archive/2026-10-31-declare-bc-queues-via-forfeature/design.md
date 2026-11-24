@@ -207,10 +207,10 @@ of `@nestjs/bullmq` has moved past 12.x (see Open Questions).
   that already teaches the pattern; `catalyst-project-structure` gets one router line in its
   "Where does it go?" tree pointing to the same README. Then regenerate `.claude/skills/REGISTRY.md`
   with `catalyst-update-skill-registry`.
-- `cliter/queue-manager/CONTEXT.md`: the "Registry" rule, the `queue` aggregate note and the "Used by"
+- `blueprint/queue-manager/CONTEXT.md`: the "Registry" rule, the `queue` aggregate note and the "Used by"
   line describe declarations instead of `queue-registry.providers.ts`. The sweep-queue statement
   stays true (it is not declared).
-- `cliter/business-partner-portal/business-rules/supplier-document.md`, BR-BPP-SUPPLIER-DOCUMENT-007
+- `blueprint/business-partner-portal/business-rules/supplier-document.md`, BR-BPP-SUPPLIER-DOCUMENT-007
   `### Implementa`: repoint the `queue-registry.providers.ts` bullet to the portal queue module that
   now declares the queue (a path fix, allowed in place; `pnpm br:generate && pnpm br:validate`).
 

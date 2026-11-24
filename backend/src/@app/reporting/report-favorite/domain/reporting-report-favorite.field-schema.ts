@@ -1,13 +1,13 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/reporting/report-favorite.module.yaml
+ * @source blueprint/reporting/report-favorite.module.yaml
  */
 import { IamAccountFieldSchema } from '@app/iam/account/domain/index.js';
 import { ReportingReportFieldSchema } from '@app/reporting/report/domain/index.js';
 import { FieldSchema } from '@aurorajs.dev/core-back';
 
 /**
- * Field schema for ReportingReportFavorite, derived from cliter/reporting/report-favorite.module.yaml.
+ * Field schema for ReportingReportFavorite, derived from blueprint/reporting/report-favorite.module.yaml.
  * Used by @Sanitize decorator, @Format decorator and @ApplySchema decorator.
  */
 export const ReportingReportFavoriteFieldSchema: FieldSchema[] = [

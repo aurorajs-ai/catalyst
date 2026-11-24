@@ -15,7 +15,7 @@ Today's dispatch is split: relationship widgets route by `widget.type`; scalar w
 **Goals:**
 - A scalar `varchar`/`char` property can declare `widget: { type: color-picker }` and the front-module generator emits `<au-color-picker [formField]="signalForm.<field>">`.
 - The change is purely additive across the three layers; no existing widget, field, or module changes behavior.
-- Apply the widget to `cliter/hub/app.aurora.yaml` `color` and regenerate `hub/app`.
+- Apply the widget to `blueprint/hub/app.aurora.yaml` `color` and regenerate `hub/app`.
 
 **Non-Goals:**
 - No change to the `au-color-picker` component itself (already production-ready).
@@ -75,7 +75,7 @@ The three repos must change in dependency order: schema enum → CLI (const + te
 
 ## Migration Plan
 
-Additive, no data migration. Rollback = revert the enum entry, the `WidgetType` member, the new partial, the `form-body`/form-component template edits, and the `cliter/hub/app.aurora.yaml` widget line, then regenerate. No runtime/state impact.
+Additive, no data migration. Rollback = revert the enum entry, the `WidgetType` member, the new partial, the `form-body`/form-component template edits, and the `blueprint/hub/app.aurora.yaml` widget line, then regenerate. No runtime/state impact.
 
 ## Open Questions
 

@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/iam/tenant.module.yaml
+ * @source blueprint/iam/tenant.module.yaml
  */
 import { Pagination } from '@api/graphql.js';
 import { IamPaginateTenantsHandler } from '@app/iam/tenant/index.js';

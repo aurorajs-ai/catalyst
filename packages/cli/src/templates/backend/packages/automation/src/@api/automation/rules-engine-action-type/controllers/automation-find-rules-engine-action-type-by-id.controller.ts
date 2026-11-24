@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/automation/rules-engine-action-type.module.yaml
+ * @source blueprint/automation/rules-engine-action-type.module.yaml
  */
 import { AutomationRulesEngineActionTypeDto } from '@api/automation/rules-engine-action-type/index.js';
 import { AutomationFindRulesEngineActionTypeByIdHandler } from '@app/automation/rules-engine-action-type/index.js';

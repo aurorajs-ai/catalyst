@@ -1207,7 +1207,7 @@ describe('release-helpers module graph', () => {
 describe('frameworkSolutionManifests', () => {
   const repoRoot = path.resolve(import.meta.dirname, '..');
 
-  it('lists exactly the framework solutions of the real cliter/packages manifests', async () => {
+  it('lists exactly the framework solutions of the real blueprint/packages manifests', async () => {
     assert.deepEqual(await frameworkSolutionManifests(repoRoot), [
       { name: 'business-partner-portal', repository: 'git@github.com:aurorajs-ai/business-partner-portal.git' },
     ]);

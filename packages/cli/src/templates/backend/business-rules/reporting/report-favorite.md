@@ -21,7 +21,7 @@ paths:
   - backend/src/@app/reporting/report-favorite/**
   - backend/src/@api/reporting/report-favorite/**
   - backend/src/@app/reporting/report/application/toggle-report-favorite/**
-  - cliter/reporting/report-favorite.module.yaml
+  - blueprint/reporting/report-favorite.module.yaml
 ---
 
 # Reglas de ReportFavorite
@@ -68,5 +68,5 @@ Un `ReportFavorite` pertenece exclusivamente a `currentAccount.id`, resuelto des
 
 ### Reglas relacionadas
 
-- **BR-HUB-APP-ACCOUNT-001** ([`cliter/hub/business-rules/app-account.md`](../../hub/business-rules/app-account.md)) — regla análoga en `hub`: la preferencia de launchpad pertenece exclusivamente a la cuenta del JWT, con el mismo patrón (ignorar `accountId` del payload, usar `currentAccount.id`).
+- **BR-HUB-APP-ACCOUNT-001** ([`blueprint/hub/business-rules/app-account.md`](../../hub/business-rules/app-account.md)) — regla análoga en `hub`: la preferencia de launchpad pertenece exclusivamente a la cuenta del JWT, con el mismo patrón (ignorar `accountId` del payload, usar `currentAccount.id`).
 
