@@ -18,13 +18,13 @@ text in, audio out (`TOOLS_ASSISTANT_TTS`). Neutral types only; a provider binds
 
 ## The voice turn
 
-`runTurn`: speech to text, then the transcript is reported before anything else; manual search with
-the route of the phrase and the permissions of the principal;
-`ToolsAskAssistantAssistantUsageHandler.prepare` with the voice channel (same validation and quota
-as a typed question); `TOOLS_ASSISTANT_MODEL.askStream`; the `answer` deltas go through the splitter
-and each sentence is one `TOOLS_ASSISTANT_TTS.synthesize` call, in order, while the model keeps
-streaming; on the complete answer, `finish` records the usage, filters and stores the turn, and the
-sink gets `turn` last.
+`runTurn`: speech to text, then the transcript is reported before anything else (an empty transcript
+ends the turn there); manual search with the route of the phrase and the permissions of the
+principal; `ToolsAskAssistantAssistantUsageHandler.prepare` with the voice channel (same validation
+and quota as a typed question); `TOOLS_ASSISTANT_MODEL.askStream`; the `answer` deltas go through
+the splitter and each sentence is one `TOOLS_ASSISTANT_TTS.synthesize` call, in order, while the
+model keeps streaming; on the complete answer, `finish` records the usage, filters and stores the
+turn, and the sink gets `turn` last.
 
 - Streaming: the first audio starts at the first sentence, not at the end of the model answer.
 - Cancel (`signal` aborted: barge-in or disconnect): the speech stops between chunks and the voice
