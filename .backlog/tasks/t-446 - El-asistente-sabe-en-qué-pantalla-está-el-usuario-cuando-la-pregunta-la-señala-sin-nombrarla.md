@@ -3,9 +3,10 @@ id: T-446
 title: >-
   El asistente sabe en qué pantalla está el usuario cuando la pregunta la señala
   sin nombrarla
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-11-24T08:55:00Z'
+updated_date: '2026-11-24T12:02:00Z'
 labels:
   - tier:medium
   - lane:frontier
@@ -58,3 +59,9 @@ Files to touch:
 - [ ] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Medición 2026-11-24 (claude-haiku-5-5, 5 candidatos, asistente sin cambios, results/assistant-contract-2026-11-24T11-58-51.465Z.json): 41/45 (91 %), tune 25/28, validate 16/17 (94 %), recuperación 96 %. Preguntas que señalan la pantalla: here-create-role y here-purpose-tenant pasan. here-delete-tenant falla en la capa retrieval: iam.tenant.editar-o-eliminar-un-tenant no se envía y el modelo cita iam.account.eliminar-una-cuenta (otra pantalla). here-what-country falla en la capa retrieval: common.country.intro no se envía y el modelo declara NOT_FOUND. Causa medida en ManualSearchHandler.openScreenFirst: la ruta solo reordena los aciertos léxicos; una sección de la pantalla sin coincidencia léxica («borro», «aquí») nunca llega al modelo. Una línea con el camino de la pantalla no lo corrige. Otros fallos (list-secret-search, delete-steps): citas incompletas, filas anteriores a T-446. Decisión del propietario: cerrar sin código y abrir una tarea para la recuperación.
+<!-- SECTION:NOTES:END -->
