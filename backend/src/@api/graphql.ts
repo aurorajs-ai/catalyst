@@ -3562,6 +3562,7 @@ export interface ToolsAskAssistantInput {
     sectionIds: GraphQLString[];
     form?: Nullable<ToolsAssistantFormSnapshotInput>;
     screen?: Nullable<ToolsAssistantScreenInput>;
+    route?: Nullable<GraphQLString>;
 }
 
 export interface ToolsCreateCustomFieldDefinitionInput {

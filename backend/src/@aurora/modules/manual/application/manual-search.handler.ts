@@ -1,5 +1,9 @@
 import { Injectable, OnApplicationBootstrap } from '@nestjs/common';
-import { ManualSearchEngine, type ManualSectionRecord } from '../domain/index.js';
+import {
+  ManualSearchEngine,
+  manualOpenScreenRoute,
+  type ManualSectionRecord,
+} from '../domain/index.js';
 import { ManualCatalogService } from '../infrastructure/index.js';
 import { isManualChapterAllowed } from './manual-chapter-access.js';
 import { logManualSearchFailure } from './manual-search-log.js';
@@ -33,20 +37,6 @@ export interface ManualSearchResult {
   title: string;
   route: string | null;
   excerpt: string;
-}
-
-/**
- * Route of the screen on display: the longest section route equal to `route` or a parent of it. A
- * deeper path (`/tools/key-value/edit/1`) is a form of its screen, while `/reporting/report` is its
- * own screen, never `/reporting`. The same rule opens the chapter of the help panel.
- */
-function openScreenRoute(sections: ManualSectionRecord[], route: string): string | null {
-  let open: string | null = null;
-  for (const { route: sectionRoute } of sections) {
-    if (sectionRoute === null || (open !== null && sectionRoute.length <= open.length)) continue;
-    if (route === sectionRoute || route.startsWith(`${sectionRoute}/`)) open = sectionRoute;
-  }
-  return open;
 }
 
 @Injectable()
@@ -114,7 +104,7 @@ function openScreenFirst(
   route: string,
   permissions: string[],
 ): ManualSearchResult[] {
-  const open = openScreenRoute(sections, route);
+  const open = manualOpenScreenRoute(sections, route);
   if (open === null) return hits;
   const openHits = hits.filter((hit) => hit.route === open);
   const unmatched = sections

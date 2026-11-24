@@ -98,6 +98,14 @@ export interface ToolsAssistantModelScreen {
   rows?: ToolsAssistantModelScreenTable[];
 }
 
+/** The screen a question is asked from, resolved from its route. */
+export interface ToolsAssistantModelOpenScreen {
+  /** Route of the sections that document the screen, or the route asked from when none does. */
+  route: string;
+  /** Title of the screen; `null` when no section sent documents it. */
+  title: string | null;
+}
+
 export interface ToolsAssistantModelFieldValue {
   field: string;
   value: string;
@@ -127,6 +135,8 @@ export interface ToolsAssistantModelInput {
   form: ToolsAssistantModelForm | null;
   /** `null` when the screen the question is asked from publishes no context. */
   screen: ToolsAssistantModelScreen | null;
+  /** `null` when the question is sent without a route. */
+  openScreen: ToolsAssistantModelOpenScreen | null;
   /** Oldest first; empty for the first question of a conversation. */
   previousTurns: ToolsAssistantModelTurn[];
 }

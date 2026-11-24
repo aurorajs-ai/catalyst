@@ -13,6 +13,7 @@ const input: ToolsAssistantModelInput = {
   actions: [],
   form: null,
   screen: null,
+  openScreen: null,
   previousTurns: [{ question: 'Earlier?', answer: 'Earlier answer.' }],
 };
 

@@ -55,7 +55,7 @@ export const toolsAssistantQuestionTooLong = (maxLength: number): BadRequestExce
 export const toolsAssistantInvalidInput = (): BadRequestException =>
   new BadRequestException({
     statusCode: 400,
-    message: 'The conversation id or the language is not valid',
+    message: 'The conversation id, the language, the form or the route is not valid',
     translation: 'tools.error.assistantInvalidInput',
   });
 
