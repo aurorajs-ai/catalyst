@@ -106,7 +106,7 @@ auto-cascade, sin pre-resolución cross-YAML compleja.
 - **Aurora runtime (NOT generated)**: borrar
   `src/@aurora/components/grid-elements-manager/` (5 archivos huérfanos).
   Cero código a añadir — el widget reusa el list-component generado.
-- **YAMLs en `aurora-catalyst/cliter/`**: sin cambios obligatorios. Solo
+- **YAMLs en `aurora-catalyst/blueprint/`**: sin cambios obligatorios. Solo
   YAMLs que opten in con `embedSupport: true` cambian. El YAML de `iam/permission`
   necesitará el flag para que el `iam/bounded-context.permissions` widget
   pueda generarse.

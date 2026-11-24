@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/business-partner-portal/extraction-field.module.yaml
+ * @source blueprint/business-partner-portal/extraction-field.module.yaml
  */
 import { Component, effect, input, linkedSignal, output, signal } from '@angular/core';
 import { disabled, form, FormField, maxLength, required, submit } from '@angular/forms/signals';

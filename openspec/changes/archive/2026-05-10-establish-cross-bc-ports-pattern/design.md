@@ -212,7 +212,7 @@ Añadirlo a `.claude/skills/REGISTRY.md` y a la lista de skills en root `CLAUDE.
 6. **Documentar el patrón**.
    - Crear `.claude/skills/catalyst-cross-bc-ports/SKILL.md` con ejemplo del caso iam→o-auth ya refactorizado.
    - Actualizar `REGISTRY.md`.
-   - Actualizar `cliter/iam/CONTEXT.md`.
+   - Actualizar `blueprint/iam/CONTEXT.md`.
 7. **Validar end-to-end**.
    - `openspec validate establish-cross-bc-ports-pattern --type change --strict`.
    - Smoke check mental: tests verde + el adapter compila + el bridge wirea correctamente.

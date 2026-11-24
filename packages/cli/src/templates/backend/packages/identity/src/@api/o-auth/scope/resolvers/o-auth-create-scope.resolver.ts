@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/o-auth/scope.module.yaml
+ * @source blueprint/o-auth/scope.module.yaml
  */
 import { OAuthCreateScopeInput, OAuthScope } from '@api/graphql.js';
 import { OAuthCreateScopeHandler } from '@app/o-auth/scope/index.js';

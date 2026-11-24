@@ -111,10 +111,10 @@ created: 2026-11-03T07:31:00Z
 
 ---
 
-2026-11-03, seguimiento aplazado por decisión del propietario: se retira el criterio «El paquete Tools exige Identity en el aviso del instalador». La fusión con main sustituyó el instalador por los manifiestos (cliter/packages/*.yaml, campo requires), y el propietario decidió no declarar requires: [identity] en tools por ahora.
+2026-11-03, seguimiento aplazado por decisión del propietario: se retira el criterio «El paquete Tools exige Identity en el aviso del instalador». La fusión con main sustituyó el instalador por los manifiestos (blueprint/packages/*.yaml, campo requires), y el propietario decidió no declarar requires: [identity] en tools por ahora.
 Motivo: el asistente de tools depende de iam sin declararlo (relación toolsAssistantUsagePolicy.role → iamRole, imports de @app/iam/role).
 Opciones a valorar: A' — sacar el asistente a un BC propio (assistant) que declare requires: [tools, identity]; u otra.
-Punto de entrada: cliter/packages/tools.yaml y cliter/packages/identity.yaml (identity ya declara requires: [tools], así que requires: [identity] en tools crearía un ciclo que package-manifest.ts rechaza).
+Punto de entrada: blueprint/packages/tools.yaml y blueprint/packages/identity.yaml (identity ya declara requires: [tools], así que requires: [identity] en tools crearía un ciclo que package-manifest.ts rechaza).
 
 ---
 

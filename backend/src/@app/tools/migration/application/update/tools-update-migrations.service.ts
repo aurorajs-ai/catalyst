@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/tools/migration.module.yaml
+ * @source blueprint/tools/migration.module.yaml
  */
 import { ToolsUpdateMigrationsInput } from '@api/graphql.js';
 import { ToolsDrizzleMigrationRepository } from '@app/tools/migration/infrastructure/drizzle/tools-drizzle-migration.repository.js';

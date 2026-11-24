@@ -4,7 +4,7 @@
 
 ## 1. tools — ENCRYPTED in the definition type enum
 
-- [x] 1.1 Add `ENCRYPTED` to the `type` `enumOptions` of `cliter/tools/custom-field-definition.aurora.yaml` and extend its `description` with "ENCRYPTED: a string stored as ciphertext (value_encrypted), never returned by the API, recoverable only server-side". Verify: `git diff` shows only those two edits.
+- [x] 1.1 Add `ENCRYPTED` to the `type` `enumOptions` of `blueprint/tools/custom-field-definition.aurora.yaml` and extend its `description` with "ENCRYPTED: a string stored as ciphertext (value_encrypted), never returned by the API, recoverable only server-side". Verify: `git diff` shows only those two edits.
 - [x] 1.2 `pnpm cli:build`, then regenerate `tools/custom-field-definition` back and front with `node <worktree>/packages/cli/bin/run.js generate back module --name=tools/custom-field-definition --force` (and `front`), following `.claude/skills/catalyst-cli/SKILL.md`: reconcile every `.origin` one file at a time, relevance first; revert BC-scope files (`tools.seed.ts`, navigation, icons) unless the hunk belongs to this change. Run `pnpm back:graphql:types` and `pnpm front:graphql:types`. Verify: `ToolsCustomFieldDefinitionTypeEnum.ENCRYPTED` exists in `backend/src/@api/graphql.ts` and in the frontend types, the field-schema `enumOptions` include it, and `catalyst origin list` is empty.
 - [x] 1.3 Add `Type.ENCRYPTED` to `frontend/public/i18n/tools/{en,es}.json` if the regen did not. Verify: the admin definition form offers ENCRYPTED with a translated label in both languages.
 
@@ -54,7 +54,7 @@ Runner: `pnpm --filter aurora-back test:e2e -- test/acceptance/fixture/custom-fi
 ## 7. Packager mirror and documentation
 
 - [x] 7.1 Regenerate the scaffold mirror with `node scripts/packager/publish.mjs`; never hand-edit `packages/cli/src/templates/{frontend,backend,monorepo}`. Verify: `pnpm test:packager` passes and `git status --porcelain packages/cli/src/templates` shows only the mirrored `@aurora` data-table and capture-form files.
-- [x] 7.2 Update the present-state docs of the capability: the custom-fields section of `backend/.claude/skills/catalyst-tools/SKILL.md` (type list, ENCRYPTED stored in `valueEncrypted` as ciphertext, masked on read, recovered with `findByParentId` + `Crypt.decryptWithAuroraPrivateKey`, write-only in the form, cannot be cleared from the form) and the `custom-field-definition` row of `cliter/tools/CONTEXT.md`. Then run `.claude/skills/catalyst-update-skill-registry/SKILL.md`. Verify: both files list ENCRYPTED and `REGISTRY.md` is current.
+- [x] 7.2 Update the present-state docs of the capability: the custom-fields section of `backend/.claude/skills/catalyst-tools/SKILL.md` (type list, ENCRYPTED stored in `valueEncrypted` as ciphertext, masked on read, recovered with `findByParentId` + `Crypt.decryptWithAuroraPrivateKey`, write-only in the form, cannot be cleared from the form) and the `custom-field-definition` row of `blueprint/tools/CONTEXT.md`. Then run `.claude/skills/catalyst-update-skill-registry/SKILL.md`. Verify: both files list ENCRYPTED and `REGISTRY.md` is current.
 
 ## 8. Verification
 
@@ -68,4 +68,4 @@ Runner: `pnpm --filter aurora-back test:e2e -- test/acceptance/fixture/custom-fi
 
 ## 9. After archive
 
-- [x] 9.1 After `/opsx:archive`, run `/business-rules:promote` to crystallize the new `tools/custom-field` rule declared in the proposal, and fill its body. Verify: `cliter/tools/business-rules/custom-field.md` holds the new rule with state `active` and `pnpm br:generate` succeeds.
+- [x] 9.1 After `/opsx:archive`, run `/business-rules:promote` to crystallize the new `tools/custom-field` rule declared in the proposal, and fill its body. Verify: `blueprint/tools/business-rules/custom-field.md` holds the new rule with state `active` and `pnpm br:generate` succeeds.

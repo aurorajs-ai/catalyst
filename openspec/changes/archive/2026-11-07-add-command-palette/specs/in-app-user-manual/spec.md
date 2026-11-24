@@ -28,7 +28,7 @@ committed (HR-ARTIFACTS-001).
 
 #### Scenario: A chapter carries the actions of its screen
 
-- **WHEN** `cliter/tools/manual/actions.yaml` declares `create-key-value` for `/tools/key-value` and the
+- **WHEN** `blueprint/tools/manual/actions.yaml` declares `create-key-value` for `/tools/key-value` and the
   manual is compiled in English
 - **THEN** the key-value chapter of `manual-index.en.json` carries that action with the label "Create
   a key-value"

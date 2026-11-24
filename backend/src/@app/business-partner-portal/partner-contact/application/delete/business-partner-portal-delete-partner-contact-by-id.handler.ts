@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/business-partner-portal/partner-contact.module.yaml
+ * @source blueprint/business-partner-portal/partner-contact.module.yaml
  *
  * MANUALLY MAINTAINED BLOCK (design D6 — atomic account deprovisioning on
  * delete; add-bpp-iam-provisioning, task 3.3). Mirrors HubDeleteAppByIdHandler:

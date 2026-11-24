@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/fiscal/tax.module.yaml
+ * @source blueprint/fiscal/tax.module.yaml
  */
 export { FiscalCreateTaxDto } from './fiscal-create-tax.dto.js';
 export { FiscalTaxDto } from './fiscal-tax.dto.js';

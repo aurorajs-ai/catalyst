@@ -28,7 +28,7 @@ via OpenSpec; Framework mode → the pattern is documented as a backend skill.
 
 Verified grounding: the Azure symbols are consumed only by the Azure files themselves, their specs,
 and `storage-account.module.ts`. The cross-BC adapters under `@bridges/storage-account/**` inject the
-ABSTRACT tokens and are out of scope. `cliter/storage-account/` has no YAML — the BC is fully
+ABSTRACT tokens and are out of scope. `blueprint/storage-account/` has no YAML — the BC is fully
 hand-written except the generated `storage-account.seeder.ts` / `storage-account.seed.ts`.
 
 ## Goals / Non-Goals

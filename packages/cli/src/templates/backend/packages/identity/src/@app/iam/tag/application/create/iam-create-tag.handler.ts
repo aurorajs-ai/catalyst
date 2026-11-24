@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/iam/tag.module.yaml
+ * @source blueprint/iam/tag.module.yaml
  */
 import { IamCreateTagInput, IamTag } from '@api/graphql.js';
 import { IamCreateTagService } from '@app/iam/tag/application/create/iam-create-tag.service.js';

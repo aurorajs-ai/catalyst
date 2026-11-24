@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/common/lang.module.yaml
+ * @source blueprint/common/lang.module.yaml
  */
 import { BooleanCell, EnumCell, type DataTableColumnDef } from '@aurora';
 import { TranslocoService } from '@jsverse/transloco';

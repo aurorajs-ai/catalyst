@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/dashboard/layout.module.yaml
+ * @source blueprint/dashboard/layout.module.yaml
  *
  * MANUALLY MAINTAINED — the generic read/delete operations are suppressed for security
  * (IDOR hardening, see layout.module.yaml excludedFiles). Only the create + find SERVICES

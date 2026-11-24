@@ -6,7 +6,6 @@ import { join } from 'node:path';
 import type { PackageManifest } from '../domain/package-manifest.js';
 
 import { SCAFFOLD_BRANCH } from '../domain/config.js';
-import { defaultGitRunner, migrateModuleFiles } from '../domain/module-file-migration.js';
 import { loadPackageSet } from '../domain/package-manifest-loader.js';
 import { fetchPackageSources, lockedSourceEntries } from '../domain/package-source-fetch.js';
 import { readProjectLockfile } from '../domain/project-lockfile-io.js';
@@ -69,27 +68,6 @@ function assertCleanWorkingTree(projectDir: string): void {
 
   throw new Error(
     `The working tree has uncommitted changes:\n${changed.map((file) => `  ${file}`).join('\n')}\nCommit or stash them, then run "catalyst upgrade" again. Nothing was changed.`,
-  );
-}
-
-/**
- * Runs the module-file migration and commits what it staged, with the project's own git hooks: a
- * failing hook stops the command with the changes staged. It commits before the scaffold merge,
- * which refuses to run over uncommitted local changes to the files the merge also touches.
- */
-function migrateAndCommitModuleFiles(projectDir: string, log: (message: string) => void): void {
-  const result = migrateModuleFiles({ git: defaultGitRunner, projectDir });
-  // `renamed` also lists untracked module files, which are renamed on disk and never staged.
-  const nothingStaged = spawnSync('git', ['diff', '--cached', '--quiet'], { cwd: projectDir }).status === 0;
-  if (nothingStaged) return;
-
-  git(projectDir, [
-    'commit',
-    '-m',
-    'chore(catalyst): rename module definition files to <module>.module.yaml',
-  ]);
-  log(
-    `Renamed ${result.renamed.length} module file(s) and rewrote ${result.rewritten.length} generated file(s).`,
   );
 }
 
@@ -279,7 +257,6 @@ export interface UpgradeProjectOptions {
  * A project without the lockfile, without `aurora/scaffold`, with uncommitted changes to tracked
  * files, or one that locks a package this CLI no longer ships, is refused before any write. Locked
  * packages are never rendered as a subset: the merge would delete the files of the missing ones.
- * Module definition files are then migrated and committed on their own before the render.
  */
 export function upgradeProject(options: UpgradeProjectOptions): UpgradeResult {
   const { cliVersion, projectDir, templatesDir } = options;
@@ -309,8 +286,6 @@ export function upgradeProject(options: UpgradeProjectOptions): UpgradeResult {
         `${PROJECT_LOCKFILE_FILE} locks ${unshipped.map((name) => `"${name}"`).join(', ')}, which catalyst-cli ${cliVersion} no longer ships: nothing was changed. See "Install a framework solution from its repository" in the catalyst-cli README for a framework solution, or "Leave a package the CLI no longer ships" for a package the project takes over.`,
       );
     }
-
-    migrateAndCommitModuleFiles(projectDir, options.log ?? (() => {}));
 
     const manifests = catalog.filter((manifest) => lockedNames.includes(manifest.name));
 

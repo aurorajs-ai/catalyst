@@ -5,7 +5,7 @@
 The help-center assistant knows which screen a manual section documents (`screen`, `route`) but not
 how the user reaches it: asked «¿cómo creo una cuenta de servicio?» it answers «en Cuentas» instead of
 «Plataforma > IAM > Cuentas». The only navigation paths today are hand-written lines in the chapters
-(«Abre **Accounts** en el menú **IAM**», `cliter/iam/manual/es/account.md:11`), and they have already
+(«Abre **Accounts** en el menú **IAM**», `blueprint/iam/manual/es/account.md:11`), and they have already
 drifted from the menu: the Spanish sidebar shows «Cuentas» (`frontend/public/i18n/navigation/es.json:4`).
 
 ## What Changes
@@ -51,7 +51,7 @@ None.
 ## Processes affected
 
 None. The change adds no screen and alters no path between screens; `tools.set-up-custom-field`
-(the only process of `cliter/tools/processes.yaml`) is untouched.
+(the only process of `blueprint/tools/processes.yaml`) is untouched.
 
 ## Business rules affected
 

@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/iam/role.module.yaml
+ * @source blueprint/iam/role.module.yaml
  */
 import { IamAccount, IamPermission, IamRole, IamUpdateRoleByIdInput } from '@api/graphql.js';
 import { IamGetPermissionsService } from '@app/iam/permission/index.js';
@@ -157,7 +157,7 @@ export class IamUpdateRoleByIdHandler {
     // Obj.diff recurses into arrays/objects and would emit only the changed
     // fragment, which then overwrites the whole column on persist (silent
     // data loss, reproduced twice in production) — see
-    // cliter/harness-rules/persistence-integrity.md.
+    // blueprint/harness-rules/persistence-integrity.md.
     const dataToUpdate = Obj.diffAtomic(payload, role);
     await this.updateByIdService.main(
       {

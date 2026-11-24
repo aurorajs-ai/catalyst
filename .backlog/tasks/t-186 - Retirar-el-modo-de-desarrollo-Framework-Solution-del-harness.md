@@ -49,10 +49,10 @@ Files to touch:
 - .claude/skills/harness-rules-guard/SKILL.md
 - .claude/skills/harness-rules-guard/references/enforcement.md
 - .claude/skills/harness-rules-guard/references/format.md
-- cliter/harness-rules/dev-modes.md
-- cliter/harness-rules/modules.md
-- cliter/harness-rules/types-acl.md
-- cliter/harness-rules-index.json
+- blueprint/harness-rules/dev-modes.md
+- blueprint/harness-rules/modules.md
+- blueprint/harness-rules/types-acl.md
+- blueprint/harness-rules-index.json
 - docs/harness-rules/INDEX.md
 - frontend/.claude/skills/catalyst-component-catalog/SKILL.md
 - frontend/.claude/skills/catalyst-component-story-composer/SKILL.md
@@ -85,7 +85,7 @@ Evidencia de los criterios (commit 77bd1cba2, rama task/T-186):
 - AC1: borrados .claude/commands/catalyst-dev-mode.md y .claude/scripts/catalyst-dev-mode.sh; .claude/settings.json ya no registra ese hook de SessionStart.
 - AC2: .claude/scripts/status-line.sh ya no lee el fichero ni pinta el segmento del modo.
 - AC3: CLAUDE.md sustituye «Development Modes» por «Framework packages and the generator»: packages/core-* supervisados (SUPERVISED_ONLY_PATHS) y packages/cli marcado para revisión humana al despachar (HUMAN_REVIEW_PATHS, scripts/backlog/guards.ts:213).
-- AC4: HR-MODES-001 derogada en cliter/harness-rules/dev-modes.md con su sección Derogación; pnpm hr:generate (16 reglas, 4 derogadas) y pnpm hr:check (exit 0).
+- AC4: HR-MODES-001 derogada en blueprint/harness-rules/dev-modes.md con su sección Derogación; pnpm hr:generate (16 reglas, 4 derogadas) y pnpm hr:check (exit 0).
 - AC5: rg sin menciones que sean instrucciones. Quedan solo la regla derogada (se conserva por el procedimiento de derogación), su índice generado y una nota fechada de packages/cli/notes/.
 - Tests: pnpm test:hooks 214/214.
 - Revisión: judgment-day un juez + /code-review medium. Ronda 1: 3 WARNING reales verificados (claim erróneo sobre packages/cli, narrativa antes/ahora, .catalyst-dev-mode sobrante) + 2 sugerencias; arreglados. Ronda 2: APPROVED, 1 WARNING teórico (el espejo y .claude/ dentro de packages/cli siguen rechazados al despachar; fallo ruidoso).

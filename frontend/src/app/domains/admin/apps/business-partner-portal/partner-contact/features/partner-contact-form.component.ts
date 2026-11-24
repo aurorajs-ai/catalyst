@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/business-partner-portal/partner-contact.module.yaml
+ * @source blueprint/business-partner-portal/partner-contact.module.yaml
  *
  * #region AI customizations
  * D5/D6 (add-bpp-iam-provisioning, task 4.2): conditional credentials section

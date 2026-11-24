@@ -19,7 +19,7 @@ branch:
     `FixtureCustomFieldParentI18n.customFieldParent`.
   - `IamTagCustomFieldValue.tag` is a stale entry: `iam.relations.ts:113-115` declares it, but
     `iamTagCustomFieldValue` is not a key of `iamSchema` (`iam.relations.ts:18-29`) and
-    `cliter/iam/tag.aurora.yaml` no longer declares `hasCustomFields`. It is unreachable at runtime
+    `blueprint/iam/tag.aurora.yaml` no longer declares `hasCustomFields`. It is unreachable at runtime
     and this change does not touch it.
 - **Where the walkers stop.** `formatRecord` iterates `FieldSchema` entries only
   (`packages/core-back/src/modules/type-handlers/functions/format-record.functions.ts:38-99`), so an
@@ -226,8 +226,8 @@ Alternative: point the relation's target at the parent's own `FieldSchema` (it a
 translated columns). Rejected: it would declare the parent's relations as reachable from the
 companion, which Drizzle does not have.
 
-Affected modules: `cliter/common/country.aurora.yaml` and
-`cliter/fixture/custom-field-parent.aurora.yaml` (the only `i18nStrategy: table` YAMLs). The five
+Affected modules: `blueprint/common/country.aurora.yaml` and
+`blueprint/fixture/custom-field-parent.aurora.yaml` (the only `i18nStrategy: table` YAMLs). The five
 `hasCustomFields: true` modules (`fixture/custom-field-parent`, `fixture/custom-field-child`,
 `business-partner-portal/legal-entity`, `purchase-invoice-header`, `purchase-invoice-position`) are
 regenerated to prove their `FieldSchema` does not change. `common` is a published package, so the
@@ -243,7 +243,7 @@ packager mirror changes.
 - Harness: `HR-CODEGEN-001` (regen through `--force` and `.origin` reconciliation), `HR-BRIDGES-004`
   (the new target is same-file, no cross-BC import), `HR-BARRELS-005` (existing `export *`). The
   `packages/` paths match no harness `byPath` entry.
-- Processes: there is no `cliter/cli/processes.yaml`; no screen path changes in `common`, `fixture`,
+- Processes: there is no `blueprint/cli/processes.yaml`; no screen path changes in `common`, `fixture`,
   `business-partner-portal` or `tools`.
 - Architectural Artifact Gate: the capability (core-back rejects undeclared relations with 400) is
   the owner's approach B; the new walker and error are files inside existing modules following their

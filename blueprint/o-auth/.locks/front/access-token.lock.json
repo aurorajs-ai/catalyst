@@ -1,0 +1,49 @@
+{
+  "files": [
+    {
+      "integrity": "sha1:b8b931eda7180c445cdb6acb457d050031add8d5",
+      "path": "frontend/src/app/domains/admin/apps/o-auth/o-auth.types.ts"
+    },
+    {
+      "integrity": "sha1:b17708cf7271114244d9d685b829fa9281151753",
+      "path": "frontend/src/app/domains/admin/apps/o-auth/access-token/access-token.columns.ts"
+    },
+    {
+      "integrity": "sha1:d0e3acdf5208ddb64c09782cc359d672cc1165a9",
+      "path": "frontend/src/app/domains/admin/apps/o-auth/access-token/data-access/access-token.detail-config.ts"
+    },
+    {
+      "integrity": "sha1:aabaf870f9791d08028971f2896c6d7c5a7ef901",
+      "path": "frontend/src/app/domains/admin/apps/o-auth/access-token/data-access/access-token.graphql.ts"
+    },
+    {
+      "integrity": "sha1:4367221343243ffeffd6439a909cd2298b8a4bef",
+      "path": "frontend/src/app/domains/admin/apps/o-auth/access-token/data-access/access-token.list-config.ts"
+    },
+    {
+      "integrity": "sha1:256ef6320a2d2e7982decf953408c5696d65a746",
+      "path": "frontend/src/app/domains/admin/apps/o-auth/access-token/data-access/access-token.resolvers.ts"
+    },
+    {
+      "integrity": "sha1:efafe20f3d608a77f90ca8a171dd65a2ab7375c6",
+      "path": "frontend/src/app/domains/admin/apps/o-auth/access-token/data-access/index.ts"
+    },
+    {
+      "integrity": "sha1:ba670aa33f4d9f529e5ebd16b30d16e0caa10af5",
+      "path": "frontend/src/app/domains/admin/apps/o-auth/access-token/features/access-token-list-actions-cell.component.ts"
+    },
+    {
+      "integrity": "sha1:6a3dbbd2f527169c670e9380c21c14b1016a7021",
+      "path": "frontend/src/app/domains/admin/apps/o-auth/access-token/features/access-token-list.component.ts"
+    },
+    {
+      "integrity": "sha1:52ccbf82f1f770365645853c01a06f9e380bca78",
+      "path": "frontend/src/app/domains/admin/apps/o-auth/access-token/features/index.ts"
+    },
+    {
+      "integrity": "sha1:8cacdf8c01eebe70fcef37fd800f9aa9e853c67a",
+      "path": "frontend/src/app/domains/admin/apps/o-auth/access-token/index.ts"
+    }
+  ],
+  "version": "0.2.0"
+}

@@ -45,7 +45,7 @@ Test command: pnpm test:catalog
 Files to touch:
 - scripts/harness-rules/lint-barrels.ts
 - scripts/harness-rules/lint-barrels.test.ts
-- cliter/harness-rules/barrels.md
+- blueprint/harness-rules/barrels.md
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria
@@ -82,7 +82,7 @@ AC #1 — `scripts/harness-rules/lint-barrels.ts:386` (form-based early return),
 
 AC #2 — `pnpm hr:lint-barrels`, whole repo: exit 2, 50 manual + 107 generated, zero `HR-BARRELS-003` labels. 59 findings sit in a `*.routes.ts`: the 57 generated static resolver imports plus `reporting.routes.ts:2-3`. Every dynamic `import()` finding is gone; every static one is still reported. `queue-manager.routes.ts` → `✔ sin violaciones`.
 
-AC #3 — `cliter/harness-rules/barrels.md`: HR-BARRELS-003 `Estado: derogated` with `### Derogación`; HR-BARRELS-004 active, the exception in its `### Enunciado`, in its `### Casos exhaustivos` (case 10) and in its `### Anchor patterns` ("Excepción por FORMA"). The derogation paperwork follows the same shape the already-derogated HR-BARRELS-001 uses in this same file. `pnpm hr:validate` → 11 files, 0 errors, 0 warnings, exit 0.
+AC #3 — `blueprint/harness-rules/barrels.md`: HR-BARRELS-003 `Estado: derogated` with `### Derogación`; HR-BARRELS-004 active, the exception in its `### Enunciado`, in its `### Casos exhaustivos` (case 10) and in its `### Anchor patterns` ("Excepción por FORMA"). The derogation paperwork follows the same shape the already-derogated HR-BARRELS-001 uses in this same file. `pnpm hr:validate` → 11 files, 0 errors, 0 warnings, exit 0.
 
 AC #4 — manual count stayed at 50, unchanged from the pre-change baseline. That is the proof the runtime lookup was repointed: had it not been, `state !== 'active'` would have emptied the findings and the count would read 0.
 
@@ -96,7 +96,7 @@ F2 — `.husky/pre-commit` cited the derogated id in three comments. Harmless at
 
 FILES BEYOND THE ORIGINAL "Files to touch" LIST, and why
 
-The declared list assumed the carve-out alone. The derogation the user approved mid-task widened it: the rule id is enforced at runtime, so every live citation had to move with it. Added: `.claude/hooks/lint-barrels.ts` + test, `scripts/backlog/close.ts` + test, `.husky/pre-commit`, the two backend citation files, the regenerated `cliter/harness-rules-index.json` and `docs/harness-rules/INDEX.md`, the regenerated packager mirrors, and `.claude/hooks/__fixtures__/br-hr-regression-baseline.txt`. That last one is a byte-for-byte golden snapshot that went stale with the catalog edit; the reviewer proved its delta is exactly the 003→004 content change — 4 hunks, all inside the HR-BARRELS block, same rule blocks in the same order, and the consuming assertion still a full-string `assert.equal`.
+The declared list assumed the carve-out alone. The derogation the user approved mid-task widened it: the rule id is enforced at runtime, so every live citation had to move with it. Added: `.claude/hooks/lint-barrels.ts` + test, `scripts/backlog/close.ts` + test, `.husky/pre-commit`, the two backend citation files, the regenerated `blueprint/harness-rules-index.json` and `docs/harness-rules/INDEX.md`, the regenerated packager mirrors, and `.claude/hooks/__fixtures__/br-hr-regression-baseline.txt`. That last one is a byte-for-byte golden snapshot that went stale with the catalog edit; the reviewer proved its delta is exactly the 003→004 content change — 4 hunks, all inside the HR-BARRELS block, same rule blocks in the same order, and the consuming assertion still a full-string `assert.equal`.
 
 DELIBERATELY UNTOUCHED
 

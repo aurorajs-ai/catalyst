@@ -8,7 +8,7 @@ hand-written part only.
 
 ## 1. Schema & data model
 
-- [x] 1.1 Add the `entityTypes` field to `cliter/tools/custom-field-group.aurora.yaml` per design D1
+- [x] 1.1 Add the `entityTypes` field to `blueprint/tools/custom-field-group.aurora.yaml` per design D1
       (`type: array`, `arrayOptions.type: varchar`, `nullable: true`, `index: index`,
       `indexUsing: GIN`, `widget.type: multiple-search-select`, category-1 description with sync
       semantics). Validate the YAML against `aurora-json-schema/aurora-2.0.json` (ajv).
@@ -124,8 +124,8 @@ hand-written part only.
 
 ## 8. Retire the `custom-field-group-entity` pivot module (D7)
 
-- [x] 8.1 Delete the YAML + lock files: `cliter/tools/custom-field-group-entity.aurora.yaml`,
-      `cliter/tools/.locks/{back,front}/custom-field-group-entity.lock.json`.
+- [x] 8.1 Delete the YAML + lock files: `blueprint/tools/custom-field-group-entity.aurora.yaml`,
+      `blueprint/tools/.locks/{back,front}/custom-field-group-entity.lock.json`.
 - [x] 8.2 Delete the backend trees `backend/src/@app/tools/custom-field-group-entity/` and
       `backend/src/@api/tools/custom-field-group-entity/`; deregister in `@app/tools/index.ts`,
       `@app/tools/tools.relations.ts`, `@api/tools/tools.module.ts`.
@@ -140,9 +140,9 @@ hand-written part only.
       `backend/test/acceptance/tools/custom-field-permissions.e2e-spec.ts`.
 - [x] 8.5 Regenerate the GraphQL type barrels (`backend @api/graphql.ts`, `frontend
       aurora.types.ts`); update residual comment-only references (iam/tag handler + port,
-      tag-list, merge-custom-field-columns, cliter `custom-field-group.aurora.yaml` note).
+      tag-list, merge-custom-field-columns, blueprint `custom-field-group.aurora.yaml` note).
       Verified 0 remaining `CustomFieldGroupEntity`/`custom-field-group-entity` references across
-      backend/frontend/cliter except: intentional historical prose (design D1's own YAML
+      backend/frontend/blueprint except: intentional historical prose (design D1's own YAML
       description, business-rules catalog — left for `/business-rules:promote` per convention)
       and the coincidental substring in the GIN index name
       `tools_custom_field_group_entity_types` (correct, unrelated to the pivot).
@@ -186,7 +186,7 @@ hand-written part only.
       actions (the new `tools/custom-field-group` fail-closed array-contains rule; the three
       `mantiene` references), then fill the scaffolded rule body and `pnpm br:generate && pnpm br:validate`.
       DONE (2026-07-20) — the three `mantiene` actions are no-ops. The new rule was added as
-      BR-TOOLS-CUSTOM-FIELD-004 in the existing capability file `cliter/tools/business-rules/
+      BR-TOOLS-CUSTOM-FIELD-004 in the existing capability file `blueprint/tools/business-rules/
       custom-field.md` (same `BR-TOOLS-CUSTOM-FIELD-NNN` namespace as 001–003) rather than a new
       per-aggregate file, since that file already scopes `tools/custom-field-group`; body filled
       (active, real Implementa/Tests citations), glossary line corrected off the retired pivot,
@@ -198,7 +198,7 @@ User-approved revision of D5: the curated catalog moves from a hand-maintained k
 a dedicated, self-registering aggregate. Groups 2 and 5.1 above are superseded (left checked, not
 deleted, per this change's own checkbox-history convention — see e.g. task 7.2's precedent).
 
-- [x] 11.1 Add `cliter/tools/custom-field-entity.aurora.yaml` (new standard module: `id`, `rowId`,
+- [x] 11.1 Add `blueprint/tools/custom-field-entity.aurora.yaml` (new standard module: `id`, `rowId`,
       `entityType` varchar(128) unique not null, `label` varchar(128) nullable, `isActive`
       boolean default true, timestamps; description records the WHY per design D5 amended).
       Generate back + front (`catalyst generate back|front module --name=tools/custom-field-entity`)

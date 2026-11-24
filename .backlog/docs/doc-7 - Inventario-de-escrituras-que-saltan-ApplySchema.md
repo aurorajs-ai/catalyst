@@ -240,7 +240,7 @@ pero la salida de esta sección es la del esquema real y sustituye a la anterior
 
 **Importación externa, no un camino del código que se salte la validación.** Confianza alta.
 
-- El campo se declara `type: date`, nulable, en `cliter/biller/device.aurora.yaml:121-124`, y así
+- El campo se declara `type: date`, nulable, en `blueprint/biller/device.aurora.yaml:121-124`, y así
   aparece en `backend/src/@app/biller/device/domain/biller-device.field-schema.ts:82-85`.
 - `date.type-handler.ts` valida contra `/^(\d{4})-(\d{2})-(\d{2})$/` anclado y no declara
   `sanitize`. Un valor con hora falla siempre, en `create` y en `update`. No puede atravesar
@@ -262,7 +262,7 @@ pero la salida de esta sección es la del esquema real y sustituye a la anterior
   tamaño del conjunto entregado que documenta
   `openspec/changes/archive/2026-09-04-add-biller-master-data/design.md` (D16), que mapea
   `deregisteredAt` desde `Fecha_Baja_PAN` de `Excel_datos_anonimizado_avvale.xlsx`.
-  `cliter/biller/CONTEXT.md` declara la importación del Excel fuera de alcance, y no está
+  `blueprint/biller/CONTEXT.md` declara la importación del Excel fuera de alcance, y no está
   implementada en el repositorio.
 
 Lo que no se puede probar desde aquí: el script del insert en lote del 2026-09-15 no está en el

@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/o-auth/access-token.module.yaml
+ * @source blueprint/o-auth/access-token.module.yaml
  */
 import { bigint, boolean, index, pgTable, timestamp, uniqueIndex, uuid } from 'drizzle-orm/pg-core';
 

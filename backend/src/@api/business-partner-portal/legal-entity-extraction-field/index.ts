@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/business-partner-portal/legal-entity-extraction-field.module.yaml
+ * @source blueprint/business-partner-portal/legal-entity-extraction-field.module.yaml
  */
 // 1 - export DTOs
 export { BusinessPartnerPortalCreateLegalEntityExtractionFieldDto } from './dto/business-partner-portal-create-legal-entity-extraction-field.dto.js';

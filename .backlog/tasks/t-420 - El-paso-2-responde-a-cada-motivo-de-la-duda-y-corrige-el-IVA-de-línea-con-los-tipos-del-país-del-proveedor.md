@@ -39,10 +39,10 @@ Files to touch:
 - backend/src/@app/business-partner-portal/shared/extraction-step-two/
 - backend/src/@app/business-partner-portal/shared/purchase-invoice-extraction/
 - backend/src/@app/business-partner-portal/purchase-invoice-header/shared/functions/business-partner-portal-derive-purchase-invoice-review.function.ts
-- cliter/business-partner-portal/business-rules/
-- cliter/business-partner-portal/CONTEXT.md
-- cliter/business-partner-portal/manual/
-- cliter/business-rules-index.json
+- blueprint/business-partner-portal/business-rules/
+- blueprint/business-partner-portal/CONTEXT.md
+- blueprint/business-partner-portal/manual/
+- blueprint/business-rules-index.json
 - docs/business-rules/
 - packages/cli/src/templates/backend/
 <!-- SECTION:DESCRIPTION:END -->

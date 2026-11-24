@@ -25,7 +25,7 @@ Queremos un modo de arranque **`none`** — sin autenticación — pensado como 
 
 None
 
-<!-- Catálogo de Business Rules vacío (cliter/business-rules-index.json: totalRules sin BCs). El modo none es una restricción de arranque/seguridad del framework, no un invariante de dominio. -->
+<!-- Catálogo de Business Rules vacío (blueprint/business-rules-index.json: totalRules sin BCs). El modo none es una restricción de arranque/seguridad del framework, no un invariante de dominio. -->
 
 ## Harness rules applicable
 

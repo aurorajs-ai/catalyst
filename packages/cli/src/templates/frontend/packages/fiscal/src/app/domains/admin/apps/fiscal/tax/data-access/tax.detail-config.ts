@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/fiscal/tax.module.yaml
+ * @source blueprint/fiscal/tax.module.yaml
  */
 import { createMutation, findByIdQuery, updateByIdMutation } from './tax.graphql';
 

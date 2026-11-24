@@ -43,7 +43,7 @@ Todo hand-written → **TDD MANDATORIO** (red→green→refactor). Runner scoped
 
 - [x] 8.1 Build + suite completa del BC en verde, offline
 - [x] 8.2 Smoke manual end-to-end sobre los datos reales: `POST /engine/compute {ticker: AAPL}` → study persistido con veredicto y fullReport consultable por el CRUD de Fase 1; market_share poblada con su hash; segundo compute → segundo study (snapshots acumulan, delta poblado con atribución); compute con asOfDate + marketSnapshot manual → resultado sin study nuevo. Verificar contra BD y documentar evidencia
-- [x] 8.3 Actualizar `cliter/gap-finder/CONTEXT.md` (estado Fase 3) y README del engine (parámetros, versionado, procedimiento del golden)
+- [x] 8.3 Actualizar `blueprint/gap-finder/CONTEXT.md` (estado Fase 3) y README del engine (parámetros, versionado, procedimiento del golden)
 
 ## 9. Gates (contexto fresco, NO el implementador)
 

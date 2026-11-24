@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/tools/assistant-usage-policy.module.yaml
+ * @source blueprint/tools/assistant-usage-policy.module.yaml
  */
 import { Component, input, linkedSignal, output } from '@angular/core';
 import { form, FormField, required, submit } from '@angular/forms/signals';

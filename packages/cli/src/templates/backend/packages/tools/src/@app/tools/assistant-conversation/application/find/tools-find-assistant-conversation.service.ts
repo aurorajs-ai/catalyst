@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/tools/assistant-conversation.module.yaml
+ * @source blueprint/tools/assistant-conversation.module.yaml
  */
 import { ToolsAssistantConversation } from '@api/graphql.js';
 import { ToolsDrizzleAssistantConversationRepository } from '@app/tools/assistant-conversation/infrastructure/drizzle/tools-drizzle-assistant-conversation.repository.js';

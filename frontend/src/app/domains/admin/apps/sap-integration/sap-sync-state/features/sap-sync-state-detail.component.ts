@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/sap-integration/sap-sync-state.module.yaml
+ * @source blueprint/sap-integration/sap-sync-state.module.yaml
  *
  * static-graphql-documents follow-up: aligned with the sibling read-only detail
  * shells (sap-event-log, sap-sync-error) — SapSyncState's form component is

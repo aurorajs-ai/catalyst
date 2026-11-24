@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/common
+ * @source blueprint/common
  */
 export * from './common.navigation';
 export * from './common.types';

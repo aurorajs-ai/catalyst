@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/tools/file-storage.module.yaml
+ * @source blueprint/tools/file-storage.module.yaml
  */
 import { bigint, pgTable, text, timestamp, uniqueIndex, uuid, varchar } from 'drizzle-orm/pg-core';
 

@@ -1,5 +1,5 @@
 /**
- * The hand-written manifests of the source monorepo (`cliter/packages/`) against the `catalyst add`
+ * The hand-written manifests of the source monorepo (`blueprint/packages/`) against the `catalyst add`
  * catalog: a missing or extra manifest fails here, and so does one that breaks the manifest contract.
  */
 
@@ -13,7 +13,7 @@ import { generateFrontendComposition } from '../../../src/generator/domain/front
 import { loadPackageManifests } from '../../../src/generator/domain/package-manifest-loader.js';
 
 const MANIFESTS_DIRECTORY = fileURLToPath(
-  new URL('../../../../../cliter/packages', import.meta.url),
+  new URL('../../../../../blueprint/packages', import.meta.url),
 );
 
 function scaffoldDependencies(half: 'backend' | 'frontend'): Set<string> {
@@ -36,7 +36,7 @@ function scaffoldDependencies(half: 'backend' | 'frontend'): Set<string> {
   ]);
 }
 
-describe('cliter/packages manifests', () => {
+describe('blueprint/packages manifests', () => {
   it('validate as one set', () => {
     expect(() => loadPackageManifests(MANIFESTS_DIRECTORY)).to.not.throw();
   });

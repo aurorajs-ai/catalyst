@@ -2,7 +2,7 @@ TDD is active for every task that writes hand-written logic: write the failing t
 
 ## 1. Trace event types (schema first)
 
-- [x] 1.1 Add `SENT_TO_ERP` and `SEND_FAILED` to `eventType.enumOptions` in `cliter/business-partner-portal/purchase-invoice-trace.aurora.yaml` and describe their detail shapes (design D8) in the `eventType` description, following `.claude/skills/catalyst-schema/SKILL.md`; verify the YAML loads with `catalyst generate` in the next task.
+- [x] 1.1 Add `SENT_TO_ERP` and `SEND_FAILED` to `eventType.enumOptions` in `blueprint/business-partner-portal/purchase-invoice-trace.aurora.yaml` and describe their detail shapes (design D8) in the `eventType` description, following `.claude/skills/catalyst-schema/SKILL.md`; verify the YAML loads with `catalyst generate` in the next task.
 - [x] 1.2 Run `pnpm cli:build`, then `catalyst generate back module --name=business-partner-portal/purchase-invoice-trace --force`; reconcile every `.origin` one file at a time and per hunk (`.claude/skills/catalyst-cli/SKILL.md`, HR-CODEGEN-001), and revert `business-partner-portal.seed.ts`, the navigation and icons files unless a hunk belongs to this change; verify `BusinessPartnerPortalPurchaseInvoiceTraceEventTypeEnum.SENT_TO_ERP` and `.SEND_FAILED` exist in `backend/src/@api/graphql.ts` and `catalyst origin list backend/` is empty.
 
 ## 2. Port and empty adapter
@@ -42,7 +42,7 @@ TDD is active for every task that writes hand-written logic: write the failing t
 
 ## 7. Documentation and static checks
 
-- [x] 7.1 Update `cliter/business-partner-portal/CONTEXT.md`: the sending flow (category trigger, retries, `SEND_ERROR` and manual retry, sent event), the meaning of `externalId` (the adapter's acknowledgement id; for IAG7 the BTP id, which two forced duplicates may share), and that a client-configured ready state needs automatic edges to `SENT_TO_SAP` and `SEND_ERROR`; verify the text matches the delta spec.
+- [x] 7.1 Update `blueprint/business-partner-portal/CONTEXT.md`: the sending flow (category trigger, retries, `SEND_ERROR` and manual retry, sent event), the meaning of `externalId` (the adapter's acknowledgement id; for IAG7 the BTP id, which two forced duplicates may share), and that a client-configured ready state needs automatic edges to `SENT_TO_SAP` and `SEND_ERROR`; verify the text matches the delta spec.
 - [x] 7.2 Document `BPP_PURCHASE_INVOICE_SEND_MAX_ATTEMPTS`, `BPP_PURCHASE_INVOICE_SEND_BACKOFF_MS` and, for installations binding the BTP adapter, the four `IAG7_BTP_*` variables in the backend environment template the project keeps, with no values; verify the names match the code.
 - [x] 7.3 Run `pnpm back:lint`, `pnpm hr:lint-barrels`, `pnpm --filter aurora-back format` on the diff and `pnpm --filter aurora-back build`; verify all exit 0 with no boundaries error. Measured 2026-10-21: build exit 0; Prettier clean on the diff; oxlint on the changed directories 0 errors (2 `no-base-to-string` warnings); both whole-repo linters exit non-zero only on findings in files this change does not touch (`partner-address` tenant handlers, `iam` specs, two frontend files), plus `[generado]` HR-BARRELS-005 leaf imports in `business-partner-portal.module.ts` that follow the existing step-two pattern.
 - [x] 7.4 Run `pnpm --filter aurora-back test business-partner-portal` and `pnpm --filter aurora-back test iag7`; verify both are green. Ask the user to launch the `AppModule` compile probe (`backend/test/app.e2e-spec.ts`) to prove DI wiring.

@@ -1,5 +1,5 @@
 # @aurora-catalyst-generated
-# @source cliter/business-partner-portal/extraction-field.module.yaml
+# @source blueprint/business-partner-portal/extraction-field.module.yaml
 enum BusinessPartnerPortalExtractionFieldScopeEnum {
   HEADER
   LINE

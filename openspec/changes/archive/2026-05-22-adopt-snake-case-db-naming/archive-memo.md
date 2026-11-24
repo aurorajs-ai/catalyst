@@ -38,7 +38,7 @@ La **Decisión #8** del `design.md` original planteaba un follow-up `align-pivot
 
 ## Inventario de YAMLs auditados
 
-Auditoría de `relationship.key` ejecutada durante el design sobre `/Users/carlos/Projects/aurora/aurora-catalyst/cliter` (5 valores únicos, todos camelCase trivial):
+Auditoría de `relationship.key` ejecutada durante el design sobre `/Users/carlos/Projects/aurora/aurora-catalyst/blueprint` (5 valores únicos, todos camelCase trivial):
 
 | Valor (camelCase YAML) | `toSnakeCase()` emitido |
 |---|---|
@@ -53,6 +53,6 @@ Ningún valor exótico. El corpus camelCase es seguro bajo la transformación te
 ## Pointers
 
 - Capability: `openspec/specs/db-naming-convention/spec.md` (creado desde el delta de este change).
-- Snapshot regression test: `test/codegen/backend/snake-case-naming.test.ts` (17 assertions, fixture en `test/codegen/backend/__fixtures__/cliter/iam/snake-case-sample.aurora.yaml`).
+- Snapshot regression test: `test/codegen/backend/snake-case-naming.test.ts` (17 assertions, fixture en `test/codegen/backend/__fixtures__/blueprint/iam/snake-case-sample.aurora.yaml`).
 - Convención documentada en el scaffold: `src/templates/backend/application/CLAUDE.md` → sección "Database naming convention".
 - CHANGELOG `[Unreleased]` entry: `CHANGELOG.md` → **BREAKING CHANGE — DB identifier naming**.

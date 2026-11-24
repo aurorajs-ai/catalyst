@@ -49,7 +49,7 @@ function sortKeysDeep(value: unknown): unknown {
 /**
  * Keys no spreadsheet column carries, so a sheet can never state them.
  * Comparing them would report a difference on every one of the 76 `primaryKey`,
- * 85 `relationship.avoidConstraint` and 69 `widget` declarations in `cliter/`,
+ * 85 `relationship.avoidConstraint` and 69 `widget` declarations in `blueprint/`,
  * on every run — and a diff that always fires carries no information. The YAML
  * stays the only source for these: the pull leaves them alone too, because a
  * field with no column is not sheet-controlled.

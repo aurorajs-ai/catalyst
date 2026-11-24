@@ -38,8 +38,8 @@ Files to touch:
 - backend/src/@app/business-partner-portal/azure/infrastructure/business-partner-portal-azure-invoice-ocr.service.ts
 - backend/src/@app/business-partner-portal/azure/shared/functions/business-partner-portal-azure-map-invoice-result.function.ts
 - backend/src/@app/business-partner-portal/azure/shared/functions/business-partner-portal-azure-tax-id-from-content.function.ts
-- cliter/business-partner-portal/business-rules/supplier-document.md
-- cliter/business-rules-index.json
+- blueprint/business-partner-portal/business-rules/supplier-document.md
+- blueprint/business-rules-index.json
 - docs/business-rules/INDEX.md
 - packages/cli/src/templates/backend/packages/business-partner-portal/
 - packages/cli/src/templates/backend/business-rules/business-partner-portal/

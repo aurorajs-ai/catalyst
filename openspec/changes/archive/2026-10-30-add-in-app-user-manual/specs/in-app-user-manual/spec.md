@@ -8,7 +8,7 @@ its package, matches the running version, and is read inside the application ins
 ### Requirement: The manual source is one Markdown file per screen and language
 
 The manual of a bounded context SHALL be written as Markdown files under
-`cliter/<bc>/manual/<lang>/`, one file per module screen (`<module>.md`). Each file SHALL open with a
+`blueprint/<bc>/manual/<lang>/`, one file per module screen (`<module>.md`). Each file SHALL open with a
 frontmatter that declares the route of the screen it describes. The permission of a chapter SHALL be
 the permission that the application's navigation tree declares for that route, so the manual never
 holds a second copy of it. General chapters that belong to no bounded context SHALL live in
@@ -18,7 +18,7 @@ bounded-context chapters.
 #### Scenario: A module screen has its manual file
 
 - **WHEN** the manual of the `iam` account screen is written in Spanish
-- **THEN** it is the file `cliter/iam/manual/es/account.md`
+- **THEN** it is the file `blueprint/iam/manual/es/account.md`
 - **AND** its frontmatter declares the route of the account screen
 - **AND** its compiled sections carry the permission of that route in the navigation tree
 
@@ -155,7 +155,7 @@ videos SHALL NOT start on their own.
 
 Every video example SHALL come from a recording script that runs declared steps against the
 application; no video SHALL be recorded by hand. A chapter SHALL declare a video with the marker
-`<!-- video: <slug> -->`, and its steps SHALL live in `cliter/<bc>/manual/<lang>/videos/<slug>.yaml`,
+`<!-- video: <slug> -->`, and its steps SHALL live in `blueprint/<bc>/manual/<lang>/videos/<slug>.yaml`,
 in the language of the chapter. The steps SHALL find each control by its role and its visible label,
 the same words the chapter uses. Each recording SHALL start from an empty database with only its
 declared setup steps applied, outside the video, so that a video shows demonstration data only. The
@@ -166,7 +166,7 @@ no video or a steps file has no marker.
 
 - **WHEN** the recording script runs for a bounded context whose chapter declares a video with its
   steps file
-- **THEN** it writes `cliter/<bc>/manual/media/<slug>.mp4` from those steps, starting at the declared
+- **THEN** it writes `blueprint/<bc>/manual/media/<slug>.mp4` from those steps, starting at the declared
   route with the session already open
 
 #### Scenario: A renamed label breaks the recording
@@ -182,7 +182,7 @@ no video or a steps file has no marker.
 
 #### Scenario: A marker without its video fails the compile
 
-- **WHEN** a chapter declares `<!-- video: <slug> -->` and `cliter/<bc>/manual/media/<slug>.mp4` does
+- **WHEN** a chapter declares `<!-- video: <slug> -->` and `blueprint/<bc>/manual/media/<slug>.mp4` does
   not exist
 - **THEN** the compile script fails and names the chapter and the slug
 

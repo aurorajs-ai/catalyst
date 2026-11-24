@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/iam/role.module.yaml
+ * @source blueprint/iam/role.module.yaml
  */
 import { IamRole } from '@api/graphql.js';
 import { IamFindRoleByIdService } from '@app/iam/role/application/find/iam-find-role-by-id.service.js';

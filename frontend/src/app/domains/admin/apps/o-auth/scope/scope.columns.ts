@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/o-auth/scope.module.yaml
+ * @source blueprint/o-auth/scope.module.yaml
  */
 import { type DataTableColumnDef } from '@aurora';
 import { TranslocoService } from '@jsverse/transloco';

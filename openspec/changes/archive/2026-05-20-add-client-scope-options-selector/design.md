@@ -2,7 +2,7 @@
 
 El módulo frontend `o-auth/client` se generó con el catalyst-cli y emitió un
 `client-form.component.ts` que ya conoce el `FormControl` `scopeOptions` pero no lo renderiza.
-La causa raíz es que en `cliter/o-auth/client.aurora.yaml` el campo se declaró como
+La causa raíz es que en `blueprint/o-auth/client.aurora.yaml` el campo se declaró como
 `array<varchar> nullable` SIN bloque `widget:`, y el codegen ignora los campos sin widget al
 emitir el template. El catálogo de scopes disponibles (`OAuthScope`) ya está modelado en otro
 aggregate (`scope.aurora.yaml`) con campos `code`/`name` y tiene su propio módulo en el
@@ -122,7 +122,7 @@ restricciones"`. El form siempre envía `string[]`.
 ### 5. YAML del schema — declarar widget como DOC INTENT
 
 **Decisión:** añadir `widget: { type: multiple-search-select, span: 12 }` a `scopeOptions` en
-`cliter/o-auth/client.aurora.yaml`, sin regenerar el módulo.
+`blueprint/o-auth/client.aurora.yaml`, sin regenerar el módulo.
 
 **Por qué:**
 - El codegen actual NO sabe construir un multi-select alimentado por otro aggregate, así que

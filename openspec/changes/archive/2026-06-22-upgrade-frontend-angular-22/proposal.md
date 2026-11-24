@@ -73,5 +73,5 @@ frontend.
   `frontend/src/app/app.config.ts` (único touch point HttpClient/Router);
   `frontend/libs/ui/**` (8 helm CVA, se resuelven vía bump de brain).
 - **Gate externo:** `@spartan-ng/brain` (alpha con PR #1428).
-- **Sin impacto:** backend, `cliter/`, generador `aurora-catalyst-cli`,
+- **Sin impacto:** backend, `blueprint/`, generador `aurora-catalyst-cli`,
   `@aurorajs.dev/core-front`.

@@ -7,20 +7,20 @@ tags: [processes, catalog, bootstrap, context]
 
 Skill: `.claude/skills/catalyst-processes-guard/SKILL.md` — read it before running this command.
 
-Draft `cliter/<bc>/processes.yaml` from the evidence of one bounded context, migrate its
+Draft `blueprint/<bc>/processes.yaml` from the evidence of one bounded context, migrate its
 `CONTEXT.md` and add the manual markers. One run per BC, one pull request per BC.
 
-**Input**: `<bc>` (kebab-case), a directory of `cliter/`.
+**Input**: `<bc>` (kebab-case), a directory of `blueprint/`.
 
 **Steps**
 
 1. **Gather the evidence** (delegate the reading when it is large)
 
    - Navigation tree: `frontend/src/app/domains/admin/apps/<bc>/<bc>.navigation.ts` (the screens).
-   - Manual chapters: `cliter/<bc>/manual/<lang>/*.md`, for every language.
+   - Manual chapters: `blueprint/<bc>/manual/<lang>/*.md`, for every language.
    - Dossier PRDs: `pnpm manual:dossier <bc>`.
-   - `cliter/<bc>/CONTEXT.md`, every section.
-   - Business rules: `cliter/<bc>/business-rules/*.md` and `cliter/business-rules-index.json`.
+   - `blueprint/<bc>/CONTEXT.md`, every section.
+   - Business rules: `blueprint/<bc>/business-rules/*.md` and `blueprint/business-rules-index.json`.
 
 2. **Draft the catalog** following the skill (format, lifecycle, what is a process and what is not)
 

@@ -1,6 +1,6 @@
 /**
  * E2E acceptance test — the configurable rules engine, proven end to end on the fixture bounded
- * context (`cliter/fixture/stateful-item`), per `openspec/changes/add-rules-engine-decision-tables`
+ * context (`blueprint/fixture/stateful-item`), per `openspec/changes/add-rules-engine-decision-tables`
  * and the specs `rules-engine`, `rules-engine-consumer` and `rules-engine-decision-tables`.
  *
  * Strategy: boot the full `AppModule` (real DB, real Drizzle) and drive it the way a consumer and

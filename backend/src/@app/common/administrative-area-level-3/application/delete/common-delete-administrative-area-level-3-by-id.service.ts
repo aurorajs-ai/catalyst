@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/common/administrative-area-level-3.module.yaml
+ * @source blueprint/common/administrative-area-level-3.module.yaml
  */
 import { CommonDrizzleAdministrativeAreaLevel3Repository } from '@app/common/administrative-area-level-3/infrastructure/drizzle/common-drizzle-administrative-area-level-3.repository.js';
 import { HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';

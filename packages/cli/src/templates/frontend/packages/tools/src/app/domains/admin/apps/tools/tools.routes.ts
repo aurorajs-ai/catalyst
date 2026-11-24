@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/tools
+ * @source blueprint/tools
  */
 import type { Routes } from '@angular/router';
 import { assistantConversationListResolver } from './assistant-conversation/data-access';

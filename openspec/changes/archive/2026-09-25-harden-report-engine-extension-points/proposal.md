@@ -59,7 +59,7 @@ owner's framing is explicit: extension points yes, features without a case no.
 - **BREAKING** Dead surface removed: `ExecuteReportParams.params`, the REST `constraint` on execute,
   `CubeDimension.timeGrains` (+ `TimeGrain`/`TIME_GRAIN`), `ReportCube.displayName`. The filter-form
   `text`/`select` branches are removed with them (no descriptor can produce them).
-- `accounts-by-role` migrated to the new shapes; `cliter/reporting/CONTEXT.md` corrected (raw `pg`
+- `accounts-by-role` migrated to the new shapes; `blueprint/reporting/CONTEXT.md` corrected (raw `pg`
   pool, not Sequelize); `catalyst-report-creator` skill + `references/cube-authoring.md` rewritten to
   the new contract, followed by a skill-registry regeneration.
 
@@ -112,7 +112,7 @@ None — every behavior lands in an existing reporting capability.
 - BR-REPORT en `reporting/report` — Una medida `ratio` compila `numerador / NULLIF(denominador, 0)` sobre dos medidas `aggregate` y se valida contra el guard de cardinalidad a través de sus medidas base.
 
 > Los identificadores definitivos los asigna `/business-rules:promote` tras `/opsx:archive`,
-> creando el scaffold en `cliter/reporting/business-rules/report.md` con estado `proposed`.
+> creando el scaffold en `blueprint/reporting/business-rules/report.md` con estado `proposed`.
 
 ## Harness rules applicable
 
@@ -150,7 +150,7 @@ None — every behavior lands in an existing reporting capability.
   `aurora.types.ts`.
 - **Backend iam BC**: `@app/iam/shared/cubes/` (new, holds `accounts-by-role`) and the
   `forFeature` registration in the generated `@api/iam/iam.module.ts`.
-- **Docs/harness**: `cliter/reporting/CONTEXT.md`, `catalyst-report-creator` SKILL.md and
+- **Docs/harness**: `blueprint/reporting/CONTEXT.md`, `catalyst-report-creator` SKILL.md and
   `references/cube-authoring.md`, `backend/.claude/skills/catalyst-project-structure/SKILL.md`
   (placement map), `.claude/skills/REGISTRY.md` (regenerated).
 - **Security surface**: the execute endpoint's authorization changes (row visibility on execute,

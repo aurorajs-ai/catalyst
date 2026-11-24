@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/dashboard
+ * @source blueprint/dashboard
  */
 export const boundedContexts = [
   {

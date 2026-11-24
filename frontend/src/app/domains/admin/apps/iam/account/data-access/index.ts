@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/iam/account.module.yaml
+ * @source blueprint/iam/account.module.yaml
  */
 export * from './account.detail-config';
 export * from './account.graphql';

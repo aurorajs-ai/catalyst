@@ -1,7 +1,7 @@
 /**
  * `discoverDeclaredCrossBcRelations` — the project-wide scan the
  * bidirectional trigger needs (design.md D3, tasks.md group 5): every
- * declared cross-BC relation across EVERY `cliter/<bc>/<module>.module.yaml`,
+ * declared cross-BC relation across EVERY `blueprint/<bc>/<module>.module.yaml`,
  * including a many-to-many property's OWN pivot module (a pivot's FK columns
  * are independently cross-BC-eligible, e.g. `hubAppAccount.account` ->
  * `iam/account` — mirrors how `addPivotReferences` registers a pivot's own
@@ -20,12 +20,12 @@ import path from 'node:path';
 import { discoverDeclaredCrossBcRelations } from '../../../src/generator/domain/cross-bc-relations-discovery.js';
 
 function writeYaml(
-  cliterDir: string,
+  blueprintDir: string,
   boundedContextName: string,
   moduleName: string,
   content: string,
 ): void {
-  const dir = path.join(cliterDir, boundedContextName);
+  const dir = path.join(blueprintDir, boundedContextName);
   fs.mkdirSync(dir, { recursive: true });
   fs.writeFileSync(
     path.join(dir, `${moduleName}.module.yaml`),
@@ -131,8 +131,8 @@ describe('discoverDeclaredCrossBcRelations', () => {
   afterEach(() => cleanup());
 
   it('finds a cross-BC relation declared on the owning aggregate', () => {
-    writeYaml(path.join(cwd, 'cliter'), 'hub', 'app', HUB_APP_YAML);
-    writeYaml(path.join(cwd, 'cliter'), 'iam', 'tag', IAM_TAG_YAML);
+    writeYaml(path.join(cwd, 'blueprint'), 'hub', 'app', HUB_APP_YAML);
+    writeYaml(path.join(cwd, 'blueprint'), 'iam', 'tag', IAM_TAG_YAML);
 
     const discovered = discoverDeclaredCrossBcRelations(cwd);
 
@@ -147,7 +147,7 @@ describe('discoverDeclaredCrossBcRelations', () => {
   });
 
   it('finds a cross-BC relation declared on a many-to-many pivot, attributed to the PIVOT module (not the parent)', () => {
-    writeYaml(path.join(cwd, 'cliter'), 'hub', 'app', HUB_APP_YAML);
+    writeYaml(path.join(cwd, 'blueprint'), 'hub', 'app', HUB_APP_YAML);
 
     const discovered = discoverDeclaredCrossBcRelations(cwd);
 
@@ -166,7 +166,7 @@ describe('discoverDeclaredCrossBcRelations', () => {
   });
 
   it('the many-to-many navigation property itself (hubApp.accounts) is ALSO discovered, attributed to the PARENT module', () => {
-    writeYaml(path.join(cwd, 'cliter'), 'hub', 'app', HUB_APP_YAML);
+    writeYaml(path.join(cwd, 'blueprint'), 'hub', 'app', HUB_APP_YAML);
 
     const discovered = discoverDeclaredCrossBcRelations(cwd);
 
@@ -179,20 +179,20 @@ describe('discoverDeclaredCrossBcRelations', () => {
   });
 
   it('a module with no relationship properties at all contributes nothing', () => {
-    writeYaml(path.join(cwd, 'cliter'), 'iam', 'tag', IAM_TAG_YAML);
+    writeYaml(path.join(cwd, 'blueprint'), 'iam', 'tag', IAM_TAG_YAML);
 
     expect(discoverDeclaredCrossBcRelations(cwd)).to.deep.equal([]);
   });
 
-  it('returns an empty array when cliter/ does not exist', () => {
+  it('returns an empty array when blueprint/ does not exist', () => {
     expect(
       discoverDeclaredCrossBcRelations(path.join(cwd, 'nonexistent')),
     ).to.deep.equal([]);
   });
 
   it('ignores non-YAML entries under a bounded-context directory (e.g. a .locks/ subdirectory)', () => {
-    writeYaml(path.join(cwd, 'cliter'), 'hub', 'app', HUB_APP_YAML);
-    fs.mkdirSync(path.join(cwd, 'cliter', 'hub', '.locks'), {
+    writeYaml(path.join(cwd, 'blueprint'), 'hub', 'app', HUB_APP_YAML);
+    fs.mkdirSync(path.join(cwd, 'blueprint', 'hub', '.locks'), {
       recursive: true,
     });
 
@@ -200,8 +200,8 @@ describe('discoverDeclaredCrossBcRelations', () => {
   });
 
   it('skips a module definition that still has the old file name', () => {
-    writeYaml(path.join(cwd, 'cliter'), 'hub', 'app', HUB_APP_YAML);
-    const oldName = path.join(cwd, 'cliter', 'hub', 'stale.aurora.yaml');
+    writeYaml(path.join(cwd, 'blueprint'), 'hub', 'app', HUB_APP_YAML);
+    const oldName = path.join(cwd, 'blueprint', 'hub', 'stale.aurora.yaml');
     fs.writeFileSync(
       oldName,
       HUB_APP_YAML.replaceAll('moduleName: app', 'moduleName: stale'),
@@ -216,9 +216,9 @@ describe('discoverDeclaredCrossBcRelations', () => {
     expect(modules.size).to.be.greaterThan(0);
   });
 
-  it('treats cliter/packages/ as package manifests, not as a bounded context', () => {
-    writeYaml(path.join(cwd, 'cliter'), 'hub', 'app', HUB_APP_YAML);
-    const packagesDir = path.join(cwd, 'cliter', 'packages');
+  it('treats blueprint/packages/ as package manifests, not as a bounded context', () => {
+    writeYaml(path.join(cwd, 'blueprint'), 'hub', 'app', HUB_APP_YAML);
+    const packagesDir = path.join(cwd, 'blueprint', 'packages');
     fs.mkdirSync(packagesDir, { recursive: true });
     fs.writeFileSync(
       path.join(packagesDir, 'identity.yaml'),

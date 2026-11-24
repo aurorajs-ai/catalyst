@@ -10,7 +10,7 @@ The architectural intent (user-confirmed) is to support both transports with a s
 - Add a new GraphQL mutation `oAuthCreateToken(payload: OAuthCreateTokenInput!): OAuthTokens!` (RFC 6749 vocabulary, NOT the legacy aurora-hub `oAuthCreateCredentials` name).
 - Implement the resolver and the REST controller under a shared hand-written `flows/` folder, both delegating to a single composite handler `OAuthCreateTokenHandler`. The composite owns RFC 6749 §5.2 validation (client auth, grant-required fields, unsupported grants) and dispatches to variant-specific services (`OAuthCreateTokenPasswordService`, `OAuthCreateTokenRefreshService`) for persistence. Transports do NOT replicate dispatch.
 - Extract a `OAuthGetJwksHandler` for the JWKS endpoint that was previously inline in the controller's constructor (RFC 7517).
-- Register all hand-written code via the canonical `index.ts` barrel + spread pattern in `o-auth.module.ts` (mirror of how every Cliter aggregate registers itself). No dedicated `flows.module.ts`.
+- Register all hand-written code via the canonical `index.ts` barrel + spread pattern in `o-auth.module.ts` (mirror of how every Catalyst aggregate registers itself). No dedicated `flows.module.ts`.
 - Domain types (`OAuthCreateTokenInput`, `OAuthCreateTokenResponse`) live in `flows/domain/flows.types.ts`. Domain errors (`InvalidClientError`, `InvalidGrantError`, `InvalidRequestError`, `UnsupportedGrantTypeError`) live in `flows/domain/errors/`.
 
 ### Frontend
@@ -114,9 +114,9 @@ Original plan kept the legacy aurora-hub mutation name (`oAuthCreateCredentials`
 - Backend: mutation, input type (`OAuthCreateTokenInput`), response type (`OAuthTokens`), resolver method, codegen.
 - Frontend: gql definition, adapter, auth handler operation-name check, local `Credentials` → `OAuthTokens` interface.
 
-### Folder + class naming convention — full alignment with Cliter aggregates
+### Folder + class naming convention — full alignment with Catalyst aggregates
 
-Initial implementation placed files flat in `@api/o-auth/oauth-flows/`. User pushback: this fragments the convention vs every Cliter aggregate (which uses `controllers/` + `resolvers/` + `graphql/` subdirs). Refactored:
+Initial implementation placed files flat in `@api/o-auth/oauth-flows/`. User pushback: this fragments the convention vs every Catalyst aggregate (which uses `controllers/` + `resolvers/` + `graphql/` subdirs). Refactored:
 - `@api/o-auth/oauth-flows/` → `@api/o-auth/flows/` (kebab-case consistent; no redundant `o-auth-` prefix inside the BC).
 - Files moved to `controllers/`, `resolvers/`, `graphql/` subdirs.
 - Class names follow the aggregate pattern `<Pkg><Action><Entity>{Handler,Controller,Resolver,Service}`: `OAuthCreateTokenHandler`, `OAuthCreateTokenController`, `OAuthCreateTokenResolver`, `OAuthCreateTokenPasswordService`, etc.
@@ -124,10 +124,10 @@ Initial implementation placed files flat in `@api/o-auth/oauth-flows/`. User pus
 
 ### Module registration — barrel + spread, NOT a dedicated `flows.module.ts`
 
-Initial implementation created a dedicated `flows.module.ts` imported by `app.module.ts` alongside `OAuthModule`. User pushback: every Cliter aggregate uses the barrel-and-spread pattern (`index.ts` exports arrays, `<bc>.module.ts` spreads them); hand-written flows MUST follow the same convention. Refactored:
+Initial implementation created a dedicated `flows.module.ts` imported by `app.module.ts` alongside `OAuthModule`. User pushback: every Catalyst aggregate uses the barrel-and-spread pattern (`index.ts` exports arrays, `<bc>.module.ts` spreads them); hand-written flows MUST follow the same convention. Refactored:
 - `@app/o-auth/flows/index.ts` exports `OAuthFlowsHandlers` + `OAuthFlowsServices` + domain.
 - `@api/o-auth/flows/index.ts` exports `OAuthFlowsApiControllers` + `OAuthFlowsApiResolvers`.
-- `o-auth.module.ts` (Cliter-generated, manually-maintained section) imports both barrels and spreads them. No `flows.module.ts`, no entry in `app.module.ts`.
+- `o-auth.module.ts` (Catalyst-generated, manually-maintained section) imports both barrels and spreads them. No `flows.module.ts`, no entry in `app.module.ts`.
 
 ### Composite handler — services, NOT sub-handlers
 

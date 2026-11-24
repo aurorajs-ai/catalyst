@@ -49,7 +49,7 @@ Files to touch:
 - backend/src/@api/tools/assistant-usage/
 - frontend/src/@aurora/modules/
 - frontend/src/app/domains/admin/apps/tools/assistant/
-- cliter/tools/business-rules/
+- blueprint/tools/business-rules/
 - packages/cli/src/templates/
 <!-- SECTION:DESCRIPTION:END -->
 
@@ -101,7 +101,7 @@ Medido en el navegador (localhost:4200, iam/tenant en diálogo): el clic en el c
 - Puertas: conformidad con la spec 73/77 + 4 parciales corregidos; /security-review sin altas (límite de tamaño de la foto descartado por el dueño); judgment-day APPROVED en ronda 2; /code-review high revisado; tests: back tools 663, manual 91, compile 86, front @aurora/modules 786, asistente 84, cli 5148, packager 510; ng build OK; Prettier limpio.
 - Seguimiento: T-386 (formulario embebido).
 
-- #6: BR-TOOLS-ASSISTANT-USAGE-002 derogada (promote de 2026-11-11-add-guided-action-prefill); BR-TOOLS-ASSISTANT-USAGE-004 (acciones con relleno) y 005 (asistencia dentro del formulario) escritas y active en cliter/tools/business-rules/assistant-usage.md; pnpm br:validate: 0 errores, 0 warnings; /processes:check de tools: sin cambios.
+- #6: BR-TOOLS-ASSISTANT-USAGE-002 derogada (promote de 2026-11-11-add-guided-action-prefill); BR-TOOLS-ASSISTANT-USAGE-004 (acciones con relleno) y 005 (asistencia dentro del formulario) escritas y active en blueprint/tools/business-rules/assistant-usage.md; pnpm br:validate: 0 errores, 0 warnings; /processes:check de tools: sin cambios.
 
 - PR #685 a main (main fusionada; CI local en verde, incluida la compilación de un proyecto nuevo con identity y reporting).
 

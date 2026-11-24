@@ -27,8 +27,8 @@ Hecho cuando: ambos listados muestran una columna que identifica la cuenta de fo
 Test command: pnpm --filter aurora-front test --include=src/app/domains/admin/apps/tools/assistant-*/**/*.spec.ts --watch=false
 
 Files to touch:
-- cliter/tools/assistant-usage.module.yaml
-- cliter/tools/assistant-conversation.module.yaml
+- blueprint/tools/assistant-usage.module.yaml
+- blueprint/tools/assistant-conversation.module.yaml
 - frontend/src/app/domains/admin/apps/tools/assistant-usage/
 - frontend/src/app/domains/admin/apps/tools/assistant-conversation/
 <!-- SECTION:DESCRIPTION:END -->

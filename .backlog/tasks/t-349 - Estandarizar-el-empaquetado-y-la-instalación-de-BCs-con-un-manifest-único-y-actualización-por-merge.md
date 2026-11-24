@@ -37,7 +37,7 @@ Files to touch:
 - openspec/changes/standardize-bc-packaging-and-install/
 - packages/cli/
 - scripts/packager/
-- cliter/
+- blueprint/
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria
@@ -62,14 +62,14 @@ Files to touch:
 ## Implementation Notes
 
 <!-- SECTION:NOTES:BEGIN -->
-Coordinación con T-350 (#608): T-350 amplía writeManualSidecar (scripts/packager/lib/manual-sidecar.mjs) e installPackageManual (packages/cli/src/generator/handlers/add-package.handler.ts) para distribuir también cliter/<bc>/processes.yaml y cliter/<bc>/CONTEXT.md. El sidecar queda templates/backend/manual/<bc>/{<lang>/,media/,processes.yaml,CONTEXT.md}; los dos ficheros raíz se instalan en cliter/<bc>/. Al integrar main, el render de 5.7 debe conservar ese reparto.
+Coordinación con T-350 (#608): T-350 amplía writeManualSidecar (scripts/packager/lib/manual-sidecar.mjs) e installPackageManual (packages/cli/src/generator/handlers/add-package.handler.ts) para distribuir también blueprint/<bc>/processes.yaml y blueprint/<bc>/CONTEXT.md. El sidecar queda templates/backend/manual/<bc>/{<lang>/,media/,processes.yaml,CONTEXT.md}; los dos ficheros raíz se instalan en blueprint/<bc>/. Al integrar main, el render de 5.7 debe conservar ese reparto.
 
 Caso de prueba para el merge (hallazgo de judgment-day en T-350): con el add actual, reinstalar un paquete en un proyecto que ya tiene sus capítulos salta el capítulo existente (sin marcador <!-- process: -->) pero copia el processes.yaml nuevo; manual:compile falla con 'active but has no marker'. El merge desde aurora/scaffold debe traer capítulo y catálogo juntos.
 
 Verificación del manual en el merge (pedido por el propietario el 2026-11-02, cubierto por 5.7 «sidecars»): catalyst upgrade debe fusionar desde aurora/scaffold los capítulos del manual, processes.yaml y CONTEXT.md de cada BC instalado; un capítulo personalizado en el proyecto conserva su cambio. /manual:release se retira: la actualización del manual de un paquete llega solo por este merge.
 
 Evidencia de los criterios de aceptación (rama task/T-349, HEAD 25c8a56be):
-- #1: un manifest por paquete en `cliter/packages/*.yaml` (14 paquetes, hub incluido en 807f27551); spec bc-package-manifest.
+- #1: un manifest por paquete en `blueprint/packages/*.yaml` (14 paquetes, hub incluido en 807f27551); spec bc-package-manifest.
 - #2: pipeline genérico del empaquetador en `scripts/packager/` que lee el manifest (test:packager 496 en verde); sidecars CONTEXT.md/processes.yaml en d7c76e1ef.
 - #3: instaladores por BC borrados (20b021761); la composición se genera desde los manifests instalados; D17 por propietario del BC (ed3e548d8…eecebbba7).
 - #4: add, la actualización de paquetes y upgrade fusionan aurora/scaffold; upgrade con renderAndMergeProject (8860a96d8).
@@ -78,7 +78,7 @@ Evidencia de los criterios de aceptación (rama task/T-349, HEAD 25c8a56be):
 - #7: tradichem-production-planning adoptado en la rama local chore/adopt-aurora-lockfile (marca 7b1265fbb; backend arranca). iag7 adoptado también (8c48c5a2c).
 - Verificación: 8.1 conformidad (06004e269, eac87ba68), 8.2 security review sin hallazgos, 8.3 judgment-day APPROVED en la ronda 3 (25c8a56be). Lint del CLI: 0 errores, 128 warnings.
 
-PR #626 abierta a main: https://github.com/avvale/aurora-catalyst/pull/626. Merge de origin/main en cd747448f: se conserva el reparto del sidecar del manual de T-350 (processes.yaml y CONTEXT.md en templates/backend/manual/<bc>/, el render los copia a cliter/<bc>/); se retira bc-file-sidecars. Revisión con contexto nuevo de la resolución: sin defectos.
+PR #626 abierta a main: https://github.com/avvale/aurora-catalyst/pull/626. Merge de origin/main en cd747448f: se conserva el reparto del sidecar del manual de T-350 (processes.yaml y CONTEXT.md en templates/backend/manual/<bc>/, el render los copia a blueprint/<bc>/); se retira bc-file-sidecars. Revisión con contexto nuevo de la resolución: sin defectos.
 
 ## Registro de ejecución
 

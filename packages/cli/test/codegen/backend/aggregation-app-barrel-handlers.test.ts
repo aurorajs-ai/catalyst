@@ -16,7 +16,7 @@
  * handlers, unlike every other operation (create, paginate, find, update,
  * upsert, delete, …), which all export both. This is a pre-existing generator
  * gap, unrelated to `hasCustomFields`: it affects ANY module that keeps
- * count/max/min/sum without `excludedOperations`. No existing `cliter/`
+ * count/max/min/sum without `excludedOperations`. No existing `blueprint/`
  * module had hit it because every one so far excludes these four operations.
  */
 

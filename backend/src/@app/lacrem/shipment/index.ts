@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/lacrem/shipment.module.yaml
+ * @source blueprint/lacrem/shipment.module.yaml
  */
 // 1 - export domain
 export * from './domain/index.js';

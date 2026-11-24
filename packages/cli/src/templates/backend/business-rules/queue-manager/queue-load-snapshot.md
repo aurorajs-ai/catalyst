@@ -18,7 +18,7 @@ keywords:
   - peor cola
   - worst queue
 paths:
-  - cliter/queue-manager/queue-load-snapshot.module.yaml
+  - blueprint/queue-manager/queue-load-snapshot.module.yaml
   - backend/src/@app/queue-manager/queue-load-snapshot/shared/
   - backend/src/@app/queue-manager/shared/services/queue-manager-load-sweep.service.ts
   - backend/src/@app/queue-manager/shared/services/queue-manager-get-queue-load.service.ts

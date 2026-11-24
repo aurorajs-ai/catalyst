@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/automation/rules-engine-definition.module.yaml
+ * @source blueprint/automation/rules-engine-definition.module.yaml
  *
  * MANUALLY MAINTAINED — re-apply after regen: the whole body. The scaffold takes an update-by-id
  * payload and returns a boolean; this operation takes the whole definition (design D3), returns it

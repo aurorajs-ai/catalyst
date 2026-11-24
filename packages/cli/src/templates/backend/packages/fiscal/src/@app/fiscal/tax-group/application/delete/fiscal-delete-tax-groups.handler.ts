@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/fiscal/tax-group.module.yaml
+ * @source blueprint/fiscal/tax-group.module.yaml
  */
 import { FiscalTaxGroup } from '@api/graphql.js';
 import { FiscalDeleteTaxGroupsService } from '@app/fiscal/tax-group/application/delete/fiscal-delete-tax-groups.service.js';

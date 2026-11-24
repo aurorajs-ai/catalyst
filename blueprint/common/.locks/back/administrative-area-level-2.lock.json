@@ -1,0 +1,197 @@
+{
+  "files": [
+    {
+      "integrity": "sha1:c85e30cef756f053aa38473e740355262e70b6f1",
+      "path": "backend/src/@app/common/common.seed.ts"
+    },
+    {
+      "integrity": "sha1:355903d9d10f45a698706d11cdefc860f04ec3f9",
+      "path": "backend/src/@app/common/administrative-area-level-2/application/create/common-create-administrative-area-level-2.handler.ts"
+    },
+    {
+      "integrity": "sha1:a921e1246914f9850ba4a45feb9ab46247a6c4f7",
+      "path": "backend/src/@app/common/administrative-area-level-2/application/create/common-create-administrative-area-level-2.service.ts"
+    },
+    {
+      "integrity": "sha1:a9f8baca4539d3a2b37e23d0e0ada36b101154b2",
+      "path": "backend/src/@app/common/administrative-area-level-2/application/create/common-create-administrative-areas-level-2.handler.ts"
+    },
+    {
+      "integrity": "sha1:224c46bd1240f97169402f2ddc86736c1e81c82b",
+      "path": "backend/src/@app/common/administrative-area-level-2/application/create/common-create-administrative-areas-level-2.service.ts"
+    },
+    {
+      "integrity": "sha1:7acbcb2f5f995d914e23a6d49270bae92467e400",
+      "path": "backend/src/@app/common/administrative-area-level-2/application/delete/common-delete-administrative-area-level-2-by-id.handler.ts"
+    },
+    {
+      "integrity": "sha1:b56d1a1e34654f7186ab211778aa0cc9ced70fa8",
+      "path": "backend/src/@app/common/administrative-area-level-2/application/delete/common-delete-administrative-area-level-2-by-id.service.ts"
+    },
+    {
+      "integrity": "sha1:dc6d4b9579e4881896d231e7ccd987e31868aae4",
+      "path": "backend/src/@app/common/administrative-area-level-2/application/find/common-find-administrative-area-level-2-by-id.handler.ts"
+    },
+    {
+      "integrity": "sha1:7391d7ea277f7dbd153df88f4c1288878b2f3334",
+      "path": "backend/src/@app/common/administrative-area-level-2/application/find/common-find-administrative-area-level-2-by-id.service.ts"
+    },
+    {
+      "integrity": "sha1:fe9662e63f9efa7dbbbd7b1825032b64ac822c63",
+      "path": "backend/src/@app/common/administrative-area-level-2/application/find/common-find-administrative-area-level-2.handler.ts"
+    },
+    {
+      "integrity": "sha1:bf35d18a3887cc7a7ef514adca45453fa4fa0f18",
+      "path": "backend/src/@app/common/administrative-area-level-2/application/find/common-find-administrative-area-level-2.service.ts"
+    },
+    {
+      "integrity": "sha1:6c402c7fa8420432cebdf25c99223b18a38eb279",
+      "path": "backend/src/@app/common/administrative-area-level-2/application/get/common-get-administrative-areas-level-2.handler.ts"
+    },
+    {
+      "integrity": "sha1:cf1d549d6c06a7df569eb89d4f57f4a525decceb",
+      "path": "backend/src/@app/common/administrative-area-level-2/application/get/common-get-administrative-areas-level-2.service.ts"
+    },
+    {
+      "integrity": "sha1:51beb3870a33945d43fbba1f5220bc71c9a59a1f",
+      "path": "backend/src/@app/common/administrative-area-level-2/application/paginate/common-paginate-administrative-areas-level-2.handler.ts"
+    },
+    {
+      "integrity": "sha1:7dbc66b86378a7d7bd2343e39ca158122ffb7cdc",
+      "path": "backend/src/@app/common/administrative-area-level-2/application/paginate/common-paginate-administrative-areas-level-2.service.ts"
+    },
+    {
+      "integrity": "sha1:9436656c92fd8dca94a8e95b6c0eef28cb3f4b7a",
+      "path": "backend/src/@app/common/administrative-area-level-2/application/update/common-update-administrative-area-level-2-by-id.handler.ts"
+    },
+    {
+      "integrity": "sha1:d5b1de9482917ca3c0db68684278682b780b139c",
+      "path": "backend/src/@app/common/administrative-area-level-2/application/update/common-update-administrative-area-level-2-by-id.service.ts"
+    },
+    {
+      "integrity": "sha1:f2feb219dd3ad65066c5b3c6a86744c31c52ceb8",
+      "path": "backend/src/@app/common/administrative-area-level-2/domain/common-administrative-area-level-2.field-schema.ts"
+    },
+    {
+      "integrity": "sha1:3f55fb4beeca70031bcd5db760a7bf85e550ffb0",
+      "path": "backend/src/@app/common/administrative-area-level-2/domain/index.ts"
+    },
+    {
+      "integrity": "sha1:b20416cbdca6650216a5f91e720ed39f43b99af3",
+      "path": "backend/src/@app/common/administrative-area-level-2/index.ts"
+    },
+    {
+      "integrity": "sha1:ed4d0c4b8b2108dfe25527aa88bb3ef5df20c56b",
+      "path": "backend/src/@app/common/administrative-area-level-2/infrastructure/drizzle/common-drizzle-administrative-area-level-2.repository.ts"
+    },
+    {
+      "integrity": "sha1:a920953d32764fd35a6a439e716a555ffbe33a16",
+      "path": "backend/src/@app/common/administrative-area-level-2/infrastructure/drizzle/common-drizzle-administrative-area-level-2.schema.ts"
+    },
+    {
+      "integrity": "sha1:e705bcb20a109fa11ab9e35e34a9c6a6fe50a71b",
+      "path": "backend/src/@app/common/index.ts"
+    },
+    {
+      "integrity": "sha1:678cf12b5d86b1b5e25afc006eaa96e4741f8a4e",
+      "path": "backend/src/@api/common/common.module.ts"
+    },
+    {
+      "integrity": "sha1:0b0a46c4753c65004ef551abe7d49d9bd5d3dc0c",
+      "path": "backend/src/@api/common/common.seeder.ts"
+    },
+    {
+      "integrity": "sha1:1f34131ac30f8b1eba6e70f6d03cd75d2a9d2055",
+      "path": "backend/src/@api/common/administrative-area-level-2/controllers/common-create-administrative-area-level-2.controller.ts"
+    },
+    {
+      "integrity": "sha1:e0c0426ccd3d36e66dd4ce43ab50160afce47f4f",
+      "path": "backend/src/@api/common/administrative-area-level-2/controllers/common-create-administrative-areas-level-2.controller.ts"
+    },
+    {
+      "integrity": "sha1:2db65452963f2534f59905d15e11715a39416706",
+      "path": "backend/src/@api/common/administrative-area-level-2/controllers/common-delete-administrative-area-level-2-by-id.controller.ts"
+    },
+    {
+      "integrity": "sha1:2eaebf1332b5af6332a673bb6db9d053afb5aaef",
+      "path": "backend/src/@api/common/administrative-area-level-2/controllers/common-find-administrative-area-level-2-by-id.controller.ts"
+    },
+    {
+      "integrity": "sha1:f7281fa549178adb733f0f92e536cc03417eccaa",
+      "path": "backend/src/@api/common/administrative-area-level-2/controllers/common-find-administrative-area-level-2.controller.ts"
+    },
+    {
+      "integrity": "sha1:6ae6f84f8df533cd086e338d73f022679d121e6a",
+      "path": "backend/src/@api/common/administrative-area-level-2/controllers/common-get-administrative-areas-level-2.controller.ts"
+    },
+    {
+      "integrity": "sha1:f9b10668b149f43972d47d9d2dde44137d653317",
+      "path": "backend/src/@api/common/administrative-area-level-2/controllers/common-paginate-administrative-areas-level-2.controller.ts"
+    },
+    {
+      "integrity": "sha1:a3d8b96884007b2b1a3c57021efc32e20bb0142b",
+      "path": "backend/src/@api/common/administrative-area-level-2/controllers/common-update-administrative-area-level-2-by-id.controller.ts"
+    },
+    {
+      "integrity": "sha1:fc6e58ebd796a93dd08a221d12d29d6b126ef28c",
+      "path": "backend/src/@api/common/administrative-area-level-2/dto/common-administrative-area-level-2.dto.ts"
+    },
+    {
+      "integrity": "sha1:130bbd67a3fe67692d39d57fcb5fc3db6d2d0f9e",
+      "path": "backend/src/@api/common/administrative-area-level-2/dto/common-create-administrative-area-level-2.dto.ts"
+    },
+    {
+      "integrity": "sha1:f2de4a9df5d285b31c3c6c03be4f6a529d1ce88f",
+      "path": "backend/src/@api/common/administrative-area-level-2/dto/common-update-administrative-area-level-2-by-id.dto.ts"
+    },
+    {
+      "integrity": "sha1:b8195091021e7aa7f5c0fa3c00173627e7ab8f75",
+      "path": "backend/src/@api/common/administrative-area-level-2/dto/common-update-administrative-areas-level-2.dto.ts"
+    },
+    {
+      "integrity": "sha1:d1dfd9e871f76767c52b4757c7d36bcd1aa740e1",
+      "path": "backend/src/@api/common/administrative-area-level-2/dto/index.ts"
+    },
+    {
+      "integrity": "sha1:bb8cfbe9c7520e7436f2193e8a10b93ef306e8aa",
+      "path": "backend/src/@api/common/administrative-area-level-2/graphql/common-administrative-area-level-2.graphql"
+    },
+    {
+      "integrity": "sha1:9da22adbc3d04f7474513614f6b6d2605971ad28",
+      "path": "backend/src/@api/common/administrative-area-level-2/index.ts"
+    },
+    {
+      "integrity": "sha1:1dd0b294301c04e8cb0db4dfe3d659e72abeafab",
+      "path": "backend/src/@api/common/administrative-area-level-2/resolvers/common-create-administrative-area-level-2.resolver.ts"
+    },
+    {
+      "integrity": "sha1:9068176236e81749804db16035ce79f0d3d61441",
+      "path": "backend/src/@api/common/administrative-area-level-2/resolvers/common-create-administrative-areas-level-2.resolver.ts"
+    },
+    {
+      "integrity": "sha1:9c7ab40335d7a430715e1ec83c99615d9da00a67",
+      "path": "backend/src/@api/common/administrative-area-level-2/resolvers/common-delete-administrative-area-level-2-by-id.resolver.ts"
+    },
+    {
+      "integrity": "sha1:ff707fda1a3697a0bdb649d57761407469ab5de8",
+      "path": "backend/src/@api/common/administrative-area-level-2/resolvers/common-find-administrative-area-level-2-by-id.resolver.ts"
+    },
+    {
+      "integrity": "sha1:1b3fb10025bf385e815807623a5bfb8522cda5eb",
+      "path": "backend/src/@api/common/administrative-area-level-2/resolvers/common-find-administrative-area-level-2.resolver.ts"
+    },
+    {
+      "integrity": "sha1:3b3786051e107f30dc4dd52acba189d3ee1ca5d9",
+      "path": "backend/src/@api/common/administrative-area-level-2/resolvers/common-get-administrative-areas-level-2.resolver.ts"
+    },
+    {
+      "integrity": "sha1:bbd5617bd26e6868671633a5830045e5106dd31e",
+      "path": "backend/src/@api/common/administrative-area-level-2/resolvers/common-paginate-administrative-areas-level-2.resolver.ts"
+    },
+    {
+      "integrity": "sha1:41795f1f737b8380866433eac20d37434e2d9db2",
+      "path": "backend/src/@api/common/administrative-area-level-2/resolvers/common-update-administrative-area-level-2-by-id.resolver.ts"
+    }
+  ],
+  "version": "0.2.0"
+}

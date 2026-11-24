@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/automation/rules-engine-condition.module.yaml
+ * @source blueprint/automation/rules-engine-condition.module.yaml
  */
 // 1 - export domain
 export * from './domain/index.js';

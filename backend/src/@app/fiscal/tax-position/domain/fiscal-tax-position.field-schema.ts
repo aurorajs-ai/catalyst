@@ -1,13 +1,13 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/fiscal/tax-position.module.yaml
+ * @source blueprint/fiscal/tax-position.module.yaml
  */
 import { FiscalPositionFieldSchema } from '@app/fiscal/position/domain/index.js';
 import { FiscalTaxFieldSchema } from '@app/fiscal/tax/domain/index.js';
 import { FieldSchema } from '@aurorajs.dev/core-back';
 
 /**
- * Field schema for FiscalTaxPosition, derived from cliter/fiscal/tax-position.module.yaml.
+ * Field schema for FiscalTaxPosition, derived from blueprint/fiscal/tax-position.module.yaml.
  * Used by @Sanitize decorator, @Format decorator and @ApplySchema decorator.
  */
 export const FiscalTaxPositionFieldSchema: FieldSchema[] = [

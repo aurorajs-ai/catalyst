@@ -5,7 +5,7 @@ description:
   architectural/framework constraints. Triggers when an HR rule is cited or
   asked about by ID; when about to touch paths governed by an active HR rule;
   during /openspec-propose (declaring `## Harness rules applicable`); or when
-  editing files under cliter/harness-rules/.'
+  editing files under blueprint/harness-rules/.'
 license: MIT
 metadata:
   author: aurora
@@ -14,7 +14,7 @@ metadata:
     'Mentioning harness rules, HR-XXX-NNN, an architectural/framework
     constraint (shadow module, cross-BC, ports/adapters, generated code, dev
     modes, double cast); about to touch paths governed by an active HR rule;
-    during /openspec-propose; files under cliter/harness-rules/.'
+    during /openspec-propose; files under blueprint/harness-rules/.'
 ---
 
 ## When to Use
@@ -24,10 +24,10 @@ Invoke this skill when:
 - The user references a **harness rule** by its identifier (`HR-MODULES-001`,
   `HR-BRIDGES-001`, `HR-ACL-001`, etc.).
 - You are about to modify code under paths governed by an active HR rule (look
-  up `cliter/harness-rules-index.json` by `byPath`, `byKeyword`, or `byId`).
+  up `blueprint/harness-rules-index.json` by `byPath`, `byKeyword`, or `byId`).
 - During `/openspec-propose`, you need to declare the `## Harness rules applicable`
   section in `proposal.md` (COMPLY / VIOLATE / DEROGATE per governing rule).
-- You are editing a rule file under `cliter/harness-rules/<topic>.md` (or the
+- You are editing a rule file under `blueprint/harness-rules/<topic>.md` (or the
   bc-bound location).
 - A write is blocked by the architecture checkpoint and its message names
   governing `HR-*` ids you must consult.
@@ -70,7 +70,7 @@ checkpoint messaging + content-guard described in `references/enforcement.md`.
 
 ## How to consult the index
 
-`cliter/harness-rules-index.json` is the consolidated, generated index (run
+`blueprint/harness-rules-index.json` is the consolidated, generated index (run
 `pnpm hr:generate` to regenerate — never edit it by hand). Three lookups:
 
 - **`byPath`** — array of `{ pattern, ruleIds }`. Find every entry whose glob
@@ -142,8 +142,8 @@ HR are NOT enforced uniformly. Know which level a rule sits at — full detail i
 
 ## Inviolable conventions
 
-1. **Catalog lives at `cliter/harness-rules/<topic>.md`** (core) or
-   `cliter/<bc>/harness-rules/<topic>.md` (bc-bound). The file name describes the
+1. **Catalog lives at `blueprint/harness-rules/<topic>.md`** (core) or
+   `blueprint/<bc>/harness-rules/<topic>.md` (bc-bound). The file name describes the
    **topic** (`modules`, `bridges`, `ports-adapters`), not an aggregate — HR are
    mostly procedural.
 2. **IDs in UPPERCASE** (`HR-<TOPIC>-<NNN>`). **Never** reuse identifiers from
@@ -165,7 +165,7 @@ HR are NOT enforced uniformly. Know which level a rule sits at — full detail i
 8. **HR are stable constraints.** There is no `/harness-rules:promote`; a
    proposal records compliance with the EXISTING catalog, it does not declare HR
    to be created later.
-9. **`cliter/harness-rules-index.json` and `docs/harness-rules/INDEX.md` are
+9. **`blueprint/harness-rules-index.json` and `docs/harness-rules/INDEX.md` are
    generated.** Never edit them by hand — run `pnpm hr:generate`.
 10. **Modifying `openspec/`**: only `openspec/config.yaml` (the Harness Rules
     guidance folded into its `context:` block and `rules.proposal` list — the
@@ -204,7 +204,7 @@ It carries no format content and no procedure content — those live in
    citations in code and PRs.
 5. **"Harmonizing" the language mix** to a single language. It is deliberate and
    documented in `references/format.md` and `CLAUDE.md`.
-6. **Hand-editing `cliter/harness-rules-index.json` or
+6. **Hand-editing `blueprint/harness-rules-index.json` or
    `docs/harness-rules/INDEX.md`.** They are generated; run `pnpm hr:generate`.
 7. **Declaring `aggregates` on a procedural HR** just out of BR habit. It is
    optional; omit it unless the rule is aggregate-specific.
@@ -232,7 +232,7 @@ the catalog with the pnpm scripts:
 
 | Command                | Function                                                        |
 | ---------------------- | --------------------------------------------------------------- |
-| `pnpm hr:generate`     | Regenerate `cliter/harness-rules-index.json` and `INDEX.md`.    |
+| `pnpm hr:generate`     | Regenerate `blueprint/harness-rules-index.json` and `INDEX.md`.    |
 | `pnpm hr:validate`     | Validate format and consistency (exit `0` / `1` / `2`).         |
 | `pnpm hr:check`        | Targeted validation (topic, rule, branch, PR, working tree).    |
 | `/harness-rules:audit` | Read-only health/drift report + semantic-tension continuation.  |
@@ -248,6 +248,6 @@ pnpm hr:generate && pnpm hr:validate
 ```
 
 If this fails, **do not commit** until you fix it. The pre-commit hook
-regenerates the index automatically when `cliter/harness-rules/**/*.md` (or
-`cliter/*/harness-rules/**/*.md`) changes; if regeneration fails, the commit is
+regenerates the index automatically when `blueprint/harness-rules/**/*.md` (or
+`blueprint/*/harness-rules/**/*.md`) changes; if regeneration fails, the commit is
 aborted. A BR-only change does NOT trigger HR regeneration (and vice versa).

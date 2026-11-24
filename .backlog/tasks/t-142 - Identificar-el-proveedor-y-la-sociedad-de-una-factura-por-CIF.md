@@ -43,8 +43,8 @@ Files to touch:
 - backend/src/@api/business-partner-portal/
 - backend/src/@api/graphql.ts
 - backend/src/i18n/
-- cliter/business-partner-portal/purchase-invoice-trace.aurora.yaml
-- cliter/business-partner-portal/legal-entity-contact.aurora.yaml
+- blueprint/business-partner-portal/purchase-invoice-trace.aurora.yaml
+- blueprint/business-partner-portal/legal-entity-contact.aurora.yaml
 - frontend/src/app/domains/admin/apps/business-partner-portal/
 - frontend/src/app/aurora.types.ts
 <!-- SECTION:DESCRIPTION:END -->

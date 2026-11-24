@@ -31,8 +31,8 @@
 
 ## 4. Backend aggregates — `dashboard` BC schema + codegen (CLI-generated, NOT TDD'd over output)
 
-- [x] 4.1 Author `cliter/dashboard/layout.aurora.yaml` (parent `DashboardLayout`): nullable `accountId` → `iam/account` and nullable `roleId` → `iam/role`, both `avoidConstraint: true`; `name`; `items` one-to-many → `DashboardLayoutItem` (`grid-elements-manager`); mandatory field order + timestamps. Add `additionalApis` for `my-layout` (query) and `save-my-layout` (mutation), calquing `hub/app/my-preferences`. Use the `catalyst-schema` skill.
-- [x] 4.2 Author `cliter/dashboard/layout-item.aurora.yaml` (child `DashboardLayoutItem`): `layoutId` → `dashboard/layout` (`avoidConstraint: false`, indexed `dashboard_layout_item_layout_id`), `widgetId` varchar, `x`/`y`/`cols`/`rows`/`sort` smallint, mandatory field order + timestamps.
+- [x] 4.1 Author `blueprint/dashboard/layout.aurora.yaml` (parent `DashboardLayout`): nullable `accountId` → `iam/account` and nullable `roleId` → `iam/role`, both `avoidConstraint: true`; `name`; `items` one-to-many → `DashboardLayoutItem` (`grid-elements-manager`); mandatory field order + timestamps. Add `additionalApis` for `my-layout` (query) and `save-my-layout` (mutation), calquing `hub/app/my-preferences`. Use the `catalyst-schema` skill.
+- [x] 4.2 Author `blueprint/dashboard/layout-item.aurora.yaml` (child `DashboardLayoutItem`): `layoutId` → `dashboard/layout` (`avoidConstraint: false`, indexed `dashboard_layout_item_layout_id`), `widgetId` varchar, `x`/`y`/`cols`/`rows`/`sort` smallint, mandatory field order + timestamps.
 - [x] 4.3 Run `catalyst generate back module --name=dashboard/layout` and `--name=dashboard/layout-item`; reconcile any `.origin` files (`catalyst origin list/diff/accept`). Generated modules ARE the real modules — no shadow module (HR-MODULES-001, HR-CODEGEN-001).
 
 ## 5. Backend per-user persistence — hand-written endpoints (capability: dashboard-composition)
@@ -69,4 +69,4 @@
 
 ## 10. Catalog crystallization (after `/opsx:archive`)
 
-- [x] 10.1 Run `/business-rules:promote` to crystallize the declared `BR-DASHBOARD-LAYOUT` rule (account XOR role) into `cliter/dashboard/business-rules/layout.md`; fill the body and set state `active`. → Created `BR-DASHBOARD-LAYOUT-001` (active, blocking) with owner-XOR + per-user-uniqueness facets; aligned the 4 code citations to the canonical `-001` ID.
+- [x] 10.1 Run `/business-rules:promote` to crystallize the declared `BR-DASHBOARD-LAYOUT` rule (account XOR role) into `blueprint/dashboard/business-rules/layout.md`; fill the body and set state `active`. → Created `BR-DASHBOARD-LAYOUT-001` (active, blocking) with owner-XOR + per-user-uniqueness facets; aligned the 4 code citations to the canonical `-001` ID.

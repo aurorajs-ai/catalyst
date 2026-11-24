@@ -26,18 +26,18 @@ When the existing `architecture-checkpoint.ts` `PreToolUse` hook blocks a Write 
 
 #### Scenario: Degrades when HR index missing
 
-- **WHEN** `cliter/harness-rules-index.json` does not exist
+- **WHEN** `blueprint/harness-rules-index.json` does not exist
 - **THEN** the checkpoint emits its prior structural message (no HR-id section, no content section) without error
 
 ## ADDED Requirements
 
 ### Requirement: Missing-index signal
 
-When the Harness Rules index (`cliter/harness-rules-index.json`) is absent, the catalog hooks SHALL surface a single, NON-blocking notice telling the developer to run `pnpm hr:generate`, so the otherwise-silent degradation (no HR injection, no content enforcement) becomes visible. The notice MUST NOT change any hook's exit code or block any action, and MUST NOT fire when the index is present (including present-but-empty).
+When the Harness Rules index (`blueprint/harness-rules-index.json`) is absent, the catalog hooks SHALL surface a single, NON-blocking notice telling the developer to run `pnpm hr:generate`, so the otherwise-silent degradation (no HR injection, no content enforcement) becomes visible. The notice MUST NOT change any hook's exit code or block any action, and MUST NOT fire when the index is present (including present-but-empty).
 
 #### Scenario: Notice emitted when the index is absent
 
-- **WHEN** a user prompt is submitted and `cliter/harness-rules-index.json` does not exist
+- **WHEN** a user prompt is submitted and `blueprint/harness-rules-index.json` does not exist
 - **THEN** the `inject-prompt-context.ts` hook emits a one-line non-blocking notice (to stderr) instructing the developer to run `pnpm hr:generate`, and exits 0 without affecting the prompt
 
 #### Scenario: No notice when the index exists

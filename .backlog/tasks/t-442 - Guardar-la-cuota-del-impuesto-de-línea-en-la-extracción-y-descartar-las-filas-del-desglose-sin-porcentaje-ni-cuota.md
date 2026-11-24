@@ -36,8 +36,8 @@ Test command: pnpm --filter aurora-back test src/@app/business-partner-portal/sh
 Files to touch:
 - backend/src/@app/business-partner-portal/shared/purchase-invoice-extraction/
 - backend/src/@app/business-partner-portal/shared/extraction-step-two/
-- cliter/business-partner-portal/business-rules/supplier-document.md
-- cliter/business-rules-index.json
+- blueprint/business-partner-portal/business-rules/supplier-document.md
+- blueprint/business-rules-index.json
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria

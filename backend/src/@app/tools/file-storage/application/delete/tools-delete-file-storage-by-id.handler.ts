@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/tools/file-storage.module.yaml
+ * @source blueprint/tools/file-storage.module.yaml
  */
 import { ToolsFileStorage } from '@api/graphql.js';
 import { ToolsDeleteFileStorageByIdService } from '@app/tools/file-storage/application/delete/tools-delete-file-storage-by-id.service.js';

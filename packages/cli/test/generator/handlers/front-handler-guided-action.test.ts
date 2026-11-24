@@ -1,8 +1,8 @@
 /**
  * `generateFrontModule` seeds the creation action of the module in the bounded context's guided-action
- * catalog (`cliter/<bc>/actions.yaml`) through `CodeWriter.appendCreateGuidedAction`. The patcher's own
+ * catalog (`blueprint/<bc>/actions.yaml`) through `CodeWriter.appendCreateGuidedAction`. The patcher's own
  * conditions are covered in `code-writer-guided-actions.test.ts`; this pins that the front handler
- * calls it with the cliter root of the working directory.
+ * calls it with the blueprint root of the working directory.
  */
 
 import { expect } from 'chai';
@@ -65,12 +65,12 @@ describe('generateFrontModule — guided creation action', () => {
     fs.rmSync(tempDir, { force: true, recursive: true });
   });
 
-  it('creates the entry in cliter/<bc>/actions.yaml when the bounded context has a manual', async () => {
-    fs.mkdirSync(path.join('cliter', 'tools', 'manual', 'es'), { recursive: true });
+  it('creates the entry in blueprint/<bc>/actions.yaml when the bounded context has a manual', async () => {
+    fs.mkdirSync(path.join('blueprint', 'tools', 'manual', 'es'), { recursive: true });
 
     await generateFrontModule(makeCtx(makeSchema()));
 
-    const entries = parse(fs.readFileSync(path.join('cliter', 'tools', 'actions.yaml'), 'utf8')) as Record<
+    const entries = parse(fs.readFileSync(path.join('blueprint', 'tools', 'actions.yaml'), 'utf8')) as Record<
       string,
       unknown
     >[];
@@ -88,6 +88,6 @@ describe('generateFrontModule — guided creation action', () => {
   it('creates no catalog when the bounded context has no manual', async () => {
     await generateFrontModule(makeCtx(makeSchema()));
 
-    expect(fs.existsSync(path.join('cliter', 'tools', 'actions.yaml'))).to.equal(false);
+    expect(fs.existsSync(path.join('blueprint', 'tools', 'actions.yaml'))).to.equal(false);
   });
 });

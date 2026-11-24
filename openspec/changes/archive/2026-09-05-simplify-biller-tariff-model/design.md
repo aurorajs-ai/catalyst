@@ -5,7 +5,7 @@ the state of the code that shapes the approach.
 
 The `biller` bounded context today holds seven generated aggregates. Two of them model the same
 concept: `tariff` (a priced fee per `feeMode`, with a validity window) and `promotion` (a discount
-rule bound to one device, with its own validity window). Both are pure Cliter aggregates —
+rule bound to one device, with its own validity window). Both are pure Catalyst aggregates —
 everything under `backend/src/@{api,app}/biller/` and
 `frontend/src/app/domains/admin/apps/biller/` is `catalyst generate` output. The single
 hand-written piece in the bounded context is `BillerTariffSeeder` plus its `BILLER_DEFAULT_TARIFFS`
@@ -153,8 +153,8 @@ reorder or repair entries it did not write". So the removal is:
 
 | Path | What it is |
 | --- | --- |
-| `cliter/biller/promotion.aurora.yaml` | the schema |
-| `cliter/biller/.locks/{back,front}/promotion.lock.json` | the module's integrity locks |
+| `blueprint/biller/promotion.aurora.yaml` | the schema |
+| `blueprint/biller/.locks/{back,front}/promotion.lock.json` | the module's integrity locks |
 | `backend/src/@api/biller/promotion/**` | controllers, resolvers, DTOs, `.graphql` |
 | `backend/src/@app/biller/promotion/**` | handlers, services, field schema, drizzle schema and repository |
 | `frontend/src/app/domains/admin/apps/biller/promotion/**` | list, form, columns, configs, resolvers |
@@ -198,7 +198,7 @@ from the templates and re-runs the patchers. Two things follow that are easy to 
 **Correction to the archived design.** `add-biller-master-data`'s Risks section states that
 `biller.seed.ts`, `biller.navigation.ts` and `biller-icons.providers.ts` "belong to the whole BC but
 are protected by no per-module lock: no `.origin`, no warning". Measured on this bounded context,
-that is only true of the icons aggregator. Every per-module lock in `cliter/biller/.locks/` lists
+that is only true of the icons aggregator. Every per-module lock in `blueprint/biller/.locks/` lists
 the BC-scoped files: the back locks carry `@app/biller/biller.seed.ts`, `@app/biller/index.ts`,
 `@api/biller/biller.module.ts` and `@api/biller/biller.seeder.ts`; the front locks carry
 `biller.navigation.ts`, `biller.routes.ts`, `biller.types.ts`, `apps/biller/index.ts` and both i18n
@@ -298,7 +298,7 @@ two statements of the same migration.
 - **`biller_service` is out because its only id-shaped reference is to `biller_customer`, which this
   migration preserves.** `biller_service.customerId` is a real (if `avoidConstraint`-only) FK to
   `biller_customer`; `biller_service.deviceCode` is declared free text, not a foreign key —
-  `cliter/biller/service.aurora.yaml` states outright that the source `pan` column "may be empty for
+  `blueprint/biller/service.aurora.yaml` states outright that the source `pan` column "may be empty for
   an app-only customer or may name a device absent from the device master... a value matching no
   device is still a valid record." A `biller_service` row whose `deviceCode` stops matching any
   `biller_device` row after this migration is the same, already-tolerated state the schema was
@@ -377,7 +377,7 @@ a boot is the only thing that proves the NestJS DI graph still resolves after a 
 `packages/cli/src/templates/{backend,frontend,monorepo}` is a committed mirror of `backend/`,
 `frontend/` and the workspace root, produced by `node scripts/packager/publish.mjs`.
 `cli-template-drift-check` fails any PR whose mirror no longer matches what the packager would emit,
-and its `paths:` trigger includes `backend/**`, `frontend/**` and `cliter/business-rules-index.json`
+and its `paths:` trigger includes `backend/**`, `frontend/**` and `blueprint/business-rules-index.json`
 — all of which this change touches. So the mirror is regenerated and committed as part of this
 change.
 

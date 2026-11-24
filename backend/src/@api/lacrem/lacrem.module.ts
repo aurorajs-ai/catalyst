@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/lacrem
+ * @source blueprint/lacrem
  */
 import { LacremHandlers, LacremRepositories, LacremServices } from '@app/lacrem/index.js';
 import { boundedContexts, permissions } from '@app/lacrem/lacrem.seed.js';

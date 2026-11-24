@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/sap-integration/sap-pull-source.module.yaml
+ * @source blueprint/sap-integration/sap-pull-source.module.yaml
  */
 import { SapIntegrationSapPullSourceDto } from '@api/sap-integration/sap-pull-source/index.js';
 import { SapIntegrationGetSapPullSourcesHandler } from '@app/sap-integration/sap-pull-source/index.js';

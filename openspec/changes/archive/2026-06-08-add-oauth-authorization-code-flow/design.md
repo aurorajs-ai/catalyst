@@ -11,7 +11,7 @@ client resolution via `oAuthResolveApplicationClient` (Application code + secret
 by barrel-and-spread.
 
 The `OAuthAuthorizationCode` aggregate already exists (CRUD generated from
-`cliter/o-auth/authorization-code.aurora.yaml`) with fields: `code` (unique),
+`blueprint/o-auth/authorization-code.aurora.yaml`) with fields: `code` (unique),
 `clientId`, `accountId`, `redirectUri`, `scopes`, `codeChallenge`,
 `codeChallengeMethod`, `expiresAt`, `isUsed`. The hub frontend has a `sign-in`
 component that performs the Password grant. A legacy reference implementation

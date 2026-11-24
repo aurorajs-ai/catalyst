@@ -1,0 +1,169 @@
+{
+  "files": [
+    {
+      "integrity": "sha1:51bbd7d348940c21e693ba3a1fd06da5d7ffe2e1",
+      "path": "backend/src/@app/automation/rules-engine-definition/application/create/automation-create-rules-engine-definition.handler.ts"
+    },
+    {
+      "integrity": "sha1:d3ec5c8bbfa502ec2a6ef6e8b1eea054f5c89b5a",
+      "path": "backend/src/@app/automation/rules-engine-definition/application/create/automation-create-rules-engine-definition.service.ts"
+    },
+    {
+      "integrity": "sha1:047f222cb6f9266aa6a07ebc12609e24593269c1",
+      "path": "backend/src/@app/automation/rules-engine-definition/application/delete/automation-delete-rules-engine-definition-by-id.handler.ts"
+    },
+    {
+      "integrity": "sha1:7d796cb4678c042ad6184b4a8467c0d3db12b984",
+      "path": "backend/src/@app/automation/rules-engine-definition/application/delete/automation-delete-rules-engine-definition-by-id.service.ts"
+    },
+    {
+      "integrity": "sha1:09d7b58b6f863d7d7c6e17ce66c9977bd1fe8868",
+      "path": "backend/src/@app/automation/rules-engine-definition/application/find/automation-find-rules-engine-definition-by-id.handler.ts"
+    },
+    {
+      "integrity": "sha1:64a1fa822bc9d5e54669f13b7654082a2d9977bd",
+      "path": "backend/src/@app/automation/rules-engine-definition/application/find/automation-find-rules-engine-definition-by-id.service.ts"
+    },
+    {
+      "integrity": "sha1:6ffc12c5f491ca1d32a37ea190fb903026be8efd",
+      "path": "backend/src/@app/automation/rules-engine-definition/application/find/automation-find-rules-engine-definition.handler.ts"
+    },
+    {
+      "integrity": "sha1:2530b63d113a117b90c39695bbfdf21b8c55467a",
+      "path": "backend/src/@app/automation/rules-engine-definition/application/find/automation-find-rules-engine-definition.service.ts"
+    },
+    {
+      "integrity": "sha1:098ee73d39e59d240538025b41d9f71468f9b9b7",
+      "path": "backend/src/@app/automation/rules-engine-definition/application/get/automation-get-rules-engine-definitions.handler.ts"
+    },
+    {
+      "integrity": "sha1:1e5aacaac5958274e41a6b6e7079e93dd3e0bfea",
+      "path": "backend/src/@app/automation/rules-engine-definition/application/get/automation-get-rules-engine-definitions.service.ts"
+    },
+    {
+      "integrity": "sha1:651b2bf90fc9b73605ef6bc7f56bf10b214a4290",
+      "path": "backend/src/@app/automation/rules-engine-definition/application/paginate/automation-paginate-rules-engine-definitions.handler.ts"
+    },
+    {
+      "integrity": "sha1:a00d7da4d66223ae61eebb04c5e26192229066ba",
+      "path": "backend/src/@app/automation/rules-engine-definition/application/paginate/automation-paginate-rules-engine-definitions.service.ts"
+    },
+    {
+      "integrity": "sha1:1edd36d056877664faa78a7b7f8c03d02b654908",
+      "path": "backend/src/@app/automation/rules-engine-definition/application/update/automation-update-rules-engine-definition-by-id.handler.ts"
+    },
+    {
+      "integrity": "sha1:1ee70d047df69ac79c25035d06f8fe09b1f3e00b",
+      "path": "backend/src/@app/automation/rules-engine-definition/application/update/automation-update-rules-engine-definition-by-id.service.ts"
+    },
+    {
+      "integrity": "sha1:187089daf720acf93161d6a48eb3520dbd48de63",
+      "path": "backend/src/@app/automation/rules-engine-definition/domain/automation-rules-engine-definition.field-schema.ts"
+    },
+    {
+      "integrity": "sha1:d1816c67cccc937d2b4972a74c8df6b6644b6ee4",
+      "path": "backend/src/@app/automation/rules-engine-definition/domain/index.ts"
+    },
+    {
+      "integrity": "sha1:f4b041bb351e84459af4fabd902a2ed003beaf2c",
+      "path": "backend/src/@app/automation/rules-engine-definition/index.ts"
+    },
+    {
+      "integrity": "sha1:4b6dbf1347f35400aed33bb6738040d1eb4f8968",
+      "path": "backend/src/@app/automation/rules-engine-definition/infrastructure/drizzle/automation-drizzle-rules-engine-definition.repository.ts"
+    },
+    {
+      "integrity": "sha1:aa27fbd62e453399373bad0bbc92145ea3edf2d7",
+      "path": "backend/src/@app/automation/rules-engine-definition/infrastructure/drizzle/automation-drizzle-rules-engine-definition.schema.ts"
+    },
+    {
+      "integrity": "sha1:b5405ec2c93424dd81719f6ce7f748681ac716db",
+      "path": "backend/src/@api/automation/rules-engine-definition/controllers/automation-delete-rules-engine-definition-by-id.controller.ts"
+    },
+    {
+      "integrity": "sha1:e31c11e8f5c848847db9ab5ebc24a4a90e4f33b1",
+      "path": "backend/src/@api/automation/rules-engine-definition/controllers/automation-find-rules-engine-definition-by-id.controller.ts"
+    },
+    {
+      "integrity": "sha1:b4a9c06f45656214bad597347588c410ddcf59ef",
+      "path": "backend/src/@api/automation/rules-engine-definition/controllers/automation-find-rules-engine-definition.controller.ts"
+    },
+    {
+      "integrity": "sha1:e0b0ca2a100a891601eaccd42e96b3736b6b25e8",
+      "path": "backend/src/@api/automation/rules-engine-definition/controllers/automation-get-rules-engine-definitions.controller.ts"
+    },
+    {
+      "integrity": "sha1:ae12c6e70a5e0d5e6c5a5a64b7bad39bcc943955",
+      "path": "backend/src/@api/automation/rules-engine-definition/controllers/automation-paginate-rules-engine-definitions.controller.ts"
+    },
+    {
+      "integrity": "sha1:77bdfec5130d9225e11ce88ea0d05bed58f97404",
+      "path": "backend/src/@api/automation/rules-engine-definition/dto/automation-rules-engine-definition.dto.ts"
+    },
+    {
+      "integrity": "sha1:84b10fcdc37acab53b330a1375570445f138264e",
+      "path": "backend/src/@api/automation/rules-engine-definition/dto/automation-update-rules-engine-definition-by-id.dto.ts"
+    },
+    {
+      "integrity": "sha1:e637d9e22619d28020dee06e117cf8b7d6f3acd0",
+      "path": "backend/src/@api/automation/rules-engine-definition/dto/automation-update-rules-engine-definitions.dto.ts"
+    },
+    {
+      "integrity": "sha1:30ab4a106574b4397fe1fb86a88f06096ee2cb73",
+      "path": "backend/src/@api/automation/rules-engine-definition/dto/index.ts"
+    },
+    {
+      "integrity": "sha1:0956af2057d0f1ee6965a95c04b607043cbbc833",
+      "path": "backend/src/@api/automation/rules-engine-definition/graphql/automation-rules-engine-definition.graphql"
+    },
+    {
+      "integrity": "sha1:9eb3c926a9604bf085ae11360fee142dd74612dd",
+      "path": "backend/src/@api/automation/rules-engine-definition/index.ts"
+    },
+    {
+      "integrity": "sha1:5c2879ae19bcaa5e8c54725f09d46ad75439b336",
+      "path": "backend/src/@api/automation/rules-engine-definition/resolvers/automation-delete-rules-engine-definition-by-id.resolver.ts"
+    },
+    {
+      "integrity": "sha1:62da1a9b90466ce1374ee48bf3829686e0f505e1",
+      "path": "backend/src/@api/automation/rules-engine-definition/resolvers/automation-find-rules-engine-definition-by-id.resolver.ts"
+    },
+    {
+      "integrity": "sha1:0cb1fc73ac7d60207c6c5b26abf0008fd69425ef",
+      "path": "backend/src/@api/automation/rules-engine-definition/resolvers/automation-find-rules-engine-definition.resolver.ts"
+    },
+    {
+      "integrity": "sha1:2f467e0f53b4545da6764962f6acc58694ac608c",
+      "path": "backend/src/@api/automation/rules-engine-definition/resolvers/automation-get-rules-engine-definitions.resolver.ts"
+    },
+    {
+      "integrity": "sha1:cd300ca820609a526a228d59c78f24a07beccd87",
+      "path": "backend/src/@api/automation/rules-engine-definition/resolvers/automation-paginate-rules-engine-definitions.resolver.ts"
+    },
+    {
+      "integrity": "sha1:a0ac6af9cf82357847b18e0e89b910066317591b",
+      "path": "backend/src/@api/automation/rules-engine-definition/controllers/automation-save-rules-engine-definition.controller.ts"
+    },
+    {
+      "integrity": "sha1:a49264b2f14eba4c56e24979d48d3735779e2926",
+      "path": "backend/src/@api/automation/rules-engine-definition/resolvers/automation-save-rules-engine-definition.resolver.ts"
+    },
+    {
+      "integrity": "sha1:2f5547cc2bf123380a65376c3976fcf1ce1a006b",
+      "path": "backend/src/@app/automation/rules-engine-definition/application/save/automation-save-rules-engine-definition.handler.ts"
+    },
+    {
+      "integrity": "sha1:f2664458e1bfc0ed19183235e6242420ee74dc5a",
+      "path": "backend/src/@api/automation/rules-engine-definition/controllers/automation-reorder-rules-engine-definition.controller.ts"
+    },
+    {
+      "integrity": "sha1:522244def05f4b362843f41d585d54ba79ef3a2c",
+      "path": "backend/src/@api/automation/rules-engine-definition/resolvers/automation-reorder-rules-engine-definition.resolver.ts"
+    },
+    {
+      "integrity": "sha1:6688c03caddb2d4c07f1acc16edcf855bd9cf963",
+      "path": "backend/src/@app/automation/rules-engine-definition/application/reorder/automation-reorder-rules-engine-definition.handler.ts"
+    }
+  ],
+  "version": "0.2.0"
+}

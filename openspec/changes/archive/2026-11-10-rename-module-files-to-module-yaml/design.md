@@ -10,9 +10,9 @@ See `proposal.md` for the motivation. This section records the measured state th
   The sheets feature repeats the literal instead (`sheets/sync/sheet-to-yaml.ts:100,130,352`,
   `sheets/sync/yaml-to-sheet.ts:84`, `commands/sheets/diff.ts:131`).
 - **The suffix in generated output.** The `.eta` templates emit the old suffix in two line shapes:
-  - `@source cliter/<bc>/<module>.aurora.yaml`, in 101 templates. Most use `*` as the comment
+  - `@source blueprint/<bc>/<module>.aurora.yaml`, in 101 templates. Most use `*` as the comment
     prefix; the GraphQL SDL template uses `#`.
-  - the field-schema doc line ` * Field schema for <Agg>, derived from cliter/<bc>/<module>.aurora.yaml.`
+  - the field-schema doc line ` * Field schema for <Agg>, derived from blueprint/<bc>/<module>.aurora.yaml.`
   Measured with `git grep -P` over tracked files:
 
   | Area | `@source` (`*` prefix) | `derived from` |
@@ -24,8 +24,8 @@ See `proposal.md` for the motivation. This section records the measured state th
 
   No archived change, `.backlog/` or `docs/` file contains either shape. One hand-written file uses a
   variant with a line range: `production-order-position.derive.ts:6`
-  (`@source cliter/production-planning/production-order-position.aurora.yaml:82-108`).
-- **Lock files.** `cliter/<bc>/.locks/<scope>/<module>.lock.json` holds
+  (`@source blueprint/production-planning/production-order-position.aurora.yaml:82-108`).
+- **Lock files.** `blueprint/<bc>/.locks/<scope>/<module>.lock.json` holds
   `{ files: [{ integrity: "sha1:<hex>", path }], version }`. `path` is relative to the project root.
   The integrity is the SHA-1 of the whole file as UTF-8 (`engine/lock-file.ts` `sha1`), header
   included. `file-writer.ts:140-142` overwrites a file silently when its lock matches, and writes an
@@ -100,19 +100,19 @@ monorepo run never alters the tests that verify it.
 
 The steps, in order:
 
-1. **Collision check.** List `cliter/*/*.aurora.yaml` (exactly one level under each bounded-context
+1. **Collision check.** List `blueprint/*/*.aurora.yaml` (exactly one level under each bounded-context
    folder, matching what the CLI reads). If any `<module>.module.yaml` already exists beside one,
    throw before changing anything, naming both paths.
-2. **Rename.** `git mv cliter/<bc>/<module>.aurora.yaml cliter/<bc>/<module>.module.yaml` for each
+2. **Rename.** `git mv blueprint/<bc>/<module>.aurora.yaml blueprint/<bc>/<module>.module.yaml` for each
    file, so history follows the rename.
 3. **Rewrite.** Find candidates with `git grep -l -P` over tracked files, then rewrite each with
    `rewriteModuleSourceLines`. The regexes are anchored on the exact shapes the templates emit:
-   - `^(\s*[*#]\s*@source cliter/[a-z0-9-]+/[a-z0-9-]+)\.aurora\.yaml(\s*)$`
-   - `^(\s*\* Field schema for \w+, derived from cliter/[a-z0-9-]+/[a-z0-9-]+)\.aurora\.yaml\.$`
+   - `^(\s*[*#]\s*@source blueprint/[a-z0-9-]+/[a-z0-9-]+)\.aurora\.yaml(\s*)$`
+   - `^(\s*\* Field schema for \w+, derived from blueprint/[a-z0-9-]+/[a-z0-9-]+)\.aurora\.yaml\.$`
 
    Only the suffix changes. A developer comment never matches, including the line-range variant
    (`...aurora.yaml:82-108`), which ends after the suffix.
-4. **Locks.** For each `cliter/*/.locks/*/*.lock.json`:
+4. **Locks.** For each `blueprint/*/.locks/*/*.lock.json`:
    - for each entry whose `path` was rewritten, set `integrity` to
      `nextLockIntegrity(stored, before, after)`;
    - write the lock back only when an entry changed, with the same `JSON.stringify(…, null, 2)`
@@ -192,7 +192,7 @@ tracked files carrying the same shapes:
 
 ### D5. Test fixtures are renamed by a plain `git mv` loop
 
-The 84 `*.aurora.yaml` fixtures live under `packages/cli/test/codegen/{backend,frontend}/__fixtures__/cliter/<bc>/`.
+The 84 `*.aurora.yaml` fixtures live under `packages/cli/test/codegen/{backend,frontend}/__fixtures__/blueprint/<bc>/`.
 They are not at a project root, so the migration (D2 step 1) does not see them. One loop renames
 them:
 
@@ -232,7 +232,7 @@ plus three).
 ### D8. The routing rule file is renamed with its glob
 
 `.claude/rules/route-aurora-yaml.md` becomes `route-module-yaml.md`, and its frontmatter glob
-becomes `cliter/**/*.module.yaml`. The glob is load-bearing: with the old glob, the rule would never
+becomes `blueprint/**/*.module.yaml`. The glob is load-bearing: with the old glob, the rule would never
 fire again. The file name follows the convention of the other routing rules (`route-<what>.md`),
 which name the thing touched, and an `aurora-yaml` name would now point at the root config. The
 rules list in the CLAUDE.md footer index and the monorepo mirror follow, the mirror through the
@@ -246,16 +246,16 @@ packager.
 - `scripts/`;
 - the root and `packages/cli` `CLAUDE.md`, READMEs, `docs/`;
 - `openspec/specs/` (prose);
-- `cliter/**` docs:
+- `blueprint/**` docs:
   - business-rule `### Implementa` paths, which keep `scripts/business-rules/audit.ts:200-211`
     green;
   - `CONTEXT.md`;
-  - `cliter/harness-rules/protocol-flows.md`. This is a broken-path edit to HR-FLOWS-001's text. The
+  - `blueprint/harness-rules/protocol-flows.md`. This is a broken-path edit to HR-FLOWS-001's text. The
     rule's meaning is unchanged, which the harness format allows without derogation.
 - comments and error strings in `backend/`, `frontend/` and `packages/cli/src`;
 - the four active OpenSpec changes.
 
-Then `pnpm br:generate` regenerates `cliter/business-rules-index.json`, and `pnpm hr:generate` runs
+Then `pnpm br:generate` regenerates `blueprint/business-rules-index.json`, and `pnpm hr:generate` runs
 if a harness rule file changed.
 
 Editing a SKILL.md triggers the `catalyst-update-skill-registry` skill. Because the old suffix
@@ -285,7 +285,7 @@ then.
 ### D10. Editor schema association is an external follow-up
 
 The Aurora entry of the SchemaStore catalog gains a path-qualified glob such as
-`**/cliter/*/*.module.yaml` and keeps `*.aurora.yaml` while unmigrated projects exist. The change is
+`**/blueprint/*/*.module.yaml` and keeps `*.aurora.yaml` while unmigrated projects exist. The change is
 made from the separate `aurora-json-schema` repository, whose entry point is
 `scripts/publish-to-schemastore.js`.
 

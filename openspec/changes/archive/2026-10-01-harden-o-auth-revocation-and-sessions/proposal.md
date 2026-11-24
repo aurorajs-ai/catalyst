@@ -160,8 +160,8 @@ Measured defects:
 - **Backend `@app/iam`**: `iam-find-user-by-username-password.service.ts`, account/user update
   handlers (by id and bulk).
 - **Backend `@bridges`**: new port + two adapters + two bridge providers; `bridges.module.ts`.
-- **Schema**: `cliter/o-auth/{access-token,refresh-token,credential}.aurora.yaml`, new
-  `cliter/o-auth/session.aurora.yaml`, `cliter/iam/user.aurora.yaml`; regen with `catalyst generate`;
+- **Schema**: `blueprint/o-auth/{access-token,refresh-token,credential}.aurora.yaml`, new
+  `blueprint/o-auth/session.aurora.yaml`, `blueprint/iam/user.aurora.yaml`; regen with `catalyst generate`;
   Drizzle migrations; `aurora-field-schemas.ts` registry; masked-property exemption allowlist.
 - **Config**: new `OAUTH_LOGIN_MAX_ATTEMPTS`, `OAUTH_LOGIN_LOCK_SECONDS`,
   `OAUTH_SESSION_RETENTION_DAYS`; existing `OAUTH_APPLICATION_CODE` (already read by the satellite
@@ -174,4 +174,4 @@ Measured defects:
   regeneration); unit specs asserting claims.
 - **CLI mirror**: `packages/cli/src/templates/{backend,frontend}/**` regenerated with the packager (no
   generation-contract change).
-- **Docs**: `backend/README.md`, `cliter/o-auth/CONTEXT.md`, `cliter/hub/CONTEXT.md`.
+- **Docs**: `backend/README.md`, `blueprint/o-auth/CONTEXT.md`, `blueprint/hub/CONTEXT.md`.

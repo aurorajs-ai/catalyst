@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/iam
+ * @source blueprint/iam
  */
 import { ToolsKeyValueTypeEnum } from '@api/graphql.js';
 import { IAM_TWO_FACTOR_REQUIRED_KEY } from './shared/iam-two-factor.constants.js';

@@ -30,13 +30,13 @@ ordinal: 19001
 
 <!-- SECTION:DESCRIPTION:BEGIN -->
 Problema: el estado de la factura es un enum del ciclo de pagos (DRAFT, PAID, OVERDUE), que el PRD IAG7 excluye. La factura debe usar la máquina de estados transversal con los once estados de la sección 3 del PRD.
-Evidencia: cliter/business-partner-portal/purchase-invoice-header.aurora.yaml, enum status de 8 valores; PRD sección 3, tabla de estados.
+Evidencia: blueprint/business-partner-portal/purchase-invoice-header.aurora.yaml, enum status de 8 valores; PRD sección 3, tabla de estados.
 Hecho cuando: la factura guarda una referencia a su estado, el portal declara sus siete categorías y siembra los once estados con sus transiciones, y el listado filtra por estado y por categoría.
 
 Test command: pnpm --filter aurora-back test business-partner-portal/purchase-invoice-header
 
 Files to touch:
-- cliter/business-partner-portal/purchase-invoice-header.aurora.yaml
+- blueprint/business-partner-portal/purchase-invoice-header.aurora.yaml
 - backend/src/@app/business-partner-portal/purchase-invoice-header/
 - backend/src/@api/business-partner-portal/purchase-invoice-header/
 - backend/src/@app/business-partner-portal/shared/

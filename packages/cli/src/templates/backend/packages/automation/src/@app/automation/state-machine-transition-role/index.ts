@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/automation/state-machine-transition-role.module.yaml
+ * @source blueprint/automation/state-machine-transition-role.module.yaml
  */
 // 1 - export domain
 export * from './domain/index.js';

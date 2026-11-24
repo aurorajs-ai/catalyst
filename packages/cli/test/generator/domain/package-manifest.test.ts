@@ -12,7 +12,7 @@ function source(
 ): PackageManifestSource {
   return {
     content: { kind: 'framework', label: name, name, ...content },
-    file: `cliter/packages/${name}.yaml`,
+    file: `blueprint/packages/${name}.yaml`,
   };
 }
 
@@ -123,25 +123,25 @@ function binding(token: Record<string, string>, adapter?: Record<string, string>
 describe('manifest kind', () => {
   const raw = (name: string, content: Record<string, unknown>): PackageManifestSource => ({
     content: { label: name, name, ...content },
-    file: `cliter/packages/${name}.yaml`,
+    file: `blueprint/packages/${name}.yaml`,
   });
 
   it('rejects a manifest without kind, naming the manifest and the field', () => {
     const message = errorOf([raw('x', {})]);
 
-    expect(message).to.include('cliter/packages/x.yaml kind');
+    expect(message).to.include('blueprint/packages/x.yaml kind');
   });
 
   it('rejects an unknown kind', () => {
     const message = errorOf([raw('x', { kind: 'client-solution' })]);
 
-    expect(message).to.include('cliter/packages/x.yaml kind').and.to.include('client-solution');
+    expect(message).to.include('blueprint/packages/x.yaml kind').and.to.include('client-solution');
   });
 
   it('rejects a framework-solution without repository', () => {
     const message = errorOf([raw('x', { kind: 'framework-solution' })]);
 
-    expect(message).to.include('cliter/packages/x.yaml repository');
+    expect(message).to.include('blueprint/packages/x.yaml repository');
   });
 
   it('rejects a framework package that declares a repository', () => {
@@ -149,7 +149,7 @@ describe('manifest kind', () => {
       raw('x', { kind: 'framework', repository: 'git@github.com:org/x.git' }),
     ]);
 
-    expect(message).to.include('cliter/packages/x.yaml repository');
+    expect(message).to.include('blueprint/packages/x.yaml repository');
   });
 
   it('accepts a framework-solution with a repository and keeps both fields', () => {
@@ -175,7 +175,7 @@ describe('manifest kind', () => {
     ]);
 
     expect(message)
-      .to.include('cliter/packages/core.yaml')
+      .to.include('blueprint/packages/core.yaml')
       .and.to.include('portal')
       .and.to.include('framework-solution');
   });
@@ -258,7 +258,7 @@ describe('parsePackageManifests', () => {
       }),
     ]);
 
-    expect(message).to.include('cliter/packages/queue-manager.yaml');
+    expect(message).to.include('blueprint/packages/queue-manager.yaml');
     expect(message).to.include('backend.dependencies.bullmq');
     expect(message).to.include('^6.5.1');
   });
@@ -280,7 +280,7 @@ describe('parsePackageManifests', () => {
       source('identity', { postInstall: 'pnpm build' }),
     ]);
 
-    expect(message).to.include('cliter/packages/identity.yaml');
+    expect(message).to.include('blueprint/packages/identity.yaml');
     expect(message).to.include('postInstall');
   });
 
@@ -289,7 +289,7 @@ describe('parsePackageManifests', () => {
       source('identity', { backend: { hooks: ['x'], paths: [] } }),
     ]);
 
-    expect(message).to.include('cliter/packages/identity.yaml');
+    expect(message).to.include('blueprint/packages/identity.yaml');
     expect(message).to.include('backend.hooks');
   });
 
@@ -299,7 +299,7 @@ describe('parsePackageManifests', () => {
     ]);
 
     expect(message)
-      .to.include('cliter/packages/x.yaml')
+      .to.include('blueprint/packages/x.yaml')
       .and.to.include('backend.devDependencies');
   });
 
@@ -309,7 +309,7 @@ describe('parsePackageManifests', () => {
       source('reporting', { requires: ['identty'] }),
     ]);
 
-    expect(message).to.include('cliter/packages/reporting.yaml');
+    expect(message).to.include('blueprint/packages/reporting.yaml');
     expect(message).to.include('requires');
     expect(message).to.include('identty');
   });
@@ -320,7 +320,7 @@ describe('parsePackageManifests', () => {
       source('reporting', { requires: ['identity@^2'] }),
     ]);
 
-    expect(message).to.include('cliter/packages/reporting.yaml');
+    expect(message).to.include('blueprint/packages/reporting.yaml');
     expect(message).to.include('identity@^2');
   });
 
@@ -344,24 +344,24 @@ describe('parsePackageManifests', () => {
 
   it('rejects a missing or empty name and label', () => {
     const noName = errorOf([
-      { content: { label: 'X' }, file: 'cliter/packages/x.yaml' },
+      { content: { label: 'X' }, file: 'blueprint/packages/x.yaml' },
     ]);
     const noLabel = errorOf([
-      { content: { name: 'x' }, file: 'cliter/packages/x.yaml' },
+      { content: { name: 'x' }, file: 'blueprint/packages/x.yaml' },
     ]);
 
-    expect(noName).to.include('cliter/packages/x.yaml').and.to.include('name');
+    expect(noName).to.include('blueprint/packages/x.yaml').and.to.include('name');
     expect(noLabel)
-      .to.include('cliter/packages/x.yaml')
+      .to.include('blueprint/packages/x.yaml')
       .and.to.include('label');
   });
 
   it('rejects a name that differs from the file it lives in', () => {
     const message = errorOf([
-      { content: { label: 'X', name: 'y' }, file: 'cliter/packages/x.yaml' },
+      { content: { label: 'X', name: 'y' }, file: 'blueprint/packages/x.yaml' },
     ]);
 
-    expect(message).to.include('cliter/packages/x.yaml').and.to.include('"y"');
+    expect(message).to.include('blueprint/packages/x.yaml').and.to.include('"y"');
   });
 
   it('rejects non-string copy paths and non-string env values', () => {
@@ -382,10 +382,10 @@ describe('parsePackageManifests', () => {
 
   it('rejects a manifest that is not a mapping', () => {
     const message = errorOf([
-      { content: ['a'], file: 'cliter/packages/x.yaml' },
+      { content: ['a'], file: 'blueprint/packages/x.yaml' },
     ]);
 
-    expect(message).to.include('cliter/packages/x.yaml');
+    expect(message).to.include('blueprint/packages/x.yaml');
   });
 
   it('reports every error of every manifest in one message', () => {
@@ -395,8 +395,8 @@ describe('parsePackageManifests', () => {
     ]);
 
     expect(message)
-      .to.include('cliter/packages/a.yaml')
-      .and.to.include('cliter/packages/b.yaml');
+      .to.include('blueprint/packages/a.yaml')
+      .and.to.include('blueprint/packages/b.yaml');
   });
 
 describe('backend composition fields', () => {
@@ -447,7 +447,7 @@ describe('backend composition fields', () => {
     ]);
 
     expect(message)
-      .to.include('cliter/packages/reporting.yaml')
+      .to.include('blueprint/packages/reporting.yaml')
       .and.to.include('backend.modules')
       .and.to.include('iam');
   });
@@ -510,7 +510,7 @@ describe('backend composition fields', () => {
     ]);
 
     expect(message)
-      .to.include('cliter/packages/reporting.yaml')
+      .to.include('blueprint/packages/reporting.yaml')
       .and.to.include('backend.relations')
       .and.to.include('reportingTypo');
   });
@@ -531,7 +531,7 @@ describe('backend composition fields', () => {
     ]);
 
     expect(message)
-      .to.include('cliter/packages/reporting.yaml')
+      .to.include('blueprint/packages/reporting.yaml')
       .and.to.include('backend.relations.reportingReportFavorite.account');
   });
 
@@ -577,7 +577,7 @@ describe('backend composition fields', () => {
       const message = errorOf(production(['common']));
 
       expect(message)
-        .to.include('cliter/packages/production-planning.yaml')
+        .to.include('blueprint/packages/production-planning.yaml')
         .and.to.include('backend.bridges.imports')
         .and.to.include('common');
     });
@@ -602,7 +602,7 @@ describe('backend composition fields', () => {
       const message = errorOf(withProvider(provider(), ['src/@api/iam']));
 
       expect(message)
-        .to.include('cliter/packages/identity.yaml')
+        .to.include('blueprint/packages/identity.yaml')
         .and.to.include('backend.bridges.providers')
         .and.to.include('src/@bridges/providers/account-loader.bridge.ts');
     });
@@ -645,7 +645,7 @@ describe('backend composition fields', () => {
     ]);
 
     expect(message)
-      .to.include('cliter/packages/sap-integration.yaml')
+      .to.include('blueprint/packages/sap-integration.yaml')
       .and.to.include('backend.queues')
       .and.to.include('src/@config/bullmq/sap-queue.constants.ts');
   });
@@ -714,7 +714,7 @@ describe('frontend composition fields', () => {
     const message = errorOf(frontendOf({ routes: ['iam'] }));
 
     expect(message)
-      .to.include('cliter/packages/reporting.yaml')
+      .to.include('blueprint/packages/reporting.yaml')
       .and.to.include('frontend.routes')
       .and.to.include('iam');
   });
@@ -738,7 +738,7 @@ describe('frontend composition fields', () => {
     const message = errorOf(frontendOf({ navigation: { navMain: ['reporting'] }, routes: [] }));
 
     expect(message)
-      .to.include('cliter/packages/reporting.yaml')
+      .to.include('blueprint/packages/reporting.yaml')
       .and.to.include('frontend.navigation')
       .and.to.include('reporting');
   });
@@ -749,7 +749,7 @@ describe('frontend composition fields', () => {
     );
 
     expect(message)
-      .to.include('cliter/packages/reporting.yaml')
+      .to.include('blueprint/packages/reporting.yaml')
       .and.to.include('frontend.navigation.navSecondary');
   });
 
@@ -763,7 +763,7 @@ describe('frontend composition fields', () => {
     );
 
     expect(message)
-      .to.include('cliter/packages/reporting.yaml')
+      .to.include('blueprint/packages/reporting.yaml')
       .and.to.include('frontend.bindings')
       .and.to.include('CurrentAccountService');
   });
@@ -810,8 +810,8 @@ describe('frontend composition fields', () => {
     ]);
 
     expect(message)
-      .to.include('cliter/packages/identity.yaml')
-      .and.to.include('cliter/packages/reporting.yaml')
+      .to.include('blueprint/packages/identity.yaml')
+      .and.to.include('blueprint/packages/reporting.yaml')
       .and.to.include('CurrentAccountService');
   });
 

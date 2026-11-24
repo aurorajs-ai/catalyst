@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/iam/user.module.yaml
+ * @source blueprint/iam/user.module.yaml
  */
 import { IamResetPasswordUserDto } from '@api/iam/user/index.js';
 import { IamResetPasswordUserHandler } from '@app/iam/user/index.js';

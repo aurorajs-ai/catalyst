@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/reporting/report-favorite.module.yaml
+ * @source blueprint/reporting/report-favorite.module.yaml
  *
  * MANUALLY MAINTAINED — re-apply after regen:
  *  - @CurrentAccount() param decorator — forwarded to handlerMeta.currentAccount.

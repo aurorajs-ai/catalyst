@@ -92,7 +92,7 @@ None.
 
 ## Impact
 
-- **YAML (`cliter/automation/`)**: `rules-engine-definition-row` and `rules-engine-rule` gain
+- **YAML (`blueprint/automation/`)**: `rules-engine-definition-row` and `rules-engine-rule` gain
   `isStopsEvaluation`. Regenerated backend modules (never the frontend of either), GraphQL types,
   `aurora.types.ts`, one Drizzle migration with the two columns.
 - **Backend `@app/automation/shared/`**: run function (stop), write plan (copy and delta), permission
@@ -105,5 +105,5 @@ None.
   check), editor switch, compact-table badge; `frontend/public/i18n/automation/{en,es}.json`.
 - **Tests**: unit specs of the touched functions and components, and
   `backend/test/acceptance/fixture/rules-engine-capability.e2e-spec.ts`.
-- **Docs**: `cliter/automation/CONTEXT.md`, `backend/.claude/skills/catalyst-automation/SKILL.md`,
+- **Docs**: `blueprint/automation/CONTEXT.md`, `backend/.claude/skills/catalyst-automation/SKILL.md`,
   the business-rules catalog via `/business-rules:promote`.

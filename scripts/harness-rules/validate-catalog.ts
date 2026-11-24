@@ -7,7 +7,7 @@
  *  - `validateScopeLocation` (fix #4, ERROR): the DECLARED `scope` must agree
  *    with the file's physical location and `bounded_contexts`. `project` lives at
  *    the core path with no BC anchor; `bc-bound`/`multi-bc` must either live under
- *    `cliter/<bc>/harness-rules/` or declare their bounded contexts.
+ *    `blueprint/<bc>/harness-rules/` or declare their bounded contexts.
  *  - `validateHyphenHeadings` (fix #2, WARNING): rule headings authored with a
  *    spaced ASCII hyphen instead of the canonical em-dash still PARSE (so a typo
  *    never silently drops a rule), but the deliberate em-dash convention
@@ -32,7 +32,7 @@ import type { Issue, ExtraCheck } from '../_catalog-runtime';
 import type { ParsedFile } from '../_catalog-runtime';
 import { HARNESS_SCOPE } from './types';
 
-const HR_GLOBS = ['cliter/harness-rules/*.md', 'cliter/*/harness-rules/*.md'];
+const HR_GLOBS = ['blueprint/harness-rules/*.md', 'blueprint/*/harness-rules/*.md'];
 
 /** Reads `scope` from external YAML frontmatter, narrowing to a string or null. */
 function readScope(frontmatter: ParsedFile['frontmatter']): string | null {
@@ -47,10 +47,10 @@ function readBoundedContexts(frontmatter: ParsedFile['frontmatter']): string[] {
   return value.filter((item): item is string => typeof item === 'string');
 }
 
-/** True when the file lives under `cliter/<bc>/harness-rules/` (a BC-scoped location). */
+/** True when the file lives under `blueprint/<bc>/harness-rules/` (a BC-scoped location). */
 function isBoundedContextLocation(relativePath: string): boolean {
   const segments = relativePath.split('/');
-  return segments.length >= 3 && segments[0] === 'cliter' && segments[2] === 'harness-rules';
+  return segments.length >= 3 && segments[0] === 'blueprint' && segments[2] === 'harness-rules';
 }
 
 /**
@@ -69,7 +69,7 @@ const validateScopeLocation: ExtraCheck = (parsed: ParsedFile[]): Issue[] => {
       issues.push({
         file: file.relativePath,
         message:
-          'scope: project debe vivir en cliter/harness-rules/, no bajo cliter/<bc>/harness-rules/.',
+          'scope: project debe vivir en blueprint/harness-rules/, no bajo blueprint/<bc>/harness-rules/.',
       });
       continue;
     }
@@ -80,7 +80,7 @@ const validateScopeLocation: ExtraCheck = (parsed: ParsedFile[]): Issue[] => {
     ) {
       issues.push({
         file: file.relativePath,
-        message: `scope: ${scope} en la ruta core debe declarar bounded_contexts o vivir bajo cliter/<bc>/harness-rules/.`,
+        message: `scope: ${scope} en la ruta core debe declarar bounded_contexts o vivir bajo blueprint/<bc>/harness-rules/.`,
       });
     }
   }

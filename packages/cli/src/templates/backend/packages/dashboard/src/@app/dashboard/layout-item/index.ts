@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/dashboard/layout-item.module.yaml
+ * @source blueprint/dashboard/layout-item.module.yaml
  *
  * MANUALLY MAINTAINED — layout-item has NO public surface; it is only read/written through
  * the layout's principal-scoped my-layout / save-my-layout flow (IDOR hardening, see

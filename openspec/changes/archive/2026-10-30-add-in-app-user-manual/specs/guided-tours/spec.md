@@ -8,7 +8,7 @@ replay it on demand.
 ### Requirement: A screen may declare a guided tour
 
 A screen MAY declare a guided tour in the authoring channel of the user manual: one file per language
-at `cliter/<bc>/manual/<lang>/tours/<chapter>.yaml`, named after the chapter that documents the
+at `blueprint/<bc>/manual/<lang>/tours/<chapter>.yaml`, named after the chapter that documents the
 screen. The file SHALL declare an ordered list of steps; each step SHALL carry a `target` (the full
 value of a `data-tour` attribute), a `title` and a `text`, written in the language of its folder. The
 manual compile SHALL attach the tour to its chapter, with the chapter id as the tour id, and SHALL
@@ -18,8 +18,8 @@ not present on the screen SHALL be skipped and SHALL NOT break the tour.
 
 #### Scenario: A tour file without its chapter fails the compile
 
-- **WHEN** `cliter/tools/manual/es/tours/unknown.yaml` exists and no `unknown.md` chapter exists in
-  `cliter/tools/manual/es/`
+- **WHEN** `blueprint/tools/manual/es/tours/unknown.yaml` exists and no `unknown.md` chapter exists in
+  `blueprint/tools/manual/es/`
 - **THEN** the compile fails and names the tour file
 
 #### Scenario: A step with an unknown field fails the compile

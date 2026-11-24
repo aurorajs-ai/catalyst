@@ -19,7 +19,7 @@ import { getTemplatesDir, render } from '../../../src/generator/engine/template-
 const TEMPLATES_DIR = getTemplatesDir();
 const FIXTURES_DIR = path.join(dirname(fileURLToPath(import.meta.url)), '__fixtures__');
 
-// The templates resolve each relationship target from `cliter/` under the cwd, so the render runs
+// The templates resolve each relationship target from `blueprint/` under the cwd, so the render runs
 // where the shared fixture schemas live (the target here is the `iam/tag` fixture).
 function renderInFixtures(tpl: string, data: Parameters<typeof render>[1]): string {
   const previous = process.cwd();

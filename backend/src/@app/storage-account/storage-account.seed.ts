@@ -1,5 +1,5 @@
 // Hand-written IAM seed for the `storage-account` BC (D10). NOT
-// `@aurora-catalyst-generated` — this BC has no cliter schema. The bounded
+// `@aurora-catalyst-generated` — this BC has no blueprint schema. The bounded
 // context id and the 3 permission ids are reused verbatim from the legacy
 // seed (`aurora/backend/src/@api/storage-account/storage-account.seed.ts`)
 // for continuity. `roleIds: []` on purpose — role↔permission assignment is

@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/o-auth/authorization-code.module.yaml
+ * @source blueprint/o-auth/authorization-code.module.yaml
  */
 import { OAuthAuthorizationCode } from '@api/graphql.js';
 import { OAuthDeleteAuthorizationCodeByIdService } from '@app/o-auth/authorization-code/application/delete/o-auth-delete-authorization-code-by-id.service.js';

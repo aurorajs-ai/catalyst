@@ -16,8 +16,8 @@ description: >
   `registerEntity`, `registerOperator`, `stateMachines`, the machine key
   `entityType` + `field`, a `readOnly` state relation (`stateId`) to
   `automation/state-machine-state`, and paths under `@app/automation/`, `@bridges/automation/` or
-  `cliter/automation/`. Does NOT cover the domain description (`cliter/automation/CONTEXT.md`), the
-  business rules (`cliter/automation/business-rules/`), the generic cross-BC port mechanics
+  `blueprint/automation/`. Does NOT cover the domain description (`blueprint/automation/CONTEXT.md`), the
+  business rules (`blueprint/automation/business-rules/`), the generic cross-BC port mechanics
   (`catalyst-cross-bounded-context-ports`), nor the `tools` capabilities such as key-value or
   custom-fields (`catalyst-tools`).
 license: MIT
@@ -52,8 +52,8 @@ is the only link between them.
 
 | Belongs elsewhere                                        | Where                                              |
 | -------------------------------------------------------- | -------------------------------------------------- |
-| What each `automation` module is and its domain rules    | `cliter/automation/CONTEXT.md`                     |
-| Business rules (`BR-AUTOMATION-*`)                       | `cliter/automation/business-rules/`                |
+| What each `automation` module is and its domain rules    | `blueprint/automation/CONTEXT.md`                     |
+| Business rules (`BR-AUTOMATION-*`)                       | `blueprint/automation/business-rules/`                |
 | Why a port, where the adapter lives, the antipatterns    | `catalyst-cross-bounded-context-ports`             |
 | Key-value, procedures, migrations, custom-fields         | `catalyst-tools`                                   |
 
@@ -474,7 +474,7 @@ must have the needed automatic edge, so declare it in the state machine's config
 
 | Piece | File |
 | ----- | ---- |
-| YAML (`stateId` relation, `channel`) | `cliter/fixture/stateful-item.module.yaml` |
+| YAML (`stateId` relation, `channel`) | `blueprint/fixture/stateful-item.module.yaml` |
 | State machine registration | `backend/src/@app/fixture/shared/services/fixture-state-machine.registration.ts` |
 | Rules engine registration (`TEXT` fields `CODE`, `CHANNEL`, `OPTIONS` field `STATE`; actions `FORWARD`, `HOLD`, `ASSOCIATE_PARTNER`, `FAIL`; `stateMachines` binding on `stateId`) | `backend/src/@app/fixture/shared/services/fixture-rules-engine.registration.ts` |
 | Wiring in the consumer module | `backend/src/@api/fixture/fixture.module.ts` |
@@ -496,8 +496,8 @@ npx vitest run src/@app/automation/shared/functions/automation-rules-engine-run.
 ## Resources
 
 - **Cross-BC wiring**: `backend/.claude/skills/catalyst-cross-bounded-context-ports/SKILL.md`.
-- **Domain doc**: `cliter/automation/CONTEXT.md`.
-- **Schemas**: `cliter/automation/*.module.yaml`.
+- **Domain doc**: `blueprint/automation/CONTEXT.md`.
+- **Schemas**: `blueprint/automation/*.module.yaml`.
 - **State-machine ports**: `backend/src/@bridges/automation/state-machine/ports/`, adapters in `.../adapters/`.
 - **Rules-engine ports and result DTOs**: `backend/src/@bridges/automation/rules-engine/ports/`, adapters in `.../adapters/`.
 - **Specs**: `openspec/specs/{state-machine,state-machine-consumer,rules-engine,rules-engine-consumer}/spec.md`.

@@ -1,6 +1,6 @@
 /**
 * @aurora-catalyst-generated
-* @source cliter/iam/baseline-view.module.yaml
+* @source blueprint/iam/baseline-view.module.yaml
 */
 import { IamCreateBaselineViewInput } from '@api/graphql.js';
 import { IamCreateBaselineViewsService } from '@app/iam/baseline-view/application/create/iam-create-baseline-views.service.js';

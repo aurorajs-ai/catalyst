@@ -10,10 +10,10 @@
 
 ## 2. Tools YAML (catalyst-schema)
 
-- [x] 2.1 Write `cliter/tools/state-machine-machine.aurora.yaml` and `state-machine-category.aurora.yaml` per design D1 (module/field descriptions, mandatory fields, unique indexes, `excludedOperations`); verify with ajv against `aurora-json-schema/aurora-2.0.json`
-- [x] 2.2 Write `cliter/tools/state-machine-state.aurora.yaml` (`createOnly` `machineId`/`code`, `readOnly` `isMinimum`, `color-picker` widget, unique (`machineId`, `code`) via `indexFields`); verify ajv and every index name ≤ 63 chars
-- [x] 2.3 Write `cliter/tools/state-machine-transition.aurora.yaml` with the `roles` many-to-many to `iam/role` following the `permissions` canon of `cliter/iam/role.aurora.yaml` (pivot `state-machine-transition-role`, composite PK, `avoidConstraint: true`), unique (`fromStateId`, `toStateId`, `isAutomatic`); verify ajv
-- [x] 2.4 Write `cliter/tools/state-machine-history.aurora.yaml` (nullable `fromStateId`/`accountId`, `accountId` without relationship, every write operation excluded); verify ajv
+- [x] 2.1 Write `blueprint/tools/state-machine-machine.aurora.yaml` and `state-machine-category.aurora.yaml` per design D1 (module/field descriptions, mandatory fields, unique indexes, `excludedOperations`); verify with ajv against `aurora-json-schema/aurora-2.0.json`
+- [x] 2.2 Write `blueprint/tools/state-machine-state.aurora.yaml` (`createOnly` `machineId`/`code`, `readOnly` `isMinimum`, `color-picker` widget, unique (`machineId`, `code`) via `indexFields`); verify ajv and every index name ≤ 63 chars
+- [x] 2.3 Write `blueprint/tools/state-machine-transition.aurora.yaml` with the `roles` many-to-many to `iam/role` following the `permissions` canon of `blueprint/iam/role.aurora.yaml` (pivot `state-machine-transition-role`, composite PK, `avoidConstraint: true`), unique (`fromStateId`, `toStateId`, `isAutomatic`); verify ajv
+- [x] 2.4 Write `blueprint/tools/state-machine-history.aurora.yaml` (nullable `fromStateId`/`accountId`, `accountId` without relationship, every write operation excluded); verify ajv
 
 ## 3. Tools generation
 
@@ -47,7 +47,7 @@
 
 ## 6. Fixture consumer
 
-- [x] 6.1 Write `cliter/fixture/stateful-item.aurora.yaml` (`code`, `stateId` `readOnly` many-to-one to `tools/state-machine-state` field `state`, `additionalApis` mutation `fixture/stateful-item/transition`); verify ajv
+- [x] 6.1 Write `blueprint/fixture/stateful-item.aurora.yaml` (`code`, `stateId` `readOnly` many-to-one to `tools/state-machine-state` field `state`, `additionalApis` mutation `fixture/stateful-item/transition`); verify ajv
 - [x] 6.2 Generate backend and frontend for `fixture/stateful-item`; revert unrelated drift in `fixture.seed.ts`, navigation and icons; reconcile `.origin` files; verify the fixture → state `crossBcRelations` entry exists, update `CROSS_BC_INVENTORY`, and verify the drizzle-schema spec passes
 - [x] 6.3 Generate the `fixture_stateful_item` migration with `db:generate`; verify it creates only that table
 - [x] 6.4 RED: spec for the fixture registration provider — calls the registrar once at bootstrap with the declaration of design D8 (including `PENDING_APPROVAL` with no incoming transition); verify it fails
@@ -64,8 +64,8 @@
 
 ## 8. Documentation
 
-- [x] 8.1 Update `cliter/tools/CONTEXT.md`: purpose "cross-cutting platform capabilities", the six modules, a state-machine capability section, Dependencies (`iam` role via declarative pivot only); verify every module in `cliter/tools/` appears in the table
-- [x] 8.2 Update `cliter/fixture/CONTEXT.md` with `stateful-item`, its `tools` dependency and its removal steps; verify the removal list names the new table and files
+- [x] 8.1 Update `blueprint/tools/CONTEXT.md`: purpose "cross-cutting platform capabilities", the six modules, a state-machine capability section, Dependencies (`iam` role via declarative pivot only); verify every module in `blueprint/tools/` appears in the table
+- [x] 8.2 Update `blueprint/fixture/CONTEXT.md` with `stateful-item`, its `tools` dependency and its removal steps; verify the removal list names the new table and files
 - [x] 8.3 Add a state-machine section to `backend/.claude/skills/catalyst-tools/SKILL.md` (and its trigger description): what belongs in the machine (states, transitions, roles, history) and what does not (retry counting, scheduling, notices, rule engine, concurrency on the consumer row), the consumer contract of design D7, and the fixture as live example; then run the `catalyst-update-skill-registry` skill; verify `REGISTRY.md` lists the updated description
 - [ ] 8.4 Optional: add `@rule` JSDoc citations to the guards and adapters once `/business-rules:promote` assigns ids
 
@@ -84,4 +84,4 @@
 
 - [x] 11.1 Tick every T-133 acceptance criterion with its evidence (test name or file:line) in `.backlog/tasks/t-133*.md`; verify all seven are checked
 - [x] 11.2 Commit with conventional commits and open the PR from `task/T-133` to `main`; verify the PR URL
-- [ ] 11.3 After `/opsx:archive`, run `/business-rules:promote` to crystallize the BR-TOOLS-STATE-MACHINE rules into `cliter/tools/business-rules/state-machine.md`; verify `pnpm br:generate && pnpm br:validate` exit 0
+- [ ] 11.3 After `/opsx:archive`, run `/business-rules:promote` to crystallize the BR-TOOLS-STATE-MACHINE rules into `blueprint/tools/business-rules/state-machine.md`; verify `pnpm br:generate && pnpm br:validate` exit 0

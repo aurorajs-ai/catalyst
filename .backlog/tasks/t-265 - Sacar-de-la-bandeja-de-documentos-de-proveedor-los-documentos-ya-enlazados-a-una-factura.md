@@ -38,8 +38,8 @@ Files to touch:
 - backend/src/@app/business-partner-portal/shared/purchase-invoice-extraction/
 - backend/src/database/migrations/
 - frontend/src/app/domains/admin/apps/business-partner-portal/supplier-document/features/supplier-document-list.component.ts
-- cliter/business-partner-portal/business-rules/supplier-document.md
-- cliter/business-rules-index.json
+- blueprint/business-partner-portal/business-rules/supplier-document.md
+- blueprint/business-rules-index.json
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria

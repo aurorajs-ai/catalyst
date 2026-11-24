@@ -21,7 +21,7 @@ import {
 } from '../../../src/generator/domain/package-manifest.js';
 
 const MANIFESTS_DIRECTORY = fileURLToPath(
-  new URL('../../../../../cliter/packages', import.meta.url),
+  new URL('../../../../../blueprint/packages', import.meta.url),
 );
 
 function realSources(): PackageManifestSource[] {

@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/tools/assistant-usage.module.yaml
+ * @source blueprint/tools/assistant-usage.module.yaml
  */
 // 1 - export DTOs
 export { ToolsAskAssistantDto } from './dto/tools-ask-assistant.dto.js';

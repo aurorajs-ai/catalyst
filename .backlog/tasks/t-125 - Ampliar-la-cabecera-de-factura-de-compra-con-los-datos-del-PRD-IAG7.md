@@ -26,14 +26,14 @@ ordinal: 3001
 
 <!-- SECTION:DESCRIPTION:BEGIN -->
 Problema: la cabecera de factura no puede representar una factura del PRD IAG7: le faltan la sociedad receptora, la posición fiscal, la forma de pago, la fecha de registro y el acuse de SAP.
-Evidencia: cliter/business-partner-portal/purchase-invoice-header.aurora.yaml, 25 propiedades, sin legalEntityId (su descripción lo cita como enlace futuro). PRD sección 2, F6 y F10.
+Evidencia: blueprint/business-partner-portal/purchase-invoice-header.aurora.yaml, 25 propiedades, sin legalEntityId (su descripción lo cita como enlace futuro). PRD sección 2, F6 y F10.
 Decisión del propietario (2026-09-28, sesión de T-124): el flag de cabecera «IVA no deducible» del PRD F6 no se modela. La factura del proveedor no indica la deducibilidad; la decide la contabilidad en SAP. Es una desviación consciente del PRD.
 Hecho cuando: la cabecera regenerada lleva los campos nuevos y conserva el código escrito a mano del módulo. El campo status no se toca: lo cambia la adopción de la máquina de estados.
 
 Test command: pnpm --filter aurora-back test business-partner-portal/purchase-invoice-header
 
 Files to touch:
-- cliter/business-partner-portal/purchase-invoice-header.aurora.yaml
+- blueprint/business-partner-portal/purchase-invoice-header.aurora.yaml
 - backend/src/@app/business-partner-portal/purchase-invoice-header/
 - backend/src/@api/business-partner-portal/purchase-invoice-header/
 - backend/src/@app/business-partner-portal/business-partner-portal.relations.ts

@@ -92,7 +92,7 @@ None.
 
 ## Impact
 
-- **YAML (`cliter/automation/`)**: `rules-engine-field` (`isLine`), `rules-engine-operator`
+- **YAML (`blueprint/automation/`)**: `rules-engine-field` (`isLine`), `rules-engine-operator`
   (`valueKind` replaces `requiresValue`), `rules-engine-condition` and
   `rules-engine-definition-cell` (`values`). Regenerated modules and one Drizzle migration with a
   custom backfill.

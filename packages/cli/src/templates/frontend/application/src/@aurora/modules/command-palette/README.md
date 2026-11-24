@@ -10,7 +10,7 @@ The palette composes a **closed set of four groups**, in this order, from its ow
 
 | Group     | Source                                                                                                                                                   |
 | --------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Actions   | Guided actions of `ManualService.actions()` (declared in `cliter/<bc>/actions.yaml`), run with `GuidedActionRunner` (module `guided-action`) and no tour |
+| Actions   | Guided actions of `ManualService.actions()` (declared in `blueprint/<bc>/actions.yaml`), run with `GuidedActionRunner` (module `guided-action`) and no tour |
 | Go to     | `CommandPaletteNavigation` port: the translated, permission-filtered navigation tree                                                                     |
 | Manual    | `manualSearchQuery` with `isFailureLogged: false` (no telemetry), debounced, latest request wins                                                         |
 | Assistant | `CommandPaletteAssistant` port: one row that opens the chat and asks the typed text                                                                      |

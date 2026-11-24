@@ -25,20 +25,20 @@ ordinal: 206001
 <!-- SECTION:DESCRIPTION:BEGIN -->
 Problema: el capítulo piloto de key-value tiene un marcador de vídeo en la sección «Editar una clave-valor». Editar repite casi todos los pasos de «Crear», que ya tiene su propio vídeo, así que un segundo vídeo puede no aportar nada.
 
-Evidencia: cliter/tools/manual/es/key-value.md:76 (<!-- video: editar-una-clave-valor -->). En la revisión del piloto de T-325 se propuso quitarlo, pero el dueño no lo confirmó.
+Evidencia: blueprint/tools/manual/es/key-value.md:76 (<!-- video: editar-una-clave-valor -->). En la revisión del piloto de T-325 se propuso quitarlo, pero el dueño no lo confirmó.
 
 Hecho cuando: el dueño decide si se conserva o se quita el marcador, y el capítulo refleja esa decisión.
 
 Test command: pnpm test:manual
 
 Files to touch:
-- cliter/tools/manual/es/key-value.md
+- blueprint/tools/manual/es/key-value.md
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
 - [x] #1 El dueño decide si se conserva o se quita el marcador de vídeo de la sección «Editar una clave-valor»
-- [x] #2 cliter/tools/manual/es/key-value.md refleja esa decisión y pnpm test:manual pasa
+- [x] #2 blueprint/tools/manual/es/key-value.md refleja esa decisión y pnpm test:manual pasa
 <!-- AC:END -->
 
 ## Definition of Done
@@ -52,7 +52,7 @@ Files to touch:
 ## Implementation Notes
 
 <!-- SECTION:NOTES:BEGIN -->
-Decisión del dueño (2026-10-29): quitar el marcador. Evidencia: commit en task/T-334 elimina la línea 76 de cliter/tools/manual/es/key-value.md y su espejo; pnpm test:manual 21/21 en verde; Prettier no aplica a cliter/ y el diff no toca barrels; PR #569.
+Decisión del dueño (2026-10-29): quitar el marcador. Evidencia: commit en task/T-334 elimina la línea 76 de blueprint/tools/manual/es/key-value.md y su espejo; pnpm test:manual 21/21 en verde; Prettier no aplica a blueprint/ y el diff no toca barrels; PR #569.
 
 ## Registro de ejecución
 

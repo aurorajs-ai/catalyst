@@ -7,6 +7,7 @@ import YAML from 'yaml';
 import type { ModuleDefinitionSchema, Property } from './model.js';
 
 import {
+  BLUEPRINT_FOLDER,
   DETAIL_MODE,
   DIALOG_WIDTH,
   GENDER,
@@ -20,10 +21,17 @@ import {
 } from './excluded-operations.js';
 import { moduleNameFromModulePath } from './relations-builder.js';
 
+/** Fails when the project has no blueprint folder. */
+export function assertBlueprintFolderExists(cwd: string = process.cwd()): void {
+  if (!fs.existsSync(path.join(cwd, BLUEPRINT_FOLDER))) {
+    throw new Error(`${BLUEPRINT_FOLDER}/ folder not found in ${cwd}`);
+  }
+}
+
 /**
  * Load a module definition schema from a YAML file.
  *
- * Expected path: `{cwd}/cliter/{boundedContext}/{moduleName}.module.yaml`
+ * Expected path: `{cwd}/blueprint/{boundedContext}/{moduleName}.module.yaml`
  */
 export function loadSchema(
   boundedContextName: string,
@@ -32,18 +40,13 @@ export function loadSchema(
 ): ModuleDefinitionSchema {
   const yamlPath = path.join(
     cwd,
-    'cliter',
+    BLUEPRINT_FOLDER,
     boundedContextName,
     moduleName + SCHEMA_DEFINITION_EXTENSION,
   );
 
   if (!fs.existsSync(yamlPath)) {
-    // Existence only, never parsed: the old name is not read, it is named so the failure says why.
-    const oldPath = path.join(path.dirname(yamlPath), `${moduleName}.aurora.yaml`);
-    const hint = fs.existsSync(oldPath)
-      ? `. Found "${oldPath}" instead: a module definition is now named <module>${SCHEMA_DEFINITION_EXTENSION}. Run "catalyst upgrade" to rename it.`
-      : '';
-    throw new Error(`Schema file not found: ${yamlPath}${hint}`);
+    throw new Error(`Schema file not found: ${yamlPath}`);
   }
 
   const raw = fs.readFileSync(yamlPath, 'utf8');
@@ -58,7 +61,7 @@ export function saveSchema(
   schema: ModuleDefinitionSchema,
   cwd: string = process.cwd(),
 ): void {
-  const dir = path.join(cwd, 'cliter', schema.boundedContextName);
+  const dir = path.join(cwd, BLUEPRINT_FOLDER, schema.boundedContextName);
 
   if (!fs.existsSync(dir)) {
     fs.mkdirSync(dir, { recursive: true });
@@ -594,7 +597,7 @@ function validatePropertyTypes(
  * exists on disk — crossing a bounded context is legitimate (decided in
  * T-4.2), the target YAML simply has to be there. Deliberately kept OUT of
  * `loadSchema`/`validateSchema`, which stays a permissive read primitive:
- * `discoverDeclaredCrossBcRelations` scans every `cliter/` YAML to find
+ * `discoverDeclaredCrossBcRelations` scans every `blueprint/` YAML to find
  * candidates before `isModuleGenerated` decides which ones resolve, and
  * `cross-schema-resolver`/`property-mappers` load a related schema for one
  * specific check without requiring every other relationship on it to
@@ -644,7 +647,7 @@ function walkRelationshipModulePaths(
 
       const targetYamlPath = path.join(
         cwd,
-        'cliter',
+        BLUEPRINT_FOLDER,
         targetBc,
         targetModule + SCHEMA_DEFINITION_EXTENSION,
       );

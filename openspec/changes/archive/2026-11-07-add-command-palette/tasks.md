@@ -21,7 +21,7 @@
 - [x] 3.4 Implement `GuidedActionRunner` in `@aurora/modules/manual` (exported from its barrel) with the `@rule BR-TOOLS-ASSISTANT-USAGE-002` JSDoc citation on `run` and on the creation step; verify the tests of 3.3 pass
 - [x] 3.5 Write failing tests in `tools-assistant.service.spec.ts`: `runAction` calls the framework runner with the mapped action, sends the opened report only when `run` resolves `true`, sends the tour-completed report through `onTourCompleted`, and sends no other mutation; verify they fail with `pnpm --filter aurora-front test --include src/app/domains/admin/apps/tools/assistant --watch=false`
 - [x] 3.6 Make `ToolsAssistantService.runAction` use `GuidedActionRunner` and own both reports (BR-TOOLS-ASSISTANT-USAGE-002 case 11, cite the rule in its JSDoc); delete `tools-guided-action-runner.service.ts` and its spec, and update the assistant barrel; verify the tests of 3.5 and the chat spec pass and `grep -rn "ToolsGuidedActionRunner" frontend/src` returns nothing
-- [x] 3.7 Repoint the "Implementa" and "Tests" references of BR-TOOLS-ASSISTANT-USAGE-002 in `cliter/tools/business-rules/assistant-usage.md` to the runner in `@aurora/modules/manual` and to the report in `tools-assistant.service.ts`, following `.claude/skills/business-rules-guard/SKILL.md`; verify `pnpm br:generate` and `pnpm br:validate` report no warning
+- [x] 3.7 Repoint the "Implementa" and "Tests" references of BR-TOOLS-ASSISTANT-USAGE-002 in `blueprint/tools/business-rules/assistant-usage.md` to the runner in `@aurora/modules/manual` and to the report in `tools-assistant.service.ts`, following `.claude/skills/business-rules-guard/SKILL.md`; verify `pnpm br:generate` and `pnpm br:validate` report no warning
 
 ## 4. Palette core: matcher and ports (D1, D3, D6, D7)
 
@@ -41,7 +41,7 @@
 
 - [x] 6.1 Write a failing test for `ToolsCommandPaletteAssistant`: `isAvailable` follows `ToolsAssistantService.isAvailable`, `ask(text)` opens the chat and asks the text; verify it fails
 - [x] 6.2 Implement the adapter in its own file `apps/tools/assistant/tools-command-palette-assistant.ts`; verify the test of 6.1 passes
-- [x] 6.3 Write a failing test in `packages/cli/test/generator/domain/package-manifest-catalog.test.ts` asserting that the frontend port providers render `{ provide: CommandPaletteAssistant, useClass: ToolsCommandPaletteAssistant }` with the adapter imported from its own file; verify it fails with `pnpm cli:test`. Then add the binding to `frontend.bindings` of `cliter/packages/tools.yaml` and edit the monorepo's generated `frontend/src/app/aurora-port.providers.ts` to match the render (HR-CODEGEN-001); verify `pnpm cli:test` passes
+- [x] 6.3 Write a failing test in `packages/cli/test/generator/domain/package-manifest-catalog.test.ts` asserting that the frontend port providers render `{ provide: CommandPaletteAssistant, useClass: ToolsCommandPaletteAssistant }` with the adapter imported from its own file; verify it fails with `pnpm cli:test`. Then add the binding to `frontend.bindings` of `blueprint/packages/tools.yaml` and edit the monorepo's generated `frontend/src/app/aurora-port.providers.ts` to match the render (HR-CODEGEN-001); verify `pnpm cli:test` passes
 - [x] 6.4 Measure the initial bundle of `pnpm --filter aurora-front build` before and after the binding; record the delta in the notes of T-370, and if it is material, defer the service behind a dynamic import in the adapter (design Risks) and measure again
 
 ## 7. Palette component and header trigger (D1, D2, D5, D9, D11)

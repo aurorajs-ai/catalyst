@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/iam/tenant.module.yaml
+ * @source blueprint/iam/tenant.module.yaml
  */
 // 1 - export DTOs
 export { IamTenantDto } from './dto/iam-tenant.dto.js';

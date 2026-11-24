@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/fixture/custom-field-parent.module.yaml
+ * @source blueprint/fixture/custom-field-parent.module.yaml
  */
 import { ApiProperty } from '@nestjs/swagger';
 

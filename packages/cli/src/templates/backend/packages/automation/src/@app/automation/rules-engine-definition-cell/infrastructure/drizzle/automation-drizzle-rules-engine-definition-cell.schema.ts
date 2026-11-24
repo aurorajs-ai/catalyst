@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/automation/rules-engine-definition-cell.module.yaml
+ * @source blueprint/automation/rules-engine-definition-cell.module.yaml
  */
 import { automationRulesEngineDefinitionColumnTable } from '@app/automation/rules-engine-definition-column/infrastructure/drizzle/automation-drizzle-rules-engine-definition-column.schema.js';
 import { automationRulesEngineDefinitionRowTable } from '@app/automation/rules-engine-definition-row/infrastructure/drizzle/automation-drizzle-rules-engine-definition-row.schema.js';

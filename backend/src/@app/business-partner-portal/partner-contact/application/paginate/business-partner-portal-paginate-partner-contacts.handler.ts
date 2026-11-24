@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/business-partner-portal/partner-contact.module.yaml
+ * @source blueprint/business-partner-portal/partner-contact.module.yaml
  */
 import { IamAccount, Pagination } from '@api/graphql.js';
 import { BusinessPartnerPortalPaginatePartnerContactsService } from '@app/business-partner-portal/partner-contact/application/paginate/business-partner-portal-paginate-partner-contacts.service.js';

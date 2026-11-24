@@ -40,7 +40,7 @@ BR's B/C/D checks map partly; HR adds its own. The audit's mechanical checks:
 | --- | --- | --- |
 | `paths` / `### Anchor patterns` globs matching ZERO files | parseCatalog (frontmatter + body section) | expand each glob via `globToRegex`/fast-glob; report empties as dead/too-narrow |
 | `detect.pattern` matching no governed file | index/frontmatter + grep over the rule's `paths` | report dead teeth; flag suspiciously broad patterns for section E |
-| `bc-bound` rule whose BC is not installed | frontmatter `scope` + `cliter/<bc>/` existence | report |
+| `bc-bound` rule whose BC is not installed | frontmatter `scope` + `blueprint/<bc>/` existence | report |
 | `scope` ↔ `bounded_contexts` coherence | frontmatter | project→[], bc-bound→exactly 1, multi-bc→≥2; report mismatches |
 | orphan `@rule HR-…` citations + zombie rules | grep backend/src+frontend/src + index | same logic as BR (empty today; future-proof) |
 | stale `[VERIFICAR]`/`[ASUNCIÓN]` markers (>30d) | rule bodies + file `last_updated` | same as BR |

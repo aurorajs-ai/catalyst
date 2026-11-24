@@ -18,7 +18,7 @@ Measured failures (scratch app, empty database `t225_scratch`) and the change th
 | 4, 5 | Boot fails: `ACCOUNT_CACHE_INVALIDATOR` and `IAM_ACCOUNT_SESSION_REVOKER` have no provider | The identity install ships and wires `account-cache-invalidator.bridge.ts` and `iam-account-session-revoker.bridge.ts` |
 | 6 | Seeders fail: `connection.query[queryKey]` is `undefined` for iam/o-auth (`drizzle-base.repository.ts:402,:521`) | The installer registers iam and o-auth in `aurora-drizzle-schema.ts` AND in `aurora-field-schemas.ts` (the second one feeds the masked-property query guard) |
 | 7 | Insert fails: `null value in column "row_id"` — 16 iam/o-auth/tools `*.schema.ts` lack `.generatedByDefaultAsIdentity()` although their YAML declares `autoIncrement: true` | The 16 reference schemas are aligned with what the generator emits |
-| 8 | Boot fails: `ON CONFLICT (name, version)` in `tools-load-procedures.service.ts:68` has no matching unique index | `cliter/tools/procedure.aurora.yaml` declares the composite unique index `tools_procedure_name_version_unique` |
+| 8 | Boot fails: `ON CONFLICT (name, version)` in `tools-load-procedures.service.ts:68` has no matching unique index | `blueprint/tools/procedure.aurora.yaml` declares the composite unique index `tools_procedure_name_version_unique` |
 | 9 | Every bearer request answers 401: the packager's `AnonymousAccountLoaderAdapter` / `NullAccessTokenStateReaderAdapter` stay bound locally in `AuthenticationModule` and beat the global bridges | The identity installer removes both local bindings and wires `access-token-state-reader.bridge.ts` |
 | 10 | **Anonymous requests pass `@Auth` endpoints**: the packager writes the disabled guards into `auth.decorator.ts` and the installer never restores them | The identity installer restores `AuthenticationJwtGuard` + `AuthorizationPermissionsGuard` in `auth.decorator.ts` |
 
@@ -82,7 +82,7 @@ None.
   command output, and their tests under `packages/cli/test/generator/packages/`.
 - `scripts/packager/backend/application.mjs` and `o-auth.mjs`, and the regenerated mirror
   `packages/cli/src/templates/backend/**`.
-- `cliter/tools/procedure.aurora.yaml`; 16 `*.schema.ts` under `backend/src/@app/{iam,o-auth,tools}`;
+- `blueprint/tools/procedure.aurora.yaml`; 16 `*.schema.ts` under `backend/src/@app/{iam,o-auth,tools}`;
   two snapshot-only migrations under `backend/src/database/migrations/drizzle/`.
 - `backend/.env` template content and `backend/README.md`.
 - Security surface: `auth.decorator.ts`, `AuthenticationModule`, the masked-property registry.

@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/tools/custom-field-definition.module.yaml
+ * @source blueprint/tools/custom-field-definition.module.yaml
  */
 export { ToolsCreateCustomFieldDefinitionDto } from './tools-create-custom-field-definition.dto.js';
 export { ToolsCustomFieldDefinitionDto } from './tools-custom-field-definition.dto.js';

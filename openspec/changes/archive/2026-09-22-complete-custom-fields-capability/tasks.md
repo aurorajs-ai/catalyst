@@ -40,7 +40,7 @@
 
 ## 4. Fixture bounded context — schema, generation, migration
 
-- [x] 4.1 Write `cliter/fixture/custom-field-parent.aurora.yaml` and `cliter/fixture/custom-field-child.aurora.yaml` per design D8, following the `catalyst-schema` skill (descriptions, mandatory fields, `detailSort`/`span` rows that close at 12). Write `cliter/fixture/CONTEXT.md` per D8. Verify that both YAMLs load in the next task's generate without errors.
+- [x] 4.1 Write `blueprint/fixture/custom-field-parent.aurora.yaml` and `blueprint/fixture/custom-field-child.aurora.yaml` per design D8, following the `catalyst-schema` skill (descriptions, mandatory fields, `detailSort`/`span` rows that close at 12). Write `blueprint/fixture/CONTEXT.md` per D8. Verify that both YAMLs load in the next task's generate without errors.
 - [x] 4.2 Generate both modules, back and front, with the freshly built CLI (`node packages/cli/bin/run.js generate back|front module --name=fixture/<module>`). Revert any unrelated drift in BC-scope files (`seed.ts`, `navigation.ts`, `icons.providers.ts`) per the `catalyst-cli` skill. Verify that the generated files contain the write path, the registration provider and the frontend wiring, and that `catalyst origin list` shows nothing pending.
 - [x] 4.3 Register the fixture schema in `backend/src/@config/drizzle/aurora-drizzle-schema.ts` and update its key-count spec. Wire the fixture module into the app module the way other bounded contexts are wired. Verify with `pnpm --filter aurora-back test -- src/@config/drizzle`.
 - [x] 4.4 Generate the migration with `pnpm db:generate` (per the `catalyst-schema-migrations` skill). Check that it creates exactly the five fixture tables, with the UNIQUE `(parentId, definitionId)` and the parent FKs. Verify with `pnpm db:check`.
@@ -65,7 +65,7 @@
 
 ## 6. Documentation and mirrors
 
-- [x] 6.1 Update `cliter/tools/CONTEXT.md`: add the four custom-field modules and the capability (write path, required semantics, filtering, registration, catalog port), with the fixture as the live example. Verify by reading it against the specs.
+- [x] 6.1 Update `blueprint/tools/CONTEXT.md`: add the four custom-field modules and the capability (write path, required semantics, filtering, registration, catalog port), with the fixture as the live example. Verify by reading it against the specs.
 - [x] 6.2 Add a custom-fields section to `backend/.claude/skills/catalyst-tools/SKILL.md`. It covers: when to use `hasCustomFields`, the embedded write path, the required semantics (and the "old records blocked until filled" consequence), bulk rejection, filtering, registration, the `CustomFieldCatalogService` port and its binding, and the fixture as the live example. Extend its `description`/triggers. Verify by reading it against the specs.
 - [x] 6.3 Regenerate the skill registry per `.claude/skills/catalyst-update-skill-registry/SKILL.md`. Verify with `pnpm test:skills-index`.
 - [x] 6.4 Update `docs/AURORA-CATALYST-BRIEF.md` (the "Custom fields" warning) to say value capture is active through `hasCustomFields`. Verify by reading the edited section.

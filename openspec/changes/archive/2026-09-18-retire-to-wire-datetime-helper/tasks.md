@@ -33,7 +33,7 @@ assertions added here are not vacuous. Runner for every task below:
       that survives the retirement. Verify: `pnpm cli:test` shows the file's remaining tests passing and the
       deleted one gone from the reporter output, and `grep -n auroraImportItemsOf` over the file
       returns nothing.
-- [x] 1.4 In `packages/cli/test/codegen/frontend/__fixtures__/cliter/iam/tab-scoped-emission.aurora.yaml`,
+- [x] 1.4 In `packages/cli/test/codegen/frontend/__fixtures__/blueprint/iam/tab-scoped-emission.aurora.yaml`,
       remove the `scheduledAt` property (lines 120-123) and the fixture-header bullet that described
       it (lines 31-33). It existed ONLY as the witness for the test deleted in 1.3; no surviving
       assertion reads it, and a fixture property no assertion exercises is a comment waiting to rot.

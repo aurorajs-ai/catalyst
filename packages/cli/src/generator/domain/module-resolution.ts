@@ -3,7 +3,7 @@
  * (`generate-cross-bc-drizzle-relations`, design.md D3 "Resolution test",
  * tasks.md group 4).
  *
- * A YAML declaration under `cliter/` is NOT evidence a relation's target
+ * A YAML declaration under `blueprint/` is NOT evidence a relation's target
  * exists: 12 of the 30 declared cross-BC references measured in T-4.1 have
  * a YAML with no generated module at all. The only evidence that matters is
  * whether the target's backend module has actually been generated — its

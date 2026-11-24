@@ -55,7 +55,7 @@ all four surfaces from a single fixture in one test.
   architectural artifact, and this run is headless. Deferred in `proposal.md` with its reason and
   entry point.
 - **Regenerating any real module.** `biller/customer` and `biller/billing-run` are the evidence, not
-  the subject. No `cliter/` YAML and no `backend/`/`frontend/` source is touched.
+  the subject. No `blueprint/` YAML and no `backend/`/`frontend/` source is touched.
 - **Changing the semantics of `readOnly`.** Those belong to `readonly-property-semantics` and are
   unchanged; this change pins that they survive a second run.
 - **Re-litigating either import convention.** Both are archived decisions; see D2.
@@ -72,7 +72,7 @@ The git timeline explains all three symptoms with one cause:
 | `a1211a2cf` | 2026-09-13 04:20 | `refactor(biller): regenerate field schemas with the domain sub-barrel specifier` |
 | `906521093` | 2026-09-13 | `fix(biller): restore a deep import that closes a self-reference cycle` |
 | `ce6151b6f` | 2026-09-13 23:31 | `feat(cli): rename readonly to readOnly …` — the loader learns the canonical spelling |
-| `f75bf7753` | 2026-09-13 23:53 | `chore(schemas): rename readonly to readOnly across cliter YAML and field schemas` |
+| `f75bf7753` | 2026-09-13 23:53 | `chore(schemas): rename readonly to readOnly across blueprint YAML and field schemas` |
 | `e3e90eb2d` | 2026-09-14 10:06 | a follow-up commit of `add-create-only-property-semantics` |
 | `f6231f182` | 2026-09-14 22:59 | the regeneration itself |
 
@@ -91,8 +91,8 @@ Two facts keep this a hypothesis rather than a proof, and the design accounts fo
 1. The committed diff of `f6231f182` for `billing-run` is four single-line decorator changes and
    nothing else. That is NOT evidence the generator output was clean — the human rejected the other
    `.origin` proposals by hand. The clean commit proves the rejection worked.
-2. `cliter/biller/billing-run.aurora.yaml:63-91` still declares all five properties `readOnly: true`
-   today, while `cliter/biller/customer.aurora.yaml` declares none — so the two modules in the
+2. `blueprint/biller/billing-run.aurora.yaml:63-91` still declares all five properties `readOnly: true`
+   today, while `blueprint/biller/customer.aurora.yaml` declares none — so the two modules in the
    incident are not even symmetric with respect to symptom 1.
 
 **Alternative considered: patch the templates now, on the strength of the report.** Rejected. Every

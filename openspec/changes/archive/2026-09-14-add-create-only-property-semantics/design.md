@@ -34,7 +34,7 @@ line numbers are from that base.
    `.../domain/…field-schema.ts.eta:43`). The two `.readonly` hits in
    `generator/utils/code-gen.ts:105,119` are the TypeScript `readonly` MODIFIER, not the flag.
    `packages/core-back/src` declares it once (`shared/type-handler.types.ts:65`). This repo's
-   `cliter/**/*.aurora.yaml` carries 33 occurrences, and 7 generated `*.field-schema.ts` under
+   `blueprint/**/*.aurora.yaml` carries 33 occurrences, and 7 generated `*.field-schema.ts` under
    `backend/src` carry the emitted key.
 6. **The CLI does not read the official grammar.**
    `packages/cli/src/generator/domain/schema-loader.ts:83-108` (`validateSchema`) checks seven
@@ -275,7 +275,7 @@ scaffolded project cannot install. Flagged as blocking in `tasks.md`.
 
 ### D11: this repo renames its YAML and its emitted keys, and regenerates NOTHING
 
-The 33 `cliter/**/*.aurora.yaml` occurrences are renamed, and the `readonly:` key is renamed IN PLACE
+The 33 `blueprint/**/*.aurora.yaml` occurrences are renamed, and the `readonly:` key is renamed IN PLACE
 in the 7 generated `*.field-schema.ts` files that carry it. No module is regenerated.
 
 - A regen of seven modules is a blast radius this change does not need to prove anything, and it

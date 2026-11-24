@@ -116,7 +116,7 @@ Decision 13 records, measured on this repository — not assumed from the backen
       "Stage counters are the panel's data source" and the two sentences it takes from it (the
       counters are authoritative; the current step is the first stage with a start and no end), plus
       `@rule BR-BILLER-013`. The citation resolves: `openspec/specs/biller-billing-run/spec.md:111`
-      carries that requirement, and `cliter/biller/business-rules/billing-run-stage.md:55` carries
+      carries that requirement, and `blueprint/biller/business-rules/billing-run-stage.md:55` carries
       BR-BILLER-013.
 
 ## 3. The data-access service
@@ -561,7 +561,7 @@ Decision 13 records, measured on this repository — not assumed from the backen
       lockstep test.
       **Run a SECOND time, and this task's own position in the list is the reason.** "LAST, after
       every source edit is final" cannot be satisfied at 10.1 when 10.4 still has to promote the
-      business rules: `pnpm br:generate` rewrites `cliter/business-rules-index.json` and
+      business rules: `pnpm br:generate` rewrites `blueprint/business-rules-index.json` and
       `docs/business-rules/INDEX.md`, and BOTH are mirrored paths. The CI drift gate on PR #91
       caught exactly those two files and was right to. Re-published after the promotion; the gate is
       clean and `pnpm test:packager` is green again. **The mirror step belongs after the rule
@@ -571,7 +571,7 @@ Decision 13 records, measured on this repository — not assumed from the backen
       to `main` per `superpowers:finishing-a-development-branch`. Verify: the PR body links this
       change directory and states the backend scope is zero.
       **Done: PR #90.** Ten conventional commits. The body links this change directory and states
-      the backend scope is zero, with the evidence: `git diff origin/main...HEAD -- backend cliter`
+      the backend scope is zero, with the evidence: `git diff origin/main...HEAD -- backend blueprint`
       is EMPTY, and `packages/` carries one file only because the packager mirrors `docs/`. It also
       records that a backend line was changed mid-branch and reverted, since the branch history
       carries both commits and a reader deserves to know which one stands.
@@ -617,7 +617,7 @@ Decision 13 records, measured on this repository — not assumed from the backen
       and it printed both new titles TRUNCATED at the line break, verbatim: "El panel etiqueta como
       simulado el fallo de un cliente cuyo" and "Borrar la facturación de un mes exige una
       confirmación". The real run created **BR-BILLER-026** and **BR-BILLER-027** in
-      `cliter/biller/business-rules/billing-run.md`.
+      `blueprint/biller/business-rules/billing-run.md`.
       Both bodies were then written by hand and both carry the full statement rather than the
       truncated one: 026 (`informational`) extends BR-BILLER-005's labelling obligation from the
       customer form to the run's error list, with five cases — including the one this change's own

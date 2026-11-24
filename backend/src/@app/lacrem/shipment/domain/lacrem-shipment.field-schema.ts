@@ -1,11 +1,11 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/lacrem/shipment.module.yaml
+ * @source blueprint/lacrem/shipment.module.yaml
  */
 import { FieldSchema } from '@aurorajs.dev/core-back';
 
 /**
- * Field schema for LacremShipment, derived from cliter/lacrem/shipment.module.yaml.
+ * Field schema for LacremShipment, derived from blueprint/lacrem/shipment.module.yaml.
  * Used by @Sanitize decorator, @Format decorator and @ApplySchema decorator.
  */
 export const LacremShipmentFieldSchema: FieldSchema[] = [

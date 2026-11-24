@@ -20,7 +20,7 @@ Covers AC #1, #2, #9, #17 (preparation).
   aurora-back exec tsc --noEmit`) list every file that still names an old code; that list is the
   checklist of stage 2.
 - [x] 1.3 Add the `issues` and `stepTwoDiscrepancies` properties to
-  `cliter/business-partner-portal/purchase-invoice-header.aurora.yaml` exactly as in design.md decisions
+  `blueprint/business-partner-portal/purchase-invoice-header.aurora.yaml` exactly as in design.md decisions
   15 and 17 (after `isDuplicateForced`), and the `additionalApis` entry
   `business-partner-portal/purchase-invoice-header/reprocess` (`resolverType: mutation`,
   `httpMethod: post`, next to `force-duplicate`), following `.claude/skills/catalyst-schema/SKILL.md`. Verify the YAML loads (`node packages/cli/bin/run.js
@@ -228,8 +228,8 @@ Covers AC #14, #15.
 
 Covers AC #16.
 
-- [x] 4.1 Update `cliter/business-partner-portal/CONTEXT.md` (states, issues, order of the checks,
-  save rule, timeout key and the batch-mode note) and `cliter/iag7/CONTEXT.md` (rule 1 uses `REVIEW`
+- [x] 4.1 Update `blueprint/business-partner-portal/CONTEXT.md` (states, issues, order of the checks,
+  save rule, timeout key and the batch-mode note) and `blueprint/iag7/CONTEXT.md` (rule 1 uses `REVIEW`
   instead of `MOVE_TO_STATE IN_REVIEW`; the final `APPROVE` rule with no conditions; the discrepancy
   rules on `DISCREPANCY_*` that IAG7 must configure in its business table for its critical fields,
   since a discrepancy no rule uses is ignored). Present state

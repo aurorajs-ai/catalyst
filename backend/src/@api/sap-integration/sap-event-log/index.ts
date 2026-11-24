@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/sap-integration/sap-event-log.module.yaml
+ * @source blueprint/sap-integration/sap-event-log.module.yaml
  */
 // 1 - export DTOs
 export { SapIntegrationCreateSapEventLogDto } from './dto/sap-integration-create-sap-event-log.dto.js';

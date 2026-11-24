@@ -1,6 +1,6 @@
 ## 0. Pulido del schema
 
-- [x] 0.1 Revisar `cliter/tools/key-value.aurora.yaml` con la skill `catalyst-schema`: tipos correctos, descripciones que expliquen el porqué, orden de campos (id → rowId → … → createdAt/updatedAt/deletedAt)
+- [x] 0.1 Revisar `blueprint/tools/key-value.aurora.yaml` con la skill `catalyst-schema`: tipos correctos, descripciones que expliquen el porqué, orden de campos (id → rowId → … → createdAt/updatedAt/deletedAt)
 - [x] 0.2 Validar longitud de los nombres de índice generados (`tools_key_value_<field>`) contra el límite de 63 chars de PostgreSQL; añadir `indexName` abreviado si alguno excede
 - [x] 0.3 Añadir / confirmar `front.detailMode: view` y los `front.outlineIcon` / `front.solidIcon` (lucideBraces ya presente)
 - [x] 0.4 Confirmar que el selector `type` se podrá i18n'izar (las opciones del enum existen; la traducción se cablea en frontend, paso 4)

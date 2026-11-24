@@ -29,7 +29,7 @@ Problema: tras T-380 los ficheros de módulo se llaman <módulo>.module.yaml, pe
 
 Evidencia: catálogo vivo https://www.schemastore.org/api/json/catalog.json (medido 2026-11-10): fileMatch ["*.aurora.yaml", "*.aurora.yml"]. Decisión D10 del change openspec/changes/rename-module-files-to-module-yaml/design.md.
 
-Hecho cuando: el catálogo de SchemaStore asocia también "**/cliter/*/*.module.yaml" (sin quitar "*.aurora.yaml" mientras queden proyectos sin migrar) y el fragmento del catálogo en .claude/skills/catalyst-cli/references/schema-versioning.md refleja la entrada nueva. Punto de entrada: scripts/publish-to-schemastore.js del repo aurora-json-schema. Trabajo supervisado: el cambio vive en otro repo.
+Hecho cuando: el catálogo de SchemaStore asocia también "**/blueprint/*/*.module.yaml" (sin quitar "*.aurora.yaml" mientras queden proyectos sin migrar) y el fragmento del catálogo en .claude/skills/catalyst-cli/references/schema-versioning.md refleja la entrada nueva. Punto de entrada: scripts/publish-to-schemastore.js del repo aurora-json-schema. Trabajo supervisado: el cambio vive en otro repo.
 
 Files to touch:
 - .claude/skills/catalyst-cli/references/schema-versioning.md
@@ -37,7 +37,7 @@ Files to touch:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [x] #1 PR abierto en SchemaStore (#6618) con el fileMatch nuevo (**/cliter/*/*.module.yaml, conserva *.aurora.yaml), validado con node cli.js check
+- [x] #1 PR abierto en SchemaStore (#6618) con el fileMatch nuevo (**/blueprint/*/*.module.yaml, conserva *.aurora.yaml), validado con node cli.js check
 - [x] #2 schema-versioning.md muestra el fileMatch nuevo
 - [x] #3 Procesos y reglas de negocio de framework revisados: procesos con /processes:check, reglas con /business-rules:check — sin cambios | actualizados <ids>
 <!-- AC:END -->
@@ -53,12 +53,12 @@ Files to touch:
 ## Implementation Notes
 
 <!-- SECTION:NOTES:BEGIN -->
-2026-11-10: PR upstream abierto https://github.com/SchemaStore/schemastore/pull/6618 (fileMatch + **/cliter/*/*.module.yaml, conserva *.aurora.yaml/yml; node cli.js check exit 0). El script de aurora-json-schema no edita fileMatch: cambio manual en el fork. Pendiente tras el merge: --sync-catalog en aurora-json-schema y actualizar schema-versioning.md (fragmento + línea 78).
+2026-11-10: PR upstream abierto https://github.com/SchemaStore/schemastore/pull/6618 (fileMatch + **/blueprint/*/*.module.yaml, conserva *.aurora.yaml/yml; node cli.js check exit 0). El script de aurora-json-schema no edita fileMatch: cambio manual en el fork. Pendiente tras el merge: --sync-catalog en aurora-json-schema y actualizar schema-versioning.md (fragmento + línea 78).
 
 Evidencia de los criterios:
 - #1: SchemaStore/schemastore#6618; node cli.js check exit 0 (catalog.json valida, sin fileMatch duplicados). El criterio cambió con aprobación del humano: el merge depende de SchemaStore.
-- #2: schema-versioning.md muestra fileMatch ["*.aurora.yaml", "*.aurora.yml", "**/cliter/*/*.module.yaml"] (PR #677). Fragmento local de aurora-json-schema: avvale/aurora-json-schema#16.
-- #3: sin cambios. No hay cliter/framework, ni processes.yaml de framework, ni reglas de framework en business-rules-index.json; el diff solo cambia documentación de una skill.
+- #2: schema-versioning.md muestra fileMatch ["*.aurora.yaml", "*.aurora.yml", "**/blueprint/*/*.module.yaml"] (PR #677). Fragmento local de aurora-json-schema: avvale/aurora-json-schema#16.
+- #3: sin cambios. No hay blueprint/framework, ni processes.yaml de framework, ni reglas de framework en business-rules-index.json; el diff solo cambia documentación de una skill.
 - DoD #1 y #2: no aplican; el diff es solo Markdown fuera de los workspaces con tests y Prettier.
 
 ## Registro de ejecución

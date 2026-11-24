@@ -85,7 +85,7 @@ Files to touch:
 - #7 `command-palette-matcher.spec.ts` (frontend) y búsqueda del manual sin acentos en `manual-orama-search-engine.spec.ts` (backend, 90 tests).
 - #8 módulo `@aurora/modules/command-palette` con `CommandPaletteNavigation` y `CommandPaletteAssistant`; `@aurora` no importa tools (hr:lint-barrels sin violaciones); bindings en `aurora.provider.ts` y `aurora-port.providers.ts` (render del CLI, `pnpm cli:test` verde).
 - #9 `ManualIndexAction` en `manual.graphql`, `GuidedActionRunner` en `@aurora/modules/manual`, `ToolsAssistantService.runAction` lo usa; `tools-assistant.service.spec.ts`.
-- #10 manual: procesos sin cambios (sin processes.yaml); reglas sin cambios (sin catálogo en cliter/manual).
+- #10 manual: procesos sin cambios (sin processes.yaml); reglas sin cambios (sin catálogo en blueprint/manual).
 - #11 tools: procesos sin cambios (`tools.set-up-custom-field` no cambia de recorrido); reglas actualizadas BR-TOOLS-ASSISTANT-USAGE-002 (referencias Implementa/Tests al ejecutor de @aurora).
 - DoD: 34 comandos del CI en local en verde tras fusionar origin/main (builds, cli:test, test:*, core-back/core-front, specs acotados); hr:lint-barrels sin violaciones en el commit; espejo del packager sin drift. scaffold-build-check queda para el CI de la PR.
 

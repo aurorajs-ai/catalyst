@@ -33,8 +33,8 @@ Hecho cuando: existe un módulo hijo de la cabecera con una fila por impuesto de
 Test command: pnpm --filter aurora-back test business-partner-portal/purchase-invoice-tax-breakdown
 
 Files to touch:
-- cliter/business-partner-portal/purchase-invoice-tax-breakdown.aurora.yaml
-- cliter/business-partner-portal/purchase-invoice-header.aurora.yaml
+- blueprint/business-partner-portal/purchase-invoice-tax-breakdown.aurora.yaml
+- blueprint/business-partner-portal/purchase-invoice-header.aurora.yaml
 - backend/src/@app/business-partner-portal/purchase-invoice-tax-breakdown/
 - backend/src/@api/business-partner-portal/purchase-invoice-tax-breakdown/
 - backend/src/@app/business-partner-portal/business-partner-portal.relations.ts

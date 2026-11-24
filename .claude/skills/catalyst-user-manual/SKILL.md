@@ -2,11 +2,11 @@
 name: catalyst-user-manual
 description: >
   Writes and maintains the END-USER manual of an Aurora application: one Markdown chapter per screen
-  and language under `cliter/<bc>/manual/<lang>/`, its guided-tour file (`tours/<chapter>.yaml`), the guided-action catalog (`cliter/<bc>/actions.yaml`, beside the manual, not inside it), and the PRD reconciliation that precedes the first
+  and language under `blueprint/<bc>/manual/<lang>/`, its guided-tour file (`tours/<chapter>.yaml`), the guided-action catalog (`blueprint/<bc>/actions.yaml`, beside the manual, not inside it), and the PRD reconciliation that precedes the first
   manual. Holds the content rules (user-visible behavior only, never internals), the chapter template
   and the three authoring stages (the first two run by the `/manual:*` commands). Trigger: `/manual:reconcile-prd`,
   `/manual:write`;
-  writing, reviewing or updating any file under `cliter/*/manual/` or `docs/manual/`; guided tour, recorrido guiado, `data-tour`; guided actions (`cliter/<bc>/actions.yaml`); "manual de
+  writing, reviewing or updating any file under `blueprint/*/manual/` or `docs/manual/`; guided tour, recorrido guiado, `data-tour`; guided actions (`blueprint/<bc>/actions.yaml`); "manual de
   usuario", "user manual", "help chapter", reconciling a PRD with what was built — EVEN IF the user does not name this skill.
   Does NOT cover the manual reader, search or assistant code (see the change
   `add-in-app-user-manual`), nor developer documentation or business rules
@@ -21,7 +21,7 @@ metadata:
 
 - The manual of one or more bounded contexts must be written or updated.
 - A PRD must be aligned with what was actually built before the first manual is written.
-- Someone edits or reviews a chapter under `cliter/<bc>/manual/<lang>/` or `docs/manual/<lang>/`.
+- Someone edits or reviews a chapter under `blueprint/<bc>/manual/<lang>/` or `docs/manual/<lang>/`.
 
 ## The reader is the end user
 
@@ -53,10 +53,10 @@ The dossier (`pnpm manual:dossier <bc>`) lists the evidence per module. Read it 
 order, and let the later source win when two disagree:
 
 1. **PRD** (aligned by stage 1) — the intent and the vocabulary of the business. The `processes` of
-   the dossier (`cliter/<bc>/processes.yaml`) are the list of processes the manual must cover; a PRD
+   the dossier (`blueprint/<bc>/processes.yaml`) are the list of processes the manual must cover; a PRD
    is evidence for them, never the list.
 2. **Tasks** — what was decided while building; acceptance criteria are good raw material for steps.
-3. **Business rules** (`cliter/<bc>/business-rules/<module>.md`) — behavior in Spanish prose, ready to
+3. **Business rules** (`blueprint/<bc>/business-rules/<module>.md`) — behavior in Spanish prose, ready to
    rephrase for the user. Use the `Enunciado`; skip `Implementa` and `Tests`.
 4. **Code and the YAML** — the truth of what the screen does today.
 
@@ -91,7 +91,7 @@ write none of it as normal behavior, and list it in your report for the owner to
 
 ## Chapter template
 
-One file per module screen: `cliter/<bc>/manual/<lang>/<module>.md`. The `route` is the module's url
+One file per module screen: `blueprint/<bc>/manual/<lang>/<module>.md`. The `route` is the module's url
 in the navigation tree (`frontend/src/app/domains/admin/apps/<bc>/<bc>.navigation.ts`); the compile
 fails on a route the tree does not have, and the chapter inherits that route's permission.
 
@@ -162,7 +162,7 @@ Some processes of the catalog cross several screens: to plan a campaign so the o
 user creates the campaign on one screen and assigns its lines on another. Explain such a process
 in the chapter of the screen of its first mandatory step: one H2 with the whole sequence, carrying the
 marker `<!-- process: <id> -->` on its own line right under the heading (`<id>` is the process id of
-`cliter/<bc>/processes.yaml`), and at each step done
+`blueprint/<bc>/processes.yaml`), and at each step done
 on another screen, a link to the section of that screen's chapter
 (`[asignar las líneas](/manual/<bc>.<module>#<bc>.<module>.<slug>)`). The other chapters keep their
 own sections and do not repeat the process, and they carry no marker for it. There is no chapter or
@@ -173,7 +173,7 @@ is»).
 
 ## Process coverage
 
-Coverage is the result of `pnpm manual:compile` over `cliter/<bc>/processes.yaml`, not a list the
+Coverage is the result of `pnpm manual:compile` over `blueprint/<bc>/processes.yaml`, not a list the
 orchestrator drafts. The compile fails when an `active` process has no marker in a language of a
 bounded context with a manual, when a marker appears twice in a language, or when a marker names an
 id that is not in the catalog or is not `active`. A bounded context with `active` processes and no
@@ -203,9 +203,9 @@ cover each process. Leave the list out of the pull request body when the compile
 
 A video is recorded by a script from a steps file, never by hand. The chapter holds the marker, the
 steps file holds what the recording does, and `pnpm manual:record` turns it into
-`cliter/<bc>/manual/media/<slug>.mp4` (versioned in git).
+`blueprint/<bc>/manual/media/<slug>.mp4` (versioned in git).
 
-One steps file per video and language: `cliter/<bc>/manual/<lang>/videos/<slug>.yaml`. The slug is
+One steps file per video and language: `blueprint/<bc>/manual/<lang>/videos/<slug>.yaml`. The slug is
 lowercase letters, digits and hyphens, and matches the marker `<!-- video: <slug> -->` of a chapter in
 the same bounded context and language.
 
@@ -256,7 +256,7 @@ recorder rebuilds `backend/dist`, which that backend runs from. The cycle is in
 ## Guided tours
 
 A screen may open a short guided tour of its main elements on the user's first visit. The tour is
-authored beside its chapter, never in the frontend code: `cliter/<bc>/manual/<lang>/tours/<chapter>.yaml`,
+authored beside its chapter, never in the frontend code: `blueprint/<bc>/manual/<lang>/tours/<chapter>.yaml`,
 where `<chapter>` is the base name of the chapter that documents the screen (`key-value.yaml` for
 `key-value.md`). The tour id is the chapter id (`tools.key-value`). A tour file without its chapter
 fails the compile.
@@ -306,7 +306,7 @@ steps:
 ## Guided actions
 
 The help assistant may offer a button that takes the user to a screen. It offers only what the BC
-declares in `cliter/<bc>/actions.yaml`, one file per bounded context (not per language), compiled
+declares in `blueprint/<bc>/actions.yaml`, one file per bounded context (not per language), compiled
 with the manual. The file sits beside `<module>.module.yaml` (data model) and `processes.yaml`
 (business processes), not under `manual/`: it is read by the assistant and the command palette, not
 only by the manual. A screen without declaration offers nothing; nothing is inferred.
@@ -365,7 +365,7 @@ activates its create control.
 
 The compile writes `prefill` on every compiled action: a list of `{ field, options }`, one per field
 the assistant may fill in the creation form, with the values it accepts. A person never declares it.
-For a `create` action on `/<bc>/<module>` it is computed from `cliter/<bc>/<module>.module.yaml`: the
+For a `create` action on `/<bc>/<module>` it is computed from `blueprint/<bc>/<module>.module.yaml`: the
 `enum` and `boolean` properties, in declaration order, of a module that declares `hasAssistant: true`,
 minus the `readOnly` ones and those declaring `hasAssistant: false`. An enum lists its `enumOptions`
 in declaration order (an enum with none is not listed); a boolean lists `['true', 'false']`. The model
@@ -381,7 +381,7 @@ dossier and this skill's path. Sub-agents write files; stage 2 ends with the cov
 | Stage | Command | Writes |
 | --- | --- | --- |
 | 1. Align the PRD | `/manual:reconcile-prd <prd-path>` | The PRD: what was built, what changed, what was not built |
-| 2. First manual | `/manual:write <bc> [lang]` | `cliter/<bc>/manual/<lang>/<module>.md`, plus its tour and video steps files, and `cliter/<bc>/actions.yaml` (the CLI may have seeded it) |
+| 2. First manual | `/manual:write <bc> [lang]` | `blueprint/<bc>/manual/<lang>/<module>.md`, plus its tour and video steps files, and `blueprint/<bc>/actions.yaml` (the CLI may have seeded it) |
 | 3. Later changes | no command | The chapter, edited in the pull request of the feature from the task, the diff and the current chapter (see "Keeping a chapter current") |
 
 ## Keeping a chapter current

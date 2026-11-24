@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/reporting/report-category.module.yaml
+ * @source blueprint/reporting/report-category.module.yaml
  */
 import { ReportingUpdateReportCategoriesInput } from '@api/graphql.js';
 import { ReportingDrizzleReportCategoryRepository } from '@app/reporting/report-category/infrastructure/drizzle/reporting-drizzle-report-category.repository.js';

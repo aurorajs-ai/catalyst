@@ -29,9 +29,9 @@ Experimento: vía directa con plan (doc-14). Escribir el Implementation Plan ant
 Test command: pnpm --filter aurora-back test src/@bridges/automation/ src/@app/automation/
 
 Files to touch:
-- cliter/automation/state-machine-machine.aurora.yaml
-- cliter/automation/business-rules/state-machine.md
-- cliter/automation/CONTEXT.md
+- blueprint/automation/state-machine-machine.aurora.yaml
+- blueprint/automation/business-rules/state-machine.md
+- blueprint/automation/CONTEXT.md
 - backend/src/@app/automation/state-machine-machine/
 - backend/src/@api/automation/state-machine-machine/
 - backend/src/@bridges/automation/state-machine/
@@ -120,7 +120,7 @@ Decisiones tomadas con el usuario (2026-11-07):
 <!-- SECTION:NOTES:BEGIN -->
 ## Evidencia de los criterios de aceptación
 
-1. Clave `entityType + field`: `cliter/automation/state-machine-machine.aurora.yaml:30-48` (índice único compuesto `automation_state_machine_machine_entity_type_field`), schema drizzle `:21`. Migración `20261107212415_state-machine-machine-field` (columna con `DEFAULT 'stateId'`, `DROP DEFAULT`, cambio de índice). Regla BR-AUTOMATION-STATE-MACHINE-009 (caso 9).
+1. Clave `entityType + field`: `blueprint/automation/state-machine-machine.aurora.yaml:30-48` (índice único compuesto `automation_state_machine_machine_entity_type_field`), schema drizzle `:21`. Migración `20261107212415_state-machine-machine-field` (columna con `DEFAULT 'stateId'`, `DROP DEFAULT`, cambio de índice). Regla BR-AUTOMATION-STATE-MACHINE-009 (caso 9).
 2. Puertos con `field`: lector `automation-state-machine-reader.adapter.ts:23-30`, registrador `...registrar.adapter.ts:74-86`, transicionador `...transitioner.adapter.ts:41-49, 85-96, 201-212`. Reglas BR-AUTOMATION-STATE-MACHINE-009 y -010.
 3. Dos máquinas en una entidad: unitarios en `automation-state-machine-transitioner.adapter.spec.ts:399-486` (describe «two machines on the same entity type, one per field»), registrador y lector; e2e «records a transition in the machine of its field and leaves the other machine untouched» en `test/acceptance/fixture/state-machine-capability.e2e-spec.ts`. Reglas BR-AUTOMATION-STATE-MACHINE-009 (casos 1, 4, 5) y -011 (caso 7).
 4. Consumidores en `stateId`: fixture (`FIXTURE_STATEFUL_ITEM_STATE_FIELD`) y portal (`BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_HEADER_STATE_FIELD`); specs del portal y de fixture en verde; e2e `state-machine-capability` y `rules-engine-capability` 141/141 desde el worktree (2026-11-08). Regla BR-AUTOMATION-STATE-MACHINE-011.

@@ -57,7 +57,7 @@ async function findCitations(repoRoot: string): Promise<Citation[]> {
 }
 
 function loadIndex(repoRoot: string): CatalogIndex | null {
-  const path = resolve(repoRoot, 'cliter/business-rules-index.json');
+  const path = resolve(repoRoot, 'blueprint/business-rules-index.json');
   if (!existsSync(path)) return null;
   return JSON.parse(readFileSync(path, 'utf-8')) as CatalogIndex;
 }
@@ -73,7 +73,7 @@ async function main(): Promise<void> {
   const index = loadIndex(repoRoot);
   if (!index) {
     console.error(
-      '✗ cliter/business-rules-index.json no existe. Ejecuta `pnpm br:generate` primero.',
+      '✗ blueprint/business-rules-index.json no existe. Ejecuta `pnpm br:generate` primero.',
     );
     process.exit(1);
   }

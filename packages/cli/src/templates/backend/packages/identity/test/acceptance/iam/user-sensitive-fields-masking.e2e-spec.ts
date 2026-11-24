@@ -37,7 +37,7 @@
  * Cases 2-4 read the user through `account.user{}` (`iamFindAccountById` and `iamPaginateAccounts`,
  * gated by `iam.account.get`): the `iam/user` read transports were retired.
  *
- * @see cliter/iam/business-rules/user.md — BR-IAM-USER-001
+ * @see blueprint/iam/business-rules/user.md — BR-IAM-USER-001
  */
 
 // TYPE-ONLY static imports (erased at runtime) — see file-header comment for why the VALUE

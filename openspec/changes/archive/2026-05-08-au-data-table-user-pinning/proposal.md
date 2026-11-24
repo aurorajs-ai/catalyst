@@ -26,7 +26,7 @@ El botón candado del `<au-column-toggle>` está renderizado pero es código mue
 
 ## Business rules affected
 
-None. Esta propuesta toca exclusivamente el componente UI compartido (`<au-data-table>` + `<au-column-toggle>`) y la persistencia del estado UI en `localStorage`. No hay reglas de negocio del catálogo (`cliter/`) implicadas — el catálogo está vacío y `cliter/iam/business-rules/` no existe; revisado antes de redactar.
+None. Esta propuesta toca exclusivamente el componente UI compartido (`<au-data-table>` + `<au-column-toggle>`) y la persistencia del estado UI en `localStorage`. No hay reglas de negocio del catálogo (`blueprint/`) implicadas — el catálogo está vacío y `blueprint/iam/business-rules/` no existe; revisado antes de redactar.
 
 ## Impact
 

@@ -28,7 +28,7 @@
       "items": {
         "type": "string",
         "minLength": 1,
-        "pattern": "^(backend|frontend|cliter|scripts|docs)/.+"
+        "pattern": "^(backend|frontend|blueprint|scripts|docs)/.+"
       }
     },
     "aggregatesItem": {

@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/sap-integration/sap-sync-state.module.yaml
+ * @source blueprint/sap-integration/sap-sync-state.module.yaml
  */
 import { Pagination } from '@api/graphql.js';
 import { SapIntegrationPaginateSapSyncStatesService } from '@app/sap-integration/sap-sync-state/application/paginate/sap-integration-paginate-sap-sync-states.service.js';

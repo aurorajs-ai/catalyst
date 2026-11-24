@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/dashboard/layout.module.yaml
+ * @source blueprint/dashboard/layout.module.yaml
  */
 import { DashboardLayoutItemFieldSchema } from '@app/dashboard/layout-item/domain/index.js';
 import { IamAccountFieldSchema } from '@app/iam/account/domain/index.js';
@@ -8,7 +8,7 @@ import { IamRoleFieldSchema } from '@app/iam/role/domain/index.js';
 import { FieldSchema } from '@aurorajs.dev/core-back';
 
 /**
- * Field schema for DashboardLayout, derived from cliter/dashboard/layout.module.yaml.
+ * Field schema for DashboardLayout, derived from blueprint/dashboard/layout.module.yaml.
  * Used by @Sanitize decorator, @Format decorator and @ApplySchema decorator.
  */
 export const DashboardLayoutFieldSchema: FieldSchema[] = [

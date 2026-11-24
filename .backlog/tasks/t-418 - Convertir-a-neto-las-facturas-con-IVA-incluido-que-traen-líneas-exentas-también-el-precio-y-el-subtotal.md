@@ -36,8 +36,8 @@ Test command: pnpm --filter aurora-back test src/@app/business-partner-portal/sh
 Files to touch:
 - backend/src/@app/business-partner-portal/shared/purchase-invoice-extraction/business-partner-portal-reconcile-invoice-line-amounts.function.ts
 - backend/src/@app/business-partner-portal/shared/purchase-invoice-extraction/business-partner-portal-map-invoice-ocr-result-to-purchase-invoice.function.ts
-- cliter/business-partner-portal/business-rules/supplier-document.md
-- cliter/business-rules-index.json
+- blueprint/business-partner-portal/business-rules/supplier-document.md
+- blueprint/business-rules-index.json
 - packages/cli/src/templates/backend/
 <!-- SECTION:DESCRIPTION:END -->
 

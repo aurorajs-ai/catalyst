@@ -25,15 +25,15 @@ ordinal: 6001
 
 <!-- SECTION:DESCRIPTION:BEGIN -->
 Problema: supplier-document es el documento en bruto del PRD IAG7, extraído del buzón o subido a mano, pero exige tenant y proveedor, que un PDF llegado por correo no tiene hasta su identificación. Tampoco registra el canal ni la sociedad receptora.
-Evidencia: cliter/business-partner-portal/supplier-document.aurora.yaml, tenantId y businessPartnerId con nullable false; decisión del propietario del 2026-09-18 de reutilizarlo.
+Evidencia: blueprint/business-partner-portal/supplier-document.aurora.yaml, tenantId y businessPartnerId con nullable false; decisión del propietario del 2026-09-18 de reutilizarlo.
 Hecho cuando: el documento admite entrada sin proveedor ni tenant, guarda canal y sociedad, y ocrData conserva la extracción original sin cambios posteriores.
 
 Test command: pnpm --filter aurora-back test -- business-partner-portal/supplier-document
 
 Files to touch:
-- cliter/business-partner-portal/supplier-document.aurora.yaml
-- cliter/business-partner-portal/business-rules/supplier-document.md
-- cliter/business-partner-portal/CONTEXT.md
+- blueprint/business-partner-portal/supplier-document.aurora.yaml
+- blueprint/business-partner-portal/business-rules/supplier-document.md
+- blueprint/business-partner-portal/CONTEXT.md
 - backend/src/@app/business-partner-portal/supplier-document/
 - backend/src/@api/business-partner-portal/supplier-document/
 - backend/test/acceptance/business-partner-portal/

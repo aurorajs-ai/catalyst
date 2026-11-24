@@ -6,7 +6,7 @@ import {
 
 /**
  * @aurora-catalyst-generated
- * @source cliter/queue-manager
+ * @source blueprint/queue-manager
  */
 export const QueueManagerHandlers = [...QueueManagerQueueLoadSnapshotHandlers];
 export const QueueManagerServices = [...QueueManagerQueueLoadSnapshotServices];

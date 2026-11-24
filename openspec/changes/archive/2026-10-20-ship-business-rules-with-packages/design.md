@@ -2,13 +2,13 @@
 
 See proposal.md (Why) for the motivation. The facts the approach rests on:
 
-- `scripts/packager/monorepo.mjs` copies `cliter/business-rules-index.json` explicitly and
+- `scripts/packager/monorepo.mjs` copies `blueprint/business-rules-index.json` explicitly and
   `docs/business-rules/INDEX.md` through the `docs/**` glob. `normalizeGeneratedTimestamps()` then
   reads BOTH catalog indexes unconditionally, so removing a file from the copy without removing it
   from that function crashes the publish.
 - `scripts/business-rules/generate-index.ts` resolves the root through `findRepoRoot()` (the first
   `package.json` named `aurora-catalyst`, which the scaffold keeps) and globs
-  `cliter/*/business-rules/*.md`. Measured 2026-10-20 on a tree with zero rule files: exit `0`, an
+  `blueprint/*/business-rules/*.md`. Measured 2026-10-20 on a tree with zero rule files: exit `0`, an
   index with 0 rules and an `INDEX.md`.
 - The prompt hooks fail open on a missing index (`scripts/_catalog-runtime/catalog-index.ts`);
   `br:check`, `br:audit` and `br:validate:citations` fail closed (`check-core.ts` `loadIndex`,
@@ -38,7 +38,7 @@ See proposal.md (Why) for the motivation. The facts the approach rests on:
 **Non-Goals:**
 
 - No change to `catalyst upgrade`, to the business-rules scripts, or to the pre-commit hook.
-- No check for a missing `pnpm`, a missing `br:generate` script or a missing `cliter/` directory: a
+- No check for a missing `pnpm`, a missing `br:generate` script or a missing `blueprint/` directory: a
   failure surfaces from the command that hits it.
 - No migration of existing projects (`tradichem-pp-aurora` is adapted by hand).
 
@@ -46,7 +46,7 @@ See proposal.md (Why) for the motivation. The facts the approach rests on:
 
 ### D1. The scaffold mirror stops emitting both index files
 
-`copyMonorepo()` drops the `cliter/business-rules-index.json` glob and adds
+`copyMonorepo()` drops the `blueprint/business-rules-index.json` glob and adds
 `docs/business-rules/INDEX.md` to its `ignore` list. The `docs/**` glob stays, so `_schema.json`,
 `README.md`, `ARCHITECTURE.md` and `MIGRATION.md` keep shipping. `normalizeGeneratedTimestamps()`
 keeps only the two harness-rules files.
@@ -86,7 +86,7 @@ depend on a frontend publisher to ship its rules.
 
 Builder: a new helper `scripts/packager/lib/business-rules-sidecar.mjs`, exported from
 `lib/index.mjs`, beside `navigation-i18n.mjs`:
-`writeBusinessRulesSidecar({ boundedContext, sourceRoot = 'cliter', outRoot = 'packages/cli/src/templates/backend/business-rules' })`.
+`writeBusinessRulesSidecar({ boundedContext, sourceRoot = 'blueprint', outRoot = 'packages/cli/src/templates/backend/business-rules' })`.
 It removes `<outRoot>/<bc>/`, then, when `<sourceRoot>/<bc>/business-rules/` exists, writes its `*.md`
 files into `<outRoot>/<bc>/` through `stripImplementaSections`, which removes every `### Implementa`
 section (heading up to the next `## `/`### ` heading or end of file; the rest is byte-identical): its
@@ -106,8 +106,8 @@ the declared selection rule, not a safety net.
 Alternative rejected: one dedicated publisher with a hardcoded list of bounded contexts. It duplicates
 the catalog in `config.ts` (which a `.mjs` script cannot import) and drifts from it silently.
 
-Drift gate paths: `cli-template-drift-check.yml` drops `'cliter/business-rules-index.json'` and adds
-`'cliter/*/business-rules/*.md'`, so a rule-only pull request triggers the gate. The helper exports
+Drift gate paths: `cli-template-drift-check.yml` drops `'blueprint/business-rules-index.json'` and adds
+`'blueprint/*/business-rules/*.md'`, so a rule-only pull request triggers the gate. The helper exports
 that glob as a constant (`BUSINESS_RULES_SOURCE_GLOB`) and `drift-check-paths.test.mjs` asserts the
 workflow lists it, the same lockstep it already enforces for `copyMonorepo()`.
 
@@ -125,7 +125,7 @@ in `add-package.handler.ts`:
 1. resolves the monorepo root from `process.cwd()` (`addPackage` has already validated it);
 2. for each bounded context in `members ?? [packageFolder]`, when
    `templates/backend/business-rules/<bc>/` exists, copies it with `copyDirRecursive` into
-   `<root>/cliter/<bc>/business-rules/` honoring `--force`, collecting the skipped paths;
+   `<root>/blueprint/<bc>/business-rules/` honoring `--force`, collecting the skipped paths;
 3. calls `regenerate(root)`;
 4. returns a skip notice when files were skipped without `--force`, naming the business-rule files.
 
@@ -134,7 +134,7 @@ so running it is always correct, and the step has no branch to test. Skipping it
 copied would save one `tsx` run per `catalyst add` — a cost nobody has measured as a problem — at
 the price of a branch whose wrong case leaves a stale index.
 
-The step lives in `addPackage`, not in a half handler, because it writes `cliter/` at the monorepo
+The step lives in `addPackage`, not in a half handler, because it writes `blueprint/` at the monorepo
 root, which belongs to neither half.
 
 ### D5. Test strategy (TDD)
@@ -166,7 +166,7 @@ Every implementation task is preceded by its failing test.
 - `newMonorepo` keeps no unit test of its sequence (it has none today). Its order is covered by the
   manual end-to-end task and by `scaffold-build-check.yml`: right after `catalyst new` (before
   `catalyst add identity` regenerates the index and would mask a missing step) a step asserts that
-  `cliter/business-rules-index.json` exists with `totalRules` 0, that `docs/business-rules/INDEX.md`
+  `blueprint/business-rules-index.json` exists with `totalRules` 0, that `docs/business-rules/INDEX.md`
   exists, and that `git ls-tree -r --name-only aurora/scaffold` lists neither file.
 
 ## Risks / Trade-offs
@@ -182,4 +182,4 @@ Every implementation task is preceded by its failing test.
   accepted for a step with no branches.
 - [The sidecar of `o-auth` includes `authorization-code.md`, an aggregate of the `o-auth` bounded
   context] → correct by the directory rule: it ships with identity, not with the `authorization-code`
-  package, whose bounded context has no `cliter/` rules.
+  package, whose bounded context has no `blueprint/` rules.

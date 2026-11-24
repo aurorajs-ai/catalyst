@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/iam
+ * @source blueprint/iam
  *
  * MANUALLY MAINTAINED — re-apply after regen:
  *   - ReportEngineModule.forFeature([accountsByRoleCube]): contributes iam's report cube to

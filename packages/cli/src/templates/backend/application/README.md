@@ -1,6 +1,6 @@
 # Aurora Catalyst Backend
 
-NestJS 12 + Drizzle + PostgreSQL + GraphQL + REST. Generated from YAML schemas in `../cliter/` via
+NestJS 12 + Drizzle + PostgreSQL + GraphQL + REST. Generated from YAML schemas in `../blueprint/` via
 the `catalyst` CLI.
 
 ## Database

@@ -1,12 +1,12 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/o-auth/authorization-code.module.yaml
+ * @source blueprint/o-auth/authorization-code.module.yaml
  */
 import { OAuthClientFieldSchema } from '@app/o-auth/client/domain/index.js';
 import { FieldSchema } from '@aurorajs.dev/core-back';
 
 /**
- * Field schema for OAuthAuthorizationCode, derived from cliter/o-auth/authorization-code.module.yaml.
+ * Field schema for OAuthAuthorizationCode, derived from blueprint/o-auth/authorization-code.module.yaml.
  * Used by @Sanitize decorator, @Format decorator and @ApplySchema decorator.
  */
 export const OAuthAuthorizationCodeFieldSchema: FieldSchema[] = [

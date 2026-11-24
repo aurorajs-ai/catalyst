@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/automation/rules-engine-entity.module.yaml
+ * @source blueprint/automation/rules-engine-entity.module.yaml
  */
 import { AutomationUpdateRulesEngineEntityByIdInput } from '@api/graphql.js';
 import { AutomationDrizzleRulesEngineEntityRepository } from '@app/automation/rules-engine-entity/infrastructure/drizzle/automation-drizzle-rules-engine-entity.repository.js';

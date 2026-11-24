@@ -883,7 +883,7 @@ describe('sheet-to-yaml', () => {
         {
           backupsPath: join(root, 'backups'),
           boundedContextName: 'iam',
-          cliterPath: join(root, 'cliter'),
+          blueprintPath: join(root, 'blueprint'),
           sheetsApi: widgetApi,
           spreadsheetId: 'sheet-id',
         },
@@ -892,7 +892,7 @@ describe('sheet-to-yaml', () => {
 
     beforeEach(() => {
       root = mkdtempSync(join(tmpdir(), 'aurora-sheets-pull-'));
-      mkdirSync(join(root, 'cliter', 'iam'), { recursive: true });
+      mkdirSync(join(root, 'blueprint', 'iam'), { recursive: true });
     });
 
     afterEach(() => {
@@ -903,25 +903,25 @@ describe('sheet-to-yaml', () => {
       const result = await pull();
 
       expect(result.modulesFailed).to.deep.equal([]);
-      expect(existsSync(join(root, 'cliter', 'iam', 'widget.module.yaml'))).to.equal(true);
-      expect(existsSync(join(root, 'cliter', 'iam', 'widget.aurora.yaml'))).to.equal(false);
+      expect(existsSync(join(root, 'blueprint', 'iam', 'widget.module.yaml'))).to.equal(true);
+      expect(existsSync(join(root, 'blueprint', 'iam', 'widget.aurora.yaml'))).to.equal(false);
     });
 
     it('does not merge an old-named file as the existing schema', async () => {
       writeFileSync(
-        join(root, 'cliter', 'iam', 'widget.aurora.yaml'),
+        join(root, 'blueprint', 'iam', 'widget.aurora.yaml'),
         'description: from-the-old-file\n',
       );
 
       await pull();
 
-      const written = readFileSync(join(root, 'cliter', 'iam', 'widget.module.yaml'), 'utf8');
+      const written = readFileSync(join(root, 'blueprint', 'iam', 'widget.module.yaml'), 'utf8');
       expect(written).to.not.include('from-the-old-file');
     });
 
     it('keeps the module-level and the property-level hasAssistant of the existing YAML', async () => {
       writeFileSync(
-        join(root, 'cliter', 'iam', 'widget.module.yaml'),
+        join(root, 'blueprint', 'iam', 'widget.module.yaml'),
         [
           'boundedContextName: iam',
           'moduleName: widget',
@@ -942,7 +942,7 @@ describe('sheet-to-yaml', () => {
       const result = await pull();
 
       expect(result.modulesFailed).to.deep.equal([]);
-      const written = readFileSync(join(root, 'cliter', 'iam', 'widget.module.yaml'), 'utf8');
+      const written = readFileSync(join(root, 'blueprint', 'iam', 'widget.module.yaml'), 'utf8');
       expect(written).to.match(/^hasAssistant: true$/m);
       expect(written).to.match(/^\s+hasAssistant: false$/m);
     });

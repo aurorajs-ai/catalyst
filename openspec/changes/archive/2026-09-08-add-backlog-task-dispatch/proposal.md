@@ -147,10 +147,10 @@ capability that owns it, with its own budget); no requirement of an existing spe
 
 None.
 
-Conflict detection performed against `cliter/business-rules-index.json` (87 rules, 76 active, 166 `byPath`
+Conflict detection performed against `blueprint/business-rules-index.json` (87 rules, 76 active, 166 `byPath`
 patterns). The touched paths are `.claude/**`, `scripts/backlog/**`, `.backlog/**`, root `CLAUDE.md`,
 `package.json` and `openspec/changes/**`; no `byPath` pattern matches any of them (the only non
-`backend/`, `frontend/`, `cliter/` pattern in the whole index is
+`backend/`, `frontend/`, `blueprint/` pattern in the whole index is
 `scripts/contracts/masked-property-guard.test.ts`). No bounded-context code is touched, so no rule of the
 twelve indexed BCs (`biller`, `business-partner-portal`, `common`, `dashboard`, `hub`, `iam`, `o-auth`,
 `lacrem`, `production-planning`, `reporting`, `sap-integration`, `tools`) is in scope. Pass-of-grace: the
@@ -162,7 +162,7 @@ further BC is plausibly affected. No contradiction found, no new rule declared, 
 
 None.
 
-Resolved from `cliter/harness-rules-index.json` `byPath` against every path this change touches. All nine
+Resolved from `blueprint/harness-rules-index.json` `byPath` against every path this change touches. All nine
 patterns in the index are anchored under `backend/src/**` or `frontend/src/**`
 (`@api`, `@app`, `@bridges`, `@aurora`, `frontend/src/app/**`, `frontend/src/@aurora/**`), so no active rule
 governs `.claude/**`, `scripts/backlog/**`, `.backlog/**` or the root `CLAUDE.md`. Cross-checked `byKeyword`

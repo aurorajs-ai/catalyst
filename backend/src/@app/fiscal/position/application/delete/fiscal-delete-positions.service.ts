@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/fiscal/position.module.yaml
+ * @source blueprint/fiscal/position.module.yaml
  */
 import { FiscalDrizzlePositionRepository } from '@app/fiscal/position/infrastructure/drizzle/fiscal-drizzle-position.repository.js';
 import { HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';

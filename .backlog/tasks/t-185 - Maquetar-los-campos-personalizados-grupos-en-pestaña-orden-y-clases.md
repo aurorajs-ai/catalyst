@@ -43,8 +43,8 @@ Decisiones del propietario (2026-09-23):
 Test command: pnpm cli:test
 
 Files to touch:
-- cliter/tools/custom-field-group.aurora.yaml
-- cliter/tools/custom-field-definition.aurora.yaml
+- blueprint/tools/custom-field-group.aurora.yaml
+- blueprint/tools/custom-field-definition.aurora.yaml
 - backend/src/@app/tools/
 - frontend/src/app/domains/admin/apps/tools/
 - frontend/src/@aurora/components/custom-field-capture-form/

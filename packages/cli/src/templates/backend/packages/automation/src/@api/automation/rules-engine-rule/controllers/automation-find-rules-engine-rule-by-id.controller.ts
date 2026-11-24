@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/automation/rules-engine-rule.module.yaml
+ * @source blueprint/automation/rules-engine-rule.module.yaml
  */
 import { AutomationRulesEngineRuleDto } from '@api/automation/rules-engine-rule/index.js';
 import { AutomationFindRulesEngineRuleByIdHandler } from '@app/automation/rules-engine-rule/index.js';

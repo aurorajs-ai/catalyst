@@ -1,11 +1,11 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/automation/state-machine-machine.module.yaml
+ * @source blueprint/automation/state-machine-machine.module.yaml
  */
 import { FieldSchema } from '@aurorajs.dev/core-back';
 
 /**
- * Field schema for AutomationStateMachineMachine, derived from cliter/automation/state-machine-machine.module.yaml.
+ * Field schema for AutomationStateMachineMachine, derived from blueprint/automation/state-machine-machine.module.yaml.
  * Used by @Sanitize decorator, @Format decorator and @ApplySchema decorator.
  */
 export const AutomationStateMachineMachineFieldSchema: FieldSchema[] = [

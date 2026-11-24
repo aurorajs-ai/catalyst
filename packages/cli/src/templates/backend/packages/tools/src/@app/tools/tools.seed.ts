@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/tools
+ * @source blueprint/tools
  */
 import { ToolsKeyValueTypeEnum } from '@api/graphql.js';
 

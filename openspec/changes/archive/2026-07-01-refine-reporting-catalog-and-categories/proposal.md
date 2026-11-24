@@ -128,7 +128,7 @@ None
 
 > Los identificadores definitivos (número de secuencia) los asigna
 > `/business-rules:promote` tras `/opsx:archive`, creando el scaffold en
-> `cliter/reporting/business-rules/report-category.md` con estado `proposed` y
+> `blueprint/reporting/business-rules/report-category.md` con estado `proposed` y
 > marcadores `[VERIFICAR]`.
 
 ## Harness rules applicable
@@ -154,10 +154,10 @@ None
 ## Impact
 
 - **Schema (backend, fuente de la verdad)**:
-  - `cliter/reporting/report-category.aurora.yaml` — **nuevo** aggregate
+  - `blueprint/reporting/report-category.aurora.yaml` — **nuevo** aggregate
     (`id`, `rowId`, `name`, `color` color-picker, relación inversa `reports`
     one-to-many, timestamps).
-  - `cliter/reporting/report.aurora.yaml` — **editado**: se elimina el campo
+  - `blueprint/reporting/report.aurora.yaml` — **editado**: se elimina el campo
     `category` (varchar) y se añade `categoryId` (FK many-to-one a
     `report-category`, `index: index`, `nullable: false`).
 - **Backend generado (`@app` / `@api`)** (tras `catalyst generate reporting`):

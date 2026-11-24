@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/dashboard/layout.module.yaml
+ * @source blueprint/dashboard/layout.module.yaml
  *
  * MANUALLY MAINTAINED indexes — re-apply after regen:
  * the PARTIAL UNIQUE index on account_id WHERE role_id IS NULL is hand-added below. It cannot

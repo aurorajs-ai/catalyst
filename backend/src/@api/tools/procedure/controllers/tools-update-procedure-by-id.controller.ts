@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/tools/procedure.module.yaml
+ * @source blueprint/tools/procedure.module.yaml
  */
 import { ToolsProcedureDto, ToolsUpdateProcedureByIdDto } from '@api/tools/procedure/index.js';
 import { ToolsUpdateProcedureByIdHandler } from '@app/tools/procedure/index.js';

@@ -17,8 +17,8 @@
  * + `process.chdir(tempDir)`). The pivot's KEPT `graphql.ts` template
  * resolves each of the pivot's own many-to-one FKs via
  * `it.mappers.getPropertiesFromPropertyRelationship(modulePath)`, which loads
- * the target schema from `process.cwd()/cliter/**` — so the sandbox seeds
- * minimal `cliter/iam/{permission,role}.module.yaml` fixtures alongside it.
+ * the target schema from `process.cwd()/blueprint/**` — so the sandbox seeds
+ * minimal `blueprint/iam/{permission,role}.module.yaml` fixtures alongside it.
  */
 
 import { expect } from 'chai';
@@ -138,8 +138,8 @@ function pivotListConfigPath(): string {
   );
 }
 
-function seedCliterFixtures(tempDir: string): void {
-  const iamDir = path.join(tempDir, 'cliter', 'iam');
+function seedBlueprintFixtures(tempDir: string): void {
+  const iamDir = path.join(tempDir, 'blueprint', 'iam');
   fs.mkdirSync(iamDir, { recursive: true });
   fs.writeFileSync(
     path.join(iamDir, 'permission.module.yaml'),
@@ -200,7 +200,7 @@ describe('generateModulePivotFiles — pivot frontend emission gated by detailMo
   beforeEach(() => {
     originalCwd = process.cwd();
     tempDir = fs.mkdtempSync(path.join(tmpdir(), 'aurora-pivot-dialog-'));
-    seedCliterFixtures(tempDir);
+    seedBlueprintFixtures(tempDir);
     process.chdir(tempDir);
   });
 

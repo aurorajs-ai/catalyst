@@ -1,0 +1,77 @@
+{
+  "files": [
+    {
+      "integrity": "sha1:5f36b2ea290645ee34d943220a14b54ee5ea5be5",
+      "path": "frontend/public/i18n/business-partner-portal/en.json"
+    },
+    {
+      "integrity": "sha1:5f36b2ea290645ee34d943220a14b54ee5ea5be5",
+      "path": "frontend/public/i18n/business-partner-portal/es.json"
+    },
+    {
+      "integrity": "sha1:47e1e6e4fc3c3da04882f2f912939a6c2397adf5",
+      "path": "frontend/src/app/domains/admin/apps/business-partner-portal/business-partner-portal.navigation.ts"
+    },
+    {
+      "integrity": "sha1:e5048fb6e50f1baf7b89e821968bcc5ed894e933",
+      "path": "frontend/src/app/domains/admin/apps/business-partner-portal/business-partner-portal.routes.ts"
+    },
+    {
+      "integrity": "sha1:c765011ef589cb7234574a9db3f19ab2d0c627bc",
+      "path": "frontend/src/app/domains/admin/apps/business-partner-portal/business-partner-portal.types.ts"
+    },
+    {
+      "integrity": "sha1:a0fbc2d88e6b6824d6b84503a694088dfe8a7738",
+      "path": "frontend/src/app/domains/admin/apps/business-partner-portal/legal-entity-contact/legal-entity-contact.columns.ts"
+    },
+    {
+      "integrity": "sha1:c1685bfc9c92c46dab9c65acd5365f13f1def77b",
+      "path": "frontend/src/app/domains/admin/apps/business-partner-portal/legal-entity-contact/data-access/legal-entity-contact.detail-config.ts"
+    },
+    {
+      "integrity": "sha1:0a9aebf740f74bdaa04f8689abd35a2d2c9ed768",
+      "path": "frontend/src/app/domains/admin/apps/business-partner-portal/legal-entity-contact/data-access/legal-entity-contact.graphql.ts"
+    },
+    {
+      "integrity": "sha1:baf55a51d0165ca167774ee5447b3b196bf44177",
+      "path": "frontend/src/app/domains/admin/apps/business-partner-portal/legal-entity-contact/data-access/legal-entity-contact.list-config.ts"
+    },
+    {
+      "integrity": "sha1:d279e01f3969ccf0066975705cd2f87004afd5c1",
+      "path": "frontend/src/app/domains/admin/apps/business-partner-portal/legal-entity-contact/data-access/legal-entity-contact.resolvers.ts"
+    },
+    {
+      "integrity": "sha1:c644b1c99783af765caf7f2cc80fcde615150032",
+      "path": "frontend/src/app/domains/admin/apps/business-partner-portal/legal-entity-contact/data-access/index.ts"
+    },
+    {
+      "integrity": "sha1:07a242bfe397e53810b3feb8fabdc4591ac34cff",
+      "path": "frontend/src/app/domains/admin/apps/business-partner-portal/legal-entity-contact/features/legal-entity-contact-form-embed.component.ts"
+    },
+    {
+      "integrity": "sha1:ceb3c77354ac3606d26c4a940337e0ae918898d0",
+      "path": "frontend/src/app/domains/admin/apps/business-partner-portal/legal-entity-contact/features/legal-entity-contact-form.component.ts"
+    },
+    {
+      "integrity": "sha1:bed81e9e3998ca8ddd4f84a2986e6f86ce0d76b3",
+      "path": "frontend/src/app/domains/admin/apps/business-partner-portal/legal-entity-contact/features/legal-entity-contact-list-actions-cell.component.ts"
+    },
+    {
+      "integrity": "sha1:e5bc628ecc319333bfcdf8f9ff2d9cf9e97028ae",
+      "path": "frontend/src/app/domains/admin/apps/business-partner-portal/legal-entity-contact/features/legal-entity-contact-list.component.ts"
+    },
+    {
+      "integrity": "sha1:7858875de465c3be5e93abb63e06efce47047508",
+      "path": "frontend/src/app/domains/admin/apps/business-partner-portal/legal-entity-contact/features/index.ts"
+    },
+    {
+      "integrity": "sha1:3a707c07de5ec2b7e8dfedbba599c9ee7788a35b",
+      "path": "frontend/src/app/domains/admin/apps/business-partner-portal/legal-entity-contact/index.ts"
+    },
+    {
+      "integrity": "sha1:5c17f7102e1753bf90d4e1bcf1c7433e9f4403dd",
+      "path": "frontend/src/app/domains/admin/apps/business-partner-portal/index.ts"
+    }
+  ],
+  "version": "0.2.0"
+}

@@ -22,7 +22,7 @@ ordinal: 201001
 <!-- SECTION:DESCRIPTION:BEGIN -->
 Al editar una clave-valor de tipo SECRET, el formulario carga el texto cifrado en el campo **Valor**. Con **Mostrar valor**, el usuario ve el texto cifrado, no el valor original.
 
-Hallazgo del piloto del manual de usuario (T-325, capítulo `cliter/tools/manual/es/key-value.md`).
+Hallazgo del piloto del manual de usuario (T-325, capítulo `blueprint/tools/manual/es/key-value.md`).
 
 Evidencia:
 - La lectura por id no descifra ni oculta el valor: solo `ToolsKeyValueConfigService` y los handlers de crear/actualizar tocan el cifrado (`backend/src/@app/tools/key-value/shared/services/tools-key-value-config.service.ts:17`).
@@ -44,7 +44,7 @@ Cuando se corrija, actualizar la sección «Guardar un valor secreto» del capí
 - [x] #1 Al editar una clave-valor SECRET, el usuario no ve el texto cifrado
 - [x] #2 Guardar una clave SECRET sin escribir un valor nuevo conserva el secreto actual
 - [x] #3 Cambiar el tipo desde SECRET no deja el texto cifrado como valor del tipo nuevo
-- [x] #4 Un comentario en T-325 indica qué debe describir la sección «Guardar un valor secreto» de cliter/tools/manual/es/key-value.md (el capítulo solo existe en la rama de T-325)
+- [x] #4 Un comentario en T-325 indica qué debe describir la sección «Guardar un valor secreto» de blueprint/tools/manual/es/key-value.md (el capítulo solo existe en la rama de T-325)
 <!-- AC:END -->
 
 ## Definition of Done

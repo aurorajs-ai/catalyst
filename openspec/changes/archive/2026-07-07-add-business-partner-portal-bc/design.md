@@ -2,7 +2,7 @@
 
 ## Context
 
-El BC `business-partner-portal` existe completo en el repo legacy `aurora` (código generado por el CLI legacy + customizaciones a mano) y en `aurora-catalyst` solo como esquemas (`cliter/business-partner-portal/`, sincronizados en junio con el formato moderno, sin código generado). El inventario del legacy (exploración de esta sesión) identificó: 9 módulos CRUD estándar regenerables, un módulo (`partner-address`) bloqueado por el BC `common`, aprovisionamiento IAM custom en handlers (follow-up 1), un flujo documental custom en supplier-document (follow-up 2), 3 key-values de configuración, 2 business rules formales y código muerto no portable.
+El BC `business-partner-portal` existe completo en el repo legacy `aurora` (código generado por el CLI legacy + customizaciones a mano) y en `aurora-catalyst` solo como esquemas (`blueprint/business-partner-portal/`, sincronizados en junio con el formato moderno, sin código generado). El inventario del legacy (exploración de esta sesión) identificó: 9 módulos CRUD estándar regenerables, un módulo (`partner-address`) bloqueado por el BC `common`, aprovisionamiento IAM custom en handlers (follow-up 1), un flujo documental custom en supplier-document (follow-up 2), 3 key-values de configuración, 2 business rules formales y código muerto no portable.
 
 Restricciones: Solution mode (consumir el CLI, no cambiarlo); catalyst usa Drizzle/standalone-Angular/domains — el código legacy (Sequelize, modules/admin/apps) NO se copia, se regenera.
 

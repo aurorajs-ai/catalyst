@@ -23,7 +23,7 @@ por dónde pasa, por qué el punto de ensamblaje es inevitable, y qué se decidi
 
 | Capa | Qué hace con una relación cruzada | Dónde |
 | --- | --- | --- |
-| YAML del agregado | La **declara** (`relationship.modulePath` apuntando a otro contexto) | `cliter/<bc>/<módulo>.aurora.yaml` |
+| YAML del agregado | La **declara** (`relationship.modulePath` apuntando a otro contexto) | `blueprint/<bc>/<módulo>.aurora.yaml` |
 | Field schema | La **declara** como `type: 'relation'` | `backend/.../domain/<bc>-<módulo>.field-schema.ts` |
 | SDL y fragmento GraphQL | **Selecciona** el bloque de navegación | `backend/src/@api/<bc>/<módulo>/graphql/`, `frontend/.../data-access/` |
 | Columnas del listado | **Piden** `relation: { association }` | `frontend/.../<módulo>.columns.ts` |

@@ -1,0 +1,201 @@
+{
+  "files": [
+    {
+      "integrity": "sha1:e7b2536e113465a9d7532e42caced858f8e1aefe",
+      "path": "backend/src/@app/business-partner-portal/business-partner-portal.seed.ts"
+    },
+    {
+      "integrity": "sha1:626285506d4f26764b24cf3547c7a6d813132510",
+      "path": "backend/src/@app/business-partner-portal/extraction-template-field/application/create/business-partner-portal-create-extraction-template-field.handler.ts"
+    },
+    {
+      "integrity": "sha1:a3a396b30d722059907f26d17d73f5f2d9014571",
+      "path": "backend/src/@app/business-partner-portal/extraction-template-field/application/create/business-partner-portal-create-extraction-template-field.service.ts"
+    },
+    {
+      "integrity": "sha1:d0bec6e4ff8c84dad5c901578ba4c20f61403a3a",
+      "path": "backend/src/@app/business-partner-portal/extraction-template-field/application/delete/business-partner-portal-delete-extraction-template-field-by-id.handler.ts"
+    },
+    {
+      "integrity": "sha1:04745bdf58c18538e13b747639e73d0062db753c",
+      "path": "backend/src/@app/business-partner-portal/extraction-template-field/application/delete/business-partner-portal-delete-extraction-template-field-by-id.service.ts"
+    },
+    {
+      "integrity": "sha1:d24612c10f2ca03f457f826ea4ce81c7a5a2a9ac",
+      "path": "backend/src/@app/business-partner-portal/extraction-template-field/application/delete/business-partner-portal-delete-extraction-template-fields.handler.ts"
+    },
+    {
+      "integrity": "sha1:d9f5f4f331cb3db4ed91fcdf6b14ae3c15a1d751",
+      "path": "backend/src/@app/business-partner-portal/extraction-template-field/application/delete/business-partner-portal-delete-extraction-template-fields.service.ts"
+    },
+    {
+      "integrity": "sha1:d18c4ea213b8ca740a0638ae4b4651bd7f423de0",
+      "path": "backend/src/@app/business-partner-portal/extraction-template-field/application/find/business-partner-portal-find-extraction-template-field-by-id.handler.ts"
+    },
+    {
+      "integrity": "sha1:ea7520940a2276e2e85caeaf4380f6b7b394717e",
+      "path": "backend/src/@app/business-partner-portal/extraction-template-field/application/find/business-partner-portal-find-extraction-template-field-by-id.service.ts"
+    },
+    {
+      "integrity": "sha1:5e5e65adf690b486761fc8d8ad630a65eae8945f",
+      "path": "backend/src/@app/business-partner-portal/extraction-template-field/application/find/business-partner-portal-find-extraction-template-field.handler.ts"
+    },
+    {
+      "integrity": "sha1:7d67e30a2aeb69552e36520e8fd00ed242e114d5",
+      "path": "backend/src/@app/business-partner-portal/extraction-template-field/application/find/business-partner-portal-find-extraction-template-field.service.ts"
+    },
+    {
+      "integrity": "sha1:9b53320f91f812c71caae6f23fe3aa0797a9a218",
+      "path": "backend/src/@app/business-partner-portal/extraction-template-field/application/get/business-partner-portal-get-extraction-template-fields.handler.ts"
+    },
+    {
+      "integrity": "sha1:5e436c030ec6b00f991f567bad19f78e43dbdefa",
+      "path": "backend/src/@app/business-partner-portal/extraction-template-field/application/get/business-partner-portal-get-extraction-template-fields.service.ts"
+    },
+    {
+      "integrity": "sha1:51b8beb97b061ef74eecbeedb0d38a414086a5be",
+      "path": "backend/src/@app/business-partner-portal/extraction-template-field/application/paginate/business-partner-portal-paginate-extraction-template-fields.handler.ts"
+    },
+    {
+      "integrity": "sha1:f4458375eebe548836ceadcd512a58593e55dfa6",
+      "path": "backend/src/@app/business-partner-portal/extraction-template-field/application/paginate/business-partner-portal-paginate-extraction-template-fields.service.ts"
+    },
+    {
+      "integrity": "sha1:561e33ff7975da9b1d53916e64ca2b2d0250dfca",
+      "path": "backend/src/@app/business-partner-portal/extraction-template-field/application/update/business-partner-portal-update-extraction-template-field-by-id.handler.ts"
+    },
+    {
+      "integrity": "sha1:5e5dfb3b09246c55da12381952627a20090460b9",
+      "path": "backend/src/@app/business-partner-portal/extraction-template-field/application/update/business-partner-portal-update-extraction-template-field-by-id.service.ts"
+    },
+    {
+      "integrity": "sha1:a14053606523a1cf88246483f304cf9d348553e5",
+      "path": "backend/src/@app/business-partner-portal/extraction-template-field/application/update/business-partner-portal-update-extraction-template-fields.handler.ts"
+    },
+    {
+      "integrity": "sha1:e8c3f168f453be919f5eed8b130ad2ddc0cbec75",
+      "path": "backend/src/@app/business-partner-portal/extraction-template-field/application/update/business-partner-portal-update-extraction-template-fields.service.ts"
+    },
+    {
+      "integrity": "sha1:77f8d76f1b4b8a13ffe8dfa323905ebe9437689f",
+      "path": "backend/src/@app/business-partner-portal/extraction-template-field/domain/business-partner-portal-extraction-template-field.field-schema.ts"
+    },
+    {
+      "integrity": "sha1:af0246bc6eeb0daba7ac99f2f07946f703606da1",
+      "path": "backend/src/@app/business-partner-portal/extraction-template-field/domain/index.ts"
+    },
+    {
+      "integrity": "sha1:99b2b3fea43a9d681cf5eb044de2d38b5cb721fa",
+      "path": "backend/src/@app/business-partner-portal/extraction-template-field/index.ts"
+    },
+    {
+      "integrity": "sha1:1bd62950a9ddbf14f0230a82bc61a4256bee2261",
+      "path": "backend/src/@app/business-partner-portal/extraction-template-field/infrastructure/drizzle/business-partner-portal-drizzle-extraction-template-field.repository.ts"
+    },
+    {
+      "integrity": "sha1:26c16eb43801378c1bb085af742fe86aa68c7c0c",
+      "path": "backend/src/@app/business-partner-portal/extraction-template-field/infrastructure/drizzle/business-partner-portal-drizzle-extraction-template-field.schema.ts"
+    },
+    {
+      "integrity": "sha1:0a6dfd3cf10264c7d19b0c92fe7171da7d1cd02b",
+      "path": "backend/src/@app/business-partner-portal/index.ts"
+    },
+    {
+      "integrity": "sha1:37bd3d28ac7eddae36c545510f17c940a3388339",
+      "path": "backend/src/@api/business-partner-portal/business-partner-portal.module.ts"
+    },
+    {
+      "integrity": "sha1:b855ae04e6f74ba06dcb87c1c4eec6633eebc449",
+      "path": "backend/src/@api/business-partner-portal/extraction-template-field/controllers/business-partner-portal-create-extraction-template-field.controller.ts"
+    },
+    {
+      "integrity": "sha1:9072982bea0260c6e05b9dff5b1745e994332685",
+      "path": "backend/src/@api/business-partner-portal/extraction-template-field/controllers/business-partner-portal-delete-extraction-template-field-by-id.controller.ts"
+    },
+    {
+      "integrity": "sha1:4f23d2b489410fa82932c90d8f90dfaafd23ae89",
+      "path": "backend/src/@api/business-partner-portal/extraction-template-field/controllers/business-partner-portal-find-extraction-template-field-by-id.controller.ts"
+    },
+    {
+      "integrity": "sha1:65ce83a905c82775de56bb840d05858e28dfddb6",
+      "path": "backend/src/@api/business-partner-portal/extraction-template-field/controllers/business-partner-portal-find-extraction-template-field.controller.ts"
+    },
+    {
+      "integrity": "sha1:bc1af43005457f57bbd1ce5cec7f4d4d9a50ec51",
+      "path": "backend/src/@api/business-partner-portal/extraction-template-field/controllers/business-partner-portal-get-extraction-template-fields.controller.ts"
+    },
+    {
+      "integrity": "sha1:0712a980839baec0695ac8c6a129f37683720de4",
+      "path": "backend/src/@api/business-partner-portal/extraction-template-field/controllers/business-partner-portal-paginate-extraction-template-fields.controller.ts"
+    },
+    {
+      "integrity": "sha1:3e1a5c213b01ebef4a9afac062f49713c64b2cfc",
+      "path": "backend/src/@api/business-partner-portal/extraction-template-field/controllers/business-partner-portal-update-extraction-template-field-by-id.controller.ts"
+    },
+    {
+      "integrity": "sha1:03cadc0e872b934bb7648257c4e64177f70dfe9d",
+      "path": "backend/src/@api/business-partner-portal/extraction-template-field/controllers/business-partner-portal-update-extraction-template-fields.controller.ts"
+    },
+    {
+      "integrity": "sha1:774a79cc5efeae0e0cb80d941afb0b7e85cb7ad3",
+      "path": "backend/src/@api/business-partner-portal/extraction-template-field/dto/business-partner-portal-extraction-template-field.dto.ts"
+    },
+    {
+      "integrity": "sha1:bcb50c013e4a87e934a0c0ecc7031b640151073e",
+      "path": "backend/src/@api/business-partner-portal/extraction-template-field/dto/business-partner-portal-create-extraction-template-field.dto.ts"
+    },
+    {
+      "integrity": "sha1:6562c0c6d68c267441f9a5246ec270b806df793d",
+      "path": "backend/src/@api/business-partner-portal/extraction-template-field/dto/business-partner-portal-update-extraction-template-field-by-id.dto.ts"
+    },
+    {
+      "integrity": "sha1:2ef8fd84d8e9af1084e6d412731657f69a4bfabf",
+      "path": "backend/src/@api/business-partner-portal/extraction-template-field/dto/business-partner-portal-update-extraction-template-fields.dto.ts"
+    },
+    {
+      "integrity": "sha1:123dfa75f94456d10829823f3545ecd409c73224",
+      "path": "backend/src/@api/business-partner-portal/extraction-template-field/dto/index.ts"
+    },
+    {
+      "integrity": "sha1:dcf37c5999775723af90775da6b9939e61876a8c",
+      "path": "backend/src/@api/business-partner-portal/extraction-template-field/graphql/business-partner-portal-extraction-template-field.graphql"
+    },
+    {
+      "integrity": "sha1:95fc4efca44919b07d0b621983ee6ea55778d26a",
+      "path": "backend/src/@api/business-partner-portal/extraction-template-field/index.ts"
+    },
+    {
+      "integrity": "sha1:d958547a540aae04d8241f4c8505f4d7ddef5bb0",
+      "path": "backend/src/@api/business-partner-portal/extraction-template-field/resolvers/business-partner-portal-create-extraction-template-field.resolver.ts"
+    },
+    {
+      "integrity": "sha1:8fac21017fbc44953cb9487f2fa1d7d15bd292bd",
+      "path": "backend/src/@api/business-partner-portal/extraction-template-field/resolvers/business-partner-portal-delete-extraction-template-field-by-id.resolver.ts"
+    },
+    {
+      "integrity": "sha1:a955f621040beec101ac5d3ea8b3c1b49b11f91b",
+      "path": "backend/src/@api/business-partner-portal/extraction-template-field/resolvers/business-partner-portal-find-extraction-template-field-by-id.resolver.ts"
+    },
+    {
+      "integrity": "sha1:7352931cbf7c4dcb67d96e180797d2684dd0c35c",
+      "path": "backend/src/@api/business-partner-portal/extraction-template-field/resolvers/business-partner-portal-find-extraction-template-field.resolver.ts"
+    },
+    {
+      "integrity": "sha1:028c98364a8b3e2daf8aa944da30e0f4943fd54d",
+      "path": "backend/src/@api/business-partner-portal/extraction-template-field/resolvers/business-partner-portal-get-extraction-template-fields.resolver.ts"
+    },
+    {
+      "integrity": "sha1:789501f26a3da14bccda3db2152d34c3499d6a45",
+      "path": "backend/src/@api/business-partner-portal/extraction-template-field/resolvers/business-partner-portal-paginate-extraction-template-fields.resolver.ts"
+    },
+    {
+      "integrity": "sha1:7fe0ff2882d57e80f17ed7b175f71b7cbc87fac1",
+      "path": "backend/src/@api/business-partner-portal/extraction-template-field/resolvers/business-partner-portal-update-extraction-template-field-by-id.resolver.ts"
+    },
+    {
+      "integrity": "sha1:f42d8a16e44b93d656d911e5d99e7b80bf3dfd6f",
+      "path": "backend/src/@api/business-partner-portal/extraction-template-field/resolvers/business-partner-portal-update-extraction-template-fields.resolver.ts"
+    }
+  ],
+  "version": "0.2.0"
+}

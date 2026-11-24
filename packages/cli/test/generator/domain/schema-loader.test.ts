@@ -67,7 +67,7 @@ describe('schema-loader', () => {
     });
 
     it('loads a valid YAML schema', () => {
-      const schemaDir = join(tempDir, 'cliter', 'iam');
+      const schemaDir = join(tempDir, 'blueprint', 'iam');
       mkdirSync(schemaDir, { recursive: true });
       writeFileSync(
         join(schemaDir, 'user.module.yaml'),
@@ -83,7 +83,7 @@ describe('schema-loader', () => {
     });
 
     it('adds defaults for missing optional fields', () => {
-      const schemaDir = join(tempDir, 'cliter', 'iam');
+      const schemaDir = join(tempDir, 'blueprint', 'iam');
       mkdirSync(schemaDir, { recursive: true });
       // Write without additionalApis, excludedFiles, excludedOperations
       const minimal = { ...validSchema } as Record<string, unknown>;
@@ -104,16 +104,14 @@ describe('schema-loader', () => {
 
     it('throws when schema file not found, naming the expected module.yaml path', () => {
       expect(() => loadSchema('iam', 'nonexistent', tempDir)).to.throw(
-        join(tempDir, 'cliter', 'iam', 'nonexistent.module.yaml'),
+        join(tempDir, 'blueprint', 'iam', 'nonexistent.module.yaml'),
       );
     });
 
-    it('names the old file and catalyst upgrade when only the old-named file exists', () => {
-      const schemaDir = join(tempDir, 'cliter', 'iam');
+    it('names only the expected module.yaml path when only an old-named file exists', () => {
+      const schemaDir = join(tempDir, 'blueprint', 'iam');
       mkdirSync(schemaDir, { recursive: true });
-      // Quoted pieces: a template literal line is not a rewrite candidate of the migration.
-      const oldFile = join(schemaDir, 'user.aurora.yaml');
-      writeFileSync(oldFile, 'not: a-valid-schema', 'utf8');
+      writeFileSync(join(schemaDir, 'user.aurora.yaml'), 'not: a-valid-schema', 'utf8');
 
       let message = '';
       try {
@@ -122,24 +120,13 @@ describe('schema-loader', () => {
         message = (error as Error).message;
       }
 
-      expect(message).to.include(join(schemaDir, 'user.module.yaml'));
-      expect(message).to.include(oldFile);
-      expect(message).to.include('catalyst upgrade');
-    });
-
-    it('does not mention catalyst upgrade when no old-named file exists', () => {
-      let message = '';
-      try {
-        loadSchema('iam', 'nonexistent', tempDir);
-      } catch (error) {
-        message = (error as Error).message;
-      }
-
-      expect(message).to.not.include('catalyst upgrade');
+      expect(message).to.equal(
+        `Schema file not found: ${join(schemaDir, 'user.module.yaml')}`,
+      );
     });
 
     it('throws on invalid YAML (missing required fields)', () => {
-      const schemaDir = join(tempDir, 'cliter', 'iam');
+      const schemaDir = join(tempDir, 'blueprint', 'iam');
       mkdirSync(schemaDir, { recursive: true });
       writeFileSync(
         join(schemaDir, 'user.module.yaml'),
@@ -166,7 +153,7 @@ describe('schema-loader', () => {
     });
 
     function writeAndLoad(properties: unknown[]): ModuleDefinitionSchema {
-      const schemaDir = join(tempDir, 'cliter', 'iam');
+      const schemaDir = join(tempDir, 'blueprint', 'iam');
       mkdirSync(schemaDir, { recursive: true });
       writeFileSync(
         join(schemaDir, 'user.module.yaml'),
@@ -305,7 +292,7 @@ describe('schema-loader', () => {
       saveSchema(schema, tempDir);
 
       const raw = readFileSync(
-        join(tempDir, 'cliter', 'iam', 'user.module.yaml'),
+        join(tempDir, 'blueprint', 'iam', 'user.module.yaml'),
         'utf8',
       );
       const parsed = YAML.parse(raw) as Record<string, unknown>;
@@ -350,7 +337,7 @@ describe('schema-loader', () => {
       saveSchema(schema, tempDir);
 
       const raw = readFileSync(
-        join(tempDir, 'cliter', 'iam', 'user.module.yaml'),
+        join(tempDir, 'blueprint', 'iam', 'user.module.yaml'),
         'utf8',
       );
       const parsed = YAML.parse(raw) as Record<string, unknown>;
@@ -367,7 +354,7 @@ describe('schema-loader', () => {
 
     it('roundtrips id properties: load adds 36, save strips it', () => {
       // Write YAML without length on id
-      const schemaDir = join(tempDir, 'cliter', 'iam');
+      const schemaDir = join(tempDir, 'blueprint', 'iam');
       mkdirSync(schemaDir, { recursive: true });
       writeFileSync(
         join(schemaDir, 'user.module.yaml'),
@@ -409,7 +396,7 @@ describe('schema-loader', () => {
     });
 
     function writeAndLoad(properties: unknown[]): ModuleDefinitionSchema {
-      const schemaDir = join(tempDir, 'cliter', 'iam');
+      const schemaDir = join(tempDir, 'blueprint', 'iam');
       mkdirSync(schemaDir, { recursive: true });
       writeFileSync(
         join(schemaDir, 'user.module.yaml'),
@@ -546,7 +533,7 @@ describe('schema-loader', () => {
     });
 
     function writeAndLoad(properties: unknown[]): ModuleDefinitionSchema {
-      const schemaDir = join(tempDir, 'cliter', 'common');
+      const schemaDir = join(tempDir, 'blueprint', 'common');
       mkdirSync(schemaDir, { recursive: true });
       writeFileSync(
         join(schemaDir, 'country.module.yaml'),
@@ -624,7 +611,7 @@ describe('schema-loader', () => {
     });
 
     function writeRaw(raw: Record<string, unknown>): void {
-      const schemaDir = join(tempDir, 'cliter', 'iam');
+      const schemaDir = join(tempDir, 'blueprint', 'iam');
       mkdirSync(schemaDir, { recursive: true });
       writeFileSync(
         join(schemaDir, 'user.module.yaml'),
@@ -668,7 +655,7 @@ describe('schema-loader', () => {
       // Save back — implied default should NOT be persisted
       saveSchema(loaded, tempDir);
       const raw = readFileSync(
-        join(tempDir, 'cliter', 'iam', 'user.module.yaml'),
+        join(tempDir, 'blueprint', 'iam', 'user.module.yaml'),
         'utf8',
       );
       const parsed = YAML.parse(raw) as Record<string, unknown>;
@@ -683,7 +670,7 @@ describe('schema-loader', () => {
         tempDir,
       );
       const raw = readFileSync(
-        join(tempDir, 'cliter', 'iam', 'user.module.yaml'),
+        join(tempDir, 'blueprint', 'iam', 'user.module.yaml'),
         'utf8',
       );
       const parsed = YAML.parse(raw) as Record<string, unknown>;
@@ -700,7 +687,7 @@ describe('schema-loader', () => {
         tempDir,
       );
       const raw = readFileSync(
-        join(tempDir, 'cliter', 'iam', 'user.module.yaml'),
+        join(tempDir, 'blueprint', 'iam', 'user.module.yaml'),
         'utf8',
       );
       const parsed = YAML.parse(raw) as Record<string, unknown>;
@@ -726,7 +713,7 @@ describe('schema-loader', () => {
     });
 
     function writeRaw(raw: Record<string, unknown>): void {
-      const schemaDir = join(tempDir, 'cliter', 'iam');
+      const schemaDir = join(tempDir, 'blueprint', 'iam');
       mkdirSync(schemaDir, { recursive: true });
       writeFileSync(
         join(schemaDir, 'user.module.yaml'),
@@ -761,7 +748,7 @@ describe('schema-loader', () => {
     });
 
     function writeRaw(raw: Record<string, unknown>): void {
-      const schemaDir = join(tempDir, 'cliter', 'iam');
+      const schemaDir = join(tempDir, 'blueprint', 'iam');
       mkdirSync(schemaDir, { recursive: true });
       writeFileSync(
         join(schemaDir, 'user.module.yaml'),
@@ -802,7 +789,7 @@ describe('schema-loader', () => {
 
       saveSchema(loaded, tempDir);
       const raw = readFileSync(
-        join(tempDir, 'cliter', 'iam', 'user.module.yaml'),
+        join(tempDir, 'blueprint', 'iam', 'user.module.yaml'),
         'utf8',
       );
       const parsed = YAML.parse(raw) as Record<string, unknown>;
@@ -815,7 +802,7 @@ describe('schema-loader', () => {
         tempDir,
       );
       const raw = readFileSync(
-        join(tempDir, 'cliter', 'iam', 'user.module.yaml'),
+        join(tempDir, 'blueprint', 'iam', 'user.module.yaml'),
         'utf8',
       );
       const parsed = YAML.parse(raw) as Record<string, unknown>;
@@ -832,7 +819,7 @@ describe('schema-loader', () => {
         tempDir,
       );
       const raw = readFileSync(
-        join(tempDir, 'cliter', 'iam', 'user.module.yaml'),
+        join(tempDir, 'blueprint', 'iam', 'user.module.yaml'),
         'utf8',
       );
       const parsed = YAML.parse(raw) as Record<string, unknown>;
@@ -863,7 +850,7 @@ describe('schema-loader', () => {
       moduleName: string,
       properties: unknown[],
     ): void {
-      const dir = join(tempDir, 'cliter', boundedContextName);
+      const dir = join(tempDir, 'blueprint', boundedContextName);
       mkdirSync(dir, { recursive: true });
       writeFileSync(
         join(dir, `${moduleName}.module.yaml`),
@@ -1004,7 +991,7 @@ describe('schema-loader', () => {
     // The generator's own resolver (relations-builder.ts's
     // moduleNameFromModulePath) joins every segment AFTER the bounded
     // context with '-', so `iam/user/profile` resolves to
-    // cliter/iam/user-profile.module.yaml. The gate must use the SAME
+    // blueprint/iam/user-profile.module.yaml. The gate must use the SAME
     // resolver, not a 2-segment destructure that silently drops trailing
     // segments and checks the wrong file.
     it('resolves a three-segment modulePath the same way the generator does (dash-joined module name)', () => {
@@ -1098,7 +1085,7 @@ describe('schema-loader', () => {
       excludedOperations: unknown,
       overrides: Record<string, unknown> = {},
     ): ModuleDefinitionSchema {
-      const schemaDir = join(tempDir, 'cliter', 'iam');
+      const schemaDir = join(tempDir, 'blueprint', 'iam');
       mkdirSync(schemaDir, { recursive: true });
       writeFileSync(
         join(schemaDir, 'user.module.yaml'),
@@ -1176,7 +1163,7 @@ describe('schema-loader', () => {
       });
 
       it('resolves to no excluded operation when the YAML declares none', () => {
-        const schemaDir = join(tempDir, 'cliter', 'iam');
+        const schemaDir = join(tempDir, 'blueprint', 'iam');
         mkdirSync(schemaDir, { recursive: true });
         writeFileSync(join(schemaDir, 'user.module.yaml'), YAML.stringify(validSchema), 'utf8');
 
@@ -1193,7 +1180,7 @@ describe('schema-loader', () => {
         const declared = ['deleteById', { layers: ['api', 'ui'], operation: 'create' }];
         saveSchema(loadWithExcludedOperations(declared), tempDir);
 
-        const saved = YAML.parse(readFileSync(join(tempDir, 'cliter', 'iam', 'user.module.yaml'), 'utf8'));
+        const saved = YAML.parse(readFileSync(join(tempDir, 'blueprint', 'iam', 'user.module.yaml'), 'utf8'));
 
         expect(saved.excludedOperations).to.deep.equal(declared);
       });
@@ -1343,7 +1330,7 @@ describe('schema-loader', () => {
       });
 
       it('validates the excludedOperations of a many-to-many pivot, naming the pivot module', () => {
-        const schemaDir = join(tempDir, 'cliter', 'iam');
+        const schemaDir = join(tempDir, 'blueprint', 'iam');
         mkdirSync(schemaDir, { recursive: true });
         writeFileSync(
           join(schemaDir, 'user.module.yaml'),
@@ -1394,7 +1381,7 @@ describe('schema-loader', () => {
     });
 
     function write(excludedLayers: unknown): void {
-      const schemaDir = join(tempDir, 'cliter', 'iam');
+      const schemaDir = join(tempDir, 'blueprint', 'iam');
       mkdirSync(schemaDir, { recursive: true });
       writeFileSync(
         join(schemaDir, 'user.module.yaml'),
@@ -1433,7 +1420,7 @@ describe('schema-loader', () => {
       write(['graphql', 'ui']);
       saveSchema(loadSchema('iam', 'user', tempDir), tempDir);
 
-      const saved = YAML.parse(readFileSync(join(tempDir, 'cliter', 'iam', 'user.module.yaml'), 'utf8'));
+      const saved = YAML.parse(readFileSync(join(tempDir, 'blueprint', 'iam', 'user.module.yaml'), 'utf8'));
 
       expect(saved.additionalApis[0].excludedLayers).to.deep.equal(['graphql', 'ui']);
     });
@@ -1463,7 +1450,7 @@ describe('schema-loader', () => {
       properties: unknown[],
       overrides: Record<string, unknown> = {},
     ): ModuleDefinitionSchema {
-      const schemaDir = join(tempDir, 'cliter', 'iam');
+      const schemaDir = join(tempDir, 'blueprint', 'iam');
       mkdirSync(schemaDir, { recursive: true });
       writeFileSync(
         join(schemaDir, 'user.module.yaml'),
@@ -1503,7 +1490,7 @@ describe('schema-loader', () => {
     // modules) — without dedup, a single run prints the identical migration
     // line once per re-read.
     it('warns only ONCE for the same file+property across repeated loadSchema calls', () => {
-      const schemaDir = join(tempDir, 'cliter', 'iam');
+      const schemaDir = join(tempDir, 'blueprint', 'iam');
       mkdirSync(schemaDir, { recursive: true });
       writeFileSync(
         join(schemaDir, 'user.module.yaml'),
@@ -2297,7 +2284,7 @@ describe('schema-loader', () => {
       properties: unknown[],
       overrides: Record<string, unknown> = {},
     ): ModuleDefinitionSchema {
-      const schemaDir = join(tempDir, 'cliter', 'iam');
+      const schemaDir = join(tempDir, 'blueprint', 'iam');
       mkdirSync(schemaDir, { recursive: true });
       writeFileSync(
         join(schemaDir, 'user.module.yaml'),

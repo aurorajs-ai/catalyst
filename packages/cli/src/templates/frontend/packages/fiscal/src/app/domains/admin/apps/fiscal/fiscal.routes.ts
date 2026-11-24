@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/fiscal
+ * @source blueprint/fiscal
  */
 import type { Routes } from '@angular/router';
 import {

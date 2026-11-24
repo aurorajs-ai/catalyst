@@ -106,7 +106,7 @@
       "## Payload validation: `@ApplySchema` on the mutation branch" section (what it does / what it
       does NOT do / the three developer edits), citing
       `business-partner-portal/supplier-document/tenant/create` — confirmed present in
-      `cliter/business-partner-portal/supplier-document.aurora.yaml:270-272` as a mutation entry.
+      `blueprint/business-partner-portal/supplier-document.aurora.yaml:270-272` as a mutation entry.
       No review-provenance language present (checked by reading the added prose).
 - [x] 3.2 Apply the SAME edit to
       `packages/cli/src/templates/backend/application/.claude/skills/catalyst-handler-composer/references/additional-apis-workflow.md`.
@@ -154,7 +154,7 @@
 
 - [x] 5.1 Produce the exact inventory of already-generated `additionalApis` mutation handlers that
       stay WITHOUT the decorator until somebody regenerates them: for every `resolverType: mutation`
-      entry in `cliter/*/*.aurora.yaml`, resolve the handler file name with the rule in
+      entry in `blueprint/*/*.aurora.yaml`, resolve the handler file name with the rule in
       `packages/cli/src/generator/utils/additional-api.ts` (`getAdditionalApiFileName`: drop the
       first path segment as the bounded context, pop the last as the action, and join the rest —
       `<bc>-<action>-<rest>.handler.ts`), then search for that basename under `backend/src/` and
@@ -167,7 +167,7 @@
       mutation entries measured in this session.
       Evidence: wrote a scratch script (`packages/cli/scratch-t117-inventory.ts`, deleted after use,
       not committed) importing the REAL `getAdditionalApiFileName` and driving it over every
-      `cliter/*/*.aurora.yaml` parsed with `js-yaml`. Output: 22 schemas declare at least one
+      `blueprint/*/*.aurora.yaml` parsed with `js-yaml`. Output: 22 schemas declare at least one
       mutation `additionalApis`, 48 total mutation entries, 32 found on disk (under `backend/src/`,
       some also under the `packages/cli` scaffold mirror), 16 not yet generated — matches
       proposal.md's "48 declared mutation entries across 22 schemas, 32 of them with a generated

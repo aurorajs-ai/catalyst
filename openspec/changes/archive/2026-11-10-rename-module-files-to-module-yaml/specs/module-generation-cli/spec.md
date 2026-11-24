@@ -3,7 +3,7 @@
 ### Requirement: A module definition is read only from `<module>.module.yaml`
 
 Every CLI command that reads or writes a module definition MUST name the file
-`cliter/<bc>/<module>.module.yaml`, and MUST NOT read a file named `<module>.aurora.yaml`. This applies
+`blueprint/<bc>/<module>.module.yaml`, and MUST NOT read a file named `<module>.aurora.yaml`. This applies
 to `catalyst generate`, the discovery of cross-bounded-context relations, the naming of a module's e2e
 spec, and `catalyst sheets push`, `pull` and `diff`. When `catalyst generate` cannot find
 `<module>.module.yaml`, it MUST fail before writing any file, naming the expected path. When
@@ -13,15 +13,15 @@ as the way to rename it. The root project configuration `aurora.yaml` and the pa
 
 #### Scenario: Generation reads the new file name
 
-- **WHEN** `cliter/iam/account.module.yaml` exists and `catalyst generate back module --name=iam/account` runs
+- **WHEN** `blueprint/iam/account.module.yaml` exists and `catalyst generate back module --name=iam/account` runs
 - **THEN** the module is generated from that file
 
 #### Scenario: An old-named file fails visibly
 
-- **WHEN** only `cliter/iam/account.aurora.yaml` exists and
+- **WHEN** only `blueprint/iam/account.aurora.yaml` exists and
   `catalyst generate back module --name=iam/account` runs
 - **THEN** the command fails before writing any file, and the error names
-  `cliter/iam/account.module.yaml` as missing, names `cliter/iam/account.aurora.yaml`, and names
+  `blueprint/iam/account.module.yaml` as missing, names `blueprint/iam/account.aurora.yaml`, and names
   `catalyst upgrade`
 
 #### Scenario: Relation discovery ignores old-named files
@@ -32,7 +32,7 @@ as the way to rename it. The root project configuration `aurora.yaml` and the pa
 #### Scenario: Sheets pull writes the new file name
 
 - **WHEN** `catalyst sheets pull --bc iam` writes the module `account`
-- **THEN** it writes `cliter/iam/account.module.yaml`
+- **THEN** it writes `blueprint/iam/account.module.yaml`
 
 #### Scenario: Sheets push and diff read the new file name
 

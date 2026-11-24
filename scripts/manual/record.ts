@@ -2,12 +2,12 @@
  * Records the video examples of a bounded context's manual, or of the general chapters, from
  * declared steps files.
  *
- * A steps file (`cliter/<bc>/manual/<lang>/videos/<slug>.yaml`, or `docs/manual/<lang>/videos/<slug>.yaml`
+ * A steps file (`blueprint/<bc>/manual/<lang>/videos/<slug>.yaml`, or `docs/manual/<lang>/videos/<slug>.yaml`
  * for the general chapters) holds a `route`, a `setup` that
  * runs outside the video and the recorded `steps`. For each file the recorder creates an empty
  * database, starts the BUILT backend against it, signs in as the bootstrap administrator, runs
  * `setup` without video, then records `steps` and converts the WebM to MP4 (H.264) at
- * `cliter/<bc>/manual/media/<slug>.mp4` (`docs/manual/media/<slug>.mp4` for the general chapters). It never touches the shared database: the backend and
+ * `blueprint/<bc>/manual/media/<slug>.mp4` (`docs/manual/media/<slug>.mp4` for the general chapters). It never touches the shared database: the backend and
  * the frontend listen on their own ports and the queues use their own Redis database. It rebuilds
  * `backend/dist`, so a `pnpm dev` of the same checkout must be stopped first.
  *
@@ -551,7 +551,7 @@ const main = async (args: string[]): Promise<void> => {
   const parsed = parseRecordArgs(args);
 
   const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
-  const boundedContextsDir = join(repoRoot, 'cliter');
+  const boundedContextsDir = join(repoRoot, 'blueprint');
   const generalDir = join(repoRoot, 'docs/manual');
   const videos = parsed.general
     ? discoverGeneralVideos(generalDir, parsed.lang)

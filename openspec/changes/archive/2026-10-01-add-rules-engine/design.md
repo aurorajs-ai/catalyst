@@ -3,7 +3,7 @@
 See proposal.md (Why) for the motivation and specs/ for the behavior contract. Facts the approach
 depends on, measured on branch `task/T-134` on 2026-10-01:
 
-- `automation` exists (T-224) and hosts the state machine: five YAMLs in `cliter/automation/`,
+- `automation` exists (T-224) and hosts the state machine: five YAMLs in `blueprint/automation/`,
   the generated `@api/automation/automation.module.ts` (which registers and exports the three
   state-machine adapters, zero-leak variant), `@bridges/automation/state-machine/{ports,adapters}`,
   three bridge entries in `@bridges/providers/automation-state-machine-*.bridge.ts`, and the
@@ -132,7 +132,7 @@ All modules: `boundedContextName: automation`, `hasOAuth: true`, `hasTenant: fal
   The generator excludes jsonb from forms by design, so the action form (and its embed twin)
   carries a hand-written JSON textarea in `/* #region AI customizations */` blocks: pretty-printed
   text, empty text is NULL, invalid JSON blocks the save. A regen leaves a `.origin` to reconcile.
-- The pivot follows the m2m canon of `cliter/iam/role.aurora.yaml` (declared inside the
+- The pivot follows the m2m canon of `blueprint/iam/role.aurora.yaml` (declared inside the
   destination-code YAML). A deleted mailbox leaves an orphan pivot row that resolves to nothing.
 - Bulk writes are excluded on the three guarded modules so no path bypasses the guards (D11).
 - Every index name is checked against the 63-character limit at authoring time; any longer one
@@ -448,9 +448,9 @@ Runner: `pnpm --filter aurora-back test` (declared command). Scoped: `npx vitest
 
 ### D15 — Documentation stays in the existing `CONTEXT.md`
 
-`cliter/automation/CONTEXT.md` gains the ten modules and a "Rules engine capability" section
+`blueprint/automation/CONTEXT.md` gains the ten modules and a "Rules engine capability" section
 (ports, registration, evaluation semantics, consumer contract, live example);
-`cliter/fixture/CONTEXT.md` gains the new proof and its removal steps. A dedicated `automation`
+`blueprint/fixture/CONTEXT.md` gains the new proof and its removal steps. A dedicated `automation`
 skill (deferred to this change by T-224 D8) is a new artifact under the Architectural Artifact
 Gate and is NOT created here; it is recorded as a follow-up for the owner to decide.
 

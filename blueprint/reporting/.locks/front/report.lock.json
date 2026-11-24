@@ -1,0 +1,53 @@
+{
+  "files": [
+    {
+      "integrity": "sha1:054351878f58c4aa020aeed6a9cbfbb04c18d9b4",
+      "path": "frontend/src/app/domains/admin/apps/reporting/reporting.types.ts"
+    },
+    {
+      "integrity": "sha1:e126999cd2997b4504df0bbe2e9083e12c2e6391",
+      "path": "frontend/src/app/domains/admin/apps/reporting/report/report.columns.ts"
+    },
+    {
+      "integrity": "sha1:f5ebf9f72142b7f0015c39b7ff04189facc2560d",
+      "path": "frontend/src/app/domains/admin/apps/reporting/report/data-access/report.detail-config.ts"
+    },
+    {
+      "integrity": "sha1:475584d532eab0d4e7b74c14fd21b6b8a328c166",
+      "path": "frontend/src/app/domains/admin/apps/reporting/report/data-access/report.graphql.ts"
+    },
+    {
+      "integrity": "sha1:accea45f1f241a0b6ec0f56138242e9d4bef0fb1",
+      "path": "frontend/src/app/domains/admin/apps/reporting/report/data-access/report.list-config.ts"
+    },
+    {
+      "integrity": "sha1:db1e16d52da49c81654565eeb84c9de4ed8e0d17",
+      "path": "frontend/src/app/domains/admin/apps/reporting/report/data-access/report.resolvers.ts"
+    },
+    {
+      "integrity": "sha1:5c3253b414402ec1796632853b172cfdff09b88f",
+      "path": "frontend/src/app/domains/admin/apps/reporting/report/data-access/index.ts"
+    },
+    {
+      "integrity": "sha1:6e30366a6af1eff9f8eb3c92237755575be7a6f6",
+      "path": "frontend/src/app/domains/admin/apps/reporting/report/features/report-form.component.ts"
+    },
+    {
+      "integrity": "sha1:c2a1e7620c125d6452371b537524cf09f1bbb743",
+      "path": "frontend/src/app/domains/admin/apps/reporting/report/features/report-list-actions-cell.component.ts"
+    },
+    {
+      "integrity": "sha1:fbeb82c3249d8e9a841154bb3bc5f163ed2886fd",
+      "path": "frontend/src/app/domains/admin/apps/reporting/report/features/report-list.component.ts"
+    },
+    {
+      "integrity": "sha1:fc2161c0fa6725caf618422bb5aa35d8e3902738",
+      "path": "frontend/src/app/domains/admin/apps/reporting/report/features/index.ts"
+    },
+    {
+      "integrity": "sha1:4092882c95eefa58dcf748a349f4089a7c990eb7",
+      "path": "frontend/src/app/domains/admin/apps/reporting/report/index.ts"
+    }
+  ],
+  "version": "0.2.0"
+}

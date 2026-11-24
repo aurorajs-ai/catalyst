@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/sap-integration/sap-pull-record.module.yaml
+ * @source blueprint/sap-integration/sap-pull-record.module.yaml
  */
 import { SapIntegrationSapPullRecordDto } from '@api/sap-integration/sap-pull-record/index.js';
 import { SapIntegrationDeleteSapPullRecordByIdHandler } from '@app/sap-integration/sap-pull-record/index.js';

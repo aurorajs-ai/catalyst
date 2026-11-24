@@ -1,7 +1,7 @@
 /**
  * Default fiscal catalog: tax groups, fiscal positions, taxes and the tax↔position pivot for
  * Spain, Portugal and Italy (purchases and sales), including their fiscal territories (Canary
- * Islands, Madeira, Azores). Owner decision — see `cliter/fiscal/CONTEXT.md` for what this
+ * Islands, Madeira, Azores). Owner decision — see `blueprint/fiscal/CONTEXT.md` for what this
  * catalog includes, what it deliberately leaves out, and why.
  *
  * Consumed exclusively by `FiscalCatalogSeeder`, which seeds this catalog ONLY on an empty

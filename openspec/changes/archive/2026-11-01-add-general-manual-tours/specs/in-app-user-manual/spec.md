@@ -5,7 +5,7 @@
 Every video example SHALL come from a recording script that runs declared steps against the
 application; no video SHALL be recorded by hand. A chapter SHALL declare a video with the marker
 `<!-- video: <slug> -->`, and its steps SHALL live in the `videos/<slug>.yaml` file beside the chapter,
-in the language of the chapter: `cliter/<bc>/manual/<lang>/videos/` for a bounded-context chapter,
+in the language of the chapter: `blueprint/<bc>/manual/<lang>/videos/` for a bounded-context chapter,
 `docs/manual/<lang>/videos/` for a general chapter. The steps SHALL find each control by its role and
 its visible label, the same words the chapter uses. Each recording SHALL start from an empty database
 with only its declared setup steps applied, outside the video, so that a video shows demonstration
@@ -16,7 +16,7 @@ when a marker has no video or a steps file has no marker.
 
 - **WHEN** the recording script runs for a bounded context whose chapter declares a video with its
   steps file
-- **THEN** it writes `cliter/<bc>/manual/media/<slug>.mp4` from those steps, starting at the declared
+- **THEN** it writes `blueprint/<bc>/manual/media/<slug>.mp4` from those steps, starting at the declared
   route with the session already open
 
 #### Scenario: A video of a general chapter is recorded

@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/sap-integration/sap-event-log.module.yaml
+ * @source blueprint/sap-integration/sap-event-log.module.yaml
  */
 import { Pagination } from '@api/graphql.js';
 import { SapIntegrationPaginateSapEventLogsService } from '@app/sap-integration/sap-event-log/application/paginate/sap-integration-paginate-sap-event-logs.service.js';

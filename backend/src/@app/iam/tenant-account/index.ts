@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/iam/tenant-account.module.yaml
+ * @source blueprint/iam/tenant-account.module.yaml
  */
 // 1 - export domain
 export * from './domain/index.js';

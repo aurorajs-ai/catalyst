@@ -25,7 +25,7 @@ BACKEND: no hand-written code. Only the mechanical regen of investment-idea (tas
 
 ## 1. Schema delta (YAML)
 
-- [x] 1.1 Edit `cliter/gap-finder/investment-idea.aurora.yaml`: add `discardCategory` (enum, 5 UPPERCASE options, nullable), `discardComment` (text, nullable), `discardedAt` (dateTime, nullable), in field order AFTER `isStudied` and BEFORE `createdAt`, with the Spanish descriptions from design.md §D1 (catalyst-schema conventions: description explains WHY).
+- [x] 1.1 Edit `blueprint/gap-finder/investment-idea.aurora.yaml`: add `discardCategory` (enum, 5 UPPERCASE options, nullable), `discardComment` (text, nullable), `discardedAt` (dateTime, nullable), in field order AFTER `isStudied` and BEFORE `createdAt`, with the Spanish descriptions from design.md §D1 (catalyst-schema conventions: description explains WHY).
 
 ## 2. Regeneration + .origin audit (HR-CODEGEN-001) — mechanical, NO TDD
 

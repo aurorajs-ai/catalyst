@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/tools/assistant-conversation.module.yaml
+ * @source blueprint/tools/assistant-conversation.module.yaml
  */
 import { ToolsMinAssistantConversationHandler } from '@app/tools/assistant-conversation/index.js';
 import { Auth } from '@aurora/decorators/index.js';

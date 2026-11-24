@@ -32,7 +32,7 @@ verify the target path matches the canonical layout, then retry the Write.
 ## 🔑 The `@aurora-catalyst-generated` header is NOT a fence
 
 Files with `@aurora-catalyst-generated` at the top are STARTING POINTS for customization, NOT
-read-only zones. Cliter has a three-way merge system that handles user modifications on regen:
+read-only zones. The Catalyst CLI has a three-way merge system that handles user modifications on regen:
 
 ```
 On `catalyst generate <bc>/<module>`:
@@ -40,15 +40,15 @@ On `catalyst generate <bc>/<module>`:
   ┌─────────────────────────────────┐
   │ Current file (your edits)       │
   ├─────────────────────────────────┤
-  │ .origin snapshot                │  ← what Cliter last emitted
+  │ .origin snapshot                │  ← what the Catalyst CLI last emitted
   ├─────────────────────────────────┤
-  │ New template output             │  ← what Cliter would emit now
+  │ New template output             │  ← what the Catalyst CLI would emit now
   └─────────────────────────────────┘
                 │
                 ▼
-   ┌────────────────────────────┐
-   │ Three-way merge by Cliter  │
-   └────────────────────────────┘
+   ┌─────────────────────────────────┐
+   │ Three-way merge by Catalyst CLI │
+   └─────────────────────────────────┘
                 │
         ┌───────┴───────┐
         ▼               ▼
@@ -62,9 +62,9 @@ On `catalyst generate <bc>/<module>`:
 
 | Symptom you want to fix                                                      | Antipattern (do NOT do this)                                                                   | Correct action                                                                                                                                        |
 | ---------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
-| "I need to add a controller to OAuthModule but it's generated"               | Create a parallel `@api/oauth/` shadow module to avoid touching `@api/o-auth/o-auth.module.ts` | Edit `o-auth.module.ts` directly. Add an inline `// manually maintained, re-apply after regen` comment near your edit. Cliter's `.origin` reconciles. |
+| "I need to add a controller to OAuthModule but it's generated"               | Create a parallel `@api/oauth/` shadow module to avoid touching `@api/o-auth/o-auth.module.ts` | Edit `o-auth.module.ts` directly. Add an inline `// manually maintained, re-apply after regen` comment near your edit. the Catalyst CLI's `.origin` reconciles. |
 | "The barrel `@app/o-auth/credential/index.ts` doesn't export my new service" | Re-export from a sibling barrel you create                                                     | Add your service to the existing barrel. It will survive most regens; conflicts surface as `.origin`.                                                 |
-| "I need a new operation on an aggregate"                                     | Hand-write controller + handler + service from scratch in a custom dir                         | Declare it as `additionalApis` in the aggregate's `*.module.yaml` and regen. Cliter scaffolds the files; you fill the business logic.                 |
+| "I need a new operation on an aggregate"                                     | Hand-write controller + handler + service from scratch in a custom dir                         | Declare it as `additionalApis` in the aggregate's `*.module.yaml` and regen. Catalyst scaffolds the files; you fill the business logic.                 |
 
 See also: `.claude/skills/catalyst-cli/origin-conciliation.md` for the reconciliation workflow, and
 memory `[CLI scaffold vs codegen]` for the `.ts` (scaffold) vs `.eta` (regenerable) distinction.
@@ -112,7 +112,7 @@ single DI container.
 
 | Module kind              | Path                                                      | Reason                                                |
 | ------------------------ | --------------------------------------------------------- | ----------------------------------------------------- |
-| BC composition root      | `@api/<bc>/<bc>.module.ts`                                | Cliter-generated; the BC's "front door" for NestJS DI |
+| BC composition root      | `@api/<bc>/<bc>.module.ts`                                | Catalyst-generated; the BC's "front door" for NestJS DI |
 | Cross-BC bridges         | `@bridges/bridges.module.ts`                              | Lives with its bridge providers                       |
 | Authentication framework | `@aurora/modules/authentication/authentication.module.ts` | Lives with its feature                                |
 | App root                 | `src/app.module.ts`                                       | NestJS bootstrap entrypoint                           |
@@ -129,21 +129,21 @@ direction (outer layer imports inner). Read `@api/` as "everything the outside w
 BC" — endpoints, DTOs, AND the `<bc>.module.ts` that other modules import (`imports: [IamModule]`).
 
 > A dedicated `@composition/` layer would be "purer" hexagonal, but the cost (new tsconfig alias,
-> migrate every BC module + bridges + authentication, patch Cliter templates, update every skill)
+> migrate every BC module + bridges + authentication, patch Catalyst templates, update every skill)
 > buys zero developer benefit. Deliberate trade-off, not an oversight — don't refactor.
 
 ---
 
 ## Hand-written protocol-flow endpoints (non-aggregate)
 
-Sometimes a BC needs hand-written REST/GraphQL endpoints that are NOT CRUD on a Cliter-managed
+Sometimes a BC needs hand-written REST/GraphQL endpoints that are NOT CRUD on a Catalyst-managed
 aggregate. Examples: OAuth2 token issuance (`POST /api/o-auth/token`), the JWKS endpoint
 (`GET /.well-known/jwks.json`), webhook receivers, protocol flows. These are **first-class features
-of the BC**, not Cliter-managed aggregates.
+of the BC**, not Catalyst-managed aggregates.
 
-### The convention: SAME shape as a Cliter aggregate, barrel-and-spread into `<bc>.module.ts`
+### The convention: SAME shape as a Catalyst aggregate, barrel-and-spread into `<bc>.module.ts`
 
-Each Cliter aggregate has an `index.ts` barrel (e.g. `@api/o-auth/application/index.ts`) that
+Each Catalyst aggregate has an `index.ts` barrel (e.g. `@api/o-auth/application/index.ts`) that
 imports its controllers + resolvers and re-exports them as ARRAYS (`OAuthApplicationApiControllers`,
 `OAuthApplicationApiResolvers`), which `<bc>.module.ts` then spreads into its `controllers:` /
 `providers:` arrays. **Hand-written flows follow the SAME pattern** — a `<flow>/` dir with the same
@@ -174,7 +174,7 @@ export const <Bc>FlowsApiResolvers   = [<FlowFooResolver>];
 export const <Bc>FlowsApiHandlers    = [<FlowFooHandler>, <FlowBarHandler>];
 ```
 
-### Registration in the Cliter-generated `<bc>.module.ts`
+### Registration in the Catalyst-generated `<bc>.module.ts`
 
 ```typescript
 // @aurora-catalyst-generated <bc>/<bc>.module.ts (header preserved)
@@ -252,7 +252,7 @@ looks "lighter" but forces the reader to switch mental models between "subdirs" 
 
 Do NOT create a sibling top-level module (e.g. `@api/oauth/oauth.module.ts` next to
 `@api/o-auth/o-auth.module.ts`) to host hand-written controllers. That is the shadow-module
-antipattern: it ESCAPES Cliter by creating a parallel BC. The flow lives INSIDE the BC's directory
+antipattern: it ESCAPES the Catalyst CLI conventions by creating a parallel BC. The flow lives INSIDE the BC's directory
 and registers via the existing barrel-and-spread — a single composition root per BC.
 
 ---
@@ -352,13 +352,13 @@ The full reasoning for each branch lives in the sections above — these are qui
 
 ```
 Is the file a CRUD operation on an aggregate?
-├─ YES → Declare it (or `additionalApis`) in cliter/<bc>/<module>.module.yaml and regen.
+├─ YES → Declare it (or `additionalApis`) in blueprint/<bc>/<module>.module.yaml and regen.
 └─ NO  → ↓
 
-Is it a hand-written REST/GraphQL endpoint, NOT a Cliter aggregate op?
+Is it a hand-written REST/GraphQL endpoint, NOT a Catalyst aggregate op?
 (OAuth token endpoint, JWKS, webhooks, protocol flows)
 ├─ YES → § "Hand-written protocol-flow endpoints". TL;DR: a `<flow>/` dir under @api/<bc>/ with the
-│         SAME subdir shape Cliter uses (controllers/ resolvers/ graphql/) + a barrel, spread into
+│         SAME subdir shape the Catalyst CLI uses (controllers/ resolvers/ graphql/) + a barrel, spread into
 │         the generated <bc>.module.ts. NO dedicated <flow>.module.ts. NOT flat files.
 └─ NO  → ↓
 
@@ -422,7 +422,7 @@ o-auth-get-credentials.controller.ts             # plural for collection ops
 o-auth-paginate-credentials.controller.ts
 ```
 
-Module files: `<bc>.module.ts` for the BC's main module (Cliter-generated). A BC has a SINGLE
+Module files: `<bc>.module.ts` for the BC's main module (Catalyst-generated). A BC has a SINGLE
 composition root — do not hand-write extra `*.module.ts` files inside it (flows register via
 barrel-and-spread; see § "Hand-written protocol-flow endpoints").
 
@@ -433,10 +433,10 @@ corresponding URL prefixes also use kebab-case: `/api/o-auth/...`, NOT `/api/oau
 
 ## Installed bounded contexts
 
-The canonical, always-current source is the `cliter/` directory at the monorepo root — each
+The canonical, always-current source is the `blueprint/` directory at the monorepo root — each
 subdirectory (except `business-rules/`, `harness-rules/`) is a bounded context with its
 `*.module.yaml` schemas. Do NOT maintain a duplicate list here; it rots immediately. To see what's
-installed, list `cliter/`. To add a BC, create its `cliter/<bc>/` schemas and run
+installed, list `blueprint/`. To add a BC, create its `blueprint/<bc>/` schemas and run
 `catalyst generate back module ...`.
 
 ---
@@ -447,7 +447,7 @@ installed, list `cliter/`. To add a BC, create its `cliter/<bc>/` schemas and ru
 | ------------------------ | ----------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Unit `.spec.ts`          | Co-located next to the file under test (e.g. `handler.spec.ts` beside `handler.ts`) | Discovered by `backend/vitest.config.ts`'s `include` glob                                                                                                                                                                                                                    |
 | App-level scaffold smoke | `backend/test/app.e2e-spec.ts`                                                      | Stays at `test/` root; not a BC acceptance test                                                                                                                                                                                                                              |
-| BC e2e / acceptance      | `backend/test/acceptance/<bounded-context>/`                                        | One folder per bounded context (or shared module) under test. Name it after the `cliter/<bc>` directory for Cliter-managed BCs (e.g. `o-auth`, `iam`, `hub`), or after the `@aurora`/`@app` module for hand-written features with no `cliter/` entry (e.g. `authentication`) |
+| BC e2e / acceptance      | `backend/test/acceptance/<bounded-context>/`                                        | One folder per bounded context (or shared module) under test. Name it after the `blueprint/<bc>` directory for Catalyst-managed BCs (e.g. `o-auth`, `iam`, `hub`), or after the `@aurora`/`@app` module for hand-written features with no `blueprint/` entry (e.g. `authentication`) |
 
 **Import style in acceptance tests**: use the `@`-aliases (`@api/`, `@app/`, `@aurora/`,
 `@bridges/`, `@config/`) for anything inside `src/@…/`. Both `backend/vitest.config.e2e.ts` (via
@@ -487,8 +487,8 @@ takes the same explicit form by hand.
 
 ## Reference
 
-- **YAML schemas**: `<project-root>/cliter/<bc>/<module>.module.yaml`
-- **Cliter CLI workflow**: `.claude/skills/catalyst-cli/SKILL.md`
+- **YAML schemas**: `<project-root>/blueprint/<bc>/<module>.module.yaml`
+- **Catalyst CLI workflow**: `.claude/skills/catalyst-cli/SKILL.md`
 - **Origin reconciliation**: `.claude/skills/catalyst-cli/origin-conciliation.md`
 - **Cross-BC ports**: `.claude/skills/catalyst-cross-bounded-context-ports/SKILL.md`
 - **Handler composition**: `.claude/skills/catalyst-handler-composer/SKILL.md`

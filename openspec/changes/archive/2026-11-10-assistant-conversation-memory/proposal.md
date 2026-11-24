@@ -138,7 +138,7 @@ screen and changes no path between screens (`/processes:check`: sin cambios).
   refreshed with `node scripts/packager/publish.mjs`.
 - **Specs**: delta specs for `user-manual-assistant`, `tools-assistant-chat`,
   `frontend-module-generator`.
-- **Catalog**: one new rule in `cliter/tools/business-rules/assistant-usage.md` after archive
-  (`/business-rules:promote`); `cliter/tools/processes.yaml` unchanged.
+- **Catalog**: one new rule in `blueprint/tools/business-rules/assistant-usage.md` after archive
+  (`/business-rules:promote`); `blueprint/tools/processes.yaml` unchanged.
 - **Cost**: input tokens per question grow with N (bounded by the fixed window), counted against the
   existing quota.

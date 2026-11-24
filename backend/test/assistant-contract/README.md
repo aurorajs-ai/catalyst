@@ -207,7 +207,7 @@ Weak signals:
   section of that other screen. A lexical search cannot tell whether a question is about the open
   screen or another one, and the order favors the open screen. No question of the contract covers
   this case.
-- Actions come from the `cliter/<bc>/actions.yaml` files (the compiled manual attaches them to the
+- Actions come from the `blueprint/<bc>/actions.yaml` files (the compiled manual attaches them to the
   sections of their screen), so this README does not list them. An action is expected only when the
   question asks to do what the action opens: `create-steps`, `create-register`, `secret-how`,
   `nav-service-account`, `process-grant-access` and `process-new-user` expect `create-key-value` or

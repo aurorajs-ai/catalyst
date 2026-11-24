@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/automation/rules-engine-definition.module.yaml
+ * @source blueprint/automation/rules-engine-definition.module.yaml
  *
  * MANUALLY MAINTAINED — re-apply after regen: @Auth is `automation.rulesEngineDefinition.update`,
  * not the generated `.delete`, so deleting stays a structure operation (design D10).

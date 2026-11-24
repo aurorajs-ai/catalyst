@@ -4,7 +4,7 @@
 
 This was a two-repo, three-part change to the Aurora property-type pipeline:
 
-- **(A) Vocabulary retirement (this CLI, `aurora-catalyst-cli`).** The `encrypted` property type is removed everywhere it was keyed by type: the `PropertyType` union (`src/generator/domain/model.ts`), every type-keyed map in `config.ts` (`JAVASCRIPT_TYPES`, `JAVASCRIPT_MODEL_TYPES`, `SWAGGER_TYPES`, `GRAPHQL_TYPES`, `DASHBOARD_COLUMN_TYPES`, `UNACCENT_MAP`, `QUOTATION_TYPES`, `DRIZZLE_COLUMNS`, `DTO_TYPES`), the `PROPERTY_TYPE` enum, and both `mocker.ts` switch cases. `aurora-json-schema`'s `aurora-2.0.json` enum was updated in lockstep to remove `"encrypted"` from the `type` enum, so a YAML declaring `type: encrypted` now fails validation before generation is even reached. `encrypted` was a fake-security type: it stored plaintext with no actual encryption, and had no backing `typeHandlers` entry in `aurora-core-back` — a footgun that this change closes with no migration needed (zero real usages existed in `cliter/**` or CLI fixtures, verified by grep both at implementation time and re-verified at archive time).
+- **(A) Vocabulary retirement (this CLI, `aurora-catalyst-cli`).** The `encrypted` property type is removed everywhere it was keyed by type: the `PropertyType` union (`src/generator/domain/model.ts`), every type-keyed map in `config.ts` (`JAVASCRIPT_TYPES`, `JAVASCRIPT_MODEL_TYPES`, `SWAGGER_TYPES`, `GRAPHQL_TYPES`, `DASHBOARD_COLUMN_TYPES`, `UNACCENT_MAP`, `QUOTATION_TYPES`, `DRIZZLE_COLUMNS`, `DTO_TYPES`), the `PROPERTY_TYPE` enum, and both `mocker.ts` switch cases. `aurora-json-schema`'s `aurora-2.0.json` enum was updated in lockstep to remove `"encrypted"` from the `type` enum, so a YAML declaring `type: encrypted` now fails validation before generation is even reached. `encrypted` was a fake-security type: it stored plaintext with no actual encryption, and had no backing `typeHandlers` entry in `aurora-core-back` — a footgun that this change closes with no migration needed (zero real usages existed in `blueprint/**` or CLI fixtures, verified by grep both at implementation time and re-verified at archive time).
 
 - **(B) Fail-fast on unregistered types at runtime (`aurora-core-back`, sibling change `fail-fast-unknown-type-handler`, D2/D7 in `design.md`).** `sanitizeRecord` and `formatRecordInPlace` used to silently `continue` when `typeHandlers[field.type]` was `undefined` — the exact mechanism that let `encrypted` masquerade as "handled" for years while doing nothing. They now throw. `relation`-typed entries remain special-cased and unaffected.
 
@@ -38,7 +38,7 @@ See "(D7) Fail-fast at CLI generate-time" above. This is the CLI-side artifact o
 - **`varchar`** — if the field was really just plaintext storage (which `encrypted` provided despite its name).
 - **`secret`** — if the intent was masked-on-read behavior (the type introduced by the earlier `add-secret-property-type` change).
 
-No real migration was required for this repo's own consumer (`aurora-catalyst`): a grep of `cliter/**` for `type:\s*encrypted` returned nothing, both when this change was implemented and re-verified at archive time.
+No real migration was required for this repo's own consumer (`aurora-catalyst`): a grep of `blueprint/**` for `type:\s*encrypted` returned nothing, both when this change was implemented and re-verified at archive time.
 
 ## Follow-ups (explicitly NOT done here — flagged for future work)
 

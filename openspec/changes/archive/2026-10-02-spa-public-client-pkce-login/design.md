@@ -98,9 +98,9 @@ Measured with `rg --hidden` (no `node_modules`, no archive). Removed vs kept:
 
 | Item | Decision | Evidence |
 | --- | --- | --- |
-| `PASSWORD` in `cliter/o-auth/client.aurora.yaml` `grantType` | **Removed** (regen: field schema, GraphQL enum, admin form option, i18n key `GrantType.PASSWORD`) | only consumers are the password service, the seeder, the account form and tests |
+| `PASSWORD` in `blueprint/o-auth/client.aurora.yaml` `grantType` | **Removed** (regen: field schema, GraphQL enum, admin form option, i18n key `GrantType.PASSWORD`) | only consumers are the password service, the seeder, the account form and tests |
 | `OAuthCreateTokenPasswordService` + spec, `OAuthCreateTokenPasswordInput`, `PASSWORD` branch of the composite handler and of `normalizeGrantType` | **Removed** | only caller is the composite handler |
-| `cliter/o-auth/credential.aurora.yaml` (the `credential` module) | **Kept** | it is NOT a password input: it is the token-issuance audit log, written by the refresh, authorization-code and impersonation flows (BR-OAUTH-CREDENTIAL-003) |
+| `blueprint/o-auth/credential.aurora.yaml` (the `credential` module) | **Kept** | it is NOT a password input: it is the token-issuance audit log, written by the refresh, authorization-code and impersonation flows (BR-OAUTH-CREDENTIAL-003) |
 | `PASSWORD` in `credential.grantType` | **Kept**, description marks it historical | existing `o_auth_credential` rows hold it; removing it from the GraphQL enum would make every credential list containing such a row fail to serialize; the retention job purges them after `OAUTH_CREDENTIAL_RETENTION_DAYS` |
 | `CREDENTIAL_VERIFIER` port, `IamCredentialVerifierAdapter`, `IamFindUserByUsernamePasswordService` | **Kept** | reused by the sign-in (D8) |
 | `POST /o-auth/session` (`OAuthSessionController` + spec, `resolveAccessToken`) | **Removed** | its only caller is the SPA after a password login (`oauth-session.service.ts`) |

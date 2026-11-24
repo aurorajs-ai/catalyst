@@ -242,8 +242,8 @@ The developer reviews the list and `rm` the orphan files manually. The codegen N
    - List template `__module_name__-list.component.ts.eta` reads `<row>?.[displayField]` in the delete confirmation; uses `getDisplayFieldRef` helper.
    - Columns template `__module_name__.columns.ts.eta` resolves `target.<displayField>` for FK columns; uses `templateDisplayField` for header label when declared.
 3. Update downstream YAMLs:
-   - `aurora-catalyst/cliter/iam/account.aurora.yaml`: add `front.displayField: email` (or `username` — owner picks).
-   - Any other aggregate without `name` in cliter (audit during preflight).
+   - `aurora-catalyst/blueprint/iam/account.aurora.yaml`: add `front.displayField: email` (or `username` — owner picks).
+   - Any other aggregate without `name` in blueprint (audit during preflight).
 4. Regenerate the canary set (`iam/{tag, bounded-context, permission, tenant, account, role}`):
    - For non-pivot aggregates: regen produces normal output with `displayField`-aware emission.
    - For role specifically: form gains the manager widget bindings; detail shell instantiates `useRelationshipPivot` for `permissions` and `accounts` m2m fields.

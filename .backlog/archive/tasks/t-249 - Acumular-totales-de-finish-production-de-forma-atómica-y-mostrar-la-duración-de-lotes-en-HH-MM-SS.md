@@ -32,9 +32,9 @@ Test command: pnpm --filter aurora-back test src/@app/production-planning/produc
 Files to touch:
 - backend/src/@app/production-planning/production-order-position-event/application/finish-production/production-planning-finish-production-production-order-position-event.handler.ts
 - frontend/src/app/domains/admin/apps/production-planning/production-order-position/production-order-position.columns.ts
-- cliter/production-planning/business-rules/production-order-header.md
-- cliter/production-planning/business-rules/production-order-position.md
-- cliter/production-planning/business-rules/production-order-position-event.md
+- blueprint/production-planning/business-rules/production-order-header.md
+- blueprint/production-planning/business-rules/production-order-position.md
+- blueprint/production-planning/business-rules/production-order-position-event.md
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria

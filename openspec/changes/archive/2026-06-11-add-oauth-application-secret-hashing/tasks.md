@@ -4,7 +4,7 @@
 
 ## 1. Schema + regeneration (CLI-generated — no TDD)
 
-- [x] 1.1 Edit `cliter/o-auth/application.aurora.yaml`: change the `secret` field from `type: varchar` to `type: password`; set `maxLength: 255` to match the `IamUser.password` convention; keep `nullable: false`. Update the field `description` to state it is stored bcrypt-hashed and never returned readable.
+- [x] 1.1 Edit `blueprint/o-auth/application.aurora.yaml`: change the `secret` field from `type: varchar` to `type: password`; set `maxLength: 255` to match the `IamUser.password` convention; keep `nullable: false`. Update the field `description` to state it is stored bcrypt-hashed and never returned readable.
 - [x] 1.2 Regenerate the module: `catalyst load back module --name=o-auth/application --force`. Confirm `backend/src/@app/o-auth/application/domain/o-auth-application.field-schema.ts` now has `{ name: 'secret', type: 'password', … }`.
 - [x] 1.3 Reconcile any `.origin` files from the regen (`catalyst origin list` → `diff` → accept/reject per HR-CODEGEN-001). The application module has no prior hand edits, so this should be mechanical; verify the create/update handlers still carry `@ApplySchema(OAuthApplicationFieldSchema)`.
 
@@ -46,4 +46,4 @@
 
 ## 8. Catalog crystallization (after archive)
 
-- [x] 8.1 After `/opsx:archive`, run `/business-rules:promote` to crystallize the new rule declared in the proposal: BR-OAUTH-APPLICATION (`o-auth/application`) — "el secret se persiste hasheado (bcrypt) y solo se compara, nunca se devuelve legible". Fill the statement + exhaustive cases manually; BR-HUB-APP-003 stays `active` (reinforced, not derogated). **Done: BR-OAUTH-APPLICATION-001 crystallized in `cliter/o-auth/business-rules/application.md` — 2026-06-11.**
+- [x] 8.1 After `/opsx:archive`, run `/business-rules:promote` to crystallize the new rule declared in the proposal: BR-OAUTH-APPLICATION (`o-auth/application`) — "el secret se persiste hasheado (bcrypt) y solo se compara, nunca se devuelve legible". Fill the statement + exhaustive cases manually; BR-HUB-APP-003 stays `active` (reinforced, not derogated). **Done: BR-OAUTH-APPLICATION-001 crystallized in `blueprint/o-auth/business-rules/application.md` — 2026-06-11.**

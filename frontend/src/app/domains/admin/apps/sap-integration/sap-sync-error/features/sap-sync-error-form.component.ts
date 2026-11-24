@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/sap-integration/sap-sync-error.module.yaml
+ * @source blueprint/sap-integration/sap-sync-error.module.yaml
  *
  * MANUALLY MAINTAINED — vista de solo lectura.
  * SapSyncError es un registro de auditoría inmutable. Sin form(), validadores ni submit.

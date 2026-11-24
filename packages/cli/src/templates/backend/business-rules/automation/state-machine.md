@@ -23,7 +23,7 @@ keywords:
   - registro del consumidor
   - consumer registration
 paths:
-  - cliter/automation/state-machine-*.module.yaml
+  - blueprint/automation/state-machine-*.module.yaml
   - backend/src/@app/automation/state-machine-*/**
   - backend/src/@bridges/automation/state-machine/**
 ---

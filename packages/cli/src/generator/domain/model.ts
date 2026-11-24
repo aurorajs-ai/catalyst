@@ -324,7 +324,7 @@ export interface RelationshipPivot {
 
 /**
  * Full schema for a generated module. This is the in-memory representation
- * loaded from `cliter/<bc>/<module>.module.yaml`, after validation and
+ * loaded from `blueprint/<bc>/<module>.module.yaml`, after validation and
  * default-filling.
  */
 export interface ModuleDefinitionSchema {
@@ -447,7 +447,7 @@ export function buildPivotSchema(
 }
 
 /**
- * Entry persisted in `cliter/<bc>/.locks/<scope>/<module>.lock.json`.
+ * Entry persisted in `blueprint/<bc>/.locks/<scope>/<module>.lock.json`.
  *
  * Records the SHA-1 hash of a generated file's full content so subsequent
  * regenerations can tell whether the user edited it.

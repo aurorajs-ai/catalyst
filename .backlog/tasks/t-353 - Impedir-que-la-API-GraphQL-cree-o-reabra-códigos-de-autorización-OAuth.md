@@ -25,12 +25,12 @@ ordinal: 224001
 <!-- SECTION:DESCRIPTION:BEGIN -->
 Posible escalada de privilegios, detectada al documentar o-auth (PR #621). La mutación GraphQL `oAuthCreateAuthorizationCode` (permiso `oAuth.authorizationCode.create`) acepta `clientId`, `accountId`, `redirectUri` y `codeChallenge` arbitrarios (`o-auth-authorization-code.graphql:64-75`). Quien tenga ese permiso puede acuñar un código para cualquier cuenta y canjearlo con su propio PKCE por los tokens de esa cuenta. `oAuthUpdateAuthorizationCodeById` puede poner `isUsed` a `false` o alargar `expiresAt`, es decir, reabrir un código ya consumido.
 
-`cliter/o-auth/authorization-code.aurora.yaml` excluye create, update y delete solo en la capa REST; en GraphQL y en la UI siguen expuestos. Mitigación parcial: la lista de denegación de impersonación ya cubre el prefijo `oAuth.authorizationCode.`. Un código de autorización solo debería crearlo el flujo `/authorize`.
+`blueprint/o-auth/authorization-code.aurora.yaml` excluye create, update y delete solo en la capa REST; en GraphQL y en la UI siguen expuestos. Mitigación parcial: la lista de denegación de impersonación ya cubre el prefijo `oAuth.authorizationCode.`. Un código de autorización solo debería crearlo el flujo `/authorize`.
 
 Test command: pnpm --filter aurora-back test src/@app/o-auth/authorization-code/
 
 Files to touch:
-- cliter/o-auth/authorization-code.aurora.yaml
+- blueprint/o-auth/authorization-code.aurora.yaml
 - backend/src/@api/o-auth/authorization-code/
 - backend/src/@app/o-auth/authorization-code/
 - frontend/src/app/domains/admin/apps/o-auth/authorization-code/
@@ -88,7 +88,7 @@ Experimento T-351: sigue doc-14 (vía directa con plan).
 <!-- SECTION:NOTES:BEGIN -->
 ## Evidencia (2026-11-03)
 
-- AC#1: `cliter/o-auth/authorization-code.aurora.yaml:109,132` (`create` y `updateById` con `layers: [api, ui]`); el tipo `Mutation` de `o-auth-authorization-code.graphql:111` solo conserva `oAuthDeleteAuthorizationCodeById`; único emisor `o-auth-authorize.handler.ts:135`. Regla BR-OAUTH-AUTHCODE-007.
+- AC#1: `blueprint/o-auth/authorization-code.aurora.yaml:109,132` (`create` y `updateById` con `layers: [api, ui]`); el tipo `Mutation` de `o-auth-authorization-code.graphql:111` solo conserva `oAuthDeleteAuthorizationCodeById`; único emisor `o-auth-authorize.handler.ts:135`. Regla BR-OAUTH-AUTHCODE-007.
 - AC#2: `authorization-code-list.component.ts` sin botón de alta ni diálogo; `authorization-code-list-actions-cell.component.ts:33` solo `Delete`; formulario borrado. Regla BR-OAUTH-AUTHCODE-007, caso 5.
 - AC#3: `backend/test/acceptance/o-auth/authorization-code-api-surface.e2e-spec.ts`: rojo antes del cambio (2/2 fallan, las mutaciones respondían), verde después (2/2). Llamante con los dos permisos; comprueba el mensaje `Cannot query field … on type "Mutation"` y el estado de la base de datos.
 - AC#4: `/security-review` en contexto nuevo: 0 hallazgos confirmados.

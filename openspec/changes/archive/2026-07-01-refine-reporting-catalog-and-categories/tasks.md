@@ -24,24 +24,24 @@ Gates (fresh context, before commit/PR):
   - judgment-day — REQUIRED (Complex tier): dual review, fresh context, before PR.
 -->
 
-## Phase 1 — Schema + codegen (`cliter` → generated CRUD)
+## Phase 1 — Schema + codegen (`blueprint` → generated CRUD)
 
 > Delivers the `report-category` aggregate and the `report.categoryId` FK.
 > Schema-first: YAML is the source of truth; code follows from `catalyst generate`.
 
 ### 1. YAML schema — new aggregate + FK, drop the string
 
-- [x] 1.1 Create `cliter/reporting/report-category.aurora.yaml` — new managed aggregate:
+- [x] 1.1 Create `blueprint/reporting/report-category.aurora.yaml` — new managed aggregate:
   - `id` (type `id`, primaryKey, no length), `rowId` (bigint, autoIncrement, unique).
   - `name` — `varchar`, `nullable: false`, description explaining it is the grouping unit of the catalog.
   - `color` — `varchar`, `maxLength: 8`, `nullable: false`, `widget: { type: color-picker }` (calcs `hub/app.aurora.yaml`; NO `color` type exists in Aurora).
   - `reports` — inverse `type: relationship` one-to-many to `Report` (`modulePath: reporting/report`, `key: categoryId`) — navigation only, NO FK on the parent side.
   - `createdAt` / `updatedAt` / `deletedAt` (dateTime, nullable).
   - `front`: sensible `detailMode` + a `solidIcon`/`outlineIcon` for the sidebar entry.
-- [x] 1.2 Edit `cliter/reporting/report.aurora.yaml`:
+- [x] 1.2 Edit `blueprint/reporting/report.aurora.yaml`:
   - REMOVE the `category` (varchar, maxLength 64) field.
   - ADD `categoryId` — `type: id`, `nullable: false`, `index: index`, with `relationship: { type: many-to-one, field: category, relationshipName: reports, aggregateName: ReportingReportCategory, modulePath: reporting/report-category, key: id }`. Verify the generated index name length (`reporting_report_category_id`) is under 63 chars.
-- [x] 1.3 Update `cliter/reporting/CONTEXT.md` — document the new `report-category` aggregate, the `categoryId` FK, the declared BR-REPORT-CATEGORY rules, and the OPERATOR NOTE (D2): in dev, drop the local `reporting` tables once so `sync({ alter: true })` recreates them with the FK. State explicitly: NO data migration (pre-production reseed).
+- [x] 1.3 Update `blueprint/reporting/CONTEXT.md` — document the new `report-category` aggregate, the `categoryId` FK, the declared BR-REPORT-CATEGORY rules, and the OPERATOR NOTE (D2): in dev, drop the local `reporting` tables once so `sync({ alter: true })` recreates them with the FK. State explicitly: NO data migration (pre-production reseed).
 
 ### 2. Generate the scaffold
 
@@ -137,4 +137,4 @@ Gates (fresh context, before commit/PR):
 - [x] 13.2 Run `/business-rules:promote` to crystallize the declared rules:
   - `BR-REPORT-CATEGORY` in `reporting/report-category` — color MUST be a valid `#rrggbb` hex.
   - `BR-REPORT-CATEGORY` in `reporting/report-category` — category `name` MUST be unique.
-  - Scaffolds created in `cliter/reporting/business-rules/report-category.md` with `state: proposed` and `[VERIFICAR]` markers; human fills the body and sets `state: active`.
+  - Scaffolds created in `blueprint/reporting/business-rules/report-category.md` with `state: proposed` and `[VERIFICAR]` markers; human fills the body and sets `state: active`.

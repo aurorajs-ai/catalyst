@@ -119,7 +119,7 @@ confidence does not compile. The snapshot header still excludes `hasManualTaxAmo
 `extractedData` (BR-BPP-PURCHASE-INVOICE-HEADER-017, case 2).
 
 No migration and no regeneration: `extractedData` is already `jsonb` and a JSON scalar in GraphQL. The
-YAML `extractedData` description and `cliter/business-partner-portal/CONTEXT.md` gain one sentence each
+YAML `extractedData` description and `blueprint/business-partner-portal/CONTEXT.md` gain one sentence each
 on the confidence (present state only). HR-CODEGEN-001 and HR-PERSISTENCE-001: no generated file is
 regenerated and no update/delta path changes; the snapshot is written only on create, in the existing
 transaction.

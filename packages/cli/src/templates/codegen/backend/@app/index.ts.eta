@@ -1,6 +1,6 @@
 /**
 * @aurora-catalyst-generated
-* @source cliter/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>
+* @source <%= it.config.BLUEPRINT_FOLDER %>/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>
 */
 export const <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Handlers = [];
 export const <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Services = [];

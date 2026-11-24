@@ -48,7 +48,7 @@ only inside their customization regions.
       provider events narrowed by type guards); verify they fail
 - [x] 3.3 Implement the two adapters (own barrel, `infrastructure/`, `shared/`, models fixed in the adapter, no
       double cast, key never logged); verify the batteries and the own cases pass
-- [x] 3.4 Add `ELEVENLABS_API_KEY` to the `tools` package manifest `cliter/packages/tools.yaml` and to the
+- [x] 3.4 Add `ELEVENLABS_API_KEY` to the `tools` package manifest `blueprint/packages/tools.yaml` and to the
       backend environment example; verify the manifest declares it next to `ANTHROPIC_API_KEY`
 
 ## 4. Key-values and assistant status
@@ -111,7 +111,7 @@ only inside their customization regions.
 - [x] 8.2 Update the assistant manual chapter `docs/manual/es/04-asistente.md` and `docs/manual/en/04-asistente.md`
       with the voice button, the two modes and Stop (user-visible behavior only, per `catalyst-user-manual`), then run
       `pnpm manual:compile`; verify the compile passes
-- [x] 8.3 Add the Technical Notes paragraph to `cliter/tools/CONTEXT.md` (ports, keys, gateway, privacy note on
+- [x] 8.3 Add the Technical Notes paragraph to `blueprint/tools/CONTEXT.md` (ports, keys, gateway, privacy note on
       ElevenLabs retention); verify it names no consumer of another bounded context
 - [x] 8.4 Run `node scripts/packager/publish.mjs` and verify the regenerated `tools` package trees include
       `assistant-voice`, `elevenlabs` and the gateway, and that `ELEVENLABS_API_KEY` is in the manifest
@@ -161,10 +161,10 @@ only inside their customization regions.
       shared schema, usage mapped to `{ inputTokens, outputTokens }`, provider payload narrowed by type guards;
       verify it fails
 - [x] 11.5 Implement the OpenAI-compatible adapter with the `openai` SDK; verify the spec passes
-- [x] 11.6 Declare `TOOLS_ASSISTANT_LOCAL_MODEL_URL` and the local model path variables in `cliter/packages/tools.yaml`;
+- [x] 11.6 Declare `TOOLS_ASSISTANT_LOCAL_MODEL_URL` and the local model path variables in `blueprint/packages/tools.yaml`;
       extend the composition spec to show the local profile is the same file with the local classes and that the
       barrel-isolation test proves `sherpa-onnx-node` is not loaded while unbound
-- [x] 11.7 Document the local profile in `cliter/tools/CONTEXT.md` and in the voice subsection of
+- [x] 11.7 Document the local profile in `blueprint/tools/CONTEXT.md` and in the voice subsection of
       `backend/.claude/skills/catalyst-tools/SKILL.md`, then run `catalyst-update-skill-registry`; verify the registry
       is in sync
 

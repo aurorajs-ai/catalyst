@@ -93,9 +93,9 @@ Evidencia (2026-11-14, rama task/T-393, commit bff7f1e39, PR #714).
 #2 engines.node >=22.0.0.
 #3 pnpm cli:build código 0; pnpm cli:test código 0, 5164 passing, lint 0 errores y 128 avisos (igual que la línea base).
 #4 pnpm --dir packages/cli run prepack código 0: wrote manifest; oclif readme --multi actualiza docs/{autocomplete,help,plugins}.md con los enlaces nuevos.
-#5 tarball de pnpm pack instalado con npm en el scratchpad: catalyst --help código 0; catalyst generate back module -n common/lang --no-review código 0 (solo tocó cliter/common/.locks/back/lang.lock.json, deriva previa de main, restaurado).
+#5 tarball de pnpm pack instalado con npm en el scratchpad: catalyst --help código 0; catalyst generate back module -n common/lang --no-review código 0 (solo tocó blueprint/common/.locks/back/lang.lock.json, deriva previa de main, restaurado).
 #6 CHANGELOG.md [Unreleased] > Changed: BREAKING — the CLI requires Node.js >= 22; también packages/cli/CLAUDE.md.
-#7 sin cambios: no existe cliter/cli (ni processes.yaml ni reglas de negocio de cli).
+#7 sin cambios: no existe blueprint/cli (ni processes.yaml ni reglas de negocio de cli).
 DoD #2: prettier --check avisa en CHANGELOG.md, CLAUDE.md y docs/*.md también en origin/main; tras formatear ambas versiones, la única diferencia es el texto nuevo. Sin ficheros .ts, no aplica barrels lint.
 Puertas: sin código escrito a mano (dependencias, lockfile y documentación), así que no corre judgment-day ni code-review; la superficie de seguridad no cambia.
 

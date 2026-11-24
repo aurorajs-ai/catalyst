@@ -21,7 +21,7 @@ Diff direction: `-` current, `+` template proposal.
 ## 1. `iam` (7 modules; pivots `permission-role`, `role-account`, `tenant-account` emitted by their owners)
 
 Artifacts: `/tmp/t21-iam/` — `logs/`, `diffs/` (as evaluated), `summary.txt` (hunks, +, -, file), `final-diffs/`,
-`prettier/`, `seed-patch.diff`, snapshot `snap/cliter-iam`. `cliter/iam/*.aurora.yaml`: no comment lines.
+`prettier/`, `seed-patch.diff`, snapshot `snap/blueprint-iam`. `blueprint/iam/*.aurora.yaml`: no comment lines.
 
 ### 1.1 Step coverage
 
@@ -39,7 +39,7 @@ Artifacts: `/tmp/t21-iam/` — `logs/`, `diffs/` (as evaluated), `summary.txt` (
 - `backend/src/@app/iam/iam.seed.ts`: appends `iam.permissionRole.*`, `iam.roleAccount.*`, `iam.tenantAccount.*`
   (18 names, 6 actions each). KEEP/rejected (`git checkout`), per the agreed pivot-permission decision; recurs every regen.
   Seed at HEAD: 43 names, 0 duplicates.
-- `cliter/iam/.locks/back/role.lock.json` (125 integrities: role, permission-role, role-account files and `iam.seeder.ts`)
+- `blueprint/iam/.locks/back/role.lock.json` (125 integrities: role, permission-role, role-account files and `iam.seeder.ts`)
   and `tag.lock.json` (15). Same entry sets (163 / 41). ADOPT: the lock records the current template output.
 
 ### 1.2 Identical and whitespace-only proposals
@@ -129,7 +129,7 @@ Changed files: 64 (47 accepted, 5 Prettier-applied mixed files, 2 barrels with m
 ## 2. `o-auth` (7 modules; pivot `application-client` emitted by its owner)
 
 Artifacts: `/tmp/t21-oauth/` — `logs/`, `diffs/`, `summary.txt` (hunks, `+` lines incl. header, `-` lines incl. header, file),
-`final-diffs/`, `prettier/`, `seed-patch.diff`, `accept-list.txt`, snapshot `snap/cliter-o-auth`. YAML: no comment lines.
+`final-diffs/`, `prettier/`, `seed-patch.diff`, `accept-list.txt`, snapshot `snap/blueprint-o-auth`. YAML: no comment lines.
 Note: a first loop passed the module list as one `--name` value (zsh word splitting); the CLI rejected it with EXIT 1
 before writing anything (`git status` empty). The run was repeated with an explicit list.
 
@@ -148,7 +148,7 @@ before writing anything (`git status` empty). The run was repeated with an expli
 88 writes → 74 unique files (prediction 77; the 3 without `.origin` are `AVOID_OVERWRITING_FILES`). Writes without `.origin`:
 - `backend/src/@app/o-auth/o-auth.seed.ts`: appends `oAuth.applicationClient.{access,get,create,update,upsert,delete}`. KEEP/rejected
   (agreed pivot-permission decision); recurs every regen.
-- `cliter/o-auth/.locks/back/scope.lock.json`: 31 integrities (`@app/o-auth/scope`, `@api/o-auth/scope`, `@api/o-auth/o-auth.seeder.ts`),
+- `blueprint/o-auth/.locks/back/scope.lock.json`: 31 integrities (`@app/o-auth/scope`, `@api/o-auth/scope`, `@api/o-auth/o-auth.seeder.ts`),
   42 entries before and after. ADOPT (lock records template output).
 
 22 proposals are byte-identical (0 hunks): rejected, nothing to adopt; they do not recur.

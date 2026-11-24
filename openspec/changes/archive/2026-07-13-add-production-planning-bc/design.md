@@ -2,7 +2,7 @@
 
 ## Context
 
-El BC `production-planning` existe completo en el repo legacy `aurora` (código generado por el CLI legacy + customizaciones a mano en Sequelize/Fuse/Material) y en `aurora-catalyst` solo como 10 esquemas (`cliter/production-planning/`, formato moderno, sin código generado). La exploración de esta sesión (`explore-production-planning.md`) inventarió: 10 aggregates + 1 pivot CRUD regenerables; 6 flujos backend custom (provision, finish-production, close, get-processes, get-operator-accounts, get-events-by-account); un gateway WebSocket de dashboard (infra nueva para el repo); un frontend de operario (planner + dashboard + diálogos/pipes/directiva) a re-implementar en Spartan; un seed con procesos de IDs fijos y 1 key-value; 15 reglas de negocio; y código muerto no portable (`equipment-production-order-position`).
+El BC `production-planning` existe completo en el repo legacy `aurora` (código generado por el CLI legacy + customizaciones a mano en Sequelize/Fuse/Material) y en `aurora-catalyst` solo como 10 esquemas (`blueprint/production-planning/`, formato moderno, sin código generado). La exploración de esta sesión (`explore-production-planning.md`) inventarió: 10 aggregates + 1 pivot CRUD regenerables; 6 flujos backend custom (provision, finish-production, close, get-processes, get-operator-accounts, get-events-by-account); un gateway WebSocket de dashboard (infra nueva para el repo); un frontend de operario (planner + dashboard + diálogos/pipes/directiva) a re-implementar en Spartan; un seed con procesos de IDs fijos y 1 key-value; 15 reglas de negocio; y código muerto no portable (`equipment-production-order-position`).
 
 Restricciones: Solution mode (consumir el CLI, no cambiarlo); catalyst usa Drizzle / standalone-Angular / `domains` — el código legacy (Sequelize, `modules/admin/apps`, Fuse/Material) NO se copia, se regenera o se re-implementa capturando el comportamiento. La instrucción de la misión es **un solo change OpenSpec para todo** (el precedente BPP partió un alcance comparable en 3 changes; aquí se respeta la entrega única y se secciona el trabajo en bloques dentro de `tasks.md`).
 
@@ -49,10 +49,10 @@ Los 6 flujos custom aterrizan EDITANDO los handlers scaffolded de los `additiona
 
 `get-operator-accounts` (query a `IamAccount` por rol) y el push del dashboard (lectura de positions con `accounts` de `iam`) NO importan `@app/iam`: consumen `iam` a través de un port nuevo en `@bridges/iam/` + adapter en app. El key-value de `tools` reutiliza los ports ya existentes en `@bridges/tools/key-value/` (config runtime + seeder, establecidos por BPP). Punto de vigilancia: cómo materializa el generador la relación `accountId`/pivot hacia `iam` en los field-schemas — es el baseline del generador (presente en todos los BCs, no gobierna código a mano); una violación NUEVA en código escrito a mano se escala, no se silencia. El enum de key-value `PRODUCTION_PLANNING_OPERATOR_ROLE_ID` + las constantes de `shared/process.ts` (IDs fijos de proceso) son constantes sin lógica: exención objetiva de TDD (D5 de BPP), verificadas por build + seed idempotente.
 
-### D6 — Gateway WebSocket: infra nueva, auth por port, estructura Cliter (HR-FLOWS-001 / HR-PORTS-001)
+### D6 — Gateway WebSocket: infra nueva, auth por port, estructura Catalyst (HR-FLOWS-001 / HR-PORTS-001)
 
 Primer gateway del repo. Se instalan `@nestjs/websockets` + `@nestjs/platform-socket.io` (backend) y `socket.io-client` (frontend). El gateway `production-dashboard`:
-- se estructura con la convención Cliter (subcarpetas `gateways/`, sin `<flow>.module.ts`) y se registra por barrel-and-spread en el `production-planning.module.ts` generado (HR-FLOWS-001);
+- se estructura con la convención Catalyst (subcarpetas `gateways/`, sin `<flow>.module.ts`) y se registra por barrel-and-spread en el `production-planning.module.ts` generado (HR-FLOWS-001);
 - valida el JWT RS256 en `handleConnection`. Antes de repetir el patrón manual del legacy (leer `OAUTH_PUBLIC_KEY_PATH` del filesystem), se evalúa si `@aurora/modules/authentication` ya expone un verificador RS256 reutilizable; si no, se crea un port en `@aurora` + adapter en app (HR-PORTS-001), respetando que `authentication.module.ts` es hoja (HR-MODGRAPH-001);
 - CORS del socket: el legacy usa `origin: '*'`. En catalyst se restringe al origen de la app (o config vía key-value) — decisión a validar en `/security-review`.
 
@@ -90,7 +90,7 @@ Este change escribe lógica custom, un gateway con auth, wiring cross-BC y front
 1. Conciliar esquemas (D1, D2) y validar contra el JSON schema de aurora.
 2. Generar los 10 aggregates + pivot backend en orden de dependencia (D3), auditando seed y relación cross-BC (D5).
 3. Portar la lógica custom sobre los scaffolds con TDD (D4); crear/consumir ports en `@bridges/iam` y `@bridges/tools/key-value` (D5).
-4. Instalar infra WS, implementar el gateway con auth por port y estructura Cliter (D6), y cablear el push real (D7).
+4. Instalar infra WS, implementar el gateway con auth por port y estructura Catalyst (D6), y cablear el push real (D7).
 5. Generar los módulos frontend; re-implementar planner + dashboard + diálogos/pipes/directiva en Spartan (D8); curar navegación e i18n.
 6. Importar business rules + autorar CONTEXT + `pnpm br:generate` (D9).
 7. Seed en local (idempotente); smoke de listados, planner y dashboard.

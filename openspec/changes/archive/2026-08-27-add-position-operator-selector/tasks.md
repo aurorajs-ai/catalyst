@@ -159,7 +159,7 @@
       por TDD (tarea 8.3/8.4) aunque este smoke manual de extremo a extremo quede pendiente de un
       arranque en frío. Clave restaurada a activa; no se reinició el proceso.
 - [x] 6.6 Confirmar que los cuatro ficheros generados tocados siguen teniendo entrada en
-      `cliter/production-planning/.locks/front/production-order-position.lock.json` y que cada bloque
+      `blueprint/production-planning/.locks/front/production-order-position.lock.json` y que cada bloque
       nuevo está delimitado por `#region AI customizations` / `#endregion` (HR-CODEGEN-001,
       `design.md` D7).
 

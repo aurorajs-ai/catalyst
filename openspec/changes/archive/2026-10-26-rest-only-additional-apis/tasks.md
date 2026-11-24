@@ -78,7 +78,7 @@ it fail, then implement (`superpowers:test-driven-development`). Scoped runner:
 
 ## 6. Migration of `iam/user`
 
-- [x] 6.1 In `cliter/iam/user.aurora.yaml`, add `excludedLayers: [graphql, ui]` to the `forgot-password`
+- [x] 6.1 In `blueprint/iam/user.aurora.yaml`, add `excludedLayers: [graphql, ui]` to the `forgot-password`
   and `reset-password` entries and drop the two resolver lines from `excludedFiles` (`catalyst-schema`
   skill). Verify with `git diff`.
 - [x] 6.2 With the worktree's freshly built CLI (`node packages/cli/bin/run.js`, see `catalyst-cli`),
@@ -91,8 +91,8 @@ it fail, then implement (`superpowers:test-driven-development`). Scoped runner:
   `pnpm --filter aurora-front build`, whose `prebuild` runs `graphql:types`) exit 0, and run the e2e
   `backend/test/acceptance/iam/password-reset.e2e-spec.ts` (main session, shared database) to confirm
   BR-IAM-USER-007 case 10 still holds: neither password-reset operation exists over GraphQL.
-  Not applicable, measured: the change's diff under `backend/`, `frontend/` and `cliter/` touches only
-  `cliter/iam/user.aurora.yaml`, `cliter/iam/.locks/back/user.lock.json` and the skill reference; no
+  Not applicable, measured: the change's diff under `backend/`, `frontend/` and `blueprint/` touches only
+  `blueprint/iam/user.aurora.yaml`, `blueprint/iam/.locks/back/user.lock.json` and the skill reference; no
   runtime file changes, so neither build nor the e2e can change outcome.
 - [x] 6.4 Regenerate the packager mirror with `node scripts/packager/publish.mjs` and run
   `pnpm test:packager`. Verify the mirror's `iam-user.graphql` and `user.graphql.ts` match the sources and

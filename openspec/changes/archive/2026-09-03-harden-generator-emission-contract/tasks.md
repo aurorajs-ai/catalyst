@@ -15,13 +15,13 @@
 
 ## 1. Preparación
 
-- [x] 1.1 Barrer `cliter/**/*.aurora.yaml` derivando el nombre de operación de cada `additionalApi`
+- [x] 1.1 Barrer `blueprint/**/*.aurora.yaml` derivando el nombre de operación de cada `additionalApi`
       con la misma fórmula que `getClassNameAdditionalApi` (`PascalCase(bc) + PascalCase(action) +
       PascalCase(segmentos)`) y contrastarlo con las diez operaciones estándar de su módulo y con los
       demás `additionalApi` del mismo YAML. Anotar aquí el resultado: si aparece alguna colisión
       latente, renombrar el `additionalApi` ofensor en el mismo change ANTES de introducir el guard
       (si no, la task 3.3 dejará el repo sin poder generar).
-      **Resultado (2026-09-03):** barridos 23 módulos / 69 `additionalApis` en `cliter/**`. **0
+      **Resultado (2026-09-03):** barridos 23 módulos / 69 `additionalApis` en `blueprint/**`. **0
       colisiones** contra las diez operaciones estándar (`opPaginate`, `opGet`, `opFindById`,
       `opFind`, `opCreate`, `opInsert`, `opUpdateById`, `opUpdate`, `opDeleteById`, `opDelete`) ni
       entre `additionalApis` del mismo YAML. Nada que renombrar; el guard de la task 3.3 no
@@ -36,7 +36,7 @@
       `catalyst generate front module --name=o-auth/access-token --force` debe salir con codigo 1 y un
       `SyntaxError` al emitir el `*-form.component.ts`. (b) Confirmar que los cuatro agregados con
       propiedad enmascarada excluyen `getRaw`. (c) Anotar el numero de entradas de
-      `cliter/o-auth/.locks/back/{access-token,refresh-token}.lock.json` ANTES de nada, para contrastar en
+      `blueprint/o-auth/.locks/back/{access-token,refresh-token}.lock.json` ANTES de nada, para contrastar en
       la task 12.8.
       **Resultado (2026-09-03):** (a) reproducido — exit 1,
       `SyntaxError: ',' expected. (49:20)` apuntando exactamente al backtick de `` `for` `` en
@@ -286,7 +286,7 @@
       `nullable: false` and assert the OUTPUT type's field carries NO non-null marker. Add the two
       complementary cases so the test cannot pass by vacuity: the same property in `Create*Input` still
       carries `!`, and a non-masked non-nullable `varchar` still carries `!`. See the first fail.
-      **Done.** New fixture `packages/cli/test/codegen/backend/__fixtures__/cliter/iam/masked-property-sample.aurora.yaml`
+      **Done.** New fixture `packages/cli/test/codegen/backend/__fixtures__/blueprint/iam/masked-property-sample.aurora.yaml`
       (`token: secret, nullable: false`; `name: varchar, nullable: false` control; `excludedOperations:
       [getRaw]` — also the fixture for section 7) and
       `packages/cli/test/codegen/backend/masked-property-nullable-output.test.ts`. RED confirmed:
@@ -345,13 +345,13 @@
       redundant.
       **Done** — JSDoc above `validateMaskedPropertyGetRawExclusion` states the alias-oracle mechanism
       verbatim and explicitly says "DO NOT delete this guard as redundant with the decorator".
-- [x] 7.5 Sweep `cliter/**/*.aurora.yaml` for any aggregate that declares a `secret`/`password` property
+- [x] 7.5 Sweep `blueprint/**/*.aurora.yaml` for any aggregate that declares a `secret`/`password` property
       and does NOT exclude `getRaw`, and record the result here. Expected: none — all four masked
-      aggregates already exclude it (`cliter/iam/user.aurora.yaml:122`,
-      `cliter/o-auth/application.aurora.yaml:122`, `cliter/o-auth/access-token.aurora.yaml:100`,
-      `cliter/o-auth/refresh-token.aurora.yaml:80`). If the sweep finds one, fix the YAML in this change
+      aggregates already exclude it (`blueprint/iam/user.aurora.yaml:122`,
+      `blueprint/o-auth/application.aurora.yaml:122`, `blueprint/o-auth/access-token.aurora.yaml:100`,
+      `blueprint/o-auth/refresh-token.aurora.yaml:80`). If the sweep finds one, fix the YAML in this change
       BEFORE the guard lands, exactly as task 1.1 requires for the collision guard.
-      **Done (2026-09-03).** Scanned all 77 `cliter/**/*.aurora.yaml` (Python + PyYAML, ad hoc script,
+      **Done (2026-09-03).** Scanned all 77 `blueprint/**/*.aurora.yaml` (Python + PyYAML, ad hoc script,
       not committed). **0 offenders** — every aggregate declaring a `secret`/`password` property already
       lists `getRaw` under `excludedOperations`. The guard is non-breaking in this repository. GREEN:
       8 new tests (6 guard + 2 decorator), full suite **2457 passing**, lint 0 errors / 63 warnings.
@@ -424,9 +424,9 @@ different combinator (`isI18n`, not `getRaw`). See `proposal.md` "Defect J" for 
       0a of `generateBackModule` (beside step 0's getRaw guard), and beside the existing pivot loop
       that already runs the getRaw guard over `buildPivotSchema(pivot)`.
       **Done.** Wired at both call sites (`ctx.schema` and every pivot), before any emission step.
-- [x] 7bis.3 Sweep `cliter/**/*.aurora.yaml` (own properties AND every many-to-many pivot's
+- [x] 7bis.3 Sweep `blueprint/**/*.aurora.yaml` (own properties AND every many-to-many pivot's
       properties) for the `isI18n: true` + masked-type combination, and record the result here.
-      **Done (2026-09-03).** Scanned all 77 `cliter/**/*.aurora.yaml` module documents (Python +
+      **Done (2026-09-03).** Scanned all 77 `blueprint/**/*.aurora.yaml` module documents (Python +
       PyYAML, ad hoc script, not committed) — own properties and every pivot's properties. **0
       offenders.** The guard is non-breaking in this repository.
       **GREEN:** 10 new tests, full suite **2531 passing** (2521 + 10 — see final report for the
@@ -457,7 +457,7 @@ different combinator (`isI18n`, not `getRaw`). See `proposal.md` "Defect J" for 
       **Done:** wired in `back.handler.ts`/`front.handler.ts` into `result.declaredSurfaceObligations`,
       surfaced by `commands/generate/index.ts`'s closing summary alongside the section 4 counts.
 - [x] 9.4 Verify the non-abort decision holds against the real case: `o-auth/credential` excludes its own
-      SDL (`cliter/o-auth/credential.aurora.yaml`) and hand-declares `OAuthCreateCredentialInput` in it,
+      SDL (`blueprint/o-auth/credential.aurora.yaml`) and hand-declares `OAuthCreateCredentialInput` in it,
       so the import DOES resolve. Regenerating that module must report the obligation and still succeed —
       an abort here would refuse to generate a correct module.
       **Done (Judgment Day round 1, real regen, previously skipped — done now).** `node
@@ -472,7 +472,7 @@ different combinator (`isI18n`, not `getRaw`). See `proposal.md` "Defect J" for 
       repository generic arity, `generatedByDefaultAsIdentity()`) unrelated to this change; reviewed via
       `catalyst origin diff` and REJECTED (kept the consumer's current files) to leave the repo state
       unchanged by this verification step. `catalyst origin list backend/src` → "No origin files found."
-      afterwards. `git status --porcelain cliter/o-auth/.locks/back/credential.lock.json` → no diff (26
+      afterwards. `git status --porcelain blueprint/o-auth/.locks/back/credential.lock.json` → no diff (26
       entries before and after — the files that DID overwrite hashed byte-identical to their prior
       content, confirming the effective-mutation fix holds on a real module, not just fixtures).
 
@@ -531,9 +531,9 @@ different combinator (`isI18n`, not `getRaw`). See `proposal.md` "Defect J" for 
       `o-auth.seed.ts` in both locks) are still present afterwards.
       **Done (real regen, Judgment Day round 1 verification pass), access-token side:** `node
       packages/cli/bin/run.js generate back module --name=o-auth/access-token --force --no-review
-      --verbose` → exit 0. `cliter/o-auth/.locks/back/access-token.lock.json`: **40 entries before, 40
+      --verbose` → exit 0. `blueprint/o-auth/.locks/back/access-token.lock.json`: **40 entries before, 40
       after** (task 1.3(c) baseline: 40), `o-auth.seed.ts` entry present both before and after (verified
-      by direct JSON inspection). `git status --porcelain cliter/` → no diff (hashes unchanged — the
+      by direct JSON inspection). `git status --porcelain blueprint/` → no diff (hashes unchanged — the
       overwritten files hashed byte-identical to their prior content). No regression to the 2026-09-02
       incident.
 - [x] 11.4 Record in the function's JSDoc why the per-patcher alternative was rejected (design D13): having
@@ -642,10 +642,10 @@ different combinator (`isI18n`, not `getRaw`). See `proposal.md` "Defect J" for 
       phase is an idempotency check (zero diff on `aurora-field-schemas.ts` across all five module
       regens), confirming the "second run is idempotent" half end-to-end. The "gains it on its own" half
       was not re-exercised against a brand-new BC in this phase (would require a throwaway schema in
-      real `cliter/`, out of scope/risk) — already covered by phase 1/2's own unit tests for
+      real `blueprint/`, out of scope/risk) — already covered by phase 1/2's own unit tests for
       `registerBcInDrizzleAggregation`'s sibling method. `pnpm --filter aurora-back build` exit 0.
       `pnpm test:contracts` — 27/27 passing, including the registry-coverage suite.
-- [x] 12.8 Verify defect G end to end: after the regens above, `git diff cliter/o-auth/.locks/` must show
+- [x] 12.8 Verify defect G end to end: after the regens above, `git diff blueprint/o-auth/.locks/` must show
       ONLY legitimate per-file integrity updates — no dropped path. This is the direct regression test for
       the incident of 2026-09-02, where five entries vanished silently.
       **Resultado:** verified programmatically (path-set diff before/after) on ALL FIVE regenerated
@@ -744,7 +744,7 @@ different combinator (`isI18n`, not `getRaw`). See `proposal.md` "Defect J" for 
 - [x] 14.4 Fix confirmed findings and re-judge until APPROVED. Final round 2 re-judgment: APPROVED
       by both blind judges.
 - [x] 14.5 Catalog pointer edit, AFTER archive and flagged for human confirmation: record in
-      `cliter/o-auth/business-rules/access-token.md` that residuals **1** (`getRaw` without `@Format`) and
+      `blueprint/o-auth/business-rules/access-token.md` that residuals **1** (`getRaw` without `@Format`) and
       **4** (nothing maintains `auroraFieldSchemas`) of `BR-OAUTH-ACCESSTOKEN-002` are closed from the
       generator side by this change. This is a POINTER edit, NOT a derogation and NOT
       `/business-rules:promote` — the proposal declares `mantiene` for all three rules and no `deroga`,

@@ -23,14 +23,14 @@ ordinal: 188001
 <!-- SECTION:DESCRIPTION:BEGIN -->
 Problema: la pantalla automation/state-machine-transition/edit/:id no muestra de qué estado a qué estado va la transición, y la pantalla new no deja elegir máquina ni estados, así que no puede crear una transición válida.
 
-Evidencia: cliter/automation/state-machine-transition.aurora.yaml no declara widget en machineId, fromStateId ni toStateId; el formulario generado solo pinta isAutomatic.
+Evidencia: blueprint/automation/state-machine-transition.aurora.yaml no declara widget en machineId, fromStateId ni toStateId; el formulario generado solo pinta isAutomatic.
 
 Hecho cuando: el formulario muestra la máquina y los dos estados con search-select, y los selectores de estado solo ofrecen los estados de la máquina elegida.
 
 Test command: pnpm --filter aurora-front test --include=src/app/domains/admin/apps/automation/state-machine-transition/**/*.spec.ts --watch=false
 
 Files to touch:
-- cliter/automation/state-machine-transition.aurora.yaml
+- blueprint/automation/state-machine-transition.aurora.yaml
 - frontend/src/app/domains/admin/apps/automation/state-machine-transition/
 - frontend/src/assets/i18n/automation/
 <!-- SECTION:DESCRIPTION:END -->

@@ -115,7 +115,7 @@ así que el índice nuevo se espeja en el scaffold sin tocar el manifiesto.
 None.
 
 El change toca exclusivamente el harness (`.claude/**`, `scripts/_catalog-runtime/**`, los `CLAUDE.md`
-anidados). Detección ejecutada sobre `cliter/business-rules-index.json` (97 reglas, 12 bounded
+anidados). Detección ejecutada sobre `blueprint/business-rules-index.json` (97 reglas, 12 bounded
 contexts): ninguna entrada de `byPath` casa `.claude/**`, `scripts/**` ni `CLAUDE.md`, y el change no
 toca ningún bounded context. Pasada de gracia: se revisaron también los BCs que el change podría
 afectar indirectamente — ninguno, porque no se modifica código de dominio, ni schema, ni API.
@@ -124,7 +124,7 @@ afectar indirectamente — ninguno, porque no se modifica código de dominio, ni
 
 None.
 
-Detección ejecutada sobre `cliter/harness-rules-index.json` (10 reglas activas). Ninguna entrada de
+Detección ejecutada sobre `blueprint/harness-rules-index.json` (10 reglas activas). Ninguna entrada de
 `byPath` casa las rutas tocadas: los nueve patrones activos apuntan a `backend/src/**` y
 `frontend/src/**`, y este change no escribe una línea bajo ninguno de los dos. Cruce por `byKeyword`
 igualmente vacío: el vocabulario del change (skill, trigger, hook, índice, prompt) no aparece en el

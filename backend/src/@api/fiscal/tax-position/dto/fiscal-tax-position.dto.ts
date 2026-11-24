@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/fiscal/tax-position.module.yaml
+ * @source blueprint/fiscal/tax-position.module.yaml
  */
 import { FiscalPositionDto } from '@api/fiscal/position/index.js';
 import { FiscalTaxDto } from '@api/fiscal/tax/index.js';

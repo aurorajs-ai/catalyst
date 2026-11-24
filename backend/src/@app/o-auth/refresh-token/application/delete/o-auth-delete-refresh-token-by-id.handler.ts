@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/o-auth/refresh-token.module.yaml
+ * @source blueprint/o-auth/refresh-token.module.yaml
  */
 import { OAuthRefreshToken } from '@api/graphql.js';
 import { OAuthDeleteRefreshTokenByIdService } from '@app/o-auth/refresh-token/application/delete/o-auth-delete-refresh-token-by-id.service.js';

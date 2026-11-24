@@ -1,26 +1,26 @@
 ## Why
 
-A module definition file is named `cliter/<bc>/<module>.aurora.yaml`. That is almost the same name as
+A module definition file is named `blueprint/<bc>/<module>.aurora.yaml`. That is almost the same name as
 the root project configuration `aurora.yaml`, and it names the tool that reads the file instead of what
 the file holds: the whole module (model, scope flags, API, presentation). Renaming it to
 `<module>.module.yaml` says what the file is and removes the confusion with `aurora.yaml`.
 
 ## What Changes
 
-- **BREAKING** The CLI reads a module definition only from `cliter/<bc>/<module>.module.yaml`. A file
+- **BREAKING** The CLI reads a module definition only from `blueprint/<bc>/<module>.module.yaml`. A file
   named `<module>.aurora.yaml` is no longer read. There is no fallback. When it finds only the old
   name, `catalyst generate` fails, naming both files and `catalyst upgrade`.
 - One constant (`SCHEMA_DEFINITION_EXTENSION`) holds the suffix for every CLI reader and writer of
   module files: `catalyst generate`, cross-BC relation discovery, e2e spec naming and
   `catalyst sheets push | pull | diff`. The sheets feature stops repeating the literal.
-- Generated files name their source as `@source cliter/<bc>/<module>.module.yaml`. The field-schema
-  doc line says `derived from cliter/<bc>/<module>.module.yaml`.
+- Generated files name their source as `@source blueprint/<bc>/<module>.module.yaml`. The field-schema
+  doc line says `derived from blueprint/<bc>/<module>.module.yaml`.
 - `catalyst upgrade` refuses to run when the working tree has uncommitted changes to tracked files.
   It still refuses without `aurora/scaffold` or the package lockfile, and all of these checks now run
   before anything is written.
 - `catalyst upgrade` runs an idempotent migration before the scaffold merge, and commits it on its
   own. The migration:
-  - renames each `cliter/<bc>/<module>.aurora.yaml` to `<module>.module.yaml`;
+  - renames each `blueprint/<bc>/<module>.aurora.yaml` to `<module>.module.yaml`;
   - rewrites the two template-emitted lines that name the old file in generated files;
   - recomputes the lock `integrity` of a rewritten file only when the stored hash matched that file
     before the rewrite.
@@ -30,7 +30,7 @@ the file holds: the whole module (model, scope flags, API, presentation). Renami
   - `.eta` templates by hand;
   - package mirrors through `scripts/packager/`;
   - test fixtures renamed and goldens regenerated;
-  - `cliter/business-rules-index.json` through `pnpm br:generate`;
+  - `blueprint/business-rules-index.json` through `pnpm br:generate`;
   - skills, rules, hooks, scripts, docs, specs and comments by mechanical substitution;
   - `.claude/rules/route-aurora-yaml.md` renamed to `route-module-yaml.md` with its glob.
 - Root `aurora.yaml`, `aurora.lock.yaml` and `packages/cli/aurora.example.yaml` do not change.
@@ -51,7 +51,7 @@ None.
 - `module-generation-cli`: adds the requirement that every CLI reader and writer of module files uses
   `<module>.module.yaml` only, and that a stale old-named file fails visibly.
 - `field-schema-generator`: the header and source-trace requirement names
-  `@source cliter/<path>.module.yaml`.
+  `@source blueprint/<path>.module.yaml`.
 - `cli-scaffold-upgrade`: adds the module-file migration that runs before the merge, and the
   dirty-tree refusal. The missing-scaffold-branch refusal must still change nothing, now that a
   migration precedes the render.
@@ -63,9 +63,9 @@ of any bounded context.
 
 ## Business rules affected
 
-None. No rule's statement or case table changes. Rule files under `cliter/<bc>/business-rules/` get
+None. No rule's statement or case table changes. Rule files under `blueprint/<bc>/business-rules/` get
 only their evidence paths (`### Implementa`) renamed from `.aurora.yaml` to `.module.yaml`, a broken-path
-fix that keeps `scripts/business-rules/audit.ts` green. `cliter/business-rules-index.json` is
+fix that keeps `scripts/business-rules/audit.ts` green. `blueprint/business-rules-index.json` is
 regenerated.
 
 ## Harness rules applicable
@@ -75,7 +75,7 @@ regenerated.
   unmodified file gets a lock hash that matches its rewritten content.
 - HR-DOCS-001 COMPLY: the substitution in `docs/business-rules/README.md` renames a path only. It adds
   no rule template content (`### Enunciado`).
-- HR-FLOWS-001 COMPLY: in `cliter/harness-rules/protocol-flows.md` only the filename mentioned in the
+- HR-FLOWS-001 COMPLY: in `blueprint/harness-rules/protocol-flows.md` only the filename mentioned in the
   text is renamed. The statement and case matrix keep their meaning, an allowed broken-path edit.
 - HR-BARRELS-002, HR-BARRELS-005, HR-BRIDGES-004, HR-PERSISTENCE-001, HR-ACL-001 COMPLY: in the
   generated files of `backend/src/@app/**` and `frontend/src/app/**`, only the comment lines that

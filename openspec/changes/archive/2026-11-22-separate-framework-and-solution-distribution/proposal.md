@@ -16,7 +16,7 @@ project only through a CLI release (2026-11-16: Tradichem upgraded to 3.1.2 and 
   sector-independent capability is framework; a complete business process for a kind of business is a
   solution, framework solution when catalyst owns it and distributes it to several clients, client
   solution when the client owns it. The owner decides the classification.
-- **BREAKING (manifest contract)** Every `cliter/packages/<package>.yaml` declares a new mandatory
+- **BREAKING (manifest contract)** Every `blueprint/packages/<package>.yaml` declares a new mandatory
   field `kind: framework | framework-solution`; a framework solution also declares
   `repository: <git url>`. A manifest without `kind` fails validation, so the packager stops.
 - The packager routes by `kind`: framework packages go to the CLI template mirror; a framework
@@ -32,9 +32,9 @@ project only through a CLI release (2026-11-16: Tradichem upgraded to 3.1.2 and 
   no solution and no private URL.
 - `catalyst generate` resolves the owner of a framework solution's bounded contexts without the CLI
   shipping it: a render writes each `source` entry's manifest to the project's
-  `cliter/packages/<name>.yaml`, and ownership reads the CLI's manifests plus that directory
+  `blueprint/packages/<name>.yaml`, and ownership reads the CLI's manifests plus that directory
   (design.md D9).
-- `production-planning` leaves catalyst entirely: its backend and frontend source, its `cliter/`
+- `production-planning` leaves catalyst entirely: its backend and frontend source, its `blueprint/`
   bounded context, its manifest, its mirror, its packager tests, its CI steps and its specs. Its code
   already lives in Tradichem's repository; a measurement task first ports to it any catalyst-only
   change.
@@ -84,7 +84,7 @@ None.
 None changed. The `production-planning` catalog (`production-planning.prepare-master-data`,
 `production-planning.plan-campaign`, `production-planning.record-production`) leaves catalyst with its
 bounded context and stays, unchanged and `active`, in Tradichem's repository, which already holds
-`cliter/production-planning/processes.yaml`. The product still exists, so no process is `retired`.
+`blueprint/production-planning/processes.yaml`. The product still exists, so no process is `retired`.
 
 ## Business rules affected
 
@@ -117,7 +117,7 @@ the package, now through its repository).
   test helper that builds a manifest (they must declare `kind`).
 - Packager: `lib/package-pipeline.mjs`, `publish.mjs` (`MANIFEST_PACKAGES`), the release chain
   (`scripts/release-cli.ts`, `scripts/release-helpers.ts`), packager tests.
-- Catalyst source: removal of `production-planning` from `backend/`, `frontend/`, `cliter/`,
+- Catalyst source: removal of `production-planning` from `backend/`, `frontend/`, `blueprint/`,
   composition files, Drizzle aggregators, the monorepo's own `aurora.lock.yaml`, and a Drizzle
   migration dropping its tables in catalyst's database.
 - CI: `scaffold-build-check.yml` drops two packages.

@@ -6,26 +6,26 @@
 > Mirrors under `packages/cli/src/templates/{backend,frontend,monorepo}` are never edited by hand:
 > `node scripts/packager/publish.mjs` regenerates them (task 6.1).
 
-## 1. Move the catalog to `cliter/<bc>/actions.yaml`
+## 1. Move the catalog to `blueprint/<bc>/actions.yaml`
 
 - [x] 1.1 Write failing tests in `scripts/manual/compile.test.ts`: the fixtures at
-      `cliter/alpha/manual/actions.yaml` (~683) and `cliter/beta/manual/actions.yaml` (~794) move to
-      `cliter/<bc>/actions.yaml`, and a test proves a catalog at the new path reaches the compiled
+      `blueprint/alpha/manual/actions.yaml` (~683) and `blueprint/beta/manual/actions.yaml` (~794) move to
+      `blueprint/<bc>/actions.yaml`, and a test proves a catalog at the new path reaches the compiled
       chapter; verify `pnpm test:manual` fails on the old read path
 - [x] 1.2 Make `scripts/manual/compile.ts` read `join(boundedContextsDir, bc, 'actions.yaml')` (~691) and
       update the doc comment of `readActions` (~522); verify `pnpm test:manual` passes
 - [x] 1.3 `git mv` the 14 catalogs (`automation`, `business-partner-portal`, `common`, `dashboard`,
       `fiscal`, `hub`, `iam`, `lacrem`, `o-auth`, `production-planning`, `queue-manager`, `reporting`,
-      `sap-integration`, `tools`) from `cliter/<bc>/manual/actions.yaml` to `cliter/<bc>/actions.yaml`;
-      verify `pnpm manual:compile` passes and `fd actions.yaml cliter` lists only the new paths
+      `sap-integration`, `tools`) from `blueprint/<bc>/manual/actions.yaml` to `blueprint/<bc>/actions.yaml`;
+      verify `pnpm manual:compile` passes and `fd actions.yaml blueprint` lists only the new paths
 - [x] 1.4 Write failing tests in `scripts/packager/manual-sidecar-mirror.test.mjs` and
       `drift-check-paths.test.mjs` expecting `actions.yaml` among the sidecar root files and
-      `cliter/*/actions.yaml` in the drift-check `paths:`; then add `actions.yaml` to
+      `blueprint/*/actions.yaml` in the drift-check `paths:`; then add `actions.yaml` to
       `SIDECAR_ROOT_FILES` in `scripts/packager/lib/manual-sidecar.mjs` (and its doc comment) and
-      `cliter/*/actions.yaml` to `.github/workflows/cli-template-drift-check.yml`; verify
+      `blueprint/*/actions.yaml` to `.github/workflows/cli-template-drift-check.yml`; verify
       `pnpm test:packager` passes
 - [x] 1.5 Write a failing test in `packages/cli/test/generator/handlers/render-project.test.ts`: a
-      sidecar `actions.yaml` lands in `cliter/<bc>/actions.yaml`, not under `manual/`; then add
+      sidecar `actions.yaml` lands in `blueprint/<bc>/actions.yaml`, not under `manual/`; then add
       `actions.yaml` to the manual sidecar `rootFiles` in
       `packages/cli/src/generator/handlers/render-project.ts` (~53); verify the scoped test passes
 
@@ -60,8 +60,8 @@
       (`parseDocument`, append to the root sequence, `toString`), the sentinel as an opt-out target and
       the in-place mutation tracking; update the class doc tables (FULL-REWRITE list); verify the scoped
       tests pass
-- [x] 3.3 Call it from `front.handler.ts::addReferences` through `safeCodeWriterRun`, passing the cliter
-      root (`process.cwd()/cliter`), `detailMode` and `excludedOperations`; add one handler-level test
+- [x] 3.3 Call it from `front.handler.ts::addReferences` through `safeCodeWriterRun`, passing the blueprint
+      root (`process.cwd()/blueprint`), `detailMode` and `excludedOperations`; add one handler-level test
       that a front generation in a sandbox with a manual creates the entry; verify `pnpm cli:test` passes
       in full
 
@@ -74,7 +74,7 @@
       `password` and `encrypted` never listed, a new enum appears without touching the catalog, and a
       `prefill` key in the catalog still fails as an unknown key; verify they fail
 - [x] 4.2 Implement the computation in `scripts/manual/compile.ts` (route `/<seg1>/<seg2>` →
-      `cliter/<seg1>/<seg2>.module.yaml`) and add `prefill: string[]` to `ManualAction`; keep
+      `blueprint/<seg1>/<seg2>.module.yaml`) and add `prefill: string[]` to `ManualAction`; keep
       `ACTION_FIELDS` unchanged; verify `pnpm test:manual` passes
 - [x] 4.3 Add `prefill: string[]` to `ManualActionRecord` in
       `backend/src/@aurora/modules/manual/domain/manual.types.ts` with a one-line comment (computed by the
@@ -95,11 +95,11 @@
 - [x] 5.3 `.claude/skills/catalyst-schema/SKILL.md`: a `hasAssistant` pattern (module opt-in, property
       `false` to exclude, `readOnly` excluded, `password`/`encrypted` never fillable, per-module decision
       per golden rule 1, no sheet column); `.claude/skills/catalyst-cli/SKILL.md`: add
-      `cliter/<bc>/actions.yaml` to the BC-level files a regeneration touches with no `.origin` (it only
+      `blueprint/<bc>/actions.yaml` to the BC-level files a regeneration touches with no `.origin` (it only
       appends); verify by reading both sections
 - [x] 5.4 `.claude/commands/manual/write.md` (~67-68), `frontend/src/@aurora/modules/command-palette/README.md`
-      (~13) and the glossary line of `cliter/tools/business-rules/assistant-usage.md` (~37, glossary only,
-      no rule statement) point at `cliter/<bc>/actions.yaml`; verify
+      (~13) and the glossary line of `blueprint/tools/business-rules/assistant-usage.md` (~37, glossary only,
+      no rule statement) point at `blueprint/<bc>/actions.yaml`; verify
       `rg -n "manual/actions" -g '!openspec/**' -g '!.backlog/**' -g '!packages/cli/src/templates/**'`
       returns nothing
 - [x] 5.5 Invoke the `catalyst-update-skill-registry` skill to regenerate `.claude/skills/REGISTRY.md`

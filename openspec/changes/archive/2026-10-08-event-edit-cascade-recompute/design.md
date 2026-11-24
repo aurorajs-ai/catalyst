@@ -56,7 +56,7 @@ the approach:
   so). Only its `endAt` serialization changes.
 - Moving an event to another lot: no cascade is designed for it, so the YAML declares
   `productionOrderPositionId` as `createOnly: true` and `@ApplySchema` rejects the move with a 400
-  (precedent: `ruleId` in `cliter/automation/rules-engine-action.aurora.yaml`).
+  (precedent: `ruleId` in `blueprint/automation/rules-engine-action.aurora.yaml`).
 - Negative-total guards, deleting `DONE` events, retiring `X-Timezone`, campaign/lot date edits.
 
 ## Decisions
@@ -64,7 +64,7 @@ the approach:
 ### D1 — `status` and `totalDuration` become `readOnly: true` in the YAML
 
 The YAML declares; the generator removes both fields from the create/update inputs, DTOs and the
-form while keeping them in read surfaces (precedent: `cliter/fixture/stateful-item.aurora.yaml`
+form while keeping them in read surfaces (precedent: `blueprint/fixture/stateful-item.aurora.yaml`
 `stateId`). Internal service writes keep working because the services are typed for persistence,
 not for the client contract — verified by the type-check after the regen (task group 1).
 Regeneration: `pnpm cli:build`, then `catalyst generate back module` and `catalyst generate front

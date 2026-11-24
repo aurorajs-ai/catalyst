@@ -46,7 +46,7 @@ function templatePath(...segments: string[]): string {
   return path.join(TEMPLATES_DIR, ...segments);
 }
 
-// Mirrors the REAL shape of cliter/message/message.module.yaml (lines 36, 69):
+// Mirrors the REAL shape of blueprint/message/message.module.yaml (lines 36, 69):
 // two properties starting with 'tenant' — only `tenantIds` is the aggregate's
 // tenant column; `tenantRecipientIds` is unrelated (design D8, add-tenant-scope-decorators).
 const TENANT_SCHEMA = {
@@ -65,7 +65,7 @@ const TENANT_SCHEMA = {
 };
 
 // item B (add-tenant-scope-decorators): the REAL shape of
-// cliter/message/{inbox,message}.module.yaml — `tenantIds` is `nullable: true`.
+// blueprint/message/{inbox,message}.module.yaml — `tenantIds` is `nullable: true`.
 const NULLABLE_TENANT_SCHEMA = {
   ...TENANT_SCHEMA,
   aggregateProperties: [
@@ -450,7 +450,7 @@ describe('backend codegen — aggregation @api layer', () => {
       expect(result).to.equal(undefined);
     });
 
-    // item B: cliter/message/{inbox,message}.module.yaml both declare
+    // item B: blueprint/message/{inbox,message}.module.yaml both declare
     // `tenantIds` as `nullable: true` — the real shape design.md D4 claimed
     // did not exist. The generator must surface that flag, not silently drop it.
     it('resolves nullable: true for a nullable tenant column (the real message/inbox.module.yaml shape)', () => {

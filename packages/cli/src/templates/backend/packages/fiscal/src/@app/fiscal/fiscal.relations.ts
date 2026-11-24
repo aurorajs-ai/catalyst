@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/fiscal
+ * @source blueprint/fiscal
  */
 import { fiscalPositionTable } from '@app/fiscal/position/index.js';
 import { fiscalTaxGroupTable } from '@app/fiscal/tax-group/index.js';

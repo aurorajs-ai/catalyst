@@ -2,7 +2,7 @@
 
 Repo: `/Users/carlos/Projects/aurora/aurora-catalyst`. Runs AFTER core-back's handler exists and the CLI `dist/` is rebuilt (tasks §7). Solution-mode edits here — do NOT propose generator changes; the CLI already covers `secret`.
 
-## 1. Schema edit — `cliter/iam/user.aurora.yaml`
+## 1. Schema edit — `blueprint/iam/user.aurora.yaml`
 
 Change `type: varchar` → `type: secret` on exactly two properties (leave `maxLength`, `nullable`, `description` untouched):
 
@@ -53,4 +53,4 @@ Per `catalyst-backend-testing`: a supertest e2e asserting `iamGetUsers` and `iam
 
 ## 7. Business rule (post-archive)
 
-After this change is archived, run `/business-rules:promote` in this repo to crystallize **BR-IAM-USER-001** ("campos sensibles del user enmascarados en lectura; solo lectura cruda server-side vía repositorio"; mask-only analogue of BR-OAUTH-APPLICATION-001). It will create `cliter/iam/business-rules/user.md` (only `account.md` exists today).
+After this change is archived, run `/business-rules:promote` in this repo to crystallize **BR-IAM-USER-001** ("campos sensibles del user enmascarados en lectura; solo lectura cruda server-side vía repositorio"; mask-only analogue of BR-OAUTH-APPLICATION-001). It will create `blueprint/iam/business-rules/user.md` (only `account.md` exists today).

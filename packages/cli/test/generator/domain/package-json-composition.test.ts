@@ -31,7 +31,7 @@ function manifest(
   return parsePackageManifests([
     {
       content: { backend: { dependencies: backend }, frontend: { dependencies: frontend }, kind: 'framework', label: name, name },
-      file: `cliter/packages/${name}.yaml`,
+      file: `blueprint/packages/${name}.yaml`,
     },
   ]);
 }
@@ -42,7 +42,7 @@ function manifests(
   return parsePackageManifests(
     entries.map(([name, dependencies]) => ({
       content: { backend: { dependencies }, kind: 'framework', label: name, name },
-      file: `cliter/packages/${name}.yaml`,
+      file: `blueprint/packages/${name}.yaml`,
     })),
   );
 }
@@ -138,8 +138,8 @@ describe('renderPackageJson', () => {
       .to.include('bullmq')
       .and.to.include('6.5.1')
       .and.to.include('6.5.2')
-      .and.to.include('cliter/packages/a.yaml')
-      .and.to.include('cliter/packages/b.yaml');
+      .and.to.include('blueprint/packages/a.yaml')
+      .and.to.include('blueprint/packages/b.yaml');
   });
 
   it('rejects a manifest dependency the scaffold already ships, in dependencies or devDependencies', () => {
@@ -150,8 +150,8 @@ describe('renderPackageJson', () => {
       renderPackageJson(SCAFFOLD, manifests(['a', { vitest: '4.0.0' }]), 'backend'),
     );
 
-    expect(inDependencies).to.include('cliter/packages/a.yaml').and.to.include('zod');
-    expect(inDevDependencies).to.include('cliter/packages/a.yaml').and.to.include('vitest');
+    expect(inDependencies).to.include('blueprint/packages/a.yaml').and.to.include('zod');
+    expect(inDevDependencies).to.include('blueprint/packages/a.yaml').and.to.include('vitest');
   });
 
   it('reports every problem in one error', () => {

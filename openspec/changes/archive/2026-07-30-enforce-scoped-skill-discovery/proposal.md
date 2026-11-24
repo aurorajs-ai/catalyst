@@ -81,7 +81,7 @@ miente por omisión y es peor que no existir.
 | Fichero | `paths:` | Skill |
 | --- | --- | --- |
 | `route-eta.md` | `**/*.eta` | `eta-templating` |
-| `route-aurora-yaml.md` | `cliter/**/*.aurora.yaml` | `catalyst-schema` |
+| `route-aurora-yaml.md` | `blueprint/**/*.aurora.yaml` | `catalyst-schema` |
 | `route-backend-test.md` | `backend/**/*.spec.ts`, `backend/**/*.e2e-spec.ts` | `catalyst-backend-testing` |
 | `route-aurora-components.md` | `frontend/src/@aurora/components/**` | `catalyst-component-story-composer` + `catalyst-component-catalog` |
 | `route-skill-md.md` | `.claude/skills/*/SKILL.md`, `**/.claude/skills/*/SKILL.md`, `REGISTRY.md` | `catalyst-update-skill-registry` |

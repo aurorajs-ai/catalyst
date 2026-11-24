@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/business-partner-portal/purchase-invoice-position-tax.module.yaml
+ * @source blueprint/business-partner-portal/purchase-invoice-position-tax.module.yaml
  */
 import { BusinessPartnerPortalPurchaseInvoicePositionTax } from '@api/graphql.js';
 import { BusinessPartnerPortalDeletePurchaseInvoicePositionTaxByIdService } from '@app/business-partner-portal/purchase-invoice-position-tax/application/delete/business-partner-portal-delete-purchase-invoice-position-tax-by-id.service.js';

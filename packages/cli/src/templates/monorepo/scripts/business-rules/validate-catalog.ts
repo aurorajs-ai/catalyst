@@ -21,7 +21,7 @@ import { runCatalogValidation, runCatalogMain } from '../_catalog-runtime';
 async function main(): Promise<void> {
   const exitCode = await runCatalogValidation({
     schema: 'docs/business-rules/_schema.json',
-    globs: ['cliter/*/business-rules/*.md'],
+    globs: ['blueprint/*/business-rules/*.md'],
     extraChecks: [],
   });
   process.exit(exitCode);

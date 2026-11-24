@@ -665,8 +665,8 @@ export function parseMirroredRoots(workflowYaml: string): string[] {
 
 /**
  * Whether this attempt changed anything the packager reads. A `backend/**`-shaped root matches its
- * whole subtree; a `*` stands for exactly one path segment (`cliter/*\/processes.yaml` matches
- * `cliter/iam/processes.yaml`, never `cliter/iam/x/processes.yaml`); every other entry
+ * whole subtree; a `*` stands for exactly one path segment (`blueprint/*\/processes.yaml` matches
+ * `blueprint/iam/processes.yaml`, never `blueprint/iam/x/processes.yaml`); every other entry
  * (`package.json`, `openspec/config.yaml`, `.prettierrc`) is an EXACT path — the packager copies
  * that one file and no other, so matching it as a prefix would regenerate the whole mirror over an
  * unrelated `backend-tools/package.json.bak`.
@@ -735,7 +735,7 @@ const mirrorRegenFailure = (question: string): MirrorRegenResult => ({
  * drift gate.
  *
  * It is NOT unconditional: `publish.mjs` is a repo-wide copy of `backend/`, `frontend/` and half the
- * root, and running it on an attempt that changed a `cliter/*.module.yaml` and nothing else would
+ * root, and running it on an attempt that changed a `blueprint/*.module.yaml` and nothing else would
  * spend that cost — and put a several-thousand-file mirror diff in front of the reviewer — for no
  * reason at all.
  *

@@ -9,9 +9,9 @@
 
 | Archivo / directorio                        | Qué es                                                              |
 | ---------------------------------------------- | ---------------------------------------------------------------------- |
-| `cliter/harness-rules/<topic>.md`           | Reglas core (`scope: project`).                                    |
-| `cliter/<bc>/harness-rules/<topic>.md`      | Reglas bc-bound / multi-bc — solo activas si `<bc>` está instalado. |
-| `cliter/harness-rules-index.json`           | Índice consolidado, generado — no editar a mano.                   |
+| `blueprint/harness-rules/<topic>.md`           | Reglas core (`scope: project`).                                    |
+| `blueprint/<bc>/harness-rules/<topic>.md`      | Reglas bc-bound / multi-bc — solo activas si `<bc>` está instalado. |
+| `blueprint/harness-rules-index.json`           | Índice consolidado, generado — no editar a mano.                   |
 | [`_schema.json`](./_schema.json)            | JSON Schema del frontmatter, usado por `hr:validate`.               |
 | [`INDEX.md`](./INDEX.md)                    | Navegación humana, generada — no editar a mano.                    |
 

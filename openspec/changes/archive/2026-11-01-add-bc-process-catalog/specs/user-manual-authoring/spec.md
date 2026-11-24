@@ -6,11 +6,11 @@ A script SHALL build, for one bounded context, an evidence dossier grouped by mo
 previous release, the dossier SHALL hold the sources of the module: the PRDs its tasks reference in
 their `documentation` field, the tasks labelled `bc:<bc>`, its active business rules and its code paths.
 With two releases `vA` and `vB`, the dossier SHALL hold only what changed between them: the files
-added, changed or removed under the paths of the bounded context (`cliter/<bc>`, its backend folder,
+added, changed or removed under the paths of the bounded context (`blueprint/<bc>`, its backend folder,
 its frontend folder), the business rules added, changed or derogated in that range, the `Done` tasks
 labelled `bc:<bc>` whose branch (`task/T-nn`) was merged in that range, and the PRDs those tasks
 reference. In both cases the dossier SHALL also hold the processes of the bounded context catalog
-(`cliter/<bc>/processes.yaml`): all of them with no previous release, and those added, changed or
+(`blueprint/<bc>/processes.yaml`): all of them with no previous release, and those added, changed or
 retired in the range with two releases. The script SHALL be
 deterministic: the same repository state and arguments SHALL produce the same dossier.
 
@@ -33,7 +33,7 @@ deterministic: the same repository state and arguments SHALL produce the same do
 
 #### Scenario: The processes of the bounded context reach the dossier
 
-- **WHEN** the script runs for `iam` with no previous release and `cliter/iam/processes.yaml` declares
+- **WHEN** the script runs for `iam` with no previous release and `blueprint/iam/processes.yaml` declares
   `grant-access`
 - **THEN** the dossier lists `grant-access` with its steps, rules and status
 
@@ -50,7 +50,7 @@ release SHALL be this compile result, listing the processes with no section.
 
 #### Scenario: An active process without its section
 
-- **WHEN** `grant-access` is `active` and `cliter/iam/manual/en/` has no section with its marker
+- **WHEN** `grant-access` is `active` and `blueprint/iam/manual/en/` has no section with its marker
 - **THEN** the compile fails naming `iam.grant-access` and the language `en`
 
 #### Scenario: A marker for a planned process

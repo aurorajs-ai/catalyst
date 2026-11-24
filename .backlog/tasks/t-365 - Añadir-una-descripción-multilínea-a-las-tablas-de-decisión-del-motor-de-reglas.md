@@ -22,7 +22,7 @@ ordinal: 237001
 
 <!-- SECTION:DESCRIPTION:BEGIN -->
 Problema: una tabla de decisión solo tiene nombre; quien la lee en el panel no sabe qué comprueba ni para qué sirve.
-Evidencia: en el despliegue de IAG7 (2026-11-05), para explicar qué valida «[EJEMPLO] Proveedor-sociedad» hubo que leer el código de los campos SUPPLIER_EXISTS y SUPPLIER_ASSIGNED_TO_LEGAL_ENTITY; ninguna tabla del motor tiene descripción (cliter/automation/rules-engine-definition.aurora.yaml).
+Evidencia: en el despliegue de IAG7 (2026-11-05), para explicar qué valida «[EJEMPLO] Proveedor-sociedad» hubo que leer el código de los campos SUPPLIER_EXISTS y SUPPLIER_ASSIGNED_TO_LEGAL_ENTITY; ninguna tabla del motor tiene descripción (blueprint/automation/rules-engine-definition.aurora.yaml).
 Hecho cuando: la definición tiene un campo description multilínea opcional que se edita en la estructura de la tabla y se ve en el panel.
 
 Experimento T-351: sigue doc-14 (vía directa con plan; escribir el Implementation Plan antes de la primera delegación).
@@ -30,8 +30,8 @@ Experimento T-351: sigue doc-14 (vía directa con plan; escribir el Implementati
 Test command: pnpm --filter aurora-back test src/@app/automation/
 
 Files to touch:
-- cliter/automation/rules-engine-definition.aurora.yaml
-- cliter/automation/business-rules/rules-engine.md
+- blueprint/automation/rules-engine-definition.aurora.yaml
+- blueprint/automation/business-rules/rules-engine.md
 - backend/src/@app/automation/rules-engine-definition/
 - backend/src/@app/automation/shared/
 - backend/src/@api/automation/rules-engine-definition/
@@ -100,7 +100,7 @@ Files to touch:
 <!-- SECTION:NOTES:BEGIN -->
 ## Evidencia de los criterios (PR #651)
 
-- #1 YAML `cliter/automation/rules-engine-definition.aurora.yaml:49`; migración `backend/src/database/migrations/drizzle/20261105224016_automation-rules-engine-definition-description/migration.sql`; GraphQL `automation-rules-engine-definition.graphql:25,84`; REST `automation-save-rules-engine-definition.dto.ts:106-113`.
+- #1 YAML `blueprint/automation/rules-engine-definition.aurora.yaml:49`; migración `backend/src/database/migrations/drizzle/20261105224016_automation-rules-engine-definition-description/migration.sql`; GraphQL `automation-rules-engine-definition.graphql:25,84`; REST `automation-save-rules-engine-definition.dto.ts:106-113`.
 - #2 `automation-rules-engine-write-plan.function.ts:125,131`, dentro de la transacción del handler del guardado; documentado en BR-AUTOMATION-RULES-ENGINE-030, que extiende BR-013 (enlace en BR-013).
 - #3 `automation-rules-engine-definition-permission-parts.function.ts:51` (`structureChanged`); 403 con solo el permiso de filas en el spec del handler; documentado en BR-030, que extiende BR-016 (enlace en BR-016).
 - #4 `rules-engine-definition-editor.component.ts:119-134` (hlmTextarea, deshabilitado sin canEditStructure); i18n `EditorDescription` y `EditorDescriptionPlaceholder` en `frontend/public/i18n/automation/{en,es}.json:212-213`.

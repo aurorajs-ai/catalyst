@@ -88,11 +88,11 @@ frontend `pnpm --filter aurora-front test --include src/app/domains/admin/layout
   carries `navPath` `["Menú del perfil","Cerrar sesión"]` in `manual.es.json`; regenerate the CLI
   mirror.
 - [x] 4.2 Remove the hand-written menu lines from the `tools` chapters (es and en) and rewrite the steps
-  that began with them, following `catalyst-user-manual`. Verify `grep -rn "en el menú \*\*\|in the \*\*.*menu" cliter/tools/manual` returns nothing and `pnpm manual:compile` passes.
+  that began with them, following `catalyst-user-manual`. Verify `grep -rn "en el menú \*\*\|in the \*\*.*menu" blueprint/tools/manual` returns nothing and `pnpm manual:compile` passes.
 - [x] 4.3 Do the same in the chapters of `automation`, `business-partner-portal`, `dashboard`, `hub`,
   `iam`, `lacrem`, `queue-manager`, `reporting` (including «Abre **Reportes** en el menú lateral») and
   `sap-integration`; add `<!-- nav: business-partner-portal.legal-entity.Contacts -->` to the contacts
-  section of `legal-entity.md` (es, en). Verify `grep -rnE "Abre \*\*.*en el menú|Open \*\*.* menu" cliter/*/manual`
+  section of `legal-entity.md` (es, en). Verify `grep -rnE "Abre \*\*.*en el menú|Open \*\*.* menu" blueprint/*/manual`
   returns nothing, `pnpm manual:compile` passes, and the contacts section carries
   `["Proyectos","Portal de Partners","Maestros","Sociedades","Contactos"]`.
 - [x] 4.4 Review the `tools` manual with `catalyst-user-manual` («Keeping a chapter current») and

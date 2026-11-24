@@ -83,12 +83,12 @@ Rutas relativas a la raíz del worktree. Abreviaturas: `@app/.../pih` = `backend
 | Tercer camino de `DOUBTFUL_DOCUMENT` (paso 2) | Cierto | `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-extraction-step-two.worker.ts:150` |
 | «Reutilizar la forma del diálogo de ACCEPT_DUPLICATE» (brief) | **Falso** | `ACCEPT_DUPLICATE` no tiene diálogo: `onFlowAction` lo ejecuta directo (`front/pih/features/purchase-invoice-header-detail.component.ts:507-513`). El único diálogo es el de Reprocesar (`HlmAlertDialog`, `:344-374`). |
 | «Número de factura» de la duda | Matiz | Es `supplierInvoiceNumber`, no `invoiceNumber` (número interno, BR-...-001): `BUSINESS_PARTNER_PORTAL_DOUBT_KEY_FIELD_CODES` en `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-find-doubt-causing-fields.function.ts:7-11` |
-| *Files to touch* completo | **Incompleto** | Falta `cliter/business-partner-portal/purchase-invoice-header.module.yaml` (force-duplicate es un `additionalApis`, `:448-450`) y sus locks `.locks/back|front/purchase-invoice-header.lock.json`; faltan la regla, `CONTEXT.md`, `processes.yaml` y el manual es/en. `backend/src/i18n/` NO hace falta: la clave de error de force-duplicate vive en `frontend/public/i18n/business-partner-portal/{es,en}.json:476`. El carril frontier no tiene lista cerrada de ficheros (`scripts/backlog/close.ts:311`, solo carril local). |
+| *Files to touch* completo | **Incompleto** | Falta `blueprint/business-partner-portal/purchase-invoice-header.module.yaml` (force-duplicate es un `additionalApis`, `:448-450`) y sus locks `.locks/back|front/purchase-invoice-header.lock.json`; faltan la regla, `CONTEXT.md`, `processes.yaml` y el manual es/en. `backend/src/i18n/` NO hace falta: la clave de error de force-duplicate vive en `frontend/public/i18n/business-partner-portal/{es,en}.json:476`. El carril frontier no tiene lista cerrada de ficheros (`scripts/backlog/close.ts:311`, solo carril local). |
 | Test command `pnpm --filter aurora-back test <ruta>` | Usable sin `--` | Con `--` corre la suite entera (memoria T-199). Si aun así no acota: `npx vitest run <ruta>` desde `backend/`. |
 
 ### 1. Consulta de catálogos
 
-**Reglas de negocio** (`cliter/business-rules-index.json`, agregado `purchase-invoice-header`; fichero `cliter/business-partner-portal/business-rules/purchase-invoice-header.md`):
+**Reglas de negocio** (`blueprint/business-rules-index.json`, agregado `purchase-invoice-header`; fichero `blueprint/business-partner-portal/business-rules/purchase-invoice-header.md`):
 
 - BR-BPP-PURCHASE-INVOICE-HEADER-052 (`:4656`): `DOUBTFUL_DOCUMENT` solo lo quita una persona, con Reprocesar o con «toda entrada manual a `EXTRACTED`». La operación nueva es una entrada manual a `EXTRACTED`: encaja, sin contradicción.
 - BR-...-042 (`:4012`): patrón «aceptar duplicada» (operación propia, permiso propio, cambios de toda entrada manual, sin controles). Su `[ASUNCIÓN]` dice que force-duplicate no comprueba `IN_REVIEW`.
@@ -98,7 +98,7 @@ Rutas relativas a la raíz del worktree. Abreviaturas: `@app/.../pih` = `backend
 - BR-...-059: el resolver deja sin proveedor `SEVERAL` / `NOT_FOUND` / `TIN_MISMATCH`.
 - Ninguna contradicción con una regla activa.
 
-**Reglas del harness** (`cliter/harness-rules-index.json` `byPath`):
+**Reglas del harness** (`blueprint/harness-rules-index.json` `byPath`):
 
 - `backend/src/@api/**` y `backend/src/@app/**`: HR-BARRELS-002, HR-BARRELS-005 (informational), HR-CODEGEN-001, HR-FLOWS-001, HR-PERSISTENCE-001, HR-ACL-001 (este con `detect` `as unknown as`).
 - `frontend/src/app/**` y `.../apps/**`: HR-CODEGEN-001, HR-BARRELS-002, HR-BARRELS-005.
@@ -143,7 +143,7 @@ Rutas relativas a la raíz del worktree. Abreviaturas: `@app/.../pih` = `backend
 | #3 cambios + sin controles + PROCESSING después | BR-...-067 (remite a -052 y -053) |
 | #4 visibilidad del botón | BR-...-067 (caso «pantalla») y `CONTEXT.md` › *Purchase Invoice Review* (fila nueva de la tabla) |
 | #5 sin proveedor → sin botón | BR-...-067 (caso) apoyada en BR-...-059 |
-| #6 diálogo de tres confirmaciones | BR-...-067 (caso) y manual `cliter/business-partner-portal/manual/{es,en}/purchase-invoice-header.md` (sección nueva, junto a «Aceptar una factura duplicada», `:182`; y la fila «Documento dudoso», `:78`) |
+| #6 diálogo de tres confirmaciones | BR-...-067 (caso) y manual `blueprint/business-partner-portal/manual/{es,en}/purchase-invoice-header.md` (sección nueva, junto a «Aceptar una factura duplicada», `:182`; y la fila «Documento dudoso», `:78`) |
 
 ### 3. Diseño
 

@@ -2,19 +2,19 @@
 
 ## Purpose
 
-Los 9 módulos CRUD del bounded context `business-partner-portal` (portal de proveedores: partners, contactos, facturas de compra/venta, modos de pago/cobro y documentos de proveedor) generados y operativos en backend (NestJS/Drizzle) y frontend (Angular), migrados desde el repo legacy `aurora` en la fase 1 de 3. Los esquemas de `cliter/business-partner-portal/` son la fuente de verdad (conciliados con legacy, incluido el estado `VALIDATED` de supplier-document); `partner-address` queda explícitamente fuera de esta fase (bloqueado por la migración del BC `common`); la lógica custom (aprovisionamiento IAM y flujo documental de supplier-document) llega en los follow-ups `add-bpp-iam-provisioning` y `add-bpp-supplier-document-flow`.
+Los 9 módulos CRUD del bounded context `business-partner-portal` (portal de proveedores: partners, contactos, facturas de compra/venta, modos de pago/cobro y documentos de proveedor) generados y operativos en backend (NestJS/Drizzle) y frontend (Angular), migrados desde el repo legacy `aurora` en la fase 1 de 3. Los esquemas de `blueprint/business-partner-portal/` son la fuente de verdad (conciliados con legacy, incluido el estado `VALIDATED` de supplier-document); `partner-address` queda explícitamente fuera de esta fase (bloqueado por la migración del BC `common`); la lógica custom (aprovisionamiento IAM y flujo documental de supplier-document) llega en los follow-ups `add-bpp-iam-provisioning` y `add-bpp-supplier-document-flow`.
 
 ## Requirements
 
 ### Requirement: Esquema de supplier-document conciliado con el estado VALIDATED
-El esquema `cliter/business-partner-portal/supplier-document.module.yaml` SHALL declarar el enum de `status` con los valores `PENDING_UPLOAD`, `UPLOADED`, `VALIDATED`, `SENT_FOR_PROCESSING`, `PROCESSING`, `PROCESSED`, `LINKED`, `ERROR`, `REJECTED` (sustituyendo el valor obsoleto `VALIDATING`), conservando el formato moderno de catalyst (`widget`, `dateTime`). Este enum es la base de las transiciones documentadas en BR-BPP-SUPPLIER-DOCUMENT-001 y BR-BPP-SUPPLIER-DOCUMENT-002 (la lógica de transición llega en el follow-up `add-bpp-supplier-document-flow`).
+El esquema `blueprint/business-partner-portal/supplier-document.module.yaml` SHALL declarar el enum de `status` con los valores `PENDING_UPLOAD`, `UPLOADED`, `VALIDATED`, `SENT_FOR_PROCESSING`, `PROCESSING`, `PROCESSED`, `LINKED`, `ERROR`, `REJECTED` (sustituyendo el valor obsoleto `VALIDATING`), conservando el formato moderno de catalyst (`widget`, `dateTime`). Este enum es la base de las transiciones documentadas en BR-BPP-SUPPLIER-DOCUMENT-001 y BR-BPP-SUPPLIER-DOCUMENT-002 (la lógica de transición llega en el follow-up `add-bpp-supplier-document-flow`).
 
 #### Scenario: El enum generado contiene VALIDATED y no VALIDATING
 - **WHEN** se genera el módulo `supplier-document` y se compila el backend
 - **THEN** el tipo/enum de `status` emitido (backend y tipos GraphQL) contiene `VALIDATED` y no contiene `VALIDATING`
 
 ### Requirement: Exclusión de partner-address en fase 1
-El esquema `cliter/business-partner-portal/business-partner.module.yaml` SHALL NOT declarar el campo `addresses` (relación 1:N con `BusinessPartnerPortalPartnerAddress`), y el módulo `partner-address` SHALL NOT generarse en esta fase; su migración queda bloqueada por la del BC `common` (fase 2).
+El esquema `blueprint/business-partner-portal/business-partner.module.yaml` SHALL NOT declarar el campo `addresses` (relación 1:N con `BusinessPartnerPortalPartnerAddress`), y el módulo `partner-address` SHALL NOT generarse en esta fase; su migración queda bloqueada por la del BC `common` (fase 2).
 
 #### Scenario: El detalle de business-partner no referencia partner-address
 - **WHEN** se generan los módulos del BC
@@ -65,7 +65,7 @@ El módulo del BC SHALL declarar el bounded context y sus permisos por módulo/o
 - **THEN** solo inyecta `TOOLS_KEY_VALUE_SEEDER` y no importa nada de `@bridges/iam`
 
 ### Requirement: Catálogo de reglas de negocio importado
-El catálogo de catalyst SHALL contener `cliter/business-partner-portal/business-rules/supplier-document.md` con BR-BPP-SUPPLIER-DOCUMENT-001 y BR-BPP-SUPPLIER-DOCUMENT-002 importadas verbatim del legacy (identificadores preservados), con nota de que sus secciones `### Implementa` referencian código que llega en el follow-up 2, y el índice `cliter/business-rules-index.json` regenerado.
+El catálogo de catalyst SHALL contener `blueprint/business-partner-portal/business-rules/supplier-document.md` con BR-BPP-SUPPLIER-DOCUMENT-001 y BR-BPP-SUPPLIER-DOCUMENT-002 importadas verbatim del legacy (identificadores preservados), con nota de que sus secciones `### Implementa` referencian código que llega en el follow-up 2, y el índice `blueprint/business-rules-index.json` regenerado.
 
 #### Scenario: Las reglas aparecen en el índice
 - **WHEN** se regenera el índice con `pnpm br:generate`

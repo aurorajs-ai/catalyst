@@ -33,8 +33,8 @@ Test command: pnpm --filter aurora-back test src/@app/business-partner-portal/pu
 Files to touch:
 - backend/src/@app/business-partner-portal/purchase-invoice-header/application/delete/
 - backend/src/@app/business-partner-portal/supplier-document/application/delete/business-partner-portal-delete-supplier-document-by-id.service.ts
-- cliter/business-partner-portal/business-rules/purchase-invoice-header.md
-- cliter/business-partner-portal/business-rules/supplier-document.md
+- blueprint/business-partner-portal/business-rules/purchase-invoice-header.md
+- blueprint/business-partner-portal/business-rules/supplier-document.md
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria

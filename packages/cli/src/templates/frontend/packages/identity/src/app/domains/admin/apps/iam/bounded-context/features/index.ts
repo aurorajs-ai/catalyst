@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/iam/bounded-context.module.yaml
+ * @source blueprint/iam/bounded-context.module.yaml
  */
 export { default as BoundedContextDetailComponent } from './bounded-context-detail.component';
 export * from './bounded-context-form.component';

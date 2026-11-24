@@ -6,7 +6,7 @@
  * looks like) is done by the LLM that invokes this command inside Claude Code.
  * The script's job is to:
  *
- *   1. Validate the aggregate exists in `cliter/<bc>/<aggregate>.module.yaml`.
+ *   1. Validate the aggregate exists in `blueprint/<bc>/<aggregate>.module.yaml`.
  *   2. List the source files the LLM should consult.
  *   3. Create the catalog file with frontmatter scaffold if missing.
  *   4. Print guidance for the LLM to follow.
@@ -70,8 +70,8 @@ async function listSourcePaths(
   aggregate: string,
 ): Promise<string[]> {
   const patterns = [
-    `cliter/${bc}/CONTEXT.md`,
-    `cliter/${bc}/${aggregate}${MODULE_FILE_SUFFIX}`,
+    `blueprint/${bc}/CONTEXT.md`,
+    `blueprint/${bc}/${aggregate}${MODULE_FILE_SUFFIX}`,
     `backend/src/@app/${bc}/${aggregate}/**/*.ts`,
     `backend/src/@api/${bc}/${aggregate}/**/*.ts`,
     `frontend/src/app/modules/admin/apps/${bc}/${aggregate}/**/*.{ts,html}`,
@@ -159,7 +159,7 @@ async function main(): Promise<void> {
   const repoRoot = findRepoRoot();
   const yamlPath = resolve(
     repoRoot,
-    'cliter',
+    'blueprint',
     args.boundedContext,
     `${args.aggregate}${MODULE_FILE_SUFFIX}`,
   );
@@ -172,7 +172,7 @@ async function main(): Promise<void> {
 
   const targetPath = resolve(
     repoRoot,
-    'cliter',
+    'blueprint',
     args.boundedContext,
     'business-rules',
     `${args.aggregate}.md`,

@@ -39,9 +39,9 @@ Files to touch:
 - frontend/public/i18n/business-partner-portal/
 - packages/cli/src/templates/backend/packages/business-partner-portal/
 - packages/cli/src/templates/frontend/packages/business-partner-portal/
-- cliter/business-partner-portal/purchase-invoice-header.aurora.yaml
-- cliter/business-partner-portal/business-rules/purchase-invoice-header.md
-- cliter/business-rules-index.json
+- blueprint/business-partner-portal/purchase-invoice-header.aurora.yaml
+- blueprint/business-partner-portal/business-rules/purchase-invoice-header.md
+- blueprint/business-rules-index.json
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria
@@ -71,7 +71,7 @@ Vía doc-14 (experimento T-351): directa con plan, Complex, sin SDD.
 
 ## 1. Catálogos consultados
 
-Reglas de negocio (`cliter/business-partner-portal/business-rules/purchase-invoice-header.md`):
+Reglas de negocio (`blueprint/business-partner-portal/business-rules/purchase-invoice-header.md`):
 - BR-BPP-PURCHASE-INVOICE-HEADER-060: DEROGA. Su caso 2b dice «sin los issues de proveedor, que pone PROCESSING»; el cambio 1 lo invierte.
 - BR-BPP-PURCHASE-INVOICE-HEADER-039: DEROGA. Termina en «La dirección nunca se copia»; el cambio 3 lo invierte.
 - -043 (el veredicto es dueño de las incidencias de identificación), -052 (DOUBTFUL_DOCUMENT solo lo quita una persona), -040 (liberación del proveedor), -059, -061, -056, -041, -051, -017, -023: MANTIENE.

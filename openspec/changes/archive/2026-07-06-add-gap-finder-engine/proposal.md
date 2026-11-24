@@ -52,7 +52,7 @@ _None_ — las capabilities de Fases 1-2a no cambian requisitos; el motor las co
 ## Impact
 
 - **Nuevo código** (hand-written, TDD): `backend/src/@app/gap-finder/engine/` (domain: cálculo puro + parámetros versionados; application: assembler + composite handler), controller REST en `@api/gap-finder/`, golden fixtures, permisos `gapFinder.engine.*` en el seed.
-- **Editado**: `gap-finder.module.ts` (registro MANUALLY MAINTAINED), `cliter/gap-finder/CONTEXT.md` (estado Fase 3).
+- **Editado**: `gap-finder.module.ts` (registro MANUALLY MAINTAINED), `blueprint/gap-finder/CONTEXT.md` (estado Fase 3).
 - **Base de datos**: sin cambios de esquema — el motor escribe en `study` y `market_share` (tablas de Fase 1) por sus handlers generados.
 - **Dependencias**: ninguna nueva.
 - **Seguridad**: endpoint nuevo protegido por Auth+permisos → gate `/security-review` aplica (superficie: endpoint público nuevo; sin secretos nuevos, sin llamadas salientes nuevas — el ProfileProvider ya existe y está gateado).

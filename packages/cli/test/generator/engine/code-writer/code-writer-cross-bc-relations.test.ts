@@ -3,11 +3,11 @@
  * skip reporting (tasks.md group 4, design.md D3 "Resolution test").
  * Resolution is decided against BOTH endpoints' generated backend modules
  * (`isModuleGenerated`) — owner gate first, then target — never against a
- * YAML under `cliter/`. Order matters when reading these tests: a case named
+ * YAML under `blueprint/`. Order matters when reading these tests: a case named
  * for the target gate must mark the OWNER generated, or the owner gate
  * short-circuits and the assertion never reaches what it claims. This suite
  * builds candidates by hand (mirroring `cross-bc-relations-upsert.test.ts`'s
- * fixtures) rather than scanning `cliter/`, since the SCANNING side
+ * fixtures) rather than scanning `blueprint/`, since the SCANNING side
  * (`discoverDeclaredCrossBcRelations`) is tasks.md group 5's concern.
  */
 

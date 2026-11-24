@@ -9,7 +9,7 @@ its package, matches the running version, and is read inside the application ins
 ### Requirement: The manual source is one Markdown file per screen and language
 
 The manual of a bounded context SHALL be written as Markdown files under
-`cliter/<bc>/manual/<lang>/`, one file per module screen (`<module>.md`). Each file SHALL open with a
+`blueprint/<bc>/manual/<lang>/`, one file per module screen (`<module>.md`). Each file SHALL open with a
 frontmatter that declares the route of the screen it describes. The permission of a chapter SHALL be
 the permission that the application's navigation tree declares for that route, so the manual never
 holds a second copy of it. General chapters that belong to no bounded context SHALL live in
@@ -19,7 +19,7 @@ bounded-context chapters.
 #### Scenario: A module screen has its manual file
 
 - **WHEN** the manual of the `iam` account screen is written in Spanish
-- **THEN** it is the file `cliter/iam/manual/es/account.md`
+- **THEN** it is the file `blueprint/iam/manual/es/account.md`
 - **AND** its frontmatter declares the route of the account screen
 - **AND** its compiled sections carry the permission of that route in the navigation tree
 
@@ -39,7 +39,7 @@ Each build of the application SHALL compile every installed manual file, per lan
 derived outputs: `manual.<lang>.json` (one entry per section with its id, screen route, permission,
 navigation path, title, sanitized HTML and plain text) and `manual-index.<lang>.json` (the reading
 order). Each chapter of the reading order SHALL carry the guided actions declared for its screen route
-in `cliter/<bc>/actions.yaml`, resolved to the language of the output, and an empty list when the screen
+in `blueprint/<bc>/actions.yaml`, resolved to the language of the output, and an empty list when the screen
 declares none. The HTML SHALL be sanitized once, at compile time. Both outputs SHALL be build outputs
 that are never edited by hand and never committed (HR-ARTIFACTS-001).
 
@@ -61,7 +61,7 @@ that are never edited by hand and never committed (HR-ARTIFACTS-001).
 
 #### Scenario: A chapter carries the actions of its screen
 
-- **WHEN** `cliter/tools/actions.yaml` declares `create-key-value` for `/tools/key-value` and the
+- **WHEN** `blueprint/tools/actions.yaml` declares `create-key-value` for `/tools/key-value` and the
   manual is compiled in English
 - **THEN** the key-value chapter of `manual-index.en.json` carries that action with the label "Create
   a key-value"
@@ -209,7 +209,7 @@ videos SHALL NOT start on their own.
 Every video example SHALL come from a recording script that runs declared steps against the
 application; no video SHALL be recorded by hand. A chapter SHALL declare a video with the marker
 `<!-- video: <slug> -->`, and its steps SHALL live in the `videos/<slug>.yaml` file beside the chapter,
-in the language of the chapter: `cliter/<bc>/manual/<lang>/videos/` for a bounded-context chapter,
+in the language of the chapter: `blueprint/<bc>/manual/<lang>/videos/` for a bounded-context chapter,
 `docs/manual/<lang>/videos/` for a general chapter. The steps SHALL find each control by its role and
 its visible label, the same words the chapter uses. Each recording SHALL start from an empty database
 with only its declared setup steps applied, outside the video, so that a video shows demonstration
@@ -220,7 +220,7 @@ when a marker has no video or a steps file has no marker.
 
 - **WHEN** the recording script runs for a bounded context whose chapter declares a video with its
   steps file
-- **THEN** it writes `cliter/<bc>/manual/media/<slug>.mp4` from those steps, starting at the declared
+- **THEN** it writes `blueprint/<bc>/manual/media/<slug>.mp4` from those steps, starting at the declared
   route with the session already open
 
 #### Scenario: A video of a general chapter is recorded

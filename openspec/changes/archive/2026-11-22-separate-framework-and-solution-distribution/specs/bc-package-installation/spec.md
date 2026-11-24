@@ -87,7 +87,7 @@ An installed project SHALL keep one lockfile at its root, under version control,
 
 ### Requirement: `catalyst generate` SHALL register a bounded context by its owner
 
-`catalyst generate` SHALL read the owner of each bounded context from `aurora.lock.yaml`, the manifests the CLI ships and the manifests under the project's `cliter/packages/`, never from the project's folders. A render SHALL write the manifest of every `source` entry to `cliter/packages/<package>.yaml` of the rendering. A bounded context that a locked package ships (its backend `@api/<bc>` or `@app/<bc>` paths, or its frontend `apps/<bc>` paths) is package-owned; any other is project-owned. Without `aurora.lock.yaml`, `catalyst generate` SHALL refuse with the message shared with `catalyst add` and `catalyst upgrade`, which names the adoption guide, and write nothing. A lockfile that locks a package whose manifest neither the CLI nor the project's `cliter/packages/` carries SHALL make `catalyst generate` refuse, naming the package.
+`catalyst generate` SHALL read the owner of each bounded context from `aurora.lock.yaml`, the manifests the CLI ships and the manifests under the project's `blueprint/packages/`, never from the project's folders. A render SHALL write the manifest of every `source` entry to `blueprint/packages/<package>.yaml` of the rendering. A bounded context that a locked package ships (its backend `@api/<bc>` or `@app/<bc>` paths, or its frontend `apps/<bc>` paths) is package-owned; any other is project-owned. Without `aurora.lock.yaml`, `catalyst generate` SHALL refuse with the message shared with `catalyst add` and `catalyst upgrade`, which names the adoption guide, and write nothing. A lockfile that locks a package whose manifest neither the CLI nor the project's `blueprint/packages/` carries SHALL make `catalyst generate` refuse, naming the package.
 
 For a project-owned bounded context, `catalyst generate` SHALL register the module, the aggregate field schemas and the Drizzle schema and relations spreads in `backend/src/project.composition.ts`, and the route in `projectRoutes`, the navigation in `projectNavigation.navMain` and the icons in `projectNavigationIcons` of `frontend/src/app/project.composition.ts`, each once per bounded context. A cross-BC relation of a project-owned module SHALL be written in `backend/src/project.composition.ts`: an entry in `projectCrossBcRelations`, a `defineRelationsPart` over `projectDrizzleSchema` plus the target bounded context's schema, and an override of the owner in `projectDrizzleRelations` that merges its own relations with `projectCrossBcRelations.<owner>.relations`.
 
@@ -133,12 +133,12 @@ For a package-owned bounded context, `catalyst generate` SHALL register nothing 
 
 #### Scenario: A framework solution from a repository is package-owned
 
-- **WHEN** the lockfile lists a `source` entry for `business-partner-portal`, its rendered manifest sits at `cliter/packages/business-partner-portal.yaml`, and `catalyst generate` creates a module of the project-owned bounded context `iag7`
+- **WHEN** the lockfile lists a `source` entry for `business-partner-portal`, its rendered manifest sits at `blueprint/packages/business-partner-portal.yaml`, and `catalyst generate` creates a module of the project-owned bounded context `iag7`
 - **THEN** the command does not refuse, `business-partner-portal` is package-owned, `iag7` registers in `project.composition.ts`, and no network access happens
 
 #### Scenario: The monorepo resolves the framework solution it develops
 
-- **WHEN** `catalyst generate` runs in catalyst, whose lockfile lists `business-partner-portal` by name and whose `cliter/packages/business-partner-portal.yaml` is the source manifest
+- **WHEN** `catalyst generate` runs in catalyst, whose lockfile lists `business-partner-portal` by name and whose `blueprint/packages/business-partner-portal.yaml` is the source manifest
 - **THEN** `business-partner-portal` is package-owned and the command does not refuse
 
 ### Requirement: The CLI SHALL run the post-merge steps after a clean merge

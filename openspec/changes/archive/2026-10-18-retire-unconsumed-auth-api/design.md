@@ -55,7 +55,7 @@ The layer vocabulary is part of the generation contract, so it passes the gate o
 
 A spec-format limit to know when reading the deltas: `openspec validate` refuses a MODIFIED requirement that drops a scenario the current spec has, so a few scenarios keep their old name (for example «REST endpoint delegates to the same composite handler») while their body states that the route no longer exists.
 
-Before the change lands, every YAML in `cliter/` that excludes one of those operations as a plain string is measured: who consumes its `@app` handler and service (`@bridges`, seeders, other handlers). Where something does, the entry moves to the layer-qualified form that keeps `app`. The framework does not guess this (golden rule 1); the YAML declares it.
+Before the change lands, every YAML in `blueprint/` that excludes one of those operations as a plain string is measured: who consumes its `@app` handler and service (`@bridges`, seeders, other handlers). Where something does, the entry moves to the layer-qualified form that keeps `app`. The framework does not guess this (golden rule 1); the YAML declares it.
 
 ### D4 — The frontend gates the four reads by the `ui` layer
 

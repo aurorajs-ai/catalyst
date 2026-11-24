@@ -43,7 +43,7 @@ See proposal.md (Why). Current state the design builds on:
 
 ### D1 — Naming: `tools/mailbox`, distinct from the PRD's "Buzones/Códigos"
 
-The aggregate is `ToolsMailbox` (`cliter/tools/mailbox.aurora.yaml`, table `tools_mailbox`). The IAG7 PRD
+The aggregate is `ToolsMailbox` (`blueprint/tools/mailbox.aurora.yaml`, table `tools_mailbox`). The IAG7 PRD
 (`.backlog/docs/iag7/PRD_Portal_Proveedores_IAG7.md:305-329`) uses "Buzones/Códigos" for DESTINATION addresses that
 receive forwarded PDFs; that concept was modelled in the rules engine (`automation/rules-engine-mailbox`, derogated
 with BR-AUTOMATION-RULES-ENGINE-010) and is now a typed action parameter. A `tools/mailbox` row is a mailbox the
@@ -220,7 +220,7 @@ the platform still boots). The outbound test maps that error to its response wit
 
 BR-BPP-LEGAL-ENTITY-002 and -003 are derogated (their subject fields disappear) rather than given exceptions: there
 is nothing left for them to govern. Their guarantees move to new rules: the secret rule and the status rule on
-`tools/mailbox` (new file `cliter/tools/business-rules/mailbox.md`, prefix `BR-TOOLS-MAILBOX`), the outbound sender
+`tools/mailbox` (new file `blueprint/tools/business-rules/mailbox.md`, prefix `BR-TOOLS-MAILBOX`), the outbound sender
 rule on `tools/mailbox`, and a legal-entity eligibility/notice rule in `legal-entity.md`. They are crystallized by
 `/business-rules:promote` after archive; code written in this change cites them with `@rule` once promoted IDs
 exist (the promote task back-fills the citations in the files this change created).

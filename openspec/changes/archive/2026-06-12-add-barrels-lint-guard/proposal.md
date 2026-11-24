@@ -20,7 +20,7 @@ HR-BARRELS-001/002 son hoy reglas advisory cuyo único enforcement es el juicio 
 - **Barrido de violaciones existentes** (todas en código manual, cero generados):
   - Backend: 5 specifiers deep-path (~26 sitios de import): 3 services de o-auth (`access-token`/`credential`/`refresh-token` create services), `resolve-authentication-mode` y `mailer-smtp-transport.service` — todos con barrel ya disponible.
   - Frontend: ~10–12 sitios del caso 8 (imports relativos cross-módulo a `data-access/*`, `*.columns`, `*.graphql` en `apps/iam|o-auth`) + exposición de esos símbolos en los `index.ts` de módulo que no los exporten (caso 4).
-- **Catálogo**: citar el script en `### Implementa` de `cliter/harness-rules/barrels.md` (edición permitida, no semántica) y añadir el alias a la tabla de comandos si procede.
+- **Catálogo**: citar el script en `### Implementa` de `blueprint/harness-rules/barrels.md` (edición permitida, no semántica) y añadir el alias a la tabla de comandos si procede.
 
 ## Capabilities
 
@@ -54,7 +54,7 @@ None — el barrido cambia exclusivamente la *forma* de los imports (specifier b
 ## Impact
 
 - **Código nuevo**: `scripts/harness-rules/lint-barrels.ts` (+ tests), `.claude/hooks/lint-barrels.ts` (adaptador PostToolUse fino), entrada en `package.json` raíz.
-- **Modificado**: `.husky/pre-commit` (nuevo bloque staged-lint), `.claude/settings.json` (hook PostToolUse adicional), `cliter/harness-rules/barrels.md` (`### Implementa`).
+- **Modificado**: `.husky/pre-commit` (nuevo bloque staged-lint), `.claude/settings.json` (hook PostToolUse adicional), `blueprint/harness-rules/barrels.md` (`### Implementa`).
 - **Barrido**: ~26 sitios backend en `@app/o-auth/flows/**`, `@api/iam/**`, `@aurora/**` (consumers de los 5 specifiers) + ~10–12 sitios frontend en `apps/iam|o-auth/**` + los `index.ts` de módulo que necesiten exponer símbolos (caso 4). Specs afectados migran `jest.mock` junto al import (lección del fix de `o-auth-logout`).
 - **Sin dependencias nuevas**: fs + paths de tsconfig bastan (ni ts-morph).
 - **Riesgo principal**: specs frontend/backend que carguen más módulos vía barrel (cadenas ESM en ts-jest) — mitigado por la experiencia del fix previo (96/96 verde) y porque los tests son gate de cada task del barrido.

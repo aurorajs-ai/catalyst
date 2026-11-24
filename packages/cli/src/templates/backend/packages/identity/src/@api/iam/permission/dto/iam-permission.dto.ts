@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/iam/permission.module.yaml
+ * @source blueprint/iam/permission.module.yaml
  */
 import { IamBoundedContextDto } from '@api/iam/bounded-context/index.js';
 import { IamRoleDto } from '@api/iam/role/index.js';

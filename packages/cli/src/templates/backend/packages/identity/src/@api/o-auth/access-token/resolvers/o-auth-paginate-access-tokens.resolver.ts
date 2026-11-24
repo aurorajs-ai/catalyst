@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/o-auth/access-token.module.yaml
+ * @source blueprint/o-auth/access-token.module.yaml
  */
 import { Pagination } from '@api/graphql.js';
 import { OAuthPaginateAccessTokensHandler } from '@app/o-auth/access-token/index.js';

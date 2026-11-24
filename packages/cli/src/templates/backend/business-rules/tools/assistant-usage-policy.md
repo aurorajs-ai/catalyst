@@ -16,7 +16,7 @@ keywords:
   - rol sin política
   - role without policy
 paths:
-  - cliter/tools/assistant-usage-policy.module.yaml
+  - blueprint/tools/assistant-usage-policy.module.yaml
   - backend/src/@app/tools/assistant-usage-policy/**
   - backend/src/@api/tools/assistant-usage-policy/**
   - backend/src/@app/tools/assistant-usage/application/quota/**

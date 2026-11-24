@@ -14,9 +14,9 @@ See proposal.md (Why). Current state that shapes the approach:
   `SHEET_BLIND_NESTED_KEYS.relationship` (`sheets/sync/diff-engine.ts:69-75`) hides them from the
   diff, and the pull spreads the existing relationship before the sheet's columns
   (`sheets/sync/sheet-to-yaml.ts:820-829`), so a key with no column survives a pull.
-- Both pivots are declared twice: `permission-role` in `cliter/iam/permission.aurora.yaml:67-95` and
-  `cliter/iam/role.aurora.yaml:74-101`; `tenant-account` in `cliter/iam/account.aurora.yaml:212-241`
-  and `cliter/iam/tenant.aurora.yaml:91-122`. Each copy renders the same
+- Both pivots are declared twice: `permission-role` in `blueprint/iam/permission.aurora.yaml:67-95` and
+  `blueprint/iam/role.aurora.yaml:74-101`; `tenant-account` in `blueprint/iam/account.aurora.yaml:212-241`
+  and `blueprint/iam/tenant.aurora.yaml:91-122`. Each copy renders the same
   `iam-drizzle-<pivot>.schema.ts`; today all eight columns declare `avoidConstraint: true`.
 - Drizzle `1.0.0-rc.4` accepts `references(ref, { onDelete?, onUpdate? })` with
   `'cascade' | 'restrict' | 'no action' | 'set null' | 'set default'` (`pg-core/foreign-keys.d.ts:6`).
@@ -173,7 +173,7 @@ TDD, test-first:
 
 - **Generator** — runner `pnpm --dir packages/cli test test/codegen/backend/drizzle-schema-template.test.ts`
   (after `pnpm --dir packages/cli install`). New fixture
-  `test/codegen/backend/__fixtures__/cliter/iam/referential-actions-sample.aurora.yaml` with: a
+  `test/codegen/backend/__fixtures__/blueprint/iam/referential-actions-sample.aurora.yaml` with: a
   many-to-one declaring both actions; one declaring only `onDelete: set-null`; a self-reference with
   `onDelete: set-null`; a many-to-one with `avoidConstraint: true` + `onDelete: cascade`; a
   many-to-many whose pivot columns declare `avoidConstraint: false` + both `cascade`. New `describe`
@@ -204,7 +204,7 @@ No TDD on the regenerated `*.schema.ts` (CLI-generated) nor on the migrations.
 (the two pivot schemas and the handler/spec comment fixes); the CLI template drift check fails
 otherwise. T-296 (In Progress, PR #485) rewrites files in that same mirror, adds an
 `iam-create-permissions-roles.handler.ts` comment that D7 must fix, and edits
-`cliter/iam/business-rules/role.md`. Order: merge T-296 first, rebase this branch on `main`, then fix
+`blueprint/iam/business-rules/role.md`. Order: merge T-296 first, rebase this branch on `main`, then fix
 its comment and run `publish.mjs` last, so the mirror is generated from the merged tree. If T-296
 merges after this PR, the second to merge re-runs `publish.mjs`.
 

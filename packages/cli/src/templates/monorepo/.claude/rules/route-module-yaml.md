@@ -1,6 +1,6 @@
 ---
 paths:
-  - "cliter/**/*.module.yaml"
+  - "blueprint/**/*.module.yaml"
 ---
 
 # Estás tocando un schema Aurora — la fuente de verdad del modelo de dominio

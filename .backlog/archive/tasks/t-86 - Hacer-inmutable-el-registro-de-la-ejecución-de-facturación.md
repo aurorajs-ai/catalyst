@@ -25,14 +25,14 @@ ordinal: 15500
 <!-- SECTION:DESCRIPTION:BEGIN -->
 Problema: el formulario de edición de una ejecución de facturación deja cambiar a mano campos que escribe el motor: `period`, `billingCycleId`, `state`, `launchedByAccountId`, `failureReason`, `startedAt`, `finishedAt` y `cancelledAt`. Editar `state` contradice la máquina de estados y tocar `period` o `billingCycleId` rompe BR-BILLER-009, que garantiza una sola ejecución vigente por periodo y ciclo.
 
-Evidencia: medido el 2026-09-14 y actualizado el 2026-09-15 tras T-87. `cliter/biller/billing-run.aurora.yaml` solo marca `readOnly: true` seis campos: `reservedPeriod` (línea 48), los cuatro contadores y `parameters` (líneas 84-107); `excludedOperations` (línea 157) quita únicamente count, getRaw, max, min, sum y upsert, así que la API expone crear, editar y borrar ejecuciones.
+Evidencia: medido el 2026-09-14 y actualizado el 2026-09-15 tras T-87. `blueprint/biller/billing-run.aurora.yaml` solo marca `readOnly: true` seis campos: `reservedPeriod` (línea 48), los cuatro contadores y `parameters` (líneas 84-107); `excludedOperations` (línea 157) quita únicamente count, getRaw, max, min, sum y upsert, así que la API expone crear, editar y borrar ejecuciones.
 
 Hecho cuando: un operador no puede alterar por API ni por pantalla ningún campo que escribe el motor, y el propio motor sigue escribiéndolos.
 
 Test command: pnpm --filter aurora-back test
 
 Files to touch:
-- cliter/biller/billing-run.aurora.yaml
+- blueprint/biller/billing-run.aurora.yaml
 - backend/src/@app/biller/billing-run/
 - backend/src/@api/biller/billing-run/
 - frontend/src/app/domains/admin/apps/biller/billing-run/
@@ -57,21 +57,21 @@ Files to touch:
 ## Implementation Plan
 
 <!-- SECTION:PLAN:BEGIN -->
-Marcar readOnly true en cliter/biller/billing-run.aurora.yaml para period, billingCycleId, state, launchedByAccountId, failureReason, startedAt, finishedAt y cancelledAt, explicando en cada description quien escribe el campo. Regenerar back y front del modulo biller/billing-run con force y reconciliar cada origin uno a uno, revisando que los DTOs create y update pierdan los 8 campos y que el formulario pierda sus controles editables. Extender biller-billing-run.payload-types.ts si el regen no anade los 8 campos como miembros opcionales del Payload interno, igual que ya hace con reservedPeriod y parameters, para que el motor los siga escribiendo via los Service internos, sin pasar por el Handler decorado. Anadir tests que prueben el rechazo al enviar cualquiera de los 8 campos en create o update, siguiendo TDD, y confirmar que los tests existentes del motor launch, cancel, rollup y workers siguen en verde. Documentar en cliter/biller/CONTEXT.md, como nueva decision D18, que operaciones de escritura quedan expuestas en el modulo y por que.
+Marcar readOnly true en blueprint/biller/billing-run.aurora.yaml para period, billingCycleId, state, launchedByAccountId, failureReason, startedAt, finishedAt y cancelledAt, explicando en cada description quien escribe el campo. Regenerar back y front del modulo biller/billing-run con force y reconciliar cada origin uno a uno, revisando que los DTOs create y update pierdan los 8 campos y que el formulario pierda sus controles editables. Extender biller-billing-run.payload-types.ts si el regen no anade los 8 campos como miembros opcionales del Payload interno, igual que ya hace con reservedPeriod y parameters, para que el motor los siga escribiendo via los Service internos, sin pasar por el Handler decorado. Anadir tests que prueben el rechazo al enviar cualquiera de los 8 campos en create o update, siguiendo TDD, y confirmar que los tests existentes del motor launch, cancel, rollup y workers siguen en verde. Documentar en blueprint/biller/CONTEXT.md, como nueva decision D18, que operaciones de escritura quedan expuestas en el modulo y por que.
 <!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
 
 <!-- SECTION:NOTES:BEGIN -->
-Evidencia AC1: cliter/biller/billing-run.aurora.yaml marca readOnly true en period, billingCycleId, state, launchedByAccountId, failureReason, startedAt, finishedAt y cancelledAt. sanitizeRecord (core-back) rechaza con 400 cualquier clave readOnly presente en create o update. El GraphQL de billing-run ya no declara esos ocho campos en los tres Input de escritura. Tests: biller-create-billing-run.handler.spec.ts lineas 565 a 589 y biller-update-billing-run-by-id.handler.spec.ts lineas 843 a 869, uno por campo.
+Evidencia AC1: blueprint/biller/billing-run.aurora.yaml marca readOnly true en period, billingCycleId, state, launchedByAccountId, failureReason, startedAt, finishedAt y cancelledAt. sanitizeRecord (core-back) rechaza con 400 cualquier clave readOnly presente en create o update. El GraphQL de billing-run ya no declara esos ocho campos en los tres Input de escritura. Tests: biller-create-billing-run.handler.spec.ts lineas 565 a 589 y biller-update-billing-run-by-id.handler.spec.ts lineas 843 a 869, uno por campo.
 
 Evidencia AC2: pnpm --filter aurora-back test, comando declarado, completo: 267 suites y 2339 tests en verde, ejecutado y verificado por mi el 2026-09-15. Los handlers de lanzamiento, cancelacion, reintento, rollup y workers no aparecen en el diff: siguen escribiendo los ocho campos via Service.main interno, sin pasar por el Handler decorado.
 
 Evidencia AC3: frontend billing-run-form.component.ts perdio los ocho controles hlm-field y sus validadores; el modelo del formulario ya no incluye esos campos.
 
-Evidencia AC4: cliter/biller/CONTEXT.md, nueva decision D18, documenta que create, update y delete siguen expuestos pero ya no aceptan los ocho campos, y nombra los tres escritores internos: el handler de lanzamiento, BillerBillingRunRollupService y el handler de cancelacion.
+Evidencia AC4: blueprint/biller/CONTEXT.md, nueva decision D18, documenta que create, update y delete siguen expuestos pero ya no aceptan los ocho campos, y nombra los tres escritores internos: el handler de lanzamiento, BillerBillingRunRollupService y el handler de cancelacion.
 
-Revision en contexto fresco (code-review, nivel medium) con checklist de conformidad: los cuatro criterios PRESENT con evidencia file y linea. Un hallazgo real detectado y corregido: el lock cliter/biller/.locks/front/billing-run.lock.json llevaba un hash de integridad espureo para billing-run-detail.component.ts, fichero que este cambio no toco; corregido a mano al valor original.
+Revision en contexto fresco (code-review, nivel medium) con checklist de conformidad: los cuatro criterios PRESENT con evidencia file y linea. Un hallazgo real detectado y corregido: el lock blueprint/biller/.locks/front/billing-run.lock.json llevaba un hash de integridad espureo para billing-run-detail.component.ts, fichero que este cambio no toco; corregido a mano al valor original.
 
 ## Registro de ejecución
 

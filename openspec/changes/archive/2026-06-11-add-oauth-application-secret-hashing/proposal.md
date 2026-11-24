@@ -6,7 +6,7 @@ This is a systemic secret-exposure gap. A leaked database read, an admin who can
 
 ## What Changes
 
-- **BREAKING (storage + auth mechanism):** `cliter/o-auth/application.aurora.yaml` — change the `secret` field from `type: varchar` to `type: password`. After this, the password type handler bcrypt-hashes the value on write through any handler decorated with `@ApplySchema(OAuthApplicationFieldSchema)`, and masks it to `undefined` on read through `@Format`.
+- **BREAKING (storage + auth mechanism):** `blueprint/o-auth/application.aurora.yaml` — change the `secret` field from `type: varchar` to `type: password`. After this, the password type handler bcrypt-hashes the value on write through any handler decorated with `@ApplySchema(OAuthApplicationFieldSchema)`, and masks it to `undefined` on read through `@Format`.
 - Regenerate the `o-auth/application` backend module so `o-auth-application.field-schema.ts` carries `{ name: 'secret', type: 'password', ... }`. Reconcile any `.origin` produced (the module's generated files have no hand edits today; the field-schema regen is mechanical).
 - **BREAKING (verification path):** `o-auth-authenticate-application.function.ts` — replace the literal `oAuthSafeStringCompare(application.secret, args.clientSecret)` with `bcrypt.compare(presented_plaintext, stored_hash)`, mirroring `IamFindUserByUsernamePasswordService`. This function runs for EVERY grant (password, authorization_code, refresh) — the blast radius is all logins.
 - **BREAKING (bootstrap seeder):** `o-auth-bootstrap.seeder.ts` — seed the bootstrap app with a **plaintext** secret (the type handler hashes it on write via the create handler's `@ApplySchema`), and change the drift-reconcile check from a literal `!==` to a `bcrypt.compare` so a second boot does not re-write (and double-hash) the secret. The pre-computed bcrypt-hash constant `BOOTSTRAP_OAUTH_APP_SECRET` is replaced by a plaintext constant / env value.
@@ -48,7 +48,7 @@ This is a systemic secret-exposure gap. A leaked database read, an admin who can
 
 ## Impact
 
-- **Schema:** `cliter/o-auth/application.aurora.yaml` (`secret` type change).
+- **Schema:** `blueprint/o-auth/application.aurora.yaml` (`secret` type change).
 - **Backend (generated, regenerated):** `backend/src/@app/o-auth/application/domain/o-auth-application.field-schema.ts`; the create/update application handlers already carry `@ApplySchema` (no signature change, behavior changes via the new field type).
 - **Backend (hand-written):** `backend/src/@app/o-auth/shared/functions/o-auth-authenticate-application.function.ts` (literal compare → `bcrypt.compare`); the now-unused `o-auth-safe-string-compare.function.ts` stays for PKCE (`o-auth-verify-pkce-s256.ts`) which still needs constant-time compare — NOT removed.
 - **Backend (seeder):** `backend/src/@api/o-auth/o-auth-bootstrap.seeder.ts` (plaintext seed, bcrypt drift-check, on-boot migration of unhashed rows) and its spec.

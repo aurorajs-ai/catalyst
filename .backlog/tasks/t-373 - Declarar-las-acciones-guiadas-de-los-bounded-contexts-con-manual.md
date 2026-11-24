@@ -33,13 +33,13 @@ ordinal: 245001
 ## Description
 
 <!-- SECTION:DESCRIPTION:BEGIN -->
-Problema: la paleta de comandos (T-370) y el asistente solo ofrecen las acciones que declara cliter/<bc>/manual/actions.yaml, y solo tools declara una (create-key-value). Con «crear cuenta» la paleta no propone ninguna acción. /manual:write solo escribe actions.yaml en el primer manual de un BC, y los 14 BC con manual ya lo tienen, así que ningún comando lo resuelve.
+Problema: la paleta de comandos (T-370) y el asistente solo ofrecen las acciones que declara blueprint/<bc>/manual/actions.yaml, y solo tools declara una (create-key-value). Con «crear cuenta» la paleta no propone ninguna acción. /manual:write solo escribe actions.yaml en el primer manual de un BC, y los 14 BC con manual ya lo tienen, así que ningún comando lo resuelve.
 
 Hecho cuando: cada BC con manual declara en su actions.yaml las pantallas con formulario de alta (kind: create) y las que merezca abrir (kind: open), con las reglas de la sección «Guided actions» de .claude/skills/catalyst-user-manual/SKILL.md: route existente en el menú, label en todos los idiomas del manual del BC, tourId solo si el recorrido existe en todos esos idiomas. Fuera: acciones que escriben, borran o aprueban; valores precargados.
 
 Test command: pnpm test:manual
 
-Files to touch: cliter/automation/manual/actions.yaml, cliter/business-partner-portal/manual/actions.yaml, cliter/common/manual/actions.yaml, cliter/dashboard/manual/actions.yaml, cliter/fiscal/manual/actions.yaml, cliter/hub/manual/actions.yaml, cliter/iam/manual/actions.yaml, cliter/lacrem/manual/actions.yaml, cliter/o-auth/manual/actions.yaml, cliter/production-planning/manual/actions.yaml, cliter/queue-manager/manual/actions.yaml, cliter/reporting/manual/actions.yaml, cliter/sap-integration/manual/actions.yaml, cliter/tools/manual/actions.yaml
+Files to touch: blueprint/automation/manual/actions.yaml, blueprint/business-partner-portal/manual/actions.yaml, blueprint/common/manual/actions.yaml, blueprint/dashboard/manual/actions.yaml, blueprint/fiscal/manual/actions.yaml, blueprint/hub/manual/actions.yaml, blueprint/iam/manual/actions.yaml, blueprint/lacrem/manual/actions.yaml, blueprint/o-auth/manual/actions.yaml, blueprint/production-planning/manual/actions.yaml, blueprint/queue-manager/manual/actions.yaml, blueprint/reporting/manual/actions.yaml, blueprint/sap-integration/manual/actions.yaml, blueprint/tools/manual/actions.yaml
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria

@@ -16,7 +16,7 @@ import {
 
 /**
  * @aurora-catalyst-generated
- * @source cliter/reporting
+ * @source blueprint/reporting
  */
 export const ReportingHandlers = [
   ...ReportingReportHandlers,

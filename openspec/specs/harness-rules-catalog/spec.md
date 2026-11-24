@@ -7,21 +7,21 @@ TBD - created by archiving change add-harness-rules-catalog. Update Purpose afte
 
 ### Requirement: Catalog file location
 
-The system SHALL store Harness Rules at `cliter/harness-rules/<topic>.md` (core scope) or `cliter/<bc>/harness-rules/<topic>.md` (bc-bound or multi-bc scope), and SHALL discover them by globbing both locations during indexing.
+The system SHALL store Harness Rules at `blueprint/harness-rules/<topic>.md` (core scope) or `blueprint/<bc>/harness-rules/<topic>.md` (bc-bound or multi-bc scope), and SHALL discover them by globbing both locations during indexing.
 
 #### Scenario: Core harness rule discovered
 
-- **WHEN** a file `cliter/harness-rules/modules.md` exists with valid frontmatter and at least one `## HR-MODULES-001 — …` heading
-- **THEN** `pnpm hr:generate` includes its rules in `cliter/harness-rules-index.json`
+- **WHEN** a file `blueprint/harness-rules/modules.md` exists with valid frontmatter and at least one `## HR-MODULES-001 — …` heading
+- **THEN** `pnpm hr:generate` includes its rules in `blueprint/harness-rules-index.json`
 
 #### Scenario: Bc-bound harness rule discovered when BC is installed
 
-- **WHEN** the directory `cliter/tools/` exists and contains a file `cliter/tools/harness-rules/migrations.md` with valid frontmatter
+- **WHEN** the directory `blueprint/tools/` exists and contains a file `blueprint/tools/harness-rules/migrations.md` with valid frontmatter
 - **THEN** `pnpm hr:generate` includes its rules in the index
 
 #### Scenario: Bc-bound harness rule absent when BC is not installed
 
-- **WHEN** the directory `cliter/tools/` does not exist (the `tools` BC is not installed in this project)
+- **WHEN** the directory `blueprint/tools/` does not exist (the `tools` BC is not installed in this project)
 - **THEN** `pnpm hr:generate` does not include any HR-TOOLS-* rules and exits successfully (no error)
 
 ### Requirement: Rule identifier format
@@ -78,7 +78,7 @@ The system SHALL require every rule to contain a metadata table with `Estado` an
 
 ### Requirement: Generate command produces index and human-readable report
 
-The system SHALL provide `pnpm hr:generate` which MUST produce `cliter/harness-rules-index.json` (machine-readable) and `docs/harness-rules/INDEX.md` (human-readable) in a single invocation, exiting with status 1 on duplicate IDs or invalid frontmatter.
+The system SHALL provide `pnpm hr:generate` which MUST produce `blueprint/harness-rules-index.json` (machine-readable) and `docs/harness-rules/INDEX.md` (human-readable) in a single invocation, exiting with status 1 on duplicate IDs or invalid frontmatter.
 
 #### Scenario: Clean generation
 
@@ -130,12 +130,12 @@ The system MUST provide `pnpm hr:check` accepting the same argument shapes as `p
 
 ### Requirement: Pre-commit integration
 
-The pre-commit hook MUST regenerate and validate the HR catalog when files matching `cliter/harness-rules/**/*.md` or `cliter/*/harness-rules/**/*.md` are staged, aborting the commit if generation or validation fails with status 1.
+The pre-commit hook MUST regenerate and validate the HR catalog when files matching `blueprint/harness-rules/**/*.md` or `blueprint/*/harness-rules/**/*.md` are staged, aborting the commit if generation or validation fails with status 1.
 
 #### Scenario: HR catalog change triggers regen
 
-- **WHEN** the user stages a modification to `cliter/harness-rules/modules.md` and runs `git commit`
-- **THEN** the hook runs `pnpm hr:generate && pnpm hr:validate` and adds the regenerated `cliter/harness-rules-index.json` and `docs/harness-rules/INDEX.md` to the same commit
+- **WHEN** the user stages a modification to `blueprint/harness-rules/modules.md` and runs `git commit`
+- **THEN** the hook runs `pnpm hr:generate && pnpm hr:validate` and adds the regenerated `blueprint/harness-rules-index.json` and `docs/harness-rules/INDEX.md` to the same commit
 
 #### Scenario: HR validation failure aborts commit
 
@@ -144,7 +144,7 @@ The pre-commit hook MUST regenerate and validate the HR catalog when files match
 
 #### Scenario: BR-only change does not trigger HR regen
 
-- **WHEN** the user stages a change only in `cliter/<bc>/business-rules/<agg>.md` (no HR files)
+- **WHEN** the user stages a change only in `blueprint/<bc>/business-rules/<agg>.md` (no HR files)
 - **THEN** the hook regenerates the BR catalog but does not run `hr:generate` or `hr:validate`
 
 ### Requirement: Shared catalog runtime
@@ -163,30 +163,30 @@ Both the Business Rules CLIs and the Harness Rules CLIs MUST import their parser
 
 ### Requirement: BR refactor preserves observable behavior
 
-The refactor of `scripts/business-rules/` to consume `scripts/_catalog-runtime/` SHALL NOT change the byte content of `cliter/business-rules-index.json` produced by `pnpm br:generate`.
+The refactor of `scripts/business-rules/` to consume `scripts/_catalog-runtime/` SHALL NOT change the byte content of `blueprint/business-rules-index.json` produced by `pnpm br:generate`.
 
 #### Scenario: BR index byte-equal after refactor
 
-- **WHEN** the snapshot test captures `cliter/business-rules-index.json` before the refactor, applies the refactor, and runs `pnpm br:generate` again
+- **WHEN** the snapshot test captures `blueprint/business-rules-index.json` before the refactor, applies the refactor, and runs `pnpm br:generate` again
 - **THEN** the two index files are byte-equal (identical SHA-256)
 
 ### Requirement: Multi-BC scope semantics
 
-A harness rule with `scope: multi-bc` and multiple entries in `bounded_contexts` MUST only appear in the generated index when ALL declared bounded contexts are installed (their `cliter/<bc>/` directories exist).
+A harness rule with `scope: multi-bc` and multiple entries in `bounded_contexts` MUST only appear in the generated index when ALL declared bounded contexts are installed (their `blueprint/<bc>/` directories exist).
 
 #### Scenario: All declared BCs installed
 
-- **WHEN** a rule declares `scope: multi-bc, bounded_contexts: [iam, o-auth]` and both `cliter/iam/` and `cliter/o-auth/` exist
+- **WHEN** a rule declares `scope: multi-bc, bounded_contexts: [iam, o-auth]` and both `blueprint/iam/` and `blueprint/o-auth/` exist
 - **THEN** the rule is included in the index
 
 #### Scenario: Partial BCs installed
 
-- **WHEN** a rule declares `scope: multi-bc, bounded_contexts: [iam, o-auth]` but `cliter/o-auth/` does not exist
+- **WHEN** a rule declares `scope: multi-bc, bounded_contexts: [iam, o-auth]` but `blueprint/o-auth/` does not exist
 - **THEN** the rule is excluded from the index without generating an error
 
 ### Requirement: Seed rules present after install
 
-This change MUST land six seed rules in the catalog, each in its own topic file under `cliter/harness-rules/`, all with `scope: project` and `state: active`.
+This change MUST land six seed rules in the catalog, each in its own topic file under `blueprint/harness-rules/`, all with `scope: project` and `state: active`.
 
 #### Scenario: All seed rules indexed
 
@@ -200,7 +200,7 @@ This change MUST land six seed rules in the catalog, each in its own topic file 
 
 ### Requirement: Harness-rules-guard skill
 
-The project SHALL provide a `catalyst-harness-rules-guard` skill at `.claude/skills/catalyst-harness-rules-guard/` (SKILL.md + references) that guides an agent to consult active Harness Rules with CONSTRAINT framing (not the post-implementation "memory" framing of catalyst-business-rules-guard), references `cliter/harness-rules-index.json` by `byPath`/`byKeyword`, documents the `HR-<TOPIC>-<NNN>` identifier convention, and explains the COMPLY/VIOLATE semantics.
+The project SHALL provide a `catalyst-harness-rules-guard` skill at `.claude/skills/catalyst-harness-rules-guard/` (SKILL.md + references) that guides an agent to consult active Harness Rules with CONSTRAINT framing (not the post-implementation "memory" framing of catalyst-business-rules-guard), references `blueprint/harness-rules-index.json` by `byPath`/`byKeyword`, documents the `HR-<TOPIC>-<NNN>` identifier convention, and explains the COMPLY/VIOLATE semantics.
 
 #### Scenario: Skill auto-invokes on harness-topic work
 
@@ -214,7 +214,7 @@ The project SHALL provide a `catalyst-harness-rules-guard` skill at `.claude/ski
 
 ### Requirement: Prompt-time harness-rule injection
 
-The `UserPromptSubmit` hook (`.claude/hooks/inject-prompt-context.ts`) MUST, in addition to its existing Business Rules injection, load `cliter/harness-rules-index.json` and inject the most relevant active Harness Rules as a SEPARATE labeled block with constraint framing, using its own top-N budget so HR and BR do not compete for slots.
+The `UserPromptSubmit` hook (`.claude/hooks/inject-prompt-context.ts`) MUST, in addition to its existing Business Rules injection, load `blueprint/harness-rules-index.json` and inject the most relevant active Harness Rules as a SEPARATE labeled block with constraint framing, using its own top-N budget so HR and BR do not compete for slots.
 
 #### Scenario: Relevant HR injected alongside BR
 
@@ -257,7 +257,7 @@ When the existing `architecture-checkpoint.ts` `PreToolUse` hook blocks a Write 
 
 #### Scenario: Degrades when HR index missing
 
-- **WHEN** `cliter/harness-rules-index.json` does not exist
+- **WHEN** `blueprint/harness-rules-index.json` does not exist
 - **THEN** the checkpoint emits its prior structural message (no HR-id section, no content section) without error
 
 ### Requirement: Content-based enforcement of mechanical rules
@@ -272,7 +272,7 @@ The project SHALL provide a `PreToolUse` hook (`.claude/hooks/harness-rules-cont
 #### Scenario: Catalog-driven, not hardcoded
 
 - **WHEN** a maintainer inspects `harness-rules-content-guard.ts`
-- **THEN** the set of detection patterns is derived from the active rules' `detect` fields in `cliter/harness-rules-index.json`, with no rule-specific pattern literal embedded in the hook
+- **THEN** the set of detection patterns is derived from the active rules' `detect` fields in `blueprint/harness-rules-index.json`, with no rule-specific pattern literal embedded in the hook
 
 #### Scenario: Semantic rules are not content-blocked
 
@@ -286,7 +286,7 @@ The project SHALL provide a `PreToolUse` hook (`.claude/hooks/harness-rules-cont
 
 ### Requirement: Detect field in the harness-rules schema and index
 
-The harness-rules frontmatter schema (`docs/harness-rules/_schema.json`) MUST allow an OPTIONAL `detect` object (`pattern` string, `message` string), and `pnpm hr:generate` MUST propagate a present `detect` into the rule's entry in `cliter/harness-rules-index.json`. Adding `detect` MUST NOT change the validity or count of existing rules.
+The harness-rules frontmatter schema (`docs/harness-rules/_schema.json`) MUST allow an OPTIONAL `detect` object (`pattern` string, `message` string), and `pnpm hr:generate` MUST propagate a present `detect` into the rule's entry in `blueprint/harness-rules-index.json`. Adding `detect` MUST NOT change the validity or count of existing rules.
 
 #### Scenario: Rule with detect validates and indexes
 
@@ -305,7 +305,7 @@ The harness-rules frontmatter schema (`docs/harness-rules/_schema.json`) MUST al
 
 ### Requirement: Propose-time harness-rule conflict detection
 
-`openspec/config.yaml` MUST extend the keys OpenSpec actually injects into artifact generation — the `context:` block and the `rules.proposal` list — with Harness Rules guidance (artifact generation reads only `schema`/`context`/`rules`; `operations` feeds only the apply and archive workflows, and an unknown top-level key such as `harness_rules:` is ignored and would be inert). The guidance MUST instruct that, during the propose workflow (`/openspec-propose`), the agent loads `cliter/harness-rules-index.json`, finds active HR rules whose `byPath` matches the change's file paths, and records a `## Harness rules applicable` section in the proposal declaring COMPLY / VIOLATE / DEROGATE per rule, halting only when the approach VIOLATES a blocking HR. The Business Rules guidance that `context` and `rules` give to artifact generation MUST be preserved; the post-archive `/business-rules:promote` step lives in `operations.archive.guidance` (see the `sdd-workflow-integration` capability), not in `rules.tasks`.
+`openspec/config.yaml` MUST extend the keys OpenSpec actually injects into artifact generation — the `context:` block and the `rules.proposal` list — with Harness Rules guidance (artifact generation reads only `schema`/`context`/`rules`; `operations` feeds only the apply and archive workflows, and an unknown top-level key such as `harness_rules:` is ignored and would be inert). The guidance MUST instruct that, during the propose workflow (`/openspec-propose`), the agent loads `blueprint/harness-rules-index.json`, finds active HR rules whose `byPath` matches the change's file paths, and records a `## Harness rules applicable` section in the proposal declaring COMPLY / VIOLATE / DEROGATE per rule, halting only when the approach VIOLATES a blocking HR. The Business Rules guidance that `context` and `rules` give to artifact generation MUST be preserved; the post-archive `/business-rules:promote` step lives in `operations.archive.guidance` (see the `sdd-workflow-integration` capability), not in `rules.tasks`.
 
 #### Scenario: Proposal declares applicable HR
 
@@ -334,11 +334,11 @@ The harness-rules frontmatter schema (`docs/harness-rules/_schema.json`) MUST al
 
 ### Requirement: Missing-index signal
 
-When the Harness Rules index (`cliter/harness-rules-index.json`) is absent, the catalog hooks SHALL surface a single, NON-blocking notice telling the developer to run `pnpm hr:generate`, so the otherwise-silent degradation (no HR injection, no content enforcement) becomes visible. The notice MUST NOT change any hook's exit code or block any action, and MUST NOT fire when the index is present (including present-but-empty).
+When the Harness Rules index (`blueprint/harness-rules-index.json`) is absent, the catalog hooks SHALL surface a single, NON-blocking notice telling the developer to run `pnpm hr:generate`, so the otherwise-silent degradation (no HR injection, no content enforcement) becomes visible. The notice MUST NOT change any hook's exit code or block any action, and MUST NOT fire when the index is present (including present-but-empty).
 
 #### Scenario: Notice emitted when the index is absent
 
-- **WHEN** a user prompt is submitted and `cliter/harness-rules-index.json` does not exist
+- **WHEN** a user prompt is submitted and `blueprint/harness-rules-index.json` does not exist
 - **THEN** the `inject-prompt-context.ts` hook emits a one-line non-blocking notice (to stderr) instructing the developer to run `pnpm hr:generate`, and exits 0 without affecting the prompt
 
 #### Scenario: No notice when the index exists
@@ -377,7 +377,7 @@ The project SHALL provide a read-only `/harness-rules:audit` command backed by `
 
 #### Scenario: Drift — bc-bound rule with uninstalled BC
 
-- **WHEN** a `scope: bc-bound` rule names a bounded context whose `cliter/<bc>/` directory does not exist
+- **WHEN** a `scope: bc-bound` rule names a bounded context whose `blueprint/<bc>/` directory does not exist
 - **THEN** the audit reports the rule as governing an uninstalled BC
 
 #### Scenario: Drift — scope/bounded_contexts incoherence
@@ -393,7 +393,7 @@ The project SHALL provide a read-only `/harness-rules:audit` command backed by `
 #### Scenario: Read-only
 
 - **WHEN** the audit runs (with or without `--json`)
-- **THEN** no catalog file, `cliter/harness-rules-index.json`, or any other tracked file is modified
+- **THEN** no catalog file, `blueprint/harness-rules-index.json`, or any other tracked file is modified
 
 #### Scenario: Exit codes
 

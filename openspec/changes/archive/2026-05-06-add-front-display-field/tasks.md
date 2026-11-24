@@ -1,7 +1,7 @@
 ## 1. Pre-flight verification
 
 - [x] 1.1 Confirm `aurora-json-schema/aurora-1.4.json::frontDefinition` ends at line ~539 with `embedSupport` as the last property. _(Confirmed: frontDefinition spans lines 451-539, embedSupport is at 535-538, closing brace at 539.)_
-- [x] 1.2 Audit `aurora-catalyst/cliter/iam/*.aurora.yaml` for aggregates without a top-level `name` field. _(Confirmed: only `iam/account` lacks `name`. The 6 others — bounded-context, permission, role, tag, tenant, user — have `name`.)_
+- [x] 1.2 Audit `aurora-catalyst/blueprint/iam/*.aurora.yaml` for aggregates without a top-level `name` field. _(Confirmed: only `iam/account` lacks `name`. The 6 others — bounded-context, permission, role, tag, tenant, user — have `name`.)_
 - [x] 1.3 Read `src/generator/domain/property-filters.ts` and identify the existing helper structure. _(Pattern: arrow-function exports at module level (`export const getX = (props) => ...`), with predicates from `property-predicates.js` for relationship checks. New helpers will follow the same pattern but operate on `Schema` not `Property[]` — may live in property-filters.ts or a new sibling file.)_
 - [x] 1.4 Identify how `it.filters.*` is wired. _(Confirmed: `template-engine.ts:14` does `import * as filters from '../domain/property-filters.js'` — any new export auto-wires as `it.filters.<name>`.)_
 
@@ -52,9 +52,9 @@
 
 ## 6. Downstream YAML — `account.aurora.yaml`
 
-- [x] 6.1 Add `front.displayField: email` to `aurora-catalyst/cliter/iam/account.aurora.yaml`. _(Done — placed after `outlineIcon` in the `front` block.)_
+- [x] 6.1 Add `front.displayField: email` to `aurora-catalyst/blueprint/iam/account.aurora.yaml`. _(Done — placed after `outlineIcon` in the `front` block.)_
 - [x] 6.2 Owner picked `email` (default suggestion accepted; not changed to `username`).
-- [x] 6.3 Audit other YAMLs in `aurora-catalyst/cliter/` for aggregates without `name`. _(Confirmed in section 1.2: only `iam/account` lacks `name`. No other YAMLs need updating.)_
+- [x] 6.3 Audit other YAMLs in `aurora-catalyst/blueprint/` for aggregates without `name`. _(Confirmed in section 1.2: only `iam/account` lacks `name`. No other YAMLs need updating.)_
 
 ## 7. Canary regeneration
 

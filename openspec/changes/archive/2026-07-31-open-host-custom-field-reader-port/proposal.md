@@ -22,7 +22,7 @@ Publishing the contract as an **open-host supplier port** — in `tools` territo
 - **GOVERNANCE (docs only, part of this change)**:
   - Delta spec for capability `cross-bc-ports` adding a **platform-capability port** variant — a platform BC (e.g. `tools`) MAY publish a supplier-territory READ port consumed by any BC via token, when the contract is consumer-agnostic (`entityType` parameterized) and the BC is a platform capability. Precedents: `TOOLS_CUSTOM_FIELD_ENTITY_REGISTRAR` (write port, supplier territory) and `TOOLS_KEY_VALUE_CONFIG` (key-value platform port). **This artifact needs no rewrite: it never referenced the pilot's consumers.**
   - Update the `catalyst-cross-bounded-context-ports` SKILL.md decision tree with this third variant.
-  - Nuance case 1 of `cliter/harness-rules/bridges.md` (HR-BRIDGES-001) — an **additive clarification, NOT a derogation**: the blocking core (everything under `@bridges/`, no `@app→@app` imports, the lintable rule) is untouched; only case-1 guidance gains the platform-capability read-port variant.
+  - Nuance case 1 of `blueprint/harness-rules/bridges.md` (HR-BRIDGES-001) — an **additive clarification, NOT a derogation**: the blocking core (everything under `@bridges/`, no `@app→@app` imports, the lintable rule) is untouched; only case-1 guidance gains the platform-capability read-port variant.
 - **NO runtime behavior change**: the surviving custom-field specs must stay green. This is a contract relocation + governance update, not a semantics change.
 
 ## Capabilities
@@ -59,7 +59,7 @@ No new rules. No derogations.
 - **Backend `@bridges/`**: new `tools/custom-field/ports/` (port + token + barrel) and `tools/custom-field/index.ts` module barrel; adapter `implements` clause + imports change; new `providers/tools-custom-field-definition-reader.bridge.ts`; removed `iam/custom-field/` slice + `providers/iam-custom-field-definition-reader.bridge.ts`; `bridges.module.ts` provider + export swap; `providers/index.ts` barrel swap.
 - **Backend `@app/` and `@api/`**: untouched by the relocation.
 - **Tests**: the adapter spec updates its mocked interface type / imports (mechanical); assertions unchanged, including the array-contains / no-`IS NULL OR` assertion that guards BR-TOOLS-CUSTOM-FIELD-004. The surviving `tools` custom-field specs must stay green.
-- **Docs / governance**: `openspec/specs/cross-bc-ports/spec.md` (via the existing delta), `backend/.claude/skills/catalyst-cross-bounded-context-ports/SKILL.md`, `cliter/harness-rules/bridges.md` (case-1 clarification; `pnpm hr:generate` to regenerate the index).
+- **Docs / governance**: `openspec/specs/cross-bc-ports/spec.md` (via the existing delta), `backend/.claude/skills/catalyst-cross-bounded-context-ports/SKILL.md`, `blueprint/harness-rules/bridges.md` (case-1 clarification; `pnpm hr:generate` to regenerate the index).
 - **Business-rules catalog**: post-archive `Implementa` line-pointer refresh for BR-TOOLS-CUSTOM-FIELD-004 only.
-- **CLI scaffold mirror**: if any mirrored file changes (`cliter/**`, `docs/**`), run `node scripts/packager/publish.mjs` and commit the result — the pre-commit hook regenerates catalog indexes but does NOT sync the mirror, and CI's drift check fails otherwise.
+- **CLI scaffold mirror**: if any mirrored file changes (`blueprint/**`, `docs/**`), run `node scripts/packager/publish.mjs` and commit the result — the pre-commit hook regenerates catalog indexes but does NOT sync the mirror, and CI's drift check fails otherwise.
 - **No API, GraphQL, DB, or runtime-behavior impact.** No consumer references the old token: after this change the reader is a published contract awaiting its first adopter.

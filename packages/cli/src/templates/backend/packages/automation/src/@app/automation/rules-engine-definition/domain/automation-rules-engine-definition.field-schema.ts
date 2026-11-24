@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/automation/rules-engine-definition.module.yaml
+ * @source blueprint/automation/rules-engine-definition.module.yaml
  */
 import { AutomationRulesEngineDefinitionColumnFieldSchema } from '@app/automation/rules-engine-definition-column/domain/index.js';
 import { AutomationRulesEngineDefinitionRowFieldSchema } from '@app/automation/rules-engine-definition-row/domain/index.js';
@@ -8,7 +8,7 @@ import { AutomationRulesEngineEntityFieldSchema } from '@app/automation/rules-en
 import { FieldSchema } from '@aurorajs.dev/core-back';
 
 /**
- * Field schema for AutomationRulesEngineDefinition, derived from cliter/automation/rules-engine-definition.module.yaml.
+ * Field schema for AutomationRulesEngineDefinition, derived from blueprint/automation/rules-engine-definition.module.yaml.
  * Used by @Sanitize decorator, @Format decorator and @ApplySchema decorator.
  */
 export const AutomationRulesEngineDefinitionFieldSchema: FieldSchema[] = [

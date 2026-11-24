@@ -17,7 +17,7 @@
 ├─────────────────────────────────────────────────────────────────────────────┤
 │                                                                             │
 │  Developer/IA edita .md  ─┐                                                 │
-│  /openspec-propose        ├──►  Catálogo (cliter/<bc>/business-rules/)      │
+│  /openspec-propose        ├──►  Catálogo (blueprint/<bc>/business-rules/)      │
 │  /business-rules:document ─┘                                                │
 │                                                                             │
 └─────────────────────────────────────────────────────────────────────────────┘
@@ -61,10 +61,10 @@
 
 ### 1. Catálogo (los `.md`)
 
-**Ubicación**: `cliter/<bounded-context>/business-rules/<aggregate>.md`.
+**Ubicación**: `blueprint/<bounded-context>/business-rules/<aggregate>.md`.
 
-**Por qué ahí**: cohesión con `cliter/<bc>/CONTEXT.md` y los `*.module.yaml`.
-Toda la "fuente de verdad del dominio" vive en `cliter/`; las reglas
+**Por qué ahí**: cohesión con `blueprint/<bc>/CONTEXT.md` y los `*.module.yaml`.
+Toda la "fuente de verdad del dominio" vive en `blueprint/`; las reglas
 pertenecen ahí. **Nunca** bajo `openspec/`, `docs/business-rules/<bc>/`, ni
 `backend/`.
 
@@ -102,7 +102,7 @@ con secciones; un parser markdown + sets de validación es más natural.
 
 ### 3. Índice consolidado (`business-rules-index.json`)
 
-**Ubicación**: `cliter/business-rules-index.json`.
+**Ubicación**: `blueprint/business-rules-index.json`.
 
 **Generado por**: `scripts/business-rules/generate-index.ts`.
 
@@ -121,7 +121,7 @@ con secciones; un parser markdown + sets de validación es más natural.
     "BR-PROD-HEADER-001": {
       "id": "BR-PROD-HEADER-001",
       "title": "Cascada de IN_PROGRESS al crear el primer evento",
-      "filePath": "cliter/hub/business-rules/app.md",
+      "filePath": "blueprint/hub/business-rules/app.md",
       "bounded_contexts": ["hub"],
       "aggregates": ["hub/app", ...],
       "paths": ["backend/src/@app/...", "frontend/src/...", ...],
@@ -157,7 +157,7 @@ con secciones; un parser markdown + sets de validación es más natural.
 
 - Manualmente con `pnpm br:generate`.
 - Automáticamente por la pre-commit hook si hay cambios staged en
-  `cliter/<bc>/business-rules/*.md`.
+  `blueprint/<bc>/business-rules/*.md`.
 - Por el workflow GHA `business-rules-check.yml` en cada PR (regenera y
   hace `git diff` para detectar olvidos).
 - Por el slash command `/business-rules:audit`, que invoca `audit.ts` para
@@ -194,7 +194,7 @@ sobrescriben.
 | Script | Responsabilidad | Invocado por |
 |---|---|---|
 | `types.ts` | Interfaces compartidas (`ParsedRule`, `IndexedRule`, `CatalogIndex`, etc.). | Todos los demás. |
-| `parse-catalog.ts` | Walks `cliter/*/business-rules/*.md`, parsea frontmatter (gray-matter) y body (regex sobre `## <ID> — <título>` + tabla metadata). Coerciona `last_updated` a string ISO. | Todos los demás. |
+| `parse-catalog.ts` | Walks `blueprint/*/business-rules/*.md`, parsea frontmatter (gray-matter) y body (regex sobre `## <ID> — <título>` + tabla metadata). Coerciona `last_updated` a string ISO. | Todos los demás. |
 | `generate-index.ts` | Construye `business-rules-index.json` + `INDEX.md` desde el output de parse-catalog. Falla en IDs duplicados o frontmatter inválido. | `pnpm br:generate`, pre-commit, CI. |
 | `validate-catalog.ts` | Valida frontmatter contra `_schema.json` (Ajv), IDs únicos, metadata válida (Estado/Severidad ∈ sets legales), paths de `Implementa` (warnings si no existen). | `pnpm br:validate`, CI. |
 | `validate-citations.ts` | Recorre `backend/src/` y `frontend/src/` con fast-glob buscando `@rule BR-...`, cruza con índice. Reporta huérfanas (cita inexistente) y zombis (regla activa >30d sin citas). | `pnpm br:validate:citations`, audit. |
@@ -286,7 +286,7 @@ scripts pnpm son la ejecución real.
 
 **Cómo se invoca**: NO la invocan los slash commands. Claude la auto-carga
 cuando detecta los keywords del frontmatter `auto_invoke` (BR-XXX, business
-rules, /business-rules:*, modificar archivos bajo `cliter/<bc>/business-rules/`,
+rules, /business-rules:*, modificar archivos bajo `blueprint/<bc>/business-rules/`,
 etc.).
 
 **Qué aporta**: contexto continuo sobre el sistema (anti-patterns, decisiones,
@@ -318,7 +318,7 @@ explícitamente.
 
 1. Lee el prompt del JSON que Claude Code le pasa por stdin.
 2. Localiza la raíz del repo (busca `package.json` con `name: aurora`).
-3. Carga `cliter/business-rules-index.json`. Si no existe, exit silencioso.
+3. Carga `blueprint/business-rules-index.json`. Si no existe, exit silencioso.
 4. Para cada regla activa o propuesta, calcula un **score de relevancia**:
    - Mención explícita del ID en el prompt: `+50`.
    - Nombre del agregado en el prompt: `+10`.
@@ -347,7 +347,7 @@ inyección automática.
 
 **Ubicación**: `.husky/pre-commit`.
 
-**Qué hace**: detecta cambios staged en `cliter/<bc>/business-rules/*.md`
+**Qué hace**: detecta cambios staged en `blueprint/<bc>/business-rules/*.md`
 y, si hay alguno, ejecuta dos pasos en orden:
 
 1. **`pnpm br:generate`**: regenera el índice (`business-rules-index.json` +
@@ -377,7 +377,7 @@ problemático para corregir antes del commit.
 **Ubicación**: `.github/workflows/business-rules-check.yml`.
 
 **Trigger**: push a main + pull_request con paths que toquen
-`cliter/**/business-rules/**`, `cliter/business-rules-index.json`,
+`blueprint/**/business-rules/**`, `blueprint/business-rules-index.json`,
 `docs/business-rules/**`, `scripts/business-rules/**`, o el propio
 workflow.
 
@@ -387,7 +387,7 @@ workflow.
 2. `pnpm install --frozen-lockfile`.
 3. **Validate catalog**: `pnpm br:validate`. Falla en errores estructurales.
 4. **Verify index in sync**: `pnpm br:generate` + `git diff --quiet`
-   contra `cliter/business-rules-index.json` y `docs/business-rules/INDEX.md`.
+   contra `blueprint/business-rules-index.json` y `docs/business-rules/INDEX.md`.
    Falla si hay drift (alguien editó un .md y no committeó el índice
    regenerado — pero en teoría la pre-commit hook lo previene).
 5. **Validate citations**: `pnpm br:validate:citations || true`. Advisory
@@ -565,7 +565,7 @@ Developer
 document.ts:
    1. Valida que <aggregate>.module.yaml existe
    2. Lista archivos de dominio relevantes
-   3. Crea scaffold cliter/<bc>/business-rules/<aggregate>.md
+   3. Crea scaffold blueprint/<bc>/business-rules/<aggregate>.md
    4. Imprime guidance
    │
 IA + dev sesión interactiva:
@@ -606,7 +606,7 @@ Cliente recibe explicación con referencia "según BR-PROD-HEADER-002, ..."
 ```
 Developer detecta que BR-PROD-EVENT-005 ya no refleja la realidad
    │
-   │  Edita cliter/hub/business-rules/<agg>.md:
+   │  Edita blueprint/hub/business-rules/<agg>.md:
    │   1. Cambia Estado a `derogated`
    │   2. Añade sección ### Derogación con fecha + razón
    │   3. Crea nueva regla BR-PROD-EVENT-XXX (siguiente seq) con la nueva semántica
@@ -630,7 +630,7 @@ Estructural + Semántico — desde Claude Code (developer):
   /business-rules:audit
     1. npx tsx scripts/business-rules/audit.ts    ← parte estructural (4 secciones)
     2. Claude continúa la sesión:                 ← parte semántica (sección E)
-       - Lee cliter/business-rules-index.json
+       - Lee blueprint/business-rules-index.json
        - Empareja reglas que comparten BC/aggregate/keyword
        - Lee el body de cada par desde filePath
        - Clasifica: contradiction | extension | orthogonal | needs-review
@@ -659,7 +659,7 @@ Todos los archivos creados por el sistema (excluyendo las reglas en sí):
 │       ├── _schema.json                                 ← JSON Schema del frontmatter
 │       └── INDEX.md                                     ← navegación humana (generado)
 │
-├── cliter/
+├── blueprint/
 │   └── business-rules-index.json                        ← índice consolidado (generado)
 │
 ├── scripts/
@@ -719,7 +719,7 @@ Todos los archivos creados por el sistema (excluyendo las reglas en sí):
 
 **Archivos artefacto generados** (no editar a mano):
 
-- `cliter/business-rules-index.json`
+- `blueprint/business-rules-index.json`
 - `docs/business-rules/INDEX.md`
 - El bloque entre `<!-- SKILLS-INDEX-START/END -->` en `CLAUDE.md`.
 
@@ -751,7 +751,7 @@ Todos los archivos creados por el sistema (excluyendo las reglas en sí):
 
 **Cuando se añade un BC nuevo al proyecto**:
 
-- Crear `cliter/<bc>/business-rules/<aggregate>.md` cuando aparezca la
+- Crear `blueprint/<bc>/business-rules/<aggregate>.md` cuando aparezca la
   primera regla. No es necesario antes.
 - Actualizar las keywords de las reglas que lo referencien (si aplica).
 
@@ -768,7 +768,7 @@ Todos los archivos creados por el sistema (excluyendo las reglas en sí):
 
 | Decisión | Documento que la registra |
 |---|---|
-| Catálogo en `cliter/<bc>/business-rules/`, no `docs/` | `openspec/changes/add-business-rules-system/design.md` Decision 1 |
+| Catálogo en `blueprint/<bc>/business-rules/`, no `docs/` | `openspec/changes/add-business-rules-system/design.md` Decision 1 |
 | Una regla = un archivo, cross-aggregate via apuntadores | Decision 2 |
 | Frontmatter en plural (`bounded_contexts`, `aggregates`) | spec `business-rules-catalog/spec.md` |
 | IDs en MAYÚSCULAS, frontmatter en kebab-minúsculas | Decision 4 |

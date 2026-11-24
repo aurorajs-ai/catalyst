@@ -64,7 +64,7 @@ usable beside a dialog) and block 2 (`hasAssistant`, the computed `prefill`) are
 
 - **Focus on a non-native control.** `focusBoundControl()` on an `hlm-select` still needs a
   prototype (exploration decision 4).
-- **No module opts in today.** No `cliter/**/*.module.yaml` declares `hasAssistant: true` (measured).
+- **No module opts in today.** No `blueprint/**/*.module.yaml` declares `hasAssistant: true` (measured).
   Golden rule 1 forbids the framework from choosing modules for the developer. Design decides how
   the generated registration is proven, for example with a test fixture.
 
@@ -222,8 +222,8 @@ inside an open form, adds no screen and changes no path between screens (judgmen
   and its tests.
 - **Mirrors**: the copies of the touched files under `packages/cli/src/templates/{backend,frontend}/`,
   refreshed by the packager.
-- **Catalog**: `cliter/tools/business-rules/assistant-usage.md` after archive
-  (`/business-rules:promote`). `cliter/tools/processes.yaml` does not change.
+- **Catalog**: `blueprint/tools/business-rules/assistant-usage.md` after archive
+  (`/business-rules:promote`). `blueprint/tools/processes.yaml` does not change.
 - **Security surface**: new data leaves for the AI provider, and an existing public operation gains
   a new input field. This triggers the security gate.
 - **Cost**: input tokens per question grow with the size of the open form, counted against the

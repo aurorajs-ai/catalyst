@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/common/lang.module.yaml
+ * @source blueprint/common/lang.module.yaml
  */
 import { CommonLangDirEnum } from '@api/graphql.js';
 import { ApiProperty } from '@nestjs/swagger';

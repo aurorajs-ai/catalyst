@@ -1,7 +1,7 @@
 # Package manifest
 
 A manifest is the hand-written, declarative contract of one installable package. The source of
-truth is `cliter/packages/<package>.yaml`; the validator is `package-manifest.ts`
+truth is `blueprint/packages/<package>.yaml`; the validator is `package-manifest.ts`
 (`parsePackageManifests`) and nothing else restates its rules.
 
 | Reader | What it takes from the manifest |
@@ -79,6 +79,6 @@ applies; what is registered, and where, is always declared.
 ## Adding a package
 
 1. Decide its kind with the two questions above.
-2. Write `cliter/packages/<package>.yaml`, declaring `kind` (and `repository` for a `framework-solution`); the validator names every problem of every manifest in one error.
+2. Write `blueprint/packages/<package>.yaml`, declaring `kind` (and `repository` for a `framework-solution`); the validator names every problem of every manifest in one error.
 3. A `framework` package: list it in `MANIFEST_PACKAGES` (`scripts/packager/publish.mjs`) and in `PACKAGES` (`generator/domain/config.ts`); `package-manifest-catalog.test.ts` fails when the two disagree. Run `node scripts/packager/publish.mjs` and commit the regenerated `packages/cli/src/templates/`.
 4. A `framework-solution`: list it in neither hand list (the packager refuses it in the mirror, naming the manifest). It is published to its own repository at release; see `scripts/packager/README.md`.

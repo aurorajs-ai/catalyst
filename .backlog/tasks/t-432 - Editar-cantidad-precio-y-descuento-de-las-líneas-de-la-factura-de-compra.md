@@ -47,8 +47,8 @@ Files to touch:
 - frontend/src/app/aurora.types.ts
 - frontend/public/i18n/business-partner-portal/es.json
 - frontend/public/i18n/business-partner-portal/en.json
-- cliter/business-partner-portal/business-rules/purchase-invoice-header.md
-- cliter/business-partner-portal/manual/
+- blueprint/business-partner-portal/business-rules/purchase-invoice-header.md
+- blueprint/business-partner-portal/manual/
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria
@@ -128,7 +128,7 @@ Files to touch:
 - #6 Columnas según la factura (`detectLineColumns`), conmutador de opciones no persistido, bloqueo por descuento y por cantidad ≠ 1: `purchase-invoice-lines-grid.component.ts:805-850` (`hasNonUnitQuantity`, `showQuantityPrice`); test «keeps the quantity and unit price columns visible while a quantity is not 1, even after the person hid them».
 - #7 Línea nueva con cantidad 1, precio 0 y 0 %: `purchase-invoice-review.derive.ts:822-833` (`addPosition`).
 - #8 `/processes:check`: `processes:validate` y `manual:compile` en verde; actualizado `business-partner-portal.review-supplier-invoice` (cita BR-BPP-PURCHASE-INVOICE-HEADER-084). `/business-rules:check`: actualizadas BR-BPP-PURCHASE-INVOICE-HEADER-084 (nueva, extiende -018) y BR-BPP-SUPPLIER-DOCUMENT-041 (nueva, sustituye a -039: una línea no convertida sin precio unitario impreso guarda el bruto / cantidad en vez de 0); `br:validate` 0 errores, 0 avisos.
-- #9 Manual actualizado: `cliter/business-partner-portal/manual/{es,en}/purchase-invoice-header.md` (edición de cantidad, precio y descuento; columnas y bloqueos). La corrección de la extracción no cambia el manual.
+- #9 Manual actualizado: `blueprint/business-partner-portal/manual/{es,en}/purchase-invoice-header.md` (edición de cantidad, precio y descuento; columnas y bloqueos). La corrección de la extracción no cambia el manual.
 
 ## Revisión
 

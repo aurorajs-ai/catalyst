@@ -14,7 +14,7 @@ labels:
 milestone: m-16
 dependencies: []
 references:
-  - cliter/business-partner-portal/legal-entity.module.yaml
+  - blueprint/business-partner-portal/legal-entity.module.yaml
 priority: low
 type: enhancement
 ordinal: 136001
@@ -23,7 +23,7 @@ ordinal: 136001
 ## Description
 
 <!-- SECTION:DESCRIPTION:BEGIN -->
-Problema: la pantalla de detalle de business-partner muestra todos los campos en un único formulario y, solo al editar, apila debajo las secciones Contactos, Campos de extracción del partner y Direcciones. La pantalla de legal-entity ya agrupa sus campos por pestañas (tab/group en cliter/business-partner-portal/legal-entity.module.yaml). business-partner.module.yaml no declara ningún tab.
+Problema: la pantalla de detalle de business-partner muestra todos los campos en un único formulario y, solo al editar, apila debajo las secciones Contactos, Campos de extracción del partner y Direcciones. La pantalla de legal-entity ya agrupa sus campos por pestañas (tab/group en blueprint/business-partner-portal/legal-entity.module.yaml). business-partner.module.yaml no declara ningún tab.
 
 Objetivo: dejar el detalle de business-partner con la misma composición que legal-entity, con cuatro pestañas en este orden:
 1. Detalle del partner (campos propios del partner)
@@ -33,17 +33,17 @@ Objetivo: dejar el detalle de business-partner con la misma composición que leg
 
 De paso, acortar la traducción española "Campos de extracción del partner" a "Campos de extracción" (título de la sección/pestaña y entrada de navegación).
 
-Enfoque: la composición se declara en el YAML (widget.tab, widget.group, detailSort), como en legal-entity, y se regenera con catalyst generate; el código propio solo donde el YAML no llegue. El manual de usuario (cliter/business-partner-portal/manual/es/business-partner.md y extraction-template-field.md) describe hoy las secciones apiladas y el texto largo: se actualiza a las pestañas y al texto corto.
+Enfoque: la composición se declara en el YAML (widget.tab, widget.group, detailSort), como en legal-entity, y se regenera con catalyst generate; el código propio solo donde el YAML no llegue. El manual de usuario (blueprint/business-partner-portal/manual/es/business-partner.md y extraction-template-field.md) describe hoy las secciones apiladas y el texto largo: se actualiza a las pestañas y al texto corto.
 
 Test command: cd frontend && npx ng test --include='src/app/domains/admin/apps/business-partner-portal/**/*.spec.ts' --watch=false
 
 Files to touch:
-- cliter/business-partner-portal/business-partner.module.yaml
+- blueprint/business-partner-portal/business-partner.module.yaml
 - frontend/src/app/domains/admin/apps/business-partner-portal/business-partner/ (regenerado)
 - packages/cli/src/templates/frontend/packages/business-partner-portal/public/i18n/business-partner-portal/es.json
 - packages/cli/src/templates/frontend/navigation-i18n/business-partner-portal/es.json
-- cliter/business-partner-portal/manual/es/business-partner.md
-- cliter/business-partner-portal/manual/es/extraction-template-field.md
+- blueprint/business-partner-portal/manual/es/business-partner.md
+- blueprint/business-partner-portal/manual/es/extraction-template-field.md
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria
@@ -72,7 +72,7 @@ Files to touch:
 - #2 La pestaña detail contiene todos los campos propios y el grupo del tenant (BR-BPP-001): business-partner-form.component.ts:132-421; las relaciones se proyectan en sus pestañas: business-partner-detail.component.ts:91-146.
 - #3 Declarado en business-partner.module.yaml con widget.tab y detailSort (campos 1-9, addresses 10, contacts 11, extractionFields 12) y regenerado con catalyst generate front; customizaciones AI conservadas.
 - #4 "Campos de extracción": frontend/public/i18n/business-partner-portal/es.json:675 y frontend/public/i18n/navigation/es.json:173, más sus espejos del packager.
-- #5 Manual: cliter/business-partner-portal/manual/es/business-partner.md:34,46,83,96 y extraction-template-field.md:23 (también el manual en inglés, cuya frase de secciones bajo el formulario quedaba falsa).
+- #5 Manual: blueprint/business-partner-portal/manual/es/business-partner.md:34,46,83,96 y extraction-template-field.md:23 (también el manual en inglés, cuya frase de secciones bajo el formulario quedaba falsa).
 
 Verificación: ng test de business-partner-portal (35 ficheros, 464 tests) en verde; tsc y ngc sin errores; Prettier conforme; tests del packager 26/26; judgment-day (1 juez) APROBADO con conformidad 5/5; /code-review medium: 1 hallazgo verificado (espejo del packager sin regenerar) corregido con scripts/packager/publish.mjs, el resto refutado (pedido explícito, código generado o sin incidente).
 

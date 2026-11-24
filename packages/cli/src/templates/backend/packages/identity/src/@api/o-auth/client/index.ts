@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/o-auth/client.module.yaml
+ * @source blueprint/o-auth/client.module.yaml
  */
 // 1 - export DTOs
 export { OAuthClientDto } from './dto/o-auth-client.dto.js';

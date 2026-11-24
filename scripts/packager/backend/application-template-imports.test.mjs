@@ -216,7 +216,7 @@ describe('every specifier of the application template overlaid with the identity
   });
 });
 
-// ── T-163 follow-up A: the fixture BC (cliter/fixture/, design D8: "exists only to prove
+// ── T-163 follow-up A: the fixture BC (blueprint/fixture/, design D8: "exists only to prove
 // framework capabilities ... nothing depends on it") must never reach a scaffolded app, exactly
 // like AuthorizationCodeModule/IamModule/OAuthModule/.../ToolsModule above (`cleanAppModule()`
 // in `application.mjs`) ────────────────────────────────────────────────────────────────────────

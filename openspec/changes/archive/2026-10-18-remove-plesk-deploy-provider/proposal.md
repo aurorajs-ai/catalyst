@@ -27,7 +27,7 @@ None.
 
 ## Business rules affected
 
-None. The catalog has no bounded context for the CLI (`cliter/business-rules-index.json` → `byBoundedContext` lists automation, business-partner-portal, common, dashboard, hub, iam, o-auth, lacrem, production-planning, reporting, sap-integration, tools), and no `byPath` entry matches `packages/cli/**`, `scripts/packager/**`, `.github/**`, `nginx.conf` or `openspec/specs/**`. The Plesk field of the `hub` BC is out of scope.
+None. The catalog has no bounded context for the CLI (`blueprint/business-rules-index.json` → `byBoundedContext` lists automation, business-partner-portal, common, dashboard, hub, iam, o-auth, lacrem, production-planning, reporting, sap-integration, tools), and no `byPath` entry matches `packages/cli/**`, `scripts/packager/**`, `.github/**`, `nginx.conf` or `openspec/specs/**`. The Plesk field of the `hub` BC is out of scope.
 
 ## Harness rules applicable
 

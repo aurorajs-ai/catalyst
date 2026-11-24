@@ -66,7 +66,7 @@ Files to touch:
 <!-- SECTION:NOTES:BEGIN -->
 2026-10-14 — Decisiones del propietario:
 - El manejador no importa nada de @app/business-partner-portal (HR-BRIDGES-003). Autorizado: el contrato del evento «factura extraída» (nombre, decorador y payload) pasa a @bridges/business-partner-portal/purchase-invoice-extraction/, con el payload ampliado con las líneas creadas (id, positionNumber) y las tablas del OCR.
-- «Sin YAML en cliter/» no es una restricción: toda tabla, API o servicio generado sale de un YAML. Esta tarea no necesita ninguno.
+- «Sin YAML en blueprint/» no es una restricción: toda tabla, API o servicio generado sale de un YAML. Esta tarea no necesita ninguno.
 - El PRD (F5) no dice qué pasa sin localizador. Decisión: el localizador es obligatorio; sin él la factura va a IN_REVIEW por la vía existente (error del listener). El criterio #5 anterior («no bloquea la factura») queda sustituido.
 
 2026-10-14 — Cambio de planes del cliente: el localizador es optativo; el código de agencia es obligatorio solo para ciertos proveedores y lo exige una regla del motor configurada en T-169, no el manejador. Un fallo del modelo se reintenta en un job: el portal necesita un paso de extensión asíncrono genérico, que se hace en T-270 (OpenSpec add-portal-async-invoice-extension). T-167 vuelve a To Do y depende de T-270; el criterio #5 queda sustituido.

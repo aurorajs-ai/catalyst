@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/automation/rules-engine-action-type.module.yaml
+ * @source blueprint/automation/rules-engine-action-type.module.yaml
  */
 import { AutomationPaginateRulesEngineActionTypesHandler } from '@app/automation/rules-engine-action-type/index.js';
 import { Auth } from '@aurora/decorators/index.js';

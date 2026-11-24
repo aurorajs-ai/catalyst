@@ -234,7 +234,7 @@ Editing a `SKILL.md` obliges a regeneration of `.claude/skills/REGISTRY.md` via 
   columns to `timestamp` there and reconciling the migration history remains a pending step (tasks.md
   5c).
 - **Another `date` property is added between the regen and the merge** → the migration would miss it.
-  Re-count `type: date` across `cliter/**/*.module.yaml` immediately before opening the PR; the
+  Re-count `type: date` across `blueprint/**/*.module.yaml` immediately before opening the PR; the
   expected count is 22.
 
 ## Migration Plan

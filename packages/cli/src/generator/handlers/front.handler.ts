@@ -10,6 +10,7 @@ import type { GenerationContext, ModuleDefinitionSchema } from '../domain/model.
 
 import {
   APP_CONTAINER,
+  BLUEPRINT_FOLDER,
   DASHBOARD_CONTAINER,
   DASHBOARD_TRANSLATIONS,
   DETAIL_MODE,
@@ -162,7 +163,7 @@ export async function generateModuleFiles(
   const { schema } = ctx;
 
   // SPEC-15: validate grid-elements-manager targets BEFORE any file is written.
-  // cliter dir is `process.cwd()/cliter/`, NOT `ctx.baseDir/cliter/` (baseDir is the output dir).
+  // blueprint dir is `process.cwd()/blueprint/`, NOT `ctx.baseDir/blueprint/` (baseDir is the output dir).
   validateGridElementsManagerTargets(schema, process.cwd());
 
   const bcKebab = toKebabCase(schema.boundedContextName);
@@ -508,9 +509,9 @@ async function addReferences(
   await safeCodeWriterRun('generateFrontNavigationTranslation(es)', () =>
     codeWriter.generateFrontNavigationTranslation('es'),
   );
-  // The cliter dir is `process.cwd()/cliter`, not `ctx.baseDir/cliter` (baseDir is the output dir).
+  // The blueprint dir is `process.cwd()/blueprint`, not `ctx.baseDir/blueprint` (baseDir is the output dir).
   await safeCodeWriterRun('appendCreateGuidedAction', () =>
-    codeWriter.appendCreateGuidedAction(join(process.cwd(), 'cliter')),
+    codeWriter.appendCreateGuidedAction(join(process.cwd(), BLUEPRINT_FOLDER)),
   );
 
   result.patchedFiles.push(...codeWriter.getPatchedFilePaths());

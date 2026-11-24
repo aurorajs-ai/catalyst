@@ -1,6 +1,6 @@
 /**
  * Behavior contract of `./business-rules-sidecar.mjs`: a bounded context ships exactly the `*.md`
- * files of its own `cliter/<bc>/business-rules/` directory, with every `### Implementa` section
+ * files of its own `blueprint/<bc>/business-rules/` directory, with every `### Implementa` section
  * removed (its evidence paths resolve only in aurora-catalyst), and every publish replaces its sidecar
  * folder. Every test runs the REAL function on a tmp tree.
  *
@@ -29,7 +29,7 @@ function writeTree(root, files) {
 describe('writeBusinessRulesSidecar', () => {
   it('copies every *.md of the bounded context byte-identical when it has no Implementa section, and nothing else', () => {
     const root = makeTmpDir();
-    const sourceRoot = path.join(root, 'cliter');
+    const sourceRoot = path.join(root, 'blueprint');
     const outRoot = path.join(root, 'out');
     const account = '---\nid: BR-IAM-ACCOUNT-001\n---\n\nRegla con acentos: año, ñ.\n\n\n';
     writeTree(sourceRoot, {
@@ -46,7 +46,7 @@ describe('writeBusinessRulesSidecar', () => {
 
   it('creates no folder for a bounded context without a business-rules directory', () => {
     const root = makeTmpDir();
-    const sourceRoot = path.join(root, 'cliter');
+    const sourceRoot = path.join(root, 'blueprint');
     const outRoot = path.join(root, 'out');
     writeTree(sourceRoot, { 'queue-manager/CONTEXT.md': '# context' });
 
@@ -57,7 +57,7 @@ describe('writeBusinessRulesSidecar', () => {
 
   it('removes a file of a previous run that the source no longer has', () => {
     const root = makeTmpDir();
-    const sourceRoot = path.join(root, 'cliter');
+    const sourceRoot = path.join(root, 'blueprint');
     const outRoot = path.join(root, 'out');
     writeTree(sourceRoot, { 'iam/business-rules/account.md': 'one' });
     writeTree(outRoot, { 'iam/deleted-rule.md': 'stale' });
@@ -69,7 +69,7 @@ describe('writeBusinessRulesSidecar', () => {
 
   it('removes the folder of a bounded context whose rules directory disappeared', () => {
     const root = makeTmpDir();
-    const sourceRoot = path.join(root, 'cliter');
+    const sourceRoot = path.join(root, 'blueprint');
     const outRoot = path.join(root, 'out');
     fs.mkdirSync(sourceRoot, { recursive: true });
     writeTree(outRoot, { 'iam/account.md': 'stale' });
@@ -81,7 +81,7 @@ describe('writeBusinessRulesSidecar', () => {
 
   it('selects by directory: a rule naming another bounded context in its frontmatter adds nothing there', () => {
     const root = makeTmpDir();
-    const sourceRoot = path.join(root, 'cliter');
+    const sourceRoot = path.join(root, 'blueprint');
     const outRoot = path.join(root, 'out');
     writeTree(sourceRoot, {
       'iam/business-rules/account.md': '---\nbounded_contexts: [iam, o-auth]\n---\n',
@@ -97,7 +97,7 @@ describe('writeBusinessRulesSidecar', () => {
 
   it('writes the rule files without their Implementa sections', () => {
     const root = makeTmpDir();
-    const sourceRoot = path.join(root, 'cliter');
+    const sourceRoot = path.join(root, 'blueprint');
     const outRoot = path.join(root, 'out');
     writeTree(sourceRoot, {
       'iam/business-rules/account.md': '## BR-1\n\n### Enunciado\n\nText.\n\n### Implementa\n\n- `a.ts`\n\n### Tests\n\n- `a.spec.ts`\n',

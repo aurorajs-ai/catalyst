@@ -7,6 +7,7 @@
  */
 
 import { toCamelCase, toPascalCase } from '../utils/string-utils.js';
+import { BLUEPRINT_FOLDER } from './config.js';
 import {
   arrayProperty,
   callProperty,
@@ -46,7 +47,7 @@ export type BackendCompositionFiles = Record<BackendCompositionPath, string>;
 
 const HEADER_BARREL = `/**
  * @aurora-catalyst-generated
- * @source cliter/packages
+ * @source ${BLUEPRINT_FOLDER}/packages
  *
  * Composed from the installed package manifests on every render; it has no developer counterpart.
  */

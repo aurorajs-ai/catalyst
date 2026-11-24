@@ -43,8 +43,8 @@ before(() => {
 
   // A worktree checkout: carries the root marker and a governed source file.
   worktreeRoot = join(tmpRoot, 'worktrees', 'some-branch');
-  mkdirSync(join(worktreeRoot, 'cliter'), { recursive: true });
-  writeFileSync(join(worktreeRoot, 'cliter', 'harness-rules-index.json'), '{"byId":{}}');
+  mkdirSync(join(worktreeRoot, 'blueprint'), { recursive: true });
+  writeFileSync(join(worktreeRoot, 'blueprint', 'harness-rules-index.json'), '{"byId":{}}');
   const governedDir = join(worktreeRoot, 'backend', 'src', '@app', 'iam', 'user');
   mkdirSync(governedDir, { recursive: true });
   governedFile = join(governedDir, 'iam-user.service.ts');
@@ -53,8 +53,8 @@ before(() => {
   // The checkout the session started from — a DIFFERENT directory, which is
   // what CLAUDE_PROJECT_DIR would point at.
   sessionRoot = join(tmpRoot, 'main-checkout');
-  mkdirSync(join(sessionRoot, 'cliter'), { recursive: true });
-  writeFileSync(join(sessionRoot, 'cliter', 'harness-rules-index.json'), '{"byId":{}}');
+  mkdirSync(join(sessionRoot, 'blueprint'), { recursive: true });
+  writeFileSync(join(sessionRoot, 'blueprint', 'harness-rules-index.json'), '{"byId":{}}');
 });
 
 after(() => {
@@ -79,8 +79,8 @@ describe('resolveRepoRoot', () => {
     const outer = join(tmpRoot, 'nested-case');
     const inner = join(outer, '.claude', 'worktrees', 'a-branch');
     for (const root of [outer, inner]) {
-      mkdirSync(join(root, 'cliter'), { recursive: true });
-      writeFileSync(join(root, 'cliter', 'harness-rules-index.json'), '{"byId":{}}');
+      mkdirSync(join(root, 'blueprint'), { recursive: true });
+      writeFileSync(join(root, 'blueprint', 'harness-rules-index.json'), '{"byId":{}}');
     }
     const nested = join(inner, 'backend', 'src', '@app', 'thing.ts');
     mkdirSync(join(inner, 'backend', 'src', '@app'), { recursive: true });
@@ -110,7 +110,7 @@ describe('resolveRepoRoot', () => {
  * outside `CLAUDE_PROJECT_DIR`.
  *
  * It has teeth: with the root taken from `CLAUDE_PROJECT_DIR`, that directory
- * has no `cliter/harness-rules-index.json`, `loadRuleMeta` throws, the hook's
+ * has no `blueprint/harness-rules-index.json`, `loadRuleMeta` throws, the hook's
  * fail-open swallows it, and stdout comes back empty.
  */
 describe('the hook process, run against a file outside CLAUDE_PROJECT_DIR', () => {
@@ -123,9 +123,9 @@ describe('the hook process, run against a file outside CLAUDE_PROJECT_DIR', () =
     elsewhere = join(tmpRoot, 'e2e-elsewhere');
     mkdirSync(elsewhere, { recursive: true });
 
-    mkdirSync(join(checkout, 'cliter'), { recursive: true });
+    mkdirSync(join(checkout, 'blueprint'), { recursive: true });
     writeFileSync(
-      join(checkout, 'cliter', 'harness-rules-index.json'),
+      join(checkout, 'blueprint', 'harness-rules-index.json'),
       JSON.stringify({
         byId: {
           // HR-BARRELS-005 governs the deep-path check today (HR-BARRELS-001
@@ -193,9 +193,9 @@ describe('the hook process, under the current catalog (HR-BARRELS-001, -003 and 
     elsewhere = join(tmpRoot, 'e2e-elsewhere-003');
     mkdirSync(elsewhere, { recursive: true });
 
-    mkdirSync(join(checkout, 'cliter'), { recursive: true });
+    mkdirSync(join(checkout, 'blueprint'), { recursive: true });
     writeFileSync(
-      join(checkout, 'cliter', 'harness-rules-index.json'),
+      join(checkout, 'blueprint', 'harness-rules-index.json'),
       JSON.stringify({
         byId: {
           'HR-BARRELS-001': { severity: 'informational', state: 'derogated' },

@@ -6,7 +6,7 @@ Every one of the eighteen `CodeWriter` methods that patches an existing file in 
 
 What honoring the sentinel MEANS is decided by the target file, in exactly two shapes. The discriminator is not the write shape but the consequence of a missing entry:
 
-**FULL-REWRITE targets** — a module still WORKS without the entry (a missing route is a dead link, a missing translation key renders as the key), so "this file is fully hand-maintained now" is a coherent opt-out. Eleven patchers: `generateFrontRoutes`, `declareFrontBoundedContext`, `generateFrontNavigation`, `registerFrontNavigation`, `generateFrontIconsProviders`, `registerBcAggregatorInNavMain`, `generateFrontTranslations`, `generateFrontNavigationTranslation`, `declareFrontComponents`, `generateBackTestingForeignReferences`, `appendCreateGuidedAction` (the bounded context's `cliter/<bc>/actions.yaml`; a missing action means the screen offers no guided creation, the module still works). The last one appends and never rewrites, but it is classified by the consequence of a missing entry, not by its write shape. On the marker they SHALL skip the file entirely, leaving it byte-identical and reporting the skip.
+**FULL-REWRITE targets** — a module still WORKS without the entry (a missing route is a dead link, a missing translation key renders as the key), so "this file is fully hand-maintained now" is a coherent opt-out. Eleven patchers: `generateFrontRoutes`, `declareFrontBoundedContext`, `generateFrontNavigation`, `registerFrontNavigation`, `generateFrontIconsProviders`, `registerBcAggregatorInNavMain`, `generateFrontTranslations`, `generateFrontNavigationTranslation`, `declareFrontComponents`, `generateBackTestingForeignReferences`, `appendCreateGuidedAction` (the bounded context's `blueprint/<bc>/actions.yaml`; a missing action means the screen offers no guided creation, the module still works). The last one appends and never rewrites, but it is classified by the consequence of a missing entry, not by its write shape. On the marker they SHALL skip the file entirely, leaving it byte-identical and reporting the skip.
 
 **REQUIRED-APPEND targets** — the module cannot function without the entry, so a silent skip ships a broken module. Seven patchers, with what a missing entry costs:
 
@@ -78,7 +78,7 @@ The generator SHALL NOT attempt to infer that a missing generated artifact was d
 
 #### Scenario: An action catalog marked as ignored is never appended to
 
-- **GIVEN** `cliter/alpha/actions.yaml` starts with the `# ignored file` marker and has no entry `create-order`
+- **GIVEN** `blueprint/alpha/actions.yaml` starts with the `# ignored file` marker and has no entry `create-order`
 - **WHEN** `catalyst generate front module --name=alpha/order` runs
 - **THEN** the catalog is left byte-identical
 - **AND** the run reports the file as ignored and does not abort
@@ -88,11 +88,11 @@ The generator SHALL NOT attempt to infer that a missing generated artifact was d
 ### Requirement: Generating a frontend module seeds its creation action in the bounded context catalog
 
 `catalyst generate front module --name=<bc>/<module>` SHALL append one guided action of kind `create`
-for the module to the bounded context's catalog `cliter/<bc>/actions.yaml` when ALL of these hold: the
+for the module to the bounded context's catalog `blueprint/<bc>/actions.yaml` when ALL of these hold: the
 catalog has no entry with the id `create-<module>` and no entry of kind `create` for the route
 `/<bc>/<module>`; the module does not exclude the `create` operation from its `ui` layer
 (`excludedOperations`); and the bounded context has a manual, that is, at least one language directory
-`cliter/<bc>/manual/<lang>/`. When the catalog does not exist and the conditions hold, the generator
+`blueprint/<bc>/manual/<lang>/`. When the catalog does not exist and the conditions hold, the generator
 SHALL create it. The appended entry SHALL be:
 
 - `id`: `create-<module>`;
@@ -111,22 +111,22 @@ and SHALL never produce an `.origin` file. A run that appends nothing SHALL NOT 
 
 #### Scenario: A new module gets its creation action
 
-- **GIVEN** the bounded context `alpha` has `cliter/alpha/manual/es/` and `cliter/alpha/manual/en/`,
-  and `cliter/alpha/actions.yaml` has no entry for `/alpha/order`
+- **GIVEN** the bounded context `alpha` has `blueprint/alpha/manual/es/` and `blueprint/alpha/manual/en/`,
+  and `blueprint/alpha/actions.yaml` has no entry for `/alpha/order`
 - **WHEN** `catalyst generate front module --name=alpha/order` runs for a module in `view` mode
 - **THEN** the catalog gains `create-order` with route `/alpha/order`, kind `create`, tour
   `general.form` and the labels `Crear order` (`es`) and `Create order` (`en`)
 
 #### Scenario: A polished entry survives the regeneration
 
-- **GIVEN** `cliter/alpha/actions.yaml` declares `create-order` with the label `Crear un pedido`, and a
+- **GIVEN** `blueprint/alpha/actions.yaml` declares `create-order` with the label `Crear un pedido`, and a
   comment line above it
 - **WHEN** `catalyst generate front module --name=alpha/order --force` runs
 - **THEN** the catalog is byte-identical
 
 #### Scenario: An entry renamed by hand is not duplicated
 
-- **GIVEN** `cliter/alpha/actions.yaml` declares the `create` action `create-campaign` for the route
+- **GIVEN** `blueprint/alpha/actions.yaml` declares the `create` action `create-campaign` for the route
   `/alpha/order`
 - **WHEN** `catalyst generate front module --name=alpha/order` runs
 - **THEN** no entry `create-order` is appended and the file is not written
@@ -148,14 +148,14 @@ and SHALL never produce an `.origin` file. A run that appends nothing SHALL NOT 
 
 #### Scenario: A bounded context without a manual gets no catalog
 
-- **WHEN** the bounded context has no `cliter/<bc>/manual/<lang>/` directory
-- **THEN** no `cliter/<bc>/actions.yaml` is created
+- **WHEN** the bounded context has no `blueprint/<bc>/manual/<lang>/` directory
+- **THEN** no `blueprint/<bc>/actions.yaml` is created
 
 #### Scenario: A missing catalog is created
 
-- **GIVEN** the bounded context has a manual and no `cliter/<bc>/actions.yaml`
+- **GIVEN** the bounded context has a manual and no `blueprint/<bc>/actions.yaml`
 - **WHEN** the frontend module is generated
-- **THEN** `cliter/<bc>/actions.yaml` exists holding only the module's creation action, and the manual
+- **THEN** `blueprint/<bc>/actions.yaml` exists holding only the module's creation action, and the manual
   compile accepts it
 
 ### Requirement: The module schema accepts the assistant flag on the module and on a property

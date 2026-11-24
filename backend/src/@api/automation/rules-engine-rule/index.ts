@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/automation/rules-engine-rule.module.yaml
+ * @source blueprint/automation/rules-engine-rule.module.yaml
  */
 // 1 - export DTOs
 export { AutomationRulesEngineRuleDto } from './dto/automation-rules-engine-rule.dto.js';

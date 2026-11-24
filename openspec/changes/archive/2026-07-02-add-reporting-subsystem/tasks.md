@@ -156,7 +156,7 @@ PR-2 and PR-3 may proceed in parallel after PR-1 merges.
   - Runner: `pnpm --filter aurora-back test -- report-db-pool.preflight.spec.ts`
 
 - [x] 9.2 [IMPL] Implement `report-db-pool.provider.ts` — creates a second Sequelize connection pool reading credentials from documented env variables (`REPORTS_DB_USER`, `REPORTS_DB_PASSWORD`, `REPORTS_DB_HOST`, `REPORTS_DB_NAME`); implement `report-preflight.service.ts` (`OnModuleInit`) that (a) verifies the read-only role can connect, (b) executes an `INSERT INTO`/`UPDATE` probe and asserts it is denied, throws with descriptive message if either check fails.
-  - SOPS: document the new env vars in `cliter/reporting/CONTEXT.md` (OPERATOR ACTION: add secrets to SOPS-encrypted env; requires age key).
+  - SOPS: document the new env vars in `blueprint/reporting/CONTEXT.md` (OPERATOR ACTION: add secrets to SOPS-encrypted env; requires age key).
 
 - [x] 9.3 Create `backend/src/@aurora/report-engine/report-engine.module.ts` — NestJS module that exports `ReportRegistry`, `ExecuteReportService`, and `ReportPreflightService`; imports the read-only pool provider. This module is imported by the consumer BC (`reporting`) module.
 
@@ -239,8 +239,8 @@ PR-2 and PR-3 may proceed in parallel after PR-1 merges.
 
 ### 16. Schema YAML + `CONTEXT.md` + `catalyst generate` (spec: Report aggregate, Per-account favorites)
 
-- [x] 16.1 Create `cliter/reporting/CONTEXT.md` — describes the `reporting` BC purpose, modules, aggregate `report`, aggregate `report-favorite` (pivot), business rules declared (BR-REPORT, BR-REPORT-FAVORITE), and documents the env variables / SOPS secrets for the read-only DB role (from task 9.2).
-- [x] 16.2 Create `cliter/reporting/reporting.aurora.yaml` — defines the `report` aggregate with fields from the spec (`definitionKey`, `name`, `description`, `category`, `owner`, `updateFrequency`, `selection` jsonb, `isSystem`, `accountId`, `visibility`, `tenantId`, audit fields, `lastRunAt`, `lastRowCount`) and the `report-favorite` pivot aggregate (`accountId`, `reportId`).
+- [x] 16.1 Create `blueprint/reporting/CONTEXT.md` — describes the `reporting` BC purpose, modules, aggregate `report`, aggregate `report-favorite` (pivot), business rules declared (BR-REPORT, BR-REPORT-FAVORITE), and documents the env variables / SOPS secrets for the read-only DB role (from task 9.2).
+- [x] 16.2 Create `blueprint/reporting/reporting.aurora.yaml` — defines the `report` aggregate with fields from the spec (`definitionKey`, `name`, `description`, `category`, `owner`, `updateFrequency`, `selection` jsonb, `isSystem`, `accountId`, `visibility`, `tenantId`, audit fields, `lastRunAt`, `lastRowCount`) and the `report-favorite` pivot aggregate (`accountId`, `reportId`).
 - [x] 16.3 Run `catalyst generate reporting` to scaffold the BC:
   - Generated output: `backend/src/@app/reporting/**`, `backend/src/@api/reporting/**`, `frontend/src/app/.../reporting/report/**`, `frontend/src/app/.../reporting/report-favorite/**`.
   - TDD does NOT apply to CLI-generated scaffolds; generated code is covered at the template level (Framework mode).
@@ -317,5 +317,5 @@ PR-2 and PR-3 may proceed in parallel after PR-1 merges.
   - `BR-REPORT` in `reporting/report` — selection whitelist validation.
   - `BR-REPORT` in `reporting/report` — client mode hard cap enforcement.
   - `BR-REPORT-FAVORITE` in `reporting/report-favorite` — favorites belong exclusively to the account from JWT.
-  - RESULT: promoted 4 rules (BR-REPORT-001 tenant-scoping, BR-REPORT-002 selection whitelist, BR-REPORT-003 client-mode row cap, BR-REPORT-FAVORITE-001 favorite ownership) into cliter/reporting/business-rules/{report,report-favorite}.md, all `Estado: active` with real implementation/test citations; BR-HUB-APP-ACCOUNT-001 kept (referenced). `pnpm br:validate` → 0 errors. Aggregate .md files had to be created first (frontmatter) since the promote script does not create them; proposal `### Nuevas` lines were adjusted to the `- BR-<PREFIX> en ...` format the script parses.
-  - Scaffolds are created in `cliter/reporting/business-rules/report.md` and `cliter/reporting/business-rules/report-favorite.md` with `state: proposed` and `[VERIFICAR]` markers; human fills the body and sets `state: active`.
+  - RESULT: promoted 4 rules (BR-REPORT-001 tenant-scoping, BR-REPORT-002 selection whitelist, BR-REPORT-003 client-mode row cap, BR-REPORT-FAVORITE-001 favorite ownership) into blueprint/reporting/business-rules/{report,report-favorite}.md, all `Estado: active` with real implementation/test citations; BR-HUB-APP-ACCOUNT-001 kept (referenced). `pnpm br:validate` → 0 errors. Aggregate .md files had to be created first (frontmatter) since the promote script does not create them; proposal `### Nuevas` lines were adjusted to the `- BR-<PREFIX> en ...` format the script parses.
+  - Scaffolds are created in `blueprint/reporting/business-rules/report.md` and `blueprint/reporting/business-rules/report-favorite.md` with `state: proposed` and `[VERIFICAR]` markers; human fills the body and sets `state: active`.

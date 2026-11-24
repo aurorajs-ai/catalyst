@@ -21,7 +21,7 @@ import { runCheck, runCatalogMain } from '../_catalog-runtime';
 
 function main(): void {
   runCheck({
-    indexPath: 'cliter/harness-rules-index.json',
+    indexPath: 'blueprint/harness-rules-index.json',
     generateCmd: 'hr:generate',
     ruleIdRegex: /^HR-[A-Z0-9-]+$/,
     messages: {

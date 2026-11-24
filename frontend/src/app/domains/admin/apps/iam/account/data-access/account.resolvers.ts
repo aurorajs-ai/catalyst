@@ -3,7 +3,7 @@
  * para el form combinado: tenants, roles, tags, clients y langs (estas
  * últimas vía el adapter upstream `coreGetLangs` que sirve un JSON estático).
  *
- * Overrides codegen scaffold — see excludedFiles en cliter/iam/account.module.yaml.
+ * Overrides codegen scaffold — see excludedFiles en blueprint/iam/account.module.yaml.
  */
 import { inject } from '@angular/core';
 import { RedirectCommand, Router, type ResolveFn } from '@angular/router';

@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/hub/app.module.yaml
+ * @source blueprint/hub/app.module.yaml
  *
  * MANUALLY MAINTAINED — hand-written body implementing the save-my-launchpad-layout
  * business logic. Re-apply after regen: correct input/return types, currentAccount injection,

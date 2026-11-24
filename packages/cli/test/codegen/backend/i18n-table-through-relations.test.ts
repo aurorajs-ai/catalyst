@@ -18,7 +18,7 @@
  *    intersection with the target's `@api/graphql` shape (no `as unknown as`);
  *  - emit none of this plumbing for a module with neither condition.
  *
- * Fixtures on disk (`__fixtures__/cliter/`): `common/country` (table-i18n
+ * Fixtures on disk (`__fixtures__/blueprint/`): `common/country` (table-i18n
  * target, `name`+`slug` isI18n — mirrors the real aggregate),
  * `iam/section` (embedded-i18n target, non-goal control), `iam/tag`
  * (plain target, no i18n at all).

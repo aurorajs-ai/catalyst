@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/o-auth/refresh-token.module.yaml
+ * @source blueprint/o-auth/refresh-token.module.yaml
  */
 import { Pagination } from '@api/graphql.js';
 import { OAuthPaginateRefreshTokensHandler } from '@app/o-auth/refresh-token/index.js';

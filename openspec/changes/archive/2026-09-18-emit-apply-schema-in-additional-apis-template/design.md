@@ -16,7 +16,7 @@ See `proposal.md` — Why. The constraints that shape the approach, all measured
   aggregate does not declare passes through untouched. The decorator therefore validates by NAME
   COINCIDENCE and never rejects a field it does not know.
 - `operation` governs exactly one thing: rejecting a `createOnly` field when it is `'update'`. There
-  is currently ZERO `createOnly: true` in all of `cliter/` (measured: 0 matches), so `'create'` and
+  is currently ZERO `createOnly: true` in all of `blueprint/` (measured: 0 matches), so `'create'` and
   `'update'` behave identically today.
 - `packages/cli` declares NO dependency on `@aurorajs.dev/core-back` (measured in its
   `package.json`), and is deliberately not a pnpm workspace member. Its mocha suite cannot import
@@ -67,7 +67,7 @@ Alternatives considered:
   and `.../upload-files` would be classified by a string match on a label the developer chose freely.
 - **A new YAML field on each `additionalApis` entry** (for example `operation: create | update`).
   Rejected on YAGNI, which is a golden rule here: there is no present incident that a fixed
-  `'update'` causes. With zero `createOnly: true` in `cliter/`, `'create'` and `'update'` are
+  `'update'` causes. With zero `createOnly: true` in `blueprint/`, `'create'` and `'update'` are
   behaviourally identical TODAY, so the field would widen the grammar to change nothing. It stays
   available as the answer if a `createOnly` property ever meets a create-shaped custom API.
 - **Emit nothing and document the gap** (status quo). Rejected: it is the cause of the only `alto`
@@ -163,13 +163,13 @@ The inventory MUST flag two sub-sets, because they are the ones where a regenera
 mechanical:
 
 - Modules whose aggregate declares at least one `readOnly: true` property (43 such declarations
-  across `cliter/`, measured). `sanitizeRecord` rejects a `readOnly` key whenever it is PRESENT in
+  across `blueprint/`, measured). `sanitizeRecord` rejects a `readOnly` key whenever it is PRESENT in
   the payload, regardless of operation — so a custom payload that legitimately carries that key
   starts failing on regeneration.
 - The single handler that moved `payload` off argument 0 (`dashboard/save-my-layout`, D2).
 
 **Pending regeneration inventory** — measured in this session (script: enumerate every
-`resolverType: mutation` entry in `cliter/*/*.aurora.yaml`, resolve its handler basename with
+`resolverType: mutation` entry in `blueprint/*/*.aurora.yaml`, resolve its handler basename with
 `getAdditionalApiFileName`, search `backend/src/` and `packages/` for that basename). Totals: 22
 schemas declare at least one mutation `additionalApis`, 48 declared mutation entries, 32 with a
 generated handler on disk, 16 with no handler generated yet (nothing to regenerate for those until
@@ -288,11 +288,11 @@ applicable.
   change, not a side effect. It is contained because nothing is regenerated here: regeneration
   becomes a deliberate act per module, carrying the inventory of D4 as its checklist.
 - **A `readOnly` field name colliding with a custom payload key breaks a regenerated handler.** →
-  Measured: 43 `readOnly: true` declarations in `cliter/`, and the pipeline rejects a present
+  Measured: 43 `readOnly: true` declarations in `blueprint/`, and the pipeline rejects a present
   `readOnly` key regardless of operation. The D4 inventory flags every module in that intersection
   so the regeneration is reviewed, not mechanical.
 - **`operation: 'update'` is wrong for a create-shaped custom API.** → Behaviourally inert today
-  (zero `createOnly: true` in `cliter/`). It activates only when someone declares one on an
+  (zero `createOnly: true` in `blueprint/`). It activates only when someone declares one on an
   aggregate whose custom API inserts rows; the guiding comment names the one-word edit, and D1
   records the YAML field as the answer if it ever becomes a real incident.
 - **A handler whose `payload` is not argument 0 gets its `account` sanitized on regeneration.** →

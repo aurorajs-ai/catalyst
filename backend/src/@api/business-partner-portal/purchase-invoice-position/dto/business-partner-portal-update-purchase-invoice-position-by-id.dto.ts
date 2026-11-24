@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/business-partner-portal/purchase-invoice-position.module.yaml
+ * @source blueprint/business-partner-portal/purchase-invoice-position.module.yaml
  */
 import { ApiProperty } from '@nestjs/swagger';
 import { BusinessPartnerPortalPurchaseInvoicePositionCustomFieldValueInputDto } from './business-partner-portal-purchase-invoice-position-custom-field-value.dto.js';

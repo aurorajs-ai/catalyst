@@ -54,7 +54,7 @@ Measured state of the code (2026-10-23):
 - **Frontend.** `frontend/src/app/domains/admin/apps/business-partner-portal/purchase-invoice-header/data-access/purchase-invoice-review.derive.ts:507-539`:
   locked categories `SENT`/`ARCHIVED`, the reprocess button only in `IN_REVIEW`, and `EXTRACTED` taken
   from the history (`extractedStateIdOf`).
-- **Enum array precedent.** `cliter/business-partner-portal/business-partner.aurora.yaml:50-66`
+- **Enum array precedent.** `blueprint/business-partner-portal/business-partner.aurora.yaml:50-66`
   (`type`, `varchar[]` with GIN). The framework validates no element of an array
   (`packages/core-back/src/modules/type-handlers/handlers/array.type-handler.ts`).
 
@@ -130,7 +130,7 @@ mechanism the task does not ask for.
    savepoint. `APPROVE` checks the stored state is `PROCESSING` and fails otherwise (the machine alone
    would allow `BLOCKED` → `APPROVED`). `HOLD` sets `HELD` and moves to `BLOCKED`; the stop of the
    evaluation is the row's stop flag (configuration). The final "APPROVE with no conditions" is
-   configuration. The `cliter/iag7/CONTEXT.md:50` rule switches from `MOVE_TO_STATE IN_REVIEW` to
+   configuration. The `blueprint/iag7/CONTEXT.md:50` rule switches from `MOVE_TO_STATE IN_REVIEW` to
    `REVIEW`. *Design:* since issue ownership (rule 1) gives `RULE_REVIEW` to the business table,
    `PROCESSING` ignores `RULE_REVIEW` when it decides whether to skip the table, and clears it before
    evaluating; otherwise a `RULE_REVIEW` invoice could never leave review.
@@ -184,7 +184,7 @@ mechanism the task does not ask for.
     cycle (`RECEIVED`, `APPROVED`, `SENT`, `ARCHIVED`, `ERROR`); the other five are in the initial
     configuration.
 
-15. **`issues` column** — `cliter/business-partner-portal/purchase-invoice-header.aurora.yaml`, after
+15. **`issues` column** — `blueprint/business-partner-portal/purchase-invoice-header.aurora.yaml`, after
     `isDuplicateForced`:
 
     ```yaml
@@ -251,7 +251,7 @@ mechanism the task does not ask for.
     (BR-BPP-PURCHASE-INVOICE-HEADER-027, `REPLACED`). With an issue there would be no plan B.
     *Rejected:* a `DISCREPANCY` issue (every discrepant invoice to review); reading the
     `EXTRACTION_STEP_TWO_FIELDS_READ` trace (the trace never decides). For IAG7, the discrepancy rules of
-    the critical fields are documented in `cliter/iag7/CONTEXT.md`.
+    the critical fields are documented in `blueprint/iag7/CONTEXT.md`.
 
     *Design — column type:* `jsonb`, an array of objects, `nullable: false`, `readOnly: true`,
     `defaultValue: []` (the generator serializes an object/array default for json columns,
@@ -430,7 +430,7 @@ enqueue the processing job again. Never `SENT` nor any other state.
   checked by hand after merge.
 - [Batch mode of step 2 can wait longer than 60 minutes] → The operator raises
   `businessPartnerPortal.processing.timeoutMinutes` when batch mode is on; documented in
-  `cliter/business-partner-portal/CONTEXT.md`. No code path for it.
+  `blueprint/business-partner-portal/CONTEXT.md`. No code path for it.
 - [No final `APPROVE` rule configured] → invoices stay in `PROCESSING` and end in `ERROR` with `TIMEOUT`:
   visible and reprocessable, by owner decision.
 - [Reprocessing a `DUPLICATED` invoice without correcting it repeats `DUPLICATE_INVOICE`] → visible and

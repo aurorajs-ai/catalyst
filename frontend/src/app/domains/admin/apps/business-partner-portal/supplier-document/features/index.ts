@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/business-partner-portal/supplier-document.module.yaml
+ * @source blueprint/business-partner-portal/supplier-document.module.yaml
  */
 export * from './supplier-document-detail-dialog.component';
 export * from './supplier-document-list-actions-cell.component';

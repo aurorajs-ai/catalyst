@@ -19,7 +19,7 @@
 // ONE deliberate exception, added after looking: regenerating `hub/app`
 // (task 7.3) added `hubApp.accounts`, taking the inventory from 16 entries to
 // 17 across the same 13 tables. It is not drift — it is the silent-column
-// runtime failure T-4.1 measured. It was declared in `cliter/**` with no entry
+// runtime failure T-4.1 measured. It was declared in `blueprint/**` with no entry
 // here, no human ever hand-wrote it, and the generator does. The pin was
 // updated because the CORRECT content changed, and the union invariant is what
 // caught it — exactly as intended.

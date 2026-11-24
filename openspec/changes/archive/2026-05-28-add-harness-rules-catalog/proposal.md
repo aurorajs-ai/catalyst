@@ -9,9 +9,9 @@ Aurora Catalyst ya tiene un sistema **Business Rules (BR)** robusto, human-reada
 - **Runtime compartido**: extraer la lógica común (parser de catálogo, normalización de frontmatter, walk de repo-root) de `scripts/business-rules/` a `scripts/_catalog-runtime/`. Refactor mínimo del BR existente importando del runtime; **comportamiento preservado** (validado por snapshot test del índice byte-equal antes/después).
 - **Catálogo HR**: nueva capability `harness-rules-catalog` con CLIs propias `scripts/harness-rules/{generate-index,validate-catalog,check}.ts` (sin `audit`/`document`/`promote` en esta entrega — quedan para slice posterior).
 - **Schema HR**: `docs/harness-rules/_schema.json` variante del BR — `bounded_contexts.minItems: 0` (scope `project` admite array vacío), `aggregates` opcional (las HRs no anclan a agregados), nuevo campo `scope: project | bc-bound | multi-bc`.
-- **Ubicación dual del catálogo**: `cliter/harness-rules/<topic>.md` (reglas core del framework, project-wide) y `cliter/<bc>/harness-rules/<topic>.md` (reglas bc-bound, solo activas si el BC está instalado). La portabilidad la da el filesystem, igual que las BRs.
+- **Ubicación dual del catálogo**: `blueprint/harness-rules/<topic>.md` (reglas core del framework, project-wide) y `blueprint/<bc>/harness-rules/<topic>.md` (reglas bc-bound, solo activas si el BC está instalado). La portabilidad la da el filesystem, igual que las BRs.
 - **Pnpm scripts**: `hr:generate`, `hr:validate`, `hr:check` paralelos a `br:*`.
-- **Pre-commit hook**: `.husky/pre-commit` extendido para regenerar+validar el catálogo HR cuando cambien archivos `cliter/harness-rules/**` o `cliter/*/harness-rules/**`.
+- **Pre-commit hook**: `.husky/pre-commit` extendido para regenerar+validar el catálogo HR cuando cambien archivos `blueprint/harness-rules/**` o `blueprint/*/harness-rules/**`.
 - **6 seed rules iniciales** (todas `scope: project`, todas migradas desde memos de auto-memory verificados):
   - `HR-MODULES-001` — Shadow Module Antipattern (`modules.md`).
   - `HR-BRIDGES-001` — Cross-BC ports y adapters viven en `@bridges/` (`bridges.md`).
@@ -38,11 +38,11 @@ Ninguna. El refactor de `scripts/business-rules/` para importar de `_catalog-run
 
 ## Business rules affected
 
-None. El catálogo Business Rules está vacío (`totalRules: 0` en `cliter/business-rules-index.json`) y este change no introduce, deroga, ni extiende ninguna BR. El refactor de scripts del BR es interno y queda cubierto por el snapshot test de regresión.
+None. El catálogo Business Rules está vacío (`totalRules: 0` en `blueprint/business-rules-index.json`) y este change no introduce, deroga, ni extiende ninguna BR. El refactor de scripts del BR es interno y queda cubierto por el snapshot test de regresión.
 
 ## Impact
 
-- **Código nuevo**: `scripts/_catalog-runtime/`, `scripts/harness-rules/`, `cliter/harness-rules/` (6 archivos topic), `docs/harness-rules/{_schema.json,INDEX.md}`, `cliter/harness-rules-index.json` (generado).
+- **Código nuevo**: `scripts/_catalog-runtime/`, `scripts/harness-rules/`, `blueprint/harness-rules/` (6 archivos topic), `docs/harness-rules/{_schema.json,INDEX.md}`, `blueprint/harness-rules-index.json` (generado).
 - **Código refactorizado preservando comportamiento**: `scripts/business-rules/*.ts` (imports apuntando a `_catalog-runtime/`).
 - **Configuración**: `package.json` (3 pnpm scripts nuevos), `.husky/pre-commit` (bloque paralelo para HR).
 - **Dependencias**: ninguna nueva. Se reutilizan `fast-glob`, `gray-matter`, `ajv`, `ajv-formats` que ya están en el proyecto.

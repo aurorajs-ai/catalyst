@@ -22,7 +22,7 @@ Inside, the Aurora entry looks like:
 {
   "name": "Aurora Agile Meta-Framework",
   "description": "Yaml for Aurora Agile Meta-Framework",
-  "fileMatch": ["*.aurora.yaml", "*.aurora.yml", "**/cliter/*/*.module.yaml"],
+  "fileMatch": ["*.aurora.yaml", "*.aurora.yml", "**/blueprint/*/*.module.yaml"],
   "url": "https://www.schemastore.org/aurora-2.0.json",
   "versions": {
     "1.0": "https://www.schemastore.org/aurora-1.0.json",
@@ -76,7 +76,7 @@ If a field is **valid in the JSON schema** but **not yet supported by the codege
 
 ## Pinning the project to a specific version
 
-Editors associate the `cliter/<bounded-context>/<module>.module.yaml` files with the default schema through the `fileMatch` above. To pin a project to a specific version (e.g. force editors to validate against `1.2` while you migrate to `1.3`), add a YAML directive at the top of each schema file:
+Editors associate the `blueprint/<bounded-context>/<module>.module.yaml` files with the default schema through the `fileMatch` above. To pin a project to a specific version (e.g. force editors to validate against `1.2` while you migrate to `1.3`), add a YAML directive at the top of each schema file:
 
 ```yaml
 # yaml-language-server: $schema=https://www.schemastore.org/aurora-1.2.json

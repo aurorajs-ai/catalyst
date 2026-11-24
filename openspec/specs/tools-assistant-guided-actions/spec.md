@@ -11,7 +11,7 @@ anything on the user's behalf.
 ### Requirement: Each screen declares its guided actions
 
 A screen SHALL offer guided actions only through an explicit declaration in the guided-action catalog
-of its bounded context, `cliter/<bc>/actions.yaml`, one file per bounded context. The catalog is one of
+of its bounded context, `blueprint/<bc>/actions.yaml`, one file per bounded context. The catalog is one of
 the three pieces of a bounded context, next to `<module>.module.yaml` (data model and generated
 screens) and `processes.yaml` (business processes). Each declared action SHALL carry a stable id, the
 route of its screen, a kind (open the screen, open its creation form), an optional tour id and a
@@ -40,12 +40,12 @@ and a person may edit or delete it (implements BR-TOOLS-ASSISTANT-USAGE-002).
 
 #### Scenario: The catalog is read from the bounded context folder
 
-- **WHEN** `cliter/tools/actions.yaml` declares `create-key-value` and the manual is compiled
+- **WHEN** `blueprint/tools/actions.yaml` declares `create-key-value` and the manual is compiled
 - **THEN** the compiled key-value chapter carries `create-key-value`
 
 #### Scenario: A prefill key in the catalog fails the compile
 
-- **WHEN** an action of `cliter/tools/actions.yaml` declares a `prefill` key
+- **WHEN** an action of `blueprint/tools/actions.yaml` declares a `prefill` key
 - **THEN** the manual compile fails naming the action and the unknown key `prefill`
 
 ### Requirement: The model chooses only among declared actions the user may open
@@ -180,7 +180,7 @@ field the assistant may fill in its form, in the order the module declares its p
 SHALL carry the field name and the options the field accepts: for an `enum` property, its declared
 `enumOptions` in declaration order; for a `boolean` property, `true` and `false`, written as the texts
 `'true'` and `'false'`. For an action of kind `create` whose route is `/<bc>/<module>`, the list SHALL
-be computed from `cliter/<bc>/<module>.module.yaml`: when the module declares `hasAssistant: true`, it
+be computed from `blueprint/<bc>/<module>.module.yaml`: when the module declares `hasAssistant: true`, it
 SHALL hold every property of type `enum` or `boolean` that is not `readOnly: true` and does not declare
 `hasAssistant: false`. An `enum` property that declares no `enumOptions`, or an empty list, SHALL NOT
 be in the list: the compile SHALL NOT invent options. The list SHALL be empty for an action of kind
@@ -190,9 +190,9 @@ the list (see "Each screen declares its guided actions"); the module YAML is its
 
 #### Scenario: A module that collaborates with the assistant lists its fixed-option fields
 
-- **GIVEN** `cliter/alpha/order.module.yaml` declares `hasAssistant: true`, an `enum` property
+- **GIVEN** `blueprint/alpha/order.module.yaml` declares `hasAssistant: true`, an `enum` property
   `priority`, a `boolean` property `isUrgent` and a `varchar` property `reference`
-- **AND** `cliter/alpha/actions.yaml` declares the `create` action `create-order` for `/alpha/order`
+- **AND** `blueprint/alpha/actions.yaml` declares the `create` action `create-order` for `/alpha/order`
 - **WHEN** the manual is compiled
 - **THEN** the compiled `create-order` action carries the entries `priority` and `isUrgent`, in that
   order, and no entry for `reference`
@@ -232,7 +232,7 @@ the list (see "Each screen declares its guided actions"); the module YAML is its
 #### Scenario: Open actions and screens without a module YAML list nothing
 
 - **WHEN** the catalog declares an `open` action, or a `create` action whose route has no
-  `cliter/<bc>/<module>.module.yaml`
+  `blueprint/<bc>/<module>.module.yaml`
 - **THEN** the compiled action carries an empty `prefill`
 
 #### Scenario: Masked types are never fillable
@@ -248,4 +248,4 @@ the list (see "Each screen declares its guided actions"); the module YAML is its
 - **WHEN** an `enum` property with `enumOptions` is added to the module YAML and the manual is compiled
   again
 - **THEN** the compiled action lists the new property with its options and
-  `cliter/<bc>/actions.yaml` is unchanged
+  `blueprint/<bc>/actions.yaml` is unchanged

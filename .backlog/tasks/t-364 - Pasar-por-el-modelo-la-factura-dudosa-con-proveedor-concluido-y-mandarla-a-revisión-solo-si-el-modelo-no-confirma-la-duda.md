@@ -44,9 +44,9 @@ Files to touch:
 - backend/src/@app/business-partner-portal/shared/purchase-invoice-processing/business-partner-portal-purchase-invoice-processing.service.ts
 - backend/src/@app/business-partner-portal/purchase-invoice-header/shared/functions/business-partner-portal-reprocess-changes.function.ts
 - backend/src/@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-issue.types.ts
-- cliter/business-partner-portal/business-rules/purchase-invoice-header.md
-- cliter/business-partner-portal/business-rules/supplier-document.md
-- cliter/business-partner-portal/processes.yaml
+- blueprint/business-partner-portal/business-rules/purchase-invoice-header.md
+- blueprint/business-partner-portal/business-rules/supplier-document.md
+- blueprint/business-partner-portal/processes.yaml
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria

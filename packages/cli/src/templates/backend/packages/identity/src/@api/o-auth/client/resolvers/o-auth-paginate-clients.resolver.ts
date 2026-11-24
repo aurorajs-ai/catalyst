@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/o-auth/client.module.yaml
+ * @source blueprint/o-auth/client.module.yaml
  */
 import { Pagination } from '@api/graphql.js';
 import { OAuthPaginateClientsHandler } from '@app/o-auth/client/index.js';

@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/business-partner-portal/legal-entity.module.yaml
+ * @source blueprint/business-partner-portal/legal-entity.module.yaml
  */
 import { BusinessPartnerPortalArchivingStatus } from '@api/graphql.js';
 import { BusinessPartnerPortalGetArchivingStatusLegalEntityHandler } from '@app/business-partner-portal/legal-entity/index.js';

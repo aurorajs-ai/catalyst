@@ -37,8 +37,8 @@ Test command: pnpm --filter aurora-back test src/@app/tools/
 
 Files to touch:
 - openspec/changes/
-- cliter/tools/
-- cliter/business-partner-portal/legal-entity.aurora.yaml
+- blueprint/tools/
+- blueprint/business-partner-portal/legal-entity.aurora.yaml
 - backend/src/@app/tools/
 - backend/src/@bridges/tools/
 - backend/src/@aurora/modules/
@@ -135,7 +135,7 @@ created: 2026-11-09T09:37:00Z
 ---
 
 Evidencia de cierre (PR #665).
-AC1: cliter/tools/file-storage.aurora.yaml (enum solo SFTP, secret encrypted, status readOnly); tools-file-storage-resolve-secret.function.ts; e2e test/acceptance/tools/file-storage-catalog.e2e-spec.ts (lectura sin secreto; where y order sobre el secreto rechazados).
+AC1: blueprint/tools/file-storage.aurora.yaml (enum solo SFTP, secret encrypted, status readOnly); tools-file-storage-resolve-secret.function.ts; e2e test/acceptance/tools/file-storage-catalog.e2e-spec.ts (lectura sin secreto; where y order sobre el secreto rechazados).
 AC2: backend/src/@bridges/tools/file-storage/ports (write y testConnection); ToolsFileStorageWriterService valida la ruta relativa antes de conectar; FileStorageError con kind CONFIGURATION, TRANSPORT o CONFLICT; la sonda de testConnection no se borra (design D5).
 AC3: backend/src/@aurora/modules/file-storage/sftp/sftp-write.ts (temporal + rename o posixRename), sftp-secret.ts (hostKeyFingerprint obligatorio), sftp-connection.ts (hostVerifier antes de la autenticación). Añadido por decisión del propietario: timeout de inactividad timeoutSeconds, 20 por defecto.
 AC4: migración 20261108212533_add-tools-file-storage (FK ON DELETE RESTRICT, nullable, sin índice único); el adaptador de IAG7 devuelve CONFIGURATION_INCOMPLETE con el enlace a NULL (spec del adaptador; cita BR-BPP-PURCHASE-INVOICE-HEADER-058).

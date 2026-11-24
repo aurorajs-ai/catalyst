@@ -61,7 +61,7 @@ import {
 
 /**
  * @aurora-catalyst-generated
- * @source cliter/tools
+ * @source blueprint/tools
  */
 export const ToolsHandlers = [
   ...ToolsKeyValueHandlers,

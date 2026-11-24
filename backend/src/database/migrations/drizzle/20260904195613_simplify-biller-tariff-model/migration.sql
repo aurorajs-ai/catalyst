@@ -16,7 +16,7 @@
 -- list. `biller_service.customerId` points at `biller_customer`, which this
 -- migration preserves, so it can never dangle into what is cleared here.
 -- `biller_service.deviceCode` is declared free text, not a foreign key
--- (`cliter/biller/service.aurora.yaml`: "never a foreign key... a value
+-- (`blueprint/biller/service.aurora.yaml`: "never a foreign key... a value
 -- matching no device is still a valid record") — the source data may already
 -- name a device absent from the device master, so a row whose `deviceCode`
 -- stops matching any `biller_device` row after this migration is the same,

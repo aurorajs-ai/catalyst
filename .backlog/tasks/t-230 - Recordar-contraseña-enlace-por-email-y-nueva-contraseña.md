@@ -25,7 +25,7 @@ ordinal: 102001
 <!-- SECTION:DESCRIPTION:BEGIN -->
 Problema: no existe un flujo para recuperar la contraseña olvidada.
 
-Evidencia: medido 2026-10-01. cliter/iam/user.aurora.yaml declara forgot-password y reset-password como additionalApis, pero los handlers devuelven true sin lógica (iam-forgot-password-user.handler.ts) y los controladores llevan @Auth('iam.user.update'), inaccesibles sin sesión. Existen la plantilla forgot-password.mjml y @nestjs-modules/mailer. Legacy: aurora/frontend/src/app/modules/auth/forgot-password y reset-password.
+Evidencia: medido 2026-10-01. blueprint/iam/user.aurora.yaml declara forgot-password y reset-password como additionalApis, pero los handlers devuelven true sin lógica (iam-forgot-password-user.handler.ts) y los controladores llevan @Auth('iam.user.update'), inaccesibles sin sesión. Existen la plantilla forgot-password.mjml y @nestjs-modules/mailer. Legacy: aurora/frontend/src/app/modules/auth/forgot-password y reset-password.
 
 Hecho cuando: un usuario sin sesión pide el enlace por email y fija una contraseña nueva. Diseño de referencia: PasswordResetService de @nestjs/authentication (sin añadir la dependencia).
 

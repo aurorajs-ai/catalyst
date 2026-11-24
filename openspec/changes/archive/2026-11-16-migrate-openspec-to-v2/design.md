@@ -7,7 +7,7 @@ See proposal.md (Why). Measured state that shapes the approach:
 - `openspec update --dry-run` (2.0) adds `.agents/skills/.openspec-target` and five `.agents/skills/openspec-*/SKILL.md`, turns `.claude/skills/openspec-*` into directory symlinks and deletes the five `.claude/commands/opsx/*.md`. None of those files carries a project edit today: the only one (commit 1ad8c8f614, the explore archive-search step) was overwritten by commit 9cb405355b on 2026-08-28 with no incident since, so this change removes the `skill-trigger-injection` requirement that names it instead of restoring it (YAGNI).
 - Under 2.0, `openspec/config.yaml` reads the same, `openspec validate` is green on the 223 specs, and the archive and spec formats are unchanged. 2.0 adds `operations.{apply,archive}.guidance` (arrays of strings, `dist/core/project-config.js`); the archive skill runs `openspec instructions archive --change <name> --json` first and follows `operationGuidance` as advisory input (`dist/core/templates/workflows/archive-change.js`). There is no `operations.propose` or `operations.explore`.
 - The scaffold mirror `packages/cli/src/templates/monorepo/` is produced by `scripts/packager/monorepo.mjs` (fast-glob over `.claude/**`, copied with `fse.copy`; `.agents/` is not globbed) and guarded by `cli-template-drift-check.yml`. It is regenerated with `node scripts/packager/publish.mjs`, never by hand.
-- The `harness` bounded context has no `processes.yaml` and no business rules (`cliter/business-rules-index.json` has no `harness` entry).
+- The `harness` bounded context has no `processes.yaml` and no business rules (`blueprint/business-rules-index.json` has no `harness` entry).
 
 ## Goals / Non-Goals
 

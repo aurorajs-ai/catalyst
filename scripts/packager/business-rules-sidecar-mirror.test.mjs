@@ -1,7 +1,7 @@
 /**
  * Coverage of the committed business-rules sidecar mirror: `packages/cli/src/templates/backend/business-rules/`
  * holds exactly the bounded contexts a catalog package installs AND that have rule files, each folder
- * identical to `cliter/<bc>/business-rules/` once its `### Implementa` sections are removed. Inspects the real mirror, like
+ * identical to `blueprint/<bc>/business-rules/` once its `### Implementa` sections are removed. Inspects the real mirror, like
  * `monorepo-mirror-artifacts.test.mjs`: a source rule that changes without a packager run fails here
  * before `cli-template-drift-check.yml` says the same in CI.
  *
@@ -41,7 +41,7 @@ describe('the committed business-rules sidecar', () => {
 
   for (const boundedContext of SHIPPED_BOUNDED_CONTEXTS) {
     it(`${boundedContext} carries the same file names as its source, without Implementa sections`, () => {
-      const sourceDir = path.join(REPO_ROOT, 'cliter', boundedContext, 'business-rules');
+      const sourceDir = path.join(REPO_ROOT, 'blueprint', boundedContext, 'business-rules');
       const sidecarDir = path.join(SIDECAR_DIR, boundedContext);
       const sourceNames = ruleFilesOf(sourceDir);
 
@@ -61,7 +61,7 @@ describe('the committed business-rules sidecar', () => {
 describe('the business-rules sidecar of a framework solution', () => {
   it('is published into the solution tree, never into the CLI mirror, without Implementa sections', async () => {
     const solution = await publishSolutionTree('business-partner-portal');
-    const sourceDir = path.join(REPO_ROOT, 'cliter', 'business-partner-portal', 'business-rules');
+    const sourceDir = path.join(REPO_ROOT, 'blueprint', 'business-partner-portal', 'business-rules');
     const sidecarDir = path.join(solution, 'backend', 'business-rules', 'business-partner-portal');
     const sourceNames = ruleFilesOf(sourceDir);
 
