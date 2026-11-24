@@ -1,10 +1,12 @@
 import { Injectable, OnApplicationBootstrap } from '@nestjs/common';
-import { ManualSearchEngine } from '../domain/index.js';
+import { ManualSearchEngine, type ManualSectionRecord } from '../domain/index.js';
 import { ManualCatalogService } from '../infrastructure/index.js';
 import { isManualChapterAllowed } from './manual-chapter-access.js';
 import { logManualSearchFailure } from './manual-search-log.js';
 
 const MAX_RESULTS = 20;
+/** Length of the excerpt of an open-screen section the engine did not match: its opening text. */
+const OPEN_SCREEN_EXCERPT_LENGTH = 180;
 
 export interface ManualSearchInput {
   lang: string;
@@ -18,7 +20,9 @@ export interface ManualSearchInput {
   isFailureLogged?: boolean;
   /**
    * Route of the screen on display. The hits of the sections documenting it come first, in their
-   * own order, then every other hit in its order: a ranking, never a filter.
+   * own order, then its sections the query did not match, in manual order, then every other hit in
+   * its order. A question that points at the screen without naming it («¿cómo borro uno?») shares
+   * no word with the section that answers it, so a ranking of the hits alone never sends it.
    */
   route?: string;
 }
@@ -32,13 +36,11 @@ export interface ManualSearchResult {
 }
 
 /**
- * Stable partition: the hits of the screen at `route` first, each group in its original order. A
- * deeper path (`/tools/key-value/new`, `/tools/key-value/edit/1`) is a form of that screen.
+ * A deeper path (`/tools/key-value/new`, `/tools/key-value/edit/1`) is a form of the screen at
+ * `sectionRoute`.
  */
-function openScreenFirst(hits: ManualSearchResult[], route: string): ManualSearchResult[] {
-  const isOpen = (hit: ManualSearchResult): boolean =>
-    hit.route !== null && (route === hit.route || route.startsWith(`${hit.route}/`));
-  return [...hits.filter(isOpen), ...hits.filter((hit) => !isOpen(hit))];
+function isOpenScreen(sectionRoute: string | null, route: string): boolean {
+  return sectionRoute !== null && (route === sectionRoute || route.startsWith(`${sectionRoute}/`));
 }
 
 @Injectable()
@@ -83,11 +85,43 @@ export class ManualSearchHandler implements OnApplicationBootstrap {
       });
     }
 
-    // The cap comes after the reordering, or the open screen's hits could fall past it. The engine
-    // stays a pure relevance ranking: where the user is open belongs to the request, not to it.
-    const results = (route ? openScreenFirst(permitted, route) : permitted).slice(0, MAX_RESULTS);
+    // The cap comes after the open screen's sections, or they could fall past it. The engine stays
+    // a pure relevance ranking: where the user is open belongs to the request, not to it.
+    const results = (
+      route ? openScreenFirst(permitted, sections, route, permissions) : permitted
+    ).slice(0, MAX_RESULTS);
 
-    if (results.length === 0 && isFailureLogged) logManualSearchFailure('no-result', lang, term);
+    // A search fails when no word matched a readable section; the open screen's sections added
+    // after it do not answer the query, so they never hide a gap of the manual.
+    if (permitted.length === 0 && isFailureLogged) logManualSearchFailure('no-result', lang, term);
     return results;
   }
+}
+
+/**
+ * The open screen's hits, then its readable sections the query did not match (in manual order),
+ * then every other hit: each group keeps its order.
+ */
+function openScreenFirst(
+  hits: ManualSearchResult[],
+  sections: ManualSectionRecord[],
+  route: string,
+  permissions: string[],
+): ManualSearchResult[] {
+  const openHits = hits.filter((hit) => isOpenScreen(hit.route, route));
+  const unmatched = sections
+    .filter(
+      (section) =>
+        isOpenScreen(section.route, route) &&
+        isManualChapterAllowed(section, permissions) &&
+        !hits.some((hit) => hit.id === section.id),
+    )
+    .map((section) => ({
+      id: section.id,
+      chapterId: section.chapterId,
+      title: section.title,
+      route: section.route,
+      excerpt: section.text.slice(0, OPEN_SCREEN_EXCERPT_LENGTH),
+    }));
+  return [...openHits, ...unmatched, ...hits.filter((hit) => !isOpenScreen(hit.route, route))];
 }
