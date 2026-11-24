@@ -6,6 +6,7 @@
  */
 
 import { ToolsAnthropicAssistantModelService } from '@app/tools/anthropic/index.js';
+import { MAX_ASSISTANT_SECTIONS } from '@app/tools/assistant-usage/application/ask-assistant/tools-ask-assistant-assistant-usage.handler.js';
 import type { ToolsAssistantModel } from '@app/tools/assistant-usage/domain/index.js';
 import type { ToolsKeyValueConfigService } from '@app/tools/key-value/shared/services/index.js';
 import { ToolsOpenAiCompatibleAssistantModelService } from '@app/tools/openai-compatible/index.js';
@@ -32,8 +33,9 @@ const API_KEY = process.env.ANTHROPIC_API_KEY;
 const IS_LOCAL = process.env.CONTRACT_ADAPTER === 'openai-compatible';
 const MODEL = process.env.CONTRACT_MODEL ?? (IS_LOCAL ? '' : 'claude-haiku-5-5');
 const LANG = process.env.CONTRACT_LANG ?? 'es';
-const CANDIDATES = Number(process.env.CONTRACT_CANDIDATES ?? 5);
-const COMPARE = (process.env.CONTRACT_COMPARE ?? '3,10').split(',').map(Number);
+// The chat sends every candidate up to the production cap, so the main run measures that cap.
+const CANDIDATES = Number(process.env.CONTRACT_CANDIDATES ?? MAX_ASSISTANT_SECTIONS);
+const COMPARE = (process.env.CONTRACT_COMPARE ?? '3,5').split(',').map(Number);
 const IS_ABLATION = process.env.CONTRACT_ABLATE === '1';
 
 // The ablation replaces the system prompt every adapter gets from the shared builder, so it works
