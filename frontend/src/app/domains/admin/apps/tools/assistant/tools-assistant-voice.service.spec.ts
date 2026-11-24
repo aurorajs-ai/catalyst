@@ -944,6 +944,89 @@ describe('ToolsAssistantVoiceService', () => {
       });
     });
 
+    it('holds the phrase while a typed question is pending, then sends it exactly once', async () => {
+      const ctx = setup();
+      await ctx.listen('push-to-talk');
+      ctx.isPending.set(true);
+      ctx.service.startRecording();
+      ctx.vad.options?.onFrame(frame(0.1));
+
+      ctx.service.stopRecording();
+      await ctx.settle();
+
+      expect(ctx.socket.phrases()).toEqual([]);
+      expect(ctx.service.state()).toBe('processing');
+      expect(ctx.socket.disconnect).not.toHaveBeenCalled();
+
+      ctx.isPending.set(false);
+      await ctx.settle();
+
+      expect(ctx.socket.phrases()).toHaveLength(1);
+      expect(int16Of(ctx.socket.phrases()[0].audio)).toEqual([3276]);
+      await ctx.settle();
+      expect(ctx.socket.phrases()).toHaveLength(1);
+    });
+
+    it('does not close the session before the held phrase is answered', async () => {
+      const ctx = setup();
+      await ctx.listen('push-to-talk');
+      ctx.isPending.set(true);
+      ctx.service.startRecording();
+      ctx.vad.options?.onFrame(frame(0.1));
+      ctx.service.stopRecording();
+      ctx.isPending.set(false);
+      await ctx.settle();
+      expect(ctx.socket.phrases()).toHaveLength(1);
+
+      ctx.socket.fire('voice:transcript', { text: 'how?' });
+      ctx.socket.fire('voice:audio', pcm16(1, 2).buffer);
+      ctx.socket.fire('voice:audio-end');
+      ctx.socket.fire('voice:turn', TURN);
+      expect(ctx.service.state()).toBe('speaking');
+      ctx.sources[0].onended?.();
+
+      expect(ctx.service.state()).toBe('idle');
+      expect(ctx.assistant.applyVoiceTurn).toHaveBeenCalledOnce();
+    });
+
+    it('a new hold after Stop waits for the earlier voice turn, which is still running', async () => {
+      const ctx = setup();
+      await speakOnePhrase(ctx);
+      ctx.socket.fire('voice:transcript', { text: 'earlier question' });
+      ctx.service.stop(); // the earlier turn lingers on its own socket
+      await ctx.service.start('push-to-talk');
+      ctx.sockets[1].fire('connect');
+      await ctx.expectState('listening');
+      ctx.service.startRecording();
+      ctx.vad.options?.onFrame(frame(0.2));
+
+      ctx.service.stopRecording();
+      await ctx.settle();
+      expect(ctx.sockets[1].phrases()).toEqual([]);
+
+      ctx.socket.fire('voice:turn', TURN); // the earlier turn is stored
+      await ctx.settle();
+
+      expect(ctx.assistant.applyVoiceTurn).toHaveBeenCalledOnce();
+      expect(ctx.sockets[1].phrases()).toHaveLength(1);
+      expect(ctx.sockets[1].disconnect).not.toHaveBeenCalled();
+    });
+
+    it('drops a held phrase on Stop', async () => {
+      const ctx = setup();
+      await ctx.listen('push-to-talk');
+      ctx.isPending.set(true);
+      ctx.service.startRecording();
+      ctx.vad.options?.onFrame(frame(0.1));
+      ctx.service.stopRecording();
+
+      ctx.service.stop();
+      ctx.isPending.set(false);
+      await ctx.settle();
+
+      expect(ctx.socket.phrases()).toEqual([]);
+    });
+
     it('closes by itself when the audio has ended and the turn is stored, audio last', async () => {
       const ctx = setup();
       await speakOnePhrase(ctx);

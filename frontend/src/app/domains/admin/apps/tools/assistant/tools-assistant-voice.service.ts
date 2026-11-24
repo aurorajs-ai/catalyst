@@ -228,6 +228,17 @@ interface VoiceTurn {
   isQuestionOpen: boolean;
 }
 
+/** The frames of one push-to-talk hold as the single phrase the hold queue keeps. */
+function joinFrames(frames: readonly Float32Array[]): Float32Array {
+  const joined = new Float32Array(frames.reduce((sum, frame) => sum + frame.length, 0));
+  let offset = 0;
+  for (const frame of frames) {
+    joined.set(frame, offset);
+    offset += frame.length;
+  }
+  return joined;
+}
+
 /** Float32 [-1, 1] frames to one PCM16 little-endian buffer, as the gateway expects. */
 function toPcm16(frames: readonly Float32Array[]): Uint8Array {
   const total = frames.reduce((sum, frame) => sum + frame.length, 0);
@@ -448,7 +459,10 @@ export class ToolsAssistantVoiceService {
       this.teardown(false);
       return;
     }
-    this.sendPhrase(recorded);
+    // Same hold as hands-free: the server runs one turn per socket and the chat one question.
+    this.heldPhrases.push(joinFrames(recorded));
+    this._state.set('processing');
+    this.releaseHeldPhrase();
   }
 
   private listenToSocket(
@@ -763,7 +777,9 @@ export class ToolsAssistantVoiceService {
    */
   private afterTurnEnds(): void {
     if (this._mode() === 'push-to-talk') {
-      if (!this.turn && !this.isPlaybackOpen) this.teardown(false);
+      if (!this.turn && !this.isPlaybackOpen && this.heldPhrases.length === 0) {
+        this.teardown(false);
+      }
       return;
     }
     if (this.turn) return;
