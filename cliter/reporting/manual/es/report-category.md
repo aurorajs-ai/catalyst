@@ -4,7 +4,7 @@ route: /reporting/report-category
 
 # Categorías de reporte
 
-Una categoría agrupa reportes en el catálogo y les da su color: el nombre es el título del grupo en la lista de [Reportes](/manual/reporting.report-catalog) y el color tiñe el icono y el punto de cada reporte del grupo. Esta pantalla la usan las personas que administran el catálogo de reportes; se abre desde **Gestor de reportes** en el menú lateral.
+Una categoría agrupa reportes en el catálogo y les da su color: el nombre es el título del grupo en la lista de [Reportes](/manual/reporting.report-catalog) y el color tiñe el icono y el punto de cada reporte del grupo. Esta pantalla la usan las personas que administran el catálogo de reportes.
 
 La lista y los formularios funcionan como en el resto de la aplicación: consulta [Listados](/manual/general.02-listados) y [Formularios](/manual/general.03-formularios).
 
@@ -12,11 +12,10 @@ Una instalación nueva trae ya las categorías Ventas, Finanzas, RRHH, Operacion
 
 ## Crear una categoría
 
-1. Abre **Categorías** dentro de **Gestor de reportes**.
-2. Pulsa **Nuevo Categoría de reporte**.
-3. Escribe el **Nombre** (obligatorio, hasta 128 caracteres), por ejemplo `Compras`.
-4. Elige el **Color** (obligatorio): abre el selector y pulsa una de las muestras, arrastra por la paleta, o escribe el código en formato `#rrggbb`, por ejemplo `#f97316`.
-5. Pulsa **Crear**.
+1. Pulsa **Nuevo Categoría de reporte**.
+2. Escribe el **Nombre** (obligatorio, hasta 128 caracteres), por ejemplo `Compras`.
+3. Elige el **Color** (obligatorio): abre el selector y pulsa una de las muestras, arrastra por la paleta, o escribe el código en formato `#rrggbb`, por ejemplo `#f97316`.
+4. Pulsa **Crear**.
 
 La categoría aparece en la lista. Un reporte solo usa una categoría cuando se le asigna; crearla no cambia el catálogo.
 

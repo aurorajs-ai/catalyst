@@ -10,7 +10,7 @@ Las categorías no se crean ni se eliminan desde esta pantalla: las da de alta l
 
 ## Consultar las categorías
 
-Abre **Categorías de estados** en el grupo **Máquina de estados** del menú **Automatización**. Para buscar, filtrar, ordenar, elegir columnas y exportar, consulta [Listados](/manual/general.02-listados).
+Para buscar, filtrar, ordenar, elegir columnas y exportar, consulta [Listados](/manual/general.02-listados).
 
 La lista muestra una fila por categoría, con su **Máquina**, su **Código**, su **Etiqueta** y su **Orden**. Si no hay ninguna, aparece «No se encontraron categorías de estado.».
 

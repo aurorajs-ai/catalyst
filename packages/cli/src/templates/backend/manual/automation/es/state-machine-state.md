@@ -10,7 +10,7 @@ Los estados que el código de la aplicación necesita ya vienen creados y se mar
 
 ## Consultar los estados
 
-Abre **Estados** en el grupo **Máquina de estados** del menú **Automatización**. Para buscar, filtrar, ordenar, elegir columnas y exportar, consulta [Listados](/manual/general.02-listados).
+Para buscar, filtrar, ordenar, elegir columnas y exportar, consulta [Listados](/manual/general.02-listados).
 
 La lista muestra una fila por estado, con su **Máquina**, su **Categoría**, su **Código**, su **Nombre**, su **Color**, si es **Estado inicial** o **Estado mínimo**, y su **Orden**. Si no hay ninguno, aparece «No se encontraron estados.».
 

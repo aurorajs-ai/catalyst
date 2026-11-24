@@ -8,7 +8,7 @@ Una cuenta es lo que permite a una persona o a un sistema entrar en la aplicaci�
 
 ## Consultar las cuentas
 
-Abre **Accounts** en el menú **IAM**. Para buscar, filtrar, ordenar, elegir columnas y exportar, consulta [Listados](/manual/general.02-listados).
+Para buscar, filtrar, ordenar, elegir columnas y exportar, consulta [Listados](/manual/general.02-listados).
 
 La lista muestra, para cada cuenta, sus **Tenants**, **Etiquetas** y **Scopes** (con el número de elementos; pasa el cursor para ver sus nombres), **Email**, **Nombre**, **Apellidos**, **Código**, **Username**, si está **Activo**, su **Tipo** y **Gestionado por**. Si no hay resultados, aparece el mensaje «No se encontraron cuentas.»
 

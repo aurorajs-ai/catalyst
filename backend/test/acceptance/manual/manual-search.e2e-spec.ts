@@ -81,6 +81,7 @@ const section = (
   permission,
   actions: [],
   links: [],
+  navPath: [],
   title,
   html: `<p>${text}</p>`,
   text,

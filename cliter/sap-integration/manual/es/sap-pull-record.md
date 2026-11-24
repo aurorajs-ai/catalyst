@@ -8,7 +8,7 @@ Cada fila es un registro leído de SAP por una [fuente de extracción](/manual/s
 
 ## Consultar los registros extraídos
 
-Abre **Registros extraídos de SAP** en el menú **SAP Integration**. Para buscar, filtrar, ordenar, elegir columnas y exportar, consulta [Listados](/manual/general.02-listados).
+Para buscar, filtrar, ordenar, elegir columnas y exportar, consulta [Listados](/manual/general.02-listados).
 
 La lista muestra, para cada registro, su **BusinessObjectCode** (el objeto de negocio de su fuente), su **SapKey** (la clave del registro en SAP), el **Payload** (el registro tal como lo devolvió SAP), su **Status**, los **Attempts**, el **ErrorMessage** y cuándo se procesó (**ProcessedAt**). Si no hay ninguno, aparece «No se encontraron sap pull records.».
 

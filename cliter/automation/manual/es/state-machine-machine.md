@@ -10,7 +10,7 @@ Las máquinas no se crean ni se eliminan desde esta pantalla: las da de alta la 
 
 ## Consultar las máquinas
 
-Abre **Máquinas de estados** en el grupo **Máquina de estados** del menú **Automatización**. Para buscar, filtrar, ordenar, elegir columnas y exportar, consulta [Listados](/manual/general.02-listados).
+Para buscar, filtrar, ordenar, elegir columnas y exportar, consulta [Listados](/manual/general.02-listados).
 
 La lista muestra una fila por máquina, con su **Entidad** (el tipo de elemento al que pertenece), su **Campo** (el estado del elemento que sigue esa máquina; distingue dos máquinas del mismo tipo de elemento) y su **Etiqueta**. Si no hay ninguna, aparece «No se encontraron máquinas de estados.».
 

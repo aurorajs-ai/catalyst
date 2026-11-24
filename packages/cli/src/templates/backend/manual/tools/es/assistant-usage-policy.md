@@ -8,7 +8,7 @@ Esta pantalla fija cuántos tokens al mes puede gastar el asistente de ayuda en 
 
 ## Consultar las políticas
 
-Abre **Políticas de uso** en la sección **Asistente** del menú **Herramientas**. Para buscar, filtrar, ordenar, elegir columnas y exportar, consulta [Listados](/manual/general.02-listados).
+Para buscar, filtrar, ordenar, elegir columnas y exportar, consulta [Listados](/manual/general.02-listados).
 
 La lista muestra, para cada política, su **ID de fila**, el **Rol** al que se aplica y su **Límite mensual de tokens**. Si no hay resultados, aparece el mensaje «No se encontraron políticas de uso.»
 

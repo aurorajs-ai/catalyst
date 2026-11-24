@@ -8,7 +8,7 @@ Esta pantalla reúne los destinos remotos en los que la plataforma escribe fiche
 
 ## Consultar los almacenamientos
 
-Abre **Almacenamiento** en el menú **Herramientas**. Para buscar, filtrar, ordenar, elegir columnas y exportar, consulta [Listados](/manual/general.02-listados).
+Para buscar, filtrar, ordenar, elegir columnas y exportar, consulta [Listados](/manual/general.02-listados).
 
 La lista muestra, para cada almacenamiento, su **ID de fila**, su **Nombre**, su **Proveedor** y su **Estado**. Si no hay resultados, aparece el mensaje «No se encontraron almacenamientos de ficheros.»
 

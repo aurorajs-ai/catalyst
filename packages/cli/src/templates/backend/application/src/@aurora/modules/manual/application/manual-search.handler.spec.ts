@@ -12,6 +12,7 @@ const section = (id: string, permission: string | null) => ({
   text: `text ${id}`,
   actions: [],
   links: [],
+  navPath: [],
 });
 
 const language: ManualLanguage = {

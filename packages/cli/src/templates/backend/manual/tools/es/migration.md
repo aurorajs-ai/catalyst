@@ -8,7 +8,7 @@ Esta pantalla muestra los cambios de la base de datos que la aplicación conoce 
 
 ## Consultar las migraciones
 
-Abre **Migraciones** en el menú **Herramientas**. Para buscar, filtrar, ordenar, elegir columnas y exportar, consulta [Listados](/manual/general.02-listados).
+Para buscar, filtrar, ordenar, elegir columnas y exportar, consulta [Listados](/manual/general.02-listados).
 
 La lista muestra, para cada migración, su **ID de fila**, su **Nombre**, si está **Activo** y si está **Instalado**, su **Script de instalación**, su **Script de desinstalación**, su **Orden** y la fecha en que se instaló (**Instalado el**). Si no hay resultados, aparece el mensaje «No se encontraron migraciones.»
 

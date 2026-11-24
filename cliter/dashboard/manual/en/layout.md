@@ -8,7 +8,7 @@ The dashboard is your personal panel: a grid of widgets (indicators, charts and 
 
 ## View your dashboard
 
-Open **Dashboard** in the side menu. The screen shows your widgets in the grid just as you saved them.
+The screen shows your widgets in the grid just as you saved them.
 
 - You only see the widgets your account has access to. If you lose access to one, it stops showing, and it shows again if you regain access.
 - Some widgets include a **See full list** link at the bottom that takes you to the screen with the detail.

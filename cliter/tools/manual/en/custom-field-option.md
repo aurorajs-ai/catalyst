@@ -8,7 +8,7 @@ This screen holds the choices offered by custom fields of type **Select** and **
 
 ## View the options
 
-Open **Options** under **Fields** in the tool menu. To search, filter, sort, choose columns and export, see [Lists](/manual/general.02-listados).
+To search, filter, sort, choose columns and export, see [Lists](/manual/general.02-listados).
 
 The list shows, for each option, its **Row ID**, the **Definition** it belongs to, its **Code** and its **Label** in the language you are using. You can search by **Definition**, **Code** and **Label**. If there are no results, the message "No custom field options found." appears.
 

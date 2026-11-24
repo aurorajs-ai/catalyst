@@ -10,7 +10,7 @@ The satellite application must already exist: here it is only registered and giv
 
 ## View the applications
 
-Open **Applications** in the **HUB** menu. To search, filter, sort, choose columns and export, see [Lists](/manual/general.02-listados).
+To search, filter, sort, choose columns and export, see [Lists](/manual/general.02-listados).
 
 The list shows, for each application, its **Row ID**, **Code**, **Name**, **Description**, **URL**, **Icon**, **Color** and whether it is **Active**. If there are no results, the screen shows "No applications found".
 

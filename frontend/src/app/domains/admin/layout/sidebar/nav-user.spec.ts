@@ -12,6 +12,8 @@ import { avatarColorClass, CurrentAccountService } from '@aurora';
 import { ManualService } from '@aurora/modules/manual';
 import { TRANSLOCO_LOADER, TRANSLOCO_SCOPE, TranslocoTestingModule } from '@jsverse/transloco';
 import { BrnAvatarImage } from '@spartan-ng/brain/avatar';
+import { BrnTooltip } from '@spartan-ng/brain/tooltip';
+import { HlmTooltip } from '@spartan-ng/helm/tooltip';
 import { of, throwError } from 'rxjs';
 import { NavUser } from './nav-user';
 
@@ -44,6 +46,7 @@ function render(
             navigation: {
               Account: 'Cuenta',
               LogOut: 'Cerrar sesión',
+              ProfileMenu: 'Menú del perfil',
               UserManual: 'Manual de usuario',
             },
           },
@@ -193,6 +196,19 @@ describe('NavUser', () => {
 
       expect(itemByTestId(root, 'account').textContent).toContain('Cuenta');
       expect(itemByTestId(root, 'log-out').textContent).toContain('Cerrar sesión');
+    });
+
+    // The manual paths of the profile menu start with this tooltip, as the header controls do with
+    // theirs. An aria-label would replace the visible name and break WCAG 2.5.3 (label in name).
+    it('shows the tooltip "Profile menu" on the trigger and keeps its visible name first', () => {
+      const fixture = render(makeAccount());
+      const item = fixture.debugElement.query(By.directive(HlmTooltip));
+      const trigger = item.nativeElement.querySelector('button') as HTMLButtonElement;
+
+      expect(item.injector.get(BrnTooltip).brnTooltip()).toBe('Menú del perfil');
+      expect(trigger.getAttribute('aria-label')).toBeNull();
+      expect(trigger.textContent?.trim()).toMatch(/^AL\s+Ana López[\s\S]*Menú del perfil$/);
+      expect(trigger.querySelector('span.sr-only')?.textContent?.trim()).toBe('Menú del perfil');
     });
 
     it('keeps the sign-out navigation', async () => {

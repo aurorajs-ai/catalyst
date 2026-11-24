@@ -8,7 +8,7 @@ The extraction template is the global level of the extraction profile: for each 
 
 ## View the template
 
-Open **Extraction > Extraction template** in the portal menu. To search, filter, sort, choose columns and export, see [Lists](/manual/general.02-listados).
+To search, filter, sort, choose columns and export, see [Lists](/manual/general.02-listados).
 
 For each row the list shows the **Extraction field**, whether it is **Required**, its **Context** and its **Admitted values**. When there are no results, the message "No extraction template fields found." appears.
 

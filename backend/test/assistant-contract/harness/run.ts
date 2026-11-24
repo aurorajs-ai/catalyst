@@ -87,12 +87,13 @@ async function runQuestion(
     answer = await options.model.ask({
       question: question.question,
       lang: options.lang,
-      sections: sent.map(({ id, title, text, screen, route, linkedFrom }) => ({
+      sections: sent.map(({ id, title, text, screen, route, navPath, linkedFrom }) => ({
         id,
         title,
         text,
         screen,
         route,
+        navPath,
         linkedFrom,
       })),
       actions: [...offered.values()].map(({ id, label, kind, prefill }) => ({

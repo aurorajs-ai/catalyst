@@ -10,7 +10,7 @@ La aplicación satélite ya tiene que existir: aquí solo se registra y se le en
 
 ## Consultar las aplicaciones
 
-Abre **Aplicaciones** en el menú **HUB**. Para buscar, filtrar, ordenar, elegir columnas y exportar, consulta [Listados](/manual/general.02-listados).
+Para buscar, filtrar, ordenar, elegir columnas y exportar, consulta [Listados](/manual/general.02-listados).
 
 La lista muestra, para cada aplicación, su **ID de fila**, **Código**, **Nombre**, **Descripción**, **URL**, **Icono**, **Color** y si está **Activo**. Si no hay resultados, aparece «No se encontraron aplicaciones».
 

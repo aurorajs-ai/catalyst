@@ -75,6 +75,7 @@ const section = (id: string, chapterId: string, permission: string | null) => ({
   permission,
   actions: [],
   links: [],
+  navPath: [],
   title: `Section ${id}`,
   html: `<p>${id}</p>`,
   text: id,

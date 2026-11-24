@@ -8,7 +8,7 @@ This screen shows the tokens each account has spent on the help assistant, month
 
 ## View the usage
 
-Open **Usage** in the **Assistant** section of the **Tools** menu. To search, filter, sort, choose columns and export, see [Lists](/manual/general.02-listados).
+To search, filter, sort, choose columns and export, see [Lists](/manual/general.02-listados).
 
 The list shows one row per account and month, with its **Row ID**, the **Account**, the **Period**, the **Input tokens** and the **Output tokens**. When no usage is recorded, it shows "No usage recorded."
 
