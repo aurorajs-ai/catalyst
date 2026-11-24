@@ -107,7 +107,7 @@ Each group keeps at least one `NOT_FOUND` question.
 3. **Retrieval, apart.** `retrieval` is the share of questions whose expected sections were among
    the sections sent. It is computed before looking at the answer, so retrieval and generation fail
    separately.
-4. **Candidate comparison.** The same questions with 3 and 10 sections: accuracy against average
+4. **Candidate comparison.** The same questions with 3 and 5 sections: accuracy against average
    input tokens.
 5. **Ablation** (`CONTRACT_ABLATE=1`). The system prompt is split into its instruction lines, and
    one run per line without it. `surplus` means nothing changed; `needed` means it lost questions;
@@ -133,12 +133,12 @@ it.
 
 ## The opposite direction: «too much»
 
-| Signal                                                   | Meaning                                        | Fix                                                               |
-| -------------------------------------------------------- | ---------------------------------------------- | ----------------------------------------------------------------- |
-| `falseRefusals` > 0 with the section sent                | The harness is too strict and refuses in-scope | Loosen the `NOT_FOUND` rule in the system prompt; check the model |
-| `falseAnswers` > 0                                       | The harness is too lax on out-of-scope         | Tighten the system prompt                                         |
-| 10 candidates cost more input tokens, same accuracy as 3 | Too many sections                              | Lower the number of sections sent                                 |
-| An ablation variant is `surplus`                         | That instruction costs tokens for nothing      | Remove the instruction                                            |
+| Signal                                                        | Meaning                                        | Fix                                                               |
+| ------------------------------------------------------------- | ---------------------------------------------- | ----------------------------------------------------------------- |
+| `falseRefusals` > 0 with the section sent                     | The harness is too strict and refuses in-scope | Loosen the `NOT_FOUND` rule in the system prompt; check the model |
+| `falseAnswers` > 0                                            | The harness is too lax on out-of-scope         | Tighten the system prompt                                         |
+| 10 candidates cost more input tokens, same accuracy as 3 or 5 | Too many sections                              | Lower the number of sections sent                                 |
+| An ablation variant is `surplus`                              | That instruction costs tokens for nothing      | Remove the instruction                                            |
 
 ## Weak signals today
 
@@ -202,6 +202,12 @@ Weak signals:
   2026-11-24): the model receives the open screen's sections among others, but nothing tells it
   which screen is open, so it declares `NOT_FOUND` or cites the common form sections. With 5
   candidates both pass, because almost every section sent belongs to the open screen.
+- Known limit of that order: on a screen with `MAX_ASSISTANT_SECTIONS` sections or more (six screens
+  in the compiled manual, up to 17 sections on `/business-partner-portal/purchase-invoice-header`),
+  the open screen fills every slot, so a question about another screen asked from it sends no
+  section of that other screen. A lexical search cannot tell whether a question is about the open
+  screen or another one, and the order favors the open screen. No question of the contract covers
+  this case.
 - Actions come from the `cliter/<bc>/actions.yaml` files (the compiled manual attaches them to the
   sections of their screen), so this README does not list them. An action is expected only when the
   question asks to do what the action opens: `create-steps`, `create-register`, `secret-how`,
