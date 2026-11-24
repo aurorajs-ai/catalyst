@@ -306,7 +306,7 @@
     "expectedCoverage": "ANSWERED",
     "group": "validate",
     "expectedSectionIds": ["iam.account.crear-una-cuenta"],
-    "expectedActionIds": [],
+    "expectedActionIds": ["create-account"],
     "answerSnippet": "Servicio para una integración o un sistema automático"
   },
   {
