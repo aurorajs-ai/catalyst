@@ -26,7 +26,7 @@ src/@app/tools/`; frontend runner: `pnpm --filter aurora-front test -- --include
 
 - [x] 3.1 Write the failing cases in `tools-assistant-build-model-messages.function.spec.ts`: `channel: 'text'` produces exactly today's output (snapshot taken before the change), `channel: 'voice'` adds the ear instruction only to the last user message, the system prompt is identical for both; verify they fail
 - [x] 3.2 Add `channel: 'text' | 'voice'` to `ToolsAssistantModelInput` and the voice instruction in `userText` (outside `SYSTEM_PROMPT`); update the citations of BR-TOOLS-ASSISTANT-USAGE-006 on the touched builder functions; verify 3.1 passes and both adapter specs stay green
-- [ ] 3.3 Run the on-demand contract suite (`backend/test/assistant-contract/`) once with `channel: 'text'` against the bound adapter; verify the score matches the last recorded one (no regression for typed questions) and record it in the task notes
+- [x] 3.3 Run the on-demand contract suite (`backend/test/assistant-contract/`) once with `channel: 'text'` against the bound adapter; verify the score matches the last recorded one (no regression for typed questions) and record it in the task notes
 
 ## 4. Ask handler split into prepare and finish (HR-FLOWS-001)
 
@@ -36,12 +36,12 @@ src/@app/tools/`; frontend runner: `pnpm --filter aurora-front test -- --include
 
 ## 5. Sentence splitter and server-orchestrated voice turn
 
-- [ ] 5.1 Write the failing spec of `toolsAssistantSplitSentences` (`backend/src/@app/tools/assistant-voice/application/`): `.`/`!`/`?`/`…` boundaries, decimals `3.5`, thousands `1.000`, times `10:30`, abbreviations (`p. ej.`, `etc.`, `Sr.`), short first sentence merged, final flush, deltas splitting a word; verify it fails
-- [ ] 5.2 Implement the splitter; verify 5.1 passes
-- [ ] 5.3 Write a failing spec that runs sherpa's `toolsSherpaNormalizeSpanishText` over the splitter's output of an answer with amounts, percentages and times and gets the same spoken text as over the whole answer; verify it fails or passes for the right reason, then fix the splitter if needed
-- [ ] 5.4 Write the failing spec of the voice turn in `tools-assistant-voice.service.spec.ts` with fake STT, TTS, model, manual search and handler: transcript reported before search; empty transcript asks nothing; search with the token permissions and the payload route; `prepare` with `channel: 'voice'`; sentences synthesized in order and only `answer` text reaches TTS; cancel stops TTS and still calls `finish`; an abort by disconnect still stores the turn; a model failure records usage and reports a code; verify it fails
-- [ ] 5.5 Implement the voice turn in `ToolsAssistantVoiceService` (remove `speak` by turn id), with an `AbortController` per turn; cite `@rule` with the placeholder ids of the new rules declared in proposal.md `Nuevas` only after `/business-rules:promote` assigns them (until then cite BR-TOOLS-ASSISTANT-USAGE-001, -003, -004 where behavior is kept); verify 5.4 passes
-- [ ] 5.6 Run the ElevenLabs and sherpa TTS specs and the contract battery; verify one `synthesize` call per sentence needs no adapter change (green), and update `backend/src/@app/tools/assistant-voice/README.md` (voice turn, streaming, cancel, what does not belong); verify the README names every new public piece
+- [x] 5.1 Write the failing spec of `toolsAssistantSplitSentences` (`backend/src/@app/tools/assistant-voice/application/`): `.`/`!`/`?`/`…` boundaries, decimals `3.5`, thousands `1.000`, times `10:30`, abbreviations (`p. ej.`, `etc.`, `Sr.`), short first sentence merged, final flush, deltas splitting a word; verify it fails
+- [x] 5.2 Implement the splitter; verify 5.1 passes
+- [x] 5.3 Write a failing spec that runs sherpa's `toolsSherpaNormalizeSpanishText` over the splitter's output of an answer with amounts, percentages and times and gets the same spoken text as over the whole answer; verify it fails or passes for the right reason, then fix the splitter if needed
+- [x] 5.4 Write the failing spec of the voice turn in `tools-assistant-voice.service.spec.ts` with fake STT, TTS, model, manual search and handler: transcript reported before search; empty transcript asks nothing; search with the token permissions and the payload route; `prepare` with `channel: 'voice'`; sentences synthesized in order and only `answer` text reaches TTS; cancel stops TTS and still calls `finish`; an abort by disconnect still stores the turn; a model failure records usage and reports a code; verify it fails
+- [x] 5.5 Implement the voice turn in `ToolsAssistantVoiceService` (remove `speak` by turn id), with an `AbortController` per turn; cite `@rule` with the placeholder ids of the new rules declared in proposal.md `Nuevas` only after `/business-rules:promote` assigns them (until then cite BR-TOOLS-ASSISTANT-USAGE-001, -003, -004 where behavior is kept); verify 5.4 passes
+- [x] 5.6 Run the ElevenLabs and sherpa TTS specs and the contract battery; verify one `synthesize` call per sentence needs no adapter change (green), and update `backend/src/@app/tools/assistant-voice/README.md` (voice turn, streaming, cancel, what does not belong); verify the README names every new public piece
 
 ## 6. Gateway protocol
 
