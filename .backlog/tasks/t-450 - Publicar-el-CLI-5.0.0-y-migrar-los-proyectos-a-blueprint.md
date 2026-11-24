@@ -1,0 +1,51 @@
+---
+id: T-450
+title: Publicar el CLI 5.0.0 y migrar los proyectos a blueprint/
+status: To Do
+assignee: []
+created_date: '2026-11-24T21:42:00Z'
+labels:
+  - tier:complex
+  - lane:frontier
+  - path:sdd
+  - mode:supervised
+  - bc:cli
+milestone: m-33
+dependencies:
+  - T-426
+priority: low
+ordinal: 324001
+---
+
+## Description
+
+<!-- SECTION:DESCRIPTION:BEGIN -->
+Problema: T-426 deja catalyst con la carpeta blueprint/, pero el CLI 5.0.0 no está publicado, el esquema de SchemaStore sigue con el patrón anterior, e iag7 y tradichem no están migrados. Sin esto, esos proyectos no pueden actualizar al CLI nuevo.
+Evidencia: grupo 6 y cierre del cambio OpenSpec `adopt-blueprint-folder` (openspec/changes/adopt-blueprint-folder/tasks.md). Se separó de T-426 porque el mantenimiento del tablero mueve a Done la tarea al fusionar su PR (2026-11-24).
+Hecho cuando: CLI 5.0.0 publicado, SchemaStore con el patrón nuevo, iag7 y tradichem migrados, y el cambio archivado.
+
+Pasos: 6.1 `pnpm release:cli` (4.1.1 → 5.0.0); 6.2 PR del esquema; 6.3 preparar la PR de SchemaStore/schemastore, que abre el propietario; 6.4 migrar iag7 y comprobar su `catalyst upgrade`; 6.5 migrar tradichem (puede pararse en `production-planning`, sin manifiesto); archivar el cambio.
+
+Test command: pnpm cli:test
+
+Files to touch:
+- openspec/changes/adopt-blueprint-folder/
+- openspec/specs/
+- packages/cli/
+<!-- SECTION:DESCRIPTION:END -->
+
+## Acceptance Criteria
+<!-- AC:BEGIN -->
+- [ ] #1 iag7 y tradichem migrados a blueprint/ con un script desechable (renombrado de la carpeta, reescritura de rutas y recálculo de .locks solo cuando el hash coincidía); el script no se commitea
+- [ ] #2 SchemaStore (aurorajs-ai/schema): fileMatch es solo ["**/blueprint/*/*.module.yaml"]
+- [ ] #3 Procesos y reglas de negocio de cli revisados: procesos con /processes:check, reglas con /business-rules:check — sin cambios | actualizados <ids>
+- [ ] #4 Documentación técnica revisada con catalyst-docs-from-spec (tarea y diff) — sin cambios | actualizada <PR de docs>
+<!-- AC:END -->
+
+## Definition of Done
+<!-- DOD:BEGIN -->
+- [ ] #1 Scoped tests pass with the command declared in the task
+- [ ] #2 Prettier and barrels lint pass on the diff
+- [ ] #3 Every acceptance criterion is checked with evidence
+- [ ] #4 PR opened to main or to the parent branch
+<!-- DOD:END -->
