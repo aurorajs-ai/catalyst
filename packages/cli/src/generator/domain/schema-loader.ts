@@ -21,10 +21,7 @@ import {
 } from './excluded-operations.js';
 import { moduleNameFromModulePath } from './relations-builder.js';
 
-/**
- * Fails when the project has no blueprint folder. The message is built from the constant, so it can
- * never name another folder.
- */
+/** Fails when the project has no blueprint folder. */
 export function assertBlueprintFolderExists(cwd: string = process.cwd()): void {
   if (!fs.existsSync(path.join(cwd, BLUEPRINT_FOLDER))) {
     throw new Error(`${BLUEPRINT_FOLDER}/ folder not found in ${cwd}`);

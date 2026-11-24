@@ -93,7 +93,7 @@ mocha's `--grep` while iterating.
   `specs/module-generation-cli/spec.md` and `specs/cli-scaffold-upgrade/spec.md` and classifies each
   as implemented, partial or missing with file:line and the covering test; any partial or missing
   item returns to group 1 before 4.2.
-- [ ] 4.2 FINAL verification: `judgment-day` (two blind judges, orchestrator-verified findings, fix,
+- [x] 4.2 FINAL verification: `judgment-day` (two blind judges, orchestrator-verified findings, fix,
   one scoped re-judge) plus `/code-review high` (the diff touches `packages/`), both over the
   hand-written CLI diff and a sample of the mechanical rewrite; verify every confirmed finding is
   fixed.
