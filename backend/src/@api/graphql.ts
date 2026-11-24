@@ -331,6 +331,11 @@ export enum ToolsAssistantConversationCoverageEnum {
     NOT_FOUND = "NOT_FOUND"
 }
 
+export enum ToolsAssistantConversationModelHostingEnum {
+    HOSTED = "HOSTED",
+    SELF_HOSTED = "SELF_HOSTED"
+}
+
 export enum ToolsAssistantConversationFeedbackEnum {
     USEFUL = "USEFUL",
     NOT_USEFUL = "NOT_USEFUL"
@@ -3378,6 +3383,9 @@ export interface ToolsCreateAssistantConversationInput {
     citedSectionIds: GraphQLString[];
     inputTokens: GraphQLInt;
     outputTokens: GraphQLInt;
+    model?: Nullable<GraphQLString>;
+    modelHosting?: Nullable<ToolsAssistantConversationModelHostingEnum>;
+    estimatedCost?: Nullable<GraphQLFloat>;
     offeredActionIds: GraphQLString[];
     openedActionId?: Nullable<GraphQLString>;
     isTourCompleted: GraphQLBoolean;
@@ -3398,6 +3406,9 @@ export interface ToolsUpdateAssistantConversationByIdInput {
     citedSectionIds?: Nullable<GraphQLString[]>;
     inputTokens?: Nullable<GraphQLInt>;
     outputTokens?: Nullable<GraphQLInt>;
+    model?: Nullable<GraphQLString>;
+    modelHosting?: Nullable<ToolsAssistantConversationModelHostingEnum>;
+    estimatedCost?: Nullable<GraphQLFloat>;
     offeredActionIds?: Nullable<GraphQLString[]>;
     openedActionId?: Nullable<GraphQLString>;
     isTourCompleted?: Nullable<GraphQLBoolean>;
@@ -3430,6 +3441,9 @@ export interface ToolsUpdateAssistantConversationsInput {
     citedSectionIds?: Nullable<GraphQLString[]>;
     inputTokens?: Nullable<GraphQLInt>;
     outputTokens?: Nullable<GraphQLInt>;
+    model?: Nullable<GraphQLString>;
+    modelHosting?: Nullable<ToolsAssistantConversationModelHostingEnum>;
+    estimatedCost?: Nullable<GraphQLFloat>;
     offeredActionIds?: Nullable<GraphQLString[]>;
     openedActionId?: Nullable<GraphQLString>;
     isTourCompleted?: Nullable<GraphQLBoolean>;
@@ -6318,6 +6332,9 @@ export interface ToolsAssistantConversation {
     citedSectionIds: GraphQLString[];
     inputTokens: GraphQLInt;
     outputTokens: GraphQLInt;
+    model?: Nullable<GraphQLString>;
+    modelHosting?: Nullable<ToolsAssistantConversationModelHostingEnum>;
+    estimatedCost?: Nullable<GraphQLFloat>;
     offeredActionIds: GraphQLString[];
     openedActionId?: Nullable<GraphQLString>;
     isTourCompleted: GraphQLBoolean;
