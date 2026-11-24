@@ -89,7 +89,7 @@ mocha's `--grep` while iterating.
 
 ## 4. Verification gates (fresh context, not the implementer)
 
-- [ ] 4.1 SPEC CONFORMITY: a read-only verifier walks every requirement and scenario of
+- [x] 4.1 SPEC CONFORMITY: a read-only verifier walks every requirement and scenario of
   `specs/module-generation-cli/spec.md` and `specs/cli-scaffold-upgrade/spec.md` and classifies each
   as implemented, partial or missing with file:line and the covering test; any partial or missing
   item returns to group 1 before 4.2.

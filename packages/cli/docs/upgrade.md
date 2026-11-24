@@ -35,7 +35,7 @@ DESCRIPTION
   working tree. When the rendering equals the tip it creates no commit, and it reports the scaffold as up to date only
   when the tip is already contained in the checked-out branch; otherwise it runs the merge again.
   4. It runs "git merge --no-edit aurora/scaffold" on the checked-out branch.
-  6. After a merge without conflict it installs the dependencies, appends to backend/.env the keys with a declared value
+  5. After a merge without conflict it installs the dependencies, appends to backend/.env the keys with a declared value
   that any locked package declares and the file lacks (an existing value is never changed), regenerates the GraphQL
   types and the business-rules index, and prints what is left to do: "pnpm db:generate --name <package>" for each
   package whose backend changed, the required keys missing in backend/.env and the tools SQL scripts to run. It never
