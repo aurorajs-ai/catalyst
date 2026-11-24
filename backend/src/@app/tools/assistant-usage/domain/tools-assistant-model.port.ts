@@ -135,6 +135,8 @@ export interface ToolsAssistantModelOutput {
   /** Fields the answer is about, most relevant first; the handler keeps the first the snapshot holds. */
   focusFields: string[];
   usage: ToolsAssistantModelUsage;
+  /** Id of the model the provider answered with, which may differ from the one requested. */
+  model: string;
 }
 
 /**

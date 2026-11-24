@@ -44,6 +44,7 @@ const modelAnswer = (
   formWrites: [],
   focusFields: [],
   usage,
+  model: 'contract-fake-model',
   ...overrides,
 });
 

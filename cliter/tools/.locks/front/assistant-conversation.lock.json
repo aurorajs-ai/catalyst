@@ -21,7 +21,7 @@
       "path": "frontend/src/app/domains/admin/apps/tools/tools.types.ts"
     },
     {
-      "integrity": "sha1:af51812fbac2823f8b5b0a2b3d70e920a41579d1",
+      "integrity": "sha1:e7d326d445b957c42dbead3a2211be23c2b9521d",
       "path": "frontend/src/app/domains/admin/apps/tools/assistant-conversation/assistant-conversation.columns.ts"
     },
     {
@@ -29,7 +29,7 @@
       "path": "frontend/src/app/domains/admin/apps/tools/assistant-conversation/data-access/assistant-conversation.detail-config.ts"
     },
     {
-      "integrity": "sha1:b34c44d9ac5565eefc65b5bd4d7122fa8585e3ea",
+      "integrity": "sha1:0fa7e95a4057850dab0d3d96c9f57c7e5479ae70",
       "path": "frontend/src/app/domains/admin/apps/tools/assistant-conversation/data-access/assistant-conversation.graphql.ts"
     },
     {
@@ -49,7 +49,7 @@
       "path": "frontend/src/app/domains/admin/apps/tools/assistant-conversation/features/assistant-conversation-detail.component.ts"
     },
     {
-      "integrity": "sha1:b6649782579148c3f9dbcdacb58c5e858d516204",
+      "integrity": "sha1:edf9b1a58585502fa98e850007cb3a59766df419",
       "path": "frontend/src/app/domains/admin/apps/tools/assistant-conversation/features/assistant-conversation-form.component.ts"
     },
     {
