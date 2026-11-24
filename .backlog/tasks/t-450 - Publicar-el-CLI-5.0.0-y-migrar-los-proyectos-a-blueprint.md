@@ -1,7 +1,7 @@
 ---
 id: T-450
 title: Publicar el CLI 5.0.0 y migrar los proyectos a blueprint/
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-11-24T21:42:00Z'
 updated_date: '2026-11-24T22:39:00Z'
