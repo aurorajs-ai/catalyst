@@ -10,7 +10,7 @@ Categories are not created or deleted on this screen: the application adds them 
 
 ## View the categories
 
-Open **StateMachineCategories** in the **State machine** group of the **Automation** menu. To search, filter, sort, choose columns and export, see [Lists](/manual/general.02-listados).
+To search, filter, sort, choose columns and export, see [Lists](/manual/general.02-listados).
 
 The list shows one row per category, with its **Machine**, **Code**, **Label** and **Sort**. If there are none, the screen shows "No state machine categories found.".
 

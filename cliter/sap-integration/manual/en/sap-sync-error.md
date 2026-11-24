@@ -8,7 +8,7 @@ Gathers the synchronization failures with SAP, both from the periodic extraction
 
 ## Diagnose an error
 
-Open **SAP Sync Errors** in the **SAP Integration** menu. To search, filter, sort and export, see [Lists](/manual/general.02-listados).
+To search, filter, sort and export, see [Lists](/manual/general.02-listados).
 
 The list shows:
 

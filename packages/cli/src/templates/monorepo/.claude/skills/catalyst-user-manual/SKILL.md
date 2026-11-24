@@ -126,6 +126,19 @@ La cuenta aparece en la lista y recibe un correo para elegir su contraseña.
   and the visible result, only on tasks of several steps where seeing the screen move helps (see
   "Recorded examples"). The compile replaces the marker with a silent looping video, no player
   controls.
+- Never write the menu path of the screen («Abre **Cuentas** en el menú **IAM**»): the compile writes
+  it from the navigation tree at the start of the introduction, and the assistant receives it too. A
+  step that reaches the screen starts on the screen instead.
+- Declare a part of the path the tree cannot know with `<!-- nav: <translation.key>[, <translation.key>...] -->`
+  on its own line inside the section: in a chapter with a route the names are appended to the screen
+  path (a tab); in a general chapter they are the full path (a control of the shell). The compile
+  replaces the marker with the path and resolves each key per language.
+
+  | Belongs | Does not belong |
+  | --- | --- |
+  | A tab inside the screen: `business-partner-portal.legal-entity.Contacts` | The screen's own menu path (the compile already writes it) |
+  | A control of the shell, in a general chapter: `navigation.Help` | Literal text instead of a key |
+  | | A key without scope (`Save`): the first segment must name a translation scope |
 - Leave out controls that do nothing on this screen (a selection checkbox with no bulk action).
 - Write in the language of the folder (`es/` in Spanish, `en/` in English), with the terms the
   screen uses in that language.

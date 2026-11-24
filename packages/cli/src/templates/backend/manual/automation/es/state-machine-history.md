@@ -8,7 +8,7 @@ El historial es el registro de los movimientos de los elementos entre estados: c
 
 ## Consultar el historial
 
-Abre **Historial de estados** en el grupo **Máquina de estados** del menú **Automatización**. Para buscar, filtrar, ordenar, elegir columnas y exportar, consulta [Listados](/manual/general.02-listados).
+Para buscar, filtrar, ordenar, elegir columnas y exportar, consulta [Listados](/manual/general.02-listados).
 
 La lista muestra una fila por movimiento, con su **Máquina**, el estado de origen, el estado de destino y si el movimiento fue **Automática**. Los dos estados aparecen en columnas con el mismo título, **Estado**: la primera es el origen y la segunda, el destino. Cuando el elemento entra por primera vez en la máquina no tiene estado de origen. Si no hay ninguno, aparece «No se encontraron registros de historial.».
 

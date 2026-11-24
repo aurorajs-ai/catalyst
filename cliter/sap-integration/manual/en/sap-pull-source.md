@@ -10,7 +10,7 @@ There is one source per business object: adding a new object means creating a so
 
 ## View the sources
 
-Open **SAP pull sources** in the **SAP Integration** menu. To search, filter, sort, choose columns and export, see [Lists](/manual/general.02-listados).
+To search, filter, sort, choose columns and export, see [Lists](/manual/general.02-listados).
 
 The list shows one row per source, with its settings (among them **BusinessObjectCode**, **Service**, **EntitySet**, **IntervalMinutes** and **IsActive**). If there are none, the screen shows "No sap pull sources found.".
 

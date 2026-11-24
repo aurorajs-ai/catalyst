@@ -164,5 +164,14 @@
   "AssistantUsages": "Usage",
   "Assistant": "Assistant",
   "AssistantConversations": "Conversations",
-  "FileStorages": "File storages"
+  "FileStorages": "File storages",
+  "Language": "Language",
+  "Fullscreen": "Fullscreen",
+  "ExitFullscreen": "Exit fullscreen",
+  "Palette": "Palette",
+  "ProfileMenu": "Profile menu",
+  "Theme": "Theme",
+  "ThemeLight": "Light",
+  "ThemeDark": "Dark",
+  "ThemeSystem": "System"
 }

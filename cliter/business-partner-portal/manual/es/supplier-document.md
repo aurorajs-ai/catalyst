@@ -8,7 +8,7 @@ Los documentos de proveedor son los archivos recibidos antes de ser facturas: un
 
 ## Ver la bandeja de documentos
 
-Abre **Documentos de proveedor** en el grupo **Portal de Partners** del menú. Para buscar, filtrar, ordenar, elegir columnas y exportar, consulta [Listados](/manual/general.02-listados). Si no hay ninguno, la pantalla muestra «No se encontraron documentos de proveedor.».
+Para buscar, filtrar, ordenar, elegir columnas y exportar, consulta [Listados](/manual/general.02-listados). Si no hay ninguno, la pantalla muestra «No se encontraron documentos de proveedor.».
 
 La lista muestra un documento por fila, con cinco columnas:
 

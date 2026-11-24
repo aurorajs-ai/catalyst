@@ -8,7 +8,7 @@ Esta pantalla reúne los buzones de correo con los que la plataforma inicia sesi
 
 ## Consultar los buzones
 
-Abre **Mailboxes** en el menú de la herramienta. Para buscar, filtrar, ordenar, elegir columnas y exportar, consulta [Listados](/manual/general.02-listados).
+Para buscar, filtrar, ordenar, elegir columnas y exportar, consulta [Listados](/manual/general.02-listados).
 
 La lista muestra, para cada buzón, su **Nombre**, su **Estado**, su **Dirección** de correo, el **Nombre del remitente**, el **Proveedor de entrada**, el **Proveedor de salida** y su **RowId**. Si no hay resultados, aparece el mensaje «No se encontraron buzones.»
 

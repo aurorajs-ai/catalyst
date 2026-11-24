@@ -10,7 +10,7 @@ Machines are not created or deleted on this screen: the application adds them wh
 
 ## View the machines
 
-Open **StateMachineMachines** in the **State machine** group of the **Automation** menu. To search, filter, sort, choose columns and export, see [Lists](/manual/general.02-listados).
+To search, filter, sort, choose columns and export, see [Lists](/manual/general.02-listados).
 
 The list shows one row per machine, with its **EntityType** (the kind of item it belongs to), its **Field** (the state of the item that the machine tracks; it tells apart two machines of the same kind of item) and its **Label**. If there are none, the screen shows "No state machine machines found.".
 

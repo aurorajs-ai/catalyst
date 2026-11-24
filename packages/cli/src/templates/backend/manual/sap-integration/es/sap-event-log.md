@@ -8,7 +8,7 @@ Registra los eventos que SAP envía a la aplicación para avisar de que algo ha 
 
 ## Consultar los eventos
 
-Abre **Eventos SAP** en el menú **SAP Integration**. Para buscar, filtrar, ordenar, elegir columnas y exportar, consulta [Listados](/manual/general.02-listados).
+Para buscar, filtrar, ordenar, elegir columnas y exportar, consulta [Listados](/manual/general.02-listados).
 
 | Columna | Qué indica |
 | --- | --- |

@@ -8,7 +8,7 @@ Supplier documents are the files received before they become invoices: a PDF or 
 
 ## View the document inbox
 
-Open **Supplier Documents** in the **Business Partner Portal** group of the menu. To search, filter, sort, choose columns and export, see [Lists](/manual/general.02-listados). If there are none, the screen shows "No supplier documents found.".
+To search, filter, sort, choose columns and export, see [Lists](/manual/general.02-listados). If there are none, the screen shows "No supplier documents found.".
 
 The list shows one document per row, with five columns:
 

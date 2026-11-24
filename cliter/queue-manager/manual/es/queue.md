@@ -8,7 +8,7 @@ Esta pantalla muestra las colas de trabajos en segundo plano de la aplicación (
 
 ## Consultar las colas
 
-Abre **Gestor de colas** en el menú lateral. La pantalla se actualiza sola cada pocos segundos; pulsa **Actualizar** para recargarla al momento.
+La pantalla se actualiza sola cada pocos segundos; pulsa **Actualizar** para recargarla al momento.
 
 En la parte superior, unas tarjetas resumen el estado del servicio donde se guardan las colas (Redis): **Memoria utilizada** (con su porcentaje sobre el total), **Memoria máxima**, **Fragmentación**, **Clientes conectados**, **Clientes bloqueados** y **Versión de Redis** con su **Uptime**, el tiempo que lleva funcionando.
 

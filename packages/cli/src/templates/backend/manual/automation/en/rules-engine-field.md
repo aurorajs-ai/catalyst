@@ -10,7 +10,7 @@ Fields are not created or deleted on this screen: the application adds them toge
 
 ## View the fields
 
-Open **Fields** in the **Rules engine** group of the **Automation** menu. To search, filter, sort, choose columns and export, see [Lists](/manual/general.02-listados).
+To search, filter, sort, choose columns and export, see [Lists](/manual/general.02-listados).
 
 The list shows one row per field:
 

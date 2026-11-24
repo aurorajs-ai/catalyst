@@ -300,6 +300,16 @@
     "answerSnippet": "rellena en la sección Usuario el Nombre y los Apellidos"
   },
   {
+    "id": "nav-service-account",
+    "question": "¿Cómo creo una cuenta de servicio?",
+    "route": "/iam/account",
+    "expectedCoverage": "ANSWERED",
+    "group": "validate",
+    "expectedSectionIds": ["iam.account.crear-una-cuenta"],
+    "expectedActionIds": ["create-account"],
+    "answerSnippet": "Servicio para una integración o un sistema automático"
+  },
+  {
     "id": "process-role-permissions",
     "question": "¿Cómo doy permisos a un rol?",
     "route": "/iam/role",

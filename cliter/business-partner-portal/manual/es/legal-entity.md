@@ -8,7 +8,7 @@ Una sociedad es una compañía del grupo que recibe facturas de proveedor. Esta 
 
 ## Consultar las sociedades
 
-Abre **Maestros > Sociedades** en el menú del portal. Para buscar, filtrar, ordenar, elegir columnas y exportar, consulta [Listados](/manual/general.02-listados).
+Para buscar, filtrar, ordenar, elegir columnas y exportar, consulta [Listados](/manual/general.02-listados).
 
 Además de los datos de la sociedad, la lista muestra el **Buzón** vinculado y la columna **Configuración completa**, que indica si la sociedad tiene todo lo necesario para recibir facturas por correo. Esa columna no se puede ordenar ni filtrar. Si no hay resultados, aparece «No se encontraron sociedades.»
 
@@ -99,6 +99,8 @@ El botón **Probar conexión del archivo** solo aparece al editar una sociedad, 
 Si la prueba funciona, las facturas de la sociedad que quedaron sin archivar mientras la conexión fallaba se archivan de nuevo.
 
 ## Gestionar los contactos de la sociedad
+
+<!-- nav: business-partner-portal.legal-entity.Contacts -->
 
 Un contacto es una persona que recibe por correo los avisos del tratamiento de facturas de la sociedad. Cada contacto pertenece a una sola sociedad. Se gestionan desde la pestaña **Contactos** de la sociedad: no hay una pantalla aparte en el menú.
 

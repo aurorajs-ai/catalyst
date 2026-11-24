@@ -8,7 +8,7 @@ El dashboard es tu panel personal: una cuadrícula de widgets (indicadores, grá
 
 ## Consultar tu dashboard
 
-Abre **Dashboard** en el menú lateral. La pantalla muestra tus widgets en la cuadrícula tal como los guardaste.
+La pantalla muestra tus widgets en la cuadrícula tal como los guardaste.
 
 - Solo ves los widgets a los que tu cuenta tiene acceso. Si pierdes el acceso a uno, deja de mostrarse, y vuelve a mostrarse si lo recuperas.
 - Algunos widgets incluyen al pie un enlace **Ver listado completo** que lleva a la pantalla con el detalle.

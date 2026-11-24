@@ -8,7 +8,7 @@ Esta pantalla guarda cada pregunta que se ha hecho al asistente de ayuda, con su
 
 ## Consultar las conversaciones
 
-Abre **Conversaciones** en la sección **Asistente** del menú **Herramientas**. Para buscar, filtrar, ordenar, elegir columnas y exportar, consulta [Listados](/manual/general.02-listados).
+Para buscar, filtrar, ordenar, elegir columnas y exportar, consulta [Listados](/manual/general.02-listados).
 
 La lista muestra una fila por pregunta (un turno de la conversación). Si no hay datos, aparece el mensaje «No hay conversaciones almacenadas.»
 
