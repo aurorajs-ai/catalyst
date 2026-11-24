@@ -8,7 +8,7 @@
 
 ## 1. Preconditions & local fixtures
 
-- [x] 1.1 Confirm `OAuthAuthorizationCode` aggregate fields exist (`code`, `clientId`, `accountId`, `redirectUri`, `scopes`, `codeChallenge`, `codeChallengeMethod`, `expiresAt`, `isUsed`) in `backend/src/@app/o-auth/authorization-code/` and `cliter/o-auth/authorization-code.aurora.yaml`; only edit the YAML + regenerate (`catalyst generate back module --name=o-auth/authorization-code`) + reconcile `.origin` IF a field is missing.
+- [x] 1.1 Confirm `OAuthAuthorizationCode` aggregate fields exist (`code`, `clientId`, `accountId`, `redirectUri`, `scopes`, `codeChallenge`, `codeChallengeMethod`, `expiresAt`, `isUsed`) in `backend/src/@app/o-auth/authorization-code/` and `blueprint/o-auth/authorization-code.aurora.yaml`; only edit the YAML + regenerate (`catalyst generate back module --name=o-auth/authorization-code`) + reconcile `.origin` IF a field is missing.
 - [x] 1.2 Create a local testbench `OAuthApplication` + linked `OAuthClient` with `grantType=AUTHORIZATION_CODE` and a registered `redirect` URI (manual seed/fixture for end-to-end validation; the distributable seeder is Change 2).
 - [x] 1.3 Read the legacy reference (read-only) `/.../aurora/backend/src/@api/o-auth/credential/{o-auth-authorize.controller.ts,o-auth-authorize.handler.ts,o-auth-create-credentials.handler.ts}` to mine logic, NOT to copy debt.
 

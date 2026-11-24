@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/business-partner-portal/partner-payment-method.module.yaml
+ * @source blueprint/business-partner-portal/partner-payment-method.module.yaml
  */
 import { BusinessPartnerPortalCreatePartnerPaymentMethodInput } from '@api/graphql.js';
 import { BusinessPartnerPortalDrizzlePartnerPaymentMethodRepository } from '@app/business-partner-portal/partner-payment-method/infrastructure/drizzle/business-partner-portal-drizzle-partner-payment-method.repository.js';

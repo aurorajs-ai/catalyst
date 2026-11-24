@@ -96,7 +96,7 @@ field.
   (`readPurchaseTaxCatalog` requests the tax group relation, `taxOptionOf` and the option ordering in
   `purchase-invoice-review.derive.ts`, `taxOptions` in the form, the lines grid input type) and their
   specs.
-- Catalog: `cliter/business-partner-portal/business-rules/purchase-invoice-header.md` — derogation of
+- Catalog: `blueprint/business-partner-portal/business-rules/purchase-invoice-header.md` — derogation of
   -010 and -012 and their replacements via `/business-rules:promote` after archive; an
   assumption bullet of -011 updated in place.
 - No API, schema, migration or seed change. Stored invoices are not rewritten: an invoice already

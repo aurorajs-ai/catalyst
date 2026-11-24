@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/iam/baseline-dialog.module.yaml
+ * @source blueprint/iam/baseline-dialog.module.yaml
  */
 import { BASELINE_DIALOG_DETAIL_CONFIG } from './baseline-dialog.detail-config';
 import { BASELINE_DIALOG_LIST_CONFIG } from './baseline-dialog.list-config';

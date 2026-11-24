@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/common/lang.module.yaml
+ * @source blueprint/common/lang.module.yaml
  */
 import { CommonLang } from '@api/graphql.js';
 import { CommonGetLangsService } from '@app/common/lang/application/get/common-get-langs.service.js';

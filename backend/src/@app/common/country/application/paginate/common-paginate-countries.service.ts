@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/common/country.module.yaml
+ * @source blueprint/common/country.module.yaml
  */
 import { CommonCountry } from '@api/graphql.js';
 import { CommonDrizzleCountryRepository } from '@app/common/country/infrastructure/drizzle/common-drizzle-country.repository.js';

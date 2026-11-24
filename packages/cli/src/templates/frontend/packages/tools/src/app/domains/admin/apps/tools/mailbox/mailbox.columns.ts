@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/tools/mailbox.module.yaml
+ * @source blueprint/tools/mailbox.module.yaml
  */
 import { EnumCell, StatusBadgeCell, type DataTableColumnDef } from '@aurora';
 import { TranslocoService } from '@jsverse/transloco';

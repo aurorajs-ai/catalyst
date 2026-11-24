@@ -9,7 +9,7 @@ approach:
   `ACTION_FIELDS = id, route, kind, tourId, label`, unknown keys rejected, route checked against the
   navigation tree, one label per manual language, `tourId` checked in every language) and attaches the
   resolved actions to every chapter whose route matches. Languages come from the chapter sources, so a
-  BC without `cliter/<bc>/manual/<lang>/` publishes no action.
+  BC without `blueprint/<bc>/manual/<lang>/` publishes no action.
 - The compiled action type is `ManualAction` (compile.ts ~42-51), mirrored by hand in
   `backend/src/@aurora/modules/manual/domain/manual.types.ts` (`ManualActionRecord`). The JSON files are
   the contract; the backend does not import the script.
@@ -18,10 +18,10 @@ approach:
   FULL-REWRITE and REQUIRED-APPEND by the consequence of a missing entry and honours the extension-aware
   `ignored file` sentinel. `front.handler.ts::addReferences` (~443-500) runs the frontend patchers;
   `generateFrontNavigation` writes the url `/<bc>/<module>` (~957).
-- The packager copies `cliter/<bc>/manual/` verbatim into
+- The packager copies `blueprint/<bc>/manual/` verbatim into
   `packages/cli/src/templates/backend/manual/<bc>/` plus the `SIDECAR_ROOT_FILES` (`processes.yaml`,
   `CONTEXT.md`) at its root; the installer (`render-project.ts` `SIDECARS`, `rootFiles`) copies those root
-  files back to `cliter/<bc>/`. The mirror is guarded by `cli-template-drift-check.yml`, whose `paths:`
+  files back to `blueprint/<bc>/`. The mirror is guarded by `cli-template-drift-check.yml`, whose `paths:`
   list the source globs (`drift-check-paths.test.mjs` pins them).
 - Measured catalog state (2026-11-10): 14 files, 49 entries, 37 of kind `create`. Every `create` entry
   of a `view`-mode module carries `tourId: general.form`; every one of a `dialog`-mode module omits it.
@@ -54,7 +54,7 @@ approach:
 
 ## Decisions
 
-### D1. The catalog moves to `cliter/<bc>/actions.yaml` and travels as a sidecar root file
+### D1. The catalog moves to `blueprint/<bc>/actions.yaml` and travels as a sidecar root file
 
 The compile reads `join(boundedContextsDir, bc, 'actions.yaml')`. `SIDECAR_ROOT_FILES` gains
 `actions.yaml`, so the drift-check `paths:` (built from `SIDECAR_ROOT_FILE_GLOBS`) and the installer's
@@ -96,8 +96,8 @@ first decided: rejected for the measured duplicates above. The user confirmed th
 The patcher appends only when (a) the front generation runs (the module has a frontend), (b)
 `!isOperationExcluded(schema, 'create', 'ui')`, the same predicate the form templates use, so a
 `rest`-only exclusion (`iam/account`) still gets its action, (c) at least one language directory exists
-under `cliter/<bc>/manual/` (directories other than `media`, the compile's `listLanguages` rule), and
-(d) no entry covers the action (D2). The cliter root is `process.cwd()/cliter`, as
+under `blueprint/<bc>/manual/` (directories other than `media`, the compile's `listLanguages` rule), and
+(d) no entry covers the action (D2). The blueprint root is `process.cwd()/blueprint`, as
 `validateGridElementsManagerTargets` already resolves it.
 
 ### D4. Shape of the generated entry
@@ -119,7 +119,7 @@ Entry order: appended at the end of the root sequence; a person may reorder free
 ### D5. `prefill` is computed by the compile and always present
 
 `readActions` receives the module-YAML reader. For each action of kind `create`, the route
-`/<seg1>/<seg2>` maps to `cliter/<seg1>/<seg2>.module.yaml` (route segments, not the BC that declares the
+`/<seg1>/<seg2>` maps to `blueprint/<seg1>/<seg2>.module.yaml` (route segments, not the BC that declares the
 action). The list is the `aggregateProperties` in declaration order where the module has
 `hasAssistant === true`, the property `type` is `enum` or `boolean`, `readOnly !== true` and
 `hasAssistant !== false`. Strict literal comparisons: the CLI load validates the literal booleans; the
@@ -175,7 +175,7 @@ fail).
 ### D9. Harness rules
 
 HR-ARTIFACTS-001: the sidecar stays a tracked mirror under the existing drift gate, and the gate's
-`paths:` gain `cliter/*/actions.yaml` (via `SIDECAR_ROOT_FILE_GLOBS`). HR-PORTS-001 and HR-BARRELS-005:
+`paths:` gain `blueprint/*/actions.yaml` (via `SIDECAR_ROOT_FILE_GLOBS`). HR-PORTS-001 and HR-BARRELS-005:
 `manual.types.ts` only gains a field, no import.
 
 ## Risks / Trade-offs
@@ -192,7 +192,7 @@ HR-ARTIFACTS-001: the sidecar stays a tracked mirror under the existing drift ga
 
 ## Migration Plan
 
-1. `git mv cliter/<bc>/manual/actions.yaml cliter/<bc>/actions.yaml` for the 14 BCs.
+1. `git mv blueprint/<bc>/manual/actions.yaml blueprint/<bc>/actions.yaml` for the 14 BCs.
 2. Land the compile, packager, installer and CLI changes; run `node scripts/packager/publish.mjs`.
 3. Installed projects: `catalyst upgrade` moves package-owned catalogs through the merge.
 

@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/reporting/report.module.yaml
+ * @source blueprint/reporting/report.module.yaml
  */
 import { Component, computed, effect, input, linkedSignal, output, signal } from '@angular/core';
 import { disabled, form, FormField, maxLength, required, submit } from '@angular/forms/signals';

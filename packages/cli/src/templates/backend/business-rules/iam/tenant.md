@@ -19,7 +19,7 @@ paths:
   - backend/src/@app/iam/tenant/application/update/iam-update-tenant-by-id.handler.ts
   - backend/src/@app/iam/tenant/application/delete/iam-delete-tenant-by-id.handler.ts
   - backend/src/@app/business-partner-portal/shared/services/business-partner-portal-iam-provisioning.service.ts
-  - cliter/iam/tenant.module.yaml
+  - blueprint/iam/tenant.module.yaml
 ---
 
 # Reglas de Tenant (IAM)

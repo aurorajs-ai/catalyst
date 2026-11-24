@@ -208,7 +208,7 @@ describe('upsertBcRelationsFile', () => {
     const sourceFile = makeSourceFile(
       `/**
 * @aurora-catalyst-generated
-* @source cliter/iam
+* @source blueprint/iam
 */
 import { defineRelations } from 'drizzle-orm';
 
@@ -235,7 +235,7 @@ export const iamRelations = defineRelations(iamSchema, (r) => ({
     const sourceFile = makeSourceFile(
       `/**
 * @aurora-catalyst-generated
-* @source cliter/iam
+* @source blueprint/iam
 */
 import { defineRelations } from 'drizzle-orm';
 
@@ -259,7 +259,7 @@ export const iamRelations = defineRelations(iamSchema, (r) => ({
     const sourceFile = makeSourceFile(
       `/**
 * @aurora-catalyst-generated
-* @source cliter/iam
+* @source blueprint/iam
 */
 import { defineRelations } from 'drizzle-orm';
 

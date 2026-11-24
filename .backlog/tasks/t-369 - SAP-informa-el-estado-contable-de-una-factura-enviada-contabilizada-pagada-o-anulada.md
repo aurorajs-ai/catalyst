@@ -34,10 +34,10 @@ Experimento: vía directa con plan (doc-14). Escribir el Implementation Plan ant
 Test command: pnpm --filter aurora-back test src/@app/business-partner-portal/purchase-invoice-header/
 
 Files to touch:
-- cliter/business-partner-portal/purchase-invoice-header.aurora.yaml
-- cliter/business-partner-portal/business-rules/purchase-invoice-header.md
-- cliter/business-partner-portal/processes.yaml
-- cliter/business-partner-portal/CONTEXT.md
+- blueprint/business-partner-portal/purchase-invoice-header.aurora.yaml
+- blueprint/business-partner-portal/business-rules/purchase-invoice-header.md
+- blueprint/business-partner-portal/processes.yaml
+- blueprint/business-partner-portal/CONTEXT.md
 - backend/src/@app/business-partner-portal/purchase-invoice-header/
 - backend/src/@api/business-partner-portal/purchase-invoice-header/
 - backend/src/@api/graphql.ts

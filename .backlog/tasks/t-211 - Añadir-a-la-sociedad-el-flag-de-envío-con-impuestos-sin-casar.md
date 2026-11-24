@@ -35,7 +35,7 @@ Riesgo de la regeneración: legal-entity tiene código escrito a mano (BR-BPP-LE
 Test command: pnpm --filter aurora-back test business-partner-portal/legal-entity
 
 Files to touch:
-- cliter/business-partner-portal/legal-entity.aurora.yaml
+- blueprint/business-partner-portal/legal-entity.aurora.yaml
 - backend/src/@app/business-partner-portal/legal-entity/
 - backend/src/@api/business-partner-portal/legal-entity/
 - backend/src/database/migrations/drizzle/
@@ -64,7 +64,7 @@ Files to touch:
 
 <!-- SECTION:NOTES:BEGIN -->
 Evidencia de los criterios (rama task/T-211):
-- #1 y #2: cliter/business-partner-portal/legal-entity.aurora.yaml declara sendWithUnmatchedTaxes (boolean, nullable false, default false) y rowAmountTolerance / totalAmountTolerance (decimal 12,2, nullable false, default 0.02 y 0.1), con descripción.
+- #1 y #2: blueprint/business-partner-portal/legal-entity.aurora.yaml declara sendWithUnmatchedTaxes (boolean, nullable false, default false) y rowAmountTolerance / totalAmountTolerance (decimal 12,2, nullable false, default 0.02 y 0.1), con descripción.
 - #3: legal-entity-form.component.ts muestra un switch y dos campos numéricos (paso 0.01); el alta arranca con 0.02 y 0.1. Claves en en.json y es.json. Build de producción del frontend correcto.
 - #4: sin ficheros .origin pendientes; handlers de create y update-by-id sin cambios; vitest de legal-entity: 7 ficheros, 32 tests en verde.
 - #5: migración 20260928180901_add-legal-entity-tax-tolerance-fields (tres ADD COLUMN con default); pnpm db:check sin drift.

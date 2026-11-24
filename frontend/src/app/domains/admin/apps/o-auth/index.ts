@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/o-auth
+ * @source blueprint/o-auth
  */
 export * from './o-auth.navigation';
 export * from './o-auth.types';

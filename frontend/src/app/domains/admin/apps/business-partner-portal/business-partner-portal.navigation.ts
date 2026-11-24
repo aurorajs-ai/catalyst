@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/business-partner-portal
+ * @source blueprint/business-partner-portal
  */
 import type { NavItem } from '../../layout/sidebar/types';
 

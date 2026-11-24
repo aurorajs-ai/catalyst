@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/hub/app.module.yaml
+ * @source blueprint/hub/app.module.yaml
  *
  * MANUALLY MAINTAINED BLOCK (design D6 — atomic OAuth deprovisioning on delete):
  *   The transaction ORIGINATES here and TRAVELS THROUGH THE PORT (mirror of

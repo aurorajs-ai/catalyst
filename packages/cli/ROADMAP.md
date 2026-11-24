@@ -732,7 +732,7 @@ no se emiten aunque el YAML los declare.
 - [ ] **Fix preexistente 2:** `select-field.eta` y `multiple-select-field.eta` creados con markup Spartan; FK dropdowns funcionan en iam/permission tras regenerar
 - [ ] Cada tipo nuevo tiene su partial en `partials/relationships/*-field.eta`
 - [ ] Form template extiende sus imports condicionales para reconocer los 6 tipos relacionales (`select`, `multiple-select` + 4 nuevos)
-- [ ] Tests de integracion: YAMLs reales de cliter (iam, kitchen-sink, business-partner-portal)
+- [ ] Tests de integracion: YAMLs reales de blueprint (iam, kitchen-sink, business-partner-portal)
       regeneran output valido que incluye los componentes en los sitios correctos
 - [ ] Ruleset de skill incluye entradas para los 6 types con su col-span rule y
       ejemplo de emision

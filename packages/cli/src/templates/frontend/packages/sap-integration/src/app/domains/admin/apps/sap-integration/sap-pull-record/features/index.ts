@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/sap-integration/sap-pull-record.module.yaml
+ * @source blueprint/sap-integration/sap-pull-record.module.yaml
  */
 export { default as SapPullRecordDetailComponent } from './sap-pull-record-detail.component';
 export * from './sap-pull-record-form.component';

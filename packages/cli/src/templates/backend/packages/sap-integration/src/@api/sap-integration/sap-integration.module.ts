@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/sap-integration
+ * @source blueprint/sap-integration
  *
  * MANUALLY MAINTAINED — re-apply after regen:
  *   - HttpModule import (required by SapPublicCloudAdapter and SapEventMeshConsumer)

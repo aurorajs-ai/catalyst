@@ -49,5 +49,5 @@ None.
 - CLI tests (`packages/cli/test/`): loader, path filter, property filters, frontend gates, routes, backend barrel output, and a back-compat equality test.
 - External repository `aurora-json-schema`: new `aurora-2.1.json`, fixtures under `test/aurora-2.1/` and `negative_test/aurora-2.1/`, `catalog.json`.
 - Docs: `.claude/skills/catalyst-schema/types-reference.md` and its mirror under `packages/cli/src/templates/monorepo/`.
-- Application code (regenerated): `cliter/tools/state-machine-{machine,category,history}.aurora.yaml`, `backend/src/@api/tools/state-machine-*`, `backend/src/@app/tools/state-machine-*`, `frontend/src/app/domains/admin/apps/tools/`.
+- Application code (regenerated): `blueprint/tools/state-machine-{machine,category,history}.aurora.yaml`, `backend/src/@api/tools/state-machine-*`, `backend/src/@app/tools/state-machine-*`, `frontend/src/app/domains/admin/apps/tools/`.
 - No new dependency, no runtime API change for plain-string YAMLs.

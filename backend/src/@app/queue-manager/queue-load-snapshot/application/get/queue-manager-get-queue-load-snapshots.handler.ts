@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/queue-manager/queue-load-snapshot.module.yaml
+ * @source blueprint/queue-manager/queue-load-snapshot.module.yaml
  */
 import { QueueManagerQueueLoadSnapshot } from '@api/graphql.js';
 import { QueueManagerGetQueueLoadSnapshotsService } from '@app/queue-manager/queue-load-snapshot/application/get/queue-manager-get-queue-load-snapshots.service.js';

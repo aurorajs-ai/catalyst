@@ -51,7 +51,7 @@ El catálogo de business rules de `iam` no cubre estas invariantes (son técnica
 
 ### Decisión 2: Índices UNIQUE de respaldo vía schema YAML
 
-**Elección**: Añadir `index: unique` a `name` en `cliter/iam/permission.aurora.yaml` y a `root` en `cliter/iam/bounded-context.aurora.yaml`, y regenerar los dos modelos Sequelize para que emitan `{ fields: ['name'], unique: true }` y `{ fields: ['root'], unique: true }`.
+**Elección**: Añadir `index: unique` a `name` en `blueprint/iam/permission.aurora.yaml` y a `root` en `blueprint/iam/bounded-context.aurora.yaml`, y regenerar los dos modelos Sequelize para que emitan `{ fields: ['name'], unique: true }` y `{ fields: ['root'], unique: true }`.
 
 **Alternativas consideradas**:
 

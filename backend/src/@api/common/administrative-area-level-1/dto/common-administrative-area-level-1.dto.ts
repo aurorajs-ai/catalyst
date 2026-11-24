@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/common/administrative-area-level-1.module.yaml
+ * @source blueprint/common/administrative-area-level-1.module.yaml
  */
 import { CommonCountryDto } from '@api/common/country/index.js';
 import { CommonAdministrativeAreaLevel1MapTypeEnum } from '@api/graphql.js';

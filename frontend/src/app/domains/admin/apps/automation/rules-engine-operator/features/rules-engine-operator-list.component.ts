@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/automation/rules-engine-operator.module.yaml
+ * @source blueprint/automation/rules-engine-operator.module.yaml
  */
 import { Component, inject } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';

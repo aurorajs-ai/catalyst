@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/tools
+ * @source blueprint/tools
  */
 import { ToolsAssistantConversationRetentionService } from '@app/tools/assistant-conversation/shared/services/index.js';
 import {

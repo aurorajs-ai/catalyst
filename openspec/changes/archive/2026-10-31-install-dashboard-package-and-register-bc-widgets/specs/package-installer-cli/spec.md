@@ -164,18 +164,18 @@ its `packageFolder` when it has no members, the same set the navigation i18n fra
 business-rule files of that bounded context as a sidecar at
 `packages/cli/src/templates/backend/business-rules/<bc>/<aggregate>.md`, beside the package template
 trees and never inside them. Each file SHALL be identical to
-`cliter/<bc>/business-rules/<aggregate>.md` except that every `### Implementa` section (from that
+`blueprint/<bc>/business-rules/<aggregate>.md` except that every `### Implementa` section (from that
 heading up to the next `## ` or `### ` heading, or the end of the file) is removed, because its
 evidence paths resolve only in aurora-catalyst; the code keeps its `@rule` citations.
 
 - Selection is by directory: a bounded context ships exactly the `*.md` files of its own
-  `cliter/<bc>/business-rules/` directory. The frontmatter `bounded_contexts` of a rule SHALL NOT add
+  `blueprint/<bc>/business-rules/` directory. The frontmatter `bounded_contexts` of a rule SHALL NOT add
   or remove a file.
-- A bounded context without a `cliter/<bc>/business-rules/` directory SHALL produce no sidecar folder.
+- A bounded context without a `blueprint/<bc>/business-rules/` directory SHALL produce no sidecar folder.
 - A bounded context that no catalog package installs SHALL produce no sidecar folder, whatever rule
   files it has.
 - Every publish SHALL replace the sidecar folder of a bounded context, so a rule file deleted from
-  `cliter/` disappears from the mirror.
+  `blueprint/` disappears from the mirror.
 
 The sidecar is a generated mirror an external consumer reads, so it SHALL sit under a template root
 the CLI template drift gate regenerates and compares, and the gate SHALL trigger on a pull request
@@ -186,7 +186,7 @@ that changes only a rule file (HR-ARTIFACTS-001).
 - **WHEN** `node scripts/packager/publish.mjs` runs
 - **THEN** `packages/cli/src/templates/backend/business-rules/` contains the folders `iam`, `o-auth`
   and `tools`
-- **AND** each holds the same file names as `cliter/<bc>/business-rules/`, each identical to its
+- **AND** each holds the same file names as `blueprint/<bc>/business-rules/`, each identical to its
   source once its `### Implementa` sections are removed
 - **AND** no sidecar file contains a `### Implementa` heading
 
@@ -203,12 +203,12 @@ that changes only a rule file (HR-ARTIFACTS-001).
 
 #### Scenario: A deleted rule file leaves the mirror
 
-- **WHEN** a rule file is removed from `cliter/<bc>/business-rules/` and the packager runs again
+- **WHEN** a rule file is removed from `blueprint/<bc>/business-rules/` and the packager runs again
 - **THEN** the sidecar folder of `<bc>` no longer contains that file
 
 #### Scenario: A rule-only pull request triggers the drift gate
 
-- **WHEN** a pull request changes only `cliter/<bc>/business-rules/<aggregate>.md`
+- **WHEN** a pull request changes only `blueprint/<bc>/business-rules/<aggregate>.md`
 - **THEN** the `paths:` filter of `cli-template-drift-check.yml` matches it and the drift check runs
 
 #### Scenario: The mirror stays in sync

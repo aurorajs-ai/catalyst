@@ -4,7 +4,7 @@
 
 V1 «Bandeja de triaje» es una vista de workbench que consume infraestructura ya construida: `WorkbenchPageHeader`, `listContainerClass`, el patrón `usePaginatedDataTable`/`useGraphqlList`, el actions-cell dropdown (`HlmDropdownMenuImports`), y el derive puro `deriveDebtTrafficLight`. Los calques directos son `workbench/features/report-selector` y `workbench/features/evolution-selector` (listas curadas de workbench que reutilizan configs de otros módulos por barrel). Lo genuinamente nuevo de esta change: (1) tres campos de esquema + su regeneración, (2) el derive del pre-screen (join por ticker + último study + degradación), (3) el flujo de descarte sobre la update generada, (4) el cross-link con query-params a V2.
 
-Fuentes verificadas: `cliter/gap-finder/investment-idea.aurora.yaml`, `cliter/gap-finder/study.aurora.yaml` (campos del pre-screen), `frontend/.../workbench/features/launch/launch.page.ts`, `frontend/.../workbench/ui/debt-traffic-light/debt.derive.ts`, `backend/src/@app/gap-finder/gap-finder.seed.ts` (permisos), `design_handoff_valuation_gap_finder/README.md` §V1 + `capturas/01-v1-bandeja-triaje.png`.
+Fuentes verificadas: `blueprint/gap-finder/investment-idea.aurora.yaml`, `blueprint/gap-finder/study.aurora.yaml` (campos del pre-screen), `frontend/.../workbench/features/launch/launch.page.ts`, `frontend/.../workbench/ui/debt-traffic-light/debt.derive.ts`, `backend/src/@app/gap-finder/gap-finder.seed.ts` (permisos), `design_handoff_valuation_gap_finder/README.md` §V1 + `capturas/01-v1-bandeja-triaje.png`.
 
 ## Decisions
 

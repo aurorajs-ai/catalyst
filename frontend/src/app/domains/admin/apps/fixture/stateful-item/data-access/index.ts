@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/fixture/stateful-item.module.yaml
+ * @source blueprint/fixture/stateful-item.module.yaml
  */
 export * from './stateful-item.detail-config';
 export * from './stateful-item.graphql';

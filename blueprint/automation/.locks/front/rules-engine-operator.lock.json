@@ -1,0 +1,77 @@
+{
+  "files": [
+    {
+      "integrity": "sha1:5f36b2ea290645ee34d943220a14b54ee5ea5be5",
+      "path": "frontend/public/i18n/automation/en.json"
+    },
+    {
+      "integrity": "sha1:5f36b2ea290645ee34d943220a14b54ee5ea5be5",
+      "path": "frontend/public/i18n/automation/es.json"
+    },
+    {
+      "integrity": "sha1:09efc846ce9b363c6808da54bba1b7905852a871",
+      "path": "frontend/src/app/domains/admin/apps/automation/automation.navigation.ts"
+    },
+    {
+      "integrity": "sha1:546f82ed8d658f9b680de66543bef8d75aa35430",
+      "path": "frontend/src/app/domains/admin/apps/automation/automation.routes.ts"
+    },
+    {
+      "integrity": "sha1:d07f2bfc30a6123bcbf5f6e755021ff2bb4fba49",
+      "path": "frontend/src/app/domains/admin/apps/automation/automation.types.ts"
+    },
+    {
+      "integrity": "sha1:1075097374925c8bb229bc5e1c6b7142109c3e2f",
+      "path": "frontend/src/app/domains/admin/apps/automation/rules-engine-operator/rules-engine-operator.columns.ts"
+    },
+    {
+      "integrity": "sha1:9c31e3d5271291838bde734d95f7c7f76ff9d15d",
+      "path": "frontend/src/app/domains/admin/apps/automation/rules-engine-operator/data-access/rules-engine-operator.detail-config.ts"
+    },
+    {
+      "integrity": "sha1:a8081706347ebde95260fb580a7ef16e1888d831",
+      "path": "frontend/src/app/domains/admin/apps/automation/rules-engine-operator/data-access/rules-engine-operator.graphql.ts"
+    },
+    {
+      "integrity": "sha1:8f52606776f040916954d7a1b0ad1d9b496b1524",
+      "path": "frontend/src/app/domains/admin/apps/automation/rules-engine-operator/data-access/rules-engine-operator.list-config.ts"
+    },
+    {
+      "integrity": "sha1:63cc937584861906f47f62069548ae3e5f93a659",
+      "path": "frontend/src/app/domains/admin/apps/automation/rules-engine-operator/data-access/rules-engine-operator.resolvers.ts"
+    },
+    {
+      "integrity": "sha1:1cd971b2d4cae3859583868385719b79bb2d67da",
+      "path": "frontend/src/app/domains/admin/apps/automation/rules-engine-operator/data-access/index.ts"
+    },
+    {
+      "integrity": "sha1:b717d012a3378a45466336bbe183451b5add2b67",
+      "path": "frontend/src/app/domains/admin/apps/automation/rules-engine-operator/features/rules-engine-operator-detail.component.ts"
+    },
+    {
+      "integrity": "sha1:c70dbbdc6953c95933efb29e9924daac2154923b",
+      "path": "frontend/src/app/domains/admin/apps/automation/rules-engine-operator/features/rules-engine-operator-form.component.ts"
+    },
+    {
+      "integrity": "sha1:e6534c87b3870ddaa594d3d2f1aad48c60554e9c",
+      "path": "frontend/src/app/domains/admin/apps/automation/rules-engine-operator/features/rules-engine-operator-list-actions-cell.component.ts"
+    },
+    {
+      "integrity": "sha1:0d7d5a9e917cd34f2edc2b0fd78d7a87aabe4bff",
+      "path": "frontend/src/app/domains/admin/apps/automation/rules-engine-operator/features/rules-engine-operator-list.component.ts"
+    },
+    {
+      "integrity": "sha1:366200ca81a6c7e00bea4e66d7c5fafb5efe4516",
+      "path": "frontend/src/app/domains/admin/apps/automation/rules-engine-operator/features/index.ts"
+    },
+    {
+      "integrity": "sha1:5c2da95d4ececadaa5e1240e890081f997f9ff88",
+      "path": "frontend/src/app/domains/admin/apps/automation/rules-engine-operator/index.ts"
+    },
+    {
+      "integrity": "sha1:04d05ac8faee5d907ce6b1a4b66f6cba2dfa23cb",
+      "path": "frontend/src/app/domains/admin/apps/automation/index.ts"
+    }
+  ],
+  "version": "0.2.0"
+}

@@ -19,7 +19,7 @@ siempre, y `production-order-header-detail.component.ts` condiciona el submit a
 
 La causa raíz no es el validador: es una **violación del principio schema-first**. La intención
 ("este campo no se edita en el formulario") se expresó editando un fichero generado en lugar de
-declararla en `cliter/production-planning/production-order-header.aurora.yaml`. El siguiente
+declararla en `blueprint/production-planning/production-order-header.aurora.yaml`. El siguiente
 `catalyst generate` repondría el control y volvería a pelearse con la edición manual.
 
 Y el dominio pide exactamente eso, declarativamente: `status` es un campo de **ciclo de vida
@@ -112,7 +112,7 @@ Superficie por superficie:
   `readonly: true` en la entry scalar de la property que lo declara, y sólo entonces. Las entries
   `relation` nunca lo llevan.
 
-- **YAML**: `status` de `cliter/production-planning/production-order-header.aurora.yaml` pasa a
+- **YAML**: `status` de `blueprint/production-planning/production-order-header.aurora.yaml` pasa a
   `readonly: true`. `code` ya lo tenía.
 
 - **Regeneración** back + front de ese módulo y reconciliación de sus `.origin`, incluida la
@@ -276,7 +276,7 @@ Ninguna regla `blocking` es VIOLADA — no hay halt.
     `update-and-increment`, y una línea de re-export type-only en el barrel del módulo.
   - Tests: `packages/cli/test/codegen/frontend/` (formulario) y
     `packages/cli/test/codegen/backend/` (tipo de payload). TDD obligatorio.
-- **Schema fuente**: `cliter/production-planning/production-order-header.aurora.yaml` (`status` →
+- **Schema fuente**: `blueprint/production-planning/production-order-header.aurora.yaml` (`status` →
   `readonly: true`).
 - **Backend regenerado**: `@app/production-planning/production-order-header/**` (servicios de create
   y update, nuevo fichero de tipos, barrel) y `@api/production-planning/production-order-header/**`
@@ -328,9 +328,9 @@ Ninguna regla `blocking` es VIOLADA — no hay halt.
   el usuario confirme explícitamente que lo hará antes del siguiente scaffold.**
 - **Blast radius NO declarado originalmente (hallazgo de revisión, corregido en design.md D10)**:
   TRES agregados existentes — no dos — YA declaran `readonly: true` sobre alguna propiedad desde
-  ANTES de este change: `cliter/tools/procedure.aurora.yaml` (`upScript`, `downScript`),
-  `cliter/tools/migration.aurora.yaml` (mismos dos campos, ambos desde `677c9ede2`/`d8faecd4c`), y
-  `cliter/production-planning/production-order-position.aurora.yaml` (su propiedad `code`, línea 63
+  ANTES de este change: `blueprint/tools/procedure.aurora.yaml` (`upScript`, `downScript`),
+  `blueprint/tools/migration.aurora.yaml` (mismos dos campos, ambos desde `677c9ede2`/`d8faecd4c`), y
+  `blueprint/production-planning/production-order-position.aurora.yaml` (su propiedad `code`, línea 63
   — no `status`, que sigue siendo candidato de adopción futura sin el flag). Los tres tienen
   formularios generados que HOY renderizan controles editables para esos campos (el generador, antes
   de este change, no consumía el flag en el formulario). A diferencia de los cuatro agregados de
@@ -349,5 +349,5 @@ Ninguna regla `blocking` es VIOLADA — no hay halt.
   estados. **Corrección (hallazgo de revisión)**: `production-order-position` YA declara
   `readonly: true` hoy — no sobre `status` (que sí sigue siendo candidato de adopción futura sin el
   flag), sino sobre su propiedad `code`
-  (`cliter/production-planning/production-order-position.aurora.yaml:63`), uno de los TRES agregados
+  (`blueprint/production-planning/production-order-position.aurora.yaml:63`), uno de los TRES agregados
   con blast radius no declarado del bullet de arriba (`tasks.md` §10.6.1).

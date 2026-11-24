@@ -146,7 +146,7 @@ Si la expansión shape 1 (FK + relation con alias) produce un `name` que colisio
 
 ### Requirement: Header and source trace preserved in generated output
 
-El generador SHALL mantener el header `@aurora-catalyst-generated` + `@source cliter/<path>.aurora.yaml` al inicio del fichero generado. Las entries `relation` añadidas NO SHALL alterar la presencia ni el formato de este header.
+El generador SHALL mantener el header `@aurora-catalyst-generated` + `@source blueprint/<path>.aurora.yaml` al inicio del fichero generado. Las entries `relation` añadidas NO SHALL alterar la presencia ni el formato de este header.
 
 #### Scenario: Header remains at top of file
 

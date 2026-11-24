@@ -132,7 +132,7 @@ None
 
 > Los identificadores definitivos (número de secuencia) los asigna
 > `/business-rules:promote` tras `/opsx:archive`, creando el scaffold en
-> `cliter/reporting/business-rules/report.md` con estado `proposed` y marcadores
+> `blueprint/reporting/business-rules/report.md` con estado `proposed` y marcadores
 > `[VERIFICAR]`.
 
 ## Harness rules applicable

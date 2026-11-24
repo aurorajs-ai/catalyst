@@ -35,7 +35,7 @@ Test command: pnpm --filter aurora-back test src/@app/iam/account/application/
 Files to touch:
 - backend/src/@app/iam/account/application/update/iam-update-account-by-id.handler.ts
 - backend/src/@app/iam/account/application/delete/iam-delete-account-by-id.handler.ts
-- cliter/iam/business-rules/account.md
+- blueprint/iam/business-rules/account.md
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria
@@ -44,7 +44,7 @@ Files to touch:
 - [x] #2 Un llamante sin SUDO que borra por id una cuenta con SUDO recibe un rechazo y la cuenta sigue existiendo
 - [x] #3 Un llamante con SUDO puede actualizar y borrar una cuenta con SUDO
 - [x] #4 Un llamante sin SUDO sigue pudiendo editar una cuenta sin SUDO aunque tenga roles con permisos que él no tiene (BR-IAM-ACCOUNT-017 no cambia)
-- [x] #5 Una regla de negocio nueva en cliter/iam/business-rules/account.md describe la protección y los dos handlers la citan con @rule
+- [x] #5 Una regla de negocio nueva en blueprint/iam/business-rules/account.md describe la protección y los dos handlers la citan con @rule
 <!-- AC:END -->
 
 ## Definition of Done
@@ -81,7 +81,7 @@ Evidencia de los criterios (commit 81d7f462e, rama task/T-305):
 - #2: guarda en `iam-delete-account-by-id.handler.ts:60-89`, antes de `deleteByIdService`. Tests con llamante sin SUDO y con llamante `undefined` (fallo cerrado).
 - #3: tests «allows a SUDO caller…» en los dos specs.
 - #4: la región de BR-017 no cambia; los tests de BR-017 siguen en verde, más un test de regresión nuevo.
-- #5: BR-IAM-ACCOUNT-018 en `cliter/iam/business-rules/account.md`, citada con `@rule` en los dos handlers; `pnpm br:validate`: 0 errores, 0 warnings.
+- #5: BR-IAM-ACCOUNT-018 en `blueprint/iam/business-rules/account.md`, citada con `@rule` en los dos handlers; `pnpm br:validate`: 0 errores, 0 warnings.
 
 La guarda decide el SUDO del destino por sus roles actuales, no por el snapshot `dPermissions`: editar un rol no recalcula el snapshot de sus cuentas (hallazgo de judgment-day, ronda 1). La lectura de roles reenvía `handlerMeta` para ir dentro de la transacción del llamante (hallazgo de /code-review medium).
 

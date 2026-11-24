@@ -1,5 +1,5 @@
 # @aurora-catalyst-generated
-# @source cliter/automation/state-machine-history.module.yaml
+# @source blueprint/automation/state-machine-history.module.yaml
 
 type AutomationStateMachineHistory {
   """

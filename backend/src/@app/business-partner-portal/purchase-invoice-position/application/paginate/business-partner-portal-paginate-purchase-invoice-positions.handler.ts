@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/business-partner-portal/purchase-invoice-position.module.yaml
+ * @source blueprint/business-partner-portal/purchase-invoice-position.module.yaml
  */
 import { Pagination } from '@api/graphql.js';
 import { BusinessPartnerPortalPaginatePurchaseInvoicePositionsService } from '@app/business-partner-portal/purchase-invoice-position/application/paginate/business-partner-portal-paginate-purchase-invoice-positions.service.js';

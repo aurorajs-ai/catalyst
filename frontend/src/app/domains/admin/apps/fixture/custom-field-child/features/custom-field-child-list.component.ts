@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/fixture/custom-field-child.module.yaml
+ * @source blueprint/fixture/custom-field-child.module.yaml
  */
 import { Component, computed, inject, input, signal, viewChild, type OnInit } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';

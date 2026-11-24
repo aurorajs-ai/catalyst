@@ -15,7 +15,7 @@ See proposal.md (Why) for the motivation. The current state that shapes the appr
   only through a port under `@bridges/` (HR-BRIDGES-002).
 - **IamUser today.** `isTwoFactorAuthenticationEnabled` (boolean, default false) and
   `twoFactorAuthenticationSecret` (`secret`, varchar(32), stored verbatim per BR-IAM-USER-001) exist in
-  `cliter/iam/user.aurora.yaml:69-80` but nothing reads them. Both are writable through the generic
+  `blueprint/iam/user.aurora.yaml:69-80` but nothing reads them. Both are writable through the generic
   create/update inputs, and three writers set them to `false`/`null`:
   `@api/iam/iam-bootstrap.seeder.ts:252-253`, `@app/iam/account/application/create/iam-create-account.handler.ts:234-235`,
   `@app/business-partner-portal/shared/services/business-partner-portal-iam-provisioning.service.ts:592`.
@@ -212,7 +212,7 @@ because it replaces the very set a stolen recovery code would belong to.
 
 ### D10 — Self-service and administrator operations (HR-MODULES-001)
 
-`additionalApis` on `cliter/iam/account.aurora.yaml`, generated then refined (catalyst-handler-composer):
+`additionalApis` on `blueprint/iam/account.aurora.yaml`, generated then refined (catalyst-handler-composer):
 
 | Path | Kind | Auth |
 | --- | --- | --- |

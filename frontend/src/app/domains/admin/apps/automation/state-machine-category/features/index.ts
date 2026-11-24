@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/automation/state-machine-category.module.yaml
+ * @source blueprint/automation/state-machine-category.module.yaml
  */
 export { default as StateMachineCategoryDetailComponent } from './state-machine-category-detail.component';
 export * from './state-machine-category-form.component';

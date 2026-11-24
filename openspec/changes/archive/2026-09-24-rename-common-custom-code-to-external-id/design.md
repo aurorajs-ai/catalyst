@@ -35,7 +35,7 @@ so the rename crosses the port on both sides at once.
 
 ## Decisions
 
-1. **Schema first, then regen.** Edit the five `cliter/common/*.aurora.yaml` (`name: customCode` →
+1. **Schema first, then regen.** Edit the five `blueprint/common/*.aurora.yaml` (`name: customCode` →
    `name: externalId`, description aligned with the `externalId` wording of the other BCs), then run
    `catalyst generate` per module. The generated DTOs, inputs, aggregate, Drizzle schema, frontend
    types, columns, forms and i18n keys follow from the YAML (HR-CODEGEN-001: `.origin` files are

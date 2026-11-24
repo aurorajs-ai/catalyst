@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/reporting/report-favorite.module.yaml
+ * @source blueprint/reporting/report-favorite.module.yaml
  */
 import { deleteByIdMutation, fields, getQuery, paginationQuery } from './report-favorite.graphql';
 

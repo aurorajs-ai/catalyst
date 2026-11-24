@@ -114,14 +114,14 @@ estados en sus reglas de autorización, esa distinción es transparente para la 
 
 ### Requirement: El schema YAML SHALL declarar el widget de `scopeOptions` como DOC INTENT
 
-El archivo `cliter/o-auth/client.module.yaml` SHALL incluir en el campo `scopeOptions` un
+El archivo `blueprint/o-auth/client.module.yaml` SHALL incluir en el campo `scopeOptions` un
 bloque `widget` con `type: multiple-search-select` y `span: 12`. Esta declaración SHALL ser
 exclusivamente documental en este change: el codegen NO SHALL ser regenerado, dado que el
 generador actual no sabe construir un multi-select alimentado por un aggregate distinto.
 
 #### Scenario: YAML contiene el widget declarado
 
-- **WHEN** un futuro lector inspecciona `cliter/o-auth/client.module.yaml`
+- **WHEN** un futuro lector inspecciona `blueprint/o-auth/client.module.yaml`
 - **THEN** encuentra en `scopeOptions` un bloque `widget` con
   `type: multiple-search-select` y `span: 12`
 

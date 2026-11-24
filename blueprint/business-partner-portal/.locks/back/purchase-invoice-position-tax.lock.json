@@ -1,0 +1,141 @@
+{
+  "files": [
+    {
+      "integrity": "sha1:9d6688ffb4b5f0b96f8637d7ba6cc579e0f01989",
+      "path": "backend/src/@app/business-partner-portal/purchase-invoice-position-tax/application/create/business-partner-portal-create-purchase-invoice-position-tax.handler.ts"
+    },
+    {
+      "integrity": "sha1:72d628c615c71b70ef7e02a28710cbd516165e54",
+      "path": "backend/src/@app/business-partner-portal/purchase-invoice-position-tax/application/create/business-partner-portal-create-purchase-invoice-position-tax.service.ts"
+    },
+    {
+      "integrity": "sha1:2265ebf57d65b050ebeca1c54997353c59563d26",
+      "path": "backend/src/@app/business-partner-portal/purchase-invoice-position-tax/application/delete/business-partner-portal-delete-purchase-invoice-position-tax-by-id.handler.ts"
+    },
+    {
+      "integrity": "sha1:a5960e2f730061d43a64a7a2fa859115c2be315f",
+      "path": "backend/src/@app/business-partner-portal/purchase-invoice-position-tax/application/delete/business-partner-portal-delete-purchase-invoice-position-tax-by-id.service.ts"
+    },
+    {
+      "integrity": "sha1:c0581191aaa754609070f94e395940d2422ea247",
+      "path": "backend/src/@app/business-partner-portal/purchase-invoice-position-tax/application/find/business-partner-portal-find-purchase-invoice-position-tax-by-id.handler.ts"
+    },
+    {
+      "integrity": "sha1:c2d7fd6803fc56f715d5aa4ccd9f6ffac41a4fd1",
+      "path": "backend/src/@app/business-partner-portal/purchase-invoice-position-tax/application/find/business-partner-portal-find-purchase-invoice-position-tax-by-id.service.ts"
+    },
+    {
+      "integrity": "sha1:34abae622aa301a49abee56929bee10b576c90d0",
+      "path": "backend/src/@app/business-partner-portal/purchase-invoice-position-tax/application/find/business-partner-portal-find-purchase-invoice-position-tax.handler.ts"
+    },
+    {
+      "integrity": "sha1:88f728fb3113a1dd9436df41f44c334a5cc4db1e",
+      "path": "backend/src/@app/business-partner-portal/purchase-invoice-position-tax/application/find/business-partner-portal-find-purchase-invoice-position-tax.service.ts"
+    },
+    {
+      "integrity": "sha1:825b5d61fa7d5d23799229e52646f23cf5cf9c2a",
+      "path": "backend/src/@app/business-partner-portal/purchase-invoice-position-tax/application/get/business-partner-portal-get-purchase-invoice-position-taxes.handler.ts"
+    },
+    {
+      "integrity": "sha1:3cbb77d058a92128da00bfeacbdd2983b624eb46",
+      "path": "backend/src/@app/business-partner-portal/purchase-invoice-position-tax/application/get/business-partner-portal-get-purchase-invoice-position-taxes.service.ts"
+    },
+    {
+      "integrity": "sha1:7a9259501e7b6e69d78d9c2bcf7dd35f241b8b28",
+      "path": "backend/src/@app/business-partner-portal/purchase-invoice-position-tax/application/paginate/business-partner-portal-paginate-purchase-invoice-position-taxes.handler.ts"
+    },
+    {
+      "integrity": "sha1:0b4ba504afc264cb962a69bd6308d7e1f7f3dcc0",
+      "path": "backend/src/@app/business-partner-portal/purchase-invoice-position-tax/application/paginate/business-partner-portal-paginate-purchase-invoice-position-taxes.service.ts"
+    },
+    {
+      "integrity": "sha1:e8ba18b5b1f201b235dda3487327743ae4fad7a2",
+      "path": "backend/src/@app/business-partner-portal/purchase-invoice-position-tax/application/update/business-partner-portal-update-purchase-invoice-position-tax-by-id.handler.ts"
+    },
+    {
+      "integrity": "sha1:093d95b81a0b80bee49cfac1988a05bfecd24233",
+      "path": "backend/src/@app/business-partner-portal/purchase-invoice-position-tax/application/update/business-partner-portal-update-purchase-invoice-position-tax-by-id.service.ts"
+    },
+    {
+      "integrity": "sha1:32cc867f5eb960a3be4e1af7ee551120c97b2dfa",
+      "path": "backend/src/@app/business-partner-portal/purchase-invoice-position-tax/domain/business-partner-portal-purchase-invoice-position-tax.field-schema.ts"
+    },
+    {
+      "integrity": "sha1:18e16ba51664d96fd7b9424e039ea5259670befd",
+      "path": "backend/src/@app/business-partner-portal/purchase-invoice-position-tax/domain/index.ts"
+    },
+    {
+      "integrity": "sha1:29bcb5f52396f07b196e6988d59e22bddec94e2b",
+      "path": "backend/src/@app/business-partner-portal/purchase-invoice-position-tax/index.ts"
+    },
+    {
+      "integrity": "sha1:6e02325e9d8b5b24c19763418a09d7cadb3fbc06",
+      "path": "backend/src/@app/business-partner-portal/purchase-invoice-position-tax/infrastructure/drizzle/business-partner-portal-drizzle-purchase-invoice-position-tax.repository.ts"
+    },
+    {
+      "integrity": "sha1:31bccda3d050f42856ccaabe0ee95991098b8f61",
+      "path": "backend/src/@app/business-partner-portal/purchase-invoice-position-tax/infrastructure/drizzle/business-partner-portal-drizzle-purchase-invoice-position-tax.schema.ts"
+    },
+    {
+      "integrity": "sha1:58d29288a5f6bb76b75c84b04d48c6ae4ebcae37",
+      "path": "backend/src/@api/business-partner-portal/business-partner-portal.seeder.ts"
+    },
+    {
+      "integrity": "sha1:5bc648e95aebe577e6b4b4473e9160fe5eef5e4f",
+      "path": "backend/src/@api/business-partner-portal/purchase-invoice-position-tax/controllers/business-partner-portal-find-purchase-invoice-position-tax-by-id.controller.ts"
+    },
+    {
+      "integrity": "sha1:394a2bbe235b48da47155f46f1865e003c87c13b",
+      "path": "backend/src/@api/business-partner-portal/purchase-invoice-position-tax/controllers/business-partner-portal-find-purchase-invoice-position-tax.controller.ts"
+    },
+    {
+      "integrity": "sha1:cbe01983e2ffe5720964270bed9e7efb6c3be122",
+      "path": "backend/src/@api/business-partner-portal/purchase-invoice-position-tax/controllers/business-partner-portal-get-purchase-invoice-position-taxes.controller.ts"
+    },
+    {
+      "integrity": "sha1:7d4928551097aeef5da61ff31269a411c037812f",
+      "path": "backend/src/@api/business-partner-portal/purchase-invoice-position-tax/controllers/business-partner-portal-paginate-purchase-invoice-position-taxes.controller.ts"
+    },
+    {
+      "integrity": "sha1:b13748874eeb3a5c24d804afadb97887dd29f3b6",
+      "path": "backend/src/@api/business-partner-portal/purchase-invoice-position-tax/dto/business-partner-portal-purchase-invoice-position-tax.dto.ts"
+    },
+    {
+      "integrity": "sha1:9b76cffba7ac816dfc7082392dbfb0a9b0ea0104",
+      "path": "backend/src/@api/business-partner-portal/purchase-invoice-position-tax/dto/business-partner-portal-update-purchase-invoice-position-tax-by-id.dto.ts"
+    },
+    {
+      "integrity": "sha1:1c2f672f79fe145b57444da4eb264592033d79a5",
+      "path": "backend/src/@api/business-partner-portal/purchase-invoice-position-tax/dto/business-partner-portal-update-purchase-invoice-position-taxes.dto.ts"
+    },
+    {
+      "integrity": "sha1:4f1db5fe9eff03060e2f7d216f3473e7be52c922",
+      "path": "backend/src/@api/business-partner-portal/purchase-invoice-position-tax/dto/index.ts"
+    },
+    {
+      "integrity": "sha1:44ae8e3a4e700ec325d04d8d87fe14afb7ff12a6",
+      "path": "backend/src/@api/business-partner-portal/purchase-invoice-position-tax/graphql/business-partner-portal-purchase-invoice-position-tax.graphql"
+    },
+    {
+      "integrity": "sha1:c902ddb8f59d09c5478921c10e4a7ddd7d61b47b",
+      "path": "backend/src/@api/business-partner-portal/purchase-invoice-position-tax/index.ts"
+    },
+    {
+      "integrity": "sha1:78e83e035880a166e45122d5e0a85215ad4d5d38",
+      "path": "backend/src/@api/business-partner-portal/purchase-invoice-position-tax/resolvers/business-partner-portal-find-purchase-invoice-position-tax-by-id.resolver.ts"
+    },
+    {
+      "integrity": "sha1:d2da096b378e0e25a43900b25f83f5cf4346c881",
+      "path": "backend/src/@api/business-partner-portal/purchase-invoice-position-tax/resolvers/business-partner-portal-find-purchase-invoice-position-tax.resolver.ts"
+    },
+    {
+      "integrity": "sha1:00869f38fe6f6ed4d828ae1c7f6710335b38e866",
+      "path": "backend/src/@api/business-partner-portal/purchase-invoice-position-tax/resolvers/business-partner-portal-get-purchase-invoice-position-taxes.resolver.ts"
+    },
+    {
+      "integrity": "sha1:457eb1bfc91100a5c494a0a652fe7c57227713fc",
+      "path": "backend/src/@api/business-partner-portal/purchase-invoice-position-tax/resolvers/business-partner-portal-paginate-purchase-invoice-position-taxes.resolver.ts"
+    }
+  ],
+  "version": "0.2.0"
+}

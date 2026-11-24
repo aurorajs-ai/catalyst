@@ -1,13 +1,13 @@
 /**
 * @aurora-catalyst-generated
-* @source cliter/catalog/item.module.yaml
+* @source blueprint/catalog/item.module.yaml
 */
 import { CatalogCategoryFieldSchema } from '@app/catalog/category/domain/index.js';
 import { IamRoleFieldSchema } from '@app/iam/role/domain/index.js';
 import { FieldSchema } from '@aurorajs.dev/core-back';
 
 /**
- * Field schema for CatalogItem, derived from cliter/catalog/item.module.yaml.
+ * Field schema for CatalogItem, derived from blueprint/catalog/item.module.yaml.
  * Used by @Sanitize decorator, @Format decorator and @ApplySchema decorator.
  */
 export const CatalogItemFieldSchema: FieldSchema[] = [

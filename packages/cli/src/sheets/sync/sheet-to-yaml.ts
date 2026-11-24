@@ -38,7 +38,7 @@ export interface PullResult {
 export interface PullContext {
   backupsPath: string;
   boundedContextName: string;
-  cliterPath: string;
+  blueprintPath: string;
   sheetsApi: sheets_v4.Sheets;
   spreadsheetId: string;
 }
@@ -56,12 +56,12 @@ export async function pullBoundedContext(
   };
 
   try {
-    const bcPath = join(context.cliterPath, context.boundedContextName);
+    const bcPath = join(context.blueprintPath, context.boundedContextName);
 
     if (options.backup !== false) {
       const backupPath = createBackup(
         context.backupsPath,
-        context.cliterPath,
+        context.blueprintPath,
         context.boundedContextName,
       );
       if (backupPath) {
@@ -1012,12 +1012,12 @@ function mergePivotsIntoProperties(
 
 function createBackup(
   backupsPath: string,
-  cliterPath: string,
+  blueprintPath: string,
   boundedContextName: string,
 ): null | string {
   const timestamp = new Date().toISOString().replaceAll(/[:.]/g, '-');
   const backupDir = join(backupsPath, boundedContextName, timestamp);
-  const sourcePath = join(cliterPath, boundedContextName);
+  const sourcePath = join(blueprintPath, boundedContextName);
 
   if (existsSync(sourcePath)) {
     mkdirSync(backupDir, { recursive: true });

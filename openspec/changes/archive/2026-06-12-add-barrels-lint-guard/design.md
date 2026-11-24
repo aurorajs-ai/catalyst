@@ -11,7 +11,7 @@ Estado medido (censo con prototipo, sesión 2026-06-11):
 - Cero violaciones en ficheros generados; el CLI no emite deep-paths.
 - Verificado: el barrel raíz de `@aurora/modules/authentication` re-exporta `authentication.module` y `infrastructure/guards` → importarlo desde `@app` arrastraría el módulo (riesgo HR-MODGRAPH-001). El barrel de `mailer` no expone el transport service.
 
-Infra existente que condiciona el diseño: patrón de scripts `scripts/harness-rules/*` con `_catalog-runtime` compartido y exit codes 0/1/2; pre-commit Husky con función `run_catalog` por catálogo; hooks Claude en `.claude/hooks/*.ts` vía `npx tsx`; índice `cliter/harness-rules-index.json` con `byId[id].severity`; frontend sin ESLint; alias frontend `@aurora` exacto (caso 9 se autovigila por compilación).
+Infra existente que condiciona el diseño: patrón de scripts `scripts/harness-rules/*` con `_catalog-runtime` compartido y exit codes 0/1/2; pre-commit Husky con función `run_catalog` por catálogo; hooks Claude en `.claude/hooks/*.ts` vía `npx tsx`; índice `blueprint/harness-rules-index.json` con `byId[id].severity`; frontend sin ESLint; alias frontend `@aurora` exacto (caso 9 se autovigila por compilación).
 
 ## Goals / Non-Goals
 
@@ -68,7 +68,7 @@ En frontend, el 100 % de las violaciones del caso 8 son relativas (`../../permis
 
 Lección del fix de `o-auth-logout` (2026-06-11): el specifier del mock debe viajar con el del import; un mock que no intercepta nada es un bug silencioso. Coste: una alternativa más en la regex de extracción.
 
-### D6 — Severidad/estado dinámicos desde `cliter/harness-rules-index.json`
+### D6 — Severidad/estado dinámicos desde `blueprint/harness-rules-index.json`
 
 El guard lee `byId["HR-BARRELS-001"].severity|state` (y 002) al arrancar: violaciones de regla `blocking` → exit 1; solo `informational` → exit 2; limpio → 0. Misma semántica que `hr:validate`, que el pre-commit ya interpreta. Regla derogada (`state != active`) → sus chequeos se apagan solos.
 

@@ -64,7 +64,7 @@ screen, open its form and start its tour, from actions each screen declares.
   contract above.
 
 Architectural artifacts (design.md D12): the per-BC «concepts» manual chapter and the guided-action
-declaration file `cliter/<bc>/manual/actions.yaml` are **consented**.
+declaration file `blueprint/<bc>/manual/actions.yaml` are **consented**.
 
 ## Non-goals
 
@@ -130,7 +130,7 @@ None: Spartan 1.9.0 ships `trace` (design D7, measured).
 - `HR-BRIDGES-003` — COMPLY: `tools` reads its own key-value directly; the policy → `iam/role`
   foreign key is a YAML-declared E4 relation, valid only while `iam` is always installed with
   `tools` (design D11); any behavioral `tools` → `iam` dependency goes through `@bridges/`.
-- `HR-CODEGEN-001` — COMPLY: the three modules are generated from `cliter/tools/*.aurora.yaml`;
+- `HR-CODEGEN-001` — COMPLY: the three modules are generated from `blueprint/tools/*.aurora.yaml`;
   hand-written logic (atomic increment, ask handler, retention job, the section in
   `tools.navigation.ts`) edits generated files in place and reconciles through `.origin`.
 - `HR-MODULES-001` — COMPLY: no parallel module; the ask operation is an `additionalApis` entry of
@@ -161,7 +161,7 @@ None: Spartan 1.9.0 ships `trace` (design D7, measured).
 - **Frontend:** the «Assistant» section and three generated screens in `tools`; the chat widget, its
   root service and the guided-action runner in the `tools` frontend domain; the admin layout mounts
   the chat; new Spartan helm components (`message`, `message-scroller`, `bubble`, `trace`).
-- **Manual compile:** reads `cliter/<bc>/manual/actions.yaml`; the manual skill gains the concepts
+- **Manual compile:** reads `blueprint/<bc>/manual/actions.yaml`; the manual skill gains the concepts
   chapter and the actions file.
 - **Not touched:** `packages/core-front` and the CLI `.eta` form templates (phase B is a future
   change).

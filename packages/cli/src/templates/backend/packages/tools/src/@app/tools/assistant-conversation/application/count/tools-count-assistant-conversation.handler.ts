@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/tools/assistant-conversation.module.yaml
+ * @source blueprint/tools/assistant-conversation.module.yaml
  */
 import { ToolsCountAssistantConversationService } from '@app/tools/assistant-conversation/application/count/tools-count-assistant-conversation.service.js';
 import { HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';

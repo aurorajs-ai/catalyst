@@ -395,7 +395,7 @@ This is a template-only change with zero generated runtime breakage:
    - Add the dialog+tabs warning at codegen-time.
 
 2. **Validation phase**:
-   - Regenerate all existing modules in `cliter/` of
+   - Regenerate all existing modules in `blueprint/` of
      `aurora-catalyst/backend`; assert `[FILE OVERWRITE]` is empty (zero
      regression).
    - Regenerate one canary module after declaring `widget.tab` in its

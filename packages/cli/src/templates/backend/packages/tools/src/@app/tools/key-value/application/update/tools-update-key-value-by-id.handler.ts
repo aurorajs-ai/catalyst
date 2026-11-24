@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/tools/key-value.module.yaml
+ * @source blueprint/tools/key-value.module.yaml
  */
 import {
   ToolsKeyValue,
@@ -56,7 +56,7 @@ export class ToolsUpdateKeyValueByIdHandler {
     // Obj.diff recurses into arrays/objects and would emit only the changed
     // fragment, which then overwrites the whole column on persist (silent
     // data loss, reproduced twice in production) — see
-    // cliter/harness-rules/persistence-integrity.md.
+    // blueprint/harness-rules/persistence-integrity.md.
     // #region customizations
     // SECRET rules: an empty value keeps the stored ciphertext, and a type change into or out of
     // SECRET must carry a new value. `keyValue` here is the RAW row (find service, not handler),

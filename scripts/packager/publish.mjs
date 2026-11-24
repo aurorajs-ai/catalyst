@@ -25,7 +25,7 @@ const PACKAGER_DIR = path.dirname(fileURLToPath(import.meta.url));
 // runs correctly regardless of where it is invoked from.
 const REPO_ROOT = path.resolve(PACKAGER_DIR, '..', '..');
 
-// Packages published from their manifest (`cliter/packages/<name>.yaml`) by the generic pipeline,
+// Packages published from their manifest (`blueprint/packages/<name>.yaml`) by the generic pipeline,
 // after the scripts above. They run in this process: the pipeline owns the shared `publish/`
 // scratch directory for the whole run, and awaiting each package keeps the sequence.
 const MANIFEST_PACKAGES = ['queue-manager', 'tools', 'automation', 'common', 'dashboard', 'fiscal', 'reporting', 'sap-integration', 'storage-account', 'authorization-code', 'identity', 'hub'];
@@ -90,7 +90,7 @@ if (DRY_RUN) {
   for (const { relativePath } of scripts) {
     console.log(`  • scripts/packager/${relativePath}`);
   }
-  for (const name of MANIFEST_PACKAGES) console.log(`  • cliter/packages/${name}.yaml`);
+  for (const name of MANIFEST_PACKAGES) console.log(`  • blueprint/packages/${name}.yaml`);
   process.exit(0);
 }
 
@@ -109,7 +109,7 @@ if (MANIFEST_PACKAGES.length > 0) {
   cleanSourceDirectory();
   for (const name of MANIFEST_PACKAGES) {
     try {
-      console.log(`\n▶ cliter/packages/${name}.yaml`);
+      console.log(`\n▶ blueprint/packages/${name}.yaml`);
       await publishPackage({ name, root: REPO_ROOT });
     } catch (error) {
       console.error(`\n✗ Publish aborted: ${error.message}`);

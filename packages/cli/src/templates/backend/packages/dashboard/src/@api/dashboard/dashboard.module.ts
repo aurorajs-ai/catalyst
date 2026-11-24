@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/dashboard
+ * @source blueprint/dashboard
  */
 import { boundedContexts, permissions } from '@app/dashboard/dashboard.seed.js';
 import {

@@ -1,0 +1,57 @@
+{
+  "files": [
+    {
+      "integrity": "sha1:f200228d56ef433002b6c9c146ec72ef633c7425",
+      "path": "frontend/src/app/domains/admin/apps/common/common.types.ts"
+    },
+    {
+      "integrity": "sha1:6e1fe6c9cc639185d5e87a3d3b6b0710d8c846c6",
+      "path": "frontend/src/app/domains/admin/apps/common/lang/lang.columns.ts"
+    },
+    {
+      "integrity": "sha1:9829a08f011dabd7318b1109ad5a484b4b68f200",
+      "path": "frontend/src/app/domains/admin/apps/common/lang/data-access/lang.detail-config.ts"
+    },
+    {
+      "integrity": "sha1:a45d717108fefb9dff65002a762ced17d3377242",
+      "path": "frontend/src/app/domains/admin/apps/common/lang/data-access/lang.graphql.ts"
+    },
+    {
+      "integrity": "sha1:4bd138fd3b3d27a4b5003feac13c2cc1d3126615",
+      "path": "frontend/src/app/domains/admin/apps/common/lang/data-access/lang.list-config.ts"
+    },
+    {
+      "integrity": "sha1:355f1ec634b526256e6a195c9011783c17e8c55a",
+      "path": "frontend/src/app/domains/admin/apps/common/lang/data-access/lang.resolvers.ts"
+    },
+    {
+      "integrity": "sha1:d0e466aef4fad0fdb1fdf0abd813e37f6cadb80a",
+      "path": "frontend/src/app/domains/admin/apps/common/lang/data-access/index.ts"
+    },
+    {
+      "integrity": "sha1:005ca7c0f261b661d1258cd096e800808e338d58",
+      "path": "frontend/src/app/domains/admin/apps/common/lang/features/lang-detail.component.ts"
+    },
+    {
+      "integrity": "sha1:99112ed936c98344b0eeae2eeacb73951d261efa",
+      "path": "frontend/src/app/domains/admin/apps/common/lang/features/lang-form.component.ts"
+    },
+    {
+      "integrity": "sha1:7de41d24778e40e152902037706020c817b8c8b8",
+      "path": "frontend/src/app/domains/admin/apps/common/lang/features/lang-list-actions-cell.component.ts"
+    },
+    {
+      "integrity": "sha1:e99126410684dd4fc7ba3dff06c07c36ac4f91fc",
+      "path": "frontend/src/app/domains/admin/apps/common/lang/features/lang-list.component.ts"
+    },
+    {
+      "integrity": "sha1:1213f06254e07de33c7a6e76ee4127ae55a59113",
+      "path": "frontend/src/app/domains/admin/apps/common/lang/features/index.ts"
+    },
+    {
+      "integrity": "sha1:c6187700e18c9d04b62de23465a844499fa3c9ad",
+      "path": "frontend/src/app/domains/admin/apps/common/lang/index.ts"
+    }
+  ],
+  "version": "0.2.0"
+}

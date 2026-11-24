@@ -41,8 +41,8 @@ Files to touch:
 - backend/src/@app/business-partner-portal/shared/
 - backend/src/@app/business-partner-portal/legal-entity/
 - backend/src/@api/business-partner-portal/legal-entity/
-- cliter/business-partner-portal/legal-entity.aurora.yaml
-- cliter/business-partner-portal/business-rules/legal-entity.md
+- blueprint/business-partner-portal/legal-entity.aurora.yaml
+- blueprint/business-partner-portal/business-rules/legal-entity.md
 - frontend/src/app/domains/admin/apps/business-partner-portal/legal-entity/
 <!-- SECTION:DESCRIPTION:END -->
 

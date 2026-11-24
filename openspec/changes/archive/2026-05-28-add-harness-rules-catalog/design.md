@@ -1,6 +1,6 @@
 ## Context
 
-Aurora Catalyst tiene un sistema **Business Rules (BR)** maduro en `scripts/business-rules/` con parser, índice, validate, check, audit, document y promote. El catálogo BR vive en `cliter/<bc>/business-rules/<aggregate>.md` y se distribuye automáticamente con cada BC: si un BC no está instalado en un proyecto, sus BRs no aparecen en el índice (portabilidad por filesystem).
+Aurora Catalyst tiene un sistema **Business Rules (BR)** maduro en `scripts/business-rules/` con parser, índice, validate, check, audit, document y promote. El catálogo BR vive en `blueprint/<bc>/business-rules/<aggregate>.md` y se distribuye automáticamente con cada BC: si un BC no está instalado en un proyecto, sus BRs no aparecen en el índice (portabilidad por filesystem).
 
 Este change introduce un catálogo paralelo — **Harness Rules (HR)** — para reglas arquitectónicas y de framework. La motivación está en `proposal.md`. La pregunta de diseño que resolvemos aquí es: **cómo encajar HR junto a BR sin duplicar lógica, sin romper el comportamiento del BR existente, y sin cerrar puertas para los slices posteriores (skill, integración propose, audit/document/promote, migración masiva)**.
 
@@ -39,7 +39,7 @@ Lo que se extrae:
 
 Lo que **NO** se extrae (queda en cada CLI):
 
-- Globs concretos (`cliter/*/business-rules/*.md` vs `cliter/harness-rules/*.md` + `cliter/*/harness-rules/*.md`).
+- Globs concretos (`blueprint/*/business-rules/*.md` vs `blueprint/harness-rules/*.md` + `blueprint/*/harness-rules/*.md`).
 - Schema de frontmatter (`docs/business-rules/_schema.json` vs `docs/harness-rules/_schema.json`).
 - Reglas de validación específicas (estados, severidades, fields obligatorios).
 - Formato del índice JSON (BR y HR mantienen archivos separados).
@@ -71,7 +71,7 @@ Diferencias respecto al BR schema:
 **Elegimos**: dos ubicaciones gobernadas por scope.
 
 ```
-cliter/
+blueprint/
 ├── harness-rules/                 # core (scope: project)
 │   ├── modules.md
 │   ├── bridges.md
@@ -81,13 +81,13 @@ cliter/
         └── <topic>.md             # solo activa si <bc> está instalado
 ```
 
-El parser globbea **ambos patterns**: `cliter/harness-rules/*.md` y `cliter/*/harness-rules/*.md`. La portabilidad la da el filesystem — si un BC no se instala, su carpeta `cliter/<bc>/harness-rules/` no existe, sus HRs no aparecen en el índice.
+El parser globbea **ambos patterns**: `blueprint/harness-rules/*.md` y `blueprint/*/harness-rules/*.md`. La portabilidad la da el filesystem — si un BC no se instala, su carpeta `blueprint/<bc>/harness-rules/` no existe, sus HRs no aparecen en el índice.
 
-**Multi-BC**: una HR con `bounded_contexts: [iam, oauth]` solo se incluye en el índice si **TODOS** los BCs declarados están instalados (`cliter/iam/` Y `cliter/oauth/` ambos existentes). Razón: si la integración no es físicamente posible por presencia parcial, citar la regla es ruido y produce reglas zombi por diseño.
+**Multi-BC**: una HR con `bounded_contexts: [iam, oauth]` solo se incluye en el índice si **TODOS** los BCs declarados están instalados (`blueprint/iam/` Y `blueprint/oauth/` ambos existentes). Razón: si la integración no es físicamente posible por presencia parcial, citar la regla es ruido y produce reglas zombi por diseño.
 
 **Alternativas consideradas:**
 
-- (A) **Una sola raíz `cliter/harness-rules/` con `requires:` en frontmatter**. El filtrado por BCs instalados pasa a runtime. Más fragil — las reglas viven separadas del BC que las origina; uninstall implica edición manual.
+- (A) **Una sola raíz `blueprint/harness-rules/` con `requires:` en frontmatter**. El filtrado por BCs instalados pasa a runtime. Más fragil — las reglas viven separadas del BC que las origina; uninstall implica edición manual.
 - (B) **Ubicación dual con scope en filesystem** ← elegido. Hereda el modelo de portabilidad de BR. Cero coordinación manual entre install/uninstall y catálogo.
 
 ### Decisión 4 — Formato de ID que refleja el scope
@@ -112,7 +112,7 @@ El parser actual extrae reglas por encabezado `## BR-... — ...`. Tras el refac
 
 ## Risks / Trade-offs
 
-- **[Riesgo]** Refactor de `scripts/business-rules/` toca código probado en producción → **Mitigación**: task obligatoria de snapshot test que confirme `cliter/business-rules-index.json` byte-equal antes y después del refactor. La task corre `git stash`, ejecuta `pnpm br:generate` (estado previo), guarda el JSON, restaura, ejecuta de nuevo y compara.
+- **[Riesgo]** Refactor de `scripts/business-rules/` toca código probado en producción → **Mitigación**: task obligatoria de snapshot test que confirme `blueprint/business-rules-index.json` byte-equal antes y después del refactor. La task corre `git stash`, ejecuta `pnpm br:generate` (estado previo), guarda el JSON, restaura, ejecuta de nuevo y compara.
 
 - **[Riesgo]** El hook `.claude/hooks/architecture-checkpoint.ts` referenciado en `HR-MODULES-001` puede no existir realmente (memoria de auto-memory de hace 3 días, podría haberse renombrado o eliminado) → **Mitigación**: durante implementación, verificar la existencia del archivo. Si no existe, `HR-MODULES-001` mantiene `[VERIFICAR]` en el cuerpo y el anchor pattern degrada a "vigilancia manual / grep" sin bloquear el catálogo.
 
@@ -130,7 +130,7 @@ No hay migración de datos ni breaking changes en APIs públicas. El despliegue 
 
 1. Merge introduce `_catalog-runtime/`, `scripts/harness-rules/`, schema HR, hook extendido y 6 seed rules.
 2. El refactor del BR es transparente (snapshot test lo garantiza).
-3. `pnpm hr:generate` produce `cliter/harness-rules-index.json` y `docs/harness-rules/INDEX.md` por primera vez.
+3. `pnpm hr:generate` produce `blueprint/harness-rules-index.json` y `docs/harness-rules/INDEX.md` por primera vez.
 4. Rollback: revertir el commit. El BR queda intacto porque su refactor está acoplado al runtime extraído.
 
 ## Open Questions

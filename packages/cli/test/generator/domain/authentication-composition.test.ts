@@ -16,7 +16,7 @@ const COMPOSITION_FILE = 'src/@config/authentication/authentication.composition.
 
 const HEADER = `/**
  * @aurora-catalyst-generated
- * @source cliter/packages
+ * @source blueprint/packages
  *
  * Composed from the installed package manifests on every render; it has no developer counterpart.
  */
@@ -79,7 +79,7 @@ export const authenticationLocalProviders: Provider[] = [
 
 function manifest(name: string): PackageManifest {
   const [parsed] = parsePackageManifests([
-    { content: { kind: 'framework', label: name, name }, file: `cliter/packages/${name}.yaml` },
+    { content: { kind: 'framework', label: name, name }, file: `blueprint/packages/${name}.yaml` },
   ]);
 
   return parsed;

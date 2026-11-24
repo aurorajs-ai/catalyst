@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/business-partner-portal/partner-extraction-field.module.yaml
+ * @source blueprint/business-partner-portal/partner-extraction-field.module.yaml
  */
 // 1 - export DTOs
 export { BusinessPartnerPortalCreatePartnerExtractionFieldDto } from './dto/business-partner-portal-create-partner-extraction-field.dto.js';

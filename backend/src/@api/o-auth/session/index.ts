@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/o-auth/session.module.yaml
+ * @source blueprint/o-auth/session.module.yaml
  */
 // 1 - export DTOs
 

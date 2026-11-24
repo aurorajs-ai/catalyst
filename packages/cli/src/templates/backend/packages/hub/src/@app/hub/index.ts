@@ -7,7 +7,7 @@ import { HubAppHandlers, HubAppServices, HubDrizzleAppRepository } from './app/i
 
 /**
  * @aurora-catalyst-generated
- * @source cliter/hub
+ * @source blueprint/hub
  */
 export const HubHandlers = [...HubAppHandlers, ...HubAppAccountHandlers];
 export const HubServices = [...HubAppServices, ...HubAppAccountServices];

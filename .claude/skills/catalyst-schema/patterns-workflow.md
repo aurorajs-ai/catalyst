@@ -218,7 +218,7 @@ Check for:
 
 ```bash
 # Search for field references first
-rg "fieldName" cliter/ -g "*.module.yaml"
+rg "fieldName" blueprint/ -g "*.module.yaml"
 ```
 
 ## Change Log Template
@@ -248,14 +248,14 @@ rg "fieldName" cliter/ -g "*.module.yaml"
 fd -e yaml aurora
 
 # Search for fields without descriptions
-rg -A1 "^  - name:" cliter/ -g "*.module.yaml" | rg -v "description:"
+rg -A1 "^  - name:" blueprint/ -g "*.module.yaml" | rg -v "description:"
 
 # Find id fields with length (incorrect)
-rg -A2 "type: id" cliter/ -g "*.module.yaml" | rg "length:"
+rg -A2 "type: id" blueprint/ -g "*.module.yaml" | rg "length:"
 
 # Check for missing module descriptions
-rg -L "^description:" cliter/ -g "*.module.yaml"
+rg -L "^description:" blueprint/ -g "*.module.yaml"
 
 # Check for missing mandatory fields
-rg -L "name: rowId" cliter/ -g "*.module.yaml"
+rg -L "name: rowId" blueprint/ -g "*.module.yaml"
 ```

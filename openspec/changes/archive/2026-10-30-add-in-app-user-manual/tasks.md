@@ -25,8 +25,8 @@
 
 ## 5. Phase 1 — Package sidecar
 
-- [x] 5.1 Write failing packager tests: `cliter/<bc>/manual/` is mirrored to `packages/cli/src/templates/manual/<bc>/` for catalog bounded contexts only, a second run leaves `git status --porcelain -- packages/cli/src/templates` empty; verify `pnpm test:packager` fails
-- [x] 5.2 Implement the manual sidecar in the packager and add `cliter/*/manual/**` to the `paths:` filter of `cli-template-drift-check.yml`; verify `pnpm test:packager` passes
+- [x] 5.1 Write failing packager tests: `blueprint/<bc>/manual/` is mirrored to `packages/cli/src/templates/manual/<bc>/` for catalog bounded contexts only, a second run leaves `git status --porcelain -- packages/cli/src/templates` empty; verify `pnpm test:packager` fails
+- [x] 5.2 Implement the manual sidecar in the packager and add `blueprint/*/manual/**` to the `paths:` filter of `cli-template-drift-check.yml`; verify `pnpm test:packager` passes
 - [x] 5.3 Write failing tests for a `manual` runner in `addPackage` (copies the sidecar, keeps existing files without `--force`, reports skips, never touches `releases.md`, does not run when a half fails); verify `pnpm cli:test` fails
 - [x] 5.4 Implement the runner beside `installPackageBusinessRules`; verify `pnpm cli:test` passes
 
@@ -65,8 +65,8 @@
 - [x] 9.3 Write failing template tests asserting `data-tour="<bc>.<module>.<role>"` on header, help action, header main action, filter, table and save action; verify `pnpm cli:test` fails
 - [x] 9.4 Change the `.eta` partials to emit the attributes; verify `pnpm cli:test` passes and a regeneration of `iam/account` reconciles through `.origin`
 - [x] 9.5 Add `driver.js` 1.10.2 to the frontend; write failing specs for the source-agnostic tour runner (steps in order, missing target skipped, starts once, records the tour through the generic `CurrentAccountService` meta members, replay from the help panel); implement it; verify the specs pass
-- [x] 9.6 Write failing tests in `compile.test.ts` for tour files (`cliter/<bc>/manual/<lang>/tours/<chapter>.yaml` attached to its chapter as `tour: { id, steps }`; a tour file without its chapter fails; a missing or unknown step field fails naming the file and the step); implement them in `compile.ts` and its packager mirror; expose `tour` in the manual GraphQL index; verify `pnpm test:manual` and the backend manual tests pass
-- [x] 9.7 Write failing specs for `ManualService.tourForRoute` and for the runner starting the tour of the screen on navigation; implement them; regenerate the `tools/key-value` frontend module so its screens carry `data-tour` (reconcile through `.origin`); write `cliter/tools/manual/es/tours/key-value.yaml`; verify the specs pass and the tour runs on `/tools/key-value`
+- [x] 9.6 Write failing tests in `compile.test.ts` for tour files (`blueprint/<bc>/manual/<lang>/tours/<chapter>.yaml` attached to its chapter as `tour: { id, steps }`; a tour file without its chapter fails; a missing or unknown step field fails naming the file and the step); implement them in `compile.ts` and its packager mirror; expose `tour` in the manual GraphQL index; verify `pnpm test:manual` and the backend manual tests pass
+- [x] 9.7 Write failing specs for `ManualService.tourForRoute` and for the runner starting the tour of the screen on navigation; implement them; regenerate the `tools/key-value` frontend module so its screens carry `data-tour` (reconcile through `.origin`); write `blueprint/tools/manual/es/tours/key-value.yaml`; verify the specs pass and the tour runs on `/tools/key-value`
 - [x] 9.8 Update the skill `catalyst-user-manual` (tour file format, targets are `data-tour` values) and `/manual:write` (sub-agents write the tour file beside the chapter); run `catalyst-update-skill-registry` and regenerate the packager mirror; verify `pnpm test:packager` passes
 
 ## 10. Verification
@@ -80,8 +80,8 @@
 Needs a baseline migration that builds an empty database (PR #578).
 
 - [x] 11.1 Add `playwright` as a root dev dependency (Chromium through `npx playwright install chromium`); write failing tests in `scripts/manual/record.test.ts` for the steps-file parser (`route`, `setup`, `steps`; `click`, `fill`, `select`, `expect` by role and visible label; an unknown step kind fails naming the file); verify `pnpm test:manual` fails
-- [x] 11.2 Implement `scripts/manual/record.ts` and `pnpm manual:record <bc> [<lang>]`: build once, empty database and built backend per video on their own port, sign-in and `setup` without video, `steps` with `recordVideo`, MP4 H.264 with `ffmpeg` into `cliter/<bc>/manual/media/<slug>.mp4`, a failed step names the video and the step; verify `pnpm test:manual` passes
+- [x] 11.2 Implement `scripts/manual/record.ts` and `pnpm manual:record <bc> [<lang>]`: build once, empty database and built backend per video on their own port, sign-in and `setup` without video, `steps` with `recordVideo`, MP4 H.264 with `ffmpeg` into `blueprint/<bc>/manual/media/<slug>.mp4`, a failed step names the video and the step; verify `pnpm test:manual` passes
 - [x] 11.3 Write failing tests in `compile.test.ts`: a marker becomes `<video src="/manual/<bc>/<slug>.mp4" autoplay muted loop playsinline>`, the MP4 is copied to `frontend/public/manual/<bc>/`, a marker without its MP4 fails naming the chapter and the slug, a steps file without its marker fails; verify `pnpm test:manual` fails
 - [x] 11.4 Implement the marker resolution and the copy in `compile.ts`, and git-ignore `frontend/public/manual/`; verify `pnpm test:manual` passes
-- [x] 11.5 Write `cliter/tools/manual/es/videos/crear-una-clave-valor.yaml` and record it; verify the MP4 shows only demonstration data and plays in the help panel of `/tools/key-value`, and `pnpm --filter aurora-back build` succeeds
+- [x] 11.5 Write `blueprint/tools/manual/es/videos/crear-una-clave-valor.yaml` and record it; verify the MP4 shows only demonstration data and plays in the help panel of `/tools/key-value`, and `pnpm --filter aurora-back build` succeeds
 - [x] 11.6 Update the skill `catalyst-user-manual` (steps-file format and vocabulary, when to place a marker, demonstration data only), `/manual:write` (sub-agents write the steps files; `manual:record` runs before the compile) and `/manual:release` (every video runs as a check; a new MP4 only for bounded contexts with changes or a changed steps file); add `scripts/manual/README.md` with the recording cycle; run `catalyst-update-skill-registry` and regenerate the packager mirror; verify `pnpm test:packager` passes

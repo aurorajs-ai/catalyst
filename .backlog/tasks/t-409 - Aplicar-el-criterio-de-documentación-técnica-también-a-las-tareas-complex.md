@@ -55,7 +55,7 @@ Files to touch:
 - AC #1: `.claude/skills/catalyst-backlog/SKILL.md:277` — «a `tier:medium` or `tier:complex` task, on either path». PR #726.
 - AC #2: T-408 lleva el criterio #15 «Documentación técnica revisada con `catalyst-docs-from-spec` (tarea y diff) — sin cambios | actualizada <PR de docs>».
 - AC #3: `node scripts/packager/publish.mjs` OK; solo cambió `packages/cli/src/templates/monorepo/.claude/skills/catalyst-backlog/SKILL.md`.
-- AC #4: sin cambios — `harness` no tiene `cliter/harness/` (ni `processes.yaml` ni reglas de negocio).
+- AC #4: sin cambios — `harness` no tiene `blueprint/harness/` (ni `processes.yaml` ni reglas de negocio).
 - DoD #1: `pnpm test:packager` 514/514.
 - DoD #2: el diff solo toca Markdown de skills, fuera de los workspaces con Prettier y sin barrels.
 - REGISTRY.md: sin regenerar; el cambio es del cuerpo, no del frontmatter que alimenta el registro.

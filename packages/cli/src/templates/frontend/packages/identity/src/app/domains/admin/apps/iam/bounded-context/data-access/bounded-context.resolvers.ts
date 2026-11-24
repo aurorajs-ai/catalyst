@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/iam/bounded-context.module.yaml
+ * @source blueprint/iam/bounded-context.module.yaml
  */
 import { type ResolveFn } from '@angular/router';
 import {

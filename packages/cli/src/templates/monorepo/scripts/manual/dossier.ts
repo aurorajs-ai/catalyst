@@ -77,7 +77,7 @@ const taskNumber = (id: string): number => Number(id.replace(/\D/g, ''));
 const compareTaskIds = (a: string, b: string): number => taskNumber(a) - taskNumber(b) || compare(a, b);
 
 const boundedContextRoots = (bc: string): string[] => [
-  `cliter/${bc}/`,
+  `blueprint/${bc}/`,
   `backend/src/@app/${bc}/`,
   `backend/src/@api/${bc}/`,
   `frontend/src/app/domains/admin/apps/${bc}/`,
@@ -85,9 +85,9 @@ const boundedContextRoots = (bc: string): string[] => [
 
 /** Module of a path, `_bc` for a bounded-context path outside any module, null outside the bounded context. */
 const moduleOf = (path: string, bc: string): string | null => {
-  const cliterRoot = `cliter/${bc}/`;
-  if (path.startsWith(cliterRoot)) {
-    const segments = path.slice(cliterRoot.length).split('/');
+  const blueprintRoot = `blueprint/${bc}/`;
+  if (path.startsWith(blueprintRoot)) {
+    const segments = path.slice(blueprintRoot.length).split('/');
     const [first, second, third] = segments;
     if (segments.length === 1 && first?.endsWith(MODULE_FILE_SUFFIX)) {
       return first.slice(0, -MODULE_FILE_SUFFIX.length);
@@ -165,7 +165,7 @@ const parseRules = (module: string, markdown: string): ParsedRule[] => {
 };
 
 const readRules = (repoRoot: string, bc: string): ParsedRule[] => {
-  const absolute = join(repoRoot, `cliter/${bc}/business-rules/`);
+  const absolute = join(repoRoot, `blueprint/${bc}/business-rules/`);
   if (!existsSync(absolute)) return [];
   return readdirSync(absolute)
     .filter((name) => name.endsWith('.md'))
@@ -173,7 +173,7 @@ const readRules = (repoRoot: string, bc: string): ParsedRule[] => {
 };
 
 const readProcesses = (repoRoot: string, bc: string): CatalogProcess[] => {
-  const absolute = join(repoRoot, `cliter/${bc}/processes.yaml`);
+  const absolute = join(repoRoot, `blueprint/${bc}/processes.yaml`);
   return existsSync(absolute) ? parseProcesses(readFileSync(absolute, 'utf8')) : [];
 };
 

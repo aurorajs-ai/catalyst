@@ -1,7 +1,7 @@
 /**
  * Compiles the Markdown manual into the JSON outputs the backend serves.
  *
- * Inputs: bounded-context chapters (`cliter/<bc>/manual/<lang>/<module>.md`, with a `route`
+ * Inputs: bounded-context chapters (`blueprint/<bc>/manual/<lang>/<module>.md`, with a `route`
  * frontmatter), general chapters (`docs/manual/<lang>/*.md`) and the navigation tree, read
  * statically with ts-morph: importing the frontend barrels would pull Angular providers.
  *
@@ -642,7 +642,7 @@ const ACTION_KINDS: readonly string[] = ['open', 'create'];
 const PREFILL_TYPES: readonly string[] = ['enum', 'boolean'];
 
 /**
- * The module YAML behind `route` (`/<bc>/<module>` is `cliter/<bc>/<module>.module.yaml`); `null`
+ * The module YAML behind `route` (`/<bc>/<module>` is `blueprint/<bc>/<module>.module.yaml`); `null`
  * for a route with no such file, such as a screen built by hand.
  */
 const readModuleDefinition = (boundedContextsDir: string, route: string): Record<string, unknown> | null => {
@@ -664,7 +664,7 @@ const computeDetailMode = (definition: Record<string, unknown>): ManualDetailMod
 
 /**
  * The fields the assistant may fill in the creation form of `route` (`/<bc>/<module>`), read from
- * `cliter/<bc>/<module>.module.yaml`: the `enum` and `boolean` properties, in declaration order, of a
+ * `blueprint/<bc>/<module>.module.yaml`: the `enum` and `boolean` properties, in declaration order, of a
  * module that declares `hasAssistant: true`, minus the read-only ones and those that declare
  * `hasAssistant: false`. An enum lists its `enumOptions` and a boolean `['true', 'false']`; an enum
  * with no options is skipped, because there is nothing to choose from. The model gets the options
@@ -693,7 +693,7 @@ const computePrefill = (definition: Record<string, unknown> | null): ManualPrefi
 };
 
 /**
- * Reads and validates `cliter/<bc>/actions.yaml` and resolves it per language. `toursByLang`
+ * Reads and validates `blueprint/<bc>/actions.yaml` and resolves it per language. `toursByLang`
  * holds the tour ids each language of the bounded context compiled; `langs` are the languages the
  * bounded context has a manual in, each of which needs a label.
  */
@@ -1041,7 +1041,7 @@ const isMain = process.argv[1] !== undefined && resolve(process.argv[1]) === fil
 if (isMain) {
   const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
   compileManual({
-    boundedContextsDir: join(repoRoot, 'cliter'),
+    boundedContextsDir: join(repoRoot, 'blueprint'),
     generalDir: join(repoRoot, 'docs/manual'),
     navigationFile: join(repoRoot, 'frontend/src/app/domains/admin/navigation-data.ts'),
     i18nDir: join(repoRoot, 'frontend/public/i18n'),

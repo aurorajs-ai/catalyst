@@ -32,6 +32,7 @@ import type { FileLogger } from '../file-manager.js';
 import {
   API_CONTAINER,
   APP_CONTAINER,
+  BLUEPRINT_FOLDER,
   DASHBOARD_CONTAINER,
   DASHBOARD_TRANSLATIONS,
   DETAIL_MODE,
@@ -311,7 +312,7 @@ export class CodeWriter {
 
   /**
    * Seeds the creation action of this module in the bounded context's guided-action catalog
-   * (`<cliterRoot>/<bc>/actions.yaml`). Append-only: a catalog is hand-polished, so an entry that
+   * (`<blueprintRoot>/<bc>/actions.yaml`). Append-only: a catalog is hand-polished, so an entry that
    * already covers the module (its id, or a `create` entry for its route under another id) leaves the
    * file untouched, and the YAML Document API keeps the comments and layout of everything else.
    *
@@ -320,7 +321,7 @@ export class CodeWriter {
    * for a person to polish. The `ignored file` sentinel opts the catalog out (FULL-REWRITE class: a
    * missing action leaves the screen without guided creation, the module still works).
    */
-  async appendCreateGuidedAction(cliterRoot: string): Promise<void> {
+  async appendCreateGuidedAction(blueprintRoot: string): Promise<void> {
     if (
       isOperationExcluded(
         { excludedOperations: this.excludedOperations },
@@ -333,7 +334,7 @@ export class CodeWriter {
 
     const bcKebab = toKebabCase(this.boundedContextName);
     const modKebab = toKebabCase(this.moduleName);
-    const manualDirectory = join(cliterRoot, bcKebab, 'manual');
+    const manualDirectory = join(blueprintRoot, bcKebab, 'manual');
     const languages = fs.existsSync(manualDirectory)
       ? fs
           .readdirSync(manualDirectory, { withFileTypes: true })
@@ -343,7 +344,7 @@ export class CodeWriter {
       : [];
     if (languages.length === 0) return;
 
-    const catalogPath = join(cliterRoot, bcKebab, 'actions.yaml');
+    const catalogPath = join(blueprintRoot, bcKebab, 'actions.yaml');
     if (this.checkIgnored(catalogPath)) return;
 
     const originalText = fs.existsSync(catalogPath)
@@ -396,7 +397,7 @@ export class CodeWriter {
     if (catalog.items.length > 0) entry.spaceBefore = true;
     catalog.add(entry);
 
-    fs.mkdirSync(join(cliterRoot, bcKebab), { recursive: true });
+    fs.mkdirSync(join(blueprintRoot, bcKebab), { recursive: true });
     fs.writeFileSync(catalogPath, document.toString({ lineWidth: 0 }));
     this.recordPatch(catalogPath, 'appendCreateGuidedAction');
   }
@@ -803,10 +804,10 @@ export class CodeWriter {
       this.boundedContextName,
     );
 
-    const cliterDir = join(process.cwd(), 'cliter', bcKebab);
-    if (!fs.existsSync(cliterDir)) return;
+    const blueprintDir = join(process.cwd(), BLUEPRINT_FOLDER, bcKebab);
+    if (!fs.existsSync(blueprintDir)) return;
 
-    const yamlFiles = fs.readdirSync(cliterDir);
+    const yamlFiles = fs.readdirSync(blueprintDir);
 
     for (const foreignRelationship of foreignRelationships) {
       if (!foreignRelationship.relationship?.modulePath) return;
@@ -1494,7 +1495,7 @@ export class CodeWriter {
      * `<Pascal>.<UPPER_SNAKE_OPTION>`. `enum-field.eta` (the form widget)
      * builds its runtime lookup key from the RAW yaml option instead — the
      * two paths agree today only because every `enumOptions` entry in
-     * `cliter/**` is already UPPER_SNAKE_CASE (the catalyst-schema skill's
+     * `blueprint/**` is already UPPER_SNAKE_CASE (the catalyst-schema skill's
      * documented examples, e.g. `patterns-workflow.md`'s
      * `[PENDING, APPROVED, REJECTED, CANCELLED]`, and the backend union type
      * derived from the same list, follow the same convention). If a schema
@@ -1798,7 +1799,7 @@ export class CodeWriter {
    * Resolution gate, ownership gate and skip reporting for the cross-BC relation candidates of the
    * module being generated (its own, and every declared one that targets it). Per candidate:
    *
-   * 1. Both endpoints need a GENERATED backend module (`isModuleGenerated`; a YAML under `cliter/`
+   * 1. Both endpoints need a GENERATED backend module (`isModuleGenerated`; a YAML under `blueprint/`
    *    is not evidence): the entry names the owner's `<bc>Relations` and both tables.
    * 2. The OWNER must be project-owned (D17). A package-owned owner's manifest declares its
    *    relations, and the generated `aurora-drizzle-schema.ts` already carries them.

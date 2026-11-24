@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/tools/procedure.module.yaml
+ * @source blueprint/tools/procedure.module.yaml
  */
 import { ToolsProcedure, ToolsUpdateProcedureByIdInput } from '@api/graphql.js';
 import { ToolsFindProcedureByIdService } from '@app/tools/procedure/application/find/tools-find-procedure-by-id.service.js';
@@ -35,7 +35,7 @@ export class ToolsUpdateProcedureByIdHandler {
     // Obj.diff recurses into arrays/objects and would emit only the changed
     // fragment, which then overwrites the whole column on persist (silent
     // data loss, reproduced twice in production) — see
-    // cliter/harness-rules/persistence-integrity.md.
+    // blueprint/harness-rules/persistence-integrity.md.
     const dataToUpdate = Obj.diffAtomic(payload, procedure);
 
     await this.updateByIdService.main(

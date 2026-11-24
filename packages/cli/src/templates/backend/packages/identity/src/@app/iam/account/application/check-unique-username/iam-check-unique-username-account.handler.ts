@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/iam/account.module.yaml
+ * @source blueprint/iam/account.module.yaml
  */
 import { IamGetAccountsService } from '@app/iam/account/application/get/iam-get-accounts.service.js';
 import { HandlerMeta } from '@aurorajs.dev/core-back';

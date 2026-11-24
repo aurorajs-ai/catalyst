@@ -17,7 +17,7 @@
  *                 (2) an active `detect.pattern` matching no governed file
  *                     (dead teeth); a very high match count is flagged as
  *                     "possibly too broad" (judgment deferred to section E).
- *                 (3) a `bc-bound` rule whose `cliter/<bc>/` directory is absent
+ *                 (3) a `bc-bound` rule whose `blueprint/<bc>/` directory is absent
  *                     (uninstalled BC).
  *                 (4) `scope` ↔ `bounded_contexts` incoherence (project → [],
  *                     bc-bound → exactly 1, multi-bc → ≥2).
@@ -164,12 +164,12 @@ interface AuditReport {
   drift: AuditDrift;
 }
 
-const HR_GLOBS = ['cliter/harness-rules/*.md', 'cliter/*/harness-rules/*.md'];
-const HR_INDEX_FILE = 'cliter/harness-rules-index.json';
+const HR_GLOBS = ['blueprint/harness-rules/*.md', 'blueprint/*/harness-rules/*.md'];
+const HR_INDEX_FILE = 'blueprint/harness-rules-index.json';
 const ASSUMPTION_MARKER = /\[(VERIFICAR|ASUNCIÓN)[^\]]*\]/g;
 
 /** A glob is a `paths`-style anchor: a backticked token at a known top-level repo dir. */
-const ANCHOR_GLOB = /`((?:backend|frontend|cliter|scripts|docs)\/[^`\s]+)`/g;
+const ANCHOR_GLOB = /`((?:backend|frontend|blueprint|scripts|docs)\/[^`\s]+)`/g;
 
 /**
  * Prose-placeholder markers that disqualify a backticked token from being a real
@@ -192,7 +192,7 @@ function classifySize(activeRules: number): SizeBucket {
   return SIZE_BUCKET.OK;
 }
 
-/** Topic = filename stem (e.g. `cliter/harness-rules/types-acl.md` → `types-acl`). */
+/** Topic = filename stem (e.g. `blueprint/harness-rules/types-acl.md` → `types-acl`). */
 function topicFromPath(relativePath: string): string {
   const segments = relativePath.split('/');
   const fileName = segments[segments.length - 1];
@@ -377,14 +377,14 @@ async function buildDrift(
         }
       }
 
-      // Check (3): bc-bound rule whose cliter/<bc>/ directory is absent.
+      // Check (3): bc-bound rule whose blueprint/<bc>/ directory is absent.
       if (scope === HARNESS_SCOPE.BC_BOUND && boundedContexts.length === 1) {
         const bc = boundedContexts[0];
-        if (!existsSync(resolve(repoRoot, 'cliter', bc))) {
+        if (!existsSync(resolve(repoRoot, 'blueprint', bc))) {
           uninstalledBcs.push({
             ruleId: rule.id,
             boundedContext: bc,
-            expectedDir: `cliter/${bc}/`,
+            expectedDir: `blueprint/${bc}/`,
           });
         }
       }

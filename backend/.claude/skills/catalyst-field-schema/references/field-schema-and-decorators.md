@@ -317,7 +317,7 @@ class Obj {
   is what a single-column property needs: an array or a jsonb map is atomic (one aggregate property
   = one column), so it must be written whole or not at all.
 
-**`HR-PERSISTENCE-001`** (`cliter/harness-rules/persistence-integrity.md`) makes this a blocking
+**`HR-PERSISTENCE-001`** (`blueprint/harness-rules/persistence-integrity.md`) makes this a blocking
 rule: an update payload — the object passed to an `update`/`updateById`/`upsert` service — is always
 computed with `Obj.diffAtomic`, never with `Obj.diff`. Using `Obj.diff` here has already caused
 silent data loss in production twice (an embedded i18n jsonb map and a GIN array both had unchanged

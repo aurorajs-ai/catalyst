@@ -37,7 +37,7 @@ Files to touch:
 - backend/src/@api/tools/mailbox/
 - frontend/src/app/domains/admin/apps/tools/file-storage/
 - frontend/src/app/domains/admin/apps/tools/mailbox/
-- cliter/tools/
+- blueprint/tools/
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria
@@ -67,7 +67,7 @@ Evidencia de los criterios de aceptación (rama task/T-382):
 - #3: detail specs «id-based test refreshes the shown status and keeps the unsaved edits»; navegador: ACME pasó de CONNECTION_ERROR a VERIFIED y el nombre editado se mantuvo.
 - #4: @Auth(<módulo>.create, <módulo>.update) en controllers y resolvers; e2e: create-only y update-only pasan, get-only recibe 403.
 - #5: e2e afirman que el secreto no aparece en respuestas 200/400/403; /security-review sin hallazgos confirmados.
-- #6: procesos sin cambios (cliter/tools/processes.yaml no tiene procesos de buzón ni de almacenamiento); reglas: citas de BR-TOOLS-FILE-STORAGE-001 y BR-TOOLS-MAILBOX-001/004 conservadas, br:validate y br:validate:citations sin errores; las dos reglas nuevas se crean con /business-rules:promote tras /opsx:archive.
+- #6: procesos sin cambios (blueprint/tools/processes.yaml no tiene procesos de buzón ni de almacenamiento); reglas: citas de BR-TOOLS-FILE-STORAGE-001 y BR-TOOLS-MAILBOX-001/004 conservadas, br:validate y br:validate:citations sin errores; las dos reglas nuevas se crean con /business-rules:promote tras /opsx:archive.
 Gates: spec conformity 25/25 escenarios; judgment-day dos jueces APPROVED tras corregir el 500 por proveedor desconocido; tests backend 627 + e2e 26, frontend 291.
 
 PR: https://github.com/avvale/aurora-catalyst/pull/668

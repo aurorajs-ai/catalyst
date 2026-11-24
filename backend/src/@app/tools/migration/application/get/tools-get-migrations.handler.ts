@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/tools/migration.module.yaml
+ * @source blueprint/tools/migration.module.yaml
  */
 import { ToolsMigration } from '@api/graphql.js';
 import { ToolsGetMigrationsService } from '@app/tools/migration/application/get/tools-get-migrations.service.js';

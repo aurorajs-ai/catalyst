@@ -20,7 +20,7 @@ Exact shape from `backend/src/@app/iam/tag/application/delete/iam-delete-tag-by-
 ```typescript
 /**
  * @aurora-catalyst-generated
- * @source cliter/iam/tag.module.yaml
+ * @source blueprint/iam/tag.module.yaml
  */
 import { IamTag } from '@api/graphql';
 import { IamDeleteTagByIdService, IamFindTagByIdService } from '@app/iam/tag';

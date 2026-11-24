@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/automation/rules-engine-action-type.module.yaml
+ * @source blueprint/automation/rules-engine-action-type.module.yaml
  */
 import {
   AutomationRulesEngineActionType,
@@ -44,7 +44,7 @@ export class AutomationUpdateRulesEngineActionTypeByIdHandler {
     // Obj.diff recurses into arrays/objects and would emit only the changed
     // fragment, which then overwrites the whole column on persist (silent
     // data loss, reproduced twice in production) — see
-    // cliter/harness-rules/persistence-integrity.md.
+    // blueprint/harness-rules/persistence-integrity.md.
     const dataToUpdate = Obj.diffAtomic(payload, rulesEngineActionType);
     await this.updateByIdService.main(
       {

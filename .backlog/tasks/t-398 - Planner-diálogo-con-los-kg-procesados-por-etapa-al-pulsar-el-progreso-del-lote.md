@@ -16,7 +16,7 @@ labels:
 milestone: m-24
 dependencies: []
 references:
-  - cliter/production-planning/business-rules
+  - blueprint/production-planning/business-rules
 priority: medium
 type: feature
 ordinal: 270001

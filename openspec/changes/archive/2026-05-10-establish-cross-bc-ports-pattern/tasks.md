@@ -67,8 +67,8 @@
 
 ## 11. Documentación complementaria
 
-- [x] 11.1 `cliter/iam/CONTEXT.md` actualizado — las dos descripciones de flows (create + update) mencionan ahora `IClientReader` como la vía cross-BC, no `OAuthFindClientByIdService` directo
-- [ ] 11.2 `cliter/o-auth/CONTEXT.md` — pendiente; no crítico para apply, se puede dejar para otro pase de docs cross-BC
+- [x] 11.1 `blueprint/iam/CONTEXT.md` actualizado — las dos descripciones de flows (create + update) mencionan ahora `IClientReader` como la vía cross-BC, no `OAuthFindClientByIdService` directo
+- [ ] 11.2 `blueprint/o-auth/CONTEXT.md` — pendiente; no crítico para apply, se puede dejar para otro pase de docs cross-BC
 
 ## 12. Validación final
 

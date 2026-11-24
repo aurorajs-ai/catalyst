@@ -25,7 +25,7 @@ No hay breaking changes en la API pública del componente — `sticky`, `size`, 
 
 ## Business rules affected
 
-None. Esta propuesta toca exclusivamente el componente UI compartido (`<au-data-table>`) y la presentación de los listados — no introduce, modifica ni deroga reglas de negocio. El catálogo en `cliter/business-rules-index.json` está vacío y `cliter/iam/business-rules/` no existe; revisado antes de redactar.
+None. Esta propuesta toca exclusivamente el componente UI compartido (`<au-data-table>`) y la presentación de los listados — no introduce, modifica ni deroga reglas de negocio. El catálogo en `blueprint/business-rules-index.json` está vacío y `blueprint/iam/business-rules/` no existe; revisado antes de redactar.
 
 ## Impact
 

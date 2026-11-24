@@ -145,9 +145,9 @@ describe('the split path criteria', () => {
 
   // Approval of a process-catalog change is the pull request, so a diff touching a BC's catalog is
   // admitted and marked for human review instead of refused.
-  it('reports cliter/<bc>/processes.yaml as soft (human review)', () => {
-    assert.ok(matchesAnyPathPattern('cliter/iam/processes.yaml', HUMAN_REVIEW_PATHS));
-    assert.ok(!matchesAnyPathPattern('cliter/iam/iam.module.yaml', HUMAN_REVIEW_PATHS));
+  it('reports blueprint/<bc>/processes.yaml as soft (human review)', () => {
+    assert.ok(matchesAnyPathPattern('blueprint/iam/processes.yaml', HUMAN_REVIEW_PATHS));
+    assert.ok(!matchesAnyPathPattern('blueprint/iam/iam.module.yaml', HUMAN_REVIEW_PATHS));
   });
 
   // `CLAUDE.md` is HARD on both lanes (T-31 round 2). The premise that demoted it — "a soft-list

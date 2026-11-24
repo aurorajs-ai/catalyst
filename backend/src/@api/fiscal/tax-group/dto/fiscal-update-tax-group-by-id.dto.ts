@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/fiscal/tax-group.module.yaml
+ * @source blueprint/fiscal/tax-group.module.yaml
  */
 import { ApiProperty } from '@nestjs/swagger';
 

@@ -6,9 +6,9 @@
 
 ## 1. Conciliación de esquemas
 
-- [x] 1.1 Restaurar en `cliter/production-planning/production-order-position-event.aurora.yaml`: campos `accountId` (many-to-one a `IamAccount`) e `issueTypeId` (many-to-one a `issue-type`, con su doc de negocio), y la sección `additionalApis` (`finish-production` mutation, `get-events-by-account` query), conservando formato catalyst (D1)
-- [x] 1.2 Restaurar en `cliter/production-planning/production-order-position.aurora.yaml`: campo `events` (one-to-many a `production-order-position-event`), `additionalApis` `get-processes` (query) y `close` (mutation) manteniendo `get-operator-accounts`, y la nota de dominio del snapshot jsonb `equipments` (D1)
-- [x] 1.3 Restaurar en `cliter/production-planning/production-order-header.aurora.yaml`: campo `totalProcessedWeight` (int) y `createBatch` en `excludedOperations` (D1)
+- [x] 1.1 Restaurar en `blueprint/production-planning/production-order-position-event.aurora.yaml`: campos `accountId` (many-to-one a `IamAccount`) e `issueTypeId` (many-to-one a `issue-type`, con su doc de negocio), y la sección `additionalApis` (`finish-production` mutation, `get-events-by-account` query), conservando formato catalyst (D1)
+- [x] 1.2 Restaurar en `blueprint/production-planning/production-order-position.aurora.yaml`: campo `events` (one-to-many a `production-order-position-event`), `additionalApis` `get-processes` (query) y `close` (mutation) manteniendo `get-operator-accounts`, y la nota de dominio del snapshot jsonb `equipments` (D1)
+- [x] 1.3 Restaurar en `blueprint/production-planning/production-order-header.aurora.yaml`: campo `totalProcessedWeight` (int) y `createBatch` en `excludedOperations` (D1)
 - [x] 1.4 Corregir la descripción de `duration`/`totalDuration` a SEGUNDOS en los 3 YAML (header, position, event), sin tocar tipo ni comportamiento (D2)
 - [x] 1.5 Validar los 10 YAML editados contra el JSON schema de aurora (skill `catalyst-schema`); limpiar tokens vestigiales que ni el schema ni el CLI conocen
 
@@ -40,7 +40,7 @@
 
 - [x] 4.1 Instalar `@nestjs/websockets` + `@nestjs/platform-socket.io` (backend); verificar que el build no rompe (D6)
 - [x] 4.2 Inspeccionar `@aurora/modules/authentication` para un verificador JWT RS256 reutilizable; si no existe, crear un port en `@aurora` + adapter en app (HR-PORTS-001, respetando HR-MODGRAPH-001) (D6)
-- [x] 4.3 [TDD] Implementar el gateway `production-dashboard` (namespace `/production-dashboard`, auth JWT en `handleConnection`, room `account:<id>`, emisión `positions:initial`), estructurado con convención Cliter y registrado por barrel-and-spread en `production-planning.module.ts` (HR-FLOWS-001, D6); CORS restringido al origen de la app (D6)
+- [x] 4.3 [TDD] Implementar el gateway `production-dashboard` (namespace `/production-dashboard`, auth JWT en `handleConnection`, room `account:<id>`, emisión `positions:initial`), estructurado con convención Catalyst y registrado por barrel-and-spread en `production-planning.module.ts` (HR-FLOWS-001, D6); CORS restringido al origen de la app (D6)
 - [x] 4.4 [TDD] Cablear el push real: suscriptor a los eventos de dominio `created`/`updated` de `production-order-position` → `notifyPositionChange(accountIds)` → `positions:refresh`, sin acoplar el dominio al gateway (D7)
 
 ## 5. Generación frontend (CRUD)
@@ -63,8 +63,8 @@
 ## 7. Seeds y catálogo de reglas
 
 - [x] 7.1 Portar/verificar el seed del BC: bounded context `ProductionPlanning` (UUID fijo), 11 `process` con IDs fijos (consumidos por `shared/process.ts`), ~60 permisos (incluidos accesos especiales), key-value `PRODUCTION_PLANNING_OPERATOR_ROLE_ID` con `value: null`; ejecutar en local y verificar idempotencia (D3) — seed portado y build verde; la ejecución local + idempotencia se verifica en el smoke 8.1 (requiere app arrancada)
-- [x] 7.2 Importar verbatim los 3 ficheros `cliter/production-planning/business-rules/*.md` (15 reglas `BR-PROD-*`, identificadores preservados, `paths:` adaptados a catalyst); ajustar `### Implementa` al código portado (D9)
-- [x] 7.3 Autorar `cliter/production-planning/CONTEXT.md` (sintetizado de dominio + reglas, patrón BPP; no existe en legacy) (D9)
+- [x] 7.2 Importar verbatim los 3 ficheros `blueprint/production-planning/business-rules/*.md` (15 reglas `BR-PROD-*`, identificadores preservados, `paths:` adaptados a catalyst); ajustar `### Implementa` al código portado (D9)
+- [x] 7.3 Autorar `blueprint/production-planning/CONTEXT.md` (sintetizado de dominio + reglas, patrón BPP; no existe en legacy) (D9)
 - [x] 7.4 Regenerar el índice (`pnpm br:generate`) y validar (`pnpm br:validate`); confirmar las 15 reglas en `byId`
 
 ## 8. Verificación (contexto fresco)

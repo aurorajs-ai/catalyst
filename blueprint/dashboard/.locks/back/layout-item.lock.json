@@ -1,0 +1,69 @@
+{
+  "files": [
+    {
+      "integrity": "sha1:80a591c2f5102f2ed46a8ed638b16d018aaed3ba",
+      "path": "backend/src/@app/dashboard/dashboard.seed.ts"
+    },
+    {
+      "integrity": "sha1:835b237c8ed64504073ade32a2855a4cad0a29c0",
+      "path": "backend/src/@app/dashboard/layout-item/application/create/dashboard-create-layout-item.handler.ts"
+    },
+    {
+      "integrity": "sha1:433022ed2f8e4424c92c663fad6ec5a58922f552",
+      "path": "backend/src/@app/dashboard/layout-item/application/create/dashboard-create-layout-item.service.ts"
+    },
+    {
+      "integrity": "sha1:14380c5712b717f06a8c073a76a6b06998f5c907",
+      "path": "backend/src/@app/dashboard/layout-item/application/delete/dashboard-delete-layout-item-by-id.service.ts"
+    },
+    {
+      "integrity": "sha1:dfed310ea3ca1b3843ce9071292edf66cb7f1072",
+      "path": "backend/src/@app/dashboard/layout-item/application/find/dashboard-find-layout-item-by-id.service.ts"
+    },
+    {
+      "integrity": "sha1:286adf4b4427f0e563b44bc96f3c03aa731351a6",
+      "path": "backend/src/@app/dashboard/layout-item/application/get/dashboard-get-layout-items.service.ts"
+    },
+    {
+      "integrity": "sha1:f26412a6a007028ae30cbae48c249e4f294c68ca",
+      "path": "backend/src/@app/dashboard/layout-item/domain/dashboard-layout-item.field-schema.ts"
+    },
+    {
+      "integrity": "sha1:b372fcd3d8f44951f02307bf5be130f24fcf7df7",
+      "path": "backend/src/@app/dashboard/layout-item/domain/index.ts"
+    },
+    {
+      "integrity": "sha1:034a7e6d9b26a622654ca11a252ebe57addd97c8",
+      "path": "backend/src/@app/dashboard/layout-item/index.ts"
+    },
+    {
+      "integrity": "sha1:72070ac55907bb8f03f21df649629eeef7b4e4fa",
+      "path": "backend/src/@api/dashboard/dashboard.seeder.ts"
+    },
+    {
+      "integrity": "sha1:cd36192af4e110c645c283ebc5987dcf7d5decab",
+      "path": "backend/src/@api/dashboard/layout-item/dto/dashboard-layout-item.dto.ts"
+    },
+    {
+      "integrity": "sha1:7ef0923575e1c42a7b4c542a99a2b99f9bcb14a3",
+      "path": "backend/src/@api/dashboard/layout-item/dto/index.ts"
+    },
+    {
+      "integrity": "sha1:f4f776163fc8d73afde593d4bc7c2112394d0ca5",
+      "path": "backend/src/@api/dashboard/layout-item/graphql/dashboard-layout-item.graphql"
+    },
+    {
+      "integrity": "sha1:eba31d47ba1f180a0feab1fb841d8b7994c62e4e",
+      "path": "backend/src/@api/dashboard/layout-item/index.ts"
+    },
+    {
+      "integrity": "sha1:a75668b19c63be8f785206cae6ec3db4d2b5de33",
+      "path": "backend/src/@app/dashboard/layout-item/infrastructure/drizzle/dashboard-drizzle-layout-item.repository.ts"
+    },
+    {
+      "integrity": "sha1:979612609d2c4f7348fe1fdce1deacb6e30bcc4d",
+      "path": "backend/src/@app/dashboard/layout-item/infrastructure/drizzle/dashboard-drizzle-layout-item.schema.ts"
+    }
+  ],
+  "version": "0.2.0"
+}

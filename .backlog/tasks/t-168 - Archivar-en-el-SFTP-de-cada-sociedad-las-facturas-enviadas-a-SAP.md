@@ -51,8 +51,8 @@ Files to touch:
 - backend/src/@app/tools/
 - backend/src/@bridges/tools/
 - backend/src/@config/
-- cliter/business-partner-portal/legal-entity.aurora.yaml
-- cliter/business-partner-portal/purchase-invoice-trace.aurora.yaml
+- blueprint/business-partner-portal/legal-entity.aurora.yaml
+- blueprint/business-partner-portal/purchase-invoice-trace.aurora.yaml
 - frontend/src/app/domains/admin/apps/business-partner-portal/legal-entity/
 <!-- SECTION:DESCRIPTION:END -->
 

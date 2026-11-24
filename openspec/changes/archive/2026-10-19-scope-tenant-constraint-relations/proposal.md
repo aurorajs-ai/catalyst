@@ -55,7 +55,7 @@ None.
 - `packages/core-back`: `domain/decorators/tenant-constraint.decorator.ts`, `tenant-scope.errors.ts`, their specs and barrel exports; public API of `@TenantConstraint` (major bump at release time).
 - `packages/cli`: `PropertyRelationship` model, `buildFieldSchemaEntries` (auto-increment entries), a helper next to `getTenantProperty`/`buildFieldSchemaEntries`, the `@api` and `additional-@api` controller/resolver `.eta` templates that emit `@TenantConstraint`, their tests, `CHANGELOG.md`.
 - External repo `aurora-json-schema`: `aurora-2.0.json` `relationshipDefinition` plus positive and negative fixtures (own branch and PR).
-- `cliter/business-partner-portal/partner-contact.aurora.yaml` and the regenerated `backend/src/@api/business-partner-portal/partner-contact/**`.
+- `blueprint/business-partner-portal/partner-contact.aurora.yaml` and the regenerated `backend/src/@api/business-partner-portal/partner-contact/**`.
 - Every generated `backend/src/@app/*/*/domain/*.field-schema.ts` (and the CLI scaffold copies of the package field schemas) gains its auto-increment entry; `@ApplySchema`/`@Format`/`@Sanitize` see a readOnly `bigint` scalar they did not see before.
 - `backend/src/@api/business-partner-portal/supplier-document/{controllers,resolvers}` (four `-tenant` reads), `backend/src/@app/business-partner-portal/supplier-document/shared/functions/business-partner-portal-assert-tenant-read-statement.function.ts` and its spec.
 - e2e: `backend/test/acceptance/business-partner-portal/partner-contact-tenant-scoping.e2e-spec.ts` (new oracle and admin-shape cases), `supplier-document-tenant-scoping.e2e-spec.ts` (expectations move to the framework error).

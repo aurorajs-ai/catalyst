@@ -11,7 +11,7 @@ A script SHALL build, for one bounded context, an evidence dossier grouped by mo
 previous release, the dossier SHALL hold the sources of the module: the PRDs its tasks reference in
 their `documentation` field, the tasks labelled `bc:<bc>`, its active business rules and its code paths.
 With two releases `vA` and `vB`, the dossier SHALL hold only what changed between them: the files
-added, changed or removed under the paths of the bounded context (`cliter/<bc>`, its backend folder,
+added, changed or removed under the paths of the bounded context (`blueprint/<bc>`, its backend folder,
 its frontend folder), the business rules added, changed or derogated in that range, the `Done` tasks
 labelled `bc:<bc>` whose branch (`task/T-nn`) was merged in that range, and the PRDs those tasks
 reference. The script SHALL be
@@ -77,7 +77,7 @@ a pull request.
 
 ### Requirement: The release log has one format for every bounded context
 
-Each bounded context SHALL keep its release log at `cliter/<bc>/manual/<lang>/releases.md`. Every
+Each bounded context SHALL keep its release log at `blueprint/<bc>/manual/<lang>/releases.md`. Every
 release log SHALL use the same structure: one entry per application release, newest first, headed by
 the version and the date, with new features, changes and removals described as user-visible
 behavior. The manual SHALL render every release log the same way.

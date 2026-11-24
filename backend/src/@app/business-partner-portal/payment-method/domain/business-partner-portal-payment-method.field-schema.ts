@@ -1,11 +1,11 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/business-partner-portal/payment-method.module.yaml
+ * @source blueprint/business-partner-portal/payment-method.module.yaml
  */
 import { FieldSchema } from '@aurorajs.dev/core-back';
 
 /**
- * Field schema for BusinessPartnerPortalPaymentMethod, derived from cliter/business-partner-portal/payment-method.module.yaml.
+ * Field schema for BusinessPartnerPortalPaymentMethod, derived from blueprint/business-partner-portal/payment-method.module.yaml.
  * Used by @Sanitize decorator, @Format decorator and @ApplySchema decorator.
  */
 export const BusinessPartnerPortalPaymentMethodFieldSchema: FieldSchema[] = [

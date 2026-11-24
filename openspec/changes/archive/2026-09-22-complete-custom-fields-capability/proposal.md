@@ -17,13 +17,13 @@ The `tools` custom-fields capability is half built: the admin side (groups, defi
   - The list wires the existing custom-field columns, filter resolver and search columns into `usePaginatedDataTable`.
 - **Catalog access through a port.** A new abstract `CustomFieldCatalogService` port (with its own local types) lives in `@aurora/components/custom-field-capture-form/`. The existing fetcher logic becomes its adapter in the `tools` domain, bound in `app/aurora.provider.ts`. The packager's existing provider swap strips that binding from the scaffold. Generated code injects the port only.
 - **Capture-form JSDoc reversed.** The component's JSDoc now says an invalid custom field DOES block saving the host.
-- **Fixture bounded context `cliter/fixture/`:**
+- **Fixture bounded context `blueprint/fixture/`:**
   - `custom-field-parent`: `i18nStrategy: table`, `hasCustomFields`, one-to-many child shown with the `grid-elements-manager` widget.
   - `custom-field-child`: `hasCustomFields`, no i18n.
   - Generated back and front, with a `CONTEXT.md` that says the BC exists only to prove framework capabilities.
 - **E2E test** in `backend/test/acceptance/fixture/`. For both the parent and the child it covers: define, save, read, update (null clears), required rejection, invalid-value rejection, filter, and bulk rejection.
 - **Docs:**
-  - `cliter/tools/CONTEXT.md` gains the custom-field modules and the capability.
+  - `blueprint/tools/CONTEXT.md` gains the custom-field modules and the capability.
   - The `catalyst-tools` skill gains a custom-fields section, and the skill registry is regenerated.
   - `AURORA-CATALYST-BRIEF.md` no longer says value capture is inactive.
 
@@ -65,7 +65,7 @@ Nuevas:
 
 ### Owner-approved architectural artifacts
 
-- **Fixture bounded context `cliter/fixture/`** (consent recorded 2026-09-21). It exists only to prove framework capabilities end to end and has no business logic. Removing it means deleting the BC and adding a drop migration.
+- **Fixture bounded context `blueprint/fixture/`** (consent recorded 2026-09-21). It exists only to prove framework capabilities end to end and has no business logic. Removing it means deleting the BC and adding a drop migration.
 - **Catalog port and adapter, plus the packager swap** (consent recorded 2026-09-21):
   - Pieces: the `CustomFieldCatalogService` port in `@aurora`, its `tools`-domain adapter, the binding in `aurora.provider.ts`, and the extension of the scaffold provider swap in `scripts/packager/frontend/application.mjs`.
   - Documentation: JSDoc on the port and the custom-fields section of the `catalyst-tools` skill.
@@ -87,6 +87,6 @@ Nuevas:
   - `app/aurora.provider.ts`.
   - The generated `fixture` app tree: two admin menu entries and their permissions.
 - **Tooling:** `scripts/packager/frontend/application.mjs` (binding swap) and its packager test. The mirrors under `packages/cli/src/templates/{frontend/application,monorepo/docs}` are regenerated.
-- **Docs:** `cliter/tools/CONTEXT.md`, `cliter/fixture/CONTEXT.md`, `backend/.claude/skills/catalyst-tools/SKILL.md`, `.claude/skills/REGISTRY.md` and `docs/AURORA-CATALYST-BRIEF.md`.
+- **Docs:** `blueprint/tools/CONTEXT.md`, `blueprint/fixture/CONTEXT.md`, `backend/.claude/skills/catalyst-tools/SKILL.md`, `.claude/skills/REGISTRY.md` and `docs/AURORA-CATALYST-BRIEF.md`.
 - **Public API:** the generated create/update-by-id inputs of opted-in modules gain a field. For opted-in modules, the output `customFieldValues` becomes nullable.
 - **Out of scope:** the programmatic write port (T-164), the ENCRYPTED type (T-179), and installing `tools` into a new app (T-170).

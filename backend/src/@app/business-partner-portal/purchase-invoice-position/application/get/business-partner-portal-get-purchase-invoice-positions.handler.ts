@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/business-partner-portal/purchase-invoice-position.module.yaml
+ * @source blueprint/business-partner-portal/purchase-invoice-position.module.yaml
  */
 import { BusinessPartnerPortalPurchaseInvoicePosition } from '@api/graphql.js';
 import { BusinessPartnerPortalGetPurchaseInvoicePositionsService } from '@app/business-partner-portal/purchase-invoice-position/application/get/business-partner-portal-get-purchase-invoice-positions.service.js';

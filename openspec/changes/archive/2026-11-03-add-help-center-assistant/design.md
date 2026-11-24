@@ -17,7 +17,7 @@ See proposal.md for the motivation. This change takes over the assistant of
 - Permissions follow `<bcCamel>.<moduleCamel>.<verb>` and live in `backend/src/@app/tools/tools.seed.ts`
   (generated, with hand-kept `#region` blocks such as `tools.customField.access`).
 - The custom-fields section of the `tools` menu is not declared in any YAML or CLI option: measured,
-  `cliter/tools/*.aurora.yaml` has no navigation-grouping key and the CLI's
+  `blueprint/tools/*.aurora.yaml` has no navigation-grouping key and the CLI's
   `generateFrontNavigation` (`packages/cli/src/generator/engine/code-writer/code-writer.ts:926`)
   only appends a flat child to the BC item, finding an existing child by `url` at any depth and never
   moving it. The section was added by hand to the generated `tools.navigation.ts` plus a
@@ -49,7 +49,7 @@ See proposal.md for the motivation. This change takes over the assistant of
   ships `@spartan-ng/brain/message-scroller`; `message`, `bubble` and `trace` are helm-only (no brain
   part, per the Spartan docs). CLI 1.9.0 has `ui` generators for all four (measured in
   `node_modules/@spartan-ng/cli/src/generators/ui/libs/`).
-- Every `cliter/tools/*.aurora.yaml` declares `hasTenant: false`.
+- Every `blueprint/tools/*.aurora.yaml` declares `hasTenant: false`.
 - Periodic jobs use `@nestjs/schedule` (`@Cron`): `ScheduleModule.forRoot()` is registered once, by
   the generated `OAuthModule` (`backend/src/@api/o-auth/o-auth.module.ts:51`), and other modules
   import `ScheduleModule` without `forRoot` (precedent `sap-integration.module.ts:84`). The retention
@@ -97,7 +97,7 @@ through roles (BR-IAM-ROLE-004 keeps applying).
 
 The third module, `assistant-conversation`, is D14.
 
-`cliter/tools/` gains two YAMLs, written with `catalyst-schema` and generated with
+`blueprint/tools/` gains two YAMLs, written with `catalyst-schema` and generated with
 `catalyst generate` (HR-CODEGEN-001):
 
 - `assistant-usage-policy` (`ToolsAssistantUsagePolicy`): `roleId` (many-to-one to `iam/role`,
@@ -283,7 +283,7 @@ signal, set at start and cleared in driver's `onDestroyed`.
 
 ### D8. Guided actions — validation contract (format: D12 (b), option 2)
 
-From `cliter/<bc>/manual/actions.yaml`, compiled with the manual, the backend gets, per language,
+From `blueprint/<bc>/manual/actions.yaml`, compiled with the manual, the backend gets, per language,
 declarations `{ id, route, kind: 'open' | 'create', tourId?, label }`, the route's permission coming
 from the navigation tree like a chapter's. The format has no `prefill` key: the compile rejects
 unknown keys, and the later change (D9) adds it together with its validation. The handler offers the
@@ -364,7 +364,7 @@ could use `tools`. A standalone `Tools` install without Identity is no longer su
 - **Conflicts / existing mechanisms.** General chapters in `docs/manual/<lang>/` are project-wide
   and carry no permission, so a BC's concepts there would reach users who cannot open the BC. The
   release log already compiles a BC-level file with `route: /<bc>`; a
-  `cliter/<bc>/manual/<lang>/concepts.md` with `route: /<bc>` compiles today with no code change.
+  `blueprint/<bc>/manual/<lang>/concepts.md` with `route: /<bc>` compiles today with no code change.
   Business rules are a source to read, not to copy: they are written for developers, with internal
   names and implementation references.
 - **Impact.** The skill and `/manual:write` / `/manual:release` gain one chapter type and template
@@ -385,7 +385,7 @@ could use `tools`. A standalone `Tools` install without Identity is no longer su
 | | Where | Backend reads it | Frontend reads it | Trade-off |
 | --- | --- | --- | --- | --- |
 | 1 | Typed constant beside the screen | Only through a `ts-morph` extraction at compile time | Directly, type-checked against the form | Co-located with the screen; the backend copy depends on parsing TypeScript; not in the manual sidecar |
-| 2 | `cliter/<bc>/manual/actions.yaml`, compiled with the manual into `manual.<lang>.json` | At boot, with the manual it already loads | From the validated answer | One source next to the chapters; the compile validates the route against the navigation tree and tour ids against the compiled tour files (`tours/<chapter>.yaml`, id = chapter id); travels in the existing sidecar; labels per language in the file |
+| 2 | `blueprint/<bc>/manual/actions.yaml`, compiled with the manual into `manual.<lang>.json` | At boot, with the manual it already loads | From the validated answer | One source next to the chapters; the compile validates the route against the navigation tree and tour ids against the compiled tour files (`tours/<chapter>.yaml`, id = chapter id); travels in the existing sidecar; labels per language in the file |
 | 3 | `front.guidedActions` in the module's `*.aurora.yaml` | Needs the generator to emit a backend copy | Generated constant | Changes the generation contract; hand-written screens cannot declare actions |
 
 - **Recommended: 2.** The manual compile already resolves routes and permissions and produces the
@@ -474,7 +474,7 @@ installation that needs tenant-scoped review declares it in the YAML.
 
 ### D15. Knowledge sources beyond the manual
 
-- **Business rules — DEFERRED.** The active rules in `cliter/<bc>/business-rules/`, compiled like the
+- **Business rules — DEFERRED.** The active rules in `blueprint/<bc>/business-rules/`, compiled like the
   manual, with the «Implementa» and «Tests» sections stripped, only `active` rules, filtered by the
   BC's permission and cited by rule id. Triggered only by phase A data: the rate of `NOT_FOUND` and
   uncited answers, and `MISSING_INFO` feedback.

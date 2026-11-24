@@ -5,7 +5,7 @@
 > touches keeps the language it has today. Do not "harmonize" that mix.
 >
 > **Never create a file that is not named in these tasks.** The only new file this change is
-> authorized to add is `cliter/harness-rules/docs-location.md` (task 5.1). If you conclude another
+> authorized to add is `blueprint/harness-rules/docs-location.md` (task 5.1). If you conclude another
 > one is needed, stop and ask — see `design.md` D9.
 
 ## 1. Relocate the unique BR content before anything is deleted
@@ -132,7 +132,7 @@
       `.claude/skills/business-rules-guard/references/format.md`. Verify with
       `rg -n 'docs/business-rules/README' scripts/ .claude/commands/` returning no hit that promises
       format content.
-- [x] 4.5 Check `cliter/production-planning/CONTEXT.md:71`, which cites the BR README. Read the
+- [x] 4.5 Check `blueprint/production-planning/CONTEXT.md:71`, which cites the BR README. Read the
       sentence before editing: it offers a quick ORIENTATION summary, so by the placement criterion
       its target is the orientation map, `docs/business-rules/README.md`, and the line already names
       it. Repoint it at a skill reference ONLY if the sentence is about rule format or procedure.
@@ -147,7 +147,7 @@
 > `Write`/`Edit` to those two READMEs carrying the detect pattern is blocked — including your own
 > cleanup edits.
 
-- [x] 5.1 Create `cliter/harness-rules/docs-location.md` with file-level frontmatter
+- [x] 5.1 Create `blueprint/harness-rules/docs-location.md` with file-level frontmatter
       `scope: project`, `bounded_contexts: []`, today's `last_updated`, bilingual `keywords`
       (Spanish + English, e.g. `documentación de reglas` / `rules documentation`, `formato de regla`
       / `rule format`, `docs location`, `duplicación`), and
@@ -166,9 +166,9 @@
       otherwise). Follow `.claude/skills/harness-rules-guard/references/format.md` exactly. Verify
       the section set against that reference.
 - [x] 5.3 Run `pnpm hr:generate && pnpm hr:validate`. Verify `hr:validate` exits `0`, and confirm
-      `cliter/harness-rules-index.json` now carries `byId["HR-DOCS-001"].detect.pattern` and that
+      `blueprint/harness-rules-index.json` now carries `byId["HR-DOCS-001"].detect.pattern` and that
       `docs/harness-rules/INDEX.md` gained a row linking to
-      `../../cliter/harness-rules/docs-location.md`.
+      `../../blueprint/harness-rules/docs-location.md`.
 - [x] 5.4 Prove the guard actually blocks: attempt an `Edit` on `docs/harness-rules/README.md`
       inserting a line `### Enunciado`. Verify the tool is refused with the content-guard banner
       citing `HR-DOCS-001`, then confirm a normal edit to the same file (adding a row to its file
@@ -207,7 +207,7 @@
 - [x] 7.2 Confirm the mirror reflects the intended new state: the emitted
       `packages/cli/src/templates/monorepo/docs/` no longer contains `PRD-RELACIONES-CRUZADAS.md`,
       its `docs/{business,harness}-rules/README.md` are the shrunk versions, and
-      `packages/cli/src/templates/monorepo/cliter/harness-rules/docs-location.md` is present. Verify
+      `packages/cli/src/templates/monorepo/blueprint/harness-rules/docs-location.md` is present. Verify
       by listing those paths.
 
 ## 8. Verification gates (each with evidence)

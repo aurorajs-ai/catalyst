@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/tools/custom-field-definition.module.yaml
+ * @source blueprint/tools/custom-field-definition.module.yaml
  */
 export { default as CustomFieldDefinitionDetailComponent } from './custom-field-definition-detail.component';
 export * from './custom-field-definition-form.component';

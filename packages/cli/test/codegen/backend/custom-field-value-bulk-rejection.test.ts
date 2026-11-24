@@ -145,7 +145,7 @@ describe('backend codegen — createBatch/upsert reject custom-field values (has
     // handlers (no hasCustomFields) already bridge this exact structural gap
     // with `payload as <Bc>Create<Module>Input` — but the template on disk
     // has since lost that cast for the plain `payload` branch too. No real
-    // `cliter/` module keeps `upsert` enabled AND has been regenerated since,
+    // `blueprint/` module keeps `upsert` enabled AND has been regenerated since,
     // so nothing caught the drift until now.
     it('casts basePayload to the CREATE input type before calling the upsert service', () => {
       const rendered = render(UPSERT_HANDLER, buildTemplateData(CUSTOM_FIELDS_SCHEMA));

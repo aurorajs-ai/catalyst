@@ -26,7 +26,7 @@ keywords:
   - mailer deshabilitado
   - mailer disabled
 paths:
-  - cliter/tools/mailbox.module.yaml
+  - blueprint/tools/mailbox.module.yaml
   - backend/src/@app/tools/mailbox/**
   - backend/src/@api/tools/mailbox/**
   - backend/src/@bridges/tools/mailbox/**

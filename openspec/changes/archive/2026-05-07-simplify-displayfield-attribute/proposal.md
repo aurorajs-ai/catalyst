@@ -27,7 +27,7 @@ No bare-identifier producer changes. Aggregates that today declare `front.displa
 
 ## Impact
 
-- **Schema (breaking, low blast radius)**: `front.templateDisplayField` removed. The catalyst codebase has no current users of that attribute (audited via `rg -n 'templateDisplayField' cliter/`), so the breakage surface is zero in practice.
+- **Schema (breaking, low blast radius)**: `front.templateDisplayField` removed. The catalyst codebase has no current users of that attribute (audited via `rg -n 'templateDisplayField' blueprint/`), so the breakage surface is zero in practice.
 - **TypeScript model**: `ModuleDefinitionSchema['front']['templateDisplayField']` removed.
 - **Codegen helpers**: `src/generator/domain/display-field.ts` rewritten with a unified API. `src/generator/domain/property-filters.ts` re-exports adjusted accordingly.
 - **Templates**: `__module_name__-list.component.ts.eta` and `__module_name__.columns.ts.eta` updated to consume the unified helper. Output is byte-equivalent for all current schemas.

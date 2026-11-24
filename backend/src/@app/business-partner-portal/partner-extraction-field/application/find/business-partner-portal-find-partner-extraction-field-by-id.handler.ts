@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/business-partner-portal/partner-extraction-field.module.yaml
+ * @source blueprint/business-partner-portal/partner-extraction-field.module.yaml
  */
 import { BusinessPartnerPortalPartnerExtractionField } from '@api/graphql.js';
 import { BusinessPartnerPortalFindPartnerExtractionFieldByIdService } from '@app/business-partner-portal/partner-extraction-field/application/find/business-partner-portal-find-partner-extraction-field-by-id.service.js';

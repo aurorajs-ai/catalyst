@@ -11,7 +11,7 @@
  * see `password-field-widget.test.ts`. This test mirrors that coverage for
  * the embed variant so the two can never drift again.
  *
- * Fixture: `test/codegen/frontend/__fixtures__/cliter/iam/credential-embed.module.yaml`
+ * Fixture: `test/codegen/frontend/__fixtures__/blueprint/iam/credential-embed.module.yaml`
  * (`name: varchar` + `password: password` + a many-to-one FK, required for
  * the embed template to render at all).
  *

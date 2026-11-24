@@ -35,7 +35,7 @@
         "business-rules:check",
         "business-rules:document",
         "business-rules:promote",
-        "cliter/business-rules",
+        "blueprint/business-rules",
         "catálogo de reglas"
       ]
     },

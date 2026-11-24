@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/fixture/custom-field-child.module.yaml
+ * @source blueprint/fixture/custom-field-child.module.yaml
  */
 import { FixtureCustomFieldChildDto } from '@api/fixture/custom-field-child/index.js';
 import { FixtureFindCustomFieldChildHandler } from '@app/fixture/custom-field-child/index.js';

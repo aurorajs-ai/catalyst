@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/tools/custom-field-group.module.yaml
+ * @source blueprint/tools/custom-field-group.module.yaml
  */
 import { ToolsCustomFieldGroup } from '@api/graphql.js';
 import { ToolsDrizzleCustomFieldGroupRepository } from '@app/tools/custom-field-group/infrastructure/drizzle/tools-drizzle-custom-field-group.repository.js';

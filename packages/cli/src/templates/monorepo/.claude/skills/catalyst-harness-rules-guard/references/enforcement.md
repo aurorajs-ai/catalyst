@@ -30,7 +30,7 @@ nature of HR (constraints, not crystallized invariants).
 
 ### Layer 1 — Prompt-time injection (`UserPromptSubmit`)
 
-`.claude/hooks/inject-prompt-context.ts` loads `cliter/harness-rules-index.json`
+`.claude/hooks/inject-prompt-context.ts` loads `blueprint/harness-rules-index.json`
 in addition to the BR index, scores active HR rules (primarily by bilingual
 keyword), and injects the most relevant ones as a **SEPARATE labeled block** with
 **CONSTRAINT framing** — distinct from the BR footer that frames rules as
@@ -50,7 +50,7 @@ into `openspec instructions`; an unknown top-level `harness_rules:` key would be
 silently ignored). The Business Rules `context`/`rules` are preserved verbatim.
 During `/openspec-propose` the agent:
 
-1. Loads `cliter/harness-rules-index.json`.
+1. Loads `blueprint/harness-rules-index.json`.
 2. Uses `byPath` to find active rules whose glob `pattern` matches the change's
    file paths (and `byKeyword` / `byId` as secondary lookups).
 3. Records a `## Harness rules applicable` section in `proposal.md`, placed
@@ -98,7 +98,7 @@ HR are NOT enforced uniformly. A rule's enforcement level is decided by its
 
 | Level               | Which rules                                                              | How enforced                                                          |
 | ------------------- | ------------------------------------------------------------------------ | --------------------------------------------------------------------- |
-| **Content-blocked** | Every rule that declares a `detect` field. The authority is the index — `byId[<id>].detect` in `cliter/harness-rules-index.json` — not a list in prose; today `HR-ACL-001` (`as unknown as`) and `HR-DOCS-001` (rule-format content in the `docs/` orientation maps) | The content-guard BLOCKS the write (exit 2). A hard VIOLATE.          |
+| **Content-blocked** | Every rule that declares a `detect` field. The authority is the index — `byId[<id>].detect` in `blueprint/harness-rules-index.json` — not a list in prose; today `HR-ACL-001` (`as unknown as`) and `HR-DOCS-001` (rule-format content in the `docs/` orientation maps) | The content-guard BLOCKS the write (exit 2). A hard VIOLATE.          |
 | **Advisory**        | Every rule WITHOUT a `detect` field (`HR-MODULES-001`, `HR-BRIDGES-002`, `HR-PORTS-001`, `HR-CODEGEN-001`, `HR-ARTIFACTS-001`, …) | Surfaced via the skill, prompt injection, propose detection, and checkpoint messaging. The agent applies judgment. **Never auto-blocked.** |
 
 ### Why the semantic rules are advisory, not blocked by path
@@ -162,7 +162,7 @@ create new) and run `pnpm hr:generate && pnpm hr:validate`.
 
 ## Degradation guarantees (regression safety)
 
-- If `cliter/harness-rules-index.json` is absent or empty, all three layers
+- If `blueprint/harness-rules-index.json` is absent or empty, all three layers
   degrade to pure BR behavior: prompt injection emits only the BR block, the
   checkpoint emits only its structural message, the content-guard finds no
   patterns and blocks nothing.

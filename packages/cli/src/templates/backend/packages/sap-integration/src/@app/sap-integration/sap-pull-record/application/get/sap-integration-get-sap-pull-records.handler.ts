@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/sap-integration/sap-pull-record.module.yaml
+ * @source blueprint/sap-integration/sap-pull-record.module.yaml
  */
 import { SapIntegrationSapPullRecord } from '@api/graphql.js';
 import { SapIntegrationGetSapPullRecordsService } from '@app/sap-integration/sap-pull-record/application/get/sap-integration-get-sap-pull-records.service.js';

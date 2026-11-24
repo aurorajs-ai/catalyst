@@ -30,7 +30,7 @@ Files to touch:
 - backend/src/@app/reporting/reporting.seed.ts
 - backend/src/@api/iam/permission-role/resolvers/iam-create-permissions-roles.resolver.ts
 - backend/src/@app/iam/permission-role/application/create/iam-create-permissions-roles.handler.ts
-- cliter/iam/business-rules/role.md
+- blueprint/iam/business-rules/role.md
 - packages/cli/src/templates/backend/packages/iam/
 - packages/cli/src/templates/backend/packages/reporting/
 <!-- SECTION:DESCRIPTION:END -->

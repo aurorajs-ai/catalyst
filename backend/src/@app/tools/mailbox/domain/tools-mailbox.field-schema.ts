@@ -1,11 +1,11 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/tools/mailbox.module.yaml
+ * @source blueprint/tools/mailbox.module.yaml
  */
 import { FieldSchema } from '@aurorajs.dev/core-back';
 
 /**
- * Field schema for ToolsMailbox, derived from cliter/tools/mailbox.module.yaml.
+ * Field schema for ToolsMailbox, derived from blueprint/tools/mailbox.module.yaml.
  * Used by @Sanitize decorator, @Format decorator and @ApplySchema decorator.
  */
 export const ToolsMailboxFieldSchema: FieldSchema[] = [

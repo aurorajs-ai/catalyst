@@ -6,6 +6,7 @@ import type { GenerationContext, Scope } from '../../generator/domain/model.js';
 
 import { loadPackageOwnedBoundedContexts } from '../../generator/domain/bounded-context-ownership.js';
 import {
+  assertBlueprintFolderExists,
   assertRelationshipModulePathsExist,
   loadSchema,
 } from '../../generator/domain/schema-loader.js';
@@ -100,6 +101,14 @@ export default class Generate extends Command {
     const baseDir = flags.target ?? defaultDir;
 
     const { boundedContextName, moduleName } = this.parseName(flags.name);
+
+    // First check of the run: without it, a project with no blueprint folder fails later on the
+    // missing lockfile, and that error does not name the folder.
+    try {
+      assertBlueprintFolderExists();
+    } catch (error) {
+      this.error((error as Error).message);
+    }
 
     // D17: where a bounded context registers depends on who owns it, read from the lockfile before
     // anything is loaded or written.

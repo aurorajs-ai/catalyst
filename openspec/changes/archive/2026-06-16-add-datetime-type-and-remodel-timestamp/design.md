@@ -35,7 +35,7 @@ This change is **phase 1 of two**. Phase 1 (this change, in `aurora-catalyst-cli
 
 **Non-Goals:**
 
-- The phase-2 field sweep across the 64 `cliter` YAMLs and the regeneration of every affected module. That is downstream in `aurora-catalyst` and requires this CLI built first.
+- The phase-2 field sweep across the 64 `blueprint` YAMLs and the regeneration of every affected module. That is downstream in `aurora-catalyst` and requires this CLI built first.
 - Registering a custom numeric `GraphQLTimestamp` scalar resolver, and handling node-postgres returning `BIGINT` as a string. **Deferred** — see Decisions.
 - Any change to the `date` type (date-only string) — unchanged.
 - Publishing the JSON Schema to SchemaStore. `aurora-1.4.json` (in `aurora-json-schema`) already has `dateTime` locally; no json-schema work is in this change.
@@ -139,7 +139,7 @@ Consequence: there is no generator "seeding" code to fix. To uphold the post-pha
 ## Migration Plan
 
 1. **Phase 1 (this change):** implement the generator capability in `aurora-catalyst-cli`; add `datetime-field.eta`; extend `form-body.eta` dispatch, `hasDateField`, and the picker imports; migrate the `authorization-code` form template; update the `catalyst-schema` skill (cross-repo) including the audit-field convention. Build and publish the CLI.
-2. **Phase 2 (downstream, NOT in this change):** in `aurora-catalyst`, sweep ~210 `type: timestamp` fields → `dateTime` across the 64 `cliter` YAMLs (including audit fields), assert zero `timestamp` occurrences remain, regenerate affected modules, reconcile `.origin` files, and re-green the build.
+2. **Phase 2 (downstream, NOT in this change):** in `aurora-catalyst`, sweep ~210 `type: timestamp` fields → `dateTime` across the 64 `blueprint` YAMLs (including audit fields), assert zero `timestamp` occurrences remain, regenerate affected modules, reconcile `.origin` files, and re-green the build.
 3. **Rollback:** phase 1 is additive for `dateTime` and re-models a `timestamp` that has no users yet at the CLI layer (existing consumer YAMLs are migrated only in phase 2). Reverting phase 1 before phase 2 ships is a clean git revert of the CLI change. Once phase 2 has run, rollback means reverting both phases together.
 
 ## Open Questions

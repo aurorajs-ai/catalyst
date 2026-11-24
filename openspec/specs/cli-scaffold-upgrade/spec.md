@@ -126,8 +126,8 @@ MUST run before the module-file migration, so a refused upgrade renames, rewrite
 #### Scenario: A refused upgrade does not migrate module files
 
 - **WHEN** `catalyst upgrade` runs in a repository with no `aurora/scaffold` branch that has
-  `cliter/iam/account.aurora.yaml`
-- **THEN** the command exits non-zero and `cliter/iam/account.aurora.yaml` still exists, unrenamed
+  `blueprint/iam/account.aurora.yaml`
+- **THEN** the command exits non-zero and `blueprint/iam/account.aurora.yaml` still exists, unrenamed
 
 ### Requirement: `catalyst upgrade` refuses a working tree with uncommitted changes
 
@@ -152,14 +152,14 @@ Before rendering the scaffold, `catalyst upgrade` MUST run a module-file migrati
 no version gate: it acts on whatever it finds and does nothing when it finds nothing. It MUST do
 exactly these three things:
 
-1. Rename, through git, every `cliter/<bc>/<module>.aurora.yaml` to `cliter/<bc>/<module>.module.yaml`.
+1. Rename, through git, every `blueprint/<bc>/<module>.aurora.yaml` to `blueprint/<bc>/<module>.module.yaml`.
 2. In every tracked file, rewrite the two line shapes the code generator emits that name a module
    file with the old suffix, replacing only the suffix:
-   - the header line `@source cliter/<bc>/<module>.aurora.yaml`;
-   - the field-schema doc line `Field schema for <Aggregate>, derived from cliter/<bc>/<module>.aurora.yaml.`
+   - the header line `@source blueprint/<bc>/<module>.aurora.yaml`;
+   - the field-schema doc line `Field schema for <Aggregate>, derived from blueprint/<bc>/<module>.aurora.yaml.`
    No other line MUST change, including a developer comment that names the old file.
 3. For each file rewritten in step 2 that a module lock
-   (`cliter/<bc>/.locks/<scope>/<module>.lock.json`) lists, replace its stored `integrity` with the
+   (`blueprint/<bc>/.locks/<scope>/<module>.lock.json`) lists, replace its stored `integrity` with the
    hash of the rewritten content ONLY when the stored `integrity` matched the file's content before
    the rewrite. Otherwise the stored `integrity` MUST stay unchanged.
 
@@ -171,25 +171,25 @@ migration MUST NOT change any other file: the developer's documentation and comm
 
 #### Scenario: Module definition files are renamed
 
-- **WHEN** `catalyst upgrade` runs in a project that has `cliter/iam/account.aurora.yaml`
-- **THEN** after the command the project has `cliter/iam/account.module.yaml` with the same content,
-  `cliter/iam/account.aurora.yaml` no longer exists, and git records the change as a rename
+- **WHEN** `catalyst upgrade` runs in a project that has `blueprint/iam/account.aurora.yaml`
+- **THEN** after the command the project has `blueprint/iam/account.module.yaml` with the same content,
+  `blueprint/iam/account.aurora.yaml` no longer exists, and git records the change as a rename
 
 #### Scenario: The generated header names the new file
 
-- **WHEN** a tracked generated file carries the line `* @source cliter/iam/account.aurora.yaml`
-- **THEN** after the migration that line reads `* @source cliter/iam/account.module.yaml` and every
+- **WHEN** a tracked generated file carries the line `* @source blueprint/iam/account.aurora.yaml`
+- **THEN** after the migration that line reads `* @source blueprint/iam/account.module.yaml` and every
   other line of the file is unchanged
 
 #### Scenario: The field-schema doc line names the new file
 
 - **WHEN** a tracked field-schema file carries
-  ` * Field schema for IamAccount, derived from cliter/iam/account.aurora.yaml.`
-- **THEN** after the migration that line ends in `cliter/iam/account.module.yaml.`
+  ` * Field schema for IamAccount, derived from blueprint/iam/account.aurora.yaml.`
+- **THEN** after the migration that line ends in `blueprint/iam/account.module.yaml.`
 
 #### Scenario: A developer comment naming the old file is not touched
 
-- **WHEN** a tracked file carries a hand-written comment `see cliter/iam/account.aurora.yaml`
+- **WHEN** a tracked file carries a hand-written comment `see blueprint/iam/account.aurora.yaml`
 - **THEN** after the migration that comment is unchanged
 
 #### Scenario: An unmodified generated file keeps a matching lock
@@ -217,11 +217,11 @@ migration MUST NOT change any other file: the developer's documentation and comm
 
 #### Scenario: A rerun picks up files that arrived later
 
-- **WHEN** a project already migrated receives, through a merge, a new `cliter/<bc>/<module>.aurora.yaml`
+- **WHEN** a project already migrated receives, through a merge, a new `blueprint/<bc>/<module>.aurora.yaml`
   and generated files whose header names it, and `catalyst upgrade` runs again
 - **THEN** that file is renamed, those headers are rewritten, and their locks follow the integrity rule
 
 #### Scenario: Both names for one module stop the migration
 
-- **WHEN** a project has both `cliter/iam/account.aurora.yaml` and `cliter/iam/account.module.yaml`
+- **WHEN** a project has both `blueprint/iam/account.aurora.yaml` and `blueprint/iam/account.module.yaml`
 - **THEN** the command exits non-zero naming both paths, and no file is renamed, rewritten or committed

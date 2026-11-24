@@ -69,7 +69,7 @@ Files to touch:
 - AC 4: node-domexception@1.0.0 es la única entrada deprecated. Cadena: gaxios 8.3.3 → node-fetch 3.3.2 (última versión) → fetch-blob 3.2.0 → node-domexception. Sin arreglo en este repositorio.
 - AC 5: pnpm cli:test → 5172 passing; oxlint 0 errores; pnpm cli:build correcto; test:peer-singleton 34/34 y test:bump-version 36/36.
 - AC 6: el README, CLAUDE.md y el sitio de docs no nombran versiones de estos paquetes. Entrada añadida en CHANGELOG.md [Unreleased] > Changed (subida de googleapis/google-auth-library y el rechazo de credenciales que no son service_account, que entró con T-405 sin entrada).
-- AC 7: sin cambios. No existe cliter/cli/ ni reglas BR-CLI en el índice.
+- AC 7: sin cambios. No existe blueprint/cli/ ni reglas BR-CLI en el índice.
 - Revisión: juez ciego sin hallazgos y con los 4 criterios técnicos presentes. /code-review medium: 6 hallazgos; 1 válido (CHANGELOG), corregido; 5 descartados sin incidente (versión exacta de google-auth-library heredada, engines de mocha 12 solo en desarrollo, @types/mocha 10, dependencias antiguas no obsoletas de shelljs 0.9, claves antiguas en .mocharc.json).
 
 ## Registro de ejecución

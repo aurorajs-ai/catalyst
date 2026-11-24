@@ -35,7 +35,7 @@ Test command: pnpm --filter aurora-front test --include=src/app/domains/admin/ap
 Files to touch:
 - frontend/src/app/domains/admin/apps/business-partner-portal/supplier-document/features/supplier-document-form.component.ts
 - frontend/src/app/domains/admin/apps/business-partner-portal/supplier-document/features/supplier-document-detail.component.ts
-- cliter/business-partner-portal/supplier-document.aurora.yaml
+- blueprint/business-partner-portal/supplier-document.aurora.yaml
 - packages/cli/src/templates/codegen/frontend/module/__module_name__/features/__module_name__-form.component.ts.eta
 <!-- SECTION:DESCRIPTION:END -->
 

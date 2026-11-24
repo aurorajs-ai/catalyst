@@ -25,7 +25,7 @@ change and still calls `Obj.diff`. For a handler that already calls `Obj.diffAto
 ```typescript
 /**
  * @aurora-catalyst-generated
- * @source cliter/iam/tag.module.yaml
+ * @source blueprint/iam/tag.module.yaml
  */
 import { IamTag, IamUpdateTagByIdInput } from '@api/graphql';
 import { IamFindTagByIdService, IamUpdateTagByIdService } from '@app/iam/tag';
@@ -81,7 +81,7 @@ Role of each moving part:
   each one but emitting a changed field's COMPLETE value verbatim (no recursion). The service
   therefore receives only the fields that actually change, which keeps the UPDATE statement minimal
   and plays well with auditing — and an array or a jsonb map that changed is never written as a
-  corrupting fragment. **`HR-PERSISTENCE-001`** (`cliter/harness-rules/persistence-integrity.md`)
+  corrupting fragment. **`HR-PERSISTENCE-001`** (`blueprint/harness-rules/persistence-integrity.md`)
   makes this mandatory: an update payload is computed with `Obj.diffAtomic`, never with `Obj.diff`.
   `Obj.diff` still exists and is correct for change DETECTION or a structural/positional report —
   just never as the object handed to an update service.

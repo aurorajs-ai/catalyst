@@ -24,7 +24,7 @@ ordinal: 11001
 
 <!-- SECTION:DESCRIPTION:BEGIN -->
 Problema: cada cliente quiere un número distinto de estados y hoy cada módulo fija los suyos en un enum con guardas a mano. El PRD ACME (F9) pide estados y transiciones en tablas; el propietario decidió el 2026-09-18 que la máquina sea transversal a cualquier módulo, no propia del portal.
-Evidencia: purchase-invoice-header.status y supplier-document.status son enums con guardas VALIDATABLE_STATUSES y RECOVERABLE_STATUSES; ningún contexto de cliter/ tiene una máquina configurable.
+Evidencia: purchase-invoice-header.status y supplier-document.status son enums con guardas VALIDATABLE_STATUSES y RECOVERABLE_STATUSES; ningún contexto de blueprint/ tiene una máquina configurable.
 Hecho cuando: un módulo declara su entidad y sus categorías, el cliente edita estados y transiciones sin deploy, y la máquina valida cada transición y guarda su historial.
 
 Artefactos nuevos permitidos: ninguno decidido. El lugar de la máquina (contexto nuevo u otro) se decide en /opsx:explore con el propietario, por la puerta de artefactos arquitectónicos.

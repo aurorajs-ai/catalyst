@@ -1,12 +1,12 @@
 /**
- * Contract of `cliter/packages/<package>.yaml`: the hand-written manifest of an installable package.
+ * Contract of `blueprint/packages/<package>.yaml`: the hand-written manifest of an installable package.
  * Pure and deterministic: the validator receives already-parsed content and does no I/O. The manifest
  * declares data only; there is no field for hooks, scripts or code, and an unknown field is an error.
  */
 
 import { toCamelCase, toPascalCase } from '../utils/string-utils.js';
 
-/** Folder of `cliter/` that holds the manifests; it is not a bounded context. */
+/** Folder of `blueprint/` that holds the manifests; it is not a bounded context. */
 export const PACKAGE_MANIFESTS_FOLDER = 'packages';
 
 export interface PackageManifestHalf {

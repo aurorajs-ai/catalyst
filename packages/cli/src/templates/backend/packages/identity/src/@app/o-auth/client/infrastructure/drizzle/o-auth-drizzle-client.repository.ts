@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/o-auth/client.module.yaml
+ * @source blueprint/o-auth/client.module.yaml
  */
 import {
   OAuthClient,

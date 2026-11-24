@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/fixture
+ * @source blueprint/fixture
  */
 import { boundedContexts, permissions } from '@app/fixture/fixture.seed.js';
 import { FixtureHandlers, FixtureRepositories, FixtureServices } from '@app/fixture/index.js';

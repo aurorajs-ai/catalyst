@@ -338,7 +338,7 @@ via `catalyst origin accept|reject|ignore`.
   `fs.readdirSync` recursion; for `--json` output we buffer the full
   list (acceptable, JSON consumers expect a complete array). For
   bulk actions we iterate one file at a time. Realistic project
-  sizes (Aurora modules in `cliter/`) are small (~hundreds of files
+  sizes (Aurora modules in `blueprint/`) are small (~hundreds of files
   worst case), well within memory.
 
 - **Trade-off:** Adding the `diff` npm package is a new direct

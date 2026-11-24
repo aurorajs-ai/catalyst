@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/business-partner-portal/partner-address.module.yaml
+ * @source blueprint/business-partner-portal/partner-address.module.yaml
  */
 import { BusinessPartnerPortalPartnerAddressTypeEnum } from '@api/graphql.js';
 import { ApiProperty } from '@nestjs/swagger';

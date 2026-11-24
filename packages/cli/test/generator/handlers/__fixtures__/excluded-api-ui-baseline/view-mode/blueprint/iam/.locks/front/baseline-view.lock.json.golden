@@ -1,0 +1,77 @@
+{
+  "files": [
+    {
+      "integrity": "sha1:0b56d40c0630a74abec5398e01c6cd83263feddc",
+      "path": "public/i18n/iam/en.json"
+    },
+    {
+      "integrity": "sha1:0b56d40c0630a74abec5398e01c6cd83263feddc",
+      "path": "public/i18n/iam/es.json"
+    },
+    {
+      "integrity": "sha1:5b97e19e5179fd5d7214bc0d20461fc794b9d079",
+      "path": "src/app/domains/admin/apps/iam/iam.navigation.ts"
+    },
+    {
+      "integrity": "sha1:7655511bfddb48d0fab25c965b807c1f9afced28",
+      "path": "src/app/domains/admin/apps/iam/iam.routes.ts"
+    },
+    {
+      "integrity": "sha1:baff15e528477b21fb44fbec392658e1315b4958",
+      "path": "src/app/domains/admin/apps/iam/iam.types.ts"
+    },
+    {
+      "integrity": "sha1:37d61c833da3211021b63ab9ae5068b35fb886ac",
+      "path": "src/app/domains/admin/apps/iam/baseline-view/baseline-view.columns.ts"
+    },
+    {
+      "integrity": "sha1:e6d813c85d7e85b0e64268f79ac962d14cac9010",
+      "path": "src/app/domains/admin/apps/iam/baseline-view/data-access/baseline-view.detail-config.ts"
+    },
+    {
+      "integrity": "sha1:789389ac07aec5b0327601e4c411fcf93d1beb13",
+      "path": "src/app/domains/admin/apps/iam/baseline-view/data-access/baseline-view.graphql.ts"
+    },
+    {
+      "integrity": "sha1:39db1d8549c9ddd8492f4942e7c35fdaefcb44c3",
+      "path": "src/app/domains/admin/apps/iam/baseline-view/data-access/baseline-view.list-config.ts"
+    },
+    {
+      "integrity": "sha1:e338bc7a610c0d1f8a6d48b73f974b616e682c54",
+      "path": "src/app/domains/admin/apps/iam/baseline-view/data-access/baseline-view.resolvers.ts"
+    },
+    {
+      "integrity": "sha1:53df44394e671e31a1ef0badd49413afc31e9172",
+      "path": "src/app/domains/admin/apps/iam/baseline-view/data-access/index.ts"
+    },
+    {
+      "integrity": "sha1:aa005fed1a9d9f1cc17b72caeee5a491ea4a0bfc",
+      "path": "src/app/domains/admin/apps/iam/baseline-view/features/baseline-view-detail.component.ts"
+    },
+    {
+      "integrity": "sha1:a9e79cc11104342841dca2f6be188a72fff4279c",
+      "path": "src/app/domains/admin/apps/iam/baseline-view/features/baseline-view-form.component.ts"
+    },
+    {
+      "integrity": "sha1:29bf526197ce90f6c22597e64cbaaa7ea0fa8374",
+      "path": "src/app/domains/admin/apps/iam/baseline-view/features/baseline-view-list-actions-cell.component.ts"
+    },
+    {
+      "integrity": "sha1:3f40316ac7de93bb8b8d055d95252f0a85fc4448",
+      "path": "src/app/domains/admin/apps/iam/baseline-view/features/baseline-view-list.component.ts"
+    },
+    {
+      "integrity": "sha1:ae780f1fd6eadedd7a04e97e94e4ec8f8ec1ffee",
+      "path": "src/app/domains/admin/apps/iam/baseline-view/features/index.ts"
+    },
+    {
+      "integrity": "sha1:aee7c55692820cd0f1c3c315d1753756f2a83c7a",
+      "path": "src/app/domains/admin/apps/iam/baseline-view/index.ts"
+    },
+    {
+      "integrity": "sha1:08d9034fb9e15c822e448995f3994dd9bc976804",
+      "path": "src/app/domains/admin/apps/iam/index.ts"
+    }
+  ],
+  "version": "0.2.0"
+}

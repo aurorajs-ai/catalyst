@@ -1,5 +1,5 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/iam
+ * @source blueprint/iam
  */
 export {};

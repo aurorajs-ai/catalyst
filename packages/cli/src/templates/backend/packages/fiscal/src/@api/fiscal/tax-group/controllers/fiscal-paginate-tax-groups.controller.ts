@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/fiscal/tax-group.module.yaml
+ * @source blueprint/fiscal/tax-group.module.yaml
  */
 import { FiscalPaginateTaxGroupsHandler } from '@app/fiscal/tax-group/index.js';
 import { Auth } from '@aurora/decorators/index.js';

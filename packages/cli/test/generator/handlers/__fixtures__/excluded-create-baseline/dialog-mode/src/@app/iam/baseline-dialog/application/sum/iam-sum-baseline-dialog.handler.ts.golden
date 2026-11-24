@@ -1,6 +1,6 @@
 /**
 * @aurora-catalyst-generated
-* @source cliter/iam/baseline-dialog.module.yaml
+* @source blueprint/iam/baseline-dialog.module.yaml
 */
 import { IamSumBaselineDialogService } from '@app/iam/baseline-dialog/application/sum/iam-sum-baseline-dialog.service.js';
 import { HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';

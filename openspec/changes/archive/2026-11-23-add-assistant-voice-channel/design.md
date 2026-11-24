@@ -489,7 +489,7 @@ drop the gateway, the bindings and the folder; nothing else depends on it.
   model or writes data, quota or metering logic, operations or confirmations.
 - Pointers: a «voice» subsection in `backend/.claude/skills/catalyst-tools/SKILL.md` (assistant
   section: ports, keys, gateway, README), followed by `catalyst-update-skill-registry`; a Technical Notes
-  paragraph in `cliter/tools/CONTEXT.md`.
+  paragraph in `blueprint/tools/CONTEXT.md`.
 
 **5. Consent: GRANTED by the owner (2026-11-22), after review of points 1–4.**
 

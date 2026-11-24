@@ -12,7 +12,7 @@ A behavior-preserving move of the six state-machine modules from `tools` to a ne
 bounded context. The machine validates, authorizes and records exactly as before; only names and
 locations change.
 
-- **New BC `automation`** (owner-approved artifact, 2026-09-30): `cliter/automation/` with its
+- **New BC `automation`** (owner-approved artifact, 2026-09-30): `blueprint/automation/` with its
   `CONTEXT.md` and the five state-machine YAMLs (the sixth module, the transition-role pivot, is
   declared inside the transition YAML), `backend/src/@app/automation/`,
   `backend/src/@api/automation/`, `backend/src/@bridges/automation/state-machine/`, and
@@ -39,10 +39,10 @@ locations change.
   and their role links. The seeder creates the `automation` ones at boot.
 - **Three manual steps of a new BC**: the i18n keys of relation columns, `perBcSchemas` and
   `CROSS_BC_INVENTORY` in the drizzle-schema spec, and the packager strip of the new BC.
-- **Business rules**: `cliter/tools/business-rules/state-machine.md` moves to
-  `cliter/automation/business-rules/state-machine.md`, with its frontmatter and its
+- **Business rules**: `blueprint/tools/business-rules/state-machine.md` moves to
+  `blueprint/automation/business-rules/state-machine.md`, with its frontmatter and its
   `Implementa`/`Tests` paths updated.
-- **Documentation**: `cliter/tools/CONTEXT.md`, `cliter/fixture/CONTEXT.md`, the `catalyst-tools`
+- **Documentation**: `blueprint/tools/CONTEXT.md`, `blueprint/fixture/CONTEXT.md`, the `catalyst-tools`
   skill and the two state-machine specs point to `automation`.
 
 ## Capabilities
@@ -66,13 +66,13 @@ The seven rules keep their meaning and move with their aggregates. No rule is de
 created, so the change needs no `/business-rules:promote`. Design decision D7 gives them new ids with
 the same numbers.
 
-- `BR-AUTOMATION-STATE-MACHINE-001` — mantiene (formerly `BR-TOOLS-STATE-MACHINE-001`; re-identified and relocated to `cliter/automation/business-rules/` by D7)
-- `BR-AUTOMATION-STATE-MACHINE-002` — mantiene (formerly `BR-TOOLS-STATE-MACHINE-002`; re-identified and relocated to `cliter/automation/business-rules/` by D7)
-- `BR-AUTOMATION-STATE-MACHINE-003` — mantiene (formerly `BR-TOOLS-STATE-MACHINE-003`; re-identified and relocated to `cliter/automation/business-rules/` by D7)
-- `BR-AUTOMATION-STATE-MACHINE-004` — mantiene (formerly `BR-TOOLS-STATE-MACHINE-004`; re-identified and relocated to `cliter/automation/business-rules/` by D7)
-- `BR-AUTOMATION-STATE-MACHINE-005` — mantiene (formerly `BR-TOOLS-STATE-MACHINE-005`; re-identified and relocated to `cliter/automation/business-rules/` by D7)
-- `BR-AUTOMATION-STATE-MACHINE-006` — mantiene (formerly `BR-TOOLS-STATE-MACHINE-006`; re-identified and relocated to `cliter/automation/business-rules/` by D7)
-- `BR-AUTOMATION-STATE-MACHINE-007` — mantiene (formerly `BR-TOOLS-STATE-MACHINE-007`; re-identified and relocated to `cliter/automation/business-rules/` by D7)
+- `BR-AUTOMATION-STATE-MACHINE-001` — mantiene (formerly `BR-TOOLS-STATE-MACHINE-001`; re-identified and relocated to `blueprint/automation/business-rules/` by D7)
+- `BR-AUTOMATION-STATE-MACHINE-002` — mantiene (formerly `BR-TOOLS-STATE-MACHINE-002`; re-identified and relocated to `blueprint/automation/business-rules/` by D7)
+- `BR-AUTOMATION-STATE-MACHINE-003` — mantiene (formerly `BR-TOOLS-STATE-MACHINE-003`; re-identified and relocated to `blueprint/automation/business-rules/` by D7)
+- `BR-AUTOMATION-STATE-MACHINE-004` — mantiene (formerly `BR-TOOLS-STATE-MACHINE-004`; re-identified and relocated to `blueprint/automation/business-rules/` by D7)
+- `BR-AUTOMATION-STATE-MACHINE-005` — mantiene (formerly `BR-TOOLS-STATE-MACHINE-005`; re-identified and relocated to `blueprint/automation/business-rules/` by D7)
+- `BR-AUTOMATION-STATE-MACHINE-006` — mantiene (formerly `BR-TOOLS-STATE-MACHINE-006`; re-identified and relocated to `blueprint/automation/business-rules/` by D7)
+- `BR-AUTOMATION-STATE-MACHINE-007` — mantiene (formerly `BR-TOOLS-STATE-MACHINE-007`; re-identified and relocated to `blueprint/automation/business-rules/` by D7)
 - `BR-TOOLS-CUSTOM-FIELD-004` — mantiene (cited by the transition-authorization requirement; stays
   in `tools`)
 

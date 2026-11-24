@@ -1,5 +1,5 @@
 /**
- * Reads a `cliter/<bc>/processes.yaml` for the consumers that need the processes themselves (the manual
+ * Reads a `blueprint/<bc>/processes.yaml` for the consumers that need the processes themselves (the manual
  * dossier and the manual compile). Schema and reference errors are `validate.ts`'s job: a shape this
  * reader cannot use is skipped instead of reported.
  */

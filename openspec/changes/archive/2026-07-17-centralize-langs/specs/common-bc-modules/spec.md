@@ -4,7 +4,7 @@
 
 ### Requirement: BC common generado con el CLI actual
 
-El bounded context `common` SHALL generarse con `catalyst generate` a partir de los YAMLs adaptados de `cliter/common/` para los módulos `lang` y `administrative-area-level-1/2/3`, produciendo `@app/common/` y `@api/common/` conforme a HR-CODEGEN-001 (generados editables, `.origin` reconcilia).
+El bounded context `common` SHALL generarse con `catalyst generate` a partir de los YAMLs adaptados de `blueprint/common/` para los módulos `lang` y `administrative-area-level-1/2/3`, produciendo `@app/common/` y `@api/common/` conforme a HR-CODEGEN-001 (generados editables, `.origin` reconcilia).
 
 #### Scenario: Módulos common operativos tras la generación
 
@@ -27,7 +27,7 @@ El seed del BC common SHALL insertar los idiomas de `core-langs.ts` conservando 
 
 ### Requirement: country declarado pero gateado al codegen tabla del CLI
 
-`cliter/common/country.aurora.yaml` SHALL quedar adaptado a la convención i18n nueva (solo campos de negocio marcados, `i18nStrategy: table`) como ejemplo canónico del briefing, y su generación SHALL NOT ejecutarse hasta que `aurora-catalyst-cli` soporte el codegen de tabla companion.
+`blueprint/common/country.aurora.yaml` SHALL quedar adaptado a la convención i18n nueva (solo campos de negocio marcados, `i18nStrategy: table`) como ejemplo canónico del briefing, y su generación SHALL NOT ejecutarse hasta que `aurora-catalyst-cli` soporte el codegen de tabla companion.
 
 #### Scenario: country adaptado sin generar
 

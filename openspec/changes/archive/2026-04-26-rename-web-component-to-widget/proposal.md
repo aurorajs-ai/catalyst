@@ -10,7 +10,7 @@ are **Angular components** (`@Component` decorators, dependency injection,
 signal inputs/outputs), not Web Components.
 
 The mis-naming is heritage from earlier versions and has propagated through
-~50 files (17 YAMLs in `aurora-catalyst/cliter/`, 14 CLI source files, 9 eta
+~50 files (17 YAMLs in `aurora-catalyst/blueprint/`, 14 CLI source files, 9 eta
 templates, the `aurora-1.4.json` schema, `CLAUDE.md`, `ROADMAP.md`, the
 `catalyst-form-composer-auditor` skill, and several archived OpenSpec changes).
 Renaming earlier prevents the new SPEC-12 (tabs/groups) from cementing the
@@ -49,7 +49,7 @@ wrong term in fresh requirements (`webComponent.tab`, `webComponent.detailSort`)
   every read of `property.webComponent` → `property.widget`.
 - **Eta templates** (form-body.eta, 5 relationship partials, form / detail /
   list / resolver components): same field rename.
-- **YAMLs in `aurora-catalyst/cliter/`** (17 files): `webComponent:` →
+- **YAMLs in `aurora-catalyst/blueprint/`** (17 files): `webComponent:` →
   `widget:` across all properties.
 - **Docs**: `CLAUDE.md`, `ROADMAP.md`, the active spec
   (`openspec/specs/frontend-module-generator/spec.md`), and the skill
@@ -78,7 +78,7 @@ wrong term in fresh requirements (`webComponent.tab`, `webComponent.detailSort`)
   `src/generator/handlers/front.handler.ts`; ~9 eta templates.
 - **Schema affected**: `aurora-json-schema/aurora-1.4.json` (or new 1.5 — see
   design.md).
-- **External YAMLs**: 17 files in `aurora-catalyst/cliter/`. All updated in
+- **External YAMLs**: 17 files in `aurora-catalyst/blueprint/`. All updated in
   the same commit as the CLI source change to avoid a broken intermediate
   state.
 - **Aurora runtime (NOT generated)**: the

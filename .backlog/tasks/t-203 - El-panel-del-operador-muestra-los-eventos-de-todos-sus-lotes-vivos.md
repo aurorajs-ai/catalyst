@@ -29,7 +29,7 @@ Test command: pnpm --filter aurora-front test --include=src/app/domains/admin/ap
 
 Files to touch:
 - frontend/src/app/domains/admin/apps/production-planning/production-dashboard/
-- cliter/production-planning/business-rules/production-order-position-event.md
+- blueprint/production-planning/business-rules/production-order-position-event.md
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria
@@ -38,7 +38,7 @@ Files to touch:
 - [x] #2 Elegir un lote no filtra la lista de eventos; solo fija el lote sobre el que se crea un evento
 - [x] #3 Cuando un lote sale del socket (cerrado por un perfil administrativo), sus eventos desaparecen del listado del operador
 - [x] #4 Cada tarjeta muestra el producto y el código de su propio lote
-- [x] #5 BR-PROD-EVENT-002 está documentada en cliter/production-planning/business-rules/production-order-position-event.md y pnpm br:validate pasa
+- [x] #5 BR-PROD-EVENT-002 está documentada en blueprint/production-planning/business-rules/production-order-position-event.md y pnpm br:validate pasa
 <!-- AC:END -->
 
 ## Definition of Done
@@ -57,7 +57,7 @@ Evidencia de criterios (rama task/T-203, rebasada sobre main el 2026-09-27):
 - #2: selectBatch ya no llama a refreshEvents(); onCreateEvent usa selectedBatch solo como destino; event-list se pinta sin la entrada batch.
 - #3: el cambio del conjunto de ids vivos relanza refreshEvents con el conjunto reducido; conjunto vacio = lista vacia sin consulta; specs de production-dashboard.component.spec.ts lo cubren. disconnect() del servicio del socket vacia positions (commit 1b46f0601) para que el siguiente operador no consulte los lotes del anterior.
 - #4: event-list.component.ts resuelve producto y codigo desde event.productionOrderPosition; el fragment de evento anade productionOrderHeader.product.
-- #5: BR-PROD-EVENT-002 en cliter/production-planning/business-rules/production-order-position-event.md; pnpm br:validate: 26 archivos, 0 errores, 0 warnings.
+- #5: BR-PROD-EVENT-002 en blueprint/production-planning/business-rules/production-order-position-event.md; pnpm br:validate: 26 archivos, 0 errores, 0 warnings.
 Verificacion: tests acotados 4 ficheros / 45 tests en verde; Prettier limpio en el diff salvo aurora.types.ts (codegen, tampoco cumple en main); hr:lint-barrels sin violaciones en el diff. Revision: judgment-day (un juez) con conformidad 5/5 y un aviso real verificado y corregido, re-juicio aprobado; /code-review medium sin hallazgos.
 
 PR abierto: https://github.com/avvale/aurora-catalyst/pull/332

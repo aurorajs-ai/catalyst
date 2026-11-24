@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/automation/state-machine-state.module.yaml
+ * @source blueprint/automation/state-machine-state.module.yaml
  */
 import { AutomationStateMachineStateDto } from '@api/automation/state-machine-state/index.js';
 import { AutomationDeleteStateMachineStateByIdHandler } from '@app/automation/state-machine-state/index.js';

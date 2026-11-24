@@ -219,13 +219,13 @@ the registry covers every control.
   `hasAssistant === false`. Options come from `enumOptions`; the label keys reuse `propLabel` and the
   enum key convention.
 - Without the flag the template emits nothing new; the render is byte-identical.
-- No `cliter/**/*.module.yaml` gains the flag in this change (golden rule 1). No form is regenerated.
+- No `blueprint/**/*.module.yaml` gains the flag in this change (golden rule 1). No form is regenerated.
 
 ### D7. The compiled `prefill` carries the options of each field
 
 Problem: today the compiled `prefill` holds field names only (`compile.ts:543-552`). When the model
 proposes an action the form is not open yet, so there is no snapshot and the model does not know the
-option values (`GOOGLE`, `IMAP`…: `cliter/tools/mailbox.module.yaml:56-59`). The manual names options
+option values (`GOOGLE`, `IMAP`…: `blueprint/tools/mailbox.module.yaml:56-59`). The manual names options
 by their labels, never by their codes (`catalyst-user-manual`, «The reader is the end user»), and
 `patch` drops a guessed value, so an enum prefill would almost always be dropped.
 

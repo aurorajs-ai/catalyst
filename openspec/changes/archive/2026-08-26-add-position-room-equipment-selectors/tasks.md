@@ -30,7 +30,7 @@
       quedan idénticos. Ejecutar y **verificar que falla** por módulo inexistente.
 - [x] 1.2 **VERDE** — Crear `production-order-position.derive.ts` (puro, sin imports de Angular) con
       el tipo `PositionEquipmentEntry` / `PositionEquipments` transcrito de
-      `cliter/production-planning/production-order-position.aurora.yaml:82-108` (sin `any`) y las
+      `blueprint/production-planning/production-order-position.aurora.yaml:82-108` (sin `any`) y las
       funciones `encodeEquipmentSelectionKey`, `decodeEquipmentSelectionKey`,
       `assignableEquipmentOptions`, `retainAssignableSelection`, `buildPositionEquipments`,
       `initialEquipmentSelectionKeys` (tabla de `design.md` D4). El delimitador de la clave vive
@@ -51,7 +51,7 @@
 - [x] 2.2 En `equipment/data-access/equipment.graphql.ts` añadir `equipmentFormats { id rowId name }`
       al fragmento `productionPlanningEquipmentFields` (líneas 29-51), dentro de
       `#region AI customizations` (`design.md` D10). El nombre del campo y su shape están verificados
-      contra `cliter/production-planning/equipment.aurora.yaml:127-141` y
+      contra `blueprint/production-planning/equipment.aurora.yaml:127-141` y
       `equipment-format.aurora.yaml`.
 - [x] 2.3 Regenerar los tipos con `pnpm --filter aurora-front graphql:types` y comprobar que
       `ProductionPlanningProductionOrderPositionFieldsFragment` expone
@@ -153,7 +153,7 @@
       fin resuelve con `E ≠ ∅`.
 - [x] 7.5 Confirmar que los seis ficheros generados tocados siguen teniendo entrada en los tres locks
       implicados
-      (`cliter/production-planning/.locks/front/{production-order-position,production-order-header,equipment}.lock.json`)
+      (`blueprint/production-planning/.locks/front/{production-order-position,production-order-header,equipment}.lock.json`)
       y que cada bloque nuevo está delimitado por `#region AI customizations` / `#endregion`
       (HR-CODEGEN-001).
 

@@ -5,7 +5,7 @@
 
 ## 2. Declaración en el schema fuente
 
-- [x] 2.1 En `cliter/tools/custom-field-option.aurora.yaml`: sustituir las tres propiedades `labelI18n`, `searchText` y `translatedLocales` por una única propiedad `label` con `isI18n: true`, `type: varchar`, `maxLength: 128`, `nullable: true`, preservando la descripción actual (que documenta el contrato de validación de locales).
+- [x] 2.1 En `blueprint/tools/custom-field-option.aurora.yaml`: sustituir las tres propiedades `labelI18n`, `searchText` y `translatedLocales` por una única propiedad `label` con `isI18n: true`, `type: varchar`, `maxLength: 128`, `nullable: true`, preservando la descripción actual (que documenta el contrato de validación de locales).
 - [x] 2.2 Revisar la descripción del campo `code` en ese mismo YAML: cita "only label_i18n is editable" y `BR-TOOLS-CUSTOM-FIELD-001`. Confirmar que sigue siendo exacta tras el cambio y ajustar la redacción si menciona nombres de columna que dejan de existir.
 - [x] 2.3 Validar el YAML contra el schema JSON (`aurora-2.0.json`) con ajv antes de regenerar.
 

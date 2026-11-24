@@ -1,5 +1,5 @@
 # @aurora-catalyst-generated
-# @source cliter/common/country.module.yaml
+# @source blueprint/common/country.module.yaml
 enum CommonCountryMapTypeEnum {
   ROADMAP
   SATELLITE

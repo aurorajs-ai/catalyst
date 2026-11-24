@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/tools/custom-field-definition.module.yaml
+ * @source blueprint/tools/custom-field-definition.module.yaml
  */
 import { ToolsCustomFieldDefinitionTypeEnum } from '@api/graphql.js';
 import { ApiProperty } from '@nestjs/swagger';

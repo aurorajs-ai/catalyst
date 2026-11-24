@@ -23,13 +23,13 @@ ordinal: 88001
 
 <!-- SECTION:DESCRIPTION:BEGIN -->
 Problema: payment-mode y payment-collection-mode tienen nombres confusos. El segundo no es un modo de cobro: guarda los datos de pago de cada partner, para cobrar y para pagar. El catálogo no dice si un método sirve para cobrar o para pagar.
-Evidencia: cliter/business-partner-portal/payment-mode.aurora.yaml sin campo de dirección; payment-collection-mode.aurora.yaml guarda IBAN, SWIFT y tarjeta del partner; la descripción de business-partner.aurora.yaml lo llama «payment terms». Diseño cerrado en sesión el 2026-09-28 (modelo B).
+Evidencia: blueprint/business-partner-portal/payment-mode.aurora.yaml sin campo de dirección; payment-collection-mode.aurora.yaml guarda IBAN, SWIFT y tarjeta del partner; la descripción de business-partner.aurora.yaml lo llama «payment terms». Diseño cerrado en sesión el 2026-09-28 (modelo B).
 Hecho cuando: el módulo payment-mode se llama payment-method y tiene direction INCOMING | OUTGOING; payment-collection-mode se llama partner-payment-method; una migración renombra las tablas sin perder datos.
 
 Test command: pnpm --filter aurora-back test business-partner-portal
 
 Files to touch:
-- cliter/business-partner-portal/
+- blueprint/business-partner-portal/
 - backend/src/@app/business-partner-portal/
 - backend/src/@api/business-partner-portal/
 - backend/src/@api/graphql.ts

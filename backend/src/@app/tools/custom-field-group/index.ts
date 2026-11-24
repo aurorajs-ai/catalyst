@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/tools/custom-field-group.module.yaml
+ * @source blueprint/tools/custom-field-group.module.yaml
  */
 // 1 - export domain
 export * from './domain/index.js';

@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/hub
+ * @source blueprint/hub
  *
  * DIVERGENCE NOTE (design D6 / HR-CODEGEN-001):
  * The `canActivate: [permissionGuard(...)]` guards were added by hand (change

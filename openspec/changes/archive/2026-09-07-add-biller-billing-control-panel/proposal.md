@@ -88,7 +88,7 @@ None. The engine's requirements are unchanged — this change consumes them.
 ## Harness rules applicable
 
 Paths this change touches: `frontend/src/app/domains/admin/apps/biller/billing-run/**`,
-`frontend/public/i18n/biller/*.json` and `docs/`. No path under `backend/` or `cliter/` is touched.
+`frontend/public/i18n/biller/*.json` and `docs/`. No path under `backend/` or `blueprint/` is touched.
 One path under `packages/` is: `packages/cli/src/templates/monorepo/docs/`, written by the packager
 because `docs/` is a mirrored path — never by hand. Nothing under `packages/cli/src/generator/` or
 the generation contract is touched.

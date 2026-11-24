@@ -9,7 +9,7 @@
 El sistema asume:
 
 - ✅ Monorepo pnpm con `package.json` raíz.
-- ✅ Estructura `cliter/<bounded-context>/` para el dominio (Aurora estándar).
+- ✅ Estructura `blueprint/<bounded-context>/` para el dominio (Aurora estándar).
 - ✅ Husky configurado (`.husky/` existe).
 - ✅ OpenSpec instalado y `openspec/config.yaml` presente (opcional —
   el sistema funciona sin OpenSpec, solo pierdes la integración con propose).
@@ -60,7 +60,7 @@ Lo que `ARCHITECTURE.md` no cubre — porque describe ESTE repo, no la migració
 ### Archivos ESPECÍFICOS del repo origen (NO copiar)
 
 ```
-cliter/<bc>/business-rules/<aggregate>.md             ← son las REGLAS del
+blueprint/<bc>/business-rules/<aggregate>.md             ← son las REGLAS del
                                                         catálogo origen, no
                                                         del sistema. El repo
                                                         destino tendrá sus
@@ -97,7 +97,7 @@ cp docs/business-rules/{README,ARCHITECTURE,MIGRATION}.md "$TARGET"/docs/busines
 cp docs/business-rules/_schema.json "$TARGET"/docs/business-rules/
 ```
 
-> **NO copies** los archivos del catálogo (`cliter/<bc>/business-rules/<agg>.md`)
+> **NO copies** los archivos del catálogo (`blueprint/<bc>/business-rules/<agg>.md`)
 > ni el cambio OpenSpec (`openspec/changes/add-business-rules-system/`). Esos
 > son contenido específico del repo origen.
 
@@ -158,11 +158,11 @@ Si NO existe `.husky/pre-commit`, créalo. Si existe, **APPEND** al final:
 
 ```sh
 # Business rules: regenerate the index AND validate the catalog when catalog
-# files change. Generate keeps cliter/business-rules-index.json in sync with the
+# files change. Generate keeps blueprint/business-rules-index.json in sync with the
 # source markdown; validate catches semantic errors (invalid Estado/Severidad,
 # missing Implementa paths, etc.) that generate alone does not catch.
 # If either step fails, the commit is aborted with a clear error.
-catalog_changed=$(git diff --cached --name-only --diff-filter=ACMR | grep -E '^cliter/[^/]+/business-rules/.*\.md$' || true)
+catalog_changed=$(git diff --cached --name-only --diff-filter=ACMR | grep -E '^blueprint/[^/]+/business-rules/.*\.md$' || true)
 
 if [ -n "$catalog_changed" ]; then
   echo "› business-rules: detectados cambios en el catálogo, regenerando índice…"
@@ -171,7 +171,7 @@ if [ -n "$catalog_changed" ]; then
     echo "  Revisa los errores anteriores y corrige el catálogo antes de volver a commitear."
     exit 1
   fi
-  git add cliter/business-rules-index.json docs/business-rules/INDEX.md
+  git add blueprint/business-rules-index.json docs/business-rules/INDEX.md
   echo "✓ business-rules: índice regenerado y añadido al commit."
 
   echo "› business-rules: validando catálogo…"
@@ -324,8 +324,8 @@ Esto es lo que tienes ahora **en stage** que pertenece al sistema:
 
 ```
 docs/business-rules/                                  (nuevo dir, 5 archivos)
-cliter/<bc>/business-rules/                         (nuevo, 3 archivos — REGLAS, no sistema)
-cliter/business-rules-index.json                      (nuevo, generado)
+blueprint/<bc>/business-rules/                         (nuevo, 3 archivos — REGLAS, no sistema)
+blueprint/business-rules-index.json                      (nuevo, generado)
 scripts/business-rules/                               (nuevo dir, 10 archivos)
 .claude/hooks/inject-prompt-context.ts                 (nuevo)
 .claude/commands/business-rules/                      (nuevo dir, 4 archivos)
@@ -355,8 +355,8 @@ git add docs/business-rules/ scripts/business-rules/ \
 git commit -m "feat(business-rules): add catalog system with tooling, hooks, CI and skill"
 
 # Commit 2 — Catálogo piloto (las reglas reales)
-git add cliter/<bc>/business-rules/ \
-        cliter/business-rules-index.json \
+git add blueprint/<bc>/business-rules/ \
+        blueprint/business-rules-index.json \
         docs/business-rules/INDEX.md
 git commit -m "feat(business-rules): bootstrap pilot catalog for <bc>"
 

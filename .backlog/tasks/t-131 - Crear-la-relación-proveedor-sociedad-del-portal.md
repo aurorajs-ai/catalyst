@@ -31,8 +31,8 @@ Hecho cuando: business-partner y legal-entity se relacionan n:m con pivote gener
 Test command: pnpm --filter aurora-back test business-partner-portal/business-partner
 
 Files to touch:
-- cliter/business-partner-portal/business-partner.aurora.yaml
-- cliter/business-partner-portal/legal-entity.aurora.yaml
+- blueprint/business-partner-portal/business-partner.aurora.yaml
+- blueprint/business-partner-portal/legal-entity.aurora.yaml
 - backend/src/@app/business-partner-portal/business-partner/
 - backend/src/@app/business-partner-portal/legal-entity/
 - backend/src/@api/business-partner-portal/business-partner/

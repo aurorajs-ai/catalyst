@@ -49,7 +49,7 @@ Ninguna regla se VIOLA ni se DEROGA; no hay HALT por regla `blocking`.
 
 ## Impact
 
-- **BC `tools`** (nuevos agregados + admin): `cliter/tools/custom-field-group.aurora.yaml`, `custom-field-definition.aurora.yaml`, `custom-field-option.aurora.yaml`, `custom-field-group-entity.aurora.yaml` (M2M); código generado y hand-written bajo `backend/src/@app/tools/**` y `backend/src/@api/tools/**`; subapartado "Custom fields" en el frontend de administración de `tools`.
+- **BC `tools`** (nuevos agregados + admin): `blueprint/tools/custom-field-group.aurora.yaml`, `custom-field-definition.aurora.yaml`, `custom-field-option.aurora.yaml`, `custom-field-group-entity.aurora.yaml` (M2M); código generado y hand-written bajo `backend/src/@app/tools/**` y `backend/src/@api/tools/**`; subapartado "Custom fields" en el frontend de administración de `tools`.
 - **Generador `aurora-catalyst-cli`** (repo aparte, `/Users/carlos/Projects/aurora/aurora-catalyst-cli`): nuevo flag en el schema del agregado y emisión de la tabla `<entidad>_custom_field_value` + relación `customFieldValues` de primera clase con FK real. Coste asumido en el generador.
 - **Capa `@aurora` frontend**: extensión de `buildSearchWhere` / `buildFilterWhere` y de la fusión de columnas estáticas + dinámicas (`frontend/src/@aurora/components/data-table/lib/**`), permission-aware.
 - **IAM**: alta del permiso global `customField.manage` (seeder de permisos); asignación a rol manual vía panel IAM.

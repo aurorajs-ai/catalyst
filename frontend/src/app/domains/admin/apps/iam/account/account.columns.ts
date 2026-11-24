@@ -3,7 +3,7 @@
  * for tenants/tags/scopes (icon + count badge + tooltip with joined names) and
  * user.name / user.surname columns via nested accessorFn.
  *
- * Overrides cliter/iam/account.module.yaml → see excludedFiles.
+ * Overrides blueprint/iam/account.module.yaml → see excludedFiles.
  */
 import { BooleanCell, HlmBadgeIconCell, type DataTableColumnDef } from '@aurora';
 import { TranslocoService } from '@jsverse/transloco';

@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/sap-integration/sap-sync-error.module.yaml
+ * @source blueprint/sap-integration/sap-sync-error.module.yaml
  */
 import { SapIntegrationUpdateSapSyncErrorsInput } from '@api/graphql.js';
 import { SapIntegrationDrizzleSapSyncErrorRepository } from '@app/sap-integration/sap-sync-error/infrastructure/drizzle/sap-integration-drizzle-sap-sync-error.repository.js';

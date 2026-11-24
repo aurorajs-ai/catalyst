@@ -24,7 +24,7 @@ import { WidgetType } from '../../../src/generator/domain/widget-type.js';
 import { getTemplatesDir, render } from '../../../src/generator/engine/template-engine.js';
 import { formatDiagnostics, typecheckRenderedFrontend } from '../../helpers/typecheck-rendered-frontend.js';
 
-// A select widget resolves its target schema from `cliter/` under the cwd: reuse the shared fixtures.
+// A select widget resolves its target schema from `blueprint/` under the cwd: reuse the shared fixtures.
 const FIXTURES_DIR = join(dirname(fileURLToPath(import.meta.url)), '__fixtures__');
 
 const FEATURES_DIR = `${getTemplatesDir()}/frontend/module/__module_name__/features`;

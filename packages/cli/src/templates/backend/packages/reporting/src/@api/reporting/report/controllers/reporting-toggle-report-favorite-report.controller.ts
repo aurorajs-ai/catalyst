@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/reporting/report.module.yaml
+ * @source blueprint/reporting/report.module.yaml
  *
  * MANUALLY MAINTAINED — re-apply after regen:
  *  - Payload type: ToggleReportFavoriteInput (replaces ReportingUpdateReportByIdDto).

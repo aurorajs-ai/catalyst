@@ -6,7 +6,7 @@ Defines the declarative manifest of an installable package in the source monorep
 
 ### Requirement: Each installable package SHALL have exactly one hand-written manifest
 
-Every package of the `catalyst add` catalog SHALL be described by exactly one hand-written manifest at `cliter/packages/<package>.yaml` in the source monorepo. `cliter/packages/` is not a bounded context: every reader that iterates `cliter/*` as bounded contexts SHALL skip it. The manifest SHALL be the single declaration that both the packager and the installer read. It SHALL declare only the following, and nothing the CLI infers:
+Every package of the `catalyst add` catalog SHALL be described by exactly one hand-written manifest at `blueprint/packages/<package>.yaml` in the source monorepo. `blueprint/packages/` is not a bounded context: every reader that iterates `blueprint/*` as bounded contexts SHALL skip it. The manifest SHALL be the single declaration that both the packager and the installer read. It SHALL declare only the following, and nothing the CLI infers:
 
 - the package name and its human-readable label;
 - the backend copy paths and the frontend copy paths; a half with no copy paths is not installed;
@@ -130,7 +130,7 @@ Validation SHALL fail, naming the manifest and the field, when:
 
 ### Requirement: The packager SHALL publish every package from its manifest through one generic pipeline
 
-`pnpm` packaging of a package SHALL copy exactly the backend and frontend paths its manifest declares into `packages/cli/src/templates/{backend,frontend}/packages/<package>`, together with the manifest itself, the business-rule sidecar, and the manual sidecar of its bounded contexts. Only the bounded contexts the package owns SHALL ship sidecars; the manual sidecar SHALL carry the bounded context's `CONTEXT.md` and `processes.yaml` byte-identical at its root, and `catalyst add` and `catalyst upgrade` SHALL copy them to `cliter/<bc>/CONTEXT.md` and `cliter/<bc>/processes.yaml` of the project. No per-package packager script SHALL remain once every package is migrated. The published tree SHALL stay under the CI drift gate that already covers `packages/cli/src/templates/` (HR-ARTIFACTS-001).
+`pnpm` packaging of a package SHALL copy exactly the backend and frontend paths its manifest declares into `packages/cli/src/templates/{backend,frontend}/packages/<package>`, together with the manifest itself, the business-rule sidecar, and the manual sidecar of its bounded contexts. Only the bounded contexts the package owns SHALL ship sidecars; the manual sidecar SHALL carry the bounded context's `CONTEXT.md` and `processes.yaml` byte-identical at its root, and `catalyst add` and `catalyst upgrade` SHALL copy them to `blueprint/<bc>/CONTEXT.md` and `blueprint/<bc>/processes.yaml` of the project. No per-package packager script SHALL remain once every package is migrated. The published tree SHALL stay under the CI drift gate that already covers `packages/cli/src/templates/` (HR-ARTIFACTS-001).
 
 #### Scenario: A declared path is published
 
@@ -149,7 +149,7 @@ Validation SHALL fail, naming the manifest and the field, when:
 
 #### Scenario: The developer context and the process catalog are published when present
 
-- **WHEN** a package owns the bounded context `alpha` and `cliter/alpha/CONTEXT.md` and `cliter/alpha/processes.yaml` exist
+- **WHEN** a package owns the bounded context `alpha` and `blueprint/alpha/CONTEXT.md` and `blueprint/alpha/processes.yaml` exist
 - **THEN** the packager publishes both byte-identical at the root of `templates/backend/manual/alpha/`, and publishes nothing for a bounded context the package does not own
 
 #### Scenario: A missing CONTEXT.md or processes.yaml publishes nothing
@@ -160,7 +160,7 @@ Validation SHALL fail, naming the manifest and the field, when:
 #### Scenario: The installer copies both files into the project
 
 - **WHEN** `catalyst add` or `catalyst upgrade` renders a package whose bounded context carries either sidecar
-- **THEN** the render holds `cliter/<bc>/CONTEXT.md` and `cliter/<bc>/processes.yaml` with the published bytes, and neither file under `cliter/<bc>/manual/`
+- **THEN** the render holds `blueprint/<bc>/CONTEXT.md` and `blueprint/<bc>/processes.yaml` with the published bytes, and neither file under `blueprint/<bc>/manual/`
 
 ### Requirement: A package SHALL ship only its own bounded contexts and shared zones
 

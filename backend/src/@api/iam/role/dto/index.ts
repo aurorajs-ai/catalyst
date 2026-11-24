@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/iam/role.module.yaml
+ * @source blueprint/iam/role.module.yaml
  */
 export { IamRoleDto } from './iam-role.dto.js';
 export { IamUpdateRoleByIdDto } from './iam-update-role-by-id.dto.js';

@@ -40,7 +40,7 @@ Files to touch:
 - packages/cli/test/
 - .claude/skills/catalyst-schema/
 - backend/.claude/skills/catalyst-field-schema/
-- cliter/harness-rules/
+- blueprint/harness-rules/
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria

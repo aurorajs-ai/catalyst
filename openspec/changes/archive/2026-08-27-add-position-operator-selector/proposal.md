@@ -135,7 +135,7 @@ que el catálogo/la relación estén disponibles.
   sin alterar su oferta, su cascada ni su snapshot.
 
 Ninguna regla del catálogo documenta hoy la oferta de operarios: una búsqueda de
-`operari|account|operator` sobre `cliter/production-planning/business-rules/*.md` solo devuelve una
+`operari|account|operator` sobre `blueprint/production-planning/business-rules/*.md` solo devuelve una
 mención en prosa de `production-order-header.md:733`, ajena a esto. No hay contradicción que
 resolver.
 
@@ -152,7 +152,7 @@ resolver.
 - **HR-CODEGEN-001** — COMPLY (`blocking`; gobierna `frontend/src/app/**`). Las cuatro ediciones van
   **en sitio** sobre ficheros generados, delimitadas por `#region AI customizations` /
   `#endregion`, y los cuatro tienen entrada en
-  `cliter/production-planning/.locks/front/production-order-position.lock.json` (verificado fichero
+  `blueprint/production-planning/.locks/front/production-order-position.lock.json` (verificado fichero
   a fichero: `data-access/production-order-position.graphql.ts`,
   `features/production-order-position-form-embed.component.ts`,
   `features/production-order-position-form.component.ts`,
@@ -208,7 +208,7 @@ generados queda fuera de su alcance, y el content-guard no bloquea escrituras ah
   documento (codegen escanea `src/**/*.{graphql,widgets}.ts`, `frontend/codegen.ts`). El nombre de
   la operación debe ser único en todo el frontend: `ProductionPlanningGetOperatorAccountsForPlanner`
   ya está tomado por el módulo `planner`.
-- **Sin cambios** en: `backend/**`, `cliter/**` (YAML, esquemas, locks), `packages/cli/**`,
+- **Sin cambios** en: `backend/**`, `blueprint/**` (YAML, esquemas, locks), `packages/cli/**`,
   `frontend/public/i18n/**` (la clave `Accounts` ya existe en es y en).
 - **Dependencias**: ninguna nueva. `au-multiple-search-select` ya se usa en este mismo formulario
   para salas y equipos.

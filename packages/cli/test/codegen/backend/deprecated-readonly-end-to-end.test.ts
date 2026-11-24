@@ -46,7 +46,7 @@ describe('backend codegen — deprecated "readonly" YAML spelling emits the cano
   });
 
   it('loads a deprecated "readonly: true" property and renders "readOnly: true" in the field schema, never "readonly: true"', () => {
-    const schemaDir = path.join(tempDir, 'cliter', 'iam');
+    const schemaDir = path.join(tempDir, 'blueprint', 'iam');
     mkdirSync(schemaDir, { recursive: true });
     writeFileSync(
       path.join(schemaDir, 'widget.module.yaml'),

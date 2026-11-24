@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/business-partner-portal/extraction-template-field.module.yaml
+ * @source blueprint/business-partner-portal/extraction-template-field.module.yaml
  */
 import { deleteByIdMutation, getQuery, paginationQuery } from './extraction-template-field.graphql';
 

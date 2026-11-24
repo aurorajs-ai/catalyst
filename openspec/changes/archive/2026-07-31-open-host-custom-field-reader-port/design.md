@@ -71,7 +71,7 @@ The alternative — a synthetic consumer or a DI-resolution test written purely 
 
 ### D6 — Governance: additive clarification, explicitly NOT a derogation of HR-BRIDGES-001
 
-**HR-BRIDGES-001** (`blocking`, `@bridges/**`) — **COMPLY**. All artifacts stay under `@bridges/`; no `@app→@app` import is introduced; the lintable core is untouched. The rule file `cliter/harness-rules/bridges.md` gains a platform-capability read-port variant on case 1's *guidance*.
+**HR-BRIDGES-001** (`blocking`, `@bridges/**`) — **COMPLY**. All artifacts stay under `@bridges/`; no `@app→@app` import is introduced; the lintable core is untouched. The rule file `blueprint/harness-rules/bridges.md` gains a platform-capability read-port variant on case 1's *guidance*.
 
 This is deliberately framed as an **additive clarification, not a `DEROGATE`**: the harness-rules-guard convention forbids editing the `### Casos exhaustivos` matrix *results* in place, because that would silently invalidate past citations. Nothing case 1 already permits changes — a consumer-territory read port still belongs in consumer territory. We ADD a sanctioned variant alongside it. The enunciado, the `@app→@app` lintable regex, and every existing case result remain valid, so no identifier is retired and no new HR id is minted.
 

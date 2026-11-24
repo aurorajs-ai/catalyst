@@ -188,7 +188,7 @@ El flujo de ingesta se registra por **barrel-and-spread** en el `<bc>.module.ts`
 
 Cambio **aditivo**: BC nuevo, agregados nuevos, primitivo `@aurora` nuevo. Sin migración de datos.
 
-Orden de despliegue: (1) provisionar Redis; (2) primitivo `@aurora` (`@Handler` + registry); (3) schema `cliter/sap-integration/*.aurora.yaml` → `catalyst generate` (agregados); (4) cliente SAP + flujo de ingesta hand-written; (5) `@bridges` puerto + projector BusinessPartner + réplica Partner; (6) wiring y registro.
+Orden de despliegue: (1) provisionar Redis; (2) primitivo `@aurora` (`@Handler` + registry); (3) schema `blueprint/sap-integration/*.aurora.yaml` → `catalyst generate` (agregados); (4) cliente SAP + flujo de ingesta hand-written; (5) `@bridges` puerto + projector BusinessPartner + réplica Partner; (6) wiring y registro.
 
 **Rollback:** el BC es inerte si no se registra ningún projector o no se conecta a Event Mesh — no procesa eventos, no afecta a nada existente. Si se abandona, se retira el BC + la dependencia BullMQ/Redis. No hay datos que revertir más allá de truncar la réplica.
 

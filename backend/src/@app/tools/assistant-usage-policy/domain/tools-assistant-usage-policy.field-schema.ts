@@ -1,12 +1,12 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/tools/assistant-usage-policy.module.yaml
+ * @source blueprint/tools/assistant-usage-policy.module.yaml
  */
 import { IamRoleFieldSchema } from '@app/iam/role/domain/index.js';
 import { FieldSchema } from '@aurorajs.dev/core-back';
 
 /**
- * Field schema for ToolsAssistantUsagePolicy, derived from cliter/tools/assistant-usage-policy.module.yaml.
+ * Field schema for ToolsAssistantUsagePolicy, derived from blueprint/tools/assistant-usage-policy.module.yaml.
  * Used by @Sanitize decorator, @Format decorator and @ApplySchema decorator.
  */
 export const ToolsAssistantUsagePolicyFieldSchema: FieldSchema[] = [

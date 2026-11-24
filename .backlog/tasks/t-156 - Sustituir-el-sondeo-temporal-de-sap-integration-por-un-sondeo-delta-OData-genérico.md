@@ -57,7 +57,7 @@ Test command: pnpm --filter aurora-back test sap-integration
 
 <!-- SECTION:NOTES:BEGIN -->
 Evidencia de los criterios (cambio OpenSpec add-sap-odata-delta-pull, rama task/T-156):
-- AC1: cliter/sap-integration/sap-pull-source.aurora.yaml + módulo generado (back y front); extractor genérico sap-pull-extractor.service.ts, test (aa) sin nombres de entidad.
+- AC1: blueprint/sap-integration/sap-pull-source.aurora.yaml + módulo generado (back y front); extractor genérico sap-pull-extractor.service.ts, test (aa) sin nombres de entidad.
 - AC2: una marca por pasada (watermarkDate/Time y creationWatermarkDate/Time) escrita tras el lote completo; tests (i), (i2), (n), (n2), (n3) del extractor.
 - AC3: pasada B por fecha de creación cuando la fecha de cambio es nula; buildDeltaFilter en sap-pull-delta.ts y sus tests.
 - AC5: una fila PENDING por registro (createBatch por página) y timbre por objeto al final de cada ciclo; sap-pull-worker.spec.ts (b), (c).

@@ -7,7 +7,7 @@ We want two distinct, internally-consistent types:
 - A first-class `dateTime` type whose TS, GraphQL, and Sequelize mappings all agree on "ISO datetime string", with a date+time-capable form widget.
 - A re-modeled `timestamp` that finally means what its name implies: a numeric epoch (`number`), backed by `BIGINT`.
 
-This change delivers **only the generator capability** (phase 1). The downstream sweep of the ~210 `type: timestamp` fields across the 64 `cliter` YAMLs to `dateTime` and the regeneration happen later in `aurora-catalyst` (phase 2), and require this new CLI to be built first.
+This change delivers **only the generator capability** (phase 1). The downstream sweep of the ~210 `type: timestamp` fields across the 64 `blueprint` YAMLs to `dateTime` and the regeneration happen later in `aurora-catalyst` (phase 2), and require this new CLI to be built first.
 
 ## What Changes
 

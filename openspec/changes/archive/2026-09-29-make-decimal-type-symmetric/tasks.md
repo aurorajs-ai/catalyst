@@ -77,13 +77,13 @@ the first run. Scope a run to one file with
 
 ## 5. Re-declare the coordinates
 
-- [x] 5.1 In `cliter/common/country.aurora.yaml`, `administrative-area-level-1.aurora.yaml`,
+- [x] 5.1 In `blueprint/common/country.aurora.yaml`, `administrative-area-level-1.aurora.yaml`,
       `administrative-area-level-2.aurora.yaml`, `administrative-area-level-3.aurora.yaml` and
-      `cliter/business-partner-portal/partner-address.aurora.yaml`, set `latitude` to
+      `blueprint/business-partner-portal/partner-address.aurora.yaml`, set `latitude` to
       `decimals: [9, 7]` and `longitude` to `decimals: [10, 7]`, and rewrite each description that
       promises "14 decimal places" so it states 7 decimals (about 1.1 cm). Verify
-      `grep -rn -A1 'decimals:' cliter --include='*.aurora.yaml'` shows no precision above 15, and
-      `grep -rn '14 decimal' cliter` returns nothing.
+      `grep -rn -A1 'decimals:' blueprint --include='*.aurora.yaml'` shows no precision above 15, and
+      `grep -rn '14 decimal' blueprint` returns nothing.
 
 ## 6. Regenerate the 4 common modules
 

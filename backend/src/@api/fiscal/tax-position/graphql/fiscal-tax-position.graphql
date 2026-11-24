@@ -1,5 +1,5 @@
 # @aurora-catalyst-generated
-# @source cliter/fiscal/tax-position.module.yaml
+# @source blueprint/fiscal/tax-position.module.yaml
 
 type FiscalTaxPosition {
   taxId: ID!

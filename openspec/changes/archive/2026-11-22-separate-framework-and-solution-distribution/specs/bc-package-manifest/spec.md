@@ -37,7 +37,7 @@ The owner SHALL decide the kind with two questions in order. First: does a frame
 
 #### Scenario: The catalog is classified
 
-- **WHEN** the manifests of `cliter/packages/` are read
+- **WHEN** the manifests of `blueprint/packages/` are read
 - **THEN** `authorization-code`, `automation`, `common`, `dashboard`, `fiscal`, `hub`, `identity`, `queue-manager`, `reporting`, `sap-integration`, `storage-account` and `tools` declare `kind: framework`, `business-partner-portal` declares `kind: framework-solution`, and no `production-planning` manifest exists
 
 ### Requirement: The packager SHALL publish a framework solution only to its own repository tree
@@ -47,7 +47,7 @@ The packager SHALL publish a `framework-solution` package with the same layout t
 #### Scenario: A framework solution cannot reach the CLI mirror
 
 - **WHEN** the packager is asked to publish `business-partner-portal` into `packages/cli/src/templates`
-- **THEN** it fails naming `cliter/packages/business-partner-portal.yaml` and writes nothing under the mirror
+- **THEN** it fails naming `blueprint/packages/business-partner-portal.yaml` and writes nothing under the mirror
 
 #### Scenario: A framework solution is published to the tree it is given
 
@@ -72,7 +72,7 @@ The npm tarball of `@aurorajs.dev/catalyst-cli` SHALL carry the monorepo scaffol
 
 ### Requirement: The packager SHALL publish every package from its manifest through one generic pipeline
 
-`pnpm` packaging of a `framework` package SHALL copy exactly the backend and frontend paths its manifest declares into `packages/cli/src/templates/{backend,frontend}/packages/<package>`, together with the manifest itself, the business-rule sidecar, and the manual sidecar of its bounded contexts. A `framework-solution` package SHALL go through the same pipeline into its own repository tree instead, never into `packages/cli/src/templates`. Only the bounded contexts the package owns SHALL ship sidecars; the manual sidecar SHALL carry the bounded context's `CONTEXT.md`, `processes.yaml` and `actions.yaml` byte-identical at its root, and `catalyst add` and `catalyst upgrade` SHALL copy them to `cliter/<bc>/CONTEXT.md`, `cliter/<bc>/processes.yaml` and `cliter/<bc>/actions.yaml` of the project. No per-package packager script SHALL remain once every package is migrated. The published tree SHALL stay under the CI drift gate that already covers `packages/cli/src/templates/` (HR-ARTIFACTS-001), and that gate SHALL run on a pull request that changes only one of those root files.
+`pnpm` packaging of a `framework` package SHALL copy exactly the backend and frontend paths its manifest declares into `packages/cli/src/templates/{backend,frontend}/packages/<package>`, together with the manifest itself, the business-rule sidecar, and the manual sidecar of its bounded contexts. A `framework-solution` package SHALL go through the same pipeline into its own repository tree instead, never into `packages/cli/src/templates`. Only the bounded contexts the package owns SHALL ship sidecars; the manual sidecar SHALL carry the bounded context's `CONTEXT.md`, `processes.yaml` and `actions.yaml` byte-identical at its root, and `catalyst add` and `catalyst upgrade` SHALL copy them to `blueprint/<bc>/CONTEXT.md`, `blueprint/<bc>/processes.yaml` and `blueprint/<bc>/actions.yaml` of the project. No per-package packager script SHALL remain once every package is migrated. The published tree SHALL stay under the CI drift gate that already covers `packages/cli/src/templates/` (HR-ARTIFACTS-001), and that gate SHALL run on a pull request that changes only one of those root files.
 
 #### Scenario: A declared path is published
 
@@ -91,7 +91,7 @@ The npm tarball of `@aurorajs.dev/catalyst-cli` SHALL carry the monorepo scaffol
 
 #### Scenario: The developer context and the process catalog are published when present
 
-- **WHEN** a package owns the bounded context `alpha` and `cliter/alpha/CONTEXT.md`, `cliter/alpha/processes.yaml` and `cliter/alpha/actions.yaml` exist
+- **WHEN** a package owns the bounded context `alpha` and `blueprint/alpha/CONTEXT.md`, `blueprint/alpha/processes.yaml` and `blueprint/alpha/actions.yaml` exist
 - **THEN** the packager publishes the three byte-identical at the root of `templates/backend/manual/alpha/`, and publishes nothing for a bounded context the package does not own
 
 #### Scenario: A missing CONTEXT.md or processes.yaml publishes nothing
@@ -102,11 +102,11 @@ The npm tarball of `@aurorajs.dev/catalyst-cli` SHALL carry the monorepo scaffol
 #### Scenario: The installer copies both files into the project
 
 - **WHEN** `catalyst add` or `catalyst upgrade` renders a package whose bounded context carries any of the three root files
-- **THEN** the render holds `cliter/<bc>/CONTEXT.md`, `cliter/<bc>/processes.yaml` and `cliter/<bc>/actions.yaml` (those present) with the published bytes, and none of them under `cliter/<bc>/manual/`
+- **THEN** the render holds `blueprint/<bc>/CONTEXT.md`, `blueprint/<bc>/processes.yaml` and `blueprint/<bc>/actions.yaml` (those present) with the published bytes, and none of them under `blueprint/<bc>/manual/`
 
 #### Scenario: A catalog-only change runs the drift gate
 
-- **WHEN** a pull request changes only `cliter/tools/actions.yaml`
+- **WHEN** a pull request changes only `blueprint/tools/actions.yaml`
 - **THEN** the drift-check workflow runs for it
 
 #### Scenario: The mirror holds framework packages only

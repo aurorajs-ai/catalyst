@@ -1,6 +1,6 @@
 /**
  * Account detail page — combined account+user form.
- * Overrides the codegen scaffold (excludedFiles in cliter/iam/account.module.yaml).
+ * Overrides the codegen scaffold (excludedFiles in blueprint/iam/account.module.yaml).
  * Form card is intentionally full-width (no max-w) — the 2-column form is wider
  * than the other detail pages; this is a deliberate divergence from the
  * `max-w-*` pattern used by role/bounded-context detail.

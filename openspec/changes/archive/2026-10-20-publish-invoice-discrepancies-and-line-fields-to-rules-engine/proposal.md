@@ -88,7 +88,7 @@ None.
 ## Harness rules applicable
 
 - `HR-CODEGEN-001` — COMPLY: the 128-character code is declared in
-  `cliter/automation/rules-engine-field.aurora.yaml` and regenerated (back and front); every `.origin`
+  `blueprint/automation/rules-engine-field.aurora.yaml` and regenerated (back and front); every `.origin`
   is reconciled hunk by hunk, and the hand edits to generated BPP front files
   (`purchase-invoice-header.graphql.ts` fragment, detail component) stay inside their customization
   regions.

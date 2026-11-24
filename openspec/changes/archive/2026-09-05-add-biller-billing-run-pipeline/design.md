@@ -68,7 +68,7 @@ therefore buys the `@Auditing()` parameter decorator in the generated transports
 `repositoryOptions.auditing`, and writes nothing today.
 
 **`avoidConstraint: true` is the convention in this bounded context.** Every relationship in the six
-existing `cliter/biller/*.aurora.yaml` files carries it, so no foreign key reaches Postgres and
+existing `blueprint/biller/*.aurora.yaml` files carries it, so no foreign key reaches Postgres and
 referential integrity lives in the application layer — exactly as BR-BILLER-007 case 7 records for
 `device.tariffId`.
 
@@ -84,7 +84,7 @@ to reconstruct.
   deletion of a month never depend on Redis.
 - A pipeline demonstrable end to end before any pricing rule exists.
 - One narrow, database-free, queue-free seam for the calculation rules of change 3b to fill.
-- No new architectural category: the seven aggregates are ordinary Cliter aggregates, the queues follow
+- No new architectural category: the seven aggregates are ordinary Catalyst aggregates, the queues follow
   the `SapQueueModule` precedent, the workers follow the `SapSyncWorker` shape, and the control-plane
   endpoints are `additionalApis`.
 
@@ -693,7 +693,7 @@ and which status it carries, both of which the plain model already expresses.
   settlement entirely — so the exact sum F8 bought is silently short by one invoice. And two
   concurrent joins can lose one another's update, the very race design D3 removed from the stage
   counters. The remedy D3 itself names is the generated `UpdateAndIncrement` service, one atomic
-  `SET c = c + n` statement. It is not available here: `cliter/biller/remittance.aurora.yaml`
+  `SET c = c + n` statement. It is not available here: `blueprint/biller/remittance.aurora.yaml`
   lists `updateAndIncrement` under `excludedOperations`, so reaching for it is a schema change plus
   a regeneration of the module, beyond this round's scope. The interim mechanism, if this is fixed
   before the schema changes, is to wrap the two writes in the `db.transaction` shape the rest of

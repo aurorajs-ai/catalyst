@@ -25,14 +25,14 @@ ordinal: 1000
 
 <!-- SECTION:DESCRIPTION:BEGIN -->
 Problema: el PRD ACME (F13) avisa por correo a los contactos de cada sociedad según el tipo de aviso al que se suscriben. partner-contact pertenece al proveedor, no a la sociedad, y no tiene suscripciones.
-Evidencia: mapa de huecos del 2026-09-18; cliter/business-partner-portal/partner-contact.aurora.yaml cuelga de business-partner. PRD F13.
+Evidencia: mapa de huecos del 2026-09-18; blueprint/business-partner-portal/partner-contact.aurora.yaml cuelga de business-partner. PRD F13.
 Hecho cuando: cada sociedad tiene N contactos y cada contacto declara a qué tipos de aviso se suscribe, dentro del catálogo cerrado del PRD.
 
 Test command: pnpm --filter aurora-back test business-partner-portal/legal-entity-contact
 
 Files to touch:
-- cliter/business-partner-portal/legal-entity-contact.aurora.yaml
-- cliter/business-partner-portal/legal-entity.aurora.yaml
+- blueprint/business-partner-portal/legal-entity-contact.aurora.yaml
+- blueprint/business-partner-portal/legal-entity.aurora.yaml
 - backend/src/@app/business-partner-portal/legal-entity-contact/
 - backend/src/@api/business-partner-portal/legal-entity-contact/
 - backend/src/@app/business-partner-portal/business-partner-portal.relations.ts
@@ -69,7 +69,7 @@ Retomar la rama task/T-130 sin reescribir lo generado. 1) Regenerar backend y fr
 ## Implementation Notes
 
 <!-- SECTION:NOTES:BEGIN -->
-AC1: cliter/business-partner-portal/legal-entity-contact.aurora.yaml declara legalEntityId como many-to-one hacia BusinessPartnerPortalLegalEntity (relationship.type many-to-one, field legalEntity), y los campos name (varchar, obligatorio), email (varchar, obligatorio) e isActive (boolean, defaultValue true).
+AC1: blueprint/business-partner-portal/legal-entity-contact.aurora.yaml declara legalEntityId como many-to-one hacia BusinessPartnerPortalLegalEntity (relationship.type many-to-one, field legalEntity), y los campos name (varchar, obligatorio), email (varchar, obligatorio) e isActive (boolean, defaultValue true).
 
 AC2: el mismo YAML declara notificationTypes como array de enum con los seis valores del PRD F13: DUPLICATE_INVOICE, BLOCKED_WITHOUT_SUPPLIER, INVOICE_IN_REVIEW, SAP_SEND_ERROR, HOLD_RELEASED, INCOMPLETE_LEGAL_ENTITY_CONFIGURATION. El mismo catalogo vive en BUSINESS_PARTNER_PORTAL_LEGAL_ENTITY_CONTACT_NOTIFICATION_TYPES (shared/functions), usado por la validacion de AC3.
 

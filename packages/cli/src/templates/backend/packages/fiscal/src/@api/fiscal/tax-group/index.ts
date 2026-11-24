@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/fiscal/tax-group.module.yaml
+ * @source blueprint/fiscal/tax-group.module.yaml
  */
 // 1 - export DTOs
 export { FiscalCreateTaxGroupDto } from './dto/fiscal-create-tax-group.dto.js';

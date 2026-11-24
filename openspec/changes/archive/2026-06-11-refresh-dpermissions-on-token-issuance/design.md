@@ -27,7 +27,7 @@ A per-request guard cache (`jwt-account:<id>`, `CACHE_TTL_MS = 300_000` = 5 min)
 - Keep the recompute opt-in so it fires ONLY at token issuance, never on the per-request guard cache-miss path.
 - Persist only when the snapshot actually changed (`Obj.diff`), avoiding a pointless `UPDATE` on every login/refresh.
 - Never let the denormalization block a login: a recompute failure falls back to the stored snapshot.
-- Make `cliter/iam/account.aurora.yaml`'s `dPermissions` description tell the truth about its real refresh contract.
+- Make `blueprint/iam/account.aurora.yaml`'s `dPermissions` description tell the truth about its real refresh contract.
 
 **Non-Goals:**
 - Event-driven cascade that recomputes `dPermissions` for all affected accounts the instant a role's permissions change (exploration option 2). Explicitly deferred.
@@ -85,7 +85,7 @@ The "correct in real time" solution is to recompute affected accounts the moment
 
 ### D6 — YAML description fix (HR-CODEGEN-001 COMPLY)
 
-`cliter/iam/account.aurora.yaml`'s `dPermissions` description currently asserts "Automatically recalculated when roles or role permissions change" — false. Rewrite to: recalculated on account create, on account update with `roleIds`, and on every token issuance (login and renewal). The YAML is the source of truth; the next `catalyst generate` reconciles the regenerated field-schema/model comment via `.origin`. This is a `description`-only, non-behavioral edit — no logic is encoded in a generated file by hand, and no shadow module is created.
+`blueprint/iam/account.aurora.yaml`'s `dPermissions` description currently asserts "Automatically recalculated when roles or role permissions change" — false. Rewrite to: recalculated on account create, on account update with `roleIds`, and on every token issuance (login and renewal). The YAML is the source of truth; the next `catalyst generate` reconciles the regenerated field-schema/model comment via `.origin`. This is a `description`-only, non-behavioral edit — no logic is encoded in a generated file by hand, and no shadow module is created.
 
 ### Test strategy and runner
 

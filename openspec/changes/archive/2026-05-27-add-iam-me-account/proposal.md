@@ -25,7 +25,7 @@ None. This surfaces the authenticated account for display; it introduces no doma
 
 ## Impact
 
-- **Backend**: `cliter/iam/account.aurora.yaml` gains an `iam/account/me` additionalApi; CLI scaffolds `@app/iam/account/application/me/iam-me-account.handler.ts` + `@api/iam/account/{resolvers,controllers}/iam-me-account.*` (then refined: `@Auth()` no-permission, return context account); hand edit to the (excluded) `@api/iam/account/graphql/iam-account.graphql` to declare the query.
+- **Backend**: `blueprint/iam/account.aurora.yaml` gains an `iam/account/me` additionalApi; CLI scaffolds `@app/iam/account/application/me/iam-me-account.handler.ts` + `@api/iam/account/{resolvers,controllers}/iam-me-account.*` (then refined: `@Auth()` no-permission, return context account); hand edit to the (excluded) `@api/iam/account/graphql/iam-account.graphql` to declare the query.
 - **Frontend**: a hand-maintained `iamMeAccount` query (auth module data-access, NOT the generated `account.graphql.ts`); a current-account service/signal; `app-sidebar.ts` consumes it; `navigation-data.ts` loses the hardcoded user.
 - **New public API surface**: query `iamMeAccount` (REST + GraphQL).
 - **No DB/migration change. No new dependencies.**

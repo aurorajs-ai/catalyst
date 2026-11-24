@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/fixture/stateful-item.module.yaml
+ * @source blueprint/fixture/stateful-item.module.yaml
  */
 export { default as StatefulItemDetailComponent } from './stateful-item-detail.component';
 export * from './stateful-item-form.component';

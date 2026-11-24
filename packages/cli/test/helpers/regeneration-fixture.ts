@@ -116,7 +116,7 @@ export function buildTemplateData(schema: ModuleDefinitionSchema): Record<string
  */
 export function withRegenerationFixture<T>(run: (fixture: RegenerationFixture) => T): T {
   const root = path.join(tmpdir(), `aurora-regen-invariants-${process.pid}-${Date.now()}`);
-  const schemaDir = path.join(root, 'cliter', 'iam');
+  const schemaDir = path.join(root, 'blueprint', 'iam');
   mkdirSync(schemaDir, { recursive: true });
   writeFileSync(path.join(schemaDir, 'regen-gadget.module.yaml'), YAML.stringify(RELATION_TARGET), 'utf8');
   writeFileSync(

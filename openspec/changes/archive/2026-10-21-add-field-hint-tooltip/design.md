@@ -50,7 +50,7 @@ on:
   translations (D2).
 - A collision diagnostic between hint keys and other keys of the module's flat i18n space: no
   existing property name ends in `Hint` or `Example` or is called `example` (measured over
-  `cliter/**`), so there is no incident to guard.
+  `blueprint/**`), so there is no incident to guard.
 
 ## Decisions
 
@@ -162,7 +162,7 @@ reference line for `front-presentation.md` is touched, the registry procedure ru
 
 ### D8 — Migration of `sap-pull-source` (AC4)
 
-1. Declare `widget.hint` on the 20 fields of `cliter/sap-integration/sap-pull-source.aurora.yaml`
+1. Declare `widget.hint` on the 20 fields of `blueprint/sap-integration/sap-pull-source.aurora.yaml`
    with the English texts of `frontend/public/i18n/sap-integration/en.json:101-138`. The two shared
    watermark texts are repeated on each of their fields.
 2. Build the CLI (`pnpm cli:build`; the binary runs `dist/`) and run

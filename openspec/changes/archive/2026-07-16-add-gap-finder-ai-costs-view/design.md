@@ -19,16 +19,16 @@ los estados son honestos porque el dato PUEDE existir, no un placeholder permane
 
 ### Fuentes verificadas
 
-- `cliter/gap-finder/ai-usage.aurora.yaml` — el libro contable: `calledAt` dateTime NOT NULL (eje
+- `blueprint/gap-finder/ai-usage.aurora.yaml` — el libro contable: `calledAt` dateTime NOT NULL (eje
   temporal), `provider` varchar NOT NULL, `model` varchar NOT NULL, `task` varchar NOT NULL (indexado),
   `inputTokens`/`outputTokens`/`cachedTokens` int nullable, **`costUsd` decimal[12,6] nullable**
   (NULL = sin tarifa vigente, honesto), `studyRunId` id nullable (FK many-to-one a `GapFinderStudyRun`
   — no todo consumo ocurre dentro de un estudio), `promptVersion` nullable. **`excludedOperations`
   incluye `sum` Y `count`** → agregación obligatoria en aplicación.
-- `cliter/gap-finder/ai-task-config.aurora.yaml` — el mapa editable: `task` varchar NOT NULL **unique**
+- `blueprint/gap-finder/ai-task-config.aurora.yaml` — el mapa editable: `task` varchar NOT NULL **unique**
   (clave natural), `provider`/`model` varchar NOT NULL (editables en runtime, FR-27), `params`/`fallback`
   jsonb nullable. **`updateById` NO está excluido** → la mutation generada existe.
-- `cliter/gap-finder/ai-price.aurora.yaml` — el tarifario versionado: `(provider, model, validFrom)`
+- `blueprint/gap-finder/ai-price.aurora.yaml` — el tarifario versionado: `(provider, model, validFrom)`
   único; `inputPerMtok`/`outputPerMtok`/`cachedPerMtok` decimal[12,4] nullable. Las filas distintas
   `(provider, model)` son el catálogo de modelos con tarifa conocida.
 - `backend/src/@app/gap-finder/ai/application/budget-check.service.ts` — `BudgetCheckService.checkBudget(now,
@@ -37,7 +37,7 @@ los estados son honestos porque el dato PUEDE existir, no un placeholder permane
   `budgetUsd: null`), computa el month-to-date SUMANDO `ai_usage.costUsd` con `where` acotado a los
   límites de **mes UTC** (`Date.UTC(y, m, 1)` … `Date.UTC(y, m+1, 1)`), **ignorando las filas con
   `costUsd` null**. Es la ÚNICA fuente de verdad del gasto del mes y del presupuesto.
-- `cliter/gap-finder/business-rules/ai-usage.md` — **BR-GAPFINDER-029** (contabilidad obligatoria,
+- `blueprint/gap-finder/business-rules/ai-usage.md` — **BR-GAPFINDER-029** (contabilidad obligatoria,
   `costUsd` null honesto). Esta vista LEE la contabilidad y honra la honestidad del coste en presentación.
 - `backend/src/@app/gap-finder/system-health/{application,domain}/` + `@api/gap-finder/system-health/`
   — el calque de anatomía protocol-flow: handler `@Injectable` que inyecta los `Get*Handler` generados

@@ -21,7 +21,7 @@ Gates (fresh context, before commit/PR):
 
 ## 1. Test scaffolding for the re-target
 
-- [x] 1.1 Identify or create a representative `*.aurora.yaml` fixture under `test/codegen/backend/__fixtures__/cliter/` that exercises relations (one-to-many + many-to-one), a many-to-many (with pivot), indexes, and enum/array/jsonb columns — the same module the sandbox (group 12) will regen.
+- [x] 1.1 Identify or create a representative `*.aurora.yaml` fixture under `test/codegen/backend/__fixtures__/blueprint/` that exercises relations (one-to-many + many-to-one), a many-to-many (with pivot), indexes, and enum/array/jsonb columns — the same module the sandbox (group 12) will regen.
 - [x] 1.2 [TEST] Add the "no Sequelize token" assertion helper the template tests share (asserts absence of `@Table`, `DataTypes.`, `SequelizeModule.forFeature`, `.$add(`, `.$set(`, `updateOnDuplicate`, `SequelizeCatalystRepository`).
 
 ## 2. Type map — Drizzle columns for every PropertyType

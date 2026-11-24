@@ -259,7 +259,7 @@ Per `catalyst-project-structure` "Hand-written protocol-flow endpoints" section:
 - Composite handler: `@app/<bc>/<flow>/application/<flow>.handler.ts`
 - Sub-handlers: `@app/<bc>/<flow>/application/<variant>/<flow>-<variant>.handler.ts`
 - Composite registered as provider in the FLOW's dedicated module
-  (`@api/<bc>/<flow>/<flow>.module.ts`), NOT in the Cliter-generated `<bc>.module.ts`.
+  (`@api/<bc>/<flow>/<flow>.module.ts`), NOT in the Catalyst-generated `<bc>.module.ts`.
 
 ### Worked example — `OAuthCreateTokenHandler` (OAuth2)
 

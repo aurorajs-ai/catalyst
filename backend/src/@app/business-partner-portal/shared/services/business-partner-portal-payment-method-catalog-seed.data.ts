@@ -1,7 +1,7 @@
 /**
  * Default `business-partner-portal/payment-method` catalog: 17 payment methods (8 OUTGOING,
  * 9 INCOMING) for Spain, Portugal and Italy. Owner decision — see
- * `cliter/business-partner-portal/CONTEXT.md` ("Catálogo por defecto de formas de pago") for
+ * `blueprint/business-partner-portal/CONTEXT.md` ("Catálogo por defecto de formas de pago") for
  * what it includes, what it deliberately leaves out, and why.
  *
  * Consumed exclusively by `BusinessPartnerPortalPaymentMethodCatalogSeeder`, which seeds this

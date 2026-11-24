@@ -16,7 +16,7 @@ keywords:
   - permiso de lectura
   - read permission
 paths:
-  - cliter/tools/assistant-conversation.module.yaml
+  - blueprint/tools/assistant-conversation.module.yaml
   - backend/src/@app/tools/assistant-conversation/**
   - backend/src/@api/tools/assistant-conversation/**
   - backend/src/@app/tools/tools.seed.ts

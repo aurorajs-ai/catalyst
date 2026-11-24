@@ -28,7 +28,7 @@
 >
 > **Scope fence.** Every file this change touches lives under
 > `backend/src/@app/biller/billing-run/application/calculate/` or
-> `backend/src/@app/biller/billing-run/shared/functions/`. No `cliter/*.aurora.yaml`, no Drizzle
+> `backend/src/@app/biller/billing-run/shared/functions/`. No `blueprint/*.aurora.yaml`, no Drizzle
 > schema, no migration, no worker, no endpoint, no frontend file, and nothing under `packages/cli/`.
 
 ## 1. Exact arithmetic groundwork

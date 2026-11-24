@@ -35,13 +35,13 @@ See proposal.md (Why) and the delta specs for the contract. The current shape th
 - **Dictionary.** BR-BPP-EXTRACTION-FIELD-001: the dictionary is exactly the seeded FIXED rows
   (`extraction-field/shared/services/…-fixed-seed.data.ts`, 16 HEADER + 4 LINE) plus one CUSTOM row
   per active definition of the header and of the line. Rows are never created or deleted from the
-  API or the panel (`cliter/business-partner-portal/extraction-field.aurora.yaml:280`). The FIXED
+  API or the panel (`blueprint/business-partner-portal/extraction-field.aurora.yaml:280`). The FIXED
   seeder and the CUSTOM reconciler are `OnApplicationBootstrap` providers of the same module as the
   registration (`@api/business-partner-portal/business-partner-portal.module.ts`), and the seeder
   documents that "one module's bootstrap hooks run together" (`…-fixed.seeder.ts:23-26`).
-- **Codes.** `cliter/automation/rules-engine-field.aurora.yaml` declares `code` as `varchar(64)` with
+- **Codes.** `blueprint/automation/rules-engine-field.aurora.yaml` declares `code` as `varchar(64)` with
   the unique index `(entityId, code)`. A custom field key is `varchar(64)`, unique and immutable
-  (`cliter/tools/custom-field-definition.aurora.yaml:31-37`).
+  (`blueprint/tools/custom-field-definition.aurora.yaml:31-37`).
 - **Review screen.** `frontend/src/app/domains/admin/apps/business-partner-portal/purchase-invoice-header/features/purchase-invoice-header-detail.component.ts`
   (toolbar `:98-135`). The mutation document `transitionPurchaseInvoiceHeaderMutation` exists
   (`data-access/purchase-invoice-header.graphql.ts:389-401`) and no component calls it. Its payload is
@@ -210,7 +210,7 @@ BR-BPP-PURCHASE-INVOICE-HEADER-025`, `-027`, `-029`, `-031`); the successor ids 
 
 ### D7 — Field code length: YAML, regeneration, generated migration
 
-- `cliter/automation/rules-engine-field.aurora.yaml`: `code.maxLength` 64 → 128, description updated.
+- `blueprint/automation/rules-engine-field.aurora.yaml`: `code.maxLength` 64 → 128, description updated.
 - `pnpm cli:build`, then `catalyst generate back module --name=automation/rules-engine-field --force`
   and `catalyst generate front module --name=automation/rules-engine-field --force`. Each `.origin` is
   reconciled per `catalyst-cli` (only the length hunks belong to this change); the BC-scope files

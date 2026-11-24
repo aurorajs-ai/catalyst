@@ -23,15 +23,15 @@ ordinal: 75001
 <!-- SECTION:DESCRIPTION:BEGIN -->
 Problema: al crear un business-partner en el portal de proveedores no se pueden elegir sus sociedades; el campo legalEntities usa el widget grid-select-multiple-elements, que solo aparece en modo edición, y además es nullable.
 
-Evidencia: cliter/business-partner-portal/business-partner.aurora.yaml:133 (widget grid-select-multiple-elements, nullable: true).
+Evidencia: blueprint/business-partner-portal/business-partner.aurora.yaml:133 (widget grid-select-multiple-elements, nullable: true).
 
 Hecho cuando: el formulario de alta y de edición muestra un selector múltiple de sociedades obligatorio y el backend rechaza un alta sin sociedades.
 
 Test command: pnpm --filter aurora-front test --include=src/app/domains/admin/apps/business-partner-portal/business-partner/**/*.spec.ts --watch=false
 
 Files to touch:
-- cliter/business-partner-portal/business-partner.aurora.yaml
-- cliter/business-partner-portal/business-partner.aurora.lock
+- blueprint/business-partner-portal/business-partner.aurora.yaml
+- blueprint/business-partner-portal/business-partner.aurora.lock
 - backend/src/@app/business-partner-portal/business-partner/
 - backend/src/@api/business-partner-portal/business-partner/
 - frontend/src/app/domains/admin/apps/business-partner-portal/business-partner/

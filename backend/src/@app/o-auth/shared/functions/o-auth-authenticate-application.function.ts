@@ -8,7 +8,7 @@ import { InvalidClientError } from '../../flows/domain/errors/index.js';
 import type { OAuthClientIdentification } from '../../flows/domain/index.js';
 
 /**
- * Minimal port over the Cliter-generated `OAuthFindApplicationService`. The service's
+ * Minimal port over the Catalyst-generated `OAuthFindApplicationService`. The service's
  * `main(queryStatement?, constraint?, handlerMeta?)` is structurally assignable to this.
  */
 export interface OAuthFindApplicationPort {

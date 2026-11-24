@@ -1,8 +1,8 @@
 /**
  * Types for harness-rules tooling.
  *
- * The catalog lives at `cliter/harness-rules/<topic>.md` (core scope) or
- * `cliter/<bc>/harness-rules/<topic>.md` (bc-bound / multi-bc scope). Each file
+ * The catalog lives at `blueprint/harness-rules/<topic>.md` (core scope) or
+ * `blueprint/<bc>/harness-rules/<topic>.md` (bc-bound / multi-bc scope). Each file
  * has file-level frontmatter (validated against `docs/harness-rules/_schema.json`)
  * and a body containing one section per rule.
  *

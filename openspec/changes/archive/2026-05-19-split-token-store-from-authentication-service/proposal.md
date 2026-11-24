@@ -21,7 +21,7 @@ Apollo's factory cannot directly inject `AuthenticationService` because that ser
 
 ## Business rules affected
 
-None. The business rules catalog is currently empty (`cliter/business-rules-index.json::totalRules: 0`), and authentication is infrastructure not business policy — no rules are crystallized for this domain.
+None. The business rules catalog is currently empty (`blueprint/business-rules-index.json::totalRules: 0`), and authentication is infrastructure not business policy — no rules are crystallized for this domain.
 
 ## Impact
 

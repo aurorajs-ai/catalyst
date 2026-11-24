@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/business-partner-portal/partner-contact.module.yaml
+ * @source blueprint/business-partner-portal/partner-contact.module.yaml
  *
  * MANUALLY MAINTAINED BLOCK (design D5/D6/D7 — atomic account sync + isUser
  * diff + isPrincipal uniqueness on update; add-bpp-iam-provisioning, task
@@ -124,7 +124,7 @@ export class BusinessPartnerPortalUpdatePartnerContactByIdHandler {
       // Obj.diff recurses into arrays/objects and would emit only the changed
       // fragment, which then overwrites the whole column on persist (silent
       // data loss, reproduced twice in production) — see
-      // cliter/harness-rules/persistence-integrity.md.
+      // blueprint/harness-rules/persistence-integrity.md.
       const dataToUpdate = Obj.diffAtomic(contactPayloadForDiff, partnerContact);
       await this.updateByIdService.main(
         {

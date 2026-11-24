@@ -103,7 +103,7 @@ Cerrada. La documentación de formato de reglas vive donde está su lector.
 
 **Criterio.** El formato y el procedimiento bajan a las `references/` de su skill, porque los lee el agente mientras escribe una regla. El mecanismo se queda en `docs/`, porque lo lee quien toca `scripts/`. `_schema.json` no se mueve: lo lee un validador por ruta fija. `INDEX.md` tampoco: lo escribe un generador. Los dos README pasan a mapas de entrada — business 927 → 44 líneas, harness 395 → 39.
 
-**Guardia (#6).** `HR-DOCS-001` en `cliter/harness-rules/docs-location.md`. Entrada de catálogo, no código: el content-guard que ya existía la recoge del índice. Demostrada bloqueando y dejando pasar. Su límite está escrito: solo ve las escrituras de la IA.
+**Guardia (#6).** `HR-DOCS-001` en `blueprint/harness-rules/docs-location.md`. Entrada de catálogo, no código: el content-guard que ya existía la recoge del índice. Demostrada bloqueando y dejando pasar. Su límite está escrito: solo ve las escrituras de la IA.
 
 **PRD intruso.** `docs/PRD-RELACIONES-CRUZADAS.md` → `.backlog/docs/`. Ocho citas actualizadas; el archivo de OpenSpec conserva la ruta vieja por ser registro histórico.
 

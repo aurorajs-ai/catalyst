@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/tools/assistant-usage.module.yaml
+ * @source blueprint/tools/assistant-usage.module.yaml
  */
 import { Pagination } from '@api/graphql.js';
 import { ToolsPaginateAssistantUsagesService } from '@app/tools/assistant-usage/application/paginate/tools-paginate-assistant-usages.service.js';

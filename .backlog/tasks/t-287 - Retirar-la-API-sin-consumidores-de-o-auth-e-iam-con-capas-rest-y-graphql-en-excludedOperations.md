@@ -35,7 +35,7 @@ Files to touch:
 - openspec/changes/retire-unconsumed-auth-api/
 - packages/cli/src/
 - packages/cli/test/
-- cliter/
+- blueprint/
 - backend/src/
 - backend/test/acceptance/
 - frontend/src/app/domains/admin/apps/

@@ -43,7 +43,7 @@ down as a rule.
   equality.
 - The panel resolves a month's state from the reserving run, and its cycle dropdown reads the master
   instead of deriving the distinct values found in the customer master.
-- `cliter/biller/CONTEXT.md` decision **D16** is corrected: it states that the YAML grammar indexes
+- `blueprint/biller/CONTEXT.md` decision **D16** is corrected: it states that the YAML grammar indexes
   one property at a time, which `indexFields` has since made false.
 - The PRD (`PRD del facturador`, §5.4.3 and §5.4.4) is
   corrected to record the reservation by period and cycle and the removal of the period registry.
@@ -104,7 +104,7 @@ to the existing billing-run capability.
 
 ## Impact
 
-**Schema (`cliter/biller/`)**: new `billing-cycle.aurora.yaml`; `customer.aurora.yaml` and
+**Schema (`blueprint/biller/`)**: new `billing-cycle.aurora.yaml`; `customer.aurora.yaml` and
 `billing-run.aurora.yaml` modified; `billing-period.aurora.yaml` and both of its module locks
 deleted; `CONTEXT.md` updated, including decision D16.
 

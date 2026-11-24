@@ -25,15 +25,15 @@ ordinal: 49001
 
 <!-- SECTION:DESCRIPTION:BEGIN -->
 Problema: la pantalla de edición de factura del PRD ACME (F10) muestra los datos de facturación del proveedor, y el envío a SAP los necesita a la vista para comprobarlos. partner-address tiene YAML pero no está generado ni conectado.
-Evidencia: cliter/business-partner-portal/CONTEXT.md declara partner-address pendiente del contexto common, que ya existe; backend/src/@app/business-partner-portal/ no tiene carpeta partner-address.
+Evidencia: blueprint/business-partner-portal/CONTEXT.md declara partner-address pendiente del contexto common, que ya existe; backend/src/@app/business-partner-portal/ no tiene carpeta partner-address.
 Hecho cuando: el módulo está generado, conectado al proveedor y editable desde la ficha del proveedor, como cualquier dato del maestro.
 
 Test command: pnpm --filter aurora-back test business-partner-portal/partner-address
 
 Files to touch:
-- cliter/business-partner-portal/partner-address.aurora.yaml
-- cliter/business-partner-portal/business-partner.aurora.yaml
-- cliter/business-partner-portal/CONTEXT.md
+- blueprint/business-partner-portal/partner-address.aurora.yaml
+- blueprint/business-partner-portal/business-partner.aurora.yaml
+- blueprint/business-partner-portal/CONTEXT.md
 - backend/src/@app/business-partner-portal/partner-address/
 - backend/src/@api/business-partner-portal/partner-address/
 - backend/src/@app/business-partner-portal/business-partner-portal.relations.ts

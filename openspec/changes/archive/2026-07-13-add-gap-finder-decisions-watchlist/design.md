@@ -6,7 +6,7 @@ V5 "Decisiones y watchlist" cierra el ciclo del analista: informe → decisión 
 
 ### Fuentes verificadas
 
-- `cliter/gap-finder/{decision,watchlist-item,position,position-event}.aurora.yaml` — schemas de los 4 agregados (enums, nulabilidad, FKs, decimales).
+- `blueprint/gap-finder/{decision,watchlist-item,position,position-event}.aurora.yaml` — schemas de los 4 agregados (enums, nulabilidad, FKs, decimales).
 - `backend/src/@app/gap-finder/pipeline/application/launch-study.handler.ts` + `backend/src/@api/gap-finder/pipeline/` — precedente protocol-flow (composite, resolvers slim, barrel-and-spread, `@Auth('gapFinder.pipeline.*')`, `mapSourceError` 422/503).
 - `backend/src/@api/gap-finder/gap-finder.module.ts` — composition root con bloques MANUALLY MAINTAINED por fase; hoy NO importa `ScheduleModule`.
 - `backend/src/@app/o-auth/shared/services/token-retention.service.ts` (`@Cron` + `pg_try_advisory_xact_lock`), `backend/src/@app/northwind/shared/services/northwind-stock.scheduler.ts` (scheduler fino + servicio testeable + gate por env), `backend/src/@app/sap-integration/application/consumers/sap-event-mesh.scheduler.ts` (regla: `ScheduleModule.forRoot()` YA registrado en OAuthModule — importar `ScheduleModule` sin `forRoot`).
@@ -14,7 +14,7 @@ V5 "Decisiones y watchlist" cierra el ciclo del analista: informe → decisión 
 - `aurora-core-back` `drizzle-base.repository.ts` — `getConnection(repositoryOptions)` devuelve `repositoryOptions.transaction ?? this.db`: **los repositorios generados aceptan una transacción externa vía `handlerMeta.repositoryOptions.transaction`**.
 - `design_handoff_valuation_gap_finder/README.md` §V5 + `capturas/05-v5-decisiones-watchlist.png` — DecisionFlow (3 tarjetas-botón), WatchlistCard grid, tabla de posiciones, ExitReasonPicker, convenciones workbench.
 - `frontend/.../workbench/features/{report,evolution,report-selector,triage}/` — calques: botón de cabecera «Evolución» (`report.page.ts:404`), composición de página V4 (shell 5 estados, page owns strings), tabla paginada (`report-selector.page.ts`), actions cell.
-- `cliter/gap-finder/business-rules/decision.md` (BR-GAPFINDER-001, blocking) y catálogo BR/HR completo vía índices.
+- `blueprint/gap-finder/business-rules/decision.md` (BR-GAPFINDER-001, blocking) y catálogo BR/HR completo vía índices.
 
 ## Decisions
 

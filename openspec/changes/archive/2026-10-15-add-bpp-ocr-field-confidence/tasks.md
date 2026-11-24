@@ -19,7 +19,7 @@ iterating). Type check (specs included): `pnpm --filter aurora-back exec tsc --n
 
 ## 4. Documentation
 
-- [x] 4.1 Add one sentence on the per-field confidence (what it holds, when it is `null`) to the `extractedData` `description` in `cliter/business-partner-portal/purchase-invoice-header.aurora.yaml` and to the `extractedData` mention in `cliter/business-partner-portal/CONTEXT.md` (present state only; Spanish in `CONTEXT.md` as the file is written, English in the YAML). No `catalyst generate`, no migration. Verify: `git diff --stat` shows only the description line in the YAML and one line in `CONTEXT.md`.
+- [x] 4.1 Add one sentence on the per-field confidence (what it holds, when it is `null`) to the `extractedData` `description` in `blueprint/business-partner-portal/purchase-invoice-header.aurora.yaml` and to the `extractedData` mention in `blueprint/business-partner-portal/CONTEXT.md` (present state only; Spanish in `CONTEXT.md` as the file is written, English in the YAML). No `catalyst generate`, no migration. Verify: `git diff --stat` shows only the description line in the YAML and one line in `CONTEXT.md`.
 
 ## 5. Verification
 
@@ -29,4 +29,4 @@ iterating). Type check (specs included): `pnpm --filter aurora-back exec tsc --n
 
 ## 6. After archive
 
-- [x] 6.1 After `/opsx:archive`, run `/business-rules:promote` to crystallize the `extiende` of BR-BPP-PURCHASE-INVOICE-HEADER-017 and the new sibling rule in `cliter/business-partner-portal/business-rules/purchase-invoice-header.md` (Spanish body). Verify: `pnpm br:generate && pnpm br:validate` exit 0 and the new rule is `active` with its body filled.
+- [x] 6.1 After `/opsx:archive`, run `/business-rules:promote` to crystallize the `extiende` of BR-BPP-PURCHASE-INVOICE-HEADER-017 and the new sibling rule in `blueprint/business-partner-portal/business-rules/purchase-invoice-header.md` (Spanish body). Verify: `pnpm br:generate && pnpm br:validate` exit 0 and the new rule is `active` with its body filled.

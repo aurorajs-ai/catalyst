@@ -48,7 +48,7 @@ The business-partner portal creates IAM tenants (one per business partner) and I
 
 ## Impact
 
-- YAML: `cliter/iam/account.aurora.yaml`, `cliter/iam/tenant.aurora.yaml`.
+- YAML: `blueprint/iam/account.aurora.yaml`, `blueprint/iam/tenant.aurora.yaml`.
 - Backend generated code (regen + `.origin` reconciliation): `@app/iam/{account,tenant}` field schemas, Drizzle schemas, payload types (tenant gains `iam-tenant.payload-types.ts`), `@api/iam/{account,tenant}` DTOs and GraphQL schema, `@api/graphql.ts`.
 - Backend hand-written logic: 2 create handlers, 8 update/delete handlers, one shared guard function in `@app/iam/shared/functions/`, the two `@bridges/iam` ports and adapters, `business-partner-portal-iam-provisioning.service.ts`.
 - Migration: one new drizzle-kit migration adding `managed_by` to `iam_account` and `iam_tenant`.

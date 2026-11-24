@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/business-partner-portal
+ * @source blueprint/business-partner-portal
  */
 import { BusinessPartnerKeysEnum } from '@api/business-partner-portal/shared/types/index.js';
 import { ToolsKeyValueTypeEnum } from '@api/graphql.js';

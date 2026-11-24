@@ -37,7 +37,7 @@ Nota de ejecución: la corrección del PRD vive bajo .backlog/, ruta prohibida p
 Test command: pnpm --filter aurora-back test -- biller
 
 Files to touch:
-- cliter/biller/
+- blueprint/biller/
 - backend/src/@app/biller/
 - backend/src/database/migrations/drizzle/
 - frontend/src/app/domains/admin/apps/biller/
@@ -58,7 +58,7 @@ Files to touch:
 - [x] #11 Una migración elimina la tabla biller_billing_period
 - [x] #12 El panel resuelve el estado del mes contra la ejecución reservada, sin consultar el registro eliminado (sustituye findPeriodRegistry)
 - [x] #13 El desplegable de ciclos del panel lee el maestro en lugar de derivar los valores distintos del maestro de clientes (sustituye resolveDistinctCycles)
-- [x] #14 BR-BILLER-009 se actualiza al nuevo invariante y cliter/biller/CONTEXT.md refleja el modelo resultante, incluida la corrección de D16: indexFields sí declara índices compuestos
+- [x] #14 BR-BILLER-009 se actualiza al nuevo invariante y blueprint/biller/CONTEXT.md refleja el modelo resultante, incluida la corrección de D16: indexFields sí declara índices compuestos
 - [x] #15 El PRD del backlog se corrige en 5.4.3 y 5.4.4 para recoger la reserva por periodo y ciclo y la desaparición del registro de periodos
 <!-- AC:END -->
 
@@ -75,11 +75,11 @@ Files to touch:
 <!-- SECTION:NOTES:BEGIN -->
 ## Evidencia de los criterios de aceptación
 
-- #1 cliter/biller/billing-cycle.aurora.yaml (moduleName billing-cycle, code con index unique) y el módulo generado en backend/src/@app/biller/billing-cycle/.
+- #1 blueprint/biller/billing-cycle.aurora.yaml (moduleName billing-cycle, code con index unique) y el módulo generado en backend/src/@app/biller/billing-cycle/.
 - #2 backend/src/@app/biller/shared/services/biller-billing-cycle.seeder.ts y .seed.ts con los ids fijos de C01 y GENERAL; 4 tests en biller-billing-cycle.seeder.spec.ts.
 - #3 biller-drizzle-customer.schema.ts:30 billing_cycle_id NOT NULL; la migración 20260914212920 asigna GENERAL a los clientes sin código. Matiz: la integridad vive en la aplicación, sin restricción de clave ajena en Postgres, por la convención avoidConstraint del contexto.
 - #4 biller-drizzle-billing-run.schema.ts:25 billing_cycle_id NOT NULL, con el mismo matiz que el criterio 3.
-- #5 cliter/biller/billing-run.aurora.yaml:44-50 reservedPeriod char(6) nulo, con indexFields sobre reservedPeriod y billingCycleId; índice verificado en la base de desarrollo.
+- #5 blueprint/biller/billing-run.aurora.yaml:44-50 reservedPeriod char(6) nulo, con indexFields sobre reservedPeriod y billingCycleId; índice verificado en la base de desarrollo.
 - #6 biller-billing-run-rollup.service.ts:104 vacía la reserva al fallar; biller-cancel-billing-run-billing-run.handler.ts:153 al anular; al completar no se toca.
 - #7 Handler de lanzamiento con los dos rechazos por el estado de la ejecución que reserva; test de aceptación contra Postgres real en backend/test/acceptance/biller/biller-billing-run-reservation-index.e2e-spec.ts.
 - #8 El handler de anulación ya no borra por periodo; libera solo la reserva de la ejecución anulada.

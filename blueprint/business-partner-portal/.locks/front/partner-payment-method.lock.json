@@ -1,0 +1,57 @@
+{
+  "files": [
+    {
+      "integrity": "sha1:c765011ef589cb7234574a9db3f19ab2d0c627bc",
+      "path": "frontend/src/app/domains/admin/apps/business-partner-portal/business-partner-portal.types.ts"
+    },
+    {
+      "integrity": "sha1:5000b1ba95e541f067c719467c7116b364b0f8c5",
+      "path": "frontend/src/app/domains/admin/apps/business-partner-portal/partner-payment-method/partner-payment-method.columns.ts"
+    },
+    {
+      "integrity": "sha1:dc5c98c0ae6b095c485f6644ffe70ee4919aa95e",
+      "path": "frontend/src/app/domains/admin/apps/business-partner-portal/partner-payment-method/data-access/partner-payment-method.detail-config.ts"
+    },
+    {
+      "integrity": "sha1:7dbd2cb0c9769911d15243a621429ef8fc684cd4",
+      "path": "frontend/src/app/domains/admin/apps/business-partner-portal/partner-payment-method/data-access/partner-payment-method.graphql.ts"
+    },
+    {
+      "integrity": "sha1:e743bbf36bb288212f8365441cbfb01a3224cde1",
+      "path": "frontend/src/app/domains/admin/apps/business-partner-portal/partner-payment-method/data-access/partner-payment-method.list-config.ts"
+    },
+    {
+      "integrity": "sha1:ee57c8fe934067ba78b03a2bbad41a745e810349",
+      "path": "frontend/src/app/domains/admin/apps/business-partner-portal/partner-payment-method/data-access/partner-payment-method.resolvers.ts"
+    },
+    {
+      "integrity": "sha1:f107e0581ca12f0b1673a2aaf01a6cf810f9554a",
+      "path": "frontend/src/app/domains/admin/apps/business-partner-portal/partner-payment-method/data-access/index.ts"
+    },
+    {
+      "integrity": "sha1:26fbc2146c9949400514e033e39faba478b250e5",
+      "path": "frontend/src/app/domains/admin/apps/business-partner-portal/partner-payment-method/features/partner-payment-method-detail.component.ts"
+    },
+    {
+      "integrity": "sha1:1d0c4f708e7dc62031477ec276b23aded2be9ab9",
+      "path": "frontend/src/app/domains/admin/apps/business-partner-portal/partner-payment-method/features/partner-payment-method-form.component.ts"
+    },
+    {
+      "integrity": "sha1:25ea859c36e72b8433ce4c49aa261f342ca0e540",
+      "path": "frontend/src/app/domains/admin/apps/business-partner-portal/partner-payment-method/features/partner-payment-method-list-actions-cell.component.ts"
+    },
+    {
+      "integrity": "sha1:d2c970a02d5194dbcf58808e1ba71ded5ca64719",
+      "path": "frontend/src/app/domains/admin/apps/business-partner-portal/partner-payment-method/features/partner-payment-method-list.component.ts"
+    },
+    {
+      "integrity": "sha1:659e6cdb98f8fd2f44ab832f3573373baf091ee6",
+      "path": "frontend/src/app/domains/admin/apps/business-partner-portal/partner-payment-method/features/index.ts"
+    },
+    {
+      "integrity": "sha1:8694fe40bf217a9448a008019c9451baff9ec37c",
+      "path": "frontend/src/app/domains/admin/apps/business-partner-portal/partner-payment-method/index.ts"
+    }
+  ],
+  "version": "0.2.0"
+}

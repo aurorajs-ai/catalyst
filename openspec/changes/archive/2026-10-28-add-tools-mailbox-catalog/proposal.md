@@ -9,7 +9,7 @@ hold a mailbox in any environment, so the move needs no data migration.
 
 ## What Changes
 
-- **New module `tools/mailbox`** (`cliter/tools/mailbox.aurora.yaml`, generated with `catalyst generate`). One
+- **New module `tools/mailbox`** (`blueprint/tools/mailbox.aurora.yaml`, generated with `catalyst generate`). One
   row = one address. Fields: `name`, `address` (unique), `inboundProvider` (`MICROSOFT_365 | IMAP | GOOGLE`,
   nullable), `inboundSecret` (`encrypted`, nullable), `inboundStatus` (`CONFIGURED | VERIFIED | CONNECTION_ERROR`,
   nullable, readOnly), `outboundProvider` (`SMTP | MICROSOFT_365 | GOOGLE`, nullable), `outboundSecret`

@@ -2,8 +2,8 @@
 
 See proposal.md — Why. Current state that shapes the approach:
 
-- Both lists are fully CLI-generated from `cliter/tools/assistant-usage.module.yaml` and
-  `cliter/tools/assistant-conversation.module.yaml`. A `type: id` property with no `relationship`
+- Both lists are fully CLI-generated from `blueprint/tools/assistant-usage.module.yaml` and
+  `blueprint/tools/assistant-conversation.module.yaml`. A `type: id` property with no `relationship`
   produces no list column, so the only way to show a column without hand-written front code is a
   property the generator already renders (a `varchar`).
 - The account arrives in the ask flow only through the token: the GraphQL resolver
@@ -55,10 +55,10 @@ See proposal.md — Why. Current state that shapes the approach:
 ### D1 — A snapshot property, written from the token (option B, approved)
 
 `accountUsername: varchar(128), nullable` in both YAMLs, placed right after `accountId`. Length 128
-matches `iam/account.username` (`cliter/iam/account.module.yaml:55-61`). Nullable because rows
+matches `iam/account.username` (`blueprint/iam/account.module.yaml:55-61`). Nullable because rows
 written before the change have no value and are not backfilled. Precedents for a display copy beside
-a plain account id: `cliter/message/inbox.module.yaml:70-78` (`accountCode`) and
-`cliter/auditing/side-effect.module.yaml:72-86` (`email`). The `accountId` descriptions are updated
+a plain account id: `blueprint/message/inbox.module.yaml:70-78` (`accountCode`) and
+`blueprint/auditing/side-effect.module.yaml:72-86` (`email`). The `accountId` descriptions are updated
 to point at the new property; `accountUsername` documents that it is a snapshot from the token, why
 (the only never-null human-readable value, no `iam` coupling) and its staleness semantics per
 module (D3, D4).
@@ -66,7 +66,7 @@ module (D3, D4).
 Alternatives (discarded by the user after comparison):
 
 - **A) YAML relation to `IamAccount` with `avoidConstraint: true`** (precedent
-  `cliter/automation/state-machine-history.module.yaml:69-80`). The generated Drizzle schema and
+  `blueprint/automation/state-machine-history.module.yaml:69-80`). The generated Drizzle schema and
   field schema of `tools` would import `iam` (HR-BRIDGES-004 named relation), contradicting the
   reason documented on `accountId`; and the column turns empty as soon as the account is deleted,
   exactly the rows whose tokens the ledger deliberately keeps.

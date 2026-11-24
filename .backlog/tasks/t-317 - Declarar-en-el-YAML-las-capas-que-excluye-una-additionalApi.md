@@ -37,7 +37,7 @@ Test command: pnpm --dir packages/cli test
 Files to touch:
 - packages/cli/src/
 - packages/cli/test/
-- cliter/iam/user.aurora.yaml
+- blueprint/iam/user.aurora.yaml
 - backend/.claude/skills/catalyst-handler-composer/references/additional-apis-workflow.md
 - .claude/skills/catalyst-schema/types-reference.md
 - openspec/
@@ -69,7 +69,7 @@ Evidencia de los criterios (PR #539, avvale/aurora-json-schema#15, avvale/aurora
 - #2 Filtro por capa en file-manager.ts (escritura), barrels @api/@app, SDL y graphql.ts del frontend; tests additional-api-excluded-layers*.test.ts y graphql-fragment-emission.test.ts.
 - #3 front.handler.ts usa getAdditionalApi*(…, 'ui') en la guarda; front-handler-operation-name-collision.test.ts:202-222.
 - #4 resolveAdditionalApiExcludedLayers lanza el error con módulo y entrada; excluded-operations.test.ts y schema-loader.test.ts:1381-1399.
-- #5 cliter/iam/user.aurora.yaml declara [graphql, ui]; regeneración en sandbox sin resolver ni trozo GraphQL para forgot/reset-password (security-review y conformidad).
+- #5 blueprint/iam/user.aurora.yaml declara [graphql, ui]; regeneración en sandbox sin resolver ni trozo GraphQL para forgot/reset-password (security-review y conformidad).
 - #6 additional-apis-workflow.md y su espejo idénticos; types-reference.md; guía exclude-generated-apis en/es en aurora-catalyst-docs#5.
 Verificación: cli:test 4971/0, test:packager 363/363, espejo sin diferencias; conformidad, /security-review, judgment-day (2 jueces + re-juicio) y /code-review high.
 Pendiente del dueño: tarea 8.5 (publicar en SchemaStore tras el merge de aurora-json-schema#15).

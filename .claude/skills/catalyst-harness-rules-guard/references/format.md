@@ -10,16 +10,16 @@ create/derogate/modify a rule. For the orientation map, see
 ## Layout del archivo
 
 ```
-cliter/harness-rules/<topic>.md              # core (scope: project)
-cliter/<bounded-context>/harness-rules/<topic>.md   # bc-bound / multi-bc
+blueprint/harness-rules/<topic>.md              # core (scope: project)
+blueprint/<bounded-context>/harness-rules/<topic>.md   # bc-bound / multi-bc
 ```
 
 - Un archivo por **topic**, no por agregado. El nombre describe el tema
   (`modules`, `bridges`, `ports-adapters`, `generated-code`, `dev-modes`,
   `types-acl`) porque las HR son mayoritariamente procedurales.
 - Una regla vive en **un único archivo de topic**.
-- El parser globbea **ambos** patterns: `cliter/harness-rules/*.md` (core) y
-  `cliter/*/harness-rules/*.md` (bc-bound / multi-bc). Si un BC no se instala,
+- El parser globbea **ambos** patterns: `blueprint/harness-rules/*.md` (core) y
+  `blueprint/*/harness-rules/*.md` (bc-bound / multi-bc). Si un BC no se instala,
   su carpeta no existe y sus HR no aparecen en el índice.
 
 ---
@@ -34,7 +34,7 @@ last_updated: 2026-05-28 # ISO YYYY-MM-DD
 keywords: # ≥1, BILINGÜE deliberado (español + inglés)
   - shadow module
   - módulo paralelo
-paths: # ≥1; cada uno empieza por backend/ frontend/ cliter/ scripts/ docs/
+paths: # ≥1; cada uno empieza por backend/ frontend/ blueprint/ scripts/ docs/
   - backend/src/@app/**/*.module.ts
 detect: # OPCIONAL — solo para reglas mecánicamente detectables por contenido
   pattern: 'as unknown as'
@@ -49,7 +49,7 @@ detect: # OPCIONAL — solo para reglas mecánicamente detectables por contenido
 | `aggregates`       | string[]        | **Opcional** en HR (BR lo exige). Las HR procedurales NO declaran `aggregates`.                |
 | `last_updated`     | string (date)   | `YYYY-MM-DD`. Refrescar tras cualquier cambio significativo.                                   |
 | `keywords`         | string[]        | ≥1, bilingüe deliberado. Lo usa el inject hook (scoring por keyword) y el índice `byKeyword`.  |
-| `paths`            | string[]        | ≥1, globs respecto a la raíz. Top-level: `backend/`, `frontend/`, `cliter/`, `scripts/`, `docs/`. Alimenta `byPath`. |
+| `paths`            | string[]        | ≥1, globs respecto a la raíz. Top-level: `backend/`, `frontend/`, `blueprint/`, `scripts/`, `docs/`. Alimenta `byPath`. |
 | `detect`           | object          | **OPCIONAL.** `{ pattern: string, message: string }`, `additionalProperties: false`. Presente solo en reglas content-blocked. Ver abajo. |
 
 Validado contra `docs/harness-rules/_schema.json` por `pnpm hr:validate`
@@ -72,7 +72,7 @@ detect:
   citar el id y explicar la alternativa correcta.
 - Se propaga al índice como `byId[id].detect` vía `pnpm hr:generate`.
 - **Qué reglas son content-blocked se lee del índice** (`byId[<id>].detect` en
-  `cliter/harness-rules-index.json`), nunca de una lista escrita en prosa: hoy lo
+  `blueprint/harness-rules-index.json`), nunca de una lista escrita en prosa: hoy lo
   declaran `HR-ACL-001` (`as unknown as`) y `HR-DOCS-001` (plantilla de regla en
   los README de orientación de `docs/`). Toda regla sin `detect` es advisory.
 - Añadir una regla mecánica nueva = añadir `detect` a su `.md` (catalog-driven);
@@ -87,7 +87,7 @@ detect:
 | `scope`    | `bounded_contexts`        | Aparece en el índice cuando…                                 |
 | ---------- | ------------------------- | -------------------------------------------------------------- |
 | `project`  | `[]` (vacío, obligatorio) | Siempre. Regla core/global, sin anclaje a BC.                  |
-| `bc-bound` | exactamente un BC          | El BC declarado está instalado (`cliter/<bc>/` existe).        |
+| `bc-bound` | exactamente un BC          | El BC declarado está instalado (`blueprint/<bc>/` existe).        |
 | `multi-bc` | dos o más BCs              | **TODOS** los BCs declarados están instalados.                 |
 
 La regla **multi-bc "ALL declared BCs installed"** es deliberada: si la integración no es
@@ -290,8 +290,8 @@ catálogo se opera a mano, por decisión deliberada. Hay tres rutas de interacci
 
 Editar a mano el `.md` del topic correspondiente:
 
-1. Elige el archivo por **topic**, no por agregado: `cliter/harness-rules/<topic>.md` (core) o
-   `cliter/<bc>/harness-rules/<topic>.md` (bc-bound / multi-bc).
+1. Elige el archivo por **topic**, no por agregado: `blueprint/harness-rules/<topic>.md` (core) o
+   `blueprint/<bc>/harness-rules/<topic>.md` (bc-bound / multi-bc).
 2. Asigna un ID nuevo `HR-<TOPIC>-<NNN>` (secuencial dentro del prefijo de topic; no reusar
    derogados). Recuerda el **EM-DASH** `—` (U+2014) en el heading: `## HR-... — <título>`.
 3. Completa las secciones obligatorias: tabla de metadata (Estado/Severidad/Origen), `### Enunciado`,

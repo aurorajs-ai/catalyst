@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/business-partner-portal/purchase-invoice-header.module.yaml
+ * @source blueprint/business-partner-portal/purchase-invoice-header.module.yaml
  *
  * Binds this module's entityType ("BusinessPartnerPortalPurchaseInvoiceHeader") to `tools`' custom-field value
  * store. Validation lives in `tools`, behind the port, so the form path and any other bounded

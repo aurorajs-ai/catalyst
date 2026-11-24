@@ -83,7 +83,7 @@ The packages ship the existing rule files of `common`, `automation`, `sap-integr
   `scripts/packager/lib/` (shared copy helper) and packager tests.
 - Reference backend: `@bridges/{common,fiscal,sap-integration,business-partner-portal}`,
   `@bridges/providers/*.bridge.ts`, `@bridges/bridges.module.ts`, `@api/{common,fiscal,sap-integration}`
-  root modules; `cliter/fiscal/CONTEXT.md` (adapter location).
+  root modules; `blueprint/fiscal/CONTEXT.md` (adapter location).
 - `packages/cli/src/templates/{backend,frontend}/packages/` (mirror, regenerated).
 - `.github/workflows/scaffold-build-check.yml`, `packages/cli/CLAUDE.md` (CI paragraph),
   `packages/cli/docs/add.md`.

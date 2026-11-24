@@ -29,5 +29,5 @@ The runtime in `aurora-catalyst` consolidated list-component plumbing into a sin
 - **Generated code**: every `*-list.component.ts` regenerated changes. Hand-edited list components will trip `.origin` review.
 - **Runtime contract**: depends on `usePaginatedDataTable` and `listContainerClass` exports from `@aurora` (already present in `aurora-catalyst`). No CLI runtime changes required — the CLI only emits text.
 - **Unblocks**: `spec-12-form-tabs-and-detail-ordering` task 7.1 (canary regen). Without this change, regen produces TypeScript errors against the new runtime barrel.
-- **Tests**: existing CLI unit tests (Mocha + Chai) are unaffected. Validation is via canary regen against `aurora-catalyst/backend/cliter/` — covered by 4 representative modules (`tag` = dialog/no-FK, `permission` = dialog+embed+FK+rel, `bounded-context` = view/no-FK, `tenant` = TBD verify).
+- **Tests**: existing CLI unit tests (Mocha + Chai) are unaffected. Validation is via canary regen against `aurora-catalyst/backend/blueprint/` — covered by 4 representative modules (`tag` = dialog/no-FK, `permission` = dialog+embed+FK+rel, `bounded-context` = view/no-FK, `tenant` = TBD verify).
 - **Out of scope**: spec-12 follow-up tasks 7.2/7.3/7.4 (UX smoke); SPEC-13 (`listSort` + `isListHidden`) which becomes parallelizable after spec-12 archive.

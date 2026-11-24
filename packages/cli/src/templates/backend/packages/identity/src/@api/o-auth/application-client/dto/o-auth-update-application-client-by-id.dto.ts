@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/o-auth/application-client.module.yaml
+ * @source blueprint/o-auth/application-client.module.yaml
  */
 import { ApiProperty } from '@nestjs/swagger';
 

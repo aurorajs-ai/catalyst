@@ -282,7 +282,7 @@ columnas. El resto de la rejilla no se toca.
 ### D7 — Todo lo escrito sobre generados va en `#region AI customizations` y es reconciliable
 
 Los cuatro ficheros generados que se tocan tienen entrada verificada en
-`cliter/production-planning/.locks/front/production-order-position.lock.json`:
+`blueprint/production-planning/.locks/front/production-order-position.lock.json`:
 `data-access/production-order-position.graphql.ts`,
 `features/production-order-position-form-embed.component.ts`,
 `features/production-order-position-form.component.ts` y

@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/automation/rules-engine-definition-column.module.yaml
+ * @source blueprint/automation/rules-engine-definition-column.module.yaml
  */
 import { AutomationRulesEngineDefinitionColumn } from '@api/graphql.js';
 import { AutomationDeleteRulesEngineDefinitionColumnByIdService } from '@app/automation/rules-engine-definition-column/application/delete/automation-delete-rules-engine-definition-column-by-id.service.js';

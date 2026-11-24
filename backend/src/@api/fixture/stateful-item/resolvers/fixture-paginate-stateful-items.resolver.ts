@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/fixture/stateful-item.module.yaml
+ * @source blueprint/fixture/stateful-item.module.yaml
  */
 import { Pagination } from '@api/graphql.js';
 import { FixturePaginateStatefulItemsHandler } from '@app/fixture/stateful-item/index.js';

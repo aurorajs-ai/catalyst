@@ -43,7 +43,7 @@ Runner: `pnpm --filter aurora-front test --include=src/app/domains/admin/apps/pr
 
 ## 6. Documentation
 
-- [x] 6.1 Update the "Realtime — gateway `production-dashboard`" section of `cliter/production-planning/CONTEXT.md` to the present state: handshake rejected in a namespace middleware with `unauthorized`, refresh of every connected account on the listed trigger events, client recovery through the session-recovery coordinator. Verify the section no longer mentions `notifyPositionChange(accountIds)`.
+- [x] 6.1 Update the "Realtime — gateway `production-dashboard`" section of `blueprint/production-planning/CONTEXT.md` to the present state: handshake rejected in a namespace middleware with `unauthorized`, refresh of every connected account on the listed trigger events, client recovery through the session-recovery coordinator. Verify the section no longer mentions `notifyPositionChange(accountIds)`.
 
 ## 7. Spec conformity (fresh context, read-only verifier)
 

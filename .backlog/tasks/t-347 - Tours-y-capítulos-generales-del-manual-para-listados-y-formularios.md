@@ -23,7 +23,7 @@ ordinal: 217001
 <!-- SECTION:DESCRIPTION:BEGIN -->
 Problema: cada capítulo y cada tour del manual repite cómo se usa un listado y un formulario (buscar, filtrar, columnas, exportar, crear, editar, eliminar). Con un manual por módulo, el usuario ve lo mismo en cada pantalla.
 
-Evidencia: cliter/tools/manual/es/tours/key-value.yaml — sus cinco pasos son genéricos; key-value.md dedica cuatro de seis secciones a acciones comunes.
+Evidencia: blueprint/tools/manual/es/tours/key-value.yaml — sus cinco pasos son genéricos; key-value.md dedica cuatro de seis secciones a acciones comunes.
 
 Hecho cuando: lo común se explica una vez (capítulo, tours y vídeo generales en docs/manual del scaffold) y cada pantalla documenta solo lo suyo.
 
@@ -34,7 +34,7 @@ Files to touch:
 - scripts/manual/
 - frontend/src/@aurora/modules/manual/
 - docs/manual/
-- cliter/tools/manual/
+- blueprint/tools/manual/
 - .claude/skills/catalyst-user-manual/SKILL.md
 - .claude/commands/manual/
 - packages/cli/src/templates/
@@ -87,7 +87,7 @@ Evidencia de los criterios (rama task/T-347):
 - #2 `docs/manual/es/tours/03-formularios.yaml` (screen: form). Un formulario es una pantalla con `save`. El formulario de cuentas lleva `iam.account.header` e `iam.account.save`.
 - #3 Cambio de diseño aprobado por el usuario durante la implementación: en lugar de un desplegable, el panel de ayuda muestra un botón por cada tour («Repetir el recorrido: <título>»). Así el bundle inicial vuelve a 1,62 MB, que es la línea base. El criterio se cumple con esa forma: el panel ofrece cada tour de la pantalla (el general y el propio). `manual-help-panel.component.ts` y sus specs.
 - #4 `scripts/manual/compile.ts` acepta tours y vídeos en `docs/manual` (`collectTourIds`, `GENERAL_VIDEO_FOLDER`, `GENERAL_MEDIA_DIR`). `pnpm test:manual` 77/77. `pnpm manual:compile` OK.
-- #5 `docs/manual/es/02-listados.md`, `03-formularios.md`, `videos/crear-editar-eliminar.yaml` y `docs/manual/media/crear-editar-eliminar.mp4`. `cliter/tools/manual/es/key-value.md` solo tiene lo propio y enlaza a los capítulos generales.
+- #5 `docs/manual/es/02-listados.md`, `03-formularios.md`, `videos/crear-editar-eliminar.yaml` y `docs/manual/media/crear-editar-eliminar.mp4`. `blueprint/tools/manual/es/key-value.md` solo tiene lo propio y enlaza a los capítulos generales.
 - #6 `.claude/skills/catalyst-user-manual/SKILL.md` y `.claude/commands/manual/write.md` (paso 3: enlazar los capítulos generales, sin repetirlos).
 - #7 Espejo del packager en `packages/cli/src/templates/`. `pnpm test:packager` 449/449.
 

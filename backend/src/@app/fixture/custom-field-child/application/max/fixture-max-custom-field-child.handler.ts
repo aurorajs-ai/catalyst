@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/fixture/custom-field-child.module.yaml
+ * @source blueprint/fixture/custom-field-child.module.yaml
  */
 import { FixtureMaxCustomFieldChildService } from '@app/fixture/custom-field-child/application/max/fixture-max-custom-field-child.service.js';
 import { HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';

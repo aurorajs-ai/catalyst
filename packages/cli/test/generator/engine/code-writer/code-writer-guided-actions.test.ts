@@ -1,6 +1,6 @@
 /**
  * `CodeWriter.appendCreateGuidedAction` seeds one `create` guided action per frontend module in the
- * bounded context catalog `cliter/<bc>/actions.yaml`. It appends and never rewrites: an entry that
+ * bounded context catalog `blueprint/<bc>/actions.yaml`. It appends and never rewrites: an entry that
  * already covers the module (by id or by route) or a hand edit stays byte-identical.
  */
 import { expect } from 'chai';
@@ -15,7 +15,7 @@ import { CodeWriter } from '../../../../src/generator/engine/code-writer/code-wr
 
 interface Sandbox {
   cleanup: () => void;
-  cliterRoot: string;
+  blueprintRoot: string;
   originalCwd: string;
   srcDir: string;
 }
@@ -38,7 +38,7 @@ function makeSandbox(): Sandbox {
       process.chdir(originalCwd);
       fs.rmSync(root, { force: true, recursive: true });
     },
-    cliterRoot: path.join(root, 'cliter'),
+    blueprintRoot: path.join(root, 'blueprint'),
     originalCwd,
     srcDir,
   };
@@ -77,11 +77,11 @@ describe('CodeWriter.appendCreateGuidedAction', () => {
     sandbox.cleanup();
   });
 
-  const catalogPath = (bc = 'alpha'): string => path.join(sandbox.cliterRoot, bc, 'actions.yaml');
+  const catalogPath = (bc = 'alpha'): string => path.join(sandbox.blueprintRoot, bc, 'actions.yaml');
 
   function makeManual(languages: string[] = ['es', 'en'], bc = 'alpha'): void {
     for (const lang of languages) {
-      fs.mkdirSync(path.join(sandbox.cliterRoot, bc, 'manual', lang), { recursive: true });
+      fs.mkdirSync(path.join(sandbox.blueprintRoot, bc, 'manual', lang), { recursive: true });
     }
   }
 
@@ -97,7 +97,7 @@ describe('CodeWriter.appendCreateGuidedAction', () => {
     makeManual();
     writeCatalog('- id: create-other\n  route: /alpha/other\n  kind: create\n  label: { es: Otro, en: Other }\n');
 
-    await makeCodeWriter(sandbox.srcDir).appendCreateGuidedAction(sandbox.cliterRoot);
+    await makeCodeWriter(sandbox.srcDir).appendCreateGuidedAction(sandbox.blueprintRoot);
 
     const entries = readEntries();
     expect(entries).to.have.lengthOf(2);
@@ -113,7 +113,7 @@ describe('CodeWriter.appendCreateGuidedAction', () => {
   it('omits the tour of a dialog-mode module', async () => {
     makeManual();
 
-    await makeCodeWriter(sandbox.srcDir, { detailMode: 'dialog' }).appendCreateGuidedAction(sandbox.cliterRoot);
+    await makeCodeWriter(sandbox.srcDir, { detailMode: 'dialog' }).appendCreateGuidedAction(sandbox.blueprintRoot);
 
     const [entry] = readEntries();
     expect(entry.id).to.equal('create-order');
@@ -124,7 +124,7 @@ describe('CodeWriter.appendCreateGuidedAction', () => {
     makeManual();
 
     await makeCodeWriter(sandbox.srcDir, { moduleName: 'production-order-header' }).appendCreateGuidedAction(
-      sandbox.cliterRoot,
+      sandbox.blueprintRoot,
     );
 
     const [entry] = readEntries();
@@ -135,7 +135,7 @@ describe('CodeWriter.appendCreateGuidedAction', () => {
   it('writes the Spanish verb for es and the English one for en and any other language', async () => {
     makeManual(['es', 'en', 'fr']);
 
-    await makeCodeWriter(sandbox.srcDir).appendCreateGuidedAction(sandbox.cliterRoot);
+    await makeCodeWriter(sandbox.srcDir).appendCreateGuidedAction(sandbox.blueprintRoot);
 
     const [entry] = readEntries();
     expect(entry.label).to.deep.equal({ en: 'Create order', es: 'Crear order', fr: 'Create order' });
@@ -143,9 +143,9 @@ describe('CodeWriter.appendCreateGuidedAction', () => {
 
   it('ignores the media folder when listing the manual languages', async () => {
     makeManual(['es']);
-    fs.mkdirSync(path.join(sandbox.cliterRoot, 'alpha', 'manual', 'media'), { recursive: true });
+    fs.mkdirSync(path.join(sandbox.blueprintRoot, 'alpha', 'manual', 'media'), { recursive: true });
 
-    await makeCodeWriter(sandbox.srcDir).appendCreateGuidedAction(sandbox.cliterRoot);
+    await makeCodeWriter(sandbox.srcDir).appendCreateGuidedAction(sandbox.blueprintRoot);
 
     const [entry] = readEntries();
     expect(entry.label).to.deep.equal({ es: 'Crear order' });
@@ -154,7 +154,7 @@ describe('CodeWriter.appendCreateGuidedAction', () => {
   it('creates the catalog when it is missing', async () => {
     makeManual();
 
-    await makeCodeWriter(sandbox.srcDir).appendCreateGuidedAction(sandbox.cliterRoot);
+    await makeCodeWriter(sandbox.srcDir).appendCreateGuidedAction(sandbox.blueprintRoot);
 
     expect(fs.existsSync(catalogPath())).to.equal(true);
     expect(readEntries()).to.have.lengthOf(1);
@@ -167,7 +167,7 @@ describe('CodeWriter.appendCreateGuidedAction', () => {
     writeCatalog(original);
     const writer = makeCodeWriter(sandbox.srcDir);
 
-    await writer.appendCreateGuidedAction(sandbox.cliterRoot);
+    await writer.appendCreateGuidedAction(sandbox.blueprintRoot);
 
     expect(fs.readFileSync(catalogPath(), 'utf8')).to.equal(original);
     expect(writer.getPatchedFilePaths()).to.deep.equal([]);
@@ -179,7 +179,7 @@ describe('CodeWriter.appendCreateGuidedAction', () => {
       '- id: create-campaign\n  route: /alpha/order\n  kind: create\n  label: { es: Crear campaña, en: Create campaign }\n';
     writeCatalog(original);
 
-    await makeCodeWriter(sandbox.srcDir).appendCreateGuidedAction(sandbox.cliterRoot);
+    await makeCodeWriter(sandbox.srcDir).appendCreateGuidedAction(sandbox.blueprintRoot);
 
     expect(fs.readFileSync(catalogPath(), 'utf8')).to.equal(original);
   });
@@ -188,7 +188,7 @@ describe('CodeWriter.appendCreateGuidedAction', () => {
     makeManual();
     writeCatalog('- id: open-orders\n  route: /alpha/order\n  kind: open\n  label: { es: Abrir, en: Open }\n');
 
-    await makeCodeWriter(sandbox.srcDir).appendCreateGuidedAction(sandbox.cliterRoot);
+    await makeCodeWriter(sandbox.srcDir).appendCreateGuidedAction(sandbox.blueprintRoot);
 
     expect(readEntries().map((entry) => entry.id)).to.deep.equal(['open-orders', 'create-order']);
   });
@@ -198,7 +198,7 @@ describe('CodeWriter.appendCreateGuidedAction', () => {
     const original = '- id: create-order\n  route: /alpha/elsewhere\n  kind: create\n  label: { es: X, en: X }\n';
     writeCatalog(original);
 
-    await makeCodeWriter(sandbox.srcDir).appendCreateGuidedAction(sandbox.cliterRoot);
+    await makeCodeWriter(sandbox.srcDir).appendCreateGuidedAction(sandbox.blueprintRoot);
 
     expect(fs.readFileSync(catalogPath(), 'utf8')).to.equal(original);
   });
@@ -209,7 +209,7 @@ describe('CodeWriter.appendCreateGuidedAction', () => {
       '# Guided actions of alpha\n\n- id: create-other\n  route: /alpha/other\n  kind: create\n  # polished by hand\n  label: { es: Otro, en: Other }\n';
     writeCatalog(original);
 
-    await makeCodeWriter(sandbox.srcDir).appendCreateGuidedAction(sandbox.cliterRoot);
+    await makeCodeWriter(sandbox.srcDir).appendCreateGuidedAction(sandbox.blueprintRoot);
 
     const written = fs.readFileSync(catalogPath(), 'utf8');
     expect(written.startsWith(original)).to.equal(true);
@@ -220,7 +220,7 @@ describe('CodeWriter.appendCreateGuidedAction', () => {
     makeManual();
 
     await makeCodeWriter(sandbox.srcDir, { excludedOperations: ['create'] }).appendCreateGuidedAction(
-      sandbox.cliterRoot,
+      sandbox.blueprintRoot,
     );
 
     expect(fs.existsSync(catalogPath())).to.equal(false);
@@ -231,7 +231,7 @@ describe('CodeWriter.appendCreateGuidedAction', () => {
 
     await makeCodeWriter(sandbox.srcDir, {
       excludedOperations: [{ layers: ['ui'], operation: 'create' }],
-    }).appendCreateGuidedAction(sandbox.cliterRoot);
+    }).appendCreateGuidedAction(sandbox.blueprintRoot);
 
     expect(fs.existsSync(catalogPath())).to.equal(false);
   });
@@ -241,15 +241,15 @@ describe('CodeWriter.appendCreateGuidedAction', () => {
 
     await makeCodeWriter(sandbox.srcDir, {
       excludedOperations: [{ layers: ['rest'], operation: 'create' }],
-    }).appendCreateGuidedAction(sandbox.cliterRoot);
+    }).appendCreateGuidedAction(sandbox.blueprintRoot);
 
     expect(readEntries()).to.have.lengthOf(1);
   });
 
   it('creates no catalog for a bounded context without a manual language directory', async () => {
-    fs.mkdirSync(path.join(sandbox.cliterRoot, 'alpha', 'manual', 'media'), { recursive: true });
+    fs.mkdirSync(path.join(sandbox.blueprintRoot, 'alpha', 'manual', 'media'), { recursive: true });
 
-    await makeCodeWriter(sandbox.srcDir).appendCreateGuidedAction(sandbox.cliterRoot);
+    await makeCodeWriter(sandbox.srcDir).appendCreateGuidedAction(sandbox.blueprintRoot);
 
     expect(fs.existsSync(catalogPath())).to.equal(false);
   });
@@ -261,7 +261,7 @@ describe('CodeWriter.appendCreateGuidedAction', () => {
     writeCatalog(original);
     const writer = makeCodeWriter(sandbox.srcDir);
 
-    await writer.appendCreateGuidedAction(sandbox.cliterRoot);
+    await writer.appendCreateGuidedAction(sandbox.blueprintRoot);
 
     expect(fs.readFileSync(catalogPath(), 'utf8')).to.equal(original);
     expect(writer.getIgnoredFilePaths()).to.deep.equal([catalogPath()]);
@@ -272,10 +272,10 @@ describe('CodeWriter.appendCreateGuidedAction', () => {
     makeManual();
     const first = makeCodeWriter(sandbox.srcDir);
 
-    await first.appendCreateGuidedAction(sandbox.cliterRoot);
+    await first.appendCreateGuidedAction(sandbox.blueprintRoot);
     const afterFirst = fs.readFileSync(catalogPath(), 'utf8');
     const second = makeCodeWriter(sandbox.srcDir);
-    await second.appendCreateGuidedAction(sandbox.cliterRoot);
+    await second.appendCreateGuidedAction(sandbox.blueprintRoot);
 
     expect(first.getPatchedFilePaths()).to.deep.equal([catalogPath()]);
     expect(second.getPatchedFilePaths()).to.deep.equal([]);

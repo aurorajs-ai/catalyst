@@ -8,7 +8,7 @@
  * `timestamp` is deliberately NOT routed: its runtime value is an epoch
  * number, not an ISO string, so `DateCell` could not parse it.
  *
- * Fixture: `__fixtures__/cliter/iam/date-columns.module.yaml` — carries one
+ * Fixture: `__fixtures__/blueprint/iam/date-columns.module.yaml` — carries one
  * property of each of the three types. The negative import assertion uses
  * `iam/tag`, which has no date-like property at all.
  */
@@ -152,7 +152,7 @@ describe('frontend codegen — date list columns (DateCell dispatch)', () => {
     /**
      * The discriminating case for the `allowedProperties` gate. Audit fields are
      * `dateTime` and EVERY audited aggregate declares them (228 such properties
-     * across the real cliter/ schemas), but `getGridFieldsProperties` strips
+     * across the real blueprint/ schemas), but `getGridFieldsProperties` strips
      * them, so no column ever uses them. A gate reading the raw
      * `aggregateProperties` — the way the sibling boolean/enum gates do — would
      * import DateCell unused in essentially every module.

@@ -110,11 +110,11 @@ None. The change alters an existing capability's guard set and close behaviour; 
 
 None.
 
-Verified rather than assumed. `cliter/business-rules-index.json` holds 110 rules across twelve bounded
+Verified rather than assumed. `blueprint/business-rules-index.json` holds 110 rules across twelve bounded
 contexts (`biller`, `business-partner-portal`, `common`, `dashboard`, `hub`, `iam`, `northwind`, `o-auth`,
 `production-planning`, `reporting`, `sap-integration`, `tools`). This change touches `scripts/backlog/`,
 `scripts/backlog/README.md`, `.claude/skills/catalyst-backlog/SKILL.md` and the packager mirror under
-`packages/cli/src/templates/monorepo/` — no file under `backend/src/`, `frontend/src/` or `cliter/<bc>/`, no
+`packages/cli/src/templates/monorepo/` — no file under `backend/src/`, `frontend/src/` or `blueprint/<bc>/`, no
 aggregate, no handler, no read or write path. Pass of grace: the dispatcher runs Prettier, a lint and a test
 command over a repository that CONTAINS those bounded contexts, but it never encodes a domain invariant of any
 of them, so no rule is contradicted, extended or derogated.
@@ -127,7 +127,7 @@ None. This change has no domain invariant to crystallize.
 
 None.
 
-Verified against `cliter/harness-rules-index.json`: every `byPath` pattern in the catalog is rooted at
+Verified against `blueprint/harness-rules-index.json`: every `byPath` pattern in the catalog is rooted at
 `backend/src/@api/**`, `backend/src/@app/**`, `backend/src/@bridges/**`, `backend/src/@aurora/**`,
 `frontend/src/@aurora/**` or `frontend/src/app/**`. **No active rule's path glob reaches `scripts/**`,
 `.claude/**` or `packages/cli/**`**, and no `byKeyword` entry covers the dispatcher, the packager or the

@@ -49,7 +49,7 @@ Test command: pnpm --filter aurora-back test fiscal
 Files to touch:
 - backend/src/@app/fiscal/shared/
 - backend/src/@api/fiscal/fiscal.module.ts
-- cliter/fiscal/CONTEXT.md
+- blueprint/fiscal/CONTEXT.md
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria
@@ -60,7 +60,7 @@ Files to touch:
 - [x] #4 El pivote se genera con la regla por categoría; ninguna posición admite dos impuestos del mismo país, territorio, ámbito y porcentaje, salvo los casos conocidos documentados (tipo cero frente a exento del IGIC)
 - [x] #5 Tests (TDD): primer arranque crea todo; segundo arranque no crea ni cambia nada; una fila editada (porcentaje, externalId, isActive) se conserva; una fila borrada se vuelve a crear
 - [x] #6 Los tipos marcados ⚠ están validados por el propietario o un asesor fiscal antes del merge, o se retiran del seed
-- [x] #7 cliter/fiscal/CONTEXT.md describe el catálogo por defecto, qué incluye y qué deja fuera
+- [x] #7 blueprint/fiscal/CONTEXT.md describe el catálogo por defecto, qué incluye y qué deja fuera
 <!-- AC:END -->
 
 ## Definition of Done
@@ -85,7 +85,7 @@ Evidencia de los criterios (2026-09-28):
 - #4: tabla categoria-posiciones en fiscal-catalog-seed.data.ts, fijada literalmente en fiscal-catalog-seed.data.spec.ts; test de invariante con la unica excepcion IGIC tipo cero frente a exento.
 - #5: tests de primer arranque (totales literales), catalogo no vacio no crea nada, rollback si falla una escritura, y ids uuidv5 recalculados (98). La clausula de fila borrada recreada queda sustituida por la decision del propietario.
 - #6: tipos no validados retirados del seed; su ausencia la fija un test.
-- #7: seccion Catalogo por defecto en cliter/fiscal/CONTEXT.md, con la precondicion de la geografia (T-215).
+- #7: seccion Catalogo por defecto en blueprint/fiscal/CONTEXT.md, con la precondicion de la geografia (T-215).
 Comando declarado: pnpm --filter aurora-back test fiscal, 18 tests en verde. test:packager 264/0 tras excluir los puentes fiscal y common de la plantilla.
 
 ## Registro de ejecución

@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/tools/assistant-usage-policy.module.yaml
+ * @source blueprint/tools/assistant-usage-policy.module.yaml
  */
 import { ToolsAssistantUsagePolicyDto } from '@api/tools/assistant-usage-policy/index.js';
 import { ToolsDeleteAssistantUsagePoliciesHandler } from '@app/tools/assistant-usage-policy/index.js';

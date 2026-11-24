@@ -35,7 +35,7 @@ Sin este cambio, el frontend rico de `iam/account` (cambio dependiente `extend-i
   - Mantener decoradores y eventos.
 - **Portar el helper `iamCreatePermissionsFromRoles`** desde aurora viejo a `backend/src/@app/iam/shared/functions/iam-create-permissions-from-roles.function.ts` con su tipo `AccountPermissions` co-localizado en `backend/src/@app/iam/shared/iam-shared.types.ts` o donde corresponda.
 - **Inyectar `@CurrentAccount`** en los resolvers/controllers que invocan los handlers (`IamCreateAccountResolver`, `IamCreateAccountController`, `IamUpdateAccountByIdResolver`, `IamUpdateAccountByIdController`) para propagar la cuenta actual al handler como tercer parámetro o como campo de `handlerMeta`. Decisión técnica en `design.md`.
-- **Excluir del codegen** los archivos sobreescritos vía `excludedFiles` en `cliter/iam/account.aurora.yaml` (los handlers de create y update-by-id) y en `cliter/iam/user.aurora.yaml` si fuera necesario.
+- **Excluir del codegen** los archivos sobreescritos vía `excludedFiles` en `blueprint/iam/account.aurora.yaml` (los handlers de create y update-by-id) y en `blueprint/iam/user.aurora.yaml` si fuera necesario.
 - **Tests unitarios** para los nuevos handlers cubriendo: creación SERVICE sin user, creación USER con user nested, validación de unicidad, validación de permisos, expansión de hasAddChildTenants, update solo de account, update con user nested.
 
 ## Capabilities
@@ -72,7 +72,7 @@ Nuevas:
   - `backend/src/@api/iam/account/resolvers/iam-update-account-by-id.resolver.ts` — modificado.
   - `backend/src/@api/iam/account/controllers/iam-update-account-by-id.controller.ts` — modificado.
 - **YAML schemas**:
-  - `cliter/iam/account.aurora.yaml` — añadir entradas a `excludedFiles` para los handlers reescritos.
+  - `blueprint/iam/account.aurora.yaml` — añadir entradas a `excludedFiles` para los handlers reescritos.
 - **i18n backend** (claves nuevas para mensajes localizados):
   - `iam.error.uniqueEmail`, `iam.error.uniqueUsername`, `iam.error.uniqueCode`, `iam.error.insufficientPermissions`.
 - **Dependencias**: ninguna nueva. Se utilizan servicios y modelos ya existentes (`IamCreateUserService`, `OAuthFindClientByIdService` o equivalente, `IamGetRolesService`, `IamFindAccountService`, `IamUpdateUserByIdService`, `IamGetTenantsService`).

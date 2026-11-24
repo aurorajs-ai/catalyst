@@ -167,7 +167,7 @@ unified canvas (both bands) instead of relying on row-major reflow.
 ## Decision 3 — Replace `sort` with `x`, `y` on the `hub-app-account` pivot (single 2D position state, no new entity)
 
 **Decision.** REMOVE the `sort` field from the pivot block
-(`aggregateProperties.pivot.aggregateProperties`) in `cliter/hub/app.aurora.yaml`
+(`aggregateProperties.pivot.aggregateProperties`) in `blueprint/hub/app.aurora.yaml`
 and add two nullable `SMALLINT` fields `x` and `y`, then regenerate. After this
 change the pivot carries `isFavorite` + `x` + `y` on composite PK
 `(appId, accountId)` — `(x, y)` is the ONLY position state; there is no `sort`.

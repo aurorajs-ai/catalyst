@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/common/administrative-area-level-1.module.yaml
+ * @source blueprint/common/administrative-area-level-1.module.yaml
  */
 import {
   CommonAdministrativeAreaLevel1Dto,

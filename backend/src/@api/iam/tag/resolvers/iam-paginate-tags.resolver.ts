@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/iam/tag.module.yaml
+ * @source blueprint/iam/tag.module.yaml
  */
 import { Pagination } from '@api/graphql.js';
 import { IamPaginateTagsHandler } from '@app/iam/tag/index.js';

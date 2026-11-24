@@ -21,8 +21,8 @@ documento.
 ## El plan (campo *Implementation Plan* de la tarea)
 
 1. **Consulta de catálogos antes de diseñar.**
-   - Reglas de negocio: `cliter/business-rules-index.json` por bounded context y las reglas que toca.
-   - Reglas del harness: `cliter/harness-rules-index.json` por `byPath` de los ficheros previstos.
+   - Reglas de negocio: `blueprint/business-rules-index.json` por bounded context y las reglas que toca.
+   - Reglas del harness: `blueprint/harness-rules-index.json` por `byPath` de los ficheros previstos.
    - Si hay una contradicción con una regla de negocio, o un VIOLATE de una regla del harness
      `blocking`: PARAR y preguntar (derogar / excepción / justificar que no hay conflicto).
 2. **Declaraciones.**

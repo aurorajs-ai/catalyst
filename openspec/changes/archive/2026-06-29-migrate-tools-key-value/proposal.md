@@ -4,11 +4,11 @@ El aggregate `key-value` (BC `tools`) existe en el Aurora legacy (aurora-front /
 
 La migración NO es un copy-paste fiel: el código legacy arrastra bugs reales que se corrigen en esta migración (decisión "build-it-right" tomada en explore). En concreto, en legacy: `getKeyValue` nunca leía de caché (`isCached` quedó medio implementado), los tipos DATE/TIME/TIMESTAMP devolvían `undefined` al leer (no se parseaban), `isActive` se ignoraba en la ruta de lectura de configuración, y la ruta de update tenía un caso borde de cifrado cuando `type` y `value` cambiaban a la vez. El cifrado de SECRET se hacía con llamadas manuales a `Crypt` dispersas en los handlers en vez de un mecanismo canónico.
 
-El schema ya está en `cliter/tools/key-value.aurora.yaml` (solo necesita pulido). La forma del módulo es estándar (list + detail vía data-table) pero lleva código custom encima: una API de configuración cross-BC (`getKeyValue` / `setKeyValue`) y un form rico con editores por tipo. Por volumen de código custom y por el wiring cross-BC, este cambio es **Complex tier** — SDD obligatorio, TDD activo en el código hand-written, y gate de verificación `judgment-day` antes del cierre.
+El schema ya está en `blueprint/tools/key-value.aurora.yaml` (solo necesita pulido). La forma del módulo es estándar (list + detail vía data-table) pero lleva código custom encima: una API de configuración cross-BC (`getKeyValue` / `setKeyValue`) y un form rico con editores por tipo. Por volumen de código custom y por el wiring cross-BC, este cambio es **Complex tier** — SDD obligatorio, TDD activo en el código hand-written, y gate de verificación `judgment-day` antes del cierre.
 
 ## What Changes
 
-- **Pulir el schema** `cliter/tools/key-value.aurora.yaml` antes de generar: validar tipos, descripciones, longitudes de índice (límite 63 chars de PostgreSQL), `front.detailMode: view` (el form rico necesita espacio), y opciones de i18n para el selector `type`. El schema es la fuente de verdad — cualquier cambio expresable en YAML vive ahí (HR-CODEGEN-001).
+- **Pulir el schema** `blueprint/tools/key-value.aurora.yaml` antes de generar: validar tipos, descripciones, longitudes de índice (límite 63 chars de PostgreSQL), `front.detailMode: view` (el form rico necesita espacio), y opciones de i18n para el selector `type`. El schema es la fuente de verdad — cualquier cambio expresable en YAML vive ahí (HR-CODEGEN-001).
 - **Generar el módulo estándar** (backend + frontend) con `catalyst generate` desde el YAML: controllers/resolvers/dto/graphql en `@api/tools/key-value`, handlers/services/field-schema/model/repo en `@app/tools/key-value`, registrados en `@api/tools/tools.module.ts` por barrel-and-spread (sin shadow module — HR-MODULES-001). En frontend: data-access (graphql, list-config, detail-config, resolvers) + features (list, form) bajo `tools/key-value`, navegación e i18n a nivel BC.
 - **Código backend custom (hand-written) — fix de bugs legacy**:
   - **Parse por tipo en lectura**: BOOLEAN→boolean, NUMBER→number, OBJECT/ARRAY→JSON, SECRET→descifrado, STRING→string, DATE/TIME/TIMESTAMP→tipo apropiado. Corrige el `undefined` legacy para fechas/horas.
@@ -43,7 +43,7 @@ None.
 ## Impact
 
 - **Schema afectado**:
-  - `cliter/tools/key-value.aurora.yaml` — pulido (tipos, descripciones, `front.detailMode: view`, índices, i18n del selector `type`).
+  - `blueprint/tools/key-value.aurora.yaml` — pulido (tipos, descripciones, `front.detailMode: view`, índices, i18n del selector `type`).
 - **Backend — código generado** (`catalyst generate`, editable, `@aurora-catalyst-generated`):
   - `backend/src/@api/tools/key-value/**` — controllers, resolvers, dto, graphql, barrel.
   - `backend/src/@app/tools/key-value/**` — application/<op> (handlers + services CRUD), domain (field-schema), infrastructure/sequelize (model + repo), barrel.

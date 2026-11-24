@@ -39,7 +39,7 @@ Files to touch:
 - backend/src/@app/business-partner-portal/supplier-document/application/upload-files/business-partner-portal-upload-files-supplier-document.handler.ts
 - backend/src/@app/business-partner-portal/supplier-document/application/upload-files/business-partner-portal-upload-files-supplier-document-tenant.handler.ts
 - backend/src/@api/business-partner-portal/supplier-document/shared/functions/business-partner-portal-map-resolver-files-with-stream.function.ts
-- cliter/business-partner-portal/supplier-document.aurora.yaml
+- blueprint/business-partner-portal/supplier-document.aurora.yaml
 - packages/cli/src/generator/packages/installers/storage-account.ts
 - packages/cli/src/generator/packages/installers/storage-account-azure.ts
 - backend/.claude/skills/catalyst-provider-composition/SKILL.md

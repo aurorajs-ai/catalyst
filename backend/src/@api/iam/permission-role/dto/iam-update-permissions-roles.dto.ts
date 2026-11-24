@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/iam/permission-role.module.yaml
+ * @source blueprint/iam/permission-role.module.yaml
  */
 import { ApiProperty } from '@nestjs/swagger';
 

@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/dashboard/layout.module.yaml
+ * @source blueprint/dashboard/layout.module.yaml
  *
  * MANUALLY MAINTAINED — hand-written body implementing the save-my-layout business logic.
  * Re-apply after regen: XOR guard, currentAccount injection, server-resolved upsert + items replace.

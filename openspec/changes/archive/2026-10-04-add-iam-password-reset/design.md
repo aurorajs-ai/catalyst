@@ -3,7 +3,7 @@
 See `proposal.md` (Why) and `specs/iam-password-reset/spec.md` for the required behaviour. The
 facts below were measured in this worktree and constrain the approach.
 
-- `cliter/iam/user.aurora.yaml:124-130` declares `forgot-password` and `reset-password` as
+- `blueprint/iam/user.aurora.yaml:124-130` declares `forgot-password` and `reset-password` as
   `additionalApis`. The generator produced stub handlers that return `true`
   (`backend/src/@app/iam/user/application/{forgot-password,reset-password}/`), `@Auth('iam.user.update')`
   controllers and resolvers typed with `IamUpdateUserByIdDto` / `IamUpdateUserByIdInput`, and two SDL
@@ -71,7 +71,7 @@ is an `o-auth` internal, and importing it from `iam` would be a cross-BC depende
 
 ### D2 — Expiry: new column `rememberTokenExpiresAt`, database clock
 
-`cliter/iam/user.aurora.yaml` gains `rememberTokenExpiresAt` (`dateTime`, `nullable: true`,
+`blueprint/iam/user.aurora.yaml` gains `rememberTokenExpiresAt` (`dateTime`, `nullable: true`,
 `readOnly: true`, placed after `rememberToken`). `readOnly` mirrors `lockedUntil`: only the backend
 writes it, through the repository, and the spec forbids client writes. Both the write
 (`now() + make_interval(mins => ttl)`) and the check (`> now()`) use the database clock, as
@@ -211,7 +211,7 @@ token or the password could reach audit data.
   `backend/src/@api/iam/user/dto/`, exported from the module barrels, replacing
   `IamUpdateUserByIdDto` (precedent `iam-change-password-me-account.dto.ts`). Handler payload types
   are plain interfaces next to each handler (precedent `IamChangePasswordMePayload`).
-- The two resolver files are deleted and listed in `excludedFiles` of `cliter/iam/user.aurora.yaml`
+- The two resolver files are deleted and listed in `excludedFiles` of `blueprint/iam/user.aurora.yaml`
   (`src/@api/iam/user/resolvers/iam-{forgot,reset}-password-user.resolver.ts`); the barrel template
   honours `excludedFiles`, so regeneration stops emitting and exporting them.
 - **Measured limit of `excludedFiles`.** The SDL template iterates `additionalApis` without consulting

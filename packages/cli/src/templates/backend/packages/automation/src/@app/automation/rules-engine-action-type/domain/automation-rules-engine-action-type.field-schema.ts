@@ -1,12 +1,12 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/automation/rules-engine-action-type.module.yaml
+ * @source blueprint/automation/rules-engine-action-type.module.yaml
  */
 import { AutomationRulesEngineEntityFieldSchema } from '@app/automation/rules-engine-entity/domain/index.js';
 import { FieldSchema } from '@aurorajs.dev/core-back';
 
 /**
- * Field schema for AutomationRulesEngineActionType, derived from cliter/automation/rules-engine-action-type.module.yaml.
+ * Field schema for AutomationRulesEngineActionType, derived from blueprint/automation/rules-engine-action-type.module.yaml.
  * Used by @Sanitize decorator, @Format decorator and @ApplySchema decorator.
  */
 export const AutomationRulesEngineActionTypeFieldSchema: FieldSchema[] = [

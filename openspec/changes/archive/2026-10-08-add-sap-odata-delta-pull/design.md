@@ -32,8 +32,8 @@ See proposal.md (Why). This section records only the measured state the approach
   (`packages/core-back/src/domain/decorators/emit-event.decorator.ts`); generated *services* emit
   nothing. `EventEmitterModule.forRoot()` (`@aurora/shared.module.ts`) uses default options: no
   wildcard, `.` delimiter.
-- **Composite indexes** are declarable in YAML through `indexFields` (`cliter/tools/procedure.aurora.yaml`);
-  `type: jsonb` is available (`cliter/tools/webhook.aurora.yaml`).
+- **Composite indexes** are declarable in YAML through `indexFields` (`blueprint/tools/procedure.aurora.yaml`);
+  `type: jsonb` is available (`blueprint/tools/webhook.aurora.yaml`).
 - **`SyncStateService.updateSyncState`** is a non-atomic find-then-write, increments by one per
   call, stamps Aurora wall-clock `lastSyncAt`, and logs-and-swallows any failure. It is observability,
   never a source of truth.
@@ -90,8 +90,8 @@ added the same way. No `@Global` registry service is built.
 
 | Piece | Name | Location |
 | ----- | ---- | -------- |
-| Source aggregate | `sap-pull-source` / `SapIntegrationSapPullSource` | `cliter/sap-integration/sap-pull-source.aurora.yaml` → generated |
-| Record aggregate | `sap-pull-record` / `SapIntegrationSapPullRecord` | `cliter/sap-integration/sap-pull-record.aurora.yaml` → generated |
+| Source aggregate | `sap-pull-source` / `SapIntegrationSapPullSource` | `blueprint/sap-integration/sap-pull-source.aurora.yaml` → generated |
+| Record aggregate | `sap-pull-record` / `SapIntegrationSapPullRecord` | `blueprint/sap-integration/sap-pull-record.aurora.yaml` → generated |
 | Queue | `SAP_PULL_QUEUE = 'sap-pull'` + `SAP_PULL_COMPLETED_RETENTION` / `SAP_PULL_FAILED_RETENTION` | `@config/bullmq/sap-queue.constants.ts`; registered by a second `registerQueueAsync` inside the existing `SapQueueModule` |
 | Job scheduler id / job name | `sap-pull:<sourceId>` / `sap-pull-extract`, data `{ sourceId }` | — |
 | Scheduler reconciler | `SapPullScheduler` | `application/consumers/sap-pull.scheduler.ts` (ingress driver, beside `SapEventMeshScheduler`) |

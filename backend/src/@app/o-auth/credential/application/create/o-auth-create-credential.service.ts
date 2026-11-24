@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/o-auth/credential.module.yaml
+ * @source blueprint/o-auth/credential.module.yaml
  */
 import { type OAuthCreateCredentialInput } from '@api/graphql.js';
 import { OAuthDrizzleCredentialRepository } from '@app/o-auth/credential/infrastructure/drizzle/o-auth-drizzle-credential.repository.js';

@@ -308,7 +308,7 @@ Hard rules (valid even before reading the skill):
 <!-- catalyst-ai:business-rules -->
 ## Business rules
 
-Per-BC catalog at `cliter/<bounded-context>/business-rules/<aggregate>.md` — complementary memory, NOT a precondition for code changes (code is the executable truth). Consult it to answer "why does the system behave this way" and to detect contradictions during `/openspec-propose`. Manage it with the `catalyst-business-rules-guard` skill and the `/business-rules:*` commands; after `/openspec-archive-change` of a change that declared rule actions in its proposal, run `/business-rules:promote` — the archive skill reads that step from `operations.archive.guidance` in `openspec/config.yaml` (it is never a `tasks.md` checkbox), and the outcome (promoted rule ids or `sin cambios`) is recorded in the change's Backlog task. Code that implements or changes behavior covered by an active rule cites it with `@rule BR-<BC>-<AGGREGATE>-<NNN>` in the JSDoc of that function, in the same change — on every path (SDD, direct, dispatched); no lint or gate enforces it, and code nobody touches is not back-filled. Rule content is **Spanish**; identifiers, keys, and citations are **English** — the mix is intentional, do NOT "harmonize" it. Index: `cliter/business-rules-index.json`; orientation map: `docs/business-rules/README.md`; rule format: `.claude/skills/catalyst-business-rules-guard/references/format.md`.
+Per-BC catalog at `blueprint/<bounded-context>/business-rules/<aggregate>.md` — complementary memory, NOT a precondition for code changes (code is the executable truth). Consult it to answer "why does the system behave this way" and to detect contradictions during `/openspec-propose`. Manage it with the `catalyst-business-rules-guard` skill and the `/business-rules:*` commands; after `/openspec-archive-change` of a change that declared rule actions in its proposal, run `/business-rules:promote` — the archive skill reads that step from `operations.archive.guidance` in `openspec/config.yaml` (it is never a `tasks.md` checkbox), and the outcome (promoted rule ids or `sin cambios`) is recorded in the change's Backlog task. Code that implements or changes behavior covered by an active rule cites it with `@rule BR-<BC>-<AGGREGATE>-<NNN>` in the JSDoc of that function, in the same change — on every path (SDD, direct, dispatched); no lint or gate enforces it, and code nobody touches is not back-filled. Rule content is **Spanish**; identifiers, keys, and citations are **English** — the mix is intentional, do NOT "harmonize" it. Index: `blueprint/business-rules-index.json`; orientation map: `docs/business-rules/README.md`; rule format: `.claude/skills/catalyst-business-rules-guard/references/format.md`.
 <!-- /catalyst-ai:business-rules -->
 
 <!-- catalyst-ai:platform-tools -->
@@ -357,23 +357,23 @@ On the FIRST OpenSpec skill invocation of a session (skill or equivalent natural
 
 When a task spans both backend and frontend (within the SAME environment):
 
-1. Schema changes start in `cliter/*.module.yaml` files (present in both projects)
+1. Schema changes start in `blueprint/*.module.yaml` files (present in both projects)
 2. Backend changes typically come first (API), then frontend (UI)
 3. Use `pnpm --filter <project-name>` to run commands in a specific workspace — except `packages/cli`, which is not a workspace member (see the Worktree Gate)
 
 ## Aurora YAML Schemas
 
-Files in `cliter/` (in both projects) define entity schemas used for code generation. These are the
+Files in `blueprint/` (in both projects) define entity schemas used for code generation. These are the
 source of truth for the domain model. Use the `catalyst-schema` skill when editing them.
 
 ## Bounded Context Documentation
 
 Before working on any bounded context, check which of these exist and read them:
 
-- `cliter/[bounded-context]/CONTEXT.md` — developer context (purpose, dependencies, technical notes).
-- `cliter/[bounded-context]/processes.yaml` — the business processes of the BC, managed with the
+- `blueprint/[bounded-context]/CONTEXT.md` — developer context (purpose, dependencies, technical notes).
+- `blueprint/[bounded-context]/processes.yaml` — the business processes of the BC, managed with the
   [`catalyst-processes-guard`](.claude/skills/catalyst-processes-guard/SKILL.md) skill and the `/processes:*` commands.
-- `cliter/[bounded-context]/actions.yaml` — the guided actions of the BC's screens (the buttons the
+- `blueprint/[bounded-context]/actions.yaml` — the guided actions of the BC's screens (the buttons the
   assistant and the command palette offer), managed with the
   [`catalyst-user-manual`](.claude/skills/catalyst-user-manual/SKILL.md) skill.
 

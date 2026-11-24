@@ -36,7 +36,7 @@ Files to touch:
 - frontend/src/@aurora/modules/report-viewer/
 - frontend/src/app/domains/admin/apps/reporting/
 - frontend/src/app/aurora.types.ts
-- cliter/reporting/
+- blueprint/reporting/
 - .claude/skills/catalyst-report-creator/
 - openspec/changes/harden-report-engine-extension-points/
 <!-- SECTION:DESCRIPTION:END -->
@@ -69,7 +69,7 @@ Files to touch:
 <!-- SECTION:NOTES:BEGIN -->
 ## Evidencia de los criterios de aceptación
 
-- CA1: report-cube.validator.ts ya no exige entrada por alias; report-tenant.scoper.ts solo filtra los alias declarados (tests cube.validator.spec y scoper.spec). El catálogo de reglas (cliter/reporting/business-rules/report.md) se actualiza con /business-rules:promote tras archivar el change (tarea 12.1); la derogación está declarada en proposal.md.
+- CA1: report-cube.validator.ts ya no exige entrada por alias; report-tenant.scoper.ts solo filtra los alias declarados (tests cube.validator.spec y scoper.spec). El catálogo de reglas (blueprint/reporting/business-rules/report.md) se actualiza con /business-rules:promote tras archivar el change (tarea 12.1); la derogación está declarada en proposal.md.
 - CA2: el handler de ejecución carga el informe por reportId y aplica la visibilidad del catálogo (reportingIsReportVisible); probado en interfaz real: payload {reportId, filters, sort, pagination}.
 - CA3: ReportingExecuteReportInput tipado sin JSON en reporting-report.graphql; ReportFilter {id, operator, value} en backend y frontend.
 - CA4: CubeFilter en report-cube.types.ts; el catálogo expone filterDescriptors.

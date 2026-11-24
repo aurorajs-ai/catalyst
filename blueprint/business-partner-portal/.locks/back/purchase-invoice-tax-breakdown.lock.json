@@ -1,0 +1,141 @@
+{
+  "files": [
+    {
+      "integrity": "sha1:16d9fc6058ec7fedadb4e55b3de8fef054c7dd58",
+      "path": "backend/src/@app/business-partner-portal/purchase-invoice-tax-breakdown/application/create/business-partner-portal-create-purchase-invoice-tax-breakdown.handler.ts"
+    },
+    {
+      "integrity": "sha1:a7dfa4f8f25ca2439334e254296b5bb87f5b2f48",
+      "path": "backend/src/@app/business-partner-portal/purchase-invoice-tax-breakdown/application/create/business-partner-portal-create-purchase-invoice-tax-breakdown.service.ts"
+    },
+    {
+      "integrity": "sha1:96456a73f68afe9932cae9327272135412e92ba9",
+      "path": "backend/src/@app/business-partner-portal/purchase-invoice-tax-breakdown/application/delete/business-partner-portal-delete-purchase-invoice-tax-breakdown-by-id.handler.ts"
+    },
+    {
+      "integrity": "sha1:3298c7deafbb9eb56e964f835261404c093ca57d",
+      "path": "backend/src/@app/business-partner-portal/purchase-invoice-tax-breakdown/application/delete/business-partner-portal-delete-purchase-invoice-tax-breakdown-by-id.service.ts"
+    },
+    {
+      "integrity": "sha1:1490d4abf49fe8f6a86d1b406253f8fae889a840",
+      "path": "backend/src/@app/business-partner-portal/purchase-invoice-tax-breakdown/application/find/business-partner-portal-find-purchase-invoice-tax-breakdown-by-id.handler.ts"
+    },
+    {
+      "integrity": "sha1:4da34c4eae2e634215769d382627c05f4ac365f9",
+      "path": "backend/src/@app/business-partner-portal/purchase-invoice-tax-breakdown/application/find/business-partner-portal-find-purchase-invoice-tax-breakdown-by-id.service.ts"
+    },
+    {
+      "integrity": "sha1:d35420b51ae2b80ac914e23b288a327e615b321c",
+      "path": "backend/src/@app/business-partner-portal/purchase-invoice-tax-breakdown/application/find/business-partner-portal-find-purchase-invoice-tax-breakdown.handler.ts"
+    },
+    {
+      "integrity": "sha1:ecdf24eb25a08994b753866ca572b7b1edf23f48",
+      "path": "backend/src/@app/business-partner-portal/purchase-invoice-tax-breakdown/application/find/business-partner-portal-find-purchase-invoice-tax-breakdown.service.ts"
+    },
+    {
+      "integrity": "sha1:db93ae8106f297abd2e16b83d2159f66cc37d2de",
+      "path": "backend/src/@app/business-partner-portal/purchase-invoice-tax-breakdown/application/get/business-partner-portal-get-purchase-invoice-tax-breakdowns.handler.ts"
+    },
+    {
+      "integrity": "sha1:847660824d7d3bd5f87349d259befa7af53e8799",
+      "path": "backend/src/@app/business-partner-portal/purchase-invoice-tax-breakdown/application/get/business-partner-portal-get-purchase-invoice-tax-breakdowns.service.ts"
+    },
+    {
+      "integrity": "sha1:57583d3dfe8c0c7c6822ced7aad9cd2fd233228f",
+      "path": "backend/src/@app/business-partner-portal/purchase-invoice-tax-breakdown/application/paginate/business-partner-portal-paginate-purchase-invoice-tax-breakdowns.handler.ts"
+    },
+    {
+      "integrity": "sha1:7b8c45383593515d8ea436f6738cb544dae6b702",
+      "path": "backend/src/@app/business-partner-portal/purchase-invoice-tax-breakdown/application/paginate/business-partner-portal-paginate-purchase-invoice-tax-breakdowns.service.ts"
+    },
+    {
+      "integrity": "sha1:65c458ad40a67481ec215265402efa033193d2a8",
+      "path": "backend/src/@app/business-partner-portal/purchase-invoice-tax-breakdown/application/update/business-partner-portal-update-purchase-invoice-tax-breakdown-by-id.handler.ts"
+    },
+    {
+      "integrity": "sha1:c5af73d58b513194084fe1cbfe601cb15738868d",
+      "path": "backend/src/@app/business-partner-portal/purchase-invoice-tax-breakdown/application/update/business-partner-portal-update-purchase-invoice-tax-breakdown-by-id.service.ts"
+    },
+    {
+      "integrity": "sha1:e19410d38ff46c80c3dced264ac529756eb163b0",
+      "path": "backend/src/@app/business-partner-portal/purchase-invoice-tax-breakdown/domain/business-partner-portal-purchase-invoice-tax-breakdown.field-schema.ts"
+    },
+    {
+      "integrity": "sha1:9a6d8d1ababdf152eccd1650783d9fb4b6ff8f07",
+      "path": "backend/src/@app/business-partner-portal/purchase-invoice-tax-breakdown/domain/index.ts"
+    },
+    {
+      "integrity": "sha1:f46fdc6a69b8bee2cc8f08e6e82b57e9fc30f18c",
+      "path": "backend/src/@app/business-partner-portal/purchase-invoice-tax-breakdown/index.ts"
+    },
+    {
+      "integrity": "sha1:ff23288b4e0a56461ffe23d9a1a368982a7410a7",
+      "path": "backend/src/@app/business-partner-portal/purchase-invoice-tax-breakdown/infrastructure/drizzle/business-partner-portal-drizzle-purchase-invoice-tax-breakdown.repository.ts"
+    },
+    {
+      "integrity": "sha1:fb7e557140161230c6f9e47e3e329884e0e45e4a",
+      "path": "backend/src/@app/business-partner-portal/purchase-invoice-tax-breakdown/infrastructure/drizzle/business-partner-portal-drizzle-purchase-invoice-tax-breakdown.schema.ts"
+    },
+    {
+      "integrity": "sha1:58d29288a5f6bb76b75c84b04d48c6ae4ebcae37",
+      "path": "backend/src/@api/business-partner-portal/business-partner-portal.seeder.ts"
+    },
+    {
+      "integrity": "sha1:0ca0f903d554510632d760c6b72d205fa5e111a5",
+      "path": "backend/src/@api/business-partner-portal/purchase-invoice-tax-breakdown/controllers/business-partner-portal-find-purchase-invoice-tax-breakdown-by-id.controller.ts"
+    },
+    {
+      "integrity": "sha1:806ba58a10f5ba450c0501138ccb835d611844b4",
+      "path": "backend/src/@api/business-partner-portal/purchase-invoice-tax-breakdown/controllers/business-partner-portal-find-purchase-invoice-tax-breakdown.controller.ts"
+    },
+    {
+      "integrity": "sha1:8c3b580406dd81929d9b7b913788e388f48cf06a",
+      "path": "backend/src/@api/business-partner-portal/purchase-invoice-tax-breakdown/controllers/business-partner-portal-get-purchase-invoice-tax-breakdowns.controller.ts"
+    },
+    {
+      "integrity": "sha1:c29d876cc8fe812578eec58c0c915c625a8e7cd0",
+      "path": "backend/src/@api/business-partner-portal/purchase-invoice-tax-breakdown/controllers/business-partner-portal-paginate-purchase-invoice-tax-breakdowns.controller.ts"
+    },
+    {
+      "integrity": "sha1:0ebec4e5a1f9e99917ed7cc8cfc7a8e2cb1aca03",
+      "path": "backend/src/@api/business-partner-portal/purchase-invoice-tax-breakdown/dto/business-partner-portal-purchase-invoice-tax-breakdown.dto.ts"
+    },
+    {
+      "integrity": "sha1:815b4470f7bd885a73c49aa82b2adeea7494c868",
+      "path": "backend/src/@api/business-partner-portal/purchase-invoice-tax-breakdown/dto/business-partner-portal-update-purchase-invoice-tax-breakdown-by-id.dto.ts"
+    },
+    {
+      "integrity": "sha1:8e306ad5570959edddb9d897c232eb7cf489fd5d",
+      "path": "backend/src/@api/business-partner-portal/purchase-invoice-tax-breakdown/dto/business-partner-portal-update-purchase-invoice-tax-breakdowns.dto.ts"
+    },
+    {
+      "integrity": "sha1:f18a486475e972ca0e70d2e668f00d964c96cf27",
+      "path": "backend/src/@api/business-partner-portal/purchase-invoice-tax-breakdown/dto/index.ts"
+    },
+    {
+      "integrity": "sha1:18a0dcfecd5316296212a344deb748f8e134ec81",
+      "path": "backend/src/@api/business-partner-portal/purchase-invoice-tax-breakdown/graphql/business-partner-portal-purchase-invoice-tax-breakdown.graphql"
+    },
+    {
+      "integrity": "sha1:4aec37920f66acd12ce416b9b1e0a044bbd1c7b7",
+      "path": "backend/src/@api/business-partner-portal/purchase-invoice-tax-breakdown/index.ts"
+    },
+    {
+      "integrity": "sha1:5b027ddd84577c3b0377a16c8f35e7f58951b902",
+      "path": "backend/src/@api/business-partner-portal/purchase-invoice-tax-breakdown/resolvers/business-partner-portal-find-purchase-invoice-tax-breakdown-by-id.resolver.ts"
+    },
+    {
+      "integrity": "sha1:5c080d03979c95f6ce911cdbc6306e10a2d8a8e3",
+      "path": "backend/src/@api/business-partner-portal/purchase-invoice-tax-breakdown/resolvers/business-partner-portal-find-purchase-invoice-tax-breakdown.resolver.ts"
+    },
+    {
+      "integrity": "sha1:e6afad92fe57234089d868341980de0e4a35305e",
+      "path": "backend/src/@api/business-partner-portal/purchase-invoice-tax-breakdown/resolvers/business-partner-portal-get-purchase-invoice-tax-breakdowns.resolver.ts"
+    },
+    {
+      "integrity": "sha1:75f7a66d57024677060758431c2f9978510dcb23",
+      "path": "backend/src/@api/business-partner-portal/purchase-invoice-tax-breakdown/resolvers/business-partner-portal-paginate-purchase-invoice-tax-breakdowns.resolver.ts"
+    }
+  ],
+  "version": "0.2.0"
+}

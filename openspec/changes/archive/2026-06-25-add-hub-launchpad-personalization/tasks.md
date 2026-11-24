@@ -17,7 +17,7 @@ forecast and confirm the delivery strategy before apply.
 
 - [x] 1.1 In the `hub-app-account` pivot block
       (`aggregateProperties.pivot.aggregateProperties`) of
-      `cliter/hub/app.aurora.yaml`: REMOVE the `sort` field and ADD nullable
+      `blueprint/hub/app.aurora.yaml`: REMOVE the `sort` field and ADD nullable
       SMALLINT `x` and `y`, with descriptions explaining WHY (`(x, y)` is the
       sole canonical desktop position for this account — favorite: `y=0`, `x` =
       dock order; non-favorite: free 2D; null = unplaced, flow fallback). Use the
@@ -42,7 +42,7 @@ forecast and confirm the delivery strategy before apply.
 
 ## 2. Backend — `saveMyLaunchpadLayout` mutation (TDD)
 
-- [x] 2.1 In `cliter/hub/app.aurora.yaml` `additionalApis`: REMOVE the
+- [x] 2.1 In `blueprint/hub/app.aurora.yaml` `additionalApis`: REMOVE the
       `hub/app/reorder-apps` entry (the order-only mutation is superseded; `sort`
       no longer exists) and ADD `hub/app/save-my-launchpad-layout`
       (`resolverType: mutation`, `httpMethod: post`). Regenerate to scaffold the

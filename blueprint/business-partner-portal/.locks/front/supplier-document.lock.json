@@ -1,0 +1,49 @@
+{
+  "files": [
+    {
+      "integrity": "sha1:c765011ef589cb7234574a9db3f19ab2d0c627bc",
+      "path": "frontend/src/app/domains/admin/apps/business-partner-portal/business-partner-portal.types.ts"
+    },
+    {
+      "integrity": "sha1:f456fd3b3e57faac11b11a30d135e121e533668b",
+      "path": "frontend/src/app/domains/admin/apps/business-partner-portal/supplier-document/supplier-document.columns.ts"
+    },
+    {
+      "integrity": "sha1:93b3c96cf035a6a9d2c090e6742bfa2e31b5031d",
+      "path": "frontend/src/app/domains/admin/apps/business-partner-portal/supplier-document/data-access/supplier-document.detail-config.ts"
+    },
+    {
+      "integrity": "sha1:7a4b02aba747ed09ad7fc158c2969780218a6652",
+      "path": "frontend/src/app/domains/admin/apps/business-partner-portal/supplier-document/data-access/supplier-document.graphql.ts"
+    },
+    {
+      "integrity": "sha1:6a62c2eddb426eefa0de7e54011488b89b404679",
+      "path": "frontend/src/app/domains/admin/apps/business-partner-portal/supplier-document/data-access/supplier-document.list-config.ts"
+    },
+    {
+      "integrity": "sha1:d82a2eb48e6a9bd2e4c339f585c0fbd94568f67d",
+      "path": "frontend/src/app/domains/admin/apps/business-partner-portal/supplier-document/data-access/supplier-document.resolvers.ts"
+    },
+    {
+      "integrity": "sha1:016389e4416cb0d4da54912c48a2355520d67b72",
+      "path": "frontend/src/app/domains/admin/apps/business-partner-portal/supplier-document/data-access/index.ts"
+    },
+    {
+      "integrity": "sha1:09e1e4463655a27d8521be5ac308802785100de9",
+      "path": "frontend/src/app/domains/admin/apps/business-partner-portal/supplier-document/features/supplier-document-list-actions-cell.component.ts"
+    },
+    {
+      "integrity": "sha1:12d5270f7a6a32ce8b3426e6688716857eb45819",
+      "path": "frontend/src/app/domains/admin/apps/business-partner-portal/supplier-document/features/supplier-document-list.component.ts"
+    },
+    {
+      "integrity": "sha1:b6a57dee8b779ef706ebe300df984a8fa8299c61",
+      "path": "frontend/src/app/domains/admin/apps/business-partner-portal/supplier-document/features/index.ts"
+    },
+    {
+      "integrity": "sha1:e8aa425f9c5d3cf12eddb49886dd119788b56c33",
+      "path": "frontend/src/app/domains/admin/apps/business-partner-portal/supplier-document/index.ts"
+    }
+  ],
+  "version": "0.2.0"
+}

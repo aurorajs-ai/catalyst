@@ -18,7 +18,7 @@ runtime   template-engine.ts resuelve dist/templates/codegen            ← lee 
 | `codegen/` | 944 KB | 146 | Plantillas `.eta` **escritas a mano**: código fuente del CLI. Regeneran en cada `catalyst generate` |
 | `backend/` `frontend/` `monorepo/` | 12,2 MB | 2.327 | **Espejo generado por el packager** de este monorepo. Scaffold init-only, copiado una vez en `catalyst new` |
 
-El espejo `monorepo/` contiene copias de `.claude/`, `openspec/`, `CLAUDE.md`, `cliter/`, `scripts/`
+El espejo `monorepo/` contiene copias de `.claude/`, `openspec/`, `CLAUDE.md`, `blueprint/`, `scripts/`
 de la raíz. Consolidar implica, por tanto, que el repo contenga una copia filtrada de sí mismo. No es
 un ciclo roto —es un artefacto generado, como un `dist/`— pero es la razón de que la decisión D1 no
 sea aplazable.

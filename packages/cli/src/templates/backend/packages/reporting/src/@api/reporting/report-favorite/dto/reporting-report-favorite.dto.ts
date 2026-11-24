@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/reporting/report-favorite.module.yaml
+ * @source blueprint/reporting/report-favorite.module.yaml
  */
 import { IamAccountDto } from '@api/iam/account/index.js';
 import { ReportingReportDto } from '@api/reporting/report/index.js';

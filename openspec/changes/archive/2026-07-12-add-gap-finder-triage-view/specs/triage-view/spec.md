@@ -2,7 +2,7 @@
 
 ### Requirement: Idea discard fields on the investment-idea schema
 
-The `investment-idea` aggregate SHALL carry three nullable discard fields — `discardCategory` (enum: `TOO_EXPENSIVE`, `DONT_UNDERSTAND_BUSINESS`, `WEAK_MOAT`, `EXCESSIVE_DEBT`, `MACRO_TIMING`), `discardComment` (text), `discardedAt` (dateTime) — declared in `cliter/gap-finder/investment-idea.aurora.yaml` and propagated by `catalyst generate`. A discarded idea is defined by `discardedAt IS NOT NULL`; the three fields are `null` on an undiscarded idea. A discard is NOT a `decision` (BR-GAPFINDER-001 stays intact): it creates no `decision` row and requires no `study`.
+The `investment-idea` aggregate SHALL carry three nullable discard fields — `discardCategory` (enum: `TOO_EXPENSIVE`, `DONT_UNDERSTAND_BUSINESS`, `WEAK_MOAT`, `EXCESSIVE_DEBT`, `MACRO_TIMING`), `discardComment` (text), `discardedAt` (dateTime) — declared in `blueprint/gap-finder/investment-idea.aurora.yaml` and propagated by `catalyst generate`. A discarded idea is defined by `discardedAt IS NOT NULL`; the three fields are `null` on an undiscarded idea. A discard is NOT a `decision` (BR-GAPFINDER-001 stays intact): it creates no `decision` row and requires no `study`.
 
 #### Scenario: Fields are nullable and generated
 

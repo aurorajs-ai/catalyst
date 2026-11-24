@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/o-auth/client.module.yaml
+ * @source blueprint/o-auth/client.module.yaml
  */
 import { OAuthClientGrantTypeEnum } from '@api/graphql.js';
 import { OAuthAccessTokenDto } from '@api/o-auth/access-token/index.js';

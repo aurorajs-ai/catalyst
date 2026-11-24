@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/tools/assistant-conversation.module.yaml
+ * @source blueprint/tools/assistant-conversation.module.yaml
  */
 import { ToolsAssistantConversationDto } from '@api/tools/assistant-conversation/index.js';
 import { ToolsGetAssistantConversationsHandler } from '@app/tools/assistant-conversation/index.js';

@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/o-auth/refresh-token.module.yaml
+ * @source blueprint/o-auth/refresh-token.module.yaml
  */
 export * from './data-access';
 export * from './features';

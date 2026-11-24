@@ -69,7 +69,7 @@ paths:
   - frontend/src/@aurora/composables/atoms/data-table/use-table-export.ts
   - frontend/src/@aurora/components/data-table/**
   - frontend/src/@aurora/modules/report-viewer/**
-  - cliter/reporting/report.module.yaml
+  - blueprint/reporting/report.module.yaml
 ---
 
 # Reglas de Report

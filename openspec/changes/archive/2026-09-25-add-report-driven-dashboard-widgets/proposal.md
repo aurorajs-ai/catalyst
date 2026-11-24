@@ -2,7 +2,7 @@
 
 A dashboard widget cannot consume the data of a report the user picks: `dashboard/layout-item`
 stores only `widgetId` and the grid geometry, so a placed instance has nowhere to keep which report
-it is bound to (`cliter/dashboard/layout-item.aurora.yaml`). The report engine already covers its
+it is bound to (`blueprint/dashboard/layout-item.aurora.yaml`). The report engine already covers its
 side since T-195 (execution by `reportId`, declared cube filters, typed `columns`/`rows`, catalog
 visibility and cube permissions), so the missing piece is per-instance configuration on the
 dashboard plus widgets that execute a report.
@@ -114,7 +114,7 @@ dashboard plus widgets that execute a report.
 
 ## Impact
 
-- **YAML / codegen**: `cliter/dashboard/layout-item.aurora.yaml` (new `config` field); regenerated
+- **YAML / codegen**: `blueprint/dashboard/layout-item.aurora.yaml` (new `config` field); regenerated
   backend `layout-item` module (field schema, Drizzle schema, DTOs, GraphQL type, create handler).
 - **Database**: one Drizzle migration adding a nullable `config` jsonb column to the layout-item
   table; no backfill.

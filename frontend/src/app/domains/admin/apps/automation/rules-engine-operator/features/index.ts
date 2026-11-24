@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/automation/rules-engine-operator.module.yaml
+ * @source blueprint/automation/rules-engine-operator.module.yaml
  */
 export { default as RulesEngineOperatorDetailComponent } from './rules-engine-operator-detail.component';
 export * from './rules-engine-operator-form.component';

@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/queue-manager/queue-load-snapshot.module.yaml
+ * @source blueprint/queue-manager/queue-load-snapshot.module.yaml
  */
 import {
   bigint,

@@ -29,7 +29,7 @@ keywords:
   - buzón
   - mailbox
 paths:
-  - cliter/automation/rules-engine-*.module.yaml
+  - blueprint/automation/rules-engine-*.module.yaml
   - backend/src/@app/automation/rules-engine-*/**
   - backend/src/@app/automation/shared/**
   - backend/src/@bridges/automation/rules-engine/**

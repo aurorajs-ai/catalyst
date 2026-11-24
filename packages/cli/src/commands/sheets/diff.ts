@@ -8,7 +8,7 @@ import ora from 'ora';
 import type { AuroraSchema } from '../../sheets/domain/types.js';
 
 import { loadConfig } from '../../deploy/domain/config.js';
-import { SCHEMA_DEFINITION_EXTENSION } from '../../generator/domain/config.js';
+import { BLUEPRINT_FOLDER, SCHEMA_DEFINITION_EXTENSION } from '../../generator/domain/config.js';
 import { authenticateSheetsApi } from '../../sheets/domain/auth.js';
 import {
   formatDiff,
@@ -119,8 +119,8 @@ export default class Diff extends Command {
     spreadsheetId: string,
     boundedContextName: string,
   ): Promise<SchemaDiff[]> {
-    const cliterPath = './cliter';
-    const bcPath = join(cliterPath, boundedContextName);
+    const blueprintPath = `./${BLUEPRINT_FOLDER}`;
+    const bcPath = join(blueprintPath, boundedContextName);
 
     const diffs: SchemaDiff[] = [];
 

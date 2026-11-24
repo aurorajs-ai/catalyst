@@ -5,7 +5,7 @@
  * library's `disabled()` primitive and omits its key from the `save` payload
  * in `edit` mode (add-create-only-property-semantics).
  *
- * Fixture: `__fixtures__/cliter/iam/create-only-widget.module.yaml` — `code`
+ * Fixture: `__fixtures__/blueprint/iam/create-only-widget.module.yaml` — `code`
  * (varchar, non-nullable, createOnly), plus a plain `name` control and a
  * many-to-one FK (required by the form-embed template, SPEC-15).
  *
