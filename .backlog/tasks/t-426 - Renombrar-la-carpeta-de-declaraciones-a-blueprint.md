@@ -51,7 +51,7 @@ Files to touch:
 - [x] #1 Scoped tests pass with the command declared in the task
 - [x] #2 Prettier and barrels lint pass on the diff
 - [x] #3 Every acceptance criterion is checked with evidence
-- [ ] #4 PR opened to main or to the parent branch
+- [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
 
 ## Implementation Notes
@@ -66,4 +66,6 @@ Verificación (grupo 4 de adopt-blueprint-folder): conformidad con la spec sin r
 Evidencia de los criterios: #1 — BLUEPRINT_FOLDER en packages/cli/src/generator/domain/config.ts:18; tests blueprint-folder.test.ts («fails naming the blueprint folder when it is missing») y generate/index.test.ts («fails naming blueprint/ and writes nothing»); pnpm cli:test 5221 correctos. #2 — cabecera regenerada @source blueprint/northwind/shipment.module.yaml (tarea 3.4) y test blueprint-source-header.test.ts. #4 — git grep -I -i y git ls-files sin coincidencias, y rg -i --hidden -uu sin coincidencias (fuera de .git y node_modules), tras reescribir .backlog el 2026-11-24.
 
 Criterios de migración de acme y globex, SchemaStore, procesos y reglas, y docs movidos a T-450 (2026-11-24): el mantenimiento del tablero mueve T-426 a Done al fusionar su PR.
+
+PR: https://github.com/aurorajs-ai/catalyst/pull/780
 <!-- SECTION:NOTES:END -->
