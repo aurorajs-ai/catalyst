@@ -220,12 +220,28 @@ function toAnswer(payload: unknown): ToolsAssistantAnswer | null {
   };
 }
 
+/** True when the server flagged the turn: the voice failed, so the answer is whole but unheard. */
+function isSpeechFailedTurn(payload: unknown): boolean {
+  return isRecord(payload) && payload['isSpeechFailed'] === true;
+}
+
 /** The voice turn the server is running for this socket, from the phrase until it is stored. */
 interface VoiceTurn {
   /** The form the phrase was sent from: its answer may only act on that same registration. */
   sentFrom: AssistedFormRegistrationToken | null;
   /** The transcript was shown: the chat is pending until the turn is applied or failed. */
   isQuestionOpen: boolean;
+}
+
+/** The frames of one push-to-talk hold as the single phrase the hold queue keeps. */
+function joinFrames(frames: readonly Float32Array[]): Float32Array {
+  const joined = new Float32Array(frames.reduce((sum, frame) => sum + frame.length, 0));
+  let offset = 0;
+  for (const frame of frames) {
+    joined.set(frame, offset);
+    offset += frame.length;
+  }
+  return joined;
 }
 
 /** Float32 [-1, 1] frames to one PCM16 little-endian buffer, as the gateway expects. */
@@ -448,7 +464,10 @@ export class ToolsAssistantVoiceService {
       this.teardown(false);
       return;
     }
-    this.sendPhrase(recorded);
+    // Same hold as hands-free: the server runs one turn per socket and the chat one question.
+    this.heldPhrases.push(joinFrames(recorded));
+    this._state.set('processing');
+    this.releaseHeldPhrase();
   }
 
   private listenToSocket(
@@ -662,7 +681,9 @@ export class ToolsAssistantVoiceService {
       if (answer) this.assistant.applyVoiceTurn(answer, turn.sentFrom);
       else this.assistant.failVoiceTurn();
     }
-    if (!answer && id === this.session) this._errorKey.set(`${KEY}.Error.VOICE_FAILED`);
+    if ((!answer || isSpeechFailedTurn(payload)) && id === this.session) {
+      this._errorKey.set(`${KEY}.Error.VOICE_FAILED`);
+    }
 
     if (id !== this.session) {
       this.closeLingering(id);
@@ -737,7 +758,7 @@ export class ToolsAssistantVoiceService {
     if (this._state() === 'idle') return;
     this._errorKey.set(`${KEY}.Error.${isOneOf(ERROR_CODES, code) ? code : 'VOICE_FAILED'}`);
 
-    // An error that arrives after its turn (the speech failed) leaves the turn as it is.
+    // An error that arrives after its turn leaves the turn as it is.
     if (!this.turn) return;
     if (this.turn.isQuestionOpen) this.assistant.failVoiceTurn();
     this.endTurn(id);
@@ -763,7 +784,9 @@ export class ToolsAssistantVoiceService {
    */
   private afterTurnEnds(): void {
     if (this._mode() === 'push-to-talk') {
-      if (!this.turn && !this.isPlaybackOpen) this.teardown(false);
+      if (!this.turn && !this.isPlaybackOpen && this.heldPhrases.length === 0) {
+        this.teardown(false);
+      }
       return;
     }
     if (this.turn) return;
@@ -809,6 +832,9 @@ export class ToolsAssistantVoiceService {
     this.session++;
     this.socket = null;
     if (socket && turn && keepTurn) {
+      // Only the speech is cut: the turn is still stored and rendered, but the paid voice provider
+      // must not synthesize sentences nobody will hear.
+      socket.emit('voice:cancel-speech');
       this.lingering.set(id, { socket, turn });
     } else {
       if (turn?.isQuestionOpen) this.assistant.failVoiceTurn();
