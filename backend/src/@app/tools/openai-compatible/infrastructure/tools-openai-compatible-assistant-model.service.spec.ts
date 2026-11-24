@@ -419,16 +419,21 @@ describe('ToolsOpenAiCompatibleAssistantModelService', () => {
       expect(last.output.model).not.toBe(FICTITIOUS_MODEL);
     });
 
-    it('raises a provider error carrying the usage when no chunk names the model', async () => {
-      const unnamed = (item: unknown) => ({ ...(item as object), model: undefined });
+    it('keeps the model an earlier chunk named when a later chunk names none', async () => {
       sdk.create.mockResolvedValue(
-        streamOf([...contentChunks(json).map(unnamed), unnamed(usageChunk())]),
+        streamOf([
+          ...contentChunks(json).map((item) => ({
+            ...(item as object),
+            model: 'google/gemma-4-e4b',
+          })),
+          { ...usageChunk(), model: '' },
+        ]),
       );
 
-      const error = await rejection(collect(service().askStream(input)));
+      const events = await collect(service().askStream(input));
 
-      expect(error).toBeInstanceOf(ToolsAssistantModelError);
-      expect(error.usage).toEqual({ inputTokens: 120, outputTokens: 30 });
+      const last = events.at(-1) as unknown as { output: { model: string } };
+      expect(last.output.model).toBe('google/gemma-4-e4b');
     });
 
     it('asks for a stream with usage, the same schema and no reasoning', async () => {

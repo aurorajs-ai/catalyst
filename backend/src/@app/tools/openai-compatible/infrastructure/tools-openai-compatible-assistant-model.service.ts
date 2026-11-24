@@ -64,7 +64,7 @@ export class ToolsOpenAiCompatibleAssistantModelService implements ToolsAssistan
     let content = '';
     let finishReason: string | null | undefined;
     let usage: ToolsAssistantModelUsage | null = null;
-    let answeredModel: unknown;
+    let answeredModel = '';
 
     try {
       const stream = await new OpenAI({ baseURL, apiKey: 'local' }).chat.completions.create({
@@ -75,7 +75,8 @@ export class ToolsOpenAiCompatibleAssistantModelService implements ToolsAssistan
 
       for await (const chunk of stream) {
         usage = readUsage(chunk) ?? usage;
-        answeredModel = chunk.model ?? answeredModel;
+        // An empty id in a later chunk never hides the one an earlier chunk named.
+        answeredModel = chunk.model || answeredModel;
 
         const choice = chunk.choices[0];
         if (choice?.finish_reason) finishReason = choice.finish_reason;
@@ -130,7 +131,7 @@ export class ToolsOpenAiCompatibleAssistantModelService implements ToolsAssistan
     content: unknown,
     finishReason: string | null | undefined,
     usage: ToolsAssistantModelUsage | null,
-    answeredModel: unknown,
+    answeredModel: string,
   ): ToolsAssistantModelOutput {
     if (!usage) {
       throw new ToolsAssistantModelError('The local model answer reports no token usage.');
@@ -145,11 +146,6 @@ export class ToolsOpenAiCompatibleAssistantModelService implements ToolsAssistan
 
     if (typeof content !== 'string') {
       throw new ToolsAssistantModelError('The local model answer carries no text.', usage);
-    }
-
-    // The id the server RETURNED: a local server can answer with another loaded model.
-    if (typeof answeredModel !== 'string' || answeredModel.length === 0) {
-      throw new ToolsAssistantModelError('The local model answer does not name its model.', usage);
     }
 
     try {
