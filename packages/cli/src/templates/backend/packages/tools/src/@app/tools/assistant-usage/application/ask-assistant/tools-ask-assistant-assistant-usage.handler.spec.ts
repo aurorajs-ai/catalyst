@@ -41,6 +41,7 @@ const payload: {
   sectionIds: string[];
   form?: unknown;
   screen?: unknown;
+  route?: unknown;
 } = {
   lang: 'en',
   conversationId: CONVERSATION_ID,
@@ -260,6 +261,8 @@ describe('ToolsAskAssistantAssistantUsageHandler', () => {
     it.each([
       ['a conversationId that is not a UUID', { conversationId: 'not-a-uuid' }],
       ['a lang longer than its column', { lang: 'x'.repeat(11) }],
+      ['a route that is not a string', { route: 5 }],
+      ['a route longer than its limit', { route: `/${'x'.repeat(200)}` }],
     ])('refuses %s before the quota, the model and any write', async (_label, overrides) => {
       const error = await rejection(ask(overrides));
 
@@ -272,6 +275,12 @@ describe('ToolsAskAssistantAssistantUsageHandler', () => {
       expect(model.ask).not.toHaveBeenCalled();
       expect(quota.record).not.toHaveBeenCalled();
       expect(turns.main).not.toHaveBeenCalled();
+    });
+
+    it('allows a route of exactly its limit', async () => {
+      await expect(ask({ route: `/${'x'.repeat(199)}` })).resolves.toMatchObject({
+        coverage: 'ANSWERED',
+      });
     });
 
     it('allows a lang of exactly the column length', async () => {
@@ -398,6 +407,7 @@ describe('ToolsAskAssistantAssistantUsageHandler', () => {
         ],
         form: null,
         screen: null,
+        openScreen: null,
         previousTurns: [],
       });
     });
@@ -688,6 +698,30 @@ describe('ToolsAskAssistantAssistantUsageHandler', () => {
         'screen-marker-4417',
       );
       expect(Object.keys(turns.main.mock.calls[0][0])).not.toContain('screen');
+    });
+  });
+
+  describe('the open screen', () => {
+    it('names the screen of the sent sections the route belongs to, also without a screen context', async () => {
+      await ask({ route: '/billing/invoice/edit/9' });
+
+      expect(model.ask.mock.calls[0][0].screen).toBeNull();
+      expect(model.ask.mock.calls[0][0].openScreen).toEqual({
+        route: '/billing/invoice',
+        title: 'Invoice list',
+      });
+    });
+
+    it('sends the route asked from when no sent section documents it', async () => {
+      await ask({ route: '/iam/role' });
+
+      expect(model.ask.mock.calls[0][0].openScreen).toEqual({ route: '/iam/role', title: null });
+    });
+
+    it('is null when the question carries no route', async () => {
+      await ask();
+
+      expect(model.ask.mock.calls[0][0].openScreen).toBeNull();
     });
   });
 

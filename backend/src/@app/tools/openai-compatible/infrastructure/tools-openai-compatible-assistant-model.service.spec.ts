@@ -65,6 +65,7 @@ const input = {
   ],
   form: null,
   screen: null,
+  openScreen: null,
   previousTurns: [{ question: 'Hello?', answer: 'Hi.' }],
 };
 

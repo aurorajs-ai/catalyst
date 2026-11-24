@@ -248,6 +248,7 @@ describe('ToolsAssistantVoiceService', () => {
           sectionIds: ['sec-1', 'sec-2'],
           form: FORM,
           screen: SCREEN,
+          route: '/billing/invoice',
         },
         principal,
         'voice',

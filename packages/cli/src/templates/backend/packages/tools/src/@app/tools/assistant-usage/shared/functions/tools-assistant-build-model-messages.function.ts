@@ -1,6 +1,7 @@
 import type {
   ToolsAssistantModelForm,
   ToolsAssistantModelInput,
+  ToolsAssistantModelOpenScreen,
   ToolsAssistantModelScreen,
 } from '../../domain/index.js';
 
@@ -11,6 +12,7 @@ const SYSTEM_PROMPT = [
   'Answer only from the sections you are given, and from the screen block when the message carries one. Never use knowledge from outside them and never invent a screen, a button or a step.',
   'Business concepts that the sections explain are in scope. Business data (records, counts, totals, the state of a document) is out of scope, except what the screen block shows about the record open on screen: for any other data, say you cannot query data and, when a section explains where to find it, cite that section and declare PARTIAL.',
   'When the sections do not answer the question, say so, declare coverage NOT_FOUND and cite no section. Declare PARTIAL when they answer only part of it.',
+  'When the message names the open screen, a question that points at a screen or a record without naming it ("here", "this screen", "one") is about the open screen: answer from the sections whose route is its route.',
   'A section with linkedFrom gives the generic steps for the screen of the section that linked it: answer with the names of that screen.',
   'When your answer tells the user to go to a screen or a control, state the nav path of the section that documents it, exactly as given.',
   'Cite in citedSectionIds the ids of the sections you used, and only ids that were given.',
@@ -75,7 +77,9 @@ function userText(input: ToolsAssistantModelInput): string {
       return `<section ${attributes}>\n${section.text}\n</section>`;
     })
     .join('\n');
-  const parts = [`Language of the answer: ${input.lang}`, `Sections:\n${sections}`];
+  const parts = [`Language of the answer: ${input.lang}`];
+  if (input.openScreen) parts.push(openScreenText(input.openScreen));
+  parts.push(`Sections:\n${sections}`);
 
   if (input.actions.length > 0) {
     const actions = input.actions
@@ -99,6 +103,12 @@ function userText(input: ToolsAssistantModelInput): string {
   if (input.channel === 'voice') parts.push(VOICE_INSTRUCTION);
 
   return parts.join('\n\n');
+}
+
+// JSON string literals, as in the screen block: the route comes from the client.
+function openScreenText(openScreen: ToolsAssistantModelOpenScreen): string {
+  const title = openScreen.title === null ? '' : ` title=${JSON.stringify(openScreen.title)}`;
+  return `Open screen: route=${JSON.stringify(openScreen.route)}${title}`;
 }
 
 // A masked field shows its state only: its value and options never reach the provider.

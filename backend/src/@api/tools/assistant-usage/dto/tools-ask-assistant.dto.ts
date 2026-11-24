@@ -101,4 +101,12 @@ export class ToolsAskAssistantDto {
     description: 'What the screen the user has open shows, when it publishes its context.',
   })
   screen?: ToolsAssistantScreenDto;
+
+  @ApiProperty({
+    type: String,
+    required: false,
+    maxLength: 200,
+    description: 'Path of the screen the user has open, without query string or fragment.',
+  })
+  route?: string;
 }

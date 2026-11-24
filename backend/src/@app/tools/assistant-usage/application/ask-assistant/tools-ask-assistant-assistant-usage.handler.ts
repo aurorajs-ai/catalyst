@@ -27,6 +27,7 @@ import {
   type ToolsAssistantModelTurn,
   type ToolsAssistantModelUsage,
 } from '../../domain/tools-assistant-model.port.js';
+import { toolsAssistantReadOpenScreen } from '../../shared/index.js';
 import {
   ASSISTANT_QUOTA_VERDICT,
   ToolsAssistantQuotaService,
@@ -48,6 +49,8 @@ const KEY_MODELS = 'tools.assistant.models';
 
 /** Length of the `lang` column of the turn table. */
 const MAX_LANG_LENGTH = 10;
+/** Longest route the model receives: like every client context it travels, it is bounded. */
+const MAX_ROUTE_LENGTH = 200;
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /** Most sections the model receives in one question: input tokens grow with every section. */
@@ -66,6 +69,8 @@ export interface ToolsAskAssistantPayload {
   form?: unknown;
   /** What the screen the user has open shows; absent when it publishes no context. */
   screen?: unknown;
+  /** Path of the screen on display; absent when the question is not asked from a screen. */
+  route?: unknown;
 }
 
 /** Taken from the token by the transport, never from the payload. */
@@ -169,6 +174,7 @@ export class ToolsAskAssistantAssistantUsageHandler {
     const turnId = randomUUID();
 
     const form = this.readForm(payload);
+    const route = readRoute(payload.route);
     const screen = toolsAssistantReadScreen(payload.screen);
     await this.assertQuestionLength(payload.question);
     await this.assertAllowed(principal);
@@ -210,6 +216,7 @@ export class ToolsAskAssistantAssistantUsageHandler {
         })),
         form,
         screen,
+        openScreen: toolsAssistantReadOpenScreen(route, sections),
         previousTurns,
       },
       sections,
@@ -439,3 +446,12 @@ const isFormSnapshot = (value: unknown): value is ToolsAssistantModelForm =>
   typeof value.mode === 'string' &&
   Array.isArray(value.fields) &&
   value.fields.every(isFormField);
+
+// REST has no class-validator: a route that is not a bounded string would reach the provider prompt.
+function readRoute(route: unknown): string | undefined {
+  if (route === undefined || route === null || route === '') return undefined;
+  if (typeof route !== 'string' || route.length > MAX_ROUTE_LENGTH) {
+    throw toolsAssistantInvalidInput();
+  }
+  return route;
+}

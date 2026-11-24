@@ -559,6 +559,17 @@ describe('ToolsAssistantService', () => {
       expect(Object.keys(askPayload(mutate))).not.toContain('screen');
     });
 
+    it('sends the path of the open screen as route with the question, also without a screen', () => {
+      const { service, mutate } = setup({
+        url: '/iam/role/edit/1?tab=permissions#top',
+        screen: null,
+      });
+
+      service.ask('q');
+
+      expect(askPayload(mutate)['route']).toBe('/iam/role/edit/1');
+    });
+
     it('sends form and screen together', () => {
       const { service, mutate } = setup({ snapshot: SNAPSHOT, screen: SCREEN });
 

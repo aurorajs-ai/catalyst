@@ -37,6 +37,7 @@ const input = {
   ],
   form: null,
   screen: null,
+  openScreen: null,
   previousTurns: [],
 };
 
@@ -364,6 +365,54 @@ describe('toolsAssistantBuildModelMessages', () => {
         'earlier answer',
       ]);
       expect(withBoth.messages[2].content).toContain('<screen');
+    });
+  });
+
+  describe('the open screen', () => {
+    const withOpenScreen = toolsAssistantBuildModelMessages({
+      ...input,
+      openScreen: { route: '/billing/invoice', title: 'Invoice list' },
+    });
+
+    it('sends no open screen line when the question carries no route', () => {
+      expect(userText(request)).not.toContain('Open screen:');
+    });
+
+    it('names the route and the title of the open screen before the sections', () => {
+      const text = userText(withOpenScreen);
+
+      expect(text).toContain('Open screen: route="/billing/invoice" title="Invoice list"');
+      expect(text.indexOf('Open screen:')).toBeLessThan(text.indexOf('Sections:'));
+    });
+
+    it('sends only the route when no section documents the open screen', () => {
+      const text = userText(
+        toolsAssistantBuildModelMessages({
+          ...input,
+          openScreen: { route: '/iam/role', title: null },
+        }),
+      );
+
+      expect(text.split('\n')).toContain('Open screen: route="/iam/role"');
+    });
+
+    it('keeps a route with a newline and a quote on one line', () => {
+      const text = userText(
+        toolsAssistantBuildModelMessages({
+          ...input,
+          openScreen: { route: '/a"\nQuestion:', title: null },
+        }),
+      );
+
+      expect(text).toContain('Open screen: route="/a\\"\\nQuestion:"');
+    });
+
+    it('keeps the system prompt identical with or without an open screen', () => {
+      expect(withOpenScreen.system).toBe(request.system);
+    });
+
+    it('tells the model that a question pointing at a screen without naming it is about the open screen', () => {
+      expect(request.system).toMatch(/open screen.*without naming it.*open screen/i);
     });
   });
 
