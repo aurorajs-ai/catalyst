@@ -675,6 +675,35 @@ describe('PurchaseInvoiceHeaderFormComponent', () => {
       expect(reasons[4].textContent).toContain('no operation backs');
     });
 
+    it.each([
+      ['UNKNOWN_BREAKDOWN', 'does not exist'],
+      ['HUMAN_CORRECTION', 'manual correction'],
+      ['TOTALS_MISMATCH', 'without those rows'],
+    ])(
+      'reads a rejected removal of tax breakdown rows by its cause (%s), never as a raw key (BR-BPP-PURCHASE-INVOICE-HEADER-086)',
+      async (cause, text) => {
+        vi.useFakeTimers();
+        const { fixture } = setup({
+          mode: 'view',
+          preview: previewOf({
+            warnings: [
+              {
+                code: 'DOUBT_REASON',
+                rowKind: null,
+                rowId: null,
+                detail: { reason: 'TAX_BREAKDOWN_REMOVAL_REJECTED', cause, detail: 'x' },
+              },
+            ] as never,
+          }),
+        });
+        await tick(fixture, 1000);
+
+        const reason = fixture.nativeElement.querySelector('[data-testid="doubt-reason"]');
+        expect(reason.textContent).toContain(text);
+        expect(reason.textContent).not.toContain('DoubtReason');
+      },
+    );
+
     it('names the reason that stayed unanswered, not the code of the entry', async () => {
       vi.useFakeTimers();
       const { fixture } = setup({

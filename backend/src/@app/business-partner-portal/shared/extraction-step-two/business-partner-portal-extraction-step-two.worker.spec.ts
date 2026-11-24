@@ -196,6 +196,7 @@ describe('BusinessPartnerPortalExtractionStepTwoWorker', () => {
       humanReviewReason: null,
       reasonAnswers: [],
       lineTaxCorrections: [],
+      removedTaxBreakdowns: [],
     };
     const READING = { model: 'sonnet-dated', promptVersion: 'step-two-v1' };
     const doubtful = (overrides: Record<string, unknown> = {}, requestedFields = []) =>
@@ -325,6 +326,7 @@ describe('BusinessPartnerPortalExtractionStepTwoWorker', () => {
         humanReviewReason: null,
         reasonAnswers: [],
         lineTaxCorrections: [],
+        removedTaxBreakdowns: [],
       });
       expect(reconciliation.snapshot.readings.at(-1)).toEqual({
         step: 'STEP_TWO',
@@ -339,10 +341,12 @@ describe('BusinessPartnerPortalExtractionStepTwoWorker', () => {
           humanReviewReason: null,
           reasonAnswers: [],
           lineTaxCorrections: [],
+          removedTaxBreakdowns: [],
           rejected: [],
         },
         isSnapshotChanged: true,
         lineTaxWrites: [],
+        taxBreakdownRemovals: [],
       });
     });
 
@@ -755,6 +759,166 @@ describe('BusinessPartnerPortalExtractionStepTwoWorker', () => {
         expect(written()[3].lineTaxWrites).toEqual([]);
       });
 
+      describe('tax breakdown rows that are not a tax (BR-BPP-PURCHASE-INVOICE-HEADER-086)', () => {
+        // Invoice ade28b78: row 3 is the printed line "Non Hotel Sup -626.80 -626.80".
+        const removal = (breakdownNumber: number) => ({
+          breakdownNumber,
+          evidence: 'Non Hotel Sup -626.80 -626.80',
+        });
+        const storedRow = (id: string, breakdownNumber: number, fixed: object) => ({
+          id,
+          breakdownNumber,
+          fixed,
+        });
+        const STORED = [
+          storedRow('brk-1', 1, { percentage: '10.00', base: '3508.36', amount: '350.84' }),
+          storedRow('brk-2', 2, { percentage: '21.00', base: '2345.45', amount: '492.55' }),
+          storedRow('brk-3', 3, { percentage: null, base: '-626.80', amount: null }),
+        ];
+        const STEP_ONE_ROWS = [
+          { percentage: 10, base: 3508.36, amount: 350.84 },
+          { percentage: 21, base: 2345.45, amount: 492.55 },
+          { percentage: null, base: -626.8, amount: null },
+        ];
+        const withBreakdowns = (stored: unknown[] = STORED, stepOne: unknown[] = STEP_ONE_ROWS) =>
+          resolvable({
+            current: {
+              header: {
+                fixed: { invoiceDate: '2026-10-01', subtotal: '5853.81', totalAmount: '6697.20' },
+                custom: {},
+              },
+              positions: [
+                { id: 'pos-1', positionNumber: 1, fixed: { positionTotal: '122.00' }, custom: {} },
+              ],
+              taxBreakdowns: stored,
+            },
+            snapshot: { ...snapshotWithPosition(), taxBreakdowns: stepOne },
+          });
+
+        it('removes the accepted row from the database write and from the snapshot, and resolves the doubt', async () => {
+          withBreakdowns();
+          answerWith({ lineTaxCorrections: [], removedTaxBreakdowns: [removal(3)] });
+
+          await worker.process(job() as never, 'token');
+
+          const [, reconciliation, , record] = written();
+          expect(record.taxBreakdownRemovals).toEqual([
+            {
+              breakdownId: 'brk-3',
+              breakdownNumber: 3,
+              evidence: 'Non Hotel Sup -626.80 -626.80',
+              values: { percentage: null, base: '-626.80', amount: null },
+            },
+          ]);
+          expect(reconciliation.snapshot.taxBreakdowns).toEqual(STEP_ONE_ROWS.slice(0, 2));
+          expect(reconciliation.snapshot.doubt.review.removedTaxBreakdowns).toEqual([removal(3)]);
+          expect(record.review.removedTaxBreakdowns).toEqual([removal(3)]);
+          expect(sequence).toEqual(['write', 'move:EXTRACTED']);
+        });
+
+        it('rejects the whole set when the remaining rows do not match the totals, removing nothing', async () => {
+          withBreakdowns();
+          // Removing real row 2 leaves bases 3508.36 - 626.80, far from the subtotal.
+          answerWith({ lineTaxCorrections: [], removedTaxBreakdowns: [removal(2)] });
+
+          await worker.process(job() as never, 'token');
+
+          const [, reconciliation, , record] = written();
+          expect(record.taxBreakdownRemovals).toEqual([]);
+          expect(reconciliation.snapshot.taxBreakdowns).toEqual(STEP_ONE_ROWS);
+          expect(reconciliation.snapshot.doubt.reasons).toContainEqual(
+            expect.objectContaining({
+              code: 'TAX_BREAKDOWN_REMOVAL_REJECTED',
+              cause: 'TOTALS_MISMATCH',
+            }),
+          );
+          expect(sequence).toEqual(['write', 'move:IN_REVIEW']);
+        });
+
+        it('rejects the whole set when a row number does not exist, even if another row is valid', async () => {
+          withBreakdowns();
+          answerWith({
+            lineTaxCorrections: [],
+            removedTaxBreakdowns: [removal(3), removal(9)],
+          });
+
+          await worker.process(job() as never, 'token');
+
+          const [, reconciliation, , record] = written();
+          expect(record.taxBreakdownRemovals).toEqual([]);
+          expect(reconciliation.snapshot.taxBreakdowns).toEqual(STEP_ONE_ROWS);
+          expect(reconciliation.snapshot.doubt.reasons).toContainEqual(
+            expect.objectContaining({
+              code: 'TAX_BREAKDOWN_REMOVAL_REJECTED',
+              cause: 'UNKNOWN_BREAKDOWN',
+            }),
+          );
+        });
+
+        it('keeps a row a person corrected after step 1', async () => {
+          withBreakdowns([
+            ...STORED.slice(0, 2),
+            storedRow('brk-3', 3, { percentage: null, base: '0.00', amount: null }),
+          ]);
+          answerWith({ lineTaxCorrections: [], removedTaxBreakdowns: [removal(3)] });
+
+          await worker.process(job() as never, 'token');
+
+          expect(written()[3].taxBreakdownRemovals).toEqual([]);
+          expect(written()[1].snapshot.doubt.reasons).toContainEqual(
+            expect.objectContaining({ cause: 'HUMAN_CORRECTION' }),
+          );
+        });
+
+        it('validates with the values the review corrects in the remaining rows', async () => {
+          // Row 1 is stored with a stale base: only its correction makes the bases add up.
+          withBreakdowns(
+            [
+              storedRow('brk-1', 1, { percentage: '10.00', base: '3500.00', amount: '350.84' }),
+              ...STORED.slice(1),
+            ],
+            [{ percentage: 10, base: 3500, amount: 350.84 }, ...STEP_ONE_ROWS.slice(1)],
+          );
+          answerWith({
+            lineTaxCorrections: [],
+            removedTaxBreakdowns: [removal(3)],
+            fields: {
+              header: [],
+              lines: [],
+              taxBreakdowns: [{ breakdownNumber: 1, fields: [{ code: 'base', value: '3508.36' }] }],
+            },
+            actions: [
+              {
+                field: 'taxBreakdowns[1].base',
+                kind: 'correct',
+                from: '3500',
+                to: '3508.36',
+                evidence: ['3.508,36'],
+                explanation: 'Printed base',
+                operation: { operands: [3508.36], operator: 'none', result: 3508.36 },
+              },
+            ],
+          });
+
+          await worker.process(job() as never, 'token');
+
+          expect(written()[3].taxBreakdownRemovals).toHaveLength(1);
+          expect(written()[1].writes.taxBreakdowns).toEqual([
+            { breakdownId: 'brk-1', breakdownNumber: 1, fixed: { base: 3508.36 } },
+          ]);
+        });
+
+        it('does nothing when the review removes no row', async () => {
+          withBreakdowns();
+          answerWith({ lineTaxCorrections: [] });
+
+          await worker.process(job() as never, 'token');
+
+          expect(written()[3].taxBreakdownRemovals).toEqual([]);
+          expect(written()[1].snapshot.taxBreakdowns).toEqual(STEP_ONE_ROWS);
+        });
+      });
+
       it('keeps the invoice in IN_REVIEW with the reason in view when a reason is not answered (AC 3)', async () => {
         resolvable();
         answerWith({ reasonAnswers: [answer(0, false)], lineTaxCorrections: [] });
@@ -898,6 +1062,7 @@ describe('BusinessPartnerPortalExtractionStepTwoWorker', () => {
         review: null,
         isSnapshotChanged: false,
         lineTaxWrites: [],
+        taxBreakdownRemovals: [],
       });
     });
 
@@ -964,6 +1129,7 @@ describe('BusinessPartnerPortalExtractionStepTwoWorker', () => {
         review: null,
         isSnapshotChanged: false,
         lineTaxWrites: [],
+        taxBreakdownRemovals: [],
       });
     });
 
@@ -985,6 +1151,7 @@ describe('BusinessPartnerPortalExtractionStepTwoWorker', () => {
         humanReviewReason: null,
         reasonAnswers: [],
         lineTaxCorrections: [],
+        removedTaxBreakdowns: [],
       };
       const profileOnly = () =>
         contextService.main.mockResolvedValue(

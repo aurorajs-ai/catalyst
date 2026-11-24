@@ -48,6 +48,7 @@ const review = (
   humanReviewReason: null,
   reasonAnswers: [],
   lineTaxCorrections: [],
+  removedTaxBreakdowns: [],
   ...overrides,
 });
 
@@ -70,6 +71,7 @@ describe('businessPartnerPortalRecordExtractionStepTwo', () => {
       humanReviewReason: null,
       reasonAnswers: [],
       lineTaxCorrections: [],
+      removedTaxBreakdowns: [],
     });
   });
 
@@ -282,6 +284,63 @@ describe('businessPartnerPortalRecordExtractionStepTwo', () => {
 
         expect(result?.positions).toEqual(withPositions().positions);
       });
+    });
+  });
+
+  describe('the tax breakdown removals (BR-BPP-PURCHASE-INVOICE-HEADER-086)', () => {
+    const ROWS = [
+      { percentage: 10, base: 3508.36, amount: 350.84 },
+      { percentage: 21, base: 2345.45, amount: 492.55 },
+      { percentage: null, base: -626.8, amount: null },
+    ];
+    const withRows = () => ({ ...snapshot(), taxBreakdowns: structuredClone(ROWS) });
+    const removed = [{ breakdownNumber: 3, evidence: 'Non Hotel Sup -626.80 -626.80' }];
+    const recordRemoval = (
+      taxBreakdownRemoval: Parameters<
+        typeof businessPartnerPortalRecordExtractionStepTwo
+      >[0]['taxBreakdownRemoval'],
+    ) =>
+      businessPartnerPortalRecordExtractionStepTwo({
+        snapshot: withRows(),
+        review: review({ removedTaxBreakdowns: removed }),
+        invalidOperationReasons: [],
+        taxBreakdownRemoval,
+        askedFields: [],
+        reading: READING,
+        entries: [],
+      });
+
+    it('takes an accepted row out of the snapshot and keeps the other rows in order', () => {
+      const result = recordRemoval({ isApplied: true, breakdownNumbers: [3] });
+
+      expect(result?.taxBreakdowns).toEqual(ROWS.slice(0, 2));
+      expect(result?.doubt?.review?.removedTaxBreakdowns).toEqual(removed);
+      expect(result?.doubt?.reasons).toEqual(snapshot().doubt?.reasons);
+    });
+
+    it('removes by number even when the row is not the last one', () => {
+      const result = recordRemoval({ isApplied: true, breakdownNumbers: [1] });
+
+      expect(result?.taxBreakdowns).toEqual(ROWS.slice(1));
+    });
+
+    it('leaves the snapshot rows and adds TAX_BREAKDOWN_REMOVAL_REJECTED when the set was rejected', () => {
+      const result = recordRemoval({
+        isApplied: false,
+        cause: 'TOTALS_MISMATCH',
+        detail: 'bases do not match',
+      });
+
+      expect(result?.taxBreakdowns).toEqual(ROWS);
+      expect(result?.doubt?.reasons).toContainEqual({
+        code: 'TAX_BREAKDOWN_REMOVAL_REJECTED',
+        cause: 'TOTALS_MISMATCH',
+        detail: 'bases do not match',
+      });
+    });
+
+    it('touches nothing when no verdict is given', () => {
+      expect(recordRemoval(null)?.taxBreakdowns).toEqual(ROWS);
     });
   });
 
