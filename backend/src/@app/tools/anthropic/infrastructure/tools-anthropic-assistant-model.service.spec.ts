@@ -34,6 +34,7 @@ const message = (overrides: Record<string, unknown> = {}): Record<string, unknow
 const input = {
   question: 'How do I create an invoice?',
   lang: 'en',
+  channel: 'text' as const,
   sections: [
     {
       id: 'sec-1',

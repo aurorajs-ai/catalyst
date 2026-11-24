@@ -8,6 +8,7 @@ import { toolsAnthropicBuildAssistantRequest } from './tools-anthropic-build-ass
 const input: ToolsAssistantModelInput = {
   question: 'How do I create an invoice?',
   lang: 'es',
+  channel: 'text',
   sections: [],
   actions: [],
   form: null,

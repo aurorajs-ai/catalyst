@@ -342,6 +342,7 @@ describe('ToolsAskAssistantAssistantUsageHandler', () => {
       expect(model.ask).toHaveBeenCalledWith({
         question: QUESTION,
         lang: 'en',
+        channel: 'text',
         sections: [
           {
             id: 'sec-1',
