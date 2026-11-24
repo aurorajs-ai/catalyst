@@ -944,6 +944,89 @@ describe('ToolsAssistantVoiceService', () => {
       });
     });
 
+    it('holds the phrase while a typed question is pending, then sends it exactly once', async () => {
+      const ctx = setup();
+      await ctx.listen('push-to-talk');
+      ctx.isPending.set(true);
+      ctx.service.startRecording();
+      ctx.vad.options?.onFrame(frame(0.1));
+
+      ctx.service.stopRecording();
+      await ctx.settle();
+
+      expect(ctx.socket.phrases()).toEqual([]);
+      expect(ctx.service.state()).toBe('processing');
+      expect(ctx.socket.disconnect).not.toHaveBeenCalled();
+
+      ctx.isPending.set(false);
+      await ctx.settle();
+
+      expect(ctx.socket.phrases()).toHaveLength(1);
+      expect(int16Of(ctx.socket.phrases()[0].audio)).toEqual([3276]);
+      await ctx.settle();
+      expect(ctx.socket.phrases()).toHaveLength(1);
+    });
+
+    it('does not close the session before the held phrase is answered', async () => {
+      const ctx = setup();
+      await ctx.listen('push-to-talk');
+      ctx.isPending.set(true);
+      ctx.service.startRecording();
+      ctx.vad.options?.onFrame(frame(0.1));
+      ctx.service.stopRecording();
+      ctx.isPending.set(false);
+      await ctx.settle();
+      expect(ctx.socket.phrases()).toHaveLength(1);
+
+      ctx.socket.fire('voice:transcript', { text: 'how?' });
+      ctx.socket.fire('voice:audio', pcm16(1, 2).buffer);
+      ctx.socket.fire('voice:audio-end');
+      ctx.socket.fire('voice:turn', TURN);
+      expect(ctx.service.state()).toBe('speaking');
+      ctx.sources[0].onended?.();
+
+      expect(ctx.service.state()).toBe('idle');
+      expect(ctx.assistant.applyVoiceTurn).toHaveBeenCalledOnce();
+    });
+
+    it('a new hold after Stop waits for the earlier voice turn, which is still running', async () => {
+      const ctx = setup();
+      await speakOnePhrase(ctx);
+      ctx.socket.fire('voice:transcript', { text: 'earlier question' });
+      ctx.service.stop(); // the earlier turn lingers on its own socket
+      await ctx.service.start('push-to-talk');
+      ctx.sockets[1].fire('connect');
+      await ctx.expectState('listening');
+      ctx.service.startRecording();
+      ctx.vad.options?.onFrame(frame(0.2));
+
+      ctx.service.stopRecording();
+      await ctx.settle();
+      expect(ctx.sockets[1].phrases()).toEqual([]);
+
+      ctx.socket.fire('voice:turn', TURN); // the earlier turn is stored
+      await ctx.settle();
+
+      expect(ctx.assistant.applyVoiceTurn).toHaveBeenCalledOnce();
+      expect(ctx.sockets[1].phrases()).toHaveLength(1);
+      expect(ctx.sockets[1].disconnect).not.toHaveBeenCalled();
+    });
+
+    it('drops a held phrase on Stop', async () => {
+      const ctx = setup();
+      await ctx.listen('push-to-talk');
+      ctx.isPending.set(true);
+      ctx.service.startRecording();
+      ctx.vad.options?.onFrame(frame(0.1));
+      ctx.service.stopRecording();
+
+      ctx.service.stop();
+      ctx.isPending.set(false);
+      await ctx.settle();
+
+      expect(ctx.socket.phrases()).toEqual([]);
+    });
+
     it('closes by itself when the audio has ended and the turn is stored, audio last', async () => {
       const ctx = setup();
       await speakOnePhrase(ctx);
@@ -976,6 +1059,21 @@ describe('ToolsAssistantVoiceService', () => {
       expect(ctx.service.state()).toBe('idle');
       expect(ctx.socket.disconnect).toHaveBeenCalled();
       expect(ctx.assistant.applyVoiceTurn).toHaveBeenCalledOnce();
+    });
+
+    it('keeps VOICE_FAILED when the voice failed before any audio: the turn carries the failure and closes the session', async () => {
+      const ctx = setup();
+      await speakOnePhrase(ctx);
+      ctx.socket.fire('voice:transcript', { text: 'how?' });
+      ctx.socket.fire('voice:audio-end');
+
+      ctx.socket.fire('voice:turn', { ...TURN, isSpeechFailed: true });
+
+      expect(ctx.sources).toHaveLength(0);
+      expect(ctx.assistant.applyVoiceTurn).toHaveBeenCalledOnce();
+      expect(ctx.service.errorKey()).toBe(`${KEY}.Error.VOICE_FAILED`);
+      expect(ctx.service.state()).toBe('idle');
+      expect(ctx.socket.disconnect).toHaveBeenCalled();
     });
 
     it('closes by itself when the transcript is empty', async () => {
@@ -1141,6 +1239,7 @@ describe('ToolsAssistantVoiceService', () => {
       // A turn in flight keeps its socket open until it is stored; any other session closes at once.
       const isTurnRunning = state === 'processing' || state === 'speaking';
       expect(ctx.socket.disconnect).toHaveBeenCalledTimes(isTurnRunning ? 0 : 1);
+      expect(ctx.socket.cancels()).toBe(isTurnRunning ? 1 : 0);
       if (state !== 'connecting') {
         expect(ctx.track.stop).toHaveBeenCalled();
         expect(ctx.vad.destroy).toHaveBeenCalled();
@@ -1210,6 +1309,17 @@ describe('ToolsAssistantVoiceService', () => {
         expect(ctx.service.state()).toBe('idle');
       });
 
+      it('tells the server once to cut the speech of the kept socket, and still renders its turn', async () => {
+        const ctx = await midTurn();
+
+        expect(ctx.socket.cancels()).toBe(1);
+
+        ctx.socket.fire('voice:turn', TURN);
+
+        expect(ctx.socket.cancels()).toBe(1);
+        expect(ctx.assistant.applyVoiceTurn).toHaveBeenCalledOnce();
+      });
+
       it('releases the question and disconnects when the turn fails', async () => {
         const ctx = await midTurn();
 
@@ -1236,7 +1346,10 @@ describe('ToolsAssistantVoiceService', () => {
         ctx.socket.fire('voice:audio-end');
 
         expect(ctx.buffers).toHaveLength(before);
-        expect(ctx.socket.emit.mock.calls.map(([event]) => event)).toEqual(['voice:phrase']);
+        expect(ctx.socket.emit.mock.calls.map(([event]) => event)).toEqual([
+          'voice:phrase',
+          'voice:cancel-speech',
+        ]);
       });
 
       it('shows the transcript of a phrase stopped before it was transcribed, and then its answer', async () => {
@@ -1323,17 +1436,26 @@ describe('ToolsAssistantVoiceService', () => {
       expect(service.errorKey()).toBe(`${KEY}.Error.VOICE_FAILED`);
     });
 
-    it('a speech failure after the turn shows its error without touching the rendered answer', async () => {
+    it('a turn flagged with a speech failure renders the answer and shows VOICE_FAILED (hands-free)', async () => {
       const { reachSpeaking, socket, service, assistant } = setup();
       await reachSpeaking();
       socket.fire('voice:audio-end');
-      socket.fire('voice:turn', TURN);
 
-      socket.fire('voice:error', { code: 'VOICE_FAILED' });
+      socket.fire('voice:turn', { ...TURN, isSpeechFailed: true });
 
       expect(service.errorKey()).toBe(`${KEY}.Error.VOICE_FAILED`);
       expect(assistant.applyVoiceTurn).toHaveBeenCalledOnce();
       expect(assistant.failVoiceTurn).not.toHaveBeenCalled();
+    });
+
+    it('a turn without the speech-failure flag shows no error', async () => {
+      const { reachSpeaking, socket, service } = setup();
+      await reachSpeaking();
+      socket.fire('voice:audio-end');
+
+      socket.fire('voice:turn', { ...TURN, isSpeechFailed: false });
+
+      expect(service.errorKey()).toBeNull();
     });
 
     it('treats an unknown code as VOICE_FAILED, never as a key built from server text', async () => {

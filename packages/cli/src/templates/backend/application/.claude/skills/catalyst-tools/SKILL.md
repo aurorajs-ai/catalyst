@@ -862,13 +862,13 @@ Present state: the voice channel of the assistant (`backend/src/@app/tools/assis
     flight, takes no lock, does nothing with no turn).
   - Server to client, in order: `voice:transcript` (`{ text }`; an empty text ends the turn), `voice:audio` (PCM16
     chunks), `voice:audio-end` (once, after the last sentence; never after a cancel or a model failure),
-    `voice:turn` (the stored turn plus the question; always last of a completed turn), `voice:error`
+    `voice:turn` (the stored turn plus the question, and `isSpeechFailed: true` when the voice failed; always last of a completed turn), `voice:error`
     (`{ code }`) and `voice:session-ended` (above).
   - Error codes: `INVALID_PAYLOAD`, `PHRASE_INVALID`, `PHRASE_TOO_LONG`, `BUSY`, `VOICE_FAILED`, plus the ask
     refusals `ASSISTANT_DISABLED`, `GLOBAL_CAP`, `ACCOUNT_LIMIT`, `QUESTION_TOO_LONG`, `INVALID_INPUT`,
     `INVALID_SCREEN`, `PROVIDER_FAILED`, `TURN_NOT_STORED`. A failed step ends that turn, never the session. If the
-    voice fails mid-turn, the audio end is still sent, the turn is still stored and delivered, and `voice:error`
-    `VOICE_FAILED` follows `voice:turn`.
+    voice fails mid-turn, the audio end is still sent and the turn is still stored and delivered with
+    `isSpeechFailed: true`; no `voice:error` follows and the chat shows `VOICE_FAILED` next to the answer.
 - Contract battery: `describeSpeechToTextContract` / `describeTextToSpeechContract` from
   `assistant-voice/domain/testing/`; every adapter spec calls it with its transport faked.
 - The `assistant-voice` barrel is never re-exported by the `tools` core barrels; provider SDKs live in

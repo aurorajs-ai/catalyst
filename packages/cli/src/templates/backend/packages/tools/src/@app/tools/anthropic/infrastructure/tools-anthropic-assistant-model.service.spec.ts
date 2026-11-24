@@ -262,7 +262,10 @@ describe('ToolsAnthropicAssistantModelService', () => {
       events: unknown[],
       final: Record<string, unknown> | Error = message(),
       failAfterEvents?: Error,
+      /** What the SDK stream accumulated so far: set once `message_start` arrived. */
+      currentMessage?: unknown,
     ) => ({
+      currentMessage,
       async *[Symbol.asyncIterator]() {
         for (const event of events) yield event;
         if (failAfterEvents) throw failAfterEvents;
@@ -376,6 +379,37 @@ describe('ToolsAnthropicAssistantModelService', () => {
       expect(error.usage).toBeUndefined();
       expect(error.message).not.toContain(FICTITIOUS_API_KEY);
       expect(String(error.cause)).not.toContain(FICTITIOUS_API_KEY);
+    });
+
+    it('carries the usage the provider already reported when the stream breaks mid-way', async () => {
+      sdk.stream.mockReturnValue(
+        fakeStream(
+          deltasOf(answerJson).slice(0, 2),
+          message(),
+          new Error(`connection reset ${FICTITIOUS_API_KEY}`),
+          { usage: { input_tokens: 120, output_tokens: 7 } },
+        ),
+      );
+
+      const error = await rejection(collect(service().askStream(input)));
+
+      expect(error).toBeInstanceOf(ToolsAssistantModelError);
+      expect(error.usage).toEqual({ inputTokens: 120, outputTokens: 7 });
+      expect(error.message).not.toContain(FICTITIOUS_API_KEY);
+      expect(String(error.cause)).not.toContain(FICTITIOUS_API_KEY);
+    });
+
+    it.each([
+      ['no snapshot yet (the request failed before message_start)', undefined],
+      ['a snapshot with no usable counts', { usage: { input_tokens: 'x' } }],
+    ])('reports no usage for a break with %s', async (_label, snapshot) => {
+      sdk.stream.mockReturnValue(
+        fakeStream([], message(), new Error('connection reset'), snapshot),
+      );
+
+      const error = await rejection(collect(service().askStream(input)));
+
+      expect(error.usage).toBeUndefined();
     });
 
     it('raises a provider error without usage when the final message cannot be read', async () => {

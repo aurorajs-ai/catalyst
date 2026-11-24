@@ -31,7 +31,11 @@ export interface ToolsAssistantVoiceTurnInput {
   screen?: unknown;
 }
 
-export type ToolsAssistantVoiceTurn = ToolsAskAssistantResult & { question: string };
+export type ToolsAssistantVoiceTurn = ToolsAskAssistantResult & {
+  question: string;
+  /** Present and true when the voice failed mid-turn: the answer is whole, its audio is not. */
+  isSpeechFailed?: true;
+};
 
 /** Where a turn reports to its transport, in the order it happens. */
 export interface ToolsAssistantVoiceTurnSink {
@@ -160,13 +164,10 @@ export class ToolsAssistantVoiceService {
     if (model.status === 'rejected') throw model.reason;
     const stored = model.value;
 
-    sink.turn({ ...stored, question: text });
-
-    // The answer is stored and delivered, so the chat keeps it; the user heard the audio stop and
-    // is told why. A cancelled speech is not a failure.
-    if (speech.status === 'fulfilled' && speech.value) {
-      throw new ToolsAssistantVoiceError('text to speech failed');
-    }
+    // The answer is stored and delivered, so the chat keeps it; the turn itself tells the client
+    // the voice stopped, so no later message can be lost. A cancelled speech is not a failure.
+    const isSpeechFailed = speech.status === 'fulfilled' && speech.value;
+    sink.turn({ ...stored, question: text, ...(isSpeechFailed ? { isSpeechFailed: true } : {}) });
   }
 
   /**
@@ -227,7 +228,7 @@ export class ToolsAssistantVoiceService {
   /**
    * Synthesizes the queued sentences in order, one call at a time. A cancel stops it between
    * chunks and closes the voice stream. A failure of the voice stops the speech only and is
-   * returned (`true`), logged by name: `runTurn` reports it after the turn is delivered.
+   * returned (`true`), logged by name: `runTurn` flags the delivered turn with it.
    */
   private async speak(
     sentences: SentenceQueue,

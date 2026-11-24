@@ -472,35 +472,50 @@ describe('ToolsAssistantVoiceService', () => {
       expect(manualSearch.main).not.toHaveBeenCalled();
     });
 
-    it('stops speaking when the voice fails, closes the playback once, delivers the turn, then reports the failure', async () => {
+    it('stops speaking when the voice fails, closes the playback once and delivers the turn flagged', async () => {
       tts.synthesize.mockImplementation(async function* () {
         yield chunkOf('first');
         throw new Error('provider said: quota exceeded for key abc');
       });
       const { sink, calls, names } = buildSink();
 
-      const failure = await run({}, sink).catch((error: unknown) => error);
+      await expect(run({}, sink)).resolves.toBeUndefined();
 
       expect(calls.filter(([name]) => name === 'audio')).toHaveLength(1);
       expect(tts.synthesize).toHaveBeenCalledTimes(1);
       expect(names().filter((name) => name === 'audioEnd')).toHaveLength(1);
-      // The chat keeps the answer: the turn is stored and delivered before the failure is thrown.
+      // The chat keeps the answer: the stored turn is delivered carrying the speech failure.
       expect(ask.finish).toHaveBeenCalledTimes(1);
       expect(names().at(-1)).toBe('turn');
-      expect(failure).toBeInstanceOf(ToolsAssistantVoiceError);
-      expect((failure as Error).message).not.toContain('abc');
+      const [, turn] = calls.at(-1) as [string, Record<string, unknown>];
+      expect(turn.isSpeechFailed).toBe(true);
+      expect(JSON.stringify(turn)).not.toContain('abc');
       expect(JSON.stringify(logSpies.flatMap((spy) => spy.mock.calls))).not.toContain('abc');
     });
 
-    it('does not report a failure for a speech that was cancelled', async () => {
+    it('delivers a turn without the speech-failure flag when the voice worked', async () => {
+      const { sink, calls } = buildSink();
+
+      await run({}, sink);
+
+      const [, turn] = calls.at(-1) as [string, Record<string, unknown>];
+      expect(turn.isSpeechFailed).not.toBe(true);
+    });
+
+    it('does not flag a speech that was cancelled', async () => {
       const controller = new AbortController();
+      // The provider read fails because of the abort: the error reaches the catch with the signal set.
       tts.synthesize.mockImplementation(async function* () {
+        yield* [];
         controller.abort();
-        yield chunkOf('first');
         throw new Error('closed while cancelling');
       });
+      const { sink, calls } = buildSink();
 
-      await expect(run({}, buildSink().sink, controller.signal)).resolves.toBeUndefined();
+      await expect(run({}, sink, controller.signal)).resolves.toBeUndefined();
+
+      const [, turn] = calls.at(-1) as [string, Record<string, unknown>];
+      expect(turn.isSpeechFailed).not.toBe(true);
     });
 
     it('logs nothing of the transcript or the answer', async () => {
