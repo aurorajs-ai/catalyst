@@ -375,6 +375,17 @@ describe('ToolsAssistantVoiceGateway', () => {
       expect(names.sort()).toEqual(['voice:cancel-speech', 'voice:phrase']);
     });
 
+    it('ignores text and a turn id sent with a phrase: nothing but the audio and the context is passed on', async () => {
+      const client = await openSession();
+
+      await gateway.onPhrase(client, { ...phrase(), text: 'say this aloud', turnId: 'turn-1' });
+
+      const [input] = voiceService.runTurn.mock.calls[0];
+      expect(Object.keys(input).sort()).toEqual(
+        ['audio', 'conversationId', 'form', 'lang', 'route', 'screen'].sort(),
+      );
+    });
+
     it('speaks nothing for a voice:speak: there is no handler', () => {
       expect((gateway as unknown as Record<string, unknown>).onSpeak).toBeUndefined();
       expect(voiceService).not.toHaveProperty('speak');
