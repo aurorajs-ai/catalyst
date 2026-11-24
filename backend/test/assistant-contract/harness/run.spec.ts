@@ -160,6 +160,29 @@ describe('runQuestions', () => {
       expect(prompt).not.toContain('Title-s1');
     });
 
+    const sentOpenScreen = async (route?: string): Promise<unknown> => {
+      const { model, ask } = fakeModel(async () => modelAnswer({ citedSectionIds: [] }));
+      await runQuestions({
+        model,
+        lang: 'es',
+        search: {
+          search: async () => [{ id: 's1' }, { id: 's2' }],
+        } as unknown as ManualSearchEngine,
+        language: screens,
+        questions: [{ ...question('q'), ...(route ? { route } : {}) }],
+        candidates: 2,
+      });
+      return ask.mock.calls[0]?.[0].openScreen;
+    };
+
+    it('tells the model which screen is open, resolved as the chat does', async () => {
+      expect(await sentOpenScreen('/open/screen/edit/1')).toMatchObject({ route: '/open/screen' });
+    });
+
+    it('tells the model no open screen for a question without a route', async () => {
+      expect(await sentOpenScreen()).toBeNull();
+    });
+
     it('keeps the order of relevance for a question without a route', async () => {
       const prompt = await sentPrompt();
 

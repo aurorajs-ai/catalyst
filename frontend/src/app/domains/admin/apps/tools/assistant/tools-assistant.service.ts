@@ -185,7 +185,8 @@ export class ToolsAssistantService {
    * their ids, the backend reads them with the principal's permissions), then the provider answers.
    * `isFailureLogged: false`: the question is private, so a search with no result must not log it.
    * `route` is the path of the screen on display (no query string, no fragment): its sections rank
-   * first, so «how do I create one?» finds the screen the user is looking at.
+   * first, so «how do I create one?» finds the screen the user is looking at, and the question
+   * carries it so the model knows which screen is open.
    */
   ask(rawQuestion: string): void {
     const question = rawQuestion.trim();
@@ -235,6 +236,7 @@ export class ToolsAssistantService {
                 conversationId: context.conversationId,
                 question,
                 sectionIds,
+                route: context.route,
                 ...(context.form ? { form: context.form } : {}),
                 ...(context.screen ? { screen: context.screen } : {}),
               },

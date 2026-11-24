@@ -10988,6 +10988,7 @@ export type ToolsAskAssistantInput = {
   form?: InputMaybe<ToolsAssistantFormSnapshotInput>;
   lang: Scalars['GraphQLString']['input'];
   question: Scalars['GraphQLString']['input'];
+  route?: InputMaybe<Scalars['GraphQLString']['input']>;
   screen?: InputMaybe<ToolsAssistantScreenInput>;
   sectionIds: Array<Scalars['GraphQLString']['input']>;
 };

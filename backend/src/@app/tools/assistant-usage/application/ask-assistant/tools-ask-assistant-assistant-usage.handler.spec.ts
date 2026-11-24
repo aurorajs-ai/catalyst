@@ -41,6 +41,7 @@ const payload: {
   sectionIds: string[];
   form?: unknown;
   screen?: unknown;
+  route?: string;
 } = {
   lang: 'en',
   conversationId: CONVERSATION_ID,
@@ -398,6 +399,7 @@ describe('ToolsAskAssistantAssistantUsageHandler', () => {
         ],
         form: null,
         screen: null,
+        openScreen: null,
         previousTurns: [],
       });
     });
@@ -688,6 +690,30 @@ describe('ToolsAskAssistantAssistantUsageHandler', () => {
         'screen-marker-4417',
       );
       expect(Object.keys(turns.main.mock.calls[0][0])).not.toContain('screen');
+    });
+  });
+
+  describe('the open screen', () => {
+    it('names the screen of the sent sections the route belongs to, also without a screen context', async () => {
+      await ask({ route: '/billing/invoice/edit/9' });
+
+      expect(model.ask.mock.calls[0][0].screen).toBeNull();
+      expect(model.ask.mock.calls[0][0].openScreen).toEqual({
+        route: '/billing/invoice',
+        title: 'Invoice list',
+      });
+    });
+
+    it('sends the route asked from when no sent section documents it', async () => {
+      await ask({ route: '/iam/role' });
+
+      expect(model.ask.mock.calls[0][0].openScreen).toEqual({ route: '/iam/role', title: null });
+    });
+
+    it('is null when the question carries no route', async () => {
+      await ask();
+
+      expect(model.ask.mock.calls[0][0].openScreen).toBeNull();
     });
   });
 

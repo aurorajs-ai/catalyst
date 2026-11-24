@@ -2,7 +2,10 @@ import {
   ToolsAssistantModelError,
   type ToolsAssistantModel,
 } from '@app/tools/assistant-usage/domain/index.js';
-import { toolsAssistantBuildModelMessages } from '@app/tools/assistant-usage/shared/index.js';
+import {
+  toolsAssistantBuildModelMessages,
+  toolsAssistantReadOpenScreen,
+} from '@app/tools/assistant-usage/shared/index.js';
 import {
   ManualCatalogSectionReader,
   ManualSearchHandler,
@@ -105,6 +108,8 @@ async function runQuestion(
       })),
       form: null,
       screen: null,
+      // The production resolution, so the model learns the open screen exactly as in the chat.
+      openScreen: toolsAssistantReadOpenScreen(question.route, sent),
       previousTurns: [],
     });
   } catch (error) {
@@ -145,5 +150,6 @@ export const productionSystemPrompt = (): string =>
     actions: [],
     form: null,
     screen: null,
+    openScreen: null,
     previousTurns: [],
   }).system;

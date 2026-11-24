@@ -27,6 +27,7 @@ import {
   type ToolsAssistantModelTurn,
   type ToolsAssistantModelUsage,
 } from '../../domain/tools-assistant-model.port.js';
+import { toolsAssistantReadOpenScreen } from '../../shared/index.js';
 import {
   ASSISTANT_QUOTA_VERDICT,
   ToolsAssistantQuotaService,
@@ -66,6 +67,8 @@ export interface ToolsAskAssistantPayload {
   form?: unknown;
   /** What the screen the user has open shows; absent when it publishes no context. */
   screen?: unknown;
+  /** Path of the screen on display; absent when the question is not asked from a screen. */
+  route?: string;
 }
 
 /** Taken from the token by the transport, never from the payload. */
@@ -210,6 +213,7 @@ export class ToolsAskAssistantAssistantUsageHandler {
         })),
         form,
         screen,
+        openScreen: toolsAssistantReadOpenScreen(payload.route, sections),
         previousTurns,
       },
       sections,
