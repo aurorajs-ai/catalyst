@@ -124,7 +124,7 @@ frontend `pnpm --filter aurora-front test --include src/app/domains/admin/layout
 - [x] 7.2 SPEC CONFORMITY: in FRESH context, a read-only verifier walks every requirement and scenario
   of the three delta specs and classifies each as implemented, partial or missing with file:line and
   the covering test. Verify no partial or missing item remains (gaps go back to their group first).
-- [ ] 7.3 FINAL verification: `judgment-day` (two blind judges, orchestrator-verified findings, one
+- [x] 7.3 FINAL verification: `judgment-day` (two blind judges, orchestrator-verified findings, one
   scoped re-judge) plus `/code-review high` because the diff touches `packages/`, in FRESH context.
   Verify every confirmed finding is fixed and the scoped runners of groups 1–3, `pnpm test:manual`,
   `pnpm test:processes` and `pnpm manual:compile` pass.
