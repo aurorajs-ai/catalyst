@@ -1,9 +1,10 @@
 ---
 id: T-426
 title: Renombrar la carpeta cliter/ a blueprint/
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-11-19T20:10:00Z'
+updated_date: '2026-11-24T17:49:00Z'
 labels:
   - tier:complex
   - lane:frontier
@@ -40,12 +41,13 @@ Files to touch:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 El CLI resuelve la carpeta desde una única constante con el valor blueprint (sin literales 'cliter' en packages/cli/src)
+- [ ] #1 El CLI resuelve la carpeta de declaraciones desde una única constante con el valor blueprint; packages/cli no contiene el nombre anterior; si blueprint/ no existe, falla con «no se encuentra blueprint/»
 - [ ] #2 Los ficheros generados llevan la cabecera @source blueprint/... tras regenerar
-- [ ] #3 catalyst upgrade migra cliter/ a blueprint/ en un proyecto instalado: git mv, reescritura de @source y recálculo de .locks solo cuando el hash coincidía
-- [ ] #4 Skills, hooks, scripts, CLAUDE.md y docs vivos nombran blueprint/; los cambios OpenSpec archivados quedan como están
-- [ ] #5 Procesos y reglas de negocio de cli revisados: procesos con /processes:check, reglas con /business-rules:check — sin cambios | actualizados <ids>
-- [ ] #6 Documentación técnica revisada con catalyst-docs-from-spec (tarea y diff) — sin cambios | actualizada <PR de docs>
+- [ ] #3 acme y globex migrados a blueprint/ con un script desechable (git mv, reescritura de rutas y recálculo de .locks solo cuando el hash coincidía); el script no se commitea
+- [ ] #4 rg -i con el nombre anterior devuelve cero coincidencias en contenido y en nombres de fichero del árbol de catalyst, incluidos los cambios OpenSpec archivados, todo .backlog y esta tarea; solo el historial de git conserva el nombre
+- [ ] #5 SchemaStore (aurorajs-ai/schema): fileMatch es solo ["**/blueprint/*/*.module.yaml"]
+- [ ] #6 Procesos y reglas de negocio de cli revisados: procesos con /processes:check, reglas con /business-rules:check — sin cambios | actualizados <ids>
+- [ ] #7 Documentación técnica revisada con catalyst-docs-from-spec (tarea y diff) — sin cambios | actualizada <PR de docs>
 <!-- AC:END -->
 
 ## Definition of Done
@@ -55,3 +57,9 @@ Files to touch:
 - [ ] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Tarea 0.1 (2026-11-24): única PR abierta #611 (task/T-351, experimento, borrador); worktrees T-351 y dispatch-a/b/c sin rama. Decisión del propietario: implementar ya y fusionar (paso 5.4) después de la medición final de T-351 (~2026-12-04), para que la reescritura de cabeceras no altere el git blame del experimento. #611 se reconcilia con el script tras la fusión si sigue abierta.
+<!-- SECTION:NOTES:END -->

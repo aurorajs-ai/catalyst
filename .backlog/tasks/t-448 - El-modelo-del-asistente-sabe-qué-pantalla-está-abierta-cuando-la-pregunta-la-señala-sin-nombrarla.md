@@ -3,10 +3,10 @@ id: T-448
 title: >-
   El modelo del asistente sabe qué pantalla está abierta cuando la pregunta la
   señala sin nombrarla
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-11-24T12:32:00Z'
-updated_date: '2026-11-24T15:37:00Z'
+updated_date: '2026-11-24T15:56:00Z'
 labels:
   - tier:medium
   - lane:frontier
@@ -59,6 +59,21 @@ Files to touch:
 - [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
 
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+## Registro de ejecución
+
+- **Modo:** supervisada — desconocido
+- **Resultado del intento 1:** desconocido
+- **Rondas de corrección:** desconocido — revisor: desconocido
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** desconocido — tipo: desconocido
+- **Fallos de entorno:** desconocido
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #779
+<!-- SECTION:NOTES:END -->
+
 ## Comments
 
 <!-- COMMENTS:BEGIN -->
@@ -82,6 +97,14 @@ created: 2026-11-24T15:37:00Z
 ---
 
 PR #779 abierta a main.
+
+---
+
+created: 2026-11-24T15:56:00Z
+
+---
+
+PR mergeado: tarea completada.
 
 ---
 <!-- COMMENTS:END -->
