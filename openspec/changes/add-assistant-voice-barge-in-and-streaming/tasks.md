@@ -45,9 +45,9 @@ src/@app/tools/`; frontend runner: `pnpm --filter aurora-front test -- --include
 
 ## 6. Gateway protocol
 
-- [ ] 6.1 Write failing cases in `tools-assistant-voice.gateway.spec.ts`: `voice:phrase` guards for the new context fields; `voice:speak` has no handler and speaks nothing; principal built from the reasserted account, never from the payload; lock spans the turn and a second phrase is `BUSY`; `voice:cancel-speech` re-asserts, bypasses the lock and aborts only the current turn; `voice:transcript` first, audio chunks, one `voice:audio-end` (none after cancel), `voice:turn` last; each ask handler error maps to its code; disconnect aborts speech and the turn is still stored; verify they fail
-- [ ] 6.2 Implement the gateway changes (payload type guards, HR-ACL-001; `maxHttpBufferSize` bound for the context; new error codes; remove `TURN_NOT_FOUND`), keeping the flow barrel shape (HR-FLOWS-001) and the authentication leaf sub-barrels (HR-MODGRAPH-001); keep `@rule BR-TOOLS-ASSISTANT-USAGE-007` on the handshake and reassert; verify 6.1 and the whole gateway spec pass
-- [ ] 6.3 Run `pnpm --filter aurora-back test src/@app/tools/ src/@api/tools/assistant-voice/`; verify green
+- [x] 6.1 Write failing cases in `tools-assistant-voice.gateway.spec.ts`: `voice:phrase` guards for the new context fields; `voice:speak` has no handler and speaks nothing; principal built from the reasserted account, never from the payload; lock spans the turn and a second phrase is `BUSY`; `voice:cancel-speech` re-asserts, bypasses the lock and aborts only the current turn; `voice:transcript` first, audio chunks, one `voice:audio-end` (none after cancel), `voice:turn` last; each ask handler error maps to its code; disconnect aborts speech and the turn is still stored; verify they fail
+- [x] 6.2 Implement the gateway changes (payload type guards, HR-ACL-001; `maxHttpBufferSize` bound for the context; new error codes; remove `TURN_NOT_FOUND`), keeping the flow barrel shape (HR-FLOWS-001) and the authentication leaf sub-barrels (HR-MODGRAPH-001); keep `@rule BR-TOOLS-ASSISTANT-USAGE-007` on the handshake and reassert; verify 6.1 and the whole gateway spec pass
+- [x] 6.3 Run `pnpm --filter aurora-back test src/@app/tools/ src/@api/tools/assistant-voice/`; verify green
 
 ## 7. Frontend: barge-in, phrase context, streamed playback, stored turn
 
