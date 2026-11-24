@@ -4,7 +4,7 @@ title: Publicar el CLI 5.0.0 y migrar los proyectos a blueprint/
 status: To Do
 assignee: []
 created_date: '2026-11-24T21:42:00Z'
-updated_date: '2026-11-24T22:34:00Z'
+updated_date: '2026-11-24T22:35:00Z'
 labels:
   - tier:complex
   - lane:frontier
@@ -61,4 +61,6 @@ Files to touch:
 6.5 tradichem (2026-11-24): PR syscover/tradichem-pp-aurora#12. Migración 16025e3: 2.385 ficheros reescritos; .locks recalculados en 181 entradas (20 ficheros), 464 entradas de ficheros ya modificados conservadas; cero coincidencias del nombre anterior; hooks de reglas sin errores (1 aviso previo, BR-PROD-EVENT-004). Con el CLI 5.0.0, catalyst generate se niega y no escribe nada: production-planning está en el lockfile (CLI 3.1.4) sin manifiesto. Parada prevista en 6.5, comunicada al propietario.
 
 AC #3 (2026-11-24): procesos sin cambios — processes:validate (9 ficheros) y manual:compile (2 idiomas, 726 secciones) sin errores; los 9 processes.yaml y los capítulos del manual son renombrados R100 en la PR #780. Reglas sin cambios — br:validate 42 ficheros, 0 errores, 0 avisos; br:check --pr 780 sin reglas impactadas, pero gh solo devuelve los 100 primeros ficheros de la PR: el resto del diff es sustitución de rutas línea a línea (16.600+/16.600−), sin cambio de comportamiento.
+
+Archivado (2026-11-24): openspec/changes/archive/2026-11-24-adopt-blueprint-folder; specs principales module-generation-cli y cli-scaffold-upgrade sincronizadas y válidas. /business-rules:promote: sin cambios (la propuesta declara «Business rules affected: None»).
 <!-- SECTION:NOTES:END -->
