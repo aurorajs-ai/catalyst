@@ -6,7 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-11-24T12:32:00Z'
-updated_date: '2026-11-24T15:34:00Z'
+updated_date: '2026-11-24T15:37:00Z'
 labels:
   - tier:medium
   - lane:frontier
@@ -56,7 +56,7 @@ Files to touch:
 - [x] #1 Scoped tests pass with the command declared in the task
 - [x] #2 Prettier and barrels lint pass on the diff
 - [x] #3 Every acceptance criterion is checked with evidence
-- [ ] #4 PR opened to main or to the parent branch
+- [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
 
 ## Comments
@@ -74,6 +74,14 @@ Evidencia de los criterios (rama task/T-448):
 #5 procesos de tools: sin cambios (/processes:check, catálogo válido); reglas de tools: sin cambios (/business-rules:check, ningún enunciado de BR-TOOLS-ASSISTANT-USAGE-001..012 cambia).
 #6 manual de tools: sin cambios (docs/manual/es/04-asistente.md ya promete «¿Qué puedo hacer en esta pantalla?»).
 DoD: tests acotados de tools, manual y arnés en verde (1274 backend, 71 frontend); Prettier y hr:lint-barrels limpios en el diff. Revisión: judgment-day (un juez + re-juicio, aprobado), /code-review medium, /security-review sin vulnerabilidades.
+
+---
+
+created: 2026-11-24T15:37:00Z
+
+---
+
+PR #779 abierta a main.
 
 ---
 <!-- COMMENTS:END -->
