@@ -20,6 +20,7 @@ import {
   businessPartnerPortalDropRejectedAnswerValues,
 } from './business-partner-portal-check-extraction-step-two-operations.function.js';
 import { businessPartnerPortalToAskedExtractionField } from './business-partner-portal-decide-extraction-step-two.function.js';
+import { BUSINESS_PARTNER_PORTAL_TAX_BREAKDOWN_REMOVAL_REJECTION_CAUSE } from './business-partner-portal-extraction-doubt.types.js';
 import { BusinessPartnerPortalExtractionStepTwoContextService } from './business-partner-portal-extraction-step-two-context.service.js';
 import { BusinessPartnerPortalExtractionStepTwoCustomValuesRejectedError } from './business-partner-portal-extraction-step-two-custom-values-rejected.error.js';
 import { BusinessPartnerPortalExtractionStepTwoFailureIssuesService } from './business-partner-portal-extraction-step-two-failure-issues.service.js';
@@ -335,7 +336,9 @@ export class BusinessPartnerPortalExtractionStepTwoWorker extends WorkerHost {
   /**
    * The verdict on the tax breakdown rows the review proposed to remove (all or nothing); null when
    * it proposed none. The rows are compared with the values the review leaves in them, and a row
-   * differing from what step 1 read is a human correction.
+   * differing from what step 1 read, or that step 1 never read, is a human correction. A person
+   * who added or deleted rows leaves the numbering of the model out of step with the stored rows,
+   * so the whole set is rejected as a human correction.
    *
    * @rule BR-BPP-PURCHASE-INVOICE-HEADER-086
    */
@@ -347,6 +350,15 @@ export class BusinessPartnerPortalExtractionStepTwoWorker extends WorkerHost {
     const { lineTax, snapshot, current } = context;
 
     if (review.removedTaxBreakdowns.length === 0 || !lineTax) return null;
+
+    // The model numbers the rows as step 1 read them; the stored rows are numbered by rowId.
+    if (current.taxBreakdowns.length !== (snapshot?.taxBreakdowns?.length ?? 0)) {
+      return {
+        isApplied: false,
+        cause: BUSINESS_PARTNER_PORTAL_TAX_BREAKDOWN_REMOVAL_REJECTION_CAUSE.HUMAN_CORRECTION,
+        detail: `The invoice has ${current.taxBreakdowns.length} tax breakdown rows and step 1 read ${snapshot?.taxBreakdowns?.length ?? 0}: a person added or deleted rows.`,
+      };
+    }
 
     const header = { ...current.header.fixed, ...reconciled.writes.header.fixed };
     const toNumber = (value: unknown): number | null =>
@@ -364,8 +376,9 @@ export class BusinessPartnerPortalExtractionStepTwoWorker extends WorkerHost {
           breakdownNumber,
           base: toNumber(written.base ?? fixed.base),
           amount: toNumber(written.amount ?? fixed.amount),
+          // A row with no step 1 counterpart was added by a person.
           isHumanCorrected:
-            stepOne !== undefined &&
+            stepOne === undefined ||
             ['percentage', 'base', 'amount'].some((code) => {
               const stored = toNumber(fixed[code]);
               const read = toNumber(stepOne[code]);

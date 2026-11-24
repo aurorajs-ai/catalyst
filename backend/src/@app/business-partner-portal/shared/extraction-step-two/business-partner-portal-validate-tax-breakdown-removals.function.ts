@@ -49,6 +49,10 @@ const rejected = (
  * 3. Without them, the bases of the remaining rows add up to the header subtotal and the subtotal
  *    plus the amounts of the remaining rows equals the total, both within `tolerance`.
  *
+ * This is not the total arithmetic of BR-BPP-PURCHASE-INVOICE-HEADER-074 (no sign, withholding or
+ * pass-through handling): a null base or amount counts as 0 and an invoice whose remaining rows
+ * include a withholding is rejected with `TOTALS_MISMATCH`.
+ *
  * An empty list is applied without looking at the totals. Pure.
  *
  * @rule BR-BPP-PURCHASE-INVOICE-HEADER-086
