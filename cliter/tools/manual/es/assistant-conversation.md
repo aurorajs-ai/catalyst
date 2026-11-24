@@ -23,6 +23,9 @@ La lista muestra una fila por pregunta (un turno de la conversación). Si no hay
 | **Secciones enviadas** | Las secciones del manual que se entregaron al asistente para contestar. |
 | **Secciones citadas** | Las secciones del manual en las que se apoyó la respuesta. |
 | **Tokens de entrada** y **Tokens de salida** | Lo que costó el turno (consulta [Consumo](/manual/tools.assistant-usage)). |
+| **Modelo** | El modelo de inteligencia artificial que escribió la respuesta. Los turnos guardados antes de que existiera esta columna aparecen vacíos. |
+| **Alojamiento** | Dónde funciona ese modelo: **Servicio externo** (un proveedor en internet) o **Propio** (un servidor de tu organización). Aparece vacío si el modelo no figura en la tabla de modelos. |
+| **Coste estimado** | Una estimación del coste del turno, calculada con sus tokens y los precios por millón de tokens de la tabla de modelos, en la moneda de esos precios. Un modelo propio cuesta 0. Aparece vacío si el modelo no figura en la tabla. |
 | **Acciones ofrecidas** | Las acciones guiadas que la respuesta propuso al usuario. |
 | **Acción abierta** | La acción que el usuario abrió, si abrió alguna. |
 | **Recorrido completado** | Si el usuario terminó el recorrido guiado de esa acción. |
@@ -30,6 +33,8 @@ La lista muestra una fila por pregunta (un turno de la conversación). Si no hay
 | **Motivo de la valoración** | Por qué no fue útil: **Falta información**, **Incorrecta** o **Poco clara**. |
 
 Para encontrar lo que falta en el manual, filtra por **Cobertura** igual a **No encontrada** o **Parcial**, o por **Valoración** igual a **No útil**.
+
+Para comparar modelos, filtra por **Modelo** y mira su **Valoración** y su **Coste estimado**. La tabla de modelos es la clave `tools.assistant.models` de [Claves-valor](/manual/tools.key-value): para cada modelo guarda su alojamiento y sus precios de entrada y de salida por millón de tokens. Si añades un modelo o cambias un precio, los turnos nuevos lo usan; los anteriores conservan lo que se calculó al guardarlos.
 
 Ten en cuenta:
 

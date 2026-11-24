@@ -11039,6 +11039,8 @@ export type ToolsAssistantConversation = {
   createdAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
   /** Legacy deletion timestamp required by the module contract. Not used: turns are really deleted by the retention job. */
   deletedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** Estimated cost of the turn: input tokens × input price + output tokens × output price, both per million tokens, from the `tools.assistant.models` table, in the currency of that table. An estimate, not an invoice: no provider returns the price. 0 for a listed model priced at 0 (a local one); null, never 0, when the model is not in the table or the turn predates this property. Eight decimals keep the cost of one small turn from rounding to zero. */
+  estimatedCost?: Maybe<Scalars['GraphQLFloat']['output']>;
   /** The user's rating of the answer. Null until the user rates it. */
   feedback?: Maybe<ToolsAssistantConversationFeedbackEnum>;
   /** Why the answer was not useful. Required when feedback is `NOT_USEFUL` and meaningless otherwise; enforced by the rate operation. */
@@ -11051,6 +11053,10 @@ export type ToolsAssistantConversation = {
   isTourCompleted: Scalars['GraphQLBoolean']['output'];
   /** Language code of the manual the question was answered against (for example `es`). Lets reviewers separate coverage gaps by language. */
   lang: Scalars['GraphQLString']['output'];
+  /** Id of the model that answered, as the provider returned it in the response, which can differ from the model the assistant asked for (a local server may serve another loaded model). Lets reviewers compare feedback and tokens per model, since the configured model changes without a deploy. Null for turns stored before this property existed. */
+  model?: Maybe<Scalars['GraphQLString']['output']>;
+  /** Where the model that answered runs: `HOSTED`: a third-party service billed per token; `SELF_HOSTED`: a server the owners run. Read only from the `tools.assistant.models` key-value table by model id, never inferred from the adapter. Null when the model is not in the table, and for turns stored before this property existed. */
+  modelHosting?: Maybe<ToolsAssistantConversationModelHostingEnum>;
   /** Ids of the guided actions the answer offered to the user. Value array without identity (action ids are manual declarations, not aggregates); a frozen record, not auto-synced with the manual. */
   offeredActionIds: Array<Scalars['GraphQLString']['output']>;
   /** Id of the offered action the user opened, reported by the chat. Null while no action was opened. */
@@ -11082,6 +11088,11 @@ export enum ToolsAssistantConversationFeedbackReasonEnum {
   INCORRECT = 'INCORRECT',
   MISSING_INFO = 'MISSING_INFO',
   UNCLEAR = 'UNCLEAR',
+}
+
+export enum ToolsAssistantConversationModelHostingEnum {
+  HOSTED = 'HOSTED',
+  SELF_HOSTED = 'SELF_HOSTED',
 }
 
 export type ToolsAssistantFieldValue = {
@@ -11206,12 +11217,15 @@ export type ToolsCreateAssistantConversationInput = {
   citedSectionIds: Array<Scalars['GraphQLString']['input']>;
   conversationId: Scalars['ID']['input'];
   coverage: ToolsAssistantConversationCoverageEnum;
+  estimatedCost?: InputMaybe<Scalars['GraphQLFloat']['input']>;
   feedback?: InputMaybe<ToolsAssistantConversationFeedbackEnum>;
   feedbackReason?: InputMaybe<ToolsAssistantConversationFeedbackReasonEnum>;
   id: Scalars['ID']['input'];
   inputTokens: Scalars['GraphQLInt']['input'];
   isTourCompleted: Scalars['GraphQLBoolean']['input'];
   lang: Scalars['GraphQLString']['input'];
+  model?: InputMaybe<Scalars['GraphQLString']['input']>;
+  modelHosting?: InputMaybe<ToolsAssistantConversationModelHostingEnum>;
   offeredActionIds: Array<Scalars['GraphQLString']['input']>;
   openedActionId?: InputMaybe<Scalars['GraphQLString']['input']>;
   outputTokens: Scalars['GraphQLInt']['input'];
@@ -11735,12 +11749,15 @@ export type ToolsUpdateAssistantConversationByIdInput = {
   citedSectionIds?: InputMaybe<Array<Scalars['GraphQLString']['input']>>;
   conversationId?: InputMaybe<Scalars['ID']['input']>;
   coverage?: InputMaybe<ToolsAssistantConversationCoverageEnum>;
+  estimatedCost?: InputMaybe<Scalars['GraphQLFloat']['input']>;
   feedback?: InputMaybe<ToolsAssistantConversationFeedbackEnum>;
   feedbackReason?: InputMaybe<ToolsAssistantConversationFeedbackReasonEnum>;
   id: Scalars['ID']['input'];
   inputTokens?: InputMaybe<Scalars['GraphQLInt']['input']>;
   isTourCompleted?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
   lang?: InputMaybe<Scalars['GraphQLString']['input']>;
+  model?: InputMaybe<Scalars['GraphQLString']['input']>;
+  modelHosting?: InputMaybe<ToolsAssistantConversationModelHostingEnum>;
   offeredActionIds?: InputMaybe<Array<Scalars['GraphQLString']['input']>>;
   openedActionId?: InputMaybe<Scalars['GraphQLString']['input']>;
   outputTokens?: InputMaybe<Scalars['GraphQLInt']['input']>;
@@ -11755,12 +11772,15 @@ export type ToolsUpdateAssistantConversationsInput = {
   citedSectionIds?: InputMaybe<Array<Scalars['GraphQLString']['input']>>;
   conversationId?: InputMaybe<Scalars['ID']['input']>;
   coverage?: InputMaybe<ToolsAssistantConversationCoverageEnum>;
+  estimatedCost?: InputMaybe<Scalars['GraphQLFloat']['input']>;
   feedback?: InputMaybe<ToolsAssistantConversationFeedbackEnum>;
   feedbackReason?: InputMaybe<ToolsAssistantConversationFeedbackReasonEnum>;
   id?: InputMaybe<Scalars['ID']['input']>;
   inputTokens?: InputMaybe<Scalars['GraphQLInt']['input']>;
   isTourCompleted?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
   lang?: InputMaybe<Scalars['GraphQLString']['input']>;
+  model?: InputMaybe<Scalars['GraphQLString']['input']>;
+  modelHosting?: InputMaybe<ToolsAssistantConversationModelHostingEnum>;
   offeredActionIds?: InputMaybe<Array<Scalars['GraphQLString']['input']>>;
   openedActionId?: InputMaybe<Scalars['GraphQLString']['input']>;
   outputTokens?: InputMaybe<Scalars['GraphQLInt']['input']>;
@@ -32966,6 +32986,9 @@ export type ToolsAssistantConversationFieldsFragment = {
   citedSectionIds: Array<string>;
   inputTokens: number;
   outputTokens: number;
+  model?: string | null;
+  modelHosting?: ToolsAssistantConversationModelHostingEnum | null;
+  estimatedCost?: number | null;
   offeredActionIds: Array<string>;
   openedActionId?: string | null;
   isTourCompleted: boolean;
@@ -33007,6 +33030,9 @@ export type ToolsGetAssistantConversationsQuery = {
     citedSectionIds: Array<string>;
     inputTokens: number;
     outputTokens: number;
+    model?: string | null;
+    modelHosting?: ToolsAssistantConversationModelHostingEnum | null;
+    estimatedCost?: number | null;
     offeredActionIds: Array<string>;
     openedActionId?: string | null;
     isTourCompleted: boolean;
@@ -33039,6 +33065,9 @@ export type ToolsFindAssistantConversationByIdQuery = {
     citedSectionIds: Array<string>;
     inputTokens: number;
     outputTokens: number;
+    model?: string | null;
+    modelHosting?: ToolsAssistantConversationModelHostingEnum | null;
+    estimatedCost?: number | null;
     offeredActionIds: Array<string>;
     openedActionId?: string | null;
     isTourCompleted: boolean;
@@ -33071,6 +33100,9 @@ export type ToolsFindAssistantConversationQuery = {
     citedSectionIds: Array<string>;
     inputTokens: number;
     outputTokens: number;
+    model?: string | null;
+    modelHosting?: ToolsAssistantConversationModelHostingEnum | null;
+    estimatedCost?: number | null;
     offeredActionIds: Array<string>;
     openedActionId?: string | null;
     isTourCompleted: boolean;

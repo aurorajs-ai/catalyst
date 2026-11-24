@@ -283,7 +283,12 @@
     "NoAssistantConversationsFound": "No hay conversaciones almacenadas.",
     "Feedback.NOT_USEFUL": "No útil",
     "FeedbackReason.MISSING_INFO": "Falta información",
-    "AccountUsername": "Cuenta"
+    "AccountUsername": "Cuenta",
+    "Model": "Modelo",
+    "ModelHosting": "Alojamiento",
+    "EstimatedCost": "Coste estimado",
+    "ModelHosting.HOSTED": "Servicio externo",
+    "ModelHosting.SELF_HOSTED": "Propio"
   },
   "assistant": {
     "Launcher": "Abrir el asistente",
