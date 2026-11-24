@@ -494,7 +494,8 @@ módulo (`index.ts`) es la **superficie de consumo**: exporta SOLO contratos —
 tokens Symbol) y helpers públicos (funciones sueltas sin DI ni side-effects de carga) — y NUNCA
 adapters. El sub-barrel `adapters/index.ts` es la **superficie de wiring**: exporta los adapters
 concretos y lo importan exclusivamente los composition roots (`@bridges/providers/*.bridge.ts`,
-`@bridges/bridges.module.ts`, los `@api/<supplier-bc>/*.module.ts` que registran el adapter y los
+`@bridges/bridges.module.ts`, el `project.composition.ts` del proyecto (su `projectBridges`), los
+`@api/<supplier-bc>/*.module.ts` que registran el adapter y los
 `@config/<bc>/<bc>.providers.ts`, donde una instalación cambia el adapter de un puerto).
 Motivo: un barrel se ejecuta ENTERO en runtime; si re-exporta adapters, el consumidor que importa
 un token arrastra los services del supplier (`@app/<supplier-bc>`) a su grafo de módulos —
