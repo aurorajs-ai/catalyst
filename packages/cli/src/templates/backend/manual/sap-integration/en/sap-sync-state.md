@@ -8,7 +8,7 @@ Summarizes the health of each synchronization channel with SAP: how many synchro
 
 ## Check the health of a synchronization
 
-Open **SAP Sync States** in the **SAP Integration** menu. To search, filter, sort and export, see [Lists](/manual/general.02-listados).
+To search, filter, sort and export, see [Lists](/manual/general.02-listados).
 
 | Column | What it shows |
 | --- | --- |

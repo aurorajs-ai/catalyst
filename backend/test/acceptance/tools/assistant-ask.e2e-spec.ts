@@ -109,6 +109,7 @@ class FakeAssistantModel implements ToolsAssistantModel {
     formWrites: [],
     focusFields: [],
     usage: USAGE,
+    model: 'e2e-fake-model',
   };
   failure: Error | null = null;
 

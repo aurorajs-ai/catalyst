@@ -10,7 +10,7 @@ Los operadores no se crean ni se eliminan desde esta pantalla. Aquí solo se cam
 
 ## Consultar los operadores
 
-Abre **Operadores** en el grupo **Motor de reglas** del menú **Automatización**. Para buscar, filtrar, ordenar, elegir columnas y exportar, consulta [Listados](/manual/general.02-listados).
+Para buscar, filtrar, ordenar, elegir columnas y exportar, consulta [Listados](/manual/general.02-listados).
 
 La lista muestra una fila por operador:
 

@@ -8,7 +8,7 @@ This screen shows the database procedures, functions and triggers that the appli
 
 ## Review the procedures
 
-Open **Procedures** in the tool menu. To search, filter, sort, choose columns and export, see [Lists](/manual/general.02-listados).
+To search, filter, sort, choose columns and export, see [Lists](/manual/general.02-listados).
 
 The list shows, for each procedure:
 

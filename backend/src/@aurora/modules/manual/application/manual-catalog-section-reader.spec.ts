@@ -27,6 +27,7 @@ const section = (
   chapterId: `chapter.${id}`,
   route: permission ? `/${id}` : null,
   permission,
+  navPath: permission ? ['Platform', `Nav ${id}`] : [],
   title: `Title ${id}`,
   html: `<p>${id}</p>`,
   text: `text ${id}`,
@@ -83,10 +84,21 @@ describe('ManualCatalogSectionReader', () => {
         text: 'text welcome',
         screen: null,
         route: null,
+        navPath: [],
         linkedFrom: null,
         actions: [],
       },
     ]);
+  });
+
+  it('carries the navigation path compiled for the section', async () => {
+    const [accounts] = await reader.read({
+      lang: 'es',
+      sectionIds: ['accounts'],
+      permissions: ['iam.account.get'],
+    });
+
+    expect(accounts.navPath).toEqual(['Platform', 'Nav accounts']);
   });
 
   it('keeps the prefill fields with their options on a readable action and still hides the permission', async () => {
@@ -245,6 +257,15 @@ describe('ManualCatalogSectionReader', () => {
     };
     const view = (sections: Awaited<ReturnType<typeof read>>) =>
       sections.map(({ id, linkedFrom }) => [id, linkedFrom]);
+
+    it('gives an added section its own path, not the path of the section that linked it', async () => {
+      const sections = await read(['app.keys.create']);
+
+      const byId = Object.fromEntries(sections.map(({ id, navPath }) => [id, navPath]));
+      expect(byId['app.keys.create']).toEqual(['Platform', 'Nav app.keys.create']);
+      expect(byId['general.forms.intro']).toEqual([]);
+      expect(byId['app.roles.intro']).toEqual(['Platform', 'Nav app.roles.intro']);
+    });
 
     it('names the screen, the route and no origin on a searched screen section', async () => {
       const [keys] = await read(['app.keys.delete']);

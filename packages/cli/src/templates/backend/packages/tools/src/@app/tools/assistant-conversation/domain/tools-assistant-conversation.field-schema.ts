@@ -85,6 +85,24 @@ export const ToolsAssistantConversationFieldSchema: FieldSchema[] = [
     nullable: false,
   },
   {
+    name: 'model',
+    type: 'varchar',
+    nullable: true,
+    maxLength: 255,
+  },
+  {
+    name: 'modelHosting',
+    type: 'enum',
+    nullable: true,
+    enumOptions: ['HOSTED', 'SELF_HOSTED'],
+  },
+  {
+    name: 'estimatedCost',
+    type: 'decimal',
+    nullable: true,
+    decimals: [15, 8],
+  },
+  {
     name: 'offeredActionIds',
     type: 'array',
     nullable: false,

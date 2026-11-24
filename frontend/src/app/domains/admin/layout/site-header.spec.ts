@@ -6,8 +6,9 @@
  *   - the header only claims success when the rollback really happened (finding C10).
  */
 import '@angular/compiler';
-import { signal } from '@angular/core';
+import { ChangeDetectorRef, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import { Router } from '@angular/router';
 import {
   AuthenticationService,
@@ -21,6 +22,8 @@ import {
 import { CommandPaletteService } from '@aurora/modules/command-palette';
 import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { toast } from '@spartan-ng/brain/sonner';
+import { BrnTooltip } from '@spartan-ng/brain/tooltip';
+import { HlmTooltip } from '@spartan-ng/helm/tooltip';
 import { of } from 'rxjs';
 import { SiteHeader } from './site-header';
 
@@ -48,6 +51,7 @@ function configureTestBed(
     navigate?: ReturnType<typeof vi.fn>;
     url?: string;
     chapterForRoute?: (url: string) => string | null;
+    lang?: string;
   } = {},
 ) {
   const stopImpersonation = overrides.stopImpersonation ?? vi.fn().mockReturnValue(of(true));
@@ -69,7 +73,18 @@ function configureTestBed(
               },
             },
           },
-          es: {},
+          es: {
+            navigation: {
+              Language: 'Idioma',
+              Fullscreen: 'Pantalla completa',
+              ExitFullscreen: 'Salir de pantalla completa',
+              Palette: 'Paleta',
+              Theme: 'Tema',
+              ThemeLight: 'Claro',
+              ThemeDark: 'Oscuro',
+              ThemeSystem: 'Sistema',
+            },
+          },
         },
         translocoConfig: { defaultLang: 'en', availableLangs: ['en', 'es'] },
       }),
@@ -94,6 +109,7 @@ function configureTestBed(
     ],
   });
 
+  if (overrides.lang) TestBed.inject(TranslocoService).setActiveLang(overrides.lang);
   const fixture = TestBed.createComponent(SiteHeader);
   fixture.detectChanges();
   return { fixture, stopImpersonation, signOut, navigate };
@@ -285,5 +301,60 @@ describe('SiteHeader — command palette trigger', () => {
     trigger(fixture)!.click();
 
     expect(palette.isOpen()).toBe(true);
+  });
+});
+
+describe('SiteHeader — translated controls', () => {
+  // Without impersonation and without manual chapters the tooltips are, in template order:
+  // language, fullscreen, palette (only when the environment offers it), theme (always last).
+  const CONTROLS = { language: 0, fullscreen: 1, palette: 2, theme: -1 } as const;
+
+  const control = (
+    fixture: ReturnType<typeof configureTestBed>['fixture'],
+    name: keyof typeof CONTROLS,
+  ) => fixture.debugElement.queryAll(By.directive(HlmTooltip)).at(CONTROLS[name])!;
+  const tooltipOf = (
+    fixture: ReturnType<typeof configureTestBed>['fixture'],
+    name: keyof typeof CONTROLS,
+  ) => control(fixture, name).injector.get(BrnTooltip).brnTooltip();
+
+  it('names the language control in the language of the user', () => {
+    const { fixture } = configureTestBed(false, { lang: 'es' });
+
+    expect(tooltipOf(fixture, 'language')).toBe('Idioma');
+  });
+
+  it('names the fullscreen control, and its exit action while in fullscreen', () => {
+    const { fixture } = configureTestBed(false, { lang: 'es' });
+
+    expect(tooltipOf(fixture, 'fullscreen')).toBe('Pantalla completa');
+
+    fixture.componentInstance.isFullscreen.set(true);
+    fixture.detectChanges();
+
+    expect(tooltipOf(fixture, 'fullscreen')).toBe('Salir de pantalla completa');
+  });
+
+  it('names the palette and theme controls', () => {
+    const { fixture } = configureTestBed(false, { lang: 'es' });
+    // The test build uses the production environment, which hides the palette selector.
+    Object.assign(fixture.componentInstance, { showPaletteSelector: true });
+    fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
+    fixture.detectChanges();
+
+    expect(tooltipOf(fixture, 'palette')).toBe('Paleta');
+    expect(tooltipOf(fixture, 'theme')).toBe('Tema');
+  });
+
+  it('lists the options of the theme menu translated', () => {
+    const { fixture } = configureTestBed(false, { lang: 'es' });
+
+    control(fixture, 'theme').nativeElement.click();
+    fixture.detectChanges();
+
+    const options = [...document.body.querySelectorAll('[role="menuitemcheckbox"]')].map((option) =>
+      option.textContent!.trim(),
+    );
+    expect(options).toEqual(['Claro', 'Oscuro', 'Sistema']);
   });
 });

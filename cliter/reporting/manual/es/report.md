@@ -4,7 +4,7 @@ route: /reporting/report
 
 # Definiciones de reporte
 
-Cada reporte que aparece en el [catálogo de Reportes](/manual/reporting.report-catalog) tiene aquí su definición: nombre, descripción, responsable, frecuencia de actualización y los datos que muestra. Los reportes los trae la aplicación: esta pantalla no crea reportes nuevos. Esta pantalla la usan las personas que administran el catálogo; se abre desde **Definiciones de reporte**, dentro de **Gestor de reportes** en el menú lateral. No ejecuta reportes: para consultar su resultado, abre **Reportes**.
+Cada reporte que aparece en el [catálogo de Reportes](/manual/reporting.report-catalog) tiene aquí su definición: nombre, descripción, responsable, frecuencia de actualización y los datos que muestra. Los reportes los trae la aplicación: esta pantalla no crea reportes nuevos. Esta pantalla la usan las personas que administran el catálogo. No ejecuta reportes: para consultar su resultado, abre **Reportes**.
 
 La lista y el cuadro de edición funcionan como en el resto de la aplicación: consulta [Listados](/manual/general.02-listados) y [Formularios](/manual/general.03-formularios). La categoría de cada reporte se administra en [Categorías de reporte](/manual/reporting.report-category).
 

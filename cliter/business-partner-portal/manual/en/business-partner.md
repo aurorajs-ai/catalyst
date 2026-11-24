@@ -8,7 +8,7 @@ A business partner is a company you work with, usually a supplier. On this scree
 
 ## Browse the business partners
 
-Open **Business Partners** in the **Master** group of the **Business Partner Portal** menu. To search, filter, sort, choose columns and export, see [Lists](/manual/general.02-listados).
+To search, filter, sort, choose columns and export, see [Lists](/manual/general.02-listados).
 
 The list shows one row per partner, with its **Name**, **External ID**, **Type**, **Tax ID (TIN)**, **Purchases fiscal position**, **Email**, **Website**, the phone data and its **Legal Entities**. When there are none, it shows "No business partners found.".
 

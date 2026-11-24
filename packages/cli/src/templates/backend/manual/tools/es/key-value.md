@@ -8,7 +8,7 @@ Esta pantalla guarda los valores de configuración de la aplicación (un interru
 
 ## Consultar los valores de configuración
 
-Abre **Clave-Valor** en el menú **Herramientas**. Para buscar, filtrar, ordenar, elegir columnas y exportar, consulta [Listados](/manual/general.02-listados).
+Para buscar, filtrar, ordenar, elegir columnas y exportar, consulta [Listados](/manual/general.02-listados).
 
 La lista muestra, para cada valor, su **ID de fila**, **Clave**, **Tipo**, **Valor**, si tiene la **Caché habilitada**, si está **Activo** y su **Descripción**. Si no hay resultados, aparece «No se encontraron valores de configuración.»
 

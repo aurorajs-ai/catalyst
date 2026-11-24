@@ -8,7 +8,7 @@ An account is what lets a person or a system sign in to the application. Adminis
 
 ## View the accounts
 
-Open **Accounts** in the **IAM** menu. To search, filter, sort, choose columns and export, see [Lists](/manual/general.02-listados).
+To search, filter, sort, choose columns and export, see [Lists](/manual/general.02-listados).
 
 The list shows, for each account, its **Tenants**, **Tags** and **Scopes** (with the number of items; hover to see their names), **Email**, **Name**, **Surname**, **Code**, **Username**, whether it is **Active**, its **Type** and **Managed by**. When nothing matches, the message "No accounts found." appears.
 

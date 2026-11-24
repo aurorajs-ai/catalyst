@@ -88,12 +88,13 @@ async function runQuestion(
       question: question.question,
       lang: options.lang,
       channel: 'text',
-      sections: sent.map(({ id, title, text, screen, route, linkedFrom }) => ({
+      sections: sent.map(({ id, title, text, screen, route, navPath, linkedFrom }) => ({
         id,
         title,
         text,
         screen,
         route,
+        navPath,
         linkedFrom,
       })),
       actions: [...offered.values()].map(({ id, label, kind, prefill }) => ({

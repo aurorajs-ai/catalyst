@@ -27,6 +27,13 @@ the chapter as `tour` in `manual-index.<lang>.json`, with the chapter id as tour
 tour file without its chapter, on a top-level key other than `steps`, and on a step with a missing,
 empty or unknown field, naming the file and the step. A chapter without a tour file has `tour: null`.
 
+## Navigation path
+
+`pnpm manual:compile` writes the menu path of each screen chapter (`Plataforma > IAM > Cuentas`) into
+every section as `navPath` and at the start of its introduction. A section adds to it with
+`<!-- nav: <translation.key>[, <translation.key>...] -->`: in a chapter with a route the names are appended
+(a tab of the screen), in a general chapter they are the full path (a control of the shell).
+
 ## Recording cycle
 
 A chapter marks a video with `<!-- video: <slug> -->`. Its steps live in

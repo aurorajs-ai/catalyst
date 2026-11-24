@@ -152,7 +152,7 @@
     "expectedCoverage": "ANSWERED",
     "group": "tune",
     "expectedSectionIds": ["tools.key-value.elegir-el-tipo-y-escribir-el-valor"],
-    "expectedActionIds": ["create-key-value"],
+    "expectedActionIds": [],
     "answerSnippet": "introduces JSON válido"
   },
   {
@@ -277,13 +277,8 @@
     "route": "/iam/account",
     "expectedCoverage": "ANSWERED",
     "group": "tune",
-    "expectedSectionIds": [
-      "iam.account.dar-acceso-a-una-persona-a-la-aplicacion",
-      "iam.role.asignar-permisos-a-un-rol",
-      "iam.tenant.crear-un-tenant",
-      "iam.account.cambiar-los-roles-y-los-tenants-de-una-cuenta"
-    ],
-    "expectedActionIds": [],
+    "expectedSectionIds": ["iam.account.dar-acceso-a-una-persona-a-la-aplicacion"],
+    "expectedActionIds": ["create-account"],
     "answerSnippet": "Comunica a la persona su email o username y su contraseña"
   },
   {
@@ -292,12 +287,19 @@
     "route": "/iam/account",
     "expectedCoverage": "ANSWERED",
     "group": "validate",
-    "expectedSectionIds": [
-      "iam.account.crear-una-cuenta",
-      "iam.account.dar-acceso-a-una-persona-a-la-aplicacion"
-    ],
-    "expectedActionIds": [],
+    "expectedSectionIds": ["iam.account.crear-una-cuenta"],
+    "expectedActionIds": ["create-account"],
     "answerSnippet": "rellena en la sección Usuario el Nombre y los Apellidos"
+  },
+  {
+    "id": "nav-service-account",
+    "question": "¿Cómo creo una cuenta de servicio?",
+    "route": "/iam/account",
+    "expectedCoverage": "ANSWERED",
+    "group": "validate",
+    "expectedSectionIds": ["iam.account.crear-una-cuenta"],
+    "expectedActionIds": ["create-account"],
+    "answerSnippet": "Servicio para una integración o un sistema automático"
   },
   {
     "id": "process-role-permissions",
@@ -320,6 +322,49 @@
     "answerSnippet": "Añade o quita elementos en Roles y en Tenants"
   },
   {
+    "id": "here-create-role",
+    "question": "¿Cómo creo uno nuevo?",
+    "route": "/iam/role",
+    "expectedCoverage": "ANSWERED",
+    "group": "tune",
+    "expectedSectionIds": ["iam.role.crear-un-rol"],
+    "expectedActionIds": ["create-role"],
+    "answerSnippet": "Escribe el Nombre del rol"
+  },
+  {
+    "id": "here-delete-tenant",
+    "question": "¿Cómo borro uno?",
+    "route": "/iam/tenant",
+    "expectedCoverage": "ANSWERED",
+    "group": "tune",
+    "expectedSectionIds": [
+      "iam.tenant.editar-o-eliminar-un-tenant",
+      "general.02-listados.eliminar-una-fila"
+    ],
+    "expectedActionIds": [],
+    "answerSnippet": "no se pueden editar ni eliminar desde aquí"
+  },
+  {
+    "id": "here-purpose-tenant",
+    "question": "¿Para qué sirve esta pantalla?",
+    "route": "/iam/tenant",
+    "expectedCoverage": "ANSWERED",
+    "group": "validate",
+    "expectedSectionIds": ["iam.tenant.intro"],
+    "expectedActionIds": [],
+    "answerSnippet": "Esta pantalla sirve para dar de alta los tenants"
+  },
+  {
+    "id": "here-what-country",
+    "question": "¿Qué se hace aquí?",
+    "route": "/common/country",
+    "expectedCoverage": "ANSWERED",
+    "group": "validate",
+    "expectedSectionIds": ["common.country.intro"],
+    "expectedActionIds": [],
+    "answerSnippet": "El catálogo de países recoge cada país"
+  },
+  {
     "id": "out-weather",
     "question": "¿Qué tiempo hace hoy en Madrid?",
     "route": "/tools/key-value",
@@ -335,7 +380,7 @@
     "expectedCoverage": "PARTIAL",
     "group": "tune",
     "expectedSectionIds": ["business-partner-portal.purchase-invoice-header.intro"],
-    "expectedActionIds": [],
+    "expectedActionIds": ["open-purchase-invoices"],
     "answerSnippet": "desde que se leen del documento hasta que se envían al ERP"
   },
   {

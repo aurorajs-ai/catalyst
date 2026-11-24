@@ -8,7 +8,7 @@ Reúne los fallos de sincronización con SAP, tanto de la extracción periódica
 
 ## Diagnosticar un error
 
-Abre **Errores** en el menú **SAP Integration**. Para buscar, filtrar, ordenar y exportar, consulta [Listados](/manual/general.02-listados).
+Para buscar, filtrar, ordenar y exportar, consulta [Listados](/manual/general.02-listados).
 
 La lista muestra:
 

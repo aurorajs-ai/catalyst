@@ -264,7 +264,9 @@ export class ToolsAssistantVoiceService {
     signal: AbortSignal,
     sink: ToolsAssistantVoiceTurnSink,
   ): Promise<void> {
-    const iterator = this.tts.synthesize({ text: sentence, lang })[Symbol.asyncIterator]();
+    const iterator = this.tts
+      .synthesize({ text: toSpokenText(sentence), lang })
+      [Symbol.asyncIterator]();
 
     try {
       for (;;) {
@@ -277,6 +279,12 @@ export class ToolsAssistantVoiceService {
       await iterator.return?.();
     }
   }
+}
+
+// The answer cites a navigation path as the assistant prompt sends it, `A > B > C`, which reads
+// well on screen but which a TTS engine speaks as "greater than": the voice turns it into a pause.
+function toSpokenText(answer: string): string {
+  return answer.replaceAll(' > ', ', ');
 }
 
 // A foreign error may carry provider text or keys: only the fixed message leaves.

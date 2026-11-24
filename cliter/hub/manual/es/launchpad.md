@@ -8,7 +8,7 @@ El Launchpad reúne las aplicaciones del ecosistema a las que tu cuenta tiene ac
 
 ## Abrir una aplicación
 
-Abre **Launchpad** en el menú **HUB**. Cada aplicación aparece como una tarjeta con su icono, su nombre y su descripción.
+Cada aplicación aparece como una tarjeta con su icono, su nombre y su descripción.
 
 1. Pulsa la tarjeta de la aplicación.
 

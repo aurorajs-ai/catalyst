@@ -8,7 +8,7 @@ Un partner es una empresa con la que trabajas, normalmente un proveedor. Desde e
 
 ## Consultar los partners
 
-Abre **Partners** en el grupo **Maestros** del menú **Portal de Partners**. Para buscar, filtrar, ordenar, elegir columnas y exportar, consulta [Listados](/manual/general.02-listados).
+Para buscar, filtrar, ordenar, elegir columnas y exportar, consulta [Listados](/manual/general.02-listados).
 
 La lista muestra una fila por partner, con su **Nombre**, **ID externo**, **Tipo**, **NIF/CIF**, **Posición fiscal de compras**, **Correo electrónico**, **Sitio web**, los datos de teléfono y sus **Sociedades**. Si no hay ninguno, aparece «No se encontraron partners.».
 

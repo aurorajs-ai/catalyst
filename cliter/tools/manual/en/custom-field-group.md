@@ -8,7 +8,7 @@ A group gathers the custom fields that are shown together on the form of an enti
 
 ## View the groups
 
-Open **Groups** under **Fields** in the tool menu. To search, filter, sort, choose columns and export, see [Lists](/manual/general.02-listados).
+To search, filter, sort, choose columns and export, see [Lists](/manual/general.02-listados).
 
 The list shows, for each group, its **Row ID**, **Code**, **Label** in the language you are using, **Sort**, **Icon**, whether it is a **Tab**, its **Header classes** and its **Associated entities**. If there are no results, the message "No custom field groups found." appears.
 

@@ -8,7 +8,7 @@ This screen shows every invoice the legal entities receive, at any point of its 
 
 ## Browse the invoices and their states
 
-Open **Purchase Invoices** in the **Business Partner Portal** menu. To search, filter, sort, choose columns and export, see [Lists](/manual/general.02-listados).
+To search, filter, sort, choose columns and export, see [Lists](/manual/general.02-listados).
 
 The list shows one row per invoice. These are the columns used most:
 

@@ -94,6 +94,12 @@ describe('toolsAssistantSplitSentences', () => {
     expect(split([text])).toEqual(expected);
   });
 
+  it('never cuts inside a navigation path written with >', () => {
+    expect(
+      split(['Pulsa Nuevo en Buzones (Plataforma > Herramientas > Mailboxes). Luego guarda.']),
+    ).toEqual(['Pulsa Nuevo en Buzones (Plataforma > Herramientas > Mailboxes).', 'Luego guarda.']);
+  });
+
   it('merges a very short first sentence with the next one', () => {
     expect(split(['Sí. Pulsa Nuevo y rellena el formulario. Guarda.'])).toEqual([
       'Sí. Pulsa Nuevo y rellena el formulario.',

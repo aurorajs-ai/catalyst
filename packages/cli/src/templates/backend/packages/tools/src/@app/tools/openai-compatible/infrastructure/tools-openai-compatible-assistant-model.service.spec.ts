@@ -36,6 +36,7 @@ const completion = (overrides: Record<string, unknown> = {}): Record<string, unk
     },
   ],
   usage: { prompt_tokens: 120, completion_tokens: 30, total_tokens: 150 },
+  model: 'local-returned-by-server',
   ...overrides,
 });
 
@@ -50,6 +51,7 @@ const input = {
       text: 'Press New.',
       screen: 'Invoice list',
       route: '/billing/invoice',
+      navPath: ['Platform', 'Billing', 'Invoices'],
       linkedFrom: null,
     },
   ],
@@ -106,7 +108,17 @@ describe('ToolsOpenAiCompatibleAssistantModelService', () => {
     await expect(service().ask(input)).resolves.toEqual({
       ...ANSWER,
       usage: { inputTokens: 120, outputTokens: 30 },
+      model: 'local-returned-by-server',
     });
+  });
+
+  it('reports the model the server answered with, not the configured one', async () => {
+    sdk.create.mockResolvedValue(completion({ model: 'google/gemma-4-e4b' }));
+
+    const output = await service().ask(input);
+
+    expect(output.model).toBe('google/gemma-4-e4b');
+    expect(output.model).not.toBe(FICTITIOUS_MODEL);
   });
 
   it('reads the URL from the environment on every call', async () => {
@@ -320,6 +332,7 @@ describe('ToolsOpenAiCompatibleAssistantModelService', () => {
     ): Record<string, unknown> => ({
       id: 'chatcmpl-fictitious',
       object: 'chat.completion.chunk',
+      model: 'local-returned-by-server',
       choices: [
         {
           index: 0,
@@ -332,6 +345,7 @@ describe('ToolsOpenAiCompatibleAssistantModelService', () => {
     const usageChunk = (usage: unknown = { prompt_tokens: 120, completion_tokens: 30 }) => ({
       id: 'chatcmpl-fictitious',
       object: 'chat.completion.chunk',
+      model: 'local-returned-by-server',
       choices: [],
       usage,
     });
@@ -385,6 +399,36 @@ describe('ToolsOpenAiCompatibleAssistantModelService', () => {
       });
       expect(textOf(events)).toBe(last.output.answer);
       expect(events.filter((event) => event.type === 'answer-delta').length).toBeGreaterThan(0);
+    });
+
+    it('reports the model the server answered with, read from the chunks, not the configured one', async () => {
+      sdk.create.mockResolvedValue(
+        streamOf([
+          ...contentChunks(json).map((item) => ({
+            ...(item as object),
+            model: 'google/gemma-4-e4b',
+          })),
+          { ...usageChunk(), model: 'google/gemma-4-e4b' },
+        ]),
+      );
+
+      const events = await collect(service().askStream(input));
+
+      const last = events.at(-1) as unknown as { output: { model: string } };
+      expect(last.output.model).toBe('google/gemma-4-e4b');
+      expect(last.output.model).not.toBe(FICTITIOUS_MODEL);
+    });
+
+    it('raises a provider error carrying the usage when no chunk names the model', async () => {
+      const unnamed = (item: unknown) => ({ ...(item as object), model: undefined });
+      sdk.create.mockResolvedValue(
+        streamOf([...contentChunks(json).map(unnamed), unnamed(usageChunk())]),
+      );
+
+      const error = await rejection(collect(service().askStream(input)));
+
+      expect(error).toBeInstanceOf(ToolsAssistantModelError);
+      expect(error.usage).toEqual({ inputTokens: 120, outputTokens: 30 });
     });
 
     it('asks for a stream with usage, the same schema and no reasoning', async () => {

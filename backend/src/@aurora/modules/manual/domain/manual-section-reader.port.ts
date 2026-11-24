@@ -27,6 +27,8 @@ export interface ManualReadSection {
   screen: string | null;
   /** Route of the chapter; `null` for a general chapter. */
   route: string | null;
+  /** Names the user follows to reach the section, as compiled; empty when it has none. */
+  navPath: string[];
   /** Id of the section whose link added this one; `null` for a searched section. */
   linkedFrom: string | null;
   /** The chapter's guided actions whose route permission the principal holds. */

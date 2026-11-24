@@ -279,6 +279,24 @@ describe('ToolsAssistantVoiceService', () => {
       ]);
     });
 
+    it('speaks the separator of a navigation path as a pause, not as a symbol', async () => {
+      const answer =
+        'Pulsa Nuevo en la pantalla Buzones (Plataforma > Herramientas > Mailboxes). Luego guarda.';
+      modelStreams(delta(answer), complete({ answer }));
+
+      await run();
+
+      expect(tts.synthesize.mock.calls.map(([arg]) => arg)).toEqual([
+        {
+          text: 'Pulsa Nuevo en la pantalla Buzones (Plataforma, Herramientas, Mailboxes).',
+          lang: 'es',
+        },
+        { text: 'Luego guarda.', lang: 'es' },
+      ]);
+      // The chat keeps the written route: only the speech changes.
+      expect(ask.finish.mock.calls[0][1].answer).toContain('Plataforma > Herramientas');
+    });
+
     it('emits the audio of the sentences in order, one audio end, and the stored turn last with the question', async () => {
       const { sink, calls } = buildSink();
 

@@ -14,6 +14,7 @@ import {
 import { HlmAvatarImports } from '@spartan-ng/helm/avatar';
 import { HlmDropdownMenuImports } from '@spartan-ng/helm/dropdown-menu';
 import { HlmSidebarImports, HlmSidebarService } from '@spartan-ng/helm/sidebar';
+import { HlmTooltipImports } from '@spartan-ng/helm/tooltip';
 
 import type { NavUser as NavUserData } from './types';
 
@@ -24,6 +25,7 @@ import type { NavUser as NavUserData } from './types';
     HlmAvatarImports,
     NgIcon,
     HlmDropdownMenuImports,
+    HlmTooltipImports,
     NgTemplateOutlet,
     RouterLink,
     TranslocoDirective,
@@ -62,8 +64,18 @@ import type { NavUser as NavUserData } from './types';
       </hlm-avatar>
     </ng-template>
 
-    <ul hlmSidebarMenu>
-      <li hlmSidebarMenuItem>
+    <ul
+      *transloco="let t"
+      hlmSidebarMenu
+    >
+      <!-- The manual paths of this menu start with this tooltip, as the header controls do with
+           theirs. On the item, not the button: the button's own tooltip shows only while the
+           sidebar is collapsed. Not an aria-label: it would replace the visible name (WCAG 2.5.3);
+           the sr-only text gives screen readers the same word after the name. -->
+      <li
+        [hlmTooltip]="t('navigation.ProfileMenu')"
+        hlmSidebarMenuItem
+      >
         <button
           [hlmDropdownMenuTrigger]="menu"
           [side]="_menuSide()"
@@ -76,6 +88,7 @@ import type { NavUser as NavUserData } from './types';
             <span class="truncate font-medium">{{ u.name }}</span>
             <span class="truncate text-xs">{{ u.email }}</span>
           </div>
+          <span class="sr-only">{{ t('navigation.ProfileMenu') }}</span>
           <ng-icon
             name="lucideChevronsUpDown"
             class="ml-auto text-base"
