@@ -3,10 +3,10 @@ id: T-445
 title: >-
   La batería de contrato del asistente pasa sin los 5 fallos de acciones, citas
   y búsqueda
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-11-24T08:19:00Z'
-updated_date: '2026-11-24T11:14:00Z'
+updated_date: '2026-11-24T11:53:00Z'
 labels:
   - tier:medium
   - lane:frontier
@@ -90,4 +90,27 @@ Evidencia de los criterios (2026-11-24):
 #9 Manual de tools: sin cambios (docs/manual/es/04-asistente.md:30 ya limita las acciones a preguntas que se resuelven yendo a una pantalla).
 Revisión: judgment-day (un juez) y /code-review medium; 4 hallazgos de texto verificados y corregidos, 1 descartado por medición.
 DoD: tests acotados 114/114; Prettier limpio; hr:lint-barrels sin hallazgos en ficheros del diff (39 previos en main).
+
+## Registro de ejecución
+
+- **Modo:** supervisada — desconocido
+- **Resultado del intento 1:** desconocido
+- **Rondas de corrección:** desconocido — revisor: desconocido
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** desconocido — tipo: desconocido
+- **Fallos de entorno:** desconocido
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #771
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-11-24T11:53:00Z
+
+---
+
+PR mergeado: tarea completada.
+
+---
+<!-- COMMENTS:END -->
