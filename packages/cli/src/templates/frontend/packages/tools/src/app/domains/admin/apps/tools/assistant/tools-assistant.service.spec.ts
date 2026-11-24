@@ -782,6 +782,220 @@ describe('ToolsAssistantService', () => {
     });
   });
 
+  describe('the voice turn', () => {
+    const VOICE_ANSWER = { ...ANSWER, turnId: 'turn-voice' };
+
+    describe('captureAskContext', () => {
+      it('reads the language, the conversation, the route without query or fragment, the form and the screen', () => {
+        const screen = { screenId: 'tools.job' } as ScreenContextSnapshot;
+        const { service } = setup({
+          url: '/tools/job/edit/1?tab=a#top',
+          snapshot: SNAPSHOT,
+          screen,
+        });
+
+        const context = service.captureAskContext();
+
+        expect(context).toMatchObject({
+          lang: 'en',
+          route: '/tools/job/edit/1',
+          form: SNAPSHOT,
+          screen,
+        });
+        expect(context.conversationId).toMatch(/^[0-9a-f-]{36}$/);
+        expect(context.sentFrom).toEqual({ formId: 'tools.job' });
+      });
+
+      it('reports no form, no screen and no registration when none is open', () => {
+        const { service } = setup();
+
+        expect(service.captureAskContext()).toMatchObject({
+          form: null,
+          screen: null,
+          sentFrom: null,
+        });
+      });
+
+      it('keeps the conversation id of the typed questions, and changes it with a new conversation', () => {
+        const { service, mutate } = setup();
+
+        const before = service.captureAskContext().conversationId;
+        service.ask('typed');
+        const typed = mutationsOf(mutate, askAssistantAssistantUsageMutation)[0][0].variables
+          .payload['conversationId'];
+        service.newConversation();
+
+        expect(typed).toBe(before);
+        expect(service.captureAskContext().conversationId).not.toBe(before);
+      });
+
+      it('is the one method ask takes the form, the screen and the registration from', () => {
+        const { service, mutate } = setup({ snapshot: SNAPSHOT });
+        const capture = vi.spyOn(service, 'captureAskContext');
+
+        service.ask('typed question');
+
+        expect(capture).toHaveBeenCalledOnce();
+        expect(
+          mutationsOf(mutate, askAssistantAssistantUsageMutation)[0][0].variables.payload,
+        ).toMatchObject({
+          form: SNAPSHOT,
+          conversationId: capture.mock.results[0].value.conversationId,
+        });
+      });
+    });
+
+    describe('openVoiceQuestion', () => {
+      it('adds the transcript as the user message, marks the chat pending and clears the highlight', () => {
+        const { service, assistedForm } = setup();
+
+        service.openVoiceQuestion('how do I create one?');
+
+        expect(service.messages().map(({ role, text }) => [role, text])).toEqual([
+          ['user', 'how do I create one?'],
+        ]);
+        expect(service.isPending()).toBe(true);
+        expect(assistedForm.clearHighlight).toHaveBeenCalledOnce();
+      });
+
+      it('sends nothing to the server: the voice turn is asked over the socket', () => {
+        const { service, query, mutate } = setup();
+
+        service.openVoiceQuestion('how do I create one?');
+
+        expect(query).not.toHaveBeenCalled();
+        expect(mutate).not.toHaveBeenCalled();
+      });
+
+      it('drops a typed question while the voice turn is pending', () => {
+        const { service, query, mutate } = setup();
+        service.openVoiceQuestion('spoken');
+
+        service.ask('typed meanwhile');
+
+        expect(service.messages()).toHaveLength(1);
+        expect(query).not.toHaveBeenCalled();
+        expect(mutate).not.toHaveBeenCalled();
+      });
+
+      it('shows the writing step while the turn runs', () => {
+        const { service } = setup();
+
+        service.openVoiceQuestion('spoken');
+
+        expect(service.steps()).toEqual([{ key: 'WritingAnswer', status: 'running' }]);
+      });
+    });
+
+    describe('applyVoiceTurn', () => {
+      it('adds the answer with its turn id, citations and actions, and ends the pending state', () => {
+        const { service } = setup();
+        service.openVoiceQuestion('q');
+
+        service.applyVoiceTurn(VOICE_ANSWER as never, null);
+
+        expect(service.isPending()).toBe(false);
+        expect(service.steps()).toEqual([]);
+        expect(service.messages()[1]).toMatchObject({
+          role: 'assistant',
+          text: ANSWER.answer,
+          turnId: 'turn-voice',
+          citations: ANSWER.citations,
+          actions: ANSWER.actions,
+        });
+      });
+
+      it('applies the writes and the focus against the form the phrase was sent from', () => {
+        const { service, assistedForm } = setup({
+          snapshot: SNAPSHOT,
+          patchResult: { written: ['priority'], dropped: [] },
+          snapshotAfterPatch: withValues({ priority: 'EXPRESS' }),
+        });
+        const { sentFrom } = service.captureAskContext();
+        service.openVoiceQuestion('make it express');
+
+        service.applyVoiceTurn(
+          {
+            ...VOICE_ANSWER,
+            formWrites: [{ field: 'priority', value: 'EXPRESS' }],
+            focusField: 'isUrgent',
+          } as never,
+          sentFrom,
+        );
+
+        expect(assistedForm.patch).toHaveBeenCalledExactlyOnceWith([
+          { field: 'priority', value: 'EXPRESS' },
+        ]);
+        expect(assistedForm.focus).toHaveBeenCalledExactlyOnceWith('isUrgent');
+        expect(service.messages()[1].announcements).toEqual([
+          'tools.assistant.FieldWritten|Priority|Express',
+        ]);
+      });
+
+      it.each([
+        ['another form is open', { formId: 'tools.other' }],
+        ['the form was closed', null],
+      ])('shows only the text when %s by the time the turn arrives', (_label, change) => {
+        const { service, assistedForm } = setup({
+          snapshot: SNAPSHOT,
+          patchResult: { written: ['priority'], dropped: [] },
+        });
+        const { sentFrom } = service.captureAskContext();
+        service.openVoiceQuestion('make it express');
+        assistedForm.registration = change;
+
+        service.applyVoiceTurn(
+          {
+            ...VOICE_ANSWER,
+            formWrites: [{ field: 'priority', value: 'EXPRESS' }],
+            focusField: 'isUrgent',
+          } as never,
+          sentFrom,
+        );
+
+        expect(assistedForm.patch).not.toHaveBeenCalled();
+        expect(assistedForm.focus).not.toHaveBeenCalled();
+        expect(service.messages()[1].announcements).toEqual([]);
+        expect(service.messages()[1].text).toBe(ANSWER.answer);
+      });
+
+      it('writes nothing for a phrase that was sent from no form', () => {
+        const { service, assistedForm } = setup({ snapshot: SNAPSHOT });
+        service.openVoiceQuestion('q');
+
+        service.applyVoiceTurn(
+          { ...VOICE_ANSWER, formWrites: [{ field: 'priority', value: 'EXPRESS' }] } as never,
+          null,
+        );
+
+        expect(assistedForm.patch).not.toHaveBeenCalled();
+      });
+    });
+
+    describe('failVoiceTurn', () => {
+      it('ends the pending state and keeps the question', () => {
+        const { service } = setup();
+        service.openVoiceQuestion('q');
+
+        service.failVoiceTurn();
+
+        expect(service.isPending()).toBe(false);
+        expect(service.steps()).toEqual([]);
+        expect(service.messages().map(({ role }) => role)).toEqual(['user']);
+      });
+
+      it('lets a typed question go out again', () => {
+        const { service, mutate } = setup();
+        service.openVoiceQuestion('q');
+        service.failVoiceTurn();
+
+        service.ask('typed');
+
+        expect(mutationsOf(mutate, askAssistantAssistantUsageMutation)).toHaveLength(1);
+      });
+    });
+  });
+
   describe('rating', () => {
     it('sends USEFUL without a reason and records the rating', () => {
       const { service, mutate } = setup();

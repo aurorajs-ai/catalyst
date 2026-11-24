@@ -1,5 +1,12 @@
-import { ToolsAssistantVoiceService } from '@app/tools/assistant-voice/application/index.js';
-import { ToolsAssistantVoiceTurnNotFoundError } from '@app/tools/assistant-voice/domain/index.js';
+import {
+  toolsAssistantErrorCode,
+  type ToolsAskAssistantPrincipal,
+  type ToolsAssistantErrorCode,
+} from '@app/tools/assistant-usage/index.js';
+import {
+  ToolsAssistantVoiceService,
+  type ToolsAssistantVoiceTurnSink,
+} from '@app/tools/assistant-voice/application/index.js';
 import { ToolsKeyValueConfigService } from '@app/tools/key-value/shared/services/index.js';
 // Sub-barrel imports, not the '@aurora/modules' root barrel: the root barrel evaluates
 // AuthenticationModule, which HR-MODGRAPH-001 requires stay a leaf. `domain/ports` is
@@ -7,6 +14,7 @@ import { ToolsKeyValueConfigService } from '@app/tools/key-value/shared/services
 import { InvalidTokenError } from '@aurora/modules/authentication/domain/errors/index.js';
 import {
   HUB_SESSION_MANAGER,
+  type AuthenticatedAccount,
   type IHubSessionManager,
 } from '@aurora/modules/authentication/domain/ports/index.js';
 import { AccessTokenLivenessService } from '@aurora/modules/authentication/infrastructure/strategies/index.js';
@@ -15,6 +23,7 @@ import { Inject, Logger } from '@nestjs/common';
 import {
   ConnectedSocket,
   MessageBody,
+  OnGatewayDisconnect,
   OnGatewayInit,
   SubscribeMessage,
   WebSocketGateway,
@@ -32,7 +41,13 @@ export interface ToolsAssistantVoiceSocket {
     headers?: Record<string, unknown>;
   };
   /** Stamped by the handshake middleware: the identity every later message is re-asserted against. */
-  data: { accountId?: string; tokenId?: string; inFlight?: boolean };
+  data: {
+    accountId?: string;
+    tokenId?: string;
+    inFlight?: boolean;
+    /** Aborts the speech of the turn in flight; absent between turns. */
+    speech?: AbortController;
+  };
   emit(event: string, payload?: unknown): void;
   disconnect(close?: boolean): void;
 }
@@ -46,8 +61,13 @@ export interface ToolsAssistantVoiceServer {
 export const MAX_VOICE_PHRASE_SECONDS = 30;
 const PCM16_16KHZ_BYTES_PER_SECOND = 16_000 * 2;
 export const MAX_VOICE_PHRASE_BYTES = MAX_VOICE_PHRASE_SECONDS * PCM16_16KHZ_BYTES_PER_SECOND;
-// Socket.IO framing and the event envelope ride on top of the audio bytes.
-const MAX_BUFFER_SIZE = MAX_VOICE_PHRASE_BYTES + 16 * 1024;
+// The context a phrase carries (form snapshot and screen context, as JSON). The screen context is
+// bounded by `TOOLS_ASSISTANT_SCREEN_LIMITS` (its largest case, the review rows, is under 800 KB);
+// the form snapshot has no limit of its own, so a form past this bound makes the socket refuse the
+// whole message.
+export const MAX_VOICE_CONTEXT_BYTES = 1024 * 1024;
+// Socket.IO framing and the event envelope ride on top of the audio and the context bytes.
+const MAX_BUFFER_SIZE = MAX_VOICE_PHRASE_BYTES + MAX_VOICE_CONTEXT_BYTES + 16 * 1024;
 
 const ASK_PERMISSION = 'tools.assistant.ask';
 
@@ -73,19 +93,20 @@ type VoiceErrorCode =
   | 'PHRASE_INVALID'
   | 'PHRASE_TOO_LONG'
   | 'BUSY'
-  | 'TURN_NOT_FOUND'
-  | 'VOICE_FAILED';
+  | 'VOICE_FAILED'
+  | ToolsAssistantErrorCode;
 
-type ReassertVerdict = { accountId: string } | { endedReason: 'unauthorized' | 'unavailable' };
+type ReassertVerdict =
+  { account: AuthenticatedAccount } | { endedReason: 'unauthorized' | 'unavailable' };
 
 interface PhrasePayload {
   audio: Uint8Array;
   lang: string;
-}
-
-interface SpeakPayload {
-  turnId: string;
-  lang: string;
+  conversationId: string;
+  route: string;
+  /** Unvalidated here: the ask validates them exactly as for a typed question. */
+  form?: unknown;
+  screen?: unknown;
 }
 
 const isNonEmptyString = (value: unknown): value is string =>
@@ -95,16 +116,19 @@ const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null;
 
 function isPhrasePayload(value: unknown): value is PhrasePayload {
-  return isRecord(value) && value.audio instanceof Uint8Array && isNonEmptyString(value.lang);
-}
-
-function isSpeakPayload(value: unknown): value is SpeakPayload {
-  return isRecord(value) && isNonEmptyString(value.turnId) && isNonEmptyString(value.lang);
+  return (
+    isRecord(value) &&
+    value.audio instanceof Uint8Array &&
+    isNonEmptyString(value.lang) &&
+    isNonEmptyString(value.conversationId) &&
+    typeof value.route === 'string'
+  );
 }
 
 /**
- * Voice edge of the help-center assistant: audio in, transcript out; a stored turn id in, audio of
- * its answer out. The handshake copies the production dashboard gateway's and adds the ask
+ * Voice edge of the help-center assistant: a phrase in, the whole turn out (transcript, audio of
+ * the answer as the model streams it, the stored turn). The socket never speaks text or a turn id
+ * the client sent. The handshake copies the production dashboard gateway's and adds the ask
  * permission and the channel switches. Every message re-asserts the handshake token, the permission
  * and the switches, so a revoked token, a withdrawn permission or a turned-off channel ends the
  * session on the next message.
@@ -114,7 +138,11 @@ function isSpeakPayload(value: unknown): value is SpeakPayload {
   cors: assistantVoiceCors,
   maxHttpBufferSize: MAX_BUFFER_SIZE,
 })
-export class ToolsAssistantVoiceGateway implements OnGatewayInit<ToolsAssistantVoiceServer> {
+export class ToolsAssistantVoiceGateway
+  implements
+    OnGatewayInit<ToolsAssistantVoiceServer>,
+    OnGatewayDisconnect<ToolsAssistantVoiceSocket>
+{
   private readonly logger = new Logger(ToolsAssistantVoiceGateway.name);
 
   constructor(
@@ -173,6 +201,11 @@ export class ToolsAssistantVoiceGateway implements OnGatewayInit<ToolsAssistantV
   }
 
   /**
+   * One whole voice turn. The principal is built from the account `reassert` just loaded for the
+   * handshake token, never from the payload; the lock spans the turn, from the phrase until its
+   * turn is stored or fails.
+   *
+   * @rule BR-TOOLS-ASSISTANT-USAGE-007
    * @rule BR-TOOLS-ASSISTANT-USAGE-008
    */
   @SubscribeMessage('voice:phrase')
@@ -180,11 +213,11 @@ export class ToolsAssistantVoiceGateway implements OnGatewayInit<ToolsAssistantV
     @ConnectedSocket() client: ToolsAssistantVoiceSocket,
     @MessageBody() payload: unknown,
   ): Promise<void> {
-    await this.run(client, async () => {
+    await this.run(client, async (account) => {
       if (!isPhrasePayload(payload)) {
         return this.fail(client, 'INVALID_PAYLOAD');
       }
-      const { audio, lang } = payload;
+      const { audio, lang, conversationId, route, form, screen } = payload;
       if (audio.byteLength === 0 || audio.byteLength % 2 !== 0) {
         return this.fail(client, 'PHRASE_INVALID');
       }
@@ -192,44 +225,60 @@ export class ToolsAssistantVoiceGateway implements OnGatewayInit<ToolsAssistantV
         return this.fail(client, 'PHRASE_TOO_LONG');
       }
 
-      const { text } = await this.voiceService.transcribe(audio, lang);
-      client.emit('voice:transcript', { text });
+      const principal: ToolsAskAssistantPrincipal = {
+        accountId: account.id,
+        accountUsername: account.username,
+        roleIds: account.roles.map((role) => role.id),
+        permissions: account.dPermissions.all,
+      };
+      const speech = new AbortController();
+      client.data.speech = speech;
+
+      try {
+        await this.voiceService.runTurn(
+          { audio, lang, conversationId, route: route || undefined, form, screen },
+          principal,
+          this.sinkOf(client),
+          speech.signal,
+        );
+      } finally {
+        client.data.speech = undefined;
+      }
     });
   }
 
   /**
-   * @rule BR-TOOLS-ASSISTANT-USAGE-009
+   * Barge-in: stops the speech of the current turn only. It takes no lock (the turn is in flight by
+   * definition) but re-asserts the session like every message; with no turn it does nothing.
+   *
+   * @rule BR-TOOLS-ASSISTANT-USAGE-007
    */
-  @SubscribeMessage('voice:speak')
-  async onSpeak(
-    @ConnectedSocket() client: ToolsAssistantVoiceSocket,
-    @MessageBody() payload: unknown,
-  ): Promise<void> {
-    await this.run(client, async (accountId) => {
-      if (!isSpeakPayload(payload)) {
-        return this.fail(client, 'INVALID_PAYLOAD');
-      }
+  @SubscribeMessage('voice:cancel-speech')
+  async onCancelSpeech(@ConnectedSocket() client: ToolsAssistantVoiceSocket): Promise<void> {
+    const verdict = await this.reassert(client);
+    if ('endedReason' in verdict) {
+      this.endSession(client, verdict.endedReason);
+      return;
+    }
 
-      // The account is the handshake one: the payload cannot name another.
-      const audio = await this.voiceService.speak(accountId, payload.turnId, payload.lang);
-      for await (const chunk of audio) {
-        client.emit('voice:audio', chunk);
-      }
-      client.emit('voice:audio-end');
-    });
+    client.data.speech?.abort();
+  }
+
+  /** The socket closed: the speech stops, the model call and the stored turn complete (D8). */
+  handleDisconnect(client: ToolsAssistantVoiceSocket): void {
+    client.data.speech?.abort();
   }
 
   /**
-   * Common frame of every message: takes the per-socket lock synchronously (two messages arriving
+   * Common frame of every phrase: takes the per-socket lock synchronously (two messages arriving
    * together cannot both pass), re-asserts the token and the permission, runs the step and maps
    * any failure to a code. A failed step ends that turn, never the session.
    *
    * @rule BR-TOOLS-ASSISTANT-USAGE-007
-   * @rule BR-TOOLS-ASSISTANT-USAGE-009
    */
   private async run(
     client: ToolsAssistantVoiceSocket,
-    step: (accountId: string) => Promise<void>,
+    step: (account: AuthenticatedAccount) => Promise<void>,
   ): Promise<void> {
     if (client.data.inFlight) {
       this.fail(client, 'BUSY');
@@ -240,14 +289,14 @@ export class ToolsAssistantVoiceGateway implements OnGatewayInit<ToolsAssistantV
     try {
       const verdict = await this.reassert(client);
       if ('endedReason' in verdict) {
-        client.emit('voice:session-ended', { reason: verdict.endedReason });
-        client.disconnect(true);
+        this.endSession(client, verdict.endedReason);
         return;
       }
-      await step(verdict.accountId);
+      await step(verdict.account);
     } catch (error) {
-      if (error instanceof ToolsAssistantVoiceTurnNotFoundError) {
-        this.fail(client, 'TURN_NOT_FOUND');
+      const code = toolsAssistantErrorCode(error);
+      if (code) {
+        this.fail(client, code);
         return;
       }
       // Only the code leaves; the cause may carry provider text.
@@ -261,8 +310,25 @@ export class ToolsAssistantVoiceGateway implements OnGatewayInit<ToolsAssistantV
     }
   }
 
+  private sinkOf(client: ToolsAssistantVoiceSocket): ToolsAssistantVoiceTurnSink {
+    return {
+      transcript: (text) => client.emit('voice:transcript', { text }),
+      audio: (chunk) => client.emit('voice:audio', chunk),
+      audioEnd: () => client.emit('voice:audio-end'),
+      turn: (turn) => client.emit('voice:turn', turn),
+    };
+  }
+
+  private endSession(
+    client: ToolsAssistantVoiceSocket,
+    reason: 'unauthorized' | 'unavailable',
+  ): void {
+    client.emit('voice:session-ended', { reason });
+    client.disconnect(true);
+  }
+
   /**
-   * The account id while the handshake token is live, the account holds the permission and the
+   * The live account while the handshake token is live, the account holds the permission and the
    * channel switches are on; otherwise why the session must end. The switches are re-read per
    * message because the handshake alone would let a turned-off channel keep spending provider calls
    * until the token expires.
@@ -279,7 +345,7 @@ export class ToolsAssistantVoiceGateway implements OnGatewayInit<ToolsAssistantV
       if (!Arr.intersects([ASK_PERMISSION], account.dPermissions.all)) {
         return { endedReason: 'unauthorized' };
       }
-      return (await this.isChannelEnabled()) ? { accountId } : { endedReason: 'unavailable' };
+      return (await this.isChannelEnabled()) ? { account } : { endedReason: 'unavailable' };
     } catch (error) {
       if (!(error instanceof InvalidTokenError)) {
         this.logger.error(

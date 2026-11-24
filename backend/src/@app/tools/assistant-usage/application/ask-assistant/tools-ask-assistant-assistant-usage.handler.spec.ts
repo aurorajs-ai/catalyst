@@ -371,6 +371,7 @@ describe('ToolsAskAssistantAssistantUsageHandler', () => {
       expect(model.ask).toHaveBeenCalledWith({
         question: QUESTION,
         lang: 'en',
+        channel: 'text',
         sections: [
           {
             id: 'sec-1',
@@ -887,6 +888,253 @@ describe('ToolsAskAssistantAssistantUsageHandler', () => {
       expect(calls.length).toBeGreaterThan(0);
       expect(logged()).toMatch(/[0-9a-f]{8}-[0-9a-f]{4}-/);
       expect(logged()).not.toContain('question-marker-7731');
+    });
+  });
+
+  describe('prepare and finish, the two halves of main', () => {
+    const ACCOUNT = { id: ACCOUNT_ID, username: ACCOUNT_USERNAME };
+    const prepare = (overrides: Partial<typeof payload> = {}, channel: 'text' | 'voice' = 'text') =>
+      handler.prepare({ ...payload, ...overrides } as never, principal, channel);
+
+    describe('prepare', () => {
+      it('returns the model input with the channel it was given and calls nothing that spends or stores', async () => {
+        const voice = await prepare({ form, screen }, 'voice');
+        const text = await prepare({ form, screen }, 'text');
+
+        expect(voice.modelInput.channel).toBe('voice');
+        expect(text.modelInput.channel).toBe('text');
+        expect(voice.modelInput).toMatchObject({
+          question: QUESTION,
+          lang: 'en',
+          form,
+          screen,
+          previousTurns: [],
+        });
+        expect(voice.turnId).toMatch(/^[0-9a-f-]{36}$/);
+        expect(voice.turnId).not.toBe(text.turnId);
+        expect(model.ask).not.toHaveBeenCalled();
+        expect(quota.record).not.toHaveBeenCalled();
+        expect(turns.main).not.toHaveBeenCalled();
+      });
+
+      it('sends to the model the same input as main does', async () => {
+        await ask({ form, screen });
+        const sentByMain = model.ask.mock.calls[0][0];
+
+        const prepared = await prepare({ form, screen });
+
+        expect(prepared.modelInput).toEqual(sentByMain);
+      });
+
+      it('fails on a malformed models table before the model is called and spends nothing', async () => {
+        keyValueConfig.getKeyValue.mockImplementation(async (key: string) => {
+          if (key === 'tools.assistant.models') throw new SyntaxError('Unexpected token');
+          return 2000;
+        });
+
+        await expect(prepare({}, 'voice')).rejects.toThrow(SyntaxError);
+
+        expect(model.ask).not.toHaveBeenCalled();
+        expect(quota.record).not.toHaveBeenCalled();
+      });
+
+      it('refuses an invalid form before a too long question, and an invalid screen before it too', async () => {
+        keyValueConfig.getKeyValue.mockResolvedValue(10);
+        const long = 'x'.repeat(11);
+
+        const byForm = await rejection(prepare({ question: long, form: { formId: 1 } }));
+        const byScreen = await rejection(prepare({ question: long, screen: 'invoice' }));
+        const byBoth = await rejection(
+          prepare({ question: long, form: { formId: 1 }, screen: 'invoice' }),
+        );
+
+        expect(byForm.getResponse()).toMatchObject({
+          translation: 'tools.error.assistantInvalidInput',
+        });
+        expect(byScreen.getResponse()).toMatchObject({
+          translation: 'tools.error.assistantInvalidScreen',
+        });
+        expect(byBoth.getResponse()).toMatchObject({
+          translation: 'tools.error.assistantInvalidInput',
+        });
+        expect(quota.check).not.toHaveBeenCalled();
+      });
+
+      it('refuses a too long question before the quota, and the quota before reading anything', async () => {
+        keyValueConfig.getKeyValue.mockResolvedValue(10);
+        quota.check.mockResolvedValue(ASSISTANT_QUOTA_VERDICT.ACCOUNT_LIMIT);
+
+        const tooLong = await rejection(prepare({ question: 'x'.repeat(11) }));
+        expect(tooLong.getResponse()).toMatchObject({
+          translation: 'tools.error.assistantQuestionTooLong',
+        });
+        expect(quota.check).not.toHaveBeenCalled();
+
+        const refused = await rejection(prepare({ question: 'short' }));
+        expect(refused.getResponse()).toMatchObject({
+          translation: 'tools.error.assistantAccountLimit',
+        });
+        expect(reader.read).not.toHaveBeenCalled();
+        expect(conversationWindow.main).not.toHaveBeenCalled();
+        expect(model.ask).not.toHaveBeenCalled();
+      });
+    });
+
+    describe('finish', () => {
+      it('records the usage, stores the turn and returns exactly what main returns', async () => {
+        const output = modelOutput({
+          citedSectionIds: ['sec-1', 'ghost', 'sec-1'],
+          chosenActions: [
+            {
+              actionId: 'act-1',
+              prefill: [
+                { field: 'priority', value: 'EXPRESS' },
+                { field: 'x', value: 'y' },
+              ],
+            },
+            { actionId: 'never-offered', prefill: [] },
+          ],
+          formWrites: [
+            { field: 'priority', value: 'EXPRESS' },
+            { field: 'ghost', value: 'a' },
+          ],
+          focusFields: ['ghost', 'isUrgent'],
+        });
+        model.ask.mockResolvedValue(output);
+        const viaMain = await ask({ form });
+        const storedByMain = turns.main.mock.calls[0][0];
+        vi.clearAllMocks();
+        turns.main.mockResolvedValue(undefined);
+        quota.record.mockResolvedValue(undefined);
+
+        const prepared = await prepare({ form });
+        const result = await handler.finish(prepared, output as never, principal, {
+          timezone: 'UTC',
+        });
+
+        expect({ ...result, turnId: undefined }).toEqual({ ...viaMain, turnId: undefined });
+        expect(result.turnId).toBe(prepared.turnId);
+        expect(quota.record).toHaveBeenCalledWith(ACCOUNT, { inputTokens: 120, outputTokens: 30 });
+        expect(turns.main).toHaveBeenCalledWith(
+          { ...storedByMain, id: prepared.turnId },
+          { timezone: 'UTC' },
+        );
+        expect(result.citations.map(({ sectionId }) => sectionId)).toEqual(['sec-1']);
+        expect(result.actions.map(({ actionId }) => actionId)).toEqual(['act-1']);
+        expect(result.actions[0].prefill).toEqual([{ field: 'priority', value: 'EXPRESS' }]);
+        expect(result.formWrites).toEqual([{ field: 'priority', value: 'EXPRESS' }]);
+        expect(result.focusField).toBe('isUrgent');
+        expect(model.ask).not.toHaveBeenCalled();
+      });
+
+      it('stores the turn under the account of the principal and the conversation of the prepare', async () => {
+        const prepared = await prepare();
+
+        await handler.finish(prepared, modelOutput() as never, principal);
+
+        expect(turns.main.mock.calls[0][0]).toMatchObject({
+          id: prepared.turnId,
+          accountId: ACCOUNT_ID,
+          accountUsername: ACCOUNT_USERNAME,
+          conversationId: CONVERSATION_ID,
+          lang: 'en',
+          question: QUESTION,
+          answer: ANSWER,
+          sentSectionIds: ['sec-1', 'sec-2'],
+          offeredActionIds: ['act-1', 'act-2'],
+        });
+      });
+
+      it('stores the model, hosting and estimated cost of the voice turn exactly as main stores them', async () => {
+        const output = modelOutput({ model: 'claude-haiku-5-5' });
+        model.ask.mockResolvedValue(output);
+        await ask();
+        const storedByMain = turns.main.mock.calls[0][0];
+        vi.clearAllMocks();
+        turns.main.mockResolvedValue(undefined);
+        quota.record.mockResolvedValue(undefined);
+
+        const prepared = await prepare({}, 'voice');
+        await handler.finish(prepared, output as never, principal);
+
+        const stored = turns.main.mock.calls[0][0];
+        expect(stored).toMatchObject({
+          model: 'claude-haiku-5-5',
+          modelHosting: 'HOSTED',
+          estimatedCost: storedByMain.estimatedCost,
+        });
+        expect(stored.estimatedCost).toBeCloseTo(0.000027, 10);
+      });
+
+      it('leaves hosting and cost null for a model that is not in the table', async () => {
+        const prepared = await prepare({}, 'voice');
+
+        await handler.finish(
+          prepared,
+          modelOutput({ model: 'unlisted/model' }) as never,
+          principal,
+        );
+
+        expect(turns.main.mock.calls[0][0]).toMatchObject({
+          model: 'unlisted/model',
+          modelHosting: null,
+          estimatedCost: null,
+        });
+      });
+
+      it('records the usage before storing, and a failed store still throws the translated error', async () => {
+        turns.main.mockRejectedValue(new Error(`insert ${QUESTION}`));
+        const prepared = await prepare();
+
+        const error = await rejection(handler.finish(prepared, modelOutput() as never, principal));
+
+        expect(error.getResponse()).toMatchObject({
+          translation: 'tools.error.assistantTurnNotStored',
+        });
+        expect(quota.record).toHaveBeenCalledOnce();
+        expect(JSON.stringify(logSpies.flatMap((spy) => spy.mock.calls))).not.toContain(
+          'question-marker',
+        );
+      });
+    });
+
+    describe('recordFailure', () => {
+      it('records the usage a ToolsAssistantModelError carries and throws the provider error', async () => {
+        const prepared = await prepare();
+        const failure = new ToolsAssistantModelError('Unknown coverage.', {
+          inputTokens: 90,
+          outputTokens: 12,
+        });
+
+        const error = await rejection(handler.recordFailure(prepared, failure, principal));
+
+        expect(error.getResponse()).toMatchObject({ translation: 'tools.error.assistantProvider' });
+        expect(quota.record).toHaveBeenCalledWith(ACCOUNT, { inputTokens: 90, outputTokens: 12 });
+        expect(turns.main).not.toHaveBeenCalled();
+      });
+
+      it.each([
+        ['an adapter error without usage', new ToolsAssistantModelError('The request failed.')],
+        ['any other error', new Error(`socket hang up ${QUESTION}`)],
+        ['a value that is not an error', 'boom'],
+      ])('records nothing for %s', async (_label, failure) => {
+        const prepared = await prepare();
+
+        const error = await rejection(handler.recordFailure(prepared, failure, principal));
+
+        expect(error.getResponse()).toMatchObject({ translation: 'tools.error.assistantProvider' });
+        expect(quota.record).not.toHaveBeenCalled();
+      });
+
+      it('logs the turn id and never the question text', async () => {
+        const prepared = await prepare();
+
+        await rejection(handler.recordFailure(prepared, new Error(`echo ${QUESTION}`), principal));
+
+        const logged = JSON.stringify(logSpies.flatMap((spy) => spy.mock.calls));
+        expect(logged).toContain(prepared.turnId);
+        expect(logged).not.toContain('question-marker-7731');
+      });
     });
   });
 });

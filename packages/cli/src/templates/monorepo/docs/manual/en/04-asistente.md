@@ -64,7 +64,7 @@ If voice is enabled in your application, the button at the bottom-right of the t
 
 | Gesture on the button | Mode | How to use it |
 | --- | --- | --- |
-| A click | **Hands-free** | The assistant listens continuously and answers when you pause. It does not listen while it speaks. |
+| A click | **Hands-free** | The assistant listens continuously and answers when you pause. You can interrupt it by speaking while it answers. |
 | Press and hold | **Push to talk** | Speak while you hold the button down and release it to send. Each hold is one exchange: the microphone is released when you let go, the assistant answers aloud and the voice session closes by itself. |
 
 In push to talk, a short click sends nothing: hold the button while you speak. If you release before the chat is ready, or without having said anything, nothing is sent and the session closes. To ask again, hold the button once more, even while the assistant is still answering: it cuts the answer and starts over. If you only want it to stop, click the pill (**Stop**): it cuts the voice at once and closes the session. With the keyboard, use Space or Enter the same way: a short press for hands-free, a held press for push to talk.
@@ -72,6 +72,10 @@ In push to talk, a short click sends nothing: hold the button while you speak. I
 If your application offers only one of the two modes, the other gesture opens no session and the chat tells you which one to use.
 
 When a session opens, the button becomes a pill with three dots and the word **Cancel**, and the text field shows **Connecting...**. When the channel is ready, the pill changes to **Stop** and the field shows **Listening...**. While you speak, the dots stretch into bars that follow the volume of your voice. After that, the field shows what the assistant is doing: **Thinking** or **Speaking**. Each phrase has a maximum length; if you go over it, the chat asks you for a shorter one.
+
+In hands-free you can interrupt the assistant by speaking: as soon as you start, its voice is cut and the microphone keeps listening to you. An answer that is cut is not lost: the chat shows it in full. If you speak while the assistant is still working on the previous answer, it waits for that answer to finish and then takes your new phrase.
+
+Spoken answers are shorter and written to be heard, with no lists or tables. The chat always keeps the full answer, whether you heard all of it or not.
 
 In hands-free, press the pill to end the voice session: while it connects (**Cancel**) it cancels it, and afterwards (**Stop**) it cuts the audio and releases the microphone. In push to talk, the pill is the button you hold down: releasing it ends the exchange, and a click while the assistant thinks or speaks (**Stop**) cuts the answer and closes the session. If you collapse the chat or a guided tour hides it, the voice session ends. If your application session expires, the voice session ends and the chat explains why.
 
