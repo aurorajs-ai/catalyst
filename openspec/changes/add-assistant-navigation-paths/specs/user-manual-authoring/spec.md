@@ -40,9 +40,10 @@ the profile menu. A control that an installation may hide SHALL be described as 
 
 #### Scenario: The profile menu trigger carries the same name
 
-- **WHEN** a screen reader focuses the button with the user's name at the foot of the sidebar
-- **THEN** it announces the accessible name `Profile menu` (es: `Menú del perfil`), the same text that
-  starts the profile menu paths
+- **WHEN** a user points at the button with the user's name at the foot of the sidebar
+- **THEN** a tooltip shows `Profile menu` (es: `Menú del perfil`), the same text that starts the
+  profile menu paths, and the accessible name of the button starts with the visible name and ends
+  with that same text
 
 #### Scenario: A control an installation may hide
 

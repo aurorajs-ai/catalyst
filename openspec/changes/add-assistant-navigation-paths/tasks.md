@@ -69,8 +69,9 @@ frontend `pnpm --filter aurora-front test --include src/app/domains/admin/layout
   passes and, with `pnpm dev`, the Spanish header shows «Idioma» on hover and the theme menu lists
   «Claro», «Oscuro», «Sistema».
 
-- [x] 3.3 Write a failing test in `nav-user.spec.ts`: the trigger button has the `aria-label`
-  `navigation.ProfileMenu` («Menú del perfil»). Then add the key to `navigation/es.json` («Menú del
+- [x] 3.3 Write a failing test in `nav-user.spec.ts`: the profile menu item shows the tooltip
+  `navigation.ProfileMenu` («Menú del perfil»), the trigger has no `aria-label`, and its text starts
+  with the visible name and ends with an `sr-only` «Menú del perfil». Then add the key to `navigation/es.json` («Menú del
   perfil») and `en.json` («Profile menu») and bind it in `sidebar/nav-user.ts`. Verify it passes with
   the scoped frontend runner.
 
