@@ -99,6 +99,24 @@ describe('ToolsAssistantVoiceService', () => {
       expect(chunks).toStrictEqual([chunk]);
     });
 
+    it('speaks the separator of a navigation path as a pause, not as a symbol', async () => {
+      repository.get.mockResolvedValue([
+        {
+          id: TURN_ID,
+          accountId: ACCOUNT_ID,
+          answer: 'Pulsa Nuevo en la pantalla Buzones (Plataforma > Herramientas > Mailboxes).',
+        },
+      ]);
+      tts.synthesize.mockImplementation(async function* () {});
+
+      await collect(await service.speak(ACCOUNT_ID, TURN_ID, 'es'));
+
+      expect(tts.synthesize).toHaveBeenCalledWith({
+        text: 'Pulsa Nuevo en la pantalla Buzones (Plataforma, Herramientas, Mailboxes).',
+        lang: 'es',
+      });
+    });
+
     it('answers TURN_NOT_FOUND and synthesizes nothing when no row matches id and account', async () => {
       repository.get.mockResolvedValue([]);
 

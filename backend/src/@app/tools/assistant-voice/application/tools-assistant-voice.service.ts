@@ -46,7 +46,7 @@ export class ToolsAssistantVoiceService {
       throw new ToolsAssistantVoiceTurnNotFoundError();
     }
 
-    return this.synthesize(turn.answer, lang);
+    return this.synthesize(toSpokenText(turn.answer), lang);
   }
 
   private async *synthesize(text: string, lang: string): AsyncGenerator<Uint8Array> {
@@ -56,6 +56,12 @@ export class ToolsAssistantVoiceService {
       throw toVoiceError(error, 'text to speech failed');
     }
   }
+}
+
+// The answer cites a navigation path as the assistant prompt sends it, `A > B > C`, which reads
+// well on screen but which a TTS engine speaks as "greater than": the voice turns it into a pause.
+function toSpokenText(answer: string): string {
+  return answer.replaceAll(' > ', ', ');
 }
 
 // A foreign error may carry provider text or keys: only the fixed message leaves.
