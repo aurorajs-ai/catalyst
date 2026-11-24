@@ -203,8 +203,8 @@ describe('businessPartnerPortalAnthropicMapStepTwoAnswer', () => {
       ).toBe('Missing the advance');
     });
 
-    it('rejects a review without the answers to the reasons, the line tax corrections or the removed rows', () => {
-      for (const key of ['reasonAnswers', 'lineTaxCorrections', 'removedTaxBreakdowns']) {
+    it('rejects a review without the answers to the reasons or the line tax corrections', () => {
+      for (const key of ['reasonAnswers', 'lineTaxCorrections']) {
         expect(() =>
           businessPartnerPortalAnthropicMapStepTwoAnswer(answer({ ...review, [key]: undefined })),
         ).toThrow('does not match');
@@ -236,6 +236,26 @@ describe('businessPartnerPortalAnthropicMapStepTwoAnswer', () => {
       expect(() => businessPartnerPortalAnthropicMapStepTwoAnswer(answer(bad))).toThrow(
         'does not match',
       );
+    });
+
+    it('reads an absent removedTaxBreakdowns as none: a step-two-v7 batch collected after the deploy', () => {
+      expect(
+        businessPartnerPortalAnthropicMapStepTwoAnswer(
+          answer({ ...review, removedTaxBreakdowns: undefined }),
+        ).review?.removedTaxBreakdowns,
+      ).toEqual([]);
+    });
+
+    it.each([
+      ['null', null],
+      ['an object', {}],
+      ['a text', 'none'],
+    ])('rejects a removedTaxBreakdowns that is %s instead of a list', (_label, value) => {
+      expect(() =>
+        businessPartnerPortalAnthropicMapStepTwoAnswer(
+          answer({ ...review, removedTaxBreakdowns: value }),
+        ),
+      ).toThrow('does not match');
     });
 
     it.each([

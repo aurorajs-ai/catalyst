@@ -870,6 +870,41 @@ describe('BusinessPartnerPortalExtractionStepTwoWorker', () => {
           );
         });
 
+        it('keeps a row a person added: a targeted row with no step 1 counterpart is a human correction', async () => {
+          // Same row count as step 1, but the targeted row (number 4) has no step 1 row.
+          withBreakdowns([...STORED.slice(0, 2), storedRow('brk-3', 4, STORED[2]!.fixed)]);
+          answerWith({ lineTaxCorrections: [], removedTaxBreakdowns: [removal(4)] });
+
+          await worker.process(job() as never, 'token');
+
+          expect(written()[3].taxBreakdownRemovals).toEqual([]);
+          expect(written()[1].snapshot.doubt.reasons).toContainEqual(
+            expect.objectContaining({
+              code: 'TAX_BREAKDOWN_REMOVAL_REJECTED',
+              cause: 'HUMAN_CORRECTION',
+            }),
+          );
+        });
+
+        it('rejects the set when a person added a row, as the numbering no longer matches step 1', async () => {
+          // Row 3 is untouched and the totals would hold, but a fourth row exists that step 1 never read.
+          withBreakdowns([
+            ...STORED,
+            storedRow('brk-4', 4, { percentage: null, base: null, amount: null }),
+          ]);
+          answerWith({ lineTaxCorrections: [], removedTaxBreakdowns: [removal(3)] });
+
+          await worker.process(job() as never, 'token');
+
+          expect(written()[3].taxBreakdownRemovals).toEqual([]);
+          expect(written()[1].snapshot.doubt.reasons).toContainEqual(
+            expect.objectContaining({
+              code: 'TAX_BREAKDOWN_REMOVAL_REJECTED',
+              cause: 'HUMAN_CORRECTION',
+            }),
+          );
+        });
+
         it('validates with the values the review corrects in the remaining rows', async () => {
           // Row 1 is stored with a stale base: only its correction makes the bases add up.
           withBreakdowns(

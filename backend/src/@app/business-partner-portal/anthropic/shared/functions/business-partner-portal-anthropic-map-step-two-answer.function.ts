@@ -58,7 +58,7 @@ function toReview(entry: unknown): BusinessPartnerPortalExtractionStepTwoReviewA
     !Array.isArray(entry.actions) ||
     !Array.isArray(entry.reasonAnswers) ||
     !Array.isArray(entry.lineTaxCorrections) ||
-    !Array.isArray(entry.removedTaxBreakdowns) ||
+    (entry.removedTaxBreakdowns !== undefined && !Array.isArray(entry.removedTaxBreakdowns)) ||
     typeof entry.reconciled !== 'boolean' ||
     typeof entry.humanReviewReason !== 'string'
   ) {
@@ -79,7 +79,11 @@ function toReview(entry: unknown): BusinessPartnerPortalExtractionStepTwoReviewA
     humanReviewReason: entry.humanReviewReason === '' ? null : entry.humanReviewReason,
     reasonAnswers: entry.reasonAnswers.map(toReasonAnswer),
     lineTaxCorrections: entry.lineTaxCorrections.map(toLineTaxCorrection),
-    removedTaxBreakdowns: entry.removedTaxBreakdowns.map(toRemovedTaxBreakdown),
+    // A batch sent under step-two-v7 and collected after the deploy has no such list.
+    removedTaxBreakdowns: (Array.isArray(entry.removedTaxBreakdowns)
+      ? entry.removedTaxBreakdowns
+      : []
+    ).map(toRemovedTaxBreakdown),
   };
 }
 

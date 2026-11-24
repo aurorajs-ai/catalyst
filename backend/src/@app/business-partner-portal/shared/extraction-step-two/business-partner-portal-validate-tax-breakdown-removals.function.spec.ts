@@ -117,14 +117,4 @@ describe('businessPartnerPortalValidateTaxBreakdownRemovals (BR-BPP-PURCHASE-INV
       }),
     ).toEqual({ isApplied: true, breakdownNumbers: [3] });
   });
-
-  it('treats a null base or amount of a remaining row as zero', () => {
-    expect(
-      businessPartnerPortalValidateTaxBreakdownRemovals({
-        removals: [removal],
-        breakdowns: [...breakdowns, row(4, null, null)],
-        ...header,
-      }),
-    ).toEqual({ isApplied: true, breakdownNumbers: [3] });
-  });
 });
