@@ -45,8 +45,8 @@ CONTRACT_ADAPTER=openai-compatible CONTRACT_MODEL=qwen/qwen3.8-27b \
 | `CONTRACT_MODEL`      | `claude-haiku-5-5` | Model id, as `tools.assistant.model` would hold it (required with the local adapter).         |
 | `CONTRACT_ADAPTER`    | Anthropic          | `openai-compatible` runs the local adapter (no key; needs `TOOLS_ASSISTANT_LOCAL_MODEL_URL`). |
 | `CONTRACT_LANG`       | `es`               | Language of the manual and of `questions.<lang>.json`.                                        |
-| `CONTRACT_CANDIDATES` | `5`                | Sections sent per question in the main run and the ablation.                                  |
-| `CONTRACT_COMPARE`    | `3,10`             | Candidate counts of the comparison.                                                           |
+| `CONTRACT_CANDIDATES` | `10`               | Sections sent per question in the main run and the ablation (`MAX_ASSISTANT_SECTIONS`).       |
+| `CONTRACT_COMPARE`    | `3,5`              | Candidate counts of the comparison.                                                           |
 | `CONTRACT_ABLATE`     | off                | `1` runs the ablation: one full run per instruction (costly).                                 |
 
 Each run also writes `results/assistant-contract-<timestamp>.json` (git-ignored).
@@ -187,17 +187,21 @@ Weak signals:
   the right coverage and the snippet found. A linked section the answer cites is not a failure.
 - Every question carries the route of the screen it is about, so the contract measures the best case
   (the user asks from the right screen). Form questions carry the form route
-  (`/tools/key-value/new`, `/tools/key-value/edit/1`), which ranks as its screen. A question asked
-  from another screen ranks by relevance only.
+  (`/tools/key-value/new`, `/tools/key-value/edit/1`), which ranks as its screen. With a route, the
+  search sends the open screen's sections first, matched or not, then the other hits by relevance.
 - The `here-*` questions point at the screen without naming it («¿Cómo borro uno?», «¿Qué se hace
-  aquí?»), so only the route says which screen they are about. Measured on a real run (2026-11-24, 5
-  candidates): `here-create-role` and `here-purpose-tenant` pass; `here-delete-tenant` and
-  `here-what-country` fail at the retrieval layer. The route only reorders the hits of the search
-  (`openScreenFirst` in `manual-search.handler.ts`): a section of the screen whose text shares no
-  word with the question («borro», «aquí») is never sent. Without it, the model cites a section of
-  another screen (`iam.account.eliminar-una-cuenta`) or declares `NOT_FOUND`. Telling the model
-  which screen is open does not fix this, because the section it needs is still not sent. These two
-  rows fail until the retrieval sends the open screen's sections.
+  aquí?»), so only the route says which screen they are about. The section that answers them shares
+  no word with the question («borro», «aquí»), so it reaches the model only because the search sends
+  the open screen's sections the query did not match (`openScreenFirst` in
+  `manual-search.handler.ts`). A screen has up to 17 sections: with fewer candidates than
+  `MAX_ASSISTANT_SECTIONS`, the run cuts sections production sends. Measured offline (compiled
+  manual, 2026-11-24): with 10 candidates every question reaches its expected sections; with 5,
+  `here-delete-tenant` (its section is the 7th of `/iam/tenant`) and `out-invoices` (the 7 sections
+  of `/tools/key-value` push the invoice section out) do not. With 10 candidates,
+  `here-what-country` and `here-create-role` still fail at the generation layer (two real runs,
+  2026-11-24): the model receives the open screen's sections among others, but nothing tells it
+  which screen is open, so it declares `NOT_FOUND` or cites the common form sections. With 5
+  candidates both pass, because almost every section sent belongs to the open screen.
 - Actions come from the `cliter/<bc>/actions.yaml` files (the compiled manual attaches them to the
   sections of their screen), so this README does not list them. An action is expected only when the
   question asks to do what the action opens: `create-steps`, `create-register`, `secret-how`,
