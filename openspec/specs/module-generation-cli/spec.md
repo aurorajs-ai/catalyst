@@ -1165,13 +1165,12 @@ The generator SHALL abort at schema load, before any file is written, when an `a
 ### Requirement: A module definition is read only from `<module>.module.yaml`
 
 Every CLI command that reads or writes a module definition MUST name the file
-`blueprint/<bc>/<module>.module.yaml`, and MUST NOT read a file named `<module>.aurora.yaml`. This applies
-to `catalyst generate`, the discovery of cross-bounded-context relations, the naming of a module's e2e
-spec, and `catalyst sheets push`, `pull` and `diff`. When `catalyst generate` cannot find
-`<module>.module.yaml`, it MUST fail before writing any file, naming the expected path. When
-`<module>.aurora.yaml` exists in its place, the error MUST also name that file and `catalyst upgrade`
-as the way to rename it. The root project configuration `aurora.yaml` and the package lockfile
-`aurora.lock.yaml` are not module definitions and keep their names.
+`blueprint/<bc>/<module>.module.yaml`, and MUST NOT read a file named `<module>.aurora.yaml`. This
+applies to `catalyst generate`, the discovery of cross-bounded-context relations, the naming of a
+module's e2e spec, and `catalyst sheets push`, `pull` and `diff`. When `catalyst generate` cannot find
+`<module>.module.yaml`, it MUST fail before writing any file, naming the expected path. The root
+project configuration `aurora.yaml` and the package lockfile `aurora.lock.yaml` are not module
+definitions and keep their names.
 
 #### Scenario: Generation reads the new file name
 
@@ -1183,8 +1182,7 @@ as the way to rename it. The root project configuration `aurora.yaml` and the pa
 - **WHEN** only `blueprint/iam/account.aurora.yaml` exists and
   `catalyst generate back module --name=iam/account` runs
 - **THEN** the command fails before writing any file, and the error names
-  `blueprint/iam/account.module.yaml` as missing, names `blueprint/iam/account.aurora.yaml`, and names
-  `catalyst upgrade`
+  `blueprint/iam/account.module.yaml` as missing
 
 #### Scenario: Relation discovery ignores old-named files
 
@@ -1302,3 +1300,36 @@ carry. A property of type `password` or `encrypted` SHALL never be fillable, wha
 - **GIVEN** a module YAML with `hasAssistant: true` and a property with `hasAssistant: false`
 - **WHEN** `catalyst sheets pull` rewrites that module from its sheet
 - **THEN** both declarations are still in the module YAML
+
+### Requirement: The declaration folder is `blueprint/`, resolved from one constant
+
+Every CLI command that reads or writes the project's declaration folder — module definitions, their
+locks, guided actions, package manifests and sidecars — MUST resolve it from one constant valued
+`blueprint`, relative to the project root. The CLI MUST NOT look for the folder under any other name.
+When `blueprint/` does not exist, `catalyst generate` MUST fail before reading or writing any file,
+with an error that names `blueprint/` and no other folder.
+
+#### Scenario: Generation reads the blueprint folder
+
+- **WHEN** `blueprint/iam/account.module.yaml` exists and `catalyst generate back module --name=iam/account` runs
+- **THEN** the module is generated from that file and its lock is written to
+  `blueprint/iam/.locks/back/account.lock.json`
+
+#### Scenario: A missing blueprint folder fails plainly
+
+- **WHEN** `catalyst generate back module --name=iam/account` runs in a directory with no `blueprint/`
+  folder
+- **THEN** the command exits non-zero before writing any file, and its error states that the
+  `blueprint/` folder was not found
+
+#### Scenario: The error never names another folder
+
+- **WHEN** `catalyst generate` runs in a directory that has no `blueprint/` but has a folder holding
+  `iam/account.module.yaml` under any other name
+- **THEN** the command fails with the same error, and the error names no folder other than `blueprint/`
+
+#### Scenario: Generated files name the blueprint source
+
+- **WHEN** `catalyst generate back module --name=iam/account` writes a file that carries a `@source`
+  header
+- **THEN** that header reads `@source blueprint/iam/...`
