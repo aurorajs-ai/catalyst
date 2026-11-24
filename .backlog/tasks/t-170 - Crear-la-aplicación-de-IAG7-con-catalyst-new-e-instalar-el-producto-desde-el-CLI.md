@@ -133,7 +133,7 @@ created: 2026-10-22 20:51
 
 ---
 
-2026-10-22, desde T-311.2 (archivada): los roles de back-office y su asignación a las transiciones manuales son configuración del cliente y ya tienen pantalla. Permisos a roles: a mano desde el panel de IAM (los seeds usan roleIds: [] a propósito). Roles de transición: tarjeta Roles del detalle de transición (state-machine-transition-detail.component.ts:126); el registrador solo los siembra al crear la máquina y respeta las ediciones del cliente (cliter/automation/CONTEXT.md:39-44). Los nombres y permisos de cada rol los acuerda IAG7 en la UAT. Criterio añadido a esta tarea por decisión del propietario.
+2026-10-22, desde T-311.2 (archivada): los roles de back-office y su asignación a las transiciones manuales son configuración del cliente y ya tienen pantalla. Permisos a roles: a mano desde el panel de IAM (los seeds usan roleIds: [] a propósito). Roles de transición: tarjeta Roles del detalle de transición (state-machine-transition-detail.component.ts:126); el registrador solo los siembra al crear la máquina y respeta las ediciones del cliente (blueprint/automation/CONTEXT.md:39-44). Los nombres y permisos de cada rol los acuerda IAG7 en la UAT. Criterio añadido a esta tarea por decisión del propietario.
 
 ---
 

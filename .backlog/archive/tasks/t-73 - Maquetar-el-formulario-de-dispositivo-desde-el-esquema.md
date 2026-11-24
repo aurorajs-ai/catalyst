@@ -27,7 +27,7 @@ ordinal: 61500
 <!-- SECTION:DESCRIPTION:BEGIN -->
 Maquetar el formulario de dispositivo igual que T-39 (cliente) y T-51 (tarifa): el maquetado se declara en el esquema y se regenera, nunca se edita a mano el componente generado.
 
-Problema: `cliter/biller/device.aurora.yaml` no declara ningún `widget.span` ni `detailSort` (solo dos `widget.type: search-select`), así que todos los anchos salen del fallback `getDefaultSpan` y las filas quedan desiguales.
+Problema: `blueprint/biller/device.aurora.yaml` no declara ningún `widget.span` ni `detailSort` (solo dos `widget.type: search-select`), así que todos los anchos salen del fallback `getDefaultSpan` y las filas quedan desiguales.
 
 Evidencia (medida en `frontend/src/app/domains/admin/apps/biller/device/features/device-form.component.ts`, 11 campos visibles): customerId 4, code 6, tariffId 4, feeMode 3, serialNumber 6, licensePlate 4, status 3, deliveredAt 3, deregisteredAt 3, payPerUseFrom 3, payPerUseTo 12. Las filas resuelven a 10, 7, 10, 12 y 12: cuatro filas incompletas y un `payPerUseTo` que `applyAutoExpand` ensanchó de 3 a 12 por ser el último campo de una fila incompleta. Verifica estas cifras leyendo el componente antes de cambiar nada; no las des por buenas.
 
@@ -55,7 +55,7 @@ Hecho cuando: el maquetado vive en el esquema, la regeneración limpia lo reprod
 Test command: pnpm --filter aurora-front test
 
 Files to touch:
-- cliter/biller/device.aurora.yaml
+- blueprint/biller/device.aurora.yaml
 - frontend/public/i18n/biller/es.json
 - frontend/public/i18n/biller/en.json
 - frontend/src/app/domains/admin/apps/biller/device/
@@ -94,7 +94,7 @@ Grupos (orden = primera aparicion del campo en el YAML):
 Cada contenedor suma 12 exacto -> applyAutoExpand no toca nada, payPerUseTo deja de salir a 12.
 
 Pasos:
-1. Editar cliter/biller/device.aurora.yaml: widget.span + widget.group + widget.detailSort en los 11 campos visibles.
+1. Editar blueprint/biller/device.aurora.yaml: widget.span + widget.group + widget.detailSort en los 11 campos visibles.
 2. Anadir claves Identification/Billing/Hardware/Lifecycle en frontend/public/i18n/biller/{es,en}.json bajo 'device' (sin colision con etiquetas de campo).
 3. pnpm cli:build && node packages/cli/bin/run.js generate front module --name=biller/device --force
 4. Verificar git status (biller-icons.providers.ts / biller.navigation.ts) y catalyst origin list.
@@ -113,12 +113,12 @@ Grupos y spans (cada contenedor suma 12 exacto, verificado en device-form.compon
 - hardware: serialNumber(6)+licensePlate(6)=12
 - lifecycle: status(4)+deliveredAt(4)+deregisteredAt(4)=12 -- deliveredAt separado en su propio grupo, ya no sandwich entre deregisteredAt y payPerUse
 
-AC1: cliter/biller/device.aurora.yaml, los 11 campos visibles llevan widget.span/detailSort/group.
+AC1: blueprint/biller/device.aurora.yaml, los 11 campos visibles llevan widget.span/detailSort/group.
 AC2: device-form.component.ts regenerado -- cada contenedor cierra en col-span-12 (grid full) con una sola fila; payPerUseTo ahora es col-span-12 md:col-span-3 (antes 12 por applyAutoExpand).
 AC3: las 4 filas resultantes sujean 12 exacto cada una -- ninguna fila incompleta.
 AC4: template generado confirma orden FeeMode -> PayPerUseFrom -> PayPerUseTo, y DeliveredAt en la seccion Lifecycle, separada de Billing.
 AC5: claves Identification/Billing/Hardware/Lifecycle anadidas en frontend/public/i18n/biller/{es,en}.json bajo 'device'; ninguna colisiona con las 14 claves de campo existentes (CustomerId, Code, TariffId, FeeMode, SerialNumber, LicensePlate, Status, DeliveredAt, DeregisteredAt, PayPerUseFrom, PayPerUseTo, etc).
-AC6: pnpm cli:build + node packages/cli/bin/run.js generate front module --name=biller/device --force ejecutado DOS veces seguidas; el segundo run no anadio ninguna diferencia (git status identico), confirmando regeneracion limpia y determinista. git status tras ambas regeneraciones: solo cliter/biller/.locks/front/device.lock.json, cliter/biller/device.aurora.yaml, frontend/public/i18n/biller/{es,en}.json y device-form.component.ts -- biller-icons.providers.ts y biller.navigation.ts NO cambiaron. catalyst origin list: "No origin files found."
+AC6: pnpm cli:build + node packages/cli/bin/run.js generate front module --name=biller/device --force ejecutado DOS veces seguidas; el segundo run no anadio ninguna diferencia (git status identico), confirmando regeneracion limpia y determinista. git status tras ambas regeneraciones: solo blueprint/biller/.locks/front/device.lock.json, blueprint/biller/device.aurora.yaml, frontend/public/i18n/biller/{es,en}.json y device-form.component.ts -- biller-icons.providers.ts y biller.navigation.ts NO cambiaron. catalyst origin list: "No origin files found."
 
 Test command ejecutado: pnpm --filter aurora-front test -> 169 test files, 1930 tests, todos en verde.
 

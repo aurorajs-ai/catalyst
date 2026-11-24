@@ -22,15 +22,15 @@ ordinal: 90001
 
 <!-- SECTION:DESCRIPTION:BEGIN -->
 Problema: los módulos `sales-invoice-header` y `sales-invoice-position` del BC business-partner-portal no se van a usar y se han quedado desactualizados respecto al modelo de factura actual. Cada regen, migración o cambio transversal del BC tiene que arrastrarlos.
-Evidencia: ningún otro YAML ni módulo depende de ellos; solo apuntan a `business-partner` (medido con grep sobre cliter/, backend/src y frontend/src el 2026-09-29). El CLI no tiene comando para eliminar un módulo, así que la retirada es manual.
+Evidencia: ningún otro YAML ni módulo depende de ellos; solo apuntan a `business-partner` (medido con grep sobre blueprint/, backend/src y frontend/src el 2026-09-29). El CLI no tiene comando para eliminar un módulo, así que la retirada es manual.
 Hecho cuando: los dos módulos no existen en YAML, backend, frontend ni base de datos, y el backend y el frontend compilan y arrancan sin ellos. Los módulos `purchase-invoice-*` no se tocan.
 
 Test command: pnpm --filter aurora-back test src/@app/business-partner-portal/
 
 Files to touch:
-- cliter/business-partner-portal/sales-invoice-header.aurora.yaml
-- cliter/business-partner-portal/sales-invoice-position.aurora.yaml
-- cliter/business-partner-portal/CONTEXT.md
+- blueprint/business-partner-portal/sales-invoice-header.aurora.yaml
+- blueprint/business-partner-portal/sales-invoice-position.aurora.yaml
+- blueprint/business-partner-portal/CONTEXT.md
 - backend/src/@app/business-partner-portal/sales-invoice-header/
 - backend/src/@app/business-partner-portal/sales-invoice-position/
 - backend/src/@api/business-partner-portal/sales-invoice-header/
@@ -55,7 +55,7 @@ Files to touch:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [x] #1 Los YAML sales-invoice-header y sales-invoice-position no existen en cliter/business-partner-portal/ y CONTEXT.md no los menciona
+- [x] #1 Los YAML sales-invoice-header y sales-invoice-position no existen en blueprint/business-partner-portal/ y CONTEXT.md no los menciona
 - [x] #2 No queda ninguna referencia a SalesInvoiceHeader/SalesInvoicePosition en backend/src ni frontend/src, salvo en migraciones Drizzle anteriores
 - [x] #3 Una migración Drizzle nueva borra las tablas de cabecera y posición de factura de venta
 - [x] #4 Las claves i18n de los dos módulos se retiran de navigation y business-partner-portal (es y en)
@@ -76,7 +76,7 @@ Files to touch:
 <!-- SECTION:NOTES:BEGIN -->
 Evidencia de los criterios (commits 1d3ddf412 y e032af539):
 - CA1: los YAML y los 4 ficheros de lock borrados; grep de sales-invoice en CONTEXT.md sin resultados.
-- CA2: rg --hidden sobre backend/src, frontend/src, frontend/public, packages/cli/src, cliter, docs y openspec/specs sin resultados fuera de migraciones antiguas.
+- CA2: rg --hidden sobre backend/src, frontend/src, frontend/public, packages/cli/src, blueprint, docs y openspec/specs sin resultados fuera de migraciones antiguas.
 - CA3: migración 20260929083655_drop-bpp-sales-invoice (solo los dos DROP TABLE); db:check sin drift. Además 20260929083952_purge-bpp-sales-invoice-rows borra los 12 permisos y sus 12 asignaciones a roles medidos en la base de desarrollo, con el mismo patrón que purge-biller-rows.
 - CA4: bloques sales-invoice-* retirados de business-partner-portal/{es,en}.json y claves SalesInvoice* de navigation/{es,en}.json.
 - CA5: tsc --noEmit con tsconfig.build.json (backend) y tsconfig.app.json (frontend): 0 errores. vitest src/@app/business-partner-portal/: 23 ficheros, 193 tests en verde.

@@ -100,13 +100,13 @@ mocha's `--grep` while iterating.
 
 ## 5. `.backlog/` and merge (D7)
 
-- [ ] 5.1 Once the PR is approved, merge `origin/main` into the branch and repeat 2.1 and 3.5 for
+- [x] 5.1 Once the PR is approved, merge `origin/main` into the branch and repeat 2.1 and 3.5 for
   whatever `main` brought; verify zero matches again outside `.backlog/`.
-- [ ] 5.2 Run the script over `.backlog/` only; rename T-426 with the Backlog CLI to «Renombrar la
+- [x] 5.2 Run the script over `.backlog/` only; rename T-426 with the Backlog CLI to «Renombrar la
   carpeta de declaraciones a blueprint/» (the tool renames the file) and rewrite its description
   without the legacy name, in Spanish; verify `rg -i` over contents and names of the whole tree
   returns zero (AC #4).
-- [ ] 5.3 Tick T-426's acceptance criteria #1, #2 and #4 with their evidence (test names, the 3.4
+- [x] 5.3 Tick T-426's acceptance criteria #1, #2 and #4 with their evidence (test names, the 3.4
   output, the 5.2 `rg` output); verify no unticked criterion of this repository remains.
 - [ ] 5.4 Commit, push and merge without delay; if `main` moved, repeat 5.1–5.2 first. After the
   merge, pull the main checkout and restart `pnpm dev`; verify the hooks run on the next prompt.

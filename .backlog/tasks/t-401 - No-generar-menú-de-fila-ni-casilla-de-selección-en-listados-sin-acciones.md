@@ -53,7 +53,7 @@ Alcance (2026-11-15): la columna de selección se mantiene en todos los listados
 Evidencia de los criterios (2026-11-15):
 - #1: predicado hasRowActions (packages/cli/src/generator/domain/property-filters.ts) que comparten la plantilla del listado, front.handler.ts y features/index.ts.eta. Sin acción de fila, el generador no emite la columna actions, ni la celda, ni su export.
 - #2: packages/cli/test/codegen/frontend/row-actions-gate.test.ts, 16 casos en modo view y dialog. Rojo antes de implementar: 4 fallos. Mutación sin isDetailAvailable: 2 fallos. pnpm cli:test: 5180 passing.
-- #3 (cli): no existe el BC cli en cliter/; sin cambios.
+- #3 (cli): no existe el BC cli en blueprint/; sin cambios.
 - #4 (tools): processes.yaml y business-rules de tools no describen el menú de fila; sin cambios. Lo mismo en automation y business-partner-portal. processes:validate y br:validate en verde.
 - #5 (manual de tools): los capítulos assistant-usage y assistant-conversation ya dicen «solo lectura» y no nombran el menú; no hay tours; sin cambios.
 - #6 (docs técnicas, aurora/docs): ninguna página dice que todo listado tiene columna de acciones; sin cambios. La spec frontend-module-generator y packages/cli/CLAUDE.md se actualizan en esta PR.

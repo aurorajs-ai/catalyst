@@ -31,7 +31,7 @@ Test command: pnpm --filter aurora-back test src/@app/business-partner-portal/sh
 Files to touch:
 - backend/src/@app/business-partner-portal/shared/services/
 - backend/src/@api/business-partner-portal/business-partner-portal.module.ts
-- cliter/business-partner-portal/CONTEXT.md
+- blueprint/business-partner-portal/CONTEXT.md
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria

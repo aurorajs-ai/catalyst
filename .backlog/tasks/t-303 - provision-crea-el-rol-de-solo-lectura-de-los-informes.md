@@ -42,7 +42,7 @@ Files to touch:
 - packages/cli/CLAUDE.md
 - packages/cli/aurora.example.yaml
 - backend/src/@aurora/modules/report-engine/
-- cliter/reporting/CONTEXT.md
+- blueprint/reporting/CONTEXT.md
 - openspec/specs/backend-drizzle-handwritten-port/spec.md
 - packages/cli/test/generator/packages/back-installers-reporting.test.ts
 <!-- SECTION:DESCRIPTION:END -->

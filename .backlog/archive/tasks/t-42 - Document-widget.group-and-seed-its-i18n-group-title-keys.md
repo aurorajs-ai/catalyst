@@ -22,7 +22,7 @@ ordinal: 44500
 ## Description
 
 <!-- SECTION:DESCRIPTION:BEGIN -->
-Two gaps around `widget.group`, found while working T-39, which is the FIRST use of `widget.group` anywhere in `cliter/`.
+Two gaps around `widget.group`, found while working T-39, which is the FIRST use of `widget.group` anywhere in `blueprint/`.
 
 1. `catalyst-schema/SKILL.md` documents neither `widget.group`, `widget.span` nor `widget.detailSort`, so the schema skill cannot teach the one mechanism that lays out a generated form. Author them, with the rule that made T-39 work: `applyAutoExpand` runs per container, so a group whose spans sum to an exact multiple of 12 keeps its declared widths, and one that does not gets its last field silently widened.
 
@@ -66,7 +66,7 @@ Files to touch:
 Completada en sesión interactiva sobre la rama `task/T-42` (worktree `.claude/worktrees/task+T-42`). Los dos bloqueos del intento despachado eran del carril, no de la tarea: aquí `pnpm --dir packages/cli install` y la edición de `.claude/skills/**` funcionan sin problema.
 
 EVIDENCIA POR CRITERIO
-- AC1 — `.claude/skills/catalyst-schema/SKILL.md:225-322`, sección "Form Layout": tabla de las tres propiedades con rangos (contrastados con `aurora-2.0.json` → `widgetDefinition`), ejemplo YAML de `cliter/biller/customer.aurora.yaml`, semántica del orden y regla de auto-expansión. Espejo `packages/cli/src/templates/monorepo/.claude/skills/catalyst-schema/SKILL.md` idéntico byte a byte (`node scripts/packager/publish.mjs`, exit 0, sin deriva).
+- AC1 — `.claude/skills/catalyst-schema/SKILL.md:225-322`, sección "Form Layout": tabla de las tres propiedades con rangos (contrastados con `aurora-2.0.json` → `widgetDefinition`), ejemplo YAML de `blueprint/biller/customer.aurora.yaml`, semántica del orden y regla de auto-expansión. Espejo `packages/cli/src/templates/monorepo/.claude/skills/catalyst-schema/SKILL.md` idéntico byte a byte (`node scripts/packager/publish.mjs`, exit 0, sin deriva).
 - AC2 — `code-writer.ts` (`generateFrontTranslations`): recolecta los grupos con `getFormDetailFieldsProperties` y siembra una clave por grupo distinto, add-if-missing, para cada fichero de idioma que emite el generador.
 - AC3 — La siembra de grupos se ejecuta DESPUÉS de las etiquetas de campo, las opciones de enum y las claves de módulo, así que add-if-missing encuentra siempre al dueño legítimo de la clave: un grupo no puede quitarle el nombre a nadie. El `console.warn` queda como diagnóstico. Documentado en `SKILL.md:308-322`.
 - AC4 — `packages/cli/test/generator/engine/code-writer/code-writer-translations.test.ts:482-628`, 5 tests. Suite completa `pnpm cli:test`: 2610 passing, 0 failing, exit 0.

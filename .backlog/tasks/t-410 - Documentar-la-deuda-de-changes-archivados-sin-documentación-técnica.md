@@ -83,7 +83,7 @@ Resultado por change técnico (AC #2): 62 «PR de docs #10», 51 «sin cambios»
 
 ## Procesos y reglas de negocio de `docs` (AC #6)
 
-Sin cambios: `bc:docs` no tiene `cliter/docs/` (ni `processes.yaml`) y `cliter/business-rules-index.json` no tiene reglas `BR-DOCS`; no hay catálogo que revisar.
+Sin cambios: `bc:docs` no tiene `blueprint/docs/` (ni `processes.yaml`) y `blueprint/business-rules-index.json` no tiene reglas `BR-DOCS`; no hay catálogo que revisar.
 
 ## Registro por change
 
@@ -92,7 +92,7 @@ Sin cambios: `bc:docs` no tiene `cliter/docs/` (ni `processes.yaml`) y `cliter/b
 | 2026-08-05-align-custom-field-option-i18n | técnico | .claude/,packages/cli/ | sin cambios |
 | 2026-08-05-rename-custom-fields-i18n-requirement | BC | spec header rename only; proposal: no code affected | n/a (BC) |
 | 2026-08-20-non-editable-field-codegen | técnico | cited: packages/cli,packages/core-back,.claude/skills,scripts/packager | PR de docs #10 |
-| 2026-08-26-add-position-room-equipment-selectors | BC | cliter/business-rules-index.json,cliter/production-planning,docs/business-rules | n/a (BC) |
+| 2026-08-26-add-position-room-equipment-selectors | BC | blueprint/business-rules-index.json,blueprint/production-planning,docs/business-rules | n/a (BC) |
 | 2026-08-27-add-position-operator-selector | técnico | cited: packages/cli | sin cambios |
 | 2026-08-31-add-account-impersonation | técnico | backend/src/@aurora/,frontend/src/@aurora/,packages/cli/ | PR de docs #10 |
 | 2026-09-01-redesign-session-expiry-recovery | técnico | backend/src/@aurora/,frontend/src/@aurora/,packages/cli/ | sin cambios |
@@ -118,7 +118,7 @@ Sin cambios: `bc:docs` no tiene `cliter/docs/` (ni `processes.yaml`) y `cliter/b
 | 2026-09-15-add-biller-billing-cycle-master | técnico | packages/cli/ | sin cambios |
 | 2026-09-15-mandatory-schema-decorator-operation | técnico | cited: packages/cli,packages/core-back,scripts/packager,.claude/skills | PR de docs #10 |
 | 2026-09-15-pin-module-regeneration-invariants | técnico | cited: packages/cli,.claude/skills,.claude/rules | sin cambios |
-| 2026-09-16-close-partner-contact-account-takeover | BC | cliter/business-partner-portal,cliter/business-rules-index.json,docs/business-rules | n/a (BC) |
+| 2026-09-16-close-partner-contact-account-takeover | BC | blueprint/business-partner-portal,blueprint/business-rules-index.json,docs/business-rules | n/a (BC) |
 | 2026-09-16-refresh-dtenants-on-token-issuance | técnico | packages/cli/ | PR de docs #10 |
 | 2026-09-17-retire-to-wire-date-normaliser | técnico | cited: packages/cli,frontend/src/@aurora,scripts/packager,packages/core-back | sin cambios |
 | 2026-09-18-emit-apply-schema-in-additional-apis-template | técnico | cited: packages/cli,.claude/skills,packages/core-back,scripts/harness-rules | PR de docs #10 |
@@ -137,7 +137,7 @@ Sin cambios: `bc:docs` no tiene `cliter/docs/` (ni `processes.yaml`) y `cliter/b
 | 2026-09-25-add-report-driven-dashboard-widgets | técnico | packages/cli/ | sin cambios |
 | 2026-09-25-harden-report-engine-extension-points | técnico | packages/cli/ | PR de docs #10 |
 | 2026-09-27-add-iam-managed-by | técnico | packages/cli/ | sin cambios |
-| 2026-09-27-complete-production-dashboard-live-push | BC | backend/src,cliter/production-planning,frontend/src | n/a (BC) |
+| 2026-09-27-complete-production-dashboard-live-push | BC | backend/src,blueprint/production-planning,frontend/src | n/a (BC) |
 | 2026-09-28-add-fiscal-bounded-context | técnico | packages/cli/,scripts/ | sin cambios |
 | 2026-09-29-add-bpp-invoice-ocr-port | BC | cited: backend/src/@app/business-partner-portal | n/a (BC) |
 | 2026-09-29-add-configurable-state-machine | técnico | packages/cli/ | PR de docs #10 |
@@ -184,9 +184,9 @@ Sin cambios: `bc:docs` no tiene `cliter/docs/` (ni `processes.yaml`) y `cliter/b
 | 2026-10-20-publish-invoice-discrepancies-and-line-fields-to-rules-engine | técnico | packages/cli/ | sin cambios |
 | 2026-10-20-ship-business-rules-with-packages | técnico | cited: scripts/packager,packages/cli,CLAUDE.md | PR de docs #10 |
 | 2026-10-21-add-field-hint-tooltip | técnico | cited: packages/cli,.claude/skills,scripts/packager,scripts/worktree-link | PR de docs #10 |
-| 2026-10-21-send-purchase-invoices-to-iag7-btp | BC | backend/src,cliter/business-partner-portal,cliter/business-rules-index.json | n/a (BC) |
+| 2026-10-21-send-purchase-invoices-to-iag7-btp | BC | backend/src,blueprint/business-partner-portal,blueprint/business-rules-index.json | n/a (BC) |
 | 2026-10-22-multi-select-keeps-selected-options | técnico | cited: packages/cli,.claude/skills,frontend/src/@aurora,scripts/packager | sin cambios |
-| 2026-10-24-split-invoice-state-and-issues | BC | backend/src,backend/test,cliter/business-partner-portal | n/a (BC) |
+| 2026-10-24-split-invoice-state-and-issues | BC | backend/src,backend/test,blueprint/business-partner-portal | n/a (BC) |
 | 2026-10-26-rest-only-additional-apis | técnico | cited: packages/cli,.claude/skills,scripts/packager | sin cambios |
 | 2026-10-28-add-tools-mailbox-catalog | técnico | .claude/,backend/src/@aurora/,CLAUDE.md,frontend/src/@aurora/,packages/cli/,scripts/ | PR de docs #10 |
 | 2026-10-28-two-step-relation-read-on-offset | técnico | cited: packages/core-back | PR de docs #10 |

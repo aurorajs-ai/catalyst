@@ -27,12 +27,12 @@ Decisión del usuario (exploración de T-371, 2026-11-08): renombrar a <módulo>
 
 Evidencia del alcance: unos 10 700 ficheros citan aurora.yaml, casi todos en la cabecera @source de los generados (4112 backend, 980 frontend, 5384 packages/cli), que se arreglan regenerando; además el código de la CLI que localiza los ficheros (comandos backup, sheets, upgrade, deploy, provision y handlers del generador), skills, rules de enrutado, hooks y 26 specs. Los proyectos instalados necesitan una migración en catalyst upgrade.
 
-Hecho cuando: los 115 ficheros de cliter/ se llaman *.module.yaml, la CLI solo lee ese nombre, catalyst upgrade migra un proyecto instalado, y ninguna referencia viva (fuera de changes archivados) usa *.aurora.yaml. Hacerlo pronto abarata la migración de los proyectos instalados.
+Hecho cuando: los 115 ficheros de blueprint/ se llaman *.module.yaml, la CLI solo lee ese nombre, catalyst upgrade migra un proyecto instalado, y ninguna referencia viva (fuera de changes archivados) usa *.aurora.yaml. Hacerlo pronto abarata la migración de los proyectos instalados.
 
 Test command: pnpm cli:test
 
 Files to touch:
-- cliter/
+- blueprint/
 - packages/cli/src/
 - packages/cli/src/templates/
 - backend/src/
@@ -44,7 +44,7 @@ Files to touch:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [x] #1 Los ficheros de módulo de cliter/ se llaman <módulo>.module.yaml y la CLI solo lee ese nombre
+- [x] #1 Los ficheros de módulo de blueprint/ se llaman <módulo>.module.yaml y la CLI solo lee ese nombre
 - [x] #2 catalyst upgrade renombra los ficheros de un proyecto instalado
 - [x] #3 Ninguna referencia viva fuera de changes archivados usa *.aurora.yaml; aurora.yaml de la raíz y aurora.lock.yaml no cambian
 <!-- AC:END -->
@@ -63,7 +63,7 @@ Files to touch:
 Change OpenSpec: rename-module-files-to-module-yaml (rama task/T-380). Decisiones de la exploración (2026-11-10): migración en catalyst upgrade antes del merge (renombra, reescribe @source, recalcula el lock solo si coincidía), commit propio, árbol sucio = parada; upgrade no toca docs del desarrollador.
 
 Evidencia de los criterios (rama task/T-380, 2026-11-10):
-- #1: `git ls-files '*.aurora.yaml'` = 0; 116 módulos en cliter/ con nombre `<módulo>.module.yaml`; `SCHEMA_DEFINITION_EXTENSION = '.module.yaml'` (packages/cli/src/generator/domain/config.ts:17) es el único sufijo que leen generate, relaciones cross-BC, nombre e2e y sheets; el nombre antiguo solo se comprueba para la pista de `loadSchema` (schema-loader.ts:40-47), nunca se lee.
+- #1: `git ls-files '*.aurora.yaml'` = 0; 116 módulos en blueprint/ con nombre `<módulo>.module.yaml`; `SCHEMA_DEFINITION_EXTENSION = '.module.yaml'` (packages/cli/src/generator/domain/config.ts:17) es el único sufijo que leen generate, relaciones cross-BC, nombre e2e y sheets; el nombre antiguo solo se comprueba para la pista de `loadSchema` (schema-loader.ts:40-47), nunca se lee.
 - #2: `catalyst upgrade` ejecuta `migrateModuleFiles` antes del merge y hace su propio commit (upgrade.handler.ts, module-file-migration.ts); test end-to-end en packages/cli/test/generator/handlers/upgrade-project.test.ts (renombrado R100, orden de commits, árbol sucio, rama ausente, fichero sin seguimiento).
 - #3: `git grep -F .aurora.yaml` fuera de changes archivados, .backlog/ y SQL aplicado solo devuelve excepciones intencionadas (migración y sus tests, pista de loadSchema, tests del nombre ignorado, descripción de upgrade, CHANGELOG, fragmento del catálogo SchemaStore → T-383); `git diff origin/main -- aurora.yaml aurora.lock.yaml packages/cli/aurora.example.yaml` vacío.
 - DoD: `pnpm cli:test` 5103 passing, 0 failing (lint 0 errores); test:packager 509/509, test:hooks 223/223, test:manual 106/106; Prettier sin problemas nuevos (los 13 avisos existen en origin/main); barrels lint limpio en los 5036 .ts del commit grande (11 lotes, salida 0).

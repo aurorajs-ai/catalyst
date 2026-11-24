@@ -47,7 +47,7 @@ Files to touch:
 - backend/src/@app/business-partner-portal/shared/purchase-invoice-identification/index.ts
 - backend/src/@app/business-partner-portal/business-partner-portal.seed.ts
 - backend/src/@api/business-partner-portal/shared/types/business-partner-portal.types.ts
-- cliter/business-partner-portal/business-rules/purchase-invoice-header.md
+- blueprint/business-partner-portal/business-rules/purchase-invoice-header.md
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria

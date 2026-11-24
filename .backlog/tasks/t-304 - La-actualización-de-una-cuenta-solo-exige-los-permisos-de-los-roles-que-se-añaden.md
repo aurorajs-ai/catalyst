@@ -33,7 +33,7 @@ Test command: pnpm --filter aurora-back test src/@app/iam/account/application/up
 
 Files to touch:
 - backend/src/@app/iam/account/application/update/iam-update-account-by-id.handler.ts
-- cliter/iam/business-rules/account.md
+- blueprint/iam/business-rules/account.md
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria
@@ -43,7 +43,7 @@ Files to touch:
 - [x] #3 Añadir un rol exige que el llamante tenga todos los permisos de los roles añadidos; si le falta uno, se rechaza con iam.error.insufficientPermissions
 - [x] #4 Un llamante con SUDO sigue pudiendo asignar cualquier rol
 - [x] #5 dPermissions de la cuenta se sigue recalculando desde el conjunto final de roles
-- [x] #6 Una regla de negocio nueva en cliter/iam/business-rules/account.md describe la comprobación por ampliación, y el handler la cita con @rule
+- [x] #6 Una regla de negocio nueva en blueprint/iam/business-rules/account.md describe la comprobación por ampliación, y el handler la cita con @rule
 <!-- AC:END -->
 
 ## Definition of Done
@@ -63,7 +63,7 @@ Evidencia de los criterios (rama task/T-304):
 - #3: handler.ts:240-250; tests «rejects a caller without SUDO adding a role with a permission they do not hold, even next to kept roles» y «rejects when caller without SUDO updates roles to permissions they do not hold».
 - #4: handler.ts:242; test «allows a SUDO caller to add a role with permissions they do not hold».
 - #5: handler.ts:177 y :312-314; los tests nuevos comprueban dPermissions del conjunto final.
-- #6: BR-IAM-ACCOUNT-017 en cliter/iam/business-rules/account.md; @rule en handler.ts:70.
+- #6: BR-IAM-ACCOUNT-017 en blueprint/iam/business-rules/account.md; @rule en handler.ts:70.
 - DoD: 63/63 tests con el comando declarado; Prettier y hr:lint-barrels sin violaciones bloqueantes en los ficheros staged (el aviso HR-BARRELS-005 de la línea 17 del spec es anterior); br:validate 0 errores; test:packager 363/363.
 - Revisión: /security-review sin hallazgos ≥ 8; judgment-day con dos jueces, criterios 1-6 presentes; /code-review medium. Corregido el texto de la regla (no es simétrica con la de tenants). El hueco previo «un llamante sin SUDO edita una cuenta SUDO» va a T-305 por decisión del dueño.
 

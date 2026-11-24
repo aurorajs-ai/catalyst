@@ -23,14 +23,14 @@ ordinal: 225001
 ## Description
 
 <!-- SECTION:DESCRIPTION:BEGIN -->
-Detectado al documentar business-partner-portal (PR #624). `partner-payment-method` guarda `accountNumber`, `iban`, `routingNumber` y `swiftCode` como varchar en claro, y las lecturas de la API (GraphQL y REST) los devuelven sin enmascarar (`cliter/business-partner-portal/partner-payment-method.aurora.yaml:73-100`). Cualquier rol con permiso de lectura ve los datos bancarios completos de todos los proveedores.
+Detectado al documentar business-partner-portal (PR #624). `partner-payment-method` guarda `accountNumber`, `iban`, `routingNumber` y `swiftCode` como varchar en claro, y las lecturas de la API (GraphQL y REST) los devuelven sin enmascarar (`blueprint/business-partner-portal/partner-payment-method.aurora.yaml:73-100`). Cualquier rol con permiso de lectura ve los datos bancarios completos de todos los proveedores.
 
 Complex: cambia el almacenamiento (cifrado en reposo), exige migrar las filas existentes y decidir qué lectura devuelve el dato en claro (por ejemplo, el envío al ERP) y cuál lo enmascara. Hay un precedente en la plataforma: los valores SECRET de tools/key-value se cifran y la API los devuelve enmascarados (BR-TOOLS-KEY-VALUE-001).
 
 Test command: cd backend && npx vitest run --config ./vitest.config.e2e.ts test/acceptance/business-partner-portal/partner-payment-method-bank-data-encryption.e2e-spec.ts
 
 Files to touch:
-- cliter/business-partner-portal/partner-payment-method.aurora.yaml
+- blueprint/business-partner-portal/partner-payment-method.aurora.yaml
 - backend/src/@app/business-partner-portal/partner-payment-method/
 - backend/src/@api/business-partner-portal/partner-payment-method/
 - frontend/src/app/domains/admin/apps/business-partner-portal/partner-payment-method/

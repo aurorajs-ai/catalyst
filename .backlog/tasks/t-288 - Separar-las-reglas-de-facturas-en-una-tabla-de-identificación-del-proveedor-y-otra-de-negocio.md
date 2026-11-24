@@ -40,7 +40,7 @@ Files to touch:
 - backend/src/@app/business-partner-portal/shared/purchase-invoice-identification/
 - backend/src/@api/business-partner-portal/business-partner-portal.module.ts
 - backend/src/database/migrations/drizzle/
-- cliter/business-partner-portal/
+- blueprint/business-partner-portal/
 - backend/.claude/skills/catalyst-automation/SKILL.md
 - .claude/skills/REGISTRY.md
 <!-- SECTION:DESCRIPTION:END -->

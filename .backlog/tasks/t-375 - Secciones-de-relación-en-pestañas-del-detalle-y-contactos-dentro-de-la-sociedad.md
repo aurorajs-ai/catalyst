@@ -30,7 +30,7 @@ Los contactos de la sociedad tenían una pantalla propia en el menú. El dueño 
 Experimento T-351: sigue doc-14 (vía directa con plan). Toca framework (packages/cli), así que queda fuera del recuento de T-351.
 
 Test command: pnpm cli:test
-Files to touch: packages/cli/src/generator/domain/property-filters.ts, packages/cli/src/generator/handlers/front.handler.ts, cliter/business-partner-portal/legal-entity.aurora.yaml, frontend/src/app/domains/admin/apps/business-partner-portal/legal-entity/features/legal-entity-detail.component.ts
+Files to touch: packages/cli/src/generator/domain/property-filters.ts, packages/cli/src/generator/handlers/front.handler.ts, blueprint/business-partner-portal/legal-entity.aurora.yaml, frontend/src/app/domains/admin/apps/business-partner-portal/legal-entity/features/legal-entity-detail.component.ts
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria

@@ -34,7 +34,7 @@ Test command: pnpm --filter aurora-back test src/@app/business-partner-portal/
 Files to touch:
 - backend/src/@app/business-partner-portal/shared/purchase-invoice-tax-validation/
 - backend/src/@app/business-partner-portal/purchase-invoice-header/shared/functions/business-partner-portal-derive-purchase-invoice-review.function.ts
-- cliter/business-partner-portal/business-rules/purchase-invoice-header.md
+- blueprint/business-partner-portal/business-rules/purchase-invoice-header.md
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria

@@ -36,7 +36,7 @@ EL CONFLICTO ES DE ORDEN, no de corrección. Chocan dos decisiones deliberadas:
 - La regla de T-29 rechaza un elemento null dentro de una columna de tipo array, en voz alta, con un 400.
 `@Sanitize` se ejecuta ANTES del cuerpo del handler, así que la regla del array ve el campo primero y el descarte nunca ocurre. La consecuencia práctica: un cliente convierte un campo que antes se ignoraba en un 400 con solo poner un `null` dentro.
 
-LO QUE NO VA A FUNCIONAR, ya medido — no gastar el intento redescubriéndolo. Declarar las tres columnas como `readonly` es el movimiento obvio y NO restaura el comportamiento anterior: `sanitize-record.function.ts:86` RECHAZA un campo readonly (`buildReadonlyFieldRejectedMessage`), no lo descarta, así que la respuesta sigue siendo un 400 y el spec sigue fallando. El generador sí soporta `readonly` desde el YAML (`property-mappers.ts:700`), y `cliter/iam/account.aurora.yaml` no declara ninguno hoy — así que esto también sería un cambio schema-first, no un edit a mano: `iam-account.field-schema.ts` lleva la cabecera `@aurora-catalyst-generated`.
+LO QUE NO VA A FUNCIONAR, ya medido — no gastar el intento redescubriéndolo. Declarar las tres columnas como `readonly` es el movimiento obvio y NO restaura el comportamiento anterior: `sanitize-record.function.ts:86` RECHAZA un campo readonly (`buildReadonlyFieldRejectedMessage`), no lo descarta, así que la respuesta sigue siendo un 400 y el spec sigue fallando. El generador sí soporta `readonly` desde el YAML (`property-mappers.ts:700`), y `blueprint/iam/account.aurora.yaml` no declara ninguno hoy — así que esto también sería un cambio schema-first, no un edit a mano: `iam-account.field-schema.ts` lleva la cabecera `@aurora-catalyst-generated`.
 
 EL DISEÑO ESTÁ ABIERTO — por eso la tarea es `path:sdd`. Sopesar al menos estas opciones, y decidir QUÉ comportamiento es el correcto antes de tocar código:
 - Descartar las columnas derivadas antes de que `@Sanitize` las vea, de modo que se mantenga el contrato documentado del handler.
@@ -53,7 +53,7 @@ Files to touch:
 - packages/core-back/src/modules/type-handlers/
 - backend/src/@app/iam/account/application/update/iam-update-account-by-id.handler.ts
 - backend/src/@app/iam/account/domain/iam-account.field-schema.ts
-- cliter/iam/account.aurora.yaml
+- blueprint/iam/account.aurora.yaml
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria

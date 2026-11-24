@@ -33,12 +33,12 @@ Problema: cada proveedor pone sus campos especiales en un sitio distinto, y el p
 Evidencia: PRD doc-12, decisiones 6 y 7 (sesión con el propietario del 2026-10-15); hoy no existe ninguna configuración de extracción por proveedor ni por sociedad.
 Hecho cuando: hay una plantilla global, una plantilla por sociedad y un perfil por proveedor; cada uno declara campos (obligatorios o no), un contexto propio y valores admitidos; y un servicio calcula el perfil efectivo de una factura al leer, sin copiar.
 
-Artefactos nuevos permitidos: los módulos de plantilla y perfil de extracción en business-partner-portal, generados desde su YAML en cliter/business-partner-portal/ (backend y frontend).
+Artefactos nuevos permitidos: los módulos de plantilla y perfil de extracción en business-partner-portal, generados desde su YAML en blueprint/business-partner-portal/ (backend y frontend).
 
 Test command: pnpm --filter aurora-back test src/@app/business-partner-portal/
 
 Files to touch:
-- cliter/business-partner-portal/
+- blueprint/business-partner-portal/
 - backend/src/@app/business-partner-portal/
 - backend/src/@api/business-partner-portal/
 - frontend/src/app/domains/admin/apps/business-partner-portal/
@@ -67,7 +67,7 @@ Files to touch:
 2026-10-16 — La salida a revisión por «obligatorio y ausente» tras el paso 2 se asigna a T-276 (decisión del propietario en la sesión de T-275). T-275 solo devuelve isRequired en el perfil efectivo.
 
 2026-10-18 — Evidencia de los criterios:
-- #1: cliter/business-partner-portal/{extraction-template-field,legal-entity-extraction-field,partner-extraction-field}.aurora.yaml; migración 20261017221654_add-extraction-profiles (tres tablas, índices únicos por nivel y campo).
+- #1: blueprint/business-partner-portal/{extraction-template-field,legal-entity-extraction-field,partner-extraction-field}.aurora.yaml; migración 20261017221654_add-extraction-profiles (tres tablas, índices únicos por nivel y campo).
 - #2: business-partner-portal-extraction-profile.merge.ts y .service.ts, con 25 tests; mutaciones comprobadas (orden de niveles invertido: fallan 8; contextos concatenados: fallan 7). Probado con una factura real: gana la fila de la sociedad entera y el contexto del diccionario va aparte.
 - #3: service.spec.ts, caso «un cambio en la plantilla global llega a dos proveedores sin fila propia»; el servicio lee en el momento y no copia filas.
 - #4: admittedValues como varchar(128)[] con widget dialog-string-list en los tres niveles; el perfil efectivo los devuelve (NULL → []).

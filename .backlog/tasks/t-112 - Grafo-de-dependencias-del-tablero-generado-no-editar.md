@@ -38,7 +38,7 @@ LISTAS — sin dependencias abiertas
   T-415 [To Do] - El tablero y el dispatcher funcionan con varios programadores en un repositorio de solución
   T-423 [To Do] - Inventario de instalaciones con versiones, salud y copias de seguridad
   T-424 [To Do] - Procedimiento de despliegue offline con imágenes Docker
-  T-426 [In Progress] - Renombrar la carpeta cliter/ a blueprint/
+  T-426 [In Progress] - Renombrar la carpeta blueprint/ a blueprint/
   T-434 [To Do] - Operaciones con efectos por voz: confirmación programática y verificación del hablante
   T-435 [To Do] - Palabra de activación «Aurora» para la sesión de voz
   T-436 [To Do] - Métricas del canal de voz y batería comparativa en español

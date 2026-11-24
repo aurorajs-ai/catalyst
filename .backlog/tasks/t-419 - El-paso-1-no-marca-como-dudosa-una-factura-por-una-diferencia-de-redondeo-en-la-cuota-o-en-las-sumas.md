@@ -37,8 +37,8 @@ Test command: pnpm --filter aurora-back test src/@app/business-partner-portal/an
 
 Files to touch:
 - backend/src/@app/business-partner-portal/anthropic/shared/functions/business-partner-portal-anthropic-build-step-one-request.function.ts
-- cliter/business-partner-portal/business-rules/
-- cliter/business-rules-index.json
+- blueprint/business-partner-portal/business-rules/
+- blueprint/business-rules-index.json
 - packages/cli/src/templates/backend/
 <!-- SECTION:DESCRIPTION:END -->
 

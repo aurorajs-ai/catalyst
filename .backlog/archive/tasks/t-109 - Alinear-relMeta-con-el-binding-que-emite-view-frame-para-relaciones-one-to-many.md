@@ -28,7 +28,7 @@ ordinal: 1000
 <!-- SECTION:DESCRIPTION:BEGIN -->
 Problema: el shell del detalle puede enlazar un input que el formulario no declara. El componente generado no compilaría, con NG8002.
 
-Evidencia: tras T-102, `relationalFields` pasa por `isFormFieldRenderable`, que llama a `isAllowProperty` sin opciones, y `property-mappers.ts:476` devuelve `allowOneToManyRelationShip`, falso por defecto. Una relación one-to-many con widget se cae entonces de `relMeta` y el formulario deja de declarar su input `<rel>Options`. `partials/form/view-frame.eta:41` construye `ccRelMeta` directamente sobre `aggregateProperties`, sin ese filtro — solo excluye `grid-select-multiple-elements` —, así que el shell sigue emitiendo `[<rel>Options]="<rel>Options()"` sobre `<au-x-form>`. Hoy no se alcanza: en `cliter/` toda relación one-to-many con widget usa `grid-elements-manager`, que ambos lados excluyen. Latente, medido durante la revisión de T-102.
+Evidencia: tras T-102, `relationalFields` pasa por `isFormFieldRenderable`, que llama a `isAllowProperty` sin opciones, y `property-mappers.ts:476` devuelve `allowOneToManyRelationShip`, falso por defecto. Una relación one-to-many con widget se cae entonces de `relMeta` y el formulario deja de declarar su input `<rel>Options`. `partials/form/view-frame.eta:41` construye `ccRelMeta` directamente sobre `aggregateProperties`, sin ese filtro — solo excluye `grid-select-multiple-elements` —, así que el shell sigue emitiendo `[<rel>Options]="<rel>Options()"` sobre `<au-x-form>`. Hoy no se alcanza: en `blueprint/` toda relación one-to-many con widget usa `grid-elements-manager`, que ambos lados excluyen. Latente, medido durante la revisión de T-102.
 
 Hecho cuando: los dos lados deciden con el mismo criterio, y un test del generador impide que vuelvan a separarse.
 
@@ -68,7 +68,7 @@ AC1: view-frame.eta y view-frame-tabbed.eta ahora calculan ccRelMeta a partir de
 
 AC2: test/codegen/frontend/view-frame-rel-meta-parity.test.ts recorre todo WidgetType relacional cruzado con relationship one-to-many y many-to-one. Usa isFormFieldRenderable como arbitro independiente y compara la declaracion del input en el formulario contra el binding emitido por ambos partials del shell. Si un lado vuelve a filtrar por su cuenta, el test falla.
 
-AC3: en cliter toda relacion one-to-many con widget usa grid-elements-manager, que nunca estuvo en RELATIONAL_TYPES ni antes ni despues del cambio, asi que ese caso ya quedaba fuera de ccRelMeta. Para relaciones many-to-one y many-to-many el formulario ya aplicaba getFormDetailFieldsProperties mas isFormFieldRenderable, asi que si algun modulo real hubiera dependido de la diferencia ya estaria roto hoy en el formulario. La suite completa pnpm cli:test se mantiene en 2928 passing, 0 failing, sin ningun test de salida existente alterado.
+AC3: en blueprint toda relacion one-to-many con widget usa grid-elements-manager, que nunca estuvo en RELATIONAL_TYPES ni antes ni despues del cambio, asi que ese caso ya quedaba fuera de ccRelMeta. Para relaciones many-to-one y many-to-many el formulario ya aplicaba getFormDetailFieldsProperties mas isFormFieldRenderable, asi que si algun modulo real hubiera dependido de la diferencia ya estaria roto hoy en el formulario. La suite completa pnpm cli:test se mantiene en 2928 passing, 0 failing, sin ningun test de salida existente alterado.
 
 ## Registro de ejecución
 

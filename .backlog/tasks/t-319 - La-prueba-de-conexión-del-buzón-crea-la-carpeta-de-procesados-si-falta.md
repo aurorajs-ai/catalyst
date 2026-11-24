@@ -40,7 +40,7 @@ Files to touch:
 - frontend/src/app/domains/admin/apps/business-partner-portal/legal-entity/
 - frontend/src/app/aurora.types.ts
 - frontend/public/i18n/business-partner-portal/
-- cliter/business-partner-portal/CONTEXT.md
+- blueprint/business-partner-portal/CONTEXT.md
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria

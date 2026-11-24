@@ -38,7 +38,7 @@ Files to touch:
 - backend/src/@app/iam/tenant/application/
 - backend/src/@app/iam/user/application/
 - backend/src/@app/common/country/application/
-- cliter/
+- blueprint/
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria

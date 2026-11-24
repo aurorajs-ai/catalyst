@@ -30,9 +30,9 @@ Experimento: vía directa con plan (doc-14). Escribir el Implementation Plan ant
 Test command: pnpm --filter aurora-back test src/@app/automation/
 
 Files to touch:
-- cliter/automation/state-machine-state.aurora.yaml
-- cliter/automation/business-rules/state-machine.md
-- cliter/automation/CONTEXT.md
+- blueprint/automation/state-machine-state.aurora.yaml
+- blueprint/automation/business-rules/state-machine.md
+- blueprint/automation/CONTEXT.md
 - backend/src/@app/automation/state-machine-state/
 - backend/src/@api/automation/state-machine-state/
 - backend/src/@bridges/automation/state-machine/

@@ -68,7 +68,7 @@ Verificacion (AC#4). pnpm cli:test 2907 passing 0 failing. pnpm front:build exit
 
 Puertas. Conformidad de spec en contexto fresco: CONFORMS. judgment-day con dos jueces ciegos: 7 hallazgos verificados y corregidos, mas 5 en la re-judicatura. code-review high: 4 hallazgos, uno grave que habria tumbado la puerta de deriva del CLI por un espejo sin regenerar tras br:generate.
 
-Pendientes deliberados. Uno: medir si toWireDateTime tambien sobra. El picker parsea el texto crudo y el backend lo normaliza al escribir, asi que su necesidad no esta probada; exige ejecutar el escenario en el navegador. Dos: auditar nueve punteros rotos de la seccion Implementa en cliter/biller/business-rules/device.md, anteriores a este cambio.
+Pendientes deliberados. Uno: medir si toWireDateTime tambien sobra. El picker parsea el texto crudo y el backend lo normaliza al escribir, asi que su necesidad no esta probada; exige ejecutar el escenario en el navegador. Dos: auditar nueve punteros rotos de la seccion Implementa en blueprint/biller/business-rules/device.md, anteriores a este cambio.
 
 ## Registro de ejecución
 
@@ -112,5 +112,5 @@ Verificacion: pnpm cli:test 2907 passing, pnpm front:build exit 0, pnpm front:te
 
 PR: https://github.com/avvale/aurora-catalyst/pull/242
 
-Dos pendientes deliberados, cada uno con su tarea: medir si toWireDateTime tambien sobra, y auditar nueve punteros rotos de cliter/biller/business-rules/device.md.
+Dos pendientes deliberados, cada uno con su tarea: medir si toWireDateTime tambien sobra, y auditar nueve punteros rotos de blueprint/biller/business-rules/device.md.
 <!-- SECTION:FINAL_SUMMARY:END -->

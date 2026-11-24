@@ -34,7 +34,7 @@ Decisiones abiertas para el responsable al trabajarla: lastRunAt/lastRowCount (r
 Test command: pnpm --filter aurora-back test src/@app/reporting/report/
 
 Files to touch:
-- cliter/reporting/report.module.yaml
+- blueprint/reporting/report.module.yaml
 - backend/src/@app/reporting/report/
 - backend/src/@api/reporting/report/
 - frontend/src/app/domains/admin/apps/reporting/report/
@@ -43,7 +43,7 @@ Files to touch:
 - packages/cli/src/templates/backend/packages/reporting/src/@api/reporting/report/
 - packages/cli/src/templates/frontend/packages/reporting/src/app/domains/admin/apps/reporting/report/
 - packages/cli/src/templates/frontend/packages/reporting/public/i18n/reporting/
-- cliter/reporting/manual/
+- blueprint/reporting/manual/
 - packages/cli/src/templates/backend/manual/reporting/
 <!-- SECTION:DESCRIPTION:END -->
 
@@ -84,7 +84,7 @@ Evidencia de cierre (PR #722):
 - AC4: <pre> de solo lectura en report-form.component.ts (región AI customizations) y spec del formulario.
 - AC5: spec del cargador en verde (121/121 en src/@app/reporting/).
 - AC6: procesos sin cambios (reporting no tiene processes.yaml); reglas sin cambios (br:check: coincidencias solo por glob, ninguna regla trata la editabilidad del formulario).
-- AC7: manual actualizado: cliter/reporting/manual/{es,en}/report.md; manual:compile en verde.
+- AC7: manual actualizado: blueprint/reporting/manual/{es,en}/report.md; manual:compile en verde.
 - AC8: documentación técnica sin cambios: el cambio usa flags existentes del YAML y la documentación no describe los campos de reporting/report.
 - DoD1: back 121/121, front 259/259. DoD2: Prettier en verde; hr:lint-barrels sin violaciones en los staged (38 avisos previos fuera de reporting). DoD4: PR #722.
 - Verificación: judgment-day (1 juez, conformidad 6/6), 2 avisos verificados y corregidos, re-juicio limpio; /code-review medium sin bloqueantes. cli:test 5172, test:packager 513, br:validate en verde.

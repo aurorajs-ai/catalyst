@@ -35,10 +35,10 @@ Files to touch:
 - backend/src/@app/business-partner-portal/shared/purchase-invoice-tax-validation/
 - backend/src/@app/business-partner-portal/purchase-invoice-header/shared/functions/business-partner-portal-derive-purchase-invoice-review.function.ts
 - backend/src/@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-review-context.service.ts
-- cliter/business-partner-portal/business-rules/
-- cliter/business-partner-portal/CONTEXT.md
-- cliter/business-partner-portal/manual/
-- cliter/business-rules-index.json
+- blueprint/business-partner-portal/business-rules/
+- blueprint/business-partner-portal/CONTEXT.md
+- blueprint/business-partner-portal/manual/
+- blueprint/business-rules-index.json
 - docs/business-rules/
 - packages/cli/src/templates/backend/
 <!-- SECTION:DESCRIPTION:END -->

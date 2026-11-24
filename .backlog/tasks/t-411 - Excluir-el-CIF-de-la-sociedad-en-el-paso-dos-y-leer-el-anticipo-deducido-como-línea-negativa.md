@@ -37,8 +37,8 @@ Files to touch:
 - backend/src/@app/business-partner-portal/anthropic/shared/functions/business-partner-portal-anthropic-build-step-one-request.function.ts
 - backend/src/@app/business-partner-portal/anthropic/shared/functions/business-partner-portal-anthropic-build-step-two-request.function.ts
 - backend/src/@app/business-partner-portal/shared/extraction-step-two/
-- cliter/business-partner-portal/business-rules/supplier-document.md
-- cliter/business-rules-index.json
+- blueprint/business-partner-portal/business-rules/supplier-document.md
+- blueprint/business-rules-index.json
 - docs/business-rules/
 <!-- SECTION:DESCRIPTION:END -->
 

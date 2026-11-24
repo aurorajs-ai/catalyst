@@ -38,7 +38,7 @@ Test command: pnpm --filter aurora-back test src/@app/business-partner-portal/az
 Files to touch:
 - backend/src/@app/business-partner-portal/azure/shared/functions/business-partner-portal-azure-map-invoice-result.function.ts
 - backend/src/@app/business-partner-portal/azure/shared/functions/business-partner-portal-azure-tax-id-from-content.function.ts
-- cliter/business-partner-portal/business-rules/supplier-document.md
+- blueprint/business-partner-portal/business-rules/supplier-document.md
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria

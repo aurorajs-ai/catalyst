@@ -81,7 +81,7 @@ Hallazgos medidos:
 
 Scripts y muestras (fuera del repo): scratchpad de la sesión, `t440/script/measure.mjs` y `measure-phonemes.mjs`.
 
-Evidencia #5/#6: el diff solo toca `backend/src/@app/tools/sherpa/README.md` (sin cambio de comportamiento). `cliter/tools/processes.yaml` no menciona la voz ni TTS; la única regla de voz (BR-TOOLS-ASSISTANT-USAGE-007, disponibilidad del canal) no depende de la voz elegida; ningún capítulo de `cliter/tools/manual/` trata la voz. Procesos, reglas y manual: sin cambios. Revisión por búsqueda dirigida, sin ejecutar los comandos /processes:check ni /business-rules:check.
+Evidencia #5/#6: el diff solo toca `backend/src/@app/tools/sherpa/README.md` (sin cambio de comportamiento). `blueprint/tools/processes.yaml` no menciona la voz ni TTS; la única regla de voz (BR-TOOLS-ASSISTANT-USAGE-007, disponibilidad del canal) no depende de la voz elegida; ningún capítulo de `blueprint/tools/manual/` trata la voz. Procesos, reglas y manual: sin cambios. Revisión por búsqueda dirigida, sin ejecutar los comandos /processes:check ni /business-rules:check.
 
 ## Registro de ejecución
 
