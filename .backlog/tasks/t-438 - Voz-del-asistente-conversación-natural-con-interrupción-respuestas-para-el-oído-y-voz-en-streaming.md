@@ -6,7 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-11-22T21:03:00Z'
-updated_date: '2026-11-23T22:57:00Z'
+updated_date: '2026-11-24T08:15:00Z'
 labels:
   - tier:complex
   - lane:frontier
@@ -40,7 +40,7 @@ Files to touch:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Un prototipo mide si la cancelación de eco de Chrome elimina la reproducción de Web Audio en manos libres; el resultado decide el diseño de la interrupción
+- [x] #1 Un prototipo mide si la cancelación de eco de Chrome elimina la reproducción de Web Audio en manos libres; el resultado decide el diseño de la interrupción
 - [ ] #2 En manos libres, la voz del usuario mientras el asistente habla detiene la reproducción y abre una frase nueva
 - [ ] #3 Una pregunta hecha por voz recibe una respuesta escrita para el oído; la respuesta escrita del chat no cambia
 - [ ] #4 La respuesta del modelo llega en streaming y el TTS pronuncia frase a frase; el primer audio llega antes que con la respuesta completa (medido)
@@ -56,3 +56,20 @@ Files to touch:
 - [ ] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+### AC#1 — Prototipo de cancelación de eco (2026-11-24)
+
+Página desechable fuera del repo, en Chrome con los altavoces del MacBook y sin cascos. Usa las mismas restricciones de `getUserMedia` que la app (`channelCount: 1`, `echoCancellation`, `noiseSuppression`) y el mismo VAD (`@ricky0123/vad-web` 0.0.31, Silero v5, umbrales por defecto). Reproduce 28 s de voz en español a 24 kHz por `AudioContext` + `BufferSource`.
+
+| Prueba | echoCancellation aplicado | speechStart | p(voz) máx. | % frames > 0,5 | Eventos |
+| --- | --- | --- | --- | --- | --- |
+| Silencio, eco ON | true | 0 | 0,088 | 0 | — |
+| Interrupción, eco ON (aviso a 8,00 s) | true | 1 | 0,999 | 4,7 | start 9,41 · realStart 9,99 · end 12,39 |
+| Silencio, eco OFF (control) | false | 1 | 1 | 88,1 | start 0,17 · end 29,61 |
+
+Conclusión: la cancelación de eco de Chrome elimina la reproducción de Web Audio, y el VAD sigue detectando la voz del usuario encima. Decisión D1: el VAD sigue activo mientras el asistente habla, y la reproducción se corta con `onSpeechRealStart`, unos 0,6 s después de `onSpeechStart`, para que una tos no la corte.
+Límite: se midió en un solo Mac y con un solo volumen.
+<!-- SECTION:NOTES:END -->
