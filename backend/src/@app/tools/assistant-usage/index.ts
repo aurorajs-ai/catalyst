@@ -31,6 +31,10 @@ export type {
   ToolsAskAssistantPrincipal,
   ToolsAskAssistantResult,
 } from './application/ask-assistant/tools-ask-assistant-assistant-usage.handler.js';
+export {
+  toolsAssistantErrorCode,
+  type ToolsAssistantErrorCode,
+} from './application/ask-assistant/tools-assistant-errors.function.js';
 // #endregion
 
 // #region AI customizations — assistant quota

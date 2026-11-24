@@ -73,3 +73,36 @@ export const toolsAssistantTurnNotStored = (): InternalServerErrorException =>
     message: 'The answer could not be stored',
     translation: 'tools.error.assistantTurnNotStored',
   });
+
+/** One code per refusal of the ask, for the transports that cannot send an HTTP error (the socket). */
+export type ToolsAssistantErrorCode =
+  | 'ASSISTANT_DISABLED'
+  | 'GLOBAL_CAP'
+  | 'ACCOUNT_LIMIT'
+  | 'QUESTION_TOO_LONG'
+  | 'INVALID_INPUT'
+  | 'INVALID_SCREEN'
+  | 'PROVIDER_FAILED'
+  | 'TURN_NOT_STORED';
+
+const CODE_BY_TRANSLATION = new Map<string, ToolsAssistantErrorCode>([
+  ['tools.error.assistantDisabled', 'ASSISTANT_DISABLED'],
+  ['tools.error.assistantGlobalCap', 'GLOBAL_CAP'],
+  ['tools.error.assistantAccountLimit', 'ACCOUNT_LIMIT'],
+  ['tools.error.assistantQuestionTooLong', 'QUESTION_TOO_LONG'],
+  ['tools.error.assistantInvalidInput', 'INVALID_INPUT'],
+  ['tools.error.assistantInvalidScreen', 'INVALID_SCREEN'],
+  ['tools.error.assistantProvider', 'PROVIDER_FAILED'],
+  ['tools.error.assistantTurnNotStored', 'TURN_NOT_STORED'],
+]);
+
+/** The code of an error the factories above produced; `null` for any other error. */
+export function toolsAssistantErrorCode(error: unknown): ToolsAssistantErrorCode | null {
+  if (!(error instanceof HttpException)) return null;
+
+  const body = error.getResponse();
+  const translation =
+    typeof body === 'object' && 'translation' in body ? body.translation : undefined;
+
+  return typeof translation === 'string' ? (CODE_BY_TRANSLATION.get(translation) ?? null) : null;
+}
