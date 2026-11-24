@@ -117,10 +117,11 @@ frontend `pnpm --filter aurora-front test --include src/app/domains/admin/layout
 
 ## 7. Verification
 
-- [ ] 7.1 AC4 with the real model: `pnpm manual:compile`, then `pnpm test:assistant-contract` (from
-  `backend/`, key in a separate terminal per the contract README). Verify the answer of the new row in
-  `results/assistant-contract-<timestamp>.json` states `Plataforma > IAM > Cuentas` with the steps, and
-  record that excerpt as evidence on T-441.
+- [x] 7.1 AC4 with the real model: `pnpm manual:compile`, then `pnpm test:assistant-contract` (from
+  `backend/`, key in a separate terminal per the contract README). The results file never carries the
+  answer text, so the answer is read in the worktree app (`pnpm dev`), asked from a screen other than
+  Cuentas: verify it states `Plataforma > IAM > Cuentas` with the steps, and record that excerpt as
+  evidence on T-441.
 - [x] 7.2 SPEC CONFORMITY: in FRESH context, a read-only verifier walks every requirement and scenario
   of the three delta specs and classifies each as implemented, partial or missing with file:line and
   the covering test. Verify no partial or missing item remains (gaps go back to their group first).
