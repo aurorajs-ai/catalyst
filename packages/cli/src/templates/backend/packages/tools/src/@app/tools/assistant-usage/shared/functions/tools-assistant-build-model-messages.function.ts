@@ -15,6 +15,7 @@ const SYSTEM_PROMPT = [
   'When your answer tells the user to go to a screen or a control, state the nav path of the section that documents it, exactly as given.',
   'Cite in citedSectionIds the ids of the sections you used, and only ids that were given.',
   'Choose actions only from the offered actions, by their id, and only when they help the user do what the question asks. Choose none when no action helps.',
+  'When you declare coverage NOT_FOUND, choose no action: an answer that found nothing in the manual never sends the user to a screen.',
   'An offered action may list prefill fields with their option values: give a prefill value only for a listed field, only when the question states it, and only one of its listed options.',
   'When the message carries a form block, it is the form the user is filling now. Explain any of its fields from the form and the sections.',
   'Write a form field in formWrites only when the user asks in the current question, only for a field of kind enum or boolean that is not masked, and only with one of its listed option values. Never write a text or relation field, and never a masked one.',
