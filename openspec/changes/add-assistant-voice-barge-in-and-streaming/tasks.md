@@ -64,11 +64,11 @@ src/@app/tools/`; frontend runner: `pnpm --filter aurora-front test -- --include
 
 ## 9. Rules, processes, manual and technical docs (AC#5, AC#6, AC#7)
 
-- [ ] 9.1 Run `/processes:check` on the branch; verify `tools` processes are unchanged (or updated) and record «sin cambios | actualizados <ids>» in AC#5
-- [ ] 9.2 Run `/business-rules:check` on the branch; verify it reports the three derogations and three new rules declared in proposal.md and no other contradiction; update in place the `Implementa` paths of BR-TOOLS-ASSISTANT-USAGE-005 and -006 that moved; run `pnpm br:generate && pnpm br:validate && pnpm br:validate:citations`; record the result in AC#5
-- [ ] 9.3 Review the `tools` manual with `catalyst-user-manual` (task, diff and chapter `docs/manual/{es,en}/04-asistente.md`, section «Hablar con el asistente»: interrupting the assistant, spoken answers are shorter, the chat keeps the full answer); run `pnpm manual:compile`; record «sin cambios | actualizado <capítulos>» in AC#6
-- [ ] 9.4 Review the in-repo technical docs: `cliter/tools/CONTEXT.md` (Assistant voice), `backend/.claude/skills/catalyst-tools/SKILL.md` (Voice section: messages, codes, streaming, `askStream`), `assistant-voice/README.md`; then run `catalyst-update-skill-registry`; verify the registry diff and record the outcome for AC#7 (the docs-project step runs after archive, see Workflow follow-up)
-- [ ] 9.5 Regenerate the packager mirror (`node scripts/packager/publish.mjs`); verify the `tools` package trees are clean afterwards
+- [x] 9.1 Run `/processes:check` on the branch; verify `tools` processes are unchanged (or updated) and record «sin cambios | actualizados <ids>» in AC#5
+- [x] 9.2 Run `/business-rules:check` on the branch; verify it reports the three derogations and three new rules declared in proposal.md and no other contradiction; update in place the `Implementa` paths of BR-TOOLS-ASSISTANT-USAGE-005 and -006 that moved; run `pnpm br:generate && pnpm br:validate && pnpm br:validate:citations`; record the result in AC#5
+- [x] 9.3 Review the `tools` manual with `catalyst-user-manual` (task, diff and chapter `docs/manual/{es,en}/04-asistente.md`, section «Hablar con el asistente»: interrupting the assistant, spoken answers are shorter, the chat keeps the full answer); run `pnpm manual:compile`; record «sin cambios | actualizado <capítulos>» in AC#6
+- [x] 9.4 Review the in-repo technical docs: `cliter/tools/CONTEXT.md` (Assistant voice), `backend/.claude/skills/catalyst-tools/SKILL.md` (Voice section: messages, codes, streaming, `askStream`), `assistant-voice/README.md`; then run `catalyst-update-skill-registry`; verify the registry diff and record the outcome for AC#7 (the docs-project step runs after archive, see Workflow follow-up)
+- [x] 9.5 Regenerate the packager mirror (`node scripts/packager/publish.mjs`); verify the `tools` package trees are clean afterwards
 
 ## 10. Verification gates
 
