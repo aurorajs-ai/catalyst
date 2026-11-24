@@ -3,7 +3,7 @@ bounded_contexts:
   - tools
 aggregates:
   - tools/assistant-usage
-last_updated: 2026-11-11
+last_updated: 2026-11-24
 keywords:
   - uso del asistente
   - assistant usage
@@ -361,13 +361,14 @@ Con cada pregunta hecha desde un formulario abierto, el chat envía una foto del
 - `frontend/src/@aurora/modules/assisted-form/assisted-form.service.ts:127-151` — `patch`: solo `enum` o `boolean`, no enmascarados ni deshabilitados, con opción exacta; marca el campo sucio y lo resalta (casos 10, 12, 13).
 - `frontend/src/@aurora/modules/assisted-form/assisted-form.service.ts:159-168` — `focus`: resalta un selector o da el foco a otro campo, sin escribir (caso 8).
 - `frontend/src/@aurora/modules/assisted-form/assisted-form.service.ts:170-175` y `:221-237` — retirada del resaltado por cambio de valor, otro resaltado o `clearHighlight`; sin temporizador (casos 17, 18).
-- `frontend/src/app/domains/admin/apps/tools/assistant/tools-assistant.service.ts:159-225` — `ask`: retira el resaltado, toma la foto y el registro al enviar y omite `form` si no hay formulario (casos 1, 2, 17).
-- `frontend/src/app/domains/admin/apps/tools/assistant/tools-assistant.service.ts:333-354` — `pushAnswer`: solo actúa si el registro vigente es el de la pregunta (casos 14, 15).
-- `frontend/src/app/domains/admin/apps/tools/assistant/tools-assistant.service.ts:361-372` — `announceWrites`: anuncia lo que el formulario guarda tras el parche (casos 10, 16).
-- `backend/src/@app/tools/assistant-usage/application/ask-assistant/tools-ask-assistant-assistant-usage.handler.ts:116` y `:206-217` — `readForm`: valida la forma de la foto (caso 7).
-- `backend/src/@app/tools/assistant-usage/application/ask-assistant/tools-ask-assistant-assistant-usage.handler.ts:166-180` — el turno guardado no contiene la foto (caso 6).
-- `backend/src/@app/tools/assistant-usage/application/ask-assistant/tools-ask-assistant-assistant-usage.handler.ts:164` y `:199-200` — escrituras y foco solo para campos de la foto (caso 9).
-- `backend/src/@app/tools/assistant-usage/shared/functions/tools-assistant-build-model-messages.function.ts:17-21` y `:83-105` — instrucciones al modelo y bloque del formulario: un campo enmascarado solo muestra su estado (casos 3, 8, 10, 11, 13).
+- `frontend/src/app/domains/admin/apps/tools/assistant/tools-assistant.service.ts:190-256` — `ask`: retira el resaltado, toma la foto y el registro al enviar y omite `form` si no hay formulario (casos 1, 2, 17).
+- `frontend/src/app/domains/admin/apps/tools/assistant/tools-assistant.service.ts:266-274` — `captureAskContext`: lee la foto del formulario y el registro vigente en el momento de enviar, también para la pregunta hablada (casos 1, 2).
+- `frontend/src/app/domains/admin/apps/tools/assistant/tools-assistant.service.ts:420-441` — `pushAnswer`: solo actúa si el registro vigente es el de la pregunta (casos 14, 15).
+- `frontend/src/app/domains/admin/apps/tools/assistant/tools-assistant.service.ts:448-459` — `announceWrites`: anuncia lo que el formulario guarda tras el parche (casos 10, 16).
+- `backend/src/@app/tools/assistant-usage/application/ask-assistant/tools-ask-assistant-assistant-usage.handler.ts:166` y `:321-332` — `readForm`: valida la forma de la foto (caso 7).
+- `backend/src/@app/tools/assistant-usage/application/ask-assistant/tools-ask-assistant-assistant-usage.handler.ts:248-264` — el turno guardado no contiene la foto (caso 6).
+- `backend/src/@app/tools/assistant-usage/application/ask-assistant/tools-ask-assistant-assistant-usage.handler.ts:246` y `:283-284` — escrituras y foco solo para campos de la foto (caso 9).
+- `backend/src/@app/tools/assistant-usage/shared/functions/tools-assistant-build-model-messages.function.ts:17-20`, `:95` y `:102-126` — instrucciones al modelo y bloque del formulario: un campo enmascarado solo muestra su estado (casos 3, 8, 10, 11, 13).
 
 ### Tests
 
@@ -450,13 +451,14 @@ Con cada pregunta hecha desde una pantalla que publica su contexto, el chat env�
 
 - `frontend/src/@aurora/modules/screen-context/screen-context.service.ts:24-49` — `contribute`: aportación por secciones bajo un id de pantalla, error ante sección ocupada u otro id, retirada con `DestroyRef` (caso 4).
 - `frontend/src/@aurora/modules/screen-context/screen-context.service.ts:51` — `snapshot`: lee las secciones al pedirlas; `null` si nadie aporta (casos 1, 2).
-- `frontend/src/app/domains/admin/apps/tools/assistant/tools-assistant.service.ts:201-212` — `ask`: toma la foto de pantalla junto a la del formulario y omite `screen` si es `null` (casos 1, 2, 3).
+- `frontend/src/app/domains/admin/apps/tools/assistant/tools-assistant.service.ts:226-244` — `ask`: envía la foto de pantalla junto a la del formulario y omite `screen` si es `null` (casos 1, 2, 3).
+- `frontend/src/app/domains/admin/apps/tools/assistant/tools-assistant.service.ts:266-274` — `captureAskContext`: toma la foto de pantalla junto a la del formulario en el momento de enviar, también para la pregunta hablada (casos 1, 2, 3).
 - `backend/src/@app/tools/assistant-usage/application/ask-assistant/tools-assistant-read-screen.function.ts:25-45` — `TOOLS_ASSISTANT_SCREEN_LIMITS` (caso 6).
 - `backend/src/@app/tools/assistant-usage/application/ask-assistant/tools-assistant-read-screen.function.ts:54-81` y `:181-185` — `toolsAssistantReadScreen`: forma cerrada y límites, rechaza y no recorta (casos 5, 6).
-- `backend/src/@app/tools/assistant-usage/application/ask-assistant/tools-ask-assistant-assistant-usage.handler.ts:123` y `:247` — la pantalla se valida antes de `quota.check` (casos 5, 6).
-- `backend/src/@app/tools/assistant-usage/application/ask-assistant/tools-ask-assistant-assistant-usage.handler.ts:159-197` — el contexto llega al modelo, el turno guardado no lo contiene y solo sobreviven las acciones ofrecidas (casos 7, 10).
-- `backend/src/@app/tools/assistant-usage/shared/functions/tools-assistant-build-model-messages.function.ts:11-25` — instrucciones al modelo sobre el bloque de pantalla (casos 8, 9, 10, 11, 12).
-- `backend/src/@app/tools/assistant-usage/shared/functions/tools-assistant-build-model-messages.function.ts:115` — `screenText`: único renderizador, valores entrecomillados en una línea (casos 8, 9, 11).
+- `backend/src/@app/tools/assistant-usage/application/ask-assistant/tools-ask-assistant-assistant-usage.handler.ts:167-169` — la pantalla se valida antes de `quota.check` (casos 5, 6).
+- `backend/src/@app/tools/assistant-usage/application/ask-assistant/tools-ask-assistant-assistant-usage.handler.ts:166-208` y `:248-264` — el contexto llega al modelo, el turno guardado no lo contiene y solo sobreviven las acciones ofrecidas (casos 7, 10).
+- `backend/src/@app/tools/assistant-usage/shared/functions/tools-assistant-build-model-messages.function.ts:21-25` — instrucciones al modelo sobre el bloque de pantalla (casos 8, 9, 10, 11, 12).
+- `backend/src/@app/tools/assistant-usage/shared/functions/tools-assistant-build-model-messages.function.ts:128` — `screenText`: único renderizador, valores entrecomillados en una línea (casos 8, 9, 11).
 - `backend/src/@app/tools/assistant-usage/shared/types/tools-assistant-answer.types.ts:28,33` — `coverage` y `citedSectionIds` para una respuesta solo de pantalla (caso 12).
 
 ### Tests

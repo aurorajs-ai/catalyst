@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-23T22:08:51.575Z",
+  "generatedAt": "2026-11-24T11:42:46.238Z",
   "totalFiles": 42,
   "totalRules": 355,
   "activeRules": 237,
@@ -25795,7 +25795,7 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-11-11"
+      "last_updated": "2026-11-24"
     },
     "BR-TOOLS-ASSISTANT-USAGE-002": {
       "id": "BR-TOOLS-ASSISTANT-USAGE-002",
@@ -25835,7 +25835,7 @@
       ],
       "state": "derogated",
       "severity": "blocking",
-      "last_updated": "2026-11-11"
+      "last_updated": "2026-11-24"
     },
     "BR-TOOLS-ASSISTANT-USAGE-003": {
       "id": "BR-TOOLS-ASSISTANT-USAGE-003",
@@ -25875,7 +25875,7 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-11-11"
+      "last_updated": "2026-11-24"
     },
     "BR-TOOLS-ASSISTANT-USAGE-004": {
       "id": "BR-TOOLS-ASSISTANT-USAGE-004",
@@ -25915,7 +25915,7 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-11-11"
+      "last_updated": "2026-11-24"
     },
     "BR-TOOLS-ASSISTANT-USAGE-005": {
       "id": "BR-TOOLS-ASSISTANT-USAGE-005",
@@ -25955,7 +25955,7 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-11-11"
+      "last_updated": "2026-11-24"
     },
     "BR-TOOLS-ASSISTANT-USAGE-006": {
       "id": "BR-TOOLS-ASSISTANT-USAGE-006",
@@ -25995,7 +25995,7 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-11-11"
+      "last_updated": "2026-11-24"
     },
     "BR-TOOLS-ASSISTANT-USAGE-007": {
       "id": "BR-TOOLS-ASSISTANT-USAGE-007",
@@ -26035,7 +26035,7 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-11-11"
+      "last_updated": "2026-11-24"
     },
     "BR-TOOLS-ASSISTANT-USAGE-008": {
       "id": "BR-TOOLS-ASSISTANT-USAGE-008",
@@ -26075,7 +26075,7 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-11-11"
+      "last_updated": "2026-11-24"
     },
     "BR-TOOLS-ASSISTANT-USAGE-009": {
       "id": "BR-TOOLS-ASSISTANT-USAGE-009",
@@ -26115,7 +26115,7 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-11-11"
+      "last_updated": "2026-11-24"
     },
     "BR-TOOLS-CUSTOM-FIELD-001": {
       "id": "BR-TOOLS-CUSTOM-FIELD-001",
