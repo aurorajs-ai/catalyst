@@ -42,18 +42,18 @@ Elige entre **Claro**, **Oscuro** y **Sistema**. Con **Sistema**, la aplicación
 
 ## Cuenta
 
-<!-- nav: navigation.Account -->
+<!-- nav: navigation.ProfileMenu, navigation.Account -->
 
 El menú del perfil se abre desde tu nombre, al pie del menú lateral. **Cuenta** abre tu perfil.
 
 ## Manual de usuario
 
-<!-- nav: navigation.UserManual -->
+<!-- nav: navigation.ProfileMenu, navigation.UserManual -->
 
 Está en el menú del perfil, que se abre desde tu nombre al pie del menú lateral. Abre el manual completo, con todos sus capítulos y su buscador. Solo aparece cuando la aplicación tiene manual.
 
 ## Cerrar sesión
 
-<!-- nav: navigation.LogOut -->
+<!-- nav: navigation.ProfileMenu, navigation.LogOut -->
 
 Está en el menú del perfil, que se abre desde tu nombre al pie del menú lateral. Cierra tu sesión y vuelve a la pantalla de inicio de sesión.
