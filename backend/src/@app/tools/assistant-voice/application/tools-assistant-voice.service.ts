@@ -153,7 +153,7 @@ export class ToolsAssistantVoiceService {
 
     const state = { isModelFailed: false };
     // Settled, not raced: a failure to store the turn must not cut the sentences still being spoken.
-    const [model] = await Promise.allSettled([
+    const [model, speech] = await Promise.allSettled([
       this.consumeModel(prepared, principal, sentences, state),
       this.speak(sentences, input.lang, signal, sink, state),
     ]);
@@ -161,6 +161,12 @@ export class ToolsAssistantVoiceService {
     const stored = model.value;
 
     sink.turn({ ...stored, question: text });
+
+    // The answer is stored and delivered, so the chat keeps it; the user heard the audio stop and
+    // is told why. A cancelled speech is not a failure.
+    if (speech.status === 'fulfilled' && speech.value) {
+      throw new ToolsAssistantVoiceError('text to speech failed');
+    }
   }
 
   /**
@@ -220,8 +226,8 @@ export class ToolsAssistantVoiceService {
 
   /**
    * Synthesizes the queued sentences in order, one call at a time. A cancel stops it between
-   * chunks and closes the voice stream; a failure of the voice stops the speech only (the answer is
-   * still stored and shown), so it is logged by name and never thrown.
+   * chunks and closes the voice stream. A failure of the voice stops the speech only and is
+   * returned (`true`), logged by name: `runTurn` reports it after the turn is delivered.
    */
   private async speak(
     sentences: SentenceQueue,
@@ -229,15 +235,18 @@ export class ToolsAssistantVoiceService {
     signal: AbortSignal,
     sink: ToolsAssistantVoiceTurnSink,
     state: { isModelFailed: boolean },
-  ): Promise<void> {
+  ): Promise<boolean> {
+    let isSpeechFailed = false;
+
     try {
       for (let sentence = await sentences.next(); sentence !== undefined;) {
-        if (signal.aborted) return;
+        if (signal.aborted) return false;
         await this.synthesizeSentence(sentence, lang, signal, sink);
-        if (signal.aborted) return;
+        if (signal.aborted) return false;
         sentence = await sentences.next();
       }
     } catch (error) {
+      isSpeechFailed = !signal.aborted;
       // The voice stops here; the provider text never reaches a log.
       this.logger.error(
         `Assistant speech failed (${error instanceof Error ? error.name : 'unknown'})`,
@@ -245,6 +254,7 @@ export class ToolsAssistantVoiceService {
     }
 
     if (!signal.aborted && !state.isModelFailed) sink.audioEnd();
+    return isSpeechFailed;
   }
 
   private async synthesizeSentence(

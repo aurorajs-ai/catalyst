@@ -31,8 +31,10 @@ sink gets `turn` last.
   stream is closed; no audio end is sent. The model call still finishes and the turn is stored
   whole.
 - Failures: a refusal of the ask, a model failure (`recordFailure` bills the usage it carries) or a
-  failure to store the turn are thrown to the transport. A failure of the voice only stops the
-  speech: the turn is still stored and delivered, and the audio end is still sent once.
+  failure to store the turn are thrown to the transport. A failure of the voice stops the speech,
+  the audio end is still sent once and the turn is still stored and delivered; then the failure is
+  thrown too, so the user is told why the audio stopped (`voice:error` `VOICE_FAILED` after
+  `voice:turn`). A cancelled speech is not a failure.
 - The server speaks only the `answer` its own model call produced. No text and no turn id are
   accepted from the client.
 
