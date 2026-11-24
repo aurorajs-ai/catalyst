@@ -121,13 +121,13 @@ mocha's `--grep` while iterating.
   diff touches only that array (AC #5).
 - [x] 6.3 After the schema PR merges: prepare the upstream
   `SchemaStore/schemastore` pull request with the same `fileMatch`; verify the owner opened it.
-- [ ] 6.4 iag7: branch, run the script, commit, install CLI 5.0.0, regenerate one back and one front
+- [x] 6.4 iag7: branch, run the script, commit, install CLI 5.0.0, regenerate one back and one front
   module (no diff, no `.origin`), then `catalyst upgrade` and verify the merge needs no manual
   resolution, `rg -i` for the legacy name returns zero after it, and no `.origin` appears (D8). If the
   merge conflicts on renamed paths, apply the D8 fallback (rewrite commit on `aurora/scaffold`) and
   record it. Push `aurora/scaffold` with the branch; open the PR. Tick AC #3 for iag7 with this
   evidence.
-- [ ] 6.5 tradichem: branch, run the script, commit, install CLI 5.0.0, regenerate one module (no
+- [x] 6.5 tradichem: branch, run the script, commit, install CLI 5.0.0, regenerate one module (no
   diff, no `.origin`); if the CLI refuses because of the `production-planning` lock entry, stop there,
   report it to the owner and keep the script's own evidence (zero `rg`, lock report). Open the PR.
   Tick AC #3 for tradichem.

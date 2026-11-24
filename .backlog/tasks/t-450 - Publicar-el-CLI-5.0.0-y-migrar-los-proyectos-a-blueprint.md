@@ -4,7 +4,7 @@ title: Publicar el CLI 5.0.0 y migrar los proyectos a blueprint/
 status: To Do
 assignee: []
 created_date: '2026-11-24T21:42:00Z'
-updated_date: '2026-11-24T22:20:00Z'
+updated_date: '2026-11-24T22:28:00Z'
 labels:
   - tier:complex
   - lane:frontier
@@ -37,7 +37,7 @@ Files to touch:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 iag7 y tradichem migrados a blueprint/ con un script desechable (renombrado de la carpeta, reescritura de rutas y recálculo de .locks solo cuando el hash coincidía); el script no se commitea
+- [x] #1 iag7 y tradichem migrados a blueprint/ con un script desechable (renombrado de la carpeta, reescritura de rutas y recálculo de .locks solo cuando el hash coincidía); el script no se commitea
 - [x] #2 SchemaStore (aurorajs-ai/schema): fileMatch es solo ["**/blueprint/*/*.module.yaml"]
 - [ ] #3 Procesos y reglas de negocio de cli revisados: procesos con /processes:check, reglas con /business-rules:check — sin cambios | actualizados <ids>
 - [ ] #4 Documentación técnica revisada con catalyst-docs-from-spec (tarea y diff) — sin cambios | actualizada <PR de docs>
@@ -55,4 +55,8 @@ Files to touch:
 
 <!-- SECTION:NOTES:BEGIN -->
 6.1 (2026-11-24): CLI 5.0.0 publicado en npm (latest=5.0.0 a las 22:19 UTC), commit 1d768f4bd y etiqueta catalyst-cli-v5.0.0; etiqueta 5.0.0 en aurorajs-ai/business-partner-portal (6d5426b). 6.2: aurorajs-ai/schema#17 fusionada (af38589), fileMatch = ["**/blueprint/*/*.module.yaml"], npm test sin fallos. 6.3: PR SchemaStore/schemastore#6722 abierta a petición del propietario, diff solo en src/api/json/catalog.json (+1 −5).
+
+6.4 iag7 (2026-11-24): PR avvale/iag7-business-partner-portal#15. Migración e1487ac2 (4.152 reescritos, 199 renombrados, sin .locks; hooks de reglas sin errores). catalyst upgrade 4.1.1 → 5.0.0 (a69920ee): 2 conflictos solo por la redacción del nombre anterior del CLI en ficheros que iag7 nunca cambió (architecture-checkpoint.ts y la skill catalyst-project-structure); se toma la versión del scaffold. Ningún conflicto por rutas renombradas, así que no hizo falta la alternativa D8. Después: cero coincidencias del nombre anterior, ningún .origin, install/graphql/br:generate y tsc del backend sin errores. Sin módulos propios que regenerar. aurora/scaffold con push.
+
+6.5 tradichem (2026-11-24): PR syscover/tradichem-pp-aurora#12. Migración 16025e3: 2.385 ficheros reescritos; .locks recalculados en 181 entradas (20 ficheros), 464 entradas de ficheros ya modificados conservadas; cero coincidencias del nombre anterior; hooks de reglas sin errores (1 aviso previo, BR-PROD-EVENT-004). Con el CLI 5.0.0, catalyst generate se niega y no escribe nada: production-planning está en el lockfile (CLI 3.1.4) sin manifiesto. Parada prevista en 6.5, comunicada al propietario.
 <!-- SECTION:NOTES:END -->
