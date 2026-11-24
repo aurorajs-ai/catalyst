@@ -208,6 +208,7 @@ describe('NavUser', () => {
       expect(item.injector.get(BrnTooltip).brnTooltip()).toBe('Menú del perfil');
       expect(trigger.getAttribute('aria-label')).toBeNull();
       expect(trigger.textContent?.trim()).toMatch(/^AL\s+Ana López[\s\S]*Menú del perfil$/);
+      expect(trigger.querySelector('span.sr-only')?.textContent?.trim()).toBe('Menú del perfil');
     });
 
     it('keeps the sign-out navigation', async () => {
