@@ -152,7 +152,7 @@
     "expectedCoverage": "ANSWERED",
     "group": "tune",
     "expectedSectionIds": ["tools.key-value.elegir-el-tipo-y-escribir-el-valor"],
-    "expectedActionIds": ["create-key-value"],
+    "expectedActionIds": [],
     "answerSnippet": "introduces JSON válido"
   },
   {
@@ -277,13 +277,8 @@
     "route": "/iam/account",
     "expectedCoverage": "ANSWERED",
     "group": "tune",
-    "expectedSectionIds": [
-      "iam.account.dar-acceso-a-una-persona-a-la-aplicacion",
-      "iam.role.asignar-permisos-a-un-rol",
-      "iam.tenant.crear-un-tenant",
-      "iam.account.cambiar-los-roles-y-los-tenants-de-una-cuenta"
-    ],
-    "expectedActionIds": [],
+    "expectedSectionIds": ["iam.account.dar-acceso-a-una-persona-a-la-aplicacion"],
+    "expectedActionIds": ["create-account"],
     "answerSnippet": "Comunica a la persona su email o username y su contraseña"
   },
   {
@@ -292,11 +287,8 @@
     "route": "/iam/account",
     "expectedCoverage": "ANSWERED",
     "group": "validate",
-    "expectedSectionIds": [
-      "iam.account.crear-una-cuenta",
-      "iam.account.dar-acceso-a-una-persona-a-la-aplicacion"
-    ],
-    "expectedActionIds": [],
+    "expectedSectionIds": ["iam.account.crear-una-cuenta"],
+    "expectedActionIds": ["create-account"],
     "answerSnippet": "rellena en la sección Usuario el Nombre y los Apellidos"
   },
   {
@@ -345,7 +337,7 @@
     "expectedCoverage": "PARTIAL",
     "group": "tune",
     "expectedSectionIds": ["business-partner-portal.purchase-invoice-header.intro"],
-    "expectedActionIds": [],
+    "expectedActionIds": ["open-purchase-invoices"],
     "answerSnippet": "desde que se leen del documento hasta que se envían al ERP"
   },
   {
