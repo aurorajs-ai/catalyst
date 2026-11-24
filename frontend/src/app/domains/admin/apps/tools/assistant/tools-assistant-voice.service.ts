@@ -7,12 +7,19 @@ import {
   signal,
   untracked,
 } from '@angular/core';
+import type { AssistedFormRegistrationToken } from '@aurora/modules/assisted-form';
 import {
   SessionRecoveryCoordinatorService,
   TokenStore,
   type RecoveryOutcome,
 } from '@aurora/modules/authentication';
-import { TranslocoService } from '@jsverse/transloco';
+import {
+  ToolsAssistantConversationCoverageEnum,
+  type ToolsAssistantAction,
+  type ToolsAssistantAnswer,
+  type ToolsAssistantCitation,
+  type ToolsAssistantFieldValue,
+} from '@src/src/app/aurora.types';
 import { environment } from 'environments/environment';
 import { firstValueFrom } from 'rxjs';
 import {
@@ -25,7 +32,7 @@ import {
   type VoiceLevelMeter,
   type VoiceLevels,
 } from './tools-assistant-voice-level';
-import { ToolsAssistantService, type ToolsAssistantMessage } from './tools-assistant.service';
+import { ToolsAssistantService } from './tools-assistant.service';
 
 export type ToolsAssistantVoiceState =
   'idle' | 'connecting' | 'requesting-mic' | 'listening' | 'processing' | 'speaking';
@@ -42,15 +49,19 @@ export interface ToolsAssistantVoiceSocket {
 export interface ToolsAssistantVoiceVadOptions {
   /** The one mic stream of the session; the VAD must not open or stop its own. */
   stream: MediaStream;
+  /**
+   * Speech the VAD confirmed (it lasted its minimum speech frames), not the first sound: a cough
+   * or a knock never reaches it. It is what cuts the assistant (barge-in).
+   */
+  onSpeechRealStart(): void;
   /** One whole phrase: Float32 mono at 16 kHz. */
   onSpeechEnd(audio: Float32Array): void;
   /** Every 16 kHz mono frame the VAD processes, speech or not. */
   onFrame(frame: Float32Array): void;
 }
 
+/** The VAD listens from creation until destroyed: the session never pauses it. */
 export interface ToolsAssistantVoiceVad {
-  start(): Promise<void>;
-  pause(): Promise<void>;
   destroy(): Promise<void>;
 }
 
@@ -83,7 +94,7 @@ const DEFAULT_ADAPTERS: ToolsAssistantVoiceAdapters = {
     navigator.mediaDevices.getUserMedia({
       audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true },
     }),
-  async createVad({ stream, onSpeechEnd, onFrame }) {
+  async createVad({ stream, onSpeechRealStart, onSpeechEnd, onFrame }) {
     const { MicVAD } = await import('@ricky0123/vad-web');
     const assets = new URL(`${TOOLS_ASSISTANT_VAD_ASSET_FOLDER}/`, document.baseURI).href;
     return MicVAD.new({
@@ -95,6 +106,7 @@ const DEFAULT_ADAPTERS: ToolsAssistantVoiceAdapters = {
       // the session owns the one stream and releases it only on Stop.
       pauseStream: () => Promise.resolve(),
       resumeStream: () => Promise.resolve(stream),
+      onSpeechRealStart,
       onSpeechEnd,
       onFrameProcessed: (_probabilities, frame) => onFrame(frame),
     });
@@ -125,8 +137,15 @@ const ERROR_CODES = [
   'PHRASE_INVALID',
   'PHRASE_TOO_LONG',
   'BUSY',
-  'TURN_NOT_FOUND',
   'VOICE_FAILED',
+  'ASSISTANT_DISABLED',
+  'GLOBAL_CAP',
+  'ACCOUNT_LIMIT',
+  'QUESTION_TOO_LONG',
+  'INVALID_INPUT',
+  'INVALID_SCREEN',
+  'PROVIDER_FAILED',
+  'TURN_NOT_STORED',
 ] as const;
 const REFUSALS = ['unauthorized', 'forbidden', 'unavailable'] as const;
 const SESSION_END_REASONS = ['unauthorized', 'unavailable'] as const;
@@ -138,6 +157,76 @@ const readField = (payload: unknown, field: string): unknown =>
   typeof payload === 'object' && payload !== null
     ? (payload as Record<string, unknown>)[field]
     : undefined;
+
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === 'object' && value !== null && !Array.isArray(value);
+
+const isListOf = <T>(value: unknown, guard: (item: unknown) => item is T): value is T[] =>
+  Array.isArray(value) && value.every(guard);
+
+const isNullableText = (value: unknown): value is string | null | undefined =>
+  value === null || value === undefined || typeof value === 'string';
+
+const isFieldValue = (value: unknown): value is ToolsAssistantFieldValue =>
+  isRecord(value) && typeof value['field'] === 'string' && typeof value['value'] === 'string';
+
+const isCitation = (value: unknown): value is ToolsAssistantCitation =>
+  isRecord(value) &&
+  typeof value['sectionId'] === 'string' &&
+  typeof value['chapterId'] === 'string' &&
+  typeof value['title'] === 'string';
+
+const isAction = (value: unknown): value is ToolsAssistantAction =>
+  isRecord(value) &&
+  typeof value['actionId'] === 'string' &&
+  typeof value['label'] === 'string' &&
+  typeof value['route'] === 'string' &&
+  typeof value['kind'] === 'string' &&
+  isNullableText(value['tourId']) &&
+  isNullableText(value['detailMode']) &&
+  isListOf(value['prefill'], isFieldValue);
+
+/**
+ * Narrows a `voice:turn` payload to the answer the chat renders. The payload crosses the network,
+ * so every level is checked; `null` means it is not a turn this chat can show.
+ */
+function toAnswer(payload: unknown): ToolsAssistantAnswer | null {
+  if (!isRecord(payload)) return null;
+  const { turnId, answer, coverage, citations, actions, formWrites, focusField } = payload;
+  const knownCoverage = Object.values(ToolsAssistantConversationCoverageEnum).find(
+    (candidate) => candidate === coverage,
+  );
+
+  if (
+    typeof turnId !== 'string' ||
+    typeof answer !== 'string' ||
+    !knownCoverage ||
+    !isListOf(citations, isCitation) ||
+    !isListOf(actions, isAction) ||
+    !isListOf(formWrites, isFieldValue) ||
+    !isNullableText(focusField)
+  ) {
+    return null;
+  }
+
+  return {
+    turnId,
+    answer,
+    coverage: knownCoverage,
+    citations,
+    actions,
+    formWrites,
+    focusField: focusField ?? null,
+  };
+}
+
+/** The voice turn the server is running for this socket, from the phrase until it is stored. */
+interface VoiceTurn {
+  /** The form the phrase was sent from: its answer may only act on that same registration. */
+  sentFrom: AssistedFormRegistrationToken | null;
+  /** The transcript was shown: the chat is pending until the turn is applied or failed. */
+  isQuestionOpen: boolean;
+}
 
 /** Float32 [-1, 1] frames to one PCM16 little-endian buffer, as the gateway expects. */
 function toPcm16(frames: readonly Float32Array[]): Uint8Array {
@@ -164,15 +253,18 @@ function toBytes(payload: unknown): Uint8Array | null {
 }
 
 /**
- * Voice session of the assistant chat. The server only transcribes and speaks (D2): the
- * transcript goes through the existing `ToolsAssistantService.ask`, which already shows it as the
- * user message, and the answer's stored turn is then read aloud with `voice:speak`.
+ * Voice session of the assistant chat. The server runs the whole turn over the socket (D3): it
+ * transcribes the phrase, asks the model with the context the phrase carries, and streams the
+ * spoken answer sentence by sentence; the stored turn comes back as `voice:turn` and is rendered by
+ * `ToolsAssistantService`, exactly like the answer to a typed question.
  *
  * Hands-free: `idle → connecting → requesting-mic → listening → processing → speaking → listening`,
- * until Stop (`stop()`), which leaves any state for `idle` and releases the connection, the mic,
- * the VAD and the playback. Push-to-talk is one exchange per hold: the session opens with the hold,
- * the release frees the mic and sends the phrase, and the session closes by itself when the turn
- * ends (`speaking → idle`).
+ * until Stop. The VAD never pauses: confirmed speech over the assistant cuts the playback and tells
+ * the server (`voice:cancel-speech`), and a phrase that ends while a turn is running is held until
+ * that turn is stored (the server runs one turn per socket). Push-to-talk is one exchange per hold:
+ * the release frees the mic and sends the phrase, and the session closes by itself once the audio
+ * has ended and the turn is stored. Stop during a turn releases the mic and the playback at once
+ * but keeps the socket until that turn arrives, so the chat never loses the answer.
  */
 @Service()
 export class ToolsAssistantVoiceService {
@@ -180,7 +272,6 @@ export class ToolsAssistantVoiceService {
   private readonly assistant = inject(ToolsAssistantService);
   private readonly tokenStore = inject(TokenStore);
   private readonly sessionRecovery = inject(SessionRecoveryCoordinatorService);
-  private readonly transloco = inject(TranslocoService);
 
   private readonly _state = signal<ToolsAssistantVoiceState>('idle');
   private readonly _mode = signal<ToolsAssistantVoiceMode>('hands-free');
@@ -212,23 +303,34 @@ export class ToolsAssistantVoiceService {
   private vad: ToolsAssistantVoiceVad | null = null;
   private frames: Float32Array[] = [];
   private recordedSamples = 0;
-  /** Set while the transcript is with `ask`: where its answer will appear in the messages. */
-  private awaiting: { baseline: number } | null = null;
-  /** A transcript that arrived while an earlier ask was in flight: `ask` would drop it. */
-  private deferredQuestion: string | null = null;
+  /** The turn running for the open session; `null` between turns. */
+  private turn: VoiceTurn | null = null;
+  /** Phrases that ended while a turn or a typed question was running, oldest first. */
+  private heldPhrases: Float32Array[] = [];
+  /**
+   * Sockets of sessions stopped during a turn: they stay open only until that turn's `voice:turn`
+   * or `voice:error`, so the chat still gets the answer. Keyed by the id of the stopped session.
+   */
+  private readonly lingering = new Map<
+    number,
+    { socket: ToolsAssistantVoiceSocket; turn: VoiceTurn }
+  >();
 
   private audioContext: AudioContext | null = null;
   private readonly sources = new Set<AudioBufferSourceNode>();
   private nextStart = 0;
+  /** The server told that the audio of the turn is complete (explicitly, or by storing the turn). */
   private audioEnded = false;
+  /** The audio of the turn in flight has not been played out: set at the phrase, cleared by a cut. */
+  private isPlaybackOpen = false;
   /** A TTS chunk can end mid-sample; the odd byte waits for the next chunk. */
   private carry: Uint8Array | null = null;
 
   constructor() {
+    // A held phrase waits for the chat as well: a typed question may still be pending.
     effect(() => {
-      const isPending = this.assistant.isPending();
-      const messages = this.assistant.messages();
-      untracked(() => this.onAskSettled(isPending, messages));
+      this.assistant.isPending();
+      untracked(() => this.releaseHeldPhrase());
     });
   }
 
@@ -299,7 +401,20 @@ export class ToolsAssistantVoiceService {
    * @rule BR-TOOLS-ASSISTANT-USAGE-007
    */
   stop(): void {
-    this.teardown();
+    this.teardown(true);
+  }
+
+  /**
+   * The chat is gone: nothing is left to render a turn, so every socket closes at once, the ones
+   * kept for a stopped turn included.
+   */
+  destroy(): void {
+    this.teardown(false);
+    for (const { socket, turn } of this.lingering.values()) {
+      if (turn.isQuestionOpen) this.assistant.failVoiceTurn();
+      socket.disconnect();
+    }
+    this.lingering.clear();
   }
 
   /** Push-to-talk: the button went down. */
@@ -321,7 +436,7 @@ export class ToolsAssistantVoiceService {
     if (!this._isRecording()) {
       const state = this._state();
       if (state === 'connecting' || state === 'requesting-mic' || state === 'listening') {
-        this.teardown();
+        this.teardown(false);
       }
       return;
     }
@@ -330,7 +445,7 @@ export class ToolsAssistantVoiceService {
     this.frames = [];
     this.releaseCapture();
     if (recorded.every((frame) => frame.length === 0)) {
-      this.teardown();
+      this.teardown(false);
       return;
     }
     this.sendPhrase(recorded);
@@ -346,6 +461,12 @@ export class ToolsAssistantVoiceService {
       (handler: (payload?: unknown) => void) =>
       (payload?: unknown): void => {
         if (id === this.session) handler(payload);
+      };
+    // The messages that settle a turn also reach a session that was stopped during it.
+    const turnGuard =
+      (handler: (payload?: unknown) => void) =>
+      (payload?: unknown): void => {
+        if (id === this.session || this.lingering.has(id)) handler(payload);
       };
 
     socket.on(
@@ -366,13 +487,13 @@ export class ToolsAssistantVoiceService {
         );
       }),
     );
-    socket.on(
-      'disconnect',
-      guard(() => this.closeWith(id, `${KEY}.SessionEnded.disconnected`)),
-    );
+    socket.on('disconnect', () => {
+      if (id === this.session) this.closeWith(id, `${KEY}.SessionEnded.disconnected`);
+      else this.dropLingering(id);
+    });
     socket.on(
       'voice:transcript',
-      guard((payload) => this.onTranscript(readField(payload, 'text'))),
+      turnGuard((payload) => this.onTranscript(id, readField(payload, 'text'))),
     );
     socket.on(
       'voice:audio',
@@ -383,8 +504,12 @@ export class ToolsAssistantVoiceService {
       guard(() => this.onAudioEnd()),
     );
     socket.on(
+      'voice:turn',
+      turnGuard((payload) => this.onTurn(id, payload)),
+    );
+    socket.on(
       'voice:error',
-      guard((payload) => this.onVoiceError(readField(payload, 'code'))),
+      turnGuard((payload) => this.onVoiceError(id, readField(payload, 'code'))),
     );
     socket.on(
       'voice:session-ended',
@@ -419,6 +544,7 @@ export class ToolsAssistantVoiceService {
     try {
       vad = await this.adapters.createVad({
         stream,
+        onSpeechRealStart: () => this.onSpeechRealStart(id),
         onSpeechEnd: (audio) => this.onSpeechEnd(id, audio),
         onFrame: (frame) => this.onFrame(id, frame),
       });
@@ -434,17 +560,47 @@ export class ToolsAssistantVoiceService {
     this._state.set('listening');
   }
 
+  /**
+   * Barge-in: confirmed speech of the user while the assistant processes or speaks cuts the audio
+   * of the turn and tells the server to stop speaking it. Only the audio is cut: the turn goes on
+   * and is stored whole.
+   *
+   * @rule BR-TOOLS-ASSISTANT-USAGE-007
+   */
+  private onSpeechRealStart(id: number): void {
+    if (id !== this.session || this._mode() !== 'hands-free') return;
+    const state = this._state();
+    if (state !== 'processing' && state !== 'speaking') return;
+
+    this.stopPlayback();
+    this.isPlaybackOpen = false;
+    this.socket?.emit('voice:cancel-speech');
+    this._state.set('listening');
+  }
+
+  /**
+   * A phrase at its natural pause. It is sent at once when nothing is running, otherwise it waits
+   * its turn: the server runs one turn per socket and answers a second phrase with `BUSY`.
+   *
+   * @rule BR-TOOLS-ASSISTANT-USAGE-007
+   */
   private onSpeechEnd(id: number, audio: Float32Array): void {
-    if (id !== this.session || this._mode() !== 'hands-free' || this._state() !== 'listening') {
-      return;
-    }
+    if (id !== this.session || this._mode() !== 'hands-free') return;
     if (audio.length >= MAX_PHRASE_SAMPLES) {
       // The VAD keeps listening: the turn never started.
       this._errorKey.set(`${KEY}.Error.PHRASE_TOO_LONG`);
       return;
     }
-    void this.vad?.pause();
-    this.sendPhrase([audio]);
+    this.heldPhrases.push(audio);
+    this._state.set('processing');
+    this.releaseHeldPhrase();
+  }
+
+  /** Sends the oldest held phrase once no turn and no typed question is running. */
+  private releaseHeldPhrase(): void {
+    if (this.turn || this.heldPhrases.length === 0 || this.assistant.isPending()) return;
+    const audio = this.heldPhrases.shift();
+    if (audio) this.sendPhrase([audio]);
   }
 
   private onFrame(id: number, frame: Float32Array): void {
@@ -456,67 +612,74 @@ export class ToolsAssistantVoiceService {
       this.closeWith(id, `${KEY}.Error.PHRASE_TOO_LONG`);
   }
 
+  /**
+   * The phrase carries the context a typed question sends, taken now: the conversation, the route,
+   * the form snapshot and the screen context. The account and the permissions are the server's.
+   *
+   * @rule BR-TOOLS-ASSISTANT-USAGE-005
+   * @rule BR-TOOLS-ASSISTANT-USAGE-006
+   */
   private sendPhrase(frames: readonly Float32Array[]): void {
+    const context = this.assistant.captureAskContext();
+    this.turn = { sentFrom: context.sentFrom, isQuestionOpen: false };
+    this.isPlaybackOpen = true;
     this._state.set('processing');
-    this.socket?.emit('voice:phrase', { audio: toPcm16(frames), lang: this.lang() });
+    this.socket?.emit('voice:phrase', {
+      audio: toPcm16(frames),
+      lang: context.lang,
+      conversationId: context.conversationId,
+      route: context.route,
+      ...(context.form ? { form: context.form } : {}),
+      ...(context.screen ? { screen: context.screen } : {}),
+    });
   }
 
   /**
+   * The transcript of the phrase of turn `id`: the chat shows it as the user message. An empty one
+   * ends the turn (the server asks nothing and sends no turn).
+   *
    * @rule BR-TOOLS-ASSISTANT-USAGE-008
    */
-  private onTranscript(text: unknown): void {
-    if (this._state() !== 'processing' || this.awaiting || this.deferredQuestion) return;
+  private onTranscript(id: number, text: unknown): void {
+    const turn = this.turnOf(id);
+    if (!turn || turn.isQuestionOpen) return;
     const question = typeof text === 'string' ? text.trim() : '';
     if (!question) {
-      this.finishTurn();
+      this.endTurn(id);
       return;
     }
-    if (this.assistant.isPending()) {
-      this.deferredQuestion = question;
-      return;
-    }
-    this.askQuestion(question);
+    turn.isQuestionOpen = true;
+    this.assistant.openVoiceQuestion(question);
   }
 
-  /**
-   * @rule BR-TOOLS-ASSISTANT-USAGE-008
-   */
-  private askQuestion(question: string): void {
-    this.awaiting = { baseline: this.assistant.messages().length };
-    // `ask` shows the question as the user message before anything else, then answers.
-    this.assistant.ask(question);
-  }
+  /** The stored turn of turn `id`: rendered like a typed answer, against the form it was sent from. */
+  private onTurn(id: number, payload: unknown): void {
+    const turn = this.turnOf(id);
+    if (!turn) return;
 
-  /**
-   * @rule BR-TOOLS-ASSISTANT-USAGE-009
-   */
-  private onAskSettled(isPending: boolean, messages: readonly ToolsAssistantMessage[]): void {
-    if (this.deferredQuestion && !isPending && this._state() === 'processing') {
-      // The earlier ask has settled: its answer is not the spoken question's, so the baseline is
-      // taken only now.
-      const question = this.deferredQuestion;
-      this.deferredQuestion = null;
-      this.askQuestion(question);
+    const answer = toAnswer(payload);
+    if (turn.isQuestionOpen) {
+      if (answer) this.assistant.applyVoiceTurn(answer, turn.sentFrom);
+      else this.assistant.failVoiceTurn();
+    }
+    if (!answer && id === this.session) this._errorKey.set(`${KEY}.Error.VOICE_FAILED`);
+
+    if (id !== this.session) {
+      this.closeLingering(id);
       return;
     }
-    const awaiting = this.awaiting;
-    if (!awaiting || isPending || this._state() !== 'processing') return;
-    this.awaiting = null;
-
-    const answer = messages
-      .slice(awaiting.baseline)
-      .reverse()
-      .find((message) => message.role === 'assistant' && message.turnId !== null);
-    if (!answer?.turnId) {
-      this.finishTurn();
-      return;
+    this.turn = null;
+    // The server speaks before it stores: a stored turn means no more audio is coming. Skipped
+    // after a cut, when the playback of this turn is already over.
+    if (this.isPlaybackOpen) {
+      this.audioEnded = true;
+      this.finishPlaybackIfDone();
     }
-    this.socket?.emit('voice:speak', { turnId: answer.turnId, lang: this.lang() });
+    this.afterTurnEnds();
   }
 
   private onAudio(payload: unknown): void {
-    const state = this._state();
-    if (state !== 'processing' && state !== 'speaking') return;
+    if (!this.isPlaybackOpen) return;
     const incoming = toBytes(payload);
     if (!incoming) return;
 
@@ -537,6 +700,7 @@ export class ToolsAssistantVoiceService {
     const source = context.createBufferSource();
     source.buffer = buffer;
     source.connect(context.destination);
+    // Each chunk starts where the previous one ends, across sentences: one timeline per turn.
     const startAt = Math.max(context.currentTime, this.nextStart);
     source.start(startAt);
     this.nextStart = startAt + samples.length / PLAYBACK_SAMPLE_RATE;
@@ -549,61 +713,113 @@ export class ToolsAssistantVoiceService {
   }
 
   private onAudioEnd(): void {
+    if (!this.isPlaybackOpen) return;
     this.audioEnded = true;
     this.finishPlaybackIfDone();
   }
 
+  /** The audio of the turn is complete and played out: hands-free listens, push-to-talk may close. */
   private finishPlaybackIfDone(): void {
-    const state = this._state();
-    if (!this.audioEnded || this.sources.size > 0) return;
-    if (state !== 'processing' && state !== 'speaking') return;
+    if (!this.isPlaybackOpen || !this.audioEnded || this.sources.size > 0) return;
     this.stopPlayback();
-    this.finishTurn();
+    this.isPlaybackOpen = false;
+    if (this._mode() === 'hands-free') this._state.set('listening');
+    this.afterTurnEnds();
   }
 
-  private onVoiceError(code: unknown): void {
-    const state = this._state();
-    if (state === 'idle') return;
-    this._errorKey.set(`${KEY}.Error.${isOneOf(ERROR_CODES, code) ? code : 'VOICE_FAILED'}`);
-    // A failed step ends that turn; only push-to-talk closes the session with it.
-    if (state === 'processing' || state === 'speaking') {
-      this.stopPlayback();
-      this.finishTurn();
+  private onVoiceError(id: number, code: unknown): void {
+    if (id !== this.session) {
+      const entry = this.lingering.get(id);
+      if (entry?.turn.isQuestionOpen) this.assistant.failVoiceTurn();
+      this.closeLingering(id);
+      return;
     }
+    if (this._state() === 'idle') return;
+    this._errorKey.set(`${KEY}.Error.${isOneOf(ERROR_CODES, code) ? code : 'VOICE_FAILED'}`);
+
+    // An error that arrives after its turn (the speech failed) leaves the turn as it is.
+    if (!this.turn) return;
+    if (this.turn.isQuestionOpen) this.assistant.failVoiceTurn();
+    this.endTurn(id);
+  }
+
+  /** The turn of the open session is over without a stored answer to show. */
+  private endTurn(id: number): void {
+    if (id !== this.session) {
+      this.closeLingering(id);
+      return;
+    }
+    this.turn = null;
+    this.stopPlayback();
+    this.isPlaybackOpen = false;
+    this.afterTurnEnds();
   }
 
   /**
-   * Hands-free: back to `listening`, resuming the VAD paused at the phrase end. Push-to-talk: closes.
+   * Hands-free: listens again and sends what was held. Push-to-talk: closes once the audio has
+   * played out and the turn is stored.
    *
    * @rule BR-TOOLS-ASSISTANT-USAGE-007
    */
-  private finishTurn(): void {
+  private afterTurnEnds(): void {
     if (this._mode() === 'push-to-talk') {
-      this.teardown();
+      if (!this.turn && !this.isPlaybackOpen) this.teardown(false);
       return;
     }
-    this._state.set('listening');
-    void this.vad?.start();
+    if (this.turn) return;
+    if (this._state() === 'processing' && this.heldPhrases.length === 0 && !this.isPlaybackOpen) {
+      this._state.set('listening');
+    }
+    this.releaseHeldPhrase();
+  }
+
+  private turnOf(id: number): VoiceTurn | null {
+    return id === this.session ? this.turn : (this.lingering.get(id)?.turn ?? null);
+  }
+
+  private closeLingering(id: number): void {
+    const entry = this.lingering.get(id);
+    this.lingering.delete(id);
+    entry?.socket.disconnect();
+  }
+
+  /** The connection of a stopped session dropped before its turn arrived: nothing will render it. */
+  private dropLingering(id: number): void {
+    const entry = this.lingering.get(id);
+    if (!entry) return;
+    this.lingering.delete(id);
+    if (entry.turn.isQuestionOpen) this.assistant.failVoiceTurn();
   }
 
   private closeWith(id: number, errorKey: string): void {
     if (id !== this.session) return;
-    this.teardown();
+    this.teardown(false);
     this._errorKey.set(errorKey);
   }
 
   /**
+   * Closes the session. A turn in flight keeps its socket (`keepTurn`) until it is stored, so Stop
+   * never loses the answer; any other close drops the question the turn had opened.
+   *
    * @rule BR-TOOLS-ASSISTANT-USAGE-007
    */
-  private teardown(): void {
+  private teardown(keepTurn: boolean): void {
+    const { socket, turn } = this;
+    const id = this.session;
     this.session++;
-    this.socket?.disconnect();
     this.socket = null;
+    if (socket && turn && keepTurn) {
+      this.lingering.set(id, { socket, turn });
+    } else {
+      if (turn?.isQuestionOpen) this.assistant.failVoiceTurn();
+      socket?.disconnect();
+    }
+    this.turn = null;
     this.releaseCapture();
     this.stopPlayback();
+    this.isPlaybackOpen = false;
     this.frames = [];
-    this.awaiting = null;
-    this.deferredQuestion = null;
+    this.heldPhrases = [];
     this._isRecording.set(false);
     this._state.set('idle');
   }
@@ -638,9 +854,5 @@ export class ToolsAssistantVoiceService {
     // Best effort on the way out: the mic is released by its tracks, so a failed destroy has no
     // consequence the user could act on.
     vad.destroy().catch(() => undefined);
-  }
-
-  private lang(): string {
-    return this.transloco.getActiveLang();
   }
 }
