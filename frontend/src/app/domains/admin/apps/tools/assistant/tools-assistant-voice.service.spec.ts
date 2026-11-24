@@ -1239,6 +1239,7 @@ describe('ToolsAssistantVoiceService', () => {
       // A turn in flight keeps its socket open until it is stored; any other session closes at once.
       const isTurnRunning = state === 'processing' || state === 'speaking';
       expect(ctx.socket.disconnect).toHaveBeenCalledTimes(isTurnRunning ? 0 : 1);
+      expect(ctx.socket.cancels()).toBe(isTurnRunning ? 1 : 0);
       if (state !== 'connecting') {
         expect(ctx.track.stop).toHaveBeenCalled();
         expect(ctx.vad.destroy).toHaveBeenCalled();
@@ -1308,6 +1309,17 @@ describe('ToolsAssistantVoiceService', () => {
         expect(ctx.service.state()).toBe('idle');
       });
 
+      it('tells the server once to cut the speech of the kept socket, and still renders its turn', async () => {
+        const ctx = await midTurn();
+
+        expect(ctx.socket.cancels()).toBe(1);
+
+        ctx.socket.fire('voice:turn', TURN);
+
+        expect(ctx.socket.cancels()).toBe(1);
+        expect(ctx.assistant.applyVoiceTurn).toHaveBeenCalledOnce();
+      });
+
       it('releases the question and disconnects when the turn fails', async () => {
         const ctx = await midTurn();
 
@@ -1334,7 +1346,10 @@ describe('ToolsAssistantVoiceService', () => {
         ctx.socket.fire('voice:audio-end');
 
         expect(ctx.buffers).toHaveLength(before);
-        expect(ctx.socket.emit.mock.calls.map(([event]) => event)).toEqual(['voice:phrase']);
+        expect(ctx.socket.emit.mock.calls.map(([event]) => event)).toEqual([
+          'voice:phrase',
+          'voice:cancel-speech',
+        ]);
       });
 
       it('shows the transcript of a phrase stopped before it was transcribed, and then its answer', async () => {
