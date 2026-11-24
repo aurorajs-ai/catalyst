@@ -255,6 +255,11 @@ playback exactly once, after the last sentence.
 - **WHEN** the answer contains a decimal number, a time or an abbreviation with a period
 - **THEN** the sentence splitter does not cut it, and a local voice reads it correctly within its sentence
 
+#### Scenario: The speech provider fails mid-turn
+
+- **WHEN** the speech provider fails while the turn is being spoken
+- **THEN** the audio stops and `voice:audio-end` is still emitted once, the turn is stored and emitted as `voice:turn` so the chat keeps the answer, and then `voice:error` with the voice-failed code is emitted with no provider text
+
 ### Requirement: The server speaks only the answer its own model call produced
 
 The server SHALL synthesize only the `answer` text produced by its own model call for the current voice

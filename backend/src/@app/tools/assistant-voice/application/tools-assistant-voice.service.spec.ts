@@ -472,20 +472,35 @@ describe('ToolsAssistantVoiceService', () => {
       expect(manualSearch.main).not.toHaveBeenCalled();
     });
 
-    it('stops speaking when the voice fails, still closes the playback once and stores the turn', async () => {
+    it('stops speaking when the voice fails, closes the playback once, delivers the turn, then reports the failure', async () => {
       tts.synthesize.mockImplementation(async function* () {
         yield chunkOf('first');
         throw new Error('provider said: quota exceeded for key abc');
       });
       const { sink, calls, names } = buildSink();
 
-      await run({}, sink);
+      const failure = await run({}, sink).catch((error: unknown) => error);
 
       expect(calls.filter(([name]) => name === 'audio')).toHaveLength(1);
       expect(tts.synthesize).toHaveBeenCalledTimes(1);
       expect(names().filter((name) => name === 'audioEnd')).toHaveLength(1);
+      // The chat keeps the answer: the turn is stored and delivered before the failure is thrown.
+      expect(ask.finish).toHaveBeenCalledTimes(1);
       expect(names().at(-1)).toBe('turn');
+      expect(failure).toBeInstanceOf(ToolsAssistantVoiceError);
+      expect((failure as Error).message).not.toContain('abc');
       expect(JSON.stringify(logSpies.flatMap((spy) => spy.mock.calls))).not.toContain('abc');
+    });
+
+    it('does not report a failure for a speech that was cancelled', async () => {
+      const controller = new AbortController();
+      tts.synthesize.mockImplementation(async function* () {
+        controller.abort();
+        yield chunkOf('first');
+        throw new Error('closed while cancelling');
+      });
+
+      await expect(run({}, buildSink().sink, controller.signal)).resolves.toBeUndefined();
     });
 
     it('logs nothing of the transcript or the answer', async () => {

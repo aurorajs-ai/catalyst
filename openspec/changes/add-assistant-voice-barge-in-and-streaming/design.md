@@ -299,6 +299,9 @@ export interface ToolsAssistantModel {
   (`tools-assistant-errors.function.ts`): `ASSISTANT_DISABLED`, `GLOBAL_CAP`, `ACCOUNT_LIMIT`,
   `QUESTION_TOO_LONG`, `INVALID_INPUT`, `INVALID_SCREEN`, `PROVIDER_FAILED`, `TURN_NOT_STORED`. The chat
   translates them to the same messages it shows for the typed path.
+- **Speech failure mid-turn.** The audio stops, `voice:audio-end` is still sent once, `finish` stores
+  the turn and `voice:turn` is emitted (the chat keeps the answer); then the service throws and the
+  gateway emits `voice:error` `VOICE_FAILED`, never provider text. A cancelled speech is not a failure.
 - **Disconnect during a turn.** The speech is aborted; the model call, `finish` and the stored turn
   complete (D8); `voice:turn` is simply not delivered.
 
