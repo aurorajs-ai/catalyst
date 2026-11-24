@@ -4,7 +4,7 @@ title: Publicar el CLI 5.0.0 y migrar los proyectos a blueprint/
 status: To Do
 assignee: []
 created_date: '2026-11-24T21:42:00Z'
-updated_date: '2026-11-24T22:35:00Z'
+updated_date: '2026-11-24T22:39:00Z'
 labels:
   - tier:complex
   - lane:frontier
@@ -40,14 +40,14 @@ Files to touch:
 - [x] #1 acme y globex migrados a blueprint/ con un script desechable (renombrado de la carpeta, reescritura de rutas y recálculo de .locks solo cuando el hash coincidía); el script no se commitea
 - [x] #2 SchemaStore (aurorajs-ai/schema): fileMatch es solo ["**/blueprint/*/*.module.yaml"]
 - [x] #3 Procesos y reglas de negocio de cli revisados: procesos con /processes:check, reglas con /business-rules:check — sin cambios | actualizados <ids>
-- [ ] #4 Documentación técnica revisada con catalyst-docs-from-spec (tarea y diff) — sin cambios | actualizada <PR de docs>
+- [x] #4 Documentación técnica revisada con catalyst-docs-from-spec (tarea y diff) — sin cambios | actualizada <PR de docs>
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Scoped tests pass with the command declared in the task
-- [ ] #2 Prettier and barrels lint pass on the diff
-- [ ] #3 Every acceptance criterion is checked with evidence
+- [x] #1 Scoped tests pass with the command declared in the task
+- [x] #2 Prettier and barrels lint pass on the diff
+- [x] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
 
@@ -63,4 +63,6 @@ Files to touch:
 AC #3 (2026-11-24): procesos sin cambios — processes:validate (9 ficheros) y manual:compile (2 idiomas, 726 secciones) sin errores; los 9 processes.yaml y los capítulos del manual son renombrados R100 en la PR #780. Reglas sin cambios — br:validate 42 ficheros, 0 errores, 0 avisos; br:check --pr 780 sin reglas impactadas, pero gh solo devuelve los 100 primeros ficheros de la PR: el resto del diff es sustitución de rutas línea a línea (16.600+/16.600−), sin cambio de comportamiento.
 
 Archivado (2026-11-24): openspec/changes/archive/2026-11-24-adopt-blueprint-folder; specs principales module-generation-cli y cli-scaffold-upgrade sincronizadas y válidas. /business-rules:promote: sin cambios (la propuesta declara «Business rules affected: None»).
+
+AC #4 (2026-11-24): documentación actualizada en aurorajs-ai/docs#19 (55 ficheros en/es): 53 con rutas reescritas; module-scaffolding, installable-packages, install-and-upgrade-packages y reference/module-yaml corregidos (sin la migración de upgrade, carpeta ausente, patrón de SchemaStore); referencia del CLI regenerada con pnpm sync (upgrade.md sin el paso de migración). rg -i del nombre anterior: cero; pnpm build y check:links sin errores.
 <!-- SECTION:NOTES:END -->
