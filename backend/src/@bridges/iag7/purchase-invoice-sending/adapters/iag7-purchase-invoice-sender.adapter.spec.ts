@@ -173,6 +173,46 @@ describe('Iag7PurchaseInvoiceSenderAdapter', () => {
     });
   });
 
+  describe('two decimals', () => {
+    it('rounds every figure of the body to two decimals, because SAP rejects four', async () => {
+      await adapter.send(
+        snapshot({
+          totalAmount: 121.0049,
+          positions: [
+            {
+              quantity: 1.1251,
+              description: 'Hotel',
+              positionTotal: 100.0049,
+              customValues: {},
+              taxes: [
+                { percentage: 21.0049, amount: 21.0012, isWithholding: false },
+                { percentage: 15.0051, amount: 15.0071, isWithholding: true },
+              ],
+            },
+          ],
+          taxBreakdowns: [
+            { percentage: 21.0049, base: 100.0049, amount: 21.0012, isWithholding: false },
+            { percentage: 15.0051, base: 100.0049, amount: 15.0071, isWithholding: true },
+          ],
+        }),
+      );
+
+      const body = sentBody();
+      const taxes = [
+        { taxPercent: 21, amount: 21, netAmount: 100 },
+        { taxPercent: -15.01, amount: -15.01, netAmount: 100 },
+      ];
+      expect(body.invoiceAmount).toBe(121);
+      expect(body.invoiceTaxDTO).toStrictEqual(taxes);
+      expect(body.invoicePositionDTO[0]).toMatchObject({
+        quantity: 1.13,
+        netAmount: 100,
+        totalAmount: 105.99,
+        invoicePositionTaxDTO: taxes,
+      });
+    });
+  });
+
   describe('probe 05: a withholding', () => {
     const withholdingInvoice = (amount: number) =>
       snapshot({
