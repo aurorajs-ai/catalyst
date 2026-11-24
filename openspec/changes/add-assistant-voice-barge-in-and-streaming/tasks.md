@@ -13,14 +13,14 @@ src/@app/tools/`; frontend runner: `pnpm --filter aurora-front test -- --include
 
 ## 2. Model port: streaming method and incremental answer extraction
 
-- [ ] 2.1 Write the failing spec of `toolsAssistantExtractAnswerDeltas` (`backend/src/@app/tools/assistant-usage/shared/functions/`): escapes `\" \\ \n \t`, `\uXXXX`, an escape and a surrogate pair split across two deltas, `answer` closing mid-delta, empty `answer`, deltas after `answer` closed yield nothing; verify it fails
-- [ ] 2.2 Implement the extractor and export it from the `shared` barrel; verify 2.1 passes
-- [ ] 2.3 Add `ToolsAssistantModelStreamEvent` and `askStream` to `ToolsAssistantModel` (`domain/tools-assistant-model.port.ts`), no provider type in the port (HR-PORTS-001); verify `tsc` reports every adapter and fake that must implement it
-- [ ] 2.4 Write the failing spec of `askStream` in `tools-anthropic-assistant-model.service.spec.ts` with the SDK stream faked: deltas joined equal the final `answer`, the `complete` event carries the parsed output and usage, `refusal`/`max_tokens` and an unparsable JSON raise `ToolsAssistantModelError` with usage, a request failure raises it without usage and without SDK text; verify it fails
-- [ ] 2.5 Implement `askStream` in `ToolsAnthropicAssistantModelService` per the spike's GO, with stream events narrowed by type guards (HR-ACL-001) and the SDK kept inside `@app/tools/anthropic/` (HR-BARRELS-002); cite `@rule BR-TOOLS-ASSISTANT-USAGE-001` on the usage-on-failure path; verify 2.4 passes
-- [ ] 2.6 Write the failing spec of `askStream` in `tools-openai-compatible-assistant-model.service.spec.ts` (deltas, final usage chunk, missing usage, `length`/`content_filter`, unparsable JSON, missing URL variable); verify it fails
-- [ ] 2.7 Implement `askStream` in `ToolsOpenAiCompatibleAssistantModelService`, type guards on chunks, `@rule BR-TOOLS-ASSISTANT-USAGE-001`; verify 2.6 passes and `tools-local-adapter-isolation.spec.ts` stays green
-- [ ] 2.8 Run `pnpm --filter aurora-back test src/@app/tools/` and the barrel-isolation specs; verify green
+- [x] 2.1 Write the failing spec of `toolsAssistantExtractAnswerDeltas` (`backend/src/@app/tools/assistant-usage/shared/functions/`): escapes `\" \\ \n \t`, `\uXXXX`, an escape and a surrogate pair split across two deltas, `answer` closing mid-delta, empty `answer`, deltas after `answer` closed yield nothing; verify it fails
+- [x] 2.2 Implement the extractor and export it from the `shared` barrel; verify 2.1 passes
+- [x] 2.3 Add `ToolsAssistantModelStreamEvent` and `askStream` to `ToolsAssistantModel` (`domain/tools-assistant-model.port.ts`), no provider type in the port (HR-PORTS-001); verify `tsc` reports every adapter and fake that must implement it
+- [x] 2.4 Write the failing spec of `askStream` in `tools-anthropic-assistant-model.service.spec.ts` with the SDK stream faked: deltas joined equal the final `answer`, the `complete` event carries the parsed output and usage, `refusal`/`max_tokens` and an unparsable JSON raise `ToolsAssistantModelError` with usage, a request failure raises it without usage and without SDK text; verify it fails
+- [x] 2.5 Implement `askStream` in `ToolsAnthropicAssistantModelService` per the spike's GO, with stream events narrowed by type guards (HR-ACL-001) and the SDK kept inside `@app/tools/anthropic/` (HR-BARRELS-002); cite `@rule BR-TOOLS-ASSISTANT-USAGE-001` on the usage-on-failure path; verify 2.4 passes
+- [x] 2.6 Write the failing spec of `askStream` in `tools-openai-compatible-assistant-model.service.spec.ts` (deltas, final usage chunk, missing usage, `length`/`content_filter`, unparsable JSON, missing URL variable); verify it fails
+- [x] 2.7 Implement `askStream` in `ToolsOpenAiCompatibleAssistantModelService`, type guards on chunks, `@rule BR-TOOLS-ASSISTANT-USAGE-001`; verify 2.6 passes and `tools-local-adapter-isolation.spec.ts` stays green
+- [x] 2.8 Run `pnpm --filter aurora-back test src/@app/tools/` and the barrel-isolation specs; verify green
 
 ## 3. Answers for the ear: channel in the model input
 
