@@ -1,10 +1,10 @@
 ---
 id: T-449
 title: La revisión de dudas quita una fila del desglose que no es un impuesto
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-11-24T12:43:00Z'
-updated_date: '2026-11-24T15:09:00Z'
+updated_date: '2026-11-24T15:26:00Z'
 labels:
   - tier:medium
   - lane:frontier
@@ -116,3 +116,15 @@ Files to touch:
 - **Tiempo de ciclo:** desconocido
 - **Fuente:** PR #777
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-11-24T15:26:00Z
+
+---
+
+PR mergeado: tarea completada.
+
+---
+<!-- COMMENTS:END -->
