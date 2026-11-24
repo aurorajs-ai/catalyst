@@ -1061,6 +1061,21 @@ describe('ToolsAssistantVoiceService', () => {
       expect(ctx.assistant.applyVoiceTurn).toHaveBeenCalledOnce();
     });
 
+    it('keeps VOICE_FAILED when the voice failed before any audio: the turn carries the failure and closes the session', async () => {
+      const ctx = setup();
+      await speakOnePhrase(ctx);
+      ctx.socket.fire('voice:transcript', { text: 'how?' });
+      ctx.socket.fire('voice:audio-end');
+
+      ctx.socket.fire('voice:turn', { ...TURN, isSpeechFailed: true });
+
+      expect(ctx.sources).toHaveLength(0);
+      expect(ctx.assistant.applyVoiceTurn).toHaveBeenCalledOnce();
+      expect(ctx.service.errorKey()).toBe(`${KEY}.Error.VOICE_FAILED`);
+      expect(ctx.service.state()).toBe('idle');
+      expect(ctx.socket.disconnect).toHaveBeenCalled();
+    });
+
     it('closes by itself when the transcript is empty', async () => {
       const ctx = setup();
       await speakOnePhrase(ctx);
@@ -1406,17 +1421,26 @@ describe('ToolsAssistantVoiceService', () => {
       expect(service.errorKey()).toBe(`${KEY}.Error.VOICE_FAILED`);
     });
 
-    it('a speech failure after the turn shows its error without touching the rendered answer', async () => {
+    it('a turn flagged with a speech failure renders the answer and shows VOICE_FAILED (hands-free)', async () => {
       const { reachSpeaking, socket, service, assistant } = setup();
       await reachSpeaking();
       socket.fire('voice:audio-end');
-      socket.fire('voice:turn', TURN);
 
-      socket.fire('voice:error', { code: 'VOICE_FAILED' });
+      socket.fire('voice:turn', { ...TURN, isSpeechFailed: true });
 
       expect(service.errorKey()).toBe(`${KEY}.Error.VOICE_FAILED`);
       expect(assistant.applyVoiceTurn).toHaveBeenCalledOnce();
       expect(assistant.failVoiceTurn).not.toHaveBeenCalled();
+    });
+
+    it('a turn without the speech-failure flag shows no error', async () => {
+      const { reachSpeaking, socket, service } = setup();
+      await reachSpeaking();
+      socket.fire('voice:audio-end');
+
+      socket.fire('voice:turn', { ...TURN, isSpeechFailed: false });
+
+      expect(service.errorKey()).toBeNull();
     });
 
     it('treats an unknown code as VOICE_FAILED, never as a key built from server text', async () => {

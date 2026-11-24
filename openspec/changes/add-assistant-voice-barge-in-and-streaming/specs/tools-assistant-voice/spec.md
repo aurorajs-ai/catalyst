@@ -258,7 +258,7 @@ playback exactly once, after the last sentence.
 #### Scenario: The speech provider fails mid-turn
 
 - **WHEN** the speech provider fails while the turn is being spoken
-- **THEN** the audio stops and `voice:audio-end` is still emitted once, the turn is stored and emitted as `voice:turn` so the chat keeps the answer, and then `voice:error` with the voice-failed code is emitted with no provider text
+- **THEN** the audio stops and `voice:audio-end` is still emitted once, the turn is stored and emitted as `voice:turn` carrying the speech-failure flag, no `voice:error` follows, and the chat shows the answer together with the voice-failed message, with no provider text
 
 ### Requirement: The server speaks only the answer its own model call produced
 
