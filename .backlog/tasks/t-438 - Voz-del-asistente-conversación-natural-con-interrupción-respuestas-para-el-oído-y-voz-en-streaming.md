@@ -6,7 +6,7 @@ title: >-
 status: Done
 assignee: []
 created_date: '2026-11-22T21:03:00Z'
-updated_date: '2026-11-24T12:53:00Z'
+updated_date: '2026-11-24T14:00:00Z'
 labels:
   - tier:complex
   - lane:frontier
@@ -144,6 +144,10 @@ PR #774 abierta a main.
 - **Fallos de entorno:** LM Studio
 - **Tiempo de ciclo:** desconocido
 - **Fuente:** PR #774
+
+Cierre tras el merge del PR #774 (2026-11-24): cambio archivado como openspec/changes/archive/2026-11-24-add-assistant-voice-barge-in-and-streaming con specs sincronizadas (validate --specs 222/222). /business-rules:promote: derogadas BR-TOOLS-ASSISTANT-USAGE-007, -008, -009; nuevas activas BR-TOOLS-ASSISTANT-USAGE-010, -011, -012; citas @rule movidas. PR #776.
+
+Proyecto docs (catalyst-docs-from-spec, 2026-11-24): actualizadas concepts/frontend/assistant-voice-channel.md y guides/frontend/enable-voice-in-the-assistant.md (en y es). aurora-catalyst-docs PR #18.
 <!-- SECTION:NOTES:END -->
 
 ## Comments

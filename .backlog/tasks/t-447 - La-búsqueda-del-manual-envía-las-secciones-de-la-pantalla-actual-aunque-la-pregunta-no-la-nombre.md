@@ -3,10 +3,10 @@ id: T-447
 title: >-
   La búsqueda del manual envía las secciones de la pantalla actual aunque la
   pregunta no la nombre
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-11-24T12:02:00Z'
-updated_date: '2026-11-24T12:44:00Z'
+updated_date: '2026-11-24T13:08:00Z'
 labels:
   - tier:medium
   - lane:frontier
@@ -72,3 +72,15 @@ Files to touch:
 - **Tiempo de ciclo:** desconocido
 - **Fuente:** PR #775
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-11-24T13:08:00Z
+
+---
+
+PR mergeado: tarea completada.
+
+---
+<!-- COMMENTS:END -->
