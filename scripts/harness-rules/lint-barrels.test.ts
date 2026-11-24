@@ -940,6 +940,16 @@ describe('checkBarrels002()', () => {
     assert.equal(violations.length, 0);
   });
 
+  it('002-B: import de @bridges/.../adapters desde project.composition.ts → OK', () => {
+    const importer = `${BACKEND}/project.composition.ts`;
+    const violations = checkBarrels002.checkAdaptersImportOutsideCompositionRoots(
+      importer,
+      '@bridges/iam/permission/adapters',
+      REPO,
+    );
+    assert.equal(violations.length, 0);
+  });
+
   it('002-B: import de @bridges/.../adapters desde @api/*.module.ts → OK', () => {
     const importer = `${BACKEND}/@api/iam/iam.module.ts`;
     const violations = checkBarrels002.checkAdaptersImportOutsideCompositionRoots(

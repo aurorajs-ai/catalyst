@@ -593,6 +593,7 @@ export const checkBarrels002 = {
    * Composition roots permitidos:
    *   - @bridges/providers/[x].bridge.ts
    *   - @bridges/bridges.module.ts
+   *   - project.composition.ts
    *   - @api/[cualquier-subruta]/[x].module.ts
    *   - @config/[bc]/[bc].providers.ts
    */
@@ -686,6 +687,9 @@ function isCompositionRoot(absPath: string, repoRoot: string): boolean {
   // @bridges/bridges.module.ts (exacto)
   const bridgesModule = path.join(backendSrc, '@bridges', 'bridges.module.ts');
   if (absPath === bridgesModule) return true;
+
+  // project.composition.ts (exacto): its projectBridges registers the project's own adapters.
+  if (absPath === path.join(backendSrc, 'project.composition.ts')) return true;
 
   // @api/**/*.module.ts
   const apiPrefix = path.join(backendSrc, '@api') + path.sep;
