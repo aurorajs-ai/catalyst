@@ -36,11 +36,17 @@ export interface ManualSearchResult {
 }
 
 /**
- * A deeper path (`/tools/key-value/new`, `/tools/key-value/edit/1`) is a form of the screen at
- * `sectionRoute`.
+ * Route of the screen on display: the longest section route equal to `route` or a parent of it. A
+ * deeper path (`/tools/key-value/edit/1`) is a form of its screen, while `/reporting/report` is its
+ * own screen, never `/reporting`. The same rule opens the chapter of the help panel.
  */
-function isOpenScreen(sectionRoute: string | null, route: string): boolean {
-  return sectionRoute !== null && (route === sectionRoute || route.startsWith(`${sectionRoute}/`));
+function openScreenRoute(sections: ManualSectionRecord[], route: string): string | null {
+  let open: string | null = null;
+  for (const { route: sectionRoute } of sections) {
+    if (sectionRoute === null || (open !== null && sectionRoute.length <= open.length)) continue;
+    if (route === sectionRoute || route.startsWith(`${sectionRoute}/`)) open = sectionRoute;
+  }
+  return open;
 }
 
 @Injectable()
@@ -108,11 +114,13 @@ function openScreenFirst(
   route: string,
   permissions: string[],
 ): ManualSearchResult[] {
-  const openHits = hits.filter((hit) => isOpenScreen(hit.route, route));
+  const open = openScreenRoute(sections, route);
+  if (open === null) return hits;
+  const openHits = hits.filter((hit) => hit.route === open);
   const unmatched = sections
     .filter(
       (section) =>
-        isOpenScreen(section.route, route) &&
+        section.route === open &&
         isManualChapterAllowed(section, permissions) &&
         !hits.some((hit) => hit.id === section.id),
     )
@@ -123,5 +131,5 @@ function openScreenFirst(
       route: section.route,
       excerpt: section.text.slice(0, OPEN_SCREEN_EXCERPT_LENGTH),
     }));
-  return [...openHits, ...unmatched, ...hits.filter((hit) => !isOpenScreen(hit.route, route))];
+  return [...openHits, ...unmatched, ...hits.filter((hit) => hit.route !== open)];
 }

@@ -309,7 +309,52 @@ describe('ManualSearchHandler', () => {
         expect(result).toEqual([]);
       });
 
-      it('still logs a failed search when the route matches nothing and isFailureLogged is on', async () => {
+      it('cuts the excerpt of an unmatched section to the opening of its text', async () => {
+        const long = {
+          ...section('long', 'iam.role.get'),
+          route: '/iam/role',
+          text: 'a'.repeat(400),
+        };
+        catalog.get.mockReturnValue({ index: [], sections: [long] });
+        engine.search.mockResolvedValue([]);
+
+        const result = await handler.main({
+          lang: 'es',
+          query: 'x',
+          permissions,
+          route: '/iam/role',
+          isFailureLogged: false,
+        });
+
+        expect(result[0]?.excerpt).toBe('a'.repeat(180));
+      });
+
+      it('takes the open screen from the longest matching route, never from a parent screen', async () => {
+        catalog.get.mockReturnValue({
+          index: [],
+          sections: [
+            { ...section('hub-a', 'iam.role.get'), route: '/reporting' },
+            { ...section('hub-b', 'iam.role.get'), route: '/reporting' },
+            { ...section('report-a', 'iam.role.get'), route: '/reporting/report' },
+            { ...section('report-b', 'iam.role.get'), route: '/reporting/report' },
+          ],
+        });
+        engine.search.mockResolvedValue([
+          { id: 'hub-a', excerpt: 'hub-a' },
+          { id: 'report-b', excerpt: 'report-b' },
+        ]);
+
+        const result = await handler.main({
+          lang: 'es',
+          query: 'x',
+          permissions,
+          route: '/reporting/report/edit/1',
+        });
+
+        expect(result.map(({ id }) => id)).toEqual(['report-b', 'report-a', 'hub-a']);
+      });
+
+      it('logs a failed search when no word matches, even though the open screen sections are sent', async () => {
         engine.search.mockResolvedValue([]);
 
         await handler.main({ lang: 'es', query: 'xyzzy', permissions, route: '/iam/role' });
