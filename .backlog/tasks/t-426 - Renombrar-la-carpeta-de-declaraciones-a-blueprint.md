@@ -4,7 +4,7 @@ title: Renombrar la carpeta de declaraciones a blueprint/
 status: In Progress
 assignee: []
 created_date: '2026-11-19T20:10:00Z'
-updated_date: '2026-11-24T21:34:00Z'
+updated_date: '2026-11-24T21:42:00Z'
 labels:
   - tier:complex
   - lane:frontier
@@ -43,18 +43,14 @@ Files to touch:
 <!-- AC:BEGIN -->
 - [x] #1 El CLI resuelve la carpeta de declaraciones desde una única constante con el valor blueprint; packages/cli no contiene el nombre anterior; si blueprint/ no existe, falla con «no se encuentra blueprint/»
 - [x] #2 Los ficheros generados llevan la cabecera @source blueprint/... tras regenerar
-- [ ] #3 acme y globex migrados a blueprint/ con un script desechable (git mv, reescritura de rutas y recálculo de .locks solo cuando el hash coincidía); el script no se commitea
-- [x] #4 rg -i con el nombre anterior devuelve cero coincidencias en contenido y en nombres de fichero del árbol de catalyst, incluidos los cambios OpenSpec archivados, todo .backlog y esta tarea; solo el historial de git conserva el nombre
-- [ ] #5 SchemaStore (aurorajs-ai/schema): fileMatch es solo ["**/blueprint/*/*.module.yaml"]
-- [ ] #6 Procesos y reglas de negocio de cli revisados: procesos con /processes:check, reglas con /business-rules:check — sin cambios | actualizados <ids>
-- [ ] #7 Documentación técnica revisada con catalyst-docs-from-spec (tarea y diff) — sin cambios | actualizada <PR de docs>
+- [x] #3 rg -i con el nombre anterior devuelve cero coincidencias en contenido y en nombres de fichero del árbol de catalyst, incluidos los cambios OpenSpec archivados, todo .backlog y esta tarea; solo el historial de git conserva el nombre
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Scoped tests pass with the command declared in the task
-- [ ] #2 Prettier and barrels lint pass on the diff
-- [ ] #3 Every acceptance criterion is checked with evidence
+- [x] #1 Scoped tests pass with the command declared in the task
+- [x] #2 Prettier and barrels lint pass on the diff
+- [x] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
 
@@ -68,4 +64,6 @@ Momento de la fusión (2026-11-24): el plan era fusionar tras la medición final
 Verificación (grupo 4 de adopt-blueprint-folder): conformidad con la spec sin requisitos parciales ni ausentes; judgment-day ronda 1 APROBADO (dos jueces, una sugerencia sobre entradas pasadas del CHANGELOG, aceptada como efecto de reescribir el historial); /code-review high sin errores de corrección, dos comentarios corregidos (2cbd839e3).
 
 Evidencia de los criterios: #1 — BLUEPRINT_FOLDER en packages/cli/src/generator/domain/config.ts:18; tests blueprint-folder.test.ts («fails naming the blueprint folder when it is missing») y generate/index.test.ts («fails naming blueprint/ and writes nothing»); pnpm cli:test 5221 correctos. #2 — cabecera regenerada @source blueprint/northwind/shipment.module.yaml (tarea 3.4) y test blueprint-source-header.test.ts. #4 — git grep -I -i y git ls-files sin coincidencias, y rg -i --hidden -uu sin coincidencias (fuera de .git y node_modules), tras reescribir .backlog el 2026-11-24.
+
+Criterios de migración de acme y globex, SchemaStore, procesos y reglas, y docs movidos a T-450 (2026-11-24): el mantenimiento del tablero mueve T-426 a Done al fusionar su PR.
 <!-- SECTION:NOTES:END -->
