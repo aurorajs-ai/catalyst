@@ -48,7 +48,7 @@ Files to touch:
 - [x] #1 Scoped tests pass with the command declared in the task
 - [x] #2 Prettier and barrels lint pass on the diff
 - [x] #3 Every acceptance criterion is checked with evidence
-- [ ] #4 PR opened to main or to the parent branch
+- [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
 
 ## Implementation Notes
@@ -65,4 +65,6 @@ AC #3 (2026-11-24): procesos sin cambios — processes:validate (9 ficheros) y m
 Archivado (2026-11-24): openspec/changes/archive/2026-11-24-adopt-blueprint-folder; specs principales module-generation-cli y cli-scaffold-upgrade sincronizadas y válidas. /business-rules:promote: sin cambios (la propuesta declara «Business rules affected: None»).
 
 AC #4 (2026-11-24): documentación actualizada en aurorajs-ai/docs#19 (55 ficheros en/es): 53 con rutas reescritas; module-scaffolding, installable-packages, install-and-upgrade-packages y reference/module-yaml corregidos (sin la migración de upgrade, carpeta ausente, patrón de SchemaStore); referencia del CLI regenerada con pnpm sync (upgrade.md sin el paso de migración). rg -i del nombre anterior: cero; pnpm build y check:links sin errores.
+
+PR: https://github.com/aurorajs-ai/catalyst/pull/781
 <!-- SECTION:NOTES:END -->
