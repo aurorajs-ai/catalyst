@@ -18,9 +18,12 @@ import { Injectable } from '@nestjs/common';
 
 const roundCents = (value: number): number => Math.round(value * 100) / 100;
 
+/** SAP rejects more than two decimals; rounding the absolute value keeps a half cent symmetric around zero. */
+const absCents = (value: number): number => roundCents(Math.abs(value));
+
 /** `+ 0` turns a negative zero into a plain 0, which JSON.stringify would hide but strict equality would not. */
 const signed = (value: number, isNegative: boolean): number =>
-  (isNegative ? -Math.abs(value) : Math.abs(value)) + 0;
+  (isNegative ? -absCents(value) : absCents(value)) + 0;
 
 /**
  * The `iag7` adapter of the portal's "send purchase invoice" port: the anti-corruption layer that
@@ -36,6 +39,8 @@ const signed = (value: number, isNegative: boolean): number =>
  *   the sign of the line and the withholding is relative to it;
  * - the line total is the net amount plus the signed contribution of its taxes: `sign(line) x |amount|`,
  *   and the opposite for a withholding;
+ * - every figure travels rounded to two decimals (SAP rejects more), and the line total is built from
+ *   the rounded net amount and taxes, so the line adds up exactly as BTP receives it;
  * - a text without value is an empty string, `pax` is empty (no profile field declares it yet) and
  *   the fields doc-13 marks as not sent, `taxCode` included, are never built.
  */
@@ -73,7 +78,7 @@ export class Iag7PurchaseInvoiceSenderAdapter implements IBusinessPartnerPortalP
       supplierNumber: invoice.supplier.externalId ?? '',
       supplierDocument: invoice.supplierTin ?? '',
       supplierName: invoice.supplierLegalName ?? '',
-      invoiceAmount: Math.abs(invoice.totalAmount),
+      invoiceAmount: absCents(invoice.totalAmount),
       referenceInvoice: invoice.originalSupplierInvoiceNumber ?? '',
       companyCode: invoice.legalEntity.externalId ?? '',
       companyName: invoice.legalEntityLegalName ?? '',
@@ -91,16 +96,16 @@ export class Iag7PurchaseInvoiceSenderAdapter implements IBusinessPartnerPortalP
     const isCredit = position.positionTotal < 0;
     const lineSign = isCredit ? -1 : 1;
     const taxContribution = position.taxes.reduce(
-      (sum, tax) => sum + (tax.isWithholding ? -lineSign : lineSign) * Math.abs(tax.amount),
+      (sum, tax) => sum + (tax.isWithholding ? -lineSign : lineSign) * absCents(tax.amount),
       0,
     );
     const locator = position.customValues[IAG7_LOCATOR_CUSTOM_FIELD_KEY];
 
     return {
       assignment: typeof locator === 'string' ? locator : '',
-      quantity: Math.abs(position.quantity),
-      netAmount: Math.abs(position.positionTotal),
-      totalAmount: roundCents(Math.abs(position.positionTotal + taxContribution)),
+      quantity: absCents(position.quantity),
+      netAmount: absCents(position.positionTotal),
+      totalAmount: absCents(lineSign * absCents(position.positionTotal) + taxContribution),
       description: position.description,
       text: position.description,
       pax: '',
@@ -118,7 +123,7 @@ export class Iag7PurchaseInvoiceSenderAdapter implements IBusinessPartnerPortalP
     return {
       taxPercent: signed(tax.percentage, tax.isWithholding),
       amount: signed(tax.amount, tax.isWithholding),
-      netAmount: Math.abs(base),
+      netAmount: absCents(base),
     };
   }
 }
