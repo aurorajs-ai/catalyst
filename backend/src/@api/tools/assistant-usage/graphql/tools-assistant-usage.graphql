@@ -137,6 +137,7 @@ input ToolsAskAssistantInput {
   sectionIds: [GraphQLString!]!
   form: ToolsAssistantFormSnapshotInput
   screen: ToolsAssistantScreenInput
+  route: GraphQLString
 }
 
 type ToolsAssistantFieldValue {

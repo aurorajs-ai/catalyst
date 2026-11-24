@@ -146,6 +146,7 @@ export class ToolsAssistantVoiceService {
         sectionIds: hits.map(({ id }) => id),
         form: input.form,
         screen: input.screen,
+        route: input.route,
       },
       principal,
       'voice',

@@ -57,6 +57,7 @@ const input = {
   ],
   form: null,
   screen: null,
+  openScreen: null,
   previousTurns: [],
 };
 
