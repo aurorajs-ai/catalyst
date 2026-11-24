@@ -535,22 +535,22 @@ describe('businessPartnerPortalAnthropicBuildStepTwoRequest', () => {
     });
 
     // Strict structured output compiles the schema into a grammar and the API answers 400 "The
-    // compiled grammar is too large" past a limit it does not publish. The last full schema known
-    // to compile is the one of step-two-v5 (measured on origin/main, descriptions left out); the
-    // first v6 one (3626 characters, 81 types, 11 unions) did not. The review schema must stay
-    // under v5 on every count, a deterministic proxy for the grammar size.
-    it('keeps the review schema under the size of the last full schema the API compiled (step-two-v5)', () => {
+    // compiled grammar is too large" past a limit it does not publish. The ceiling is the last
+    // review schema the live API compiled: step-two-v8 (T-449, 2026-11-24, probe OK), counted
+    // without descriptions. The first v6 schema (3626 characters, 81 types, 11 unions) did not
+    // compile. Growing the schema past these counts needs a new live measurement, then a new pin.
+    it('keeps the review schema within the last one measured live against the API (step-two-v8, T-449, 2026-11-24)', () => {
       const withoutDescriptions = JSON.stringify(
         BUSINESS_PARTNER_PORTAL_ANTHROPIC_STEP_TWO_ANSWER_JSON_SCHEMA,
         (key, value: unknown) => (key === 'description' ? undefined : value),
       );
       const count = (pattern: RegExp) => withoutDescriptions.match(pattern)?.length ?? 0;
-      const V5 = { length: 2957, types: 67, unions: 9, enums: 2 };
+      const V8 = { length: 3175, types: 64, unions: 3, enums: 2 };
 
-      expect(withoutDescriptions.length).toBeLessThanOrEqual(V5.length);
-      expect(count(/"type":/g)).toBeLessThanOrEqual(V5.types);
-      expect(count(/"anyOf"|"type":\[/g)).toBeLessThanOrEqual(V5.unions);
-      expect(count(/"enum"/g)).toBeLessThanOrEqual(V5.enums);
+      expect(withoutDescriptions.length).toBeLessThanOrEqual(V8.length);
+      expect(count(/"type":/g)).toBeLessThanOrEqual(V8.types);
+      expect(count(/"anyOf"|"type":\[/g)).toBeLessThanOrEqual(V8.unions);
+      expect(count(/"enum"/g)).toBeLessThanOrEqual(V8.enums);
     });
 
     it('keeps the union-typed parameters of the schema within the limit of the API', () => {
@@ -604,6 +604,7 @@ describe('businessPartnerPortalAnthropicBuildStepTwoRequest', () => {
         'humanReviewReason',
         'reasonAnswers',
         'lineTaxCorrections',
+        'removedTaxBreakdowns',
       ]);
       expect(object.properties.actions.items.required).toEqual([
         'field',
@@ -661,8 +662,26 @@ describe('businessPartnerPortalAnthropicBuildStepTwoRequest', () => {
       expect(schema).not.toContain('none: no arithmetic');
     });
 
+    it('lets the review list a row that is not a tax instead of correcting it to zero (BR-BPP-PURCHASE-INVOICE-HEADER-086)', () => {
+      const system = String(withReview().system);
+      const schema = BUSINESS_PARTNER_PORTAL_ANTHROPIC_STEP_TWO_ANSWER_JSON_SCHEMA as {
+        properties: {
+          review: { properties: Record<string, { items: { required: string[] } }> };
+        };
+      };
+
+      expect(system).toContain('removedTaxBreakdowns');
+      expect(system).toContain('applies all of it or none');
+      expect(system).toContain('Never add or remove a position, and never add a row');
+      expect(system).not.toContain('Never add or remove a position or a row');
+      expect(schema.properties.review.properties.removedTaxBreakdowns!.items.required).toEqual([
+        'breakdownNumber',
+        'evidence',
+      ]);
+    });
+
     it('pins the prompt version recorded in every step-two reading', () => {
-      expect(BUSINESS_PARTNER_PORTAL_ANTHROPIC_STEP_TWO_PROMPT_VERSION).toBe('step-two-v7');
+      expect(BUSINESS_PARTNER_PORTAL_ANTHROPIC_STEP_TWO_PROMPT_VERSION).toBe('step-two-v8');
     });
 
     it('carries a versioned prompt identifier', () => {

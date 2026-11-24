@@ -21,12 +21,13 @@ import { businessPartnerPortalAnthropicBuildDocumentBlock } from './business-par
  * line tax corrections; the code decides whether to apply them (BR-BPP-PURCHASE-INVOICE-HEADER-080).
  * The position list states the line discount (BR-BPP-PURCHASE-INVOICE-HEADER-083).
  *
+ * @rule BR-BPP-PURCHASE-INVOICE-HEADER-086
  * @rule BR-BPP-PURCHASE-INVOICE-HEADER-083
  * @rule BR-BPP-PURCHASE-INVOICE-HEADER-081
  * @rule BR-BPP-PURCHASE-INVOICE-HEADER-080
  * @rule BR-BPP-SUPPLIER-DOCUMENT-031
  */
-export const BUSINESS_PARTNER_PORTAL_ANTHROPIC_STEP_TWO_PROMPT_VERSION = 'step-two-v7';
+export const BUSINESS_PARTNER_PORTAL_ANTHROPIC_STEP_TWO_PROMPT_VERSION = 'step-two-v8';
 
 const VALUE_TYPE_LABEL: Record<BusinessPartnerPortalExtractionStepTwoValueType, string> = {
   TEXT: 'text',
@@ -68,7 +69,7 @@ const DOUBT_REVIEW_PROMPT = [
   '- Record a confirm action for each key field (supplierInvoiceNumber, invoiceDate, totalAmount) you verified without change.',
   '- Each action declares its operation: add or subtract over the figures it used with their result, or none with the figure copied as printed as its single operand and the same figure as its result. The code checks the arithmetic.',
   '- The code applies a numeric value only when an action backs it: for every numeric value you set in review.fields (a header, line or tax breakdown amount), one action names that field and the result of its operation is exactly that value. A confirm action has no arithmetic to show: none carries the figure copied as printed as its single operand. A numeric value no operation backs is discarded and the invoice goes to a person.',
-  '- review.fields holds only the values that change, for header fields, for the listed positions and for the tax breakdown rows of the first reading. Never add or remove a position or a row. An empty text in review.fields means the value was not found and changes nothing: leave out the entry instead of sending it.',
+  '- review.fields holds only the values that change, for header fields, for the listed positions and for the tax breakdown rows of the first reading. Never add or remove a position, and never add a row; a row of the first reading that is not a tax is listed in removedTaxBreakdowns, never removed any other way. An empty text in review.fields means the value was not found and changes nothing: leave out the entry instead of sending it.',
   '- A tax breakdown row is numbered from 1 in the order of taxBreakdowns in the first reading; set its percentage, base or amount in review.fields.taxBreakdowns and name it in the field of the action as taxBreakdowns[N].base, taxBreakdowns[N].amount or taxBreakdowns[N].percentage (N is the row number).',
   '- Name a line field of the action as lines[N].positionTotal (the code of the field after the dot), N being the positionNumber of the listed position; a header field is named by its code alone.',
   '- A commission or discount with its own tax counts only its net amount in the tax base; its tax reduces the tax amount.',
@@ -76,6 +77,7 @@ const DOUBT_REVIEW_PROMPT = [
   '- A printed box labelled "Total" may show the amount before a discount or the sum of the bases: derive the meaning, not the label.',
   '- reasonAnswers has one entry per reason of the doubt, by its position in the list given (from 0): answered true only when the document settles that reason, quoting in explanation the literal fragments that settle it; answered false when it does not. Never answer a reason you cannot settle from the document.',
   '- lineTaxCorrections lists a line whose tax percentage is wrong, by its nature of the charge (a penalty, a cancellation charge, a no-show or a tourist tax is not accommodation) and by the printed tax summary. Propose one only when catalog percentages are given: to is one of them, or null when the line carries no tax; evidence is one text with the literal fragments that justify it, separated by " | ". Never invent a percentage and never propose one that is not in the catalog; without catalog percentages leave lineTaxCorrections empty. The code validates the whole set against the printed summary and applies all of it or none.',
+  '- removedTaxBreakdowns lists a row of taxBreakdowns in the first reading that is not a tax, for example a printed line that only repeats discounts or amounts already inside the base of other rows. List it by its row number with evidence, the literal printed fragments that show it, instead of correcting its values to zero. Never list a row that is a real tax. The code validates the whole set against the header totals (the remaining bases add up to the subtotal and subtotal plus the remaining amounts equals the total) and applies all of it or none.',
   '- If the figures cannot reconcile with printed figures and a documented reason, set reconciled to false and explain in humanReviewReason what is missing. Never force the result.',
 ].join('\n');
 

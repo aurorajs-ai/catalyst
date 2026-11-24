@@ -19,13 +19,16 @@ import type {
 } from './business-partner-portal-extraction-step-two.types.js';
 import type { BusinessPartnerPortalLineTaxAmountOnlyChange } from './business-partner-portal-settle-line-tax-amounts.function.js';
 import type { BusinessPartnerPortalValidateLineTaxCorrectionsResult } from './business-partner-portal-validate-line-tax-corrections.function.js';
+import type { BusinessPartnerPortalValidateTaxBreakdownRemovalsResult } from './business-partner-portal-validate-tax-breakdown-removals.function.js';
 
 /**
  * Records in the snapshot what step 2 did besides replacing values: the doubt review (its actions,
  * `reconciled` and `humanReviewReason`, without its values, which went through the reconciliation),
  * the reasons it added (`OPERATION_INVALID` per rejected action, `NOT_RECONCILED` when the model
  * could not reconcile, `REASON_UNANSWERED` per asked reason the review did not settle and
- * `LINE_TAX_CORRECTION_REJECTED` when the line tax corrections were not applied), the new tax and
+ * `LINE_TAX_CORRECTION_REJECTED` when the line tax corrections were not applied and
+ * `TAX_BREAKDOWN_REMOVAL_REJECTED` when the removal of tax breakdown rows was), the rows an
+ * accepted removal takes out of `taxBreakdowns`, the new tax and
  * amounts of the positions an applied set changed (`positions[N].taxes`, `positions[N].positionTotal`
  * in `replacedFields`) and one `STEP_TWO` entry in `readings` with the model, the prompt version and
  * the fields that were replaced, and under `stepTwo.requested` the profile fields this run asked
@@ -36,6 +39,7 @@ import type { BusinessPartnerPortalValidateLineTaxCorrectionsResult } from './bu
  * @rule BR-BPP-PURCHASE-INVOICE-HEADER-069
  * @rule BR-BPP-PURCHASE-INVOICE-HEADER-081
  * @rule BR-BPP-PURCHASE-INVOICE-HEADER-080
+ * @rule BR-BPP-PURCHASE-INVOICE-HEADER-086
  * @rule BR-BPP-SUPPLIER-DOCUMENT-042
  */
 export function businessPartnerPortalRecordExtractionStepTwo(input: {
@@ -46,6 +50,8 @@ export function businessPartnerPortalRecordExtractionStepTwo(input: {
   askedReasons?: readonly BusinessPartnerPortalDoubtReason[];
   /** The verdict on the line tax corrections of the review; null when none was validated. */
   lineTax?: BusinessPartnerPortalValidateLineTaxCorrectionsResult | null;
+  /** The verdict on the tax breakdown rows the review proposed to remove; null when none was validated. */
+  taxBreakdownRemoval?: BusinessPartnerPortalValidateTaxBreakdownRemovalsResult | null;
   /** The tax amounts of positions whose total the field read replaced, outside any line tax change. */
   taxAmountChanges?: readonly BusinessPartnerPortalLineTaxAmountOnlyChange[];
   askedFields: readonly BusinessPartnerPortalExtractionStepTwoAskedField[];
@@ -101,6 +107,16 @@ export function businessPartnerPortalRecordExtractionStepTwo(input: {
       });
     }
 
+    const { taxBreakdownRemoval } = input;
+
+    if (taxBreakdownRemoval?.isApplied === false) {
+      reasons.push({
+        code: BUSINESS_PARTNER_PORTAL_DOUBT_REASON.TAX_BREAKDOWN_REMOVAL_REJECTED,
+        cause: taxBreakdownRemoval.cause,
+        detail: taxBreakdownRemoval.detail,
+      });
+    }
+
     snapshot.doubt = {
       reasons,
       review: {
@@ -109,8 +125,18 @@ export function businessPartnerPortalRecordExtractionStepTwo(input: {
         humanReviewReason: review.humanReviewReason,
         reasonAnswers: review.reasonAnswers,
         lineTaxCorrections: review.lineTaxCorrections,
+        removedTaxBreakdowns: review.removedTaxBreakdowns,
       },
     };
+  }
+
+  // The accepted rows leave the snapshot by their number, so it keeps matching the stored rows.
+  if (snapshot.taxBreakdowns && input.taxBreakdownRemoval?.isApplied) {
+    const numbers = input.taxBreakdownRemoval.breakdownNumbers;
+
+    snapshot.taxBreakdowns = snapshot.taxBreakdowns.filter(
+      (_row, index) => !numbers.includes(index + 1),
+    );
   }
 
   const lineTaxFields = applyLineTax(snapshot, input.lineTax ?? null);

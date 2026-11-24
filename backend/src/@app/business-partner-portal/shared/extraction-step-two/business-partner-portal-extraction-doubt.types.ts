@@ -16,6 +16,7 @@ export const BUSINESS_PARTNER_PORTAL_DOUBT_REASON = {
   NOT_RECONCILED: 'NOT_RECONCILED',
   REASON_UNANSWERED: 'REASON_UNANSWERED',
   LINE_TAX_CORRECTION_REJECTED: 'LINE_TAX_CORRECTION_REJECTED',
+  TAX_BREAKDOWN_REMOVAL_REJECTED: 'TAX_BREAKDOWN_REMOVAL_REJECTED',
 } as const;
 
 /**
@@ -39,6 +40,21 @@ export type BusinessPartnerPortalLineTaxRejectionCause =
   (typeof BUSINESS_PARTNER_PORTAL_LINE_TAX_REJECTION_CAUSE)[keyof typeof BUSINESS_PARTNER_PORTAL_LINE_TAX_REJECTION_CAUSE];
 
 /**
+ * Why the code did not remove the tax breakdown rows the doubt review proposed
+ * (`TAX_BREAKDOWN_REMOVAL_REJECTED`): nothing is removed when any one condition fails.
+ *
+ * @rule BR-BPP-PURCHASE-INVOICE-HEADER-086
+ */
+export const BUSINESS_PARTNER_PORTAL_TAX_BREAKDOWN_REMOVAL_REJECTION_CAUSE = {
+  UNKNOWN_BREAKDOWN: 'UNKNOWN_BREAKDOWN',
+  HUMAN_CORRECTION: 'HUMAN_CORRECTION',
+  TOTALS_MISMATCH: 'TOTALS_MISMATCH',
+} as const;
+
+export type BusinessPartnerPortalTaxBreakdownRemovalRejectionCause =
+  (typeof BUSINESS_PARTNER_PORTAL_TAX_BREAKDOWN_REMOVAL_REJECTION_CAUSE)[keyof typeof BUSINESS_PARTNER_PORTAL_TAX_BREAKDOWN_REMOVAL_REJECTION_CAUSE];
+
+/**
  * Why a numeric value of the doubt review was not applied (`OPERATION_INVALID`): the operation of
  * its action does not hold, it holds but its result is another number than the value written, or no
  * action names the field.
@@ -60,6 +76,7 @@ export type BusinessPartnerPortalDoubtReasonCode =
  *
  * @rule BR-BPP-PURCHASE-INVOICE-HEADER-069
  * @rule BR-BPP-PURCHASE-INVOICE-HEADER-080
+ * @rule BR-BPP-PURCHASE-INVOICE-HEADER-086
  */
 export type BusinessPartnerPortalDoubtReason =
   | { code: 'MODEL_NEEDS_REVIEW'; reviewReason: string | null }
@@ -92,6 +109,12 @@ export type BusinessPartnerPortalDoubtReason =
   | {
       code: 'LINE_TAX_CORRECTION_REJECTED';
       cause: BusinessPartnerPortalLineTaxRejectionCause;
+      detail: string | null;
+    }
+  /** The tax breakdown rows the review proposed to remove were not removed; `detail` says why. */
+  | {
+      code: 'TAX_BREAKDOWN_REMOVAL_REJECTED';
+      cause: BusinessPartnerPortalTaxBreakdownRemovalRejectionCause;
       detail: string | null;
     };
 
@@ -167,6 +190,19 @@ export interface BusinessPartnerPortalLineTaxCorrection {
 }
 
 /**
+ * A row of the first reading's tax breakdown that is not a tax (for example a printed line that
+ * only repeats discounts already inside other bases), numbered like the rows the model was given.
+ * The code validates the whole set against the header totals and removes all of it or none;
+ * `evidence` holds the literal printed fragments.
+ *
+ * @rule BR-BPP-PURCHASE-INVOICE-HEADER-086
+ */
+export interface BusinessPartnerPortalRemovedTaxBreakdown {
+  breakdownNumber: number;
+  evidence: string;
+}
+
+/**
  * The doubt review of step 2 as stored in `extractedData.doubt.review`. It stays null until step 2
  * reviews the doubt, and is asked once per invoice.
  *
@@ -178,6 +214,7 @@ export interface BusinessPartnerPortalDoubtReview {
   humanReviewReason: string | null;
   reasonAnswers: BusinessPartnerPortalDoubtReasonAnswer[];
   lineTaxCorrections: BusinessPartnerPortalLineTaxCorrection[];
+  removedTaxBreakdowns: BusinessPartnerPortalRemovedTaxBreakdown[];
 }
 
 /** A row of the printed tax summary, as step 1 read it. */

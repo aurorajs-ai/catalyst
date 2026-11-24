@@ -14,16 +14,21 @@ import {
 import { OnWorkerEvent, Processor, WorkerHost } from '@nestjs/bullmq';
 import { Injectable, Logger } from '@nestjs/common';
 import { DelayedError, Job, UnrecoverableError } from 'bullmq';
+import { businessPartnerPortalRoundAmount as round } from '../purchase-invoice-tax-validation/business-partner-portal-round-amount.function.js';
 import {
   businessPartnerPortalCheckExtractionStepTwoOperations,
   businessPartnerPortalDropRejectedAnswerValues,
 } from './business-partner-portal-check-extraction-step-two-operations.function.js';
 import { businessPartnerPortalToAskedExtractionField } from './business-partner-portal-decide-extraction-step-two.function.js';
+import { BUSINESS_PARTNER_PORTAL_TAX_BREAKDOWN_REMOVAL_REJECTION_CAUSE } from './business-partner-portal-extraction-doubt.types.js';
 import { BusinessPartnerPortalExtractionStepTwoContextService } from './business-partner-portal-extraction-step-two-context.service.js';
 import { BusinessPartnerPortalExtractionStepTwoCustomValuesRejectedError } from './business-partner-portal-extraction-step-two-custom-values-rejected.error.js';
 import { BusinessPartnerPortalExtractionStepTwoFailureIssuesService } from './business-partner-portal-extraction-step-two-failure-issues.service.js';
 import type { BusinessPartnerPortalExtractionStepTwoJobPayload } from './business-partner-portal-extraction-step-two-job.types.js';
-import type { BusinessPartnerPortalExtractionStepTwoLineTaxWrite } from './business-partner-portal-extraction-step-two-line-tax.types.js';
+import type {
+  BusinessPartnerPortalExtractionStepTwoLineTaxWrite,
+  BusinessPartnerPortalExtractionStepTwoTaxBreakdownRemoval,
+} from './business-partner-portal-extraction-step-two-line-tax.types.js';
 import type { BusinessPartnerPortalExtractionStepTwoAskedField } from './business-partner-portal-extraction-step-two-values.types.js';
 import { BusinessPartnerPortalExtractionStepTwoWriterService } from './business-partner-portal-extraction-step-two-writer.service.js';
 import { BusinessPartnerPortalExtractionStepTwoService } from './business-partner-portal-extraction-step-two.service.js';
@@ -46,6 +51,10 @@ import {
   businessPartnerPortalValidateLineTaxCorrections,
   type BusinessPartnerPortalValidateLineTaxCorrectionsResult,
 } from './business-partner-portal-validate-line-tax-corrections.function.js';
+import {
+  businessPartnerPortalValidateTaxBreakdownRemovals,
+  type BusinessPartnerPortalValidateTaxBreakdownRemovalsResult,
+} from './business-partner-portal-validate-tax-breakdown-removals.function.js';
 
 const STATE = BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_HEADER_STATE;
 
@@ -98,6 +107,7 @@ const errorOf = (error: unknown): { name: string; message: string } =>
  * @rule BR-BPP-PURCHASE-INVOICE-HEADER-081
  * @rule BR-BPP-PURCHASE-INVOICE-HEADER-076
  * @rule BR-BPP-PURCHASE-INVOICE-HEADER-080
+ * @rule BR-BPP-PURCHASE-INVOICE-HEADER-086
  */
 @Injectable()
 @Processor(BUSINESS_PARTNER_PORTAL_EXTRACTION_STEP_TWO_QUEUE, {
@@ -219,6 +229,10 @@ export class BusinessPartnerPortalExtractionStepTwoWorker extends WorkerHost {
       review: checked?.review.fields ?? null,
       customFields: context.customFields,
     });
+    // After the reconciliation, while the rows are still numbered 1..N (BR-BPP-PURCHASE-INVOICE-HEADER-086).
+    const removal = checked
+      ? this.validateTaxBreakdownRemoval(context, checked.review, reconciled)
+      : null;
     // A field read can replace a line total too: the tax amounts follow it (BR-BPP-SUPPLIER-DOCUMENT-042).
     const { lineTax, amountOnly } = businessPartnerPortalSettleLineTaxAmounts({
       lineTax: validated,
@@ -237,6 +251,7 @@ export class BusinessPartnerPortalExtractionStepTwoWorker extends WorkerHost {
         invalidOperationReasons: checked?.reasons ?? [],
         askedReasons: context.request.doubtReview?.reasons ?? [],
         lineTax,
+        taxBreakdownRemoval: removal,
         taxAmountChanges: amountOnly,
         askedFields: asked,
         reading,
@@ -252,6 +267,7 @@ export class BusinessPartnerPortalExtractionStepTwoWorker extends WorkerHost {
             humanReviewReason: checked.review.humanReviewReason,
             reasonAnswers: checked.review.reasonAnswers,
             lineTaxCorrections: checked.review.lineTaxCorrections,
+            removedTaxBreakdowns: checked.review.removedTaxBreakdowns,
             rejected: checked.reasons,
           }
         : null,
@@ -260,12 +276,16 @@ export class BusinessPartnerPortalExtractionStepTwoWorker extends WorkerHost {
         ...(lineTax?.isApplied ? this.lineTaxWritesOf(context, lineTax) : []),
         ...this.amountOnlyWritesOf(context, amountOnly),
       ],
+      taxBreakdownRemovals: removal?.isApplied
+        ? this.taxBreakdownRemovalsOf(context, checked!.review.removedTaxBreakdowns, removal)
+        : [],
     };
     const isDoubtResolved = businessPartnerPortalIsDoubtResolved({
       askedReasonCount: context.request.doubtReview?.reasons.length ?? 0,
       review: checked?.review ?? null,
       invalidOperationCount: checked?.reasons.length ?? 0,
       lineTax: validated,
+      taxBreakdownRemoval: removal,
       hasCatalog: context.lineTax?.catalog != null,
     });
 
@@ -310,6 +330,88 @@ export class BusinessPartnerPortalExtractionStepTwoWorker extends WorkerHost {
           stepOneTaxRate: stepOne?.taxes?.[0]?.percentage ?? null,
         };
       }),
+    });
+  }
+
+  /**
+   * The verdict on the tax breakdown rows the review proposed to remove (all or nothing); null when
+   * it proposed none. The rows are compared with the values the review leaves in them, and a row
+   * differing from what step 1 read, or that step 1 never read, is a human correction. A person
+   * who added or deleted rows leaves the numbering of the model out of step with the stored rows,
+   * so the whole set is rejected as a human correction.
+   *
+   * @rule BR-BPP-PURCHASE-INVOICE-HEADER-086
+   */
+  private validateTaxBreakdownRemoval(
+    context: StepTwoContext,
+    review: { removedTaxBreakdowns: { breakdownNumber: number; evidence: string }[] },
+    reconciled: ReturnType<typeof businessPartnerPortalReconcileExtractionStepTwo>,
+  ): BusinessPartnerPortalValidateTaxBreakdownRemovalsResult | null {
+    const { lineTax, snapshot, current } = context;
+
+    if (review.removedTaxBreakdowns.length === 0 || !lineTax) return null;
+
+    // The model numbers the rows as step 1 read them; the stored rows are numbered by rowId.
+    if (current.taxBreakdowns.length !== (snapshot?.taxBreakdowns?.length ?? 0)) {
+      return {
+        isApplied: false,
+        cause: BUSINESS_PARTNER_PORTAL_TAX_BREAKDOWN_REMOVAL_REJECTION_CAUSE.HUMAN_CORRECTION,
+        detail: `The invoice has ${current.taxBreakdowns.length} tax breakdown rows and step 1 read ${snapshot?.taxBreakdowns?.length ?? 0}: a person added or deleted rows.`,
+      };
+    }
+
+    const header = { ...current.header.fixed, ...reconciled.writes.header.fixed };
+    const toNumber = (value: unknown): number | null =>
+      value === null || value === undefined ? null : Number(value);
+
+    return businessPartnerPortalValidateTaxBreakdownRemovals({
+      removals: review.removedTaxBreakdowns,
+      breakdowns: current.taxBreakdowns.map(({ id, breakdownNumber, fixed }) => {
+        const written =
+          reconciled.writes.taxBreakdowns.find(({ breakdownId }) => breakdownId === id)?.fixed ??
+          {};
+        const stepOne = snapshot?.taxBreakdowns?.[breakdownNumber - 1];
+
+        return {
+          breakdownNumber,
+          base: toNumber(written.base ?? fixed.base),
+          amount: toNumber(written.amount ?? fixed.amount),
+          // A row with no step 1 counterpart was added by a person.
+          isHumanCorrected:
+            stepOne === undefined ||
+            ['percentage', 'base', 'amount'].some((code) => {
+              const stored = toNumber(fixed[code]);
+              const read = toNumber(stepOne[code]);
+
+              return stored === null || read === null
+                ? stored !== read
+                : round(stored, 4) !== round(read, 4);
+            }),
+        };
+      }),
+      subtotal: Number(header.subtotal),
+      total: Number(header.totalAmount),
+      tolerance: lineTax.tolerances.totalAmountTolerance,
+    });
+  }
+
+  /** What the writer needs for each accepted row: its id and the values it had, for the trace. */
+  private taxBreakdownRemovalsOf(
+    context: StepTwoContext,
+    removed: readonly { breakdownNumber: number; evidence: string }[],
+    removal: Extract<BusinessPartnerPortalValidateTaxBreakdownRemovalsResult, { isApplied: true }>,
+  ): BusinessPartnerPortalExtractionStepTwoTaxBreakdownRemoval[] {
+    return removal.breakdownNumbers.map((breakdownNumber) => {
+      const row = context.current.taxBreakdowns.find(
+        (candidate) => candidate.breakdownNumber === breakdownNumber,
+      )!;
+
+      return {
+        breakdownId: row.id,
+        breakdownNumber,
+        evidence: removed.find((entry) => entry.breakdownNumber === breakdownNumber)!.evidence,
+        values: row.fixed,
+      };
     });
   }
 

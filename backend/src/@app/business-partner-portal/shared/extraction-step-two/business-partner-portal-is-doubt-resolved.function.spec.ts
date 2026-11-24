@@ -11,12 +11,31 @@ const resolved = {
   },
   invalidOperationCount: 0,
   lineTax: { isApplied: true as const, positions: [] },
+  taxBreakdownRemoval: { isApplied: true as const, breakdownNumbers: [] },
   hasCatalog: true,
 };
 
 describe('businessPartnerPortalIsDoubtResolved (BR-BPP-PURCHASE-INVOICE-HEADER-080)', () => {
   it('resolves when every term holds', () => {
     expect(businessPartnerPortalIsDoubtResolved(resolved)).toBe(true);
+  });
+
+  it('does not resolve when the removal of tax breakdown rows was rejected (BR-BPP-PURCHASE-INVOICE-HEADER-086)', () => {
+    expect(
+      businessPartnerPortalIsDoubtResolved({
+        ...resolved,
+        taxBreakdownRemoval: { isApplied: false, cause: 'TOTALS_MISMATCH', detail: 'x' },
+      }),
+    ).toBe(false);
+  });
+
+  it('resolves when the removal was applied', () => {
+    expect(
+      businessPartnerPortalIsDoubtResolved({
+        ...resolved,
+        taxBreakdownRemoval: { isApplied: true, breakdownNumbers: [3] },
+      }),
+    ).toBe(true);
   });
 
   it('does not resolve without a review', () => {

@@ -127,6 +127,7 @@ describe('businessPartnerPortalAnthropicMapStepTwoAnswer', () => {
         { positionNumber: 1, to: null, evidence: 'Cancellation Chg 87,00' },
         { positionNumber: 2, to: 21, evidence: 'IVA 21%' },
       ],
+      removedTaxBreakdowns: [{ breakdownNumber: 3, evidence: 'Non Hotel Sup -626.80 -626.80' }],
     };
     // What the rest of the code receives: values grouped by line and row, "none" as null.
     const mapped = {
@@ -230,6 +231,41 @@ describe('businessPartnerPortalAnthropicMapStepTwoAnswer', () => {
       const bad = {
         ...review,
         lineTaxCorrections: [{ ...review.lineTaxCorrections[0], ...change }],
+      };
+
+      expect(() => businessPartnerPortalAnthropicMapStepTwoAnswer(answer(bad))).toThrow(
+        'does not match',
+      );
+    });
+
+    it('reads an absent removedTaxBreakdowns as none: a step-two-v7 batch collected after the deploy', () => {
+      expect(
+        businessPartnerPortalAnthropicMapStepTwoAnswer(
+          answer({ ...review, removedTaxBreakdowns: undefined }),
+        ).review?.removedTaxBreakdowns,
+      ).toEqual([]);
+    });
+
+    it.each([
+      ['null', null],
+      ['an object', {}],
+      ['a text', 'none'],
+    ])('rejects a removedTaxBreakdowns that is %s instead of a list', (_label, value) => {
+      expect(() =>
+        businessPartnerPortalAnthropicMapStepTwoAnswer(
+          answer({ ...review, removedTaxBreakdowns: value }),
+        ),
+      ).toThrow('does not match');
+    });
+
+    it.each([
+      ['a removal with a non-integer breakdownNumber', { breakdownNumber: 1.5 }],
+      ['a removal whose breakdownNumber is a text', { breakdownNumber: '3' }],
+      ['a removal with evidence that is not a text', { evidence: ['x'] }],
+    ])('rejects %s', (_label, change) => {
+      const bad = {
+        ...review,
+        removedTaxBreakdowns: [{ ...review.removedTaxBreakdowns[0], ...change }],
       };
 
       expect(() => businessPartnerPortalAnthropicMapStepTwoAnswer(answer(bad))).toThrow(

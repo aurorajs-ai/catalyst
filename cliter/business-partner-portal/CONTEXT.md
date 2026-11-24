@@ -206,7 +206,7 @@ cabecera, sus lineas con los impuestos leidos, el desglose de impuestos y el vin
   `CONFIG_INVALID` y sin reintentos (BR-BPP-SUPPLIER-DOCUMENT-026). `ANTHROPIC_API_KEY` es obligatoria en
   el arranque. No se guarda ninguna confianza (BR-BPP-PURCHASE-INVOICE-HEADER-068): `extractedData` lleva
   los motivos de duda y una entrada por lectura de un modelo con su modelo y la version de su prompt
-  (`step-one-v13`, `step-two-v7`; BR-BPP-PURCHASE-INVOICE-HEADER-069).
+  (`step-one-v13`, `step-two-v8`; BR-BPP-PURCHASE-INVOICE-HEADER-069).
 - **Descuento de linea en el paso 2** (BR-BPP-PURCHASE-INVOICE-HEADER-083): la peticion del paso 2 lista cada
   posicion con cantidad, precio unitario, total e impuesto, y una posicion con descuento dice ademas que su
   precio unitario es el anterior al descuento de linea (`unit price 82.24 before a line discount of 15, total
@@ -334,7 +334,7 @@ adaptador, SDK, variable de entorno ni respaldo por texto de Azure.
   `BPP_EXTRACTION_STEP_TWO_BACKOFF_MS`, leidas en `@config/bullmq/business-partner-portal-queue.module.ts`);
   agotar los intentos o un error irrecuperable (rechazo, respuesta cortada, modelo sin configurar) deja la
   factura en `IN_REVIEW` con `EXTENDING_FAILED` y la traza `EXTRACTION_HANDLER_ERROR`.
-- **Revision de la duda** (BR-BPP-PURCHASE-INVOICE-HEADER-081 y -080): la peticion lleva los motivos de duda, la
+- **Revision de la duda** (BR-BPP-PURCHASE-INVOICE-HEADER-086, -081 y -080): la peticion lleva los motivos de duda, la
   lectura del paso 1, el tipo de impuesto que lleva cada posicion, las filas del resumen de impuestos que
   imprime el documento y, solo con proveedor localizado (asignado y con direccion de facturacion), los
   porcentajes del catalogo de compras de su pais y territorio, sin retenciones; la respuesta trae los
@@ -374,14 +374,22 @@ adaptador, SDK, variable de entorno ni respaldo por texto de Azure.
   persona tras el paso 1 (`HUMAN_CORRECTION`). El writer aplica el conjunto en la transaccion del movimiento
   con los servicios generados: columnas de importe de la posicion; la fila de impuesto de linea con el
   porcentaje nuevo y `taxId` nulo (la validacion fiscal de `PROCESSING` la casa de nuevo); la baja de la fila
-  si `to` es nulo; el alta si la linea no tenia fila. Es la unica excepcion a que el paso 2 no crea ni borra
-  filas.
+  si `to` es nulo; el alta si la linea no tenia fila. Es la unica excepcion a que el paso 2 no crea filas de
+  impuesto de posicion ni las borra.
+- **Filas del desglose que no son un impuesto** (BR-BPP-PURCHASE-INVOICE-HEADER-086, prompt `step-two-v8`): la
+  revision lista en `removedTaxBreakdowns` (`breakdownNumber` y `evidence`, un solo texto) las filas de la
+  primera lectura que no son un impuesto, en lugar de corregirlas a cero. El codigo valida el conjunto entero y
+  lo aplica todo o nada: toda fila existe (`UNKNOWN_BREAKDOWN`), ninguna lleva una correccion humana
+  (`HUMAN_CORRECTION`) y, sin ellas y con los valores que la revision deja en las restantes, las bases suman el
+  subtotal y subtotal mas cuotas es el total dentro de `totalAmountTolerance` (`TOTALS_MISMATCH`). Si se cumple,
+  el writer borra las filas por id en la misma transaccion y se quitan de `extractedData.taxBreakdowns`; si no,
+  no se borra ninguna, queda el motivo `TAX_BREAKDOWN_REMOVAL_REJECTED` y la duda no se resuelve.
 - **Conciliacion**: el valor del paso 2, del perfil o de la revision, solo sustituye al actual mientras
   siga igual al que extrajo el pipeline (BR-BPP-PURCHASE-INVOICE-HEADER-080). Rige tambien para las filas
   del desglose que existen, identificadas por `breakdownNumber` (desde 1, en el orden guardado) y solo en
   `base`, `amount` y `percentage`; una respuesta para una fila o una linea que no existe se lista como
-  descartada (`droppedTaxBreakdowns`, `droppedLines`) y el paso 2 no crea ni borra posiciones ni filas del
-  desglose. Cada
+  descartada (`droppedTaxBreakdowns`, `droppedLines`) y el paso 2 no crea ni borra posiciones ni crea filas del
+  desglose; solo borra las que valida `removedTaxBreakdowns`. Cada
   ejecucion deja una traza `EXTRACTION_STEP_TWO_FIELDS_READ` con, por campo (y posicion), el valor del
   paso 1, el del paso 2, el resultado (`KEPT_HUMAN_CORRECTION`, `NOT_FOUND`...) e `isDiscrepant`, mas la
   revision con sus acciones, las filas del desglose y las descartadas. Un campo `SELECT` se escribe como el
