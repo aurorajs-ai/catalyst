@@ -30,9 +30,9 @@ src/@app/tools/`; frontend runner: `pnpm --filter aurora-front test -- --include
 
 ## 4. Ask handler split into prepare and finish (HR-FLOWS-001)
 
-- [ ] 4.1 Write failing specs for `prepare` and `finish` in `tools-ask-assistant-assistant-usage.handler.spec.ts`: `prepare` throws the same errors in the same order (form, screen, length, quota) without calling the model; `finish` records usage, filters citations/actions/prefill/form writes/focus and stores the turn exactly as `main`; the failure helper records usage carried by a `ToolsAssistantModelError`; verify they fail and the existing `main` cases stay green
-- [ ] 4.2 Split the handler: `prepare(payload, principal, channel)`, `finish(prepared, output, principal, handlerMeta?)`, shared failure mapping; `main` = prepare → `model.ask` → finish with `channel: 'text'`; keep the `@rule` citations of BR-TOOLS-ASSISTANT-USAGE-001, -003, -004, -005 on the methods that now carry each behavior; verify 4.1 and the whole handler spec pass
-- [ ] 4.3 Export `ManualSearchHandler` from `ManualModule` (`backend/src/@aurora/modules/manual/manual.module.ts`) and verify the `tools` module resolves it in a DI spec through the manual barrel, never the `@aurora/modules` root barrel (HR-MODGRAPH-001)
+- [x] 4.1 Write failing specs for `prepare` and `finish` in `tools-ask-assistant-assistant-usage.handler.spec.ts`: `prepare` throws the same errors in the same order (form, screen, length, quota) without calling the model; `finish` records usage, filters citations/actions/prefill/form writes/focus and stores the turn exactly as `main`; the failure helper records usage carried by a `ToolsAssistantModelError`; verify they fail and the existing `main` cases stay green
+- [x] 4.2 Split the handler: `prepare(payload, principal, channel)`, `finish(prepared, output, principal, handlerMeta?)`, shared failure mapping; `main` = prepare → `model.ask` → finish with `channel: 'text'`; keep the `@rule` citations of BR-TOOLS-ASSISTANT-USAGE-001, -003, -004, -005 on the methods that now carry each behavior; verify 4.1 and the whole handler spec pass
+- [x] 4.3 Export `ManualSearchHandler` from `ManualModule` (`backend/src/@aurora/modules/manual/manual.module.ts`) and verify the `tools` module resolves it in a DI spec through the manual barrel, never the `@aurora/modules` root barrel (HR-MODGRAPH-001)
 
 ## 5. Sentence splitter and server-orchestrated voice turn
 
