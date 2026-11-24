@@ -504,9 +504,10 @@ describe('ToolsAssistantVoiceService', () => {
 
     it('does not flag a speech that was cancelled', async () => {
       const controller = new AbortController();
+      // The provider read fails because of the abort: the error reaches the catch with the signal set.
       tts.synthesize.mockImplementation(async function* () {
+        yield* [];
         controller.abort();
-        yield chunkOf('first');
         throw new Error('closed while cancelling');
       });
       const { sink, calls } = buildSink();
