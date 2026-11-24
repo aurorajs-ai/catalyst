@@ -112,9 +112,13 @@ export interface ToolsAssistantModelTurn {
   answer: string;
 }
 
+/** How the answer will be received: `voice` is heard, so it is written for the ear. */
+export type ToolsAssistantChannel = 'text' | 'voice';
+
 export interface ToolsAssistantModelInput {
   question: string;
   lang: string;
+  channel: ToolsAssistantChannel;
   sections: ToolsAssistantModelSection[];
   actions: ToolsAssistantModelAction[];
   /** `null` when the question is not asked from an open form. */
@@ -137,12 +141,21 @@ export interface ToolsAssistantModelOutput {
   usage: ToolsAssistantModelUsage;
 }
 
+/** What a streamed call yields: the decoded `answer` text in order, then the parsed result. */
+export type ToolsAssistantModelStreamEvent =
+  { type: 'answer-delta'; text: string } | { type: 'complete'; output: ToolsAssistantModelOutput };
+
 /**
  * Neutral port to the model provider. The handler never sees a provider type: an adapter binds this
  * token at `@config/tools-assistant/` (HR-PORTS-001).
  */
 export interface ToolsAssistantModel {
   ask(input: ToolsAssistantModelInput): Promise<ToolsAssistantModelOutput>;
+  /**
+   * Same input and same final result as `ask`, with the `answer` text yielded as it is generated.
+   * The `answer-delta` pieces joined equal `output.answer`; `complete` is always last.
+   */
+  askStream(input: ToolsAssistantModelInput): AsyncIterable<ToolsAssistantModelStreamEvent>;
 }
 
 /**

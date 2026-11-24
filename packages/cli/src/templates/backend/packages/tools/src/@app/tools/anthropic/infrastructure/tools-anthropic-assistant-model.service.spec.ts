@@ -3,7 +3,7 @@ import { ToolsAnthropicAssistantModelService } from './tools-anthropic-assistant
 
 // The SDK is mocked at its boundary only: the client constructor and the call the adapter makes.
 // No network is reached.
-const sdk = vi.hoisted(() => ({ client: vi.fn(), create: vi.fn() }));
+const sdk = vi.hoisted(() => ({ client: vi.fn(), create: vi.fn(), stream: vi.fn() }));
 
 vi.mock('@anthropic-ai/sdk', () => ({ default: sdk.client }));
 
@@ -34,6 +34,7 @@ const message = (overrides: Record<string, unknown> = {}): Record<string, unknow
 const input = {
   question: 'How do I create an invoice?',
   lang: 'en',
+  channel: 'text' as const,
   sections: [
     {
       id: 'sec-1',
@@ -86,9 +87,10 @@ describe('ToolsAnthropicAssistantModelService', () => {
     values = { [MODEL_KEY]: FICTITIOUS_MODEL };
     sdk.client.mockReset();
     sdk.create.mockReset();
+    sdk.stream.mockReset();
     keyValueConfig.getKeyValue.mockImplementation((key: string) => Promise.resolve(values[key]));
     sdk.client.mockImplementation(function () {
-      return { messages: { create: sdk.create } };
+      return { messages: { create: sdk.create, stream: sdk.stream } };
     });
     sdk.create.mockResolvedValue(message());
   });
@@ -246,5 +248,154 @@ describe('ToolsAnthropicAssistantModelService', () => {
 
     expect(error.message).not.toContain('secret answer text');
     expect(error.message).not.toContain('How do I create an invoice?');
+  });
+
+  describe('askStream', () => {
+    const textDelta = (text: string) => ({
+      type: 'content_block_delta',
+      index: 0,
+      delta: { type: 'text_delta', text },
+    });
+
+    /** The slice of the SDK stream the adapter uses: its events and the final message. */
+    const fakeStream = (
+      events: unknown[],
+      final: Record<string, unknown> | Error = message(),
+      failAfterEvents?: Error,
+    ) => ({
+      async *[Symbol.asyncIterator]() {
+        for (const event of events) yield event;
+        if (failAfterEvents) throw failAfterEvents;
+      },
+      finalMessage: () => (final instanceof Error ? Promise.reject(final) : Promise.resolve(final)),
+    });
+
+    const chunksOf = (text: string, size: number): string[] =>
+      Array.from({ length: Math.ceil(text.length / size) }, (_, i) =>
+        text.slice(i * size, (i + 1) * size),
+      );
+
+    const collect = async (iterable: AsyncIterable<unknown>): Promise<unknown[]> => {
+      const events: unknown[] = [];
+      for await (const event of iterable) events.push(event);
+      return events;
+    };
+
+    const answerJson = JSON.stringify(ANSWER);
+    const deltasOf = (json: string) => chunksOf(json, 7).map((chunk) => textDelta(chunk));
+
+    it('yields the answer pieces, whose join equals the final answer, then completes with usage', async () => {
+      sdk.stream.mockReturnValue(
+        fakeStream([{ type: 'message_start' }, ...deltasOf(answerJson), { type: 'message_stop' }]),
+      );
+
+      const events = await collect(service().askStream(input));
+      const last = events.at(-1);
+      const pieces = events.slice(0, -1);
+
+      expect(pieces.every((event) => (event as { type: string }).type === 'answer-delta')).toBe(
+        true,
+      );
+      expect(pieces.length).toBeGreaterThan(0);
+      expect(last).toMatchObject({
+        type: 'complete',
+        output: {
+          answer: 'Press New.',
+          coverage: 'ANSWERED',
+          usage: { inputTokens: 120, outputTokens: 30 },
+        },
+      });
+      expect(pieces.map((event) => (event as { text: string }).text).join('')).toBe(
+        (last as { output: { answer: string } }).output.answer,
+      );
+    });
+
+    it('sends the same request as the single call, read from key-value and the environment', async () => {
+      sdk.stream.mockReturnValue(fakeStream(deltasOf(answerJson)));
+
+      await collect(service().askStream(input));
+
+      expect(sdk.client).toHaveBeenCalledWith({ apiKey: FICTITIOUS_API_KEY });
+      const params = sdk.stream.mock.calls[0][0];
+      expect(params.model).toBe(FICTITIOUS_MODEL);
+      expect(params.output_config.format.type).toBe('json_schema');
+      expect(JSON.stringify(params.messages)).toContain('How do I create an invoice?');
+    });
+
+    it('ignores events that are not text deltas', async () => {
+      sdk.stream.mockReturnValue(
+        fakeStream([
+          { type: 'content_block_start', index: 0, content_block: { type: 'text', text: '' } },
+          {
+            type: 'content_block_delta',
+            index: 0,
+            delta: { type: 'thinking_delta', thinking: 'x' },
+          },
+          ...deltasOf(answerJson),
+        ]),
+      );
+
+      const events = await collect(service().askStream(input));
+
+      const spokenText = events
+        .filter((event) => (event as { type: string }).type === 'answer-delta')
+        .map((event) => (event as { text: string }).text)
+        .join('');
+      expect(spokenText).toBe('Press New.');
+      expect(events.at(-1)).toMatchObject({ type: 'complete' });
+    });
+
+    it.each([
+      ['a refusal', message({ stop_reason: 'refusal' })],
+      ['a cut-off answer', message({ stop_reason: 'max_tokens' })],
+      ['an unparsable JSON', message({ content: [{ type: 'text', text: 'oops' }] })],
+      [
+        'an unknown coverage',
+        message({
+          content: [{ type: 'text', text: JSON.stringify({ ...ANSWER, coverage: 'MAYBE' }) }],
+        }),
+      ],
+      ['no text block', message({ content: [] })],
+    ])('raises a provider error with the usage for %s', async (_name, final) => {
+      sdk.stream.mockReturnValue(fakeStream(deltasOf(answerJson), final));
+
+      const error = await rejection(collect(service().askStream(input)));
+
+      expect(error).toBeInstanceOf(ToolsAssistantModelError);
+      expect(error.usage).toEqual({ inputTokens: 120, outputTokens: 30 });
+    });
+
+    it('raises a provider error without usage and without SDK text when the request fails', async () => {
+      sdk.stream.mockReturnValue(
+        fakeStream([], message(), new Error(`401 invalid x-api-key ${FICTITIOUS_API_KEY}`)),
+      );
+
+      const error = await rejection(collect(service().askStream(input)));
+
+      expect(error).toBeInstanceOf(ToolsAssistantModelError);
+      expect(error.usage).toBeUndefined();
+      expect(error.message).not.toContain(FICTITIOUS_API_KEY);
+      expect(String(error.cause)).not.toContain(FICTITIOUS_API_KEY);
+    });
+
+    it('raises a provider error without usage when the final message cannot be read', async () => {
+      sdk.stream.mockReturnValue(fakeStream(deltasOf(answerJson), new Error('stream aborted')));
+
+      const error = await rejection(collect(service().askStream(input)));
+
+      expect(error).toBeInstanceOf(ToolsAssistantModelError);
+      expect(error.usage).toBeUndefined();
+    });
+
+    it('fails without calling the provider when the API key or the model is missing', async () => {
+      delete process.env[API_KEY_ENV];
+      expect((await rejection(collect(service().askStream(input)))).message).toContain(API_KEY_ENV);
+
+      process.env[API_KEY_ENV] = FICTITIOUS_API_KEY;
+      values[MODEL_KEY] = '';
+      expect((await rejection(collect(service().askStream(input)))).message).toContain(MODEL_KEY);
+
+      expect(sdk.stream).not.toHaveBeenCalled();
+    });
   });
 });
