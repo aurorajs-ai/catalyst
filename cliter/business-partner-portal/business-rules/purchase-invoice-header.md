@@ -4,7 +4,7 @@ bounded_contexts:
 aggregates:
   - business-partner-portal/purchase-invoice-header
   - business-partner-portal/business-partner
-last_updated: 2026-11-23
+last_updated: 2026-11-24
 keywords:
   - purchase invoice
   - factura de compra
@@ -6907,7 +6907,7 @@ rutina compartida ──decisión──► EXTENDING ──trabajo, una llamada�
 
 | Campo      | Valor |
 | ---------- | ----- |
-| Estado     | `active` |
+| Estado     | `derogated` |
 | Severidad  | `blocking` |
 | Origen     | Backlog T-420 (el paso 2 gana la corrección del IVA de línea, que crea o borra la fila de impuesto de una posición y obliga a acotar «nunca crea ni borra filas»); sustituye a BR-BPP-PURCHASE-INVOICE-HEADER-071 |
 | Trigger en | business-partner-portal/purchase-invoice-header (trabajo del paso 2, BR-BPP-PURCHASE-INVOICE-HEADER-080) |
@@ -6988,6 +6988,11 @@ La revisión que el modelo hace de una factura dudosa (BR-BPP-PURCHASE-INVOICE-H
 - **BR-BPP-PURCHASE-INVOICE-HEADER-073** — la previsualización muestra cada acción con su evidencia. Derogada: la vigente es **BR-BPP-PURCHASE-INVOICE-HEADER-082**.
 - **BR-BPP-PURCHASE-INVOICE-HEADER-068** — los valores que sustituye la revisión entran en la instantánea.
 
+
+### Derogación
+
+Derogada el 2026-11-24 por **BR-BPP-PURCHASE-INVOICE-HEADER-086** (Backlog T-449).
+Razón: el paso 2 no podía quitar una fila del desglose que la primera lectura tomó por un impuesto sin serlo (factura ade28b78: «Non Hotel Sup -626.80»); solo podía corregirla a cero y quedaba una fila vacía en la tabla. La regla se conserva para las citas históricas.
 ---
 
 ## BR-BPP-PURCHASE-INVOICE-HEADER-082 — Sustituye a -073: la previsualización de la revisión devuelve un aviso `DOUBT_REASON` por cada motivo de duda guardado y un `DOUBT_ACTION` solo por cada acción del paso 2 que cambia un valor y cuyo campo ningún motivo `OPERATION_INVALID` rechazó, con `{ field, kind, from, to }`; un motivo sin resolver (`REASON_UNANSWERED`) no es un aviso propio: marca como `unanswered` el motivo al que apunta; es informativo
@@ -7306,3 +7311,97 @@ Mientras las columnas de cantidad y precio unitario están ocultas, en edición 
 - **BR-BPP-PURCHASE-INVOICE-HEADER-018** — extendida: la cuota de línea se calcula a 4 decimales, la base del desglose se redondea una vez a céntimos desde la suma sin redondear y el subtotal suma los grupos por tipo.
 - **BR-BPP-PURCHASE-INVOICE-HEADER-084** — extendida: los importes de la línea se calculan a 4 decimales y no a céntimos.
 - **BR-BPP-SUPPLIER-DOCUMENT-043** — la extracción guarda los valores de línea con la misma escala y la misma fórmula de cuota.
+
+## BR-BPP-PURCHASE-INVOICE-HEADER-086 — Sustituye a -081 y extiende -080 y -083: la revisión de la duda del paso 2 puede proponer quitar filas del desglose que no son un impuesto (`removedTaxBreakdowns`) y el código las borra, en la base y en `extractedData.taxBreakdowns`, solo si sin ellas las filas restantes cuadran con el subtotal y el total dentro de la tolerancia, todo o nada; el prompt pasa a `step-two-v8`
+
+| Campo      | Valor |
+| ---------- | ----- |
+| Estado     | `active` |
+| Severidad  | `blocking` |
+| Origen     | Backlog T-449 (factura ade28b78-d250-4ce9-b85b-0b409aa2eed7: la primera lectura tomó la línea impresa «Non Hotel Sup -626.80 -626.80» como fila 3 del desglose y la revisión solo pudo corregirla a base 0, dejando una fila sin impuesto, porcentaje ni etiqueta en la tabla); sustituye a BR-BPP-PURCHASE-INVOICE-HEADER-081 y extiende BR-BPP-PURCHASE-INVOICE-HEADER-080 y BR-BPP-PURCHASE-INVOICE-HEADER-083 |
+| Trigger en | business-partner-portal/purchase-invoice-header (trabajo del paso 2, BR-BPP-PURCHASE-INVOICE-HEADER-080) |
+| Efecto en  | business-partner-portal/purchase-invoice-header (`extractedData.doubt`, `extractedData.taxBreakdowns`, valores que sustituye); business-partner-portal/purchase-invoice-position y purchase-invoice-tax-breakdown (valores que sustituye y baja de filas); business-partner-portal/purchase-invoice-position-tax (alta o baja de la fila de una posición, solo por una corrección del IVA de línea); business-partner-portal/purchase-invoice-trace (`EXTRACTION_STEP_TWO_FIELDS_READ`); petición del paso 2 (prompt y esquema, versión `step-two-v8`) |
+
+### Enunciado
+
+La revisión que el modelo hace de una factura dudosa (BR-BPP-PURCHASE-INVOICE-HEADER-080) responde `fields` (los valores tras la revisión: `header`, `lines` por `positionNumber` y `taxBreakdowns` por `breakdownNumber`, solo de campos y filas que existen); una acción nombra un campo de cabecera por su código, un campo de línea como `lines[N].código` (N es el `positionNumber`) y un campo de una fila del desglose como `taxBreakdowns[N].código`, `actions`, `reconciled` y `humanReviewReason`. Cada acción es `{ field, kind, from, to, evidence, explanation, operation }`: `kind` es `confirm`, `correct`, `discard` o `reclassify`; `evidence` es una lista de fragmentos literales del documento, uno por elemento; y `operation` es `{ operands, operator, result }` con `operator` `add` (los operandos suman el resultado), `subtract` (el primer operando menos el resto da el resultado) o `none` (la cifra copiada tal como está impresa: un único operando igual al resultado). El código comprueba una sola cosa, la aritmética, con tolerancia de medio céntimo (0,005): `add` y `subtract` se cumplen cuando `operator(operands) = result`, y `none` solo con exactamente UN operando igual a `result`. Un valor NUMÉRICO de `fields` (de cabecera, de línea o de una fila del desglose) se aplica solo si se cumplen las tres cosas: una acción nombra ese campo, la operación de esa acción se cumple y el valor es el `result` de esa operación. Si varias acciones nombran el mismo campo, una operación `add` o `subtract` falsa en cualquiera de ellas rechaza el campo, y si no es la ÚLTIMA acción que lo nombra la que lo respalda (su operación se cumple y su resultado es el valor). Si no se cumplen, el valor de ese campo no se aplica (se quita de `fields`, también el de una línea o el de una fila del desglose) y tampoco se aplica la respuesta del perfil para ese mismo campo, de cabecera o de línea, y la revisión queda con un motivo `OPERATION_INVALID { cause, field, operands, operator, result, value }` (BR-BPP-PURCHASE-INVOICE-HEADER-069): `cause` es `OPERATION_FALSE` (la operación no se cumple), `VALUE_NOT_RESULT` (se cumple, pero su resultado es otro número que el valor escrito) o `NO_OPERATION` (ninguna acción nombra el campo; `operands` va vacío y `operator` y `result` nulos). Los valores que no son numéricos (texto, fecha) no necesitan operación: solo los rechaza una operación `add` o `subtract` falsa sobre su campo, y un `none` no se comprueba. La acción se conserva en el historial. Las evidencias no se verifican en código: las ve la persona junto al documento (BR-BPP-PURCHASE-INVOICE-HEADER-073). Los valores que pasan la comprobación se concilian como los de BR-BPP-PURCHASE-INVOICE-HEADER-080. La numeración 1..N de las filas es la de antes de borrar ninguna. Los valores de las filas del desglose se aplican solo a las filas que existen, identificadas por `breakdownNumber` (1 en adelante, en el orden en que están guardadas), y solo en `base`, `amount` y `percentage`; una acción nombra el campo de una fila como `taxBreakdowns[N].base`, y una respuesta para una fila que no existe se lista en `droppedTaxBreakdowns` de la traza y no se aplica (igual que `droppedLines` para una línea). El paso 2 nunca crea posiciones ni filas del desglose y nunca borra posiciones; solo borra una fila del desglose cuando la revisión la lista en `removedTaxBreakdowns` y el código acepta el conjunto según el párrafo siguiente, y solo crea o borra la fila de impuesto (`purchase-invoice-position-tax`) de una posición cuando una corrección del IVA de línea se valida y se aplica según BR-BPP-PURCHASE-INVOICE-HEADER-080 (un porcentaje nuevo en una línea sin fila la crea, y que la línea no lleve impuesto borra la suya); un descarte o una reclasificación que necesitaría una fila nueva queda solo como acción. `removedTaxBreakdowns` es una lista de `{ breakdownNumber, evidence }` (`evidence` es un texto con los fragmentos literales impresos) que el modelo rellena con las filas del desglose de la primera lectura que no son un impuesto (por ejemplo una línea impresa que solo repite descuentos o importes que ya están dentro de la base de otras filas), en lugar de corregirlas a cero; la lista vacía no hace nada. El código valida el conjunto entero y lo aplica todo o nada: (1) todo `breakdownNumber` existe, (2) ninguna fila señalada lleva una corrección humana (su base, cuota o porcentaje guardados difieren de los que leyó el paso 1) y (3) sin esas filas, con los valores que la revisión deja en las restantes, la suma de las bases de las filas restantes iguala el subtotal de la cabecera y el subtotal más las cuotas de las filas restantes iguala el total, ambas dentro de `totalAmountTolerance` de la sociedad. Si se cumple, en la misma transacción que el resto de escrituras del paso 2 se borra cada fila de `purchase-invoice-tax-breakdown` por su id, se quita de `extractedData.taxBreakdowns` por su número y la traza `EXTRACTION_STEP_TWO_FIELDS_READ` la lista en `removedTaxBreakdowns` con los valores que tenía y su evidencia; si no, no se borra ninguna y la revisión queda con un motivo `TAX_BREAKDOWN_REMOVAL_REJECTED { cause, detail }` (BR-BPP-PURCHASE-INVOICE-HEADER-069) con `cause` `UNKNOWN_BREAKDOWN`, `HUMAN_CORRECTION` o `TOTALS_MISMATCH`, y la duda no se resuelve (BR-BPP-PURCHASE-INVOICE-HEADER-080). Una fila señalada no recibe antes su valor corregido: se borra. Toda acción queda en `extractedData.doubt.review` y en la traza `EXTRACTION_STEP_TWO_FIELDS_READ` (con las rechazadas), que además lleva `taxBreakdowns` y `droppedTaxBreakdowns`.
+
+El prompt de sistema de la revisión pasa a `step-two-v8` y el esquema de la respuesta lleva `removedTaxBreakdowns` obligatorio en `review` (lista de `{ breakdownNumber, evidence }`). El prompt dice que nunca se añade ni se quita una posición y nunca se añade una fila, que una fila de la primera lectura que no es un impuesto se lista en `removedTaxBreakdowns` con su evidencia en lugar de corregirla a cero, que nunca se lista una fila que sea un impuesto real, y que el código valida el conjunto contra los totales y lo aplica todo o nada. Cada lectura guardada registra `step-two-v8` (BR-BPP-PURCHASE-INVOICE-HEADER-069 y -083).
+
+### Casos exhaustivos
+
+| # | Situación | Resultado |
+| - | --------- | --------- |
+| 1 | Acción con `subtract` cuyos operandos restan el resultado | El valor se aplica por la conciliación |
+| 2 | Acción con `add` cuyos operandos suman el resultado | El valor se aplica por la conciliación |
+| 3 | Diferencia de 0,005 entre el cálculo y el resultado | Se acepta; con más de 0,005 se rechaza |
+| 4 | Acción con una operación falsa sobre un campo de cabecera | El valor no se aplica; motivo `OPERATION_INVALID` con `cause = OPERATION_FALSE`, `field`, `operands`, `operator`, `result` y `value`; la acción queda en el historial |
+| 5 | Acción con una operación falsa sobre `taxBreakdowns[2].base` | El valor de esa fila no se aplica |
+| 6 | Acción con operador `none` con un solo operando igual al resultado, y un valor numérico igual a él | Se cumple; el valor se concilia |
+| 6b | Valor numérico cuya operación se cumple pero cuyo resultado es otro número | No se aplica; motivo con `cause = VALUE_NOT_RESULT` |
+| 6c | Valor numérico que ninguna acción nombra | No se aplica; motivo con `cause = NO_OPERATION` y el valor escrito |
+| 6d | Acción `none` con dos operandos, o con uno distinto del resultado, sobre un campo con valor numérico | No se cumple: no se aplica; `cause = OPERATION_FALSE` |
+| 6e | Varias acciones nombran el mismo campo numérico | Respalda el valor la última, y una `add` o `subtract` falsa en cualquiera lo rechaza |
+| 6f | Valor de texto o fecha sin acción, o con una `none` sin aritmética | Se aplica como hasta ahora |
+| 6g | La revisión nombra un mismo campo numérico más de una vez (un código de cabecera repetido, una posición o una fila del desglose listadas dos veces) | Se comprueba cada valor: si alguno no es el resultado de su operación respaldo, se rechaza el campo y no se aplica ninguno de sus valores; el mismo valor respaldado repetido sigue siendo válido |
+| 7 | Valor para la fila 1 del desglose y la fila existe, y su valor sigue igual al extraído | Se sustituye y la traza lo lista; `replacedFields` lleva `taxBreakdowns[1].base` |
+| 8 | Valor para la fila 3 del desglose y la factura tiene dos filas | No se aplica; se lista en `droppedTaxBreakdowns` |
+| 9 | La persona corrigió antes el valor de una fila | Se conserva su corrección |
+| 10 | Una acción cuya evidencia no aparece en el documento | El código no lo detecta: la persona la ve junto al documento |
+| 11 | Un descarte o una reclasificación que necesita una fila nueva | Solo queda la acción; no se crea ninguna posición ni fila del desglose |
+| 12 | Acción con una operación falsa sobre `lines[2].positionTotal` | El valor de esa línea no se aplica; motivo `OPERATION_INVALID` con ese `field`; las demás líneas no cambian |
+| 13 | Acción con una operación falsa sobre un campo que el perfil también pide, de cabecera o de línea | Tampoco se aplica la respuesta del perfil para ese campo |
+| 14 | Acción con una operación verdadera sobre `lines[1].positionTotal` | El valor de la línea se concilia como el de cualquier otro campo |
+| 15 | Una corrección del IVA de línea validada y aplicada según BR-BPP-PURCHASE-INVOICE-HEADER-080 que pone un porcentaje a una línea sin fila de impuesto, o que la deja sin impuesto | Se crea la fila de impuesto de esa posición, o se borra la suya; es la única creación de filas del paso 2 |
+| 16 | Una corrección del IVA de línea que se rechaza | No se crea ni se borra ninguna fila |
+| 17 | Una corrección del IVA de línea que cambia una posición | Nunca crea ni borra una posición ni una fila del desglose |
+| 18 | Factura ade28b78: filas 10 % (base 3508,36, cuota 350,84), 21 % (2345,45, 492,55) y una tercera sin porcentaje (base -626,80); subtotal 5853,81 y total 6697,20; la revisión lista la fila 3 con evidencia «Non Hotel Sup -626.80 -626.80» | Se acepta: 3508,36 + 2345,45 = 5853,81 y 5853,81 + 350,84 + 492,55 = 6697,20; se borra la fila 3 de la tabla y de `extractedData.taxBreakdowns`, que queda con dos filas; la traza la lista en `removedTaxBreakdowns` |
+| 19 | La revisión lista la fila 2 (un impuesto real) de esa misma factura | Se rechaza: sin ella las bases suman 2881,56 y el subtotal es 5853,81; no se borra ninguna fila; motivo `TAX_BREAKDOWN_REMOVAL_REJECTED` con `cause = TOTALS_MISMATCH`; la factura queda en `IN_REVIEW` |
+| 20 | Las bases cuadran con el subtotal pero el subtotal más las cuotas restantes no es el total, fuera de la tolerancia | Se rechaza todo el conjunto con `cause = TOTALS_MISMATCH` |
+| 21 | La revisión lista la fila 3 y la fila 9, y la factura tiene tres filas | Se rechaza todo el conjunto, también la fila 3, con `cause = UNKNOWN_BREAKDOWN`; no se borra ninguna |
+| 22 | La fila señalada la corrigió una persona después del paso 1 | Se rechaza todo el conjunto con `cause = HUMAN_CORRECTION`; se conserva la fila |
+| 23 | La diferencia con el subtotal o con el total es igual a la tolerancia de la sociedad, o mayor | Igual a la tolerancia se acepta; mayor se rechaza |
+| 24 | La revisión corrige la base de la fila 1 y lista la fila 3 | Los totales se calculan con la base corregida de la fila 1 que la revisión deja, no con la guardada antes |
+| 25 | La revisión lista la misma fila dos veces | Cuenta una vez |
+| 26 | `removedTaxBreakdowns` vacía | No hace nada y no comprueba los totales |
+| 27 | La revisión también da un valor corregido para la fila que lista | No se escribe ese valor: la fila se borra |
+| 28 | Rechazo del conjunto de filas a quitar | La duda no se resuelve (BR-BPP-PURCHASE-INVOICE-HEADER-080): la factura termina en `IN_REVIEW` con `DOUBTFUL_DOCUMENT` y el motivo a la vista |
+
+### Implementa
+
+- `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-validate-tax-breakdown-removals.function.ts` — `businessPartnerPortalValidateTaxBreakdownRemovals()`: la validación todo o nada del conjunto contra el subtotal, el total y la tolerancia
+- `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-extraction-doubt.types.ts` — `BusinessPartnerPortalRemovedTaxBreakdown`, el motivo `TAX_BREAKDOWN_REMOVAL_REJECTED` y sus causas
+- `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-extraction-step-two.worker.ts` — `validateTaxBreakdownRemoval()` tras la conciliación, con la numeración 1..N intacta, y `taxBreakdownRemovalsOf()` que resuelve el id de cada fila aceptada
+- `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-extraction-step-two-writer.service.ts` — borra las filas aceptadas por id en la misma transacción, sin actualizarlas antes, y las lista en la traza
+- `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-record-extraction-step-two.function.ts` — quita las filas aceptadas de `extractedData.taxBreakdowns`, guarda `removedTaxBreakdowns` en `doubt.review` y añade el motivo del rechazo
+- `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-is-doubt-resolved.function.ts` — un rechazo de la baja de filas impide resolver la duda
+- `backend/src/@app/business-partner-portal/anthropic/shared/types/business-partner-portal-anthropic-step-two-answer.types.ts` — `removedTaxBreakdowns` en el esquema de la respuesta
+- `backend/src/@app/business-partner-portal/anthropic/shared/functions/business-partner-portal-anthropic-map-step-two-answer.function.ts` — estrecha `removedTaxBreakdowns` con guardas
+- `backend/src/@app/business-partner-portal/anthropic/shared/functions/business-partner-portal-anthropic-build-step-two-request.function.ts` — el prompt `step-two-v8` con la instrucción de `removedTaxBreakdowns`
+
+Las demás piezas (comprobación aritmética, conciliación de filas, corrección del IVA de línea) son las de BR-BPP-PURCHASE-INVOICE-HEADER-081, que esta regla restablece con la excepción nueva.
+
+### Tests
+
+- `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-validate-tax-breakdown-removals.function.spec.ts:'businessPartnerPortalValidateTaxBreakdownRemovals (BR-BPP-PURCHASE-INVOICE-HEADER-086)' > 'accepts the ade28b78 case: without row 3 the bases and the amounts match the header'`
+- `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-validate-tax-breakdown-removals.function.spec.ts:'businessPartnerPortalValidateTaxBreakdownRemovals (BR-BPP-PURCHASE-INVOICE-HEADER-086)' > 'rejects the whole set when the remaining bases do not add up to the subtotal'`
+- `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-validate-tax-breakdown-removals.function.spec.ts:'businessPartnerPortalValidateTaxBreakdownRemovals (BR-BPP-PURCHASE-INVOICE-HEADER-086)' > 'rejects a row number the invoice does not have'`
+- `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-validate-tax-breakdown-removals.function.spec.ts:'businessPartnerPortalValidateTaxBreakdownRemovals (BR-BPP-PURCHASE-INVOICE-HEADER-086)' > 'rejects the set when a targeted row carries a human correction'`
+- `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-extraction-step-two.worker.spec.ts:'tax breakdown rows that are not a tax (BR-BPP-PURCHASE-INVOICE-HEADER-086)' > 'removes the accepted row from the database write and from the snapshot, and resolves the doubt'`
+- `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-extraction-step-two.worker.spec.ts:'tax breakdown rows that are not a tax (BR-BPP-PURCHASE-INVOICE-HEADER-086)' > 'rejects the whole set when the remaining rows do not match the totals, removing nothing'`
+- `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-extraction-step-two.worker.spec.ts:'tax breakdown rows that are not a tax (BR-BPP-PURCHASE-INVOICE-HEADER-086)' > 'validates with the values the review corrects in the remaining rows'`
+- `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-extraction-step-two-writer.service.spec.ts:'the tax breakdown rows the doubt review removed (BR-BPP-PURCHASE-INVOICE-HEADER-086)' > 'deletes each accepted row by its id through the generated service, on the transaction'`
+- `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-record-extraction-step-two.function.spec.ts:'the tax breakdown removals (BR-BPP-PURCHASE-INVOICE-HEADER-086)' > 'takes an accepted row out of the snapshot and keeps the other rows in order'`
+- `backend/src/@app/business-partner-portal/anthropic/shared/functions/business-partner-portal-anthropic-build-step-two-request.function.spec.ts:'doubt review' > 'lets the review list a row that is not a tax instead of correcting it to zero (BR-BPP-PURCHASE-INVOICE-HEADER-086)'`
+- `backend/src/@app/business-partner-portal/anthropic/shared/functions/business-partner-portal-anthropic-build-step-two-request.function.spec.ts:'doubt review' > 'pins the prompt version recorded in every step-two reading'`
+
+### Reglas relacionadas
+
+- **BR-BPP-PURCHASE-INVOICE-HEADER-081** — derogada por esta regla: conserva todo su contenido y acota «nunca crea ni borra filas del desglose» con la baja validada de filas que no son un impuesto.
+- **BR-BPP-PURCHASE-INVOICE-HEADER-080** — extendida: el paso 2 que pide y aplica la revisión; la baja de filas es otro conjunto que el código valida y aplica todo o nada, y su rechazo impide resolver la duda.
+- **BR-BPP-PURCHASE-INVOICE-HEADER-083** — extendida: su prompt `step-two-v7` queda superado por `step-two-v8`.
+- **BR-BPP-PURCHASE-INVOICE-HEADER-074** — subtotal más la aportación de las filas del desglose igual al total: la condición que la baja comprueba sin las filas quitadas.
+- **BR-BPP-PURCHASE-INVOICE-HEADER-069** — `doubt.review.removedTaxBreakdowns`, el motivo `TAX_BREAKDOWN_REMOVAL_REJECTED` y la versión del prompt de cada lectura.
+- **BR-BPP-PURCHASE-INVOICE-HEADER-082** — la previsualización no cambia: la baja de filas no genera un `DOUBT_ACTION`.
+
+---

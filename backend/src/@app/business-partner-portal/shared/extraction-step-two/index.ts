@@ -15,3 +15,4 @@ export * from './business-partner-portal-read-printed-invoice-figures.function.j
 export * from './business-partner-portal-reconcile-extraction-step-two.function.js';
 export * from './business-partner-portal-record-extraction-step-two.function.js';
 export * from './business-partner-portal-validate-line-tax-corrections.function.js';
+export * from './business-partner-portal-validate-tax-breakdown-removals.function.js';

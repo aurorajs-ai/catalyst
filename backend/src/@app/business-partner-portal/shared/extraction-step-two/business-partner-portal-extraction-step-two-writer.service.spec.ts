@@ -8,6 +8,7 @@ import { BusinessPartnerPortalCreatePurchaseInvoicePositionTaxService } from '@a
 import { BusinessPartnerPortalDeletePurchaseInvoicePositionTaxByIdService } from '@app/business-partner-portal/purchase-invoice-position-tax/application/delete/business-partner-portal-delete-purchase-invoice-position-tax-by-id.service.js';
 import { BusinessPartnerPortalUpdatePurchaseInvoicePositionTaxByIdService } from '@app/business-partner-portal/purchase-invoice-position-tax/application/update/business-partner-portal-update-purchase-invoice-position-tax-by-id.service.js';
 import { BusinessPartnerPortalUpdatePurchaseInvoicePositionByIdService } from '@app/business-partner-portal/purchase-invoice-position/application/update/business-partner-portal-update-purchase-invoice-position-by-id.service.js';
+import { BusinessPartnerPortalDeletePurchaseInvoiceTaxBreakdownByIdService } from '@app/business-partner-portal/purchase-invoice-tax-breakdown/application/delete/business-partner-portal-delete-purchase-invoice-tax-breakdown-by-id.service.js';
 import { BusinessPartnerPortalUpdatePurchaseInvoiceTaxBreakdownByIdService } from '@app/business-partner-portal/purchase-invoice-tax-breakdown/application/update/business-partner-portal-update-purchase-invoice-tax-breakdown-by-id.service.js';
 import { BusinessPartnerPortalCreatePurchaseInvoiceTraceService } from '@app/business-partner-portal/purchase-invoice-trace/application/create/business-partner-portal-create-purchase-invoice-trace.service.js';
 import { TOOLS_CUSTOM_FIELD_VALUE_STORE } from '@bridges/tools/custom-field/index.js';
@@ -31,6 +32,7 @@ describe('BusinessPartnerPortalExtractionStepTwoWriterService', () => {
   const updateHeaderService = { main: vi.fn() };
   const updatePositionService = { main: vi.fn() };
   const updateBreakdownService = { main: vi.fn() };
+  const deleteBreakdownService = { main: vi.fn() };
   const createPositionTaxService = { main: vi.fn() };
   const updatePositionTaxService = { main: vi.fn() };
   const deletePositionTaxService = { main: vi.fn() };
@@ -113,6 +115,10 @@ describe('BusinessPartnerPortalExtractionStepTwoWriterService', () => {
         {
           provide: BusinessPartnerPortalUpdatePurchaseInvoiceTaxBreakdownByIdService,
           useValue: updateBreakdownService,
+        },
+        {
+          provide: BusinessPartnerPortalDeletePurchaseInvoiceTaxBreakdownByIdService,
+          useValue: deleteBreakdownService,
         },
         {
           provide: BusinessPartnerPortalCreatePurchaseInvoicePositionTaxService,
@@ -483,6 +489,89 @@ describe('BusinessPartnerPortalExtractionStepTwoWriterService', () => {
     });
   });
 
+  describe('the tax breakdown rows the doubt review removed (BR-BPP-PURCHASE-INVOICE-HEADER-086)', () => {
+    const removal = {
+      breakdownId: 'brk-3',
+      breakdownNumber: 3,
+      evidence: 'Non Hotel Sup -626.80 -626.80',
+      values: { percentage: null, base: '-626.80', amount: null },
+    };
+    const writeWithRemoval = (plan = reconciliation(), removals: (typeof removal)[] = [removal]) =>
+      service.main('inv-1', plan, txMeta, {
+        review: null,
+        isSnapshotChanged: true,
+        taxBreakdownRemovals: removals,
+      });
+
+    it('deletes each accepted row by its id through the generated service, on the transaction', async () => {
+      await writeWithRemoval();
+
+      expect(deleteBreakdownService.main).toHaveBeenCalledTimes(1);
+      const [id, constraint, meta] = deleteBreakdownService.main.mock.calls[0]!;
+      expect(id).toBe('brk-3');
+      expect(constraint).toBeUndefined();
+      expect(meta.repositoryOptions.transaction).toBe(tx);
+    });
+
+    it('deletes after the other row writes and before the trace, so the trace only describes what was kept', async () => {
+      deleteBreakdownService.main.mockImplementation(async () => {
+        sequence.push('delete breakdown');
+      });
+      updateBreakdownService.main.mockImplementation(async () => {
+        sequence.push('update breakdown');
+      });
+      const plan = reconciliation({
+        writes: {
+          header: { fixed: {}, custom: {} },
+          positions: [],
+          taxBreakdowns: [{ breakdownId: 'brk-1', breakdownNumber: 1, fixed: { base: 1 } }],
+        },
+      });
+
+      await writeWithRemoval(plan);
+
+      expect(sequence.indexOf('update breakdown')).toBeLessThan(
+        sequence.indexOf('delete breakdown'),
+      );
+      expect(sequence.indexOf('delete breakdown')).toBeLessThan(sequence.indexOf('trace'));
+    });
+
+    it('does not update a row it deletes', async () => {
+      const plan = reconciliation({
+        writes: {
+          header: { fixed: {}, custom: {} },
+          positions: [],
+          taxBreakdowns: [
+            { breakdownId: 'brk-3', breakdownNumber: 3, fixed: { base: 0 } },
+            { breakdownId: 'brk-1', breakdownNumber: 1, fixed: { base: 1 } },
+          ],
+        },
+      });
+
+      await writeWithRemoval(plan);
+
+      expect(updateBreakdownService.main).toHaveBeenCalledTimes(1);
+      expect(updateBreakdownService.main.mock.calls[0]![0]).toEqual({ id: 'brk-1', base: 1 });
+    });
+
+    it('records the removed rows in the trace', async () => {
+      await writeWithRemoval();
+
+      expect(createTraceService.main.mock.calls[0]![0].detail).toMatchObject({
+        removedTaxBreakdowns: [removal],
+      });
+    });
+
+    it('deletes nothing when no row was accepted', async () => {
+      await service.main('inv-1', reconciliation(), txMeta);
+
+      expect(deleteBreakdownService.main).not.toHaveBeenCalled();
+      expect(createTraceService.main.mock.calls[0]![0].detail).toMatchObject({
+        removedTaxBreakdowns: [],
+      });
+    });
+  });
+
   describe('the record of the step 2 call', () => {
     const REVIEW = {
       actions: [],
@@ -490,6 +579,7 @@ describe('BusinessPartnerPortalExtractionStepTwoWriterService', () => {
       humanReviewReason: 'Missing the advance',
       reasonAnswers: [],
       lineTaxCorrections: [],
+      removedTaxBreakdowns: [],
       rejected: [],
     };
     const nothing = () =>

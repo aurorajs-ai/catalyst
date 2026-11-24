@@ -1068,6 +1068,7 @@ describe('businessPartnerPortalDerivePurchaseInvoiceReview', () => {
         humanReviewReason: null,
         reasonAnswers: [],
         lineTaxCorrections: [],
+        removedTaxBreakdowns: [],
         actions: actions.map((action): BusinessPartnerPortalDoubtReviewAction => ({
           field: 'subtotal',
           kind: 'correct',

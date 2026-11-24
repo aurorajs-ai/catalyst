@@ -169,6 +169,7 @@ describe('businessPartnerPortalDecideExtractionStepTwo', () => {
               humanReviewReason: null,
               reasonAnswers: [],
               lineTaxCorrections: [],
+              removedTaxBreakdowns: [],
             },
           },
         }),
