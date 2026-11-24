@@ -410,6 +410,18 @@ None new. Each candidate judged against what exists:
 - [Per-sentence ElevenLabs requests: prosody resets between sentences and one HTTP round trip each] →
   measured in D11; ordered sequential calls keep the audio continuous; speculative next-sentence synthesis
   is the follow-up if gaps are heard.
+  Measured (2026-11-24, service profile, claude-haiku-5-5, voice `KHCvMklQZZo0O30ERnVn`, 4 hands-free
+  turns each, same questions, WebSocket frame timestamps in the browser):
+
+  | Median of 4 turns | Before (`main`) | After (this change) |
+  | --- | --- | --- |
+  | Phrase sent → first `voice:audio` | 2905 ms (2783–4218) | 1894 ms (1751–3165) |
+  | STT (phrase sent → `voice:transcript`) | 500 ms | 490 ms |
+  | `voice:transcript` → first `voice:audio` | 2413 ms | 1421 ms |
+
+  The gain is in the model leg: the first audio starts with the first sentence. No gap between
+  sentences was heard, so speculative synthesis stays unbuilt. The before figures are re-measured
+  instead of T-433.1 note 8.1 because the configured voice changed.
 - [sherpa normalization per sentence] → safe because the splitter never cuts numbers or times; a test
   with the normalizer over split output.
 - [Gapless playback] → one `AudioContext` timeline across sentences; a test that the second sentence's
