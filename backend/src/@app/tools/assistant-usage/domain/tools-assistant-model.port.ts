@@ -112,9 +112,13 @@ export interface ToolsAssistantModelTurn {
   answer: string;
 }
 
+/** How the answer will be received: `voice` is heard, so it is written for the ear. */
+export type ToolsAssistantChannel = 'text' | 'voice';
+
 export interface ToolsAssistantModelInput {
   question: string;
   lang: string;
+  channel: ToolsAssistantChannel;
   sections: ToolsAssistantModelSection[];
   actions: ToolsAssistantModelAction[];
   /** `null` when the question is not asked from an open form. */

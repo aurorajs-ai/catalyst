@@ -87,6 +87,7 @@ async function runQuestion(
     answer = await options.model.ask({
       question: question.question,
       lang: options.lang,
+      channel: 'text',
       sections: sent.map(({ id, title, text, screen, route, linkedFrom }) => ({
         id,
         title,
@@ -138,6 +139,7 @@ export const productionSystemPrompt = (): string =>
   toolsAssistantBuildModelMessages({
     question: '',
     lang: 'es',
+    channel: 'text',
     sections: [],
     actions: [],
     form: null,

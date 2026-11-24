@@ -42,6 +42,7 @@ const completion = (overrides: Record<string, unknown> = {}): Record<string, unk
 const input = {
   question: 'How do I create an invoice?',
   lang: 'en',
+  channel: 'text' as const,
   sections: [
     {
       id: 'sec-1',

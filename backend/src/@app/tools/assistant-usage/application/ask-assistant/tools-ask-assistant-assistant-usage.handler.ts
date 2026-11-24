@@ -141,6 +141,7 @@ export class ToolsAskAssistantAssistantUsageHandler {
       {
         question: payload.question,
         lang: payload.lang,
+        channel: 'text',
         sections: sections.map(({ id, title, text, screen, route, linkedFrom }) => ({
           id,
           title,

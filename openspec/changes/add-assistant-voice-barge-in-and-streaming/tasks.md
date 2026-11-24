@@ -24,8 +24,8 @@ src/@app/tools/`; frontend runner: `pnpm --filter aurora-front test -- --include
 
 ## 3. Answers for the ear: channel in the model input
 
-- [ ] 3.1 Write the failing cases in `tools-assistant-build-model-messages.function.spec.ts`: `channel: 'text'` produces exactly today's output (snapshot taken before the change), `channel: 'voice'` adds the ear instruction only to the last user message, the system prompt is identical for both; verify they fail
-- [ ] 3.2 Add `channel: 'text' | 'voice'` to `ToolsAssistantModelInput` and the voice instruction in `userText` (outside `SYSTEM_PROMPT`); update the citations of BR-TOOLS-ASSISTANT-USAGE-006 on the touched builder functions; verify 3.1 passes and both adapter specs stay green
+- [x] 3.1 Write the failing cases in `tools-assistant-build-model-messages.function.spec.ts`: `channel: 'text'` produces exactly today's output (snapshot taken before the change), `channel: 'voice'` adds the ear instruction only to the last user message, the system prompt is identical for both; verify they fail
+- [x] 3.2 Add `channel: 'text' | 'voice'` to `ToolsAssistantModelInput` and the voice instruction in `userText` (outside `SYSTEM_PROMPT`); update the citations of BR-TOOLS-ASSISTANT-USAGE-006 on the touched builder functions; verify 3.1 passes and both adapter specs stay green
 - [ ] 3.3 Run the on-demand contract suite (`backend/test/assistant-contract/`) once with `channel: 'text'` against the bound adapter; verify the score matches the last recorded one (no regression for typed questions) and record it in the task notes
 
 ## 4. Ask handler split into prepare and finish (HR-FLOWS-001)
