@@ -6,7 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-11-22T21:03:00Z'
-updated_date: '2026-11-24T08:56:00Z'
+updated_date: '2026-11-24T12:22:00Z'
 labels:
   - tier:complex
   - lane:frontier
@@ -41,20 +41,20 @@ Files to touch:
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
 - [x] #1 Un prototipo mide si la cancelación de eco de Chrome elimina la reproducción de Web Audio en manos libres; el resultado decide el diseño de la interrupción
-- [ ] #2 En manos libres, la voz del usuario mientras el asistente habla detiene la reproducción y abre una frase nueva
-- [ ] #3 Una pregunta hecha por voz recibe una respuesta escrita para el oído; la respuesta escrita del chat no cambia
-- [ ] #4 La respuesta del modelo llega en streaming y el TTS pronuncia frase a frase; el primer audio llega antes que con la respuesta completa (medido)
-- [ ] #5 Procesos y reglas de negocio de `tools` revisados: procesos con `/processes:check`, reglas con `/business-rules:check` — sin cambios | actualizados <ids>
-- [ ] #6 Manual de `tools` revisado con `catalyst-user-manual` (tarea, diff y capítulo) — sin cambios | actualizado <capítulos>
-- [ ] #7 Documentación técnica revisada con `catalyst-docs-from-spec` (tarea y diff) — sin cambios | actualizada <PR de docs>
+- [x] #2 En manos libres, la voz del usuario mientras el asistente habla detiene la reproducción y abre una frase nueva
+- [x] #3 Una pregunta hecha por voz recibe una respuesta escrita para el oído; la respuesta escrita del chat no cambia
+- [x] #4 La respuesta del modelo llega en streaming y el TTS pronuncia frase a frase; el primer audio llega antes que con la respuesta completa (medido)
+- [x] #5 Procesos y reglas de negocio de `tools` revisados: procesos con `/processes:check`, reglas con `/business-rules:check` — sin cambios | actualizados <ids>
+- [x] #6 Manual de `tools` revisado con `catalyst-user-manual` (tarea, diff y capítulo) — sin cambios | actualizado <capítulos>
+- [x] #7 Documentación técnica revisada con `catalyst-docs-from-spec` (tarea y diff) — sin cambios | actualizada <PR de docs>
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Scoped tests pass with the command declared in the task
-- [ ] #2 Prettier and barrels lint pass on the diff
-- [ ] #3 Every acceptance criterion is checked with evidence
-- [ ] #4 PR opened to main or to the parent branch
+- [x] #1 Scoped tests pass with the command declared in the task
+- [x] #2 Prettier and barrels lint pass on the diff
+- [x] #3 Every acceptance criterion is checked with evidence
+- [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
 
 ## Implementation Notes
@@ -120,4 +120,28 @@ No hay regresión atribuible al cambio, por dos motivos:
 
 La petición que recibe el modelo con `text` es idéntica byte a byte a la de antes. La diferencia en validación con 5 candidatas viene de la variación entre ejecuciones del modelo.
 El test de la batería falla por su aserción `failedIds == []`. Esa aserción ya fallaba antes de este cambio, porque la batería nunca llega al 100 %.
+
+Evidencia de criterios (2026-11-24):
+- #1: prototipo de cancelación de eco (tabla de arriba); decisión D1.
+- #2: prueba 7.5 en el navegador (altavoces del MacBook, sin cascos): la voz del asistente no se corta sola; la voz del usuario corta el audio y la pregunta nueva recibe respuesta. Código: onSpeechRealStart + voice:cancel-speech (frontend tools-assistant-voice.service.ts); tests del servicio de voz del frontend y del gateway.
+- #3: canal 'voice' con VOICE_INSTRUCTION fuera del prefijo cacheable; 'text' idéntico byte a byte (snapshot en el spec del builder; batería de contrato 85 %, igual que T-356). Prueba 7.5: respuesta hablada sin listas ni tablas; el chat muestra la respuesta completa. Defecto visto y corregido: «Los sections» (795370737).
+- #4: askStream en los adaptadores Anthropic y OpenAI-compatible + TTS por frases. Primer audio, mediana de 4 turnos: 2905 ms (main) -> 1894 ms (rama), -35 %. Perfil local: datos del spike (decisión del propietario).
+- #5: /processes:check -> tools: sin cambios. /business-rules:check -> rutas Implementa de BR-TOOLS-ASSISTANT-USAGE-005 y -006 actualizadas; derogaciones de -007/-008/-009 y 3 reglas nuevas declaradas en proposal.md para promote al archivar. br:validate 0 errores 0 avisos.
+- #6: actualizado docs/manual/{es,en}/04-asistente.md («Hablar con el asistente»: interrumpir, respuestas habladas más cortas, el chat guarda la respuesta completa, la frase espera al turno anterior). manual:compile OK.
+- #7: la skill catalyst-docs-from-spec no existe en el repo; revisión manual: actualizados cliter/tools/CONTEXT.md, backend/.claude/skills/catalyst-tools/SKILL.md (Voice) y assistant-voice/README.md; registro de skills sin cambios. El paso del proyecto docs va tras el archivo (seguimiento del cambio).
+- Verificación: conformidad con el spec en contexto nuevo (45/52, 3 huecos corregidos: retención en pulsar para hablar, uso de Anthropic al cortarse el stream, texto de voice:speak). /security-review: sin hallazgos. judgment-day: 2 rondas, APROBADO (VOICE_FAILED dentro de voice:turn, Stop cancela la voz del servidor, extractor dividido, espejo, test de voz cancelada). Fusión con main (44 commits) revisada en contexto nuevo; quitado un fallo por nombre de modelo ausente que main no tiene.
+- DoD: backend tools+manual 1272 tests y frontend assistant 317 tests en verde; tsc limpio; Prettier OK en el diff; hr:lint-barrels sin violaciones en los ficheros de la rama (las 39 del repo ya estaban en main); espejo del packager limpio.
+
+PR #774 abierta a main.
+
+## Registro de ejecución
+
+- **Modo:** supervisada — tier:complex con SDD en modo interactivo y medidas en el navegador con el propietario
+- **Resultado del intento 1:** Done
+- **Rondas de corrección:** 2 — revisor: judgment-day
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** 0 — tipo: ninguna
+- **Fallos de entorno:** LM Studio
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #774
 <!-- SECTION:NOTES:END -->
