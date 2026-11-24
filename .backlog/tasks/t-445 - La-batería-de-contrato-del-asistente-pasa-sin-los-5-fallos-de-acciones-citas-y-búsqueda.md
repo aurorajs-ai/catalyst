@@ -3,7 +3,7 @@ id: T-445
 title: >-
   La batería de contrato del asistente pasa sin los 5 fallos de acciones, citas
   y búsqueda
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-11-24T08:19:00Z'
 updated_date: '2026-11-24T11:14:00Z'
