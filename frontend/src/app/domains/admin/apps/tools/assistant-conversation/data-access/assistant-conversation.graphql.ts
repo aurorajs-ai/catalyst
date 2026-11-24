@@ -37,6 +37,9 @@ export const toolsAssistantConversationFields: TypedDocumentNode<
     citedSectionIds
     inputTokens
     outputTokens
+    model
+    modelHosting
+    estimatedCost
     offeredActionIds
     openedActionId
     isTourCompleted

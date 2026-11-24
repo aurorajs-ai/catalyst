@@ -28,6 +28,7 @@ const message = (overrides: Record<string, unknown> = {}): Record<string, unknow
   content: [{ type: 'text', text: JSON.stringify(ANSWER) }],
   stop_reason: 'end_turn',
   usage: { input_tokens: 120, output_tokens: 30 },
+  model: 'claude-returned-by-provider',
   ...overrides,
 });
 
@@ -102,7 +103,16 @@ describe('ToolsAnthropicAssistantModelService', () => {
       formWrites: [{ field: 'isUrgent', value: 'true' }],
       focusFields: ['isUrgent'],
       usage: { inputTokens: 120, outputTokens: 30 },
+      model: 'claude-returned-by-provider',
     });
+  });
+
+  it('reports the model the provider answered with, not the configured one', async () => {
+    sdk.create.mockResolvedValue(message({ model: 'another-model-served' }));
+
+    const output = await service().ask(input);
+
+    expect(output.model).toBe('another-model-served');
   });
 
   it('reports the tokens also when the answer declines the question', async () => {

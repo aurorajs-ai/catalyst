@@ -283,7 +283,12 @@
     "NoAssistantConversationsFound": "No conversations stored.",
     "Feedback.NOT_USEFUL": "Not useful",
     "FeedbackReason.MISSING_INFO": "Missing information",
-    "AccountUsername": "Account"
+    "AccountUsername": "Account",
+    "Model": "Model",
+    "ModelHosting": "Hosting",
+    "EstimatedCost": "Estimated cost",
+    "ModelHosting.HOSTED": "Hosted",
+    "ModelHosting.SELF_HOSTED": "Self-hosted"
   },
   "assistant": {
     "Launcher": "Open the assistant",

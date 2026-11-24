@@ -73,7 +73,7 @@ export class ToolsOpenAiCompatibleAssistantModelService implements ToolsAssistan
     }
 
     try {
-      return { ...toolsAssistantParseModelAnswer(content), usage };
+      return { ...toolsAssistantParseModelAnswer(content), usage, model: completion.model };
     } catch (error) {
       // The parser messages name the shape that failed, never the text of the answer.
       throw new ToolsAssistantModelError(

@@ -1,5 +1,6 @@
 import {
   ToolsAssistantConversationCoverageEnum,
+  ToolsAssistantConversationModelHostingEnum,
   ToolsCreateAssistantConversationInput,
 } from '@api/graphql.js';
 import {
@@ -34,9 +35,11 @@ import {
   toolsAssistantQuestionTooLong,
   toolsAssistantTurnNotStored,
 } from './tools-assistant-errors.function.js';
+import { toolsAssistantEstimateModelCost } from './tools-assistant-model-cost.function.js';
 import { toolsAssistantReadScreen } from './tools-assistant-read-screen.function.js';
 
 const KEY_MAX_QUESTION_LENGTH = 'tools.assistant.maxQuestionLength';
+const KEY_MODELS = 'tools.assistant.models';
 
 /** Length of the `lang` column of the turn table. */
 const MAX_LANG_LENGTH = 10;
@@ -123,6 +126,8 @@ export class ToolsAskAssistantAssistantUsageHandler {
     const screen = toolsAssistantReadScreen(payload.screen);
     await this.assertQuestionLength(payload.question);
     await this.assertAllowed(principal);
+    // Read before any spend: a malformed hand-edited table must fail the question, not bill it.
+    const modelsTable = await this.keyValueConfig.getKeyValue(KEY_MODELS);
 
     const sections = await this.sectionReader.read({
       lang: payload.lang,
@@ -177,6 +182,11 @@ export class ToolsAskAssistantAssistantUsageHandler {
       },
     );
     const snapshotFields = new Set(form?.fields.map(({ name }) => name));
+    const { hosting, estimatedCost } = toolsAssistantEstimateModelCost(
+      modelsTable,
+      output.model,
+      output.usage,
+    );
 
     const turn: ToolsCreateAssistantConversationInput = {
       id: turnId,
@@ -191,6 +201,9 @@ export class ToolsAskAssistantAssistantUsageHandler {
       citedSectionIds,
       inputTokens: output.usage.inputTokens,
       outputTokens: output.usage.outputTokens,
+      model: output.model,
+      modelHosting: hosting ? ToolsAssistantConversationModelHostingEnum[hosting] : null,
+      estimatedCost,
       offeredActionIds: [...offeredActions.keys()],
       isTourCompleted: false,
     };

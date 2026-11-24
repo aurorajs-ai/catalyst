@@ -14,7 +14,7 @@ const MISMATCH = 'The model answer does not match the expected shape';
  */
 export function toolsAssistantParseModelAnswer(
   text: string,
-): Omit<ToolsAssistantModelOutput, 'usage'> {
+): Omit<ToolsAssistantModelOutput, 'usage' | 'model'> {
   let json: unknown;
   try {
     json = JSON.parse(text);
