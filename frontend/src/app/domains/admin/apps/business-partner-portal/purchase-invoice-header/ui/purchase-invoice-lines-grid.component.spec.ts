@@ -318,6 +318,30 @@ describe('PurchaseInvoiceLinesGrid', () => {
       expect(model().positions[0]).toMatchObject({ discountPercent: 5, discountSource: 'percent' });
     });
 
+    /* #region AI customizations */
+    it('holds a 4-decimal discount amount as typed and lets the input step by 0.0001', async () => {
+      const { fixture, model } = setup({ positions: [plain({ ...discounted })] });
+      await settle(fixture);
+      const input = one(all(fixture, 'line-row')[0], 'line-discount-amount') as HTMLInputElement;
+
+      await type(fixture, input, '12.3456');
+
+      expect(input.step).toBe('0.0001');
+      expect(model().positions[0].discountAmount).toBe(12.3456);
+    });
+
+    it('shows a 4-decimal unit price rounded to cents in view mode while the value keeps 4', async () => {
+      const { fixture, model } = setup({
+        mode: 'view',
+        positions: [plain({ quantity: 2, unitPrice: 818.1818, positionTotal: 1636.3636 })],
+      });
+      await settle(fixture);
+
+      expect(one(all(fixture, 'line-row')[0], 'line-unit-price')?.textContent).toContain('818,18');
+      expect(model().positions[0].unitPrice).toBe(818.1818);
+    });
+    /* #endregion AI customizations */
+
     it('does not change the source when only a different field is typed', async () => {
       const { fixture, model } = setup({ positions: [plain({ ...discounted })] });
       await settle(fixture);

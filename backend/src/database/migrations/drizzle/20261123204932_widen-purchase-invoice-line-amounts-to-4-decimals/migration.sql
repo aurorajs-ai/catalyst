@@ -1,0 +1,5 @@
+ALTER TABLE "business_partner_portal_purchase_invoice_position" ALTER COLUMN "unit_price" SET DATA TYPE numeric(12,4) USING "unit_price"::numeric(12,4);--> statement-breakpoint
+ALTER TABLE "business_partner_portal_purchase_invoice_position" ALTER COLUMN "discount_amount" SET DATA TYPE numeric(12,4) USING "discount_amount"::numeric(12,4);--> statement-breakpoint
+ALTER TABLE "business_partner_portal_purchase_invoice_position" ALTER COLUMN "subtotal" SET DATA TYPE numeric(12,4) USING "subtotal"::numeric(12,4);--> statement-breakpoint
+ALTER TABLE "business_partner_portal_purchase_invoice_position" ALTER COLUMN "position_total" SET DATA TYPE numeric(12,4) USING "position_total"::numeric(12,4);--> statement-breakpoint
+ALTER TABLE "business_partner_portal_purchase_invoice_position_tax" ALTER COLUMN "amount" SET DATA TYPE numeric(12,4) USING "amount"::numeric(12,4);

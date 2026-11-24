@@ -36,6 +36,7 @@ const completion = (overrides: Record<string, unknown> = {}): Record<string, unk
     },
   ],
   usage: { prompt_tokens: 120, completion_tokens: 30, total_tokens: 150 },
+  model: 'local-returned-by-server',
   ...overrides,
 });
 
@@ -106,7 +107,17 @@ describe('ToolsOpenAiCompatibleAssistantModelService', () => {
     await expect(service().ask(input)).resolves.toEqual({
       ...ANSWER,
       usage: { inputTokens: 120, outputTokens: 30 },
+      model: 'local-returned-by-server',
     });
+  });
+
+  it('reports the model the server answered with, not the configured one', async () => {
+    sdk.create.mockResolvedValue(completion({ model: 'google/gemma-4-e4b' }));
+
+    const output = await service().ask(input);
+
+    expect(output.model).toBe('google/gemma-4-e4b');
+    expect(output.model).not.toBe(FICTITIOUS_MODEL);
   });
 
   it('reads the URL from the environment on every call', async () => {

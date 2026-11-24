@@ -1,4 +1,7 @@
-import { businessPartnerPortalRoundAmount } from '../purchase-invoice-tax-validation/business-partner-portal-round-amount.function.js';
+import {
+  BUSINESS_PARTNER_PORTAL_LINE_AMOUNT_SCALE as LINE_SCALE,
+  businessPartnerPortalRoundAmount,
+} from '../purchase-invoice-tax-validation/business-partner-portal-round-amount.function.js';
 
 export interface BusinessPartnerPortalLineAmountColumnsInput {
   /**
@@ -34,16 +37,19 @@ export interface BusinessPartnerPortalLineAmountColumns {
  *
  * A line left as read keeps the printed values: quantity x unitPrice, or the printed amount plus
  * its discount when either is missing; a missing unit price is that gross divided by the quantity
- * (1 when missing), rounded to cents. A converted line (printed with the tax included) stores the
+ * (1 when missing), at 4 decimals. A converted line (printed with the tax included) stores the
  * net in `positionTotal` and scales its printed gross with the same factor the conversion applied
  * to the amount (converted net / printed amount), so subtotal - discountAmount = positionTotal and
- * quantity x unitPrice can differ from subtotal by up to half a cent per unit. Without a discount
+ * quantity x unitPrice can differ from subtotal by up to half of the last decimal per unit. All
+ * the line values keep 4 decimals (`discountPercent` keeps 2): they are calculation data and the
+ * rounding to cents happens once, in the invoice totals. Without a discount
  * a converted line stores its net in all three columns. A converted line whose printed amount is 0
  * has no factor: it stores the net and no discount. Used when the invoice is created and when the
  * doubt review corrects the tax of a line and the conversion is repeated.
  *
  * @rule BR-BPP-SUPPLIER-DOCUMENT-033
  * @rule BR-BPP-SUPPLIER-DOCUMENT-041
+ * @rule BR-BPP-SUPPLIER-DOCUMENT-043
  */
 export function businessPartnerPortalLineAmountColumns({
   line,
@@ -54,7 +60,7 @@ export function businessPartnerPortalLineAmountColumns({
   const positionTotal = amount ?? 0;
   // Rounded to the scale of their columns: the decimal handler rejects more digits, and the model
   // may compute the amount from a percentage.
-  const printedDiscount = businessPartnerPortalRoundAmount(line.discountAmount ?? 0);
+  const printedDiscount = businessPartnerPortalRoundAmount(line.discountAmount ?? 0, LINE_SCALE);
   const discountPercent = businessPartnerPortalRoundAmount(line.discountPercent ?? 0);
   const printedGross = printedGrossOf(line, printedDiscount);
 
@@ -63,7 +69,8 @@ export function businessPartnerPortalLineAmountColumns({
       quantity,
       // A missing printed price is derived from the gross instead of a placeholder 0: the review
       // edits the price and recomputes the line from it.
-      unitPrice: line.unitPrice ?? businessPartnerPortalRoundAmount(printedGross / quantity),
+      unitPrice:
+        line.unitPrice ?? businessPartnerPortalRoundAmount(printedGross / quantity, LINE_SCALE),
       subtotal: printedGross,
       discountAmount: printedDiscount,
       discountPercent,
@@ -93,14 +100,16 @@ function convertedColumns(input: {
   const { quantity, positionTotal, printedAmount, printedDiscount, printedGross } = input;
   const hasDiscount = printedDiscount !== 0 && printedAmount !== 0;
   const subtotal = hasDiscount
-    ? businessPartnerPortalRoundAmount(printedGross * (positionTotal / printedAmount))
+    ? businessPartnerPortalRoundAmount(printedGross * (positionTotal / printedAmount), LINE_SCALE)
     : positionTotal;
 
   return {
     quantity,
-    unitPrice: businessPartnerPortalRoundAmount(subtotal / quantity),
+    unitPrice: businessPartnerPortalRoundAmount(subtotal / quantity, LINE_SCALE),
     subtotal,
-    discountAmount: hasDiscount ? businessPartnerPortalRoundAmount(subtotal - positionTotal) : 0,
+    discountAmount: hasDiscount
+      ? businessPartnerPortalRoundAmount(subtotal - positionTotal, LINE_SCALE)
+      : 0,
     discountPercent: hasDiscount ? input.discountPercent : 0,
     positionTotal,
   };
@@ -112,8 +121,10 @@ function printedGrossOf(
   printedDiscount: number,
 ): number {
   if (line.quantity !== null && line.unitPrice !== null) {
-    return businessPartnerPortalRoundAmount(line.quantity * line.unitPrice);
+    return businessPartnerPortalRoundAmount(line.quantity * line.unitPrice, LINE_SCALE);
   }
 
-  return line.amount === null ? 0 : businessPartnerPortalRoundAmount(line.amount + printedDiscount);
+  return line.amount === null
+    ? 0
+    : businessPartnerPortalRoundAmount(line.amount + printedDiscount, LINE_SCALE);
 }

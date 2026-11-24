@@ -819,6 +819,29 @@ describe('businessPartnerPortalValidatePurchaseInvoiceTaxes', () => {
       ]);
     });
 
+    it('compares a position tax at the 4 decimals of a line value: no mismatch from two cent roundings (BR-BPP-PURCHASE-INVOICE-HEADER-085)', () => {
+      // 10.0238 x 21 % = 2.104998, stored as 2.1050 at 4 decimals. Compared in cents the expected
+      // amount is 2.10 and the stored one 2.11: a false mismatch with a zero tolerance.
+      const input = baseInput({
+        breakdowns: [],
+        header: { subtotal: 10.0238, totalAmount: 10.0238, fiscalPositionId: null, taxAmount: 0 },
+        positions: [
+          {
+            id: 'pos-1',
+            positionTotal: 10.0238,
+            taxes: [{ id: 'ptx-1', percentage: 21, amount: 2.105, taxId: null }],
+          },
+        ],
+      });
+
+      const result = businessPartnerPortalValidatePurchaseInvoiceTaxes({
+        ...input,
+        legalEntity: { ...input.legalEntity, rowAmountTolerance: 0 },
+      });
+
+      expect(eventTypes(result)).not.toContain(EventType.TAX_AMOUNT_MISMATCH);
+    });
+
     it('does not evaluate a row that has no amount or no base', () => {
       const result = businessPartnerPortalValidatePurchaseInvoiceTaxes(
         baseInput({
@@ -947,6 +970,46 @@ describe('businessPartnerPortalValidatePurchaseInvoiceTaxes', () => {
           detail: { check: 'TOTAL', expectedAmount: 100, readAmount: 90, tolerance: 0.1 },
         },
       ]);
+    });
+
+    it('adds the 4-decimal lines up and rounds their sum once, not line by line (BR-BPP-PURCHASE-INVOICE-HEADER-085)', () => {
+      // 3 x 33.3333 = 99.9999, which is the subtotal 100.00 in cents; rounding each line to cents
+      // first would give 99.99 and a mismatch with a zero tolerance.
+      const input = withTotals(100, 121, [33.3333, 33.3333, 33.3333]);
+      const result = businessPartnerPortalValidatePurchaseInvoiceTaxes({
+        ...input,
+        legalEntity: { ...input.legalEntity, totalAmountTolerance: 0 },
+      });
+
+      expect(eventTypes(result)).not.toContain(EventType.TOTAL_AMOUNT_MISMATCH);
+    });
+
+    it('compares the sum of the tax groups, each rounded once, with the subtotal (BR-BPP-PURCHASE-INVOICE-HEADER-085)', () => {
+      // Barcelo shape: the groups 2345.4545 and 3508.3636 give 5853.81 (2345.45 + 3508.36); one
+      // rounding of the 5853.8181 sum of the lines would give 5853.82.
+      const input = baseInput({
+        header: { subtotal: 5853.81, totalAmount: 5853.81, fiscalPositionId: null, taxAmount: 0 },
+        positions: [
+          {
+            id: 'pos-1',
+            positionTotal: 2345.4545,
+            taxes: [{ id: 'a', taxId: 'vat-21', percentage: 21, amount: null }],
+          },
+          {
+            id: 'pos-2',
+            positionTotal: 3508.3636,
+            taxes: [{ id: 'b', taxId: 'vat-10', percentage: 10, amount: null }],
+          },
+        ],
+        breakdowns: [],
+        catalog: [VAT_21, tax({ id: 'vat-10', percentage: 10 })],
+      });
+      const result = businessPartnerPortalValidatePurchaseInvoiceTaxes({
+        ...input,
+        legalEntity: { ...input.legalEntity, totalAmountTolerance: 0 },
+      });
+
+      expect(eventTypes(result)).not.toContain(EventType.TOTAL_AMOUNT_MISMATCH);
     });
 
     it('rejects lines that do not add up to the subtotal', () => {

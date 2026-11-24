@@ -57,7 +57,7 @@ export const BusinessPartnerPortalPurchaseInvoicePositionTaxFieldSchema: FieldSc
     name: 'amount',
     type: 'decimal',
     nullable: true,
-    decimals: [12, 2],
+    decimals: [12, 4],
   },
   {
     name: 'createdAt',

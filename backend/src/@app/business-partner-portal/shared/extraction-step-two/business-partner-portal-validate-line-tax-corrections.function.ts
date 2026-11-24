@@ -3,7 +3,10 @@ import { businessPartnerPortalLineAmountColumns } from '../purchase-invoice-extr
 import { businessPartnerPortalReconcileInvoiceLineAmounts } from '../purchase-invoice-extraction/business-partner-portal-reconcile-invoice-line-amounts.function.js';
 import { businessPartnerPortalLineTaxAmount } from '../purchase-invoice-tax-validation/business-partner-portal-line-tax-amount.function.js';
 import { businessPartnerPortalSignedTaxContribution } from '../purchase-invoice-tax-validation/business-partner-portal-purchase-invoice-tax-rules.function.js';
-import { businessPartnerPortalRoundAmount as round } from '../purchase-invoice-tax-validation/business-partner-portal-round-amount.function.js';
+import {
+  BUSINESS_PARTNER_PORTAL_LINE_AMOUNT_SCALE as LINE_SCALE,
+  businessPartnerPortalRoundAmount as round,
+} from '../purchase-invoice-tax-validation/business-partner-portal-round-amount.function.js';
 import {
   BUSINESS_PARTNER_PORTAL_LINE_TAX_REJECTION_CAUSE as CAUSE,
   type BusinessPartnerPortalLineTaxCorrection,
@@ -78,8 +81,9 @@ const rateKey = (rate: number | null): number => (rate === null ? 0 : round(rate
  *    positions already hold converted amounts; it must match.
  * 4. The base of each rate equals its printed summary row within the row tolerance of the legal
  *    entity (a line without rate or at 0 % belongs to the exempt row).
- * 5. Base + tax equals the printed total within the total tolerance; a withholding row subtracts
- *    whatever sign it was printed with (BR-BPP-PURCHASE-INVOICE-HEADER-074).
+ * 5. Base + tax equals the printed total within the total tolerance, the base being the sum of
+ *    the 4-decimal line values rounded to cents once; a withholding row subtracts whatever sign
+ *    it was printed with (BR-BPP-PURCHASE-INVOICE-HEADER-074).
  * 6. No position it would change was corrected by a person after step 1.
  *
  * A review that proposes nothing is applied with no change, without any of the conditions.
@@ -87,6 +91,7 @@ const rateKey = (rate: number | null): number => (rate === null ? 0 : round(rate
  * @rule BR-BPP-PURCHASE-INVOICE-HEADER-080
  * @rule BR-BPP-SUPPLIER-DOCUMENT-041
  * @rule BR-BPP-SUPPLIER-DOCUMENT-042
+ * @rule BR-BPP-SUPPLIER-DOCUMENT-043
  */
 export function businessPartnerPortalValidateLineTaxCorrections(
   input: BusinessPartnerPortalValidateLineTaxCorrectionsInput,
@@ -134,6 +139,7 @@ export function businessPartnerPortalValidateLineTaxCorrections(
     subtotal: printed.subtotal,
     total: printed.total,
     tolerance: tolerances.totalAmountTolerance,
+    printedTaxes: printed.taxes,
   });
 
   if (reconciliation.reading === 'UNMATCHED') {
@@ -154,7 +160,10 @@ export function businessPartnerPortalValidateLineTaxCorrections(
     return rejected(CAUSE.ROW_BASE_MISMATCH, rowBaseMismatch);
   }
 
-  const base = reconciliation.amounts.reduce<number>((acc, amount) => acc + (amount ?? 0), 0);
+  // The 4-decimal line values are summed and rounded to cents once, like the invoice footer.
+  const base = round(
+    reconciliation.amounts.reduce<number>((acc, amount) => acc + (amount ?? 0), 0),
+  );
   const taxAmount = printed.taxes.reduce(
     (acc, row) =>
       acc +
@@ -188,7 +197,8 @@ export function businessPartnerPortalValidateLineTaxCorrections(
       amount: reconciliation.amounts[index] ?? null,
       isConverted: reconciliation.converted[index]!,
     });
-    const isAmountChanged = round(columns.positionTotal) !== round(position.positionTotal);
+    const isAmountChanged =
+      round(columns.positionTotal, LINE_SCALE) !== round(position.positionTotal, LINE_SCALE);
     const to = proposed.get(positionNumber);
     const isTaxChanged = proposed.has(positionNumber) && !sameRate(to ?? null, position.taxRate);
 
@@ -266,7 +276,7 @@ function sameRate(a: number | null, b: number | null): boolean {
 function isHumanCorrected(position: BusinessPartnerPortalLineTaxPosition): boolean {
   const isTotalCorrected =
     position.stepOnePositionTotal !== null &&
-    round(position.stepOnePositionTotal) !== round(position.positionTotal);
+    round(position.stepOnePositionTotal, LINE_SCALE) !== round(position.positionTotal, LINE_SCALE);
 
   return isTotalCorrected || !sameRate(position.stepOneTaxRate, position.taxRate);
 }

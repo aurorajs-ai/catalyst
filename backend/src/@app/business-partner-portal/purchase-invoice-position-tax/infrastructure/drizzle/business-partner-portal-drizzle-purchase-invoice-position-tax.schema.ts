@@ -22,7 +22,7 @@ export const businessPartnerPortalPurchaseInvoicePositionTaxTable = pgTable(
     taxId: uuid('tax_id'),
     label: varchar('label', { length: 128 }),
     percentage: numeric('percentage', { precision: 5, scale: 2 }),
-    amount: numeric('amount', { precision: 12, scale: 2 }),
+    amount: numeric('amount', { precision: 12, scale: 4 }),
     createdAt: timestamp('created_at', { mode: 'string', withTimezone: true }),
     updatedAt: timestamp('updated_at', { mode: 'string', withTimezone: true }),
   },

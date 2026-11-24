@@ -566,6 +566,30 @@ export const keyValues = [
       'Model id the assistant provider is asked to use. Null or empty makes every question fail until set.',
   },
   {
+    id: 'f098e722-5066-425a-8f07-4e655ff23d72',
+    key: 'tools.assistant.models',
+    type: ToolsKeyValueTypeEnum.OBJECT,
+    value: JSON.stringify({
+      'claude-haiku-5-5': { hosting: 'HOSTED', inputPricePerMTok: 0.1, outputPricePerMTok: 0.5 },
+      'google/gemma-4-e4b': { hosting: 'SELF_HOSTED', inputPricePerMTok: 0, outputPricePerMTok: 0 },
+      'google/gemma-4-26b-a4b-qat': {
+        hosting: 'SELF_HOSTED',
+        inputPricePerMTok: 0,
+        outputPricePerMTok: 0,
+      },
+      'qwen/qwen3.8-27b': { hosting: 'SELF_HOSTED', inputPricePerMTok: 0, outputPricePerMTok: 0 },
+      'qwen/qwen3.6-35b-a3b': {
+        hosting: 'SELF_HOSTED',
+        inputPricePerMTok: 0,
+        outputPricePerMTok: 0,
+      },
+    }),
+    isCached: true,
+    isActive: true,
+    description:
+      'Map by model id of the models the assistant may answer with: hosting (HOSTED or SELF_HOSTED) and input and output price per million tokens. Every stored turn takes its hosting and estimated cost from here; a model absent from the map leaves both empty. Edit by hand; the seed never overwrites it.',
+  },
+  {
     id: '05c1227c-f506-4574-a61a-26e08165634b',
     key: 'tools.assistant.isPushToTalkEnabled',
     type: ToolsKeyValueTypeEnum.BOOLEAN,
