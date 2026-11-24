@@ -596,18 +596,21 @@ describe('ToolsAssistantVoiceGateway', () => {
       expect(client.emit.mock.calls).toEqual([['voice:error', { code: 'VOICE_FAILED' }]]);
     });
 
-    it('emits VOICE_FAILED after the turn when the speech failed, with no provider text', async () => {
+    it('passes the speech-failure flag through in the turn and emits no voice:error for it', async () => {
       const client = await openSession();
       voiceService.runTurn.mockImplementation(async (_input, _principal, sink) => {
         sink.audioEnd();
-        sink.turn({ question: 'q', turnId: 'turn-1' });
-        throw new ToolsAssistantVoiceError('text to speech failed');
+        sink.turn({ question: 'q', turnId: 'turn-1', isSpeechFailed: true });
       });
 
       await gateway.onPhrase(client, phrase());
 
-      expect(emitted(client)).toEqual(['voice:audio-end', 'voice:turn', 'voice:error']);
-      expect(client.emit).toHaveBeenLastCalledWith('voice:error', { code: 'VOICE_FAILED' });
+      expect(emitted(client)).toEqual(['voice:audio-end', 'voice:turn']);
+      expect(client.emit).toHaveBeenLastCalledWith('voice:turn', {
+        question: 'q',
+        turnId: 'turn-1',
+        isSpeechFailed: true,
+      });
       expect(client.disconnect).not.toHaveBeenCalled();
     });
 

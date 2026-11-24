@@ -220,6 +220,11 @@ function toAnswer(payload: unknown): ToolsAssistantAnswer | null {
   };
 }
 
+/** True when the server flagged the turn: the voice failed, so the answer is whole but unheard. */
+function isSpeechFailedTurn(payload: unknown): boolean {
+  return isRecord(payload) && payload['isSpeechFailed'] === true;
+}
+
 /** The voice turn the server is running for this socket, from the phrase until it is stored. */
 interface VoiceTurn {
   /** The form the phrase was sent from: its answer may only act on that same registration. */
@@ -676,7 +681,9 @@ export class ToolsAssistantVoiceService {
       if (answer) this.assistant.applyVoiceTurn(answer, turn.sentFrom);
       else this.assistant.failVoiceTurn();
     }
-    if (!answer && id === this.session) this._errorKey.set(`${KEY}.Error.VOICE_FAILED`);
+    if ((!answer || isSpeechFailedTurn(payload)) && id === this.session) {
+      this._errorKey.set(`${KEY}.Error.VOICE_FAILED`);
+    }
 
     if (id !== this.session) {
       this.closeLingering(id);
@@ -751,7 +758,7 @@ export class ToolsAssistantVoiceService {
     if (this._state() === 'idle') return;
     this._errorKey.set(`${KEY}.Error.${isOneOf(ERROR_CODES, code) ? code : 'VOICE_FAILED'}`);
 
-    // An error that arrives after its turn (the speech failed) leaves the turn as it is.
+    // An error that arrives after its turn leaves the turn as it is.
     if (!this.turn) return;
     if (this.turn.isQuestionOpen) this.assistant.failVoiceTurn();
     this.endTurn(id);

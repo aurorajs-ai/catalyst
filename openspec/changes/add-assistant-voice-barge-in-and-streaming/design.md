@@ -274,7 +274,7 @@ export interface ToolsAssistantModel {
 | out | `voice:transcript` | `{ text }` |
 | out | `voice:audio` | binary chunk (PCM16 LE mono 24 kHz) |
 | out | `voice:audio-end` | none; once per turn, not sent after a cancel |
-| out | `voice:turn` | `{ question, ...ToolsAskAssistantResult }` |
+| out | `voice:turn` | `{ question, ...ToolsAskAssistantResult, isSpeechFailed? }` |
 | out | `voice:error` | `{ code }` |
 | out | `voice:session-ended` | `{ reason }` |
 
@@ -300,8 +300,10 @@ export interface ToolsAssistantModel {
   `QUESTION_TOO_LONG`, `INVALID_INPUT`, `INVALID_SCREEN`, `PROVIDER_FAILED`, `TURN_NOT_STORED`. The chat
   translates them to the same messages it shows for the typed path.
 - **Speech failure mid-turn.** The audio stops, `voice:audio-end` is still sent once, `finish` stores
-  the turn and `voice:turn` is emitted (the chat keeps the answer); then the service throws and the
-  gateway emits `voice:error` `VOICE_FAILED`, never provider text. A cancelled speech is not a failure.
+  the turn and `voice:turn` is emitted carrying `isSpeechFailed: true`; the service does not throw and
+  no `voice:error` follows, so no later message can be lost when push-to-talk closes on the turn. The
+  chat renders the answer and shows `VOICE_FAILED`; provider text never leaves the server. A cancelled
+  speech is not a failure and leaves the flag off.
 - **Disconnect during a turn.** The speech is aborted; the model call, `finish` and the stored turn
   complete (D8); `voice:turn` is simply not delivered.
 
@@ -333,7 +335,8 @@ answer; the next question has it in its window (BR-TOOLS-ASSISTANT-USAGE-003).
   listening (the VAD never paused), push-to-talk closes when both audio and turn are done.
 - **Stop during a turn.** The microphone, the VAD and playback are released at once and the state is
   `idle`; the socket stays open only until that turn's `voice:turn` or `voice:error` arrives, so the
-  chat still renders the answer, then disconnects. A chat that is destroyed disconnects at once.
+  chat still renders the answer, then disconnects. The client emits `voice:cancel-speech` on that
+  socket first, so the server stops synthesizing sentences nobody will hear (D8: only speech is cut). A chat that is destroyed disconnects at once.
 - `onTranscript` only adds the user message (no `ask` call); `onAskSettled` and the `voice:speak` emit go
   away.
 
