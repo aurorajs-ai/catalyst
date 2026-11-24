@@ -4,7 +4,7 @@ title: Grafo de dependencias del tablero (generado, no editar)
 status: To Do
 assignee: []
 created_date: 2026-09-17 10:53
-updated_date: '2026-11-23T23:26:00Z'
+updated_date: '2026-11-24T08:32:00Z'
 labels:
   - tier:minor
   - lane:frontier
@@ -43,9 +43,9 @@ LISTAS — sin dependencias abiertas
   T-435 [To Do] - Palabra de activación «Aurora» para la sesión de voz
   T-436 [To Do] - Métricas del canal de voz y batería comparativa en español
   T-438 [In Progress] - Voz del asistente: conversación natural con interrupción, respuestas para el oído y voz en streaming
-  T-439 [In Progress] - El asistente registra el modelo, su alojamiento y el coste estimado de cada respuesta
   T-441 [In Progress] - El asistente conoce cómo se llega a cada pantalla por los menús de la aplicación
 EN ESPERA
   T-341 [To Do] - Instalar el portal de proveedores en la aplicación de ACME y desplegarlo en su VM de Azure  espera a: T-341.1
   T-437 [To Do] - Clasificador de relevancia para el modo manos libres  espera a: T-436
+  T-445 [To Do] - La batería de contrato del asistente pasa sin los 5 fallos de acciones, citas y búsqueda  espera a: T-441
 <!-- SECTION:DESCRIPTION:END -->

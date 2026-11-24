@@ -3,10 +3,10 @@ id: T-439
 title: >-
   El asistente registra el modelo, su alojamiento y el coste estimado de cada
   respuesta
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-11-23T08:25:00Z'
-updated_date: '2026-11-24T07:37:00Z'
+updated_date: '2026-11-24T08:23:00Z'
 labels:
   - tier:medium
   - lane:frontier
@@ -81,4 +81,27 @@ Verificación: tests de tools 979/979; backend completo 8584 pass, 2 skipped; ba
 judgment-day: dos jueces (hay migración). Ronda 1: 1 WARNING verificado (la tabla se leía después de cobrar y un JSON roto perdía la respuesta), corregido leyéndola antes de llamar al modelo, sin try/catch; 1 WARNING refutado midiendo la base (Anthropic devuelve claude-haiku-5-5 sin fecha, 18 lecturas reales). Re-juicio: APPROVED. /code-review medium: 6 hallazgos, 0 aplicados (1 refutado por la misma medición, 5 sin incidente).
 
 PR: https://github.com/avvale/aurora-catalyst/pull/768 (docs: https://github.com/avvale/aurora-catalyst-docs/pull/16).
+
+## Registro de ejecución
+
+- **Modo:** supervisada — desconocido
+- **Resultado del intento 1:** desconocido
+- **Rondas de corrección:** desconocido — revisor: desconocido
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** desconocido — tipo: desconocido
+- **Fallos de entorno:** desconocido
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #768
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-11-24T08:23:00Z
+
+---
+
+PR mergeado: tarea completada.
+
+---
+<!-- COMMENTS:END -->
