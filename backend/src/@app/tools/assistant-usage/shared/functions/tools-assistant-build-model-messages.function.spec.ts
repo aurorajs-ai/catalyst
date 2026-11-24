@@ -456,6 +456,16 @@ describe('toolsAssistantBuildModelMessages', () => {
       expect(typedLast).not.toMatch(/aloud/i);
     });
 
+    it('tells the model to call the sections the manual, never by the word of the prompt', () => {
+      // Measured: a spoken answer said «Los sections no enumeran…», the prompt's word in English.
+      const instruction = (spoken.messages.at(-1)?.content ?? '').slice(
+        (typed.messages.at(-1)?.content ?? '').length,
+      );
+
+      expect(instruction).toMatch(/never say the word "sections"/i);
+      expect(instruction).toMatch(/the manual/i);
+    });
+
     it('leaves the system prompt and the earlier messages identical for both channels', () => {
       expect(spoken.system).toBe(typed.system);
       expect(spoken.messages.slice(0, -1)).toStrictEqual(typed.messages.slice(0, -1));

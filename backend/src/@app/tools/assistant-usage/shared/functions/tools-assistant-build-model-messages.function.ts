@@ -34,6 +34,7 @@ const VOICE_INSTRUCTION = [
   'Channel: voice. The answer will be read aloud and heard, not read.',
   'Write it as speech: a few short sentences in a spoken tone, with no lists, no tables, no headings and no markdown.',
   'Do not read section ids or citations aloud, and write numbers, amounts and times the way they are said.',
+  'Never say the word "sections": call them the manual, in the language of the answer.',
 ].join(' ');
 
 /**
