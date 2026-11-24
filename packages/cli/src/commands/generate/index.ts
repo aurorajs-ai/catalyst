@@ -102,7 +102,8 @@ export default class Generate extends Command {
 
     const { boundedContextName, moduleName } = this.parseName(flags.name);
 
-    // First check of the run: the ownership load below already reads `blueprint/packages/`.
+    // First check of the run: without it, a project with no blueprint folder fails later on the
+    // missing lockfile, and that error does not name the folder.
     try {
       assertBlueprintFolderExists();
     } catch (error) {
