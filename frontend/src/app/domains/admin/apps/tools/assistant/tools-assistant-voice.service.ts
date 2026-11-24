@@ -832,6 +832,9 @@ export class ToolsAssistantVoiceService {
     this.session++;
     this.socket = null;
     if (socket && turn && keepTurn) {
+      // Only the speech is cut: the turn is still stored and rendered, but the paid voice provider
+      // must not synthesize sentences nobody will hear.
+      socket.emit('voice:cancel-speech');
       this.lingering.set(id, { socket, turn });
     } else {
       if (turn?.isQuestionOpen) this.assistant.failVoiceTurn();
