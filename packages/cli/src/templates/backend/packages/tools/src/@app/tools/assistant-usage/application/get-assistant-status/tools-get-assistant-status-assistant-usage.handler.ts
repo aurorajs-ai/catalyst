@@ -11,7 +11,7 @@ export class ToolsGetAssistantStatusAssistantUsageHandler {
   constructor(private readonly keyValueConfig: ToolsKeyValueConfigService) {}
 
   /**
-   * @rule BR-TOOLS-ASSISTANT-USAGE-007
+   * @rule BR-TOOLS-ASSISTANT-USAGE-010
    */
   async main(): Promise<{
     isAvailable: boolean;
