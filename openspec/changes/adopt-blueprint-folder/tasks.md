@@ -113,13 +113,13 @@ mocha's `--grep` while iterating.
 
 ## 6. Release and the other repositories (D9)
 
-- [ ] 6.1 `pnpm release:cli` with a major bump (4.1.1 → 5.0.0); verify the tag
+- [x] 6.1 `pnpm release:cli` with a major bump (4.1.1 → 5.0.0); verify the tag
   `catalyst-cli-v5.0.0`, the npm version, and the `5.0.0` tag on the `business-partner-portal`
   solution repository whose tree names `blueprint/`.
-- [ ] 6.2 `aurorajs-ai/schema`: branch, set `catalog.json` `fileMatch` to exactly
+- [x] 6.2 `aurorajs-ai/schema`: branch, set `catalog.json` `fileMatch` to exactly
   `["**/blueprint/*/*.module.yaml"]`, `npx prettier --write catalog.json`, `npm test`, PR; verify the
   diff touches only that array (AC #5).
-- [ ] 6.3 After the schema PR merges: prepare the upstream
+- [x] 6.3 After the schema PR merges: prepare the upstream
   `SchemaStore/schemastore` pull request with the same `fileMatch`; verify the owner opened it.
 - [ ] 6.4 iag7: branch, run the script, commit, install CLI 5.0.0, regenerate one back and one front
   module (no diff, no `.origin`), then `catalyst upgrade` and verify the merge needs no manual

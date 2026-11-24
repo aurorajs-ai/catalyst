@@ -4,6 +4,7 @@ title: Publicar el CLI 5.0.0 y migrar los proyectos a blueprint/
 status: To Do
 assignee: []
 created_date: '2026-11-24T21:42:00Z'
+updated_date: '2026-11-24T22:20:00Z'
 labels:
   - tier:complex
   - lane:frontier
@@ -37,7 +38,7 @@ Files to touch:
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
 - [ ] #1 iag7 y tradichem migrados a blueprint/ con un script desechable (renombrado de la carpeta, reescritura de rutas y recálculo de .locks solo cuando el hash coincidía); el script no se commitea
-- [ ] #2 SchemaStore (aurorajs-ai/schema): fileMatch es solo ["**/blueprint/*/*.module.yaml"]
+- [x] #2 SchemaStore (aurorajs-ai/schema): fileMatch es solo ["**/blueprint/*/*.module.yaml"]
 - [ ] #3 Procesos y reglas de negocio de cli revisados: procesos con /processes:check, reglas con /business-rules:check — sin cambios | actualizados <ids>
 - [ ] #4 Documentación técnica revisada con catalyst-docs-from-spec (tarea y diff) — sin cambios | actualizada <PR de docs>
 <!-- AC:END -->
@@ -49,3 +50,9 @@ Files to touch:
 - [ ] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+6.1 (2026-11-24): CLI 5.0.0 publicado en npm (latest=5.0.0 a las 22:19 UTC), commit 1d768f4bd y etiqueta catalyst-cli-v5.0.0; etiqueta 5.0.0 en aurorajs-ai/business-partner-portal (6d5426b). 6.2: aurorajs-ai/schema#17 fusionada (af38589), fileMatch = ["**/blueprint/*/*.module.yaml"], npm test sin fallos. 6.3: PR SchemaStore/schemastore#6722 abierta a petición del propietario, diff solo en src/api/json/catalog.json (+1 −5).
+<!-- SECTION:NOTES:END -->
