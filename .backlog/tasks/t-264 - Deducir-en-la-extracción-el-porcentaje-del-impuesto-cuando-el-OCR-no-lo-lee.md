@@ -32,8 +32,8 @@ Test command: pnpm --filter aurora-back test src/@app/business-partner-portal/sh
 
 Files to touch:
 - backend/src/@app/business-partner-portal/shared/purchase-invoice-extraction/
-- cliter/business-partner-portal/purchase-invoice-trace.aurora.yaml
-- cliter/business-partner-portal/business-rules/supplier-document.md
+- blueprint/business-partner-portal/purchase-invoice-trace.aurora.yaml
+- blueprint/business-partner-portal/business-rules/supplier-document.md
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria

@@ -39,10 +39,10 @@ Files to touch:
 - packages/cli/src/generator/domain/model.ts
 - packages/cli/test/codegen/backend/drizzle-schema-template.test.ts
 - packages/cli/test/codegen/backend/__fixtures__/
-- cliter/iam/permission.aurora.yaml
-- cliter/iam/role.aurora.yaml
-- cliter/iam/account.aurora.yaml
-- cliter/iam/tenant.aurora.yaml
+- blueprint/iam/permission.aurora.yaml
+- blueprint/iam/role.aurora.yaml
+- blueprint/iam/account.aurora.yaml
+- blueprint/iam/tenant.aurora.yaml
 - backend/src/@app/iam/permission-role/infrastructure/drizzle/iam-drizzle-permission-role.schema.ts
 - backend/src/@app/iam/tenant-account/infrastructure/drizzle/iam-drizzle-tenant-account.schema.ts
 - backend/src/database/migrations/drizzle/

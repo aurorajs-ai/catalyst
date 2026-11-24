@@ -40,9 +40,9 @@ Files to touch:
 - frontend/src/app/domains/admin/apps/business-partner-portal/supplier-document/supplier-document.status.ts
 - frontend/src/app/domains/admin/apps/business-partner-portal/business-partner-portal.routes.ts
 - frontend/public/i18n/business-partner-portal/
-- cliter/business-partner-portal/supplier-document.module.yaml
-- cliter/business-partner-portal/manual/es/supplier-document.md
-- cliter/business-partner-portal/manual/en/supplier-document.md
+- blueprint/business-partner-portal/supplier-document.module.yaml
+- blueprint/business-partner-portal/manual/es/supplier-document.md
+- blueprint/business-partner-portal/manual/en/supplier-document.md
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria

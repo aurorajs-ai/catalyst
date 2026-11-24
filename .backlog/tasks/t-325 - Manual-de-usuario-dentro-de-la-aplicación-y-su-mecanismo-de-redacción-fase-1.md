@@ -77,7 +77,7 @@ Evidencia de los criterios (rama task/T-325, rebasada sobre main):
 - #6 packages/cli/test/generator/handlers/package-manual.test.ts.
 - #7 scripts/manual/dossier.test.ts (repositorio temporal, dos ejecuciones idénticas, PRD por documentation, solo tareas Done).
 - #8 .claude/skills/catalyst-user-manual, .claude/commands/manual, REGISTRY.md regenerado.
-- #9 cliter/tools/manual/es/key-value.md revisado con el dueño y comprobado en /manual y en el panel.
+- #9 blueprint/tools/manual/es/key-value.md revisado con el dueño y comprobado en /manual y en el panel.
 Puertas: conformidad de spec (10.1), /security-review sin hallazgos (10.2), judgment-day APPROVED y /code-review high con 3 arreglos verificados (10.3). Prettier limpio en el diff; backend/src/@api/graphql.ts ya incumplía en main (generado).
 
 PR: https://github.com/avvale/aurora-catalyst/pull/567
@@ -101,7 +101,7 @@ created: 2026-10-29T07:44:00Z
 
 ---
 
-T-329 corrige el comportamiento de los valores SECRET de key-value. Cuando T-329 llegue a main, la sección «Guardar un valor secreto» de cliter/tools/manual/es/key-value.md debe describir este comportamiento:
+T-329 corrige el comportamiento de los valores SECRET de key-value. Cuando T-329 llegue a main, la sección «Guardar un valor secreto» de blueprint/tools/manual/es/key-value.md debe describir este comportamiento:
 - La API nunca devuelve el valor de una clave SECRET. Al editarla, el campo Valor aparece vacío, con un aviso.
 - Guardar con el campo Valor vacío conserva el secreto actual.
 - Para cambiar el tipo de SECRET a otro tipo, o de otro tipo a SECRET, hay que escribir un valor nuevo en la misma petición. Sin valor, el formulario no deja guardar y la API rechaza la petición.

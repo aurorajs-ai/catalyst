@@ -47,7 +47,7 @@ Files to touch:
 - scripts/backlog/README.md
 - scripts/backlog/lanes/frontier.settings.json
 - frontend/.claude/skills/catalyst-form-composer-auditor/SKILL.md
-- cliter/northwind/CONTEXT.md
+- blueprint/northwind/CONTEXT.md
 - frontend/src/app/domains/admin/apps/northwind/northwind.routes.ts
 - frontend/src/app/domains/admin/apps/northwind/shipment/features/shipment-list.component.ts
 - frontend/src/app/domains/admin/apps/dashboard/features/dashboard.helpers.spec.ts

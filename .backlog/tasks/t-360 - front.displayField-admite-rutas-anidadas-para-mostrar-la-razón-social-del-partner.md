@@ -26,7 +26,7 @@ ordinal: 231001
 <!-- SECTION:DESCRIPTION:BEGIN -->
 Problema: el selector de partner en el documento de proveedor (y en el método de pago del partner) muestra solo el NIF. El partner no tiene campo `name`: su razón social vive en el tenant de IAM (`tenant.name`, BR-BPP-001), y la plantilla de `front.displayField` solo acepta campos planos del agregado, así que no se puede declarar.
 
-Evidencia: `cliter/business-partner-portal/business-partner.aurora.yaml:12` declara `displayField: tin` desde c00471abf. El patrón `\{(\w+)\}` de `expand-display-field-template.ts:26` y `PLACEHOLDER_GLOBAL_RE` de `display-field.ts` ignoran `{tenant.name}`. Medido en ACME (T-341): el usuario no reconoce al proveedor por el NIF.
+Evidencia: `blueprint/business-partner-portal/business-partner.aurora.yaml:12` declara `displayField: tin` desde c00471abf. El patrón `\{(\w+)\}` de `expand-display-field-template.ts:26` y `PLACEHOLDER_GLOBAL_RE` de `display-field.ts` ignoran `{tenant.name}`. Medido en ACME (T-341): el usuario no reconoce al proveedor por el NIF.
 
 Hecho cuando: `front.displayField` acepta rutas con punto hacia una relación ya cargada, y el selector de partner muestra «Razón social (NIF)».
 
@@ -37,7 +37,7 @@ Files to touch:
 - packages/cli/src/templates/frontend/application/src/@aurora/lib/expand-display-field-template.ts
 - packages/cli/src/templates/codegen/partials/relationships/
 - frontend/src/@aurora/lib/expand-display-field-template.ts
-- cliter/business-partner-portal/business-partner.aurora.yaml
+- blueprint/business-partner-portal/business-partner.aurora.yaml
 - frontend/src/app/domains/admin/apps/business-partner-portal/supplier-document/features/supplier-document-form.component.ts
 - frontend/src/app/domains/admin/apps/business-partner-portal/partner-payment-method/features/partner-payment-method-form.component.ts
 - .claude/skills/catalyst-schema/front-presentation.md

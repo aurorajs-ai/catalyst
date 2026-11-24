@@ -25,7 +25,7 @@ ordinal: 155001
 ## Description
 
 <!-- SECTION:DESCRIPTION:BEGIN -->
-Problema: el YAML declara arrays de varchar (16 propiedades en cliter/) pero el formulario generado no los pinta (`packages/cli/src/generator/domain/property-filters.ts:600` solo admite arrays de enum). T-275 necesita editar `admittedValues` en tres formularios generados.
+Problema: el YAML declara arrays de varchar (16 propiedades en blueprint/) pero el formulario generado no los pinta (`packages/cli/src/generator/domain/property-filters.ts:600` solo admite arrays de enum). T-275 necesita editar `admittedValues` en tres formularios generados.
 Evidencia: hay un control parecido en `frontend/src/app/domains/admin/apps/automation/rules-engine-definition/ui/rules-engine-string-list-input.component.ts`, pero vive en automation y usa values/valuesChange. Precedente de forma: `color-picker` (componente @aurora con model, parcial `color-picker-field.eta`, valor en `WidgetType`, enum del JSON Schema). Diseño del propietario (Claude design): `design_handoff_string_list_field/` en la raíz del checkout principal (README, prototipo y 9 capturas). Consentimiento del propietario a la puerta de artefactos arquitectónicos en la sesión de T-275 (2026-10-16).
 Hecho cuando: `widget.type: dialog-string-list` o `inline-string-list` sobre un array varchar genera el campo con el componente `au-string-list` de @aurora, que implementa el diseño del handoff en sus dos modos, y automation lo usa en lugar de su componente propio.
 Fuera del monorepo: añadir los dos valores al enum de `widget.type` en `aurora-json-schema/aurora-2.0.json` (commit propio en ese repositorio).

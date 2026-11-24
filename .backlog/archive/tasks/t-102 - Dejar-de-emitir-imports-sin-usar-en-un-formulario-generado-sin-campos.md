@@ -23,7 +23,7 @@ ordinal: 250
 <!-- SECTION:DESCRIPTION:BEGIN -->
 Problema: un formulario generado que no pinta ningún campo declara igualmente FormField y ValidationMessagePipe en `imports`. Angular avisa con NG8113 en cada build, y el ruido tapa avisos que sí importan.
 
-Evidencia: BillingRunFormComponent, generado desde cliter/biller/billing-run.aurora.yaml, pinta un `<form>` vacío porque ninguna propiedad del YAML declara maquetado de formulario. `pnpm dev` emite dos NG8113 por ese fichero en cada build. En la plantilla `__module_name__-form.component.ts.eta` el gate ya existe para uno de los tres imports: HlmFieldImports está condicionado a `hasAnyRenderedField` (línea 292), FormField se añade siempre (línea 288) y ValidationMessagePipe depende de `hasNonBooleanField` (línea 291), que salió verdadero con cero campos pintados. Esa asimetría entre las dos banderas es el defecto. Medido: 1 de 56 componentes de formulario generados tiene el `<form>` vacío.
+Evidencia: BillingRunFormComponent, generado desde blueprint/biller/billing-run.aurora.yaml, pinta un `<form>` vacío porque ninguna propiedad del YAML declara maquetado de formulario. `pnpm dev` emite dos NG8113 por ese fichero en cada build. En la plantilla `__module_name__-form.component.ts.eta` el gate ya existe para uno de los tres imports: HlmFieldImports está condicionado a `hasAnyRenderedField` (línea 292), FormField se añade siempre (línea 288) y ValidationMessagePipe depende de `hasNonBooleanField` (línea 291), que salió verdadero con cero campos pintados. Esa asimetría entre las dos banderas es el defecto. Medido: 1 de 56 componentes de formulario generados tiene el `<form>` vacío.
 
 Hecho cuando: un formulario generado sin campos pintados no declara ningún import que no use, y un test del generador lo impide en el futuro.
 
@@ -67,7 +67,7 @@ La causa real no era la asimetría entre dos banderas que describía la tarea. `
 
 Dos consecuencias medidas:
 
-1. **Puerta inversa cerrada.** Toda partial de campo emite `<hlm-field>`, y todas menos `boolean-field.eta` usan `| validationMessage`. Las puertas miraban solo campos escalares, así que un formulario solo-relacional quedaba sin esos imports y no compilaba. Latente: 0 de 93 agregados de `cliter/` lo alcanzan hoy, ni con la puerta vieja ni con la nueva. Cubierto por `relational-only-form-imports.test.ts` y por el caso boolean-only de `validation-message-pipe-import.test.ts`.
+1. **Puerta inversa cerrada.** Toda partial de campo emite `<hlm-field>`, y todas menos `boolean-field.eta` usan `| validationMessage`. Las puertas miraban solo campos escalares, así que un formulario solo-relacional quedaba sin esos imports y no compilaba. Latente: 0 de 93 agregados de `blueprint/` lo alcanzan hoy, ni con la puerta vieja ni con la nueva. Cubierto por `relational-only-form-imports.test.ts` y por el caso boolean-only de `validation-message-pipe-import.test.ts`.
 2. **Reparto de columnas.** Una propiedad que no pinta nada ya no consume celda en el acumulado SPEC-14. Medido sobre los 93 YAML: 32 agregados tienen alguna, 31 junto a campos reales, así que sus clases `col-span-*` cambian en la próxima regeneración. Es el mismo defecto que el código ya arreglaba solo para los arrays. Decisión del propietario del tablero: aceptar el cambio y regenerar en una tarea aparte. Cubierto por `phantom-array-field-layout.test.ts`, ampliado a los casos `jsonb` y many-to-many.
 
 ## Registro de ejecución

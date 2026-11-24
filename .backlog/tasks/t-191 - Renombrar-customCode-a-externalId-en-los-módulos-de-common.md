@@ -24,7 +24,7 @@ ordinal: 66001
 <!-- SECTION:DESCRIPTION:BEGIN -->
 `externalId` es el nombre estándar para reflejar identificadores externos a Aurora: ya lo declaran 8 YAML (`business-partner-portal/*`, `support/issue`, `support/comment`, `tools/webhook`). Los 5 módulos de `common` (`lang`, `country`, `administrative-area-level-1/2/3`) usan todavía `customCode` para lo mismo. El desarrollador lo pidió en la sesión de pulido T-190 al ver la columna CustomCode en la lista de idiomas.
 
-El cambio va en base de datos: la columna `custom_code` se RENOMBRA a `external_id` en las 5 tablas conservando los datos (migración Drizzle con `--hints`; "create" pierde datos). El renombre empieza en los YAML de `cliter/common/` y se regenera con `catalyst generate`.
+El cambio va en base de datos: la columna `custom_code` se RENOMBRA a `external_id` en las 5 tablas conservando los datos (migración Drizzle con `--hints`; "create" pierde datos). El renombre empieza en los YAML de `blueprint/common/` y se regenera con `catalyst generate`.
 
 Puntos a cubrir en el diseño:
 - `backend/src/@aurora/modules/lang/core-langs.ts` y `CommonLangSeeder` usan `customCode`; la regla BR-COMMON-LANG-001 cita esos metadatos, así que el proposal declara la acción sobre la regla y se ejecuta `/business-rules:promote` tras el archive.
@@ -36,7 +36,7 @@ Va supervisada: modo SDD interactivo elegido por el desarrollador, y migración 
 Test command: pnpm --filter aurora-back test
 
 Files to touch:
-- cliter/common/
+- blueprint/common/
 - backend/src/@app/common/
 - backend/src/@api/common/
 - backend/src/@api/graphql.ts
@@ -51,7 +51,7 @@ Files to touch:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [x] #1 Los 5 YAML de cliter/common declaran externalId y ninguno declara customCode
+- [x] #1 Los 5 YAML de blueprint/common declaran externalId y ninguno declara customCode
 - [x] #2 La migración renombra custom_code a external_id en las 5 tablas sin perder datos (RENAME COLUMN, no DROP + ADD)
 - [x] #3 No queda ninguna referencia a customCode en backend/src ni en frontend/src
 - [x] #4 coreLangs y CommonLangSeeder usan externalId; BR-COMMON-LANG-001 no cambia porque no nombra el campo
@@ -70,7 +70,7 @@ Files to touch:
 
 <!-- SECTION:NOTES:BEGIN -->
 Evidencia de los criterios (commit 02113406e, rama task/T-191, change OpenSpec rename-common-custom-code-to-external-id):
-- #1: los 5 YAML de cliter/common declaran externalId; grep customCode sobre cliter/common/*.aurora.yaml no devuelve nada.
+- #1: los 5 YAML de blueprint/common declaran externalId; grep customCode sobre blueprint/common/*.aurora.yaml no devuelve nada.
 - #2: migración 20260924174810_rename-common-custom-code-to-external-id con 5 RENAME COLUMN y 5 ALTER INDEX RENAME, sin DROP. Aplicada en desarrollo con el mismo recuento de filas antes y después (5 / 248 / 3332 / 1177 / 0) y el mismo recuento de valores no nulos.
 - #3: grep customCode sobre backend/src y frontend/src no devuelve nada fuera del historial de migraciones.
 - #4: core-langs.ts, CommonLangSeeder y el mapper de filas usan externalId. BR-COMMON-LANG-001 sin cambios porque no nombra el campo (criterio reformulado con el desarrollador en la exploración).

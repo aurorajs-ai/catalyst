@@ -43,7 +43,7 @@ Qué hay que documentar, leído de `scripts/harness-rules/audit.ts`:
   1a. globs de `paths` que no casan ningún fichero — gobierno muerto, **falla la auditoría con exit 2**.
   1b. globs de `### Anchor patterns` sin coincidencias — informativo, NO falla: un ancla vigila una violación que puede no existir todavía. Distinguir el ancla sana de la muerta o con errata es justo lo que hay que enseñar.
   2. `detect.pattern` activo que no casa ningún fichero gobernado (dientes muertos); un número muy alto de coincidencias se marca como "posiblemente demasiado amplio".
-  3. regla `bc-bound` cuyo directorio `cliter/<bc>/` no existe (BC no instalado).
+  3. regla `bc-bound` cuyo directorio `blueprint/<bc>/` no existe (BC no instalado).
   4. incoherencia entre `scope` y `bounded_contexts`.
   5. citas `@rule HR-…` huérfanas y reglas zombis (activas, >30 días, sin citar). Hoy vacío: 0 citas HR.
   6. marcadores `[VERIFICAR]` / `[ASUNCIÓN]` viejos.

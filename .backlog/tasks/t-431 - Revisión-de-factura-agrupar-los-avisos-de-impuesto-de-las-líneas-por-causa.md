@@ -33,7 +33,7 @@ Files to touch:
 - frontend/src/app/domains/admin/apps/business-partner-portal/purchase-invoice-header/data-access/purchase-invoice-review.derive.ts
 - frontend/public/i18n/business-partner-portal/es.json
 - frontend/public/i18n/business-partner-portal/en.json
-- cliter/business-partner-portal/manual/
+- blueprint/business-partner-portal/manual/
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria

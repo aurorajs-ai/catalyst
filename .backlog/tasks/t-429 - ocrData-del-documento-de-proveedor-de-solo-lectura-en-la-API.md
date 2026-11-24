@@ -35,14 +35,14 @@ Hecho cuando: `ocrData` lleva `readOnly: true` en el YAML, la API no lo acepta c
 Test command: pnpm --filter aurora-back test src/@app/business-partner-portal/supplier-document/
 
 Files to touch:
-- cliter/business-partner-portal/supplier-document.module.yaml
+- blueprint/business-partner-portal/supplier-document.module.yaml
 - backend/src/@api/business-partner-portal/supplier-document/
 - backend/src/@app/business-partner-portal/supplier-document/
 - frontend/src/app/domains/admin/apps/business-partner-portal/supplier-document/
 - frontend/src/app/aurora.types.ts
 - backend/src/@api/graphql.ts
-- cliter/business-partner-portal/business-rules/supplier-document.md
-- cliter/business-rules-index.json
+- blueprint/business-partner-portal/business-rules/supplier-document.md
+- blueprint/business-rules-index.json
 - docs/business-rules/INDEX.md
 <!-- SECTION:DESCRIPTION:END -->
 
@@ -91,7 +91,7 @@ Experimento T-351: vía directa con plan (doc-14).
 3. Quitar la región BR-005 del handler de update y su spec; adaptar el spec del worker (describe «write-once ocrData») a la regla nueva.
 4. Test: el worker sigue persistiendo `ocrData` por el servicio (el spec existente debe seguir verde).
 5. Frontend: comprobar que el formulario de administración no envía `ocrData` (el input generado ya no lo tiene; un envío daría 400).
-6. Regla nueva + derogación de -005 con `catalyst-business-rules-guard`; citas `@rule`; CONTEXT.md:730; índices (`cliter/business-rules-index.json`, `docs/business-rules/INDEX.md`).
+6. Regla nueva + derogación de -005 con `catalyst-business-rules-guard`; citas `@rule`; CONTEXT.md:730; índices (`blueprint/business-rules-index.json`, `docs/business-rules/INDEX.md`).
 7. `/processes:check`, `/business-rules:check`, manual con `catalyst-user-manual`.
 <!-- SECTION:PLAN:END -->
 
@@ -120,7 +120,7 @@ created: 2026-11-21T18:40:00Z
 ---
 
 Evidencia de los criterios (PR #755):
-#1 cliter/business-partner-portal/supplier-document.module.yaml:217 readOnly: true; field-schema y DTO/inputs regenerados con catalyst generate, sin .origin pendientes.
+#1 blueprint/business-partner-portal/supplier-document.module.yaml:217 readOnly: true; field-schema y DTO/inputs regenerados con catalyst generate, sin .origin pendientes.
 #2 Inputs GraphQL de create/update por id/update masivo sin ocrData (graphql.ts: 3 líneas menos); REST: @ApplySchema + sanitize-record.function.ts:143 → 400. Tests: create.handler.spec 'rejects a payload carrying ocrData with 400', update.handler.spec 'ocrData is read-only' (4 casos).
 #3 extraction.worker.spec (líneas 133, 158, 210) verde: ocrData por BusinessPartnerPortalUpdateSupplierDocumentByIdService.
 #4 No hay formulario de edición; reject/validate/recover/upload no envían ocrData (supplier-document-actions.fetcher.ts).

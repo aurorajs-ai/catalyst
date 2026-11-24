@@ -37,9 +37,9 @@ Files to touch:
 - backend/src/@api/tools/assistant-usage/
 - backend/src/@app/tools/assistant-usage/
 - backend/src/@app/tools/anthropic/
-- cliter/tools/business-rules/
-- cliter/business-partner-portal/manual/
-- cliter/tools/manual/
+- blueprint/tools/business-rules/
+- blueprint/business-partner-portal/manual/
+- blueprint/tools/manual/
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria
@@ -92,7 +92,7 @@ Prueba manual 7.5 (2026-11-16, pnpm dev del worktree, backend :9145, frontend :4
 Revisiones del grupo 9 (2026-11-16):
 - #11 tools — procesos y reglas: sin cambios. processes:validate pasa; br:check --branch task/T-408 casa BR-TOOLS-ASSISTANT-USAGE-001/003/004/005 y el diff no contradice ninguna. La regla nueva de tools/assistant-usage se cristaliza tras el archive con /business-rules:promote.
 - #12 business-partner-portal — procesos y reglas: sin cambios. review-supplier-invoice no cambia de pasos; REVIEW_FLOW_CONDITIONS reproduce los casos anteriores de flowActionsOf (BR-BPP-PURCHASE-INVOICE-HEADER-042/054/056/075 se mantienen; -057 fuera del diff).
-- #13 manual de tools: actualizado docs/manual/{es,en}/04-asistente.md (la respuesta usa también lo que muestra la pantalla; apartado nuevo «Preguntar sobre lo que muestra la pantalla»). Capítulos cliter/tools/manual/*/assistant-*.md sin cambios.
+- #13 manual de tools: actualizado docs/manual/{es,en}/04-asistente.md (la respuesta usa también lo que muestra la pantalla; apartado nuevo «Preguntar sobre lo que muestra la pantalla»). Capítulos blueprint/tools/manual/*/assistant-*.md sin cambios.
 - #14 manual de business-partner-portal: actualizado purchase-invoice-header (es, en): preguntar al asistente por la factura abierta y el aviso «Esperado …, leído …» en un impuesto de línea.
 - pnpm manual:compile: 2 idiomas, 796 secciones.
 

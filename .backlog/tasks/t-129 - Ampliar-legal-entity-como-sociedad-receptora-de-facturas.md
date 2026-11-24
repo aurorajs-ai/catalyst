@@ -26,14 +26,14 @@ ordinal: 7001
 
 <!-- SECTION:DESCRIPTION:BEGIN -->
 Problema: el PRD ACME (F13) configura cada sociedad del holding con su código de sociedad en SAP y su buzón de recepción. legal-entity tiene CIF, código y país, pero no tiene buzón. Además el módulo nunca se generó: solo existe el YAML. El SFTP de archivado no entra aquí: el archivado es código de ACME, no producto, y su configuración vive con él (decisión del propietario del 2026-09-18).
-Evidencia: cliter/business-partner-portal/legal-entity.aurora.yaml, 21 propiedades, sin buzón. No existen backend/src/@app/business-partner-portal/legal-entity/ ni su carpeta de frontend (medido el 2026-09-21). PRD sección 1.2 y F13.
+Evidencia: blueprint/business-partner-portal/legal-entity.aurora.yaml, 21 propiedades, sin buzón. No existen backend/src/@app/business-partner-portal/legal-entity/ ni su carpeta de frontend (medido el 2026-09-21). PRD sección 1.2 y F13.
 Decisiones del propietario (2026-09-21): el código de sociedad SAP es externalId, igual que en business-partner, y no se crea un campo nuevo. Todos los datos viven en la tabla legal_entity; key-value no interviene. Las credenciales del buzón son una columna de tipo encrypted (T-177).
 Hecho cuando: el módulo está generado, la ficha de la sociedad guarda esos datos y las credenciales del buzón quedan cifradas en la tabla, nunca en claro.
 
 Test command: pnpm --filter aurora-back test -- business-partner-portal/legal-entity
 
 Files to touch:
-- cliter/business-partner-portal/legal-entity.aurora.yaml
+- blueprint/business-partner-portal/legal-entity.aurora.yaml
 - backend/src/@app/business-partner-portal/legal-entity/
 - backend/src/@api/business-partner-portal/legal-entity/
 - backend/src/@app/business-partner-portal/business-partner-portal.relations.ts

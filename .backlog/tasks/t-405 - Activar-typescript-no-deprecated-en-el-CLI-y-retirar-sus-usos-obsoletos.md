@@ -63,7 +63,7 @@ Files to touch:
 - AC 3: sheet-to-yaml.ts sin sortKeys; transform con comparador por unidades de código. Test de caracterización verde sobre el código anterior y el nuevo.
 - AC 4: pnpm cli:test → 5172 passing; posttest oxlint 0 errores.
 - AC 5: sin cambios. catalyst-docs-from-spec modo B: el README del CLI ya pide la clave JSON de una cuenta de servicio; el sitio de docs no documenta GOOGLE_SERVICE_ACCOUNT.
-- AC 6: sin cambios. No existe cliter/cli/ ni reglas BR-CLI en el índice.
+- AC 6: sin cambios. No existe blueprint/cli/ ni reglas BR-CLI en el índice.
 - DoD 2: barrels lint sin hallazgos en packages/cli; el CLI no instala Prettier (mismo criterio que T-403).
 - Revisión: /security-review sin hallazgos. Juez ciego + /code-review medium: 1 hallazgo verificado (JWT a mano perdía private_key_id, project_id, quota_project_id y universe_domain), corregido con JWT.fromJSON y un test que falló primero. Segunda ronda aprobada; queda como INFO que fromJSON solo comprueba que client_email y private_key existan, no que sean texto.
 - PR: https://github.com/avvale/aurora-catalyst/pull/718

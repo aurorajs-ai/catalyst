@@ -35,12 +35,12 @@ Hecho cuando: cada fila guarda el modelo, su alojamiento y un coste estimado. Al
 Test command: pnpm --filter aurora-back test src/@app/tools/
 
 Files to touch:
-- cliter/tools/assistant-conversation.module.yaml
+- blueprint/tools/assistant-conversation.module.yaml
 - backend/src/@app/tools/assistant-conversation/
 - backend/src/@app/tools/assistant-usage/application/ask-assistant/
 - backend/src/@app/tools/tools.seed.ts
 - frontend/src/app/domains/admin/apps/tools/assistant-conversation/
-- cliter/tools/CONTEXT.md
+- blueprint/tools/CONTEXT.md
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria

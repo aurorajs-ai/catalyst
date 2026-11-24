@@ -16,7 +16,7 @@ labels:
 milestone: m-15
 dependencies: []
 documentation:
-  - cliter/business-partner-portal/CONTEXT.md
+  - blueprint/business-partner-portal/CONTEXT.md
 priority: medium
 type: enhancement
 ordinal: 179001
@@ -30,10 +30,10 @@ El diccionario de extracción y los tres niveles del perfil (plantilla global, s
 Test command: pnpm --filter aurora-front test --include=src/app/domains/admin/apps/business-partner-portal/**/*extraction*.spec.ts --watch=false
 
 Files to touch:
-- cliter/business-partner-portal/extraction-field.aurora.yaml
-- cliter/business-partner-portal/extraction-template-field.aurora.yaml
-- cliter/business-partner-portal/legal-entity-extraction-field.aurora.yaml
-- cliter/business-partner-portal/partner-extraction-field.aurora.yaml
+- blueprint/business-partner-portal/extraction-field.aurora.yaml
+- blueprint/business-partner-portal/extraction-template-field.aurora.yaml
+- blueprint/business-partner-portal/legal-entity-extraction-field.aurora.yaml
+- blueprint/business-partner-portal/partner-extraction-field.aurora.yaml
 - frontend/src/app/domains/admin/apps/business-partner-portal/extraction-field/
 - frontend/src/app/domains/admin/apps/business-partner-portal/extraction-template-field/
 - frontend/src/app/domains/admin/apps/business-partner-portal/legal-entity-extraction-field/

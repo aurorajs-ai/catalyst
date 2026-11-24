@@ -25,13 +25,13 @@ Problema: OAuthApplication.isMaster solo se escribe y ninguna lógica lo lee. Lo
 
 Alcance: solo OAuthApplication. OAuthClient.isMaster e IamRole.isMaster quedan fuera: no se han pedido.
 
-Cambio: quitar la propiedad de cliter/o-auth/application.module.yaml, regenerar backend y frontend del módulo con el CLI, generar la migración Drizzle que borra la columna y retirar las escrituras del seeder y del provisioner y sus tests.
+Cambio: quitar la propiedad de blueprint/o-auth/application.module.yaml, regenerar backend y frontend del módulo con el CLI, generar la migración Drizzle que borra la columna y retirar las escrituras del seeder y del provisioner y sus tests.
 
 Test command: pnpm --filter aurora-back test src/@app/o-auth/application/
 
 Files to touch:
-- cliter/o-auth/application.module.yaml
-- cliter/o-auth/.locks/
+- blueprint/o-auth/application.module.yaml
+- blueprint/o-auth/.locks/
 - backend/src/@app/o-auth/application/
 - backend/src/@api/o-auth/application/
 - backend/src/@api/o-auth/o-auth-bootstrap.seeder.ts

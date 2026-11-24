@@ -38,7 +38,7 @@ Files to touch:
 - backend/src/@app/business-partner-portal/shared/
 - backend/src/@bridges/bridges.module.ts
 - backend/src/@bridges/providers/business-partner-projector.bridge.ts
-- backend/src/@api/partner/, backend/src/@app/partner/, backend/src/@bridges/partner/, cliter/partner/ (removal)
+- backend/src/@api/partner/, backend/src/@app/partner/, backend/src/@bridges/partner/, blueprint/partner/ (removal)
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria
@@ -53,7 +53,7 @@ Files to touch:
 - [x] #8 Los datos sincronizados son editables en el portal bajo la responsabilidad del usuario: ningún campo se bloquea, y un cambio posterior de ese proveedor en SAP sobrescribe la edición local, con test que lo prueba
 - [x] #9 Las direcciones de SAP se casan por externalId: una existente se actualiza, una nueva se crea, y una dirección creada a mano, sin externalId, nunca se toca ni se borra
 - [x] #10 La sincronización actualiza el maestro y nunca los datos de proveedor copiados en las facturas
-- [x] #11 Con SAP_EVENT_PROJECTOR_TOKEN ya resuelto por el proyector de business-partner-portal, se elimina el módulo Partner sin dejar rastro: @api/partner, @app/partner, @bridges/partner, cliter/partner, business-partner-projector.bridge.ts, sus entradas en graphql.ts, bridges.module.ts y aurora-drizzle-schema.spec.ts, sus tablas con una migración, y su bounded context y permisos en IAM; el backend arranca y la búsqueda de partner-replica no devuelve nada
+- [x] #11 Con SAP_EVENT_PROJECTOR_TOKEN ya resuelto por el proyector de business-partner-portal, se elimina el módulo Partner sin dejar rastro: @api/partner, @app/partner, @bridges/partner, blueprint/partner, business-partner-projector.bridge.ts, sus entradas en graphql.ts, bridges.module.ts y aurora-drizzle-schema.spec.ts, sus tablas con una migración, y su bounded context y permisos en IAM; el backend arranca y la búsqueda de partner-replica no devuelve nada
 <!-- AC:END -->
 
 ## Definition of Done
@@ -82,7 +82,7 @@ Nota de T-142 (2026-10-06): al volcar un proveedor en la factura, si tiene direc
 
 CA #3 verificado 2026-10-09 contra el S/4 de ACME: ACME quitó las sociedades I003 e I006 del proveedor 1000000 (queda con I001, I002, I004 e I005). La cabecera A_BusinessPartner('1000000') pasó a LastChangeDate 2026-10-09 y LastChangeTime 09:43:56 UTC (LastChangedByUser CB9980000120), 43 s antes de la consulta. El sondeo delta filtra por LastChangeDate/LastChangeTime de la cabecera, así que recoge el cambio de sociedad. Sonda: scratchpad sap-ca3.mjs (solo GET).
 
-CA #11 hecho en caa8d4c6c: borrados @api/@app/@bridges/cliter partner, business-partner-projector.bridge.ts y SAP_EVENT_PROJECTOR_TOKEN (sin proveedor; el worker descubre los projectors por @Handler). Migraciones 20261009095428_drop-partner-replica (solo DROP TABLE partner_partner_replica) y 20261009095441_purge-partner-rows (7 permisos partner.*, 0 enlaces a roles, 1 bounded context). El backend arranca (test/app.e2e-spec.ts en verde con DATABASE_MIGRATE_ON_BOOT=false, para no tocar la BD compartida). Búsqueda de partner-replica: vacía en backend/src, frontend/src, cliter y openspec/specs; solo queda un fixture sintético del CLI y la historia (migraciones, archivo). Dos jueces: sin defectos en código ni migraciones.
+CA #11 hecho en caa8d4c6c: borrados @api/@app/@bridges/blueprint partner, business-partner-projector.bridge.ts y SAP_EVENT_PROJECTOR_TOKEN (sin proveedor; el worker descubre los projectors por @Handler). Migraciones 20261009095428_drop-partner-replica (solo DROP TABLE partner_partner_replica) y 20261009095441_purge-partner-rows (7 permisos partner.*, 0 enlaces a roles, 1 bounded context). El backend arranca (test/app.e2e-spec.ts en verde con DATABASE_MIGRATE_ON_BOOT=false, para no tocar la BD compartida). Búsqueda de partner-replica: vacía en backend/src, frontend/src, blueprint y openspec/specs; solo queda un fixture sintético del CLI y la historia (migraciones, archivo). Dos jueces: sin defectos en código ni migraciones.
 
 CA #5 medido 2026-10-09 en local tras el ciclo completo (sondeo SAP de ACME y proyección con el backend de la rama): 4.131 proveedores proyectados como tenants hijos del tenant padre configurado. La cuenta de back-office ADMINd (hasAddChildTenants) con ese padre asignado resuelve 4.154 dTenants. AccountLoader.loadById con las opciones de emisión de token (refresco de permisos y tenants en modo strict): 48 ms la primera llamada en frío, de 19 a 21 ms las siguientes; sin refresco, de 7 a 8 ms. El JWT solo lleva sub, jti y client_id: dTenants no viaja en el token, así que su tamaño no crece con los tenants. Hallazgo de configuración local: el tenant padre configurado no existía en iam_tenant (parent_id sin FK); se creó ACME Proveedores con ese id y se asignó a ADMINd. Fallos esperables del ciclo: 37 proveedores sin sociedad local (solo existen I001 e I002) y 33 BP de categoría 3 sin ningún nombre en SAP.
 

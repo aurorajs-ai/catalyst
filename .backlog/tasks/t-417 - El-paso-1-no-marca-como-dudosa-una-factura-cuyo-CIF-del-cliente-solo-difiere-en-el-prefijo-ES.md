@@ -35,7 +35,7 @@ Test command: pnpm --filter aurora-back test src/@app/business-partner-portal/an
 
 Files to touch:
 - backend/src/@app/business-partner-portal/anthropic/shared/functions/business-partner-portal-anthropic-build-step-one-request.function.ts
-- cliter/business-partner-portal/business-rules/
+- blueprint/business-partner-portal/business-rules/
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria
@@ -79,7 +79,7 @@ Experimento T-351: sigue doc-14 (vía directa con plan).
 4. Pasos (TDD)
 1. Test rojo: con legalEntityTin, el texto de la petición dice que una diferencia del CIF del cliente no es motivo de needsReview y que lo comprueba el código; la versión es step-one-v7. Sin legalEntityTin, la frase no aparece.
 2. Implementación: frase en userText (o en SYSTEM_PROMPT si se decide fijar el prefijo cacheable; preferir userText para no repetir la condición), versión step-one-v7, @rule de la regla nueva en el JSDoc de la constante.
-3. Regla nueva en cliter/business-partner-portal/business-rules/supplier-document.md con catalyst-business-rules-guard (sin promote), índice regenerado y br:validate sin avisos.
+3. Regla nueva en blueprint/business-partner-portal/business-rules/supplier-document.md con catalyst-business-rules-guard (sin promote), índice regenerado y br:validate sin avisos.
 4. AC #4 y #5: /processes:check, /business-rules:check y revisión del manual con catalyst-user-manual.
 <!-- SECTION:PLAN:END -->
 

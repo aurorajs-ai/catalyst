@@ -25,7 +25,7 @@ ordinal: 226001
 ## Description
 
 <!-- SECTION:DESCRIPTION:BEGIN -->
-Detectado al documentar hub (PR #615). Desactivar una aplicación en el hub (`HubApp.isActive = false`) no impide que sus usuarios inicien sesión: `isActive` no llega al `OAuthClient` ni a la `OAuthApplication`, y `o-auth-resolve-application-client.function.ts:36` solo comprueba `client.isActive`. La descripción de `cliter/hub/app.aurora.yaml` afirma lo contrario, así que el administrador cree haber cortado el acceso.
+Detectado al documentar hub (PR #615). Desactivar una aplicación en el hub (`HubApp.isActive = false`) no impide que sus usuarios inicien sesión: `isActive` no llega al `OAuthClient` ni a la `OAuthApplication`, y `o-auth-resolve-application-client.function.ts:36` solo comprueba `client.isActive`. La descripción de `blueprint/hub/app.aurora.yaml` afirma lo contrario, así que el administrador cree haber cortado el acceso.
 
 Hay que decidir dónde vive la fuente de verdad: propagar `HubApp.isActive` al cliente o a la aplicación OAuth, o comprobarlo en la resolución del cliente sin que o-auth dependa de hub (o-auth no puede importar hub: hub es su consumidor).
 
@@ -34,7 +34,7 @@ Test command: pnpm --filter aurora-back test src/@app/hub/app/
 Files to touch:
 - backend/src/@app/hub/app/
 - backend/src/@app/o-auth/shared/functions/o-auth-resolve-application-client.function.ts
-- cliter/hub/app.aurora.yaml
+- blueprint/hub/app.aurora.yaml
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria
@@ -96,7 +96,7 @@ Experimento T-351: sigue doc-14 (vía directa con plan), por orden del propietar
 3. `HubCreateAppHandler`: test que pasa `payload.isActive` al provisionador → implementar.
 4. `HubUpdateAppByIdHandler`: tests (cambia isActive → setActive en la misma transacción; no cambia → no se llama) → implementar.
 5. `HubGetAppsHandler`: test (app inactiva con permiso → omitida) → implementar.
-6. Descripción de `isActive` en `cliter/hub/app.aurora.yaml` alineada con el comportamiento.
+6. Descripción de `isActive` en `blueprint/hub/app.aurora.yaml` alineada con el comportamiento.
 7. Reglas: BR-HUB-APP-018 y extensiones con `business-rules-guard`; `@rule` en el JSDoc de cada función tocada.
 <!-- SECTION:PLAN:END -->
 
@@ -110,9 +110,9 @@ Experimento T-351: sigue doc-14 (vía directa con plan), por orden del propietar
 - #3: `hub-get-apps.handler.ts:87` (`app.isActive !== false`); test `(filter-5)`.
 - #4: `hub-create-app.handler.ts:123` (`payload.isActive ?? true`) + `adapter.ts:122`; tests `it.each([true,false])` y «omits isActive».
 - #5: grep sin imports de `@app/hub`, `@bridges/hub` ni `@api/hub` en `@app/o-auth` ni `@bridges/o-auth`; el método vive en el puerto existente de `@bridges/o-auth/application`.
-- #6: `cliter/hub/app.aurora.yaml:89` y sus copias (4 DTO, `hub-app.graphql`, `aurora.types.ts`, espejo del CLI).
+- #6: `blueprint/hub/app.aurora.yaml:89` y sus copias (4 DTO, `hub-app.graphql`, `aurora.types.ts`, espejo del CLI).
 - #7: `/security-review` en contexto nuevo: sin hallazgos. El plugin automático señaló la reactivación de un cliente desactivado a mano: es el contra aceptado del diseño A, sin escalada (exige `hub.app.update`).
-- #8: `/processes:check` → `hub.register-app` cita BR-HUB-APP-018 (`cliter/hub/processes.yaml`); `/business-rules:check` → nuevas o ampliadas 014, 016, 018; manual `hub.app` (es/en) actualizado.
+- #8: `/processes:check` → `hub.register-app` cita BR-HUB-APP-018 (`blueprint/hub/processes.yaml`); `/business-rules:check` → nuevas o ampliadas 014, 016, 018; manual `hub.app` (es/en) actualizado.
 - #9: `o-auth` sin cambios: el diff no toca `@app/o-auth`; BR-OAUTH-CLIENT-001 se mantiene.
 - DoD #1: `pnpm --filter aurora-back test src/@app/hub/app/` → 188 passed; `src/@bridges/o-auth/application/` → 30 passed.
 - DoD #2: `hr:lint-barrels` sin violaciones (hook pre-commit); Prettier limpio en el diff salvo un aviso de `hub-create-app.handler.ts` que ya existe en `origin/main` (línea ajena).

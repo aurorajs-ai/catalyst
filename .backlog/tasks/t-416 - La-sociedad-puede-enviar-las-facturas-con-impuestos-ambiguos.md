@@ -34,8 +34,8 @@ Experimento T-351: sigue doc-14.
 Test command: pnpm --filter aurora-back test src/@app/business-partner-portal/
 
 Files to touch:
-- cliter/business-partner-portal/
-- cliter/business-rules-index.json
+- blueprint/business-partner-portal/
+- blueprint/business-rules-index.json
 - backend/src/@app/business-partner-portal/
 - backend/src/@api/business-partner-portal/
 - backend/src/@api/graphql.ts
@@ -124,7 +124,7 @@ f) Tests: TDD en backend; ficheros generados exentos. Vitest scoped; frontend co
 
 <!-- SECTION:NOTES:BEGIN -->
 Evidencia de los criterios:
-- #1 cliter/business-partner-portal/legal-entity.module.yaml (sendWithAmbiguousTaxes, defaultValue false, detailSort 18 junto a 17); migración 20261117111849_add-legal-entity-send-with-ambiguous-taxes (ADD COLUMN boolean DEFAULT false NOT NULL, aplicada en local); formulario comprobado en el navegador.
+- #1 blueprint/business-partner-portal/legal-entity.module.yaml (sendWithAmbiguousTaxes, defaultValue false, detailSort 18 junto a 17); migración 20261117111849_add-legal-entity-send-with-ambiguous-taxes (ADD COLUMN boolean DEFAULT false NOT NULL, aplicada en local); formulario comprobado en el navegador.
 - #2 tax-rules.function.spec.ts 'goes to review with sent false when the legal entity does not send ambiguous taxes' y 'is not covered by the unmatched flag: ambiguous still goes to review'; tax-validation.service.spec.ts 'sets TAX_ERROR and traces sent false…'; BR-077 casos 5/12/18/20.
 - #3 'still raises TAX_AMOUNT_MISMATCH on an ambiguous row sent anyway' y 'still raises TOTAL_AMOUNT_MISMATCH with both flags on'; BR-077 caso 23.
 - #4 /processes:check: business-partner-portal sin cambios. /business-rules:check: actualizados BR-BPP-PURCHASE-INVOICE-HEADER-045 (derogada), -077, -078; br:validate 0 errores 0 avisos.

@@ -72,7 +72,7 @@ Files to touch:
 <!-- SECTION:NOTES:BEGIN -->
 Evidencia: #1 iam-create-role.handler.ts:31-69 e iam-update-role-by-id.handler.ts:84-130 (ids desconocidos rechazados); specs create:68-106, update:82-169. #2 iam-update-role-by-id.handler.ts:132-150 contra los permisos resultantes; al crear, los permisos resultantes son los permissionIds (spec create:139). #3 iam-create-permission.handler.ts:29-46 e iam-update-permission-by-id.handler.ts:46-74; specs create:61-87, update:74-171. #4 cada rechazo afirma el 401 y que el servicio no se llamó; el caso de permisos resultantes se comprobó en rojo rompiendo el manejador. #5 espejo regenerado con node scripts/packager/publish.mjs; git status solo muestra ficheros de la tarea.
 
-Tests: pnpm --filter aurora-back test src/@app/iam/ → 23 ficheros, 198 tests OK. Prettier OK en los .ts tocados; lint de barrels sin avisos en iam/role e iam/permission. Regla BR-IAM-ROLE-003 añadida a cliter/iam/business-rules/role.md; br:validate 0 errores.
+Tests: pnpm --filter aurora-back test src/@app/iam/ → 23 ficheros, 198 tests OK. Prettier OK en los .ts tocados; lint de barrels sin avisos en iam/role e iam/permission. Regla BR-IAM-ROLE-003 añadida a blueprint/iam/business-rules/role.md; br:validate 0 errores.
 
 Revisión: dos jueces ciegos + revisión de seguridad, re-juicio acotado + segunda revisión de seguridad. Fuera por decisión del dueño (regla de oro 3, sin incidente): reutilizar ids borrados con filas pivote huérfanas, reset de contraseña por iam.account/user.update, CRUD de pivotes, SQL de tools por REST. Las filas huérfanas de la base de datos de desarrollo se borraron a mano (25 pivote + 5 iam_user).
 

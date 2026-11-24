@@ -33,8 +33,8 @@ Test command: pnpm cli:test
 Files to touch:
 - packages/cli/src/templates/codegen/frontend/module/__module_name__/features/
 - packages/cli/test/codegen/frontend/
-- cliter/o-auth/application.module.yaml
-- cliter/o-auth/.locks/front/application.lock.json
+- blueprint/o-auth/application.module.yaml
+- blueprint/o-auth/.locks/front/application.lock.json
 - frontend/src/app/domains/admin/apps/o-auth/application/
 <!-- SECTION:DESCRIPTION:END -->
 

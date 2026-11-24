@@ -31,7 +31,7 @@ Hecho cuando: el schema ya no expone la API de `credential` retirada, el YAML lo
 Test command: pnpm --filter aurora-back test src/@api/o-auth/credential/
 
 Files to touch:
-- cliter/o-auth/credential.aurora.yaml
+- blueprint/o-auth/credential.aurora.yaml
 - backend/src/@api/o-auth/credential/
 - backend/src/@api/graphql.ts
 - frontend/src/app/aurora.types.ts

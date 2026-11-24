@@ -31,7 +31,7 @@ Hecho cuando: la ficha de la factura muestra una línea de tiempo con todos esos
 Test command: pnpm --filter aurora-back test business-partner-portal/purchase-invoice-trace
 
 Files to touch:
-- cliter/business-partner-portal/purchase-invoice-trace.aurora.yaml
+- blueprint/business-partner-portal/purchase-invoice-trace.aurora.yaml
 - backend/src/@app/business-partner-portal/purchase-invoice-trace/
 - backend/src/@api/business-partner-portal/purchase-invoice-trace/
 - backend/src/@app/business-partner-portal/shared/
@@ -59,7 +59,7 @@ Files to touch:
 
 <!-- SECTION:NOTES:BEGIN -->
 Evidencia por criterio:
-1. cliter/business-partner-portal/purchase-invoice-trace.aurora.yaml:30-65 (purchaseInvoiceHeaderId, eventType RULE_ACTION, accountId nulo = sistema, detail jsonb, createdAt); migración 20261005110025_add-purchase-invoice-trace.
+1. blueprint/business-partner-portal/purchase-invoice-trace.aurora.yaml:30-65 (purchaseInvoiceHeaderId, eventType RULE_ACTION, accountId nulo = sistema, detail jsonb, createdAt); migración 20261005110025_add-purchase-invoice-trace.
 2. purchase-invoice-trace/shared/services/business-partner-portal-purchase-invoice-trace-rules-engine-recorder.service.ts:30-54; spec con 8 tests; e2e con rollback en la transacción del llamador. Lo llama T-135 (criterio #7 de T-135).
 3. excludedOperations en el YAML (:76-103); el SDL de la traza solo tiene Query; el e2e comprueba que no hay mutación GraphQL y que create/update/delete REST devuelven 404.
 4. purchase-invoice-header-timeline.view.ts:71-118 (une historial y traza, más reciente primero) + componente + tarjeta en la ficha; el historial llega por la relación declarada stateHistories (uno-a-muchos entre BC hacia automation/state-machine-history por itemId, sin tocar automation).

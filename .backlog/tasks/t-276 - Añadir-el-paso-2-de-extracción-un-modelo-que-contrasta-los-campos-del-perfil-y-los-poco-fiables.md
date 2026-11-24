@@ -48,7 +48,7 @@ Files to touch:
 - backend/src/@api/business-partner-portal/
 - backend/src/@config/bullmq/
 - backend/src/@app/queue-manager/queue-registry.providers.ts
-- cliter/business-partner-portal/
+- blueprint/business-partner-portal/
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria

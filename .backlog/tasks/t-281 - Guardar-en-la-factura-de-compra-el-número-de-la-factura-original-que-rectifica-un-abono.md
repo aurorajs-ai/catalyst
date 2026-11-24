@@ -35,7 +35,7 @@ Hecho cuando: la cabecera de la factura tiene el número de la factura original,
 Test command: pnpm --filter aurora-back test src/@app/business-partner-portal/purchase-invoice-header/
 
 Files to touch:
-- cliter/business-partner-portal/purchase-invoice-header.aurora.yaml
+- blueprint/business-partner-portal/purchase-invoice-header.aurora.yaml
 - backend/src/@app/business-partner-portal/purchase-invoice-header/
 - backend/src/@api/business-partner-portal/purchase-invoice-header/
 - backend/src/database/migrations/drizzle/
@@ -80,7 +80,7 @@ Files to touch:
 created: 2026-10-20 14:10
 ---
 Evidencia de los criterios de aceptación (rama task/T-281):
-- #1: campo originalSupplierInvoiceNumber (varchar 64, nullable) en cliter/business-partner-portal/purchase-invoice-header.aurora.yaml:48; regenerado (DTO, GraphQL, field-schema, schema Drizzle, aurora.types.ts); migración 20261020125132_add-purchase-invoice-header-original-supplier-invoice-number (solo ADD COLUMN).
+- #1: campo originalSupplierInvoiceNumber (varchar 64, nullable) en blueprint/business-partner-portal/purchase-invoice-header.aurora.yaml:48; regenerado (DTO, GraphQL, field-schema, schema Drizzle, aurora.types.ts); migración 20261020125132_add-purchase-invoice-header-original-supplier-invoice-number (solo ADD COLUMN).
 - #2: purchase-invoice-header-form.component.ts:205-237 (edición y lectura) y :584 (maxLength 64); purchase-invoice-review.derive.ts lleva el campo al guardado; columna en purchase-invoice-header.columns.ts. Tests del formulario y del derive.
 - #3: ORIGINAL_SUPPLIER_INVOICE_NUMBER como TEXT tras SUPPLIER_INVOICE_NUMBER en business-partner-portal-purchase-invoice-header-rules-engine-fields.service.ts:38-43; specs de fields, registration, dictionary-fields y field-code.
 - #4: fila FIXED de cabecera 21bb7af0-34b0-5de0-81f5-48e34aedb7a0 en business-partner-portal-extraction-field-fixed-seed.data.ts:121-127; TEXT y maxLength 64 en business-partner-portal-extraction-step-two-field-values.function.ts:31,73; specs de la semilla, del seeder y de reconcile del paso 2. BR-BPP-EXTRACTION-FIELD-001 y BR-BPP-PURCHASE-INVOICE-HEADER (caso 28) actualizadas a 17/21/23.

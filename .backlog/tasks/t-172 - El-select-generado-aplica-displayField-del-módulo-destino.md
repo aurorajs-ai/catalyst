@@ -37,7 +37,7 @@ Files to touch:
 - packages/cli/src/templates/frontend/application/src/@aurora/lib/item-label-of.ts
 - packages/cli/test/
 - frontend/src/@aurora/lib/item-label-of.ts
-- cliter/production-planning/product.aurora.yaml
+- blueprint/production-planning/product.aurora.yaml
 - frontend/src/app/domains/admin/apps/production-planning/production-order-header/
 - .claude/skills/catalyst-schema/
 <!-- SECTION:DESCRIPTION:END -->

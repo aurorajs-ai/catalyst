@@ -6,7 +6,7 @@ title: >-
 status: To Do
 assignee: []
 created_date: '2026-11-02T09:19:00Z'
-updated_date: '2026-11-12T14:21:00Z'
+updated_date: '2026-11-24T21:33:00Z'
 labels:
   - tier:complex
   - lane:frontier
@@ -80,6 +80,8 @@ Mismo trabajo (doc-15: extracción de facturas con Claude en dos pasos y retirad
 **Decisión del propietario:** se fusiona #695 (los defectos de T-392 rompen el flujo; los de T-391 se corrigen dentro de su diseño). #695 corrigió sus tres huecos antes del merge, con tres rondas más de juez y un hallazgo de la revisión de seguridad automática (un campo repetido en la revisión). #696 se cerró sin fusionar; su rama `task/T-392` sigue en el remoto y T-392 sigue en `In Progress`.
 
 **Límites:** la calidad de los tests no se comparó en profundidad; los hallazgos se verificaron leyendo código, no ejecutándolo; el coste de T-391 no incluye su plan ni la ronda de corrección posterior a la comparación.
+
+Medición final (2026-11-24, T-426): la carpeta de declaraciones pasó a llamarse blueprint/ antes de cerrar las ventanas de 4 semanas. Los ficheros movidos a blueprint/ (reglas, procesos, *.module.yaml, CONTEXT.md, .locks) cambiaron de ruta: cuenta sus commits fix con la ruta anterior y con la nueva, o con git log --follow. El commit de la reescritura es refactor y no cuenta como arreglo; la cabecera @source de los generados no cambia rutas.
 <!-- SECTION:NOTES:END -->
 
 ## Comments

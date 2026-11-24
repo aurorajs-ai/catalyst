@@ -37,9 +37,9 @@ Files to touch:
 - frontend/src/app/domains/admin/apps/business-partner-portal/purchase-invoice-header/data-access/purchase-invoice-review.derive.ts
 - frontend/public/i18n/business-partner-portal/es.json
 - frontend/public/i18n/business-partner-portal/en.json
-- cliter/business-partner-portal/business-rules/purchase-invoice-header.md
-- cliter/business-rules-index.json
-- cliter/business-partner-portal/manual/
+- blueprint/business-partner-portal/business-rules/purchase-invoice-header.md
+- blueprint/business-rules-index.json
+- blueprint/business-partner-portal/manual/
 - backend/src/assets/manual/
 <!-- SECTION:DESCRIPTION:END -->
 
@@ -68,7 +68,7 @@ Files to touch:
 <!-- SECTION:PLAN:BEGIN -->
 ## 1. Catálogos consultados
 - Reglas de negocio: cambia -073 (activa). Se mantienen -018 (derivación), -069 (`doubt.reasons/review`), -080 (origen de `REASON_UNANSWERED`) y -081 (contrato de las acciones). Siguiente id libre: -082.
-- Citas a -073 fuera del catálogo: `processes.yaml:51`, `CONTEXT.md:557`, `@rule` en los 3 ficheros de código, comentarios de los specs y `cliter/business-rules-index.json`.
+- Citas a -073 fuera del catálogo: `processes.yaml:51`, `CONTEXT.md:557`, `@rule` en los 3 ficheros de código, comentarios de los specs y `blueprint/business-rules-index.json`.
 - Harness (byPath): HR-BARRELS-005, HR-BARRELS-002, HR-CODEGEN-001, HR-PERSISTENCE-001, HR-FLOWS-001 y HR-ACL-001. Sin contradicciones ni VIOLATE.
 
 ## 2. Declaraciones
@@ -106,7 +106,7 @@ Files to touch:
 4. `DOUBT_ACTION` ya no lleva operación; `describeDoubtOperation` sin rama de cifra impresa y solo para OPERATION_INVALID.
 5. -073 derogada, -082 nueva; @rule actualizados; br:validate 0 errores 0 warnings.
 6. Procesos: `processes.yaml` solo cambia la cita de -073 a -082 (processes:validate OK, ningún proceso cambia). Reglas: actualizadas BR-BPP-PURCHASE-INVOICE-HEADER-073 (derogada) y -082 (nueva).
-7. Manual: actualizado `cliter/business-partner-portal/manual/{es,en}/purchase-invoice-header.md` (revisar los motivos de la duda y tabla de estados).
+7. Manual: actualizado `blueprint/business-partner-portal/manual/{es,en}/purchase-invoice-header.md` (revisar los motivos de la duda y tabla de estados).
 8. Revisión visual de la factura f22b8692-c9ba-49ee-be16-05e9420c77c7 aprobada por el usuario el 2026-11-20.
 
 ## Rondas de judgment-day (experimento T-351)

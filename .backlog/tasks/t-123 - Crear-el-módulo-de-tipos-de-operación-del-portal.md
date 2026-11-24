@@ -24,13 +24,13 @@ ordinal: 1000
 
 <!-- SECTION:DESCRIPTION:BEGIN -->
 Problema: el PRD ACME (F6) exige un maestro de tipos de operación (nacional, intracomunitaria, extracomunitaria) que decide qué impuestos son elegibles en una factura. El portal no tiene ningún módulo para ello.
-Evidencia: mapa de huecos del 2026-09-18, ningún YAML de cliter/ modela tipos de operación; PRD sección 2, F6.
+Evidencia: mapa de huecos del 2026-09-18, ningún YAML de blueprint/ modela tipos de operación; PRD sección 2, F6.
 Hecho cuando: el módulo existe generado desde su YAML, con listado, detalle y API CRUD, y su migración.
 
 Test command: pnpm --filter aurora-back test -- business-partner-portal/operation-type
 
 Files to touch:
-- cliter/business-partner-portal/operation-type.aurora.yaml
+- blueprint/business-partner-portal/operation-type.aurora.yaml
 - backend/src/@app/business-partner-portal/operation-type/
 - backend/src/@api/business-partner-portal/operation-type/
 - backend/src/@app/business-partner-portal/business-partner-portal.relations.ts

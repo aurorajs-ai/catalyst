@@ -31,7 +31,7 @@ Files to touch:
 - packages/cli/src/templates/frontend/packages/reporting/src/app/domains/admin/apps/reporting/reporting.routes.ts
 - frontend/src/app/domains/admin/apps/reporting/reporting.navigation.ts
 - frontend/src/app/domains/admin/apps/reporting/reporting.routes.ts
-- cliter/reporting/manual/
+- blueprint/reporting/manual/
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria
@@ -58,7 +58,7 @@ Decisión del responsable (2026-11-15): añadir entrada de menú «Informes» en
 Evidencia:
 - AC2: reporting.navigation.ts (copia y plantilla) enlaza '' (/reporting), report-category y report; las tres rutas de reporting.routes.ts tienen entrada. Etiqueta «Definiciones de reporte» / «Report definitions» (navigation.Reports y reporting.report.Title, copia y plantilla); icono lucideFileText registrado en reporting-icons.providers.ts.
 - AC3: processes — reporting no tiene processes.yaml: sin cambios. Reglas — br:check --working-tree marca BR-REPORT-CATEGORY-001/002 solo por ruta; el diff no toca color ni nombre de categoría: sin cambios.
-- AC4: manual actualizado — capítulo nuevo report.md (es, en) en cliter/reporting/manual y en la plantilla del CLI; manual:compile: 2 language(s), 794 section(s), exit 0.
+- AC4: manual actualizado — capítulo nuevo report.md (es, en) en blueprint/reporting/manual y en la plantilla del CLI; manual:compile: 2 language(s), 794 section(s), exit 0.
 - DoD1: ng test --include=src/app/domains/admin/apps/reporting/**/*.spec.ts: 14 ficheros, 255 tests en verde.
 - DoD2: prettier --check en verde sobre los ficheros front tocados; sin barrels nuevos.
 Hallazgos fuera de alcance: el formulario de reporte exige categoryId y selection sin campo para ninguno (report-form.component.ts:267,270): crear un reporte desde la pantalla no es posible; muchas etiquetas de reporting.report sin traducir en es.json/en.json; nav-user.spec.ts:83 rompe la compilación de tests del sidebar (TS7053, ajeno al diff).

@@ -47,8 +47,8 @@ Files to touch:
 - backend/test/load/business-partner-portal/
 - backend/package.json
 - pnpm-lock.yaml
-- cliter/business-partner-portal/
-- cliter/packages/business-partner-portal.yaml
+- blueprint/business-partner-portal/
+- blueprint/packages/business-partner-portal.yaml
 - frontend/src/app/domains/admin/apps/business-partner-portal/
 - frontend/public/i18n/business-partner-portal/
 - openspec/changes/replace-azure-di-with-claude-invoice-extraction/
@@ -90,7 +90,7 @@ Files to touch:
 - #6: `accept-review` guarda `doubtAcceptedAt`; `...-extraction-step-two-decision.service.ts` no vuelve a pedir la conciliación; e2e `purchase-invoice-doubtful-extraction.e2e-spec.ts`.
 - #7: `...-purchase-invoice-extraction-routing.service.ts` y `reprocess` handler; el worker no llama al modelo sin nada que leer; la conciliación se repite solo tras `EXTENDING_FAILED`.
 - #8: `ocrData = { reader: { model, promptVersion }, reading }` (paso 1) y `reader` en la traza del paso 2.
-- #9: `azure/**` borrado; `@azure-rest/ai-document-intelligence` fuera de `backend/package.json`; variables fuera de `cliter/packages/business-partner-portal.yaml`; respaldo del CIF eliminado.
+- #9: `azure/**` borrado; `@azure-rest/ai-document-intelligence` fuera de `backend/package.json`; variables fuera de `blueprint/packages/business-partner-portal.yaml`; respaldo del CIF eliminado.
 - #10: migraciones `20261112065723_purchase-invoice-doubt-accepted` y `20261112065726_delete-extraction-threshold-key-values`, aplicadas y comprobadas sobre `aurora_catalyst_dev_sdd` con `REDIS_DB=3`.
 - #11: procesos con /processes:check — sin cambios (`review-supplier-invoice` mantiene sus pasos; su lista de reglas cambia en `/business-rules:promote`, tarea 12.1). Reglas con /business-rules:check — actualizados: deroga SD-014, SD-025, HEADER-023, -030, -061, -062, -064, -067; extiende HEADER-018, -052; 9 reglas nuevas declaradas en la propuesta, pendientes de promote.
 

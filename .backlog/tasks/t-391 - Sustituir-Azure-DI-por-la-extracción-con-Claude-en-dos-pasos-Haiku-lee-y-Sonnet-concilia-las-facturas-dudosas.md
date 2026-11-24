@@ -46,9 +46,9 @@ Files to touch:
 - backend/test/acceptance/business-partner-portal/
 - backend/package.json
 - pnpm-lock.yaml
-- cliter/business-partner-portal/
-- cliter/packages/business-partner-portal.yaml
-- cliter/business-rules-index.json
+- blueprint/business-partner-portal/
+- blueprint/packages/business-partner-portal.yaml
+- blueprint/business-rules-index.json
 - frontend/src/app/domains/admin/apps/business-partner-portal/
 - frontend/src/app/aurora.types.ts
 - frontend/public/i18n/business-partner-portal/
@@ -86,8 +86,8 @@ Files to touch:
 Diseño y evidencia: doc-15. Ids de regla abreviados: SUPPLIER-DOCUMENT-nnn = BR-BPP-SUPPLIER-DOCUMENT-nnn; HEADER-nnn = BR-BPP-PURCHASE-INVOICE-HEADER-nnn. Rutas de backend relativas a `backend/src/`; `bpp` = `business-partner-portal`.
 
 1. Catálogos consultados (2026-11-12).
-- Reglas de negocio (`cliter/business-rules-index.json`, BC business-partner-portal). Siguientes ids libres: SUPPLIER-DOCUMENT-026 y HEADER-068. Toda regla activa en conflicto está en las derogaciones del punto 2: no queda ninguna contradicción.
-- Reglas del harness (`cliter/harness-rules-index.json`, `byPath` de `backend/src/@app/**`): HR-ACL-001, HR-PERSISTENCE-001, HR-CODEGEN-001, HR-BRIDGES-004 y HR-FLOWS-001 (blocking), HR-BARRELS-002 y -005. Ningún VIOLATE. `@config/**`, `cliter/**` y `package.json` no tienen reglas.
+- Reglas de negocio (`blueprint/business-rules-index.json`, BC business-partner-portal). Siguientes ids libres: SUPPLIER-DOCUMENT-026 y HEADER-068. Toda regla activa en conflicto está en las derogaciones del punto 2: no queda ninguna contradicción.
+- Reglas del harness (`blueprint/harness-rules-index.json`, `byPath` de `backend/src/@app/**`): HR-ACL-001, HR-PERSISTENCE-001, HR-CODEGEN-001, HR-BRIDGES-004 y HR-FLOWS-001 (blocking), HR-BARRELS-002 y -005. Ningún VIOLATE. `@config/**`, `blueprint/**` y `package.json` no tienen reglas.
 - La máquina de estados no tiene aristas `IN_REVIEW`→`IN_REVIEW` ni `ERROR`→`IN_REVIEW`, y no se añade ninguna: una factura dudosa sin resolver pasa siempre por `EXTENDING`.
 
 2. Declaraciones.
@@ -145,14 +145,14 @@ Diseño y evidencia: doc-15. Ids de regla abreviados: SUPPLIER-DOCUMENT-nnn = BR
 16. Spec de la derivación de la revisión: un `DOUBT_REASON` por motivo; acciones con evidencia; sin `DOUBTFUL_FIELD`; totales sin cambios (HEADER-018). Implementar HEADER-073.
 17. Spec de las reglas fiscales: los casos de HEADER-074 (los mismos de -020). Quitar el comentario del descuento y actualizar el `@rule`.
 18. Specs del formulario y de las columnas del frontend: panel de motivos y acciones; sin `discountAmount` de cabecera; sin `ocrConfidenceScore`; i18n.
-19. Catálogo de reglas, CONTEXT.md, manual (`cliter/business-partner-portal/manual/{es,en}/`), `processes.yaml` y citas `@rule`. `pnpm br:generate && pnpm br:validate`; `node scripts/packager/publish.mjs` y `pnpm test:packager`.
+19. Catálogo de reglas, CONTEXT.md, manual (`blueprint/business-partner-portal/manual/{es,en}/`), `processes.yaml` y citas `@rule`. `pnpm br:generate && pnpm br:validate`; `node scripts/packager/publish.mjs` y `pnpm test:packager`.
 
 Ficheros principales.
-- Composición: `@config/bpp/business-partner-portal.providers.ts`; `cliter/packages/business-partner-portal.yaml` (quitar `AZURE_DOCUMENT_INTELLIGENCE_*`); `@api/bpp/shared/types/business-partner-portal.types.ts` (claves); `@app/bpp/business-partner-portal.seed.ts`.
+- Composición: `@config/bpp/business-partner-portal.providers.ts`; `blueprint/packages/business-partner-portal.yaml` (quitar `AZURE_DOCUMENT_INTELLIGENCE_*`); `@api/bpp/shared/types/business-partner-portal.types.ts` (claves); `@app/bpp/business-partner-portal.seed.ts`.
 - Paso 1: `@app/bpp/shared/invoice-ocr/business-partner-portal-invoice-ocr.types.ts`; `@app/bpp/supplier-document/shared/services/business-partner-portal-supplier-document-extraction.worker.ts`; `@app/bpp/shared/purchase-invoice-extraction/` (mapper, create-from-extraction, extraction-completion, extraction-routing).
 - Paso 2: `@app/bpp/shared/extraction-step-two/` (decide, decision, doubt-reader, context, tipos, reconcile, writer, worker, index); `@app/bpp/anthropic/` (servicio del paso 2, build-step-two-request, map-step-two-answer, tipos).
 - Revisión y proceso: `@app/bpp/purchase-invoice-header/shared/functions/` (derive-purchase-invoice-review, build-…-derive-input); `…/application/accept-review/`; `…/shared/services/…-state-mover.service.ts`; `@app/bpp/shared/purchase-invoice-tax-validation/…-tax-rules.function.ts`.
-- YAML: `cliter/bpp/purchase-invoice-header.module.yaml`, `supplier-document.module.yaml`, `purchase-invoice-trace.module.yaml` (solo la descripción del evento).
+- YAML: `blueprint/bpp/purchase-invoice-header.module.yaml`, `supplier-document.module.yaml`, `purchase-invoice-trace.module.yaml` (solo la descripción del evento).
 - Frontend: formulario y columnas de `purchase-invoice-header`; columnas, formulario y graphql de `supplier-document`; `frontend/src/app/aurora.types.ts`; `frontend/public/i18n/business-partner-portal/{en,es}.json`.
 - Borrar: `@app/bpp/azure/` entero; `@app/bpp/business-partner-portal-azure-sdk-isolation.spec.ts`; `…-find-doubt-causing-fields.function.ts` y `…-is-doubt-unresolved.function.ts` con sus specs.
 - Ficheros nuevos, todos dentro de módulos que existen y con su spec: `anthropic/infrastructure/business-partner-portal-anthropic-invoice-ocr.service.ts`; `anthropic/shared/functions/…-build-step-one-request.function.ts` y `…-map-step-one-answer.function.ts`; `anthropic/shared/types/…-step-one-answer.types.ts`; `shared/purchase-invoice-extraction/business-partner-portal-assess-extraction-doubt.function.ts`; `shared/extraction-step-two/business-partner-portal-extraction-doubt.types.ts`; `shared/extraction-step-two/business-partner-portal-check-extraction-step-two-operations.function.ts`.
@@ -179,7 +179,7 @@ Ficheros principales.
 
 ## Evidencia de los criterios
 
-- #1: carpeta azure/ y SDK eliminados; variables AZURE_DOCUMENT_INTELLIGENCE_* fuera de cliter/packages/business-partner-portal.yaml; CONTEXT.md «Extraction Step 2».
+- #1: carpeta azure/ y SDK eliminados; variables AZURE_DOCUMENT_INTELLIGENCE_* fuera de blueprint/packages/business-partner-portal.yaml; CONTEXT.md «Extraction Step 2».
 - #2: business-partner-portal-anthropic-invoice-ocr.service.ts + spec; SUPPLIER-DOCUMENT-026.
 - #3: map-step-one-answer + assess-extraction-doubt + specs; SUPPLIER-DOCUMENT-027.
 - #4: migración 20261112005218_extraction-with-claude-drop-confidence; HEADER-068, SUPPLIER-DOCUMENT-028.

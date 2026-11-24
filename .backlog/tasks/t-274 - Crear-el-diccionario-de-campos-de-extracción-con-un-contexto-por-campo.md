@@ -29,12 +29,12 @@ Problema: el modelo del paso 2 necesita saber qué es cada campo y dónde suele 
 Evidencia: la extracción envía solo la `key` de las definiciones de campos personalizados (supplier-document/shared/services/business-partner-portal-supplier-document-extraction.worker.ts, readExtraFieldNames); la definición no tiene una columna de contexto. PRD doc-12, decisión 5.
 Hecho cuando: el portal tiene un diccionario gestionable con los campos fijos de cabecera y línea y los campos personalizados, cada uno con un texto de contexto, y un campo personalizado nuevo aparece en él con el texto vacío.
 
-Artefactos nuevos permitidos: el módulo del diccionario en business-partner-portal, generado desde su YAML en cliter/business-partner-portal/ (backend y frontend).
+Artefactos nuevos permitidos: el módulo del diccionario en business-partner-portal, generado desde su YAML en blueprint/business-partner-portal/ (backend y frontend).
 
 Test command: pnpm --filter aurora-back test src/@app/business-partner-portal/
 
 Files to touch:
-- cliter/business-partner-portal/
+- blueprint/business-partner-portal/
 - backend/src/@app/business-partner-portal/
 - backend/src/@api/business-partner-portal/
 - frontend/src/app/domains/admin/apps/business-partner-portal/
@@ -61,7 +61,7 @@ Files to touch:
 
 <!-- SECTION:NOTES:BEGIN -->
 Evidencia de los criterios de aceptación (rama task/T-274, cambio OpenSpec add-extraction-field-dictionary):
-- CA1: cliter/business-partner-portal/extraction-field.aurora.yaml declara scope (HEADER|LINE), code, origin (FIXED|CUSTOM) y context; índice único (scope, origin, code).
+- CA1: blueprint/business-partner-portal/extraction-field.aurora.yaml declara scope (HEADER|LINE), code, origin (FIXED|CUSTOM) y context; índice único (scope, origin, code).
 - CA2: fixed-seed.data.ts + fixed.seeder.ts siembran 16 campos de cabecera y 4 de línea con contexto vacío; medido en la BD de desarrollo (16 HEADER + 4 LINE FIXED).
 - CA3: custom-reconciler.service.ts + custom-field-changed.listener.ts (arranque y eventos tools.customFieldDefinition.* / tools.customFieldGroup.*); tests: custom-reconciler.service.spec.ts (12) y custom-field-changed.listener.spec.ts (7, EventEmitterModule real).
 - CA4: comprobado en el navegador: menú Portal de Partners → Diccionario de extracción, el diálogo solo edita el contexto y el valor se conserva al recargar; la API solo expone updateById con id y context.

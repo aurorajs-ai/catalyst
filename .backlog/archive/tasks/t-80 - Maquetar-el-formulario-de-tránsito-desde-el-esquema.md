@@ -28,7 +28,7 @@ ordinal: 32500
 <!-- SECTION:DESCRIPTION:BEGIN -->
 Maquetar el formulario de tránsito con la skill `catalyst-form-composer-auditor` (frontend/.claude/skills/catalyst-form-composer-auditor/SKILL.md), declarando el resultado en el esquema y regenerando. Misma disciplina que T-39 (cliente), T-51 (tarifa), T-73 (dispositivo) y T-74 (servicio): el maquetado vive en el YAML, nunca en una edición a mano del componente generado.
 
-Problema: `cliter/biller/transit.aurora.yaml` no declara `widget.group`, `widget.span` ni `widget.detailSort` en ninguna propiedad, así que los 14 campos del alta salen planos y con los anchos del fallback `getDefaultSpan`. Pantalla: http://localhost:4200/biller/transit/new — el mismo componente sirve el alta y la edición.
+Problema: `blueprint/biller/transit.aurora.yaml` no declara `widget.group`, `widget.span` ni `widget.detailSort` en ninguna propiedad, así que los 14 campos del alta salen planos y con los anchos del fallback `getDefaultSpan`. Pantalla: http://localhost:4200/biller/transit/new — el mismo componente sirve el alta y la edición.
 
 Evidencia (medida el 2026-09-14 en `frontend/src/app/domains/admin/apps/biller/transit/features/transit-form.component.ts`, clases `md:col-span-*`): externalId 6, deviceId 4, customerId 4, eventType 3, businessLine 3, occurredAt 3, description 12, baseAmount 4, discountAmount 4, taxRate 4, netAmount 4, grossAmount 4, entry 12, route 12. Las filas resuelven a 10, 10, 3, 12, 12, 8, 12 y 12: cuatro quedan cortas, y la de `occurredAt` deja nueve columnas vacías. Verifica estas cifras leyendo el componente antes de cambiar nada.
 
@@ -53,7 +53,7 @@ Hecho cuando: el formulario de tránsito abre agrupado y sin filas cortas, y tod
 Test command: pnpm --filter aurora-front test
 
 Files to touch:
-- cliter/biller/transit.aurora.yaml
+- blueprint/biller/transit.aurora.yaml
 - frontend/src/app/domains/admin/apps/biller/transit/
 - frontend/public/i18n/biller/es.json
 - frontend/public/i18n/biller/en.json
@@ -90,7 +90,7 @@ detailSort global contiguo por grupo (10..140). Editar YAML, añadir traduccione
 ## Implementation Notes
 
 <!-- SECTION:NOTES:BEGIN -->
-AC1: los 14 campos visibles declaran widget.group/detailSort/span en cliter/biller/transit.aurora.yaml (externalId L32-35 ... route L179-182). Componente regenerado sin edición a mano (header @aurora-catalyst-generated intacto).
+AC1: los 14 campos visibles declaran widget.group/detailSort/span en blueprint/biller/transit.aurora.yaml (externalId L32-35 ... route L179-182). Componente regenerado sin edición a mano (header @aurora-catalyst-generated intacto).
 AC2: filas exactas a 12 por grupo — identification 4+4+4; classification 3+3+6; details 12/12/12 (filas propias); amounts 4+4+4 y 6+6. Verificado con re-generación limpia (segundo `generate --force`): git status idéntico, sin diff adicional → applyAutoExpand no ensanchó nada.
 AC3: baseAmount/discountAmount/taxRate/netAmount/grossAmount comparten group: amounts, sección titulada única (BR-BILLER-003).
 AC4: claves Identification/Classification/Details/Amounts añadidas en es.json y en.json bajo "transit", sin colisión con las 14 claves de campo del mismo namespace.
