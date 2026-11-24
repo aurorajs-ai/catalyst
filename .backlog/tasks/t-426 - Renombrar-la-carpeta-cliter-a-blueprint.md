@@ -4,7 +4,7 @@ title: Renombrar la carpeta cliter/ a blueprint/
 status: In Progress
 assignee: []
 created_date: '2026-11-19T20:10:00Z'
-updated_date: '2026-11-24T16:42:00Z'
+updated_date: '2026-11-24T17:35:00Z'
 labels:
   - tier:complex
   - lane:frontier
@@ -41,12 +41,13 @@ Files to touch:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 El CLI resuelve la carpeta desde una única constante con el valor blueprint (sin literales 'cliter' en packages/cli/src)
+- [ ] #1 El CLI resuelve la carpeta desde una única constante con el valor blueprint; ningún literal 'cliter' en packages/cli; si blueprint/ no existe, falla con «no se encuentra blueprint/» sin mencionar cliter
 - [ ] #2 Los ficheros generados llevan la cabecera @source blueprint/... tras regenerar
-- [ ] #3 catalyst upgrade migra cliter/ a blueprint/ en un proyecto instalado: git mv, reescritura de @source y recálculo de .locks solo cuando el hash coincidía
-- [ ] #4 Skills, hooks, scripts, CLAUDE.md y docs vivos nombran blueprint/; los cambios OpenSpec archivados quedan como están
-- [ ] #5 Procesos y reglas de negocio de cli revisados: procesos con /processes:check, reglas con /business-rules:check — sin cambios | actualizados <ids>
-- [ ] #6 Documentación técnica revisada con catalyst-docs-from-spec (tarea y diff) — sin cambios | actualizada <PR de docs>
+- [ ] #3 acme y globex migrados a blueprint/ con un script desechable (git mv, reescritura de cliter/ y recálculo de .locks solo cuando el hash coincidía); el script no se commitea
+- [ ] #4 Ninguna mención de cliter en el árbol de catalyst, incluidos los cambios OpenSpec archivados y todo .backlog; solo el historial de git conserva el nombre
+- [ ] #5 SchemaStore (aurorajs-ai/schema): fileMatch es solo ["**/blueprint/*/*.module.yaml"]
+- [ ] #6 Procesos y reglas de negocio de cli revisados: procesos con /processes:check, reglas con /business-rules:check — sin cambios | actualizados <ids>
+- [ ] #7 Documentación técnica revisada con catalyst-docs-from-spec (tarea y diff) — sin cambios | actualizada <PR de docs>
 <!-- AC:END -->
 
 ## Definition of Done
