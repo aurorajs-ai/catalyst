@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/automation
+ * @source blueprint/automation
  */
 import type { Routes } from '@angular/router';
 import {

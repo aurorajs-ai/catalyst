@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/lacrem
+ * @source blueprint/lacrem
  */
 import { defineRelations } from 'drizzle-orm';
 

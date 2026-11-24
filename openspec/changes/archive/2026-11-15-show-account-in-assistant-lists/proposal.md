@@ -8,8 +8,8 @@ assistant, or a manual owner reviewing a bad answer, cannot tell whose row it is
 
 ## What Changes
 
-- Add the property `accountUsername` (`varchar(128)`, nullable) to `cliter/tools/assistant-usage.module.yaml`
-  and `cliter/tools/assistant-conversation.module.yaml`: a snapshot of the account's username taken
+- Add the property `accountUsername` (`varchar(128)`, nullable) to `blueprint/tools/assistant-usage.module.yaml`
+  and `blueprint/tools/assistant-conversation.module.yaml`: a snapshot of the account's username taken
   from the authenticated token when the row is written. Username is the one human-readable value of
   an account that is never null (a SERVICE account has no email and no user).
 - The ask flow's principal (`ToolsAskAssistantPrincipal`), built by the GraphQL resolver and the
@@ -41,7 +41,7 @@ None.
 
 ## Processes affected
 
-None. `cliter/tools/processes.yaml` declares only `tools.set-up-custom-field`; the change adds a
+None. `blueprint/tools/processes.yaml` declares only `tools.set-up-custom-field`; the change adds a
 column to two read-only screens and changes no sequence of screens.
 
 ## Business rules affected
@@ -75,7 +75,7 @@ column to two read-only screens and changes no sequence of screens.
 
 ## Impact
 
-- **YAML**: `cliter/tools/assistant-usage.module.yaml`, `cliter/tools/assistant-conversation.module.yaml`.
+- **YAML**: `blueprint/tools/assistant-usage.module.yaml`, `blueprint/tools/assistant-conversation.module.yaml`.
 - **Backend (hand-written)**: `ToolsAskAssistantAssistantUsageHandler` and its principal,
   `ToolsAssistantQuotaService.record`, `ToolsDrizzleAssistantUsageRepository.increment`, the ask
   resolver and controller; their unit specs and the two acceptance specs that call `increment` or
@@ -83,7 +83,7 @@ column to two read-only screens and changes no sequence of screens.
 - **Backend (generated)**: Drizzle schemas, field schemas, DTOs, GraphQL schema and
   `@api/graphql.ts` types of both modules; one new Drizzle migration (two `ADD COLUMN`, nullable).
 - **Frontend (generated)**: columns, GraphQL fields and i18n labels of both lists.
-- **Manual**: the «Consumo» and «Conversaciones» chapters (`cliter/tools/manual/{es,en}/`) list the
+- **Manual**: the «Consumo» and «Conversaciones» chapters (`blueprint/tools/manual/{es,en}/`) list the
   new column.
 - **API**: additive only — a nullable `accountUsername` field on `ToolsAssistantUsage` and
   `ToolsAssistantConversation`. No write operation is exposed.

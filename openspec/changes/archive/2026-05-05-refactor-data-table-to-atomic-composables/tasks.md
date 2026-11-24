@@ -110,6 +110,6 @@
 
 ## 8. Adyacencias (no se ejecutan aquí — solo verificación de documentación)
 
-- [x] 8.1 Verificar que `cliter/iam/role.aurora.yaml:60` sigue declarando `widget.type: grid-select-multiple-elements` (no requiere cambio en este change — el slot existe con el nuevo contrato)
+- [x] 8.1 Verificar que `blueprint/iam/role.aurora.yaml:60` sigue declarando `widget.type: grid-select-multiple-elements` (no requiere cambio en este change — el slot existe con el nuevo contrato)
 - [x] 8.2 Confirmar que el `design.md` contiene el bloque ready-to-paste para `/opsx:explore` desde el repo `aurora-catalyst-cli` (handoff para la proposal hermana de migración del generador)
 - [x] 8.3 Tras `/opsx:archive`, NO se requiere `/business-rules:promote` — la proposal declara `Business rules affected: None`

@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/reporting/report.module.yaml
+ * @source blueprint/reporting/report.module.yaml
  */
 import { BooleanCell, DateCell, type DataTableColumnDef } from '@aurora';
 import { TranslocoService } from '@jsverse/transloco';

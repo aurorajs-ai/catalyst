@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/sap-integration/sap-pull-record.module.yaml
+ * @source blueprint/sap-integration/sap-pull-record.module.yaml
  */
 // 1 - export DTOs
 export { SapIntegrationCreateSapPullRecordDto } from './dto/sap-integration-create-sap-pull-record.dto.js';

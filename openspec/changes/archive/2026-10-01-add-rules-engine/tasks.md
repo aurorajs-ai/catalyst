@@ -11,9 +11,9 @@
 
 ## 2. Automation YAML (catalyst-schema)
 
-- [x] 2.1 Write `cliter/automation/rules-engine-entity.aurora.yaml`, `rules-engine-field.aurora.yaml`, `rules-engine-operator.aurora.yaml` and `rules-engine-action-type.aurora.yaml` per design D3 (catalog shape of `state-machine-machine`: `create` excluded on `api`/`ui` only, delete files in `excludedFiles`, `createOnly` codes, `readOnly` `requiresValue`); verify with ajv against `aurora-json-schema/aurora-2.0.json`
+- [x] 2.1 Write `blueprint/automation/rules-engine-entity.aurora.yaml`, `rules-engine-field.aurora.yaml`, `rules-engine-operator.aurora.yaml` and `rules-engine-action-type.aurora.yaml` per design D3 (catalog shape of `state-machine-machine`: `create` excluded on `api`/`ui` only, delete files in `excludedFiles`, `createOnly` codes, `readOnly` `requiresValue`); verify with ajv against `aurora-json-schema/aurora-2.0.json`
 - [x] 2.2 Write `rules-engine-rule.aurora.yaml` (`createOnly` `entityId`, `priority`, `isActive`, one-to-many `conditions` and `actions` with `grid-elements-manager`), `rules-engine-condition.aurora.yaml` and `rules-engine-action.aurora.yaml` (`embedSupport`, `detailMode: dialog`, `createOnly` `ruleId`, `parameters` jsonb with the opaque-config justification in its description, `sort`); verify ajv
-- [x] 2.3 Write `rules-engine-mailbox.aurora.yaml` (unique `email`) and `rules-engine-destination-code.aurora.yaml` (unique `code`, `mailboxes` many-to-many with the pivot `rules-engine-destination-code-mailbox` declared inside, following the `permissions` canon of `cliter/iam/role.aurora.yaml`); verify ajv
+- [x] 2.3 Write `rules-engine-mailbox.aurora.yaml` (unique `email`) and `rules-engine-destination-code.aurora.yaml` (unique `code`, `mailboxes` many-to-many with the pivot `rules-engine-destination-code-mailbox` declared inside, following the `permissions` canon of `blueprint/iam/role.aurora.yaml`); verify ajv
 - [x] 2.4 Compute every generated index name of the nine YAMLs and add an explicit `indexName` to any one over 63 characters; verify the computed list in the task notes shows none over 63
 
 ## 3. Automation generation
@@ -63,7 +63,7 @@
 
 ## 8. Fixture consumer
 
-- [x] 8.1 Add the nullable `channel` varchar(64) to `cliter/fixture/stateful-item.aurora.yaml` with its description (design D13); verify ajv
+- [x] 8.1 Add the nullable `channel` varchar(64) to `blueprint/fixture/stateful-item.aurora.yaml` with its description (design D13); verify ajv
 - [x] 8.2 Regenerate `fixture/stateful-item` backend and frontend with `--force`; reconcile every `.origin` file by file, adopting only the `channel` hunks and keeping the create and transition handler customizations; revert unrelated drift in `fixture.seed.ts`, navigation and icons; verify `catalyst origin list` is empty and the state-machine unit specs still pass
 - [x] 8.3 Generate the column migration with `pnpm db:generate --name add-fixture-stateful-item-channel`; verify it only adds `fixture_stateful_item.channel` and `pnpm db:check` is clean
 - [x] 8.4 RED: spec for the fixture registration provider — registers `FixtureStatefulItem` at bootstrap with fields `CODE`, `CHANNEL` and `STATE` (`STATE` reads the persisted state code through the stateful-item find service with the given options, never the in-memory item), actions `RECORD_DESTINATIONS` and `FAIL`, and a state binding reading `stateId` and writing through the stateful-item update service with the given options; `RECORD_DESTINATIONS` returns the emails and throws when nothing resolves; `FAIL` throws; verify it fails
@@ -83,8 +83,8 @@
 ## 11. Packager and documentation
 
 - [x] 11.1 In `scripts/packager/backend/application.mjs`, remove the `@bridges/automation/rules-engine/index.js` import, the two `automationRulesEngine*Bridge` providers and the two `AUTOMATION_RULES_ENGINE_*` exports from the mirrored `bridges.module.ts`, following the state-machine lines; verify `pnpm test:packager` passes
-- [x] 11.2 Update `cliter/automation/CONTEXT.md`: the ten modules in the table and a "Rules engine capability" section (ports, registration, evaluation semantics, failure isolation, consumer contract, `MOVE_TO_STATE`, destinations, live example); verify every module in `cliter/automation/` appears in the table
-- [x] 11.3 Update `cliter/fixture/CONTEXT.md` with the rules-engine proof, the `channel` column, its `automation` dependency and its removal steps; verify the removal list names the registration provider and the acceptance suite
+- [x] 11.2 Update `blueprint/automation/CONTEXT.md`: the ten modules in the table and a "Rules engine capability" section (ports, registration, evaluation semantics, failure isolation, consumer contract, `MOVE_TO_STATE`, destinations, live example); verify every module in `blueprint/automation/` appears in the table
+- [x] 11.3 Update `blueprint/fixture/CONTEXT.md` with the rules-engine proof, the `channel` column, its `automation` dependency and its removal steps; verify the removal list names the registration provider and the acceptance suite
 - [ ] 11.4 Optional: add `@rule` JSDoc citations to the run function, guards and `MOVE_TO_STATE` service once `/business-rules:promote` assigns ids
 
 ## 12. Hygiene
@@ -104,4 +104,4 @@
 - [x] 14.1 Tick every T-134 acceptance criterion with its evidence (test name or file:line); verify all eight are checked
 - [x] 14.2 Record in the task notes the deferred follow-up of design D15 (a dedicated `automation` skill, pending owner consent under the Architectural Artifact Gate)
 - [x] 14.3 Commit with conventional commits and open the PR from `task/T-134` to `main`; verify the PR URL
-- [ ] 14.4 After `/opsx:archive`, run `/business-rules:promote` to crystallize the BR-AUTOMATION-RULES-ENGINE rules into `cliter/automation/business-rules/rules-engine.md`; verify `pnpm br:generate && pnpm br:validate` exit 0
+- [ ] 14.4 After `/opsx:archive`, run `/business-rules:promote` to crystallize the BR-AUTOMATION-RULES-ENGINE rules into `blueprint/automation/business-rules/rules-engine.md`; verify `pnpm br:generate && pnpm br:validate` exit 0

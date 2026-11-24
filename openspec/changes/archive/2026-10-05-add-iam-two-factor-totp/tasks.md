@@ -10,8 +10,8 @@ Runners used below (measured forms; see design D13):
 
 ## 1. Schema first (YAML → generate → reconcile → migrations)
 
-- [x] 1.1 Edit `cliter/iam/user.aurora.yaml` per design D3 (secret → `encrypted` + `readOnly`, flag → `readOnly`, six new `readOnly` properties with WHY descriptions, `rowId`/timestamps order kept); verify `catalyst generate back module --name=iam/user --force` loads the file without error
-- [x] 1.2 Add the six `additionalApis` of design D10 to `cliter/iam/account.aurora.yaml`; verify the file loads
+- [x] 1.1 Edit `blueprint/iam/user.aurora.yaml` per design D3 (secret → `encrypted` + `readOnly`, flag → `readOnly`, six new `readOnly` properties with WHY descriptions, `rowId`/timestamps order kept); verify `catalyst generate back module --name=iam/user --force` loads the file without error
+- [x] 1.2 Add the six `additionalApis` of design D10 to `blueprint/iam/account.aurora.yaml`; verify the file loads
 - [x] 1.3 Run `pnpm cli:build`, then `catalyst generate back module --name=iam/user --force`, `... --name=iam/account --force` and the two `generate front module` runs; reconcile every `.origin` ONE file at a time with `catalyst origin diff/accept/reject <path>` (relevance first, then authorship); verify `catalyst origin list` is empty
 - [x] 1.4 Verify the generated surfaces: `iam-user.field-schema.ts` declares `encrypted` + `readOnly` for the secret, the create/update DTOs and GraphQL inputs no longer declare `isTwoFactorAuthenticationEnabled`/`twoFactorAuthenticationSecret`, and `iam-drizzle-user.schema.ts` has a `text` secret column and the new columns
 - [x] 1.5 `pnpm db:generate --name iam-user-two-factor-totp` (zero hints expected); review `migration.sql` (type change to `text`, six new columns, nothing dropped)
@@ -89,7 +89,7 @@ Runners used below (measured forms; see design D13):
 ## 12. Contracts, documentation and wiring checks
 
 - [x] 12.1 Add the seven new keys to `SELF_SERVICE_ERROR_KEYS` in `scripts/contracts/iam-self-service-i18n.test.ts`; verify `pnpm test:contracts` passes
-- [x] 12.2 Update `cliter/iam/CONTEXT.md` (Authentication flow, 2FA state on the user, the reset permission) and `cliter/o-auth/CONTEXT.md` (two-step sign-in, the second-factor port) in present tense; verify no "before/after" narrative remains
+- [x] 12.2 Update `blueprint/iam/CONTEXT.md` (Authentication flow, 2FA state on the user, the reset permission) and `blueprint/o-auth/CONTEXT.md` (two-step sign-in, the second-factor port) in present tense; verify no "before/after" narrative remains
 - [x] 12.3 Document `IAM_TWO_FACTOR_ENABLED`, `IAM_TWO_FACTOR_MAX_ATTEMPTS`, `IAM_TWO_FACTOR_LOCK_SECONDS`, `IAM_TWO_FACTOR_ISSUER` wherever the backend env reference lists the `OAUTH_LOGIN_*` variables, including the key-rotation note for the encrypted secret; verify by grep
 - [ ] 12.4 (Optional) Cite `@rule` identifiers in JSDoc only after `/business-rules:promote` assigns them (task 15.2); verify with `pnpm br:validate:citations`
 - [x] 12.5 Run the DoD checks on the diff: scoped backend and frontend suites, `pnpm --filter aurora-back test src/@app/o-auth/`, Prettier on the touched workspaces, `pnpm hr:lint-barrels`, `pnpm back:lint`, `npx ng build`; verify all exit 0

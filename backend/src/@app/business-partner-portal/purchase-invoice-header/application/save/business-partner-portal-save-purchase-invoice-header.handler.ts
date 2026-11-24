@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/business-partner-portal/purchase-invoice-header.module.yaml
+ * @source blueprint/business-partner-portal/purchase-invoice-header.module.yaml
  *
  * MANUALLY MAINTAINED — re-apply after regen: the whole body. The scaffold takes an update-by-id
  * payload and returns a boolean; this operation takes the whole edited invoice (design D3), returns

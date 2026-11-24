@@ -1,0 +1,57 @@
+{
+  "files": [
+    {
+      "integrity": "sha1:34585db33ea547beffd131473b7b1cc1f790af60",
+      "path": "frontend/src/app/domains/admin/apps/tools/tools.types.ts"
+    },
+    {
+      "integrity": "sha1:177680a3238c9172c04f0f27db40676ae0d74927",
+      "path": "frontend/src/app/domains/admin/apps/tools/migration/migration.columns.ts"
+    },
+    {
+      "integrity": "sha1:fa7d1f3374f4b4602853eb6af55d3f452d351fac",
+      "path": "frontend/src/app/domains/admin/apps/tools/migration/data-access/migration.detail-config.ts"
+    },
+    {
+      "integrity": "sha1:2c5a08b70e1c892cb5b7d9b6f91ab0570edbc78b",
+      "path": "frontend/src/app/domains/admin/apps/tools/migration/data-access/migration.graphql.ts"
+    },
+    {
+      "integrity": "sha1:2da97ca1058a693fa15d81fd1c70c226d193c51a",
+      "path": "frontend/src/app/domains/admin/apps/tools/migration/data-access/migration.list-config.ts"
+    },
+    {
+      "integrity": "sha1:288a801dff0b43eb688ca54a1db01bf5e974ea5c",
+      "path": "frontend/src/app/domains/admin/apps/tools/migration/data-access/migration.resolvers.ts"
+    },
+    {
+      "integrity": "sha1:24cf80b488fab130802641f5bb96c4ca908cf20d",
+      "path": "frontend/src/app/domains/admin/apps/tools/migration/data-access/index.ts"
+    },
+    {
+      "integrity": "sha1:db78f4cb231fb124fe2993c1a37cbccbb20a7ecd",
+      "path": "frontend/src/app/domains/admin/apps/tools/migration/features/migration-detail.component.ts"
+    },
+    {
+      "integrity": "sha1:43237d5bf6d1c980d77313e9764524c87b7f18e3",
+      "path": "frontend/src/app/domains/admin/apps/tools/migration/features/migration-form.component.ts"
+    },
+    {
+      "integrity": "sha1:1a8d0a78f668df8d9079a0acfbd0b32a6904c55b",
+      "path": "frontend/src/app/domains/admin/apps/tools/migration/features/migration-list-actions-cell.component.ts"
+    },
+    {
+      "integrity": "sha1:88dd78d437ea1aa42a9407de82351797cc9dc444",
+      "path": "frontend/src/app/domains/admin/apps/tools/migration/features/migration-list.component.ts"
+    },
+    {
+      "integrity": "sha1:fe5d202ae1aae464bd0075ea479ec673c555092c",
+      "path": "frontend/src/app/domains/admin/apps/tools/migration/features/index.ts"
+    },
+    {
+      "integrity": "sha1:49b3b9eb59df22fdc15dc119c7fc77c08e4e16e2",
+      "path": "frontend/src/app/domains/admin/apps/tools/migration/index.ts"
+    }
+  ],
+  "version": "0.2.0"
+}

@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/common/administrative-area-level-3.module.yaml
+ * @source blueprint/common/administrative-area-level-3.module.yaml
  */
 import { CommonUpdateAdministrativeAreaLevel3ByIdInput } from '@api/graphql.js';
 import { CommonDrizzleAdministrativeAreaLevel3Repository } from '@app/common/administrative-area-level-3/infrastructure/drizzle/common-drizzle-administrative-area-level-3.repository.js';

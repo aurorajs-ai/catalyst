@@ -89,7 +89,7 @@ focused on the form/detail surface.
   per tab/group.
 - **Aurora runtime (NOT generated)**: none — `<hlm-tabs>` already exists
   in the runtime as part of Spartan-ng standard imports.
-- **YAMLs in `aurora-catalyst/cliter/`**: no changes required. Existing
+- **YAMLs in `aurora-catalyst/blueprint/`**: no changes required. Existing
   YAMLs without tabs continue to work as today. Only YAMLs that opt into
   tabs by adding `widget.tab` will get the new layout.
 - **Translations**: regenerated modules with tabs need new keys —

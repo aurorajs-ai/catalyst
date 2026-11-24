@@ -1,12 +1,12 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/iam/tenant.module.yaml
+ * @source blueprint/iam/tenant.module.yaml
  */
 import { IamAccountFieldSchema } from '@app/iam/account/domain/index.js';
 import { FieldSchema } from '@aurorajs.dev/core-back';
 
 /**
- * Field schema for IamTenant, derived from cliter/iam/tenant.module.yaml.
+ * Field schema for IamTenant, derived from blueprint/iam/tenant.module.yaml.
  * Used by @Sanitize decorator, @Format decorator and @ApplySchema decorator.
  */
 export const IamTenantFieldSchema: FieldSchema[] = [

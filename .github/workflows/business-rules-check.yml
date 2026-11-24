@@ -16,15 +16,15 @@ on:
       - main
   pull_request:
     paths:
-      - 'cliter/**/business-rules/**'
-      - 'cliter/business-rules-index.json'
+      - 'blueprint/**/business-rules/**'
+      - 'blueprint/business-rules-index.json'
       - 'docs/business-rules/**'
       - 'scripts/business-rules/**'
-      - 'cliter/*/processes.yaml'
+      - 'blueprint/*/processes.yaml'
       - 'scripts/processes/**'
       - 'frontend/src/app/domains/admin/navigation-data.ts'
       - 'frontend/src/app/domains/admin/apps/*/*.navigation.ts'
-      - 'cliter/*/manual/**'
+      - 'blueprint/*/manual/**'
       - 'package.json'
       - 'pnpm-lock.yaml'
       - '.github/workflows/business-rules-check.yml'
@@ -67,7 +67,7 @@ jobs:
           # (business-rules-index.json) and `- Generado:` line (INDEX.md) that
           # change on every run. Compare CONTENT only, excluding those lines,
           # so a fresh regeneration in CI does not report a false desync.
-          DRIFT=$(git --no-pager diff -- cliter/business-rules-index.json docs/business-rules/INDEX.md \
+          DRIFT=$(git --no-pager diff -- blueprint/business-rules-index.json docs/business-rules/INDEX.md \
             | grep -E '^[+-]' | grep -vE '^(\+\+\+|---)' | grep -vE '"generatedAt"|- Generado:' || true)
           if [ -n "$DRIFT" ]; then
             echo ""

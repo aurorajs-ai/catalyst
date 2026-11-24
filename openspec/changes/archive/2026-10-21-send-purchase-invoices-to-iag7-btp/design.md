@@ -38,7 +38,7 @@ See proposal.md (Why) for the motivation and doc-13 (`.backlog/docs/iag7/Contrat
 
 **Alternatives considered.** (a) Abstract class in `@app/business-partner-portal/shared/` + adapter in `@app/iag7/infrastructure/`: rejected, oxlint error and case 3. (b) The same with the adapter in a non-layer folder of `@app/iag7` so the linter does not see it: rejected, it games the declared limit of HR-BRIDGES-003. (c) Adapter under `@app/business-partner-portal/iag7/` like `anthropic/`: compliant, but it would ship IAG7-only code inside the product BC and its package; doc-13 keeps it out of the mirror.
 
-**Architectural Artifact Gate.** The new `iag7` bounded context and the "send purchase invoice" port with its empty adapter were agreed in T-158 and recorded in doc-13 (section "División entre producto y `@app/iag7`"), which the owner approved. The `@bridges/iag7/` directory is the part of that BC HR-BRIDGES-003 requires; the owner approved it on 2026-10-20 (doc-13 names only `@app/iag7`). No `cliter/iag7/`, no `@api/iag7` module and no YAML are created: `iag7` has no aggregate.
+**Architectural Artifact Gate.** The new `iag7` bounded context and the "send purchase invoice" port with its empty adapter were agreed in T-158 and recorded in doc-13 (section "División entre producto y `@app/iag7`"), which the owner approved. The `@bridges/iag7/` directory is the part of that BC HR-BRIDGES-003 requires; the owner approved it on 2026-10-20 (doc-13 names only `@app/iag7`). No `blueprint/iag7/`, no `@api/iag7` module and no YAML are created: `iag7` has no aggregate.
 
 ### D2 — The port receives a neutral, fully loaded snapshot
 

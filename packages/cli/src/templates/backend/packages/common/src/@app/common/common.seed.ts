@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/common
+ * @source blueprint/common
  */
 // manually maintained, re-apply after regen: `countries` and `administrativeAreasLevel1` below
 // are live data, read by `CommonGeographySeeder`

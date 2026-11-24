@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/sap-integration/sap-sync-error.module.yaml
+ * @source blueprint/sap-integration/sap-sync-error.module.yaml
  */
 import { SapIntegrationSapSyncError } from '@api/graphql.js';
 import { SapIntegrationFindSapSyncErrorService } from '@app/sap-integration/sap-sync-error/application/find/sap-integration-find-sap-sync-error.service.js';

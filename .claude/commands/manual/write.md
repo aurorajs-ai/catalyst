@@ -38,7 +38,7 @@ the folders of `frontend/public/i18n/`).
    - its module's slice of the dossier (`files`, `tasks`, `rules` of that module, plus the `prds`
      those tasks cite, plus the `_bc` evidence), and the dossier's `processes` with their `status`;
    - the module's navigation url (the chapter `route`);
-   - the target file `cliter/<bc>/manual/<lang>/<module>.md` for each language.
+   - the target file `blueprint/<bc>/manual/<lang>/<module>.md` for each language.
 
    A chapter documents what is specific to its screen: purpose, fields and their values, rules and its
    own processes. It links the general chapters (`/manual/general.02-listados`,
@@ -50,10 +50,10 @@ the folders of `frontend/public/i18n/`).
 
    Where a task of several steps gains from a process example, the sub-agent also places the marker
    `<!-- video: <slug> -->` in the chapter and writes its steps file
-   `cliter/<bc>/manual/<lang>/videos/<slug>.yaml` (format in the skill, "Recorded examples").
+   `blueprint/<bc>/manual/<lang>/videos/<slug>.yaml` (format in the skill, "Recorded examples").
 
    Where the screen's template carries `data-tour` attributes, the sub-agent also writes the tour file
-   `cliter/<bc>/manual/<lang>/tours/<chapter>.yaml` beside the chapter (format in the skill, "Guided
+   `blueprint/<bc>/manual/<lang>/tours/<chapter>.yaml` beside the chapter (format in the skill, "Guided
    tours"); every `target` is the full value of a `data-tour` attribute it found in the frontend
    module (the generated screens carry `header`, `main-action`, `filter`, `table` and `save`; the
    `help` role belongs to the site header, never a per-screen target). A screen with no `data-tour` attribute gets no tour file, and neither does a screen whose
@@ -62,9 +62,9 @@ the folders of `frontend/public/i18n/`).
    Sub-agents run in parallel; each writes only its own files.
 
    Then write the two bounded-context files (one more sub-agent, with the skill path and the BC's
-   business rules): the concepts chapter `cliter/<bc>/manual/<lang>/concepts.md` (skill, "Concepts
+   business rules): the concepts chapter `blueprint/<bc>/manual/<lang>/concepts.md` (skill, "Concepts
    chapter") and, when a screen deserves a button that opens it or its creation form,
-   `cliter/<bc>/actions.yaml` (skill, "Guided actions"; its `tourId` values are the tour ids
+   `blueprint/<bc>/actions.yaml` (skill, "Guided actions"; its `tourId` values are the tour ids
    just written; the CLI may have seeded creation actions with provisional labels: polish them).
    No action worth offering means no `actions.yaml`.
 
@@ -90,7 +90,7 @@ the folders of `frontend/public/i18n/`).
 6. **Check the process coverage**
 
    You run this step yourself, after every sub-agent has finished: only you see all the chapters.
-   Run `pnpm manual:compile`: coverage is its result over `cliter/<bc>/processes.yaml`. In a bounded
+   Run `pnpm manual:compile`: coverage is its result over `blueprint/<bc>/processes.yaml`. In a bounded
    context with a manual, an `active` process without its marker fails the compile naming the process
    and the language: fix it before the pull request. Only a bounded context with no manual folder
    produces a warning; those processes go to the pull request's «Procesos sin cubrir» (see the skill,
@@ -99,7 +99,7 @@ the folders of `frontend/public/i18n/`).
 7. **Review with the user**
 
    Show the list of chapters written, the sections of each and the compile warnings (bounded contexts with no manual). The user reads them
-   in `/manual` (`pnpm dev`), and watches the MP4 files in `cliter/<bc>/manual/media/`, before the
+   in `/manual` (`pnpm dev`), and watches the MP4 files in `blueprint/<bc>/manual/media/`, before the
    pull request. The pull request body carries the list «Procesos sin cubrir».
 
 **Guardrails**

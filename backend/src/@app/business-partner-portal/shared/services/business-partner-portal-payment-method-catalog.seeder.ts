@@ -19,7 +19,7 @@ interface BusinessPartnerPortalTransactionalConnection {
 
 /**
  * Boot-time seed of the default payment-method catalog — see
- * `cliter/business-partner-portal/CONTEXT.md` for what it includes and deliberately leaves out.
+ * `blueprint/business-partner-portal/CONTEXT.md` for what it includes and deliberately leaves out.
  *
  * Seeds ONLY on an EMPTY installation: if any `PaymentMethod` row exists
  * (`BusinessPartnerPortalGetPaymentMethodsHandler.main({ limit: 1 })`) it creates nothing and

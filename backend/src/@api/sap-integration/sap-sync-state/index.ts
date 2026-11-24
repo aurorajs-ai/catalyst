@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/sap-integration/sap-sync-state.module.yaml
+ * @source blueprint/sap-integration/sap-sync-state.module.yaml
  */
 // 1 - export DTOs
 export { SapIntegrationCreateSapSyncStateDto } from './dto/sap-integration-create-sap-sync-state.dto.js';

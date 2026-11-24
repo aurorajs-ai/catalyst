@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/common
+ * @source blueprint/common
  */
 import { commonAdministrativeAreaLevel1Table } from '@app/common/administrative-area-level-1/index.js';
 import { commonAdministrativeAreaLevel2Table } from '@app/common/administrative-area-level-2/index.js';

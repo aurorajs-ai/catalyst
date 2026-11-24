@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/hub/app.module.yaml
+ * @source blueprint/hub/app.module.yaml
  */
 // 1 - export DTOs
 export { HubAppDto } from './dto/hub-app.dto.js';

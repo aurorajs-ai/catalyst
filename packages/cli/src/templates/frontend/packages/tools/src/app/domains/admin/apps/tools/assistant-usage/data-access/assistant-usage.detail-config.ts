@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/tools/assistant-usage.module.yaml
+ * @source blueprint/tools/assistant-usage.module.yaml
  */
 import { findByIdQuery } from './assistant-usage.graphql';
 

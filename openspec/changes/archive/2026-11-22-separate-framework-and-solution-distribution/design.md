@@ -45,14 +45,14 @@ See proposal.md (Why). Measured state of the chain this change rewires:
   plain `npm pack --dry-run` runs `prepack`, which rebuilds `dist/` and rewrites the tracked
   `README.md` and `docs/*.md` (`oclif readme --multi`).
 - **The monorepo is a project.** Catalyst's own `aurora.lock.yaml` records `cliVersion: 2.1.0` and all
-  14 packages; its composition files are generated from `cliter/packages/` (the
+  14 packages; its composition files are generated from `blueprint/packages/` (the
   `composition-determinism` test reads that directory). It never runs `add`/`upgrade` on itself, but
   `catalyst generate` in catalyst reads that lockfile.
 - **Clients.** Tradichem's lockfile (3.1.4) lists `identity`, `production-planning`, `reporting`,
   `tools`; IAG7's (3.1.4) lists ten packages, `business-partner-portal` included.
 - **production-planning drift, measured 2026-11-19.** `@api`, `@app`, `@bridges`, the frontend app,
   its i18n and its acceptance tests are byte-identical between catalyst and Tradichem
-  (`diff -rq`: 0 lines). `cliter/production-planning/` differs: the four business-rule files differ
+  (`diff -rq`: 0 lines). `blueprint/production-planning/` differs: the four business-rule files differ
   (catalyst has extra `Implementa` sections), and Tradichem lacks the ten `*.module.yaml` files and
   `.locks/`, because a package never ships its module definitions.
 
@@ -95,7 +95,7 @@ See proposal.md (Why). Measured state of the chain this change rewires:
 - **Alternatives.** (a) A packager-side list where anything absent defaults to framework: rejected by
   the owner, a forgotten entry silently republishes client code. (b) `PACKAGES` in `config.ts` or
   `MANIFEST_PACKAGES`: both are hand lists already, and neither travels with the manifest. (c) A
-  directory split (`cliter/packages/solutions/`): moves files and still needs `repository` somewhere.
+  directory split (`blueprint/packages/solutions/`): moves files and still needs `repository` somewhere.
 - **Impact.** Every manifest gains a line; every test helper that builds a manifest
   (`package-manifest.test.ts`, `frontend-composition.test.ts`, `package-json-composition.test.ts`,
   `authentication-composition.test.ts`, ...) must add `kind`. The published `package.yaml` carries it
@@ -190,15 +190,15 @@ Both commands fetch every `source` entry of the lockfile at the CLI version they
 write, then render the union. The plain-name refusal ("no longer ships") stays for string entries.
 Temporary clones are removed in `finally`, like the rendering directory.
 
-### D9. `catalyst generate` ownership of a framework solution (architectural artifact: project `cliter/packages/` manifest copy; approved by the owner 2026-11-19)
+### D9. `catalyst generate` ownership of a framework solution (architectural artifact: project `blueprint/packages/` manifest copy; approved by the owner 2026-11-19)
 
 - **Gap, with evidence.** `catalyst generate` refuses outright when the lockfile locks a package the
   CLI does not ship (`bounded-context-ownership.ts:33-41`). After this change that hits two projects:
   IAG7 (a `source` entry) and catalyst itself (`business-partner-portal` locked by name, developed in
   source, no longer in the CLI templates). Without this decision `generate` stops working in both.
 - **Decision.** Ownership reads the CLI's shipped manifests plus the project's
-  `cliter/packages/*.yaml`. A render writes the manifest of each `source` entry to
-  `cliter/packages/<name>.yaml` of the rendering, so it reaches the project through the merge like any
+  `blueprint/packages/*.yaml`. A render writes the manifest of each `source` entry to
+  `blueprint/packages/<name>.yaml` of the rendering, so it reaches the project through the merge like any
   package file. Catalyst already has that directory with the source manifest, so both cases resolve
   offline with one rule. A CLI manifest wins on a name clash. A lockfile entry whose manifest is in
   neither place still makes `generate` refuse, naming the package.
@@ -208,8 +208,8 @@ Temporary clones are removed in `finally`, like the rendering directory.
   turn the lockfile into a manifest store and break its "names and sources only" contract (D6).
   (c) Keep the published `package.yaml` from the copy paths: the render copies declared paths only,
   never the manifest, and a manifest under `backend/` would mix package data into the application
-  tree. (d) `cliter/packages/` is the directory the monorepo already uses for manifests, and every
-  reader that iterates `cliter/*` as bounded contexts already skips it (`bc-package-manifest`).
+  tree. (d) `blueprint/packages/` is the directory the monorepo already uses for manifests, and every
+  reader that iterates `blueprint/*` as bounded contexts already skips it (`bc-package-manifest`).
 - **Impact.** Client projects with a framework solution gain one tracked file per solution, written
   only by the render (the developer never edits it; a local edit merges like any package file and is
   overwritten in effect at the next upgrade's delta). Ownership resolution gains a second source of
@@ -223,8 +223,8 @@ Temporary clones are removed in `finally`, like the rendering directory.
 
 Deleted: `backend/src/@api|@app|@bridges/production-planning`, its bridge provider, its tools SQL
 (`0003_...sql`, four procedure directories), `backend/test/acceptance/production-planning`, the
-frontend app and `public/i18n/production-planning`, its navigation i18n keys, `cliter/production-planning/`,
-`cliter/packages/production-planning.yaml`, its mirror under `packages/cli/src/templates`,
+frontend app and `public/i18n/production-planning`, its navigation i18n keys, `blueprint/production-planning/`,
+`blueprint/packages/production-planning.yaml`, its mirror under `packages/cli/src/templates`,
 `scripts/packager/production-planning-package.test.mjs` and its entries in
 `business-rules-sidecar-mirror.test.mjs` and `manual-sidecar-mirror.test.mjs`, its entry in
 `MANIFEST_PACKAGES`, `PACKAGES` and catalyst's `aurora.lock.yaml`, its specs (delta REMOVED), and its
@@ -238,7 +238,7 @@ honoured: the port, its adapter and both assembly points go together.
 
 The owner's procedure, completed with three measured facts: a clean merge is committed at once (no
 "before committing" window), the generated composition files lose every `production-planning`
-registration, and Tradichem has no `cliter/production-planning/*.module.yaml`.
+registration, and Tradichem has no `blueprint/production-planning/*.module.yaml`.
 
 1. In catalyst, before the removal: port to Tradichem whatever catalyst holds that Tradichem lacks
    (today: the four business-rule files, the ten `*.module.yaml` and `.locks/`).
@@ -247,7 +247,7 @@ registration, and Tradichem has no `cliter/production-planning/*.module.yaml`.
    and drops its registrations from the generated composition files; a file Tradichem changed shows
    as a modify/delete conflict.
 4. Restore the files from the commit before the merge: `git checkout ORIG_HEAD -- <the manifest's
-   copy paths>` (plus `cliter/production-planning/` and the navigation i18n keys); on a conflicted
+   copy paths>` (plus `blueprint/production-planning/` and the navigation i18n keys); on a conflicted
    merge, resolve each modify/delete by keeping the file.
 5. Register the bounded context in `project.composition.ts` of both stacks (module, bridges provider
    and adapter, Drizzle schema and relations with the three `iamAccount` relations, field schemas of

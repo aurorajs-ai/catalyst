@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/lacrem/shipment.module.yaml
+ * @source blueprint/lacrem/shipment.module.yaml
  */
 import { Pagination } from '@api/graphql.js';
 import { LacremPaginateShipmentsService } from '@app/lacrem/shipment/application/paginate/lacrem-paginate-shipments.service.js';

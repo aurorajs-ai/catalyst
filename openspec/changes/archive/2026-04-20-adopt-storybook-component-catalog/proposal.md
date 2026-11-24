@@ -32,4 +32,4 @@ Colocated `*.stories.ts` files (CSF3 `Meta<T>` + `StoryObj<T>` shape) give both 
 - **Dependencies**: No runtime or devDependencies added. The `frontend/package.json` tree is identical to the pre-change state (the original Storybook install was reverted).
 - **Build / CI**: No changes. No new pnpm scripts, no `angular.json` target changes apart from a bonus fix (`test.options.buildTarget: "frontend:build:dev"`) that unblocks `pnpm front:test` from a pre-existing broken default — kept because the test runner was broken before this change started.
 - **Agent behavior**: `frontend/CLAUDE.md` (and the frontend skill index) gains a pointer instructing agents to consult the `catalyst-component-catalog` skill before composing screens with `@aurora/components`.
-- **Non-impact**: No changes to backend, to `cliter/` schemas, to generated module code, or to existing component implementations. Stories and the skill are additive.
+- **Non-impact**: No changes to backend, to `blueprint/` schemas, to generated module code, or to existing component implementations. Stories and the skill are additive.

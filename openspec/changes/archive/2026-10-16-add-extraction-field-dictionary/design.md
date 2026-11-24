@@ -10,7 +10,7 @@ See proposal.md (Why). Facts from the code that shape the approach:
   through `listActiveDefinitions(entityType)` of `TOOLS_CUSTOM_FIELD_DEFINITION_READER`
   (`@bridges/tools/custom-field/ports/tools-custom-field-definition-reader.port.ts`). The entity types are
   `BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_CUSTOM_FIELD_ENTITY_TYPE.HEADER | POSITION`.
-- A definition `key` is globally unique, `varchar(64)` and immutable (`cliter/tools/custom-field-definition.aurora.yaml:31-37`,
+- A definition `key` is globally unique, `varchar(64)` and immutable (`blueprint/tools/custom-field-definition.aurora.yaml:31-37`,
   BR-TOOLS-CUSTOM-FIELD-001). A definition applies to an entity only through its group's `entityTypes`
   (BR-TOOLS-CUSTOM-FIELD-004).
 - The `tools` handlers emit, after `main()` resolves and without awaiting listeners
@@ -42,7 +42,7 @@ See proposal.md (Why). Facts from the code that shape the approach:
 
 ## Decisions
 
-### D1. Schema: `cliter/business-partner-portal/extraction-field.aurora.yaml`
+### D1. Schema: `blueprint/business-partner-portal/extraction-field.aurora.yaml`
 
 `aggregateName: BusinessPartnerPortalExtractionField`, `hasOAuth: true`, `hasTenant: false`,
 `hasAuditing: true` (same as every module of the BC; the dictionary is installation configuration,
@@ -51,7 +51,7 @@ like `legal-entity`). `front.detailMode: dialog` (one editable field), `front.di
 | Property | Type | Flags | Why |
 | --- | --- | --- | --- |
 | `id`, `rowId` | `id`, `bigint` | `rowId` unique, `indexName: bpp_extraction_field_row_id` | Mandatory fields. |
-| `scope` | `enum [HEADER, LINE]` | `nullable: false`, `createOnly: true`, `index: unique`, `indexName: bpp_extraction_field_scope_origin_code`, `indexFields: [scope, origin, code]` | Composite unique `(scope, origin, code)`, same shape as `cliter/tools/procedure.aurora.yaml:30-36`. A FIXED and a CUSTOM row with the same code are two different fields (D5). |
+| `scope` | `enum [HEADER, LINE]` | `nullable: false`, `createOnly: true`, `index: unique`, `indexName: bpp_extraction_field_scope_origin_code`, `indexFields: [scope, origin, code]` | Composite unique `(scope, origin, code)`, same shape as `blueprint/tools/procedure.aurora.yaml:30-36`. A FIXED and a CUSTOM row with the same code are two different fields (D5). |
 | `code` | `varchar(64)` | `nullable: false`, `createOnly: true` | 64 = length of a definition `key`. |
 | `origin` | `enum [FIXED, CUSTOM]` | `nullable: false`, `createOnly: true` | Tells the reconciliation which rows it owns. |
 | `context` | `text` | `nullable: true` | The only editable column. `NULL` = no context yet. |
@@ -218,7 +218,7 @@ Generated handlers and the frontend module are not TDD'd (`@aurora-catalyst-gene
   `-icons.providers.ts`) from a partial view (catalyst-cli, "The blind spot"): keep only the
   extraction-field hunks, revert the rest. Permissions land in the seed; assigning them to roles is
   manual.
-- `cliter/business-partner-portal/CONTEXT.md`: a row in the Modules table and a section on the
+- `blueprint/business-partner-portal/CONTEXT.md`: a row in the Modules table and a section on the
   dictionary (content, seed, reconciliation and its triggers, context editing, lookup), in Spanish
   like the rest of the file.
 

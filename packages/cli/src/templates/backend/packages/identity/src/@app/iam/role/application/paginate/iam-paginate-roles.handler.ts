@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/iam/role.module.yaml
+ * @source blueprint/iam/role.module.yaml
  */
 import { Pagination } from '@api/graphql.js';
 import { IamPaginateRolesService } from '@app/iam/role/application/paginate/iam-paginate-roles.service.js';

@@ -11,7 +11,7 @@ the PRDs, tasks, business rules and code, and a rule for keeping each chapter cu
 A script SHALL build, for one bounded context, an evidence dossier grouped by module. The dossier
 SHALL hold the sources of the module: the PRDs its tasks reference in their `documentation` field,
 the tasks labelled `bc:<bc>`, its active business rules and its code paths. It SHALL also hold the
-processes of the bounded context catalog (`cliter/<bc>/processes.yaml`). The script SHALL be
+processes of the bounded context catalog (`blueprint/<bc>/processes.yaml`). The script SHALL be
 deterministic: the same repository state and arguments SHALL produce the same dossier.
 
 #### Scenario: A PRD is reached through the task, not through a folder
@@ -27,7 +27,7 @@ deterministic: the same repository state and arguments SHALL produce the same do
 
 #### Scenario: The processes of the bounded context reach the dossier
 
-- **WHEN** the script runs for `iam` and `cliter/iam/processes.yaml` declares
+- **WHEN** the script runs for `iam` and `blueprint/iam/processes.yaml` declares
   `grant-access`
 - **THEN** the dossier lists `grant-access` with its steps, rules and status
 
@@ -112,7 +112,7 @@ manual folder SHALL be reported, not failed. The process coverage check of the f
 
 #### Scenario: An active process without its section
 
-- **WHEN** `grant-access` is `active` and `cliter/iam/manual/en/` has no section with its marker
+- **WHEN** `grant-access` is `active` and `blueprint/iam/manual/en/` has no section with its marker
 - **THEN** the compile fails naming `iam.grant-access` and the language `en`
 
 #### Scenario: A marker for a planned process

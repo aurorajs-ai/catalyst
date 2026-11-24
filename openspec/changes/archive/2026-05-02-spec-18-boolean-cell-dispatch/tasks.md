@@ -40,5 +40,5 @@
 
 ## 6. Limpieza
 
-- [x] 6.1 Lockfile `cliter/iam/.locks/front/tenant.lock.json` actualizado tras aceptar el `.origin` (sin warnings de regen). _Verificado: lockfile contiene solo el path del `tenant.columns.ts` (generado); el archivo borrado `tenant-list-active-cell.component.ts` era hand-authored, no estaba lock-tracked, así que no deja huérfanos._
+- [x] 6.1 Lockfile `blueprint/iam/.locks/front/tenant.lock.json` actualizado tras aceptar el `.origin` (sin warnings de regen). _Verificado: lockfile contiene solo el path del `tenant.columns.ts` (generado); el archivo borrado `tenant-list-active-cell.component.ts` era hand-authored, no estaba lock-tracked, así que no deja huérfanos._
 - [ ] 6.2 Confirmar que `archive` mueve la SPEC sin `.origin` huérfanos en el árbol del frontend.

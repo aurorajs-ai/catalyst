@@ -17,9 +17,9 @@ keywords:
   - code inmutable
   - immutable code
 paths:
-  - cliter/tools/custom-field-definition.module.yaml
-  - cliter/tools/custom-field-group.module.yaml
-  - cliter/tools/custom-field-option.module.yaml
+  - blueprint/tools/custom-field-definition.module.yaml
+  - blueprint/tools/custom-field-group.module.yaml
+  - blueprint/tools/custom-field-option.module.yaml
   - backend/src/@app/tools/custom-field-definition/**
   - backend/src/@app/tools/custom-field-group/**
   - backend/src/@app/tools/custom-field-option/**

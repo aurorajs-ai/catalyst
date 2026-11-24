@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/tools/custom-field-option.module.yaml
+ * @source blueprint/tools/custom-field-option.module.yaml
  */
 import { ToolsCustomFieldOption } from '@api/graphql.js';
 import { ToolsDeleteCustomFieldOptionsService } from '@app/tools/custom-field-option/application/delete/tools-delete-custom-field-options.service.js';

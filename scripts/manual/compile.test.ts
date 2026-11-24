@@ -85,7 +85,7 @@ describe('compileManual', () => {
       write(`frontend/public/i18n/alpha/${lang}.json`, JSON.stringify(names.alpha));
     }
     roots = {
-      boundedContextsDir: join(root, 'cliter'),
+      boundedContextsDir: join(root, 'blueprint'),
       generalDir: join(root, 'docs/manual'),
       navigationFile: join(root, 'frontend/navigation-data.ts'),
       i18nDir: join(root, 'frontend/public/i18n'),
@@ -99,7 +99,7 @@ describe('compileManual', () => {
 
   it('creates one section per H2 with stable ids across two runs', async () => {
     write(
-      'cliter/alpha/manual/es/widget.md',
+      'blueprint/alpha/manual/es/widget.md',
       chapter('/alpha/widget', '# Widgets\n\nIntro text.\n\n## Create a widget\n\nA\n\n## Delete a widget\n\nB\n'),
     );
 
@@ -120,7 +120,7 @@ describe('compileManual', () => {
   });
 
   it('reserves the intro id for the text before the first H2', async () => {
-    write('cliter/alpha/manual/es/widget.md', chapter('/alpha/widget', '# Widgets\n\n## Intro\n\nA\n'));
+    write('blueprint/alpha/manual/es/widget.md', chapter('/alpha/widget', '# Widgets\n\n## Intro\n\nA\n'));
 
     const { sections } = (await compileManual(roots)).es;
 
@@ -150,7 +150,7 @@ export const navigationData = () => ({
 };
 `,
     );
-    write('cliter/alpha/manual/es/gadget.md', chapter('/alpha/gadget', '# Gadgets\n\n## Use\n\nText\n'));
+    write('blueprint/alpha/manual/es/gadget.md', chapter('/alpha/gadget', '# Gadgets\n\n## Use\n\nText\n'));
 
     const { sections } = (await compileManual(roots)).es;
 
@@ -158,8 +158,8 @@ export const navigationData = () => ({
   });
 
   it('carries the route and reads the permission from the navigation tree', async () => {
-    write('cliter/alpha/manual/es/gadget.md', chapter('/alpha/gadget', '# Gadgets\n\n## Use\n\nText\n'));
-    write('cliter/beta/manual/es/thing.md', chapter('/beta/thing', '# Thing\n\n## Use\n\nText\n'));
+    write('blueprint/alpha/manual/es/gadget.md', chapter('/alpha/gadget', '# Gadgets\n\n## Use\n\nText\n'));
+    write('blueprint/beta/manual/es/thing.md', chapter('/beta/thing', '# Thing\n\n## Use\n\nText\n'));
 
     const { sections } = (await compileManual(roots)).es;
 
@@ -172,13 +172,13 @@ export const navigationData = () => ({
   });
 
   it('fails naming the file when a bounded-context chapter has no route', async () => {
-    write('cliter/alpha/manual/es/widget.md', chapter(null, '# Widgets\n\n## Use\n\nText\n'));
+    write('blueprint/alpha/manual/es/widget.md', chapter(null, '# Widgets\n\n## Use\n\nText\n'));
 
     await assert.rejects(compileManual(roots), /alpha[/\\]manual[/\\]es[/\\]widget\.md/);
   });
 
   it('fails naming file and route when the route is outside the navigation tree', async () => {
-    write('cliter/alpha/manual/es/ghost.md', chapter('/alpha/ghost', '# Ghost\n\n## Use\n\nText\n'));
+    write('blueprint/alpha/manual/es/ghost.md', chapter('/alpha/ghost', '# Ghost\n\n## Use\n\nText\n'));
 
     await assert.rejects(
       compileManual(roots),
@@ -188,7 +188,7 @@ export const navigationData = () => ({
 
   it('removes script elements and on* attributes', async () => {
     write(
-      'cliter/alpha/manual/es/widget.md',
+      'blueprint/alpha/manual/es/widget.md',
       chapter(
         '/alpha/widget',
         '# W\n\n## Unsafe\n\n<script>alert(1)</script>\n\n<p onclick="alert(2)">Click</p>\n\n<img src="x.png" onerror="alert(3)">\n',
@@ -206,7 +206,7 @@ export const navigationData = () => ({
 
   it('keeps video with autoplay, muted, loop, playsinline and src', async () => {
     write(
-      'cliter/alpha/manual/es/widget.md',
+      'blueprint/alpha/manual/es/widget.md',
       chapter(
         '/alpha/widget',
         '# W\n\n## Demo\n\n<video autoplay muted loop playsinline src="/media/demo.mp4"><source src="/media/demo.webm" type="video/webm"></video>\n',
@@ -223,9 +223,9 @@ export const navigationData = () => ({
 
   it('lists general chapters first, then bounded-context chapters in navigation-tree order', async () => {
     // Tree order is beta (projects) before alpha (navMain); file names would give the opposite.
-    write('cliter/alpha/manual/es/widget.md', chapter('/alpha/widget', '# Widgets\n\n## A\n\nx\n'));
-    write('cliter/alpha/manual/es/gadget.md', chapter('/alpha/gadget', '# Gadgets\n\n## A\n\nx\n'));
-    write('cliter/beta/manual/es/thing.md', chapter('/beta/thing', '# Thing\n\n## A\n\nx\n'));
+    write('blueprint/alpha/manual/es/widget.md', chapter('/alpha/widget', '# Widgets\n\n## A\n\nx\n'));
+    write('blueprint/alpha/manual/es/gadget.md', chapter('/alpha/gadget', '# Gadgets\n\n## A\n\nx\n'));
+    write('blueprint/beta/manual/es/thing.md', chapter('/beta/thing', '# Thing\n\n## A\n\nx\n'));
     write('docs/manual/es/02-second.md', chapter(null, '# Second\n\n## A\n\nx\n'));
     write('docs/manual/es/01-first.md', chapter(null, '# First\n\n## A\n\nx\n'));
 
@@ -246,8 +246,8 @@ export const navigationData = () => ({
   });
 
   it('compiles each language into its own pair of outputs', async () => {
-    write('cliter/alpha/manual/es/widget.md', chapter('/alpha/widget', '# W\n\n## A\n\nhola\n'));
-    write('cliter/alpha/manual/en/widget.md', chapter('/alpha/widget', '# W\n\n## A\n\nhello\n'));
+    write('blueprint/alpha/manual/es/widget.md', chapter('/alpha/widget', '# W\n\n## A\n\nhola\n'));
+    write('blueprint/alpha/manual/en/widget.md', chapter('/alpha/widget', '# W\n\n## A\n\nhello\n'));
     const outDir = join(root, 'out');
 
     writeManual(await compileManual(roots), outDir);
@@ -263,13 +263,13 @@ export const navigationData = () => ({
   describe('links', () => {
     const linked = (): void => {
       write('docs/manual/es/02-forms.md', chapter(null, '# Forms\n\n## Create\n\nx\n\n## Delete\n\ny\n'));
-      write('cliter/alpha/manual/es/gadget.md', chapter('/alpha/gadget', '# Gadgets\n\n## Use\n\nx\n'));
+      write('blueprint/alpha/manual/es/gadget.md', chapter('/alpha/gadget', '# Gadgets\n\n## Use\n\nx\n'));
     };
 
     it('resolves an anchored link to a section id', async () => {
       linked();
       write(
-        'cliter/alpha/manual/es/widget.md',
+        'blueprint/alpha/manual/es/widget.md',
         chapter('/alpha/widget', '# Widgets\n\n## Make\n\nSee [create](/manual/general.02-forms#general.02-forms.create).\n'),
       );
 
@@ -283,7 +283,7 @@ export const navigationData = () => ({
     it('resolves a link without anchor to a chapter id', async () => {
       linked();
       write(
-        'cliter/alpha/manual/es/widget.md',
+        'blueprint/alpha/manual/es/widget.md',
         chapter('/alpha/widget', '# Widgets\n\n## Make\n\nSee [forms](/manual/general.02-forms).\n'),
       );
 
@@ -297,7 +297,7 @@ export const navigationData = () => ({
     it('keeps document order, drops repeats and ignores non-manual links', async () => {
       linked();
       write(
-        'cliter/alpha/manual/es/widget.md',
+        'blueprint/alpha/manual/es/widget.md',
         chapter(
           '/alpha/widget',
           '# Widgets\n\n## Make\n\n[g](/manual/alpha.gadget) [e](https://example.com) [f](/manual/general.02-forms) [g2](/manual/alpha.gadget) [a](/alpha/gadget)\n',
@@ -323,15 +323,15 @@ export const navigationData = () => ({
     it('resolves links against the chapters of the same language', async () => {
       write('docs/manual/es/02-forms.md', chapter(null, '# Forms\n\n## A\n\nx\n'));
       write('docs/manual/en/02-forms.md', chapter(null, '# Forms\n\n## A\n\nx\n'));
-      write('cliter/alpha/manual/es/widget.md', chapter('/alpha/widget', '# W\n\n## A\n\n[f](/manual/general.02-forms)\n'));
-      write('cliter/alpha/manual/en/widget.md', chapter('/alpha/widget', '# W\n\n## A\n\n[g](/manual/alpha.gadget)\n'));
+      write('blueprint/alpha/manual/es/widget.md', chapter('/alpha/widget', '# W\n\n## A\n\n[f](/manual/general.02-forms)\n'));
+      write('blueprint/alpha/manual/en/widget.md', chapter('/alpha/widget', '# W\n\n## A\n\n[g](/manual/alpha.gadget)\n'));
 
       await assert.rejects(compileManual(roots), /widget\.md.*\/manual\/alpha\.gadget/);
     });
 
     it('fails naming file and link when the chapter does not exist', async () => {
       linked();
-      write('cliter/alpha/manual/es/widget.md', chapter('/alpha/widget', '# W\n\n## A\n\n[x](/manual/general.09-nope)\n'));
+      write('blueprint/alpha/manual/es/widget.md', chapter('/alpha/widget', '# W\n\n## A\n\n[x](/manual/general.09-nope)\n'));
 
       await assert.rejects(compileManual(roots), /widget\.md.*\/manual\/general\.09-nope/);
     });
@@ -339,7 +339,7 @@ export const navigationData = () => ({
     it('fails naming file and link when the anchored section does not exist', async () => {
       linked();
       write(
-        'cliter/alpha/manual/es/widget.md',
+        'blueprint/alpha/manual/es/widget.md',
         chapter('/alpha/widget', '# W\n\n## A\n\n[x](/manual/general.02-forms#general.02-forms.nope)\n'),
       );
 
@@ -349,7 +349,7 @@ export const navigationData = () => ({
     it('skips a link to a bounded context with no chapter in the language, as a package not installed', async () => {
       linked();
       write(
-        'cliter/alpha/manual/es/widget.md',
+        'blueprint/alpha/manual/es/widget.md',
         chapter('/alpha/widget', '# W\n\n## A\n\n[d](/manual/beta.board#beta.board.add) [g](/manual/alpha.gadget)\n'),
       );
 
@@ -360,7 +360,7 @@ export const navigationData = () => ({
 
     it('still fails on a missing chapter of a bounded context that has chapters in the language', async () => {
       linked();
-      write('cliter/alpha/manual/es/widget.md', chapter('/alpha/widget', '# W\n\n## A\n\n[x](/manual/alpha.nope)\n'));
+      write('blueprint/alpha/manual/es/widget.md', chapter('/alpha/widget', '# W\n\n## A\n\n[x](/manual/alpha.nope)\n'));
 
       await assert.rejects(compileManual(roots), /widget\.md.*\/manual\/alpha\.nope/);
     });
@@ -371,8 +371,8 @@ export const navigationData = () => ({
       chapter('/alpha/widget', `# Widgets\n\n## Create\n\nText\n\n<!-- video: ${slug} -->\n`);
 
     it('replaces the marker with a silent looping video and copies the MP4 to the public folder', async () => {
-      write('cliter/alpha/manual/es/widget.md', chapterWithMarker('create-widget'));
-      write('cliter/alpha/manual/media/create-widget.mp4', 'mp4-bytes');
+      write('blueprint/alpha/manual/es/widget.md', chapterWithMarker('create-widget'));
+      write('blueprint/alpha/manual/media/create-widget.mp4', 'mp4-bytes');
 
       const html = (await compileManual(roots)).es.sections.at(-1)!.html;
 
@@ -388,7 +388,7 @@ export const navigationData = () => ({
     });
 
     it('fails naming the chapter and the slug when the MP4 does not exist', async () => {
-      write('cliter/alpha/manual/es/widget.md', chapterWithMarker('create-widget'));
+      write('blueprint/alpha/manual/es/widget.md', chapterWithMarker('create-widget'));
 
       await assert.rejects(
         compileManual(roots),
@@ -397,8 +397,8 @@ export const navigationData = () => ({
     });
 
     it('fails naming the steps file when no chapter of its language has the marker', async () => {
-      write('cliter/alpha/manual/es/widget.md', chapter('/alpha/widget', '# Widgets\n\n## Create\n\nText\n'));
-      write('cliter/alpha/manual/es/videos/orphan.yaml', 'route: /alpha/widget\n');
+      write('blueprint/alpha/manual/es/widget.md', chapter('/alpha/widget', '# Widgets\n\n## Create\n\nText\n'));
+      write('blueprint/alpha/manual/es/videos/orphan.yaml', 'route: /alpha/widget\n');
 
       await assert.rejects(
         compileManual(roots),
@@ -407,10 +407,10 @@ export const navigationData = () => ({
     });
 
     it('accepts a steps file whose marker sits in another chapter of the same language', async () => {
-      write('cliter/alpha/manual/es/widget.md', chapter('/alpha/widget', '# Widgets\n\n## Create\n\nText\n'));
-      write('cliter/alpha/manual/es/gadget.md', chapter('/alpha/gadget', '# Gadgets\n\n## Use\n\n<!-- video: demo -->\n'));
-      write('cliter/alpha/manual/es/videos/demo.yaml', 'route: /alpha/gadget\n');
-      write('cliter/alpha/manual/media/demo.mp4', 'x');
+      write('blueprint/alpha/manual/es/widget.md', chapter('/alpha/widget', '# Widgets\n\n## Create\n\nText\n'));
+      write('blueprint/alpha/manual/es/gadget.md', chapter('/alpha/gadget', '# Gadgets\n\n## Use\n\n<!-- video: demo -->\n'));
+      write('blueprint/alpha/manual/es/videos/demo.yaml', 'route: /alpha/gadget\n');
+      write('blueprint/alpha/manual/media/demo.mp4', 'x');
 
       await compileManual(roots);
 
@@ -429,9 +429,9 @@ export const navigationData = () => ({
       );
 
     it('accepts one marker per active process and per language, and leaves it out of the html', async () => {
-      write('cliter/alpha/processes.yaml', catalog(processEntry('make-widget', 'active')));
-      write('cliter/alpha/manual/es/widget.md', withMarkers('make-widget'));
-      write('cliter/alpha/manual/en/widget.md', withMarkers('make-widget'));
+      write('blueprint/alpha/processes.yaml', catalog(processEntry('make-widget', 'active')));
+      write('blueprint/alpha/manual/es/widget.md', withMarkers('make-widget'));
+      write('blueprint/alpha/manual/en/widget.md', withMarkers('make-widget'));
 
       const compiled = await compileManual(roots);
 
@@ -439,18 +439,18 @@ export const navigationData = () => ({
     });
 
     it('does not read the media folder of a bounded context as a language', async () => {
-      write('cliter/alpha/processes.yaml', catalog(processEntry('make-widget', 'active')));
-      write('cliter/alpha/manual/es/widget.md', withMarkers('make-widget'));
-      write('cliter/alpha/manual/en/widget.md', withMarkers('make-widget'));
-      write('cliter/alpha/manual/media/demo.mp4', 'mp4-bytes');
+      write('blueprint/alpha/processes.yaml', catalog(processEntry('make-widget', 'active')));
+      write('blueprint/alpha/manual/es/widget.md', withMarkers('make-widget'));
+      write('blueprint/alpha/manual/en/widget.md', withMarkers('make-widget'));
+      write('blueprint/alpha/manual/media/demo.mp4', 'mp4-bytes');
 
       assert.deepEqual(Object.keys(await compileManual(roots)).sort(), ['en', 'es']);
     });
 
     it('fails naming the process and the language when an active process has no marker', async () => {
-      write('cliter/alpha/processes.yaml', catalog(processEntry('make-widget', 'active')));
-      write('cliter/alpha/manual/es/widget.md', withMarkers('make-widget'));
-      write('cliter/alpha/manual/en/widget.md', chapter('/alpha/widget', '# Widgets\n\n## Use\n\nText\n'));
+      write('blueprint/alpha/processes.yaml', catalog(processEntry('make-widget', 'active')));
+      write('blueprint/alpha/manual/es/widget.md', withMarkers('make-widget'));
+      write('blueprint/alpha/manual/en/widget.md', chapter('/alpha/widget', '# Widgets\n\n## Use\n\nText\n'));
 
       await assert.rejects(
         compileManual(roots),
@@ -460,19 +460,19 @@ export const navigationData = () => ({
 
     it('does not require a marker for a planned or retired process', async () => {
       write(
-        'cliter/alpha/processes.yaml',
+        'blueprint/alpha/processes.yaml',
         catalog(processEntry('later', 'planned'), processEntry('gone', 'retired')),
       );
-      write('cliter/alpha/manual/es/widget.md', chapter('/alpha/widget', '# Widgets\n\n## Use\n\nText\n'));
+      write('blueprint/alpha/manual/es/widget.md', chapter('/alpha/widget', '# Widgets\n\n## Use\n\nText\n'));
 
       await compileManual(roots);
     });
 
     it('fails naming the process and the language when the marker appears twice, even across chapters', async () => {
-      write('cliter/alpha/processes.yaml', catalog(processEntry('make-widget', 'active')));
-      write('cliter/alpha/manual/es/widget.md', withMarkers('make-widget'));
+      write('blueprint/alpha/processes.yaml', catalog(processEntry('make-widget', 'active')));
+      write('blueprint/alpha/manual/es/widget.md', withMarkers('make-widget'));
       write(
-        'cliter/alpha/manual/es/gadget.md',
+        'blueprint/alpha/manual/es/gadget.md',
         chapter('/alpha/gadget', '# Gadgets\n\n## Flow\n\n<!-- process: make-widget -->\n'),
       );
 
@@ -483,8 +483,8 @@ export const navigationData = () => ({
     });
 
     it('fails naming the chapter and the process when the marker names an unknown id', async () => {
-      write('cliter/alpha/processes.yaml', catalog(processEntry('make-widget', 'active')));
-      write('cliter/alpha/manual/es/widget.md', withMarkers('make-widget', 'ghost'));
+      write('blueprint/alpha/processes.yaml', catalog(processEntry('make-widget', 'active')));
+      write('blueprint/alpha/manual/es/widget.md', withMarkers('make-widget', 'ghost'));
 
       await assert.rejects(
         compileManual(roots),
@@ -494,10 +494,10 @@ export const navigationData = () => ({
 
     it('fails naming the chapter and the process when the marker names a planned process', async () => {
       write(
-        'cliter/alpha/processes.yaml',
+        'blueprint/alpha/processes.yaml',
         catalog(processEntry('make-widget', 'active'), processEntry('approve-order', 'planned')),
       );
-      write('cliter/alpha/manual/es/widget.md', withMarkers('make-widget', 'approve-order'));
+      write('blueprint/alpha/manual/es/widget.md', withMarkers('make-widget', 'approve-order'));
 
       await assert.rejects(
         compileManual(roots),
@@ -506,7 +506,7 @@ export const navigationData = () => ({
     });
 
     it('reports without failing a bounded context with active processes and no manual folder', async () => {
-      write('cliter/alpha/processes.yaml', catalog(processEntry('make-widget', 'active')));
+      write('blueprint/alpha/processes.yaml', catalog(processEntry('make-widget', 'active')));
       const warnings: string[] = [];
 
       await compileManual({ ...roots, warn: (message) => warnings.push(message) });
@@ -516,10 +516,10 @@ export const navigationData = () => ({
     });
 
     it('does not report a bounded context without active processes or with a manual', async () => {
-      write('cliter/alpha/processes.yaml', catalog(processEntry('later', 'planned')));
-      write('cliter/beta/processes.yaml', catalog(processEntry('make-thing', 'active')));
+      write('blueprint/alpha/processes.yaml', catalog(processEntry('later', 'planned')));
+      write('blueprint/beta/processes.yaml', catalog(processEntry('make-thing', 'active')));
       write(
-        'cliter/beta/manual/es/thing.md',
+        'blueprint/beta/manual/es/thing.md',
         chapter('/beta/thing', '# Thing\n\n## Flow\n\n<!-- process: make-thing -->\n'),
       );
       const warnings: string[] = [];
@@ -573,8 +573,8 @@ export const navigationData = () => ({
     it('does not mix the general marker with a bounded-context steps file of the same slug', async () => {
       write('docs/manual/es/02-lists.md', generalChapter('demo'));
       write('docs/manual/media/demo.mp4', 'x');
-      write('cliter/alpha/manual/es/widget.md', chapter('/alpha/widget', '# Widgets\n\n## Create\n\nText\n'));
-      write('cliter/alpha/manual/es/videos/demo.yaml', 'route: /alpha/widget\n');
+      write('blueprint/alpha/manual/es/widget.md', chapter('/alpha/widget', '# Widgets\n\n## Create\n\nText\n'));
+      write('blueprint/alpha/manual/es/videos/demo.yaml', 'route: /alpha/widget\n');
 
       await assert.rejects(
         compileManual(roots),
@@ -590,11 +590,11 @@ export const navigationData = () => ({
       '  - { target: alpha.widget.new, title: New, text: Creates a widget }',
       '',
     ].join('\n');
-    const tourPath = 'cliter/alpha/manual/es/tours/widget.yaml';
+    const tourPath = 'blueprint/alpha/manual/es/tours/widget.yaml';
 
     beforeEach(() => {
-      write('cliter/alpha/manual/es/widget.md', chapter('/alpha/widget', '# Widgets\n\n## Create\n\nText\n'));
-      write('cliter/alpha/manual/es/gadget.md', chapter('/alpha/gadget', '# Gadgets\n\n## Use\n\nText\n'));
+      write('blueprint/alpha/manual/es/widget.md', chapter('/alpha/widget', '# Widgets\n\n## Create\n\nText\n'));
+      write('blueprint/alpha/manual/es/gadget.md', chapter('/alpha/gadget', '# Gadgets\n\n## Use\n\nText\n'));
     });
 
     const failsNaming = async (...fragments: string[]): Promise<void> => {
@@ -638,7 +638,7 @@ export const navigationData = () => ({
     });
 
     it('fails naming the tour file when no chapter of the same name exists', async () => {
-      write('cliter/alpha/manual/es/tours/unknown.yaml', TOUR);
+      write('blueprint/alpha/manual/es/tours/unknown.yaml', TOUR);
 
       await assert.rejects(
         compileManual(roots),
@@ -647,7 +647,7 @@ export const navigationData = () => ({
     });
 
     it('fails when the chapter exists only in another language', async () => {
-      write('cliter/alpha/manual/en/tours/widget.yaml', TOUR);
+      write('blueprint/alpha/manual/en/tours/widget.yaml', TOUR);
 
       await assert.rejects(
         compileManual(roots),
@@ -706,14 +706,14 @@ export const navigationData = () => ({
       '  label: { es: Abrir gadgets, en: Open gadgets }',
       '',
     ].join('\n');
-    const actionsPath = 'cliter/alpha/actions.yaml';
+    const actionsPath = 'blueprint/alpha/actions.yaml';
     const TOUR = 'steps:\n  - { target: alpha.widget.header, title: Header, text: The page header }\n';
 
     beforeEach(() => {
       for (const lang of ['es', 'en']) {
-        write(`cliter/alpha/manual/${lang}/widget.md`, chapter('/alpha/widget', '# Widgets\n\n## Create\n\nText\n'));
-        write(`cliter/alpha/manual/${lang}/gadget.md`, chapter('/alpha/gadget', '# Gadgets\n\n## Use\n\nText\n'));
-        write(`cliter/alpha/manual/${lang}/tours/widget.yaml`, TOUR);
+        write(`blueprint/alpha/manual/${lang}/widget.md`, chapter('/alpha/widget', '# Widgets\n\n## Create\n\nText\n'));
+        write(`blueprint/alpha/manual/${lang}/gadget.md`, chapter('/alpha/gadget', '# Gadgets\n\n## Use\n\nText\n'));
+        write(`blueprint/alpha/manual/${lang}/tours/widget.yaml`, TOUR);
       }
     });
 
@@ -830,9 +830,9 @@ export const navigationData = () => ({
 
     it('fails naming the id and both bounded contexts when two declare the same action id', async () => {
       write(actionsPath, ACTIONS);
-      write('cliter/beta/manual/es/thing.md', chapter('/beta/thing', '# Things\n\n## Use\n\nText\n'));
+      write('blueprint/beta/manual/es/thing.md', chapter('/beta/thing', '# Things\n\n## Use\n\nText\n'));
       write(
-        'cliter/beta/actions.yaml',
+        'blueprint/beta/actions.yaml',
         '- { id: open-widgets, route: /beta/thing, kind: open, label: { es: X } }\n',
       );
 
@@ -868,7 +868,7 @@ export const navigationData = () => ({
     });
 
     it('fails when the tour exists only in another language', async () => {
-      rmSync(join(root, 'cliter/alpha/manual/en/tours/widget.yaml'));
+      rmSync(join(root, 'blueprint/alpha/manual/en/tours/widget.yaml'));
       write(actionsPath, '- { id: half, route: /alpha/widget, kind: open, tourId: alpha.widget, label: { es: X, en: X } }\n');
 
       await failsNaming('half', 'alpha.widget', 'en');
@@ -901,12 +901,12 @@ export const navigationData = () => ({
       '  label: { es: Crear un widget, en: Create a widget }',
       '',
     ].join('\n');
-    const actionsPath = 'cliter/alpha/actions.yaml';
-    const modulePath = 'cliter/alpha/widget.module.yaml';
+    const actionsPath = 'blueprint/alpha/actions.yaml';
+    const modulePath = 'blueprint/alpha/widget.module.yaml';
 
     beforeEach(() => {
       for (const lang of ['es', 'en']) {
-        write(`cliter/alpha/manual/${lang}/widget.md`, chapter('/alpha/widget', '# Widgets\n\n## Create\n\nText\n'));
+        write(`blueprint/alpha/manual/${lang}/widget.md`, chapter('/alpha/widget', '# Widgets\n\n## Create\n\nText\n'));
       }
       write(actionsPath, CREATE_WIDGET);
     });
@@ -1047,12 +1047,12 @@ export const navigationData = () => ({
   });
 
   describe('guided actions detail mode', () => {
-    const actionsPath = 'cliter/alpha/actions.yaml';
-    const modulePath = 'cliter/alpha/widget.module.yaml';
+    const actionsPath = 'blueprint/alpha/actions.yaml';
+    const modulePath = 'blueprint/alpha/widget.module.yaml';
 
     beforeEach(() => {
       for (const lang of ['es', 'en']) {
-        write(`cliter/alpha/manual/${lang}/widget.md`, chapter('/alpha/widget', '# Widgets\n\n## Create\n\nText\n'));
+        write(`blueprint/alpha/manual/${lang}/widget.md`, chapter('/alpha/widget', '# Widgets\n\n## Create\n\nText\n'));
       }
       write(
         actionsPath,
@@ -1226,15 +1226,15 @@ export const navigationData = () => ({
     });
 
     it('fails naming the file when a bounded-context tour declares screen', async () => {
-      write('cliter/alpha/manual/es/widget.md', chapter('/alpha/widget', '# Widgets\n\n## Create\n\nText\n'));
-      write('cliter/alpha/manual/es/tours/widget.yaml', 'screen: list\nsteps:\n  - { target: alpha.widget.header, title: T, text: X }\n');
+      write('blueprint/alpha/manual/es/widget.md', chapter('/alpha/widget', '# Widgets\n\n## Create\n\nText\n'));
+      write('blueprint/alpha/manual/es/tours/widget.yaml', 'screen: list\nsteps:\n  - { target: alpha.widget.header, title: T, text: X }\n');
 
       await failsNaming('tours/widget.yaml', 'screen');
     });
 
     it('still accepts a full data-tour value in a bounded-context tour', async () => {
-      write('cliter/alpha/manual/es/widget.md', chapter('/alpha/widget', '# Widgets\n\n## Create\n\nText\n'));
-      write('cliter/alpha/manual/es/tours/widget.yaml', 'steps:\n  - { target: alpha.widget.new, title: T, text: X }\n');
+      write('blueprint/alpha/manual/es/widget.md', chapter('/alpha/widget', '# Widgets\n\n## Create\n\nText\n'));
+      write('blueprint/alpha/manual/es/tours/widget.yaml', 'steps:\n  - { target: alpha.widget.new, title: T, text: X }\n');
 
       const entry = (await compileManual(roots)).es.index.find((candidate) => candidate.id === 'alpha.widget');
 
@@ -1247,7 +1247,7 @@ export const navigationData = () => ({
       (await compileManual(roots))[lang].sections.filter((section) => section.chapterId === chapterId);
 
     it('resolves group label, parent and item in Spanish for a navMain screen', async () => {
-      write('cliter/alpha/manual/es/widget.md', chapter('/alpha/widget', '# W\n\n## Use\n\nText\n'));
+      write('blueprint/alpha/manual/es/widget.md', chapter('/alpha/widget', '# W\n\n## Use\n\nText\n'));
 
       const sections = await sectionsOf('es', 'alpha.widget');
 
@@ -1256,7 +1256,7 @@ export const navigationData = () => ({
     });
 
     it('resolves the same screen in English', async () => {
-      write('cliter/alpha/manual/en/widget.md', chapter('/alpha/widget', '# W\n\n## Use\n\nText\n'));
+      write('blueprint/alpha/manual/en/widget.md', chapter('/alpha/widget', '# W\n\n## Use\n\nText\n'));
 
       const sections = await sectionsOf('en', 'alpha.widget');
 
@@ -1264,7 +1264,7 @@ export const navigationData = () => ({
     });
 
     it('starts with the projects label for an item of the projects group', async () => {
-      write('cliter/beta/manual/es/thing.md', chapter('/beta/thing', '# T\n\n## Use\n\nText\n'));
+      write('blueprint/beta/manual/es/thing.md', chapter('/beta/thing', '# T\n\n## Use\n\nText\n'));
 
       const sections = await sectionsOf('es', 'beta.thing');
 
@@ -1282,7 +1282,7 @@ export const navigationData = () => ({
 });
 `,
       );
-      write('cliter/alpha/manual/es/gadget.md', chapter('/alpha/gadget', '# G\n\n## Use\n\nText\n'));
+      write('blueprint/alpha/manual/es/gadget.md', chapter('/alpha/gadget', '# G\n\n## Use\n\nText\n'));
 
       const sections = await sectionsOf('es', 'alpha.gadget');
 
@@ -1300,7 +1300,7 @@ export const navigationData = () => ({
 
     it('fails naming the key and the language when a translation is missing', async () => {
       write('frontend/public/i18n/navigation/es.json', JSON.stringify({ Platform: 'Plataforma', Alpha: 'Alfa' }));
-      write('cliter/alpha/manual/es/widget.md', chapter('/alpha/widget', '# W\n\n## Use\n\nText\n'));
+      write('blueprint/alpha/manual/es/widget.md', chapter('/alpha/widget', '# W\n\n## Use\n\nText\n'));
 
       await assert.rejects(
         compileManual(roots),
@@ -1319,14 +1319,14 @@ export const navigationData = () => ({
 });
 `,
       );
-      write('cliter/alpha/manual/es/gadget.md', chapter('/alpha/gadget', '# G\n\n## Use\n\nText\n'));
+      write('blueprint/alpha/manual/es/gadget.md', chapter('/alpha/gadget', '# G\n\n## Use\n\nText\n'));
 
       await assert.rejects(compileManual(roots), /\/alpha\/gadget/);
     });
 
     it('does not fail for an item outside every chapter path that lacks its translation', async () => {
       write('frontend/public/i18n/navigation/es.json', JSON.stringify({ Platform: 'Plataforma', Alpha: 'Alfa', Widgets: 'Artilugios' }));
-      write('cliter/alpha/manual/es/widget.md', chapter('/alpha/widget', '# W\n\n## Use\n\nText\n'));
+      write('blueprint/alpha/manual/es/widget.md', chapter('/alpha/widget', '# W\n\n## Use\n\nText\n'));
 
       const sections = await sectionsOf('es', 'alpha.widget');
 
@@ -1340,7 +1340,7 @@ export const navigationData = () => ({
 
     it('appends to the screen path in a routed chapter and leaves the other sections alone', async () => {
       write(
-        'cliter/alpha/manual/es/widget.md',
+        'blueprint/alpha/manual/es/widget.md',
         chapter('/alpha/widget', '# W\n\nIntro\n\n## Tune\n\n<!-- nav: alpha.widget.Settings -->\n\nText\n\n## Other\n\nText\n'),
       );
 
@@ -1393,7 +1393,7 @@ export const navigationData = () => ({
       (await compileManual(roots))[lang].sections.find((section) => section.id === id);
 
     it('starts the introduction of a routed chapter with the labelled path, in html and in text', async () => {
-      write('cliter/alpha/manual/es/widget.md', chapter('/alpha/widget', '# W\n\nIntro text.\n\n## Use\n\nText\n'));
+      write('blueprint/alpha/manual/es/widget.md', chapter('/alpha/widget', '# W\n\nIntro text.\n\n## Use\n\nText\n'));
 
       const intro = await sectionById('es', 'alpha.widget.intro');
 
@@ -1403,7 +1403,7 @@ export const navigationData = () => ({
     });
 
     it('writes the label in the language of the chapter', async () => {
-      write('cliter/alpha/manual/en/widget.md', chapter('/alpha/widget', '# W\n\nIntro text.\n'));
+      write('blueprint/alpha/manual/en/widget.md', chapter('/alpha/widget', '# W\n\nIntro text.\n'));
 
       const intro = await sectionById('en', 'alpha.widget.intro');
 
@@ -1411,7 +1411,7 @@ export const navigationData = () => ({
     });
 
     it('gives a routed chapter with no introduction text an intro section that holds the path', async () => {
-      write('cliter/alpha/manual/es/widget.md', chapter('/alpha/widget', '# Widgets\n\n## Use\n\nText\n'));
+      write('blueprint/alpha/manual/es/widget.md', chapter('/alpha/widget', '# Widgets\n\n## Use\n\nText\n'));
 
       const { sections, index } = (await compileManual(roots)).es;
 
@@ -1423,7 +1423,7 @@ export const navigationData = () => ({
 
     it('replaces the marker with the full path of its section and never keeps the marker', async () => {
       write(
-        'cliter/alpha/manual/es/widget.md',
+        'blueprint/alpha/manual/es/widget.md',
         chapter('/alpha/widget', '# W\n\nIntro\n\n## Tune\n\nBefore.\n\n<!-- nav: alpha.widget.Settings -->\n\nAfter.\n'),
       );
 
@@ -1454,8 +1454,8 @@ export const navigationData = () => ({
       write('docs/manual/es/tours/02-listados.yaml', tour('list'));
       write('docs/manual/es/tours/03-formularios.yaml', tour('form'));
       write('docs/manual/en/tours/02-lists.yaml', tour('list'));
-      write('cliter/alpha/manual/es/tours/widget.yaml', tour(null));
-      write('cliter/alpha/manual/en/tours/gadget.yaml', tour(null));
+      write('blueprint/alpha/manual/es/tours/widget.yaml', tour(null));
+      write('blueprint/alpha/manual/en/tours/gadget.yaml', tour(null));
 
       assert.deepEqual(collectTourIds(roots, 'es'), ['general.list', 'general.form', 'alpha.widget']);
     });

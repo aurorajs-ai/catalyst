@@ -18,7 +18,7 @@ Runner: `pnpm --filter aurora-back test` scoped to the touched specs. Worker tes
 
 ## 3. Schema & migration
 
-- [x] 3.1 Reconcile the YAML field descriptions of `attempts` and `lastAttemptAt` in `cliter/sap-integration/sap-event-log.aurora.yaml` to describe the terminal-snapshot behaviour (not a per-retry increment).
+- [x] 3.1 Reconcile the YAML field descriptions of `attempts` and `lastAttemptAt` in `blueprint/sap-integration/sap-event-log.aurora.yaml` to describe the terminal-snapshot behaviour (not a per-retry increment).
 - [x] 3.2 Declare an index on `status` in the YAML; run `catalyst generate` for the `sap-event-log` module and review the regeneration diff (`.origin` reconcile, HR-CODEGEN-001 — no shadow module).
 - [x] 3.3 Declare the single-column `status` index declaratively in YAML/model (applied by the existing `sequelize.sync({ alter: true })` bootstrap, like every other model) — NO bespoke runtime migration (the initial `OnApplicationBootstrap` hook was removed as off-convention + redundant). Composite `(status, connectionId, entityType)` deferred to the panel change. Rollback: remove the declaration.
 

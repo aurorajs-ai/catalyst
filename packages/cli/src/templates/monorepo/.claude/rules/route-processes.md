@@ -1,6 +1,6 @@
 ---
 paths:
-  - "cliter/*/processes.yaml"
+  - "blueprint/*/processes.yaml"
 ---
 
 # You are editing a business-process catalog

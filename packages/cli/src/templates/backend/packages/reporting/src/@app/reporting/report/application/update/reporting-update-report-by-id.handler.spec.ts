@@ -1,7 +1,7 @@
 /**
  * Write-contract of the report update-by-id handler: the schema decorators run for real
  * (real `ReportingReportFieldSchema`), so removing a `createOnly` / `readOnly` flag from
- * `cliter/reporting/report.module.yaml` makes these cases fail.
+ * `blueprint/reporting/report.module.yaml` makes these cases fail.
  */
 import { BadRequestException } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';

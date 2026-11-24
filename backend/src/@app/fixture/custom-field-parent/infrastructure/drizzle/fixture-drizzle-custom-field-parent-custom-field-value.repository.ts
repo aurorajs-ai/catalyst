@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/fixture/custom-field-parent.module.yaml
+ * @source blueprint/fixture/custom-field-parent.module.yaml
  *
  * The module's custom-field value repository: a thin wrapper over `DrizzleRepositoryBase`'s
  * protected primitives (a satellite table, not a first-class module). It implements `tools`'

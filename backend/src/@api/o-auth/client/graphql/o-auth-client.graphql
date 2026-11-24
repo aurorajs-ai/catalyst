@@ -1,5 +1,5 @@
 # @aurora-catalyst-generated
-# @source cliter/o-auth/client.module.yaml
+# @source blueprint/o-auth/client.module.yaml
 enum OAuthClientGrantTypeEnum {
   AUTHORIZATION_CODE
   CLIENT_CREDENTIALS

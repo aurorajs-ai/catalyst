@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/business-partner-portal/purchase-invoice-header.module.yaml
+ * @source blueprint/business-partner-portal/purchase-invoice-header.module.yaml
  *
  * MANUALLY MAINTAINED — re-apply after regen: the scaffold reuses the update payload and the
  * generic update flow; this handler takes `{ id, code }` and delegates to the ERP status reporter.

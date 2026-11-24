@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/business-partner-portal/partner-extraction-field.module.yaml
+ * @source blueprint/business-partner-portal/partner-extraction-field.module.yaml
  */
 import { Pagination } from '@api/graphql.js';
 import { BusinessPartnerPortalPaginatePartnerExtractionFieldsService } from '@app/business-partner-portal/partner-extraction-field/application/paginate/business-partner-portal-paginate-partner-extraction-fields.service.js';

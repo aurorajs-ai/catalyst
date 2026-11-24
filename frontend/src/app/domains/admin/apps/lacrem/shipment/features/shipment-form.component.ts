@@ -1,7 +1,7 @@
 // ignored file
 /**
  * @aurora-catalyst-generated
- * @source cliter/lacrem/shipment.module.yaml
+ * @source blueprint/lacrem/shipment.module.yaml
  *
  * MANUALLY MAINTAINED — vista de solo lectura (Shipment es log write-once).
  * Sin form(), validadores, submit ni output save.

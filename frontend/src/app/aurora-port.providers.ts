@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/packages
+ * @source blueprint/packages
  *
  * Composed from the installed package manifests on every render. Register project entries in
  * project.composition.ts instead of editing this file.

@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/tools/procedure.module.yaml
+ * @source blueprint/tools/procedure.module.yaml
  */
 export { default as ProcedureDetailComponent } from './procedure-detail.component';
 export * from './procedure-list-actions-cell.component';

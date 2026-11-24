@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/common/lang.module.yaml
+ * @source blueprint/common/lang.module.yaml
  */
 import { CommonDrizzleLangRepository } from '@app/common/lang/infrastructure/drizzle/common-drizzle-lang.repository.js';
 import { HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';

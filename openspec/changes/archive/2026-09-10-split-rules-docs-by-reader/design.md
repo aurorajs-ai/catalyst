@@ -7,7 +7,7 @@ around is the mechanical shape of the readers:
   `docs/business-rules/README.md`, `ARCHITECTURE.md`, `MIGRATION.md` or `docs/harness-rules/README.md`.
   The four hooks that touch the catalogs (`inject-prompt-context.ts`, `business-rules-injector.ts`,
   `harness-rules-content-guard.ts`, `architecture-checkpoint.ts`) read only the generated JSON indexes
-  under `cliter/`. `MIGRATION.md` has no reader at all beyond a human porting the system.
+  under `blueprint/`. `MIGRATION.md` has no reader at all beyond a human porting the system.
 - **Two files in the same directories DO have hardcoded readers.** `_schema.json` is opened at a
   fixed path by `scripts/business-rules/validate-catalog.ts:23` and
   `scripts/harness-rules/validate-catalog.ts:114`; `INDEX.md` is written at a fixed path by
@@ -22,7 +22,7 @@ around is the mechanical shape of the readers:
   that command — verified absent from `package.json`.
 - **The write-time content-guard is already catalog-driven.**
   `.claude/hooks/harness-rules-content-guard.ts` reads `byId[*].detect` from
-  `cliter/harness-rules-index.json` and hardcodes no rule, so giving a new rule blocking teeth is a
+  `blueprint/harness-rules-index.json` and hardcodes no rule, so giving a new rule blocking teeth is a
   catalog edit.
 
 ## Goals / Non-Goals
@@ -75,13 +75,13 @@ classification) is kept, since `ARCHITECTURE.md` does not carry it.
 
 ### D3 — The guard is ONE new content-blocked Harness Rule, and its `detect.pattern` must be a literal substring
 
-`HR-DOCS-001` is added in a new topic file `cliter/harness-rules/docs-location.md`, following the
+`HR-DOCS-001` is added in a new topic file `blueprint/harness-rules/docs-location.md`, following the
 existing convention (one file per topic, `HR-<TOPIC>-<NNN>`, ids never reused; the catalog has no
 `DOCS` prefix today, so `001` is free). It declares:
 
 - `paths`: exactly the two files it governs — `docs/business-rules/README.md` and
   `docs/harness-rules/README.md`. The schema requires each path to start with a repo top-level
-  (`^(backend|frontend|cliter|scripts|docs)/.+`), which `docs/...` satisfies, and
+  (`^(backend|frontend|blueprint|scripts|docs)/.+`), which `docs/...` satisfies, and
   `globToRegex` anchors a metachar-free path to an exact match.
 - `detect.pattern`: **`### Enunciado`**.
 
@@ -123,7 +123,7 @@ Two ordering hazards, both mechanical:
   `pnpm hr:generate` publishes the rule; otherwise the implementer blocks their own cleanup and has to
   work around the guard with a shell heredoc, which defeats the point of measuring that it works.
 - The rule file itself must contain `### Enunciado` — it is a mandatory section of every rule. Because
-  `paths` lists only the two README files, writing `cliter/harness-rules/docs-location.md` is never
+  `paths` lists only the two README files, writing `blueprint/harness-rules/docs-location.md` is never
   self-blocked.
 
 The verification of the guard is therefore an explicit step at the end: attempt the forbidden write
@@ -224,7 +224,7 @@ audit-scaling behavior and moves into `references/audit.md`.
   Mitigation: a dedicated task runs `node scripts/packager/publish.mjs` and commits the result, and the
   drift command is asserted with `git status --porcelain` before the PR.
 - **The new rule file changes the generated `docs/harness-rules/INDEX.md`**, which the packager test
-  asserts every relative link of. → Mitigation: `cliter/harness-rules/**` is inside the packager's
+  asserts every relative link of. → Mitigation: `blueprint/harness-rules/**` is inside the packager's
   copy globs (`scripts/packager/monorepo.mjs:29`), so the new topic file ships and its link resolves;
   `pnpm test:packager` after the mirror regeneration proves it.
 - **`HR-DOCS-001` constrains future legitimate edits.** Anyone later wanting a format example inside a

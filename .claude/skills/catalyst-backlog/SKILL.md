@@ -523,7 +523,7 @@ A request larger than one change becomes a PRD, not a single task:
 2. Decompose the PRD into pieces. For EACH piece, dry-run the head: Intent Gate, Task-Weight
    Triage, feature/bug, direct/SDD, lane, mode (section 2.3's floor and signals), files, AC, DoD,
    allowed new artifacts.
-   If the PRD names business processes of a bounded context, add them to `cliter/<bc>/processes.yaml`
+   If the PRD names business processes of a bounded context, add them to `blueprint/<bc>/processes.yaml`
    as `planned` (via the `catalyst-processes-guard` skill). The piece that ships one turns it `active` in its
    own PR.
 3. Create every piece as a `To Do` task linked to that milestone by ID (`-m m-4`) — **including

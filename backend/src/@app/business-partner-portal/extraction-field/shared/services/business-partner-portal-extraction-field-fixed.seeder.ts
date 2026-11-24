@@ -18,7 +18,7 @@ interface BusinessPartnerPortalTransactionalConnection {
 
 /**
  * Boot-time seed of the FIXED rows of the extraction field dictionary — see
- * `cliter/business-partner-portal/CONTEXT.md` for what they include and leave out.
+ * `blueprint/business-partner-portal/CONTEXT.md` for what they include and leave out.
  *
  * Seeds ONLY when no `FIXED` row exists. The gate reads `origin = FIXED` and nothing else: the
  * CUSTOM reconciliation runs in parallel at boot (one module's bootstrap hooks run together), and

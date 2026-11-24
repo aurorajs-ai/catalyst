@@ -4,7 +4,7 @@ PRD IAG7 F8 asks for a configurable, cumulative rules engine: evaluate an item a
 client edits, run every action whose conditions hold, in a numeric priority order, and re-run them
 after a manual correction. The owner decided (2026-09-18) that it is a product capability, not a
 portal feature: another client must add fields, operators and actions without touching the core.
-No bounded context under `cliter/` has one today, and the invoice wiring (T-135, T-141) and the
+No bounded context under `blueprint/` has one today, and the invoice wiring (T-135, T-141) and the
 first concrete actions (T-136..T-138) are blocked on it (T-134).
 
 ## What Changes
@@ -50,7 +50,7 @@ first concrete actions (T-136..T-138) are blocked on it (T-134).
   registration, a nullable `channel` column for the exists and destination cases, a `STATE` field read from
   the persisted item to prove that a later rule sees an earlier rule's move, a destination
   action, a deliberately failing action, and `MOVE_TO_STATE` against the item's own machine.
-- Documentation: `cliter/automation/CONTEXT.md` and `cliter/fixture/CONTEXT.md`.
+- Documentation: `blueprint/automation/CONTEXT.md` and `blueprint/fixture/CONTEXT.md`.
 
 ## Capabilities
 
@@ -90,7 +90,7 @@ not change. `cross-bc-ports` already defines the platform-capability variant the
 - BR-AUTOMATION-RULES-ENGINE en `automation/rules-engine` — Un código de destino se resuelve a sus buzones, y una acción puede resolverlo por un código fijo o por el valor de un campo del elemento; un código inexistente se resuelve a nada.
 
 > Los identificadores definitivos los asigna `/business-rules:promote` tras `/opsx:archive`,
-> creando el scaffold en `cliter/automation/business-rules/rules-engine.md` con estado `proposed`.
+> creando el scaffold en `blueprint/automation/business-rules/rules-engine.md` con estado `proposed`.
 
 ## Harness rules applicable
 
@@ -119,8 +119,8 @@ not change. `cross-bc-ports` already defines the platform-capability variant the
 
 ## Impact
 
-- **YAML**: nine new `cliter/automation/rules-engine-*.aurora.yaml` (the pivot is declared inside
-  the destination-code YAML); `cliter/fixture/stateful-item.aurora.yaml` gains a nullable
+- **YAML**: nine new `blueprint/automation/rules-engine-*.aurora.yaml` (the pivot is declared inside
+  the destination-code YAML); `blueprint/fixture/stateful-item.aurora.yaml` gains a nullable
   `channel`.
 - **Backend generated**: `@app/automation/rules-engine-*`, `@api/automation/rules-engine-*`,
   `automation.relations.ts`, `automation.seed.ts` permission blocks, `@api/graphql.ts`, the

@@ -104,7 +104,7 @@ lógica a medida:
 
 ## Migration Plan
 
-1. Crear `cliter/lacrem/shipment.aurora.yaml` y `catalyst generate` (backend + frontend).
+1. Crear `blueprint/lacrem/shipment.aurora.yaml` y `catalyst generate` (backend + frontend).
 2. Implementar los 5 servicios a medida (TDD sobre mapper/auth/retry).
 3. Enganchar `ScheduleModule` + providers en `@api/lacrem/lacrem.module.ts` generado.
 4. Añadir `LACREM_*` a `backend/.env` (SOPS).

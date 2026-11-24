@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/sap-integration/sap-pull-source.module.yaml
+ * @source blueprint/sap-integration/sap-pull-source.module.yaml
  */
 import { Pagination } from '@api/graphql.js';
 import { SapIntegrationPaginateSapPullSourcesHandler } from '@app/sap-integration/sap-pull-source/index.js';

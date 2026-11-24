@@ -317,7 +317,7 @@ navigation side (`type: relationship`).
   target exposes.
 - **No effect without `hasTenant: true`.** Other modules emit no `@TenantConstraint`.
 
-Reference: `cliter/business-partner-portal/partner-contact.module.yaml` declares `tenant`,
+Reference: `blueprint/business-partner-portal/partner-contact.module.yaml` declares `tenant`,
 `businessPartner` and `account`. Behavioral contract: the `tenant-scope-decorators` capability spec.
 
 ---

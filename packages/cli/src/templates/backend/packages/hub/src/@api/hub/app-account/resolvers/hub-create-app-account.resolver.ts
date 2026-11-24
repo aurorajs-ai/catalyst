@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/hub/app-account.module.yaml
+ * @source blueprint/hub/app-account.module.yaml
  */
 import { HubAppAccount, HubCreateAppAccountInput } from '@api/graphql.js';
 import { HubCreateAppAccountHandler } from '@app/hub/app-account/index.js';

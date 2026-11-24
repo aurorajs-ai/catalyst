@@ -37,32 +37,32 @@ The emitted monorepo template MUST contain `scripts/harness-rules/` in full, inc
 
 ### Requirement: The distributed template ships the harness-rules catalog and its index
 
-The emitted monorepo template MUST contain the nine `cliter/harness-rules/*.md` topic files and
-`cliter/harness-rules-index.json`. Without the index the shipped hooks load but govern nothing, and
+The emitted monorepo template MUST contain the nine `blueprint/harness-rules/*.md` topic files and
+`blueprint/harness-rules-index.json`. Without the index the shipped hooks load but govern nothing, and
 the `docs/harness-rules/INDEX.md` the template already emitted links to files that do not exist. The
 ten rules are framework constraints, not any consumer's business invariants.
 
 #### Scenario: Catalog files present in the emitted template
 
-- **WHEN** `packages/cli/src/templates/monorepo/cliter/harness-rules/` is inspected
+- **WHEN** `packages/cli/src/templates/monorepo/blueprint/harness-rules/` is inspected
 - **THEN** it contains `barrels.md`, `bridges.md`, `dev-modes.md`, `generated-code.md`,
   `module-graph.md`, `modules.md`, `ports-adapters.md`, `protocol-flows.md` and `types-acl.md`
 
 #### Scenario: Machine index present and complete
 
-- **WHEN** `packages/cli/src/templates/monorepo/cliter/harness-rules-index.json` is read
+- **WHEN** `packages/cli/src/templates/monorepo/blueprint/harness-rules-index.json` is read
 - **THEN** its `byId` map contains the ten active rules of the source catalog, and its `byPath` array
   preserves the path patterns the hooks look rules up by
 
 #### Scenario: The emitted human index no longer dangles
 
-- **WHEN** the `../../cliter/harness-rules/*.md` links in the emitted `docs/harness-rules/INDEX.md`
+- **WHEN** the `../../blueprint/harness-rules/*.md` links in the emitted `docs/harness-rules/INDEX.md`
   are resolved against the template tree
 - **THEN** every link resolves to a file that exists inside the template
 
 ### Requirement: The emitted harness index carries a normalized generation timestamp
 
-The `generatedAt` field of the emitted `cliter/harness-rules-index.json` MUST be rewritten to the
+The `generatedAt` field of the emitted `blueprint/harness-rules-index.json` MUST be rewritten to the
 fixed sentinel at copy time, exactly as the business-rules index already is. The source value is
 wall-clock (stamped by `pnpm hr:generate`) and the drift check compares whole directories rather than
 lines, so an unrelated `hr:generate` run would otherwise report drift on an untouched mirror.

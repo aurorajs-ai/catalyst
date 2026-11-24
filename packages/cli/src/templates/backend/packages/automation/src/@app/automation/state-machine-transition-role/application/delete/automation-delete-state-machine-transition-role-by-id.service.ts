@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/automation/state-machine-transition-role.module.yaml
+ * @source blueprint/automation/state-machine-transition-role.module.yaml
  */
 import { AutomationDrizzleStateMachineTransitionRoleRepository } from '@app/automation/state-machine-transition-role/infrastructure/drizzle/automation-drizzle-state-machine-transition-role.repository.js';
 import { HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';

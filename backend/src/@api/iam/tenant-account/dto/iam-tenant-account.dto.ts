@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/iam/tenant-account.module.yaml
+ * @source blueprint/iam/tenant-account.module.yaml
  */
 import { IamAccountDto } from '@api/iam/account/index.js';
 import { IamTenantDto } from '@api/iam/tenant/index.js';

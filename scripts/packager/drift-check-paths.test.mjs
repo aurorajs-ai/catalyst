@@ -6,11 +6,11 @@
  * `copyMonorepo()` (`scripts/packager/monorepo.mjs`) mirrors far more of the repository root than
  * `backend/**`/`frontend/**`/`package.json`/`pnpm-workspace.yaml`/`scripts/packager/**` (the set the
  * workflow listed before this test existed): `.claude/**`, `.husky/**`, `docs/**`,
- * `cliter/harness-rules-index.json`, `CLAUDE.md`, etc. A PR that only edits a skill under
+ * `blueprint/harness-rules-index.json`, `CLAUDE.md`, etc. A PR that only edits a skill under
  * `.claude/skills/` desynchronizes the mirror and the gate never even triggers. This test resolves
  * every glob `copyMonorepo()` copies against the workflow's `paths:` list and fails if one is
  * missing, so the two cannot drift apart the way they did before. The business-rules sidecar
- * (`lib/business-rules-sidecar.mjs`) is built from `cliter/*\/business-rules/*.md`, which is not a
+ * (`lib/business-rules-sidecar.mjs`) is built from `blueprint/*\/business-rules/*.md`, which is not a
  * `copyMonorepo()` glob, so its own source glob is asserted separately.
  *
  * Runner: `pnpm test:packager` (`node --test "scripts/packager/**\/*.test.mjs"`).
@@ -71,9 +71,9 @@ describe('the drift-check workflow covers the manual sidecar', () => {
 describe('the drift-check workflow covers the sidecar root files', () => {
   it('lists every SIDECAR_ROOT_FILE_GLOBS entry in paths:, so a PR that changes only processes.yaml, CONTEXT.md or actions.yaml runs the check', () => {
     assert.deepEqual(SIDECAR_ROOT_FILE_GLOBS, [
-      'cliter/*/processes.yaml',
-      'cliter/*/CONTEXT.md',
-      'cliter/*/actions.yaml',
+      'blueprint/*/processes.yaml',
+      'blueprint/*/CONTEXT.md',
+      'blueprint/*/actions.yaml',
     ]);
     const workflowPaths = extractWorkflowPaths();
     const missing = SIDECAR_ROOT_FILE_GLOBS.filter((glob) => !workflowPaths.includes(glob));
@@ -99,10 +99,10 @@ describe('the drift-check workflow paths: filter stays in lockstep with copyMono
 });
 
 describe('the drift-check workflow covers the package manifests', () => {
-  it("lists cliter/packages/**, so a PR that changes only a manifest's copy paths runs the check", () => {
+  it("lists blueprint/packages/**, so a PR that changes only a manifest's copy paths runs the check", () => {
     assert.ok(
-      extractWorkflowPaths().includes('cliter/packages/**'),
-      'the packager publishes each package from cliter/packages/<package>.yaml, but the ' +
+      extractWorkflowPaths().includes('blueprint/packages/**'),
+      'the packager publishes each package from blueprint/packages/<package>.yaml, but the ' +
         "workflow's paths: filter does not list it",
     );
   });

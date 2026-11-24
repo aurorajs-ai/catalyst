@@ -10,8 +10,8 @@ refresh token in a column (`frontend/.../access-token/access-token.columns.ts:84
 (`refresh-token.columns.ts:40`). Today the only mitigation is a hand-written `# SECURITY` trim of
 one nested field in `refresh-token.graphql.ts:33`, which the codegen re-proposes on every regen.
 
-The cause is declarative: `token` is `type: text` in `cliter/o-auth/access-token.aurora.yaml:50`
-and `cliter/o-auth/refresh-token.aurora.yaml:45`, so every generated read surface selects it. The
+The cause is declarative: `token` is `type: text` in `blueprint/o-auth/access-token.aurora.yaml:50`
+and `blueprint/o-auth/refresh-token.aurora.yaml:45`, so every generated read surface selects it. The
 fix is therefore schema-first: `type: secret`, which makes masking **server-side**
 (`SecretTypeHandler.format()` returns `undefined`) and protects every API client, not only the
 generated frontend.
@@ -34,9 +34,9 @@ window, whose bounded-context-scope hazard (`o-auth.seed.ts`, `o-auth.navigation
 
 **Item A — mask the token columns (security, the reason this change exists)**
 
-- `cliter/o-auth/access-token.aurora.yaml` and `cliter/o-auth/refresh-token.aurora.yaml`: `token`
+- `blueprint/o-auth/access-token.aurora.yaml` and `blueprint/o-auth/refresh-token.aurora.yaml`: `token`
   becomes `type: secret` with `maxLength: 2048` (`nullable: false` unchanged).
-- `cliter/o-auth/refresh-token.aurora.yaml`: `front.displayField` moves from `token` to `id` — a
+- `blueprint/o-auth/refresh-token.aurora.yaml`: `front.displayField` moves from `token` to `id` — a
   masked property cannot be a display field, and it is precisely what the access-token list column
   renders today.
 - **BREAKING (API read contract):** `OAuthAccessToken.token` and `OAuthRefreshToken.token` stop
@@ -159,9 +159,9 @@ No contradiction was found between this change and any active rule. `BR-OAUTH-AP
 
 ## Harness rules applicable
 
-Resolved from `cliter/harness-rules-index.json` `byPath` against the paths this change touches
+Resolved from `blueprint/harness-rules-index.json` `byPath` against the paths this change touches
 (`backend/src/@app/o-auth/**`, `backend/src/@api/o-auth/**`,
-`frontend/src/app/domains/admin/apps/o-auth/**`, `frontend/src/app/**`). `cliter/**` and
+`frontend/src/app/domains/admin/apps/o-auth/**`, `frontend/src/app/**`). `blueprint/**` and
 `backend/src/database/migrations/**` are governed by no active rule.
 
 - `HR-CODEGEN-001` (blocking) — **COMPLY**. Generated files are edited in place and every `.origin`
@@ -187,7 +187,7 @@ Resolved from `cliter/harness-rules-index.json` `byPath` against the paths this 
 
 **Schemas / persistence**
 
-- `cliter/o-auth/access-token.aurora.yaml`, `cliter/o-auth/refresh-token.aurora.yaml`.
+- `blueprint/o-auth/access-token.aurora.yaml`, `blueprint/o-auth/refresh-token.aurora.yaml`.
 - `backend/src/@app/o-auth/{access-token,refresh-token}/infrastructure/drizzle/*.schema.ts` →
   `text` → `varchar(2048)`; one migration under
   `backend/src/database/migrations/drizzle/` (two-stage drizzle-kit workflow).

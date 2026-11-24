@@ -1,0 +1,53 @@
+{
+  "files": [
+    {
+      "integrity": "sha1:baff15e528477b21fb44fbec392658e1315b4958",
+      "path": "frontend/src/app/domains/admin/apps/iam/iam.types.ts"
+    },
+    {
+      "integrity": "sha1:7b1c6428486da7491c17924620ded7ab31b5b755",
+      "path": "frontend/src/app/domains/admin/apps/iam/tenant/tenant.columns.ts"
+    },
+    {
+      "integrity": "sha1:d697e84e420ef64ac74fb5fe895cfa8341b20083",
+      "path": "frontend/src/app/domains/admin/apps/iam/tenant/data-access/tenant.detail-config.ts"
+    },
+    {
+      "integrity": "sha1:baddab33536df7cc30d1dfdbd611404165238522",
+      "path": "frontend/src/app/domains/admin/apps/iam/tenant/data-access/tenant.graphql.ts"
+    },
+    {
+      "integrity": "sha1:b8eb0dd1dabc9c6a91fd217aa5c0c0231324fe33",
+      "path": "frontend/src/app/domains/admin/apps/iam/tenant/data-access/tenant.list-config.ts"
+    },
+    {
+      "integrity": "sha1:743bb32d868aa7fcb10eaaee54da1443b656b19f",
+      "path": "frontend/src/app/domains/admin/apps/iam/tenant/data-access/tenant.resolvers.ts"
+    },
+    {
+      "integrity": "sha1:b52e6870b66c52a7ea768906970cdb5cce77b25b",
+      "path": "frontend/src/app/domains/admin/apps/iam/tenant/data-access/index.ts"
+    },
+    {
+      "integrity": "sha1:62d0144fe3b243840e432ff37d0305c97869cf8d",
+      "path": "frontend/src/app/domains/admin/apps/iam/tenant/features/tenant-form.component.ts"
+    },
+    {
+      "integrity": "sha1:3a120ac3df43ed3e5b6d925aa3a5e71cb3b496ca",
+      "path": "frontend/src/app/domains/admin/apps/iam/tenant/features/tenant-list-actions-cell.component.ts"
+    },
+    {
+      "integrity": "sha1:038fd4452fa2c2b83238367af25d2f050c6b53c2",
+      "path": "frontend/src/app/domains/admin/apps/iam/tenant/features/tenant-list.component.ts"
+    },
+    {
+      "integrity": "sha1:90f68d5cceddfa8e6115d77b70c2c7416f1e8788",
+      "path": "frontend/src/app/domains/admin/apps/iam/tenant/features/index.ts"
+    },
+    {
+      "integrity": "sha1:29577473028376f482ef1871c3bc975fa954beef",
+      "path": "frontend/src/app/domains/admin/apps/iam/tenant/index.ts"
+    }
+  ],
+  "version": "0.2.0"
+}

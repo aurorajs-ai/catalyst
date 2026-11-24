@@ -54,7 +54,7 @@ None. The state machine, the notice catalog and the trace already exist; their s
 
 - **Backend, business-partner-portal**: new send flow under `@app/business-partner-portal/shared/purchase-invoice-sending/` (payload builder, producer, worker, empty adapter, event); state-entered service; module registrations; `@config/business-partner-portal` binding; `@config/bullmq` queue and `@app/queue-manager` registry; port in `@bridges/business-partner-portal/purchase-invoice-sending/`.
 - **Backend, new `iag7`**: `@app/iag7/btp/` (BTP client, configuration, `InvoiceDTO`/`StandardResponse` types, the `locator` key constant) and `@bridges/iag7/purchase-invoice-sending/adapters/` (the adapter). Not mirrored by the packager.
-- **Schema**: `cliter/business-partner-portal/purchase-invoice-trace.aurora.yaml` (two enum options) and the regenerated trace module; no migration (enums are varchar validated in the application).
+- **Schema**: `blueprint/business-partner-portal/purchase-invoice-trace.aurora.yaml` (two enum options) and the regenerated trace module; no migration (enums are varchar validated in the application).
 - **Configuration**: `BPP_PURCHASE_INVOICE_SEND_MAX_ATTEMPTS`, `BPP_PURCHASE_INVOICE_SEND_BACKOFF_MS`; and, only for an installation that binds the BTP adapter, `IAG7_BTP_INVOICE_URL`, `IAG7_BTP_TOKEN_URL`, `IAG7_BTP_CLIENT_ID`, `IAG7_BTP_CLIENT_SECRET` (SOPS-encrypted `.env`).
-- **Docs**: `cliter/business-partner-portal/CONTEXT.md` (sending and the meaning of `externalId`).
+- **Docs**: `blueprint/business-partner-portal/CONTEXT.md` (sending and the meaning of `externalId`).
 - **Dependents**: T-168 consumes the confirmed-send event; T-169 creates the `locator` line field the adapter reads; T-170 copies `iag7` and binds the BTP adapter in the IAG7 application.

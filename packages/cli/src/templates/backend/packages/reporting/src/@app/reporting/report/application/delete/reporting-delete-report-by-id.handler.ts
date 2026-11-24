@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/reporting/report.module.yaml
+ * @source blueprint/reporting/report.module.yaml
  */
 import { ReportingReport } from '@api/graphql.js';
 import { ReportingDeleteReportByIdService } from '@app/reporting/report/application/delete/reporting-delete-report-by-id.service.js';

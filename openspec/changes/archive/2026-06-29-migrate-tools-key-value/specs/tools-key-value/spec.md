@@ -2,7 +2,7 @@
 
 ### Requirement: CRUD estándar del aggregate key-value
 
-El BC `tools` MUST exponer el aggregate `key-value` con el CRUD estándar (create, find, find-by-id, paginate, delete) generado desde `cliter/tools/key-value.aurora.yaml`, registrado en `@api/tools/tools.module.ts` por barrel-and-spread (HR-MODULES-001) y con los archivos generados marcados `@aurora-catalyst-generated` y editables (HR-CODEGEN-001).
+El BC `tools` MUST exponer el aggregate `key-value` con el CRUD estándar (create, find, find-by-id, paginate, delete) generado desde `blueprint/tools/key-value.aurora.yaml`, registrado en `@api/tools/tools.module.ts` por barrel-and-spread (HR-MODULES-001) y con los archivos generados marcados `@aurora-catalyst-generated` y editables (HR-CODEGEN-001).
 
 #### Scenario: Módulo generado y registrado
 
@@ -114,7 +114,7 @@ El aggregate `key-value` MUST declarar `front.detailMode: view` en su schema par
 
 #### Scenario: Schema declara detailMode view
 
-- **WHEN** se inspecciona `cliter/tools/key-value.aurora.yaml`
+- **WHEN** se inspecciona `blueprint/tools/key-value.aurora.yaml`
 - **THEN** `front.detailMode` es `view`, y el detalle generado se monta en una ruta full-page, no en un dialog overlay
 
 ### Requirement: Form rico con editor de value por tipo

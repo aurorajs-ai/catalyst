@@ -114,7 +114,7 @@ Orden de despliegue:
 3. Actualizar `SapClient` para usar `getAuthorizationHeader()` (+ su spec; aserción "no hay `Bearer` hardcodeado").
 4. Nuevo `SapOnPremiseAdapter` (TDD: spec en rojo → impl en verde) + barrel.
 5. Factory provider + selección por `SAP_CONNECTION_TYPE` en el módulo generado.
-6. Documentar secrets/env en `cliter/sap-integration/CONTEXT.md` (SOPS).
+6. Documentar secrets/env en `blueprint/sap-integration/CONTEXT.md` (SOPS).
 7. Verificación `$metadata` on-prem; ajustar `fetchSpec`/`baseUrl` si procede.
 
 **Rollback:** dejar `SAP_CONNECTION_TYPE` sin poner (o `public-cloud`) restaura el comportamiento previo: el factory enlaza el adaptador Public Cloud por defecto. El BC sigue inerte si no hay config. No hay datos que revertir.

@@ -54,7 +54,7 @@ the full contract before setting it.
 
 `hasAssistant: true` (module level) opts a module in to the assistant filling its creation form: the
 manual compile lists the module's `enum` and `boolean` properties as the `prefill` of its `create`
-guided action (`cliter/<bc>/actions.yaml`, see `catalyst-user-manual`). Both flags must be literal
+guided action (`blueprint/<bc>/actions.yaml`, see `catalyst-user-manual`). Both flags must be literal
 booleans, or the load fails naming the module (and the property).
 
 - Property level, `hasAssistant: false` excludes that property from the list and from the
@@ -207,7 +207,7 @@ display — is in `types-reference.md` → "How a date value travels".
 cross (one hop, deny by default; see [types-reference.md](types-reference.md)). The generated
 `*.field-schema.ts` lists `autoIncrement` properties (`rowId`) as `readOnly` scalars.
 
-A `modulePath` whose target `cliter/<bc>/<module>.module.yaml` does not exist is an authoring
+A `modulePath` whose target `blueprint/<bc>/<module>.module.yaml` does not exist is an authoring
 error: `catalyst generate` fails at its load step, naming the property, the declared `modulePath`,
 and the expected file path, before writing anything — a target that exists but has not been
 generated yet only prints a `[CROSS-BC RELATION SKIPPED]` warning at generation time.
@@ -261,7 +261,7 @@ Decision question — ask it for EVERY multi-value field:
 > Does each stored value reference an aggregate with its own identity
 > (own table, own lifecycle, own admin screen)?
 
-- **YES** → real `many-to-many` relationship with `pivot` config (canonical example: `permissions` in `cliter/iam/role.module.yaml`). An `array` of foreign IDs is a hidden relationship: no FK integrity (dangling IDs when the target is deleted), value drift if you denormalize labels, no Query DSL filtering, no reporting joins, and no `grid-select-multiple-elements` widget support.
+- **YES** → real `many-to-many` relationship with `pivot` config (canonical example: `permissions` in `blueprint/iam/role.module.yaml`). An `array` of foreign IDs is a hidden relationship: no FK integrity (dangling IDs when the target is deleted), value drift if you denormalize labels, no Query DSL filtering, no reporting joins, and no `grid-select-multiple-elements` widget support.
 - **NO** → array/jsonb is legitimate, in exactly four categories:
 
 | # | Category | Rule | Real example |

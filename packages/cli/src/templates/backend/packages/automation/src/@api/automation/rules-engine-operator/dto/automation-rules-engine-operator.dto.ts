@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/automation/rules-engine-operator.module.yaml
+ * @source blueprint/automation/rules-engine-operator.module.yaml
  */
 import { AutomationRulesEngineOperatorValueKindEnum } from '@api/graphql.js';
 import { ApiProperty } from '@nestjs/swagger';

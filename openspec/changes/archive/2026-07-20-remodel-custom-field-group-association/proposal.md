@@ -15,7 +15,7 @@ array on the group, not a pivot table. The pivot overshoots the criterion it sho
 ## What Changes
 
 - **Data model**: add an `entityTypes` value array (`varchar[]`, nullable, GIN index) to
-  `cliter/tools/custom-field-group.aurora.yaml`. Each value is a consuming aggregate's
+  `blueprint/tools/custom-field-group.aurora.yaml`. Each value is a consuming aggregate's
   `aggregateName`. This replaces the `custom_field_group_entity` pivot as the source of truth
   for group↔entity associations.
 - **Form UX**: the group form (`/tools/custom-field-group/new` and edit) gains a
@@ -103,9 +103,9 @@ _None._ The behavior lives within the existing `custom-fields` capability.
 
 ## Impact
 
-- **Schema (source of truth)**: `cliter/tools/custom-field-group.aurora.yaml` (new field);
-  `cliter/tools/custom-field-group-entity.aurora.yaml` + its lock files (deleted);
-  `cliter/tools/custom-field-entity.aurora.yaml` (AMENDED, new standard module).
+- **Schema (source of truth)**: `blueprint/tools/custom-field-group.aurora.yaml` (new field);
+  `blueprint/tools/custom-field-group-entity.aurora.yaml` + its lock files (deleted);
+  `blueprint/tools/custom-field-entity.aurora.yaml` (AMENDED, new standard module).
 - **Backend**: `@bridges/tools/custom-field/adapters/tools-custom-field-definition-reader.adapter.ts`
   (read-path switch), `@app/tools/custom-field-group/application/update` handler (atomic
   `entityTypes` write), `@app/tools/index.ts`, `@app/tools/tools.relations.ts`,

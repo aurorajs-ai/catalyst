@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/hub/app-account.module.yaml
+ * @source blueprint/hub/app-account.module.yaml
  */
 import { HubAppAccount, HubUpdateAppAccountByIdInput } from '@api/graphql.js';
 import { HubFindAppAccountByIdService } from '@app/hub/app-account/application/find/hub-find-app-account-by-id.service.js';
@@ -42,7 +42,7 @@ export class HubUpdateAppAccountByIdHandler {
     // Obj.diff recurses into arrays/objects and would emit only the changed
     // fragment, which then overwrites the whole column on persist (silent
     // data loss, reproduced twice in production) — see
-    // cliter/harness-rules/persistence-integrity.md.
+    // blueprint/harness-rules/persistence-integrity.md.
     const dataToUpdate = Obj.diffAtomic(payload, appAccount);
     await this.updateByIdService.main(
       {

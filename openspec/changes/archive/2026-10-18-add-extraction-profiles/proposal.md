@@ -4,7 +4,7 @@ Backlog task **T-275**. Each supplier puts its special invoice fields in a diffe
 
 ## What Changes
 
-- Three new aggregates in the business-partner-portal BC, each declared in its own YAML under `cliter/business-partner-portal/` and generated for backend and frontend:
+- Three new aggregates in the business-partner-portal BC, each declared in its own YAML under `blueprint/business-partner-portal/` and generated for backend and frontend:
   - `extraction-template-field` (`BusinessPartnerPortalExtractionTemplateField`): the global template, one row per dictionary field, no parent.
   - `legal-entity-extraction-field` (`BusinessPartnerPortalLegalEntityExtractionField`): the template of a legal entity (`legalEntityId`, required).
   - `partner-extraction-field` (`BusinessPartnerPortalPartnerExtractionField`): the profile of a supplier (`businessPartnerId`, required).
@@ -50,7 +50,7 @@ Out of scope: sending an invoice to review when a required field is missing afte
 
 ## Impact
 
-- `cliter/business-partner-portal/`: three new YAML files; `legal-entity.aurora.yaml` and `business-partner.aurora.yaml` gain a one-to-many `extractionFields` grid; `extraction-field.aurora.yaml` gets a `front.displayField` template so a field is distinguishable by scope and origin in the pickers; `CONTEXT.md` gains a section on the profiles.
+- `blueprint/business-partner-portal/`: three new YAML files; `legal-entity.aurora.yaml` and `business-partner.aurora.yaml` gain a one-to-many `extractionFields` grid; `extraction-field.aurora.yaml` gets a `front.displayField` template so a field is distinguishable by scope and origin in the pickers; `CONTEXT.md` gains a section on the profiles.
 - `backend/src/@app/business-partner-portal/`: three generated modules; the effective-profile service and its pure merge in `shared/services/`; the reconciliation of `extraction-field` gains three delete calls.
 - `backend/src/@api/business-partner-portal/`: generated GraphQL/REST surface, module wiring, new permissions in `business-partner-portal.seed.ts` (assignment to roles stays manual).
 - Database: three new tables and one Drizzle migration.

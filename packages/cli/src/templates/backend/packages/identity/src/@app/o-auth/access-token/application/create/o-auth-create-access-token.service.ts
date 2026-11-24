@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/o-auth/access-token.module.yaml
+ * @source blueprint/o-auth/access-token.module.yaml
  */
 import { OAuthCreateAccessTokenInput } from '@api/graphql.js';
 import { OAuthDrizzleAccessTokenRepository } from '@app/o-auth/access-token/infrastructure/drizzle/o-auth-drizzle-access-token.repository.js';

@@ -13,7 +13,7 @@ El BC `sap-integration` solo sabe conectarse a S/4 **Public Cloud** vía OAuth2 
 - Se añade un **nuevo `SapOnPremiseAdapter`** que implementa el puerto refactorizado con basic auth: lee `SAP_CONNECTION_USERNAME`/`SAP_CONNECTION_PASSWORD` (secret outbound → cifrado en SOPS, nunca bcrypt), construye `Basic ${base64(user:password)}`, sin caché de token (N/A para basic), con la **misma** lógica inerte/fail-fast de bootstrap que ya tiene el adaptador Public Cloud (todas las vars ausentes → inerte con warn; configuración parcial → fail-fast en boot).
 - **Selección de adaptador** por env `SAP_CONNECTION_TYPE = public-cloud | on-premise`, vía un **factory provider** que enlaza `SAP_CONNECTION_PORT` al adaptador correcto en el `sap-integration.module.ts` generado (barrel-and-spread). Conexión única activa (slice 1); el campo `SapConnection.type` del agregado queda informativo/futuro (selección dinámica por fila = fuera de alcance).
 - **Tarea de verificación** (no bloqueante): confirmar contra el `$metadata` del S/4 on-premise del cliente el nombre/ruta del servicio OData (`API_BUSINESS_PARTNER` vs `API_BUSINESS_PARTNER_SRV` u otro) y ajustar `baseUrl`/`fetchSpec` del `BusinessPartnerProjector` si hace falta.
-- Documentación: nuevos secrets en SOPS/env y `SAP_CONNECTION_TYPE` en `cliter/sap-integration/CONTEXT.md`.
+- Documentación: nuevos secrets en SOPS/env y `SAP_CONNECTION_TYPE` en `blueprint/sap-integration/CONTEXT.md`.
 
 x.509/mTLS queda documentado **solo como seam futuro** (approach C, transport-level `applyAuth(reqConfig)` con `httpsAgent`): NO se implementa (YAGNI; el equipo SAP del cliente confirmó que x.509 "no está ni estará"). La elección de B mantiene barata la futura subida a C porque el puerto ES el seam.
 
@@ -46,7 +46,7 @@ None
   - `backend/src/@app/sap-integration/infrastructure/adapters/sap-on-premise.adapter.ts` (nuevo) + `.spec.ts` + barrel `adapters/index.ts`.
   - `backend/src/@app/sap-integration/infrastructure/services/sap-client.ts` (usa `getAuthorizationHeader()`) + su `.spec.ts`.
   - `backend/src/@api/sap-integration/sap-integration.module.ts` (factory provider de selección).
-- **Config/secrets**: nuevas vars `SAP_CONNECTION_TYPE`, `SAP_CONNECTION_USERNAME`, `SAP_CONNECTION_PASSWORD` (las dos últimas, secret outbound → SOPS). Documentadas en `cliter/sap-integration/CONTEXT.md`.
+- **Config/secrets**: nuevas vars `SAP_CONNECTION_TYPE`, `SAP_CONNECTION_USERNAME`, `SAP_CONNECTION_PASSWORD` (las dos últimas, secret outbound → SOPS). Documentadas en `blueprint/sap-integration/CONTEXT.md`.
 - **Sin nuevas dependencias**. Sin migración de datos.
 - **Verificación externa**: `$metadata` del S/4 on-premise del cliente (solo ajusta `baseUrl`/`fetchSpec`, no bloquea el adaptador).
 - **Tier**: Medium. Gates: TDD activo, `/code-review` (fresh), `/security-review` (fresh, por el nuevo secret SOPS).

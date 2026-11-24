@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/iam/tag.module.yaml
+ * @source blueprint/iam/tag.module.yaml
  */
 export { IamTagDto } from './iam-tag.dto.js';
 export { IamUpdateTagByIdDto } from './iam-update-tag-by-id.dto.js';

@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/automation/rules-engine-action-type.module.yaml
+ * @source blueprint/automation/rules-engine-action-type.module.yaml
  */
 export * from './data-access';
 export * from './features';

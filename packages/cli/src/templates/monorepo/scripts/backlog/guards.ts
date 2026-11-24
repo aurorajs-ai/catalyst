@@ -210,7 +210,7 @@ export const SLOT_EXECUTED_BASENAMES: readonly string[] = ['CLAUDE.md'];
  * request at all (that plan has no `open-pr` step): the `Blocked` comment names this file instead
  * — see `close.ts`'s `BlockDetails.humanReviewFiles`.
  */
-// `/processes.yaml` is the BC process catalog (`cliter/<bc>/processes.yaml`): the matcher is a plain
+// `/processes.yaml` is the BC process catalog (`blueprint/<bc>/processes.yaml`): the matcher is a plain
 // substring and has no glob, so the entry is the tightest substring that names it. Approval of a
 // catalog change is the pull request, which is what the soft mark requests.
 export const HUMAN_REVIEW_PATHS: readonly string[] = ['packages/cli/', '/processes.yaml'];

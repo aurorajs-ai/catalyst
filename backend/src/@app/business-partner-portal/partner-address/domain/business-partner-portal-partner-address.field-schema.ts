@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/business-partner-portal/partner-address.module.yaml
+ * @source blueprint/business-partner-portal/partner-address.module.yaml
  */
 import { BusinessPartnerPortalBusinessPartnerFieldSchema } from '@app/business-partner-portal/business-partner/domain/index.js';
 import { CommonAdministrativeAreaLevel1FieldSchema } from '@app/common/administrative-area-level-1/domain/index.js';
@@ -11,7 +11,7 @@ import { IamTenantFieldSchema } from '@app/iam/tenant/domain/index.js';
 import { FieldSchema } from '@aurorajs.dev/core-back';
 
 /**
- * Field schema for BusinessPartnerPortalPartnerAddress, derived from cliter/business-partner-portal/partner-address.module.yaml.
+ * Field schema for BusinessPartnerPortalPartnerAddress, derived from blueprint/business-partner-portal/partner-address.module.yaml.
  * Used by @Sanitize decorator, @Format decorator and @ApplySchema decorator.
  */
 export const BusinessPartnerPortalPartnerAddressFieldSchema: FieldSchema[] = [

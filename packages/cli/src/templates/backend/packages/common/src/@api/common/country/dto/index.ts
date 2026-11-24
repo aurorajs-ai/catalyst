@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/common/country.module.yaml
+ * @source blueprint/common/country.module.yaml
  */
 export { CommonCountryDto } from './common-country.dto.js';
 export { CommonCreateCountryDto } from './common-create-country.dto.js';

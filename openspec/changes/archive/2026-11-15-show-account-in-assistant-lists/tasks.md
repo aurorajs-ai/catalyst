@@ -1,7 +1,7 @@
 ## 1. Schema (YAML)
 
-- [x] 1.1 Add `accountUsername` (`varchar`, `maxLength: 128`, `nullable: true`, no index) right after `accountId` in `cliter/tools/assistant-usage.module.yaml`, with a description stating it is a snapshot of the token's username refreshed on every increment, why username (never null, SERVICE accounts have no email/user) and why a copy (no `iam` coupling); update the `accountId` description to point at it. Verify with the `catalyst-schema` checklist (description explains WHY, field order, 128 = `iam/account.username`).
-- [x] 1.2 Same property in `cliter/tools/assistant-conversation.module.yaml`, described as frozen when the turn is stored (a later rename does not change old turns); update the `accountId` description. Verify as in 1.1.
+- [x] 1.1 Add `accountUsername` (`varchar`, `maxLength: 128`, `nullable: true`, no index) right after `accountId` in `blueprint/tools/assistant-usage.module.yaml`, with a description stating it is a snapshot of the token's username refreshed on every increment, why username (never null, SERVICE accounts have no email/user) and why a copy (no `iam` coupling); update the `accountId` description to point at it. Verify with the `catalyst-schema` checklist (description explains WHY, field order, 128 = `iam/account.username`).
+- [x] 1.2 Same property in `blueprint/tools/assistant-conversation.module.yaml`, described as frozen when the turn is stored (a later rename does not change old turns); update the `accountId` description. Verify as in 1.1.
 
 ## 2. Regeneration and migration
 
@@ -32,7 +32,7 @@
 
 - [x] 6.1 Run `/processes:check` over the branch and record the outcome (expected `sin cambios`: no screen added or reordered) in the T-400 acceptance criterion #4.
 - [x] 6.2 Run `/business-rules:check` over the branch and record the outcome (expected `sin cambios`: BR-TOOLS-ASSISTANT-USAGE-001, BR-TOOLS-ASSISTANT-USAGE-POLICY-001, BR-TOOLS-ASSISTANT-CONVERSATION-001 and BR-IAM-ACCOUNT-009 kept) in criterion #4.
-- [x] 6.3 Review the `tools` manual with `.claude/skills/catalyst-user-manual/SKILL.md` against the task, the diff and the chapters: add the account column to `cliter/tools/manual/{es,en}/assistant-usage.md` and `assistant-conversation.md` (column table and list sentence; note that rows recorded before the change show it empty and that a turn keeps the name the account had when it asked). Verify `pnpm manual:compile` passes and record the outcome in criterion #5.
+- [x] 6.3 Review the `tools` manual with `.claude/skills/catalyst-user-manual/SKILL.md` against the task, the diff and the chapters: add the account column to `blueprint/tools/manual/{es,en}/assistant-usage.md` and `assistant-conversation.md` (column table and list sentence; note that rows recorded before the change show it empty and that a turn keeps the name the account had when it asked). Verify `pnpm manual:compile` passes and record the outcome in criterion #5.
 
 ## 7. Verification
 

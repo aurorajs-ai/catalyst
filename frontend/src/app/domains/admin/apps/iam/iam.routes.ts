@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>
+ * @source blueprint/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>
  */
 import type { Routes } from '@angular/router';
 

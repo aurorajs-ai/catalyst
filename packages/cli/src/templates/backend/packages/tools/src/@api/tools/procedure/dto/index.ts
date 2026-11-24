@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/tools/procedure.module.yaml
+ * @source blueprint/tools/procedure.module.yaml
  */
 export { ToolsCreateProcedureDto } from './tools-create-procedure.dto.js';
 export { ToolsProcedureDto } from './tools-procedure.dto.js';

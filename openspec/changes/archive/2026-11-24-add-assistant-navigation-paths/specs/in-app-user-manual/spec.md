@@ -6,7 +6,7 @@ Each build of the application SHALL compile every installed manual file, per lan
 derived outputs: `manual.<lang>.json` (one entry per section with its id, screen route, permission,
 navigation path, title, sanitized HTML and plain text) and `manual-index.<lang>.json` (the reading
 order). Each chapter of the reading order SHALL carry the guided actions declared for its screen route
-in `cliter/<bc>/actions.yaml`, resolved to the language of the output, and an empty list when the screen
+in `blueprint/<bc>/actions.yaml`, resolved to the language of the output, and an empty list when the screen
 declares none. The HTML SHALL be sanitized once, at compile time. Both outputs SHALL be build outputs
 that are never edited by hand and never committed (HR-ARTIFACTS-001).
 
@@ -28,7 +28,7 @@ that are never edited by hand and never committed (HR-ARTIFACTS-001).
 
 #### Scenario: A chapter carries the actions of its screen
 
-- **WHEN** `cliter/tools/actions.yaml` declares `create-key-value` for `/tools/key-value` and the
+- **WHEN** `blueprint/tools/actions.yaml` declares `create-key-value` for `/tools/key-value` and the
   manual is compiled in English
 - **THEN** the key-value chapter of `manual-index.en.json` carries that action with the label "Create
   a key-value"

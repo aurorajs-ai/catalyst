@@ -11,7 +11,7 @@ import {
 
 /**
  * @aurora-catalyst-generated
- * @source cliter/dashboard
+ * @source blueprint/dashboard
  */
 export const DashboardHandlers = [...DashboardLayoutHandlers, ...DashboardLayoutItemHandlers];
 export const DashboardServices = [...DashboardLayoutServices, ...DashboardLayoutItemServices];

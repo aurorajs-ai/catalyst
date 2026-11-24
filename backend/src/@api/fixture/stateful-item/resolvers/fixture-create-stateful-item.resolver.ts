@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/fixture/stateful-item.module.yaml
+ * @source blueprint/fixture/stateful-item.module.yaml
  *
  * MANUALLY MAINTAINED — re-apply after regen:
  *  - @CurrentAccount() forwarded to handlerMeta.currentAccount, so the state machine entry

@@ -1,0 +1,57 @@
+{
+  "files": [
+    {
+      "integrity": "sha1:61aed291b4a6ecb08d75545426caef7e23426135",
+      "path": "frontend/src/app/domains/admin/apps/sap-integration/sap-integration.types.ts"
+    },
+    {
+      "integrity": "sha1:0802ac4b105be51c4bce9d48721521744a1c4e66",
+      "path": "frontend/src/app/domains/admin/apps/sap-integration/sap-sync-error/sap-sync-error.columns.ts"
+    },
+    {
+      "integrity": "sha1:0364cb67daebc52cd7b08072f883988018d39241",
+      "path": "frontend/src/app/domains/admin/apps/sap-integration/sap-sync-error/data-access/sap-sync-error.detail-config.ts"
+    },
+    {
+      "integrity": "sha1:ff3e2c6f83c78abf1eea3b16aae9b2161cfb9f56",
+      "path": "frontend/src/app/domains/admin/apps/sap-integration/sap-sync-error/data-access/sap-sync-error.graphql.ts"
+    },
+    {
+      "integrity": "sha1:2d646d50223c3cb14e8fe5c870c81d8c881dbd96",
+      "path": "frontend/src/app/domains/admin/apps/sap-integration/sap-sync-error/data-access/sap-sync-error.list-config.ts"
+    },
+    {
+      "integrity": "sha1:a524981f4a55a7c0395c6a79f9d0f779b44bebd7",
+      "path": "frontend/src/app/domains/admin/apps/sap-integration/sap-sync-error/data-access/sap-sync-error.resolvers.ts"
+    },
+    {
+      "integrity": "sha1:dfe8ee5b46ed3944a2194104e96569c89e5b6463",
+      "path": "frontend/src/app/domains/admin/apps/sap-integration/sap-sync-error/data-access/index.ts"
+    },
+    {
+      "integrity": "sha1:51e69ca0da471c524b642b9940ae6eff783f16f2",
+      "path": "frontend/src/app/domains/admin/apps/sap-integration/sap-sync-error/features/sap-sync-error-detail.component.ts"
+    },
+    {
+      "integrity": "sha1:7ad38701cf3e2261836d8453f58546a81a7ac6e2",
+      "path": "frontend/src/app/domains/admin/apps/sap-integration/sap-sync-error/features/sap-sync-error-form.component.ts"
+    },
+    {
+      "integrity": "sha1:b6f9b04a20393460c3c4b5f0df1d6cc8dc8c481c",
+      "path": "frontend/src/app/domains/admin/apps/sap-integration/sap-sync-error/features/sap-sync-error-list-actions-cell.component.ts"
+    },
+    {
+      "integrity": "sha1:814180a21eb0096f2bbb957bbf0bab19f796897b",
+      "path": "frontend/src/app/domains/admin/apps/sap-integration/sap-sync-error/features/sap-sync-error-list.component.ts"
+    },
+    {
+      "integrity": "sha1:be38612892abe5ae2dc730ffb679f4002e8570fc",
+      "path": "frontend/src/app/domains/admin/apps/sap-integration/sap-sync-error/features/index.ts"
+    },
+    {
+      "integrity": "sha1:3ec4ef6f682c2737457e6c1448f433ce2d11ca7c",
+      "path": "frontend/src/app/domains/admin/apps/sap-integration/sap-sync-error/index.ts"
+    }
+  ],
+  "version": "0.2.0"
+}

@@ -6,7 +6,7 @@ TBD - created by archiving change add-sap-sync-error-tracking. Update Purpose af
 
 ### Requirement: Persist SAP sync failures in a unified store
 
-The system SHALL persist every SAP integration sync failure as a `SapSyncError` record, regardless of which path (EVENT_MESH or POLLING) produced it, capturing its origin, failure stage, affected entity, error message, and the failing payload. The aggregate is produced by Cliter codegen from `cliter/sap-integration/sap-sync-error.module.yaml` (HR-CODEGEN-001). It does NOT modify the `SapEventLog` schema.
+The system SHALL persist every SAP integration sync failure as a `SapSyncError` record, regardless of which path (EVENT_MESH or POLLING) produced it, capturing its origin, failure stage, affected entity, error message, and the failing payload. The aggregate is produced by Catalyst codegen from `blueprint/sap-integration/sap-sync-error.module.yaml` (HR-CODEGEN-001). It does NOT modify the `SapEventLog` schema.
 
 #### Scenario: A record carries the diagnostic fields
 

@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/o-auth/application.module.yaml
+ * @source blueprint/o-auth/application.module.yaml
  */
 import { OAuthApplication } from '@api/graphql.js';
 import { OAuthDeleteApplicationByIdService } from '@app/o-auth/application/application/delete/o-auth-delete-application-by-id.service.js';

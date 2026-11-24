@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/iam/user.module.yaml
+ * @source blueprint/iam/user.module.yaml
  */
 import { IamUpdateUserByIdInput, IamUser } from '@api/graphql.js';
 import { IamFindUserByIdService } from '@app/iam/user/application/find/iam-find-user-by-id.service.js';
@@ -41,7 +41,7 @@ export class IamUpdateUserByIdHandler {
     // Obj.diff recurses into arrays/objects and would emit only the changed
     // fragment, which then overwrites the whole column on persist (silent
     // data loss, reproduced twice in production) — see
-    // cliter/harness-rules/persistence-integrity.md.
+    // blueprint/harness-rules/persistence-integrity.md.
     const dataToUpdate = Obj.diffAtomic(payload, user);
     await this.updateByIdService.main(
       {

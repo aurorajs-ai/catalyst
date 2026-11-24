@@ -127,7 +127,7 @@ Each item below changes the shape of `packages/cli`. None exists yet. Where an e
 
 ## Business rules affected
 
-None. The change touches only `packages/cli` (the CLI and its Ansible bundle) and its documentation. No bounded context of the catalog is involved (`cliter/business-rules-index.json` has no rule for the CLI or for backups), and no new rule is created.
+None. The change touches only `packages/cli` (the CLI and its Ansible bundle) and its documentation. No bounded context of the catalog is involved (`blueprint/business-rules-index.json` has no rule for the CLI or for backups), and no new rule is created.
 
 ## Harness rules applicable
 

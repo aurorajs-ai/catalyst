@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated (scaffold — hand-written logic applied)
- * @source cliter/reporting/report-favorite.module.yaml
+ * @source blueprint/reporting/report-favorite.module.yaml
  *
  * BR-REPORT-FAVORITE: accountId ALWAYS resolved from handlerMeta.currentAccount.id.
  * Any accountId present in the payload is silently ignored — both the lookup
@@ -59,7 +59,7 @@ export class ReportingUpdateReportFavoriteByIdHandler {
     // Obj.diff recurses into arrays/objects and would emit only the changed
     // fragment, which then overwrites the whole column on persist (silent
     // data loss, reproduced twice in production) — see
-    // cliter/harness-rules/persistence-integrity.md.
+    // blueprint/harness-rules/persistence-integrity.md.
     const dataToUpdate = Obj.diffAtomic(payloadWithResolvedAccountId, reportFavorite);
 
     await this.updateByIdService.main(

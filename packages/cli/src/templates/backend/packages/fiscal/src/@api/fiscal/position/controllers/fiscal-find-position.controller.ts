@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/fiscal/position.module.yaml
+ * @source blueprint/fiscal/position.module.yaml
  */
 import { FiscalPositionDto } from '@api/fiscal/position/index.js';
 import { FiscalFindPositionHandler } from '@app/fiscal/position/index.js';

@@ -98,8 +98,8 @@ follow-up in `design.md`, with its mechanism and its cost.
 
 ## Business rules affected
 
-The conflict-detection procedure was run against `cliter/business-rules-index.json` and the eighteen
-`BR-BILLER-*` rules of `cliter/biller/business-rules/`. Seven rules are touched; one of them is
+The conflict-detection procedure was run against `blueprint/business-rules-index.json` and the eighteen
+`BR-BILLER-*` rules of `blueprint/biller/business-rules/`. Seven rules are touched; one of them is
 extended, and there is no contradiction.
 
 | Rule | Action | Justification |
@@ -137,7 +137,7 @@ with a new sibling rule carrying the refined criterion.
 
 The change touches `backend/src/@app/biller/billing-run/application/calculate/`, its sibling
 `domain/` types and possibly `shared/functions/`. Seven active rules match `backend/src/@app/**` in
-`cliter/harness-rules-index.json`. None is violated.
+`blueprint/harness-rules-index.json`. None is violated.
 
 | Rule | Severity | Declaration | Justification |
 | --- | --- | --- | --- |
@@ -164,7 +164,7 @@ The change touches `backend/src/@app/biller/billing-run/application/calculate/`,
 - `backend/src/@app/biller/billing-run/shared/functions/` — possibly extended with the exact
   multiplication and division helpers the annual fraction and the VAT need, beside the existing
   `billerAddAmounts`.
-- **No change** to any `cliter/biller/*.aurora.yaml`, any Drizzle schema, any migration, any queue,
+- **No change** to any `blueprint/biller/*.aurora.yaml`, any Drizzle schema, any migration, any queue,
   any worker, any endpoint or any frontend file.
 - **No demonstrable end-to-end effect yet.** The seeder plants bounded contexts, permissions,
   key-values and the default tariffs only; `biller_customer` is empty, so no run has a customer to

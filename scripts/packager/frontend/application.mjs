@@ -67,7 +67,7 @@ async function copyApplication(boundedContextNames) {
       '!coverage/**',
       '!dist/**',
       '!node_modules/**',
-      // Git-ignored output of `pnpm manual:compile` (the MP4s copied from `cliter/<bc>/manual/media/`):
+      // Git-ignored output of `pnpm manual:compile` (the MP4s copied from `blueprint/<bc>/manual/media/`):
       // a local compile must not leak into the mirror, which CI rebuilds without it.
       '!public/manual/**',
       ...bcI18nIgnores,

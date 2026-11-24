@@ -8,8 +8,8 @@
 
 | Archivo / directorio                          | Qué es                                                                       |
 | ---------------------------------------------- | ----------------------------------------------------------------------------- |
-| `cliter/<bc>/business-rules/<aggregate>.md`   | Las reglas mismas. Una regla vive en un único archivo: el del agregado donde se observa su invariante final. |
-| `cliter/business-rules-index.json`            | Índice consolidado, generado — no editar a mano.                             |
+| `blueprint/<bc>/business-rules/<aggregate>.md`   | Las reglas mismas. Una regla vive en un único archivo: el del agregado donde se observa su invariante final. |
+| `blueprint/business-rules-index.json`            | Índice consolidado, generado — no editar a mano.                             |
 | [`_schema.json`](./_schema.json)              | JSON Schema del frontmatter, usado por `br:validate`.                        |
 | [`INDEX.md`](./INDEX.md)                      | Navegación humana, generada — no editar a mano.                              |
 | [`ARCHITECTURE.md`](./ARCHITECTURE.md)        | Documentación técnica de cada componente (scripts, hooks, integración OpenSpec, CI). |

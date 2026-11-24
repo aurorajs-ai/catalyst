@@ -215,7 +215,7 @@
       `generate` (none reference `--no-review`). A full end-to-end
       run against `iam/account` is left for human verification —
       `./bin/dev.js` requires running from the CLI directory, so
-      smoking a real schema needs the Aurora project's `cliter/`
+      smoking a real schema needs the Aurora project's `blueprint/`
       symlinked or copied into the CLI cwd (out of scope for this
       session).
 - [x] 8.8 `origin review`: interactive flow not smoked in this

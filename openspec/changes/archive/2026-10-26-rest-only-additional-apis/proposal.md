@@ -14,7 +14,7 @@ The gap already costs every regeneration of `iam/user`: its `forgot-password` an
   - `ui` removes the frontend GraphQL document and takes the entry out of the frontend operation-name collision guard.
 - An unknown layer, an empty list or a non-list value in `excludedLayers` fails at schema load, before anything is written, with an error naming the module and the entry.
 - The YAML declares, the generator never infers: excluding `graphql` does not imply `ui`, excluding `app` does not drop the controller, and an incoherent combination is generated as declared. `excludedFiles` keeps working unchanged alongside.
-- **Migration**: `cliter/iam/user.aurora.yaml` declares `excludedLayers: [graphql, ui]` on `forgot-password` and `reset-password` and drops the two resolver lines from `excludedFiles`; a regeneration then proposes no GraphQL hunk for `iam/user`.
+- **Migration**: `blueprint/iam/user.aurora.yaml` declares `excludedLayers: [graphql, ui]` on `forgot-password` and `reset-password` and drops the two resolver lines from `excludedFiles`; a regeneration then proposes no GraphQL hunk for `iam/user`.
 - **Documentation**: the `catalyst-handler-composer` reference `additional-apis-workflow.md` (and its packager mirror) stops claiming "exactly three files" and "no GraphQL schema fragment", and gains a REST-only section; `catalyst-schema/types-reference.md` documents `excludedLayers`; the docs site guide `exclude-generated-apis.md` (en + es) covers it.
 - **Out of scope**: the T-280 endpoint itself; the custom SDL shapes of `hub/app` and `dashboard/layout`, which keep their resolvers.
 
@@ -52,7 +52,7 @@ The packager mirror under `packages/cli/src/templates/**` is regenerated with `s
 
 - `aurora-json-schema` repository: `aurora-2.0.json`, `test/aurora-2.0/`, `negative_test/aurora-2.0/`; a SchemaStore in-place update the owner publishes.
 - `packages/cli/src/generator/domain/` (`excluded-operations.ts`, `model.ts`, `schema-loader.ts`, `property-filters.ts`), `generator/handlers/back.handler.ts`, `generator/handlers/front.handler.ts`, `generator/engine/file-manager.ts`, `sheets/domain/types.ts`, and the templates `@api/__module_name__/index.ts.eta`, `@app/__module_name__/index.ts.eta`, the module SDL `.graphql.eta` and the frontend `__module_name__.graphql.ts.eta`.
-- `cliter/iam/user.aurora.yaml` and its regenerated `backend/src/@api/iam/user/**`, `frontend/src/app/domains/admin/apps/iam/user/data-access/user.graphql.ts`, their locks and the packager mirror.
+- `blueprint/iam/user.aurora.yaml` and its regenerated `backend/src/@api/iam/user/**`, `frontend/src/app/domains/admin/apps/iam/user/data-access/user.graphql.ts`, their locks and the packager mirror.
 - Skills: `backend/.claude/skills/catalyst-handler-composer/references/additional-apis-workflow.md` and its mirror, `.claude/skills/catalyst-schema/types-reference.md`, followed by `catalyst-update-skill-registry`.
 - Docs site `aurora-catalyst-docs`: `src/content/docs/{en,es}/guides/backend/exclude-generated-apis.md`.
 - No breaking change: a YAML without `excludedLayers` generates byte-identical output.

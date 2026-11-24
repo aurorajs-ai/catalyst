@@ -8,7 +8,7 @@ El alcance se diseña en modo REDESIGN (no port 1:1 del legacy): se aplica el pa
 
 ## What Changes
 
-- **Crear `OAuthCredential` aggregate** en `cliter/o-auth/credential.aurora.yaml` con campos: `id`, `rowId`, `grantType` (enum: PASSWORD, REFRESH_TOKEN, AUTHORIZATION_CODE), `accountId`, `accessTokenId`, `refreshTokenId`, `ipAddress`, `userAgent`, `createdAt`, `updatedAt`, `deletedAt`. CRUD scaffold generado con `catalyst generate`.
+- **Crear `OAuthCredential` aggregate** en `blueprint/o-auth/credential.aurora.yaml` con campos: `id`, `rowId`, `grantType` (enum: PASSWORD, REFRESH_TOKEN, AUTHORIZATION_CODE), `accountId`, `accessTokenId`, `refreshTokenId`, `ipAddress`, `userAgent`, `createdAt`, `updatedAt`, `deletedAt`. CRUD scaffold generado con `catalyst generate`.
 - **Añadir endpoint** `POST /api/oauth/token` (RFC 6749 estricto): autenticación de cliente vía `Authorization: Basic`, body `application/x-www-form-urlencoded` con `grant_type=password|refresh_token`, respuesta JSON con `access_token`, `token_type`, `expires_in`, `refresh_token`, `scope`, errores RFC 6749 §5.2 (`invalid_request`, `invalid_client`, `invalid_grant`, `unauthorized_client`, `unsupported_grant_type`).
 - **Handler split** por grant type (skill `catalyst-handler-composer`): `IssueTokenPasswordHandler` y `IssueTokenRefreshHandler`, cada uno con su servicio + tests. El controller hace dispatch por `grant_type`.
 - **Tres ports cross-BC** declarados en `@aurora/modules/authentication/domain/ports/`: `ICredentialVerifier` (verifica `username+password` → `accountId`), `IAccountLoader` (carga `IamAccount` con roles), `IJwtSigner` (firma JWT con clave privada RS256). Adapters en `@bridges/` siguiendo skill `catalyst-cross-bounded-context-ports`.
@@ -47,8 +47,8 @@ None.
 ## Impact
 
 - **Código backend (nuevo):**
-  - `cliter/o-auth/credential.aurora.yaml` — schema del aggregate.
-  - `backend/src/@app/o-auth/credential/` — CRUD generado por Cliter (~8 handlers + domain + infrastructure).
+  - `blueprint/o-auth/credential.aurora.yaml` — schema del aggregate.
+  - `backend/src/@app/o-auth/credential/` — CRUD generado por Catalyst (~8 handlers + domain + infrastructure).
   - `backend/src/@app/oauth/issue-token/` — handlers `password` y `refresh` con sus services.
   - `backend/src/@api/oauth/controllers/issue-token.controller.ts` — endpoint `/api/oauth/token`.
   - `backend/src/@api/oauth/controllers/jwks.controller.ts` — endpoint `/.well-known/jwks.json`.

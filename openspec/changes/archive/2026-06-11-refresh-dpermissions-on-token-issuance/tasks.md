@@ -19,7 +19,7 @@ Test runner (backend workspace): `pnpm --filter aurora-catalyst-back test`. Scop
 
 ## 4. Fix the YAML field description (generated-code reconciliation, HR-CODEGEN-001)
 
-- [x] 4.1 Rewrite the `dPermissions` field `description` in `cliter/iam/account.aurora.yaml` to state the REAL contract: recalculated on account create, on account update with `roleIds`, and on every token issuance (login and renewal). Remove the false "Automatically recalculated when roles or role permissions change" claim. Non-behavioral; no test.
+- [x] 4.1 Rewrite the `dPermissions` field `description` in `blueprint/iam/account.aurora.yaml` to state the REAL contract: recalculated on account create, on account update with `roleIds`, and on every token issuance (login and renewal). Remove the false "Automatically recalculated when roles or role permissions change" claim. Non-behavioral; no test.
 - [x] 4.2 Regenerate the IAM account module (description-only YAML change — no generated .ts content depends on the `description` field; 16 origin files created were pre-existing divergences unrelated to this change, confirmed by diff; origin files discarded; decision documented here per task instruction) so the generated field-schema/model comment picks up the new description, reconciling any `.origin` per HR-CODEGEN-001: `catalyst load back module --name=iam/account --force`. Verify no unintended `.origin.ts` conflicts were left behind; if a real conflict appears, reconcile it manually (it should be comment-only).
 
 ## 5. Full backend check
@@ -34,4 +34,4 @@ Test runner (backend workspace): `pnpm --filter aurora-catalyst-back test`. Scop
 ## 7. Archive + business-rules promote
 
 - [x] 7.1 After implementation is verified, run `/opsx:archive` for this change. → Archived to openspec/changes/archive/2026-06-11-refresh-dpermissions-on-token-issuance/ on 2026-06-11.
-- [x] 7.2 Run `/business-rules:promote` to crystallize the declared new rule (`BR-IAM-ACCOUNT` — "dPermissions se recalcula en cada emisión de token") into `cliter/iam/business-rules/account.md`. The promote scaffolds a `state=proposed` entry with `[VERIFICAR]` markers; fill the Enunciado and Casos exhaustivos in Spanish, then set `state=active` and run `pnpm br:generate && pnpm br:validate`. → Crystallized as BR-IAM-ACCOUNT-001 (state=active, blocking) on 2026-06-11.
+- [x] 7.2 Run `/business-rules:promote` to crystallize the declared new rule (`BR-IAM-ACCOUNT` — "dPermissions se recalcula en cada emisión de token") into `blueprint/iam/business-rules/account.md`. The promote scaffolds a `state=proposed` entry with `[VERIFICAR]` markers; fill the Enunciado and Casos exhaustivos in Spanish, then set `state=active` and run `pnpm br:generate && pnpm br:validate`. → Crystallized as BR-IAM-ACCOUNT-001 (state=active, blocking) on 2026-06-11.

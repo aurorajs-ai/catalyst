@@ -20,7 +20,7 @@
 
 ## 4. Apply the widget in the consumer (aurora-catalyst)
 
-- [x] 4.1 In `cliter/hub/app.aurora.yaml`, add `widget: { type: color-picker }` to the `color` property (keep its `varchar`/`maxLength: 8`/`nullable: true` attributes).
+- [x] 4.1 In `blueprint/hub/app.aurora.yaml`, add `widget: { type: color-picker }` to the `color` property (keep its `varchar`/`maxLength: 8`/`nullable: true` attributes).
 - [x] 4.2 Make the locally-built `aurora-catalyst-cli` the one the consumer runs (prefer `link:` over a stale `dist`, per the project's core-back lesson) so the regen uses the new generator.
 - [x] 4.3 Regenerate the front module: `catalyst generate front module --name=hub/app`.
 - [x] 4.4 Reconcile any `.origin` produced (`catalyst origin list/diff`, then `accept`/`reject` per the `catalyst-cli` workflow — adopt template improvements, preserve genuine customizations). HR-CODEGEN-001 COMPLY.

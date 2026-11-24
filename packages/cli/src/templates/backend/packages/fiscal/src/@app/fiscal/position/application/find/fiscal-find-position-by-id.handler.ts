@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/fiscal/position.module.yaml
+ * @source blueprint/fiscal/position.module.yaml
  */
 import { FiscalPosition } from '@api/graphql.js';
 import { FiscalFindPositionByIdService } from '@app/fiscal/position/application/find/fiscal-find-position-by-id.service.js';

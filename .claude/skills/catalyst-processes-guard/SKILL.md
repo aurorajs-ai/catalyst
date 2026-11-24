@@ -1,7 +1,7 @@
 ---
 name: catalyst-processes-guard
 description: >
-  Guards and guides the business-process catalog of a bounded context (`cliter/<bc>/processes.yaml`).
+  Guards and guides the business-process catalog of a bounded context (`blueprint/<bc>/processes.yaml`).
   Trigger: adding, changing or retiring a process («proceso de negocio»); opening or editing a
   `processes.yaml`; judging whether a diff changes a process; closing a `bc:<bc>` task (process review
   criterion); a `## Processes affected` section in a proposal; a PRD decomposed into `planned`
@@ -10,7 +10,7 @@ license: MIT
 metadata:
   author: aurora
   version: '1.0'
-  auto_invoke: 'Mentioning proceso de negocio, processes.yaml, /processes:check, /processes:document, process catalog, files under cliter/<bc>/processes.yaml.'
+  auto_invoke: 'Mentioning proceso de negocio, processes.yaml, /processes:check, /processes:document, process catalog, files under blueprint/<bc>/processes.yaml.'
   triggers:
     - processes.yaml
     - proceso de negocio
@@ -23,7 +23,7 @@ metadata:
 
 ## When to Use
 
-- Creating, editing or retiring a process in `cliter/<bc>/processes.yaml`.
+- Creating, editing or retiring a process in `blueprint/<bc>/processes.yaml`.
 - Judging whether a diff (branch, pull request, working tree) changes a process: `/processes:check`.
 - Bootstrapping the catalog of a bounded context (BC) from its evidence: `/processes:document <bc>`.
 - Ticking the acceptance criterion «Procesos y reglas de negocio de `<bc>` revisados» of a `bc:<bc>` task.
@@ -67,10 +67,10 @@ The catalog is the current-state owner of that sequence. One owner per question:
 
 | Question | Owner |
 | --- | --- |
-| Which goals exist, over which screens, in which order | `cliter/<bc>/processes.yaml` |
-| How the user does it (fields, buttons, screenshots) | The manual (`cliter/<bc>/manual/`) |
-| A law that limits it (condition, branch, limit, cascade) | A business rule (`cliter/<bc>/business-rules/`) |
-| Why the code is shaped as it is (orchestration, gotchas) | `cliter/<bc>/CONTEXT.md` (developer prose only) |
+| Which goals exist, over which screens, in which order | `blueprint/<bc>/processes.yaml` |
+| How the user does it (fields, buttons, screenshots) | The manual (`blueprint/<bc>/manual/`) |
+| A law that limits it (condition, branch, limit, cascade) | A business rule (`blueprint/<bc>/business-rules/`) |
+| Why the code is shaped as it is (orchestration, gotchas) | `blueprint/<bc>/CONTEXT.md` (developer prose only) |
 
 Test for each sentence you are about to put in a process:
 
@@ -82,7 +82,7 @@ Test for each sentence you are about to put in a process:
 
 ## Format
 
-`cliter/<bc>/processes.yaml`. The only top-level key is `processes`; a BC without the file declares no
+`blueprint/<bc>/processes.yaml`. The only top-level key is `processes`; a BC without the file declares no
 processes. Each process has exactly the keys `id`, `goal`, `steps`, `rules`, `status`; each step has
 `screen` and optionally `optional: true`, nothing else (an unknown key fails validation).
 
@@ -110,7 +110,7 @@ processes:
   operation (`create`, an `additionalApis` path); that was rejected in the design for lack of an
   incident.
 - `rules`: business-rule ids (possibly `[]`) that limit the process. They must exist in
-  `cliter/business-rules-index.json` for every status; an `active` process may not cite a `derogated`
+  `blueprint/business-rules-index.json` for every status; an `active` process may not cite a `derogated`
   rule (a `retired` one may cite a rule derogated after it). A rule that only describes presentation
   (layout, order, tabs) limits no path and is not cited.
 - A process needs at least one screen; a BC without navigation screens declares no processes.
@@ -143,7 +143,7 @@ its first `/manual:write`.
 
 ## Judging whether a diff changes a process
 
-Read the diff of the touched BCs (`cliter/<bc>`, its backend and frontend folders) and ask, in this
+Read the diff of the touched BCs (`blueprint/<bc>`, its backend and frontend folders) and ask, in this
 order:
 
 | The diff... | Changes a process? |
@@ -162,14 +162,14 @@ different sequence of screens?». Yes → the catalog changes. Report the outcom
 
 ## Keeping it current (three triggers)
 
-1. The path rule `.claude/rules/route-processes.md` loads this skill when `cliter/*/processes.yaml` is
+1. The path rule `.claude/rules/route-processes.md` loads this skill when `blueprint/*/processes.yaml` is
    opened (secondary: it covers hand edits outside a task).
 2. Every `bc:<bc>` task carries the criterion «Procesos y reglas de negocio de `<bc>` revisados:
    procesos con `/processes:check`, reglas con `/business-rules:check` — sin cambios | actualizados
    <ids>». Tick it with the outcome before opening the pull request.
 3. SDD proposals declare `## Processes affected` before `## Business rules affected` (`None` allowed).
 
-**Approval is the pull request.** `cliter/*/processes.yaml` is a soft path: a dispatched worker changes
+**Approval is the pull request.** `blueprint/*/processes.yaml` is a soft path: a dispatched worker changes
 it without stopping and the pull request is marked for human review; the merge is the approval. There
 is no `proposed` state.
 

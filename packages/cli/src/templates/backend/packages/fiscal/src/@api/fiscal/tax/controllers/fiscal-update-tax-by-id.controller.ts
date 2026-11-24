@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/fiscal/tax.module.yaml
+ * @source blueprint/fiscal/tax.module.yaml
  */
 import { FiscalTaxDto, FiscalUpdateTaxByIdDto } from '@api/fiscal/tax/index.js';
 import { FiscalUpdateTaxByIdHandler } from '@app/fiscal/tax/index.js';

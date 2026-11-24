@@ -158,7 +158,7 @@ function detectCrossBcMissingPointers(parsed: ParsedFile[]): Array<{
           issues.push({
             ruleId: rule.id,
             boundedContext: bc,
-            expectedPointerIn: `cliter/${bc}/business-rules/<some-aggregate>.md`,
+            expectedPointerIn: `blueprint/${bc}/business-rules/<some-aggregate>.md`,
           });
         }
       }
@@ -173,7 +173,7 @@ async function main(): Promise<void> {
   const asJson = args.includes('--json');
   const repoRoot = findRepoRoot();
 
-  const indexPath = resolve(repoRoot, 'cliter/business-rules-index.json');
+  const indexPath = resolve(repoRoot, 'blueprint/business-rules-index.json');
   if (!existsSync(indexPath)) {
     console.error('✗ No existe el índice. Ejecuta `pnpm br:generate` primero.');
     process.exit(1);
@@ -194,7 +194,7 @@ async function main(): Promise<void> {
   }
 
   const missingImplementaPaths: Array<{ ruleId: string; path: string }> = [];
-  const pathPattern = /`(backend|frontend|cliter|scripts|docs)\/[^`]+`/g;
+  const pathPattern = /`(backend|frontend|blueprint|scripts|docs)\/[^`]+`/g;
   for (const file of parsed) {
     for (const rule of file.rules) {
       // Shared, line-anchored section extraction (fix #8): `### Implementa` no

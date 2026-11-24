@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/automation/rules-engine-condition.module.yaml
+ * @source blueprint/automation/rules-engine-condition.module.yaml
  */
 import { AutomationPaginateRulesEngineConditionsHandler } from '@app/automation/rules-engine-condition/index.js';
 import { Auth } from '@aurora/decorators/index.js';

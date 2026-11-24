@@ -1,6 +1,6 @@
 # Tasks — pin-module-regeneration-invariants
 
-**Scope:** `packages/cli/` only. No `backend/`, `frontend/` or `cliter/` edits. No real module is
+**Scope:** `packages/cli/` only. No `backend/`, `frontend/` or `blueprint/` edits. No real module is
 regenerated.
 
 **Test runner:** `pnpm cli:test` from the repository root (→ `pnpm --dir packages/cli test` → mocha +
@@ -187,7 +187,7 @@ changed by this change; the diff under `packages/cli/src/` is empty.
       point, open questions) and that NO task above implements it. Verify: no file under
       `packages/cli/src/commands/generate/` was modified by this change.
 - [x] 7.4 Confirm scope: `git diff --stat` touches only `packages/cli/test/**` and, where group 6
-      ran, `packages/cli/src/**`. Verify: no `backend/`, `frontend/`, `cliter/` or `scripts/` file
+      ran, `packages/cli/src/**`. Verify: no `backend/`, `frontend/`, `blueprint/` or `scripts/` file
       appears in the diff.
 - [x] 7.5 Sweep the added lines for review provenance before the PR: no "round N", no "finding N", no
       reference to a review pass in a code comment or a test title. Verify: the diff contains none.

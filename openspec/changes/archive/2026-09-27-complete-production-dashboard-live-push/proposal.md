@@ -51,7 +51,7 @@ _None._
 
 ## Business rules affected
 
-Consulted `cliter/production-planning/business-rules/` (header, position, position-event,
+Consulted `blueprint/production-planning/business-rules/` (header, position, position-event,
 equipment). No rule in the catalog governs the live push; the handlers touched implement
 cascades whose persisted outcome does not change — only the moment the push event is emitted
 relative to the header update. (`BR-PROD-EVENT-002` cited in the task does not exist; the
@@ -77,7 +77,7 @@ None.
 ## Harness rules applicable
 
 - `HR-FLOWS-001` — COMPLY: the gateway and subscriber stay in the existing
-  `@api/production-planning/production-dashboard/{gateways,subscribers}` Cliter-shaped flow,
+  `@api/production-planning/production-dashboard/{gateways,subscribers}` Catalyst-shaped flow,
   registered barrel-and-spread; no `<flow>.module.ts` is added.
 - `HR-MODULES-001` — COMPLY: no parallel module; the generated handlers (`provision`, `close`,
   `finish-production`, position-event `delete`) are edited in place.
@@ -110,4 +110,4 @@ None.
 - Load: each trigger event runs one live-positions query per CONNECTED account (today: one per
   account assigned to the changed position, connected or not).
 - Security surface: handshake authentication and client token/session handling change.
-- Docs: `cliter/production-planning/CONTEXT.md` realtime section.
+- Docs: `blueprint/production-planning/CONTEXT.md` realtime section.

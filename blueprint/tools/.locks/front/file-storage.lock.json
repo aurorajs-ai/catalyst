@@ -1,0 +1,57 @@
+{
+  "files": [
+    {
+      "integrity": "sha1:34585db33ea547beffd131473b7b1cc1f790af60",
+      "path": "frontend/src/app/domains/admin/apps/tools/tools.types.ts"
+    },
+    {
+      "integrity": "sha1:0f2d78610e7609e3e0745a6f59c62bc95a90329f",
+      "path": "frontend/src/app/domains/admin/apps/tools/file-storage/file-storage.columns.ts"
+    },
+    {
+      "integrity": "sha1:7bac8d4ba92dfad1926dcf1a1efbf206a88354e4",
+      "path": "frontend/src/app/domains/admin/apps/tools/file-storage/data-access/file-storage.detail-config.ts"
+    },
+    {
+      "integrity": "sha1:f7a79207e3e270168e4b442474d50b8b4a6d0c20",
+      "path": "frontend/src/app/domains/admin/apps/tools/file-storage/data-access/file-storage.graphql.ts"
+    },
+    {
+      "integrity": "sha1:59c551d70f3815d6b4b15095512c365a9e468fa7",
+      "path": "frontend/src/app/domains/admin/apps/tools/file-storage/data-access/file-storage.list-config.ts"
+    },
+    {
+      "integrity": "sha1:7d4145d1e9f66cd1a11249a079256d2e39f1df3d",
+      "path": "frontend/src/app/domains/admin/apps/tools/file-storage/data-access/file-storage.resolvers.ts"
+    },
+    {
+      "integrity": "sha1:750096be3891c9fe1241ef18f8675514d314bb02",
+      "path": "frontend/src/app/domains/admin/apps/tools/file-storage/data-access/index.ts"
+    },
+    {
+      "integrity": "sha1:7612381eba80c813866c101593ec063a8209e69d",
+      "path": "frontend/src/app/domains/admin/apps/tools/file-storage/features/file-storage-detail.component.ts"
+    },
+    {
+      "integrity": "sha1:40aef8751d547bb8049f1eb82c193031b375bcdc",
+      "path": "frontend/src/app/domains/admin/apps/tools/file-storage/features/file-storage-form.component.ts"
+    },
+    {
+      "integrity": "sha1:930e9288cb976d2c132170a4f3f89a0326c0bf35",
+      "path": "frontend/src/app/domains/admin/apps/tools/file-storage/features/file-storage-list-actions-cell.component.ts"
+    },
+    {
+      "integrity": "sha1:ffd595e7419d5879dee0f01d8c5713b020eaf00c",
+      "path": "frontend/src/app/domains/admin/apps/tools/file-storage/features/file-storage-list.component.ts"
+    },
+    {
+      "integrity": "sha1:85752f4cb52bec184d3ffcc41aa9455866075f6a",
+      "path": "frontend/src/app/domains/admin/apps/tools/file-storage/features/index.ts"
+    },
+    {
+      "integrity": "sha1:b4f313e8364ed108cf3556749ccd0cc78852cd84",
+      "path": "frontend/src/app/domains/admin/apps/tools/file-storage/index.ts"
+    }
+  ],
+  "version": "0.2.0"
+}

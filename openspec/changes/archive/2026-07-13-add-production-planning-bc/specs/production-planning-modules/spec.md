@@ -3,7 +3,7 @@
 ## ADDED Requirements
 
 ### Requirement: Reconciliación de esquemas con restauración de superficie de dominio
-Los esquemas de `cliter/production-planning/` SHALL restaurar la superficie de dominio perdida frente al legacy conservando el formato moderno de catalyst (`widget`, `dateTime`, `rawSql`): `production-order-position-event.aurora.yaml` declara `accountId` (many-to-one a `IamAccount`) e `issueTypeId` (many-to-one a `issue-type`); `production-order-position.aurora.yaml` declara el campo `events` (one-to-many a `production-order-position-event`) y preserva la nota de dominio del snapshot jsonb `equipments`; `production-order-header.aurora.yaml` declara `totalProcessedWeight` (int) y `createBatch` en `excludedOperations`.
+Los esquemas de `blueprint/production-planning/` SHALL restaurar la superficie de dominio perdida frente al legacy conservando el formato moderno de catalyst (`widget`, `dateTime`, `rawSql`): `production-order-position-event.aurora.yaml` declara `accountId` (many-to-one a `IamAccount`) e `issueTypeId` (many-to-one a `issue-type`); `production-order-position.aurora.yaml` declara el campo `events` (one-to-many a `production-order-position-event`) y preserva la nota de dominio del snapshot jsonb `equipments`; `production-order-header.aurora.yaml` declara `totalProcessedWeight` (int) y `createBatch` en `excludedOperations`.
 
 #### Scenario: Los campos restaurados existen en los tipos generados
 - **WHEN** se generan los módulos y se compila el backend
@@ -60,7 +60,7 @@ El seeder del BC SHALL crear el bounded context `ProductionPlanning` (UUID fijo)
 - **THEN** existen el bounded context, los 11 procesos con sus IDs fijos, los permisos y el key-value con valor nulo, y la segunda ejecución no duplica registros
 
 ### Requirement: Catálogo de reglas de negocio y CONTEXT importados
-El catálogo de catalyst SHALL contener los 3 ficheros `cliter/production-planning/business-rules/{production-order-header,production-order-position,production-order-position-event}.md` con las 15 reglas `BR-PROD-*` importadas verbatim del legacy (identificadores preservados, `paths:` adaptados a catalyst), un `cliter/production-planning/CONTEXT.md` autorado (sintetizado de dominio + reglas, patrón BPP), y el índice `cliter/business-rules-index.json` regenerado.
+El catálogo de catalyst SHALL contener los 3 ficheros `blueprint/production-planning/business-rules/{production-order-header,production-order-position,production-order-position-event}.md` con las 15 reglas `BR-PROD-*` importadas verbatim del legacy (identificadores preservados, `paths:` adaptados a catalyst), un `blueprint/production-planning/CONTEXT.md` autorado (sintetizado de dominio + reglas, patrón BPP), y el índice `blueprint/business-rules-index.json` regenerado.
 
 #### Scenario: Las 15 reglas aparecen en el índice
 - **WHEN** se regenera el índice con `pnpm br:generate`

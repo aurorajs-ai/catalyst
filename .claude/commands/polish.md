@@ -13,7 +13,7 @@ sets up the task and the environment. From then on the task is worked like any o
   their module folders, then stop and wait for the choice.
 - `app`: the whole application; the first URL is `/`.
 - `<bc>` or `<bc>/<module>`: the folder must exist under `frontend/src/app/domains/admin/apps/`. A
-  YAML in `cliter/` does not prove the module has screens. The URL prefix of the BC comes from
+  YAML in `blueprint/` does not prove the module has screens. The URL prefix of the BC comes from
   `frontend/src/app/domains/admin/routes.ts`; the module paths come from `<bc>.routes.ts`.
 
 ## 2. Create the task

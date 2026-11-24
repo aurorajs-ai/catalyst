@@ -37,7 +37,7 @@ Three intertwined codegen concerns currently force module generation to produce 
   - `src/generator/handlers/front.handler.ts` (emit `[ORPHAN PIVOT FILES]` warning; gate pivot emission to skip list/detail/form/columns; warn when grid-multi widget is on a dialog-mode module).
   - `src/generator/domain/property-filters.ts` (new helper to detect pivot aggregates structurally).
 - **Files modified in `aurora-json-schema`** (cross-repo): `aurora-1.4.json` adds `front.displayField` and `front.templateDisplayField` properties.
-- **Files modified in `aurora-catalyst/cliter/iam/`** (downstream): `account.aurora.yaml` declares `front.displayField: email` (or `username` — owner's choice); other aggregates without `name` follow the same pattern.
+- **Files modified in `aurora-catalyst/blueprint/iam/`** (downstream): `account.aurora.yaml` declares `front.displayField: email` (or `username` — owner's choice); other aggregates without `name` follow the same pattern.
 - **Files modified in `aurora-catalyst/frontend`** (downstream, by user during regen): orphan pivot directories `iam/permission-role/` and `iam/role-account/` are deleted manually.
 - **Out of scope (deferred)**:
   - Pivots with association attributes (`assignedAt`, `assignedBy`, etc.). Aurora's current convention is that any pivot needing extra fields is hand-authored in a separate flow. If this becomes a recurring need, a future change can add an opt-in `front.kind: 'aggregate'` flag to override the auto-skip.

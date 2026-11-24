@@ -13,7 +13,7 @@ Packaging and installing a bounded-context package is imperative code repeated p
 
 ## What Changes
 
-- **Package manifest.** One hand-written declarative manifest per installable package, at `cliter/packages/<package>.yaml`. It declares copy paths (backend/frontend), `requires`, npm dependencies with pinned versions, widgets, queues, bridges and port/adapter bindings. A package ships only its own bounded contexts and shared zones, never files inside another bounded context. No free-form hooks or scripts.
+- **Package manifest.** One hand-written declarative manifest per installable package, at `blueprint/packages/<package>.yaml`. It declares copy paths (backend/frontend), `requires`, npm dependencies with pinned versions, widgets, queues, bridges and port/adapter bindings. A package ships only its own bounded contexts and shared zones, never files inside another bounded context. No free-form hooks or scripts.
 - **Generic packager.** The per-BC packager scripts are replaced by one pipeline driven by the manifests. The output location and the CI drift gate over `packages/cli/src/templates/` stay as they are.
 - **Project lockfile.** An installed project records, in one file under version control, the installed packages and the CLI version that rendered `aurora/scaffold`. The CLI reads installed state only from it, never from folders.
 - **Vendor branch for packages.** `aurora/scaffold` holds the scaffold plus every package in the lockfile. `catalyst add`, a package update and `catalyst upgrade` all render that whole tree into a temporary directory, commit it on `aurora/scaffold` with the existing plumbing, and run `git merge`. An unchanged render creates no commit.
@@ -55,7 +55,7 @@ None. The change touches the CLI, the packager and project composition; no domai
 
 - **CLI** (`packages/cli/`): `catalyst add`, `catalyst upgrade`, `catalyst new`; `generator/domain/config.ts` (`PACKAGES`), `handlers/add-package.handler.ts`, `handlers/back.handler.ts`, `handlers/upgrade.handler.ts`, `handlers/monorepo.handler.ts`; `generator/packages/` (installers and helpers removed as packages migrate); new manifest loader, lockfile, renderer and composition generator.
 - **Packager** (`scripts/packager/`): per-BC scripts replaced by one manifest-driven pipeline that rejects paths inside another bounded context; the package pruning (`prunePackageOfUndistributedBoundedContexts`) is removed with no replacement. The scaffold pruning in `application.mjs` is untouched.
-- **Source monorepo**: one manifest per installable package under `cliter/packages/`; `cliter/*` readers skip that folder.
+- **Source monorepo**: one manifest per installable package under `blueprint/packages/`; `blueprint/*` readers skip that folder.
 - **Scaffold templates**: composition files become generated; new developer-owned composition files; an authentication composition point.
 - **Installed projects**: a lockfile at the root; composition files rewritten as generated; developer wiring moved to the developer-owned files. `tradichem-pp-aurora` adopted by hand; `iag7-business-partner-portal` starts with an empty lockfile.
 - **Docs and skills**: `packages/cli/CLAUDE.md`, the CLI `README.md`, the `catalyst-cli` skill, and the user-facing upgrade guide.

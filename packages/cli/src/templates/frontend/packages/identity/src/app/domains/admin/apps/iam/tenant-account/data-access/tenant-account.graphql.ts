@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/iam/tenant-account.module.yaml
+ * @source blueprint/iam/tenant-account.module.yaml
  */
 import { type TypedDocumentNode } from '@apollo/client/core';
 import { type IamTenantAccountFieldsFragment } from '@src/src/app/aurora.types';

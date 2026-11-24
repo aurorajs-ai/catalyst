@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/sap-integration/sap-sync-error.module.yaml
+ * @source blueprint/sap-integration/sap-sync-error.module.yaml
  */
 import { findByIdQuery } from './sap-sync-error.graphql';
 

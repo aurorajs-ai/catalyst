@@ -1,5 +1,5 @@
 # @aurora-catalyst-generated
-# @source cliter/hub/app.module.yaml
+# @source blueprint/hub/app.module.yaml
 #
 # MANUALLY MAINTAINED — re-apply after regen:
 #   - HubAppCredentials type (one-time credential bundle for create response)

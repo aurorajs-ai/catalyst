@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/automation/state-machine-history.module.yaml
+ * @source blueprint/automation/state-machine-history.module.yaml
  */
 import { ApiProperty } from '@nestjs/swagger';
 

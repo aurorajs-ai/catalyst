@@ -127,7 +127,7 @@ time through generic endpoints that bypass the edit lock and the rules re-evalua
 
 ## Impact
 
-- YAML: `cliter/business-partner-portal/purchase-invoice-header.aurora.yaml` (two fields, two
+- YAML: `blueprint/business-partner-portal/purchase-invoice-header.aurora.yaml` (two fields, two
   `additionalApis`, `create` excluded from `ui`), `purchase-invoice-position`,
   `purchase-invoice-position-tax`, `purchase-invoice-tax-breakdown` (write endpoints excluded).
 - Backend: regenerated BPP modules, one Drizzle migration, extraction mapper, a pure derivation
@@ -138,10 +138,10 @@ time through generic endpoints that bypass the edit lock and the rules re-evalua
   (es/en).
 - API: two new operations; nine generated child mutations and their REST endpoints removed; no
   consumer outside generated code (measured).
-- Docs: YAML descriptions, `cliter/business-partner-portal/CONTEXT.md`, two new business rules
+- Docs: YAML descriptions, `blueprint/business-partner-portal/CONTEXT.md`, two new business rules
   (promoted after archive).
 - `packages/cli` is NOT touched: the declarative removal uses the qualified `excludedOperations`
-  form plus `excludedFiles`, the precedent of `cliter/automation/rules-engine-rule.aurora.yaml`.
+  form plus `excludedFiles`, the precedent of `blueprint/automation/rules-engine-rule.aurora.yaml`.
 - Known limitation (follow-up tracked as Backlog T-258, outside this change): the CLI's
   `OPERATIONS_PATTERN_PATHS` has no `updateById`/`deleteById` entries and its `create` entry misses
   the DTO, which is why `excludedFiles` is needed.

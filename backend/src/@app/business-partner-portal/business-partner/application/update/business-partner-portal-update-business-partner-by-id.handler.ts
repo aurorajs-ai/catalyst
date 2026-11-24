@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/business-partner-portal/business-partner.module.yaml
+ * @source blueprint/business-partner-portal/business-partner.module.yaml
  *
  * MANUALLY MAINTAINED BLOCK (design D4 — atomic IamTenant sync on update;
  * add-bpp-iam-provisioning, task 3.2). Mirrors HubCreateAppHandler's
@@ -86,7 +86,7 @@ export class BusinessPartnerPortalUpdateBusinessPartnerByIdHandler {
     // Obj.diff recurses into arrays/objects and would emit only the changed
     // fragment, which then overwrites the whole column on persist (silent
     // data loss, reproduced twice in production) — see
-    // cliter/harness-rules/persistence-integrity.md.
+    // blueprint/harness-rules/persistence-integrity.md.
     const dataToUpdate = Obj.diffAtomic(corePayload, businessPartner);
     // `tinKeys` is system-computed (readOnly) from the resulting tin; written only when it differs.
     const tinKeys = businessPartnerPortalTinKeysColumn(

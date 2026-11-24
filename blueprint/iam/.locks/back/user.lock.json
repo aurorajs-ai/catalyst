@@ -1,0 +1,93 @@
+{
+  "files": [
+    {
+      "integrity": "sha1:2101624692241ca6fb0f98915c75da877df01ca5",
+      "path": "backend/src/@app/iam/user/application/delete/iam-delete-user-by-id.handler.ts"
+    },
+    {
+      "integrity": "sha1:e4bad339efc6e4e5d2ee348420dd5e23c7e1531a",
+      "path": "backend/src/@app/iam/user/application/delete/iam-delete-user-by-id.service.ts"
+    },
+    {
+      "integrity": "sha1:c59d280e994473cdfc15cb4e42a3ea6ed4b195e8",
+      "path": "backend/src/@app/iam/user/application/find/iam-find-user-by-id.handler.ts"
+    },
+    {
+      "integrity": "sha1:70609029694b3416056336fb8d3a700b44fc52ed",
+      "path": "backend/src/@app/iam/user/application/find/iam-find-user-by-id.service.ts"
+    },
+    {
+      "integrity": "sha1:679016eec64a0bb54ce4e0aab5e80e9e92e6c586",
+      "path": "backend/src/@app/iam/user/application/update/iam-update-user-by-id.handler.ts"
+    },
+    {
+      "integrity": "sha1:524edb4db33e404511923af4f05d546965207d44",
+      "path": "backend/src/@app/iam/user/application/update/iam-update-user-by-id.service.ts"
+    },
+    {
+      "integrity": "sha1:ff06512a88965f88014ecb71717caa2b0eb63880",
+      "path": "backend/src/@app/iam/user/domain/iam-user.field-schema.ts"
+    },
+    {
+      "integrity": "sha1:b4b17e0c4129a9593deb50e29aa64055c52433bb",
+      "path": "backend/src/@app/iam/user/domain/index.ts"
+    },
+    {
+      "integrity": "sha1:fadd24577ae43ebef3f2cac7a3a13b090c748cb1",
+      "path": "backend/src/@app/iam/user/index.ts"
+    },
+    {
+      "integrity": "sha1:98bf09d0cbd3b1b0486e144bc262e1f7fe0dd3b1",
+      "path": "backend/src/@app/iam/user/infrastructure/drizzle/iam-drizzle-user.repository.ts"
+    },
+    {
+      "integrity": "sha1:5750dd564445e96a8ba910e10afe9e992eed22a4",
+      "path": "backend/src/@app/iam/user/infrastructure/drizzle/iam-drizzle-user.schema.ts"
+    },
+    {
+      "integrity": "sha1:b0f44c47f38d74a625e7a507460aab945030d980",
+      "path": "backend/src/@api/iam/user/dto/iam-user.dto.ts"
+    },
+    {
+      "integrity": "sha1:d04b2179e187fde793a037de30f061b41c429fb6",
+      "path": "backend/src/@api/iam/user/dto/iam-update-user-by-id.dto.ts"
+    },
+    {
+      "integrity": "sha1:ee8d855e1f47f9569e811b57dcdc220e3821d0a9",
+      "path": "backend/src/@api/iam/user/dto/iam-update-users.dto.ts"
+    },
+    {
+      "integrity": "sha1:44907c604bf1b74f666fb6a073324bed198e53d1",
+      "path": "backend/src/@api/iam/user/dto/index.ts"
+    },
+    {
+      "integrity": "sha1:e9f41367f3e7bc0132f297e620f58b3d4288e1f7",
+      "path": "backend/src/@api/iam/user/graphql/iam-user.graphql"
+    },
+    {
+      "integrity": "sha1:d6d45bc7ea53f73f58d6fb4e1a845fbd2aede3e4",
+      "path": "backend/src/@api/iam/user/index.ts"
+    },
+    {
+      "integrity": "sha1:0606906aab44b6c4c5bd7860be527af34d3e54ae",
+      "path": "backend/src/@api/iam/user/controllers/iam-forgot-password-user.controller.ts"
+    },
+    {
+      "integrity": "sha1:caacc0a9e263fdce7c7a1622102f2321a1694354",
+      "path": "backend/src/@app/iam/user/application/forgot-password/iam-forgot-password-user.handler.ts"
+    },
+    {
+      "integrity": "sha1:5f190f576e31266269a085e96537b3ccdc174ae2",
+      "path": "backend/src/@api/iam/user/controllers/iam-reset-password-user.controller.ts"
+    },
+    {
+      "integrity": "sha1:67fe6c3e79248a677825164b99c543f2ca3bfa15",
+      "path": "backend/src/@app/iam/user/application/reset-password/iam-reset-password-user.handler.ts"
+    },
+    {
+      "integrity": "sha1:7deab203c62213ece1625741900db14895bab551",
+      "path": "backend/src/@app/iam/user/application/iam-user.payload-types.ts"
+    }
+  ],
+  "version": "0.2.0"
+}

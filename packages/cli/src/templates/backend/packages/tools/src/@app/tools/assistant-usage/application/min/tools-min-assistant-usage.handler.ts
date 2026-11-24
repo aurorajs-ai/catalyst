@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/tools/assistant-usage.module.yaml
+ * @source blueprint/tools/assistant-usage.module.yaml
  */
 import { ToolsMinAssistantUsageService } from '@app/tools/assistant-usage/application/min/tools-min-assistant-usage.service.js';
 import { HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';

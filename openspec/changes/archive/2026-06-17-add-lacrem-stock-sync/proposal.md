@@ -10,7 +10,7 @@ corporativo y la persistencia/observabilidad se unifican bajo nuestra arquitectu
 ## What Changes
 
 - Se crea un nuevo bounded context `lacrem` con un agregado `Shipment` (log de
-  ejecuciones de la sincronización), modelado en `cliter/lacrem/shipment.aurora.yaml`
+  ejecuciones de la sincronización), modelado en `blueprint/lacrem/shipment.aurora.yaml`
   y generado con `catalyst generate` (CRUD full-stack: backend GraphQL/REST + frontend
   list/detail = el dashboard de consulta).
 - Se porta el flujo de integración a medida como servicios en
@@ -80,7 +80,7 @@ None de tipo existente (el BC `lacrem` no tenía reglas previas).
 
 ## Impact
 
-- **Esquema**: nuevo `cliter/lacrem/shipment.aurora.yaml`.
+- **Esquema**: nuevo `blueprint/lacrem/shipment.aurora.yaml`.
 - **Backend generado**: `@api/lacrem/**` y `@app/lacrem/**` (CRUD `Shipment`), más el
   `lacrem.module.ts` con `ScheduleModule` y los providers del cron.
 - **Backend a medida**: `@app/lacrem/shared/services/` (5 servicios: sap-auth,

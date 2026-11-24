@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/business-partner-portal/legal-entity.module.yaml
+ * @source blueprint/business-partner-portal/legal-entity.module.yaml
  */
 import { Pagination } from '@api/graphql.js';
 import { BusinessPartnerPortalPaginateLegalEntitiesService } from '@app/business-partner-portal/legal-entity/application/paginate/business-partner-portal-paginate-legal-entities.service.js';

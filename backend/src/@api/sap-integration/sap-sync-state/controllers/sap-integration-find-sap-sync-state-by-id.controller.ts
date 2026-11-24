@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/sap-integration/sap-sync-state.module.yaml
+ * @source blueprint/sap-integration/sap-sync-state.module.yaml
  */
 import { SapIntegrationSapSyncStateDto } from '@api/sap-integration/sap-sync-state/index.js';
 import { SapIntegrationFindSapSyncStateByIdHandler } from '@app/sap-integration/sap-sync-state/index.js';

@@ -38,7 +38,7 @@ export async function parseCatalog(opts: ParseOptions): Promise<ParsedFile[]> {
   // `FileFrontmatter` here the result is already typed, so no cast is needed.
   const files = await parseCatalogRuntime<FileFrontmatter>({
     repoRoot: opts.repoRoot,
-    globs: ['cliter/*/business-rules/*.md'],
+    globs: ['blueprint/*/business-rules/*.md'],
   });
   return files.map((file) => ({
     filePath: file.filePath,

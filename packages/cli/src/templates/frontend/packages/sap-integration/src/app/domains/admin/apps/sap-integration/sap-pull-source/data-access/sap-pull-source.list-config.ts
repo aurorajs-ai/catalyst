@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/sap-integration/sap-pull-source.module.yaml
+ * @source blueprint/sap-integration/sap-pull-source.module.yaml
  */
 import { deleteByIdMutation, getQuery, paginationQuery } from './sap-pull-source.graphql';
 

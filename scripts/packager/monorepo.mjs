@@ -24,8 +24,8 @@ async function copyMonorepo() {
       '.claude/**',
       '.husky/**',
       '.vscode/**',
-      'cliter/harness-rules-index.json',
-      'cliter/harness-rules/**',
+      'blueprint/harness-rules-index.json',
+      'blueprint/harness-rules/**',
       'docs/**',
       'openspec/config.yaml',
       // pnpm patches of dependencies: the copied `pnpm-workspace.yaml` points at them through
@@ -66,7 +66,7 @@ async function copyMonorepo() {
       // `.husky/_/**`: `husky install` output, kept out of git by its own gitignore, which the
       // mirror stores undotted and so would no longer hide it.
       //
-      // `docs/business-rules/INDEX.md`: derived from the `cliter/*/business-rules/*.md` the PROJECT
+      // `docs/business-rules/INDEX.md`: derived from the `blueprint/*/business-rules/*.md` the PROJECT
       // holds, and the template ships none of them. `catalyst new` and `catalyst add` generate it
       // (and the machine index) in the project, outside the scaffold commit.
       ignore: [
@@ -86,9 +86,9 @@ async function copyMonorepo() {
 }
 
 function createDirectories() {
-  fs.mkdirSync(`${PUBLISH}/cliter`, { recursive: true });
-  fs.openSync(`${PUBLISH}/cliter/.gitkeep`, 'w');
-  console.log('✓ Created cliter placeholder directory');
+  fs.mkdirSync(`${PUBLISH}/blueprint`, { recursive: true });
+  fs.openSync(`${PUBLISH}/blueprint/.gitkeep`, 'w');
+  console.log('✓ Created blueprint placeholder directory');
 }
 
 /**
@@ -101,10 +101,10 @@ const GENERATED_TIMESTAMP_SENTINEL = '1970-01-01T00:00:00.000Z';
 /**
  * Normalize the wall-clock generation timestamp embedded in the copied harness-rules artifacts.
  *
- * `cliter/harness-rules-index.json` and `docs/harness-rules/INDEX.md` are copied verbatim by
+ * `blueprint/harness-rules-index.json` and `docs/harness-rules/INDEX.md` are copied verbatim by
  * `copyMonorepo()`, but `hr:generate` stamps each with a `generatedAt` / `- Generado:` value taken
  * from `Date.now()` at the moment it last ran — unrelated to any semantic change in the source
- * `cliter/harness-rules/*.md` catalog. Left un-normalized, the drift check
+ * `blueprint/harness-rules/*.md` catalog. Left un-normalized, the drift check
  * (`cli-template-drift-check.yml`) would report drift on this change's OWN commit whenever an
  * unrelated PR's `hr:generate` run landed after this mirror's last regeneration — exactly what
  * happened once already (see `openspec/changes/consolidate-cli-into-monorepo/tasks.md`, group 9).
@@ -114,7 +114,7 @@ const GENERATED_TIMESTAMP_SENTINEL = '1970-01-01T00:00:00.000Z';
  * The business-rules index is not copied at all: the project that holds the rules generates it.
  */
 function normalizeGeneratedTimestamps() {
-  const jsonPath = `${PUBLISH}/cliter/harness-rules-index.json`;
+  const jsonPath = `${PUBLISH}/blueprint/harness-rules-index.json`;
   const index = JSON.parse(fs.readFileSync(jsonPath, 'utf8'));
   index.generatedAt = GENERATED_TIMESTAMP_SENTINEL;
   fs.writeFileSync(jsonPath, `${JSON.stringify(index, null, 2)}\n`, 'utf8');

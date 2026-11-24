@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/business-partner-portal/supplier-document.module.yaml
+ * @source blueprint/business-partner-portal/supplier-document.module.yaml
  */
 export * from './supplier-document-actions.fetcher';
 export * from './supplier-document.detail-config';

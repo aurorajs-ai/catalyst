@@ -53,8 +53,8 @@ See `proposal.md` — Why, for the motivation. The design-relevant state:
 - `AccountConstraint` / `AccountPolicy`. They scope by `account.id`, not by tenant, and no template
   emits them. Deferred deliberately; the reason is that porting an unused decorator adds a surface
   nobody exercises, which is how the current defect stayed invisible for so long.
-- ~~A nullable tenant column~~ — no longer a non-goal: `cliter/message/inbox.aurora.yaml` and
-  `cliter/message/message.aurora.yaml` both declare a nullable `tenantIds`, so the branch is now
+- ~~A nullable tenant column~~ — no longer a non-goal: `blueprint/message/inbox.aurora.yaml` and
+  `blueprint/message/message.aurora.yaml` both declare a nullable `tenantIds`, so the branch is now
   IMPLEMENTED (see D4).
 - Enforcement below the transport layer (D6 — rejected, not deferred).
 - Typechecking the generated output in CI (D9 — deferred follow-up, explicitly not work in this change).
@@ -138,8 +138,8 @@ stands on its own — but it does mean the emitted statement has no array for a 
 (`business-partner-portal-drizzle-partner-contact.schema.ts:22`) — the module is not activated (see
 D11), but the column shape is unaffected by that and remains the reference for the non-nullable branch.
 Two OTHER `hasTenant` aggregates
-already declare a nullable one: `cliter/message/inbox.aurora.yaml:36` and
-`cliter/message/message.aurora.yaml:40` both declare `tenantIds` with `nullable: true`. Without a branch,
+already declare a nullable one: `blueprint/message/inbox.aurora.yaml:36` and
+`blueprint/message/message.aurora.yaml:40` both declare `tenantIds` with `nullable: true`. Without a branch,
 `NULL && ARRAY[...]` (and `NULL IN (...)`) evaluate to NULL in Postgres, not true, so every row with a
 NULL tenant column would become invisible to every caller — silent data hiding, not a leak, but wrong.
 `@TenantConstraint` therefore accepts a `nullable` option (default `false`, preserving the bare predicate
@@ -222,7 +222,7 @@ a case the generator cannot produce.
 already reachable from templates as `it.filters` (e.g. `getPrimaryKeyProperties` at line 214). One more
 is added there, returning the aggregate's tenant property or `undefined`.
 
-**The match must be by EXACT name, never by prefix.** Measured: `cliter/message/message.aurora.yaml`
+**The match must be by EXACT name, never by prefix.** Measured: `blueprint/message/message.aurora.yaml`
 declares TWO properties starting with `tenant` — `tenantIds` (line 36) and `tenantRecipientIds`
 (line 69) — and only the first is the aggregate's tenant column. A prefix match would resolve
 non-deterministically to whichever came first in the list and could scope the whole BC by the wrong
@@ -317,7 +317,7 @@ Sequence, non-negotiable: **commit before regenerating** (an uncommitted edit th
 is unrecoverable), regenerate, reconcile each `.origin` by hand weighing relevance first (is this hunk
 here BECAUSE of this change?) then authorship, delete the reconciled `.origin` files, and verify with the
 BR-BPP-003 / BR-BPP-004 test suites named in
-`cliter/business-partner-portal/business-rules/partner-contact.md`. Never plan it as a side effect of
+`blueprint/business-partner-portal/business-rules/partner-contact.md`. Never plan it as a side effect of
 another task.
 
 **HR-CODEGEN-001 COMPLY / HR-MODULES-001 COMPLY**: the generated module is edited in place and
@@ -350,7 +350,7 @@ module, today, it is not — the mechanism did its job correctly (deny access to
 tenant scope); the data feeding it was stale for every caller, including the ones who should have had
 access.
 
-**Decision: revert activation, keep the mechanism.** `cliter/business-partner-portal/partner-contact.aurora.yaml`
+**Decision: revert activation, keep the mechanism.** `blueprint/business-partner-portal/partner-contact.aurora.yaml`
 reverts to `hasTenant: false`; `backend/src/@{app,api}/business-partner-portal/partner-contact/**` and
 `backend/src/@app/business-partner-portal/shared/services/business-partner-portal-iam-provisioning.service.ts`
 (plus its `.spec.ts`) restore byte-identical to their pre-activation state (commit `9bd3832f0`); the
@@ -397,7 +397,7 @@ is the kind of gap that gets rediscovered as a production incident, not a code r
   exhaustive, and it is the assertion whose absence let the defect survive.
 - **The generator abort is a new failure mode** → a schema that generated yesterday can stop generating
   today if it declares `hasTenant: true` with no tenant property. Measured blast radius: two schemas in
-  the repo declare the flag (`cliter/message/inbox.aurora.yaml`, `cliter/message/message.aurora.yaml`),
+  the repo declare the flag (`blueprint/message/inbox.aurora.yaml`, `blueprint/message/message.aurora.yaml`),
   and both declare `tenantIds` (`type: array`), so both resolve — verified, not assumed. Neither BC is
   generated into the backend today, so the abort cannot break an existing build; it can only stop a
   future generation that was going to emit broken code anyway.
@@ -454,5 +454,5 @@ and withdrawn (D11), and the module is byte-identical to `main` — so there is 
 it. Rollback of the mechanism this change ships (the two decorators, the generator's emission in the
 `.eta` templates, the generation-time validators) is reverting the branch, since nothing else consumes
 them yet. When Backlog task T-82 re-activates `partner-contact`, its own rollback path is reverting
-`hasTenant` to `false` in `cliter/business-partner-portal/partner-contact.aurora.yaml` and
+`hasTenant` to `false` in `blueprint/business-partner-portal/partner-contact.aurora.yaml` and
 regenerating — the same procedure D11 already executed once.

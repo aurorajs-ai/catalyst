@@ -1,5 +1,5 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/lacrem
+ * @source blueprint/lacrem
  */
 export {};

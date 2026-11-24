@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/hub/app.module.yaml
+ * @source blueprint/hub/app.module.yaml
  */
 import { HubApp, HubAppCredentials, HubCreateAppInput } from '@api/graphql.js';
 // Deep service imports (NOT the '@app/hub/app' barrel): this handler is
@@ -118,7 +118,7 @@ export class HubCreateAppHandler {
           clientId,
           code: payload.code as string,
           name: payload.name as string,
-          // `true` mirrors the `defaultValue: true` of cliter/hub/app.module.yaml and the column
+          // `true` mirrors the `defaultValue: true` of blueprint/hub/app.module.yaml and the column
           // default, so the client is born with the same value the HubApp row gets.
           isActive: payload.isActive ?? true,
           redirectUri: payload.redirectUri as string,

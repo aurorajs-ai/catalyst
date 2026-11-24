@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/common/administrative-area-level-3.module.yaml
+ * @source blueprint/common/administrative-area-level-3.module.yaml
  */
 // 1 - export domain
 export * from './domain/index.js';

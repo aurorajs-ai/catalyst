@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/fixture/custom-field-child.module.yaml
+ * @source blueprint/fixture/custom-field-child.module.yaml
  */
 export { FixtureCreateCustomFieldChildDto } from './fixture-create-custom-field-child.dto.js';
 export { FixtureCustomFieldChildCustomFieldValueInputDto } from './fixture-custom-field-child-custom-field-value.dto.js';

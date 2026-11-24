@@ -19,7 +19,7 @@ template with `{<identifier>}` placeholders (`'{code} - {name}'`).
 
 ## Migration cost
 
-**Zero in aurora-catalyst.** Audit of `cliter/**/*.aurora.yaml` confirmed
+**Zero in aurora-catalyst.** Audit of `blueprint/**/*.aurora.yaml` confirmed
 no schema declared `templateDisplayField` at the time of this change.
 
 For any future or external schema that did declare it, migration is a

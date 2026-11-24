@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/tools/file-storage.module.yaml
+ * @source blueprint/tools/file-storage.module.yaml
  */
 import { ToolsFileStorageSecretTemplate } from '@api/graphql.js';
 import { ToolsGetSecretTemplateFileStorageHandler } from '@app/tools/file-storage/index.js';

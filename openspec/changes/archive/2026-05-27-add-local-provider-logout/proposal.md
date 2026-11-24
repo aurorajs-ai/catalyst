@@ -24,7 +24,7 @@ Local-provider login works (Password + Refresh grants over REST and GraphQL), bu
 
 ## Business rules affected
 
-The Business Rules Catalog is currently empty (`cliter/business-rules-index.json` → 0 rules), so there is no existing rule to derogate or extend. This change introduces one new invariant worth recording.
+The Business Rules Catalog is currently empty (`blueprint/business-rules-index.json` → 0 rules), so there is no existing rule to derogate or extend. This change introduces one new invariant worth recording.
 
 ### Nuevas
 - BR-OAUTH-CREDENTIAL en `o-auth/credential` — Revocación de sesión en logout: revocar marca el refresh token presentado Y su access token pareado como `isRevoked`; la operación es idempotente y no enumerable (token desconocido o ya revocado → éxito sin filtrar existencia); sólo la revocación del refresh token tiene efecto en runtime (el access es un JWT stateless y muere por TTL).

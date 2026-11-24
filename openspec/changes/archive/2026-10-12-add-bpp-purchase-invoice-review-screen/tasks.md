@@ -4,8 +4,8 @@
 
 ## 1. YAML declarations
 
-- [x] 1.1 In `cliter/business-partner-portal/purchase-invoice-header.aurora.yaml` add `hasManualTaxAmounts` (boolean, not null, default false) and `extractedData` (jsonb, nullable, `readOnly: true`) with WHY descriptions (writer = pipeline only, shape `{ header, positions[], taxBreakdowns[] }`, deliberate snapshot never synced, distinct from `supplier-document.ocrData` and from `meta`), the `preview` (query, post) and `save` (mutation, post) `additionalApis`, and `{ operation: create, layers: [ui] }` in `excludedOperations`; verify the YAML loads with `catalyst generate back module --name=business-partner-portal/purchase-invoice-header --force` in task 2.1
-- [x] 1.2 In `purchase-invoice-position`, `purchase-invoice-position-tax` and `purchase-invoice-tax-breakdown` YAMLs add `{ operation: create, layers: [api, ui] }`, plain `updateById` and `deleteById`, and `excludedFiles` for the create DTO and the update/delete-by-id controllers and resolvers (precedent `cliter/automation/rules-engine-rule.aurora.yaml:132-154`); verify after task 2.1 that no `@app` create/update/delete service of those modules was removed (`git status` shows no deleted `application/` files)
+- [x] 1.1 In `blueprint/business-partner-portal/purchase-invoice-header.aurora.yaml` add `hasManualTaxAmounts` (boolean, not null, default false) and `extractedData` (jsonb, nullable, `readOnly: true`) with WHY descriptions (writer = pipeline only, shape `{ header, positions[], taxBreakdowns[] }`, deliberate snapshot never synced, distinct from `supplier-document.ocrData` and from `meta`), the `preview` (query, post) and `save` (mutation, post) `additionalApis`, and `{ operation: create, layers: [ui] }` in `excludedOperations`; verify the YAML loads with `catalyst generate back module --name=business-partner-portal/purchase-invoice-header --force` in task 2.1
+- [x] 1.2 In `purchase-invoice-position`, `purchase-invoice-position-tax` and `purchase-invoice-tax-breakdown` YAMLs add `{ operation: create, layers: [api, ui] }`, plain `updateById` and `deleteById`, and `excludedFiles` for the create DTO and the update/delete-by-id controllers and resolvers (precedent `blueprint/automation/rules-engine-rule.aurora.yaml:132-154`); verify after task 2.1 that no `@app` create/update/delete service of those modules was removed (`git status` shows no deleted `application/` files)
 
 ## 2. Generation, reconciliation and migration
 
@@ -77,7 +77,7 @@
 
 ## 15. Documentation
 
-- [x] 15.1 Update `cliter/business-partner-portal/CONTEXT.md`: `purchase-invoice-header` row (`hasManualTaxAmounts`, `extractedData` written only by the pipeline), the review screen and its two operations, the removed child write endpoints, and *Invoice Calculations* (derived subtotal/taxAmount, fixed read total); verify no section still says the child modules are written through their own endpoints
+- [x] 15.1 Update `blueprint/business-partner-portal/CONTEXT.md`: `purchase-invoice-header` row (`hasManualTaxAmounts`, `extractedData` written only by the pipeline), the review screen and its two operations, the removed child write endpoints, and *Invoice Calculations* (derived subtotal/taxAmount, fixed read total); verify no section still says the child modules are written through their own endpoints
 
 ## 16. Verification gates
 

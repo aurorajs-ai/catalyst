@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/common/administrative-area-level-3.module.yaml
+ * @source blueprint/common/administrative-area-level-3.module.yaml
  */
 import { CommonAdministrativeAreaLevel3Dto } from '@api/common/administrative-area-level-3/index.js';
 import { CommonDeleteAdministrativeAreaLevel3ByIdHandler } from '@app/common/administrative-area-level-3/index.js';

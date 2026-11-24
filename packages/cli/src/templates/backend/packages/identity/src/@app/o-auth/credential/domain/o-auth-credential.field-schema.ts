@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/o-auth/credential.module.yaml
+ * @source blueprint/o-auth/credential.module.yaml
  */
 import { IamAccountFieldSchema } from '@app/iam/account/domain/index.js';
 import { OAuthAccessTokenFieldSchema } from '@app/o-auth/access-token/domain/index.js';
@@ -8,7 +8,7 @@ import { OAuthRefreshTokenFieldSchema } from '@app/o-auth/refresh-token/domain/i
 import { FieldSchema } from '@aurorajs.dev/core-back';
 
 /**
- * Field schema for OAuthCredential, derived from cliter/o-auth/credential.module.yaml.
+ * Field schema for OAuthCredential, derived from blueprint/o-auth/credential.module.yaml.
  * Used by @Sanitize decorator, @Format decorator and @ApplySchema decorator.
  */
 export const OAuthCredentialFieldSchema: FieldSchema[] = [

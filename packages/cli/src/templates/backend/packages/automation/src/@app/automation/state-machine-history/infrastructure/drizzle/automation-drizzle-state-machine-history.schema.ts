@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/automation/state-machine-history.module.yaml
+ * @source blueprint/automation/state-machine-history.module.yaml
  */
 import { automationStateMachineMachineTable } from '@app/automation/state-machine-machine/infrastructure/drizzle/automation-drizzle-state-machine-machine.schema.js';
 import { automationStateMachineStateTable } from '@app/automation/state-machine-state/infrastructure/drizzle/automation-drizzle-state-machine-state.schema.js';

@@ -1,6 +1,6 @@
 /**
  * Regression coverage for the packager steps that operate on the emitted `.husky/pre-commit`, the
- * generated-catalog files and the copied `scripts/`/`cliter/` subtrees (`copyMonorepo()` /
+ * generated-catalog files and the copied `scripts/`/`blueprint/` subtrees (`copyMonorepo()` /
  * `normalizeGeneratedTimestamps()` in `monorepo.mjs`). Those functions read/write a hardcoded
  * `${PUBLISH}` path rather than a parameterized directory, so — unlike
  * `editPackageJson`/`editPnpmWorkspace` — they cannot be driven in isolation via `emitTemplate()`.
@@ -115,9 +115,9 @@ describe('the emitted pnpm patches', () => {
 });
 
 describe('the emitted generated-catalog artifacts', () => {
-  it("normalizes cliter/harness-rules-index.json's generatedAt to a fixed sentinel", () => {
+  it("normalizes blueprint/harness-rules-index.json's generatedAt to a fixed sentinel", () => {
     const index = JSON.parse(
-      fs.readFileSync(path.join(TEMPLATE_DIR, 'cliter', 'harness-rules-index.json'), 'utf8'),
+      fs.readFileSync(path.join(TEMPLATE_DIR, 'blueprint', 'harness-rules-index.json'), 'utf8'),
     );
 
     assert.equal(index.generatedAt, SENTINEL_TIMESTAMP);
@@ -136,7 +136,7 @@ describe('the emitted generated-catalog artifacts', () => {
 describe('the emitted template carries no business-rules index', () => {
   it('emits neither the machine index nor its INDEX.md, both derived from the project own rules', () => {
     assert.equal(
-      fs.existsSync(path.join(TEMPLATE_DIR, 'cliter', 'business-rules-index.json')),
+      fs.existsSync(path.join(TEMPLATE_DIR, 'blueprint', 'business-rules-index.json')),
       false,
     );
     assert.equal(
@@ -190,7 +190,7 @@ describe('the emitted template ships the harness runtime the shipped hooks impor
 });
 
 describe('the emitted template ships the harness-rules catalog', () => {
-  const catalogDir = path.join('cliter', 'harness-rules');
+  const catalogDir = path.join('blueprint', 'harness-rules');
 
   it('copies every topic file', () => {
     assert.deepEqual(fileNamesIn(TEMPLATE_DIR, catalogDir), fileNamesIn(REPO_ROOT, catalogDir));
@@ -198,10 +198,10 @@ describe('the emitted template ships the harness-rules catalog', () => {
 
   it('copies the machine index verbatim, modulo the normalized timestamp', () => {
     const emitted = JSON.parse(
-      fs.readFileSync(path.join(TEMPLATE_DIR, 'cliter', 'harness-rules-index.json'), 'utf8'),
+      fs.readFileSync(path.join(TEMPLATE_DIR, 'blueprint', 'harness-rules-index.json'), 'utf8'),
     );
     const source = JSON.parse(
-      fs.readFileSync(path.join(REPO_ROOT, 'cliter', 'harness-rules-index.json'), 'utf8'),
+      fs.readFileSync(path.join(REPO_ROOT, 'blueprint', 'harness-rules-index.json'), 'utf8'),
     );
 
     assert.deepEqual(emitted, { ...source, generatedAt: SENTINEL_TIMESTAMP });
@@ -209,7 +209,7 @@ describe('the emitted template ships the harness-rules catalog', () => {
 
   it('emits an index the hooks can actually look rules up in', () => {
     const index = JSON.parse(
-      fs.readFileSync(path.join(TEMPLATE_DIR, 'cliter', 'harness-rules-index.json'), 'utf8'),
+      fs.readFileSync(path.join(TEMPLATE_DIR, 'blueprint', 'harness-rules-index.json'), 'utf8'),
     );
 
     // Guards the hole verbatim-comparison alone leaves: two structurally empty indexes are equal.

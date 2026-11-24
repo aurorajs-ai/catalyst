@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/fixture/custom-field-child.module.yaml
+ * @source blueprint/fixture/custom-field-child.module.yaml
  */
 import { FixtureCountCustomFieldChildService } from '@app/fixture/custom-field-child/application/count/fixture-count-custom-field-child.service.js';
 import { HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';

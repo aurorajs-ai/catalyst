@@ -1,12 +1,12 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/automation/state-machine-category.module.yaml
+ * @source blueprint/automation/state-machine-category.module.yaml
  */
 import { AutomationStateMachineMachineFieldSchema } from '@app/automation/state-machine-machine/domain/index.js';
 import { FieldSchema } from '@aurorajs.dev/core-back';
 
 /**
- * Field schema for AutomationStateMachineCategory, derived from cliter/automation/state-machine-category.module.yaml.
+ * Field schema for AutomationStateMachineCategory, derived from blueprint/automation/state-machine-category.module.yaml.
  * Used by @Sanitize decorator, @Format decorator and @ApplySchema decorator.
  */
 export const AutomationStateMachineCategoryFieldSchema: FieldSchema[] = [

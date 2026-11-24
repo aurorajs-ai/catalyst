@@ -1,0 +1,429 @@
+{
+  "files": [
+    {
+      "integrity": "sha1:0b2922fadae586503b1149116b7a0dd48bbb3a76",
+      "path": "backend/src/@app/fiscal/fiscal.seed.ts"
+    },
+    {
+      "integrity": "sha1:d3d1406d6963c95898978fe5173bed96b19a5bee",
+      "path": "backend/src/@app/fiscal/tax/application/create/fiscal-create-tax.handler.ts"
+    },
+    {
+      "integrity": "sha1:2dd7a62a80180e57206c4e2418042b968ade63e7",
+      "path": "backend/src/@app/fiscal/tax/application/create/fiscal-create-tax.service.ts"
+    },
+    {
+      "integrity": "sha1:c4ef50c8050ee828762ebfa5c331b6aeea260d30",
+      "path": "backend/src/@app/fiscal/tax/application/delete/fiscal-delete-tax-by-id.handler.ts"
+    },
+    {
+      "integrity": "sha1:11746ad41d1baf37d2e4b7a4da952b4d48e1b227",
+      "path": "backend/src/@app/fiscal/tax/application/delete/fiscal-delete-tax-by-id.service.ts"
+    },
+    {
+      "integrity": "sha1:73bf575f54406b6bd01c2f49b8837751fb910c56",
+      "path": "backend/src/@app/fiscal/tax/application/delete/fiscal-delete-taxes.handler.ts"
+    },
+    {
+      "integrity": "sha1:b76871da4ad9bf1ce4077d74f575f9c54e529421",
+      "path": "backend/src/@app/fiscal/tax/application/delete/fiscal-delete-taxes.service.ts"
+    },
+    {
+      "integrity": "sha1:c7e04b74c12779531bce78317cd991d0d18f533b",
+      "path": "backend/src/@app/fiscal/tax/application/find/fiscal-find-tax-by-id.handler.ts"
+    },
+    {
+      "integrity": "sha1:f3ad02a00f9021783b61722fc1c619f769e958c0",
+      "path": "backend/src/@app/fiscal/tax/application/find/fiscal-find-tax-by-id.service.ts"
+    },
+    {
+      "integrity": "sha1:d5c56876975f95e3bc8f5ff0894c3c98554851a6",
+      "path": "backend/src/@app/fiscal/tax/application/find/fiscal-find-tax.handler.ts"
+    },
+    {
+      "integrity": "sha1:d3c92e1f4c10884bd68c8065d53c34f40d75f485",
+      "path": "backend/src/@app/fiscal/tax/application/find/fiscal-find-tax.service.ts"
+    },
+    {
+      "integrity": "sha1:6039fcb0273cebff9f5bbb06fd1efcf7da6f4b2d",
+      "path": "backend/src/@app/fiscal/tax/application/get/fiscal-get-taxes.handler.ts"
+    },
+    {
+      "integrity": "sha1:3753cb9a9e0660dd0efd8b85805f7937e6e50cc6",
+      "path": "backend/src/@app/fiscal/tax/application/get/fiscal-get-taxes.service.ts"
+    },
+    {
+      "integrity": "sha1:50908f48a7d985e43dd6f1e3688439c5e9bea9e9",
+      "path": "backend/src/@app/fiscal/tax/application/paginate/fiscal-paginate-taxes.handler.ts"
+    },
+    {
+      "integrity": "sha1:f14b133c39acbe20b44885ea6ef316eab613d1ee",
+      "path": "backend/src/@app/fiscal/tax/application/paginate/fiscal-paginate-taxes.service.ts"
+    },
+    {
+      "integrity": "sha1:2501e5429d28993c41a6200389d88f9204ed3e22",
+      "path": "backend/src/@app/fiscal/tax/application/update/fiscal-update-tax-by-id.handler.ts"
+    },
+    {
+      "integrity": "sha1:0798128cc70fe1d7965d8758074ad0f2c16ae67d",
+      "path": "backend/src/@app/fiscal/tax/application/update/fiscal-update-tax-by-id.service.ts"
+    },
+    {
+      "integrity": "sha1:4e49868132489b14fb48d8e99d15ea7b2d010c95",
+      "path": "backend/src/@app/fiscal/tax/application/update/fiscal-update-taxes.handler.ts"
+    },
+    {
+      "integrity": "sha1:ce27c133021b9d1b8ec7e30244c7e89f40090549",
+      "path": "backend/src/@app/fiscal/tax/application/update/fiscal-update-taxes.service.ts"
+    },
+    {
+      "integrity": "sha1:95204793b27f373d96e07c1d1f3dd33496447c87",
+      "path": "backend/src/@app/fiscal/tax/domain/fiscal-tax.field-schema.ts"
+    },
+    {
+      "integrity": "sha1:9843692ab6eccc1d8ec6d44058fe151f38714e84",
+      "path": "backend/src/@app/fiscal/tax/domain/index.ts"
+    },
+    {
+      "integrity": "sha1:eb76128ce38b5de7919a3c74d93e960c4fd6cf91",
+      "path": "backend/src/@app/fiscal/tax/index.ts"
+    },
+    {
+      "integrity": "sha1:456d027e7c477c1f9ff998a07d066be33c07f3b7",
+      "path": "backend/src/@app/fiscal/tax/infrastructure/drizzle/fiscal-drizzle-tax.repository.ts"
+    },
+    {
+      "integrity": "sha1:0c8dbfec9268452753552862ecffbe2e88e5dfc4",
+      "path": "backend/src/@app/fiscal/tax/infrastructure/drizzle/fiscal-drizzle-tax.schema.ts"
+    },
+    {
+      "integrity": "sha1:0f773324592c6f52e9450e53c2b634f757dfc698",
+      "path": "backend/src/@app/fiscal/index.ts"
+    },
+    {
+      "integrity": "sha1:2ce248e4eb15784cd2de7df0ecfd5f809eef1bf8",
+      "path": "backend/src/@app/fiscal/tax-position/application/create/fiscal-create-tax-position.handler.ts"
+    },
+    {
+      "integrity": "sha1:989827da4c5fb14cc1385ae85a0e0835b1289bb0",
+      "path": "backend/src/@app/fiscal/tax-position/application/create/fiscal-create-tax-position.service.ts"
+    },
+    {
+      "integrity": "sha1:309e9809f0d4a6263227d5c1b04c7949a68b0cf4",
+      "path": "backend/src/@app/fiscal/tax-position/application/create/fiscal-create-taxes-positions.handler.ts"
+    },
+    {
+      "integrity": "sha1:dd8c60706283931a857ae5dfc7a7eadd24fe66e6",
+      "path": "backend/src/@app/fiscal/tax-position/application/create/fiscal-create-taxes-positions.service.ts"
+    },
+    {
+      "integrity": "sha1:daee0da2053417350783fc859154195ec19e6673",
+      "path": "backend/src/@app/fiscal/tax-position/application/delete/fiscal-delete-tax-position-by-id.handler.ts"
+    },
+    {
+      "integrity": "sha1:dcd58b70f6e2db5177f9c2cb006d00874dd4396a",
+      "path": "backend/src/@app/fiscal/tax-position/application/delete/fiscal-delete-tax-position-by-id.service.ts"
+    },
+    {
+      "integrity": "sha1:8b645ce68e73a5039aca3442362bcf1d0f60a913",
+      "path": "backend/src/@app/fiscal/tax-position/application/delete/fiscal-delete-taxes-positions.handler.ts"
+    },
+    {
+      "integrity": "sha1:de98e4986d6cb474d27137a3e697b9379c654536",
+      "path": "backend/src/@app/fiscal/tax-position/application/delete/fiscal-delete-taxes-positions.service.ts"
+    },
+    {
+      "integrity": "sha1:06c64960ca14adc6cb83481e8ebb43065b5c5613",
+      "path": "backend/src/@app/fiscal/tax-position/application/find/fiscal-find-tax-position-by-id.handler.ts"
+    },
+    {
+      "integrity": "sha1:9c7510b2427053d52ac70fbf353d4528e661fe16",
+      "path": "backend/src/@app/fiscal/tax-position/application/find/fiscal-find-tax-position-by-id.service.ts"
+    },
+    {
+      "integrity": "sha1:f92927bf918f8844446144990b0ad12e37b07baf",
+      "path": "backend/src/@app/fiscal/tax-position/application/find/fiscal-find-tax-position.handler.ts"
+    },
+    {
+      "integrity": "sha1:7bd99b7c529309c11e1162b220adf4f6f5eaae23",
+      "path": "backend/src/@app/fiscal/tax-position/application/find/fiscal-find-tax-position.service.ts"
+    },
+    {
+      "integrity": "sha1:3ad6d9d92a32f0465b7f511c3859ac0e6d3530d4",
+      "path": "backend/src/@app/fiscal/tax-position/application/get/fiscal-get-taxes-positions.handler.ts"
+    },
+    {
+      "integrity": "sha1:332b0f0e8c1460b12903717379d7c4884940a0be",
+      "path": "backend/src/@app/fiscal/tax-position/application/get/fiscal-get-taxes-positions.service.ts"
+    },
+    {
+      "integrity": "sha1:a6a2ff39822b5b7441591800e27360943c4ddda8",
+      "path": "backend/src/@app/fiscal/tax-position/application/paginate/fiscal-paginate-taxes-positions.handler.ts"
+    },
+    {
+      "integrity": "sha1:e3e1712ca542129234cd49f093e3155c27623624",
+      "path": "backend/src/@app/fiscal/tax-position/application/paginate/fiscal-paginate-taxes-positions.service.ts"
+    },
+    {
+      "integrity": "sha1:7ace087d0748d6040c44402c799e54fb567bc12e",
+      "path": "backend/src/@app/fiscal/tax-position/application/update/fiscal-update-tax-position-by-id.handler.ts"
+    },
+    {
+      "integrity": "sha1:682d67f97fc2939249f3d3002450f2475f57a19d",
+      "path": "backend/src/@app/fiscal/tax-position/application/update/fiscal-update-tax-position-by-id.service.ts"
+    },
+    {
+      "integrity": "sha1:02e67a97b2918d248e5745bf68b422f975a27a97",
+      "path": "backend/src/@app/fiscal/tax-position/application/update/fiscal-update-taxes-positions.handler.ts"
+    },
+    {
+      "integrity": "sha1:6fe134b5655a8b8f51f7863f381c31be074e706c",
+      "path": "backend/src/@app/fiscal/tax-position/application/update/fiscal-update-taxes-positions.service.ts"
+    },
+    {
+      "integrity": "sha1:2c6c0941f18b4d509fb6c81d1c762f81267c2370",
+      "path": "backend/src/@app/fiscal/tax-position/domain/fiscal-tax-position.field-schema.ts"
+    },
+    {
+      "integrity": "sha1:325473836c1d173014995d335d3a17d84da45ab3",
+      "path": "backend/src/@app/fiscal/tax-position/domain/index.ts"
+    },
+    {
+      "integrity": "sha1:59f3686d2517824dde0022c44ec1b6e79d07b379",
+      "path": "backend/src/@app/fiscal/tax-position/index.ts"
+    },
+    {
+      "integrity": "sha1:8500d874d59b1c4a27448c0d4c86d3f9fc61b089",
+      "path": "backend/src/@app/fiscal/tax-position/infrastructure/drizzle/fiscal-drizzle-tax-position.repository.ts"
+    },
+    {
+      "integrity": "sha1:022169c33b5e01566a3d8e6c4af75c79638e76d7",
+      "path": "backend/src/@app/fiscal/tax-position/infrastructure/drizzle/fiscal-drizzle-tax-position.schema.ts"
+    },
+    {
+      "integrity": "sha1:bacafe3624a10d2853cf408070797f1fabe2420f",
+      "path": "backend/src/@api/fiscal/fiscal.module.ts"
+    },
+    {
+      "integrity": "sha1:c37787693e6dbb9a881a9bca943e81175f22140f",
+      "path": "backend/src/@api/fiscal/fiscal.seeder.ts"
+    },
+    {
+      "integrity": "sha1:3ee5559bcf0948b633e42c74835cfb9d0581e261",
+      "path": "backend/src/@api/fiscal/tax/controllers/fiscal-create-tax.controller.ts"
+    },
+    {
+      "integrity": "sha1:159ce98416866249bd23d9e14c70f3a403f53971",
+      "path": "backend/src/@api/fiscal/tax/controllers/fiscal-delete-tax-by-id.controller.ts"
+    },
+    {
+      "integrity": "sha1:fa05f6df115ce74b8a7a748278a6ddd8692252a1",
+      "path": "backend/src/@api/fiscal/tax/controllers/fiscal-delete-taxes.controller.ts"
+    },
+    {
+      "integrity": "sha1:1c7446da00825dc04a408f4c40ae209f8fb064d3",
+      "path": "backend/src/@api/fiscal/tax/controllers/fiscal-find-tax-by-id.controller.ts"
+    },
+    {
+      "integrity": "sha1:1dac356b1167d263786c0a62af5d7259ce296b64",
+      "path": "backend/src/@api/fiscal/tax/controllers/fiscal-find-tax.controller.ts"
+    },
+    {
+      "integrity": "sha1:3b10f9038622ee0652b1956244170b3d0622ee3a",
+      "path": "backend/src/@api/fiscal/tax/controllers/fiscal-get-taxes.controller.ts"
+    },
+    {
+      "integrity": "sha1:d9000d13ecd82c5a1ce9b224c948a370bcb06fa4",
+      "path": "backend/src/@api/fiscal/tax/controllers/fiscal-paginate-taxes.controller.ts"
+    },
+    {
+      "integrity": "sha1:a72067762b407203d77692cdadff5ec848e3817f",
+      "path": "backend/src/@api/fiscal/tax/controllers/fiscal-update-tax-by-id.controller.ts"
+    },
+    {
+      "integrity": "sha1:efd8b2b80263e5f01ac783166afc042aafb3f3cf",
+      "path": "backend/src/@api/fiscal/tax/controllers/fiscal-update-taxes.controller.ts"
+    },
+    {
+      "integrity": "sha1:4e2fe2a71c82dd7e4cce5ad2a978dfd053d1c211",
+      "path": "backend/src/@api/fiscal/tax/dto/fiscal-tax.dto.ts"
+    },
+    {
+      "integrity": "sha1:f97dc3e138214e4c46496a9ad6e3f8b2a99014e5",
+      "path": "backend/src/@api/fiscal/tax/dto/fiscal-create-tax.dto.ts"
+    },
+    {
+      "integrity": "sha1:29ef124be422fe22663896755c1b72d28e3156f5",
+      "path": "backend/src/@api/fiscal/tax/dto/fiscal-update-tax-by-id.dto.ts"
+    },
+    {
+      "integrity": "sha1:542e3e46be7a2eb93aeb6287e1a92caab45de1b8",
+      "path": "backend/src/@api/fiscal/tax/dto/fiscal-update-taxes.dto.ts"
+    },
+    {
+      "integrity": "sha1:5110f1df4e55ec04b8ab10e039bdc40af8481c77",
+      "path": "backend/src/@api/fiscal/tax/dto/index.ts"
+    },
+    {
+      "integrity": "sha1:c9781e6092aac610dff1bbab72c483db60097a32",
+      "path": "backend/src/@api/fiscal/tax/graphql/fiscal-tax.graphql"
+    },
+    {
+      "integrity": "sha1:1a66d5015d692cad8b10cef71090ee713fc5a140",
+      "path": "backend/src/@api/fiscal/tax/index.ts"
+    },
+    {
+      "integrity": "sha1:0343344f854883448942981531d6123b05ec8cb8",
+      "path": "backend/src/@api/fiscal/tax/resolvers/fiscal-create-tax.resolver.ts"
+    },
+    {
+      "integrity": "sha1:f6253f0540fb045338b618cc32f53c0da8740caf",
+      "path": "backend/src/@api/fiscal/tax/resolvers/fiscal-delete-tax-by-id.resolver.ts"
+    },
+    {
+      "integrity": "sha1:29523cad765b42330af051a1b0ed3b47d1f41b9c",
+      "path": "backend/src/@api/fiscal/tax/resolvers/fiscal-delete-taxes.resolver.ts"
+    },
+    {
+      "integrity": "sha1:077a17b90ef15fcd9e1a8e8354de920cbfd49d3b",
+      "path": "backend/src/@api/fiscal/tax/resolvers/fiscal-find-tax-by-id.resolver.ts"
+    },
+    {
+      "integrity": "sha1:77b7fe9940fc3b8ff25d63eded8c8b8ae84e8f8f",
+      "path": "backend/src/@api/fiscal/tax/resolvers/fiscal-find-tax.resolver.ts"
+    },
+    {
+      "integrity": "sha1:bca8dcb19d6a58c78e9f94bb9b3eaf0b2f52017c",
+      "path": "backend/src/@api/fiscal/tax/resolvers/fiscal-get-taxes.resolver.ts"
+    },
+    {
+      "integrity": "sha1:5ac8ed186ddcfad10e271064971d491004828d20",
+      "path": "backend/src/@api/fiscal/tax/resolvers/fiscal-paginate-taxes.resolver.ts"
+    },
+    {
+      "integrity": "sha1:d450683124583eb8a9a8bccc987b229debdeecf8",
+      "path": "backend/src/@api/fiscal/tax/resolvers/fiscal-update-tax-by-id.resolver.ts"
+    },
+    {
+      "integrity": "sha1:8d6987fe61f67c3816972eba5d6f3beaf352c212",
+      "path": "backend/src/@api/fiscal/tax/resolvers/fiscal-update-taxes.resolver.ts"
+    },
+    {
+      "integrity": "sha1:bacafe3624a10d2853cf408070797f1fabe2420f",
+      "path": "backend/src/@api/fiscal/fiscal.module.ts"
+    },
+    {
+      "integrity": "sha1:c37787693e6dbb9a881a9bca943e81175f22140f",
+      "path": "backend/src/@api/fiscal/fiscal.seeder.ts"
+    },
+    {
+      "integrity": "sha1:000d24e6bfc1e97095510388af4ac0fbec7a33a4",
+      "path": "backend/src/@api/fiscal/tax-position/controllers/fiscal-create-tax-position.controller.ts"
+    },
+    {
+      "integrity": "sha1:002d457c70467b0661b90c7bb99600ed9d6a1f58",
+      "path": "backend/src/@api/fiscal/tax-position/controllers/fiscal-create-taxes-positions.controller.ts"
+    },
+    {
+      "integrity": "sha1:9c1087c45738027819ce695e13c1dcf85e722900",
+      "path": "backend/src/@api/fiscal/tax-position/controllers/fiscal-delete-tax-position-by-id.controller.ts"
+    },
+    {
+      "integrity": "sha1:d60b9bffdd289975f061523a5881d9ff0d1a8d65",
+      "path": "backend/src/@api/fiscal/tax-position/controllers/fiscal-delete-taxes-positions.controller.ts"
+    },
+    {
+      "integrity": "sha1:4761077439f50abd985d331b6e50c297f364f525",
+      "path": "backend/src/@api/fiscal/tax-position/controllers/fiscal-find-tax-position-by-id.controller.ts"
+    },
+    {
+      "integrity": "sha1:c5cf7e0c2579881862fbeb663c7e8de6ab20136c",
+      "path": "backend/src/@api/fiscal/tax-position/controllers/fiscal-find-tax-position.controller.ts"
+    },
+    {
+      "integrity": "sha1:94d079052c46abe98940b16933998d85a6a95ab5",
+      "path": "backend/src/@api/fiscal/tax-position/controllers/fiscal-get-taxes-positions.controller.ts"
+    },
+    {
+      "integrity": "sha1:802d2b5397a9e1a903017bd4604d0c3f905ed697",
+      "path": "backend/src/@api/fiscal/tax-position/controllers/fiscal-paginate-taxes-positions.controller.ts"
+    },
+    {
+      "integrity": "sha1:9e719a5ea704900a71659ce0753f58727b55a9e4",
+      "path": "backend/src/@api/fiscal/tax-position/controllers/fiscal-update-tax-position-by-id.controller.ts"
+    },
+    {
+      "integrity": "sha1:44e3c5a170098088c50c07579a5b4249a1ee088c",
+      "path": "backend/src/@api/fiscal/tax-position/controllers/fiscal-update-taxes-positions.controller.ts"
+    },
+    {
+      "integrity": "sha1:c6cce37eaf316c69896c82b8f165089f8f19459e",
+      "path": "backend/src/@api/fiscal/tax-position/dto/fiscal-tax-position.dto.ts"
+    },
+    {
+      "integrity": "sha1:4ca50edab84073e88e462a9e6bcd6a498d56589d",
+      "path": "backend/src/@api/fiscal/tax-position/dto/fiscal-create-tax-position.dto.ts"
+    },
+    {
+      "integrity": "sha1:af702634d33c7fb97062fd634dfacb4cd122fcc3",
+      "path": "backend/src/@api/fiscal/tax-position/dto/fiscal-update-tax-position-by-id.dto.ts"
+    },
+    {
+      "integrity": "sha1:8753b031e65da68fb49a764c51082a12e74f0dbe",
+      "path": "backend/src/@api/fiscal/tax-position/dto/fiscal-update-taxes-positions.dto.ts"
+    },
+    {
+      "integrity": "sha1:0e320d7adec48392949ecf67932c8661b82b7454",
+      "path": "backend/src/@api/fiscal/tax-position/dto/index.ts"
+    },
+    {
+      "integrity": "sha1:067795c4a4b0160cf1bc4bcbc75b2203a5280256",
+      "path": "backend/src/@api/fiscal/tax-position/graphql/fiscal-tax-position.graphql"
+    },
+    {
+      "integrity": "sha1:19828a8a202e83eb86993443de79adb7b7b51791",
+      "path": "backend/src/@api/fiscal/tax-position/index.ts"
+    },
+    {
+      "integrity": "sha1:e629ecc7460d71e4cadb01f3492c26d1fe89a85b",
+      "path": "backend/src/@api/fiscal/tax-position/resolvers/fiscal-create-tax-position.resolver.ts"
+    },
+    {
+      "integrity": "sha1:0a6a3777fabdca3a186de871c7e0f1fdda9cae8f",
+      "path": "backend/src/@api/fiscal/tax-position/resolvers/fiscal-create-taxes-positions.resolver.ts"
+    },
+    {
+      "integrity": "sha1:b910983955191345a487cf32ffacb83f9a9f5aba",
+      "path": "backend/src/@api/fiscal/tax-position/resolvers/fiscal-delete-tax-position-by-id.resolver.ts"
+    },
+    {
+      "integrity": "sha1:3be2f14c6a1eebcdbc83655cb60d7042b662aa6d",
+      "path": "backend/src/@api/fiscal/tax-position/resolvers/fiscal-delete-taxes-positions.resolver.ts"
+    },
+    {
+      "integrity": "sha1:af52d747ec0e760297727e12acc826db8a2298b6",
+      "path": "backend/src/@api/fiscal/tax-position/resolvers/fiscal-find-tax-position-by-id.resolver.ts"
+    },
+    {
+      "integrity": "sha1:3ddc07864dd6bc33a72a01f8716f634128d6d11a",
+      "path": "backend/src/@api/fiscal/tax-position/resolvers/fiscal-find-tax-position.resolver.ts"
+    },
+    {
+      "integrity": "sha1:615150a0493c370ee8b1959fd75596eb717ac8c3",
+      "path": "backend/src/@api/fiscal/tax-position/resolvers/fiscal-get-taxes-positions.resolver.ts"
+    },
+    {
+      "integrity": "sha1:dfa1d18ab1ec5eea4851f41af9c1cc3a0c177f86",
+      "path": "backend/src/@api/fiscal/tax-position/resolvers/fiscal-paginate-taxes-positions.resolver.ts"
+    },
+    {
+      "integrity": "sha1:4801b65445588dc566ea5aec71ebb1f500d0390f",
+      "path": "backend/src/@api/fiscal/tax-position/resolvers/fiscal-update-tax-position-by-id.resolver.ts"
+    },
+    {
+      "integrity": "sha1:f1f8310315d4e9ae5e873a78ff237d44d6f8a44c",
+      "path": "backend/src/@api/fiscal/tax-position/resolvers/fiscal-update-taxes-positions.resolver.ts"
+    }
+  ],
+  "version": "0.2.0"
+}

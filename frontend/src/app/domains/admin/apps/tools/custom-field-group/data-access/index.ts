@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/tools/custom-field-group.module.yaml
+ * @source blueprint/tools/custom-field-group.module.yaml
  */
 export * from './custom-field-group.detail-config';
 export * from './custom-field-group.graphql';

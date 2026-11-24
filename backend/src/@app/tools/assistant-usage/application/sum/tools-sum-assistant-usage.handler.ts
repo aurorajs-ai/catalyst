@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/tools/assistant-usage.module.yaml
+ * @source blueprint/tools/assistant-usage.module.yaml
  */
 import { ToolsSumAssistantUsageService } from '@app/tools/assistant-usage/application/sum/tools-sum-assistant-usage.service.js';
 import { HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';

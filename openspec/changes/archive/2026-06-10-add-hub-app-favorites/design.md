@@ -14,7 +14,7 @@ authorization fix, and the dashboard UX including drag & drop reordering.
 
 Current architectural facts that constrain the design:
 
-- The backend is CLI-generated from `cliter/hub/app.aurora.yaml`. The `hub/app` module and its
+- The backend is CLI-generated from `blueprint/hub/app.aurora.yaml`. The `hub/app` module and its
   `hubGetApps` resolver/controller carry the `@aurora-catalyst-generated` header and reconcile via
   `.origin` (HR-CODEGEN-001).
 - Inline pivots are a well-trodden path: `OAuthApplicationClient` (in `o-auth/application.aurora.yaml`)
@@ -55,7 +55,7 @@ Current architectural facts that constrain the design:
 
 ### D1 — Pivot declared INLINE on `HubApp` as a per-user PREFERENCE, mirroring `OAuthApplicationClient`
 
-The `accounts` many-to-many field with its `pivot:` block is added to `cliter/hub/app.aurora.yaml`,
+The `accounts` many-to-many field with its `pivot:` block is added to `blueprint/hub/app.aurora.yaml`,
 not authored by hand. `avoidConstraint: true` on both the relationship and each pivot FK, because
 `IamAccount` lives in another bounded context and we do not couple `hub` and `iam` at the database
 level (same convention the `applicationId` one-to-one to `OAuthApplication` already uses in this same
@@ -272,7 +272,7 @@ the dashboard merge + reorder.
 
 ## Migration Plan
 
-1. Edit `cliter/hub/app.aurora.yaml`: add the `accounts` m2m field + inline `pivot:` block (composite
+1. Edit `blueprint/hub/app.aurora.yaml`: add the `accounts` m2m field + inline `pivot:` block (composite
    PK + `isFavorite` + `sort`) and the three `additionalApis` entries.
 2. Run `catalyst generate back module --name=hub/app` and `--name=hub/app-account` (+ front), then
    `catalyst origin` reconcile any `.origin` files.

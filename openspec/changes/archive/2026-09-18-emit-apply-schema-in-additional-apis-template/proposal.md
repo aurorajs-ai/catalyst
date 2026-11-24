@@ -96,7 +96,7 @@ declarative contract (the aggregate's `FieldSchema`) run where it did not run.
 
 ## Harness rules applicable
 
-No `byPath` pattern in `cliter/harness-rules-index.json` covers `packages/cli/**`, so the template
+No `byPath` pattern in `blueprint/harness-rules-index.json` covers `packages/cli/**`, so the template
 and its render test are governed by no rule. The backend contract spec lands under
 `backend/src/@app/**`, which the following ACTIVE rules govern:
 

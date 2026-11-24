@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/reporting/report-category.module.yaml
+ * @source blueprint/reporting/report-category.module.yaml
  */
 import { ReportingReportCategory } from '@api/graphql.js';
 import { ReportingDeleteReportCategoryByIdService } from '@app/reporting/report-category/application/delete/reporting-delete-report-category-by-id.service.js';

@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/tools/mailbox.module.yaml
+ * @source blueprint/tools/mailbox.module.yaml
  */
 import { ToolsMailbox, ToolsUpdateMailboxByIdInput } from '@api/graphql.js';
 import { ToolsFindMailboxByIdService } from '@app/tools/mailbox/application/find/tools-find-mailbox-by-id.service.js';
@@ -43,7 +43,7 @@ export class ToolsUpdateMailboxByIdHandler {
     // Obj.diff recurses into arrays/objects and would emit only the changed
     // fragment, which then overwrites the whole column on persist (silent
     // data loss, reproduced twice in production) — see
-    // cliter/harness-rules/persistence-integrity.md.
+    // blueprint/harness-rules/persistence-integrity.md.
     // #region customizations
     // The persisted record comes from the service, so its secrets are raw ciphertext, not masked.
     const resolved = toolsMailboxResolveDirections(this.mailboxProviders, mailbox, payload);

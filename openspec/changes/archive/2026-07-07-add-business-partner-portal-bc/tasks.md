@@ -6,9 +6,9 @@
 
 ## 1. Conciliación de esquemas
 
-- [x] 1.1 Editar `cliter/business-partner-portal/supplier-document.aurora.yaml`: sustituir `VALIDATING` por `VALIDATED` en el enum de `status` y portar la descripción del estado desde legacy (13-may), conservando formato catalyst (D1)
-- [x] 1.2 Editar `cliter/business-partner-portal/business-partner.aurora.yaml`: eliminar el bloque completo del campo `addresses` (relación 1:N con partner-address) (D2)
-- [x] 1.3 Fusionar `cliter/business-partner-portal/CONTEXT.md` con la versión legacy (11-may) marcando como aspiracional lo no implementado (validaciones de upload, `SENT_TO_SAP`) (D1) — fusionado vía sub-agente: estado VALIDATED incorporado, 7 correcciones doc-vs-código (enum, nomenclatura header/position, campos SAP→genéricos, excludedOperations), notas fase 1/fase 2 en secciones de partner-address
+- [x] 1.1 Editar `blueprint/business-partner-portal/supplier-document.aurora.yaml`: sustituir `VALIDATING` por `VALIDATED` en el enum de `status` y portar la descripción del estado desde legacy (13-may), conservando formato catalyst (D1)
+- [x] 1.2 Editar `blueprint/business-partner-portal/business-partner.aurora.yaml`: eliminar el bloque completo del campo `addresses` (relación 1:N con partner-address) (D2)
+- [x] 1.3 Fusionar `blueprint/business-partner-portal/CONTEXT.md` con la versión legacy (11-may) marcando como aspiracional lo no implementado (validaciones de upload, `SENT_TO_SAP`) (D1) — fusionado vía sub-agente: estado VALIDATED incorporado, 7 correcciones doc-vs-código (enum, nomenclatura header/position, campos SAP→genéricos, excludedOperations), notas fase 1/fase 2 en secciones de partner-address
 - [x] 1.4 Validar los YAML editados contra el JSON schema de aurora (skill `catalyst-schema`) — validados los 10 YAML del BC con aurora-2.0.json; limpiados tokens vestigiales (`rawSql` en excludedOperations ×9, `relationshipName` ×4) que ni el schema ni el CLI conocen
 
 ## 2. Generación backend
@@ -30,7 +30,7 @@
 ## 4. Seeds y catálogo
 
 - [x] 4.1 Ejecutar el seed del BC en local y verificar idempotencia — migración drizzle `20260707080202_business-partner-portal` (9 tablas) aplicada en boot; seeds verificados en BD (`aurora-catalyst-dev`): 1 bounded context, 79 permisos, 3 key-values; segundo arranque sin duplicados (79/3/1). Trabajo adyacente necesario para desbloquearlo: normalización import/export de 46 barrels `@app` (continuación del commit 38ba630f del equipo; drizzle-kit estaba roto para todos desde el 6-jul), registro del BC en `@config/drizzle/aurora-drizzle-schema.ts` + spec centinela (con 4 relaciones cross-BC: tenant ×3 + account de partner-contact), `indexName` explícito en 24 campos de los YAML (los nombres genéricos `row_id_key`/`external_id_idx` colisionaban en PG; mismo fix F1 que gap-finder), e import profundo en `iam-drizzle-user.schema.ts`
-- [x] 4.2 Importar `cliter/business-partner-portal/business-rules/supplier-document.md` desde legacy y regenerar el índice — importado con nota de migración, `paths:` del frontmatter adaptados a catalyst; BR-BPP-SUPPLIER-DOCUMENT-001/002 activas en el índice (56 reglas totales)
+- [x] 4.2 Importar `blueprint/business-partner-portal/business-rules/supplier-document.md` desde legacy y regenerar el índice — importado con nota de migración, `paths:` del frontmatter adaptados a catalyst; BR-BPP-SUPPLIER-DOCUMENT-001/002 activas en el índice (56 reglas totales)
 
 ## 5. Verificación
 

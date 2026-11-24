@@ -5,7 +5,7 @@
 
 ## 1. Dominio: `getTargetDisplayFieldInfo` (cross-schema-resolver)
 
-- [x] 1.1 (RED) En `test/generator/domain/cross-schema-resolver.test.ts` añadir los tres casos del spec para `getTargetDisplayFieldInfo(modulePath, cwd?)`, cargando los fixtures ya existentes bajo `test/codegen/frontend/__fixtures__/cliter/iam/`:
+- [x] 1.1 (RED) En `test/generator/domain/cross-schema-resolver.test.ts` añadir los tres casos del spec para `getTargetDisplayFieldInfo(modulePath, cwd?)`, cargando los fixtures ya existentes bajo `test/codegen/frontend/__fixtures__/blueprint/iam/`:
   - target embedded-i18n (`iam/section`, displayField `label`, `isI18n` embedded) → `{ name: 'label', isEmbeddedI18n: true, i18nName: 'labelI18n', searchTextName: 'labelI18nSearchText' }`.
   - target table-strategy (`iam/section-table`, `i18nStrategy: 'table'`) → `{ name: 'label', isEmbeddedI18n: false }` (sin `i18nName`/`searchTextName`).
   - target escalar sin i18n (p. ej. `iam/widget-with-i18n-relations`, displayField `name`) → `{ name: 'name', isEmbeddedI18n: false }`.

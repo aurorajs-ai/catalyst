@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/business-partner-portal/purchase-invoice-position.module.yaml
+ * @source blueprint/business-partner-portal/purchase-invoice-position.module.yaml
  */
 export { BusinessPartnerPortalPurchaseInvoicePositionCustomFieldValueInputDto } from './business-partner-portal-purchase-invoice-position-custom-field-value.dto.js';
 export { BusinessPartnerPortalPurchaseInvoicePositionDto } from './business-partner-portal-purchase-invoice-position.dto.js';

@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/dashboard/layout.module.yaml
+ * @source blueprint/dashboard/layout.module.yaml
  *
  * MANUALLY MAINTAINED — the only public transports are my-layout (query) and save-my-layout
  * (mutation), both scoped to the @CurrentAccount() principal. Every generic find/get/paginate/

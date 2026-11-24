@@ -1,5 +1,5 @@
 # @aurora-catalyst-generated
-# @source cliter/business-partner-portal/purchase-invoice-trace.module.yaml
+# @source blueprint/business-partner-portal/purchase-invoice-trace.module.yaml
 enum BusinessPartnerPortalPurchaseInvoiceTraceEventTypeEnum {
   RULE_ACTION
   EXTRACTION_HANDLER_ERROR

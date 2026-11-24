@@ -1,6 +1,6 @@
 /**
  * E2E acceptance test — the configurable state machine, proven end to end on the fixture bounded
- * context (`cliter/fixture/stateful-item`), per
+ * context (`blueprint/fixture/stateful-item`), per
  * `openspec/changes/add-configurable-state-machine/design.md` D9.
  *
  * Strategy: boot the full `AppModule` (real DB, real Drizzle) and drive it over GraphQL and REST

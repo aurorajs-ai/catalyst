@@ -14,7 +14,7 @@ El listado de aplicaciones del Hub (`/hub/app`) no permite editar un registro: e
   - `redirectUri` visible y `required` solo en modo `new`: es un dato de provisión OAuth que no existe en los registros ya creados; mantenerlo requerido en edit dejaría el form inválido siempre.
 - **Guard de inmutabilidad en backend** (`hub-update-app-by-id.handler.ts`): strip silencioso — `delete` de `code` y `applicationId` del payload antes del `Obj.diff` — de modo que esos campos jamás se actualicen aunque lleguen por API (REST o GraphQL). Con test unitario que lo demuestre.
 - **i18n**: claves nuevas que requiera el flujo de edición en los `*.json` del scope `hub` (p. ej. título del diálogo en modo edit), en todos los idiomas presentes.
-- **Sin cambios en `cliter/hub/app.aurora.yaml`**: `excludedOperations: update` excluye solo la operación bulk (`hubUpdateApps`); `updateById` nunca estuvo excluida. El YAML es correcto tal cual.
+- **Sin cambios en `blueprint/hub/app.aurora.yaml`**: `excludedOperations: update` excluye solo la operación bulk (`hubUpdateApps`); `updateById` nunca estuvo excluida. El YAML es correcto tal cual.
 
 ## Capabilities
 

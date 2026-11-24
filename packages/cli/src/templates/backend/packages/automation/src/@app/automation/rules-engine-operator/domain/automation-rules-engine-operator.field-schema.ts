@@ -1,11 +1,11 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/automation/rules-engine-operator.module.yaml
+ * @source blueprint/automation/rules-engine-operator.module.yaml
  */
 import { FieldSchema } from '@aurorajs.dev/core-back';
 
 /**
- * Field schema for AutomationRulesEngineOperator, derived from cliter/automation/rules-engine-operator.module.yaml.
+ * Field schema for AutomationRulesEngineOperator, derived from blueprint/automation/rules-engine-operator.module.yaml.
  * Used by @Sanitize decorator, @Format decorator and @ApplySchema decorator.
  */
 export const AutomationRulesEngineOperatorFieldSchema: FieldSchema[] = [

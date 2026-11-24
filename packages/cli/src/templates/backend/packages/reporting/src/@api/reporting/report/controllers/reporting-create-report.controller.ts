@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/reporting/report.module.yaml
+ * @source blueprint/reporting/report.module.yaml
  */
 import { ReportingCreateReportDto, ReportingReportDto } from '@api/reporting/report/index.js';
 import { ReportingCreateReportHandler } from '@app/reporting/report/index.js';

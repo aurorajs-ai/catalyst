@@ -1,7 +1,7 @@
 ---
 # Business rules potencialmente relevantes para este prompt
 
-Detectadas 10 reglas activas/propuestas con relación al prompt; mostrando las 3 más relevantes. El catálogo completo vive en `cliter/<bc>/business-rules/<aggregate>.md`.
+Detectadas 10 reglas activas/propuestas con relación al prompt; mostrando las 3 más relevantes. El catálogo completo vive en `blueprint/<bc>/business-rules/<aggregate>.md`.
 
 ## BR-BPP-001 — Provisión atómica del IamTenant hijo al crear un business-partner
 
@@ -153,7 +153,7 @@ Recordatorio: las reglas anteriores son **memoria + detector**, no enforcement. 
 ---
 # Harness rules que gobiernan este trabajo — constraints arquitectónicos, no solo memoria
 
-Detectadas 4 harness rules activas relacionadas con el prompt; mostrando las 3 más relevantes. Estas NO son memoria opcional: son CONSTRAINTS arquitectónicos que gobiernan lo que vas a tocar. El catálogo vive en `cliter/harness-rules/<topic>.md` (índice: `cliter/harness-rules-index.json`).
+Detectadas 4 harness rules activas relacionadas con el prompt; mostrando las 3 más relevantes. Estas NO son memoria opcional: son CONSTRAINTS arquitectónicos que gobiernan lo que vas a tocar. El catálogo vive en `blueprint/harness-rules/<topic>.md` (índice: `blueprint/harness-rules-index.json`).
 
 ## HR-BARRELS-005 — Importar activos por barrel (módulo o sub-barrel público), no por deep-path
 

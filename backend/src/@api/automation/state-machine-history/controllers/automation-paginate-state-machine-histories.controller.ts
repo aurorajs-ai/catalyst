@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/automation/state-machine-history.module.yaml
+ * @source blueprint/automation/state-machine-history.module.yaml
  */
 import { AutomationPaginateStateMachineHistoriesHandler } from '@app/automation/state-machine-history/index.js';
 import { Auth } from '@aurora/decorators/index.js';

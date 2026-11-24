@@ -41,7 +41,7 @@ mocha's `--grep` while iterating.
   `domain/composition-format.ts` by interpolation. Verify with a failing-then-passing codegen test
   that one back and one front template emit `@source blueprint/<bc>/...` (spec "Generated files name
   the blueprint source").
-- [ ] 1.6 Delete the module-file migration (D3): `module-file-migration.ts`, its test, its call in
+- [x] 1.6 Delete the module-file migration (D3): `module-file-migration.ts`, its test, its call in
   `upgrade.handler.ts`, the `.aurora.yaml` hint in `loadSchema`, step 2 and the migration-commit undo
   note of the `upgrade` help (`commands/upgrade/index.ts`). Verify `pnpm cli:test` passes, and the
   existing upgrade test that refuses without `aurora/scaffold` still covers "A refused upgrade does
@@ -54,13 +54,13 @@ mocha's `--grep` while iterating.
 
 ## 2. Repository-wide rewrite (`.backlog/` excluded)
 
-- [ ] 2.1 Run the script over the whole worktree except `.backlog/` (D5, D6 step 2): the folder moved
+- [x] 2.1 Run the script over the whole worktree except `.backlog/` (D5, D6 step 2): the folder moved
   with `git mv` to `blueprint/`, file and directory names containing the legacy word renamed, contents
   rewritten, locks recomputed under the hash rule. Verify `git status` shows the folder as renames
   (not delete + add) and the script's report lists the untouched lock entries.
-- [ ] 2.2 Review every capitalised-word replacement the script printed and turn the sentences whose
+- [x] 2.2 Review every capitalised-word replacement the script printed and turn the sentences whose
   subject is the tool into "the Catalyst CLI"; verify by reading the printed list against the diff.
-- [ ] 2.3 Verify the tooling consumers read the new folder by running them, not by reading them:
+- [x] 2.3 Verify the tooling consumers read the new folder by running them, not by reading them:
   `.husky/pre-commit` on a staged rule file, the `.claude/hooks/**` test suites and the
   `br-hr-regression-baseline.txt` golden, the `scripts/**` test suites, and the path filters of
   `business-rules-check.yml`, `scaffold-build-check.yml` and `cli-template-drift-check.yml` matching
@@ -68,17 +68,17 @@ mocha's `--grep` while iterating.
 
 ## 3. Regenerate derived files and prove nothing drifted
 
-- [ ] 3.1 `pnpm cli:build`, then run the packager over the scaffold mirror
+- [x] 3.1 `pnpm cli:build`, then run the packager over the scaffold mirror
   (`packages/cli/src/templates/{backend,frontend,monorepo}`); verify zero diff — any diff is a script
   bug, fixed in the script and re-run, never in the mirror by hand (HR-ARTIFACTS-001).
-- [ ] 3.2 `pnpm br:generate && pnpm br:validate` and `pnpm hr:generate && pnpm hr:validate`; verify
+- [x] 3.2 `pnpm br:generate && pnpm br:validate` and `pnpm hr:generate && pnpm hr:validate`; verify
   exit 0 and that the indexes only changed their `filePath` values.
-- [ ] 3.3 Regenerate the skill registry with `.claude/skills/catalyst-update-skill-registry/SKILL.md`;
+- [x] 3.3 Regenerate the skill registry with `.claude/skills/catalyst-update-skill-registry/SKILL.md`;
   verify its diff is path text only.
 - [ ] 3.4 Regenerate one back and one front module of a project-owned bounded context with the built
   CLI; verify `git status` shows no change and no `.origin` file, and the headers read
   `@source blueprint/...` (AC #2).
-- [ ] 3.5 Full checks: `pnpm cli:test`, Prettier and the barrels lint on the diff, and
+- [x] 3.5 Full checks: `pnpm cli:test`, Prettier and the barrels lint on the diff, and
   `rg -i` for the legacy name over contents and file names (`rg --files --hidden`) of the whole tree
   except `.backlog/`; verify zero matches.
 

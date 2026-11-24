@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/automation/state-machine-machine.module.yaml
+ * @source blueprint/automation/state-machine-machine.module.yaml
  */
 export { default as StateMachineMachineDetailComponent } from './state-machine-machine-detail.component';
 export * from './state-machine-machine-form.component';

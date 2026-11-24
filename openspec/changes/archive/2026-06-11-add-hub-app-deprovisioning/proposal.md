@@ -5,7 +5,7 @@ OAuth identity (`OAuthApplication` + `OAuthClient` + pivot) in one Sequelize tra
 reverse path is unguarded: deleting a `HubApp` today leaves its OAuth identity orphaned in `o-auth`.
 The orphaned `OAuthApplication.code` keeps occupying the unique `code` namespace (the same code can
 never be re-registered) and the satellite's clients/tokens stay valid even though the app is gone
-from the catalog. `cliter/hub/CONTEXT.md` (line 235-236) already flags this: *"revocar el cliente
+from the catalog. `blueprint/hub/CONTEXT.md` (line 235-236) already flags this: *"revocar el cliente
 OAuth es una operación separada que debe ocurrir antes del soft delete"* — that separate operation
 has never been built. This change builds it as the mirror of H1: deletion automatically
 DEPROVISIONS the OAuth identity, atomically.
@@ -73,8 +73,8 @@ DEPROVISIONS the OAuth identity, atomically.
 
 ## Business rules affected
 
-The `hub/app` catalog (`cliter/hub/business-rules/app.md`) and the `o-auth` catalog were consulted
-via `cliter/business-rules-index.json`. Affected `hub/app` rules:
+The `hub/app` catalog (`blueprint/hub/business-rules/app.md`) and the `o-auth` catalog were consulted
+via `blueprint/business-rules-index.json`. Affected `hub/app` rules:
 
 - **BR-HUB-APP-002** — `deroga`. Current statement scopes single-ownership to *provisioning* only
   ("el create-app del HUB es el único dueño de la **provisión** OAuth"). This change extends the
@@ -118,7 +118,7 @@ New rules to crystallize post-archive via `/business-rules:promote`:
 ## Harness rules applicable
 
 Touched paths: `backend/src/@bridges/**`, `backend/src/@app/hub/**`, `backend/src/@app/o-auth/**`,
-`cliter/hub/**`, `backend/test/**`, `frontend/src/app/**`. Governing ACTIVE rules (via `byPath`):
+`blueprint/hub/**`, `backend/test/**`, `frontend/src/app/**`. Governing ACTIVE rules (via `byPath`):
 
 - **HR-BRIDGES-001** (blocking) — **COMPLY**. The `deprovision()` cross-BC write lives entirely under
   `@bridges/` (port + adapter). `@app/hub` never imports `@app/o-auth`; the HUB delete handler injects
@@ -169,5 +169,5 @@ and adds no module-graph edges beyond the already-wired bridge.
   criteria; handler transaction/rollback; e2e (real DB) proving atomic deprovision, rollback leaves
   everything intact, refresh tokens gone, access tokens untouched, code reusable after delete.
 - **Business rules**: BR-HUB-APP-002 derogated + 3 new rules crystallized post-archive via
-  `/business-rules:promote`. `cliter/hub/CONTEXT.md` "Soft delete" bullet updated to reflect that
+  `/business-rules:promote`. `blueprint/hub/CONTEXT.md` "Soft delete" bullet updated to reflect that
   deprovision-on-delete is now built (not a separate manual step).

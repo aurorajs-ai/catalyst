@@ -1,6 +1,6 @@
 ## 1. Backend — generar y registrar el módulo `hub/app` (CLI-generated, sin TDD)
 
-- [x] 1.1 Confirmar que `cliter/hub/app.aurora.yaml` está intacto (no se edita en H0) y que el BC `hub` no existe aún en `backend/src/@api/` ni `@app/`.
+- [x] 1.1 Confirmar que `blueprint/hub/app.aurora.yaml` está intacto (no se edita en H0) y que el BC `hub` no existe aún en `backend/src/@api/` ni `@app/`.
 - [x] 1.2 Generar el backend: `catalyst generate back module --name=hub/app` (regenera tipos GraphQL por defecto). Verificar que se emiten `@api/hub/**` y `@app/hub/**` con la cabecera `@aurora-catalyst-generated`.
 - [x] 1.3 Reconciliar `.origin` si la generación dejó alguno: `catalyst origin list` → `diff` → `accept`/`reject` (HR-CODEGEN-001). En un BC nuevo no debería haber divergencias.
 - [x] 1.4 Registrar `HubModule` en `backend/src/app.module.ts` (mismo patrón que `IamModule`/`OAuthModule`; HR-MODULES-001 — sin shadow module). CLI lo añadió automáticamente.

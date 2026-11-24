@@ -9,13 +9,13 @@ The cause is an ORDERING conflict between two deliberate decisions, not a defect
 
 `@ApplySchema` runs `sanitizeRecord` BEFORE the handler body (`sanitize.decorator.ts:56-63` calls `sanitizeRecord` and only then `originalMethod.apply`), so the array rule sees `dTenants` first and the handler's strip never executes. Practical consequence: a client turns a previously ignored field into a `400` just by putting a `null` inside it.
 
-The deeper problem the conflict exposes is that **the silent strip is a hand-written defence that only one of the three write paths has**. `iam-update-accounts.handler.ts:40-41` carries the same `@ApplySchema(IamAccountFieldSchema)` and NO strip at all — a bulk update carrying `dPermissions: { all: ['SUDO'] }` reaches the persistence delta verbatim. The three columns are also in the public write surface today: `backend/src/@api/iam/account/dto/iam-update-account-by-id.dto.ts:81,88,95` and `backend/src/@api/iam/account/graphql/iam-account.graphql:102-104,122-124,142-144` (create, update-by-id and bulk-update inputs alike), while `cliter/iam/account.aurora.yaml:97-115` declares no `readonly`.
+The deeper problem the conflict exposes is that **the silent strip is a hand-written defence that only one of the three write paths has**. `iam-update-accounts.handler.ts:40-41` carries the same `@ApplySchema(IamAccountFieldSchema)` and NO strip at all — a bulk update carrying `dPermissions: { all: ['SUDO'] }` reaches the persistence delta verbatim. The three columns are also in the public write surface today: `backend/src/@api/iam/account/dto/iam-update-account-by-id.dto.ts:81,88,95` and `backend/src/@api/iam/account/graphql/iam-account.graphql:102-104,122-124,142-144` (create, update-by-id and bulk-update inputs alike), while `blueprint/iam/account.aurora.yaml:97-115` declares no `readonly`.
 
 ## What Changes
 
 **One sentence for the chosen behaviour:** a derived column supplied by a client is REJECTED — it leaves the public write contract entirely (GraphQL inputs and REST DTOs), so GraphQL rejects it at validation and REST rejects it at `sanitizeRecord` with a `400` naming the field; it is never silently discarded.
 
-- **Schema-first.** `cliter/iam/account.aurora.yaml` declares `readonly: true` on `dApplicationCodes`, `dPermissions` and `dTenants`. That single flag drives every surface (`readonly-property-semantics`): the properties leave the create/update/bulk-update GraphQL inputs and the REST DTOs, the generated `iam-account.field-schema.ts` entries carry `readonly: true`, the read surfaces and the Postgres columns are untouched.
+- **Schema-first.** `blueprint/iam/account.aurora.yaml` declares `readonly: true` on `dApplicationCodes`, `dPermissions` and `dTenants`. That single flag drives every surface (`readonly-property-semantics`): the properties leave the create/update/bulk-update GraphQL inputs and the REST DTOs, the generated `iam-account.field-schema.ts` entries carry `readonly: true`, the read surfaces and the Postgres columns are untouched.
 - **Regeneration, not hand edits.** `iam/account` is regenerated for backend and frontend with `catalyst generate … --force`; `.origin` pairs are reconciled hunk by hunk.
 - **Internal payload types.** The generator emits `backend/src/@app/iam/account/application/iam-account.payload-types.ts` (`IamCreateAccountPayload`, `IamUpdateAccountByIdPayload`, `IamUpdateAccountsPayload`) — the public input intersected with the readonly properties as optional members. The write SERVICES take these; the server's own computation keeps writing the three columns in the same write.
 - **The two account update handlers and the create handler adapt to the internal payload type.** In `iam/account` the recompute lives in the HANDLER (after sanitize), not in a downstream cascade, so the handler's enriched payload — not only the service signature — is typed with the internal type. The hand-written strip in `iam-update-account-by-id.handler.ts:186-190` is deleted: the contract it enforced now lives in the field schema and applies to all three write paths at once, the bulk handler included.
@@ -47,7 +47,7 @@ None. The change applies an existing generator capability (`readonly-property-se
 
 ## Harness rules applicable
 
-- `HR-CODEGEN-001` (blocking) — **COMPLY**. The intent is expressed in `cliter/iam/account.aurora.yaml` and propagated by `catalyst generate … --force`; every `.origin` pair is reconciled hunk by hunk (never `origin accept` over a directory), and the three BC-scope files with no lock (`iam.seed.ts`, `iam.navigation.ts`, `iam-icons.providers.ts`) are reverted unless a hunk provably belongs to this change.
+- `HR-CODEGEN-001` (blocking) — **COMPLY**. The intent is expressed in `blueprint/iam/account.aurora.yaml` and propagated by `catalyst generate … --force`; every `.origin` pair is reconciled hunk by hunk (never `origin accept` over a directory), and the three BC-scope files with no lock (`iam.seed.ts`, `iam.navigation.ts`, `iam-icons.providers.ts`) are reverted unless a hunk provably belongs to this change.
 - `HR-PERSISTENCE-001` (blocking) — **COMPLY**. `iam-update-account-by-id.handler.ts:209` keeps computing its delta with `Obj.diffAtomic`; only the type of the object handed to it changes.
 - `HR-MODES-001` (informational) — **COMPLY**. Solution mode: no change to `packages/cli/` or to the generation contract. `readonly-payload-types.ts` and the `readonly` mapping in `property-mappers.ts:700` already exist and are consumed as-is.
 - `HR-BARRELS-002` (blocking) — **COMPLY**. No `@bridges` barrel surface changes; the provisioner port and its adapter keep their current shape.
@@ -57,7 +57,7 @@ None. The change applies an existing generator capability (`readonly-property-se
 
 ## Impact
 
-- **Schema**: `cliter/iam/account.aurora.yaml` (three `readonly: true` flags).
+- **Schema**: `blueprint/iam/account.aurora.yaml` (three `readonly: true` flags).
 - **Backend, regenerated**: `@app/iam/account/domain/iam-account.field-schema.ts`, `@app/iam/account/application/iam-account.payload-types.ts` (new), the four write services, `@api/iam/account/dto/*.dto.ts`, `@api/iam/account/graphql/iam-account.graphql`, `@api/graphql.ts`.
 - **Backend, hand-written**: `iam-create-account.handler.ts`, `iam-update-account-by-id.handler.ts`, `iam-update-accounts.handler.ts`, `business-partner-portal-iam-provisioning.service.ts`, and the specs of those handlers plus `iam-account-provisioner.adapter.spec.ts` / `business-partner-portal-iam-provisioning.service.spec.ts` / `iam-bootstrap.seeder.spec.ts` where fixtures carry the three keys in a write payload.
 - **Frontend**: `account-form.component.ts` (model), `frontend/src/app/aurora.types.ts` (codegen from the SDL).

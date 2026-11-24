@@ -1,0 +1,77 @@
+{
+  "files": [
+    {
+      "integrity": "sha1:5f36b2ea290645ee34d943220a14b54ee5ea5be5",
+      "path": "frontend/public/i18n/fixture/en.json"
+    },
+    {
+      "integrity": "sha1:5f36b2ea290645ee34d943220a14b54ee5ea5be5",
+      "path": "frontend/public/i18n/fixture/es.json"
+    },
+    {
+      "integrity": "sha1:ada02c085c6e6bdb0e909cf81ccde1f9d17a9bff",
+      "path": "frontend/src/app/domains/admin/apps/fixture/fixture.navigation.ts"
+    },
+    {
+      "integrity": "sha1:17afed6752b790026624a322e906dfa7cc740e9c",
+      "path": "frontend/src/app/domains/admin/apps/fixture/fixture.routes.ts"
+    },
+    {
+      "integrity": "sha1:5f7494ce7d3222c1451666c031bc89f17bb61541",
+      "path": "frontend/src/app/domains/admin/apps/fixture/fixture.types.ts"
+    },
+    {
+      "integrity": "sha1:880208c1960c24788c98d0f4da191fa4cc44f3d2",
+      "path": "frontend/src/app/domains/admin/apps/fixture/stateful-item/stateful-item.columns.ts"
+    },
+    {
+      "integrity": "sha1:8e26a23a20a37cbffee946107c12ffb96311f07f",
+      "path": "frontend/src/app/domains/admin/apps/fixture/stateful-item/data-access/stateful-item.detail-config.ts"
+    },
+    {
+      "integrity": "sha1:843cc5a305b9f007ba4b866e4a5d390dc15e5b5a",
+      "path": "frontend/src/app/domains/admin/apps/fixture/stateful-item/data-access/stateful-item.graphql.ts"
+    },
+    {
+      "integrity": "sha1:6d7ce2a1b96fd87a2d03e1c7bff694efd5cdc0b6",
+      "path": "frontend/src/app/domains/admin/apps/fixture/stateful-item/data-access/stateful-item.list-config.ts"
+    },
+    {
+      "integrity": "sha1:791d885564c5ccaf6b42467828d3ef2668a3019c",
+      "path": "frontend/src/app/domains/admin/apps/fixture/stateful-item/data-access/stateful-item.resolvers.ts"
+    },
+    {
+      "integrity": "sha1:a165505e467f663af0c55f53414a72c8df57f826",
+      "path": "frontend/src/app/domains/admin/apps/fixture/stateful-item/data-access/index.ts"
+    },
+    {
+      "integrity": "sha1:c00789c85e4494c0d1a3364b913a0e24b40eb9b8",
+      "path": "frontend/src/app/domains/admin/apps/fixture/stateful-item/features/stateful-item-detail.component.ts"
+    },
+    {
+      "integrity": "sha1:ce02f3df0842ac9464c7043811b0a83f9477d296",
+      "path": "frontend/src/app/domains/admin/apps/fixture/stateful-item/features/stateful-item-form.component.ts"
+    },
+    {
+      "integrity": "sha1:41838a7e9220b766e763f9d816f535f7aa6857d9",
+      "path": "frontend/src/app/domains/admin/apps/fixture/stateful-item/features/stateful-item-list-actions-cell.component.ts"
+    },
+    {
+      "integrity": "sha1:adc3241c3a550e9970d8e6180f72ab21aa655665",
+      "path": "frontend/src/app/domains/admin/apps/fixture/stateful-item/features/stateful-item-list.component.ts"
+    },
+    {
+      "integrity": "sha1:a1f03c2b327c948ef70fc531788c7322417d65f4",
+      "path": "frontend/src/app/domains/admin/apps/fixture/stateful-item/features/index.ts"
+    },
+    {
+      "integrity": "sha1:2b15cdf9c2c7dd5fd1b4965722ac28d300da4322",
+      "path": "frontend/src/app/domains/admin/apps/fixture/stateful-item/index.ts"
+    },
+    {
+      "integrity": "sha1:b325720d5512c10bdb6185a4fd3b4b62332e7328",
+      "path": "frontend/src/app/domains/admin/apps/fixture/index.ts"
+    }
+  ],
+  "version": "0.2.0"
+}

@@ -64,7 +64,7 @@
       `node packages/cli/bin/run.js --help` reports `@aurorajs.dev/catalyst-cli/1.1.1` and lists
       `generate`. `pnpm --filter aurora-back db:check` reports no drift, so the schema baseline is clean.
 - [x] 1.5 Record the exact test names that BR-BPP-003 and BR-BPP-004 cite as their verification (listed in
-      `cliter/business-partner-portal/business-rules/partner-contact.md`) and run them now. This is the
+      `blueprint/business-partner-portal/business-rules/partner-contact.md`) and run them now. This is the
       baseline phase 6's reconciliation must return to.
 
       **Measured**: BR-BPP-003 and BR-BPP-004 cite 13 unit test names in
@@ -76,7 +76,7 @@
 
 ## 2. Persist `hasAddChildTenants` — YAML, regeneration, migration (→ AC 1)
 
-- [x] 2.1 Add `hasAddChildTenants` to `cliter/iam/account.aurora.yaml` as a boolean, `nullable: false`,
+- [x] 2.1 Add `hasAddChildTenants` to `blueprint/iam/account.aurora.yaml` as a boolean, `nullable: false`,
       default `false`. Keep the public name unchanged so no client-facing input shape moves. Update the
       `dTenants` property description, which today claims only create/update recompute, to state the
       token-issuance refresh — the `dPermissions` description immediately above it is the wording to
@@ -179,7 +179,7 @@
       could touch to a scratch location inside this slot, and verify the copies exist. `partner-contact`'s
       regen is the one that produced ten `.origin` files last time, four of them unexpected.
 - [x] 6.2 Flip `hasTenant: false` → `true` at
-      `cliter/business-partner-portal/partner-contact.aurora.yaml:7` and confirm the tenant column itself
+      `blueprint/business-partner-portal/partner-contact.aurora.yaml:7` and confirm the tenant column itself
       needs no change (scalar, `nullable: false`, indexed).
 - [x] 6.3 Regenerate the module, then **list the produced `.origin` files and compare against the archived
       design's D10 table** (three handlers, two DTOs, four transports, the BC seeder — ten files last time).

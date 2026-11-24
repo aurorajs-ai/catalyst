@@ -60,7 +60,7 @@ the inverse navigation property `reports` (no FK on the parent side — Aurora c
 
 ## Business Rules
 
-The laws of this BC live in the catalog: `cliter/reporting/business-rules/`
+The laws of this BC live in the catalog: `blueprint/reporting/business-rules/`
 
 ---
 

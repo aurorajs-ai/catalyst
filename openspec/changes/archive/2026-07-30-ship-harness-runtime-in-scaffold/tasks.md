@@ -5,8 +5,8 @@ estas tareas deben verse FALLAR antes de implementar (D7 del design).
 
 - [x] 1.1 En `scripts/packager/monorepo-mirror-artifacts.test.mjs`, invertir el caso "carries no reference to the harness-rules scripts a scaffolded app does not ship": pasa a exigir que el `.husky/pre-commit` emitido SÍ contenga `run_catalog 'harness-rules'` con sus argumentos `hr:generate`/`hr:validate`. Actualizar el nombre del caso y el comentario que justifica el porqué.
 - [x] 1.2 En el mismo fichero, añadir el caso que exige el bloque de barrel-lint (`hr:lint-barrels` sobre los `.ts` staged) en el pre-commit emitido, y conservar intacto el caso del bloque de business-rules.
-- [x] 1.3 En el mismo fichero, extender el caso de normalización de timestamps para cubrir `cliter/harness-rules-index.json` (sentinel `1970-01-01T00:00:00.000Z`), junto al de business-rules que ya existe.
-- [x] 1.4 Añadir los casos de presencia sobre el árbol emitido. Implementado por IGUALDAD DE CONJUNTOS contra el árbol de origen (`scripts/_catalog-runtime/`, `scripts/harness-rules/`, `cliter/harness-rules/`) más comparación verbatim del índice HR modulo `generatedAt`, en vez de enumerar nombres de fichero a mano: expresa el invariante "copiado íntegro" con precisión y no envejece al añadir un fichero al runtime. Añadidas dos aserciones de no-vacuidad, porque la igualdad de conjuntos sola pasaría con dos árboles vacíos.
+- [x] 1.3 En el mismo fichero, extender el caso de normalización de timestamps para cubrir `blueprint/harness-rules-index.json` (sentinel `1970-01-01T00:00:00.000Z`), junto al de business-rules que ya existe.
+- [x] 1.4 Añadir los casos de presencia sobre el árbol emitido. Implementado por IGUALDAD DE CONJUNTOS contra el árbol de origen (`scripts/_catalog-runtime/`, `scripts/harness-rules/`, `blueprint/harness-rules/`) más comparación verbatim del índice HR modulo `generatedAt`, en vez de enumerar nombres de fichero a mano: expresa el invariante "copiado íntegro" con precisión y no envejece al añadir un fichero al runtime. Añadidas dos aserciones de no-vacuidad, porque la igualdad de conjuntos sola pasaría con dos árboles vacíos.
 - [x] 1.5 Añadir el caso que exige `fast-glob` en las `devDependencies` emitidas y, en el mismo bloque, que `fs-extra` y `ts-morph` sigan ausentes.
 - [x] 1.6 Añadir el caso que exige los cinco scripts `hr:generate`, `hr:validate`, `hr:check`, `hr:lint-barrels` y `test:catalog` en el `package.json` emitido.
 - [x] 1.7 Correr `pnpm test:packager` y CONFIRMAR que los casos nuevos e invertidos fallan por la razón esperada (no por un error de sintaxis del propio test). Anotar el conteo de fallos. → **17 fallos nuevos, 59 pass** (los 59 preexistentes intactos).
@@ -19,8 +19,8 @@ estas tareas deben verse FALLAR antes de implementar (D7 del design).
 
 ## 3. Verde: cambiar el packager
 
-- [x] 3.1 En `copyMonorepo()` (`scripts/packager/monorepo.mjs`), añadir al allow-list `scripts/_catalog-runtime/**`, `scripts/harness-rules/**`, `cliter/harness-rules/**` y `cliter/harness-rules-index.json`, manteniendo el orden alfabético de las entradas existentes. Verificado que NO hay reglas HR bc-bound (`cliter/<bc>/harness-rules/`) y que el índice referencia exactamente los 9 ficheros copiados: sin enlaces colgantes.
-- [x] 3.2 En `normalizeGeneratedTimestamps()`, normalizar el `generatedAt` de `cliter/harness-rules-index.json` extendiendo el tratamiento del JSON que ya existe (no una función nueva) y actualizar el comentario de cabecera y el mensaje de consola. Verificado que el round-trip `JSON.parse`/`stringify(…,2)+'\n'` del índice de origen es byte-idéntico, así que la reserialización solo cambia el timestamp.
+- [x] 3.1 En `copyMonorepo()` (`scripts/packager/monorepo.mjs`), añadir al allow-list `scripts/_catalog-runtime/**`, `scripts/harness-rules/**`, `blueprint/harness-rules/**` y `blueprint/harness-rules-index.json`, manteniendo el orden alfabético de las entradas existentes. Verificado que NO hay reglas HR bc-bound (`blueprint/<bc>/harness-rules/`) y que el índice referencia exactamente los 9 ficheros copiados: sin enlaces colgantes.
+- [x] 3.2 En `normalizeGeneratedTimestamps()`, normalizar el `generatedAt` de `blueprint/harness-rules-index.json` extendiendo el tratamiento del JSON que ya existe (no una función nueva) y actualizar el comentario de cabecera y el mensaje de consola. Verificado que el round-trip `JSON.parse`/`stringify(…,2)+'\n'` del índice de origen es byte-idéntico, así que la reserialización solo cambia el timestamp.
 - [x] 3.3 En `editPackageJson()`, retirar de la delete-list `hr:generate`, `hr:validate`, `hr:check`, `hr:lint-barrels` y `test:catalog`, y dejar de borrar `fast-glob` de `devDependencies`. Actualizar los comentarios que enumeran el porqué de cada borrado para que sigan describiendo el estado presente.
 - [x] 3.4 Eliminar `cleanPreCommitHook()` por completo, junto a su llamada en la pipeline de ejecución. Sustituida por un comentario que explica por qué el `.husky/**` viaja ahora verbatim (los comentarios de sección no se borran, se ponen al día).
 - [x] 3.5 Correr `pnpm test:packager`. **Corrección de orden respecto a lo planificado**: estas suites inspeccionan el espejo COMMITEADO, así que no pueden ponerse en verde antes de la tarea 4.1 — el orden real es regenerar y después medir. Verde tras 4.1: **98/98**.
@@ -33,7 +33,7 @@ para poner un test en verde (D7 del design).
 
 - [x] 4.1 Regenerar el espejo con `node scripts/packager/monorepo.mjs` y revisar el diff en dos pasadas separadas: primero el del packager, después el del espejo. Emitidos 152 ficheros; el espejo suma **32 entradas** (2 modificadas — `package.json` y `.husky/pre-commit` — y 30 ficheros nuevos).
 - [x] 4.2 Verificar determinismo: correr el packager dos veces seguidas y confirmar que `git status --porcelain` queda limpio tras la segunda (es lo que el drift check comprueba en CI). Dos corridas producen un `git status` con hash idéntico (`7282ea35`).
-- [x] 4.3 Confirmar que en el árbol emitido resuelven los enlaces `../../cliter/harness-rules/*.md` de `docs/harness-rules/INDEX.md`. Cubierto además por un caso de test permanente. Índice emitido: `generatedAt` en el sentinel, 10 reglas en `byId`, 9 patrones en `byPath`.
+- [x] 4.3 Confirmar que en el árbol emitido resuelven los enlaces `../../blueprint/harness-rules/*.md` de `docs/harness-rules/INDEX.md`. Cubierto además por un caso de test permanente. Índice emitido: `generatedAt` en el sentinel, 10 reglas en `byId`, 9 patrones en `byPath`.
 
 ## 5. Verificación en un scaffold real
 
@@ -47,7 +47,7 @@ para poner un test en verde (D7 del design).
 
 - [x] 6.1 Correr `pnpm test:packager`, `pnpm test:catalog` y `pnpm test:hooks`, y confirmar que las tres siguen verdes. → **98/98**, **2/2**, **56/56**.
 - [x] 6.2 Correr `pnpm hr:validate` y `pnpm br:validate` para confirmar que ninguno de los dos catálogos de este repo se ha tocado. → 9 ficheros / 0 errores / 0 warnings y 40 ficheros / 0 errores / 0 warnings.
-- [x] 6.3 Confirmar con `git status` que no hay cambios en `cliter/harness-rules/*.md` ni en `cliter/harness-rules-index.json` del repositorio de origen: este change los copia, no los edita. → `git status -- cliter/` vacío.
+- [x] 6.3 Confirmar con `git status` que no hay cambios en `blueprint/harness-rules/*.md` ni en `blueprint/harness-rules-index.json` del repositorio de origen: este change los copia, no los edita. → `git status -- blueprint/` vacío.
 
 ## 7. Cierre
 

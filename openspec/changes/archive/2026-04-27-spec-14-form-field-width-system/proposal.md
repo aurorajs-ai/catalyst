@@ -83,7 +83,7 @@ grid plus a YAML-level `widget.span` override solves all of these at once.
   needs to recognize `widget.span` as integer 1–12. Without the schema
   update, YAMLs declaring `span` will pass linting but won't be
   type-checked.
-- **YAMLs in `aurora-catalyst/cliter/`**: no required changes. Existing
+- **YAMLs in `aurora-catalyst/blueprint/`**: no required changes. Existing
   YAMLs without `span` continue to work — the new defaults supersede the
   old layout calculation, so visual output changes by design.
 - **Tests**: new fixtures for `getDefaultSpan` (one per type) and for the

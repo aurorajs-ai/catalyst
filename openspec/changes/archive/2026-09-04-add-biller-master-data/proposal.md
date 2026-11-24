@@ -14,7 +14,7 @@ fields that exist here only to serve them are called out as such.
 
 ## What Changes
 
-- **New bounded context `biller`** under `cliter/biller/`, with `CONTEXT.md` and seven
+- **New bounded context `biller`** under `blueprint/biller/`, with `CONTEXT.md` and seven
   `*.aurora.yaml` aggregates: `customer`, `device`, `transit`, `service`, `tariff`,
   `promotion`, `charge`.
 - **Generated backend surface** for the seven modules (`@api/biller/`, `@app/biller/`):
@@ -53,7 +53,7 @@ altering them.
 
 ## Business rules affected
 
-The catalog was consulted through `cliter/business-rules-index.json` (80 rules, 69 active).
+The catalog was consulted through `blueprint/business-rules-index.json` (80 rules, 69 active).
 `biller` is a new bounded context, so it has no rules. Pass-of-grace over the bounded contexts
 this change plausibly touches — `iam` (permission and bounded-context seeding), `common`
 (languages / i18n), `tools` (runtime configuration), plus `o-auth`, `hub` and `dashboard`
@@ -90,8 +90,8 @@ These are declared here and crystallized after `/opsx:archive` via `/business-ru
 
 ## Harness rules applicable
 
-Governing rules resolved from `cliter/harness-rules-index.json` (`byPath` over
-`cliter/biller/**`, `backend/src/@app/biller/**`, `backend/src/@api/biller/**`,
+Governing rules resolved from `blueprint/harness-rules-index.json` (`byPath` over
+`blueprint/biller/**`, `backend/src/@app/biller/**`, `backend/src/@api/biller/**`,
 `frontend/src/app/domains/admin/apps/biller/**`; `byKeyword` over generated code, dev mode,
 shadow module, ports). Only `active` rules are listed — `HR-BARRELS-001` is `derogated` and is
 superseded by `HR-BARRELS-003`.
@@ -104,7 +104,7 @@ superseded by `HR-BARRELS-003`.
   as a provider inside it (the `CommonLangSeeder` precedent in `@api/common/common.module.ts`),
   never in a shadow module.
 - `HR-MODES-001` (informational) — **COMPLY**. Solution mode. Intent is expressed in
-  `cliter/biller/*.aurora.yaml` and generated; `packages/cli/` and the generation contract are
+  `blueprint/biller/*.aurora.yaml` and generated; `packages/cli/` and the generation contract are
   not touched.
 - `HR-BARRELS-003` (informational) — **COMPLY**. `BillerTariffSeeder` is exported through
   `@app/biller/shared` and imported by barrel from `biller.module.ts`, not by deep path.
@@ -113,7 +113,7 @@ superseded by `HR-BARRELS-003`.
 - `HR-PERSISTENCE-001` (blocking) — **COMPLY**. No hand-written update handler is written here;
   the `Obj.diffAtomic` delta lives in generated update handlers.
 - `HR-FLOWS-001` (blocking) — **COMPLY**. No hand-written protocol flow is added: all seven
-  modules are Cliter aggregates with the standard CRUD surface.
+  modules are Catalyst aggregates with the standard CRUD surface.
 - `HR-ACL-001` (blocking) — **COMPLY**. The seeder consumes the canonical
   `BillerCreateTariffInput` from `@api/graphql`; no local interface duplicating an aggregate
   shape and no `as unknown as` double cast.
@@ -128,7 +128,7 @@ No rule is violated, so no halt was required.
 
 | Area | Effect |
 | --- | --- |
-| `cliter/biller/` | New: `CONTEXT.md` + 7 `*.aurora.yaml` + `.locks/` (generator-owned) |
+| `blueprint/biller/` | New: `CONTEXT.md` + 7 `*.aurora.yaml` + `.locks/` (generator-owned) |
 | `backend/src/@api/biller/`, `backend/src/@app/biller/` | New generated modules, seed and seeder |
 | `backend/src/app.module.ts` | Generator patches in `BillerModule` |
 | `backend/src/database/drizzle/` | One new generated migration (7 tables) |

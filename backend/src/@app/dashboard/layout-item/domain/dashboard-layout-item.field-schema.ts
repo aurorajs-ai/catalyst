@@ -1,12 +1,12 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/dashboard/layout-item.module.yaml
+ * @source blueprint/dashboard/layout-item.module.yaml
  */
 import { DashboardLayoutFieldSchema } from '@app/dashboard/layout/domain/index.js';
 import { FieldSchema } from '@aurorajs.dev/core-back';
 
 /**
- * Field schema for DashboardLayoutItem, derived from cliter/dashboard/layout-item.module.yaml.
+ * Field schema for DashboardLayoutItem, derived from blueprint/dashboard/layout-item.module.yaml.
  * Used by @Sanitize decorator, @Format decorator and @ApplySchema decorator.
  */
 export const DashboardLayoutItemFieldSchema: FieldSchema[] = [

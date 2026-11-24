@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/iam/account.module.yaml
+ * @source blueprint/iam/account.module.yaml
  */
 import { IamAccount } from '@api/graphql.js';
 import { IamAccountDto } from '@api/iam/account/index.js';

@@ -4,7 +4,7 @@ See proposal.md for the motivation. The facts that shape the approach:
 
 - Packages already ship a sidecar beside their template trees: `installPackageBusinessRules`
   (`packages/cli/src/generator/handlers/add-package.handler.ts:41`) copies
-  `templates/backend/business-rules/<bc>` into `cliter/<bc>/business-rules/`. The manual follows the
+  `templates/backend/business-rules/<bc>` into `blueprint/<bc>/business-rules/`. The manual follows the
   same shape.
 - `backend/src/@aurora/modules/` and `frontend/src/@aurora/modules/` are scaffold code that every
   project receives (`health`, `lang`, `theme`…). `packages/core-back` and `packages/core-front` are
@@ -16,7 +16,7 @@ See proposal.md for the motivation. The facts that shape the approach:
 - Tasks cite their PRD in the `documentation` field (for example T-169); milestones do not cite
   documents. A task merges through a `task/T-nn` branch, and the merge commit names it.
 - `user.meta` is `jsonb`, and its YAML description already lists onboarding state as a use
-  (`cliter/iam/user.aurora.yaml:134`).
+  (`blueprint/iam/user.aurora.yaml:134`).
 - Angular's sanitizer keeps `autoplay`, `muted`, `loop` and `src` on `<video>` but strips
   `playsinline` (`@angular/core` `_debug_node-chunk.mjs:3140`).
 
@@ -154,7 +154,7 @@ table and save action, through the `.eta` partials; existing files get them thro
 reconciliation (HR-CODEGEN-001).
 
 A tour is a file of the manual authoring channel, one per language:
-`cliter/<bc>/manual/<lang>/tours/<chapter>.yaml`, named after the chapter of the screen, with
+`blueprint/<bc>/manual/<lang>/tours/<chapter>.yaml`, named after the chapter of the screen, with
 `steps: [{ target, title, text }]`. `target` is the full `data-tour` value; title and text are
 written in the language of the folder. The compile attaches `tour: { id, steps }` to the chapter in
 `manual-index.<lang>.json` (the tour id is the chapter id) and fails when a tour file has no chapter
@@ -175,7 +175,7 @@ sub-agents write the tour file beside the chapter.
 
 - `scripts/manual/dossier.ts <bc> [vA..vB]` builds the dossier as JSON grouped by module. With a
   range, files come from `git diff --name-status vA vB -- <bc paths>`, rule changes from the same
-  diff over `cliter/<bc>/business-rules/` (state read from both sides), tasks from the merge commits
+  diff over `blueprint/<bc>/business-rules/` (state read from both sides), tasks from the merge commits
   of `task/T-nn` branches in `git log --merges vA..vB` filtered by the `bc:<bc>` label, and PRDs from
   those tasks' `documentation` field. Without a range, it lists the module sources and every task
   labelled `bc:<bc>`.
@@ -194,11 +194,11 @@ sub-agents write the tour file beside the chapter.
 
 ### D10. Package sidecar for the manual
 
-The packager copies `cliter/<bc>/manual/` to `packages/cli/src/templates/backend/manual/<bc>/` for every
+The packager copies `blueprint/<bc>/manual/` to `packages/cli/src/templates/backend/manual/<bc>/` for every
 bounded context a catalog package installs, and `addPackage` gains a `manual` runner beside
 `businessRules`, with the same skip/`--force` semantics. aurora-catalyst keeps no `releases.md`, so
 the sidecar never carries one. The CLI template drift gate already compares the whole templates root
-(HR-ARTIFACTS-001); its `paths:` filter adds `cliter/*/manual/**`.
+(HR-ARTIFACTS-001); its `paths:` filter adds `blueprint/*/manual/**`.
 
 ### D11. Test strategy
 
@@ -222,7 +222,7 @@ A video is recorded by a script, never by hand, so that it can be recorded again
 changes.
 
 - **Declaration.** The chapter marks the video with `<!-- video: <slug> -->`. The steps live in
-  `cliter/<bc>/manual/<lang>/videos/<slug>.yaml`, one file per language, beside the chapter they
+  `blueprint/<bc>/manual/<lang>/videos/<slug>.yaml`, one file per language, beside the chapter they
   illustrate: `route`, `setup` (run without recording) and `steps` (recorded). A step is `click`,
   `fill`, `select` or `expect`, and it finds its control by role and visible label (Playwright
   `getByRole`/`getByLabel`), the same words the chapter uses. The sub-agent that writes a chapter
@@ -232,13 +232,13 @@ changes.
   starts the built backend against it on its own port (migrations and seeders at boot, including the
   bootstrap administrator), signs in and runs `setup` in a context without video, passes the session
   (`localStorage`, through `storageState`) to a context with `recordVideo`, opens `route`, runs
-  `steps`, converts the WebM to MP4 H.264 with `ffmpeg` into `cliter/<bc>/manual/media/<slug>.mp4`,
+  `steps`, converts the WebM to MP4 H.264 with `ffmpeg` into `blueprint/<bc>/manual/media/<slug>.mp4`,
   and stops the backend. It never touches the shared database or the `pnpm dev` servers.
 - **Delivery.** The compile script replaces each marker with
   `<video src="/manual/<bc>/<slug>.mp4" autoplay muted loop playsinline>` and copies the MP4 to
   `frontend/public/manual/<bc>/` (git-ignored); the Angular build publishes it with the other static
   files. The compile fails when a marker has no MP4 or a steps file has no marker. The MP4 files are
-  versioned in git, and the package sidecar already carries the whole `cliter/<bc>/manual/` folder to
+  versioned in git, and the package sidecar already carries the whole `blueprint/<bc>/manual/` folder to
   installed projects.
 - **Stages.** `/manual:write` runs `manual:record` after the sub-agents and before the compile; a
   failed step goes back to the sub-agent of that module. `/manual:release` runs the steps of every

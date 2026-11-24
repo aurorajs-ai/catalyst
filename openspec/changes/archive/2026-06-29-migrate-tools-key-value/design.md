@@ -1,10 +1,10 @@
 ## Context
 
-`key-value` es el almacén de configuración aplicación-wide del BC `tools` en el Aurora legacy (aurora-front / aurora-back). El panel nuevo (aurora-catalyst) lo necesita como store transversal: cualquier BC podrá leer/escribir configuración tipada por clave. El schema ya vive en `cliter/tools/key-value.aurora.yaml` con 9 tipos de valor (STRING, NUMBER, BOOLEAN, DATE, TIME, TIMESTAMP, OBJECT, ARRAY, SECRET), `isCached` (caché en memoria) e `isActive` (activación).
+`key-value` es el almacén de configuración aplicación-wide del BC `tools` en el Aurora legacy (aurora-front / aurora-back). El panel nuevo (aurora-catalyst) lo necesita como store transversal: cualquier BC podrá leer/escribir configuración tipada por clave. El schema ya vive en `blueprint/tools/key-value.aurora.yaml` con 9 tipos de valor (STRING, NUMBER, BOOLEAN, DATE, TIME, TIMESTAMP, OBJECT, ARRAY, SECRET), `isCached` (caché en memoria) e `isActive` (activación).
 
 La forma del módulo es estándar (list + detail) y se genera con `catalyst generate`. Lo que NO es estándar y motiva este design es el código custom encima: (1) una API de configuración cross-BC con lectura cache-first y cifrado de SECRET, expuesta por un port; (2) un form rico que renderiza el control `value` distinto por tipo. La migración es "build-it-right": se corrigen los bugs reales del legacy en lugar de replicarlos.
 
-El BC `tools` no tiene reglas de negocio crystallizadas en el catálogo (`cliter/business-rules-index.json` no contiene `tools`), así que no hay invariantes BR que referenciar. Sí aplican varias Harness Rules (placement cross-BC, generated-code, módulos) — referenciadas por ID en las decisiones.
+El BC `tools` no tiene reglas de negocio crystallizadas en el catálogo (`blueprint/business-rules-index.json` no contiene `tools`), así que no hay invariantes BR que referenciar. Sí aplican varias Harness Rules (placement cross-BC, generated-code, módulos) — referenciadas por ID en las decisiones.
 
 ## Goals / Non-Goals
 
@@ -105,7 +105,7 @@ Los archivos generados por `catalyst generate` (`@aurora-catalyst-generated`) es
 
 ## Migration Plan
 
-1. **Pulir el schema** `cliter/tools/key-value.aurora.yaml` (tipos, descripciones, `front.detailMode: view`, índices < 63 chars, i18n del selector `type`). Validar contra la skill `catalyst-schema`.
+1. **Pulir el schema** `blueprint/tools/key-value.aurora.yaml` (tipos, descripciones, `front.detailMode: view`, índices < 63 chars, i18n del selector `type`). Validar contra la skill `catalyst-schema`.
 2. **Generar el módulo backend** con `catalyst generate back module --name=tools/key-value`. Reconciliar `.origin` si aparecen. Verificar registro en `tools.module.ts`.
 3. **Spike de cifrado**: verificar el wiring de `EncryptedValueObject` (field-schema vs servicio). Documentar el hallazgo.
 4. **Código custom backend (TDD)**: servicio de configuración cache-first + parse por tipo + cifrado SECRET; refinar handlers CRUD (ruta de update con `type`+`value`); port + adapter + bridge en `@bridges/tools/key-value/`. Test-first cada pieza.

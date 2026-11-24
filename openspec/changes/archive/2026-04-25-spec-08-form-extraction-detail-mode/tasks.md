@@ -84,8 +84,8 @@ Executing them during apply would risk pisando user work-in-progress across
 repos. The commands below are the prescription, not an in-session checklist.
 
 Verified precondition: both iam/permission and iam/tag YAMLs already declare
-`detailMode: dialog` (checked in `cliter/iam/permission.aurora.yaml` and
-`cliter/iam/tag.aurora.yaml`).
+`detailMode: dialog` (checked in `blueprint/iam/permission.aurora.yaml` and
+`blueprint/iam/tag.aurora.yaml`).
 
 **How to run each:**
 

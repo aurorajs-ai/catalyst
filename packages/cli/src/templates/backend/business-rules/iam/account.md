@@ -86,7 +86,7 @@ paths:
   - backend/src/@bridges/iam/account/adapters/iam-account-loader.adapter.spec.ts
   - backend/src/@app/o-auth/flows/application/create-token/services/**
   - backend/src/@app/iam/shared/functions/iam-create-permissions-from-roles.function.ts
-  - cliter/iam/account.module.yaml
+  - blueprint/iam/account.module.yaml
   - backend/src/@app/iam/account/application/create/iam-create-account.handler.ts
   - backend/src/@app/iam/account/application/update/iam-update-account-by-id.handler.ts
   - backend/src/@app/iam/account/domain/iam-account.field-schema.ts

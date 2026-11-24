@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/tools/file-storage.module.yaml
+ * @source blueprint/tools/file-storage.module.yaml
  */
 import { ToolsCreateFileStorageInput, ToolsFileStorage } from '@api/graphql.js';
 import { ToolsCreateFileStorageService } from '@app/tools/file-storage/application/create/tools-create-file-storage.service.js';

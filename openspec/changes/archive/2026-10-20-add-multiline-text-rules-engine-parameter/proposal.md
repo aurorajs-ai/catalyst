@@ -73,5 +73,5 @@ None.
 - Public contract: `AutomationRulesEngineParameterType` gains a value; existing consumers compile
   unchanged.
 - Docs: `backend/.claude/skills/catalyst-automation/SKILL.md` (plus the skill registry regeneration),
-  `cliter/automation/CONTEXT.md`, the business rules catalog of `automation/rules-engine`.
+  `blueprint/automation/CONTEXT.md`, the business rules catalog of `automation/rules-engine`.
 - Data: none; no migration.

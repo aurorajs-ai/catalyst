@@ -121,7 +121,7 @@ export class BusinessPartnerPortalPurchaseInvoiceHeaderEditionService {
     // Obj.diff recurses into arrays/objects and would emit only the changed
     // fragment, which then overwrites the whole column on persist (silent
     // data loss, reproduced twice in production) — see
-    // cliter/harness-rules/persistence-integrity.md.
+    // blueprint/harness-rules/persistence-integrity.md.
     const dataToUpdate = Obj.diffAtomic(payload, invoice);
 
     const accountId = handlerMeta?.currentAccount?.id ?? null;

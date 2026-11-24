@@ -34,7 +34,7 @@
 - [x] 5.3 Test: REFRESH_TOKEN grant invokes `IssueTokenRefreshHandler` with default client + refresh token; passwordHandler NOT called.
 - [x] 5.4 Test: missing `username` OR missing `password` OR whitespace-only `username` throws `InvalidRequestError` BEFORE invoking handler.
 - [x] 5.5 Test: missing `refreshToken` for REFRESH_TOKEN throws `InvalidRequestError`.
-- [x] 5.6 Test: AUTHORIZATION_CODE grant throws `UnsupportedGrantTypeError`; CLIENT_CREDENTIALS not even in enum (codegen excludes it because `cliter/o-auth/credential.aurora.yaml` only lists 3 values).
+- [x] 5.6 Test: AUTHORIZATION_CODE grant throws `UnsupportedGrantTypeError`; CLIENT_CREDENTIALS not even in enum (codegen excludes it because `blueprint/o-auth/credential.aurora.yaml` only lists 3 values).
 - [x] 5.7 Test: default client id + secret are read from `ConfigService` and forwarded to handlers as `clientId`/`clientSecret`; lazy reads throw at request time if env missing.
 - [x] 5.8 Ran `pnpm exec jest` — VERIFIED: 9 suites, 68 tests (54 baseline + 14 new), all green.
 - [x] 5.9 Prettier clean on all touched files. Lint baseline unchanged (the 56 pre-existing errors are not introduced by this work; verified by spot-check on each new file).

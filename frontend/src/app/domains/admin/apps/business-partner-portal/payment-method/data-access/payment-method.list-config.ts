@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/business-partner-portal/payment-method.module.yaml
+ * @source blueprint/business-partner-portal/payment-method.module.yaml
  */
 import { deleteByIdMutation, getQuery, paginationQuery } from './payment-method.graphql';
 

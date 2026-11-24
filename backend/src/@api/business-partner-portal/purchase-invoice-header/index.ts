@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/business-partner-portal/purchase-invoice-header.module.yaml
+ * @source blueprint/business-partner-portal/purchase-invoice-header.module.yaml
  */
 // 1 - export DTOs
 export { BusinessPartnerPortalAcceptReviewPurchaseInvoiceHeaderDto } from './dto/business-partner-portal-accept-review-purchase-invoice-header.dto.js';

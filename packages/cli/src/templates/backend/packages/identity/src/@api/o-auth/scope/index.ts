@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/o-auth/scope.module.yaml
+ * @source blueprint/o-auth/scope.module.yaml
  */
 // 1 - export DTOs
 export { OAuthScopeDto } from './dto/o-auth-scope.dto.js';

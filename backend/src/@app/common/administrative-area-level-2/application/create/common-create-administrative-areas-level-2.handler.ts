@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/common/administrative-area-level-2.module.yaml
+ * @source blueprint/common/administrative-area-level-2.module.yaml
  */
 import { CommonCreateAdministrativeAreaLevel2Input } from '@api/graphql.js';
 import { CommonCreateAdministrativeAreasLevel2Service } from '@app/common/administrative-area-level-2/application/create/common-create-administrative-areas-level-2.service.js';

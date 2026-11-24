@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/hub/app-account.module.yaml
+ * @source blueprint/hub/app-account.module.yaml
  */
 import { createMutation, fields, findByIdQuery, updateByIdMutation } from './app-account.graphql';
 

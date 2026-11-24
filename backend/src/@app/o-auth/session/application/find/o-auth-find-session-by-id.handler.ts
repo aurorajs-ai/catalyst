@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/o-auth/session.module.yaml
+ * @source blueprint/o-auth/session.module.yaml
  */
 import { OAuthSession } from '@api/graphql.js';
 import { OAuthFindSessionByIdService } from '@app/o-auth/session/application/find/o-auth-find-session-by-id.service.js';

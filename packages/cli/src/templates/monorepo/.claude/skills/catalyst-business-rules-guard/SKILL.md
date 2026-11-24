@@ -12,7 +12,7 @@ metadata:
   auto_invoke:
     'Mentioning business rules, BR-XXX-YYY-NNN, derogating rules,
     active/derogated/proposed rules, /business-rules:*, files under
-    cliter/<bc>/business-rules/.'
+    blueprint/<bc>/business-rules/.'
   triggers:
     - business rule
     - regla de negocio
@@ -22,7 +22,7 @@ metadata:
     - business-rules:check
     - business-rules:document
     - business-rules:promote
-    - cliter/business-rules
+    - blueprint/business-rules
     - catálogo de reglas
 ---
 
@@ -33,7 +33,7 @@ Invoke this skill when:
 - The user asks to add, modify, or derogate a **business rule**.
 - The user references a rule by its identifier (`BR-PROD-EVENT-005`, etc.).
 - The user is about to modify code under paths governed by active rules
-  (look up `cliter/business-rules-index.json` by path or aggregate).
+  (look up `blueprint/business-rules-index.json` by path or aggregate).
 - The user invokes `/business-rules:promote`, `/business-rules:document`,
   `/business-rules:audit`, or `/business-rules:check`.
 - During `/openspec-propose`, you detect the change affects an aggregate
@@ -55,7 +55,7 @@ entry point (see "Anti-patterns" below).
 
 ## Inviolable conventions
 
-1. **Catalog lives at `cliter/<bc>/business-rules/<aggregate>.md`**. Never
+1. **Catalog lives at `blueprint/<bc>/business-rules/<aggregate>.md`**. Never
    under `openspec/`, `docs/business-rules/<bc>/`, or anywhere else.
 2. **IDs in UPPERCASE** (`BR-<BC>-<AGG>-<NNN>`). **Never** reuse
    identifiers from derogated rules.
@@ -105,7 +105,7 @@ detail (every component, every file, every flow), read
 3. **Translating the catalog to a single language** or "harmonizing" the
    mix. The mix is deliberate; this skill and `CLAUDE.md` document it.
 4. **Creating rules under `openspec/`** or `docs/business-rules/<bc>/`.
-   Rules belong in `cliter/<bc>/business-rules/<aggregate>.md` (cohesion
+   Rules belong in `blueprint/<bc>/business-rules/<aggregate>.md` (cohesion
    with the aggregate's YAML and `CONTEXT.md`).
 5. **Modifying files under `openspec/`** other than `config.yaml`. The
    OpenSpec CLI may regenerate them (`openspec update`).

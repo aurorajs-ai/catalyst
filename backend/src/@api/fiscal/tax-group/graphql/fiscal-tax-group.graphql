@@ -1,5 +1,5 @@
 # @aurora-catalyst-generated
-# @source cliter/fiscal/tax-group.module.yaml
+# @source blueprint/fiscal/tax-group.module.yaml
 
 type FiscalTaxGroup {
   """

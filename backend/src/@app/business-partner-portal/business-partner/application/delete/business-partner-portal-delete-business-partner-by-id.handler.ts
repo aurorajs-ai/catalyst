@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/business-partner-portal/business-partner.module.yaml
+ * @source blueprint/business-partner-portal/business-partner.module.yaml
  *
  * MANUALLY MAINTAINED BLOCK (design D4/D6 — atomic cascade deprovisioning on
  * delete; add-bpp-iam-provisioning, task 3.2). Mirrors HubDeleteAppByIdHandler

@@ -43,7 +43,7 @@ None — no active Business Rule governs the `sap-integration` bounded context.
 ## Impact
 
 - **Code (hand-written):** `backend/src/@app/sap-integration/application/workers/sap-sync-worker.ts`, `backend/src/@app/sap-integration/application/services/event-log.service.ts`.
-- **Schema:** `cliter/sap-integration/sap-event-log.aurora.yaml` (description reconciliation + `status` index) → requires `catalyst generate` of the `sap-event-log` module.
+- **Schema:** `blueprint/sap-integration/sap-event-log.aurora.yaml` (description reconciliation + `status` index) → requires `catalyst generate` of the `sap-event-log` module.
 - **Migration:** manual migration for the `status` index (and optional composite) — YAML does not support composite indexes declaratively.
 - **Tests (TDD active):** `sap-sync-worker.spec.ts` and `EventLogService` unit tests (`markProcessed` / `markDeadLettered` now assert real `attempts` and `lastAttemptAt` on both terminal paths).
 - **Apply-time verification (do not assume):** confirm the exact moment BullMQ increments `job.attemptsMade` (possible off-by-one depending on read timing) so the stored count reads as a human expects ("3 attempts" = 3).

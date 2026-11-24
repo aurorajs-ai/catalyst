@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/o-auth/authorization-code.module.yaml
+ * @source blueprint/o-auth/authorization-code.module.yaml
  */
 import { Pagination } from '@api/graphql.js';
 import { OAuthPaginateAuthorizationCodesService } from '@app/o-auth/authorization-code/application/paginate/o-auth-paginate-authorization-codes.service.js';

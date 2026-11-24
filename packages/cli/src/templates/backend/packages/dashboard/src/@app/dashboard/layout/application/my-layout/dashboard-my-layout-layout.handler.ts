@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/dashboard/layout.module.yaml
+ * @source blueprint/dashboard/layout.module.yaml
  *
  * MANUALLY MAINTAINED — hand-written body implementing the my-layout business logic.
  * Re-apply after regen: currentAccount injection, account-scoped query, relations.items load.

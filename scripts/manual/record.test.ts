@@ -15,7 +15,7 @@ import {
   stepFailureMessage,
 } from './record';
 
-const FILE = 'cliter/alpha/manual/es/videos/create-widget.yaml';
+const FILE = 'blueprint/alpha/manual/es/videos/create-widget.yaml';
 
 describe('parseVideoSteps', () => {
   it('reads route, setup and steps with every step kind', () => {
@@ -272,8 +272,8 @@ describe('labelPattern', () => {
 describe('mediaFile', () => {
   it('places the MP4 beside the languages of the bounded context', () => {
     assert.equal(
-      mediaFile('/repo/cliter', 'alpha', 'create-widget'),
-      '/repo/cliter/alpha/manual/media/create-widget.mp4',
+      mediaFile('/repo/blueprint', 'alpha', 'create-widget'),
+      '/repo/blueprint/alpha/manual/media/create-widget.mp4',
     );
   });
 });

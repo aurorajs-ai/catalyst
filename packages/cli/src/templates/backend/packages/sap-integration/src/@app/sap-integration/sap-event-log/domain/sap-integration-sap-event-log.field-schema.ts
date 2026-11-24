@@ -1,11 +1,11 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/sap-integration/sap-event-log.module.yaml
+ * @source blueprint/sap-integration/sap-event-log.module.yaml
  */
 import { FieldSchema } from '@aurorajs.dev/core-back';
 
 /**
- * Field schema for SapIntegrationSapEventLog, derived from cliter/sap-integration/sap-event-log.module.yaml.
+ * Field schema for SapIntegrationSapEventLog, derived from blueprint/sap-integration/sap-event-log.module.yaml.
  * Used by @Sanitize decorator, @Format decorator and @ApplySchema decorator.
  */
 export const SapIntegrationSapEventLogFieldSchema: FieldSchema[] = [

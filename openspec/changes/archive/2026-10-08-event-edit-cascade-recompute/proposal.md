@@ -11,7 +11,7 @@ the finish action to the campaign edit screen).
 
 ## What Changes
 
-- **YAML** `cliter/production-planning/production-order-position-event.aurora.yaml`: `status` and
+- **YAML** `blueprint/production-planning/production-order-position-event.aurora.yaml`: `status` and
   `totalDuration` become `readOnly: true` — removed from the create/update inputs, DTOs and the
   generated form; internal writes through the services keep working. The module is regenerated with
   the catalyst CLI and the `.origin` files are reconciled.

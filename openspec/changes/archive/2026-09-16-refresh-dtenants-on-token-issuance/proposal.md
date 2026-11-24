@@ -16,7 +16,7 @@ refreshed — and only then re-activates tenant isolation on `business-partner-p
 
 - **`hasAddChildTenants` becomes a persisted property of `IamAccount`.** Today it is a transient DTO /
   GraphQL input field, read once by the create and update handlers to gate the descendant expansion and
-  then discarded (confirmed: absent from `cliter/iam/account.aurora.yaml` and from
+  then discarded (confirmed: absent from `blueprint/iam/account.aurora.yaml` and from
   `iam-drizzle-account.schema.ts`). Without persistence, a later recompute cannot know whether the
   account's scope was meant to include descendants. Declared in the YAML, emitted by the generator, and
   backed by a Drizzle migration.
@@ -99,7 +99,7 @@ table does not cover, and leaves every other matching rule's outcome identical.
 Paths touched: `backend/src/@app/**` (iam/account, o-auth/flows, business-partner-portal),
 `backend/src/@api/**` (regenerated partner-contact and iam/account transports),
 `backend/src/@bridges/**` (the account loader adapter),
-`backend/src/@app/**/domain/**/*.field-schema.ts` (regenerated), `cliter/**`, `backend/test/**`.
+`backend/src/@app/**/domain/**/*.field-schema.ts` (regenerated), `blueprint/**`, `backend/test/**`.
 
 - **HR-CODEGEN-001 COMPLY** — the regenerated `partner-contact` and `iam/account` files are edited in
   place and their `.origin` files reconciled by hand; no parallel module is created.
@@ -137,7 +137,7 @@ No `blocking` rule is violated, so generation does not halt.
 - **Code**: `backend/src/@app/iam/account/`, `backend/src/@bridges/iam/account/adapters/`,
   `backend/src/@app/o-auth/flows/application/{create-token,impersonate-token}/`,
   `backend/src/@app/business-partner-portal/`, both regenerated `@api` slices,
-  `cliter/iam/account.aurora.yaml`, `cliter/business-partner-portal/partner-contact.aurora.yaml`,
+  `blueprint/iam/account.aurora.yaml`, `blueprint/business-partner-portal/partner-contact.aurora.yaml`,
   `backend/test/acceptance/business-partner-portal/`.
 - **Test discovery gap (carried into design)**: `backend/package.json` restricts Jest to
   `roots: ["src", "../scripts"]`, so the task's declared command `pnpm --filter aurora-back test` does not

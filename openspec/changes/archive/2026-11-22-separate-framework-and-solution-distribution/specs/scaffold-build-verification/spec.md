@@ -30,7 +30,7 @@ repository.
 - **WHEN** a pull request modifies `scripts/packager/**`, `packages/cli/src/templates/{backend,frontend,monorepo}/**`,
   `packages/cli/src/commands/{new,add}/**`, `packages/cli/src/generator/**`,
   `packages/cli/package.json`, `packages/cli/pnpm-lock.yaml`, the manifest
-  `cliter/packages/business-partner-portal.yaml`, a source path that manifest declares or the workflow itself
+  `blueprint/packages/business-partner-portal.yaml`, a source path that manifest declares or the workflow itself
 - **THEN** the job runs on that pull request
 
 #### Scenario: A scaffold that does not compile fails the job

@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/tools/custom-field-option.module.yaml
+ * @source blueprint/tools/custom-field-option.module.yaml
  */
 import { ToolsCustomFieldOption } from '@api/graphql.js';
 import { ToolsFindCustomFieldOptionService } from '@app/tools/custom-field-option/application/find/tools-find-custom-field-option.service.js';

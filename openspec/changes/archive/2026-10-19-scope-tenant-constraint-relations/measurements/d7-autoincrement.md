@@ -41,7 +41,7 @@ All three are the same single added entry, right after `id`:
 
 ### Every other file that changed
 
-- `cliter/<bc>/.locks/back/<module>.lock.json` for the three modules: integrity hashes only.
+- `blueprint/<bc>/.locks/back/<module>.lock.json` for the three modules: integrity hashes only.
 - `backend/src/@app/iam/iam.seed.ts` (`iam/account` regen, "1 shared file patched in place"):
   adds `iam.roleAccount.*` and `iam.tenantAccount.*` permission blocks. Pivot-module permission
   drift, not caused by the auto-increment entry.

@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/hub
+ * @source blueprint/hub
  *
  * MANUALLY MAINTAINED — re-apply after regen:
  *   - HubPerAppPermissionSeeder: boot migration seeder for H2.5 per-app IAM provisioning.

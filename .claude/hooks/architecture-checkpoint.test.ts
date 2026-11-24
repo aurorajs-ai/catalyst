@@ -211,7 +211,7 @@ describe('parseFrontendModulePath', () => {
     // `apps/<bc>/shared/` and `apps/<bc>/widgets/` are the frontend analogue of the
     // backend's `@app/<bc>/shared/functions/`: cross-module code for the context, not
     // an aggregate. Without this carve-out they classify as a hand-written MODULE and
-    // the nudge tells you to "declare it in cliter/<bc>/", which is nonsense for a
+    // the nudge tells you to "declare it in blueprint/<bc>/", which is nonsense for a
     // validator or a widget. Real folders today: iam/shared, iam/widgets,
     // o-auth/widgets.
     assert.equal(
@@ -307,7 +307,7 @@ describe('isFrontendFrameworkPath', () => {
 
 /**
  * `classifyPath` decides WHICH advice the model receives. Two of its branches probe
- * the filesystem for `cliter/<bc>/<name>.module.yaml` — one per stack — and that probe
+ * the filesystem for `blueprint/<bc>/<name>.module.yaml` — one per stack — and that probe
  * is the difference between "the CLI owns this, edit the YAML and regenerate" and
  * "this is hand-written, place it as you see fit".
  *
@@ -323,18 +323,18 @@ before(() => {
   root = mkdtempSync(join(tmpdir(), 'classify-path-'));
 
   // A bounded context whose modules ARE declared: iam/tag and iam/role.
-  mkdirSync(join(root, 'cliter', 'iam'), { recursive: true });
-  writeFileSync(join(root, 'cliter', 'iam', 'tag.module.yaml'), 'moduleName: tag\n');
-  writeFileSync(join(root, 'cliter', 'iam', 'role.module.yaml'), 'moduleName: role\n');
+  mkdirSync(join(root, 'blueprint', 'iam'), { recursive: true });
+  writeFileSync(join(root, 'blueprint', 'iam', 'tag.module.yaml'), 'moduleName: tag\n');
+  writeFileSync(join(root, 'blueprint', 'iam', 'role.module.yaml'), 'moduleName: role\n');
 
   // A bounded context directory that exists and holds YAMLs, but not for every folder —
   // this is what separates a hand-written flow from an unknown path on the backend side.
-  mkdirSync(join(root, 'cliter', 'o-auth'), { recursive: true });
-  writeFileSync(join(root, 'cliter', 'o-auth', 'client.module.yaml'), 'moduleName: client\n');
+  mkdirSync(join(root, 'blueprint', 'o-auth'), { recursive: true });
+  writeFileSync(join(root, 'blueprint', 'o-auth', 'client.module.yaml'), 'moduleName: client\n');
 
   // A bounded context holding only a file with the retired suffix: it must not count as a module.
-  mkdirSync(join(root, 'cliter', 'legacy'), { recursive: true });
-  writeFileSync(join(root, 'cliter', 'legacy', 'thing.aurora.yaml'), 'moduleName: thing\n');
+  mkdirSync(join(root, 'blueprint', 'legacy'), { recursive: true });
+  writeFileSync(join(root, 'blueprint', 'legacy', 'thing.aurora.yaml'), 'moduleName: thing\n');
 });
 
 after(() => {
@@ -359,9 +359,9 @@ describe('classifyPath — frontend', () => {
     );
   });
 
-  it('probes cliter/<bc>/<module>.yaml — NOT cliter/<module>/<bc>.yaml', () => {
+  it('probes blueprint/<bc>/<module>.yaml — NOT blueprint/<module>/<bc>.yaml', () => {
     // Pins the argument order. With `bc` and `module` swapped the lookup would target
-    // `cliter/tag/iam.module.yaml`, which never exists, so EVERY module would come back
+    // `blueprint/tag/iam.module.yaml`, which never exists, so EVERY module would come back
     // hand-written and the model would be told to place generated files by hand.
     // `apps/tag/iam/` is the mirror image and must NOT resolve to a real YAML.
     assert.equal(
@@ -407,7 +407,7 @@ describe('classifyPath — backend', () => {
     );
   });
 
-  it('probes cliter/<bc>/<aggregate>.yaml — NOT cliter/<aggregate>/<bc>.yaml', () => {
+  it('probes blueprint/<bc>/<aggregate>.yaml — NOT blueprint/<aggregate>/<bc>.yaml', () => {
     // Same argument-order guard as the frontend branch.
     assert.equal(
       classifyPath('backend/src/@app/tag/iam/application/foo.handler.ts', root).kind,
