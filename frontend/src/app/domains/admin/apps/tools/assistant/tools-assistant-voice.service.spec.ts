@@ -20,6 +20,11 @@ import {
 } from './tools-assistant-voice.service';
 import { ToolsAssistantService } from './tools-assistant.service';
 
+// The default adapter loads the VAD on demand; only the options it hands over are observed here.
+vi.mock('@ricky0123/vad-web', () => ({
+  MicVAD: { new: vi.fn((options: unknown) => Promise.resolve({ options })) },
+}));
+
 const KEY = 'tools.assistant.Voice';
 const SOCKET_URL = `${new URL(environment.api.rest).origin}/tools-assistant-voice`;
 
@@ -36,13 +41,21 @@ class FakeSocket {
     handler(payload);
   }
   /** Payloads of every `voice:phrase` the client sent. */
-  phrases(): { audio: Uint8Array; lang: string }[] {
+  phrases(): {
+    audio: Uint8Array;
+    lang: string;
+    conversationId: string;
+    route: string;
+    form?: unknown;
+    screen?: unknown;
+  }[] {
     return this.emit.mock.calls
       .filter(([event]) => event === 'voice:phrase')
-      .map(([, payload]) => payload as { audio: Uint8Array; lang: string });
+      .map(([, payload]) => payload as ReturnType<FakeSocket['phrases']>[number]);
   }
-  speaks(): unknown[] {
-    return this.emit.mock.calls.filter(([event]) => event === 'voice:speak').map(([, p]) => p);
+  /** How many `voice:cancel-speech` the client sent. */
+  cancels(): number {
+    return this.emit.mock.calls.filter(([event]) => event === 'voice:cancel-speech').length;
   }
 }
 
@@ -66,6 +79,28 @@ const int16Of = (audio: Uint8Array): number[] => {
   return Array.from({ length: audio.byteLength / 2 }, (_, i) => view.getInt16(i * 2, true));
 };
 
+/** The stored turn the server emits as `voice:turn`. */
+const TURN = {
+  question: 'how do I create one?',
+  turnId: 'turn-9',
+  answer: 'Press New.',
+  coverage: 'ANSWERED',
+  citations: [{ sectionId: 'tools.job.intro', chapterId: 'tools.job', title: 'Jobs' }],
+  actions: [
+    {
+      actionId: 'tools.job.create',
+      label: 'Create a job',
+      route: '/tools/job',
+      kind: 'create',
+      tourId: null,
+      detailMode: 'dialog',
+      prefill: [{ field: 'priority', value: 'EXPRESS' }],
+    },
+  ],
+  formWrites: [{ field: 'priority', value: 'EXPRESS' }],
+  focusField: 'priority',
+};
+
 function setup(
   options: {
     token?: string;
@@ -84,12 +119,12 @@ function setup(
   });
   // The route guard's entry point: it never navigates, so the voice session must not use it.
   const recoverForGuard = vi.fn(() => of(true));
-  const socket = new FakeSocket();
+  // One socket per connection, like the real adapter: the first is `socket`.
+  const sockets: FakeSocket[] = [new FakeSocket()];
+  const socket = sockets[0];
   const track = { stop: vi.fn() };
   const stream = { getTracks: () => [track] } as unknown as MediaStream;
   const vad = {
-    start: vi.fn(() => Promise.resolve()),
-    pause: vi.fn(() => Promise.resolve()),
     destroy: vi.fn(() => Promise.resolve()),
     options: null as ToolsAssistantVoiceVadOptions | null,
   };
@@ -117,7 +152,11 @@ function setup(
   let resolveMic: (value: MediaStream) => void = () => undefined;
   const pendingMic = new Promise<MediaStream>((resolve) => (resolveMic = resolve));
   const adapters = {
-    connect: vi.fn((_url: string, _token: string) => Promise.resolve(socket)),
+    connect: vi.fn((_url: string, _token: string) => {
+      const next = adapters.connect.mock.calls.length - 1;
+      sockets[next] ??= new FakeSocket();
+      return Promise.resolve(sockets[next]);
+    }),
     getUserMedia: vi.fn(() => {
       if (options.micPending) return pendingMic;
       return options.micError ? Promise.reject(options.micError) : Promise.resolve(stream);
@@ -130,25 +169,33 @@ function setup(
     createLevelMeter: vi.fn((_stream: MediaStream) => meter),
   };
 
-  const messages = signal<
-    { id: string; role: 'user' | 'assistant'; text: string; turnId: string | null }[]
-  >([{ id: 'old', role: 'assistant', text: 'earlier', turnId: 'turn-old' }]);
-  const isPending = signal(false);
-  // Like the real `ask`: a question sent while another is in flight is dropped.
-  const ask = vi.fn((question: string) => {
-    if (isPending()) return;
-    messages.update((list) => [
-      ...list,
-      { id: `u${list.length}`, role: 'user', text: question, turnId: null },
-    ]);
-    isPending.set(true);
-  });
+  // The slice of the chat the voice session talks to. Like the real one, a voice question marks
+  // the chat pending until its turn is applied or failed.
   const lang = { current: 'en' };
+  const isPending = signal(false);
+  const form = { current: null as unknown };
+  const screen = { current: null as unknown };
+  const registration = { current: { formId: 'tools.job' } as unknown };
+  const captures = { count: 0 };
+  const assistant = {
+    isPending,
+    captureAskContext: vi.fn(() => ({
+      lang: lang.current,
+      conversationId: 'conversation-1',
+      route: `/tools/job#${++captures.count}`,
+      form: form.current,
+      screen: screen.current,
+      sentFrom: registration.current,
+    })),
+    openVoiceQuestion: vi.fn((_question: string) => isPending.set(true)),
+    applyVoiceTurn: vi.fn((_turn: unknown, _sentFrom: unknown) => isPending.set(false)),
+    failVoiceTurn: vi.fn(() => isPending.set(false)),
+  };
 
   TestBed.configureTestingModule({
     providers: [
       { provide: TOOLS_ASSISTANT_VOICE_ADAPTERS, useValue: adapters },
-      { provide: ToolsAssistantService, useValue: { ask, isPending, messages } },
+      { provide: ToolsAssistantService, useValue: assistant },
       {
         provide: TokenStore,
         useValue: {
@@ -179,26 +226,17 @@ function setup(
     socket.fire('connect');
     await expectState('listening');
   };
+  /** The VAD confirms speech and the phrase ends, as one spoken phrase does. */
   const hearPhrase = async (...samples: number[]) => {
+    vad.options?.onSpeechRealStart();
     vad.options?.onSpeechEnd(Float32Array.from(samples));
     await settle();
   };
-  const answerWith = async (turnId: string | null) => {
-    if (turnId) {
-      messages.update((list) => [
-        ...list,
-        { id: `a${list.length}`, role: 'assistant', text: 'answer', turnId },
-      ]);
-    }
-    isPending.set(false);
-    await settle();
-  };
-  /** Takes a hands-free session to `speaking`: phrase, transcript, answer, first audio chunk. */
+  /** Takes a hands-free session to `speaking`: phrase, transcript, first audio chunk. */
   const reachSpeaking = async () => {
     await listen('hands-free');
     await hearPhrase(0.1);
-    socket.fire('voice:transcript', { text: 'how do I create one?' });
-    await answerWith('turn-9');
+    socket.fire('voice:transcript', { text: TURN.question });
     socket.fire('voice:audio', pcm16(1, 2).buffer);
     await expectState('speaking');
   };
@@ -206,6 +244,7 @@ function setup(
   return {
     service,
     socket,
+    sockets,
     track,
     stream,
     resolveMic,
@@ -218,16 +257,17 @@ function setup(
     recoverForOperation,
     recoverForGuard,
     tokens,
-    messages,
+    assistant,
     isPending,
-    ask,
+    form,
+    screen,
+    registration,
     lang,
     settle,
     expectState,
     open,
     listen,
     hearPhrase,
-    answerWith,
     reachSpeaking,
   };
 }
@@ -303,168 +343,202 @@ describe('ToolsAssistantVoiceService', () => {
     });
   });
 
+  describe('the vad adapter', () => {
+    it('hands the service a hook for confirmed speech, not for the first sound', async () => {
+      const { listen, vad } = setup();
+
+      await listen('hands-free');
+
+      expect(vad.options?.onSpeechRealStart).toBeTypeOf('function');
+      expect(vad.options).not.toHaveProperty('onSpeechStart');
+    });
+  });
+
   describe('hands-free turn', () => {
-    it('sends the phrase as PCM16 little-endian with the active language, then pauses the VAD', async () => {
-      const { listen, hearPhrase, socket, vad, lang, service } = setup();
+    it('sends the phrase as PCM16 little-endian with the language and the ask context', async () => {
+      const { listen, hearPhrase, socket, lang, service, form, screen } = setup();
       lang.current = 'es';
+      form.current = { formId: 'tools.job', mode: 'new', fields: [] };
+      screen.current = { screenId: 'tools.job' };
       await listen('hands-free');
 
       await hearPhrase(0, 0.5, -1, 1);
 
       expect(socket.phrases()).toHaveLength(1);
-      const [{ audio, lang: sentLang }] = socket.phrases();
-      expect(audio).toBeInstanceOf(Uint8Array);
-      expect(int16Of(audio)).toEqual([0, 16383, -32768, 32767]);
-      expect(sentLang).toBe('es');
-      expect(vad.pause).toHaveBeenCalledTimes(1);
+      const [phrase] = socket.phrases();
+      expect(phrase.audio).toBeInstanceOf(Uint8Array);
+      expect(int16Of(phrase.audio)).toEqual([0, 16383, -32768, 32767]);
+      expect(phrase).toMatchObject({
+        lang: 'es',
+        conversationId: 'conversation-1',
+        route: '/tools/job#1',
+        form: { formId: 'tools.job', mode: 'new', fields: [] },
+        screen: { screenId: 'tools.job' },
+      });
       expect(service.state()).toBe('processing');
     });
 
-    it('does not send speech that ends while it is processing or speaking', async () => {
-      const { reachSpeaking, hearPhrase, socket, service } = setup();
-      await reachSpeaking();
-      expect(socket.phrases()).toHaveLength(1);
+    it('omits the form and the screen from the phrase when there are none', async () => {
+      const { listen, hearPhrase, socket } = setup();
+      await listen('hands-free');
 
-      await hearPhrase(0.2);
+      await hearPhrase(0.1);
 
-      expect(service.state()).toBe('speaking');
-      expect(socket.phrases()).toHaveLength(1);
+      expect(socket.phrases()[0]).not.toHaveProperty('form');
+      expect(socket.phrases()[0]).not.toHaveProperty('screen');
     });
 
-    it('asks with the transcript, only after the transcript arrives', async () => {
-      const { listen, hearPhrase, socket, ask, service } = setup();
+    it('takes the ask context when the phrase is sent, not before', async () => {
+      const { listen, assistant, hearPhrase } = setup();
+      await listen('hands-free');
+      expect(assistant.captureAskContext).not.toHaveBeenCalled();
+
+      await hearPhrase(0.1);
+
+      expect(assistant.captureAskContext).toHaveBeenCalledOnce();
+    });
+
+    it('never pauses or destroys the vad across a turn: it keeps listening', async () => {
+      const { reachSpeaking, adapters, vad, socket, sources } = setup();
+      await reachSpeaking();
+      socket.fire('voice:audio-end');
+      sources[0].onended?.();
+
+      expect(adapters.createVad).toHaveBeenCalledOnce();
+      expect(vad.destroy).not.toHaveBeenCalled();
+    });
+
+    it('shows the transcript as the user message, trimmed, only after it arrives', async () => {
+      const { listen, hearPhrase, socket, assistant, service } = setup();
       await listen('hands-free');
       await hearPhrase(0.1);
-      expect(ask).not.toHaveBeenCalled();
+      expect(assistant.openVoiceQuestion).not.toHaveBeenCalled();
 
       socket.fire('voice:transcript', { text: '  how do I create one?  ' });
 
-      expect(ask).toHaveBeenCalledTimes(1);
-      expect(ask).toHaveBeenCalledWith('how do I create one?');
+      expect(assistant.openVoiceQuestion).toHaveBeenCalledExactlyOnceWith('how do I create one?');
       expect(service.state()).toBe('processing');
     });
 
-    it('asks nothing for an empty transcript and goes back to listening with the VAD resumed', async () => {
-      const { listen, hearPhrase, socket, ask, vad, service, expectState } = setup();
+    it('asks nothing over GraphQL and never sends voice:speak: the server asks over the socket', async () => {
+      const { reachSpeaking, socket } = setup();
+      await reachSpeaking();
+      socket.fire('voice:audio-end');
+      socket.fire('voice:turn', TURN);
+
+      expect(socket.emit.mock.calls.map(([event]) => event)).toEqual(['voice:phrase']);
+    });
+
+    it('ignores an empty transcript, goes back to listening and frees the next phrase', async () => {
+      const { listen, hearPhrase, socket, assistant, service, expectState, settle } = setup();
       await listen('hands-free');
-      const startsBefore = vad.start.mock.calls.length;
       await hearPhrase(0.1);
 
       socket.fire('voice:transcript', { text: '   ' });
 
-      expect(ask).not.toHaveBeenCalled();
+      expect(assistant.openVoiceQuestion).not.toHaveBeenCalled();
       await expectState('listening');
-      expect(vad.start.mock.calls.length).toBe(startsBefore + 1);
       expect(service.errorKey()).toBeNull();
+      await hearPhrase(0.2);
+      await settle();
+      expect(socket.phrases()).toHaveLength(2);
     });
 
-    it('speaks the turn of the NEW answer, not an earlier one', async () => {
-      const { listen, hearPhrase, socket, answerWith, lang } = setup();
-      lang.current = 'es';
-      await listen('hands-free');
-      await hearPhrase(0.1);
-      socket.fire('voice:transcript', { text: 'question' });
+    it('renders the stored turn with the form the phrase was sent from', async () => {
+      const { reachSpeaking, socket, assistant, registration } = setup();
+      await reachSpeaking();
+      const sentFrom = registration.current;
+      registration.current = { formId: 'tools.other' }; // the form changes while the turn runs
 
-      await answerWith('turn-9');
+      socket.fire('voice:turn', TURN);
 
-      expect(socket.speaks()).toEqual([{ turnId: 'turn-9', lang: 'es' }]);
+      expect(assistant.applyVoiceTurn).toHaveBeenCalledExactlyOnceWith(
+        {
+          turnId: 'turn-9',
+          answer: 'Press New.',
+          coverage: 'ANSWERED',
+          citations: TURN.citations,
+          actions: TURN.actions,
+          formWrites: TURN.formWrites,
+          focusField: 'priority',
+        },
+        sentFrom,
+      );
     });
 
-    it('defers the question while an earlier ask is in flight, then speaks only its own answer', async () => {
-      const { listen, hearPhrase, socket, ask, isPending, messages, answerWith, settle } = setup();
-      await listen('hands-free');
-      await hearPhrase(0.1);
-      isPending.set(true); // a typed question is still being answered
-      socket.fire('voice:transcript', { text: 'spoken question' });
-      await settle();
-      expect(ask).not.toHaveBeenCalled();
+    it.each([
+      ['no payload', undefined],
+      ['no answer', { ...TURN, answer: undefined }],
+      ['no turn id', { ...TURN, turnId: undefined }],
+      ['citations that are not a list', { ...TURN, citations: 'x' }],
+      ['an action without an id', { ...TURN, actions: [{ label: 'x' }] }],
+      ['a form write without a value', { ...TURN, formWrites: [{ field: 'priority' }] }],
+    ])(
+      'does not render a turn with %s: the question is released with an error',
+      async (_label, payload) => {
+        const { reachSpeaking, socket, assistant, service } = setup();
+        await reachSpeaking();
 
-      // The earlier ask finishes with its own answer: it must not be spoken.
-      messages.update((list) => [
-        ...list,
-        { id: 'a-old', role: 'assistant', text: 'stale', turnId: 'turn-stale' },
-      ]);
-      isPending.set(false);
-      await settle();
-      expect(ask).toHaveBeenCalledWith('spoken question');
-      expect(socket.speaks()).toEqual([]);
+        socket.fire('voice:turn', payload);
 
-      await answerWith('turn-own');
-      expect(socket.speaks()).toEqual([{ turnId: 'turn-own', lang: 'en' }]);
-    });
-
-    it('drops a deferred question on Stop', async () => {
-      const { listen, hearPhrase, socket, ask, isPending, service, settle } = setup();
-      await listen('hands-free');
-      await hearPhrase(0.1);
-      isPending.set(true);
-      socket.fire('voice:transcript', { text: 'old question' });
-      service.stop();
-      isPending.set(false);
-      await settle();
-
-      // A leftover deferred question would block the new session's transcript and be asked instead.
-      await listen('hands-free');
-      await hearPhrase(0.1);
-      socket.fire('voice:transcript', { text: 'new question' });
-      await settle();
-
-      expect(ask).toHaveBeenCalledTimes(1);
-      expect(ask).toHaveBeenCalledWith('new question');
-    });
+        expect(assistant.applyVoiceTurn).not.toHaveBeenCalled();
+        expect(assistant.failVoiceTurn).toHaveBeenCalledOnce();
+        expect(service.errorKey()).toBe(`${KEY}.Error.VOICE_FAILED`);
+      },
+    );
 
     it('does not send a phrase of 30 s or more: shows PHRASE_TOO_LONG and keeps listening', async () => {
       const { listen, socket, service, vad, settle, expectState } = setup();
       await listen('hands-free');
 
+      vad.options?.onSpeechRealStart();
       vad.options?.onSpeechEnd(new Float32Array(480_000));
       await settle();
 
       expect(socket.phrases()).toEqual([]);
       expect(service.errorKey()).toBe(`${KEY}.Error.PHRASE_TOO_LONG`);
       await expectState('listening');
-      expect(vad.pause).not.toHaveBeenCalled();
     });
 
-    it('does not speak while the ask is still pending', async () => {
-      const { listen, hearPhrase, socket, settle } = setup();
-      await listen('hands-free');
-      await hearPhrase(0.1);
-      socket.fire('voice:transcript', { text: 'question' });
-
-      await settle();
-
-      expect(socket.speaks()).toEqual([]);
-    });
-
-    it('goes back to listening when the ask ends without an answer', async () => {
-      const { listen, hearPhrase, socket, answerWith, expectState, vad } = setup();
-      await listen('hands-free');
-      const startsBefore = vad.start.mock.calls.length;
-      await hearPhrase(0.1);
-      socket.fire('voice:transcript', { text: 'question' });
-
-      await answerWith(null);
-
-      await expectState('listening');
-      expect(socket.speaks()).toEqual([]);
-      expect(vad.start.mock.calls.length).toBe(startsBefore + 1);
-    });
-
-    it('keeps the VAD paused until the playback ends, then resumes listening', async () => {
-      const { reachSpeaking, socket, sources, vad, service, expectState, settle } = setup();
+    it('listens again when the audio ends, even before the turn is stored, and still renders it', async () => {
+      const { reachSpeaking, socket, sources, service, assistant, expectState } = setup();
       await reachSpeaking();
-      const startsBefore = vad.start.mock.calls.length;
-      expect(sources).toHaveLength(1);
 
       socket.fire('voice:audio-end');
-      await settle();
-      expect(service.state()).toBe('speaking');
-      expect(vad.start.mock.calls.length).toBe(startsBefore);
-
       sources[0].onended?.();
       await expectState('listening');
-      expect(vad.start.mock.calls.length).toBe(startsBefore + 1);
+      expect(assistant.applyVoiceTurn).not.toHaveBeenCalled();
+
+      socket.fire('voice:turn', TURN);
+
+      expect(assistant.applyVoiceTurn).toHaveBeenCalledOnce();
+      expect(service.state()).toBe('listening');
+    });
+
+    it('keeps speaking when the turn arrives before the playback ends', async () => {
+      const { reachSpeaking, socket, sources, service, assistant, expectState } = setup();
+      await reachSpeaking();
+      socket.fire('voice:audio-end');
+
+      socket.fire('voice:turn', TURN);
+
+      expect(assistant.applyVoiceTurn).toHaveBeenCalledOnce();
+      expect(service.state()).toBe('speaking');
+      sources[0].onended?.();
+      await expectState('listening');
+    });
+
+    it('finishes the turn once: a second audio end changes nothing', async () => {
+      const { reachSpeaking, socket, sources, service, audioContext, expectState } = setup();
+      await reachSpeaking();
+      socket.fire('voice:audio-end');
+      sources[0].onended?.();
+      await expectState('listening');
+
+      socket.fire('voice:audio-end');
+
+      expect(service.state()).toBe('listening');
+      expect(audioContext.close).toHaveBeenCalledOnce();
     });
 
     it('waits for every queued chunk, not just the first, before listening again', async () => {
@@ -483,11 +557,10 @@ describe('ToolsAssistantVoiceService', () => {
     });
 
     it('plays PCM16 24 kHz, joining a sample split between two chunks', async () => {
-      const { listen, hearPhrase, socket, answerWith, buffers, expectState } = setup();
+      const { listen, hearPhrase, socket, buffers, expectState } = setup();
       await listen('hands-free');
       await hearPhrase(0.1);
       socket.fire('voice:transcript', { text: 'q' });
-      await answerWith('turn-9');
 
       const bytes = pcm16(16384, -32768);
       socket.fire('voice:audio', bytes.slice(0, 3));
@@ -502,16 +575,199 @@ describe('ToolsAssistantVoiceService', () => {
       expect(buffers[1].samples[0]).toBeCloseTo(-1, 3);
     });
 
-    it('returns to listening when the server sends no audio at all', async () => {
-      const { listen, hearPhrase, socket, answerWith, expectState } = setup();
+    it('returns to listening when the turn ends without any audio', async () => {
+      const { listen, hearPhrase, socket, expectState } = setup();
       await listen('hands-free');
       await hearPhrase(0.1);
       socket.fire('voice:transcript', { text: 'q' });
-      await answerWith('turn-9');
 
-      socket.fire('voice:audio-end');
+      socket.fire('voice:turn', TURN);
 
       await expectState('listening');
+    });
+  });
+
+  describe('gapless playback', () => {
+    /** 0.1 s of audio at 24 kHz. */
+    const tenth = () => pcm16(...new Array<number>(2400).fill(100)).buffer;
+
+    it('schedules each chunk at the end of the previous one, across sentences', async () => {
+      const { reachSpeaking, socket, sources } = setup();
+      await reachSpeaking(); // a tiny first chunk of 2 samples
+      socket.fire('voice:audio', tenth()); // first sentence
+      socket.fire('voice:audio', tenth()); // second sentence, no reset in between
+
+      const starts = sources.map((source) => source.start.mock.calls[0][0] as number);
+      expect(starts[0]).toBe(0);
+      expect(starts[1]).toBeCloseTo(2 / 24_000, 6);
+      expect(starts[2]).toBeCloseTo(2 / 24_000 + 0.1, 6);
+    });
+
+    it('starts at the clock when the queue ran dry, never in the past', async () => {
+      const { reachSpeaking, socket, sources, audioContext } = setup();
+      await reachSpeaking();
+      audioContext.currentTime = 5;
+
+      socket.fire('voice:audio', tenth());
+
+      expect(sources[1].start.mock.calls[0][0]).toBe(5);
+    });
+
+    it('does not reset the timeline between chunks of one turn', async () => {
+      const { reachSpeaking, socket, audioContext } = setup();
+      await reachSpeaking();
+
+      socket.fire('voice:audio', tenth());
+      socket.fire('voice:audio', tenth());
+
+      expect(audioContext.close).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('barge-in', () => {
+    it('cuts the playback and tells the server when confirmed speech starts over the answer', async () => {
+      const { reachSpeaking, vad, sources, audioContext, socket, service, track } = setup();
+      await reachSpeaking();
+
+      vad.options?.onSpeechRealStart();
+
+      expect(sources[0].stop).toHaveBeenCalled();
+      expect(audioContext.close).toHaveBeenCalled();
+      expect(socket.cancels()).toBe(1);
+      expect(service.state()).toBe('listening');
+      expect(socket.disconnect).not.toHaveBeenCalled();
+      expect(track.stop).not.toHaveBeenCalled();
+    });
+
+    it('also cuts while the answer is still being prepared, so no audio of that turn plays', async () => {
+      const { listen, hearPhrase, vad, socket, service, buffers } = setup();
+      await listen('hands-free');
+      await hearPhrase(0.1);
+      socket.fire('voice:transcript', { text: 'q' });
+      expect(service.state()).toBe('processing');
+
+      vad.options?.onSpeechRealStart();
+      socket.fire('voice:audio', pcm16(1, 2).buffer); // already on the wire
+
+      expect(socket.cancels()).toBe(1);
+      expect(service.state()).toBe('listening');
+      expect(buffers).toEqual([]);
+    });
+
+    it('ignores the audio of the cut turn that is still arriving', async () => {
+      const { reachSpeaking, vad, socket, buffers } = setup();
+      await reachSpeaking();
+      vad.options?.onSpeechRealStart();
+      const before = buffers.length;
+
+      socket.fire('voice:audio', pcm16(3, 4).buffer);
+      socket.fire('voice:audio-end');
+
+      expect(buffers).toHaveLength(before);
+    });
+
+    it('does nothing for confirmed speech while listening with no turn in flight', async () => {
+      const { listen, vad, socket, service } = setup();
+      await listen('hands-free');
+
+      vad.options?.onSpeechRealStart();
+
+      expect(socket.cancels()).toBe(0);
+      expect(service.state()).toBe('listening');
+    });
+
+    it('does nothing in push-to-talk: the hold is the only gesture', async () => {
+      const ctx = setup();
+      await ctx.listen('push-to-talk');
+      ctx.service.startRecording();
+      ctx.vad.options?.onFrame(Float32Array.of(0.1));
+      ctx.service.stopRecording();
+      ctx.socket.fire('voice:audio', pcm16(1, 2).buffer);
+
+      ctx.vad.options?.onSpeechRealStart();
+
+      expect(ctx.socket.cancels()).toBe(0);
+    });
+  });
+
+  describe('a phrase that ends while a turn is running', () => {
+    it('is held and sent only when the previous turn is stored, with the context of that moment', async () => {
+      const { reachSpeaking, vad, socket, assistant, service, settle } = setup();
+      await reachSpeaking();
+      vad.options?.onSpeechRealStart();
+
+      vad.options?.onSpeechEnd(Float32Array.of(0.3));
+      await settle();
+      expect(socket.phrases()).toHaveLength(1);
+      expect(service.state()).toBe('processing');
+
+      socket.fire('voice:turn', TURN);
+      await settle();
+
+      expect(assistant.applyVoiceTurn).toHaveBeenCalledOnce();
+      expect(socket.phrases()).toHaveLength(2);
+      expect(int16Of(socket.phrases()[1].audio)).toEqual([9830]);
+      expect(socket.phrases()[1].route).toBe('/tools/job#2');
+    });
+
+    it('is sent too when the previous turn ends with an error', async () => {
+      const { reachSpeaking, vad, socket, settle } = setup();
+      await reachSpeaking();
+      vad.options?.onSpeechRealStart();
+      vad.options?.onSpeechEnd(Float32Array.of(0.3));
+
+      socket.fire('voice:error', { code: 'ACCOUNT_LIMIT' });
+      await settle();
+
+      expect(socket.phrases()).toHaveLength(2);
+    });
+
+    it('is held while a typed question of the chat is pending, and sent when it settles', async () => {
+      const { listen, isPending, hearPhrase, socket, service, settle } = setup();
+      await listen('hands-free');
+      isPending.set(true);
+
+      await hearPhrase(0.2);
+      expect(socket.phrases()).toEqual([]);
+      expect(service.state()).toBe('processing');
+
+      isPending.set(false);
+      await settle();
+
+      expect(socket.phrases()).toHaveLength(1);
+    });
+
+    it('sends several held phrases in order, one per settled turn', async () => {
+      const { reachSpeaking, vad, socket, settle } = setup();
+      await reachSpeaking();
+      vad.options?.onSpeechRealStart();
+      vad.options?.onSpeechEnd(Float32Array.of(0.1));
+      vad.options?.onSpeechRealStart();
+      vad.options?.onSpeechEnd(Float32Array.of(0.2));
+      await settle();
+
+      socket.fire('voice:turn', TURN);
+      await settle();
+      expect(socket.phrases()).toHaveLength(2);
+      expect(int16Of(socket.phrases()[1].audio)).toEqual([3276]);
+
+      socket.fire('voice:turn', { ...TURN, turnId: 'turn-10' });
+      await settle();
+      expect(socket.phrases()).toHaveLength(3);
+      expect(int16Of(socket.phrases()[2].audio)).toEqual([6553]);
+    });
+
+    it('is dropped on Stop', async () => {
+      const { reachSpeaking, vad, socket, service, settle } = setup();
+      await reachSpeaking();
+      vad.options?.onSpeechRealStart();
+      vad.options?.onSpeechEnd(Float32Array.of(0.3));
+
+      service.stop();
+      socket.fire('voice:turn', TURN);
+      await settle();
+
+      expect(socket.phrases()).toHaveLength(1);
     });
   });
 
@@ -677,20 +933,49 @@ describe('ToolsAssistantVoiceService', () => {
       await ctx.settle();
     };
 
-    it('closes by itself when the answer audio ends', async () => {
+    it('sends the phrase with the ask context', async () => {
+      const ctx = setup();
+      await speakOnePhrase(ctx);
+
+      expect(ctx.socket.phrases()[0]).toMatchObject({
+        conversationId: 'conversation-1',
+        route: '/tools/job#1',
+        lang: 'en',
+      });
+    });
+
+    it('closes by itself when the audio has ended and the turn is stored, audio last', async () => {
       const ctx = setup();
       await speakOnePhrase(ctx);
       ctx.socket.fire('voice:transcript', { text: 'how?' });
-      await ctx.answerWith('turn-9');
       ctx.socket.fire('voice:audio', pcm16(1, 2).buffer);
       await ctx.expectState('speaking');
       ctx.socket.fire('voice:audio-end');
+      ctx.socket.fire('voice:turn', TURN);
       expect(ctx.service.state()).toBe('speaking');
 
       ctx.sources[0].onended?.();
 
       expect(ctx.service.state()).toBe('idle');
       expect(ctx.socket.disconnect).toHaveBeenCalled();
+      expect(ctx.assistant.applyVoiceTurn).toHaveBeenCalledOnce();
+    });
+
+    it('closes by itself when the audio has ended and the turn is stored, turn last', async () => {
+      const ctx = setup();
+      await speakOnePhrase(ctx);
+      ctx.socket.fire('voice:transcript', { text: 'how?' });
+      ctx.socket.fire('voice:audio', pcm16(1, 2).buffer);
+      await ctx.expectState('speaking');
+      ctx.socket.fire('voice:audio-end');
+      ctx.sources[0].onended?.();
+      expect(ctx.service.state()).not.toBe('idle');
+
+      ctx.socket.fire('voice:turn', TURN);
+
+      expect(ctx.service.state()).toBe('idle');
+      expect(ctx.socket.disconnect).toHaveBeenCalled();
+      expect(ctx.assistant.applyVoiceTurn).toHaveBeenCalledOnce();
     });
 
     it('closes by itself when the transcript is empty', async () => {
@@ -703,33 +988,23 @@ describe('ToolsAssistantVoiceService', () => {
       expect(ctx.socket.disconnect).toHaveBeenCalled();
     });
 
-    it('closes by itself, keeping the error, when the server fails the turn', async () => {
-      const ctx = setup();
-      await speakOnePhrase(ctx);
-
-      ctx.socket.fire('voice:error', { code: 'PHRASE_INVALID' });
-
-      expect(ctx.service.state()).toBe('idle');
-      expect(ctx.service.errorKey()).toBe(`${KEY}.Error.PHRASE_INVALID`);
-      expect(ctx.socket.disconnect).toHaveBeenCalled();
-    });
-
-    it('closes by itself when the ask ends without an answer', async () => {
+    it('closes by itself, keeping the error and releasing the question, when the server fails the turn', async () => {
       const ctx = setup();
       await speakOnePhrase(ctx);
       ctx.socket.fire('voice:transcript', { text: 'how?' });
 
-      await ctx.answerWith(null);
+      ctx.socket.fire('voice:error', { code: 'ACCOUNT_LIMIT' });
 
       expect(ctx.service.state()).toBe('idle');
+      expect(ctx.service.errorKey()).toBe(`${KEY}.Error.ACCOUNT_LIMIT`);
+      expect(ctx.assistant.failVoiceTurn).toHaveBeenCalledOnce();
       expect(ctx.socket.disconnect).toHaveBeenCalled();
     });
 
-    it('a new exchange after Stop cuts the audio and opens a fresh connection', async () => {
+    it('a new exchange after Stop cuts the audio and opens a fresh connection, the old turn still rendering', async () => {
       const ctx = setup();
       await speakOnePhrase(ctx);
       ctx.socket.fire('voice:transcript', { text: 'how?' });
-      await ctx.answerWith('turn-9');
       ctx.socket.fire('voice:audio', pcm16(1, 2).buffer);
       await ctx.expectState('speaking');
 
@@ -739,7 +1014,12 @@ describe('ToolsAssistantVoiceService', () => {
       expect(ctx.sources[0].stop).toHaveBeenCalled();
       expect(ctx.adapters.connect).toHaveBeenCalledTimes(2);
       expect(ctx.service.state()).toBe('connecting');
-      expect(ctx.socket.speaks()).toEqual([{ turnId: 'turn-9', lang: 'en' }]);
+      // The earlier turn is still running on its own socket: its answer still reaches the chat.
+      expect(ctx.socket.disconnect).not.toHaveBeenCalled();
+      ctx.socket.fire('voice:turn', TURN);
+      expect(ctx.assistant.applyVoiceTurn).toHaveBeenCalledOnce();
+      expect(ctx.socket.disconnect).toHaveBeenCalledOnce();
+      expect(ctx.service.state()).toBe('connecting');
     });
   });
 
@@ -858,7 +1138,9 @@ describe('ToolsAssistantVoiceService', () => {
       await ctx.settle();
 
       expect(ctx.service.state()).toBe('idle');
-      expect(ctx.socket.disconnect).toHaveBeenCalled();
+      // A turn in flight keeps its socket open until it is stored; any other session closes at once.
+      const isTurnRunning = state === 'processing' || state === 'speaking';
+      expect(ctx.socket.disconnect).toHaveBeenCalledTimes(isTurnRunning ? 0 : 1);
       if (state !== 'connecting') {
         expect(ctx.track.stop).toHaveBeenCalled();
         expect(ctx.vad.destroy).toHaveBeenCalled();
@@ -894,18 +1176,6 @@ describe('ToolsAssistantVoiceService', () => {
       expect(service.state()).toBe('idle');
     });
 
-    it('does not speak an answer that arrives after Stop', async () => {
-      const { listen, hearPhrase, socket, service, answerWith } = setup();
-      await listen('hands-free');
-      await hearPhrase(0.1);
-      socket.fire('voice:transcript', { text: 'q' });
-
-      service.stop();
-      await answerWith('turn-9');
-
-      expect(socket.speaks()).toEqual([]);
-    });
-
     it('drops a held push-to-talk recording', async () => {
       const { listen, vad, service } = setup();
       await listen('push-to-talk');
@@ -916,6 +1186,104 @@ describe('ToolsAssistantVoiceService', () => {
 
       expect(service.isRecording()).toBe(false);
     });
+
+    describe('during a turn', () => {
+      const midTurn = async () => {
+        const ctx = setup();
+        await ctx.reachSpeaking();
+        ctx.service.stop();
+        return ctx;
+      };
+
+      it('still renders the answer when its turn is stored, then disconnects', async () => {
+        const ctx = await midTurn();
+        const sentFrom = ctx.registration.current;
+        expect(ctx.socket.disconnect).not.toHaveBeenCalled();
+
+        ctx.socket.fire('voice:turn', TURN);
+
+        expect(ctx.assistant.applyVoiceTurn).toHaveBeenCalledExactlyOnceWith(
+          expect.objectContaining({ turnId: 'turn-9' }),
+          sentFrom,
+        );
+        expect(ctx.socket.disconnect).toHaveBeenCalledOnce();
+        expect(ctx.service.state()).toBe('idle');
+      });
+
+      it('releases the question and disconnects when the turn fails', async () => {
+        const ctx = await midTurn();
+
+        ctx.socket.fire('voice:error', { code: 'PROVIDER_FAILED' });
+
+        expect(ctx.assistant.failVoiceTurn).toHaveBeenCalledOnce();
+        expect(ctx.socket.disconnect).toHaveBeenCalledOnce();
+      });
+
+      it('releases the question when the connection drops before the turn arrives', async () => {
+        const ctx = await midTurn();
+
+        ctx.socket.fire('disconnect');
+
+        expect(ctx.assistant.failVoiceTurn).toHaveBeenCalledOnce();
+        expect(ctx.assistant.applyVoiceTurn).not.toHaveBeenCalled();
+      });
+
+      it('plays nothing more and sends nothing more, whatever the server still sends', async () => {
+        const ctx = await midTurn();
+        const before = ctx.buffers.length;
+
+        ctx.socket.fire('voice:audio', pcm16(3, 4).buffer);
+        ctx.socket.fire('voice:audio-end');
+
+        expect(ctx.buffers).toHaveLength(before);
+        expect(ctx.socket.emit.mock.calls.map(([event]) => event)).toEqual(['voice:phrase']);
+      });
+
+      it('shows the transcript of a phrase stopped before it was transcribed, and then its answer', async () => {
+        const ctx = setup();
+        await ctx.listen('hands-free');
+        await ctx.hearPhrase(0.1);
+        ctx.service.stop();
+
+        ctx.socket.fire('voice:transcript', { text: 'how?' });
+        ctx.socket.fire('voice:turn', TURN);
+
+        expect(ctx.assistant.openVoiceQuestion).toHaveBeenCalledExactlyOnceWith('how?');
+        expect(ctx.assistant.applyVoiceTurn).toHaveBeenCalledOnce();
+      });
+
+      it('has nothing to wait for when the stopped phrase turns out to be empty', async () => {
+        const ctx = setup();
+        await ctx.listen('hands-free');
+        await ctx.hearPhrase(0.1);
+        ctx.service.stop();
+
+        ctx.socket.fire('voice:transcript', { text: ' ' });
+
+        expect(ctx.socket.disconnect).toHaveBeenCalledOnce();
+        expect(ctx.assistant.openVoiceQuestion).not.toHaveBeenCalled();
+      });
+
+      it('destroy disconnects it at once and releases the question', async () => {
+        const ctx = await midTurn();
+
+        ctx.service.destroy();
+
+        expect(ctx.socket.disconnect).toHaveBeenCalledOnce();
+        expect(ctx.assistant.failVoiceTurn).toHaveBeenCalledOnce();
+      });
+    });
+
+    it('destroy also closes an open session', async () => {
+      const { listen, service, socket, track } = setup();
+      await listen('hands-free');
+
+      service.destroy();
+
+      expect(service.state()).toBe('idle');
+      expect(socket.disconnect).toHaveBeenCalledOnce();
+      expect(track.stop).toHaveBeenCalled();
+    });
   });
 
   describe('errors map to translation keys', () => {
@@ -924,17 +1292,48 @@ describe('ToolsAssistantVoiceService', () => {
       'PHRASE_INVALID',
       'PHRASE_TOO_LONG',
       'BUSY',
-      'TURN_NOT_FOUND',
       'VOICE_FAILED',
+      'ASSISTANT_DISABLED',
+      'GLOBAL_CAP',
+      'ACCOUNT_LIMIT',
+      'QUESTION_TOO_LONG',
+      'INVALID_INPUT',
+      'INVALID_SCREEN',
+      'PROVIDER_FAILED',
+      'TURN_NOT_STORED',
     ])('voice:error %s ends the turn and keeps the session open', async (code) => {
-      const { listen, hearPhrase, socket, service, expectState } = setup();
+      const { listen, hearPhrase, socket, service, assistant, expectState } = setup();
       await listen('hands-free');
       await hearPhrase(0.1);
+      socket.fire('voice:transcript', { text: 'q' });
 
       socket.fire('voice:error', { code });
 
       expect(service.errorKey()).toBe(`${KEY}.Error.${code}`);
+      expect(assistant.failVoiceTurn).toHaveBeenCalledOnce();
       await expectState('listening');
+    });
+
+    it('TURN_NOT_FOUND is gone: it is not a known code any more', async () => {
+      const { listen, socket, service } = setup();
+      await listen('hands-free');
+
+      socket.fire('voice:error', { code: 'TURN_NOT_FOUND' });
+
+      expect(service.errorKey()).toBe(`${KEY}.Error.VOICE_FAILED`);
+    });
+
+    it('a speech failure after the turn shows its error without touching the rendered answer', async () => {
+      const { reachSpeaking, socket, service, assistant } = setup();
+      await reachSpeaking();
+      socket.fire('voice:audio-end');
+      socket.fire('voice:turn', TURN);
+
+      socket.fire('voice:error', { code: 'VOICE_FAILED' });
+
+      expect(service.errorKey()).toBe(`${KEY}.Error.VOICE_FAILED`);
+      expect(assistant.applyVoiceTurn).toHaveBeenCalledOnce();
+      expect(assistant.failVoiceTurn).not.toHaveBeenCalled();
     });
 
     it('treats an unknown code as VOICE_FAILED, never as a key built from server text', async () => {
@@ -998,14 +1397,14 @@ describe('ToolsAssistantVoiceService', () => {
     });
 
     it('an unauthorized handshake refused again after the refresh keeps the unauthorized message', async () => {
-      const { open, socket, service, adapters, recoverForOperation, expectState } = setup({
+      const { open, socket, sockets, service, adapters, recoverForOperation, expectState } = setup({
         recovers: true,
       });
       await open('hands-free');
       socket.fire('connect_error', new Error('unauthorized'));
       await vi.waitFor(() => expect(adapters.connect).toHaveBeenCalledTimes(2));
 
-      socket.fire('connect_error', new Error('unauthorized'));
+      sockets[1].fire('connect_error', new Error('unauthorized'));
 
       await expectState('idle');
       expect(service.errorKey()).toBe(`${KEY}.Refused.unauthorized`);
@@ -1119,6 +1518,32 @@ describe('ToolsAssistantVoiceService', () => {
       await open('hands-free');
 
       expect(service.errorKey()).toBeNull();
+    });
+  });
+
+  describe('the default vad adapter', () => {
+    it('listens for confirmed speech only: onSpeechRealStart is hooked, onSpeechStart is not', async () => {
+      const { MicVAD } = await import('@ricky0123/vad-web');
+      const adapters = TestBed.inject(TOOLS_ASSISTANT_VOICE_ADAPTERS);
+      const onSpeechRealStart = vi.fn();
+      const onSpeechEnd = vi.fn();
+
+      await adapters.createVad({
+        stream: {} as MediaStream,
+        onSpeechRealStart,
+        onSpeechEnd,
+        onFrame: vi.fn(),
+      });
+
+      const options = vi.mocked(MicVAD.new).mock.calls[0][0] as unknown as Record<
+        string,
+        (...args: unknown[]) => void
+      >;
+      expect(options['onSpeechStart']).toBeUndefined();
+      options['onSpeechRealStart']();
+      expect(onSpeechRealStart).toHaveBeenCalledOnce();
+      options['onSpeechEnd'](Float32Array.of(0.1));
+      expect(onSpeechEnd).toHaveBeenCalledOnce();
     });
   });
 });
