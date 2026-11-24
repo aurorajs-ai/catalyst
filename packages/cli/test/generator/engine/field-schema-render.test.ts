@@ -344,7 +344,7 @@ describe('field-schema .eta render', () => {
 
     expect(output).to.match(/^\/\*\*/);
     expect(output).to.include('@aurora-catalyst-generated');
-    expect(output).to.include('@source cliter/iam/tag.module.yaml');
+    expect(output).to.include('@source blueprint/iam/tag.module.yaml');
   });
 
   it('dedupes imports when multiple relation entries point to the same target', () => {

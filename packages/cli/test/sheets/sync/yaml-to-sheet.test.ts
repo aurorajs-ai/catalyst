@@ -348,28 +348,28 @@ describe('yaml-to-sheet', () => {
   });
 
   describe('pushBoundedContext — module file name', () => {
-    let cliterPath: string;
+    let blueprintPath: string;
 
     beforeEach(() => {
-      cliterPath = mkdtempSync(join(tmpdir(), 'aurora-sheets-push-'));
-      mkdirSync(join(cliterPath, 'iam'), { recursive: true });
+      blueprintPath = mkdtempSync(join(tmpdir(), 'aurora-sheets-push-'));
+      mkdirSync(join(blueprintPath, 'iam'), { recursive: true });
     });
 
     afterEach(() => {
-      rmSync(cliterPath, { force: true, recursive: true });
+      rmSync(blueprintPath, { force: true, recursive: true });
     });
 
     it('reads only *.module.yaml files and ignores an old-named one', async () => {
       // Both files are invalid on purpose: a file that is read fails validation and is named in
       // `modulesFailed`, so the list shows exactly which files the push opened.
-      writeFileSync(join(cliterPath, 'iam', 'account.module.yaml'), 'moduleName: account\n');
-      writeFileSync(join(cliterPath, 'iam', 'role.aurora.yaml'), 'moduleName: role\n');
+      writeFileSync(join(blueprintPath, 'iam', 'account.module.yaml'), 'moduleName: account\n');
+      writeFileSync(join(blueprintPath, 'iam', 'role.aurora.yaml'), 'moduleName: role\n');
 
       const result = await pushBoundedContext(
         {
           allBcConfigs: {},
           boundedContextName: 'iam',
-          cliterPath,
+          blueprintPath,
           sheetsApi: {} as never,
           spreadsheetId: 'sheet-id',
         },

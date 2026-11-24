@@ -116,7 +116,7 @@ function modulePathOf(schema: ModuleDefinitionSchema): string {
  * `parentId` inverts the relation, and because both sides emit
  * `r.<key>.id.through(...)`, nothing downstream can notice. `singularName`
  * would be the only per-relation disambiguator for that shape, and it is a
- * presentation name, so it is not one either. No `cliter/**` pivot is
+ * presentation name, so it is not one either. No `blueprint/**` pivot is
  * self-referencing today (all 12 many-to-many declarations target a different
  * module), so this is a latent limit, not a live defect — measured by both
  * judges of `generate-cross-bc-drizzle-relations`, and left unresolved on
@@ -286,7 +286,7 @@ function buildRelationEntry(schema: ModuleDefinitionSchema, property: Property):
     const pivotKey = schemaMapKey(pivot.boundedContextName, pivot.moduleName);
     // Both pivot FK columns come from the PIVOT ITSELF — its declared
     // properties ARE its columns. Measured defect
-    // (`cliter/reporting/report.module.yaml`): `report.favorites` declares
+    // (`blueprint/reporting/report.module.yaml`): `report.favorites` declares
     // `singularName: favorite` while the pivot's columns are `reportId` and
     // `accountId`; deriving the target FK from `singularName` emitted
     // `through(r.reportingReportFavorite.favoriteId)`, a column that does not
@@ -335,7 +335,7 @@ function buildRelationEntry(schema: ModuleDefinitionSchema, property: Property):
     // declares the reverse `r.one` — which a target in another bounded
     // context is not guaranteed to do, and may not even exist yet. Emitting
     // one would violate the spec's "always explicit from/to" MUST silently,
-    // so fail loudly instead. No YAML in `cliter/` reaches this today: every
+    // so fail loudly instead. No YAML in `blueprint/` reaches this today: every
     // declared cross-BC one-to-one and many-to-one carries `field`.
     if (crossBc) {
       throw new Error(

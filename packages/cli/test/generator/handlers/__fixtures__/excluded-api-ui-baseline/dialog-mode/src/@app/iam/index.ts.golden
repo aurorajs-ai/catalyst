@@ -2,7 +2,7 @@ import { IamBaselineDialogHandlers, IamBaselineDialogServices, IamDrizzleBaselin
 
 /**
 * @aurora-catalyst-generated
-* @source cliter/iam
+* @source blueprint/iam
 */
 export const IamHandlers = [
   ...IamBaselineDialogHandlers

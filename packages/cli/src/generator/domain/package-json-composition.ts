@@ -8,6 +8,9 @@
 
 import type { PackageManifest } from './package-manifest.js';
 
+import { BLUEPRINT_FOLDER } from './config.js';
+import { PACKAGE_MANIFESTS_FOLDER } from './package-manifest.js';
+
 export class PackageJsonRenderError extends Error {
   constructor(readonly problems: string[]) {
     super(
@@ -29,7 +32,7 @@ function compareOrdinal(a: string, b: string): number {
 }
 
 function manifestFile(manifest: PackageManifest): string {
-  return `cliter/packages/${manifest.name}.yaml`;
+  return `${BLUEPRINT_FOLDER}/${PACKAGE_MANIFESTS_FOLDER}/${manifest.name}.yaml`;
 }
 
 /** Dependencies by package name, in manifest-name order so the reported conflicts are stable. */

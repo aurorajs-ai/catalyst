@@ -133,7 +133,7 @@ describe('renderProject', () => {
             name: 'portal',
             repository: PORTAL_REPOSITORY,
           },
-          file: 'cliter/packages/portal.yaml',
+          file: 'blueprint/packages/portal.yaml',
         },
       ]);
     }
@@ -145,9 +145,9 @@ describe('renderProject', () => {
 
       expect(fs.readFileSync(project('backend/src/@app/portal/portal.ts'), 'utf8')).to.equal('// portal back\n');
       expect(fs.readFileSync(project('frontend/src/app/domains/admin/apps/portal/portal.ts'), 'utf8')).to.equal('// portal front\n');
-      expect(fs.readFileSync(project('cliter/portal/business-rules/portal-rule.md'), 'utf8')).to.equal('# rule\n');
-      expect(fs.readFileSync(project('cliter/portal/CONTEXT.md'), 'utf8')).to.equal('# Portal\n');
-      expect(fs.readFileSync(project('cliter/portal/manual/en/portal.md'), 'utf8')).to.equal('portal chapter\n');
+      expect(fs.readFileSync(project('blueprint/portal/business-rules/portal-rule.md'), 'utf8')).to.equal('# rule\n');
+      expect(fs.readFileSync(project('blueprint/portal/CONTEXT.md'), 'utf8')).to.equal('# Portal\n');
+      expect(fs.readFileSync(project('blueprint/portal/manual/en/portal.md'), 'utf8')).to.equal('portal chapter\n');
       expect(fs.readFileSync(project('frontend/public/i18n/navigation/en.json'), 'utf8')).to.contain('"PortalNavigation"');
     });
 
@@ -168,7 +168,7 @@ describe('renderProject', () => {
       );
     });
 
-    it('writes the manifest of every source entry to cliter/packages/<name>.yaml, byte for byte, and none for a plain entry', () => {
+    it('writes the manifest of every source entry to blueprint/packages/<name>.yaml, byte for byte, and none for a plain entry', () => {
       const tools = loadTemplatePackageManifests(templates).filter(({ name }) => name === 'tools');
       const root = portalRoot();
 
@@ -181,10 +181,10 @@ describe('renderProject', () => {
         new Map([['portal', root]]),
       );
 
-      expect(fs.readFileSync(project('cliter/packages/portal.yaml'), 'utf8')).to.equal(
+      expect(fs.readFileSync(project('blueprint/packages/portal.yaml'), 'utf8')).to.equal(
         fs.readFileSync(join(root, 'backend/packages/portal/package.yaml'), 'utf8'),
       );
-      expect(fs.readdirSync(project('cliter/packages'))).to.deep.equal(['portal.yaml']);
+      expect(fs.readdirSync(project('blueprint/packages'))).to.deep.equal(['portal.yaml']);
     });
 
     it('fails naming the package when a source entry has no fetched tree', () => {
@@ -216,36 +216,36 @@ describe('renderProject', () => {
   });
 
   describe('manual sidecar', () => {
-    it('copies processes.yaml and CONTEXT.md into cliter/<bc>/, not into manual/', () => {
+    it('copies processes.yaml and CONTEXT.md into blueprint/<bc>/, not into manual/', () => {
       const catalog = loadTemplatePackageManifests(templates);
 
       renderProject(templatesWithFixtureManual(templates, tempDir), project(), '2.1.0', catalog, lockedNames(catalog));
 
-      expect(fs.readFileSync(project('cliter', 'tools', 'processes.yaml'), 'utf8')).to.equal('processes: []\n');
-      expect(fs.readFileSync(project('cliter', 'tools', 'CONTEXT.md'), 'utf8')).to.equal('# Tools\n');
-      expect(fs.existsSync(project('cliter', 'tools', 'manual', 'processes.yaml'))).to.equal(false);
-      expect(fs.existsSync(project('cliter', 'tools', 'manual', 'CONTEXT.md'))).to.equal(false);
+      expect(fs.readFileSync(project('blueprint', 'tools', 'processes.yaml'), 'utf8')).to.equal('processes: []\n');
+      expect(fs.readFileSync(project('blueprint', 'tools', 'CONTEXT.md'), 'utf8')).to.equal('# Tools\n');
+      expect(fs.existsSync(project('blueprint', 'tools', 'manual', 'processes.yaml'))).to.equal(false);
+      expect(fs.existsSync(project('blueprint', 'tools', 'manual', 'CONTEXT.md'))).to.equal(false);
     });
 
-    it('copies actions.yaml into cliter/<bc>/, not into manual/', () => {
+    it('copies actions.yaml into blueprint/<bc>/, not into manual/', () => {
       const catalog = loadTemplatePackageManifests(templates);
 
       renderProject(templatesWithFixtureManual(templates, tempDir), project(), '2.1.0', catalog, lockedNames(catalog));
 
-      expect(fs.readFileSync(project('cliter', 'tools', 'actions.yaml'), 'utf8')).to.equal('- id: create-key-value\n');
-      expect(fs.existsSync(project('cliter', 'tools', 'manual', 'actions.yaml'))).to.equal(false);
+      expect(fs.readFileSync(project('blueprint', 'tools', 'actions.yaml'), 'utf8')).to.equal('- id: create-key-value\n');
+      expect(fs.existsSync(project('blueprint', 'tools', 'manual', 'actions.yaml'))).to.equal(false);
     });
 
-    it('copies the chapters into cliter/<bc>/manual/, language folders included, beside the catalog', () => {
+    it('copies the chapters into blueprint/<bc>/manual/, language folders included, beside the catalog', () => {
       const catalog = loadTemplatePackageManifests(templates);
 
       renderProject(templatesWithFixtureManual(templates, tempDir), project(), '2.1.0', catalog, lockedNames(catalog));
 
-      expect(fs.readFileSync(project('cliter', 'tools', 'manual', 'en', 'key-value.md'), 'utf8')).to.equal('kv\n');
-      expect(fs.readFileSync(project('cliter', 'tools', 'manual', 'es', 'key-value.md'), 'utf8')).to.equal(
+      expect(fs.readFileSync(project('blueprint', 'tools', 'manual', 'en', 'key-value.md'), 'utf8')).to.equal('kv\n');
+      expect(fs.readFileSync(project('blueprint', 'tools', 'manual', 'es', 'key-value.md'), 'utf8')).to.equal(
         'clave-valor\n',
       );
-      expect(fs.existsSync(project('cliter', 'tools', 'processes.yaml'))).to.equal(true);
+      expect(fs.existsSync(project('blueprint', 'tools', 'processes.yaml'))).to.equal(true);
     });
 
     it('installs a bounded context that ships only CONTEXT.md, with no manual/ folder', () => {
@@ -253,9 +253,9 @@ describe('renderProject', () => {
 
       renderProject(templatesWithFixtureManual(templates, tempDir), project(), '2.1.0', catalog, lockedNames(catalog));
 
-      expect(fs.readFileSync(project('cliter', 'iam', 'CONTEXT.md'), 'utf8')).to.equal('# Iam\n');
-      expect(fs.existsSync(project('cliter', 'iam', 'manual'))).to.equal(false);
-      expect(fs.existsSync(project('cliter', 'iam', 'processes.yaml'))).to.equal(false);
+      expect(fs.readFileSync(project('blueprint', 'iam', 'CONTEXT.md'), 'utf8')).to.equal('# Iam\n');
+      expect(fs.existsSync(project('blueprint', 'iam', 'manual'))).to.equal(false);
+      expect(fs.existsSync(project('blueprint', 'iam', 'processes.yaml'))).to.equal(false);
     });
 
     it('copies the sidecars of the rendered packages only, not of the rest of the catalog', () => {
@@ -263,8 +263,8 @@ describe('renderProject', () => {
 
       renderProject(templatesWithFixtureManual(templates, tempDir), project(), '2.1.0', catalog, lockedNames(catalog));
 
-      expect(fs.existsSync(project('cliter', 'tools', 'CONTEXT.md'))).to.equal(true);
-      expect(fs.existsSync(project('cliter', 'iam'))).to.equal(false);
+      expect(fs.existsSync(project('blueprint', 'tools', 'CONTEXT.md'))).to.equal(true);
+      expect(fs.existsSync(project('blueprint', 'iam'))).to.equal(false);
     });
   });
 });

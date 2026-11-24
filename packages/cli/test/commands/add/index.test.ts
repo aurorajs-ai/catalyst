@@ -110,7 +110,7 @@ describe('add', () => {
       const expected = fs.readdirSync(sidecar).sort();
 
       expect(expected.length, `the ${bc} sidecar must hold rule files`).to.be.greaterThan(0);
-      expect(fs.readdirSync(join(project, 'cliter', bc, 'business-rules')).sort(), bc).to.deep.equal(expected);
+      expect(fs.readdirSync(join(project, 'blueprint', bc, 'business-rules')).sort(), bc).to.deep.equal(expected);
     }
   });
 

@@ -87,7 +87,7 @@ describe('bounded-context ownership', () => {
     });
 
     describe('a framework solution that is not in the CLI templates', () => {
-      const REPO_MANIFESTS = join(fileURLToPath(import.meta.url), '..', '..', '..', '..', '..', '..', 'cliter', 'packages');
+      const REPO_MANIFESTS = join(fileURLToPath(import.meta.url), '..', '..', '..', '..', '..', '..', 'blueprint', 'packages');
       const PORTAL = [
         'name: portal',
         'label: Portal',
@@ -101,11 +101,11 @@ describe('bounded-context ownership', () => {
       ].join('\n');
 
       function writeProjectManifest(name: string, content: string): void {
-        mkdirSync(join(project, 'cliter', 'packages'), { recursive: true });
-        writeFileSync(join(project, 'cliter', 'packages', `${name}.yaml`), content);
+        mkdirSync(join(project, 'blueprint', 'packages'), { recursive: true });
+        writeFileSync(join(project, 'blueprint', 'packages', `${name}.yaml`), content);
       }
 
-      it('resolves a source entry from the project cliter/packages manifest, with no network access', () => {
+      it('resolves a source entry from the project blueprint/packages manifest, with no network access', () => {
         writeProjectManifest('portal', PORTAL);
         // The URL is unreachable: ownership must never try it.
         writeProjectLockfile(project, {
@@ -120,10 +120,10 @@ describe('bounded-context ownership', () => {
       });
 
       it('resolves business-partner-portal in the monorepo from its source manifest, locked by name', () => {
-        mkdirSync(join(project, 'cliter', 'packages'), { recursive: true });
+        mkdirSync(join(project, 'blueprint', 'packages'), { recursive: true });
         copyFileSync(
           join(REPO_MANIFESTS, 'business-partner-portal.yaml'),
-          join(project, 'cliter', 'packages', 'business-partner-portal.yaml'),
+          join(project, 'blueprint', 'packages', 'business-partner-portal.yaml'),
         );
         writeProjectLockfile(project, {
           cliVersion: '2.1.0',
@@ -145,7 +145,7 @@ describe('bounded-context ownership', () => {
         expect(tools?.kind).to.equal('framework');
       });
 
-      it('refuses, naming the package, when its manifest is neither shipped nor in cliter/packages', () => {
+      it('refuses, naming the package, when its manifest is neither shipped nor in blueprint/packages', () => {
         writeProjectLockfile(project, { cliVersion: '3.2.0', packages: [{ name: 'portal', source: 'file:///x' }] });
 
         expect(() => loadPackageOwnedBoundedContexts(project, TEMPLATES)).to.throw('"portal"');

@@ -3,12 +3,14 @@
  * Prettier (`printWidth` 100, organize-imports) prints, so a render is already a formatted tree.
  */
 
+import { BLUEPRINT_FOLDER } from './config.js';
+
 export const PRINT_WIDTH = 100;
 export const INDENT = '  ';
 
 export const HEADER_WITH_DEVELOPER_COUNTERPART = `/**
  * @aurora-catalyst-generated
- * @source cliter/packages
+ * @source ${BLUEPRINT_FOLDER}/packages
  *
  * Composed from the installed package manifests on every render. Register project entries in
  * project.composition.ts instead of editing this file.

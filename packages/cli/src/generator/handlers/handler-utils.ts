@@ -83,7 +83,7 @@ export function mergeNavigationI18n(fragmentDir: string, frontendDir: string): v
 }
 
 /**
- * Regenerates the project's business-rules index (`cliter/business-rules-index.json` and
+ * Regenerates the project's business-rules index (`blueprint/business-rules-index.json` and
  * `docs/business-rules/INDEX.md`) from the rule files on disk. The script lives at the monorepo
  * root, unlike every other handler step, which works inside `backend/` or `frontend/`: this is the
  * one place that decides its working directory.

@@ -1,5 +1,5 @@
 # @aurora-catalyst-generated
-# @source cliter/iam/baseline-dialog.module.yaml
+# @source blueprint/iam/baseline-dialog.module.yaml
 
 type IamBaselineSample {
   id: ID!

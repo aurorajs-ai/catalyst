@@ -18,7 +18,7 @@
  *   (i-new) form component emits a stable `passwordRules` member (OnPush-safe).
  *   (j-new) strength meter binds [password]="signalForm.<prop>().value()" (Signal Forms read).
  *
- * Fixture: `test/codegen/frontend/__fixtures__/cliter/iam/credential.module.yaml`
+ * Fixture: `test/codegen/frontend/__fixtures__/blueprint/iam/credential.module.yaml`
  * (a minimal IamCredential schema with `name: varchar` + `password: password`).
  *
  * Run: pnpm exec mocha --forbid-only "test/codegen/frontend/password-field-widget.test.ts"

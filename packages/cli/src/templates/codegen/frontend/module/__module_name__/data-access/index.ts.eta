@@ -7,6 +7,6 @@ const suffixes = it.isPivot
 _%>
 /**
  * @aurora-catalyst-generated
- * @source cliter/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>/<%= modKebab %>.module.yaml
+ * @source <%= it.config.BLUEPRINT_FOLDER %>/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>/<%= modKebab %>.module.yaml
  */
 <%~ suffixes.map((suffix) => `export * from './${modKebab}.${suffix}';`).join('\n') %>

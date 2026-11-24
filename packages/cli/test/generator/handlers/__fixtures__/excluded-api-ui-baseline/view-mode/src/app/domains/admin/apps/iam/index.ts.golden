@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/iam
+ * @source blueprint/iam
  */
 export * from './iam.navigation';
 export * from './iam.types';

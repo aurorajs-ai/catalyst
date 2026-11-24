@@ -11,7 +11,7 @@ import {
 
 const GENERATED_FILES_WITH_DEVELOPER_COUNTERPART = `/**
  * @aurora-catalyst-generated
- * @source cliter/packages
+ * @source blueprint/packages
  *
  * Composed from the installed package manifests on every render. Register project entries in
  * project.composition.ts instead of editing this file.
@@ -20,7 +20,7 @@ const GENERATED_FILES_WITH_DEVELOPER_COUNTERPART = `/**
 
 const GENERATED_BARREL = `/**
  * @aurora-catalyst-generated
- * @source cliter/packages
+ * @source blueprint/packages
  *
  * Composed from the installed package manifests on every render; it has no developer counterpart.
  */
@@ -125,7 +125,7 @@ export class BridgesModule {}
 function source(name: string, content: Record<string, unknown>) {
   return {
     content: { kind: 'framework', label: name, name, ...content },
-    file: `cliter/packages/${name}.yaml`,
+    file: `blueprint/packages/${name}.yaml`,
   };
 }
 
@@ -440,7 +440,7 @@ export * from './reporting-queue.module.js';
           label: 'automation',
           name: 'automation',
         },
-        file: 'cliter/packages/automation.yaml',
+        file: 'blueprint/packages/automation.yaml',
       },
     ]);
     const schema = generateBackendComposition([manifest])[

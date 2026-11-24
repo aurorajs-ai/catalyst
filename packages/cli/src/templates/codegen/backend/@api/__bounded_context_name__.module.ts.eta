@@ -1,6 +1,6 @@
 /**
 * @aurora-catalyst-generated
-* @source cliter/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>
+* @source <%= it.config.BLUEPRINT_FOLDER %>/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>
 */
 import { boundedContexts, permissions } from '<%= it.config.APP_CONTAINER %>/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>.seed.js';
 import { SharedModule } from '<%= it.config.AURORA_LOCAL_PACKAGE %>/shared.module.js';

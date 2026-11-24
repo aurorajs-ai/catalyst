@@ -4,6 +4,7 @@ import chalk from 'chalk';
 import ora from 'ora';
 
 import { loadConfig } from '../../deploy/domain/config.js';
+import { BLUEPRINT_FOLDER } from '../../generator/domain/config.js';
 import { authenticateSheetsApi } from '../../sheets/domain/auth.js';
 import { pushBoundedContext } from '../../sheets/sync/yaml-to-sheet.js';
 
@@ -92,7 +93,7 @@ export default class Push extends Command {
         {
           allBcConfigs: config.sheets.boundedContexts,
           boundedContextName: bc,
-          cliterPath: './cliter',
+          blueprintPath: `./${BLUEPRINT_FOLDER}`,
           sheetsApi,
           spreadsheetId: bcConfig.spreadsheetId,
         },

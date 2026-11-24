@@ -21,7 +21,7 @@
  *   1. GSME m2m → MUST NOT emit the `permissions: true` relations entry or `permissionOptions`.
  *   2. multiple-select m2m (tags) → MUST still emit the `tags: true` relations entry and `tagOptions`.
  *
- * Fixture: `test/codegen/frontend/__fixtures__/cliter/iam/role-with-gsme.module.yaml`
+ * Fixture: `test/codegen/frontend/__fixtures__/blueprint/iam/role-with-gsme.module.yaml`
  * (a minimal IamRoleWithGsme schema with both a GSME and a multiple-select m2m).
  */
 
