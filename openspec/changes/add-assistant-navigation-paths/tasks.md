@@ -69,6 +69,11 @@ frontend `pnpm --filter aurora-front test --include src/app/domains/admin/layout
   passes and, with `pnpm dev`, the Spanish header shows «Idioma» on hover and the theme menu lists
   «Claro», «Oscuro», «Sistema».
 
+- [x] 3.3 Write a failing test in `nav-user.spec.ts`: the trigger button has the `aria-label`
+  `navigation.ProfileMenu` («Menú del perfil»). Then add the key to `navigation/es.json` («Menú del
+  perfil») and `en.json` («Profile menu») and bind it in `sidebar/nav-user.ts`. Verify it passes with
+  the scoped frontend runner.
+
 ## 4. Manual content (design D7; `catalyst-user-manual`)
 
 - [x] 4.1 Write `docs/manual/es/01-navegacion.md` and `docs/manual/en/01-navegacion.md`: intro about the
@@ -77,6 +82,10 @@ frontend `pnpm --filter aurora-front test --include src/app/domains/admin/layout
   section says it appears only when the installation offers it; the theme section names the options as
   the translated menu shows them («Claro», «Oscuro», «Sistema» in es; «Light», «Dark», «System» in en). Verify `pnpm manual:compile` passes
   and `general.01-navegacion.idioma` carries `navPath` `["Idioma"]` in `manual.es.json`.
+- [x] 4.1b Prefix the three profile menu markers of `01-navegacion.md` (es and en) with
+  `navigation.ProfileMenu`. Verify `pnpm manual:compile` passes and `general.01-navegacion.cerrar-sesion`
+  carries `navPath` `["Menú del perfil","Cerrar sesión"]` in `manual.es.json`; regenerate the CLI
+  mirror.
 - [x] 4.2 Remove the hand-written menu lines from the `tools` chapters (es and en) and rewrite the steps
   that began with them, following `catalyst-user-manual`. Verify `grep -rn "en el menú \*\*\|in the \*\*.*menu" cliter/tools/manual` returns nothing and `pnpm manual:compile` passes.
 - [x] 4.3 Do the same in the chapters of `automation`, `business-partner-portal`, `dashboard`, `hub`,

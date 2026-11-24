@@ -62,9 +62,15 @@ import type { NavUser as NavUserData } from './types';
       </hlm-avatar>
     </ng-template>
 
-    <ul hlmSidebarMenu>
+    <ul
+      *transloco="let t"
+      hlmSidebarMenu
+    >
       <li hlmSidebarMenuItem>
+        <!-- The visible text is the person's name; the manual paths of this menu start with the
+             same accessible name, so the assistant and a screen reader say one word for it. -->
         <button
+          [attr.aria-label]="t('navigation.ProfileMenu')"
           [hlmDropdownMenuTrigger]="menu"
           [side]="_menuSide()"
           hlmSidebarMenuButton

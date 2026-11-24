@@ -44,6 +44,7 @@ function render(
             navigation: {
               Account: 'Cuenta',
               LogOut: 'Cerrar sesión',
+              ProfileMenu: 'Menú del perfil',
               UserManual: 'Manual de usuario',
             },
           },
@@ -193,6 +194,15 @@ describe('NavUser', () => {
 
       expect(itemByTestId(root, 'account').textContent).toContain('Cuenta');
       expect(itemByTestId(root, 'log-out').textContent).toContain('Cerrar sesión');
+    });
+
+    // The trigger shows the person's name; the manual paths of the profile menu start with this
+    // same accessible name, so a screen reader and the assistant use one word for the menu.
+    it('names the trigger "Profile menu" for assistive technology', () => {
+      const fixture = render(makeAccount());
+      const trigger = fixture.nativeElement.querySelector('button') as HTMLButtonElement;
+
+      expect(trigger.getAttribute('aria-label')).toBe('Menú del perfil');
     });
 
     it('keeps the sign-out navigation', async () => {

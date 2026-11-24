@@ -42,18 +42,18 @@ Choose between **Light**, **Dark** and **System**. With **System**, the applicat
 
 ## Account
 
-<!-- nav: navigation.Account -->
+<!-- nav: navigation.ProfileMenu, navigation.Account -->
 
 The profile menu opens from your name, at the bottom of the side menu. **Account** opens your profile.
 
 ## User manual
 
-<!-- nav: navigation.UserManual -->
+<!-- nav: navigation.ProfileMenu, navigation.UserManual -->
 
 It is in the profile menu, which opens from your name at the bottom of the side menu. Opens the full manual, with all its chapters and its search. It appears only when the application has a manual.
 
 ## Log out
 
-<!-- nav: navigation.LogOut -->
+<!-- nav: navigation.ProfileMenu, navigation.LogOut -->
 
 It is in the profile menu, which opens from your name at the bottom of the side menu. Ends your session and returns to the sign-in screen.
