@@ -4,7 +4,7 @@ title: Publicar el CLI 5.0.0 y migrar los proyectos a blueprint/
 status: To Do
 assignee: []
 created_date: '2026-11-24T21:42:00Z'
-updated_date: '2026-11-24T22:28:00Z'
+updated_date: '2026-11-24T22:34:00Z'
 labels:
   - tier:complex
   - lane:frontier
@@ -39,7 +39,7 @@ Files to touch:
 <!-- AC:BEGIN -->
 - [x] #1 acme y globex migrados a blueprint/ con un script desechable (renombrado de la carpeta, reescritura de rutas y recálculo de .locks solo cuando el hash coincidía); el script no se commitea
 - [x] #2 SchemaStore (aurorajs-ai/schema): fileMatch es solo ["**/blueprint/*/*.module.yaml"]
-- [ ] #3 Procesos y reglas de negocio de cli revisados: procesos con /processes:check, reglas con /business-rules:check — sin cambios | actualizados <ids>
+- [x] #3 Procesos y reglas de negocio de cli revisados: procesos con /processes:check, reglas con /business-rules:check — sin cambios | actualizados <ids>
 - [ ] #4 Documentación técnica revisada con catalyst-docs-from-spec (tarea y diff) — sin cambios | actualizada <PR de docs>
 <!-- AC:END -->
 
@@ -59,4 +59,6 @@ Files to touch:
 6.4 acme (2026-11-24): PR avvale/acme-business-partner-portal#15. Migración e1487ac2 (4.152 reescritos, 199 renombrados, sin .locks; hooks de reglas sin errores). catalyst upgrade 4.1.1 → 5.0.0 (a69920ee): 2 conflictos solo por la redacción del nombre anterior del CLI en ficheros que acme nunca cambió (architecture-checkpoint.ts y la skill catalyst-project-structure); se toma la versión del scaffold. Ningún conflicto por rutas renombradas, así que no hizo falta la alternativa D8. Después: cero coincidencias del nombre anterior, ningún .origin, install/graphql/br:generate y tsc del backend sin errores. Sin módulos propios que regenerar. aurora/scaffold con push.
 
 6.5 globex (2026-11-24): PR syscover/globex-pp-aurora#12. Migración 16025e3: 2.385 ficheros reescritos; .locks recalculados en 181 entradas (20 ficheros), 464 entradas de ficheros ya modificados conservadas; cero coincidencias del nombre anterior; hooks de reglas sin errores (1 aviso previo, BR-PROD-EVENT-004). Con el CLI 5.0.0, catalyst generate se niega y no escribe nada: production-planning está en el lockfile (CLI 3.1.4) sin manifiesto. Parada prevista en 6.5, comunicada al propietario.
+
+AC #3 (2026-11-24): procesos sin cambios — processes:validate (9 ficheros) y manual:compile (2 idiomas, 726 secciones) sin errores; los 9 processes.yaml y los capítulos del manual son renombrados R100 en la PR #780. Reglas sin cambios — br:validate 42 ficheros, 0 errores, 0 avisos; br:check --pr 780 sin reglas impactadas, pero gh solo devuelve los 100 primeros ficheros de la PR: el resto del diff es sustitución de rutas línea a línea (16.600+/16.600−), sin cambio de comportamiento.
 <!-- SECTION:NOTES:END -->
