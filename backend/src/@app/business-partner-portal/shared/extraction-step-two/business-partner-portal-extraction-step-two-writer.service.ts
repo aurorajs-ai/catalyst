@@ -6,6 +6,7 @@ import { BusinessPartnerPortalCreatePurchaseInvoicePositionTaxService } from '@a
 import { BusinessPartnerPortalDeletePurchaseInvoicePositionTaxByIdService } from '@app/business-partner-portal/purchase-invoice-position-tax/application/delete/business-partner-portal-delete-purchase-invoice-position-tax-by-id.service.js';
 import { BusinessPartnerPortalUpdatePurchaseInvoicePositionTaxByIdService } from '@app/business-partner-portal/purchase-invoice-position-tax/application/update/business-partner-portal-update-purchase-invoice-position-tax-by-id.service.js';
 import { BusinessPartnerPortalUpdatePurchaseInvoicePositionByIdService } from '@app/business-partner-portal/purchase-invoice-position/application/update/business-partner-portal-update-purchase-invoice-position-by-id.service.js';
+import { BusinessPartnerPortalDeletePurchaseInvoiceTaxBreakdownByIdService } from '@app/business-partner-portal/purchase-invoice-tax-breakdown/application/delete/business-partner-portal-delete-purchase-invoice-tax-breakdown-by-id.service.js';
 import { BusinessPartnerPortalUpdatePurchaseInvoiceTaxBreakdownByIdService } from '@app/business-partner-portal/purchase-invoice-tax-breakdown/application/update/business-partner-portal-update-purchase-invoice-tax-breakdown-by-id.service.js';
 import { BusinessPartnerPortalCreatePurchaseInvoiceTraceService } from '@app/business-partner-portal/purchase-invoice-trace/application/create/business-partner-portal-create-purchase-invoice-trace.service.js';
 import { uuid, type HandlerMeta, type RepositoryOptions } from '@aurorajs.dev/core-back';
@@ -20,7 +21,10 @@ import type {
   BusinessPartnerPortalDoubtReview,
 } from './business-partner-portal-extraction-doubt.types.js';
 import { BusinessPartnerPortalExtractionStepTwoCustomValuesRejectedError } from './business-partner-portal-extraction-step-two-custom-values-rejected.error.js';
-import type { BusinessPartnerPortalExtractionStepTwoLineTaxWrite } from './business-partner-portal-extraction-step-two-line-tax.types.js';
+import type {
+  BusinessPartnerPortalExtractionStepTwoLineTaxWrite,
+  BusinessPartnerPortalExtractionStepTwoTaxBreakdownRemoval,
+} from './business-partner-portal-extraction-step-two-line-tax.types.js';
 import {
   BUSINESS_PARTNER_PORTAL_EXTRACTION_STEP_TWO_OUTCOME,
   type BusinessPartnerPortalExtractionStepTwoReconciliation,
@@ -42,6 +46,8 @@ export interface BusinessPartnerPortalExtractionStepTwoRecord {
   isSnapshotChanged: boolean;
   /** What an applied line tax correction set writes on the positions; absent or empty when none. */
   lineTaxWrites?: BusinessPartnerPortalExtractionStepTwoLineTaxWrite[];
+  /** The tax breakdown rows an accepted removal deletes; absent or empty when none. */
+  taxBreakdownRemovals?: BusinessPartnerPortalExtractionStepTwoTaxBreakdownRemoval[];
 }
 
 /**
@@ -63,6 +69,7 @@ export interface BusinessPartnerPortalExtractionStepTwoRecord {
  * @rule BR-BPP-PURCHASE-INVOICE-HEADER-069
  * @rule BR-BPP-PURCHASE-INVOICE-HEADER-081
  * @rule BR-BPP-PURCHASE-INVOICE-HEADER-080
+ * @rule BR-BPP-PURCHASE-INVOICE-HEADER-086
  */
 @Injectable()
 export class BusinessPartnerPortalExtractionStepTwoWriterService {
@@ -70,6 +77,7 @@ export class BusinessPartnerPortalExtractionStepTwoWriterService {
     private readonly updateHeaderService: BusinessPartnerPortalUpdatePurchaseInvoiceHeaderByIdService,
     private readonly updatePositionService: BusinessPartnerPortalUpdatePurchaseInvoicePositionByIdService,
     private readonly updateBreakdownService: BusinessPartnerPortalUpdatePurchaseInvoiceTaxBreakdownByIdService,
+    private readonly deleteBreakdownService: BusinessPartnerPortalDeletePurchaseInvoiceTaxBreakdownByIdService,
     private readonly createPositionTaxService: BusinessPartnerPortalCreatePurchaseInvoicePositionTaxService,
     private readonly updatePositionTaxService: BusinessPartnerPortalUpdatePurchaseInvoicePositionTaxByIdService,
     private readonly deletePositionTaxService: BusinessPartnerPortalDeletePurchaseInvoicePositionTaxByIdService,
@@ -120,12 +128,22 @@ export class BusinessPartnerPortalExtractionStepTwoWriterService {
       await this.writeLineTax(write, handlerMeta);
     }
 
-    for (const row of writes.taxBreakdowns) {
+    const removals = record.taxBreakdownRemovals ?? [];
+    const removedIds = new Set(removals.map(({ breakdownId }) => breakdownId));
+
+    // A row about to be deleted is not updated first.
+    for (const row of writes.taxBreakdowns.filter(
+      ({ breakdownId }) => !removedIds.has(breakdownId),
+    )) {
       await this.updateBreakdownService.main(
         Object.assign({ id: row.breakdownId }, row.fixed),
         undefined,
         handlerMeta,
       );
+    }
+
+    for (const { breakdownId } of removals) {
+      await this.deleteBreakdownService.main(breakdownId, undefined, handlerMeta);
     }
 
     if (Object.keys(writes.header.custom).length > 0) {
@@ -160,6 +178,7 @@ export class BusinessPartnerPortalExtractionStepTwoWriterService {
           droppedLines,
           taxBreakdowns: breakdownEntries,
           droppedTaxBreakdowns,
+          removedTaxBreakdowns: removals,
           review: record.review,
         },
       },

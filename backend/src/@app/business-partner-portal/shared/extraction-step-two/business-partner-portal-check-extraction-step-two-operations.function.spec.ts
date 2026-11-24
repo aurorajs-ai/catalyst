@@ -75,6 +75,7 @@ const review = (
   reconciled: true,
   reasonAnswers: [],
   lineTaxCorrections: [],
+  removedTaxBreakdowns: [],
   humanReviewReason: null,
 });
 

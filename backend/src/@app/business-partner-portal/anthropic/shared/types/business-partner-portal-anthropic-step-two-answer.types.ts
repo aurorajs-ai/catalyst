@@ -170,6 +170,21 @@ const LINE_TAX_CORRECTION = {
   },
 };
 
+// A proposal, never an order: the code validates the whole set against the header totals and
+// removes all of it or none of it.
+const REMOVED_TAX_BREAKDOWN = {
+  type: 'object',
+  additionalProperties: false,
+  required: ['breakdownNumber', 'evidence'],
+  properties: {
+    breakdownNumber: { type: 'integer', description: 'The number of a row of taxBreakdowns' },
+    evidence: {
+      type: 'string',
+      description: 'Literal fragments of the document showing the row is not a tax',
+    },
+  },
+};
+
 const REVIEW_OBJECT = {
   type: 'object',
   additionalProperties: false,
@@ -180,6 +195,7 @@ const REVIEW_OBJECT = {
     'humanReviewReason',
     'reasonAnswers',
     'lineTaxCorrections',
+    'removedTaxBreakdowns',
   ],
   properties: {
     fields: {
@@ -212,6 +228,12 @@ const REVIEW_OBJECT = {
       description:
         'The lines whose tax percentage must change; empty when none does or when no catalog percentages were given',
       items: LINE_TAX_CORRECTION,
+    },
+    removedTaxBreakdowns: {
+      type: 'array',
+      description:
+        'The rows of taxBreakdowns that are not a tax; empty when none is. Never a row that is a real tax',
+      items: REMOVED_TAX_BREAKDOWN,
     },
   },
 };

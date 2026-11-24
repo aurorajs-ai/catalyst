@@ -1,9 +1,9 @@
 {
-  "generatedAt": "2026-11-24T13:06:28.584Z",
+  "generatedAt": "2026-11-24T15:07:40.710Z",
   "totalFiles": 42,
-  "totalRules": 358,
+  "totalRules": 359,
   "activeRules": 237,
-  "derogatedRules": 121,
+  "derogatedRules": 122,
   "proposedRules": 0,
   "byId": {
     "BR-AUTOMATION-RULES-ENGINE-001": {
@@ -2637,7 +2637,7 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-11-23"
+      "last_updated": "2026-11-24"
     },
     "BR-BPP-PURCHASE-INVOICE-HEADER-002": {
       "id": "BR-BPP-PURCHASE-INVOICE-HEADER-002",
@@ -2748,7 +2748,7 @@
       ],
       "state": "derogated",
       "severity": "blocking",
-      "last_updated": "2026-11-23"
+      "last_updated": "2026-11-24"
     },
     "BR-BPP-PURCHASE-INVOICE-HEADER-003": {
       "id": "BR-BPP-PURCHASE-INVOICE-HEADER-003",
@@ -2859,7 +2859,7 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-11-23"
+      "last_updated": "2026-11-24"
     },
     "BR-BPP-PURCHASE-INVOICE-HEADER-004": {
       "id": "BR-BPP-PURCHASE-INVOICE-HEADER-004",
@@ -2970,7 +2970,7 @@
       ],
       "state": "derogated",
       "severity": "blocking",
-      "last_updated": "2026-11-23"
+      "last_updated": "2026-11-24"
     },
     "BR-BPP-PURCHASE-INVOICE-HEADER-005": {
       "id": "BR-BPP-PURCHASE-INVOICE-HEADER-005",
@@ -3081,7 +3081,7 @@
       ],
       "state": "derogated",
       "severity": "blocking",
-      "last_updated": "2026-11-23"
+      "last_updated": "2026-11-24"
     },
     "BR-BPP-PURCHASE-INVOICE-HEADER-006": {
       "id": "BR-BPP-PURCHASE-INVOICE-HEADER-006",
@@ -3192,7 +3192,7 @@
       ],
       "state": "derogated",
       "severity": "blocking",
-      "last_updated": "2026-11-23"
+      "last_updated": "2026-11-24"
     },
     "BR-BPP-PURCHASE-INVOICE-HEADER-007": {
       "id": "BR-BPP-PURCHASE-INVOICE-HEADER-007",
@@ -3303,7 +3303,7 @@
       ],
       "state": "derogated",
       "severity": "blocking",
-      "last_updated": "2026-11-23"
+      "last_updated": "2026-11-24"
     },
     "BR-BPP-PURCHASE-INVOICE-HEADER-008": {
       "id": "BR-BPP-PURCHASE-INVOICE-HEADER-008",
@@ -3414,7 +3414,7 @@
       ],
       "state": "derogated",
       "severity": "blocking",
-      "last_updated": "2026-11-23"
+      "last_updated": "2026-11-24"
     },
     "BR-BPP-PURCHASE-INVOICE-HEADER-009": {
       "id": "BR-BPP-PURCHASE-INVOICE-HEADER-009",
@@ -3525,7 +3525,7 @@
       ],
       "state": "derogated",
       "severity": "blocking",
-      "last_updated": "2026-11-23"
+      "last_updated": "2026-11-24"
     },
     "BR-BPP-PURCHASE-INVOICE-HEADER-010": {
       "id": "BR-BPP-PURCHASE-INVOICE-HEADER-010",
@@ -3636,7 +3636,7 @@
       ],
       "state": "derogated",
       "severity": "blocking",
-      "last_updated": "2026-11-23"
+      "last_updated": "2026-11-24"
     },
     "BR-BPP-PURCHASE-INVOICE-HEADER-011": {
       "id": "BR-BPP-PURCHASE-INVOICE-HEADER-011",
@@ -3747,7 +3747,7 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-11-23"
+      "last_updated": "2026-11-24"
     },
     "BR-BPP-PURCHASE-INVOICE-HEADER-012": {
       "id": "BR-BPP-PURCHASE-INVOICE-HEADER-012",
@@ -3858,7 +3858,7 @@
       ],
       "state": "derogated",
       "severity": "blocking",
-      "last_updated": "2026-11-23"
+      "last_updated": "2026-11-24"
     },
     "BR-BPP-PURCHASE-INVOICE-HEADER-013": {
       "id": "BR-BPP-PURCHASE-INVOICE-HEADER-013",
@@ -3969,7 +3969,7 @@
       ],
       "state": "derogated",
       "severity": "blocking",
-      "last_updated": "2026-11-23"
+      "last_updated": "2026-11-24"
     },
     "BR-BPP-PURCHASE-INVOICE-HEADER-014": {
       "id": "BR-BPP-PURCHASE-INVOICE-HEADER-014",
@@ -4080,7 +4080,7 @@
       ],
       "state": "derogated",
       "severity": "blocking",
-      "last_updated": "2026-11-23"
+      "last_updated": "2026-11-24"
     },
     "BR-BPP-PURCHASE-INVOICE-HEADER-015": {
       "id": "BR-BPP-PURCHASE-INVOICE-HEADER-015",
@@ -4191,7 +4191,7 @@
       ],
       "state": "derogated",
       "severity": "blocking",
-      "last_updated": "2026-11-23"
+      "last_updated": "2026-11-24"
     },
     "BR-BPP-PURCHASE-INVOICE-HEADER-016": {
       "id": "BR-BPP-PURCHASE-INVOICE-HEADER-016",
@@ -4302,7 +4302,7 @@
       ],
       "state": "derogated",
       "severity": "blocking",
-      "last_updated": "2026-11-23"
+      "last_updated": "2026-11-24"
     },
     "BR-BPP-PURCHASE-INVOICE-HEADER-017": {
       "id": "BR-BPP-PURCHASE-INVOICE-HEADER-017",
@@ -4413,7 +4413,7 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-11-23"
+      "last_updated": "2026-11-24"
     },
     "BR-BPP-PURCHASE-INVOICE-HEADER-018": {
       "id": "BR-BPP-PURCHASE-INVOICE-HEADER-018",
@@ -4524,7 +4524,7 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-11-23"
+      "last_updated": "2026-11-24"
     },
     "BR-BPP-PURCHASE-INVOICE-HEADER-019": {
       "id": "BR-BPP-PURCHASE-INVOICE-HEADER-019",
@@ -4635,7 +4635,7 @@
       ],
       "state": "derogated",
       "severity": "blocking",
-      "last_updated": "2026-11-23"
+      "last_updated": "2026-11-24"
     },
     "BR-BPP-PURCHASE-INVOICE-HEADER-020": {
       "id": "BR-BPP-PURCHASE-INVOICE-HEADER-020",
@@ -4746,7 +4746,7 @@
       ],
       "state": "derogated",
       "severity": "blocking",
-      "last_updated": "2026-11-23"
+      "last_updated": "2026-11-24"
     },
     "BR-BPP-PURCHASE-INVOICE-HEADER-021": {
       "id": "BR-BPP-PURCHASE-INVOICE-HEADER-021",
@@ -4857,7 +4857,7 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-11-23"
+      "last_updated": "2026-11-24"
     },
     "BR-BPP-PURCHASE-INVOICE-HEADER-022": {
       "id": "BR-BPP-PURCHASE-INVOICE-HEADER-022",
@@ -4968,7 +4968,7 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-11-23"
+      "last_updated": "2026-11-24"
     },
     "BR-BPP-PURCHASE-INVOICE-HEADER-023": {
       "id": "BR-BPP-PURCHASE-INVOICE-HEADER-023",
@@ -5079,7 +5079,7 @@
       ],
       "state": "derogated",
       "severity": "informational",
-      "last_updated": "2026-11-23"
+      "last_updated": "2026-11-24"
     },
     "BR-BPP-PURCHASE-INVOICE-HEADER-024": {
       "id": "BR-BPP-PURCHASE-INVOICE-HEADER-024",
@@ -5190,7 +5190,7 @@
       ],
       "state": "derogated",
       "severity": "blocking",
-      "last_updated": "2026-11-23"
+      "last_updated": "2026-11-24"
     },
     "BR-BPP-PURCHASE-INVOICE-HEADER-025": {
       "id": "BR-BPP-PURCHASE-INVOICE-HEADER-025",
@@ -5301,7 +5301,7 @@
       ],
       "state": "derogated",
       "severity": "blocking",
-      "last_updated": "2026-11-23"
+      "last_updated": "2026-11-24"
     },
     "BR-BPP-PURCHASE-INVOICE-HEADER-026": {
       "id": "BR-BPP-PURCHASE-INVOICE-HEADER-026",
@@ -5412,7 +5412,7 @@
       ],
       "state": "derogated",
       "severity": "blocking",
-      "last_updated": "2026-11-23"
+      "last_updated": "2026-11-24"
     },
     "BR-BPP-PURCHASE-INVOICE-HEADER-027": {
       "id": "BR-BPP-PURCHASE-INVOICE-HEADER-027",
@@ -5523,7 +5523,7 @@
       ],
       "state": "derogated",
       "severity": "blocking",
-      "last_updated": "2026-11-23"
+      "last_updated": "2026-11-24"
     },
     "BR-BPP-PURCHASE-INVOICE-HEADER-028": {
       "id": "BR-BPP-PURCHASE-INVOICE-HEADER-028",
@@ -5634,7 +5634,7 @@
       ],
       "state": "derogated",
       "severity": "blocking",
-      "last_updated": "2026-11-23"
+      "last_updated": "2026-11-24"
     },
     "BR-BPP-PURCHASE-INVOICE-HEADER-029": {
       "id": "BR-BPP-PURCHASE-INVOICE-HEADER-029",
@@ -5745,7 +5745,7 @@
       ],
       "state": "derogated",
       "severity": "blocking",
-      "last_updated": "2026-11-23"
+      "last_updated": "2026-11-24"
     },
     "BR-BPP-PURCHASE-INVOICE-HEADER-030": {
       "id": "BR-BPP-PURCHASE-INVOICE-HEADER-030",
@@ -5856,7 +5856,7 @@
       ],
       "state": "derogated",
       "severity": "informational",
-      "last_updated": "2026-11-23"
+      "last_updated": "2026-11-24"
     },
     "BR-BPP-PURCHASE-INVOICE-HEADER-031": {
       "id": "BR-BPP-PURCHASE-INVOICE-HEADER-031",
@@ -5967,7 +5967,7 @@
       ],
       "state": "derogated",
       "severity": "blocking",
-      "last_updated": "2026-11-23"
+      "last_updated": "2026-11-24"
     },
     "BR-BPP-PURCHASE-INVOICE-HEADER-032": {
       "id": "BR-BPP-PURCHASE-INVOICE-HEADER-032",
@@ -6078,7 +6078,7 @@
       ],
       "state": "derogated",
       "severity": "blocking",
-      "last_updated": "2026-11-23"
+      "last_updated": "2026-11-24"
     },
     "BR-BPP-PURCHASE-INVOICE-HEADER-033": {
       "id": "BR-BPP-PURCHASE-INVOICE-HEADER-033",
@@ -6189,7 +6189,7 @@
       ],
       "state": "derogated",
       "severity": "blocking",
-      "last_updated": "2026-11-23"
+      "last_updated": "2026-11-24"
     },
     "BR-BPP-PURCHASE-INVOICE-HEADER-034": {
       "id": "BR-BPP-PURCHASE-INVOICE-HEADER-034",
@@ -6300,7 +6300,7 @@
       ],
       "state": "derogated",
       "severity": "blocking",
-      "last_updated": "2026-11-23"
+      "last_updated": "2026-11-24"
     },
     "BR-BPP-PURCHASE-INVOICE-HEADER-035": {
       "id": "BR-BPP-PURCHASE-INVOICE-HEADER-035",
@@ -6411,7 +6411,7 @@
       ],
       "state": "derogated",
       "severity": "blocking",
-      "last_updated": "2026-11-23"
+      "last_updated": "2026-11-24"
     },
     "BR-BPP-PURCHASE-INVOICE-HEADER-036": {
       "id": "BR-BPP-PURCHASE-INVOICE-HEADER-036",
@@ -6522,7 +6522,7 @@
       ],
       "state": "derogated",
       "severity": "blocking",
-      "last_updated": "2026-11-23"
+      "last_updated": "2026-11-24"
     },
     "BR-BPP-PURCHASE-INVOICE-HEADER-037": {
       "id": "BR-BPP-PURCHASE-INVOICE-HEADER-037",
@@ -6633,7 +6633,7 @@
       ],
       "state": "derogated",
       "severity": "blocking",
-      "last_updated": "2026-11-23"
+      "last_updated": "2026-11-24"
     },
     "BR-BPP-PURCHASE-INVOICE-HEADER-038": {
       "id": "BR-BPP-PURCHASE-INVOICE-HEADER-038",
@@ -6744,7 +6744,7 @@
       ],
       "state": "derogated",
       "severity": "blocking",
-      "last_updated": "2026-11-23"
+      "last_updated": "2026-11-24"
     },
     "BR-BPP-PURCHASE-INVOICE-HEADER-039": {
       "id": "BR-BPP-PURCHASE-INVOICE-HEADER-039",
@@ -6855,7 +6855,7 @@
       ],
       "state": "derogated",
       "severity": "blocking",
-      "last_updated": "2026-11-23"
+      "last_updated": "2026-11-24"
     },
     "BR-BPP-PURCHASE-INVOICE-HEADER-040": {
       "id": "BR-BPP-PURCHASE-INVOICE-HEADER-040",
@@ -6966,7 +6966,7 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-11-23"
+      "last_updated": "2026-11-24"
     },
     "BR-BPP-PURCHASE-INVOICE-HEADER-041": {
       "id": "BR-BPP-PURCHASE-INVOICE-HEADER-041",
@@ -7077,7 +7077,7 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-11-23"
+      "last_updated": "2026-11-24"
     },
     "BR-BPP-PURCHASE-INVOICE-HEADER-042": {
       "id": "BR-BPP-PURCHASE-INVOICE-HEADER-042",
@@ -7188,7 +7188,7 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-11-23"
+      "last_updated": "2026-11-24"
     },
     "BR-BPP-PURCHASE-INVOICE-HEADER-043": {
       "id": "BR-BPP-PURCHASE-INVOICE-HEADER-043",
@@ -7299,7 +7299,7 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-11-23"
+      "last_updated": "2026-11-24"
     },
     "BR-BPP-PURCHASE-INVOICE-HEADER-044": {
       "id": "BR-BPP-PURCHASE-INVOICE-HEADER-044",
@@ -7410,7 +7410,7 @@
       ],
       "state": "derogated",
       "severity": "blocking",
-      "last_updated": "2026-11-23"
+      "last_updated": "2026-11-24"
     },
     "BR-BPP-PURCHASE-INVOICE-HEADER-045": {
       "id": "BR-BPP-PURCHASE-INVOICE-HEADER-045",
@@ -7521,7 +7521,7 @@
       ],
       "state": "derogated",
       "severity": "blocking",
-      "last_updated": "2026-11-23"
+      "last_updated": "2026-11-24"
     },
     "BR-BPP-PURCHASE-INVOICE-HEADER-046": {
       "id": "BR-BPP-PURCHASE-INVOICE-HEADER-046",
@@ -7632,7 +7632,7 @@
       ],
       "state": "derogated",
       "severity": "blocking",
-      "last_updated": "2026-11-23"
+      "last_updated": "2026-11-24"
     },
     "BR-BPP-PURCHASE-INVOICE-HEADER-047": {
       "id": "BR-BPP-PURCHASE-INVOICE-HEADER-047",
@@ -7743,7 +7743,7 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-11-23"
+      "last_updated": "2026-11-24"
     },
     "BR-BPP-PURCHASE-INVOICE-HEADER-048": {
       "id": "BR-BPP-PURCHASE-INVOICE-HEADER-048",
@@ -7854,7 +7854,7 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-11-23"
+      "last_updated": "2026-11-24"
     },
     "BR-BPP-PURCHASE-INVOICE-HEADER-049": {
       "id": "BR-BPP-PURCHASE-INVOICE-HEADER-049",
@@ -7965,7 +7965,7 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-11-23"
+      "last_updated": "2026-11-24"
     },
     "BR-BPP-PURCHASE-INVOICE-HEADER-050": {
       "id": "BR-BPP-PURCHASE-INVOICE-HEADER-050",
@@ -8076,7 +8076,7 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-11-23"
+      "last_updated": "2026-11-24"
     },
     "BR-BPP-PURCHASE-INVOICE-HEADER-051": {
       "id": "BR-BPP-PURCHASE-INVOICE-HEADER-051",
@@ -8187,7 +8187,7 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-11-23"
+      "last_updated": "2026-11-24"
     },
     "BR-BPP-PURCHASE-INVOICE-HEADER-052": {
       "id": "BR-BPP-PURCHASE-INVOICE-HEADER-052",
@@ -8298,7 +8298,7 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-11-23"
+      "last_updated": "2026-11-24"
     },
     "BR-BPP-PURCHASE-INVOICE-HEADER-053": {
       "id": "BR-BPP-PURCHASE-INVOICE-HEADER-053",
@@ -8409,7 +8409,7 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-11-23"
+      "last_updated": "2026-11-24"
     },
     "BR-BPP-PURCHASE-INVOICE-HEADER-054": {
       "id": "BR-BPP-PURCHASE-INVOICE-HEADER-054",
@@ -8520,7 +8520,7 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-11-23"
+      "last_updated": "2026-11-24"
     },
     "BR-BPP-PURCHASE-INVOICE-HEADER-055": {
       "id": "BR-BPP-PURCHASE-INVOICE-HEADER-055",
@@ -8631,7 +8631,7 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-11-23"
+      "last_updated": "2026-11-24"
     },
     "BR-BPP-PURCHASE-INVOICE-HEADER-056": {
       "id": "BR-BPP-PURCHASE-INVOICE-HEADER-056",
@@ -8742,7 +8742,7 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-11-23"
+      "last_updated": "2026-11-24"
     },
     "BR-BPP-PURCHASE-INVOICE-HEADER-057": {
       "id": "BR-BPP-PURCHASE-INVOICE-HEADER-057",
@@ -8853,7 +8853,7 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-11-23"
+      "last_updated": "2026-11-24"
     },
     "BR-BPP-PURCHASE-INVOICE-HEADER-058": {
       "id": "BR-BPP-PURCHASE-INVOICE-HEADER-058",
@@ -8964,7 +8964,7 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-11-23"
+      "last_updated": "2026-11-24"
     },
     "BR-BPP-PURCHASE-INVOICE-HEADER-059": {
       "id": "BR-BPP-PURCHASE-INVOICE-HEADER-059",
@@ -9075,7 +9075,7 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-11-23"
+      "last_updated": "2026-11-24"
     },
     "BR-BPP-PURCHASE-INVOICE-HEADER-060": {
       "id": "BR-BPP-PURCHASE-INVOICE-HEADER-060",
@@ -9186,7 +9186,7 @@
       ],
       "state": "derogated",
       "severity": "blocking",
-      "last_updated": "2026-11-23"
+      "last_updated": "2026-11-24"
     },
     "BR-BPP-PURCHASE-INVOICE-HEADER-061": {
       "id": "BR-BPP-PURCHASE-INVOICE-HEADER-061",
@@ -9297,7 +9297,7 @@
       ],
       "state": "derogated",
       "severity": "blocking",
-      "last_updated": "2026-11-23"
+      "last_updated": "2026-11-24"
     },
     "BR-BPP-PURCHASE-INVOICE-HEADER-062": {
       "id": "BR-BPP-PURCHASE-INVOICE-HEADER-062",
@@ -9408,7 +9408,7 @@
       ],
       "state": "derogated",
       "severity": "blocking",
-      "last_updated": "2026-11-23"
+      "last_updated": "2026-11-24"
     },
     "BR-BPP-PURCHASE-INVOICE-HEADER-063": {
       "id": "BR-BPP-PURCHASE-INVOICE-HEADER-063",
@@ -9519,7 +9519,7 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-11-23"
+      "last_updated": "2026-11-24"
     },
     "BR-BPP-PURCHASE-INVOICE-HEADER-064": {
       "id": "BR-BPP-PURCHASE-INVOICE-HEADER-064",
@@ -9630,7 +9630,7 @@
       ],
       "state": "derogated",
       "severity": "informational",
-      "last_updated": "2026-11-23"
+      "last_updated": "2026-11-24"
     },
     "BR-BPP-PURCHASE-INVOICE-HEADER-065": {
       "id": "BR-BPP-PURCHASE-INVOICE-HEADER-065",
@@ -9741,7 +9741,7 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-11-23"
+      "last_updated": "2026-11-24"
     },
     "BR-BPP-PURCHASE-INVOICE-HEADER-066": {
       "id": "BR-BPP-PURCHASE-INVOICE-HEADER-066",
@@ -9852,7 +9852,7 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-11-23"
+      "last_updated": "2026-11-24"
     },
     "BR-BPP-PURCHASE-INVOICE-HEADER-067": {
       "id": "BR-BPP-PURCHASE-INVOICE-HEADER-067",
@@ -9963,7 +9963,7 @@
       ],
       "state": "derogated",
       "severity": "blocking",
-      "last_updated": "2026-11-23"
+      "last_updated": "2026-11-24"
     },
     "BR-BPP-PURCHASE-INVOICE-HEADER-068": {
       "id": "BR-BPP-PURCHASE-INVOICE-HEADER-068",
@@ -10074,7 +10074,7 @@
       ],
       "state": "active",
       "severity": "informational",
-      "last_updated": "2026-11-23"
+      "last_updated": "2026-11-24"
     },
     "BR-BPP-PURCHASE-INVOICE-HEADER-069": {
       "id": "BR-BPP-PURCHASE-INVOICE-HEADER-069",
@@ -10185,7 +10185,7 @@
       ],
       "state": "active",
       "severity": "informational",
-      "last_updated": "2026-11-23"
+      "last_updated": "2026-11-24"
     },
     "BR-BPP-PURCHASE-INVOICE-HEADER-070": {
       "id": "BR-BPP-PURCHASE-INVOICE-HEADER-070",
@@ -10296,7 +10296,7 @@
       ],
       "state": "derogated",
       "severity": "blocking",
-      "last_updated": "2026-11-23"
+      "last_updated": "2026-11-24"
     },
     "BR-BPP-PURCHASE-INVOICE-HEADER-071": {
       "id": "BR-BPP-PURCHASE-INVOICE-HEADER-071",
@@ -10407,7 +10407,7 @@
       ],
       "state": "derogated",
       "severity": "blocking",
-      "last_updated": "2026-11-23"
+      "last_updated": "2026-11-24"
     },
     "BR-BPP-PURCHASE-INVOICE-HEADER-072": {
       "id": "BR-BPP-PURCHASE-INVOICE-HEADER-072",
@@ -10518,7 +10518,7 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-11-23"
+      "last_updated": "2026-11-24"
     },
     "BR-BPP-PURCHASE-INVOICE-HEADER-073": {
       "id": "BR-BPP-PURCHASE-INVOICE-HEADER-073",
@@ -10629,7 +10629,7 @@
       ],
       "state": "derogated",
       "severity": "informational",
-      "last_updated": "2026-11-23"
+      "last_updated": "2026-11-24"
     },
     "BR-BPP-PURCHASE-INVOICE-HEADER-074": {
       "id": "BR-BPP-PURCHASE-INVOICE-HEADER-074",
@@ -10740,7 +10740,7 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-11-23"
+      "last_updated": "2026-11-24"
     },
     "BR-BPP-PURCHASE-INVOICE-HEADER-075": {
       "id": "BR-BPP-PURCHASE-INVOICE-HEADER-075",
@@ -10851,7 +10851,7 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-11-23"
+      "last_updated": "2026-11-24"
     },
     "BR-BPP-PURCHASE-INVOICE-HEADER-076": {
       "id": "BR-BPP-PURCHASE-INVOICE-HEADER-076",
@@ -10962,7 +10962,7 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-11-23"
+      "last_updated": "2026-11-24"
     },
     "BR-BPP-PURCHASE-INVOICE-HEADER-077": {
       "id": "BR-BPP-PURCHASE-INVOICE-HEADER-077",
@@ -11073,7 +11073,7 @@
       ],
       "state": "derogated",
       "severity": "blocking",
-      "last_updated": "2026-11-23"
+      "last_updated": "2026-11-24"
     },
     "BR-BPP-PURCHASE-INVOICE-HEADER-078": {
       "id": "BR-BPP-PURCHASE-INVOICE-HEADER-078",
@@ -11184,7 +11184,7 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-11-23"
+      "last_updated": "2026-11-24"
     },
     "BR-BPP-PURCHASE-INVOICE-HEADER-079": {
       "id": "BR-BPP-PURCHASE-INVOICE-HEADER-079",
@@ -11295,7 +11295,7 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-11-23"
+      "last_updated": "2026-11-24"
     },
     "BR-BPP-PURCHASE-INVOICE-HEADER-080": {
       "id": "BR-BPP-PURCHASE-INVOICE-HEADER-080",
@@ -11406,7 +11406,7 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-11-23"
+      "last_updated": "2026-11-24"
     },
     "BR-BPP-PURCHASE-INVOICE-HEADER-081": {
       "id": "BR-BPP-PURCHASE-INVOICE-HEADER-081",
@@ -11515,9 +11515,9 @@
         "bloqueo",
         "hold"
       ],
-      "state": "active",
+      "state": "derogated",
       "severity": "blocking",
-      "last_updated": "2026-11-23"
+      "last_updated": "2026-11-24"
     },
     "BR-BPP-PURCHASE-INVOICE-HEADER-082": {
       "id": "BR-BPP-PURCHASE-INVOICE-HEADER-082",
@@ -11628,7 +11628,7 @@
       ],
       "state": "active",
       "severity": "informational",
-      "last_updated": "2026-11-23"
+      "last_updated": "2026-11-24"
     },
     "BR-BPP-PURCHASE-INVOICE-HEADER-083": {
       "id": "BR-BPP-PURCHASE-INVOICE-HEADER-083",
@@ -11739,7 +11739,7 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-11-23"
+      "last_updated": "2026-11-24"
     },
     "BR-BPP-PURCHASE-INVOICE-HEADER-084": {
       "id": "BR-BPP-PURCHASE-INVOICE-HEADER-084",
@@ -11850,7 +11850,7 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-11-23"
+      "last_updated": "2026-11-24"
     },
     "BR-BPP-PURCHASE-INVOICE-HEADER-085": {
       "id": "BR-BPP-PURCHASE-INVOICE-HEADER-085",
@@ -11961,7 +11961,118 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-11-23"
+      "last_updated": "2026-11-24"
+    },
+    "BR-BPP-PURCHASE-INVOICE-HEADER-086": {
+      "id": "BR-BPP-PURCHASE-INVOICE-HEADER-086",
+      "title": "Sustituye a -081 y extiende -080 y -083: la revisión de la duda del paso 2 puede proponer quitar filas del desglose que no son un impuesto (`removedTaxBreakdowns`) y el código las borra, en la base y en `extractedData.taxBreakdowns`, solo si sin ellas las filas restantes cuadran con el subtotal y el total dentro de la tolerancia, todo o nada; el prompt pasa a `step-two-v8`",
+      "filePath": "cliter/business-partner-portal/business-rules/purchase-invoice-header.md",
+      "bounded_contexts": [
+        "business-partner-portal"
+      ],
+      "aggregates": [
+        "business-partner-portal/purchase-invoice-header",
+        "business-partner-portal/business-partner"
+      ],
+      "paths": [
+        "backend/src/@app/business-partner-portal/purchase-invoice-header/**",
+        "backend/src/@app/business-partner-portal/shared/purchase-invoice-extraction/**",
+        "backend/src/database/procedures/business_partner_portal_set_purchase_invoice_header_invoice_number/**",
+        "backend/src/database/procedures/business_partner_portal_trg_set_purchase_invoice_header_invoice_number/**",
+        "backend/src/database/migrations/0005_create_purchase_invoice_header_invoice_number_sequence.sql",
+        "cliter/business-partner-portal/purchase-invoice-header.module.yaml",
+        "backend/src/@app/business-partner-portal/shared/purchase-invoice-identification/**",
+        "backend/src/@app/business-partner-portal/business-partner/application/create/business-partner-portal-create-business-partner.handler.ts",
+        "backend/src/@app/business-partner-portal/business-partner/application/update/business-partner-portal-update-business-partner-by-id.handler.ts",
+        "backend/src/database/migrations/drizzle/20261006161538_business_partner_tin_keys/**",
+        "backend/src/database/migrations/drizzle/20261006162708_backfill-business-partner-tin-keys/**",
+        "backend/src/database/migrations/drizzle/20261006231856_add-purchase-invoice-header-is-duplicate-forced/**",
+        "cliter/business-partner-portal/business-partner.module.yaml",
+        "backend/src/@app/business-partner-portal/shared/purchase-invoice-tax-validation/**",
+        "cliter/business-partner-portal/purchase-invoice-trace.module.yaml",
+        "backend/src/@app/business-partner-portal/shared/extraction-step-two/**",
+        "frontend/src/app/domains/admin/apps/business-partner-portal/purchase-invoice-header/**",
+        "backend/src/@app/business-partner-portal/shared/purchase-invoice-processing/**",
+        "backend/src/@app/business-partner-portal/shared/purchase-invoice-sending/**",
+        "backend/src/@app/business-partner-portal/shared/purchase-invoice-archiving/**",
+        "backend/src/@app/business-partner-portal/legal-entity/application/test-archive-connection/**",
+        "backend/src/@api/business-partner-portal/purchase-invoice-header/**",
+        "backend/src/database/migrations/drizzle/20261023203110_remove-move-to-state-and-state-field-from-invoice-business-rules/**"
+      ],
+      "keywords": [
+        "purchase invoice",
+        "factura de compra",
+        "invoice number",
+        "número de factura interno",
+        "sequence",
+        "secuencia",
+        "trigger",
+        "yearly reset",
+        "reinicio anual",
+        "purchase invoice extracted",
+        "factura extraída",
+        "extension event",
+        "evento de extensión",
+        "emitAsync",
+        "handler failure",
+        "fallo de manejador",
+        "invoice trace",
+        "traza de factura",
+        "in review",
+        "en revisión",
+        "extra fields",
+        "campos adicionales",
+        "clave de CIF",
+        "tin keys",
+        "normalización de CIF",
+        "tax id normalization",
+        "identificación de factura",
+        "invoice identification",
+        "veredicto",
+        "verdict",
+        "factura duplicada",
+        "duplicate invoice",
+        "estado contable del ERP",
+        "ERP accounting status",
+        "report-erp-status",
+        "erpStatusId",
+        "forzar duplicada",
+        "force duplicate",
+        "impuesto sin casar",
+        "unmatched tax",
+        "impuesto ambiguo",
+        "ambiguous tax",
+        "cuota de impuesto",
+        "tax amount",
+        "retención",
+        "withholding",
+        "suplido",
+        "pass-through",
+        "suma de líneas",
+        "totals check",
+        "tolerancia de redondeo",
+        "rounding tolerance",
+        "discrepancia",
+        "discrepancy",
+        "campo de línea",
+        "line field",
+        "campo personalizado de línea",
+        "line custom field",
+        "aprobar y reprocesar",
+        "approve and reprocess",
+        "issue",
+        "motivo de parada",
+        "reprocesar",
+        "reprocess",
+        "timeout",
+        "archivado",
+        "archive",
+        "bloqueo",
+        "hold"
+      ],
+      "state": "active",
+      "severity": "blocking",
+      "last_updated": "2026-11-24"
     },
     "BR-BPP-SUPPLIER-DOCUMENT-001": {
       "id": "BR-BPP-SUPPLIER-DOCUMENT-001",
@@ -27284,6 +27395,7 @@
       "BR-BPP-PURCHASE-INVOICE-HEADER-083",
       "BR-BPP-PURCHASE-INVOICE-HEADER-084",
       "BR-BPP-PURCHASE-INVOICE-HEADER-085",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-086",
       "BR-BPP-SUPPLIER-DOCUMENT-001",
       "BR-BPP-SUPPLIER-DOCUMENT-002",
       "BR-BPP-SUPPLIER-DOCUMENT-003",
@@ -28090,7 +28202,8 @@
       "BR-BPP-PURCHASE-INVOICE-HEADER-082",
       "BR-BPP-PURCHASE-INVOICE-HEADER-083",
       "BR-BPP-PURCHASE-INVOICE-HEADER-084",
-      "BR-BPP-PURCHASE-INVOICE-HEADER-085"
+      "BR-BPP-PURCHASE-INVOICE-HEADER-085",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-086"
     ],
     "business-partner-portal/extraction-field": [
       "BR-BPP-EXTRACTION-FIELD-001",
@@ -28210,7 +28323,8 @@
       "BR-BPP-PURCHASE-INVOICE-HEADER-082",
       "BR-BPP-PURCHASE-INVOICE-HEADER-083",
       "BR-BPP-PURCHASE-INVOICE-HEADER-084",
-      "BR-BPP-PURCHASE-INVOICE-HEADER-085"
+      "BR-BPP-PURCHASE-INVOICE-HEADER-085",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-086"
     ],
     "business-partner-portal/supplier-document": [
       "BR-BPP-SUPPLIER-DOCUMENT-001",
@@ -30105,7 +30219,8 @@
       "BR-BPP-PURCHASE-INVOICE-HEADER-082",
       "BR-BPP-PURCHASE-INVOICE-HEADER-083",
       "BR-BPP-PURCHASE-INVOICE-HEADER-084",
-      "BR-BPP-PURCHASE-INVOICE-HEADER-085"
+      "BR-BPP-PURCHASE-INVOICE-HEADER-085",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-086"
     ],
     "factura de compra": [
       "BR-BPP-PURCHASE-INVOICE-HEADER-001",
@@ -30192,7 +30307,8 @@
       "BR-BPP-PURCHASE-INVOICE-HEADER-082",
       "BR-BPP-PURCHASE-INVOICE-HEADER-083",
       "BR-BPP-PURCHASE-INVOICE-HEADER-084",
-      "BR-BPP-PURCHASE-INVOICE-HEADER-085"
+      "BR-BPP-PURCHASE-INVOICE-HEADER-085",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-086"
     ],
     "invoice number": [
       "BR-BPP-PURCHASE-INVOICE-HEADER-001",
@@ -30279,7 +30395,8 @@
       "BR-BPP-PURCHASE-INVOICE-HEADER-082",
       "BR-BPP-PURCHASE-INVOICE-HEADER-083",
       "BR-BPP-PURCHASE-INVOICE-HEADER-084",
-      "BR-BPP-PURCHASE-INVOICE-HEADER-085"
+      "BR-BPP-PURCHASE-INVOICE-HEADER-085",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-086"
     ],
     "número de factura interno": [
       "BR-BPP-PURCHASE-INVOICE-HEADER-001",
@@ -30366,7 +30483,8 @@
       "BR-BPP-PURCHASE-INVOICE-HEADER-082",
       "BR-BPP-PURCHASE-INVOICE-HEADER-083",
       "BR-BPP-PURCHASE-INVOICE-HEADER-084",
-      "BR-BPP-PURCHASE-INVOICE-HEADER-085"
+      "BR-BPP-PURCHASE-INVOICE-HEADER-085",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-086"
     ],
     "sequence": [
       "BR-BPP-PURCHASE-INVOICE-HEADER-001",
@@ -30453,7 +30571,8 @@
       "BR-BPP-PURCHASE-INVOICE-HEADER-082",
       "BR-BPP-PURCHASE-INVOICE-HEADER-083",
       "BR-BPP-PURCHASE-INVOICE-HEADER-084",
-      "BR-BPP-PURCHASE-INVOICE-HEADER-085"
+      "BR-BPP-PURCHASE-INVOICE-HEADER-085",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-086"
     ],
     "secuencia": [
       "BR-BPP-PURCHASE-INVOICE-HEADER-001",
@@ -30540,7 +30659,8 @@
       "BR-BPP-PURCHASE-INVOICE-HEADER-082",
       "BR-BPP-PURCHASE-INVOICE-HEADER-083",
       "BR-BPP-PURCHASE-INVOICE-HEADER-084",
-      "BR-BPP-PURCHASE-INVOICE-HEADER-085"
+      "BR-BPP-PURCHASE-INVOICE-HEADER-085",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-086"
     ],
     "trigger": [
       "BR-BPP-PURCHASE-INVOICE-HEADER-001",
@@ -30628,6 +30748,7 @@
       "BR-BPP-PURCHASE-INVOICE-HEADER-083",
       "BR-BPP-PURCHASE-INVOICE-HEADER-084",
       "BR-BPP-PURCHASE-INVOICE-HEADER-085",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-086",
       "BR-TOOLS-PROCEDURE-001"
     ],
     "yearly reset": [
@@ -30715,7 +30836,8 @@
       "BR-BPP-PURCHASE-INVOICE-HEADER-082",
       "BR-BPP-PURCHASE-INVOICE-HEADER-083",
       "BR-BPP-PURCHASE-INVOICE-HEADER-084",
-      "BR-BPP-PURCHASE-INVOICE-HEADER-085"
+      "BR-BPP-PURCHASE-INVOICE-HEADER-085",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-086"
     ],
     "reinicio anual": [
       "BR-BPP-PURCHASE-INVOICE-HEADER-001",
@@ -30802,7 +30924,8 @@
       "BR-BPP-PURCHASE-INVOICE-HEADER-082",
       "BR-BPP-PURCHASE-INVOICE-HEADER-083",
       "BR-BPP-PURCHASE-INVOICE-HEADER-084",
-      "BR-BPP-PURCHASE-INVOICE-HEADER-085"
+      "BR-BPP-PURCHASE-INVOICE-HEADER-085",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-086"
     ],
     "purchase invoice extracted": [
       "BR-BPP-PURCHASE-INVOICE-HEADER-001",
@@ -30889,7 +31012,8 @@
       "BR-BPP-PURCHASE-INVOICE-HEADER-082",
       "BR-BPP-PURCHASE-INVOICE-HEADER-083",
       "BR-BPP-PURCHASE-INVOICE-HEADER-084",
-      "BR-BPP-PURCHASE-INVOICE-HEADER-085"
+      "BR-BPP-PURCHASE-INVOICE-HEADER-085",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-086"
     ],
     "factura extraída": [
       "BR-BPP-PURCHASE-INVOICE-HEADER-001",
@@ -30976,7 +31100,8 @@
       "BR-BPP-PURCHASE-INVOICE-HEADER-082",
       "BR-BPP-PURCHASE-INVOICE-HEADER-083",
       "BR-BPP-PURCHASE-INVOICE-HEADER-084",
-      "BR-BPP-PURCHASE-INVOICE-HEADER-085"
+      "BR-BPP-PURCHASE-INVOICE-HEADER-085",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-086"
     ],
     "extension event": [
       "BR-BPP-PURCHASE-INVOICE-HEADER-001",
@@ -31063,7 +31188,8 @@
       "BR-BPP-PURCHASE-INVOICE-HEADER-082",
       "BR-BPP-PURCHASE-INVOICE-HEADER-083",
       "BR-BPP-PURCHASE-INVOICE-HEADER-084",
-      "BR-BPP-PURCHASE-INVOICE-HEADER-085"
+      "BR-BPP-PURCHASE-INVOICE-HEADER-085",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-086"
     ],
     "evento de extensión": [
       "BR-BPP-PURCHASE-INVOICE-HEADER-001",
@@ -31150,7 +31276,8 @@
       "BR-BPP-PURCHASE-INVOICE-HEADER-082",
       "BR-BPP-PURCHASE-INVOICE-HEADER-083",
       "BR-BPP-PURCHASE-INVOICE-HEADER-084",
-      "BR-BPP-PURCHASE-INVOICE-HEADER-085"
+      "BR-BPP-PURCHASE-INVOICE-HEADER-085",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-086"
     ],
     "emitasync": [
       "BR-BPP-PURCHASE-INVOICE-HEADER-001",
@@ -31237,7 +31364,8 @@
       "BR-BPP-PURCHASE-INVOICE-HEADER-082",
       "BR-BPP-PURCHASE-INVOICE-HEADER-083",
       "BR-BPP-PURCHASE-INVOICE-HEADER-084",
-      "BR-BPP-PURCHASE-INVOICE-HEADER-085"
+      "BR-BPP-PURCHASE-INVOICE-HEADER-085",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-086"
     ],
     "handler failure": [
       "BR-BPP-PURCHASE-INVOICE-HEADER-001",
@@ -31324,7 +31452,8 @@
       "BR-BPP-PURCHASE-INVOICE-HEADER-082",
       "BR-BPP-PURCHASE-INVOICE-HEADER-083",
       "BR-BPP-PURCHASE-INVOICE-HEADER-084",
-      "BR-BPP-PURCHASE-INVOICE-HEADER-085"
+      "BR-BPP-PURCHASE-INVOICE-HEADER-085",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-086"
     ],
     "fallo de manejador": [
       "BR-BPP-PURCHASE-INVOICE-HEADER-001",
@@ -31411,7 +31540,8 @@
       "BR-BPP-PURCHASE-INVOICE-HEADER-082",
       "BR-BPP-PURCHASE-INVOICE-HEADER-083",
       "BR-BPP-PURCHASE-INVOICE-HEADER-084",
-      "BR-BPP-PURCHASE-INVOICE-HEADER-085"
+      "BR-BPP-PURCHASE-INVOICE-HEADER-085",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-086"
     ],
     "invoice trace": [
       "BR-BPP-PURCHASE-INVOICE-HEADER-001",
@@ -31498,7 +31628,8 @@
       "BR-BPP-PURCHASE-INVOICE-HEADER-082",
       "BR-BPP-PURCHASE-INVOICE-HEADER-083",
       "BR-BPP-PURCHASE-INVOICE-HEADER-084",
-      "BR-BPP-PURCHASE-INVOICE-HEADER-085"
+      "BR-BPP-PURCHASE-INVOICE-HEADER-085",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-086"
     ],
     "traza de factura": [
       "BR-BPP-PURCHASE-INVOICE-HEADER-001",
@@ -31585,7 +31716,8 @@
       "BR-BPP-PURCHASE-INVOICE-HEADER-082",
       "BR-BPP-PURCHASE-INVOICE-HEADER-083",
       "BR-BPP-PURCHASE-INVOICE-HEADER-084",
-      "BR-BPP-PURCHASE-INVOICE-HEADER-085"
+      "BR-BPP-PURCHASE-INVOICE-HEADER-085",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-086"
     ],
     "in review": [
       "BR-BPP-PURCHASE-INVOICE-HEADER-001",
@@ -31672,7 +31804,8 @@
       "BR-BPP-PURCHASE-INVOICE-HEADER-082",
       "BR-BPP-PURCHASE-INVOICE-HEADER-083",
       "BR-BPP-PURCHASE-INVOICE-HEADER-084",
-      "BR-BPP-PURCHASE-INVOICE-HEADER-085"
+      "BR-BPP-PURCHASE-INVOICE-HEADER-085",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-086"
     ],
     "en revisión": [
       "BR-BPP-PURCHASE-INVOICE-HEADER-001",
@@ -31759,7 +31892,8 @@
       "BR-BPP-PURCHASE-INVOICE-HEADER-082",
       "BR-BPP-PURCHASE-INVOICE-HEADER-083",
       "BR-BPP-PURCHASE-INVOICE-HEADER-084",
-      "BR-BPP-PURCHASE-INVOICE-HEADER-085"
+      "BR-BPP-PURCHASE-INVOICE-HEADER-085",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-086"
     ],
     "extra fields": [
       "BR-BPP-PURCHASE-INVOICE-HEADER-001",
@@ -31846,7 +31980,8 @@
       "BR-BPP-PURCHASE-INVOICE-HEADER-082",
       "BR-BPP-PURCHASE-INVOICE-HEADER-083",
       "BR-BPP-PURCHASE-INVOICE-HEADER-084",
-      "BR-BPP-PURCHASE-INVOICE-HEADER-085"
+      "BR-BPP-PURCHASE-INVOICE-HEADER-085",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-086"
     ],
     "campos adicionales": [
       "BR-BPP-PURCHASE-INVOICE-HEADER-001",
@@ -31933,7 +32068,8 @@
       "BR-BPP-PURCHASE-INVOICE-HEADER-082",
       "BR-BPP-PURCHASE-INVOICE-HEADER-083",
       "BR-BPP-PURCHASE-INVOICE-HEADER-084",
-      "BR-BPP-PURCHASE-INVOICE-HEADER-085"
+      "BR-BPP-PURCHASE-INVOICE-HEADER-085",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-086"
     ],
     "clave de cif": [
       "BR-BPP-PURCHASE-INVOICE-HEADER-001",
@@ -32020,7 +32156,8 @@
       "BR-BPP-PURCHASE-INVOICE-HEADER-082",
       "BR-BPP-PURCHASE-INVOICE-HEADER-083",
       "BR-BPP-PURCHASE-INVOICE-HEADER-084",
-      "BR-BPP-PURCHASE-INVOICE-HEADER-085"
+      "BR-BPP-PURCHASE-INVOICE-HEADER-085",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-086"
     ],
     "tin keys": [
       "BR-BPP-PURCHASE-INVOICE-HEADER-001",
@@ -32107,7 +32244,8 @@
       "BR-BPP-PURCHASE-INVOICE-HEADER-082",
       "BR-BPP-PURCHASE-INVOICE-HEADER-083",
       "BR-BPP-PURCHASE-INVOICE-HEADER-084",
-      "BR-BPP-PURCHASE-INVOICE-HEADER-085"
+      "BR-BPP-PURCHASE-INVOICE-HEADER-085",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-086"
     ],
     "normalización de cif": [
       "BR-BPP-PURCHASE-INVOICE-HEADER-001",
@@ -32194,7 +32332,8 @@
       "BR-BPP-PURCHASE-INVOICE-HEADER-082",
       "BR-BPP-PURCHASE-INVOICE-HEADER-083",
       "BR-BPP-PURCHASE-INVOICE-HEADER-084",
-      "BR-BPP-PURCHASE-INVOICE-HEADER-085"
+      "BR-BPP-PURCHASE-INVOICE-HEADER-085",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-086"
     ],
     "tax id normalization": [
       "BR-BPP-PURCHASE-INVOICE-HEADER-001",
@@ -32281,7 +32420,8 @@
       "BR-BPP-PURCHASE-INVOICE-HEADER-082",
       "BR-BPP-PURCHASE-INVOICE-HEADER-083",
       "BR-BPP-PURCHASE-INVOICE-HEADER-084",
-      "BR-BPP-PURCHASE-INVOICE-HEADER-085"
+      "BR-BPP-PURCHASE-INVOICE-HEADER-085",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-086"
     ],
     "identificación de factura": [
       "BR-BPP-PURCHASE-INVOICE-HEADER-001",
@@ -32368,7 +32508,8 @@
       "BR-BPP-PURCHASE-INVOICE-HEADER-082",
       "BR-BPP-PURCHASE-INVOICE-HEADER-083",
       "BR-BPP-PURCHASE-INVOICE-HEADER-084",
-      "BR-BPP-PURCHASE-INVOICE-HEADER-085"
+      "BR-BPP-PURCHASE-INVOICE-HEADER-085",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-086"
     ],
     "invoice identification": [
       "BR-BPP-PURCHASE-INVOICE-HEADER-001",
@@ -32455,7 +32596,8 @@
       "BR-BPP-PURCHASE-INVOICE-HEADER-082",
       "BR-BPP-PURCHASE-INVOICE-HEADER-083",
       "BR-BPP-PURCHASE-INVOICE-HEADER-084",
-      "BR-BPP-PURCHASE-INVOICE-HEADER-085"
+      "BR-BPP-PURCHASE-INVOICE-HEADER-085",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-086"
     ],
     "veredicto": [
       "BR-BPP-PURCHASE-INVOICE-HEADER-001",
@@ -32542,7 +32684,8 @@
       "BR-BPP-PURCHASE-INVOICE-HEADER-082",
       "BR-BPP-PURCHASE-INVOICE-HEADER-083",
       "BR-BPP-PURCHASE-INVOICE-HEADER-084",
-      "BR-BPP-PURCHASE-INVOICE-HEADER-085"
+      "BR-BPP-PURCHASE-INVOICE-HEADER-085",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-086"
     ],
     "verdict": [
       "BR-BPP-PURCHASE-INVOICE-HEADER-001",
@@ -32629,7 +32772,8 @@
       "BR-BPP-PURCHASE-INVOICE-HEADER-082",
       "BR-BPP-PURCHASE-INVOICE-HEADER-083",
       "BR-BPP-PURCHASE-INVOICE-HEADER-084",
-      "BR-BPP-PURCHASE-INVOICE-HEADER-085"
+      "BR-BPP-PURCHASE-INVOICE-HEADER-085",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-086"
     ],
     "factura duplicada": [
       "BR-BPP-PURCHASE-INVOICE-HEADER-001",
@@ -32716,7 +32860,8 @@
       "BR-BPP-PURCHASE-INVOICE-HEADER-082",
       "BR-BPP-PURCHASE-INVOICE-HEADER-083",
       "BR-BPP-PURCHASE-INVOICE-HEADER-084",
-      "BR-BPP-PURCHASE-INVOICE-HEADER-085"
+      "BR-BPP-PURCHASE-INVOICE-HEADER-085",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-086"
     ],
     "duplicate invoice": [
       "BR-BPP-PURCHASE-INVOICE-HEADER-001",
@@ -32803,7 +32948,8 @@
       "BR-BPP-PURCHASE-INVOICE-HEADER-082",
       "BR-BPP-PURCHASE-INVOICE-HEADER-083",
       "BR-BPP-PURCHASE-INVOICE-HEADER-084",
-      "BR-BPP-PURCHASE-INVOICE-HEADER-085"
+      "BR-BPP-PURCHASE-INVOICE-HEADER-085",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-086"
     ],
     "estado contable del erp": [
       "BR-BPP-PURCHASE-INVOICE-HEADER-001",
@@ -32890,7 +33036,8 @@
       "BR-BPP-PURCHASE-INVOICE-HEADER-082",
       "BR-BPP-PURCHASE-INVOICE-HEADER-083",
       "BR-BPP-PURCHASE-INVOICE-HEADER-084",
-      "BR-BPP-PURCHASE-INVOICE-HEADER-085"
+      "BR-BPP-PURCHASE-INVOICE-HEADER-085",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-086"
     ],
     "erp accounting status": [
       "BR-BPP-PURCHASE-INVOICE-HEADER-001",
@@ -32977,7 +33124,8 @@
       "BR-BPP-PURCHASE-INVOICE-HEADER-082",
       "BR-BPP-PURCHASE-INVOICE-HEADER-083",
       "BR-BPP-PURCHASE-INVOICE-HEADER-084",
-      "BR-BPP-PURCHASE-INVOICE-HEADER-085"
+      "BR-BPP-PURCHASE-INVOICE-HEADER-085",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-086"
     ],
     "report-erp-status": [
       "BR-BPP-PURCHASE-INVOICE-HEADER-001",
@@ -33064,7 +33212,8 @@
       "BR-BPP-PURCHASE-INVOICE-HEADER-082",
       "BR-BPP-PURCHASE-INVOICE-HEADER-083",
       "BR-BPP-PURCHASE-INVOICE-HEADER-084",
-      "BR-BPP-PURCHASE-INVOICE-HEADER-085"
+      "BR-BPP-PURCHASE-INVOICE-HEADER-085",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-086"
     ],
     "erpstatusid": [
       "BR-BPP-PURCHASE-INVOICE-HEADER-001",
@@ -33151,7 +33300,8 @@
       "BR-BPP-PURCHASE-INVOICE-HEADER-082",
       "BR-BPP-PURCHASE-INVOICE-HEADER-083",
       "BR-BPP-PURCHASE-INVOICE-HEADER-084",
-      "BR-BPP-PURCHASE-INVOICE-HEADER-085"
+      "BR-BPP-PURCHASE-INVOICE-HEADER-085",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-086"
     ],
     "forzar duplicada": [
       "BR-BPP-PURCHASE-INVOICE-HEADER-001",
@@ -33238,7 +33388,8 @@
       "BR-BPP-PURCHASE-INVOICE-HEADER-082",
       "BR-BPP-PURCHASE-INVOICE-HEADER-083",
       "BR-BPP-PURCHASE-INVOICE-HEADER-084",
-      "BR-BPP-PURCHASE-INVOICE-HEADER-085"
+      "BR-BPP-PURCHASE-INVOICE-HEADER-085",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-086"
     ],
     "force duplicate": [
       "BR-BPP-PURCHASE-INVOICE-HEADER-001",
@@ -33325,7 +33476,8 @@
       "BR-BPP-PURCHASE-INVOICE-HEADER-082",
       "BR-BPP-PURCHASE-INVOICE-HEADER-083",
       "BR-BPP-PURCHASE-INVOICE-HEADER-084",
-      "BR-BPP-PURCHASE-INVOICE-HEADER-085"
+      "BR-BPP-PURCHASE-INVOICE-HEADER-085",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-086"
     ],
     "impuesto sin casar": [
       "BR-BPP-PURCHASE-INVOICE-HEADER-001",
@@ -33412,7 +33564,8 @@
       "BR-BPP-PURCHASE-INVOICE-HEADER-082",
       "BR-BPP-PURCHASE-INVOICE-HEADER-083",
       "BR-BPP-PURCHASE-INVOICE-HEADER-084",
-      "BR-BPP-PURCHASE-INVOICE-HEADER-085"
+      "BR-BPP-PURCHASE-INVOICE-HEADER-085",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-086"
     ],
     "unmatched tax": [
       "BR-BPP-PURCHASE-INVOICE-HEADER-001",
@@ -33499,7 +33652,8 @@
       "BR-BPP-PURCHASE-INVOICE-HEADER-082",
       "BR-BPP-PURCHASE-INVOICE-HEADER-083",
       "BR-BPP-PURCHASE-INVOICE-HEADER-084",
-      "BR-BPP-PURCHASE-INVOICE-HEADER-085"
+      "BR-BPP-PURCHASE-INVOICE-HEADER-085",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-086"
     ],
     "impuesto ambiguo": [
       "BR-BPP-PURCHASE-INVOICE-HEADER-001",
@@ -33586,7 +33740,8 @@
       "BR-BPP-PURCHASE-INVOICE-HEADER-082",
       "BR-BPP-PURCHASE-INVOICE-HEADER-083",
       "BR-BPP-PURCHASE-INVOICE-HEADER-084",
-      "BR-BPP-PURCHASE-INVOICE-HEADER-085"
+      "BR-BPP-PURCHASE-INVOICE-HEADER-085",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-086"
     ],
     "ambiguous tax": [
       "BR-BPP-PURCHASE-INVOICE-HEADER-001",
@@ -33673,7 +33828,8 @@
       "BR-BPP-PURCHASE-INVOICE-HEADER-082",
       "BR-BPP-PURCHASE-INVOICE-HEADER-083",
       "BR-BPP-PURCHASE-INVOICE-HEADER-084",
-      "BR-BPP-PURCHASE-INVOICE-HEADER-085"
+      "BR-BPP-PURCHASE-INVOICE-HEADER-085",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-086"
     ],
     "cuota de impuesto": [
       "BR-BPP-PURCHASE-INVOICE-HEADER-001",
@@ -33760,7 +33916,8 @@
       "BR-BPP-PURCHASE-INVOICE-HEADER-082",
       "BR-BPP-PURCHASE-INVOICE-HEADER-083",
       "BR-BPP-PURCHASE-INVOICE-HEADER-084",
-      "BR-BPP-PURCHASE-INVOICE-HEADER-085"
+      "BR-BPP-PURCHASE-INVOICE-HEADER-085",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-086"
     ],
     "tax amount": [
       "BR-BPP-PURCHASE-INVOICE-HEADER-001",
@@ -33847,7 +34004,8 @@
       "BR-BPP-PURCHASE-INVOICE-HEADER-082",
       "BR-BPP-PURCHASE-INVOICE-HEADER-083",
       "BR-BPP-PURCHASE-INVOICE-HEADER-084",
-      "BR-BPP-PURCHASE-INVOICE-HEADER-085"
+      "BR-BPP-PURCHASE-INVOICE-HEADER-085",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-086"
     ],
     "retención": [
       "BR-BPP-PURCHASE-INVOICE-HEADER-001",
@@ -33935,6 +34093,7 @@
       "BR-BPP-PURCHASE-INVOICE-HEADER-083",
       "BR-BPP-PURCHASE-INVOICE-HEADER-084",
       "BR-BPP-PURCHASE-INVOICE-HEADER-085",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-086",
       "BR-TOOLS-ASSISTANT-CONVERSATION-001"
     ],
     "withholding": [
@@ -34022,7 +34181,8 @@
       "BR-BPP-PURCHASE-INVOICE-HEADER-082",
       "BR-BPP-PURCHASE-INVOICE-HEADER-083",
       "BR-BPP-PURCHASE-INVOICE-HEADER-084",
-      "BR-BPP-PURCHASE-INVOICE-HEADER-085"
+      "BR-BPP-PURCHASE-INVOICE-HEADER-085",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-086"
     ],
     "suplido": [
       "BR-BPP-PURCHASE-INVOICE-HEADER-001",
@@ -34109,7 +34269,8 @@
       "BR-BPP-PURCHASE-INVOICE-HEADER-082",
       "BR-BPP-PURCHASE-INVOICE-HEADER-083",
       "BR-BPP-PURCHASE-INVOICE-HEADER-084",
-      "BR-BPP-PURCHASE-INVOICE-HEADER-085"
+      "BR-BPP-PURCHASE-INVOICE-HEADER-085",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-086"
     ],
     "pass-through": [
       "BR-BPP-PURCHASE-INVOICE-HEADER-001",
@@ -34196,7 +34357,8 @@
       "BR-BPP-PURCHASE-INVOICE-HEADER-082",
       "BR-BPP-PURCHASE-INVOICE-HEADER-083",
       "BR-BPP-PURCHASE-INVOICE-HEADER-084",
-      "BR-BPP-PURCHASE-INVOICE-HEADER-085"
+      "BR-BPP-PURCHASE-INVOICE-HEADER-085",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-086"
     ],
     "suma de líneas": [
       "BR-BPP-PURCHASE-INVOICE-HEADER-001",
@@ -34283,7 +34445,8 @@
       "BR-BPP-PURCHASE-INVOICE-HEADER-082",
       "BR-BPP-PURCHASE-INVOICE-HEADER-083",
       "BR-BPP-PURCHASE-INVOICE-HEADER-084",
-      "BR-BPP-PURCHASE-INVOICE-HEADER-085"
+      "BR-BPP-PURCHASE-INVOICE-HEADER-085",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-086"
     ],
     "totals check": [
       "BR-BPP-PURCHASE-INVOICE-HEADER-001",
@@ -34370,7 +34533,8 @@
       "BR-BPP-PURCHASE-INVOICE-HEADER-082",
       "BR-BPP-PURCHASE-INVOICE-HEADER-083",
       "BR-BPP-PURCHASE-INVOICE-HEADER-084",
-      "BR-BPP-PURCHASE-INVOICE-HEADER-085"
+      "BR-BPP-PURCHASE-INVOICE-HEADER-085",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-086"
     ],
     "tolerancia de redondeo": [
       "BR-BPP-PURCHASE-INVOICE-HEADER-001",
@@ -34457,7 +34621,8 @@
       "BR-BPP-PURCHASE-INVOICE-HEADER-082",
       "BR-BPP-PURCHASE-INVOICE-HEADER-083",
       "BR-BPP-PURCHASE-INVOICE-HEADER-084",
-      "BR-BPP-PURCHASE-INVOICE-HEADER-085"
+      "BR-BPP-PURCHASE-INVOICE-HEADER-085",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-086"
     ],
     "rounding tolerance": [
       "BR-BPP-PURCHASE-INVOICE-HEADER-001",
@@ -34544,7 +34709,8 @@
       "BR-BPP-PURCHASE-INVOICE-HEADER-082",
       "BR-BPP-PURCHASE-INVOICE-HEADER-083",
       "BR-BPP-PURCHASE-INVOICE-HEADER-084",
-      "BR-BPP-PURCHASE-INVOICE-HEADER-085"
+      "BR-BPP-PURCHASE-INVOICE-HEADER-085",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-086"
     ],
     "discrepancia": [
       "BR-BPP-PURCHASE-INVOICE-HEADER-001",
@@ -34631,7 +34797,8 @@
       "BR-BPP-PURCHASE-INVOICE-HEADER-082",
       "BR-BPP-PURCHASE-INVOICE-HEADER-083",
       "BR-BPP-PURCHASE-INVOICE-HEADER-084",
-      "BR-BPP-PURCHASE-INVOICE-HEADER-085"
+      "BR-BPP-PURCHASE-INVOICE-HEADER-085",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-086"
     ],
     "discrepancy": [
       "BR-BPP-PURCHASE-INVOICE-HEADER-001",
@@ -34718,7 +34885,8 @@
       "BR-BPP-PURCHASE-INVOICE-HEADER-082",
       "BR-BPP-PURCHASE-INVOICE-HEADER-083",
       "BR-BPP-PURCHASE-INVOICE-HEADER-084",
-      "BR-BPP-PURCHASE-INVOICE-HEADER-085"
+      "BR-BPP-PURCHASE-INVOICE-HEADER-085",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-086"
     ],
     "campo de línea": [
       "BR-BPP-PURCHASE-INVOICE-HEADER-001",
@@ -34805,7 +34973,8 @@
       "BR-BPP-PURCHASE-INVOICE-HEADER-082",
       "BR-BPP-PURCHASE-INVOICE-HEADER-083",
       "BR-BPP-PURCHASE-INVOICE-HEADER-084",
-      "BR-BPP-PURCHASE-INVOICE-HEADER-085"
+      "BR-BPP-PURCHASE-INVOICE-HEADER-085",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-086"
     ],
     "line field": [
       "BR-BPP-PURCHASE-INVOICE-HEADER-001",
@@ -34892,7 +35061,8 @@
       "BR-BPP-PURCHASE-INVOICE-HEADER-082",
       "BR-BPP-PURCHASE-INVOICE-HEADER-083",
       "BR-BPP-PURCHASE-INVOICE-HEADER-084",
-      "BR-BPP-PURCHASE-INVOICE-HEADER-085"
+      "BR-BPP-PURCHASE-INVOICE-HEADER-085",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-086"
     ],
     "campo personalizado de línea": [
       "BR-BPP-PURCHASE-INVOICE-HEADER-001",
@@ -34979,7 +35149,8 @@
       "BR-BPP-PURCHASE-INVOICE-HEADER-082",
       "BR-BPP-PURCHASE-INVOICE-HEADER-083",
       "BR-BPP-PURCHASE-INVOICE-HEADER-084",
-      "BR-BPP-PURCHASE-INVOICE-HEADER-085"
+      "BR-BPP-PURCHASE-INVOICE-HEADER-085",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-086"
     ],
     "line custom field": [
       "BR-BPP-PURCHASE-INVOICE-HEADER-001",
@@ -35066,7 +35237,8 @@
       "BR-BPP-PURCHASE-INVOICE-HEADER-082",
       "BR-BPP-PURCHASE-INVOICE-HEADER-083",
       "BR-BPP-PURCHASE-INVOICE-HEADER-084",
-      "BR-BPP-PURCHASE-INVOICE-HEADER-085"
+      "BR-BPP-PURCHASE-INVOICE-HEADER-085",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-086"
     ],
     "aprobar y reprocesar": [
       "BR-BPP-PURCHASE-INVOICE-HEADER-001",
@@ -35153,7 +35325,8 @@
       "BR-BPP-PURCHASE-INVOICE-HEADER-082",
       "BR-BPP-PURCHASE-INVOICE-HEADER-083",
       "BR-BPP-PURCHASE-INVOICE-HEADER-084",
-      "BR-BPP-PURCHASE-INVOICE-HEADER-085"
+      "BR-BPP-PURCHASE-INVOICE-HEADER-085",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-086"
     ],
     "approve and reprocess": [
       "BR-BPP-PURCHASE-INVOICE-HEADER-001",
@@ -35240,7 +35413,8 @@
       "BR-BPP-PURCHASE-INVOICE-HEADER-082",
       "BR-BPP-PURCHASE-INVOICE-HEADER-083",
       "BR-BPP-PURCHASE-INVOICE-HEADER-084",
-      "BR-BPP-PURCHASE-INVOICE-HEADER-085"
+      "BR-BPP-PURCHASE-INVOICE-HEADER-085",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-086"
     ],
     "issue": [
       "BR-BPP-PURCHASE-INVOICE-HEADER-001",
@@ -35327,7 +35501,8 @@
       "BR-BPP-PURCHASE-INVOICE-HEADER-082",
       "BR-BPP-PURCHASE-INVOICE-HEADER-083",
       "BR-BPP-PURCHASE-INVOICE-HEADER-084",
-      "BR-BPP-PURCHASE-INVOICE-HEADER-085"
+      "BR-BPP-PURCHASE-INVOICE-HEADER-085",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-086"
     ],
     "motivo de parada": [
       "BR-BPP-PURCHASE-INVOICE-HEADER-001",
@@ -35414,7 +35589,8 @@
       "BR-BPP-PURCHASE-INVOICE-HEADER-082",
       "BR-BPP-PURCHASE-INVOICE-HEADER-083",
       "BR-BPP-PURCHASE-INVOICE-HEADER-084",
-      "BR-BPP-PURCHASE-INVOICE-HEADER-085"
+      "BR-BPP-PURCHASE-INVOICE-HEADER-085",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-086"
     ],
     "reprocesar": [
       "BR-BPP-PURCHASE-INVOICE-HEADER-001",
@@ -35501,7 +35677,8 @@
       "BR-BPP-PURCHASE-INVOICE-HEADER-082",
       "BR-BPP-PURCHASE-INVOICE-HEADER-083",
       "BR-BPP-PURCHASE-INVOICE-HEADER-084",
-      "BR-BPP-PURCHASE-INVOICE-HEADER-085"
+      "BR-BPP-PURCHASE-INVOICE-HEADER-085",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-086"
     ],
     "reprocess": [
       "BR-BPP-PURCHASE-INVOICE-HEADER-001",
@@ -35588,7 +35765,8 @@
       "BR-BPP-PURCHASE-INVOICE-HEADER-082",
       "BR-BPP-PURCHASE-INVOICE-HEADER-083",
       "BR-BPP-PURCHASE-INVOICE-HEADER-084",
-      "BR-BPP-PURCHASE-INVOICE-HEADER-085"
+      "BR-BPP-PURCHASE-INVOICE-HEADER-085",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-086"
     ],
     "timeout": [
       "BR-BPP-PURCHASE-INVOICE-HEADER-001",
@@ -35675,7 +35853,8 @@
       "BR-BPP-PURCHASE-INVOICE-HEADER-082",
       "BR-BPP-PURCHASE-INVOICE-HEADER-083",
       "BR-BPP-PURCHASE-INVOICE-HEADER-084",
-      "BR-BPP-PURCHASE-INVOICE-HEADER-085"
+      "BR-BPP-PURCHASE-INVOICE-HEADER-085",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-086"
     ],
     "archivado": [
       "BR-BPP-PURCHASE-INVOICE-HEADER-001",
@@ -35762,7 +35941,8 @@
       "BR-BPP-PURCHASE-INVOICE-HEADER-082",
       "BR-BPP-PURCHASE-INVOICE-HEADER-083",
       "BR-BPP-PURCHASE-INVOICE-HEADER-084",
-      "BR-BPP-PURCHASE-INVOICE-HEADER-085"
+      "BR-BPP-PURCHASE-INVOICE-HEADER-085",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-086"
     ],
     "archive": [
       "BR-BPP-PURCHASE-INVOICE-HEADER-001",
@@ -35849,7 +36029,8 @@
       "BR-BPP-PURCHASE-INVOICE-HEADER-082",
       "BR-BPP-PURCHASE-INVOICE-HEADER-083",
       "BR-BPP-PURCHASE-INVOICE-HEADER-084",
-      "BR-BPP-PURCHASE-INVOICE-HEADER-085"
+      "BR-BPP-PURCHASE-INVOICE-HEADER-085",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-086"
     ],
     "bloqueo": [
       "BR-BPP-PURCHASE-INVOICE-HEADER-001",
@@ -35936,7 +36117,8 @@
       "BR-BPP-PURCHASE-INVOICE-HEADER-082",
       "BR-BPP-PURCHASE-INVOICE-HEADER-083",
       "BR-BPP-PURCHASE-INVOICE-HEADER-084",
-      "BR-BPP-PURCHASE-INVOICE-HEADER-085"
+      "BR-BPP-PURCHASE-INVOICE-HEADER-085",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-086"
     ],
     "hold": [
       "BR-BPP-PURCHASE-INVOICE-HEADER-001",
@@ -36023,7 +36205,8 @@
       "BR-BPP-PURCHASE-INVOICE-HEADER-082",
       "BR-BPP-PURCHASE-INVOICE-HEADER-083",
       "BR-BPP-PURCHASE-INVOICE-HEADER-084",
-      "BR-BPP-PURCHASE-INVOICE-HEADER-085"
+      "BR-BPP-PURCHASE-INVOICE-HEADER-085",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-086"
     ],
     "supplier document": [
       "BR-BPP-SUPPLIER-DOCUMENT-001",
@@ -45768,7 +45951,8 @@
         "BR-BPP-PURCHASE-INVOICE-HEADER-082",
         "BR-BPP-PURCHASE-INVOICE-HEADER-083",
         "BR-BPP-PURCHASE-INVOICE-HEADER-084",
-        "BR-BPP-PURCHASE-INVOICE-HEADER-085"
+        "BR-BPP-PURCHASE-INVOICE-HEADER-085",
+        "BR-BPP-PURCHASE-INVOICE-HEADER-086"
       ]
     },
     {
@@ -45859,6 +46043,7 @@
         "BR-BPP-PURCHASE-INVOICE-HEADER-083",
         "BR-BPP-PURCHASE-INVOICE-HEADER-084",
         "BR-BPP-PURCHASE-INVOICE-HEADER-085",
+        "BR-BPP-PURCHASE-INVOICE-HEADER-086",
         "BR-BPP-SUPPLIER-DOCUMENT-001",
         "BR-BPP-SUPPLIER-DOCUMENT-002",
         "BR-BPP-SUPPLIER-DOCUMENT-003",
@@ -45991,7 +46176,8 @@
         "BR-BPP-PURCHASE-INVOICE-HEADER-082",
         "BR-BPP-PURCHASE-INVOICE-HEADER-083",
         "BR-BPP-PURCHASE-INVOICE-HEADER-084",
-        "BR-BPP-PURCHASE-INVOICE-HEADER-085"
+        "BR-BPP-PURCHASE-INVOICE-HEADER-085",
+        "BR-BPP-PURCHASE-INVOICE-HEADER-086"
       ]
     },
     {
@@ -46081,7 +46267,8 @@
         "BR-BPP-PURCHASE-INVOICE-HEADER-082",
         "BR-BPP-PURCHASE-INVOICE-HEADER-083",
         "BR-BPP-PURCHASE-INVOICE-HEADER-084",
-        "BR-BPP-PURCHASE-INVOICE-HEADER-085"
+        "BR-BPP-PURCHASE-INVOICE-HEADER-085",
+        "BR-BPP-PURCHASE-INVOICE-HEADER-086"
       ]
     },
     {
@@ -46171,7 +46358,8 @@
         "BR-BPP-PURCHASE-INVOICE-HEADER-082",
         "BR-BPP-PURCHASE-INVOICE-HEADER-083",
         "BR-BPP-PURCHASE-INVOICE-HEADER-084",
-        "BR-BPP-PURCHASE-INVOICE-HEADER-085"
+        "BR-BPP-PURCHASE-INVOICE-HEADER-085",
+        "BR-BPP-PURCHASE-INVOICE-HEADER-086"
       ]
     },
     {
@@ -46261,7 +46449,8 @@
         "BR-BPP-PURCHASE-INVOICE-HEADER-082",
         "BR-BPP-PURCHASE-INVOICE-HEADER-083",
         "BR-BPP-PURCHASE-INVOICE-HEADER-084",
-        "BR-BPP-PURCHASE-INVOICE-HEADER-085"
+        "BR-BPP-PURCHASE-INVOICE-HEADER-085",
+        "BR-BPP-PURCHASE-INVOICE-HEADER-086"
       ]
     },
     {
@@ -46351,7 +46540,8 @@
         "BR-BPP-PURCHASE-INVOICE-HEADER-082",
         "BR-BPP-PURCHASE-INVOICE-HEADER-083",
         "BR-BPP-PURCHASE-INVOICE-HEADER-084",
-        "BR-BPP-PURCHASE-INVOICE-HEADER-085"
+        "BR-BPP-PURCHASE-INVOICE-HEADER-085",
+        "BR-BPP-PURCHASE-INVOICE-HEADER-086"
       ]
     },
     {
@@ -46441,7 +46631,8 @@
         "BR-BPP-PURCHASE-INVOICE-HEADER-082",
         "BR-BPP-PURCHASE-INVOICE-HEADER-083",
         "BR-BPP-PURCHASE-INVOICE-HEADER-084",
-        "BR-BPP-PURCHASE-INVOICE-HEADER-085"
+        "BR-BPP-PURCHASE-INVOICE-HEADER-085",
+        "BR-BPP-PURCHASE-INVOICE-HEADER-086"
       ]
     },
     {
@@ -46531,7 +46722,8 @@
         "BR-BPP-PURCHASE-INVOICE-HEADER-082",
         "BR-BPP-PURCHASE-INVOICE-HEADER-083",
         "BR-BPP-PURCHASE-INVOICE-HEADER-084",
-        "BR-BPP-PURCHASE-INVOICE-HEADER-085"
+        "BR-BPP-PURCHASE-INVOICE-HEADER-085",
+        "BR-BPP-PURCHASE-INVOICE-HEADER-086"
       ]
     },
     {
@@ -46621,7 +46813,8 @@
         "BR-BPP-PURCHASE-INVOICE-HEADER-082",
         "BR-BPP-PURCHASE-INVOICE-HEADER-083",
         "BR-BPP-PURCHASE-INVOICE-HEADER-084",
-        "BR-BPP-PURCHASE-INVOICE-HEADER-085"
+        "BR-BPP-PURCHASE-INVOICE-HEADER-085",
+        "BR-BPP-PURCHASE-INVOICE-HEADER-086"
       ]
     },
     {
@@ -46711,7 +46904,8 @@
         "BR-BPP-PURCHASE-INVOICE-HEADER-082",
         "BR-BPP-PURCHASE-INVOICE-HEADER-083",
         "BR-BPP-PURCHASE-INVOICE-HEADER-084",
-        "BR-BPP-PURCHASE-INVOICE-HEADER-085"
+        "BR-BPP-PURCHASE-INVOICE-HEADER-085",
+        "BR-BPP-PURCHASE-INVOICE-HEADER-086"
       ]
     },
     {
@@ -46801,7 +46995,8 @@
         "BR-BPP-PURCHASE-INVOICE-HEADER-082",
         "BR-BPP-PURCHASE-INVOICE-HEADER-083",
         "BR-BPP-PURCHASE-INVOICE-HEADER-084",
-        "BR-BPP-PURCHASE-INVOICE-HEADER-085"
+        "BR-BPP-PURCHASE-INVOICE-HEADER-085",
+        "BR-BPP-PURCHASE-INVOICE-HEADER-086"
       ]
     },
     {
@@ -46891,7 +47086,8 @@
         "BR-BPP-PURCHASE-INVOICE-HEADER-082",
         "BR-BPP-PURCHASE-INVOICE-HEADER-083",
         "BR-BPP-PURCHASE-INVOICE-HEADER-084",
-        "BR-BPP-PURCHASE-INVOICE-HEADER-085"
+        "BR-BPP-PURCHASE-INVOICE-HEADER-085",
+        "BR-BPP-PURCHASE-INVOICE-HEADER-086"
       ]
     },
     {
@@ -46981,7 +47177,8 @@
         "BR-BPP-PURCHASE-INVOICE-HEADER-082",
         "BR-BPP-PURCHASE-INVOICE-HEADER-083",
         "BR-BPP-PURCHASE-INVOICE-HEADER-084",
-        "BR-BPP-PURCHASE-INVOICE-HEADER-085"
+        "BR-BPP-PURCHASE-INVOICE-HEADER-085",
+        "BR-BPP-PURCHASE-INVOICE-HEADER-086"
       ]
     },
     {
@@ -47071,7 +47268,8 @@
         "BR-BPP-PURCHASE-INVOICE-HEADER-082",
         "BR-BPP-PURCHASE-INVOICE-HEADER-083",
         "BR-BPP-PURCHASE-INVOICE-HEADER-084",
-        "BR-BPP-PURCHASE-INVOICE-HEADER-085"
+        "BR-BPP-PURCHASE-INVOICE-HEADER-085",
+        "BR-BPP-PURCHASE-INVOICE-HEADER-086"
       ]
     },
     {
@@ -47161,7 +47359,8 @@
         "BR-BPP-PURCHASE-INVOICE-HEADER-082",
         "BR-BPP-PURCHASE-INVOICE-HEADER-083",
         "BR-BPP-PURCHASE-INVOICE-HEADER-084",
-        "BR-BPP-PURCHASE-INVOICE-HEADER-085"
+        "BR-BPP-PURCHASE-INVOICE-HEADER-085",
+        "BR-BPP-PURCHASE-INVOICE-HEADER-086"
       ]
     },
     {
@@ -47251,7 +47450,8 @@
         "BR-BPP-PURCHASE-INVOICE-HEADER-082",
         "BR-BPP-PURCHASE-INVOICE-HEADER-083",
         "BR-BPP-PURCHASE-INVOICE-HEADER-084",
-        "BR-BPP-PURCHASE-INVOICE-HEADER-085"
+        "BR-BPP-PURCHASE-INVOICE-HEADER-085",
+        "BR-BPP-PURCHASE-INVOICE-HEADER-086"
       ]
     },
     {
@@ -47341,7 +47541,8 @@
         "BR-BPP-PURCHASE-INVOICE-HEADER-082",
         "BR-BPP-PURCHASE-INVOICE-HEADER-083",
         "BR-BPP-PURCHASE-INVOICE-HEADER-084",
-        "BR-BPP-PURCHASE-INVOICE-HEADER-085"
+        "BR-BPP-PURCHASE-INVOICE-HEADER-085",
+        "BR-BPP-PURCHASE-INVOICE-HEADER-086"
       ]
     },
     {
@@ -47431,7 +47632,8 @@
         "BR-BPP-PURCHASE-INVOICE-HEADER-082",
         "BR-BPP-PURCHASE-INVOICE-HEADER-083",
         "BR-BPP-PURCHASE-INVOICE-HEADER-084",
-        "BR-BPP-PURCHASE-INVOICE-HEADER-085"
+        "BR-BPP-PURCHASE-INVOICE-HEADER-085",
+        "BR-BPP-PURCHASE-INVOICE-HEADER-086"
       ]
     },
     {
@@ -47521,7 +47723,8 @@
         "BR-BPP-PURCHASE-INVOICE-HEADER-082",
         "BR-BPP-PURCHASE-INVOICE-HEADER-083",
         "BR-BPP-PURCHASE-INVOICE-HEADER-084",
-        "BR-BPP-PURCHASE-INVOICE-HEADER-085"
+        "BR-BPP-PURCHASE-INVOICE-HEADER-085",
+        "BR-BPP-PURCHASE-INVOICE-HEADER-086"
       ]
     },
     {
@@ -47611,7 +47814,8 @@
         "BR-BPP-PURCHASE-INVOICE-HEADER-082",
         "BR-BPP-PURCHASE-INVOICE-HEADER-083",
         "BR-BPP-PURCHASE-INVOICE-HEADER-084",
-        "BR-BPP-PURCHASE-INVOICE-HEADER-085"
+        "BR-BPP-PURCHASE-INVOICE-HEADER-085",
+        "BR-BPP-PURCHASE-INVOICE-HEADER-086"
       ]
     },
     {
@@ -47701,7 +47905,8 @@
         "BR-BPP-PURCHASE-INVOICE-HEADER-082",
         "BR-BPP-PURCHASE-INVOICE-HEADER-083",
         "BR-BPP-PURCHASE-INVOICE-HEADER-084",
-        "BR-BPP-PURCHASE-INVOICE-HEADER-085"
+        "BR-BPP-PURCHASE-INVOICE-HEADER-085",
+        "BR-BPP-PURCHASE-INVOICE-HEADER-086"
       ]
     },
     {
@@ -47791,7 +47996,8 @@
         "BR-BPP-PURCHASE-INVOICE-HEADER-082",
         "BR-BPP-PURCHASE-INVOICE-HEADER-083",
         "BR-BPP-PURCHASE-INVOICE-HEADER-084",
-        "BR-BPP-PURCHASE-INVOICE-HEADER-085"
+        "BR-BPP-PURCHASE-INVOICE-HEADER-085",
+        "BR-BPP-PURCHASE-INVOICE-HEADER-086"
       ]
     },
     {

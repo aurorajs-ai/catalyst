@@ -51,3 +51,17 @@ export interface BusinessPartnerPortalExtractionStepTwoLineTaxWrite {
   taxAmount: number | null;
   taxRowIds: string[];
 }
+
+/**
+ * A tax breakdown row an accepted removal deletes, resolved by the worker: its id, its number, the
+ * values it had and the evidence the review gave. Only the id is written; the rest goes to the trace.
+ *
+ * @rule BR-BPP-PURCHASE-INVOICE-HEADER-086
+ */
+export interface BusinessPartnerPortalExtractionStepTwoTaxBreakdownRemoval {
+  breakdownId: string;
+  breakdownNumber: number;
+  evidence: string;
+  /** `percentage`, `base` and `amount` as stored. */
+  values: Record<string, unknown>;
+}

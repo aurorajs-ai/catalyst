@@ -131,6 +131,7 @@ const EMPTY_VALUE = '—';
 const DOUBT_REASON_KEY_SUFFIX_PARAM: Readonly<Record<string, string>> = {
   OPERATION_INVALID: 'cause',
   LINE_TAX_CORRECTION_REJECTED: 'cause',
+  TAX_BREAKDOWN_REMOVAL_REJECTED: 'cause',
   REASON_UNANSWERED: 'askedReason',
 };
 

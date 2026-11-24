@@ -13,6 +13,7 @@ import {
   type BusinessPartnerPortalDoubtReviewOperator,
   type BusinessPartnerPortalExtractionStepTwoReviewAnswer,
   type BusinessPartnerPortalLineTaxCorrection,
+  type BusinessPartnerPortalRemovedTaxBreakdown,
 } from '@app/business-partner-portal/shared/index.js';
 
 const MISMATCH = 'The Anthropic answer does not match the expected shape';
@@ -57,6 +58,7 @@ function toReview(entry: unknown): BusinessPartnerPortalExtractionStepTwoReviewA
     !Array.isArray(entry.actions) ||
     !Array.isArray(entry.reasonAnswers) ||
     !Array.isArray(entry.lineTaxCorrections) ||
+    (entry.removedTaxBreakdowns !== undefined && !Array.isArray(entry.removedTaxBreakdowns)) ||
     typeof entry.reconciled !== 'boolean' ||
     typeof entry.humanReviewReason !== 'string'
   ) {
@@ -77,7 +79,28 @@ function toReview(entry: unknown): BusinessPartnerPortalExtractionStepTwoReviewA
     humanReviewReason: entry.humanReviewReason === '' ? null : entry.humanReviewReason,
     reasonAnswers: entry.reasonAnswers.map(toReasonAnswer),
     lineTaxCorrections: entry.lineTaxCorrections.map(toLineTaxCorrection),
+    // A batch sent under step-two-v7 and collected after the deploy has no such list.
+    removedTaxBreakdowns: (Array.isArray(entry.removedTaxBreakdowns)
+      ? entry.removedTaxBreakdowns
+      : []
+    ).map(toRemovedTaxBreakdown),
   };
+}
+
+/** @rule BR-BPP-PURCHASE-INVOICE-HEADER-086 */
+function toRemovedTaxBreakdown(entry: unknown): BusinessPartnerPortalRemovedTaxBreakdown {
+  if (
+    !isRecord(entry) ||
+    typeof entry.breakdownNumber !== 'number' ||
+    !Number.isInteger(entry.breakdownNumber) ||
+    typeof entry.evidence !== 'string'
+  ) {
+    throw new Error(
+      `${MISMATCH}: a removed tax breakdown needs an integer breakdownNumber and an evidence text.`,
+    );
+  }
+
+  return { breakdownNumber: entry.breakdownNumber, evidence: entry.evidence };
 }
 
 function toReasonAnswer(entry: unknown): BusinessPartnerPortalDoubtReasonAnswer {
