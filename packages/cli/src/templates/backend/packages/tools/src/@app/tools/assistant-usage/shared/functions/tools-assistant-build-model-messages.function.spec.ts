@@ -170,6 +170,10 @@ describe('toolsAssistantBuildModelMessages', () => {
     expect(request.system).toMatch(/business data.*cite that section and declare PARTIAL/i);
   });
 
+  it('tells the model to choose no action when it declares NOT_FOUND', () => {
+    expect(request.system).toMatch(/coverage NOT_FOUND.*choose no action/i);
+  });
+
   it('offers no action block when there is none', () => {
     const text = userText(toolsAssistantBuildModelMessages({ ...input, actions: [] }));
 
