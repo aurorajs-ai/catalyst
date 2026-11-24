@@ -75,9 +75,14 @@ mocha's `--grep` while iterating.
   exit 0 and that the indexes only changed their `filePath` values.
 - [x] 3.3 Regenerate the skill registry with `.claude/skills/catalyst-update-skill-registry/SKILL.md`;
   verify its diff is path text only.
-- [ ] 3.4 Regenerate one back and one front module of a project-owned bounded context with the built
+- [x] 3.4 Regenerate one back and one front module of a project-owned bounded context with the built
   CLI; verify `git status` shows no change and no `.origin` file, and the headers read
   `@source blueprint/...` (AC #2).
+  Evidence accepted by the owner on 2026-11-24: no project-owned bounded context was in sync before
+  this change (`lacrem/shipment` already produced 8 `.origin` files from stale lock entries). The
+  predicate that `generate` uses (stored hash equals file hash) was compared before and after the
+  rename over the 5160 `.locks` entries, and no entry changed state. The regenerated header reads
+  `@source blueprint/lacrem/shipment.module.yaml`.
 - [x] 3.5 Full checks: `pnpm cli:test`, Prettier and the barrels lint on the diff, and
   `rg -i` for the legacy name over contents and file names (`rg --files --hidden`) of the whole tree
   except `.backlog/`; verify zero matches.
