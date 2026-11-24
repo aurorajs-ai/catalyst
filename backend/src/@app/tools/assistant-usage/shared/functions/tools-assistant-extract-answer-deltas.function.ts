@@ -15,6 +15,42 @@ const isHighSurrogate = (code: number): boolean => code >= 0xd800 && code <= 0xd
 const isLowSurrogate = (code: number): boolean => code >= 0xdc00 && code <= 0xdfff;
 
 /**
+ * Decodes the JSON string escape that starts at `pending[index]` (a backslash). `null` means the
+ * escape, or the surrogate pair it opens, is not complete yet: wait for more input.
+ */
+function decodeJsonEscape(pending: string, index: number): { text: string; next: number } | null {
+  const next = pending[index + 1];
+  if (next === undefined) return null;
+
+  if (next !== 'u') return { text: SIMPLE_ESCAPES[next] ?? next, next: index + 2 };
+
+  const hex = pending.slice(index + 2, index + 6);
+  if (hex.length < 4) return null;
+  if (!HEX_UNIT.test(hex)) return { text: hex, next: index + 6 };
+
+  const code = parseInt(hex, 16);
+  if (!isHighSurrogate(code)) return { text: String.fromCharCode(code), next: index + 6 };
+
+  return decodeEscapedPair(code, pending, index);
+}
+
+/** The high half `high` of an escaped pair at `index`: needs the whole `\uXXXX` that follows. */
+function decodeEscapedPair(
+  high: number,
+  pending: string,
+  index: number,
+): { text: string; next: number } | null {
+  const following = pending.slice(index + 6, index + 12);
+  if (following.length < 6 && '\\u'.startsWith(following.slice(0, 2))) return null;
+
+  const low = following.startsWith('\\u') ? parseInt(following.slice(2), 16) : NaN;
+  if (isLowSurrogate(low) && HEX_UNIT.test(following.slice(2))) {
+    return { text: String.fromCharCode(high, low), next: index + 12 };
+  }
+  return { text: String.fromCharCode(high), next: index + 6 };
+}
+
+/**
  * Turns the raw JSON text deltas of a model answer into the decoded text of its `answer` property.
  * It relies on `answer` being the first property of the schema: once the string closes, every later
  * delta yields nothing (the full text is parsed at the end by `toolsAssistantParseModelAnswer`).
@@ -57,42 +93,10 @@ export function toolsAssistantExtractAnswerDeltas(): (delta: string) => string {
         continue;
       }
 
-      const next = pending[index + 1];
-      if (next === undefined) break;
-
-      if (next !== 'u') {
-        output += SIMPLE_ESCAPES[next] ?? next;
-        index += 2;
-        continue;
-      }
-
-      const hex = pending.slice(index + 2, index + 6);
-      if (hex.length < 4) break;
-      if (!HEX_UNIT.test(hex)) {
-        output += hex;
-        index += 6;
-        continue;
-      }
-
-      const code = parseInt(hex, 16);
-      if (!isHighSurrogate(code)) {
-        output += String.fromCharCode(code);
-        index += 6;
-        continue;
-      }
-
-      // High half of an escaped pair: needs the whole `\uXXXX` that follows to decide.
-      const following = pending.slice(index + 6, index + 12);
-      if (following.length < 6 && '\\u'.startsWith(following.slice(0, 2))) break;
-
-      const low = following.startsWith('\\u') ? parseInt(following.slice(2), 16) : NaN;
-      if (isLowSurrogate(low) && HEX_UNIT.test(following.slice(2))) {
-        output += String.fromCharCode(code, low);
-        index += 12;
-      } else {
-        output += String.fromCharCode(code);
-        index += 6;
-      }
+      const escape = decodeJsonEscape(pending, index);
+      if (!escape) break;
+      output += escape.text;
+      index = escape.next;
     }
 
     pending = pending.slice(index);
