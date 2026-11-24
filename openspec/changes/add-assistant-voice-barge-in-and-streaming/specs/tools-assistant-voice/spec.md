@@ -269,7 +269,7 @@ SHALL never be spoken or executed by voice. Implements the rule that replaces BR
 #### Scenario: No text from the client is spoken
 
 - **WHEN** a client sends a message with text to speak or a turn id to speak
-- **THEN** the server synthesizes nothing from it and answers `voice:error` with a code
+- **THEN** the server synthesizes nothing from it: a message name it does not handle is dropped, and extra fields of `voice:phrase` are ignored
 
 #### Scenario: Only the answer is spoken
 
