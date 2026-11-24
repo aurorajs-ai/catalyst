@@ -56,7 +56,7 @@ export class ToolsAnthropicAssistantModelService implements ToolsAssistantModel 
     }
 
     try {
-      return { ...toolsAssistantParseModelAnswer(textBlock.text), usage };
+      return { ...toolsAssistantParseModelAnswer(textBlock.text), usage, model: message.model };
     } catch (error) {
       // The parser messages name the shape that failed, never the text of the answer.
       throw new ToolsAssistantModelError(

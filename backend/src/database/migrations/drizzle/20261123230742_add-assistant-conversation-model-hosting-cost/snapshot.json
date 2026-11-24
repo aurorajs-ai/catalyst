@@ -1,0 +1,115 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "9421527a-70ea-48d9-b3e4-21e8d5886369",
+  "prevIds": [
+    "5582b489-e54d-4130-b475-6e1fb3baa846"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "tools_assistant_conversation",
+        "model"
+      ],
+      "writes": [
+        "s|col|public.tools_assistant_conversation.model",
+        "n|col|public.tools_assistant_conversation.model",
+        "e|col|public.tools_assistant_conversation.model"
+      ],
+      "reads": [
+        "n|tbl|public.tools_assistant_conversation",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "tools_assistant_conversation",
+        "model_hosting"
+      ],
+      "writes": [
+        "s|col|public.tools_assistant_conversation.model_hosting",
+        "n|col|public.tools_assistant_conversation.model_hosting",
+        "e|col|public.tools_assistant_conversation.model_hosting"
+      ],
+      "reads": [
+        "n|tbl|public.tools_assistant_conversation",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "tools_assistant_conversation",
+        "estimated_cost"
+      ],
+      "writes": [
+        "s|col|public.tools_assistant_conversation.estimated_cost",
+        "n|col|public.tools_assistant_conversation.estimated_cost",
+        "e|col|public.tools_assistant_conversation.estimated_cost"
+      ],
+      "reads": [
+        "n|tbl|public.tools_assistant_conversation",
+        "n|sch|public"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "tools_assistant_conversation",
+        "name": "model",
+        "type": "varchar(255)",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "tools_assistant_conversation",
+        "name": "model_hosting",
+        "type": "varchar",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "tools_assistant_conversation",
+        "name": "estimated_cost",
+        "type": "numeric(15,8)",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    }
+  ]
+}

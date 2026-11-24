@@ -132,6 +132,43 @@ export const getAssistantConversationStandaloneColumns = (properties?: {
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },
     {
+      accessorKey: 'model',
+      id: 'model',
+      size: 300,
+      minSize: 160,
+      label: () => translator?.translate('tools.assistant-conversation.Model') ?? 'Model',
+      sortable: true,
+      searchable: true,
+      filterable: true,
+      exportable: true,
+      cell: (info) => `${info.getValue<string>() ?? ''}`,
+    },
+    {
+      accessorKey: 'modelHosting',
+      id: 'modelHosting',
+      size: 120,
+      label: () =>
+        translator?.translate('tools.assistant-conversation.ModelHosting') ?? 'ModelHosting',
+      sortable: true,
+      filterable: true,
+      exportable: true,
+      cell: () =>
+        flexRenderComponent(EnumCell, {
+          inputs: { prefix: 'tools.assistant-conversation.ModelHosting' },
+        }),
+    },
+    {
+      accessorKey: 'estimatedCost',
+      id: 'estimatedCost',
+      size: 100,
+      label: () =>
+        translator?.translate('tools.assistant-conversation.EstimatedCost') ?? 'EstimatedCost',
+      sortable: true,
+      filterable: true,
+      exportable: true,
+      cell: (info) => `${info.getValue<string>() ?? ''}`,
+    },
+    {
       accessorKey: 'offeredActionIds',
       id: 'offeredActionIds',
       size: 200,

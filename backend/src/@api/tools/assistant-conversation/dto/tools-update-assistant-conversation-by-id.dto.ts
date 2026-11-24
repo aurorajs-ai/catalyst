@@ -6,6 +6,7 @@ import {
   ToolsAssistantConversationCoverageEnum,
   ToolsAssistantConversationFeedbackEnum,
   ToolsAssistantConversationFeedbackReasonEnum,
+  ToolsAssistantConversationModelHostingEnum,
 } from '@api/graphql.js';
 import { ApiProperty } from '@nestjs/swagger';
 
@@ -91,6 +92,27 @@ export class ToolsUpdateAssistantConversationByIdDto {
     description: 'Tokens received from the provider (completion side) for this turn.',
   })
   outputTokens?: number;
+
+  @ApiProperty({
+    type: String,
+    description:
+      'Id of the model that answered, as the provider returned it in the response, which can differ from the model the assistant asked for (a local server may serve another loaded model). Lets reviewers compare feedback and tokens per model, since the configured model changes without a deploy. Null for turns stored before this property existed.',
+  })
+  model?: string;
+
+  @ApiProperty({
+    enum: ToolsAssistantConversationModelHostingEnum,
+    description:
+      'Where the model that answered runs: `HOSTED`: a third-party service billed per token; `SELF_HOSTED`: a server the owners run. Read only from the `tools.assistant.models` key-value table by model id, never inferred from the adapter. Null when the model is not in the table, and for turns stored before this property existed.',
+  })
+  modelHosting?: ToolsAssistantConversationModelHostingEnum;
+
+  @ApiProperty({
+    type: Number,
+    description:
+      'Estimated cost of the turn: input tokens × input price + output tokens × output price, both per million tokens, from the `tools.assistant.models` table, in the currency of that table. An estimate, not an invoice: no provider returns the price. 0 for a listed model priced at 0 (a local one); null, never 0, when the model is not in the table or the turn predates this property. Eight decimals keep the cost of one small turn from rounding to zero.',
+  })
+  estimatedCost?: number;
 
   @ApiProperty({
     type: Array,

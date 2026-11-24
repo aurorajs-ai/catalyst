@@ -23,6 +23,9 @@ The list shows one row per question (a turn of the conversation). When there is 
 | **Sent sections** | The manual sections handed to the assistant to answer. |
 | **Cited sections** | The manual sections the answer relied on. |
 | **Input tokens** and **Output tokens** | What the turn cost (see [Usage](/manual/tools.assistant-usage)). |
+| **Model** | The artificial intelligence model that wrote the answer. Turns stored before this column existed show it empty. |
+| **Hosting** | Where that model runs: **Hosted** (a provider on the internet) or **Self-hosted** (a server of your organization). It is empty if the model is not in the model table. |
+| **Estimated cost** | An estimate of what the turn cost, computed from its tokens and the per-million-token prices of the model table, in the currency of those prices. A self-hosted model costs 0. It is empty if the model is not in the table. |
 | **Offered actions** | The guided actions the answer proposed to the user. |
 | **Opened action** | The action the user opened, if any. |
 | **Tour completed** | Whether the user finished the guided tour of that action. |
@@ -30,6 +33,8 @@ The list shows one row per question (a turn of the conversation). When there is 
 | **Feedback reason** | Why it was not useful: **Missing information**, **Incorrect** or **Unclear**. |
 
 To find what is missing in the manual, filter by **Coverage** equal to **Not found** or **Partial**, or by **Feedback** equal to **Not useful**.
+
+To compare models, filter by **Model** and look at its **Feedback** and its **Estimated cost**. The model table is the key `tools.assistant.models` in [Key-values](/manual/tools.key-value): for each model it keeps its hosting and its input and output prices per million tokens. If you add a model or change a price, new turns use it; earlier turns keep what was computed when they were stored.
 
 Keep in mind:
 

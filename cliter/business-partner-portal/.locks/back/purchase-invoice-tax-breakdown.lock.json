@@ -57,7 +57,7 @@
       "path": "backend/src/@app/business-partner-portal/purchase-invoice-tax-breakdown/application/update/business-partner-portal-update-purchase-invoice-tax-breakdown-by-id.service.ts"
     },
     {
-      "integrity": "sha1:a637cdcfb40502d49008cf4bca44f25785dc4906",
+      "integrity": "sha1:e19410d38ff46c80c3dced264ac529756eb163b0",
       "path": "backend/src/@app/business-partner-portal/purchase-invoice-tax-breakdown/domain/business-partner-portal-purchase-invoice-tax-breakdown.field-schema.ts"
     },
     {
@@ -97,15 +97,15 @@
       "path": "backend/src/@api/business-partner-portal/purchase-invoice-tax-breakdown/controllers/business-partner-portal-paginate-purchase-invoice-tax-breakdowns.controller.ts"
     },
     {
-      "integrity": "sha1:39a194a27c8b9c78f27ec15f975548ae76551013",
+      "integrity": "sha1:86d447d469e4916409a0d4ccf2a532b7fae6224b",
       "path": "backend/src/@api/business-partner-portal/purchase-invoice-tax-breakdown/dto/business-partner-portal-purchase-invoice-tax-breakdown.dto.ts"
     },
     {
-      "integrity": "sha1:24f5aba599f73bbdb2322648700648eb9f8061b9",
+      "integrity": "sha1:d30f8d22d49c8a6cf517c1950d254bbf319ae54f",
       "path": "backend/src/@api/business-partner-portal/purchase-invoice-tax-breakdown/dto/business-partner-portal-update-purchase-invoice-tax-breakdown-by-id.dto.ts"
     },
     {
-      "integrity": "sha1:b94633883061b9f0386331c03a905fb3401081c6",
+      "integrity": "sha1:ae8b4d2e4249a6b83c8aa7f4f8f4c3050dffefd7",
       "path": "backend/src/@api/business-partner-portal/purchase-invoice-tax-breakdown/dto/business-partner-portal-update-purchase-invoice-tax-breakdowns.dto.ts"
     },
     {
@@ -113,7 +113,7 @@
       "path": "backend/src/@api/business-partner-portal/purchase-invoice-tax-breakdown/dto/index.ts"
     },
     {
-      "integrity": "sha1:d04192f84762ead0a34d4062c2094cb8788284c2",
+      "integrity": "sha1:826ec3e2bc5f43e31d937f8609d483065acff1c3",
       "path": "backend/src/@api/business-partner-portal/purchase-invoice-tax-breakdown/graphql/business-partner-portal-purchase-invoice-tax-breakdown.graphql"
     },
     {

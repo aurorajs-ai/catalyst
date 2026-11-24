@@ -1,0 +1,143 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "5582b489-e54d-4130-b475-6e1fb3baa846",
+  "prevIds": [
+    "43c87cf2-b16f-4bb6-9e07-7d6c856ca988"
+  ],
+  "footprints": [
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "business_partner_portal_purchase_invoice_position",
+        "unit_price"
+      ],
+      "writes": [
+        "s|colprop|public.business_partner_portal_purchase_invoice_position.unit_price.type",
+        "s|colprop|public.business_partner_portal_purchase_invoice_position.unit_price.default"
+      ],
+      "reads": [
+        "n|tbl|public.business_partner_portal_purchase_invoice_position",
+        "n|sch|public",
+        "n|col|public.business_partner_portal_purchase_invoice_position.unit_price"
+      ],
+      "sqlHash": "7926dce6bfa49f89"
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "business_partner_portal_purchase_invoice_position",
+        "discount_amount"
+      ],
+      "writes": [
+        "s|colprop|public.business_partner_portal_purchase_invoice_position.discount_amount.type",
+        "s|colprop|public.business_partner_portal_purchase_invoice_position.discount_amount.default"
+      ],
+      "reads": [
+        "n|tbl|public.business_partner_portal_purchase_invoice_position",
+        "n|sch|public",
+        "n|col|public.business_partner_portal_purchase_invoice_position.discount_amount"
+      ],
+      "sqlHash": "b911b5ad343a9447"
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "business_partner_portal_purchase_invoice_position",
+        "subtotal"
+      ],
+      "writes": [
+        "s|colprop|public.business_partner_portal_purchase_invoice_position.subtotal.type",
+        "s|colprop|public.business_partner_portal_purchase_invoice_position.subtotal.default"
+      ],
+      "reads": [
+        "n|tbl|public.business_partner_portal_purchase_invoice_position",
+        "n|sch|public",
+        "n|col|public.business_partner_portal_purchase_invoice_position.subtotal"
+      ],
+      "sqlHash": "228164eff353aae0"
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "business_partner_portal_purchase_invoice_position",
+        "position_total"
+      ],
+      "writes": [
+        "s|colprop|public.business_partner_portal_purchase_invoice_position.position_total.type",
+        "s|colprop|public.business_partner_portal_purchase_invoice_position.position_total.default"
+      ],
+      "reads": [
+        "n|tbl|public.business_partner_portal_purchase_invoice_position",
+        "n|sch|public",
+        "n|col|public.business_partner_portal_purchase_invoice_position.position_total"
+      ],
+      "sqlHash": "4dff9478727947f0"
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "business_partner_portal_purchase_invoice_position_tax",
+        "amount"
+      ],
+      "writes": [
+        "s|colprop|public.business_partner_portal_purchase_invoice_position_tax.amount.type",
+        "s|colprop|public.business_partner_portal_purchase_invoice_position_tax.amount.default"
+      ],
+      "reads": [
+        "n|tbl|public.business_partner_portal_purchase_invoice_position_tax",
+        "n|sch|public",
+        "n|col|public.business_partner_portal_purchase_invoice_position_tax.amount"
+      ],
+      "sqlHash": "ab72d8ba5f69b8e0"
+    }
+  ],
+  "deltas": [
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"business_partner_portal_purchase_invoice_position\",\"unit_price\"]",
+      "set": {
+        "type": "numeric(12,4)"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"business_partner_portal_purchase_invoice_position\",\"discount_amount\"]",
+      "set": {
+        "type": "numeric(12,4)"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"business_partner_portal_purchase_invoice_position\",\"subtotal\"]",
+      "set": {
+        "type": "numeric(12,4)"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"business_partner_portal_purchase_invoice_position\",\"position_total\"]",
+      "set": {
+        "type": "numeric(12,4)"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"business_partner_portal_purchase_invoice_position_tax\",\"amount\"]",
+      "set": {
+        "type": "numeric(12,4)"
+      }
+    }
+  ]
+}

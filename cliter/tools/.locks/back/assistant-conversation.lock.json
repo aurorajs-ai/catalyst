@@ -69,7 +69,7 @@
       "path": "backend/src/@app/tools/assistant-conversation/application/sum/tools-sum-assistant-conversation.service.ts"
     },
     {
-      "integrity": "sha1:a9f13c7b409964cd5d279e5f5e2229d6c3410d58",
+      "integrity": "sha1:a30be0e2afd1949c22ce2cb6f24bd9de545be96f",
       "path": "backend/src/@app/tools/assistant-conversation/domain/tools-assistant-conversation.field-schema.ts"
     },
     {
@@ -85,7 +85,7 @@
       "path": "backend/src/@app/tools/assistant-conversation/infrastructure/drizzle/tools-drizzle-assistant-conversation.repository.ts"
     },
     {
-      "integrity": "sha1:f6622e71a2bfd5656a4ccd3628b966b3fd7208f9",
+      "integrity": "sha1:9565aba52436f0fd6434c76d44d9697f9fb3195f",
       "path": "backend/src/@app/tools/assistant-conversation/infrastructure/drizzle/tools-drizzle-assistant-conversation.schema.ts"
     },
     {
@@ -129,15 +129,15 @@
       "path": "backend/src/@api/tools/assistant-conversation/controllers/tools-sum-assistant-conversation.controller.ts"
     },
     {
-      "integrity": "sha1:2823a0755b4f45ef79df456a2e82fa7967791add",
+      "integrity": "sha1:f0aa54803cb2447201018c40712c95a70ca1ec9b",
       "path": "backend/src/@api/tools/assistant-conversation/dto/tools-assistant-conversation.dto.ts"
     },
     {
-      "integrity": "sha1:faadbc4181989b3a731cbe2963e31db3dd3c8a2c",
+      "integrity": "sha1:6ef26f961bcddb8376faa9ffa5451c37f70c9913",
       "path": "backend/src/@api/tools/assistant-conversation/dto/tools-update-assistant-conversation-by-id.dto.ts"
     },
     {
-      "integrity": "sha1:c7d17dce463943a000437a50c44796a451932d40",
+      "integrity": "sha1:f26f45c2cd63f3811c44f4ea9a3383741dcaa602",
       "path": "backend/src/@api/tools/assistant-conversation/dto/tools-update-assistant-conversations.dto.ts"
     },
     {
@@ -145,7 +145,7 @@
       "path": "backend/src/@api/tools/assistant-conversation/dto/index.ts"
     },
     {
-      "integrity": "sha1:dfac72b4bc3f94fb0d61af7b5f7a9e13ff59d24b",
+      "integrity": "sha1:f34fe2ec18681d3c520a785117dc9e665518f109",
       "path": "backend/src/@api/tools/assistant-conversation/graphql/tools-assistant-conversation.graphql"
     },
     {

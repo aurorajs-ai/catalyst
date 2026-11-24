@@ -3,10 +3,10 @@ id: T-443
 title: >-
   Los tests unitarios del frontend vuelven a compilar: nav-user.spec.ts accede a
   la imagen del avatar por la directiva correcta
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-11-23T11:33:00Z'
-updated_date: '2026-11-23T21:09:00Z'
+updated_date: '2026-11-23T22:02:00Z'
 labels:
   - tier:minor
   - lane:frontier
@@ -60,4 +60,27 @@ Evidencias (2026-11-23, rama task/T-443, commit 6217c42e5):
 - AC3: sin cambios. El diff toca solo dos .spec.ts y no cambia comportamiento de iam; no afecta a procesos ni a reglas de negocio.
 - AC4: sin cambios. El diff no cambia nada visible para el usuario; el manual de iam no se toca.
 - DoD: Prettier sin cambios en el diff; hr:lint-barrels sin violaciones en los ficheros staged (39 hallazgos previos fuera del diff).
+
+## Registro de ejecución
+
+- **Modo:** supervisada — desconocido
+- **Resultado del intento 1:** desconocido
+- **Rondas de corrección:** desconocido — revisor: desconocido
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** desconocido — tipo: desconocido
+- **Fallos de entorno:** desconocido
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #765
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-11-23T22:02:00Z
+
+---
+
+PR mergeado: tarea completada.
+
+---
+<!-- COMMENTS:END -->

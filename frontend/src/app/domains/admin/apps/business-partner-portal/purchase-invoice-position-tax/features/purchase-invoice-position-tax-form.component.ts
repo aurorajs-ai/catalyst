@@ -100,7 +100,7 @@ import {
             id="amount"
             type="number"
             [formField]="signalForm.amount"
-            step="0.01"
+            step="0.0001"
             hlmInput
           />
           @for (error of signalForm.amount().errors(); track error.kind) {

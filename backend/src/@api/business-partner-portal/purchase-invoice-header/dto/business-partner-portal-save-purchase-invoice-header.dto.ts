@@ -25,7 +25,7 @@ export class BusinessPartnerPortalSavePurchaseInvoiceHeaderPositionDto {
   @ApiProperty({ type: Number, description: 'Quantity of the line, up to 4 decimals.' })
   quantity: number;
 
-  @ApiProperty({ type: Number, description: 'Unit price of the line, up to 2 decimals.' })
+  @ApiProperty({ type: Number, description: 'Unit price of the line, up to 4 decimals.' })
   unitPrice: number;
 
   @ApiProperty({
@@ -41,7 +41,8 @@ export class BusinessPartnerPortalSavePurchaseInvoiceHeaderPositionDto {
     type: Number,
     required: false,
     nullable: true,
-    description: 'Discount of the line as an amount. See discountPercent: send exactly one.',
+    description:
+      'Discount of the line as an amount, up to 4 decimals. See discountPercent: send exactly one.',
   })
   discountAmount?: number | null;
 
