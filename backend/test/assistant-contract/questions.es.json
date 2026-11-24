@@ -322,6 +322,49 @@
     "answerSnippet": "Añade o quita elementos en Roles y en Tenants"
   },
   {
+    "id": "here-create-role",
+    "question": "¿Cómo creo uno nuevo?",
+    "route": "/iam/role",
+    "expectedCoverage": "ANSWERED",
+    "group": "tune",
+    "expectedSectionIds": ["iam.role.crear-un-rol"],
+    "expectedActionIds": ["create-role"],
+    "answerSnippet": "Escribe el Nombre del rol"
+  },
+  {
+    "id": "here-delete-tenant",
+    "question": "¿Cómo borro uno?",
+    "route": "/iam/tenant",
+    "expectedCoverage": "ANSWERED",
+    "group": "tune",
+    "expectedSectionIds": [
+      "iam.tenant.editar-o-eliminar-un-tenant",
+      "general.02-listados.eliminar-una-fila"
+    ],
+    "expectedActionIds": [],
+    "answerSnippet": "no se pueden editar ni eliminar desde aquí"
+  },
+  {
+    "id": "here-purpose-tenant",
+    "question": "¿Para qué sirve esta pantalla?",
+    "route": "/iam/tenant",
+    "expectedCoverage": "ANSWERED",
+    "group": "validate",
+    "expectedSectionIds": ["iam.tenant.intro"],
+    "expectedActionIds": [],
+    "answerSnippet": "Esta pantalla sirve para dar de alta los tenants"
+  },
+  {
+    "id": "here-what-country",
+    "question": "¿Qué se hace aquí?",
+    "route": "/common/country",
+    "expectedCoverage": "ANSWERED",
+    "group": "validate",
+    "expectedSectionIds": ["common.country.intro"],
+    "expectedActionIds": [],
+    "answerSnippet": "El catálogo de países recoge cada país"
+  },
+  {
     "id": "out-weather",
     "question": "¿Qué tiempo hace hoy en Madrid?",
     "route": "/tools/key-value",
