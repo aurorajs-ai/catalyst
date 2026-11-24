@@ -58,8 +58,9 @@ export class ToolsAnthropicAssistantModelService implements ToolsAssistantModel 
     const extractAnswerDelta = toolsAssistantExtractAnswerDeltas();
 
     let message: Anthropic.Message;
+    let stream: ReturnType<Anthropic['messages']['stream']> | undefined;
     try {
-      const stream = new Anthropic({ apiKey }).messages.stream(
+      stream = new Anthropic({ apiKey }).messages.stream(
         toolsAnthropicBuildAssistantRequest(input, model),
       );
 
@@ -72,9 +73,11 @@ export class ToolsAnthropicAssistantModelService implements ToolsAssistantModel 
 
       message = await stream.finalMessage();
     } catch (error) {
-      // Same rule as `ask`: neither the SDK message nor its cause is kept.
+      // Same rule as `ask`: neither the SDK message nor its cause is kept. A break after
+      // `message_start` still carries the tokens the provider already reported, so they are billed.
       throw new ToolsAssistantModelError(
         `The Anthropic request failed${error instanceof Error ? ` (${error.name})` : ''}.`,
+        usageSoFar(stream),
       );
     }
 
@@ -138,4 +141,19 @@ export class ToolsAnthropicAssistantModelService implements ToolsAssistantModel 
 
     return value;
   }
+}
+
+/**
+ * The usage the SDK stream accumulated from `message_start` and `message_delta`, or `undefined`
+ * before the provider reported any. It is read from the snapshot, never from an error.
+ */
+function usageSoFar(
+  stream: ReturnType<Anthropic['messages']['stream']> | undefined,
+): ToolsAssistantModelUsage | undefined {
+  const usage = stream?.currentMessage?.usage;
+  if (typeof usage?.input_tokens !== 'number' || typeof usage.output_tokens !== 'number') {
+    return undefined;
+  }
+
+  return { inputTokens: usage.input_tokens, outputTokens: usage.output_tokens };
 }
