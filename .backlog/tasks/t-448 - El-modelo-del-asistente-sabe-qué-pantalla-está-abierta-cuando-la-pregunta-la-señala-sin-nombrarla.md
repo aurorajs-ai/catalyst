@@ -3,10 +3,10 @@ id: T-448
 title: >-
   El modelo del asistente sabe qué pantalla está abierta cuando la pregunta la
   señala sin nombrarla
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-11-24T12:32:00Z'
-updated_date: '2026-11-24T12:42:00Z'
+updated_date: '2026-11-24T15:11:00Z'
 labels:
   - tier:medium
   - lane:frontier
