@@ -1,10 +1,10 @@
 ---
 id: T-450
 title: Publicar el CLI 5.0.0 y migrar los proyectos a blueprint/
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-11-24T21:42:00Z'
-updated_date: '2026-11-24T22:39:00Z'
+updated_date: '2026-11-24T22:58:00Z'
 labels:
   - tier:complex
   - lane:frontier
@@ -67,4 +67,27 @@ Archivado (2026-11-24): openspec/changes/archive/2026-11-24-adopt-blueprint-fold
 AC #4 (2026-11-24): documentación actualizada en aurorajs-ai/docs#19 (55 ficheros en/es): 53 con rutas reescritas; module-scaffolding, installable-packages, install-and-upgrade-packages y reference/module-yaml corregidos (sin la migración de upgrade, carpeta ausente, patrón de SchemaStore); referencia del CLI regenerada con pnpm sync (upgrade.md sin el paso de migración). rg -i del nombre anterior: cero; pnpm build y check:links sin errores.
 
 PR: https://github.com/aurorajs-ai/catalyst/pull/781
+
+## Registro de ejecución
+
+- **Modo:** supervisada — desconocido
+- **Resultado del intento 1:** desconocido
+- **Rondas de corrección:** desconocido — revisor: desconocido
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** desconocido — tipo: desconocido
+- **Fallos de entorno:** desconocido
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #781
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-11-24T22:58:00Z
+
+---
+
+PR mergeado: tarea completada.
+
+---
+<!-- COMMENTS:END -->
