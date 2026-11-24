@@ -142,7 +142,7 @@ it.
 
 ## Weak signals today
 
-The battery has 40 questions (30 `ANSWERED`, 1 `PARTIAL`, 9 `NOT_FOUND`) against a manual of 71
+The battery has 41 questions (31 `ANSWERED`, 1 `PARTIAL`, 9 `NOT_FOUND`) against a manual of 71
 chapters and 372 sections. The questions cover the three kinds of question of the retrieval design
 (D16):
 
@@ -154,8 +154,8 @@ chapters and 372 sections. The questions cover the three kinds of question of th
   `tools.key-value.crear-una-clave-valor`: its text already holds every step, so no
   `general.03-formularios` section is expected.
 - A field or action of one screen (`create-*`, `edit-*`, `screen-*`).
-- A process across screens (`process-grant-access`: the process section of `iam.account` and the
-  `iam.role`, `iam.tenant` and `iam.account` sections it links).
+- A process across screens (`process-grant-access`: the process section of `iam.account`, whose
+  steps link the `iam.role` and `iam.tenant` sections).
 
 Measured offline (real `ManualOramaSearchEngine` and `ManualCatalogSectionReader`, 5 candidates, all
 permissions) on the compiled manual and over the 30 `ANSWERED` questions (the `PARTIAL` one was not
@@ -168,14 +168,33 @@ change: a screen section links to the common ones instead of repeating them.
 
 Weak signals:
 
-- `process-new-user` («¿Cómo creo una cuenta de usuario nueva?», from `/iam/account`) misses
-  `iam.account.dar-acceso-a-una-persona-a-la-aplicacion`: the search finds «Crear una cuenta» but
-  not the process section, and a lexical search cannot bridge the two. The expectation stays: a
-  correct answer needs the process.
+- `process-new-user` («¿Cómo creo una cuenta de usuario nueva?», from `/iam/account`) expects only
+  `iam.account.crear-una-cuenta`. It used to also expect
+  `iam.account.dar-acceso-a-una-persona-a-la-aplicacion`, but that section answers another question
+  (preparing a role and a tenant to give a person access) and `crear-una-cuenta` holds the
+  `answerSnippet`. Measured offline (compiled manual, 5 candidates): with the route the section
+  ranks 10th, behind the other sections of the screen; without the route it is not in the top 12.
+  The question shares no vocabulary with it («persona», «acceso», «preparar un rol»), and a lexical
+  search cannot bridge that. The question is asked the way a user writes it, so the expectation
+  changed, not the search.
+- `process-grant-access` expects only the process section
+  `iam.account.dar-acceso-a-una-persona-a-la-aplicacion`. That section holds every step and the
+  `answerSnippet`; its steps only link `iam.role.asignar-permisos-a-un-rol`,
+  `iam.tenant.crear-un-tenant` and, for later changes,
+  `iam.account.cambiar-los-roles-y-los-tenants-de-una-cuenta`. The prompt asks to cite the sections
+  the answer used, not the sections they link. Measured on six real runs (2026-11-24, 5 candidates):
+  all the linked sections reached the model, and four answers cited only the process section, with
+  the right coverage and the snippet found. A linked section the answer cites is not a failure.
 - Every question carries the route of the screen it is about, so the contract measures the best case
   (the user asks from the right screen). Form questions carry the form route
   (`/tools/key-value/new`, `/tools/key-value/edit/1`), which ranks as its screen. A question asked
   from another screen ranks by relevance only.
-- Only `create-key-value` is declared (`tools.key-value`), and it is attached to every section of
-  that chapter. The action check proves little beyond that one chapter.
+- Actions come from the `cliter/<bc>/actions.yaml` files (the compiled manual attaches them to the
+  sections of their screen), so this README does not list them. An action is expected only when the
+  question asks to do what the action opens: `create-steps`, `create-register`, `secret-how`,
+  `nav-service-account`, `process-grant-access` and `process-new-user` expect `create-key-value` or
+  `create-account`, and `out-invoices` expects `open-purchase-invoices` (the screen that answers its
+  `PARTIAL`). A question that asks to understand a field or a value (`type-json`, `type-boolean`,
+  `create-cache`) expects none. A `NOT_FOUND` question always expects none: the system prompt tells
+  the model to choose no action when it declares `NOT_FOUND`.
 - The ablation runs on a small sample: do not remove an instruction on this evidence alone.

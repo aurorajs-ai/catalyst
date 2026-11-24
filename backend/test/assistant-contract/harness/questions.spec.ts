@@ -73,7 +73,7 @@ describe('questions.es.json', () => {
     expect(questions.find(({ id }) => id === 'out-invoices')).toMatchObject({
       expectedCoverage: 'PARTIAL',
       expectedSectionIds: ['business-partner-portal.purchase-invoice-header.intro'],
-      expectedActionIds: [],
+      expectedActionIds: ['open-purchase-invoices'],
     });
   });
 
