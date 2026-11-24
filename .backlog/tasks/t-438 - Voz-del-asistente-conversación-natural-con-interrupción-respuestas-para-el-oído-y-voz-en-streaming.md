@@ -6,7 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-11-22T21:03:00Z'
-updated_date: '2026-11-24T08:15:00Z'
+updated_date: '2026-11-24T08:36:00Z'
 labels:
   - tier:complex
   - lane:frontier
@@ -72,4 +72,34 @@ Página desechable fuera del repo, en Chrome con los altavoces del MacBook y sin
 
 Conclusión: la cancelación de eco de Chrome elimina la reproducción de Web Audio, y el VAD sigue detectando la voz del usuario encima. Decisión D1: el VAD sigue activo mientras el asistente habla, y la reproducción se corta con `onSpeechRealStart`, unos 0,6 s después de `onSpeechStart`, para que una tos no la corte.
 Límite: se midió en un solo Mac y con un solo volumen.
+
+### Spikes 1.2 y 1.3 — streaming con salida estructurada estricta (2026-11-24): GO en los dos adaptadores
+
+Scripts desechables en `backend/test/spike-t438/`, que no se suben al repo. Cada script usa la petición real del adaptador y las secciones reales del manual: Orama + `ManualSearchHandler` + expansión de enlaces, entre 13 y 21 secciones por pregunta. Las 5 preguntas reales tratan de key-value, procedure, migration, custom fields y mailbox.
+
+**Anthropic `claude-haiku-5-5`** (`messages.stream` + `finalMessage()`, el mismo `output_config`):
+
+| # | primer carácter de `answer` (ms) | fin de `answer` (ms) | respuesta completa (ms) | in/out tokens |
+| --- | --- | --- | --- | --- |
+| 1 | 1563 | 2010 | 2318 | 5000/285 |
+| 2 | 656 | 1027 | 1180 | 4201/185 |
+| 3 | 818 | 1145 | 1398 | 4060/216 |
+| 4 | 762 | 1775 | 2125 | 6302/410 |
+| 5 | 691 | 1480 | 1858 | 6488/391 |
+
+Los 5 streams se aceptaron, los 5 JSON son válidos y en los 5 `answer` llega primero. El uso llega en el mensaje final, y el `stop_reason` es `end_turn`. Cada respuesta llega en 28 a 69 deltas.
+
+**LM Studio `google/gemma-4-e4b`** (`stream: true`, `include_usage`, `response_format` json_schema strict):
+
+| # | primer carácter de `answer` (ms) | fin de `answer` (ms) | respuesta completa (ms) | in/out tokens |
+| --- | --- | --- | --- | --- |
+| 1 (en frío) | 4176 | 6301 | 7978 | 2654/211 |
+| 2 | 934 | 2158 | 2803 | 2070/105 |
+| 3 | 911 | 1585 | 2339 | 2056/84 |
+| 4 | 1524 | 3108 | 4788 | 3415/178 |
+| 5 | 1556 | 7013 | 8271 | 3432/360 |
+
+Los 5 streams se aceptaron, los 5 JSON son válidos y en los 5 `answer` llega primero. El uso llega en el último chunk, que no tiene `choices`, y el `finish_reason` es `stop`. Llega un delta por token.
+
+Gate 1.4: GO en los dos perfiles. Lo registré en design.md D5.
 <!-- SECTION:NOTES:END -->
