@@ -1,9 +1,10 @@
 ---
 id: T-426
 title: Renombrar la carpeta cliter/ a blueprint/
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-11-19T20:10:00Z'
+updated_date: '2026-11-24T16:42:00Z'
 labels:
   - tier:complex
   - lane:frontier
