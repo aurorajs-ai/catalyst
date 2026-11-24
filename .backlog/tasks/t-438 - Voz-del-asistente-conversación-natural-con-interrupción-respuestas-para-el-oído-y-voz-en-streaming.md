@@ -6,7 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-11-22T21:03:00Z'
-updated_date: '2026-11-24T08:36:00Z'
+updated_date: '2026-11-24T08:56:00Z'
 labels:
   - tier:complex
   - lane:frontier
@@ -102,4 +102,22 @@ Los 5 streams se aceptaron, los 5 JSON son válidos y en los 5 `answer` llega pr
 Los 5 streams se aceptaron, los 5 JSON son válidos y en los 5 `answer` llega primero. El uso llega en el último chunk, que no tiene `choices`, y el `finish_reason` es `stop`. Llega un delta por token.
 
 Gate 1.4: GO en los dos perfiles. Lo registré en design.md D5.
+
+### 3.3 — Batería de contrato con `channel: 'text'` (2026-11-24, claude-haiku-5-5, es)
+
+| Candidatas | Total | Ajuste | Validación | Recuperación | Falsos rechazos | Falsas respuestas | Fallos de parseo |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 5 | 85 % | 85 % | 86 % | 98 % | 0 | 0 | 0 |
+| 3 | 85 % | 81 % | 93 % | 98 % | 0 | 0 | 0 |
+| 10 | 80 % | 85 % | 71 % | 100 % | 0 | 0 | 0 |
+
+Fallos con 5 candidatas: list-secret-search, type-json, delete-undo, process-grant-access, process-new-user (recuperación) y out-invoices.
+La última cifra registrada es la de T-356, ronda 2: un 85 % en total y un 93 % en validación. Esta ejecución también da un 85 % en total.
+No hay regresión atribuible al cambio, por dos motivos:
+
+- Para `text`, el diff de `toolsAssistantBuildModelMessages` solo añade `VOICE_INSTRUCTION` cuando `channel === 'voice'`.
+- `toolsAnthropicBuildAssistantRequest` no cambia, y una instantánea fija la salida `text`.
+
+La petición que recibe el modelo con `text` es idéntica byte a byte a la de antes. La diferencia en validación con 5 candidatas viene de la variación entre ejecuciones del modelo.
+El test de la batería falla por su aserción `failedIds == []`. Esa aserción ya fallaba antes de este cambio, porque la batería nunca llega al 100 %.
 <!-- SECTION:NOTES:END -->

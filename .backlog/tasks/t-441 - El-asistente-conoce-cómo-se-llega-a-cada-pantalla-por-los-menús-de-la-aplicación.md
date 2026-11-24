@@ -3,10 +3,10 @@ id: T-441
 title: >-
   El asistente conoce cómo se llega a cada pantalla por los menús de la
   aplicación
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-11-23T09:47:00Z'
-updated_date: '2026-11-24T08:26:00Z'
+updated_date: '2026-11-24T08:53:00Z'
 labels:
   - tier:complex
   - lane:frontier
@@ -18,6 +18,8 @@ dependencies: []
 references:
   - T-433.2
   - https://github.com/avvale/aurora-catalyst/pull/769
+  - https://github.com/avvale/aurora-catalyst/pull/770
+  - https://github.com/avvale/aurora-catalyst-docs/pull/17
 priority: medium
 type: feature
 ordinal: 315001
@@ -43,14 +45,14 @@ Test command: pnpm --filter aurora-back test src/@app/tools/
 - [x] #4 Ante «¿cómo creo una cuenta de servicio?» el asistente indica el camino hasta Cuentas además de los pasos
 - [x] #5 Procesos y reglas de negocio de tools revisados: procesos con /processes:check, reglas con /business-rules:check — sin cambios | actualizados <ids>
 - [x] #6 Manual de tools revisado con catalyst-user-manual (tarea, diff y capítulo) — sin cambios | actualizado <capítulos>
-- [ ] #7 Documentación técnica revisada con catalyst-docs-from-spec (tarea y diff) — sin cambios | actualizada <PR de docs>
+- [x] #7 Documentación técnica revisada con catalyst-docs-from-spec (tarea y diff) — sin cambios | actualizada <PR de docs>
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
 - [x] #1 Scoped tests pass with the command declared in the task
 - [x] #2 Prettier and barrels lint pass on the diff
-- [ ] #3 Every acceptance criterion is checked with evidence
+- [x] #3 Every acceptance criterion is checked with evidence
 - [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
 
@@ -69,4 +71,29 @@ DoD: pnpm --filter aurora-back test src/@app/tools/ → 961 passed; Prettier en 
 AC #7 se cierra tras el merge: archivar el cambio y pasar catalyst-docs-from-spec.
 
 PR #769 abierta a main (2026-11-24), tras mezclar origin/main: 981 tests de tools y 61 del harness en verde, tsc limpio, espejo sin cambios.
+
+AC #7: documentación técnica actualizada en aurora-catalyst-docs PR #17 (concepts/frontend/in-app-user-manual y guides/frontend/write-a-manual-chapter, en y es; build, test y check:links en verde). Archivo del cambio y sincronía de specs: PR #770 (in-app-user-manual 1 modificado + 4 nuevos; user-manual-assistant 2; user-manual-authoring 2). business-rules:promote: sin cambios (el proposal solo declara «mantiene»).
+
+## Registro de ejecución
+
+- **Modo:** supervisada — desconocido
+- **Resultado del intento 1:** desconocido
+- **Rondas de corrección:** desconocido — revisor: desconocido
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** desconocido — tipo: desconocido
+- **Fallos de entorno:** desconocido
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #770
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-11-24T08:53:00Z
+
+---
+
+PR mergeado: tarea completada.
+
+---
+<!-- COMMENTS:END -->
