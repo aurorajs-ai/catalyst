@@ -258,7 +258,103 @@ describe('ManualSearchHandler', () => {
         expect(result[1]?.id).toBe('other0');
       });
 
-      it('still logs a failed search when the route matches nothing and isFailureLogged is on', async () => {
+      it('sends the sections of the open screen the query does not match, before every other hit', async () => {
+        engine.search.mockResolvedValue([
+          { id: 'welcome', excerpt: 'welcome' },
+          { id: 'roles-b', excerpt: 'matched roles-b' },
+        ]);
+
+        const result = await handler.main({
+          lang: 'es',
+          query: 'x',
+          permissions,
+          route: '/iam/role',
+        });
+
+        expect(result.map(({ id }) => id)).toEqual(['roles-b', 'roles-a', 'welcome']);
+        expect(result[1]).toEqual({
+          id: 'roles-a',
+          chapterId: 'chapter.roles-a',
+          title: 'Title roles-a',
+          route: '/iam/role',
+          excerpt: 'text roles-a',
+        });
+      });
+
+      it('sends the sections of the open screen when no word of the query matches the manual', async () => {
+        engine.search.mockResolvedValue([]);
+
+        const result = await handler.main({
+          lang: 'es',
+          query: 'xyzzy',
+          permissions,
+          route: '/iam/account/edit/1',
+          isFailureLogged: false,
+        });
+
+        expect(result.map(({ id }) => id)).toEqual(['accounts-a', 'accounts-b']);
+      });
+
+      it('never sends an unmatched section of the open screen the principal may not read', async () => {
+        engine.search.mockResolvedValue([]);
+
+        const result = await handler.main({
+          lang: 'es',
+          query: 'x',
+          permissions: ['iam.account.get'],
+          route: '/iam/role',
+          isFailureLogged: false,
+        });
+
+        expect(result).toEqual([]);
+      });
+
+      it('cuts the excerpt of an unmatched section to the opening of its text', async () => {
+        const long = {
+          ...section('long', 'iam.role.get'),
+          route: '/iam/role',
+          text: 'a'.repeat(400),
+        };
+        catalog.get.mockReturnValue({ index: [], sections: [long] });
+        engine.search.mockResolvedValue([]);
+
+        const result = await handler.main({
+          lang: 'es',
+          query: 'x',
+          permissions,
+          route: '/iam/role',
+          isFailureLogged: false,
+        });
+
+        expect(result[0]?.excerpt).toBe('a'.repeat(180));
+      });
+
+      it('takes the open screen from the longest matching route, never from a parent screen', async () => {
+        catalog.get.mockReturnValue({
+          index: [],
+          sections: [
+            { ...section('hub-a', 'iam.role.get'), route: '/reporting' },
+            { ...section('hub-b', 'iam.role.get'), route: '/reporting' },
+            { ...section('report-a', 'iam.role.get'), route: '/reporting/report' },
+            { ...section('report-b', 'iam.role.get'), route: '/reporting/report' },
+          ],
+        });
+        engine.search.mockResolvedValue([
+          { id: 'hub-a', excerpt: 'hub-a' },
+          { id: 'report-b', excerpt: 'report-b' },
+        ]);
+
+        const result = await handler.main({
+          lang: 'es',
+          query: 'x',
+          permissions,
+          route: '/reporting/report/edit/1',
+        });
+
+        expect(result.map(({ id }) => id)).toEqual(['report-b', 'report-a', 'hub-a']);
+      });
+
+      it('logs a failed search when no word matches, even though the open screen sections are sent', async () => {
         engine.search.mockResolvedValue([]);
 
         await handler.main({ lang: 'es', query: 'xyzzy', permissions, route: '/iam/role' });

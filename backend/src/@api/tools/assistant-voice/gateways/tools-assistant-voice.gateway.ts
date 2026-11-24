@@ -154,7 +154,7 @@ export class ToolsAssistantVoiceGateway
   ) {}
 
   /**
-   * @rule BR-TOOLS-ASSISTANT-USAGE-007
+   * @rule BR-TOOLS-ASSISTANT-USAGE-010
    */
   afterInit(server: ToolsAssistantVoiceServer): void {
     server.use(async (socket, next) => {
@@ -205,8 +205,8 @@ export class ToolsAssistantVoiceGateway
    * handshake token, never from the payload; the lock spans the turn, from the phrase until its
    * turn is stored or fails.
    *
-   * @rule BR-TOOLS-ASSISTANT-USAGE-007
-   * @rule BR-TOOLS-ASSISTANT-USAGE-008
+   * @rule BR-TOOLS-ASSISTANT-USAGE-010
+   * @rule BR-TOOLS-ASSISTANT-USAGE-011
    */
   @SubscribeMessage('voice:phrase')
   async onPhrase(
@@ -251,7 +251,7 @@ export class ToolsAssistantVoiceGateway
    * Barge-in: stops the speech of the current turn only. It takes no lock (the turn is in flight by
    * definition) but re-asserts the session like every message; with no turn it does nothing.
    *
-   * @rule BR-TOOLS-ASSISTANT-USAGE-007
+   * @rule BR-TOOLS-ASSISTANT-USAGE-010
    */
   @SubscribeMessage('voice:cancel-speech')
   async onCancelSpeech(@ConnectedSocket() client: ToolsAssistantVoiceSocket): Promise<void> {
@@ -274,7 +274,7 @@ export class ToolsAssistantVoiceGateway
    * together cannot both pass), re-asserts the token and the permission, runs the step and maps
    * any failure to a code. A failed step ends that turn, never the session.
    *
-   * @rule BR-TOOLS-ASSISTANT-USAGE-007
+   * @rule BR-TOOLS-ASSISTANT-USAGE-010
    */
   private async run(
     client: ToolsAssistantVoiceSocket,
@@ -333,7 +333,7 @@ export class ToolsAssistantVoiceGateway
    * message because the handshake alone would let a turned-off channel keep spending provider calls
    * until the token expires.
    *
-   * @rule BR-TOOLS-ASSISTANT-USAGE-007
+   * @rule BR-TOOLS-ASSISTANT-USAGE-010
    */
   private async reassert(client: ToolsAssistantVoiceSocket): Promise<ReassertVerdict> {
     const { accountId, tokenId } = client.data;
@@ -358,7 +358,7 @@ export class ToolsAssistantVoiceGateway
   }
 
   /**
-   * @rule BR-TOOLS-ASSISTANT-USAGE-007
+   * @rule BR-TOOLS-ASSISTANT-USAGE-010
    */
   private async isChannelEnabled(): Promise<boolean> {
     const [isEnabled, isPushToTalkEnabled, isHandsFreeEnabled] = await Promise.all([
