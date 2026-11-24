@@ -24,6 +24,19 @@ import { ToolsMinAssistantUsageService } from './application/min/tools-min-assis
 import { ToolsPaginateAssistantUsagesService } from './application/paginate/tools-paginate-assistant-usages.service.js';
 import { ToolsSumAssistantUsageService } from './application/sum/tools-sum-assistant-usage.service.js';
 
+// #region AI customizations — ask handler types for the voice turn
+export type {
+  ToolsAskAssistantPayload,
+  ToolsAskAssistantPrepared,
+  ToolsAskAssistantPrincipal,
+  ToolsAskAssistantResult,
+} from './application/ask-assistant/tools-ask-assistant-assistant-usage.handler.js';
+export {
+  toolsAssistantErrorCode,
+  type ToolsAssistantErrorCode,
+} from './application/ask-assistant/tools-assistant-errors.function.js';
+// #endregion
+
 // #region AI customizations — assistant quota
 import { ToolsAssistantQuotaService } from './application/quota/tools-assistant-quota.service.js';
 // #endregion

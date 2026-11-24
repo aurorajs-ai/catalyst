@@ -142,6 +142,7 @@ function setup(
       return Promise.resolve();
     }),
     stop: vi.fn(),
+    destroy: vi.fn(),
     startRecording: vi.fn(),
     stopRecording: vi.fn(),
   };
@@ -326,6 +327,15 @@ describe('ToolsAssistantChat', () => {
       $('assistant-minimize')?.click();
       await settle(fixture);
       expect(service.isOpen()).toBe(false);
+    });
+
+    it('releases the voice service when the chat is destroyed, even with no session open', async () => {
+      const { fixture, voice } = await open();
+      expect(voice.isActive()).toBe(false);
+
+      fixture.destroy();
+
+      expect(voice.destroy).toHaveBeenCalledOnce();
     });
 
     it('survives destroying and recreating the component', async () => {
@@ -1190,22 +1200,14 @@ describe('ToolsAssistantChat voice controls', () => {
       expect(opened.voice.stop).not.toHaveBeenCalled();
     });
 
-    it('stops an open session when the chat is destroyed', async () => {
+    it('closes an open session at once when the chat is destroyed', async () => {
       const { fixture, voice } = await openChat({ handsFree: true });
       await activate(fixture, voice, 'listening', 'hands-free');
-      expect(voice.stop).not.toHaveBeenCalled();
+      expect(voice.destroy).not.toHaveBeenCalled();
 
       fixture.destroy();
 
-      expect(voice.stop).toHaveBeenCalledOnce();
-    });
-
-    it('stops nothing when the chat is destroyed with no session', async () => {
-      const { fixture, voice } = await openChat({ handsFree: true });
-
-      fixture.destroy();
-
-      expect(voice.stop).not.toHaveBeenCalled();
+      expect(voice.destroy).toHaveBeenCalledOnce();
     });
 
     it('styles the button through data-voice and returns it to idle after a session', async () => {

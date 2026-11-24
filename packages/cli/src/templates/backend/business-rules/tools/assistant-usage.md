@@ -3,7 +3,7 @@ bounded_contexts:
   - tools
 aggregates:
   - tools/assistant-usage
-last_updated: 2026-11-11
+last_updated: 2026-11-24
 keywords:
   - uso del asistente
   - assistant usage

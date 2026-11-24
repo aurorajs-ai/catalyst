@@ -838,21 +838,37 @@ Present state: the voice channel of the assistant (`backend/src/@app/tools/assis
   (`transcribe({ audio: PCM16 LE mono 16 kHz, lang }) -> { text }`, `''` when nothing was understood) and
   `TOOLS_ASSISTANT_TTS` (`synthesize({ text, lang })` yields PCM16 LE mono 24 kHz chunks). Every failure,
   including a missing configuration, is a `ToolsAssistantVoiceError` that never carries provider text or keys.
-- Voice service (`application/`): `transcribe` and `speak(accountId, turnId, lang)`, which streams the speech
-  of the `answer` of one stored turn read by id AND account; a turn of another account is a not-found.
+- Voice service (`application/`): `transcribe` and `runTurn(input, principal, sink, signal)`, the whole voice turn:
+  speech to text, manual search, `ToolsAskAssistantAssistantUsageHandler.prepare` with the voice channel (same
+  validation and quota as a typed question), `askStream` on `TOOLS_ASSISTANT_MODEL` (yields `answer-delta` pieces,
+  then `complete` with the parsed output), one `TOOLS_ASSISTANT_TTS` call per sentence while the model keeps
+  streaming, and `finish` (usage, filtering, store). The server speaks only the `answer` its own call produced;
+  no text and no turn id come from the client. The `signal` cuts the speech only: the model call finishes and the
+  turn is stored whole. The model gets `channel: 'voice'` (an instruction in the last user message only, so the
+  system prompt stays one cacheable prefix).
 - Adapters (`@app/tools/elevenlabs/`, bound in `@config/tools-assistant/`): speech to text and text to speech.
   The API key is read from `ELEVENLABS_API_KEY` on every call (never cached), the voice from the key-value
   `tools.assistant.voiceId`. The provider SDK never leaves that folder.
 - Keys: `tools.assistant.isPushToTalkEnabled` and `tools.assistant.isHandsFreeEnabled` (only `true` enables
   each mode), `tools.assistant.voiceId`. The assistant status exposes the two modes as
   `isPushToTalkEnabled` / `isHandsFreeEnabled`. Key-values are cached per backend process.
-- Gateway `@api/tools/assistant-voice` (namespace `/tools-assistant-voice`, messages `voice:phrase` and
-  `voice:speak`): the handshake verifies the access token, its liveness, the `tools.assistant.ask` permission
+- Gateway `@api/tools/assistant-voice` (namespace `/tools-assistant-voice`): the handshake verifies the access token, its liveness, the `tools.assistant.ask` permission
   and that `tools.assistant.isEnabled` plus at least one mode key are on (refusals `unauthorized`,
   `forbidden`, `unavailable`); every message re-asserts token, permission and the switches, and a failure emits
-  `voice:session-ended` (`unauthorized` or `unavailable`) and disconnects. One message in flight per socket. A phrase is bounded to 30 s
-  (960 000 bytes of PCM16 16 kHz). Error codes: `INVALID_PAYLOAD`, `PHRASE_INVALID`, `PHRASE_TOO_LONG`,
-  `BUSY`, `TURN_NOT_FOUND`, `VOICE_FAILED`; a failed step ends that turn, never the session.
+  `voice:session-ended` (`unauthorized` or `unavailable`) and disconnects. One turn in flight per socket. A phrase is bounded to 30 s
+  (960 000 bytes of PCM16 16 kHz).
+  - Client to server: `voice:phrase` (`audio`, `lang`, `conversationId`, `route`, optional `form` and `screen`: the
+    same context a typed question sends) and `voice:cancel-speech` (barge-in: aborts the speech of the turn in
+    flight, takes no lock, does nothing with no turn).
+  - Server to client, in order: `voice:transcript` (`{ text }`; an empty text ends the turn), `voice:audio` (PCM16
+    chunks), `voice:audio-end` (once, after the last sentence; never after a cancel or a model failure),
+    `voice:turn` (the stored turn plus the question; always last of a completed turn), `voice:error`
+    (`{ code }`) and `voice:session-ended` (above).
+  - Error codes: `INVALID_PAYLOAD`, `PHRASE_INVALID`, `PHRASE_TOO_LONG`, `BUSY`, `VOICE_FAILED`, plus the ask
+    refusals `ASSISTANT_DISABLED`, `GLOBAL_CAP`, `ACCOUNT_LIMIT`, `QUESTION_TOO_LONG`, `INVALID_INPUT`,
+    `INVALID_SCREEN`, `PROVIDER_FAILED`, `TURN_NOT_STORED`. A failed step ends that turn, never the session. If the
+    voice fails mid-turn, the audio end is still sent, the turn is still stored and delivered, and `voice:error`
+    `VOICE_FAILED` follows `voice:turn`.
 - Contract battery: `describeSpeechToTextContract` / `describeTextToSpeechContract` from
   `assistant-voice/domain/testing/`; every adapter spec calls it with its transport faked.
 - The `assistant-voice` barrel is never re-exported by the `tools` core barrels; provider SDKs live in

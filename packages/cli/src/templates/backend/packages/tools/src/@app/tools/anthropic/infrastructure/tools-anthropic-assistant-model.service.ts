@@ -4,9 +4,13 @@ import {
   type ToolsAssistantModel,
   type ToolsAssistantModelInput,
   type ToolsAssistantModelOutput,
+  type ToolsAssistantModelStreamEvent,
   type ToolsAssistantModelUsage,
 } from '@app/tools/assistant-usage/domain/index.js';
-import { toolsAssistantParseModelAnswer } from '@app/tools/assistant-usage/shared/index.js';
+import {
+  toolsAssistantExtractAnswerDeltas,
+  toolsAssistantParseModelAnswer,
+} from '@app/tools/assistant-usage/shared/index.js';
 import { ToolsKeyValueConfigService } from '@app/tools/key-value/shared/services/index.js';
 import { Injectable } from '@nestjs/common';
 import { toolsAnthropicBuildAssistantRequest } from '../shared/index.js';
@@ -37,7 +41,52 @@ export class ToolsAnthropicAssistantModelService implements ToolsAssistantModel 
       );
     }
 
-    // From here the provider spent tokens, so every failure carries them.
+    return this.readMessage(message);
+  }
+
+  /**
+   * Streams the same request as `ask`. A failure while the stream runs carries no usage (the provider
+   * has not reported it); the usage is read from the final message, as in `ask`.
+   *
+   * @rule BR-TOOLS-ASSISTANT-USAGE-001
+   */
+  async *askStream(
+    input: ToolsAssistantModelInput,
+  ): AsyncGenerator<ToolsAssistantModelStreamEvent> {
+    const apiKey = this.readApiKey();
+    const model = await this.readText(KEY_MODEL);
+    const extractAnswerDelta = toolsAssistantExtractAnswerDeltas();
+
+    let message: Anthropic.Message;
+    try {
+      const stream = new Anthropic({ apiKey }).messages.stream(
+        toolsAnthropicBuildAssistantRequest(input, model),
+      );
+
+      for await (const event of stream) {
+        if (event.type !== 'content_block_delta' || event.delta.type !== 'text_delta') continue;
+
+        const text = extractAnswerDelta(event.delta.text);
+        if (text.length > 0) yield { type: 'answer-delta', text };
+      }
+
+      message = await stream.finalMessage();
+    } catch (error) {
+      // Same rule as `ask`: neither the SDK message nor its cause is kept.
+      throw new ToolsAssistantModelError(
+        `The Anthropic request failed${error instanceof Error ? ` (${error.name})` : ''}.`,
+      );
+    }
+
+    yield { type: 'complete', output: this.readMessage(message) };
+  }
+
+  /**
+   * From here the provider spent tokens, so every failure carries them.
+   *
+   * @rule BR-TOOLS-ASSISTANT-USAGE-001
+   */
+  private readMessage(message: Anthropic.Message): ToolsAssistantModelOutput {
     const usage: ToolsAssistantModelUsage = {
       inputTokens: message.usage.input_tokens,
       outputTokens: message.usage.output_tokens,

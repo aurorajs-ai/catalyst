@@ -682,10 +682,9 @@ export class ToolsAssistantChat {
       });
     });
     // The voice service is a root singleton: it would keep the mic and socket open after the chat
-    // leaves the page (e.g. a sign-out navigation out of the admin layout).
-    inject(DestroyRef).onDestroy(() => {
-      if (this.voice.isActive()) this.voice.stop();
-    });
+    // leaves the page (e.g. a sign-out navigation out of the admin layout). A socket kept for a
+    // stopped turn goes too: nothing is left to render its answer.
+    inject(DestroyRef).onDestroy(() => this.voice.destroy());
     // A hold opens the session before the mic is ready: recording begins once it is listening,
     // if the button is still down.
     effect(() => {

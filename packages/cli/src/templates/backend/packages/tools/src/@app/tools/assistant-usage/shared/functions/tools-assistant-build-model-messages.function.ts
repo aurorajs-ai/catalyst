@@ -28,6 +28,18 @@ const SYSTEM_PROMPT = [
   'Write the answer in the requested language, short and direct.',
 ].join('\n');
 
+// Appended to the last user message of a voice question, never to SYSTEM_PROMPT: the system prompt
+// stays one cacheable prefix shared by both channels.
+const VOICE_INSTRUCTION = [
+  'Channel: voice. The answer will be read aloud and heard, not read.',
+  'Write it as speech: a few short sentences in a spoken tone, with no lists, no tables, no headings and no markdown.',
+  'Do not read section ids or citations aloud, and write numbers, amounts and times the way they are said.',
+  'Never say the word "sections": call them the manual, in the language of the answer.',
+].join(' ');
+
+/**
+ * @rule BR-TOOLS-ASSISTANT-USAGE-006
+ */
 export function toolsAssistantBuildModelMessages(input: ToolsAssistantModelInput): {
   system: string;
   messages: { role: 'user' | 'assistant'; content: string }[];
@@ -81,6 +93,7 @@ function userText(input: ToolsAssistantModelInput): string {
   if (input.screen) parts.push(screenText(input.screen));
 
   parts.push(`Question:\n${input.question}`);
+  if (input.channel === 'voice') parts.push(VOICE_INSTRUCTION);
 
   return parts.join('\n\n');
 }
