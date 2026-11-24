@@ -60,7 +60,7 @@ src/@app/tools/`; frontend runner: `pnpm --filter aurora-front test -- --include
 ## 8. Measurement (AC#4)
 
 - [x] 8.1 Measure time to first audio before (current `main` build) and after (this change) with the method of T-433.1 note 8.1 (4 hands-free turns, phrase sent → first `voice:audio`, breakdown STT / search + model to first sentence / first TTS chunk), service profile; verify the after median is lower and record both tables in the task notes and design.md Risks
-- [ ] 8.2 Measure once on the local profile (sherpa + LM Studio Gemma 4B) and record it, stating that prompt reading dominates; verify the note exists
+- [x] 8.2 Record the local profile (LM Studio Gemma 4B) from the group 1 spike data, stating that prompt reading dominates (owner decision: no browser run on the shared configuration); verify the note exists in design.md Risks
 
 ## 9. Rules, processes, manual and technical docs (AC#5, AC#6, AC#7)
 

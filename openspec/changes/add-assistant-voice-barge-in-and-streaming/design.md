@@ -431,6 +431,11 @@ None new. Each candidate judged against what exists:
 - [Colleagues' speech now also interrupts] → accepted for hands-free (meant for headsets / quiet places);
   transcript visible; no effects.
 - [The local profile gains little] → stated in the proposal; prompt reading (≈ 3574 tokens) dominates.
+  Closed with the spike data (owner decision, 2026-11-24), not with a browser run, so that the shared
+  key-value configuration stays untouched: LM Studio, gemma-4-e4b warm, first `answer` character at
+  911–1556 ms against the full answer at 2339–8271 ms; cold first call 4176 ms to the first character.
+  Streaming moves the first audio to the first sentence; prompt reading still dominates the wait. STT
+  and sherpa TTS are not measured on this profile.
 - [A disconnected client still spends a model call] → same as an HTTP ask whose page closes; the turn is
   stored and billed, consistent with D8.
 - [BREAKING socket protocol] → client and server ship in the same release; no external consumer.
