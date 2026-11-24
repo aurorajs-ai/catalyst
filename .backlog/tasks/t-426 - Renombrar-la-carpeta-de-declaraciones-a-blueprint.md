@@ -1,10 +1,10 @@
 ---
 id: T-426
 title: Renombrar la carpeta de declaraciones a blueprint/
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-11-19T20:10:00Z'
-updated_date: '2026-11-24T21:42:00Z'
+updated_date: '2026-11-24T22:08:00Z'
 labels:
   - tier:complex
   - lane:frontier
@@ -68,4 +68,27 @@ Evidencia de los criterios: #1 — BLUEPRINT_FOLDER en packages/cli/src/generato
 Criterios de migración de acme y globex, SchemaStore, procesos y reglas, y docs movidos a T-450 (2026-11-24): el mantenimiento del tablero mueve T-426 a Done al fusionar su PR.
 
 PR: https://github.com/aurorajs-ai/catalyst/pull/780
+
+## Registro de ejecución
+
+- **Modo:** supervisada — desconocido
+- **Resultado del intento 1:** desconocido
+- **Rondas de corrección:** desconocido — revisor: desconocido
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** desconocido — tipo: desconocido
+- **Fallos de entorno:** desconocido
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #780
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-11-24T22:08:00Z
+
+---
+
+PR mergeado: tarea completada.
+
+---
+<!-- COMMENTS:END -->
