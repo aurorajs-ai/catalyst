@@ -3,8 +3,7 @@
 ## Purpose
 
 Defines how a legal entity of the business partner portal chooses the file storage its purchase invoices are
-archived to, and how the IAG7 archiver writes through that file storage instead of reading SFTP settings from custom
-fields.
+archived to.
 
 ## Requirements
 
