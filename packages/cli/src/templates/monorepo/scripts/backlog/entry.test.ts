@@ -213,8 +213,8 @@ describe('shouldDispatchFromCallback', () => {
 // ── isDispatcherOwnedCallback ────────────────────────────────────────────────
 //
 // Measured defect (T-5, 2026-09-07): `shouldDispatchFromCallback` only ever suppresses task
-// SELECTION — `runOnce` still runs maintenance unconditionally underneath it (spec: "Maintenance
-// pass precedes task selection"). A dispatcher-owned write (`setInProgress`, `onBlock`, ...) used
+// SELECTION — `runOnce` still runs maintenance unconditionally underneath it (spec: "The maintenance pass precedes task selection on every pass").
+// A dispatcher-owned write (`setInProgress`, `onBlock`, ...) used
 // to fire `onStatusChange` with no sentinel at all, so the nested pass it spawned ran its OWN
 // maintenance sweep — including a `.backlog` git commit — concurrently with the pass that was
 // still mid-dispatch in the SAME checkout, and that concurrent commit is what failed with git

@@ -204,8 +204,7 @@ export interface CallbackTriggerEnv {
 /**
  * Whether this invocation is the `onStatusChange` callback fired by a write the DISPATCHER ITSELF
  * made — a stronger question than `shouldDispatchFromCallback`'s, which only decides whether to
- * SELECT a task: maintenance runs unconditionally before that check (spec: "Maintenance pass
- * precedes task selection"), so a dispatcher-owned write's callback used to run a full maintenance
+ * SELECT a task: maintenance runs unconditionally before that check (spec: "The maintenance pass precedes task selection on every pass"), so a dispatcher-owned write's callback used to run a full maintenance
  * sweep — including a `.backlog` git commit — concurrently with the pass that made the write and
  * was still mid-dispatch in the SAME checkout. `dispatch.ts`'s `realBacklog`/`tickOwnedDod` now run
  * every write with `BACKLOG_DISPATCH_ACTIVE='1'` in their env, so the callback they trigger
@@ -468,7 +467,7 @@ export interface RunOnceResult {
 
 /**
  * Runs one full reconciler pass. Maintenance always runs first, unconditionally (spec:
- * "Maintenance pass precedes task selection"); everything after that is skipped when
+ * "The maintenance pass precedes task selection on every pass"); everything after that is skipped when
  * `ctx.shouldSelect` is false (the anti-loop guard already decided this status-change trigger
  * carries no genuine work). Otherwise: select → guard → resolve the lane (and, on the local lane,
  * verify the model is loaded BEFORE a slot is consumed) → acquire a slot → prepare the branch →

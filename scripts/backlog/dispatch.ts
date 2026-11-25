@@ -1141,6 +1141,8 @@ export interface BuildCloseRunnersInput {
   reviewerTimeoutMs: number;
   /** Set by the close's `drain` step: main runs one more pass when the slot frees up. */
   requestDrain: () => void;
+  /** The machine identity (bare id): the parent recomputation writes a parent only when it is this machine's. */
+  identity: string;
   /** The board snapshot this pass read, for the parent recomputation. */
   tasksById: Record<string, Task>;
   /**
@@ -1626,6 +1628,7 @@ export function buildCloseRunners(input: BuildCloseRunnersInput): CloseRunners {
         return;
       }
       const recomputed = recomputeParent({
+        identity: input.identity,
         parentId: task.parentId,
         // The child just finished, so its snapshot status (`In Progress`) is stale; the parent's
         // derivation must see what the board now says, not what this pass read at its start.
