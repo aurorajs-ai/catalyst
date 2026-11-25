@@ -29,6 +29,7 @@ on:
       - '.backlog/config.yml'
       - '.agents/**'
       - '.claude/**'
+      - '.github/workflows/backlog-graph.yml'
       - '.husky/**'
       - '.vscode/**'
       - 'blueprint/*/business-rules/*.md'

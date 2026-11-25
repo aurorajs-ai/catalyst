@@ -50,10 +50,10 @@ copies of that group's edits. This change is supervised: `scripts/backlog/` is o
 
 ## 7. Scaffold ships the graph workflow, an empty roster and the holder task
 
-- [ ] 7.1 Write failing tests in `scripts/packager/` that the emitted template holds `.github/workflows/backlog-graph.yml` byte-equal to the source, and a `.backlog/team.yaml` with `developers: []` and no catalyst name or email; verify they fail.
-- [ ] 7.2 Add the workflow glob to `copyMonorepo()` and write the empty roster in `scripts/packager/monorepo.mjs` per design D11; add the workflow path to `cli-template-drift-check.yml` `paths:`; verify `pnpm test:packager` (including `drift-check-paths.test.mjs`) passes and the regenerated mirror is committed.
-- [ ] 7.3 Write a failing test in `packages/cli` for `newMonorepo` that, after `pnpm install` and `br:generate`, it runs `backlog task create` with the holder title and labels and then `pnpm backlog:graph --write`, and that a failure of either propagates; verify it fails.
-- [ ] 7.4 Implement `createGraphHolderTask` in `packages/cli/src/generator/handlers/monorepo.handler.ts`; verify 7.3 passes with `pnpm cli:test`, then run `catalyst new` against a scratch directory with the local CLI build and verify the new board has exactly one `board:graph` task whose description starts with the view header, and that `git show --name-only aurora/scaffold` lists no `.backlog/tasks/` file.
+- [x] 7.1 Write failing tests in `scripts/packager/` that the emitted template holds `.github/workflows/backlog-graph.yml` byte-equal to the source, and a `.backlog/team.yaml` with `developers: []` and no catalyst name or email; verify they fail.
+- [x] 7.2 Add the workflow glob to `copyMonorepo()` and write the empty roster in `scripts/packager/monorepo.mjs` per design D11; add the workflow path to `cli-template-drift-check.yml` `paths:`; verify `pnpm test:packager` (including `drift-check-paths.test.mjs`) passes and the regenerated mirror is committed.
+- [x] 7.3 Write a failing test in `packages/cli` for `newMonorepo` that, after `pnpm install` and `br:generate`, it runs `backlog task create` with the holder title and labels and then `pnpm backlog:graph --write`, and that a failure of either propagates; verify it fails.
+- [x] 7.4 Implement `createGraphHolderTask` in `packages/cli/src/generator/handlers/monorepo.handler.ts`; verify 7.3 passes with `pnpm cli:test`, then run `catalyst new` against a scratch directory with the local CLI build and verify the new board has exactly one `board:graph` task whose description starts with the view header, and that `git show --name-only aurora/scaffold` lists no `.backlog/tasks/` file.
 
 ## 8. One daemon per repository (`pnpm backlog:daemon`)
 
@@ -73,6 +73,7 @@ copies of that group's edits. This change is supervised: `scripts/backlog/` is o
 
 - [ ] 10.1 AC #7: run `/processes:check` and `/business-rules:check` over the branch for `bc:harness`; record the outcome (`sin cambios | actualizados <ids>`) in T-415's criterion #7.
 - [ ] 10.2 AC #8: review the technical documentation with `catalyst-docs-from-spec` (task and diff); record `sin cambios | actualizada <PR de docs>` in T-415's criterion #8.
+- [ ] 10.3 Developer onboarding guide in the docs repo (`/Users/carlos/Projects/aurora/docs`), written after 8.x and 9.x so it describes measured behavior: `src/content/docs/{es,en}/guides/workflow/onboard-developer.md`, one guide with two entry paths — A. new project (`catalyst new`, linking the getting-started tutorial; add yourself to the empty `team.yaml`; create the GitHub remote and first push, which enables the graph workflow) and B. existing repository (`git clone`; onboarding PR with your `team.yaml` entry and your `age` key in `.sops.yaml`, reviewed by the owner) — converging on one common environment section (Node 26, pnpm, `backlog.md@1.57.4`, `gh auth login`; `backend/.env` and `backend/.keys`, `pnpm dev`; `pnpm backlog:daemon install --assignee @id` and `status`; first task: assignee, `Queued` or Task Gate, worktree, PR). Link to existing tutorials instead of repeating them, and add a closing link to this guide from `tutorials/getting-started/install-aurora.md` (es and en). Open the docs PR together with 10.2's.
 
 ## 11. Verification gates (fresh context, never the implementer)
 

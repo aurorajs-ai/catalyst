@@ -105,6 +105,11 @@ jobs:
           npm install --prefix "$RUNNER_TEMP/cli" "$RUNNER_TEMP/pack/"*.tgz
           echo "CATALYST_BIN=$RUNNER_TEMP/cli/node_modules/.bin/catalyst" >> "$GITHUB_ENV"
 
+      # `catalyst new` creates the board's graph-holder task through the board CLI, and fails without
+      # it. The version is the one `backlog-graph.yml` pins.
+      - name: Install the board CLI
+        run: npm install --global backlog.md@1.57.4
+
       - name: Assemble the project with catalyst new
         run: $CATALYST_BIN new "$RUNNER_TEMP/app" < /dev/null
 
