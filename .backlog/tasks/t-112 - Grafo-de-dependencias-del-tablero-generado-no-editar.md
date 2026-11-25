@@ -3,8 +3,8 @@ id: T-112
 title: Grafo de dependencias del tablero (generado, no editar)
 status: To Do
 assignee: []
-created_date: 2026-09-17 10:53
-updated_date: '2026-11-25T11:07:00Z'
+created_date: '2026-09-17T10:53:00Z'
+updated_date: '2026-11-25T14:28:25Z'
 labels:
   - tier:minor
   - lane:frontier
@@ -41,6 +41,7 @@ LISTAS — sin dependencias abiertas
   T-434 [To Do] - Operaciones con efectos por voz: confirmación programática y verificación del hablante
   T-435 [To Do] - Palabra de activación «Aurora» para la sesión de voz
   T-436 [To Do] - Métricas del canal de voz y batería comparativa en español
+  T-451 [To Do] - Quitar de catalyst el módulo de ACME
 EN ESPERA
   T-341 [To Do] - Instalar el portal de proveedores en la aplicación de ACME y desplegarlo en su VM de Azure  espera a: T-341.1
   T-437 [To Do] - Clasificador de relevancia para el modo manos libres  espera a: T-436
