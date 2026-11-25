@@ -21,14 +21,18 @@ import {
   formatOutcome,
   isDispatcherOwnedCallback,
   queuedTransitionTaskId,
+  runInvocation,
   runPreflight,
+  runQueueAdmission,
   releaseSingleFlight,
   resolveContext,
   resolveMainCheckout,
   runOnce,
   selectNextTask,
   shouldDispatchFromCallback,
+  type InvocationContext,
   type PreflightContext,
+  type QueueAdmissionContext,
   type RunOnceContext,
   type SingleFlightFs,
 } from './entry.js';
@@ -1780,17 +1784,17 @@ describe('runOnce — selection is limited to tasks assigned to this machine', (
   });
 });
 
-// ── Pass order: roster → admission → sync → identity ──────────────────────────
+// ── Queue admission runs per invocation, before the single-flight ─────────────
 
-describe('runPreflight', () => {
+describe('runQueueAdmission', () => {
   const QUEUED_BY_PERSON = { TASK_ID: 'T-1', NEW_STATUS: 'Queued', OLD_STATUS: 'To Do' };
 
-  function makePreflight(
-    overrides: Partial<PreflightContext> = {},
+  function makeAdmission(
+    overrides: Partial<QueueAdmissionContext> = {},
     calls: string[] = [],
-  ): PreflightContext {
+  ): QueueAdmissionContext {
     return {
-      trigger: {},
+      trigger: QUEUED_BY_PERSON,
       loadTeam: () => {
         calls.push('loadTeam');
         return { ok: true, developers: ROSTER };
@@ -1800,6 +1804,179 @@ describe('runPreflight', () => {
         return baseTask({ id: taskId, assignees: ['@ana'] });
       },
       blockTask: (task, admission) => calls.push(`blockTask(${task.id}:${admission.reason})`),
+      ...overrides,
+    };
+  }
+
+  it('blocks a malformed queueing, naming the cause', () => {
+    const calls: string[] = [];
+
+    const outcome = runQueueAdmission(
+      makeAdmission({ readTask: () => baseTask({ id: 'T-1', assignees: [] }) }, calls),
+    );
+
+    assert.deepEqual(outcome, { kind: 'blocked', reason: 'no-assignee' });
+    assert.deepEqual(calls, ['loadTeam', 'blockTask(T-1:no-assignee)']);
+  });
+
+  it("admits a well-formed task, including a colleague's, without blocking it", () => {
+    const calls: string[] = [];
+
+    const own = runQueueAdmission(makeAdmission({}, calls));
+    const theirs = runQueueAdmission(
+      makeAdmission({ readTask: () => baseTask({ id: 'T-1', assignees: ['@bo'] }) }, calls),
+    );
+
+    assert.deepEqual(own, { kind: 'admitted' });
+    assert.deepEqual(theirs, { kind: 'admitted' });
+    assert.ok(!calls.some((call) => call.startsWith('blockTask')));
+  });
+
+  it('does nothing for a pass with no queueing transition (timer, poll, other status)', () => {
+    const calls: string[] = [];
+
+    runQueueAdmission(makeAdmission({ trigger: {} }, calls));
+    runQueueAdmission(
+      makeAdmission({ trigger: { TASK_ID: 'T-1', NEW_STATUS: 'Blocked', OLD_STATUS: 'Queued' } }, calls),
+    );
+
+    assert.deepEqual(calls, []);
+  });
+
+  it('does not block a task that already left Queued by the time it runs', () => {
+    const calls: string[] = [];
+
+    const outcome = runQueueAdmission(
+      makeAdmission(
+        { readTask: () => baseTask({ id: 'T-1', status: TASK_STATUS.IN_PROGRESS, assignees: [] }) },
+        calls,
+      ),
+    );
+
+    assert.deepEqual(outcome, { kind: 'admitted' });
+    assert.ok(!calls.some((call) => call.startsWith('blockTask')));
+  });
+
+  it('writes nothing against an invalid roster: the pass itself reports it', () => {
+    const calls: string[] = [];
+
+    const outcome = runQueueAdmission(
+      makeAdmission(
+        {
+          loadTeam: () => {
+            calls.push('loadTeam');
+            return { ok: false, reason: 'bad roster' };
+          },
+        },
+        calls,
+      ),
+    );
+
+    assert.deepEqual(outcome, { kind: 'roster-invalid' });
+    assert.deepEqual(calls, ['loadTeam']);
+  });
+});
+
+describe('runInvocation', () => {
+  function makeInvocation(overrides: Partial<InvocationContext> & { lockHeldBy?: number } = {}) {
+    const calls: string[] = [];
+    let lockPid: number | null = overrides.lockHeldBy ?? null;
+    const singleFlight: SingleFlightFs = {
+      readLockPid: () => lockPid,
+      writeLockPid: (pid) => {
+        calls.push('writeLock');
+        lockPid = pid;
+      },
+      removeLock: () => {
+        calls.push('removeLock');
+        lockPid = null;
+      },
+    };
+    const ctx: InvocationContext = {
+      admitTriggeringTask: () => calls.push('admit'),
+      singleFlight,
+      pid: 4242,
+      isPidAlive: () => true,
+      maxPasses: 2,
+      runPass: async (pass) => {
+        calls.push(`pass ${pass}`);
+        return { kind: 'no-queued-task' };
+      },
+      log: (line) => calls.push(`log: ${line}`),
+      error: (line) => calls.push(`error: ${line}`),
+      ...overrides,
+    };
+    return { ctx, calls };
+  }
+
+  it('admits the triggering task BEFORE it tries to take the single-flight lock', async () => {
+    const { ctx, calls } = makeInvocation();
+
+    await runInvocation(ctx);
+
+    assert.ok(calls.indexOf('admit') < calls.indexOf('writeLock'));
+    assert.deepEqual(
+      calls.filter((call) => !call.startsWith('log:')),
+      ['admit', 'writeLock', 'pass 1', 'removeLock'],
+    );
+  });
+
+  // The measured loss: a status change to `Queued` that arrives while another pass runs used to
+  // exit with "already running" before anything looked at the task, so a malformed one stayed
+  // Queued, unowned, forever.
+  it('still admits the triggering task when another pass holds the single-flight lock', async () => {
+    const { ctx, calls } = makeInvocation({ lockHeldBy: 99 });
+
+    await runInvocation(ctx);
+
+    assert.ok(calls.includes('admit'), 'admission must not depend on winning the lock');
+    assert.ok(!calls.includes('pass 1'), 'the pass itself still backs off');
+    assert.ok(calls.some((call) => call.startsWith('error:') && call.includes('99')));
+  });
+
+  it('runs one more pass when a close asked for a drain, never more than the cap', async () => {
+    const { ctx, calls } = makeInvocation({
+      runPass: async (pass, hooks) => {
+        calls.push(`pass ${pass}`);
+        hooks.requestDrain();
+        return { kind: 'no-queued-task' };
+      },
+    });
+
+    await runInvocation(ctx);
+
+    assert.deepEqual(
+      calls.filter((call) => call.startsWith('pass')),
+      ['pass 1', 'pass 2'],
+    );
+    assert.equal(calls.filter((call) => call === 'admit').length, 1, 'admission runs once per invocation');
+  });
+
+  it('releases the lock even when the pass throws', async () => {
+    const { ctx, calls } = makeInvocation({
+      runPass: async () => {
+        throw new Error('boom');
+      },
+    });
+
+    await assert.rejects(runInvocation(ctx), /boom/);
+
+    assert.ok(calls.includes('removeLock'));
+  });
+});
+
+// ── Pass order: roster → sync → identity ──────────────────────────────────────
+
+describe('runPreflight', () => {
+  function makePreflight(
+    overrides: Partial<PreflightContext> = {},
+    calls: string[] = [],
+  ): PreflightContext {
+    return {
+      loadTeam: () => {
+        calls.push('loadTeam');
+        return { ok: true, developers: ROSTER };
+      },
       syncBoard: () => {
         calls.push('syncBoard');
         return { kind: 'synced', attempts: 1 };
@@ -1813,22 +1990,21 @@ describe('runPreflight', () => {
     };
   }
 
-  it('runs roster, admission, sync and identity in that order, then lets the pass continue', () => {
+  it('runs roster, sync and identity in that order, then lets the pass continue', () => {
     const calls: string[] = [];
 
-    const outcome = runPreflight(makePreflight({ trigger: QUEUED_BY_PERSON }, calls));
+    const outcome = runPreflight(makePreflight({}, calls));
 
-    assert.deepEqual(calls, ['loadTeam', 'readTask(T-1)', 'syncBoard', 'readIdentity']);
+    assert.deepEqual(calls, ['loadTeam', 'syncBoard', 'readIdentity']);
     assert.deepEqual(outcome, { kind: 'continue', identity: 'ana', selectionAllowed: true });
   });
 
-  it('stops on an invalid roster before admission, sync or identity, and reports it', () => {
+  it('stops on an invalid roster before sync or identity, and reports it', () => {
     const calls: string[] = [];
 
     const outcome = runPreflight(
       makePreflight(
         {
-          trigger: QUEUED_BY_PERSON,
           loadTeam: () => {
             calls.push('loadTeam');
             return { ok: false, reason: 'entry "ana" has the key "token"' };
@@ -1840,74 +2016,6 @@ describe('runPreflight', () => {
 
     assert.deepEqual(outcome, { kind: 'stop', reason: 'invalid-roster' });
     assert.deepEqual(calls, ['loadTeam', 'report(Roster inválido)']);
-  });
-
-  it('blocks a malformed queueing BEFORE the sync, so the Blocked move is what gets pushed', () => {
-    const calls: string[] = [];
-
-    runPreflight(
-      makePreflight(
-        {
-          trigger: QUEUED_BY_PERSON,
-          readTask: () => {
-            calls.push('readTask(T-1)');
-            return baseTask({ id: 'T-1', assignees: [] });
-          },
-        },
-        calls,
-      ),
-    );
-
-    assert.deepEqual(calls, [
-      'loadTeam',
-      'readTask(T-1)',
-      'blockTask(T-1:no-assignee)',
-      'syncBoard',
-      'readIdentity',
-    ]);
-  });
-
-  it('reads no task for a pass with no queueing transition (timer, gh poll, other status)', () => {
-    const calls: string[] = [];
-
-    runPreflight(makePreflight({ trigger: {} }, calls));
-    runPreflight(
-      makePreflight({ trigger: { TASK_ID: 'T-1', NEW_STATUS: 'Blocked', OLD_STATUS: 'Queued' } }, calls),
-    );
-
-    assert.ok(!calls.some((call) => call.startsWith('readTask')));
-  });
-
-  it('does not block a task that already left Queued by the time the pass runs', () => {
-    const calls: string[] = [];
-
-    runPreflight(
-      makePreflight(
-        {
-          trigger: QUEUED_BY_PERSON,
-          readTask: () => baseTask({ id: 'T-1', status: TASK_STATUS.IN_PROGRESS, assignees: [] }),
-        },
-        calls,
-      ),
-    );
-
-    assert.ok(!calls.some((call) => call.startsWith('blockTask')));
-  });
-
-  it("admits a colleague's task without blocking it", () => {
-    const calls: string[] = [];
-
-    runPreflight(
-      makePreflight(
-        {
-          trigger: QUEUED_BY_PERSON,
-          readTask: () => baseTask({ id: 'T-1', assignees: ['@bo'] }),
-        },
-        calls,
-      ),
-    );
-
-    assert.ok(!calls.some((call) => call.startsWith('blockTask')));
   });
 
   it('on sync failure reports it, still reads the identity, and forbids selection', () => {
@@ -1929,17 +2037,12 @@ describe('runPreflight', () => {
     assert.deepEqual(calls, ['loadTeam', 'syncBoard', 'report(Sincronización del tablero)', 'readIdentity']);
   });
 
-  it('stops without maintenance when the machine has no identity, after admission and sync ran', () => {
+  it('stops without maintenance when the machine has no identity, after the sync ran', () => {
     const calls: string[] = [];
 
     const outcome = runPreflight(
       makePreflight(
         {
-          trigger: QUEUED_BY_PERSON,
-          readTask: () => {
-            calls.push('readTask(T-1)');
-            return baseTask({ id: 'T-1', assignees: [] });
-          },
           readIdentity: () => {
             calls.push('readIdentity');
             return { ok: false, cause: 'missing', reason: 'this machine has no identity' };
@@ -1950,21 +2053,18 @@ describe('runPreflight', () => {
     );
 
     assert.deepEqual(outcome, { kind: 'stop', reason: 'no-identity' });
-    // The machine still admitted the queueing and pushed it: a colleague's machine needs both.
-    assert.deepEqual(calls, [
-      'loadTeam',
-      'readTask(T-1)',
-      'blockTask(T-1:no-assignee)',
-      'syncBoard',
-      'readIdentity',
-      'report(Máquina sin identidad)',
-    ]);
+    // The machine still pushed what it had: a colleague's machine needs it.
+    assert.deepEqual(calls, ['loadTeam', 'syncBoard', 'readIdentity', 'report(Máquina sin identidad)']);
   });
 
   it('stops when the declared identity is not in the roster', () => {
     const outcome = runPreflight(
       makePreflight({
-        readIdentity: () => ({ ok: false, cause: 'unknown', reason: 'the identity "zoe" is not in the roster' }),
+        readIdentity: () => ({
+          ok: false,
+          cause: 'unknown',
+          reason: 'the identity "zoe" is not in the roster',
+        }),
       }),
     );
 

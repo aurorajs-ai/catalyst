@@ -65,13 +65,14 @@ import {
 import { syncBoard, type BoardSyncGit } from './board-sync.js';
 import {
   acquireSingleFlight,
-  formatOutcome,
   isDispatcherOwnedCallback,
   releaseSingleFlight,
   resolveContext,
   resolveMainCheckout,
   runOnce,
+  runInvocation,
   runPreflight,
+  runQueueAdmission,
   shouldDispatchFromCallback,
   type RunOnceContext,
   type RunOnceOutcome,
@@ -2440,37 +2441,47 @@ async function main(): Promise<void> {
 
   const laneConfig = loadLaneConfig(path.join(repoRoot, 'scripts/backlog/lanes.json'));
 
-  for (let pass = 1; pass <= MAX_PASSES_PER_INVOCATION; pass += 1) {
-    const acquireResult = acquireSingleFlight(singleFlightFs, process.pid, isProcessAlive);
-    if (acquireResult.kind === 'already-running') {
-      console.error(
-        `dispatch.ts: another reconciler pass is already running (pid ${acquireResult.pid}); exiting.`,
-      );
-      return;
-    }
-
-    let drainRequested = false;
-    try {
-      const result = await runPass({
-        mainCheckoutPath,
-        repoRoot,
-        dispatchDir,
-        laneConfig,
-        releaseSingleFlight: () => releaseSingleFlight(singleFlightFs, process.pid),
-        requestDrain: () => {
-          drainRequested = true;
+  await runInvocation({
+    // Before the single-flight lock: a status change to `Queued` that arrives while another pass
+    // runs would otherwise exit as "already running" without anyone checking its task.
+    admitTriggeringTask: () => {
+      runQueueAdmission({
+        trigger: {
+          TASK_ID: process.env.TASK_ID,
+          NEW_STATUS: process.env.NEW_STATUS,
+          OLD_STATUS: process.env.OLD_STATUS,
+        },
+        loadTeam: () => loadTeam(mainCheckoutPath),
+        readTask: (taskId) =>
+          parseTaskView({
+            id: taskId,
+            output: viewTask(mainCheckoutPath, taskId),
+            attempts: 0,
+          }),
+        blockTask: (task, admission) => {
+          realBacklog(mainCheckoutPath).setStatus(task.id, TASK_STATUS.BLOCKED, admission.comment);
+          notify(`${task.id} blocked: ${admission.reason}`, admission.comment, runOsascript);
         },
       });
-      console.log(`dispatch.ts: pass ${pass} complete — outcome=${formatOutcome(result.outcome)}`);
-    } finally {
-      releaseSingleFlight(singleFlightFs, process.pid);
-    }
-
-    if (!drainRequested) {
-      return;
-    }
-    console.log('dispatch.ts: draining — re-running one pass for the next Queued task.');
-  }
+    },
+    singleFlight: singleFlightFs,
+    pid: process.pid,
+    isPidAlive: isProcessAlive,
+    maxPasses: MAX_PASSES_PER_INVOCATION,
+    runPass: async (_pass, hooks) =>
+      (
+        await runPass({
+          mainCheckoutPath,
+          repoRoot,
+          dispatchDir,
+          laneConfig,
+          releaseSingleFlight: hooks.releaseSingleFlight,
+          requestDrain: hooks.requestDrain,
+        })
+      ).outcome,
+    log: (line) => console.log(line),
+    error: (line) => console.error(line),
+  });
 }
 
 interface RunPassInput {
@@ -2485,25 +2496,11 @@ interface RunPassInput {
 async function runPass(input: RunPassInput): Promise<{ outcome: RunOnceOutcome }> {
   const { mainCheckoutPath, repoRoot, dispatchDir, laneConfig } = input;
 
-  // Before ANYTHING reads the board: roster → queue admission → board sync → identity (design D4).
-  // The sync brings in what other clones pushed, so every read below sees it.
+  // Before ANYTHING reads the board: roster → board sync → identity (design D4; queue admission
+  // already ran before the single-flight lock). The sync brings in what other clones pushed, so
+  // every read below sees it.
   const preflight = runPreflight({
-    trigger: {
-      TASK_ID: process.env.TASK_ID,
-      NEW_STATUS: process.env.NEW_STATUS,
-      OLD_STATUS: process.env.OLD_STATUS,
-    },
     loadTeam: () => loadTeam(mainCheckoutPath),
-    readTask: (taskId) =>
-      parseTaskView({
-        id: taskId,
-        output: viewTask(mainCheckoutPath, taskId),
-        attempts: 0,
-      }),
-    blockTask: (task, admission) => {
-      realBacklog(mainCheckoutPath).setStatus(task.id, TASK_STATUS.BLOCKED, admission.comment);
-      notify(`${task.id} blocked: ${admission.reason}`, admission.comment, runOsascript);
-    },
     syncBoard: () => syncBoard(realBoardSyncGit(mainCheckoutPath)),
     readIdentity: (developers) => readIdentity(mainCheckoutPath, developers),
     report: (title, detail) => {

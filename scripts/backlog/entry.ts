@@ -284,16 +284,114 @@ export function checkQueueAdmission(task: Task, developers: readonly Developer[]
   return { kind: 'admit' };
 }
 
-// ── Preflight: roster → admission → sync → identity ────────────────────────────
+// ── Queue admission, per invocation ────────────────────────────────────────────
 
-export interface PreflightContext {
-  /** The status-change callback's environment; empty for a timer or `gh`-poll pass. */
+export interface QueueAdmissionContext {
+  /** The status-change callback's environment; empty for a timer or `gh`-poll invocation. */
   trigger: CallbackTriggerEnv & { OLD_STATUS?: string };
   loadTeam: () => TeamLoad;
   /** Reads ONE task from the board (the one the trigger moved to `Queued`). */
   readTask: (taskId: string) => Task;
   /** Moves the task to `Blocked` with the admission comment, and notifies. */
   blockTask: (task: Task, admission: { reason: AdmissionBlockReason; comment: string }) => void;
+}
+
+export type QueueAdmissionOutcome =
+  | { kind: 'admitted' }
+  | { kind: 'blocked'; reason: AdmissionBlockReason }
+  /** The roster is unreadable, so nothing can be judged; the pass reports it. */
+  | { kind: 'roster-invalid' };
+
+/**
+ * Checks the one task a status-change trigger just moved to `Queued` (design D4). It runs once per
+ * INVOCATION, before the single-flight lock is taken: a trigger that arrives while another pass
+ * holds the lock exits with "already running", and would otherwise never look at its task — a
+ * malformed one would stay `Queued` and unowned forever. It runs on the machine where the
+ * transition happened, whoever the assignee is, and writes only the triggering task (one task, one
+ * writer); the next pass's board sync pushes that write.
+ */
+export function runQueueAdmission(ctx: QueueAdmissionContext): QueueAdmissionOutcome {
+  const queuedTaskId = queuedTransitionTaskId(ctx.trigger);
+  if (queuedTaskId === null) {
+    return { kind: 'admitted' };
+  }
+
+  const team = ctx.loadTeam();
+  if (!team.ok) {
+    return { kind: 'roster-invalid' };
+  }
+
+  const task = ctx.readTask(queuedTaskId);
+  // Re-checked against the board: the callback says the task WAS moved to `Queued`, and it may have
+  // moved on by the time this runs.
+  if (task.status !== TASK_STATUS.QUEUED) {
+    return { kind: 'admitted' };
+  }
+  const admission = checkQueueAdmission(task, team.developers);
+  if (admission.kind === 'block') {
+    ctx.blockTask(task, admission);
+    return { kind: 'blocked', reason: admission.reason };
+  }
+  return { kind: 'admitted' };
+}
+
+// ── Invocation: admission, then the single-flight pass loop ────────────────────
+
+export interface InvocationContext {
+  admitTriggeringTask: () => void;
+  singleFlight: SingleFlightFs;
+  pid: number;
+  isPidAlive: (pid: number) => boolean;
+  /** The cap of passes per invocation: the first, plus one drain. */
+  maxPasses: number;
+  runPass: (
+    pass: number,
+    hooks: { releaseSingleFlight: () => void; requestDrain: () => void },
+  ) => Promise<RunOnceOutcome>;
+  log: (line: string) => void;
+  error: (line: string) => void;
+}
+
+/**
+ * One reconciler invocation: admit the triggering task, THEN contend for the single-flight lock and
+ * run passes (a close that drained asks for one more, capped at `maxPasses`).
+ */
+export async function runInvocation(ctx: InvocationContext): Promise<void> {
+  ctx.admitTriggeringTask();
+
+  for (let pass = 1; pass <= ctx.maxPasses; pass += 1) {
+    const acquired = acquireSingleFlight(ctx.singleFlight, ctx.pid, ctx.isPidAlive);
+    if (acquired.kind === 'already-running') {
+      ctx.error(
+        `dispatch.ts: another reconciler pass is already running (pid ${acquired.pid}); exiting.`,
+      );
+      return;
+    }
+
+    let drainRequested = false;
+    try {
+      const outcome = await ctx.runPass(pass, {
+        releaseSingleFlight: () => releaseSingleFlight(ctx.singleFlight, ctx.pid),
+        requestDrain: () => {
+          drainRequested = true;
+        },
+      });
+      ctx.log(`dispatch.ts: pass ${pass} complete — outcome=${formatOutcome(outcome)}`);
+    } finally {
+      releaseSingleFlight(ctx.singleFlight, ctx.pid);
+    }
+
+    if (!drainRequested) {
+      return;
+    }
+    ctx.log('dispatch.ts: draining — re-running one pass for the next Queued task.');
+  }
+}
+
+// ── Preflight: roster → sync → identity ────────────────────────────────────────
+
+export interface PreflightContext {
+  loadTeam: () => TeamLoad;
   syncBoard: () => BoardSyncResult;
   readIdentity: (developers: readonly Developer[]) => IdentityLoad;
   /** Makes a failure visible: a log line and a notification. Never throws. */
@@ -310,13 +408,11 @@ export type PreflightOutcome =
     };
 
 /**
- * What a pass does before it loads the board (design D4): roster → queue admission → board sync →
- * identity.
+ * What a pass does before it loads the board (design D4): roster → board sync → identity. Queue
+ * admission already ran before the lock (`runQueueAdmission`).
  *
- * Admission and sync precede the identity check on purpose: a person can queue a task for a
- * colleague from a machine that runs no dispatcher, and that machine must still block a malformed
- * queueing (the check runs where the transition happened) and still push it, or the colleague never
- * receives it. Neither step needs to know who this machine is.
+ * The sync precedes the identity check on purpose: a machine with no dispatcher must still push
+ * what it has (a malformed queueing it blocked, say), or a colleague's machine never receives it.
  *
  * The identity check stops the pass before maintenance because the maintenance steps cannot be
  * filtered without one, and running them unfiltered is exactly the multi-writer defect this removes.
@@ -326,19 +422,6 @@ export function runPreflight(ctx: PreflightContext): PreflightOutcome {
   if (!team.ok) {
     ctx.report('Roster inválido', team.reason);
     return { kind: 'stop', reason: 'invalid-roster' };
-  }
-
-  const queuedTaskId = queuedTransitionTaskId(ctx.trigger);
-  if (queuedTaskId !== null) {
-    const task = ctx.readTask(queuedTaskId);
-    // Re-checked against the board: the callback says the task WAS moved to `Queued`, and it may
-    // have moved on by the time this pass runs.
-    if (task.status === TASK_STATUS.QUEUED) {
-      const admission = checkQueueAdmission(task, team.developers);
-      if (admission.kind === 'block') {
-        ctx.blockTask(task, admission);
-      }
-    }
   }
 
   const sync = ctx.syncBoard();
