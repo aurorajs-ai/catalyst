@@ -4,7 +4,7 @@ title: Grafo de dependencias del tablero (generado, no editar)
 status: To Do
 assignee: []
 created_date: 2026-09-17 10:53
-updated_date: '2026-11-25T00:07:00Z'
+updated_date: '2026-11-25T00:25:00Z'
 labels:
   - tier:minor
   - lane:frontier
@@ -38,7 +38,7 @@ LISTAS — sin dependencias abiertas
   T-415 [To Do] - El tablero y el dispatcher funcionan con varios programadores en un repositorio de solución
   T-423 [To Do] - Inventario de instalaciones con versiones, salud y copias de seguridad
   T-424 [To Do] - Procedimiento de despliegue offline con imágenes Docker
-  T-434 [In Progress] - Operaciones con efectos por voz: confirmación programática y verificación del hablante
+  T-434 [To Do] - Operaciones con efectos por voz: confirmación programática y verificación del hablante
   T-435 [To Do] - Palabra de activación «Aurora» para la sesión de voz
   T-436 [To Do] - Métricas del canal de voz y batería comparativa en español
 EN ESPERA
