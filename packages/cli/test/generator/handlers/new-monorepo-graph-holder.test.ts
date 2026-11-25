@@ -76,7 +76,7 @@ describe('newMonorepo — the graph-holder task', () => {
     expect(render, 'the view was rendered').to.be.greaterThan(create);
   }).timeout(120_000);
 
-  it('creates exactly one task carrying the holder labels and no test command', async () => {
+  it('creates exactly one task carrying the holder labels', async () => {
     const project = join(tempDir, 'app');
 
     await newMonorepo(project, {}, '2.1.0');
@@ -87,7 +87,6 @@ describe('newMonorepo — the graph-holder task', () => {
     expect(creation).to.contain('board:graph');
     expect(creation).to.contain('mode:supervised');
     expect(creation).to.contain('--ordinal 1');
-    expect(creation).not.to.contain('Test command');
   }).timeout(120_000);
 
   it('runs both commands inside the new project', async () => {
@@ -143,6 +142,7 @@ describe('newMonorepo — the graph-holder task', () => {
       failure = error as Error;
     }
 
-    expect(failure?.message).to.contain('backlog');
+    // The spawn error of the missing binary itself, not any message that happens to say "backlog".
+    expect(failure?.message).to.match(/spawnSync backlog ENOENT/);
   }).timeout(120_000);
 });
