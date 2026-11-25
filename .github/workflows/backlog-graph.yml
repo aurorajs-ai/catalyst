@@ -74,7 +74,11 @@ jobs:
           fi
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git diff -z --name-only -- .backlog/tasks | xargs -0 git add --
+          # Only the holder's file: of the files changed under .backlog/tasks, the one carrying the
+          # label. Anything else left dirty makes the rebase below fail visibly.
+          git diff -z --name-only -- .backlog/tasks \
+            | xargs -0 grep --null --files-with-matches --fixed-strings -- '- board:graph' \
+            | xargs -0 git add --
           git commit --message 'chore(backlog): refresh dependency graph'
           for attempt in 1 2 3; do
             if git pull --rebase origin main && git push origin HEAD:main; then
