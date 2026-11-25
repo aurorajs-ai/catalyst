@@ -367,6 +367,12 @@ export interface MaintenanceGit {
 }
 
 export interface MaintenanceContext {
+  /**
+   * The id of the developer of this machine (`team.ts`'s `readIdentity`), bare (`ana`, not `@ana`).
+   * The steps that act on a task read it to skip tasks that are not this machine's; `entry.ts`'s
+   * selection filters on the same value.
+   */
+  identity: string;
   now: number;
   /** Lock TTL in ms — a heartbeat older than this is treated as dead even with a live PID. */
   ttlMs: number;

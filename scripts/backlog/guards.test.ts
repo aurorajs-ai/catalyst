@@ -1515,6 +1515,30 @@ describe('evaluateGuards — guard 3: dependencies', () => {
       assert.match(result.comment, /dependencia desconocida/i);
     }
   });
+
+  // The assignee filter decides which task a machine SELECTS, never which dependency it can see:
+  // guard 3 resolves a dependency against the whole board, whoever owns it.
+  it('passes when the dependency is assigned to another developer and Done on the board', () => {
+    const board: Board = {
+      tasksById: {
+        'T-2': baseTask({ id: 'T-2', status: TASK_STATUS.DONE, assignees: ['@bo'] }),
+      },
+    };
+    const task = baseTask({ assignees: ['@ana'], dependsOn: ['T-2'] });
+    const result = evaluateGuards(task, board, freeSlots(), DEFAULT_DISPATCH_LIMITS, null, []);
+    assert.equal(result.kind, 'launch');
+  });
+
+  it('waits when the dependency is assigned to another developer and still To Do', () => {
+    const board: Board = {
+      tasksById: {
+        'T-2': baseTask({ id: 'T-2', status: TASK_STATUS.TO_DO, assignees: ['@bo'] }),
+      },
+    };
+    const task = baseTask({ assignees: ['@ana'], dependsOn: ['T-2'] });
+    const result = evaluateGuards(task, board, freeSlots(), DEFAULT_DISPATCH_LIMITS, null, []);
+    assert.equal(result.kind, 'wait');
+  });
 });
 
 // ── Guard 4: security path on local ───────────────────────────────────────────
