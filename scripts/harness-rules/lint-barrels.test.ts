@@ -974,7 +974,7 @@ describe('checkBarrels002()', () => {
     const importer = `${BACKEND}/@config/business-partner-portal/business-partner-portal.providers.ts`;
     const violations = checkBarrels002.checkAdaptersImportOutsideCompositionRoots(
       importer,
-      '@bridges/iag7/purchase-invoice-sending/adapters/index.js',
+      '@bridges/business-partner-portal/country/adapters/index.js',
       REPO,
     );
     assert.equal(violations.length, 0);
@@ -984,7 +984,7 @@ describe('checkBarrels002()', () => {
     const importer = `${BACKEND}/@config/business-partner-portal/business-partner-portal.constants.ts`;
     const violations = checkBarrels002.checkAdaptersImportOutsideCompositionRoots(
       importer,
-      '@bridges/iag7/purchase-invoice-sending/adapters/index.js',
+      '@bridges/business-partner-portal/country/adapters/index.js',
       REPO,
     );
     assert.equal(violations.length, 1);
@@ -994,7 +994,7 @@ describe('checkBarrels002()', () => {
     const importer = `${BACKEND}/@config/business-partner-portal/nested/nested.providers.ts`;
     const violations = checkBarrels002.checkAdaptersImportOutsideCompositionRoots(
       importer,
-      '@bridges/iag7/purchase-invoice-sending/adapters/index.js',
+      '@bridges/business-partner-portal/country/adapters/index.js',
       REPO,
     );
     assert.equal(violations.length, 1);
