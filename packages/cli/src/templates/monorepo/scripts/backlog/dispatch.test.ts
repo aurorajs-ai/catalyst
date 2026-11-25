@@ -3411,6 +3411,33 @@ describe('realBoardSyncGit — classification over real repositories', () => {
     assert.deepEqual(sync.push(), { kind: 'rejected' });
   });
 
+  it('classifies a push that lost the race AFTER git read the remote refs ("failed to update ref") as rejected', () => {
+    const { a, b } = setup();
+    commitFile(b, '.backlog/tasks/T-3.md', 'b\n');
+    commitFile(a, '.backlog/tasks/T-2.md', 'a\n');
+    // pre-push runs after git read the remote refs and before it sends objects: the other clone's push
+    // lands in that window, so the remote answers "[remote rejected] ... (failed to update ref)".
+    const hook = path.join(b, '.git', 'hooks', 'pre-push');
+    fs.writeFileSync(hook, `#!/bin/sh\nunset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE\ngit -C '${a}' push -q origin main\n`, {
+      mode: 0o755,
+    });
+
+    assert.deepEqual(realBoardSyncGit(b).push(), { kind: 'rejected' });
+  });
+
+  it('keeps any other [remote rejected] reason (a declining pre-receive hook) as a non-retryable error', () => {
+    const { remote, b } = setup();
+    commitFile(b, '.backlog/tasks/T-3.md', 'b\n');
+    fs.writeFileSync(path.join(remote, 'hooks', 'pre-receive'), '#!/bin/sh\necho nope >&2\nexit 1\n', {
+      mode: 0o755,
+    });
+
+    const result = realBoardSyncGit(b).push();
+
+    assert.equal(result.kind, 'error');
+    assert.match(result.kind === 'error' ? result.message : '', /pre-receive hook declined/);
+  });
+
   it('classifies any other push failure as an error carrying the cause', () => {
     const { remote, b } = setup();
     commitFile(b, '.backlog/tasks/T-3.md', 'b\n');

@@ -1125,8 +1125,14 @@ export function realGit(mainCheckoutPath: string, deps: RealGitDeps = {}): Maint
   };
 }
 
-/** Git's wording for a push that lost a race against another clone (verified against real git). */
-const PUSH_REJECTED_PATTERN = /\[rejected\]|non-fast-forward|fetch first/i;
+/**
+ * Git's wording for a push that lost a race against another clone (verified against real git): the
+ * other clone landed before our push started (`[rejected]`, `fetch first`) or between git reading the
+ * remote refs and updating them (`[remote rejected] ... (failed to update ref)`, `cannot lock ref`).
+ * Any other `[remote rejected]` reason (a declining pre-receive hook) is NOT a race and stays an error.
+ */
+const PUSH_REJECTED_PATTERN =
+  /\[rejected\]|non-fast-forward|fetch first|\[remote rejected\][^\n]*\(failed to update ref\)|cannot lock ref/i;
 
 /**
  * The real git side of `board-sync.ts`, over the main checkout. The board commit itself is

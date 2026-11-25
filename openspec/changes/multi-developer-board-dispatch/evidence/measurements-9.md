@@ -77,7 +77,7 @@ HEAD A = HEAD B = remote main = 1146e3a24f7b0b77b766c108ba044f289c1270b1
 Result: exactly one rejection, resolved by the retry (fetch, rebase, push), history linear, both changes on
 the remote.
 
-### Finding (needs a decision): the lost race is not always classified as a retryable rejection
+### Finding (fixed, see "Fix and re-measurement"): the lost race was not always classified as a retryable rejection
 
 An earlier attempt forced the race with a `pre-push` hook (the other clone pushes AFTER git read the remote
 refs and BEFORE it sends objects). Git then answers with a different wording, and `dispatch.ts`
@@ -322,3 +322,48 @@ working directory: none
 `dev.aurora.backlog-dispatch.plist` remains in `~/Library/LaunchAgents`, and the legacy label is still loaded.
 (The `pgrep` line shows only its own `sed`; no `t415-measure` process is alive.) `uninstall` kept the identity
 files, as designed (`status` still prints `identity: ana|ben`).
+
+## Fix and re-measurement (after the 9.1 finding)
+
+Fix, where the failure starts (`scripts/backlog/dispatch.ts`, `PUSH_REJECTED_PATTERN`): `[remote rejected] ...
+(failed to update ref)` and `cannot lock ref` now count as a lost race (retryable). Every other
+`[remote rejected]` reason stays a non-retryable error.
+
+TDD, in `scripts/backlog/dispatch.test.ts` (`realBoardSyncGit` over real git, no mock):
+
+- red: the lock-race test (a `pre-push` hook makes the other clone push after git read the remote refs) failed
+  with the old pattern; the declining `pre-receive` hook test already passed (it must keep passing).
+- green: both pass after the change; `node --import tsx --test scripts/backlog/dispatch.test.ts` 171/171,
+  `pnpm test:backlog` 1672/1672, template mirror regenerated with `node scripts/packager/monorepo.mjs`
+  (`packages/cli/src/templates/monorepo/scripts/backlog/dispatch.{ts,test.ts}`), `pnpm test:packager` 514/514.
+
+Re-run of the 9.1 pre-push-hook race with the fixed `dispatch.ts` in both clones (`GIT_TRACE` of pass A):
+
+```
+git fetch origin --prune
+git rebase origin/main
+git push origin main        <- B's push (inside the hook)
+git push origin main        <- A's push: "[remote rejected] (failed to update ref)", now classified as a lost race
+git fetch origin --prune    <- retry
+git rebase origin/main
+git push origin main        <- accepted
+remote: 055a5e7 sync (A) on top of 280a9cd B board change 5 (B)
+HEAD A = HEAD B = remote = 055a5e71b3406a24648d7cda44298b1f2c149035
+no `push-failed` line in the pass output
+```
+
+9.3 daemons re-installed and kickstarted again (both labels at the same instant, 3 rounds, plus the RunAtLoad
+pass): 4 passes per repository, `push-failed` count 0 and 0 in the new `reconciler.log` lines. Caveat: those
+passes had nothing to push, so they show no regression rather than a new contention case; the contention case
+is the hook race above. Uninstall again:
+
+```
+uninstalled dev.aurora.backlog-dispatch.t415-measure-a
+uninstalled dev.aurora.backlog-dispatch.t415-measure-b
+launchctl list | grep t415   -> nothing (grep exit 1)
+~/Library/LaunchAgents       -> only dev.aurora.backlog-dispatch.plist (legacy, untouched, still loaded)
+```
+
+Not measured: the wording GitHub returns when a push loses this race. The remote here is a local bare
+repository, so the GitHub-side form of the race is unverified; the classifier now covers both forms git
+printed locally.
