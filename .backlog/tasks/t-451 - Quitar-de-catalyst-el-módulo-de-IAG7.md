@@ -1,9 +1,10 @@
 ---
 id: T-451
 title: Quitar de catalyst el módulo de IAG7
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-11-25T14:15:42Z'
+updated_date: '2026-11-25T16:52:26Z'
 labels:
   - tier:medium
   - lane:frontier
@@ -11,6 +12,7 @@ labels:
   - mode:supervised
   - bc:iag7
   - bc:business-partner-portal
+milestone: m-20
 dependencies: []
 priority: medium
 type: chore
