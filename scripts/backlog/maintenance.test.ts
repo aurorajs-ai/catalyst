@@ -62,6 +62,7 @@ function makeTask(overrides: Partial<Task> & { id: string }): Task {
   return {
     status: TASK_STATUS.IN_PROGRESS,
     filesToTouch: [],
+    assignees: [],
     testCommand: null,
     acceptanceCriteria: [],
     definitionOfDone: [],

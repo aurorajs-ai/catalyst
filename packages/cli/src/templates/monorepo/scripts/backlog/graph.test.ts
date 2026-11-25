@@ -27,6 +27,7 @@ import { GRAPH_HOLDER_LABEL, TASK_STATUS, type Board, type Task } from './types.
 const makeTask = (overrides: Partial<Task> & { id: string }): Task => ({
   status: TASK_STATUS.TO_DO,
   filesToTouch: [],
+  assignees: [],
   testCommand: null,
   acceptanceCriteria: [],
   definitionOfDone: [],

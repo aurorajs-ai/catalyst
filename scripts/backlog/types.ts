@@ -119,6 +119,12 @@ export interface Task {
   mode?: Mode;
   bc?: string;
   /**
+   * The `Assignee:` entries (`@<id>`), empty when nobody is assigned. A list rather than one value so
+   * queue admission can name "two assignees" as its own cause; `task-view.ts`'s `ownerOf` collapses
+   * it to the single owner or `null`.
+   */
+  assignees: string[];
+  /**
    * Whether this task carries the `board:graph` label — the graph-holder task
    * (`backlog-dependency-graph` capability). Never listed by `graph.ts`'s renderer, whatever its
    * own dependency state. Defaults to `false`: every fixture and every board read that predates

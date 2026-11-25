@@ -254,6 +254,7 @@ const baseTask = (overrides: Partial<Task> = {}): Task => ({
   // An ordinary product path, never `scripts/backlog/` — that path is supervised-only (guard 1e)
   // and would block every test in this file that expects the task to reach dispatch.
   filesToTouch: ['backend/src/@app/some-bc/x.service.ts'],
+  assignees: [],
   testCommand: 'pnpm test:backlog',
   acceptanceCriteria: [],
   definitionOfDone: [],
