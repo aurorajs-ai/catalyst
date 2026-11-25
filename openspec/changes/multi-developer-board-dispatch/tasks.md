@@ -49,7 +49,7 @@ copies of that group's edits. This change is supervised: `scripts/backlog/` is o
 - [x] 6.2 Remove step 5b, the three result fields and the two `MaintenanceBacklog` methods from `scripts/backlog/maintenance.ts` and its wiring in `scripts/backlog/dispatch.ts` per design D9; verify 6.1 passes and `graph.test.ts` stays green.
 - [x] 6.3 Create `.github/workflows/backlog-graph.yml` per design D8 (push to `main` on `.backlog/tasks/**`, `concurrency` without cancel, `contents: write`, checkout `ref: main` + `fetch-depth: 0`, pnpm + Node 26 as `tooling-tests.yml`, `npm i -g backlog.md@1.57.4`, `pnpm backlog:graph --write`, commit only the holder path, `pull --rebase` + push with 3 attempts); verify with `actionlint` if available, otherwise by reading it against D8 line by line.
 - [x] 6.4 Update the dependency-view section of `scripts/backlog/README.md` and section 13 of `.claude/skills/catalyst-backlog/SKILL.md` ("Refresh timing": the workflow is the holder's only writer; the holder can lag by one workflow run and by unpushed changes); run `catalyst-update-skill-registry`; verify no text still says the maintenance pass refreshes the holder (`grep -rn "step 5b\|5b" scripts/backlog .claude/skills/catalyst-backlog`).
-- [ ] 6.5 In `.github/workflows/backlog-graph.yml`, stage only the holder task's file (never every file under `.backlog/tasks`); verify with `actionlint`.
+- [x] 6.5 In `.github/workflows/backlog-graph.yml`, stage only the holder task's file (never every file under `.backlog/tasks`); verify with `actionlint`.
 
 ## 7. Scaffold ships the graph workflow, an empty roster and the holder task
 
