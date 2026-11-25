@@ -438,10 +438,6 @@ function noopMaintenanceContext(tasks: Task[], slots: SlotRegistry): Maintenance
       comment: () => {},
       appendNotes: () => {},
       readNotes: () => null,
-      // No fixture in this suite carries the `board:graph` label (that lives in
-      // `maintenance.test.ts`), so step 5b always resolves to `no-holder` and never calls either.
-      setDescription: () => {},
-      readDescription: () => null,
     },
     git: {
       hasPendingBacklogChanges: () => false,

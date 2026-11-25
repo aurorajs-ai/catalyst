@@ -780,14 +780,15 @@ export function realBacklog(mainCheckoutPath: string, deps: RealBacklogDeps = {}
       const notes = notesRegion(readTaskText(mainCheckoutPath, taskId));
       return notes.length > 0 ? notes : null;
     },
-    // T-113: the graph-holder refresh's (maintenance.ts step 5b) only writer/reader — the same
-    // `decideGraphWrite` decision `graph.ts`'s `pnpm backlog:graph --write` uses.
+    // T-113: the graph-holder's writer/reader, bound by `graph-cli.ts` for `pnpm backlog:graph
+    // --write` — the same `decideGraphWrite` decision the graph workflow runs in CI. Not part of
+    // `MaintenanceBacklog`: no reconciler pass writes the holder.
     setDescription: (taskId: string, description: string): void => {
       ownedWrite(['task', 'edit', taskId, '--desc', description]);
     },
     // Deliberately reads through `view` directly, never through `readTaskText`: a failed board read
-    // must THROW here — see `RealBacklogDeps.view`'s doc comment — so step 5b's try/catch (and the
-    // graph CLI's own) can tell a failed read apart from a description that is genuinely empty.
+    // must THROW here — see `RealBacklogDeps.view`'s doc comment — so the graph CLI can tell a
+    // failed read apart from a description that is genuinely empty.
     readDescription: (taskId: string): string | null => {
       const description = parseDescription(view(taskId));
       return description.length > 0 ? description : null;

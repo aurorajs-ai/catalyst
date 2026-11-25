@@ -3,14 +3,12 @@
  * before any task is selected for dispatch.
  *
  * Implements `specs/backlog-task-dispatcher/spec.md` — "The maintenance pass precedes task selection on every pass"
- * (dead-lock sweep, orphan-slot release, merged-PR-to-Done, recompute every parent, refresh the
- * graph-holder task, commit pending `.backlog/**` changes), "Maintenance acts only on tasks assigned
- * to this machine" (the steps that read a task to act on it, or write it, skip every task whose
- * assignee is not the machine identity) and "Manual cancellation kills the
- * worker after saving work"; `specs/backlog-task-lifecycle/spec.md` — "Derived parent state"
- * (reused verbatim from `parent.ts`, never re-derived here); `specs/backlog-dependency-graph/spec.md`
- * — "Graph-holder task mirrors the view" (the write half; `graph.ts` owns the render/decide logic
- * this step only calls).
+ * (dead-lock sweep, orphan-slot release, merged-PR-to-Done, recompute every parent, commit pending
+ * `.backlog/**` changes — and no graph-holder refresh), "Maintenance acts only on tasks assigned to
+ * this machine" (the steps that read a task to act on it, or write it, skip every task whose
+ * assignee is not the machine identity) and "Manual cancellation kills the worker after saving
+ * work"; `specs/backlog-task-lifecycle/spec.md` — "Derived parent state" (reused verbatim from
+ * `parent.ts`, never re-derived here).
  *
  * `runMaintenance(ctx)` is a single synchronous function; every side effect (reading/writing
  * `slots.json`, reading/removing lock files, PID liveness, the clock, `gh`, `backlog task edit`,
@@ -41,17 +39,9 @@
  * T-8's last point: for a Complex parent whose children are all Done, this is also where the ONE
  * automated close attempt gets enqueued (`parent.ts`'s rules 4/5) — the write this step already
  * makes moves the parent straight to `Queued`, and the pass's own selection phase (later in this
- * SAME `runOnce`) may dispatch it before the next pass ever runs;
- * (5b) refresh the graph-holder task (`backlog-dependency-graph` capability) — re-renders the
- * dependency view over the board AS STEP 5 LEFT IT and replaces the holder's description only when
- * the text differs, so the refresh rides in the SAME board commit (step 6) as whatever change
- * caused it. Skipped when `boardComplete` is false (same reason as step 5: a view derived from part
- * of the board would show a waiting task as ready) or when zero tasks carry `board:graph` (reported
- * on `MaintenanceResult`, nothing written). When MORE than one task carries the label, each one
- * that does not already show it gets an ambiguity notice instead of the view (also reported on
- * `MaintenanceResult`) — one holder's write failing never costs the other its notice. A throw from
- * reading or writing a description is caught and recorded on `MaintenanceResult` — this step can
- * never fail the pass it rides along in;
+ * SAME `runOnce`) may dispatch it before the next pass ever runs. The graph-holder task is NOT
+ * refreshed here: the graph workflow in CI is its only writer (`backlog-dependency-graph`
+ * capability), so its task file has a single writer;
  * (6) commit any pending `.backlog/**` changes with a Conventional Commit message and `--no-verify`
  * (design.md decision (l) — Backlog.md's own `auto_commit` stays `false`). `--no-verify` for the
  * same reason every other dispatcher-authored commit carries it: the hooks a commit would run are
@@ -63,14 +53,12 @@ import {
   hasExecutionRecordBlock,
   sanitizeCommentBody,
 } from './close.js';
-import { decideGraphWrite } from './graph.js';
 import { taskBaseBranch } from './guards.js';
 import { deriveParentStatus, effectiveStatus, type ParentDerivationNode } from './parent.js';
 import { isLockAlive, releaseSlotEntries } from './slots.js';
 import { isOwnedBy } from './team.js';
 import {
   TASK_STATUS,
-  type Board,
   type DispatchLock,
   type SlotInfo,
   type SlotRegistry,
@@ -270,19 +258,6 @@ export interface MaintenanceBacklog {
    * this read.
    */
   readNotes(taskId: string): string | null;
-  /**
-   * Replaces a task's description outright (`backlog task edit --desc`) — the graph-holder
-   * refresh's (step 5b) only writer. `graph.ts`'s `pnpm backlog:graph --write` uses the same
-   * `decideGraphWrite` decision this step calls, so both paths write through one function.
-   */
-  setDescription(taskId: string, description: string): void;
-  /**
-   * The task's current description text (`task-view.ts`'s `parseDescription`, over a fresh
-   * `backlog task view --plain`) — step 5b's reader, called for the single holder task it found, or
-   * once per holder when more than one carries the label (never for zero holders, which need no
-   * comparison at all). `null` when it could not be read.
-   */
-  readDescription(taskId: string): string | null;
 }
 
 export interface SaveWipResult {
@@ -480,26 +455,6 @@ export interface MaintenanceResult {
    * `isBranchConfirmedMerged`'s own JSDoc for why `unknown` never lands a task here.
    */
   pushRefusedMergedBranches: string[];
-  /**
-   * The graph-holder task (step 5b) this pass WROTE a fresh dependency view to, or `null` when
-   * nothing needed writing: no holder on the board, the rendered view already matched the holder's
-   * description, the board read was incomplete, more than one task carries the label (see
-   * `graphHolderAmbiguous`), or the step itself threw (see `graphHolderRefreshError` to tell that
-   * last case apart from the rest).
-   */
-  graphHolderRefreshed: string | null;
-  /**
-   * Step 5b: ids of every task carrying `board:graph` when more than one did. Each one that does
-   * not already show the ambiguity notice gets it written — see `graph.ts`'s
-   * `ambiguousHolderNotice` — so this is populated even though `graphHolderRefreshed` stays `null`.
-   */
-  graphHolderAmbiguous: string[];
-  /**
-   * Set when step 5b's read or write collaborator threw. The pass still closes merged tasks,
-   * recomputes parents, commits pending board changes and selects a task regardless — a
-   * dependency-view refresh is never allowed to block the pass it rides along in.
-   */
-  graphHolderRefreshError: string | null;
   /**
    * The registry AFTER every release this pass performed. The caller must use THIS for slot
    * acquisition: reading `slots.json` again before maintenance ran (or using the snapshot it was
@@ -1431,46 +1386,6 @@ export function runMaintenance(ctx: MaintenanceContext): MaintenanceResult {
     }
   }
 
-  // ── Step 5b: refresh the graph-holder task ──
-  // Placed AFTER step 5 (parent recompute) and BEFORE step 6 (board commit): rendering over
-  // `tasksById` as step 5 left it means a parent that just became Done stops being an open
-  // dependency in the SAME pass that closed it, and writing before the commit means the refresh
-  // rides in the SAME `chore(backlog): sync board state` commit as whatever change caused it.
-  let graphHolderRefreshed: string | null = null;
-  let graphHolderAmbiguous: string[] = [];
-  let graphHolderRefreshError: string | null = null;
-  try {
-    const board: Board = { tasksById, complete: ctx.boardComplete };
-    const decision = decideGraphWrite(board, (id) => ctx.backlog.readDescription(id) ?? '');
-    if (decision.kind === 'write') {
-      ctx.backlog.setDescription(decision.id, decision.description);
-      graphHolderRefreshed = decision.id;
-    } else if (decision.kind === 'ambiguous') {
-      graphHolderAmbiguous = decision.ids;
-      // Each holder's write is independent: one throwing must not cost the other its notice, and
-      // must not fail the whole step (`graphHolderRefreshError` stays reserved for a failure that
-      // aborts step 5b entirely, not a single holder's write).
-      for (const holderWrite of decision.writes) {
-        try {
-          ctx.backlog.setDescription(holderWrite.id, holderWrite.description);
-        } catch (error) {
-          console.error(
-            `maintenance.ts: could not write the ambiguity notice to ${holderWrite.id}; continuing the pass:`,
-            error,
-          );
-        }
-      }
-      console.warn(
-        `maintenance.ts: more than one board:graph holder (${decision.ids.join(', ')}); the dependency view was not refreshed.`,
-      );
-    }
-    // 'no-holder', 'unchanged' and 'incomplete' all mean nothing to write — the board that did
-    // not change (design.md decision 5's own framing) costs nothing: no edit, no commit.
-  } catch (error) {
-    graphHolderRefreshError = error instanceof Error ? error.message : String(error);
-    console.error('maintenance.ts: the graph-holder refresh failed; continuing the pass:', error);
-  }
-
   // ── Step 6: commit pending .backlog/** changes ──
   let committedBoard = false;
   if (ctx.git.hasPendingBacklogChanges()) {
@@ -1505,9 +1420,6 @@ export function runMaintenance(ctx: MaintenanceContext): MaintenanceResult {
     revertedHandwrittenDone,
     orphanInProgressBlocked,
     pushRefusedMergedBranches,
-    graphHolderRefreshed,
-    graphHolderAmbiguous,
-    graphHolderRefreshError,
     slots: finalRegistry,
   };
 }
