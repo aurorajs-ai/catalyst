@@ -55,6 +55,7 @@ const baseTask = (overrides: Partial<Task> = {}): Task => ({
   mode: MODE.HEADLESS,
   bc: 'backlog',
   filesToTouch: ['backend/src/@app/some-bc/x.service.ts'],
+  assignees: [],
   testCommand: 'pnpm test:backlog',
   acceptanceCriteria: [],
   definitionOfDone: [],

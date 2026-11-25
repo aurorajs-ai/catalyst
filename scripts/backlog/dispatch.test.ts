@@ -71,6 +71,7 @@ const task = (overrides: Partial<Task> = {}): Task => ({
   lane: LANE.LOCAL,
   path: EXECUTION_PATH.DIRECT,
   filesToTouch: ['scripts/backlog/dispatch.ts'],
+  assignees: [],
   testCommand: 'pnpm test:backlog',
   acceptanceCriteria: [],
   definitionOfDone: [],

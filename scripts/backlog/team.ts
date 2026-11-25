@@ -13,6 +13,7 @@
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { parse } from 'yaml';
+import { ownerOf } from './task-view.js';
 
 export const TEAM_RELATIVE_PATH = '.backlog/team.yaml';
 export const IDENTITY_RELATIVE_PATH = '.backlog/.dispatch/assignee';
@@ -133,5 +134,5 @@ export function readIdentity(mainCheckoutPath: string, developers: readonly Deve
 
 /** One task, one developer: owned means exactly one assignee, and it is `@<identity>`. */
 export function isOwnedBy(task: { assignees: readonly string[] }, identity: string): boolean {
-  return task.assignees.length === 1 && task.assignees[0] === `@${identity}`;
+  return ownerOf(task) === `@${identity}`;
 }

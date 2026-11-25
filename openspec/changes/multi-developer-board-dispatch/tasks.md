@@ -18,8 +18,8 @@ copies of that group's edits. This change is supervised: `scripts/backlog/` is o
 
 ## 2. Assignee on the task model
 
-- [ ] 2.1 Capture the real `backlog task view --plain` output (CLI 1.57.4) of a task with no assignee, one assignee and two assignees as fixtures; write failing tests in `scripts/backlog/task-view.test.ts` for `assignees` parsing and `ownerOf`; verify they fail.
-- [ ] 2.2 Add `assignees: string[]` to `Task` in `scripts/backlog/types.ts` and parse it in `scripts/backlog/task-view.ts`; update fixtures/builders that construct `Task`; verify `pnpm test:backlog` is green.
+- [x] 2.1 Capture the real `backlog task view --plain` output (CLI 1.57.4) of a task with no assignee, one assignee and two assignees as fixtures; write failing tests in `scripts/backlog/task-view.test.ts` for `assignees` parsing and `ownerOf`; verify they fail.
+- [x] 2.2 Add `assignees: string[]` to `Task` in `scripts/backlog/types.ts` and parse it in `scripts/backlog/task-view.ts`; update fixtures/builders that construct `Task`; verify `pnpm test:backlog` is green.
 - [ ] 2.3 Assign `@carlos` to every catalyst task in `Queued`, `In Progress` or `Blocked` (`backlog task list --unassigned -s <status> --plain`, then `backlog task edit <id> -a @carlos`, excluding the `board:graph` holder); `To Do` tasks stay unassigned — queue admission requires the assignee when they are queued. Verify no task in those three statuses is listed by `backlog task list --unassigned --plain`. Run it BEFORE 8.4: a per-repository daemon started first leaves an unassigned `In Progress` task without any reconciler to close it.
 
 ## 3. Queue admission and selection filter (`entry.ts`)
