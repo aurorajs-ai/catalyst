@@ -18,7 +18,7 @@ this file documents how the pieces fit together operationally, as they stand tod
 | Module | Responsibility |
 | --- | --- |
 | `entry.ts` | Orchestration root: resolves the MAIN checkout every other entry point reads and writes board state in (`resolveContext`/`resolveMainCheckout` — `BACKLOG_CWD` first, `git rev-parse --git-common-dir` otherwise, so a trigger fired from a worktree still lands on the main checkout), serializes concurrent invocations with a single-flight file lock, applies the anti-loop guard to a status-change trigger, checks queue admission for a task just moved to `Queued` (`checkQueueAdmission`: exactly one assignee, from the roster), selects the next `Queued` task among those assigned to this machine, orders what happens before the board is loaded (`runPreflight`: roster → admission → board sync → identity), and wires maintenance → selection → guards → model readiness → slot acquisition → launch → close into one pass (`runOnce`). Releases the single-flight lock mid-pass — see "Process model" |
-| `maintenance.ts` | Runs first every pass and returns the post-sweep slot registry. The steps that read a task to act on it, or write it (merged-PR → `Done`, the hand-written `Done` revert, the orphan `In Progress` block, the parent recomputation), consider only tasks assigned to this machine's identity — the single-writer rule in "Load-bearing invariants"; the lock and slot steps are unfiltered. In order: retries a pending push (refusing once the branch's PR reads `merged`); sweeps locks with a dead PID or an expired heartbeat, saving work before releasing; releases slots with no live process; attempts the «Registro de ejecución» block THEN, regardless of whether that write succeeded, moves a task with a merged PR to `Done` (see "The «Registro de ejecución» block" below — a write that fails posts ONE board comment instead and never blocks the transition) and deletes its `task/<id>` branch once confirmed free of unmerged commits and confirmed gone on the remote; reverts a hand-written `Done` back to `In Progress` when GitHub does not report the PR merged; blocks an orphan `In Progress` task past `lanes.json`'s `orphanInProgressThresholdHours` (`0` disables this step); kills a manually-cancelled task's worker after saving its work; recomputes every parent's derived state — attempting the SAME block, the SAME way, for a parent this derivation itself moves to `Done` (deleting its branch the same way a leaf task's is); refreshes the graph-holder task (see "The dependency view" below) with the current dependency view when it changed; commits any pending `.backlog/**` change |
+| `maintenance.ts` | Runs first every pass and returns the post-sweep slot registry. The steps that read a task to act on it, or write it (merged-PR → `Done`, the hand-written `Done` revert, the orphan `In Progress` block, the parent recomputation), consider only tasks assigned to this machine's identity — the single-writer rule in "Load-bearing invariants"; the lock and slot steps are unfiltered. In order: retries a pending push (refusing once the branch's PR reads `merged`); sweeps locks with a dead PID or an expired heartbeat, saving work before releasing; releases slots with no live process; attempts the «Registro de ejecución» block THEN, regardless of whether that write succeeded, moves a task with a merged PR to `Done` (see "The «Registro de ejecución» block" below — a write that fails posts ONE board comment instead and never blocks the transition) and deletes its `task/<id>` branch once confirmed free of unmerged commits and confirmed gone on the remote; reverts a hand-written `Done` back to `In Progress` when GitHub does not report the PR merged; blocks an orphan `In Progress` task past `lanes.json`'s `orphanInProgressThresholdHours` (`0` disables this step); kills a manually-cancelled task's worker after saving its work; recomputes every parent's derived state — attempting the SAME block, the SAME way, for a parent this derivation itself moves to `Done` (deleting its branch the same way a leaf task's is); commits any pending `.backlog/**` change |
 | `guards.ts` | `evaluateGuards(task, board, slots, limits, permissions, remoteBranches)` — the twelve dispatch guards over the selected task, in fixed order (see "The guard chain"). Also owns `resolveTestCommand` (the one allowlist for a declared `Test command:`, shared with `launch.ts` and `close.ts`), `grantCovers`/`denyWouldRevoke`/`findPermissionConflict` (the permission-rule comparison guard 1b and `launch.ts` both read), and `taskBaseBranch`/`resolveTaskBase` — the ONE place a task's base branch is named (`task/<parentId>`, or `main`), consulted by `slots.ts`'s branch resolution and by `close.ts`'s PR-base resolution |
 | `graph.ts` | The pure logic behind the dependency view (see "The dependency view" below): `renderDependencyGraph`/`renderHolderDescription` over a `Board`, `decideGraphWrite` (what, if anything, a refresh should write), and `runGraphCli` (the whole `backlog:graph` behaviour — argv gate, the incomplete-board warning, the effect dispatch, the exit code) over injected effects. Never imports `dispatch.ts` |
 | `graph-cli.ts` | The `backlog:graph` executable entry point: binds `graph.ts`'s `runGraphCli` to the real board (`dispatch.ts`'s `loadAllTasks`) and the real `backlog` CLI (`dispatch.ts`'s `realBacklog`), and resolves the MAIN checkout through `entry.ts`'s `resolveContext`, fed `dispatch.ts`'s `realGitCommonDir` |
@@ -324,12 +324,17 @@ and edits nothing; `pnpm backlog:graph --write` also calls `decideGraphWrite` an
 decision immediately. It resolves the board through the MAIN checkout with `entry.ts`'s
 `resolveContext` — the same resolver every dispatcher entry point uses — so running it from a
 worktree operates the main checkout's board and not the worktree's own copy, which would be a blind
-reconciler. `maintenance.ts`'s step 5b (see its own module-table row and doc comment) calls
-`decideGraphWrite` directly, as part of every reconciler pass, between recomputing parent state and
-the board commit, so a refresh it triggers rides in the same `chore(backlog): sync board state`
-commit as whatever change caused it — it needs no resolution of its own, since it reuses the
-`MaintenanceBacklog.setDescription`/`readDescription` collaborators `dispatch.ts` wired for it, both
-already bound to the resolved main checkout.
+reconciler.
+
+**The graph workflow is the holder's only writer.** `.github/workflows/backlog-graph.yml` runs
+`pnpm backlog:graph --write` on every push to `main` that changes `.backlog/tasks/**`, in one
+`concurrency` group that queues runs without cancelling the one in progress, with `backlog.md@1.57.4`
+pinned in the workflow. It commits only the holder's file (`chore(backlog): refresh dependency
+graph`) and pushes it with the job's own `GITHUB_TOKEN`, which by GitHub's documentation starts no
+further workflow run; before pushing it rebases onto the latest `main`, at most 3 attempts. A run that
+finds the holder up to date commits nothing. No reconciler pass writes the holder, so its task file
+has one writer — which also means it can lag the board by one workflow run, and by any board change
+not pushed yet; `pnpm backlog:graph` (no `--write`) is always current.
 
 **The command reports failure, never silently.** `runGraphCli` returns a non-zero exit code — and
 `graph-cli.ts` sets `process.exitCode` from it — on an unrecognized argument (refused before
@@ -342,20 +347,21 @@ render under "LISTAS" with no caveat in sight.
 **The graph-holder task.** Found by the label `board:graph`, never by a task id — this tooling ships
 to every scaffolded application, whose boards number their tasks differently. Zero holders is a
 valid state (the feature is off); two or more is an ambiguity, reported by the caller
-(`console.error` on the CLI, `MaintenanceResult`'s `graphHolderAmbiguous`) — the VIEW is written to
+(`console.error` on the CLI) — the VIEW is written to
 none of them, but each holder that does not already show it gets a plain-text notice instead, naming
 every id and saying to keep the label on only one, under the same write-on-difference rule as the
 view itself. The CLI still exits non-zero over an ambiguous board (the refresh it was asked for did
 not happen), and removing the label from all but one brings the view back on the next refresh. The
 holder's description is GENERATED — nobody edits it by hand, and it is never queued, worked or
-closed; `catalyst-backlog/SKILL.md` §13 has it labelled `mode:supervised`, so a `Queued` holder is
-refused by guard 0 first — guard evaluation is first-wins (see "The guard chain"), so guard 1's
-separate "no `Test command:`" reason never even runs against it.
+closed; it carries no assignee, so queue admission moves a `Queued` holder to `Blocked` first, and
+even when assigned, `catalyst-backlog/SKILL.md` §13 has it labelled `mode:supervised`, so guard 0
+refuses it — guard evaluation is first-wins (see "The guard chain"), so guard 1's separate "no
+`Test command:`" reason never even runs against it.
 
 **The refresh REPLACES THE WHOLE DESCRIPTION, without reading it first.** Whichever text a holder's
 `--desc` carries today — the view, the ambiguity notice, or whatever a person wrote by hand — the
-next refresh overwrites all of it outright (`backlog task edit --desc`), on both the CLI and
-maintenance step 5b. This is accepted behaviour, not a defect: `board:graph` is a declaration that
+next refresh overwrites all of it outright (`backlog task edit --desc`), on both the CLI and the
+graph workflow. This is accepted behaviour, not a defect: `board:graph` is a declaration that
 this task's description is machine-owned from now on, so it must never be put on a task whose
 description is worth keeping — see "Accepted risks" below.
 
@@ -704,7 +710,7 @@ must print `0`.
 | `backlog:dispatch -- --release-slot <name> [--force]` | same script, one flag | Detach a slot, drop its lock and clear a push-recovery hold. Takes the single-flight lock and refuses (exit 2) a running pass, or a slot with a live worker unless `--force` |
 | `backlog:watch` | `tsx scripts/backlog/watch.ts` | Tail a running attempt's log, or list busy slots |
 | `backlog:graph` | `tsx scripts/backlog/graph-cli.ts` | Print the current dependency view (see "The dependency view" above). No board write. Exits non-zero on an unrecognized argument or a partial board read |
-| `backlog:graph --write` | same script, one flag | Also refresh the graph-holder task immediately, instead of waiting for the next maintenance pass. Exits non-zero instead of writing on an unrecognized argument, a partial board read, more than one holder, or a failed read/write |
+| `backlog:graph --write` | same script, one flag | Also refresh the graph-holder task immediately, instead of waiting for the graph workflow's next run. Exits non-zero instead of writing on an unrecognized argument, a partial board read, more than one holder, or a failed read/write |
 | `test:backlog` | `node --import tsx --test "scripts/backlog/**/*.test.ts"` | Run every dispatcher unit/contract test |
 
 ```bash
@@ -772,7 +778,7 @@ new evidence.
   still names it. No such task has been seen on a board. (T-113)
 - The holder refresh REPLACES THE WHOLE DESCRIPTION of whatever task carries `board:graph`, without
   reading it first: a real task labelled by mistake loses its description — `Test command:` and
-  `Files to touch:` included — the pass commits the loss, and a `Queued`/`In Progress` task then
+  `Files to touch:` included — the next refresh commits the loss, and a `Queued`/`In Progress` task then
   fails its close's board-integrity check. Accepted: the label is the declaration, and the text is
   recoverable from git history; writing only over an empty or generated description was considered
   and not taken. (T-113)
