@@ -19,21 +19,17 @@ import { Provider } from '@nestjs/common';
 //   fail closed at boot without `ANTHROPIC_API_KEY`. A project without step 2 binds `BusinessPartnerPortalExtractionStepTwoEmptyService`
 //   (from `@app/business-partner-portal/shared/extraction-step-two/index.js`) instead and needs no key.
 // - Purchase invoice sending: the product binds the empty adapter (a simulated send, no network, no
-//   variables). An installation that sends to ACME's BTP app removes that entry and spreads
-//   `acmeBtpPurchaseInvoiceSenderBindings` (from `@bridges/acme/purchase-invoice-sending/adapters/index.js`)
-//   into this array: it binds `BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_SENDER` to the BTP adapter and
-//   fails the boot naming the missing `ACME_BTP_*` variables. The product file never imports `acme`.
+//   variables). An installation that sends to its ERP removes that entry and spreads its own sender
+//   bindings into this array: they bind `BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_SENDER` to the
+//   installation's adapter, which may fail the boot naming the variables it needs.
 // - Purchase invoice archiving: the product binds the empty adapter, which declares the archive
 //   disabled (no job is enqueued, the invoice stays in the sent state, the legal entity screen offers
 //   no connection test). An installation that archives to the file storage of each legal entity
-//   removes that entry and spreads `acmePurchaseInvoiceArchiverBindings` (from
-//   `@bridges/acme/purchase-invoice-archiving/adapters/index.js`) into this array: it binds
-//   `BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_ARCHIVER` to the ACME adapter, which writes through
-//   the `tools` file storage the legal entity links. The product file never imports `acme`.
-// - Purchase invoice custom fields: an ACME installation spreads `acmePurchaseInvoiceCustomFieldBindings`
-//   (from `@bridges/acme/purchase-invoice-custom-fields/adapters/index.js`) into this array to get the
-//   agency code (header) and locator (line) definitions seeded at boot. The product file never imports
-//   `acme`.
+//   removes that entry and spreads its own archiver bindings into this array: they bind
+//   `BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_ARCHIVER` to the installation's adapter, which can write
+//   through the `tools` file storage the legal entity links.
+// - Purchase invoice custom fields: an installation that needs portal custom-field definitions
+//   spreads its own bindings into this array to get them seeded at boot.
 export const businessPartnerPortalProviderBindings: Provider[] = [
   {
     provide: BusinessPartnerPortalInvoiceOcrService,

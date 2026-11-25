@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Sending a purchase invoice that reached a ready-to-send state to the ERP, through a portal port whose adapter each installation chooses: the acknowledgement, the failure states with notice and manual retry, the idempotency of the job, and the confirmed-send event that starts archiving. For ACME the adapter targets ACME's BTP app as measured in doc-13.
+Sending a purchase invoice that reached a ready-to-send state to the ERP, through a portal port whose adapter each installation chooses: the acknowledgement, the failure states with notice and manual retry, the idempotency of the job, and the confirmed-send event that starts archiving.
 
 ## Requirements
 

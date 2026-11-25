@@ -3605,8 +3605,6 @@ Un envío está confirmado cuando el puerto devuelve un acuse con el id externo 
 - `backend/src/@app/business-partner-portal/shared/purchase-invoice-sending/business-partner-portal-purchase-invoice-sent.event.ts:6` — nombre y forma del evento
 - `backend/src/@app/business-partner-portal/shared/purchase-invoice-sending/business-partner-portal-purchase-invoice-sender-empty.service.ts:15` — adaptador vacío: acuse con `uuid()`
 - `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/functions/business-partner-portal-assert-purchase-invoice-header-is-editable.function.ts:5` — las categorías `SENT` y `ARCHIVED` bloquean la edición
-- `backend/src/@app/acme/btp/infrastructure/acme-btp.client.ts:92` — `readAnswer()`: confirma con id no vacío y sin mensaje `E`
-- `backend/src/@bridges/acme/purchase-invoice-sending/adapters/acme-purchase-invoice-sender.adapter.ts:46` — `send()`: devuelve `externalId` y los mensajes no `E`
 
 ### Tests
 
@@ -3618,10 +3616,6 @@ Un envío está confirmado cuando el puerto devuelve un acuse con el id externo 
 - `backend/src/@app/business-partner-portal/shared/purchase-invoice-sending/business-partner-portal-purchase-invoice-send.worker.spec.ts:'rethrows an unexpected error as it is: the retry calls the port again and gets the same acknowledgement'`
 - `backend/src/@app/business-partner-portal/shared/purchase-invoice-sending/business-partner-portal-purchase-invoice-sender-empty.service.spec.ts:'acknowledges with a uuid external id'`
 - `backend/src/@app/business-partner-portal/shared/purchase-invoice-sending/business-partner-portal-purchase-invoice-sender-empty.service.spec.ts:'returns a different acknowledgement on every call, even for the same invoice'`
-- `backend/src/@app/acme/btp/infrastructure/acme-btp.client.spec.ts:'returns the BTP id when lstMessage is %s'`
-- `backend/src/@app/acme/btp/infrastructure/acme-btp.client.spec.ts:'returns the non-error messages, S, I and W, with the id'`
-- `backend/src/@bridges/acme/purchase-invoice-sending/adapters/acme-purchase-invoice-sender.adapter.spec.ts:'returns the BTP id as the acknowledgement'`
-- `backend/src/@bridges/acme/purchase-invoice-sending/adapters/acme-purchase-invoice-sender.adapter.spec.ts:'keeps the non-error messages of BTP in the acknowledgement'`
 - `backend/src/@app/business-partner-portal/shared/purchase-invoice-sending/business-partner-portal-purchase-invoice-send.idempotency.spec.ts:'a job that runs again after the invoice reached SENT_TO_SAP calls nothing and leaves externalId and the trace unchanged'`
 
 ### Reglas relacionadas
@@ -3712,8 +3706,6 @@ intento del trabajo
 - `backend/src/@app/business-partner-portal/shared/purchase-invoice-sending/business-partner-portal-purchase-invoice-send.worker.ts:181` — `failureDetail()`: tipo, estado HTTP, mensajes y error; un error ajeno al envío cuenta como `TRANSPORT`
 - `backend/src/@app/business-partner-portal/shared/purchase-invoice-sending/business-partner-portal-purchase-invoice-send-payload.service.ts:75` — datos clave ausentes (`:75`, `:76`) y sociedad ausente (`:79`): `REJECTED` antes de llamar; `:170` `cannotFormKey()`
 - `backend/src/@bridges/business-partner-portal/purchase-invoice-sending/ports/business-partner-portal-purchase-invoice-send.error.ts:38` — `isRetryable` es verdadero solo para `TRANSPORT`
-- `backend/src/@bridges/acme/purchase-invoice-sending/adapters/acme-purchase-invoice-sender.adapter.ts:54` — traduce el fallo del cliente BTP al fallo del puerto conservando tipo, estado y mensajes
-- `backend/src/@app/acme/btp/infrastructure/acme-btp.client.ts:54` — clasificación: 401 y 5xx son `TRANSPORT` (`:54`), otro no 2xx es `REJECTED` (`:57`); `:77` fallo del token; `:100` mensaje `E`; `:105` respuesta sin id; `:125` red y tiempo de espera
 - `backend/src/@config/bullmq/business-partner-portal-queue.module.ts:99` — intentos y espera exponencial de la cola de envío
 - `backend/src/@app/business-partner-portal/shared/purchase-invoice-sending/business-partner-portal-purchase-invoice-send-producer.service.ts:68` — fallo de encolado: registro y compensación visible; `:76` `failVisibly()`
 - `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-state-entered.service.ts:77` — entrar en `SEND_ERROR` envía `SAP_SEND_ERROR` si la factura tiene sociedad
@@ -3741,14 +3733,6 @@ intento del trabajo
 - `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-state-entered.service.spec.ts:'sends SAP_SEND_ERROR to the legal entity, with the invoice, when SEND_ERROR is entered'`
 - `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-state-entered.service.spec.ts:'sends no SAP_SEND_ERROR notice when the invoice has no legal entity'`
 - `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-state-machine.registration.spec.ts:'declares the PRD retry, release, force and supplier-sync edges in the modes the PRD describes'`
-- `backend/src/@app/acme/btp/infrastructure/acme-btp.client.spec.ts:'is TRANSPORT for a network error'`
-- `backend/src/@app/acme/btp/infrastructure/acme-btp.client.spec.ts:'is TRANSPORT for a timeout'`
-- `backend/src/@app/acme/btp/infrastructure/acme-btp.client.spec.ts:'is TRANSPORT, with the status, when the token endpoint answers HTTP %i, and the invoice is never called'`
-- `backend/src/@app/acme/btp/infrastructure/acme-btp.client.spec.ts:'is TRANSPORT, with the status, when the invoice endpoint answers HTTP %i'`
-- `backend/src/@app/acme/btp/infrastructure/acme-btp.client.spec.ts:'is REJECTED, with the status, when the invoice endpoint answers HTTP %i'`
-- `backend/src/@app/acme/btp/infrastructure/acme-btp.client.spec.ts:'is REJECTED when a 200 body cannot be parsed'`
-- `backend/src/@bridges/acme/purchase-invoice-sending/adapters/acme-purchase-invoice-sender.adapter.spec.ts:'translates a transport failure keeping kind, status and messages, and it stays retryable'`
-- `backend/src/@bridges/acme/purchase-invoice-sending/adapters/acme-purchase-invoice-sender.adapter.spec.ts:'translates a rejection keeping the messages, and it is not retryable'`
 - `backend/src/@config/bullmq/business-partner-portal-queue.module.spec.ts:'reads attempts and the exponential backoff delay from its own variables'`
 - `backend/src/@config/bullmq/business-partner-portal-queue.module.spec.ts:'falls back to 5 attempts and a 2000 ms delay when the variables are absent'`
 
