@@ -13,7 +13,7 @@ copies of that group's edits. This change is supervised: `scripts/backlog/` is o
 
 - [x] 1.1 Write failing tests in `scripts/backlog/team.test.ts` for `loadTeam`: valid roster, empty `developers`, missing key, extra key (`token`), duplicated `id`, missing file; and for `readIdentity`: missing file, empty file, id not in roster, valid id, main-checkout resolution from a worktree path. Verify they fail for the missing module.
 - [x] 1.2 Implement `scripts/backlog/team.ts` (`loadTeam`, `readIdentity`, `isOwnedBy`) per design D1–D2 with the `yaml` package already in the root `package.json`; verify 1.1 passes.
-- [ ] 1.3 Create catalyst's `.backlog/team.yaml` with one entry (`id: carlos`, `name: José Carlos Rodríguez Palacín`, `email:` the owner's real address, asked of the owner, never invented); verify `loadTeam` on the repository returns one developer.
+- [x] 1.3 Create catalyst's `.backlog/team.yaml` with one entry (`id: carlos`, `name: José Carlos Rodríguez Palacín`, `email:` the owner's real address, asked of the owner, never invented); verify `loadTeam` on the repository returns one developer.
 - [x] 1.4 Add a "Team roster and machine identity" section to `scripts/backlog/README.md` (what belongs in `team.yaml`: `id`, `name`, `email` only; what never does: credentials, tokens, preferences; the identity file and how it is written) and a pointer to it from `.claude/skills/catalyst-backlog/SKILL.md`; then run `catalyst-update-skill-registry` and verify `.claude/skills/REGISTRY.md` is regenerated without drift.
 
 ## 2. Assignee on the task model

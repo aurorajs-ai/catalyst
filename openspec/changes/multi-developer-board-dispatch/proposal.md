@@ -63,7 +63,7 @@ should release a dependent task (guard 3 reads the main checkout's working tree)
 | #5 `catalyst new` creates the holder task and the Action | scaffold spec delta; tasks 7.x |
 | #6 direct pushes vs branch protection | decided above; recorded in README by task 8.3 |
 | #7 harness processes and business rules reviewed | task 10.1 |
-| #8 technical documentation reviewed with `catalyst-docs-from-spec` | task 10.2 |
+| #8 technical documentation reviewed with `catalyst-docs-from-spec` | task 10.2; developer onboarding guide (new project and existing repository) in task 10.3 |
 | #9 one daemon per repository, N daemons measured | daemon requirement; tasks 8.x; measurement task 9.3 |
 
 ## Capabilities

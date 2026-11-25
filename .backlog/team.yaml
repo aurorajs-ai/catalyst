@@ -1,0 +1,5 @@
+# Developers of this board. `id` is the assignee value (`@id`); see scripts/backlog/README.md.
+developers:
+  - id: carlos
+    name: José Carlos Rodríguez Palacín
+    email: user@example.com
