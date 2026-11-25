@@ -3,7 +3,7 @@
  *
  * Runner: `node --import tsx --test scripts/backlog/maintenance.test.ts`
  *
- * Implements `specs/backlog-task-dispatcher/spec.md` — "Maintenance pass precedes task selection"
+ * Implements `specs/backlog-task-dispatcher/spec.md` — "The maintenance pass precedes task selection on every pass"
  * (dead-lock sweep, orphan-slot release, merged-PR-to-Done, the "Pending board changes are
  * committed during maintenance" scenario) and "Manual cancellation kills the worker after saving
  * work"; `specs/backlog-task-lifecycle/spec.md` — "Derived parent state". Every collaborator (fs
@@ -62,7 +62,7 @@ function makeTask(overrides: Partial<Task> & { id: string }): Task {
   return {
     status: TASK_STATUS.IN_PROGRESS,
     filesToTouch: [],
-    assignees: [],
+    assignees: ['@ana'],
     testCommand: null,
     acceptanceCriteria: [],
     definitionOfDone: [],
@@ -173,6 +173,7 @@ function makeCollaborators(input: {
   const branchCleanupChecks: Array<{ branch: string; baseRef: string }> = [];
 
   const ctx: MaintenanceContext = {
+    identity: 'ana',
     now: NOW,
     ttlMs: TTL_MS,
     orphanInProgressThresholdMs: input.orphanInProgressThresholdMs ?? DEFAULT_ORPHAN_THRESHOLD_MS,
@@ -1420,6 +1421,243 @@ describe('runMaintenance — parent recomputation', () => {
   });
 });
 
+// ── Multi-developer: maintenance acts only on tasks assigned to this machine ───────────────
+
+describe('runMaintenance — acts only on tasks assigned to this machine (identity: ana)', () => {
+  const OLD_ENOUGH = NOW - DEFAULT_ORPHAN_THRESHOLD_MS - 60_000;
+
+  describe('step 3: merged PR -> Done', () => {
+    it("leaves another developer's merged task to its owner, and closes this machine's own", () => {
+      const collaborators = makeCollaborators({
+        slots: [],
+        locks: [],
+        tasks: [
+          makeTask({ id: 'T-1', assignees: ['@bo'] }),
+          makeTask({ id: 'T-2', assignees: ['@ana'] }),
+        ],
+        isPrMerged: () => true,
+      });
+
+      const result = runMaintenance(collaborators.ctx);
+
+      assert.deepEqual(result.movedToDone, ['T-2']);
+      assert.deepEqual(collaborators.statusEdits(), [{ id: 'T-2', status: TASK_STATUS.DONE }]);
+    });
+
+    it('never closes an unassigned In Progress task, since no reconciler could ever own it', () => {
+      const collaborators = makeCollaborators({
+        slots: [],
+        locks: [],
+        tasks: [makeTask({ id: 'T-1', assignees: [] })],
+        isPrMerged: () => true,
+      });
+
+      const result = runMaintenance(collaborators.ctx);
+
+      assert.deepEqual(result.movedToDone, []);
+      assert.deepEqual(collaborators.statusEdits(), []);
+    });
+
+    it('never closes a task with two assignees', () => {
+      const collaborators = makeCollaborators({
+        slots: [],
+        locks: [],
+        tasks: [makeTask({ id: 'T-1', assignees: ['@ana', '@bo'] })],
+        isPrMerged: () => true,
+      });
+
+      assert.deepEqual(runMaintenance(collaborators.ctx).movedToDone, []);
+    });
+  });
+
+  describe('step 3b: hand-written Done reverted', () => {
+    it("does not revert another developer's or an unassigned hand-written Done", () => {
+      const collaborators = makeCollaborators({
+        slots: [],
+        locks: [],
+        tasks: [
+          makeTask({ id: 'T-1', status: TASK_STATUS.DONE, assignees: ['@bo'] }),
+          makeTask({ id: 'T-2', status: TASK_STATUS.DONE, assignees: [] }),
+        ],
+        branchExists: () => true,
+        mergedState: () => 'not-merged',
+      });
+
+      const result = runMaintenance(collaborators.ctx);
+
+      assert.deepEqual(result.revertedHandwrittenDone, []);
+      assert.deepEqual(collaborators.statusEdits(), []);
+    });
+
+    it("still reverts this machine's own hand-written Done", () => {
+      const collaborators = makeCollaborators({
+        slots: [],
+        locks: [],
+        tasks: [makeTask({ id: 'T-1', status: TASK_STATUS.DONE, assignees: ['@ana'] })],
+        branchExists: () => true,
+        mergedState: () => 'not-merged',
+      });
+
+      assert.deepEqual(runMaintenance(collaborators.ctx).revertedHandwrittenDone, ['T-1']);
+    });
+  });
+
+  describe('step 3c: orphan In Progress', () => {
+    it('does not block an unassigned or another developer\'s stale In Progress task', () => {
+      const collaborators = makeCollaborators({
+        slots: [],
+        locks: [],
+        tasks: [
+          makeTask({ id: 'T-1', assignees: [], updatedAt: OLD_ENOUGH }),
+          makeTask({ id: 'T-2', assignees: ['@bo'], updatedAt: OLD_ENOUGH }),
+        ],
+      });
+
+      const result = runMaintenance(collaborators.ctx);
+
+      assert.deepEqual(result.orphanInProgressBlocked, []);
+      assert.deepEqual(collaborators.statusEdits(), []);
+    });
+
+    it("still blocks this machine's own stale orphan", () => {
+      const collaborators = makeCollaborators({
+        slots: [],
+        locks: [],
+        tasks: [makeTask({ id: 'T-1', assignees: ['@ana'], updatedAt: OLD_ENOUGH })],
+      });
+
+      assert.deepEqual(runMaintenance(collaborators.ctx).orphanInProgressBlocked, ['T-1']);
+    });
+  });
+
+  describe('step 5: parent recomputation', () => {
+    it('writes no parent that another developer owns, though this machine finished the child', () => {
+      const collaborators = makeCollaborators({
+        slots: [],
+        locks: [],
+        tasks: [
+          makeTask({ id: 'T-10', status: TASK_STATUS.TO_DO, assignees: ['@bo'] }),
+          makeTask({ id: 'T-11', parentId: 'T-10', status: TASK_STATUS.DONE, assignees: ['@ana'] }),
+          makeTask({ id: 'T-12', parentId: 'T-10', status: TASK_STATUS.DONE, assignees: ['@ana'] }),
+        ],
+        isPrMerged: () => false,
+        mergedState: () => 'not-merged',
+      });
+
+      const result = runMaintenance(collaborators.ctx);
+
+      assert.deepEqual(result.recomputedParents, []);
+      assert.deepEqual(collaborators.statusEdits(), []);
+    });
+
+    it('writes no unassigned parent', () => {
+      const collaborators = makeCollaborators({
+        slots: [],
+        locks: [],
+        tasks: [
+          makeTask({ id: 'T-10', status: TASK_STATUS.TO_DO, assignees: [] }),
+          makeTask({ id: 'T-11', parentId: 'T-10', status: TASK_STATUS.BLOCKED, assignees: ['@ana'] }),
+        ],
+      });
+
+      assert.deepEqual(runMaintenance(collaborators.ctx).recomputedParents, []);
+    });
+
+    it('reads children owned by anyone: an owned parent derives from another developer\'s child', () => {
+      const collaborators = makeCollaborators({
+        slots: [],
+        locks: [],
+        tasks: [
+          makeTask({ id: 'T-10', status: TASK_STATUS.TO_DO, assignees: ['@ana'] }),
+          makeTask({ id: 'T-11', parentId: 'T-10', status: TASK_STATUS.BLOCKED, assignees: ['@bo'] }),
+        ],
+      });
+
+      const result = runMaintenance(collaborators.ctx);
+
+      assert.deepEqual(result.recomputedParents, [
+        { id: 'T-10', from: TASK_STATUS.TO_DO, to: TASK_STATUS.BLOCKED },
+      ]);
+    });
+  });
+
+  describe('steps 0, 1, 2, 4: locks and slots exist only on the machine that dispatched them', () => {
+    it('rescues a dead worker even when the task carries no assignee', () => {
+      const collaborators = makeCollaborators({
+        slots: [busySlot('dispatch-a', 'local', 'T-1', 999)],
+        locks: [makeLock({ taskId: 'T-1', pid: 999 })],
+        tasks: [makeTask({ id: 'T-1', assignees: [] })],
+        isPidAlive: () => false,
+      });
+
+      const result = runMaintenance(collaborators.ctx);
+
+      assert.deepEqual(result.releasedLocks, ['T-1']);
+      assert.equal(collaborators.slotsAfter().slots[0].taskId, null);
+    });
+
+    it('releases an orphan slot whatever the task assignee', () => {
+      const collaborators = makeCollaborators({
+        slots: [busySlot('dispatch-b', 'frontier', 'T-2', 222)],
+        locks: [],
+        tasks: [makeTask({ id: 'T-2', assignees: ['@bo'] })],
+      });
+
+      assert.deepEqual(runMaintenance(collaborators.ctx).releasedOrphanSlots, ['T-2']);
+    });
+
+    it('kills the worker of a manually cancelled task whatever its assignee', () => {
+      const collaborators = makeCollaborators({
+        slots: [busySlot('dispatch-a', 'local', 'T-4', 444)],
+        locks: [makeLock({ taskId: 'T-4', pid: 444 })],
+        tasks: [makeTask({ id: 'T-4', status: TASK_STATUS.BLOCKED, assignees: [] })],
+        isPidAlive: () => true,
+      });
+
+      assert.deepEqual(runMaintenance(collaborators.ctx).cancelledWorkers, ['T-4']);
+    });
+  });
+});
+
+describe('recomputeParent — the parent is written only by its own assignee', () => {
+  const recompute = (parentAssignees: string[]) => {
+    const collaborators = makeCollaborators({ slots: [], locks: [], tasks: [] });
+    const tasksById = {
+      'T-10': makeTask({ id: 'T-10', status: TASK_STATUS.TO_DO, assignees: parentAssignees }),
+      'T-11': makeTask({
+        id: 'T-11',
+        parentId: 'T-10',
+        status: TASK_STATUS.BLOCKED,
+        assignees: ['@ana'],
+      }),
+    };
+    return recomputeParent({
+      identity: 'ana',
+      parentId: 'T-10',
+      tasksById,
+      gh: collaborators.ctx.gh,
+      backlog: collaborators.ctx.backlog,
+      fs: collaborators.ctx.fs,
+    });
+  };
+
+  it('writes a parent assigned to this machine', () => {
+    assert.deepEqual(recompute(['@ana']), {
+      id: 'T-10',
+      from: TASK_STATUS.TO_DO,
+      to: TASK_STATUS.BLOCKED,
+    });
+  });
+
+  it('writes nothing for a parent assigned to another developer', () => {
+    assert.equal(recompute(['@bo']), null);
+  });
+
+  it('writes nothing for an unassigned parent', () => {
+    assert.equal(recompute([]), null);
+  });
+});
+
 // ── Step 5b: refresh the graph-holder task ──────────────────────────────────────
 
 describe('runMaintenance — graph-holder refresh (step 5b)', () => {
@@ -1766,6 +2004,7 @@ describe('recomputeParent', () => {
   it('writes the derived status when it differs from what the board says', () => {
     const edits: Array<[string, string]> = [];
     const result = recomputeParent({
+      identity: 'ana',
       parentId: 'T-10',
       tasksById: parentAndChild(TASK_STATUS.BLOCKED),
       gh: { isPrMerged: () => false, mergedState: () => 'not-merged' },
@@ -1784,6 +2023,7 @@ describe('recomputeParent', () => {
   it('writes nothing when the derived status already matches (no churn on the board)', () => {
     const edits: Array<[string, string]> = [];
     const result = recomputeParent({
+      identity: 'ana',
       parentId: 'T-10',
       tasksById: parentAndChild(TASK_STATUS.IN_PROGRESS),
       gh: { isPrMerged: () => false, mergedState: () => 'not-merged' },
@@ -1798,6 +2038,7 @@ describe('recomputeParent', () => {
   it('closes the parent only when its children are Done AND its own PR merged', () => {
     const tasksById = parentAndChild(TASK_STATUS.DONE);
     const unmerged = recomputeParent({
+      identity: 'ana',
       parentId: 'T-10',
       tasksById,
       gh: { isPrMerged: () => false, mergedState: () => 'not-merged' },
@@ -1805,6 +2046,7 @@ describe('recomputeParent', () => {
       fs: fakeCloseAttemptFs(),
     });
     const merged = recomputeParent({
+      identity: 'ana',
       parentId: 'T-10',
       tasksById,
       gh: { isPrMerged: () => true, mergedState: () => 'merged' },
@@ -1824,6 +2066,7 @@ describe('recomputeParent', () => {
     const appended: Array<{ id: string; notes: string }> = [];
     const edits: Array<[string, string]> = [];
     const result = recomputeParent({
+      identity: 'ana',
       parentId: 'T-10',
       tasksById,
       gh: { isPrMerged: () => true, mergedState: () => 'merged' },
@@ -1851,6 +2094,7 @@ describe('recomputeParent', () => {
     const appended: Array<{ id: string; notes: string }> = [];
     const comments: Array<{ id: string; comment: string }> = [];
     const result = recomputeParent({
+      identity: 'ana',
       parentId: 'T-10',
       tasksById,
       gh: { isPrMerged: () => true, mergedState: () => 'merged' },
@@ -1882,6 +2126,7 @@ describe('recomputeParent', () => {
     let result: ReturnType<typeof recomputeParent> | undefined;
     assert.doesNotThrow(() => {
       result = recomputeParent({
+        identity: 'ana',
         parentId: 'T-10',
         tasksById,
         gh: { isPrMerged: () => true, mergedState: () => 'merged' },
@@ -1912,6 +2157,7 @@ describe('recomputeParent', () => {
   it('derives nothing when a gh outage hides whether the all-Done parent is really merged (F1)', () => {
     const edits: Array<[string, string]> = [];
     const result = recomputeParent({
+      identity: 'ana',
       parentId: 'T-10',
       tasksById: parentAndChild(TASK_STATUS.DONE, TASK_STATUS.DONE),
       gh: { isPrMerged: () => false, mergedState: () => 'unknown' },
@@ -1925,6 +2171,7 @@ describe('recomputeParent', () => {
 
   it('is a no-op for a task with no children — a leaf has nothing to derive from', () => {
     const result = recomputeParent({
+      identity: 'ana',
       parentId: 'T-10',
       tasksById: { 'T-10': makeTask({ id: 'T-10', status: TASK_STATUS.IN_PROGRESS }) },
       gh: { isPrMerged: () => true, mergedState: () => 'merged' },
@@ -1936,6 +2183,7 @@ describe('recomputeParent', () => {
 
   it('is a no-op for a parent id absent from the board snapshot', () => {
     const result = recomputeParent({
+      identity: 'ana',
       parentId: 'T-99',
       tasksById: parentAndChild(TASK_STATUS.BLOCKED),
       gh: { isPrMerged: () => false, mergedState: () => 'not-merged' },
@@ -1961,6 +2209,7 @@ describe('recomputeParent', () => {
       const edits: Array<[string, string]> = [];
       const fs = fakeCloseAttemptFs();
       const result = recomputeParent({
+        identity: 'ana',
         parentId: 'T-10',
         tasksById: complexParentAndChild(TASK_STATUS.IN_PROGRESS),
         gh: { isPrMerged: () => false, mergedState: () => 'not-merged' },
@@ -1984,6 +2233,7 @@ describe('recomputeParent', () => {
     it('does NOT re-enqueue a close attempt already marked enqueued (a live retry running)', () => {
       const edits: Array<[string, string]> = [];
       const result = recomputeParent({
+        identity: 'ana',
         parentId: 'T-10',
         tasksById: complexParentAndChild(TASK_STATUS.IN_PROGRESS),
         gh: { isPrMerged: () => false, mergedState: () => 'not-merged' },
@@ -1998,6 +2248,7 @@ describe('recomputeParent', () => {
     it('does NOT clear a Blocked close attempt back to Queued (that is section 10, a human decision)', () => {
       const edits: Array<[string, string]> = [];
       const result = recomputeParent({
+        identity: 'ana',
         parentId: 'T-10',
         tasksById: complexParentAndChild(TASK_STATUS.BLOCKED),
         gh: { isPrMerged: () => false, mergedState: () => 'not-merged' },
@@ -2011,6 +2262,7 @@ describe('recomputeParent', () => {
 
     it('still reaches Done once the close attempt PR merges', () => {
       const result = recomputeParent({
+        identity: 'ana',
         parentId: 'T-10',
         tasksById: complexParentAndChild(TASK_STATUS.IN_PROGRESS),
         gh: { isPrMerged: () => true, mergedState: () => 'merged' },
@@ -2035,6 +2287,7 @@ describe('recomputeParent', () => {
         makeTask({ id: 'T-10', status, tier: TIER.COMPLEX, attempts: 0 });
 
       const firstPass = recomputeParent({
+        identity: 'ana',
         parentId: 'T-10',
         tasksById: { 'T-10': parent(TASK_STATUS.IN_PROGRESS), 'T-11': child },
         gh: { isPrMerged: () => false, mergedState: () => 'not-merged' },
@@ -2050,6 +2303,7 @@ describe('recomputeParent', () => {
       // Guard 1 blocks it (no declared "Test command:") before `beginAttempt` ever runs — `attempts`
       // stays 0, exactly as it does in the real dispatch pipeline for this path.
       const secondPass = recomputeParent({
+        identity: 'ana',
         parentId: 'T-10',
         tasksById: { 'T-10': parent(TASK_STATUS.BLOCKED), 'T-11': child },
         gh: { isPrMerged: () => false, mergedState: () => 'not-merged' },
@@ -2071,6 +2325,7 @@ describe('recomputeParent', () => {
       const edits: Array<[string, string]> = [];
       const fs = fakeCloseAttemptFs();
       const result = recomputeParent({
+        identity: 'ana',
         parentId: 'T-10',
         tasksById: complexParentAndChild(TASK_STATUS.IN_PROGRESS),
         gh: { isPrMerged: () => false, mergedState: () => 'unknown' },
@@ -2097,6 +2352,7 @@ describe('recomputeParent', () => {
       const edits: Array<[string, string]> = [];
       const fs = fakeCloseAttemptFs();
       const result = recomputeParent({
+        identity: 'ana',
         parentId: 'T-10',
         tasksById: complexParentAndChild(TASK_STATUS.QUEUED),
         gh: { isPrMerged: () => false, mergedState: () => 'not-merged' },

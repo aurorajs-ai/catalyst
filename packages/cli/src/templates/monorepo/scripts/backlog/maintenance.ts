@@ -2,9 +2,11 @@
  * maintenance.ts — the maintenance pass that runs at the start of every reconciler invocation,
  * before any task is selected for dispatch.
  *
- * Implements `specs/backlog-task-dispatcher/spec.md` — "Maintenance pass precedes task selection"
+ * Implements `specs/backlog-task-dispatcher/spec.md` — "The maintenance pass precedes task selection on every pass"
  * (dead-lock sweep, orphan-slot release, merged-PR-to-Done, recompute every parent, refresh the
- * graph-holder task, commit pending `.backlog/**` changes) and "Manual cancellation kills the
+ * graph-holder task, commit pending `.backlog/**` changes), "Maintenance acts only on tasks assigned
+ * to this machine" (the steps that read a task to act on it, or write it, skip every task whose
+ * assignee is not the machine identity) and "Manual cancellation kills the
  * worker after saving work"; `specs/backlog-task-lifecycle/spec.md` — "Derived parent state"
  * (reused verbatim from `parent.ts`, never re-derived here); `specs/backlog-dependency-graph/spec.md`
  * — "Graph-holder task mirrors the view" (the write half; `graph.ts` owns the render/decide logic
@@ -14,6 +16,11 @@
  * `slots.json`, reading/removing lock files, PID liveness, the clock, `gh`, `backlog task edit`,
  * and git) is injected through `MaintenanceContext` so this module is unit-testable without a real
  * filesystem, git repository, or process — see design.md's Component design (`maintenance` row).
+ *
+ * One task, one writer: steps 3, 3b, 3c and 5 act only on tasks assigned to this machine
+ * (`MaintenanceContext.identity`; step 5 still READS every child, but writes a parent only when it is
+ * owned). Steps 0, 1, 2 and 4 work on locks and slots, which exist only on the machine that
+ * dispatched them, so they stay unfiltered.
  *
  * Order, fixed (design.md's Tramo 7 diagram, plus the manual-cancellation, board-commit and T-8
  * steps this task's brief adds): (0) retry the pushes a previous pass could not complete, freeing
@@ -60,6 +67,7 @@ import { decideGraphWrite } from './graph.js';
 import { taskBaseBranch } from './guards.js';
 import { deriveParentStatus, effectiveStatus, type ParentDerivationNode } from './parent.js';
 import { isLockAlive, releaseSlotEntries } from './slots.js';
+import { isOwnedBy } from './team.js';
 import {
   TASK_STATUS,
   type Board,
@@ -547,6 +555,8 @@ export function toDerivationNode(
 }
 
 export interface RecomputeParentInput {
+  /** The machine identity (bare id): a parent is written only when this machine owns it. */
+  identity: string;
   parentId: string;
   /** The board snapshot, keyed by id — children are found by their `parentId`. */
   tasksById: Record<string, Task>;
@@ -613,6 +623,11 @@ export function recomputeParent(input: RecomputeParentInput): RecomputedParent |
   const parentTask = input.tasksById[input.parentId];
   if (!parentTask) {
     return null; // a declared --parent id absent from this board snapshot: nothing to recompute.
+  }
+  // One task, one writer: the children are read whoever owns them (below), but the parent is written
+  // only by its own assignee's machine, which derives the same answer from the same board.
+  if (!isOwnedBy(parentTask, input.identity)) {
+    return null;
   }
 
   const node = toDerivationNode(input.parentId, input.tasksById, input.gh, input.fs);
@@ -1194,7 +1209,7 @@ export function runMaintenance(ctx: MaintenanceContext): MaintenanceResult {
   const cleanedUpBranches: string[] = [];
   const branchCleanupRefused: string[] = [];
   for (const task of ctx.tasks) {
-    if (aliveLocksByTaskId.has(task.id)) {
+    if (aliveLocksByTaskId.has(task.id) || !isOwnedBy(task, ctx.identity)) {
       continue;
     }
     if (task.status === TASK_STATUS.IN_PROGRESS && gh.isPrMerged(branchFor(task.id))) {
@@ -1245,7 +1260,11 @@ export function runMaintenance(ctx: MaintenanceContext): MaintenanceResult {
   // `MaintenanceGh.mergedState`'s own JSDoc for the full incident.
   const revertedHandwrittenDone: string[] = [];
   for (const task of Object.values(tasksById)) {
-    if (task.status !== TASK_STATUS.DONE || aliveLocksByTaskId.has(task.id)) {
+    if (
+      task.status !== TASK_STATUS.DONE ||
+      aliveLocksByTaskId.has(task.id) ||
+      !isOwnedBy(task, ctx.identity)
+    ) {
       continue;
     }
     const branch = branchFor(task.id);
@@ -1294,7 +1313,11 @@ export function runMaintenance(ctx: MaintenanceContext): MaintenanceResult {
   const orphanInProgressThresholdMs = ctx.orphanInProgressThresholdMs;
   if (orphanInProgressThresholdMs !== undefined) {
     for (const task of Object.values(tasksById)) {
-      if (task.status !== TASK_STATUS.IN_PROGRESS || aliveLocksByTaskId.has(task.id)) {
+      if (
+        task.status !== TASK_STATUS.IN_PROGRESS ||
+        aliveLocksByTaskId.has(task.id) ||
+        !isOwnedBy(task, ctx.identity)
+      ) {
         continue;
       }
       // A parent's status is DERIVED from its children (parent.ts), never written by hand, so it
@@ -1380,6 +1403,7 @@ export function runMaintenance(ctx: MaintenanceContext): MaintenanceResult {
   }
   for (const parentId of parentIds) {
     const recomputed = recomputeParent({
+      identity: ctx.identity,
       parentId,
       tasksById,
       gh,

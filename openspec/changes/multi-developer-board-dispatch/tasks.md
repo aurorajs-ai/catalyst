@@ -30,9 +30,9 @@ copies of that group's edits. This change is supervised: `scripts/backlog/` is o
 
 ## 4. Maintenance acts only on owned tasks (`maintenance.ts`)
 
-- [ ] 4.1 Write failing tests in `scripts/backlog/maintenance.test.ts`: step 3 leaves another developer's merged task alone; steps 3/3b/3c never touch an unassigned `In Progress`; step 5 reads all children but writes a parent only when owned; steps 0/1/2/4 still rescue locks and slots regardless of assignee. Verify they fail.
-- [ ] 4.2 Add `identity` to `MaintenanceContext` and apply the filter in steps 3, 3b, 3c and 5 per design D6; update the module header comment and the spec citations to the new requirement names ("The maintenance pass precedes task selection on every pass", "Maintenance acts only on tasks assigned to this machine"); verify 4.1 passes.
-- [ ] 4.3 Update the `maintenance.ts` row of the README module table and its "Load-bearing invariants" with the single-writer rule; verify the README names no step that no longer exists.
+- [x] 4.1 Write failing tests in `scripts/backlog/maintenance.test.ts`: step 3 leaves another developer's merged task alone; steps 3/3b/3c never touch an unassigned `In Progress`; step 5 reads all children but writes a parent only when owned; steps 0/1/2/4 still rescue locks and slots regardless of assignee. Verify they fail.
+- [x] 4.2 Add `identity` to `MaintenanceContext` and apply the filter in steps 3, 3b, 3c and 5 per design D6; update the module header comment and the spec citations to the new requirement names ("The maintenance pass precedes task selection on every pass", "Maintenance acts only on tasks assigned to this machine"); verify 4.1 passes.
+- [x] 4.3 Update the `maintenance.ts` row of the README module table and its "Load-bearing invariants" with the single-writer rule; verify the README names no step that no longer exists.
 
 ## 5. Board synchronization each pass
 

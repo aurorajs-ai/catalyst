@@ -118,6 +118,7 @@ function runnersWithoutSlot(recorded: RunCall[]) {
     requestDrain: () => {},
     tasksById: {},
     boardComplete: true,
+    identity: 'ana',
     slotPathFor: () => null,
     run: (command, args, options) => {
       recorded.push({ command, args, cwd: options.cwd });
@@ -353,6 +354,7 @@ describe('buildCloseRunners — the reviewer failure carries the child stderr', 
       requestDrain: () => {},
       tasksById: {},
       boardComplete: true,
+      identity: 'ana',
       slotPathFor: () => slot,
       // `git` answers (the diff collection), `claude` throws the way `execFileSync` does: an Error
       // whose `message` is generic and whose `stderr` holds the only useful text.
@@ -401,6 +403,7 @@ describe('buildCloseRunners — R3: git/gh stderr reaches the step question', ()
       requestDrain: () => {},
       tasksById: {},
       boardComplete: true,
+      identity: 'ana',
       slotPathFor: () => slot,
       run: () => {
         throw Object.assign(new Error('Command failed: git diff --name-only'), {
@@ -431,6 +434,7 @@ describe('buildCloseRunners — R3: git/gh stderr reaches the step question', ()
       requestDrain: () => {},
       tasksById: {},
       boardComplete: true,
+      identity: 'ana',
       slotPathFor: () => slot,
       run: (command) => {
         if (command === 'git') {
@@ -464,6 +468,7 @@ describe('buildCloseRunners — R3: git/gh stderr reaches the step question', ()
       requestDrain: () => {},
       tasksById: {},
       boardComplete: true,
+      identity: 'ana',
       slotPathFor: () => slot,
       run: (command, args) => {
         if (command === 'git' && args[0] === 'push') {
@@ -525,6 +530,7 @@ describe('buildCloseRunners — mirrorRegen', () => {
       requestDrain: () => {},
       tasksById: {},
       boardComplete: true,
+      identity: 'ana',
       slotPathFor: () => slot,
       run: (command, args, options) => run(command, args, options.cwd),
       runCapturing: () => ({ status: 0, output: '' }),
@@ -662,6 +668,7 @@ describe('buildCloseRunners — no slot holds the task', () => {
       requestDrain: () => {},
       tasksById: {},
       boardComplete: true,
+      identity: 'ana',
       slotPathFor: () => null,
       run: () => '',
       runCapturing: () => ({ status: 0, output: '' }),
@@ -688,6 +695,7 @@ describe('buildCloseRunners — no slot holds the task', () => {
       requestDrain: () => {},
       tasksById: {},
       boardComplete: true,
+      identity: 'ana',
       slotPathFor: () => null,
       run: () => '',
       runCapturing: () => ({ status: 0, output: '' }),
@@ -716,6 +724,7 @@ describe('buildCloseRunners — saving work', () => {
       requestDrain: () => {},
       tasksById: {},
       boardComplete: true,
+      identity: 'ana',
       slotPathFor: () => slotPath,
       run: (command, args, options) => {
         const call = { command, args, cwd: options.cwd };
@@ -816,6 +825,7 @@ describe('buildCloseRunners — leftoverFiles', () => {
       requestDrain: () => {},
       tasksById: {},
       boardComplete: true,
+      identity: 'ana',
       slotPathFor: () => slotPath,
       run: (command, args, options) => {
         recorded.push({ command, args, cwd: options.cwd });
@@ -933,6 +943,7 @@ describe('buildCloseRunners — a slot holds the task', () => {
       requestDrain: () => {},
       tasksById: {},
       boardComplete: true,
+      identity: 'ana',
       slotPathFor: () => slotPath,
       run: (command, args, options) => {
         recorded.push({ command, args, cwd: options.cwd });
@@ -965,6 +976,7 @@ describe('buildCloseRunners — recomputeParent and a partially read board', () 
       requestDrain: () => {},
       tasksById: {},
       boardComplete,
+      identity: 'ana',
       slotPathFor: () => null,
       run: () => '',
       runCapturing: () => ({ status: 0, output: '' }),
@@ -1007,6 +1019,7 @@ describe('buildCloseRunners — openPr and the PR already on the branch', () => 
       requestDrain: () => {},
       tasksById: {},
       boardComplete: true,
+      identity: 'ana',
       slotPathFor: () => slotPath,
       run: (command, args, options) => {
         recorded.push({ command, args, cwd: options.cwd });
@@ -1064,6 +1077,7 @@ describe('buildCloseRunners — openPr and the PR already on the branch', () => 
       requestDrain: () => {},
       tasksById: { 'T-0': task({ id: 'T-0' }) },
       boardComplete: true,
+      identity: 'ana',
       slotPathFor: () => slotPath,
       run: (command, args, options) => {
         recorded.push({ command, args, cwd: options.cwd });
@@ -1105,6 +1119,7 @@ describe('buildCloseRunners — openPr and the PR already on the branch', () => 
       requestDrain: () => {},
       tasksById: {},
       boardComplete: true,
+      identity: 'ana',
       slotPathFor: () => slotPath,
       run: (command, args, options) => {
         if (command === 'gh') {
@@ -1149,6 +1164,7 @@ describe('buildCloseRunners — openPr and the PR already on the branch', () => 
       requestDrain: () => {},
       tasksById: {},
       boardComplete: true,
+      identity: 'ana',
       maxAttempts: 3,
       slotPathFor: () => slotPath,
       run: (command, args, options) => {
@@ -1223,6 +1239,7 @@ describe('buildCloseRunners — openPr records the PR URL on the task', () => {
       requestDrain: () => {},
       tasksById: {},
       boardComplete: true,
+      identity: 'ana',
       slotPathFor: () => slotPath,
       run: (command, args, options) => {
         recorded.push({ command, args, cwd: options.cwd, env: options.env });
@@ -1273,6 +1290,7 @@ describe('buildCloseRunners — openPr records the PR URL on the task', () => {
       requestDrain: () => {},
       tasksById: {},
       boardComplete: true,
+      identity: 'ana',
       slotPathFor: () => slotPath,
       run: (command, args, options) => {
         recorded.push({ command, args, cwd: options.cwd, env: options.env });
@@ -1317,6 +1335,7 @@ describe('buildCloseRunners — openPr records the PR URL on the task', () => {
       requestDrain: () => {},
       tasksById: {},
       boardComplete: true,
+      identity: 'ana',
       slotPathFor: () => slotPath,
       run: (command, args, options) => {
         recorded.push({ command, args, cwd: options.cwd, env: options.env });
@@ -1362,6 +1381,7 @@ describe('buildCloseRunners — openPr records the PR URL on the task', () => {
       requestDrain: () => {},
       tasksById: {},
       boardComplete: true,
+      identity: 'ana',
       slotPathFor: () => slotPath,
       run: (command, args, options) => {
         recorded.push({ command, args, cwd: options.cwd, env: options.env });
@@ -1418,6 +1438,7 @@ describe('buildCloseRunners — openPr marks the PR for human review', () => {
       requestDrain: () => {},
       tasksById: {},
       boardComplete: true,
+      identity: 'ana',
       harnessReviewer: options.harnessReviewer,
       slotPathFor: () => slotPath,
       run: (command, args, runOptions) => {
@@ -1761,6 +1782,7 @@ describe('buildCloseRunners — openPr marks the PR for human review', () => {
       requestDrain: () => {},
       tasksById: {},
       boardComplete: true,
+      identity: 'ana',
       harnessReviewer: 'octocat',
       slotPathFor: () => slot,
       run: (command, args, options) => {
