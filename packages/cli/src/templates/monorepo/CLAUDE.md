@@ -137,7 +137,7 @@ You are a COORDINATOR, not an executor. Maintain one thin conversation thread, d
 
 ### Task Gate (ZEROTH gate)
 
-Does the prompt name an existing task in order to work it? The `inject-prompt-context.ts` hook attaches the task when the prompt matches the backlog prefix and the task exists; you judge the intent. Working it ("trabajemos T-12", "continúa T-12") → skip classification, the task already carries the triage: set it `In Progress` and go to the Worktree Gate. Asking about it → answer, change no state. No task named → continue to the Intent Gate. Headless: see **Headless execution** below.
+Does the prompt name an existing task in order to work it? The `inject-prompt-context.ts` hook attaches the task when the prompt matches the backlog prefix and the task exists; you judge the intent. Working it ("trabajemos T-12", "continúa T-12") → skip classification, the task already carries the triage: assign it and set it `In Progress` in ONE edit (`backlog task edit T-nn -s "In Progress" -a @<id>`), then go to the Worktree Gate. `<id>` is the line in `.backlog/.dispatch/assignee` of the MAIN checkout (`scripts/backlog/README.md`, "Team roster and machine identity"). No such file, or an id absent from `.backlog/team.yaml`: stop, say how to declare it (`pnpm backlog:daemon install --assignee @<id>`) and change no task state. Task already assigned to another roster developer: report the current assignee and ask before reassigning (a question means stop); change no state until the answer, never overwrite it. Asking about it → answer, change no state. No task named → continue to the Intent Gate. Headless: see **Headless execution** below.
 
 ### Intent Gate (FIRST gate)
 
