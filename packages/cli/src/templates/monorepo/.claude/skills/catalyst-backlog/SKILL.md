@@ -673,7 +673,13 @@ One criterion decides whether a prompt naming a task enters its session: **does 
 intent to work the task now**, or does it only ask about it?
 
 - "trabajemos T-12", "continúa T-12", "haz T-12" → intent to work it → the task moves to
-  `In Progress` directly (never through `Queued`).
+  `In Progress` directly (never through `Queued`), in ONE edit that also assigns it to this machine:
+  `backlog task edit T-12 -s "In Progress" -a @<id>`, `<id>` being the line in the MAIN checkout's
+  `.backlog/.dispatch/assignee`. The merged-PR sweep acts only on tasks assigned to its machine, so
+  an unassigned `In Progress` task would never be closed. Without that file, or with an id absent
+  from `.backlog/team.yaml`, the session stops, says to run `pnpm backlog:daemon install --assignee
+  @<id>` and changes no state; a task assigned to another developer is reported and the person is
+  asked before it is reassigned.
 - "¿por qué está bloqueada T-12?", "¿qué hace T-12?" → a question → the task's state is
   unchanged, no session gate fires.
 
