@@ -22,6 +22,9 @@ async function copyMonorepo() {
       // callback are generic; the tasks under `.backlog/tasks/` belong to this repository.
       '.backlog/config.yml',
       '.claude/**',
+      // The graph workflow is generic (nothing catalyst-specific) and refreshes the `board:graph`
+      // holder `catalyst new` creates; the other workflows of this repository are its own CI.
+      '.github/workflows/backlog-graph.yml',
       '.husky/**',
       '.vscode/**',
       'blueprint/harness-rules-index.json',
@@ -83,6 +86,17 @@ async function copyMonorepo() {
     await fse.copy(file, `${PUBLISH}/${mirrorPath(file)}`);
   }
   console.log(`✓ Copied ${files.length} monorepo files`);
+}
+
+/**
+ * A new project starts with an empty team roster. This repository's own `.backlog/team.yaml` names
+ * its real developers (a name and an email each), so it must never be copied: written here, not
+ * globbed, and byte-deterministic so the drift check stays meaningful.
+ */
+function writeEmptyTeamRoster() {
+  fs.mkdirSync(`${PUBLISH}/.backlog`, { recursive: true });
+  fs.writeFileSync(`${PUBLISH}/.backlog/team.yaml`, 'developers: []\n', 'utf8');
+  console.log('✓ Wrote the empty team roster');
 }
 
 function createDirectories() {
@@ -252,6 +266,7 @@ if (invokedDirectly) {
   cleanSourceDirectory();
   await copyMonorepo();
   createDirectories();
+  writeEmptyTeamRoster();
   normalizeGeneratedTimestamps();
   stripAssistantContractIgnore();
   await editPackageJson();

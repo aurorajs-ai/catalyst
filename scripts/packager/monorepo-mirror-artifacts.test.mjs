@@ -261,3 +261,23 @@ describe('the emitted package.json', () => {
     assert.ok(packageJson.devDependencies['ts-morph']);
   });
 });
+
+describe('the emitted multi-developer board files', () => {
+  it("ships the graph workflow byte-equal to this repository's own", () => {
+    const relative = path.join('.github', 'workflows', 'backlog-graph.yml');
+
+    assert.ok(fs.existsSync(path.join(TEMPLATE_DIR, relative)), `${relative} must be in the template`);
+    assert.equal(
+      fs.readFileSync(path.join(TEMPLATE_DIR, relative), 'utf8'),
+      fs.readFileSync(path.join(REPO_ROOT, relative), 'utf8'),
+    );
+  });
+
+  it("ships an empty team roster, never this repository's developers", () => {
+    const roster = fs.readFileSync(path.join(TEMPLATE_DIR, '.backlog', 'team.yaml'), 'utf8');
+
+    assert.equal(roster, 'developers: []\n');
+    // The copy of THIS repository's roster carries a name and an email; neither may travel.
+    assert.ok(!roster.includes('@') && !/^\s*name:/m.test(roster));
+  });
+});

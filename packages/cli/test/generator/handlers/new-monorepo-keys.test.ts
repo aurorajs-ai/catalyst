@@ -45,6 +45,8 @@ describe('OAuth key pair', () => {
     const bin = join(tempDir, 'bin');
     fs.mkdirSync(bin);
     fs.writeFileSync(join(bin, 'pnpm'), '#!/bin/sh\nexit 0\n', { mode: 0o755 });
+    // `catalyst new` also creates the graph-holder task through the board CLI.
+    fs.writeFileSync(join(bin, 'backlog'), '#!/bin/sh\nexit 0\n', { mode: 0o755 });
     originalPath = process.env.PATH;
     process.env.PATH = `${bin}${delimiter}${originalPath}`;
     setGitIdentityEnv();
