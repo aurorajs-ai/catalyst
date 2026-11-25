@@ -17,7 +17,7 @@ this file documents how the pieces fit together operationally, as they stand tod
 
 | Module | Responsibility |
 | --- | --- |
-| `entry.ts` | Orchestration root: resolves the MAIN checkout every other entry point reads and writes board state in (`resolveContext`/`resolveMainCheckout` — `BACKLOG_CWD` first, `git rev-parse --git-common-dir` otherwise, so a trigger fired from a worktree still lands on the main checkout), serializes concurrent invocations with a single-flight file lock, applies the anti-loop guard to a status-change trigger, checks queue admission for a task just moved to `Queued` (`checkQueueAdmission`: exactly one assignee, from the roster), selects the next `Queued` task among those assigned to this machine, orders what happens before the board is loaded (`runPreflight`: roster → admission → board sync → identity), and wires maintenance → selection → guards → model readiness → slot acquisition → launch → close into one pass (`runOnce`). Releases the single-flight lock mid-pass — see "Process model" |
+| `entry.ts` | Orchestration root: resolves the MAIN checkout every other entry point reads and writes board state in (`resolveContext`/`resolveMainCheckout` — `BACKLOG_CWD` first, `git rev-parse --git-common-dir` otherwise, so a trigger fired from a worktree still lands on the main checkout), serializes concurrent invocations with a single-flight file lock, applies the anti-loop guard to a status-change trigger, checks queue admission for a task just moved to `Queued` (`checkQueueAdmission`: exactly one assignee, from the roster), selects the next `Queued` task among those assigned to this machine, orders what happens before the board is loaded (`runInvocation`: queue admission of the triggering task before the single-flight lock; `runPreflight`: roster → board sync → identity), and wires maintenance → selection → guards → model readiness → slot acquisition → launch → close into one pass (`runOnce`). Releases the single-flight lock mid-pass — see "Process model" |
 | `maintenance.ts` | Runs first every pass and returns the post-sweep slot registry. The steps that read a task to act on it, or write it (merged-PR → `Done`, the hand-written `Done` revert, the orphan `In Progress` block, the parent recomputation), consider only tasks assigned to this machine's identity — the single-writer rule in "Load-bearing invariants"; the lock and slot steps are unfiltered. In order: retries a pending push (refusing once the branch's PR reads `merged`); sweeps locks with a dead PID or an expired heartbeat, saving work before releasing; releases slots with no live process; attempts the «Registro de ejecución» block THEN, regardless of whether that write succeeded, moves a task with a merged PR to `Done` (see "The «Registro de ejecución» block" below — a write that fails posts ONE board comment instead and never blocks the transition) and deletes its `task/<id>` branch once confirmed free of unmerged commits and confirmed gone on the remote; reverts a hand-written `Done` back to `In Progress` when GitHub does not report the PR merged; blocks an orphan `In Progress` task past `lanes.json`'s `orphanInProgressThresholdHours` (`0` disables this step); kills a manually-cancelled task's worker after saving its work; recomputes every parent's derived state — attempting the SAME block, the SAME way, for a parent this derivation itself moves to `Done` (deleting its branch the same way a leaf task's is); commits any pending `.backlog/**` change |
 | `guards.ts` | `evaluateGuards(task, board, slots, limits, permissions, remoteBranches)` — the twelve dispatch guards over the selected task, in fixed order (see "The guard chain"). Also owns `resolveTestCommand` (the one allowlist for a declared `Test command:`, shared with `launch.ts` and `close.ts`), `grantCovers`/`denyWouldRevoke`/`findPermissionConflict` (the permission-rule comparison guard 1b and `launch.ts` both read), and `taskBaseBranch`/`resolveTaskBase` — the ONE place a task's base branch is named (`task/<parentId>`, or `main`), consulted by `slots.ts`'s branch resolution and by `close.ts`'s PR-base resolution |
 | `graph.ts` | The pure logic behind the dependency view (see "The dependency view" below): `renderDependencyGraph`/`renderHolderDescription` over a `Board`, `decideGraphWrite` (what, if anything, a refresh should write), and `runGraphCli` (the whole `backlog:graph` behaviour — argv gate, the incomplete-board warning, the effect dispatch, the exit code) over injected effects. Never imports `dispatch.ts` |
@@ -197,28 +197,34 @@ build output — building it is the worker's own job (`pnpm cli:build`).
 
 ## Process model
 
+**Queue admission, before the lock.** Every invocation first runs `entry.ts`'s `runQueueAdmission`
+(`runInvocation` calls it before it contends for the single-flight lock). Only when the trigger is a
+status change that moved a task to `Queued` (and the task is still `Queued`): a task with no assignee,
+more than one, or one absent from the roster moves to `Blocked` with a comment naming the cause. It
+runs before the lock because a trigger that arrives while another pass holds it exits as "already
+running" and would otherwise never look at its task, leaving a malformed one `Queued` and unowned. It
+runs on the machine where the transition happened, whoever the assignee is, and writes only the
+triggering task; a task assigned to another roster developer stays `Queued`. An unreadable roster
+admits nothing here (the pass reports it). The next pass's board sync pushes the write.
+
 **Pass order.** Every pass, under the single-flight lock, runs these in this order (`dispatch.ts`'s
-`runPass`; the first four are `entry.ts`'s `runPreflight`):
+`runPass`; the first three are `entry.ts`'s `runPreflight`):
 
 1. **Roster.** `loadTeam` reads `.backlog/team.yaml`. Invalid → the pass reports the cause (log line +
    notification) and stops: nothing below can be trusted without it.
-2. **Queue admission.** Only when the trigger is a status change that moved a task to `Queued` (and the
-   task is still `Queued`): a task with no assignee, more than one, or one absent from the roster moves
-   to `Blocked` with a comment naming the cause. It runs on the machine where the transition happened,
-   whoever the assignee is; a task assigned to another roster developer stays `Queued`.
-3. **Board sync.** `syncBoard` commits pending `.backlog/**` changes, fetches (`--prune`), rebases the
+2. **Board sync.** `syncBoard` commits pending `.backlog/**` changes, fetches (`--prune`), rebases the
    main checkout's `main` onto `origin/main` and pushes, retrying a rejected push with a new fetch and
    rebase up to 3 attempts in total. It refuses unless the main checkout has `main` checked out, and on
    a rebase conflict it aborts the rebase and reports the paths — there is no autostash and no
    automatic resolution. **A sync failure** (not on `main`, conflict, dirty tracked file, fetch or push
    error, retries exhausted) is reported with its cause; the pass still runs maintenance but selects no
    task, and the next pass tries again.
-4. **Identity.** `readIdentity` reads `.backlog/.dispatch/assignee`. Missing, empty or not in the
+3. **Identity.** `readIdentity` reads `.backlog/.dispatch/assignee`. Missing, empty or not in the
    roster → the pass reports it and stops BEFORE maintenance: steps 3–5 of maintenance cannot be
    filtered without an identity, and running them unfiltered is the multi-writer defect. Admission and
    sync precede this check so a machine with no dispatcher still blocks a malformed queueing and pushes
    it, or a colleague's machine never receives it.
-5. **Load, maintenance, selection.** The board is read (it now holds what other clones pushed),
+4. **Load, maintenance, selection.** The board is read (it now holds what other clones pushed),
    `runMaintenance` runs filtered by the identity, and selection → guards → slot → launch follows over
    this machine's own `Queued` tasks. The maintenance commit of this pass is pushed by the sync of the
    NEXT pass (or a later one), so a `Done` reaches other clones within a pass of each side.

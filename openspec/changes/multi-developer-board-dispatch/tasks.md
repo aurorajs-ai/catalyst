@@ -27,6 +27,7 @@ copies of that group's edits. This change is supervised: `scripts/backlog/` is o
 - [x] 3.1 Write failing tests in `scripts/backlog/entry.test.ts`: a status-change trigger to `Queued` blocks the task with no assignee, with two assignees, and with an id absent from the roster, each with its own comment; leaves a task assigned to another roster developer `Queued`; `selectNextTask` input is filtered to owned tasks (another developer's higher-priority task is never selected; an unassigned task is never selected); guards still receive the whole board. Verify they fail.
 - [x] 3.2 Implement queue admission and the owned-only selection in `scripts/backlog/entry.ts` per design D4/D6; verify 3.1 passes and the existing `entry.test.ts` cases stay green.
 - [x] 3.3 Add a guard-3 test in `scripts/backlog/guards.test.ts` where the dependency is assigned to another developer and `Done` on the board: the task passes guard 3; and `To Do`: it waits. Verify it passes with no change to `checkDependencies` (it reads the whole board), and update the guard-chain section of `scripts/backlog/README.md` with the whole-board rule.
+- [x] 3.4 Implement design D7 (the interactive Task Gate): edit the root `CLAUDE.md` Task Gate ("Working it"), `.claude/commands/task.md` and section 8 of `.claude/skills/catalyst-backlog/SKILL.md` so a session reads the identity from the MAIN checkout, stops without changing state when it is missing or not in the roster, asks before reassigning a task of another developer, and otherwise sets `In Progress` and `-a @<id>` in one `backlog task edit`; regenerate the mirror and run the registry check.
 
 ## 4. Maintenance acts only on owned tasks (`maintenance.ts`)
 
@@ -40,6 +41,7 @@ copies of that group's edits. This change is supervised: `scripts/backlog/` is o
 - [x] 5.2 Implement `scripts/backlog/board-sync.ts` per design D5, reusing `commitBacklogChanges`; verify 5.1 passes.
 - [x] 5.3 Wire the pass order of design D4 into `scripts/backlog/dispatch.ts` (roster → admission → sync → identity → load → maintenance → select), removing the standalone `git fetch origin --prune` at the old site and reading the remote branch list after the sync; add tests for the order where it is testable through `runOnce`/its context (sync failure: maintenance runs, selection skipped; missing identity: no maintenance, no selection); verify `pnpm test:backlog` is green.
 - [x] 5.4 Document the pass order, the `main`-checked-out requirement and the sync failure modes in `scripts/backlog/README.md` ("Process model"); verify the section matches `dispatch.ts`.
+- [x] 5.5 Fix where the loss starts: run queue admission of the triggering task BEFORE `acquireSingleFlight` in `scripts/backlog/dispatch.ts`, so a status change to `Queued` that arrives while another pass holds the lock is still admitted; write the failing test first (admission blocks the malformed task while the single-flight is held).
 
 ## 6. Graph refresh moves to CI
 
@@ -47,6 +49,7 @@ copies of that group's edits. This change is supervised: `scripts/backlog/` is o
 - [x] 6.2 Remove step 5b, the three result fields and the two `MaintenanceBacklog` methods from `scripts/backlog/maintenance.ts` and its wiring in `scripts/backlog/dispatch.ts` per design D9; verify 6.1 passes and `graph.test.ts` stays green.
 - [x] 6.3 Create `.github/workflows/backlog-graph.yml` per design D8 (push to `main` on `.backlog/tasks/**`, `concurrency` without cancel, `contents: write`, checkout `ref: main` + `fetch-depth: 0`, pnpm + Node 26 as `tooling-tests.yml`, `npm i -g backlog.md@1.57.4`, `pnpm backlog:graph --write`, commit only the holder path, `pull --rebase` + push with 3 attempts); verify with `actionlint` if available, otherwise by reading it against D8 line by line.
 - [x] 6.4 Update the dependency-view section of `scripts/backlog/README.md` and section 13 of `.claude/skills/catalyst-backlog/SKILL.md` ("Refresh timing": the workflow is the holder's only writer; the holder can lag by one workflow run and by unpushed changes); run `catalyst-update-skill-registry`; verify no text still says the maintenance pass refreshes the holder (`grep -rn "step 5b\|5b" scripts/backlog .claude/skills/catalyst-backlog`).
+- [ ] 6.5 In `.github/workflows/backlog-graph.yml`, stage only the holder task's file (never every file under `.backlog/tasks`); verify with `actionlint`.
 
 ## 7. Scaffold ships the graph workflow, an empty roster and the holder task
 
@@ -54,6 +57,8 @@ copies of that group's edits. This change is supervised: `scripts/backlog/` is o
 - [x] 7.2 Add the workflow glob to `copyMonorepo()` and write the empty roster in `scripts/packager/monorepo.mjs` per design D11; add the workflow path to `cli-template-drift-check.yml` `paths:`; verify `pnpm test:packager` (including `drift-check-paths.test.mjs`) passes and the regenerated mirror is committed.
 - [x] 7.3 Write a failing test in `packages/cli` for `newMonorepo` that, after `pnpm install` and `br:generate`, it runs `backlog task create` with the holder title and labels and then `pnpm backlog:graph --write`, and that a failure of either propagates; verify it fails.
 - [x] 7.4 Implement `createGraphHolderTask` in `packages/cli/src/generator/handlers/monorepo.handler.ts`; verify 7.3 passes with `pnpm cli:test`, then run `catalyst new` against a scratch directory with the local CLI build and verify the new board has exactly one `board:graph` task whose description starts with the view header, and that `git show --name-only aurora/scaffold` lists no `.backlog/tasks/` file.
+- [ ] 7.5 Strengthen `packages/cli/test/generator/handlers/new-monorepo-graph-holder.test.ts` ("fails naming the binary" asserts the spawn ENOENT error; drop the tautological test-command assertion; check it fails without the binary check) and update the stale "step 5b" comments in `scripts/backlog/dispatch.test.ts`.
+- [ ] 7.6 Record the 7.4 evidence in `openspec/changes/multi-developer-board-dispatch/evidence/scaffold-7.4.md`: a fresh `catalyst new` with the local CLI has exactly one `board:graph` task whose description starts with the view header, and `.backlog/tasks/` is not in the `aurora/scaffold` commit.
 
 ## 8. One daemon per repository (`pnpm backlog:daemon`)
 
