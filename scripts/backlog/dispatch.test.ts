@@ -2918,8 +2918,8 @@ describe('realBacklog — the dispatcher-owned write sentinel', () => {
     assert.equal(recorded[0].env?.BACKLOG_DISPATCH_ACTIVE, '1');
   });
 
-  // T-113: the graph-holder refresh's (maintenance.ts step 5b) only writer — same `ownedWrite`
-  // channel and sentinel every other dispatcher-owned write goes through.
+  // T-113: the graph-holder writer `pnpm backlog:graph --write` binds — same `ownedWrite` channel
+  // and sentinel every other dispatcher-owned write goes through.
   it('passes BACKLOG_DISPATCH_ACTIVE=1 on setDescription too', () => {
     const recorded: Array<{ args: string[]; env: NodeJS.ProcessEnv | undefined }> = [];
     realBacklog(MAIN_CHECKOUT, {
@@ -2938,8 +2938,8 @@ describe('realBacklog — the dispatcher-owned write sentinel', () => {
   });
 });
 
-// A failed board read must be distinguishable from an empty description — maintenance step 5b and
-// `graph.ts`'s `runGraphCli` both treat a `null` `readDescription` as "genuinely empty, safe to
+// A failed board read must be distinguishable from an empty description —
+// `graph.ts`'s `runGraphCli` treats a `null` `readDescription` as "genuinely empty, safe to
 // overwrite". `view` is injected the same way `run` already is, so the real failure mode (the CLI
 // call throwing) is reachable from a test without a live `backlog` binary.
 describe('realBacklog — readDescription tells a failed read apart from an empty one', () => {
