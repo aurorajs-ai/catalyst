@@ -3,10 +3,10 @@ id: T-415
 title: >-
   El tablero y el dispatcher funcionan con varios programadores en un
   repositorio de solución
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-11-17T10:00:00Z'
-updated_date: '2026-11-19T09:50:00Z'
+updated_date: '2026-11-25T10:52:00Z'
 labels:
   - tier:complex
   - lane:frontier
