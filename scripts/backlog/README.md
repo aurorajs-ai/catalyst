@@ -30,6 +30,7 @@ this file documents how the pieces fit together operationally, as they stand tod
 | `watch.ts` | `pnpm backlog:watch <id>` tails that attempt's rendered `run.log` live; with no id, lists busy slots from `slots.json`. Stops once the task's lock file disappears (the close removes it as its last step). Read-only — never writes board state, a lock, or a slot |
 | `notify.ts` | Fires a macOS notification (`osascript`) on `Blocked` and on PR-opened; a no-op on any non-`darwin` platform |
 | `board-sync.ts` | `syncBoard`: the per-pass synchronization of the main checkout's `main` with `origin/main` — see "Process model" (pass order). Pure over an injected git collaborator (`BoardSyncGit`); `dispatch.ts`'s `realBoardSyncGit` is the real one and reuses `realGit`'s `commitBacklogChanges` |
+| `daemon.ts` | `pnpm backlog:daemon install --assignee @<id> \| status \| uninstall`: the per-repository `launchd` agent (label from the folder name, working directory the main checkout), over injected effects — see "Installing the daemon" |
 | `team.ts` | The team roster and the machine identity — see "Team roster and machine identity": `loadTeam` (strict `id`/`name`/`email` entries, typed error naming the entry), `readIdentity` (the declared id of this machine, checked against the roster; no other source), `isOwnedBy` (one task, one developer) |
 | `attempt.ts` | The per-attempt record under `.backlog/.dispatch/<TASK_ID>/intento-<N>/`: `countAttempts`, `createAttemptDir` (opened before the worker starts, so `backlog:watch` can tail it live), and `createAttemptSink` (appends `stream.jsonl` line by line, renders `run.log` once on `finish`, and refreshes the lock heartbeat every 30 s until `stopHeartbeat`) |
 | `reviewer.ts` | The local lane's close reviewer: an isolated, read-only `claude` argv (`--setting-sources user --strict-mcp-config --disable-slash-commands`, no write tool, deliberately not `--bare`), the dual-verdict prompt (defects, per-criterion conformity, and "would this test fail if its logic broke?") with the diff fenced as untrusted data, and the `REVIEW COMPLETE` + `VERDICT: pass|fail` parse. Fails closed — no verdict blocks the task |
@@ -671,36 +672,51 @@ the identical idempotent pass, so a missed or duplicated event self-heals on the
 `BACKLOG_CWD` or running any maintenance, and exits 0 with one log line rather than starting a nested
 pass. A callback with no sentinel (a human moving a task) is unaffected.
 
-## Installing the `launchd` recovery timer
+## Installing the daemon
 
-1. Install `scripts/backlog/dev.aurora.backlog-dispatch.plist` into `~/Library/LaunchAgents/`,
-   replacing its three markers. launchd expands no variables, so the installed copy needs your
-   machine's absolute paths: `__NODE_BIN__` (the directory of the active `npx`), `__REPO_ROOT__`
-   (your main checkout, never a worktree) and `__PATH__` (the directories of every binary the pass
-   and its workers call, then the system ones). Run this from the main checkout, in a shell where
-   the active Node is the one the dispatcher must use:
+One command installs one `launchd` agent per repository. Run it from the repository's main checkout,
+in a shell where the active Node is the one the dispatcher must use and where `npx`, `pnpm`,
+`backlog`, `claude`, `gh`, `openspec` and `catalyst` are on the PATH:
 
-   ```sh
-   NODE_BIN="$(dirname "$(command -v npx)")"   # e.g. /Users/<you>/.nvm/versions/node/v26.13.0/bin
-   REPO_ROOT="$(pwd)"
-   LAUNCHD_PATH="$(for c in npx pnpm backlog claude gh openspec catalyst; do dirname "$(command -v "$c")"; done | awk '!seen[$0]++' | paste -sd: -):/usr/bin:/bin:/usr/sbin:/sbin"
-   sed -e "s|__NODE_BIN__|$NODE_BIN|g" -e "s|__REPO_ROOT__|$REPO_ROOT|g" -e "s|__PATH__|$LAUNCHD_PATH|g" \
-     scripts/backlog/dev.aurora.backlog-dispatch.plist > ~/Library/LaunchAgents/dev.aurora.backlog-dispatch.plist
-   ```
+```sh
+pnpm backlog:daemon install --assignee @ana   # validate, write the identity, install and load
+pnpm backlog:daemon status                    # identity, label, loaded or not, working directory
+pnpm backlog:daemon uninstall                 # unload and delete THIS repository's agent
+```
 
-   After a Node upgrade or a rename of the checkout, run it again and reload (step 3).
-   The command itself detaches the reconciler into `reconciler.log` and exits — launchd tracks the
-   pid of what it starts, and the reconciler lives as long as its worker, so running it directly
-   would silence the timer for the whole length of every dispatch.
-2. The one manual prerequisite: `gh auth login` on the machine that runs the dispatcher — its own
-   `gh` calls run with `GITHUB_TOKEN`/`GH_TOKEN` stripped, so the keyring login is the only
-   credential they get.
-3. Load: `launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/dev.aurora.backlog-dispatch.plist`.
-   Remove: `launchctl bootout gui/$(id -u)/dev.aurora.backlog-dispatch`, then delete the plist.
+`install` checks the id against `.backlog/team.yaml` (an unknown id exits non-zero and writes
+nothing), writes `.backlog/.dispatch/assignee`, renders `dev.aurora.backlog-dispatch.plist` with
+`plutil -lint` and a check that no marker survived, and reloads the agent (`launchctl bootout` then
+`bootstrap`), so running it twice leaves one agent. The label is
+`dev.aurora.backlog-dispatch.<repository>`, the folder name lowercased with every character outside
+`[a-z0-9-]` replaced by `-`; its working directory is the main checkout, so two repositories on one
+machine run two agents with their own lock, slots and logs. Two repositories whose folders share a
+name would share the label: `install` refuses to overwrite an agent whose working directory is
+another repository's, and so does `uninstall`. A binary missing from the PATH is named and stops the
+install, since launchd gives the job a bare PATH and the dispatcher's workers would fail with
+`command not found`. After a Node upgrade or a rename of the checkout, run `install` again.
 
-Validate any edit with `plutil -lint dev.aurora.backlog-dispatch.plist` first, and check that no
-marker survived: `grep -c '__[A-Z_]*__' ~/Library/LaunchAgents/dev.aurora.backlog-dispatch.plist`
-must print `0`.
+The reconciler is a short launcher: launchd tracks the pid of what it starts and the reconciler lives
+as long as its worker, so the agent backgrounds it with `nohup` into `reconciler.log` and exits at
+once, leaving the 300 s timer free to fire again.
+
+The one manual prerequisite is `gh auth login` on the machine that runs the dispatcher: its own `gh`
+calls run with `GITHUB_TOKEN`/`GH_TOKEN` stripped, so the keyring login is the only credential they
+get. `uninstall` keeps the identity file, since the interactive Task Gate still reads it.
+
+**Migration from the unsuffixed agent.** A machine that installed the old
+`dev.aurora.backlog-dispatch` agent by hand removes it once:
+`launchctl bootout gui/$(id -u)/dev.aurora.backlog-dispatch`, then delete
+`~/Library/LaunchAgents/dev.aurora.backlog-dispatch.plist`, then run `install`.
+
+### Branch protection
+
+Solution repositories carry no GitHub rule on `main`. The harness imposes a pull request for code (the
+Worktree Gate), and board commits go by direct push: the dispatchers push theirs in the board
+synchronization, and the graph workflow pushes the holder with the job's own token. A rule requiring
+pull requests would reject all of them, and bypassing it for the dispatchers would need a GitHub App,
+which this setup deliberately does not have. A developer who pushes code to `main` outside the flow
+owns that risk.
 
 ## Operator commands
 
@@ -708,6 +724,7 @@ must print `0`.
 | --- | --- | --- |
 | `backlog:dispatch` | `tsx scripts/backlog/dispatch.ts` | Run one reconciler pass manually |
 | `backlog:dispatch -- --release-slot <name> [--force]` | same script, one flag | Detach a slot, drop its lock and clear a push-recovery hold. Takes the single-flight lock and refuses (exit 2) a running pass, or a slot with a live worker unless `--force` |
+| `backlog:daemon install --assignee @<id>` / `status` / `uninstall` | `tsx scripts/backlog/daemon.ts` | Install, inspect or remove this repository's dispatcher daemon (see "Installing the daemon") |
 | `backlog:watch` | `tsx scripts/backlog/watch.ts` | Tail a running attempt's log, or list busy slots |
 | `backlog:graph` | `tsx scripts/backlog/graph-cli.ts` | Print the current dependency view (see "The dependency view" above). No board write. Exits non-zero on an unrecognized argument or a partial board read |
 | `backlog:graph --write` | same script, one flag | Also refresh the graph-holder task immediately, instead of waiting for the graph workflow's next run. Exits non-zero instead of writing on an unrecognized argument, a partial board read, more than one holder, or a failed read/write |
