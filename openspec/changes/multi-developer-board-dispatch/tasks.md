@@ -65,8 +65,8 @@ copies of that group's edits. This change is supervised: `scripts/backlog/` is o
 ## 9. Measurements with evidence (recorded in T-415)
 
 - [ ] 9.1 AC #2: two clones (A, B) of one bare remote, each with its own identity in one roster; commit a board change on each and run a pass on both; verify both commits are on the remote, each clone sees the other's change after its next pass, and a forced concurrent push produces one rejection that the retry resolves. Record commands and output.
-- [ ] 9.2 AC #3: in the same setup, a task of B depends on a task of A; move A's task to `Done` on A and run A's pass, then B's pass; verify B's task leaves `Queued` for the guards with no manual edit. Record the log lines of both passes.
-- [ ] 9.3 AC #9: install the daemon in two repositories on the same machine; verify two labels are loaded with their own `WorkingDirectory`, each `reconciler.log` shows passes of its own repository only, and two simultaneous passes do not share a lock, slot or log. Record `launchctl print` and log excerpts.
+- [x] 9.2 AC #3: in the same setup, a task of B depends on a task of A; move A's task to `Done` on A and run A's pass, then B's pass; verify B's task leaves `Queued` for the guards with no manual edit. Record the log lines of both passes.
+- [x] 9.3 AC #9: install the daemon in two repositories on the same machine; verify two labels are loaded with their own `WorkingDirectory`, each `reconciler.log` shows passes of its own repository only, and two simultaneous passes do not share a lock, slot or log. Record `launchctl print` and log excerpts.
 - [ ] 9.4 AC #4: after the merge, verify on GitHub that a board push runs the workflow and the holder commit it pushes starts no further run; that two quick board pushes never overlap (run timestamps); and that the holder text equals local `pnpm backlog:graph` output on the same commit. Record run URLs.
 
 ## 10. Catalog and documentation reviews
