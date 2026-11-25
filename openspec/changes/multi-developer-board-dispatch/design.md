@@ -70,13 +70,16 @@ queue admission name "two assignees" as its own cause. A helper `ownerOf(task)` 
 assignee or `null`; every filter uses `ownerOf(task) === '@' + identity`. The exact plain-output
 shape is captured from the real CLI as a fixture before the parser test is written (task 2.1).
 
-### D4 — Pass order: roster → admission → sync → identity → load → maintenance → select
+### D4 — Invocation order: admission → lock → roster → sync → identity → load → maintenance → select
 
 ```
 main()
  ├─ dispatcher-owned callback? → exit           (unchanged)
+ ├─ queue admission       only for the trigger's TASK_ID, NEW=Queued, OLD≠Queued;
+ │                        BEFORE the single-flight, so a trigger that finds a pass
+ │                        running still blocks a malformed queueing
+ ├─ acquireSingleFlight() already running → exit
  ├─ loadTeam()            invalid → report, stop
- ├─ queue admission       only for the trigger's TASK_ID, NEW=Queued, OLD≠Queued
  ├─ syncBoard()           commit → fetch → rebase origin/main → push (≤3 tries)
  │                        failure → report + notify, run maintenance, skip selection
  ├─ readIdentity()        missing/unknown → report + notify, stop
