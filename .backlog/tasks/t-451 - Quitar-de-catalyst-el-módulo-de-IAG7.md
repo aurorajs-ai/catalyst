@@ -1,10 +1,10 @@
 ---
 id: T-451
 title: Quitar de catalyst el módulo de IAG7
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-11-25T14:15:42Z'
-updated_date: '2026-11-25T18:57:21Z'
+updated_date: '2026-11-25T19:07:36Z'
 labels:
   - tier:medium
   - lane:frontier
@@ -82,4 +82,27 @@ Revisión: conformidad con la spec conforme; judgment-day (1 juez) APPROVED, 0 h
 Cierre (2026-11-25): PR #783 fusionada. Archivado en openspec/changes/archive/2026-11-25-remove-iag7-module con specs sincronizadas (+1, ~5, -8), PR #784.
 - 9 (docs técnicas): sin cambios. El proyecto docs no menciona iag7 ni los guards borrados (búsqueda en src/ y docs/).
 - /business-rules:promote: sin cambios. La propuesta declara solo «mantiene» (036, 037, 050, 058, 078).
+
+## Registro de ejecución
+
+- **Modo:** supervisada — desconocido
+- **Resultado del intento 1:** desconocido
+- **Rondas de corrección:** desconocido — revisor: desconocido
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** desconocido — tipo: desconocido
+- **Fallos de entorno:** desconocido
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #783
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-11-25T19:07:36Z
+
+---
+
+PR mergeado: tarea completada.
+
+---
+<!-- COMMENTS:END -->
