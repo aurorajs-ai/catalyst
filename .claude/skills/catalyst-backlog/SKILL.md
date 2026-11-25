@@ -434,6 +434,12 @@ the value together with the orchestrator while decomposing the work. Signals wor
 supervised-only), a security path on `lane:frontier` (it goes through `/security-review` instead of
 a person), and `tier:complex` (it forces `lane:frontier`, not a person).
 
+### 2.4 Roster and assignee
+
+A task's assignee is `@<id>` of an entry in `.backlog/team.yaml`; the id of the developer of this
+machine is the one line in `.backlog/.dispatch/assignee`. What each file holds, and what never goes
+in them, is in `scripts/backlog/README.md` → "Team roster and machine identity".
+
 ## 3. The task rule
 
 - **Minor**: execute now, no task. Create one only if the user explicitly asks to defer it.

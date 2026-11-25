@@ -29,6 +29,7 @@ this file documents how the pieces fit together operationally, as they stand tod
 | `render.ts` | Maps one `stream-json` event to a human-readable log line (`renderEvent`) and replays a whole recorded session (`renderStream`); shared by the close's `run.log` writer and `watch.ts` |
 | `watch.ts` | `pnpm backlog:watch <id>` tails that attempt's rendered `run.log` live; with no id, lists busy slots from `slots.json`. Stops once the task's lock file disappears (the close removes it as its last step). Read-only — never writes board state, a lock, or a slot |
 | `notify.ts` | Fires a macOS notification (`osascript`) on `Blocked` and on PR-opened; a no-op on any non-`darwin` platform |
+| `team.ts` | The team roster and the machine identity — see "Team roster and machine identity": `loadTeam` (strict `id`/`name`/`email` entries, typed error naming the entry), `readIdentity` (the declared id of this machine, checked against the roster; no other source), `isOwnedBy` (one task, one developer) |
 | `attempt.ts` | The per-attempt record under `.backlog/.dispatch/<TASK_ID>/intento-<N>/`: `countAttempts`, `createAttemptDir` (opened before the worker starts, so `backlog:watch` can tail it live), and `createAttemptSink` (appends `stream.jsonl` line by line, renders `run.log` once on `finish`, and refreshes the lock heartbeat every 30 s until `stopHeartbeat`) |
 | `reviewer.ts` | The local lane's close reviewer: an isolated, read-only `claude` argv (`--setting-sources user --strict-mcp-config --disable-slash-commands`, no write tool, deliberately not `--bare`), the dual-verdict prompt (defects, per-criterion conformity, and "would this test fail if its logic broke?") with the diff fenced as untrusted data, and the `REVIEW COMPLETE` + `VERDICT: pass|fail` parse. Fails closed — no verdict blocks the task |
 | `task-view.ts` | The single parser for the `backlog` CLI's plain output: `parseBoardTaskIds`, the `Task` shape (`tier`/`lane`/`path` resolved against real label values), the `Files to touch:`/`Test command:` conventions, the acceptance/DoD texts snapshotted at launch, and the AC/DoD checklists with their checked state |
@@ -39,6 +40,38 @@ this file documents how the pieces fit together operationally, as they stand tod
 module imports from. `prompt.ts` assembles the local-lane executor's five-block user prompt and, with
 `buildFrontierAddendum`, renders the frontier lane's per-attempt system-prompt addendum from
 `.claude/skills/catalyst-backlog/frontier-worker-addendum.md`.
+
+## Team roster and machine identity
+
+Several developers can work one repository's board, so every task has ONE developer, and each
+developer's machine acts only on its own tasks. Two small files say who is who. `team.ts` reads both.
+
+**`.backlog/team.yaml` — versioned, shared by every clone.** A `developers` list; each entry has
+exactly `id`, `name` and `email`:
+
+```yaml
+developers:
+  - id: ana
+    name: Ana Pérez
+    email: ana@example.com
+```
+
+A task's assignee is `@<id>` (`backlog task edit T-12 -a @ana`). What belongs in the file: `id`,
+`name`, `email`, nothing else. What never belongs: credentials, tokens, preferences. The parser
+refuses an entry with any other key, a missing key or a duplicated `id`, naming the entry, because
+the file is committed and a stray `token:` would be a secret in git. An empty list (`developers: []`,
+what a new project starts with) is valid and resolves nobody.
+
+**`.backlog/.dispatch/assignee` — local, gitignored, one line.** The bare `id` of the developer of
+THIS machine (`ana`). It is written by `pnpm backlog:daemon install --assignee @ana` (see "Installing
+the daemon") and read from the MAIN checkout, so a session in a worktree reads the same file. A
+missing or empty file, or an id the roster does not carry, is a visible error that stops the pass
+before maintenance. Nothing is inferred from `git config user.email` or the GitHub login: both change
+for reasons unrelated to who owns this checkout's dispatcher.
+
+Ownership is an exact comparison: a task is this machine's when it has exactly one assignee and it is
+`@<identity>` (`isOwnedBy`). An unassigned task, one with two assignees or another developer's task is
+never this machine's.
 
 ## Load-bearing invariants
 
