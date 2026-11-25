@@ -4,7 +4,7 @@ title: Quitar de catalyst el módulo de IAG7
 status: In Progress
 assignee: []
 created_date: '2026-11-25T14:15:42Z'
-updated_date: '2026-11-25T17:32:44Z'
+updated_date: '2026-11-25T18:57:21Z'
 labels:
   - tier:medium
   - lane:frontier
@@ -15,7 +15,7 @@ labels:
 milestone: m-20
 dependencies: []
 references:
-  - 'PR #783'
+  - 'PR #784'
 priority: medium
 type: chore
 ordinal: 325001
@@ -54,14 +54,14 @@ Files to touch:
 - [x] #6 Procesos y reglas de negocio de `iag7` revisados: procesos con `/processes:check`, reglas con `/business-rules:check` — sin cambios | actualizados <ids>
 - [x] #7 Procesos y reglas de negocio de `business-partner-portal` revisados: procesos con `/processes:check`, reglas con `/business-rules:check` — sin cambios | actualizados <ids>
 - [x] #8 Manual de `business-partner-portal` revisado con `catalyst-user-manual` (tarea, diff y capítulo) — sin cambios | actualizado <capítulos>
-- [ ] #9 Documentación técnica revisada con `catalyst-docs-from-spec` (tarea y diff) — sin cambios | actualizada <PR de docs>
+- [x] #9 Documentación técnica revisada con `catalyst-docs-from-spec` (tarea y diff) — sin cambios | actualizada <PR de docs>
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
 - [x] #1 Scoped tests pass with the command declared in the task
 - [x] #2 Prettier and barrels lint pass on the diff
-- [ ] #3 Every acceptance criterion is checked with evidence
+- [x] #3 Every acceptance criterion is checked with evidence
 - [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
 
@@ -78,4 +78,8 @@ Evidencia de los criterios (2026-11-25):
 - 8: manual sin cambios (el diff no toca pantallas).
 - 9 (docs técnicas): pendiente del archivado, según `operations.archive.guidance`.
 Revisión: conformidad con la spec conforme; judgment-day (1 juez) APPROVED, 0 hallazgos.
+
+Cierre (2026-11-25): PR #783 fusionada. Archivado en openspec/changes/archive/2026-11-25-remove-iag7-module con specs sincronizadas (+1, ~5, -8), PR #784.
+- 9 (docs técnicas): sin cambios. El proyecto docs no menciona iag7 ni los guards borrados (búsqueda en src/ y docs/).
+- /business-rules:promote: sin cambios. La propuesta declara solo «mantiene» (036, 037, 050, 058, 078).
 <!-- SECTION:NOTES:END -->
