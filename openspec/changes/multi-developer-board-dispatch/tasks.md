@@ -24,9 +24,9 @@ copies of that group's edits. This change is supervised: `scripts/backlog/` is o
 
 ## 3. Queue admission and selection filter (`entry.ts`)
 
-- [ ] 3.1 Write failing tests in `scripts/backlog/entry.test.ts`: a status-change trigger to `Queued` blocks the task with no assignee, with two assignees, and with an id absent from the roster, each with its own comment; leaves a task assigned to another roster developer `Queued`; `selectNextTask` input is filtered to owned tasks (another developer's higher-priority task is never selected; an unassigned task is never selected); guards still receive the whole board. Verify they fail.
-- [ ] 3.2 Implement queue admission and the owned-only selection in `scripts/backlog/entry.ts` per design D4/D6; verify 3.1 passes and the existing `entry.test.ts` cases stay green.
-- [ ] 3.3 Add a guard-3 test in `scripts/backlog/guards.test.ts` where the dependency is assigned to another developer and `Done` on the board: the task passes guard 3; and `To Do`: it waits. Verify it passes with no change to `checkDependencies` (it reads the whole board), and update the guard-chain section of `scripts/backlog/README.md` with the whole-board rule.
+- [x] 3.1 Write failing tests in `scripts/backlog/entry.test.ts`: a status-change trigger to `Queued` blocks the task with no assignee, with two assignees, and with an id absent from the roster, each with its own comment; leaves a task assigned to another roster developer `Queued`; `selectNextTask` input is filtered to owned tasks (another developer's higher-priority task is never selected; an unassigned task is never selected); guards still receive the whole board. Verify they fail.
+- [x] 3.2 Implement queue admission and the owned-only selection in `scripts/backlog/entry.ts` per design D4/D6; verify 3.1 passes and the existing `entry.test.ts` cases stay green.
+- [x] 3.3 Add a guard-3 test in `scripts/backlog/guards.test.ts` where the dependency is assigned to another developer and `Done` on the board: the task passes guard 3; and `To Do`: it waits. Verify it passes with no change to `checkDependencies` (it reads the whole board), and update the guard-chain section of `scripts/backlog/README.md` with the whole-board rule.
 
 ## 4. Maintenance acts only on owned tasks (`maintenance.ts`)
 

@@ -17,8 +17,10 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import {
   acquireSingleFlight,
+  checkQueueAdmission,
   formatOutcome,
   isDispatcherOwnedCallback,
+  queuedTransitionTaskId,
   releaseSingleFlight,
   resolveContext,
   resolveMainCheckout,
@@ -254,7 +256,8 @@ const baseTask = (overrides: Partial<Task> = {}): Task => ({
   // An ordinary product path, never `scripts/backlog/` — that path is supervised-only (guard 1e)
   // and would block every test in this file that expects the task to reach dispatch.
   filesToTouch: ['backend/src/@app/some-bc/x.service.ts'],
-  assignees: [],
+  // Owned by this machine's identity (see `noopMaintenanceContext`): selection only considers owned tasks.
+  assignees: ['@ana'],
   testCommand: 'pnpm test:backlog',
   acceptanceCriteria: [],
   definitionOfDone: [],
@@ -284,6 +287,90 @@ describe('selectNextTask', () => {
   });
 });
 
+// ── Queue admission ──────────────────────────────────────────────────────────
+
+const ROSTER = [
+  { id: 'ana', name: 'Ana', email: 'ana@example.com' },
+  { id: 'bo', name: 'Bo', email: 'bo@example.com' },
+];
+
+describe('queuedTransitionTaskId', () => {
+  it('names the task when a person moved it to Queued', () => {
+    assert.equal(
+      queuedTransitionTaskId({ TASK_ID: 'T-7', NEW_STATUS: 'Queued', OLD_STATUS: 'To Do' }),
+      'T-7',
+    );
+  });
+
+  it('is null for a timer or gh-poll pass (no status change at all)', () => {
+    assert.equal(queuedTransitionTaskId({}), null);
+  });
+
+  it('is null for a transition to any other status', () => {
+    assert.equal(
+      queuedTransitionTaskId({ TASK_ID: 'T-7', NEW_STATUS: 'Blocked', OLD_STATUS: 'Queued' }),
+      null,
+    );
+  });
+
+  it('is null when the task was already Queued (a re-save is not a queueing)', () => {
+    assert.equal(
+      queuedTransitionTaskId({ TASK_ID: 'T-7', NEW_STATUS: 'Queued', OLD_STATUS: 'Queued' }),
+      null,
+    );
+  });
+
+  it('is null when the callback carries no task id', () => {
+    assert.equal(queuedTransitionTaskId({ NEW_STATUS: 'Queued', OLD_STATUS: 'To Do' }), null);
+  });
+});
+
+describe('checkQueueAdmission', () => {
+  it('blocks a task with no assignee, saying a queued task needs one from the roster', () => {
+    const result = checkQueueAdmission(baseTask({ assignees: [] }), ROSTER);
+
+    assert.equal(result.kind, 'block');
+    assert.equal(result.kind === 'block' && result.reason, 'no-assignee');
+    assert.match(result.kind === 'block' ? result.comment : '', /team\.yaml/);
+  });
+
+  it('blocks a task with two assignees, naming both', () => {
+    const result = checkQueueAdmission(baseTask({ assignees: ['@ana', '@bo'] }), ROSTER);
+
+    assert.equal(result.kind === 'block' && result.reason, 'multiple-assignees');
+    assert.match(result.kind === 'block' ? result.comment : '', /@ana/);
+    assert.match(result.kind === 'block' ? result.comment : '', /@bo/);
+  });
+
+  it('blocks a task assigned to an id the roster does not carry, naming it', () => {
+    const result = checkQueueAdmission(baseTask({ assignees: ['@zoe'] }), ROSTER);
+
+    assert.equal(result.kind === 'block' && result.reason, 'unknown-assignee');
+    assert.match(result.kind === 'block' ? result.comment : '', /@zoe/);
+  });
+
+  it('gives each cause its own comment', () => {
+    const comments = [[], ['@ana', '@bo'], ['@zoe']].map((assignees) => {
+      const result = checkQueueAdmission(baseTask({ assignees }), ROSTER);
+      return result.kind === 'block' ? result.comment : '';
+    });
+
+    assert.equal(new Set(comments).size, 3);
+  });
+
+  it('admits a task assigned to another roster developer: admission is not ownership', () => {
+    assert.deepEqual(checkQueueAdmission(baseTask({ assignees: ['@bo'] }), ROSTER), {
+      kind: 'admit',
+    });
+  });
+
+  it('blocks everything against an empty roster, since nobody can be assigned', () => {
+    const result = checkQueueAdmission(baseTask({ assignees: ['@ana'] }), []);
+
+    assert.equal(result.kind === 'block' && result.reason, 'unknown-assignee');
+  });
+});
+
 // ── runOnce: wiring order via recording doubles ────────────────────────────────
 
 function freeSlots(): SlotRegistry {
@@ -305,6 +392,7 @@ function freeSlots(): SlotRegistry {
 // the double must read back exactly the slots the test set up — not an empty registry.
 function noopMaintenanceContext(tasks: Task[], slots: SlotRegistry): MaintenanceContext {
   return {
+    identity: 'ana',
     now: 0,
     ttlMs: 60_000,
     isPidAlive: () => true,
@@ -1610,6 +1698,79 @@ describe('runOnce — the board is re-read after maintenance', () => {
     const dependency = baseTask({ id: 'T-2', status: TASK_STATUS.IN_PROGRESS });
     const dependent = baseTask({ id: 'T-3', dependsOn: ['T-2'] });
     const ctx = makeRunOnceContext({ tasks: [dependency, dependent] }, calls);
+
+    const result = await runOnce(ctx);
+
+    assert.deepEqual(result.outcome, {
+      kind: 'waiting',
+      reason: 'dependency-not-done',
+      taskId: 'T-3',
+    });
+  });
+});
+
+// ── Multi-developer: a machine only selects its own tasks ────────────────────
+
+describe('runOnce — selection is limited to tasks assigned to this machine', () => {
+  it('never selects another developer\'s task, even with a higher priority', async () => {
+    const theirs = baseTask({ id: 'T-1', assignees: ['@bo'], priority: 9 });
+    const mine = baseTask({ id: 'T-2', assignees: ['@ana'], priority: 1 });
+    const ctx = makeRunOnceContext({ tasks: [theirs, mine] }, []);
+
+    const result = await runOnce(ctx);
+
+    assert.deepEqual(
+      result.outcome.kind === 'dispatched' && result.outcome.taskId,
+      'T-2',
+    );
+  });
+
+  it('selects nothing when the only Queued task belongs to another developer', async () => {
+    const ctx = makeRunOnceContext({ tasks: [baseTask({ assignees: ['@bo'] })] }, []);
+
+    const result = await runOnce(ctx);
+
+    assert.deepEqual(result.outcome, { kind: 'no-queued-task' });
+  });
+
+  it('never selects an unassigned Queued task', async () => {
+    const ctx = makeRunOnceContext({ tasks: [baseTask({ assignees: [] })] }, []);
+
+    const result = await runOnce(ctx);
+
+    assert.deepEqual(result.outcome, { kind: 'no-queued-task' });
+  });
+
+  it('never selects a Queued task with two assignees, even when one of them is this machine', async () => {
+    const ctx = makeRunOnceContext({ tasks: [baseTask({ assignees: ['@ana', '@bo'] })] }, []);
+
+    const result = await runOnce(ctx);
+
+    assert.deepEqual(result.outcome, { kind: 'no-queued-task' });
+  });
+
+  it('lets guard 3 see a dependency owned by another developer: Done releases the waiting task', async () => {
+    const dependency = baseTask({
+      id: 'T-2',
+      status: TASK_STATUS.DONE,
+      assignees: ['@bo'],
+    });
+    const dependent = baseTask({ id: 'T-3', dependsOn: ['T-2'] });
+    const ctx = makeRunOnceContext({ tasks: [dependency, dependent] }, []);
+
+    const result = await runOnce(ctx);
+
+    assert.equal(result.outcome.kind, 'dispatched');
+  });
+
+  it('keeps the task waiting while a dependency owned by another developer is not Done', async () => {
+    const dependency = baseTask({
+      id: 'T-2',
+      status: TASK_STATUS.IN_PROGRESS,
+      assignees: ['@bo'],
+    });
+    const dependent = baseTask({ id: 'T-3', dependsOn: ['T-2'] });
+    const ctx = makeRunOnceContext({ tasks: [dependency, dependent] }, []);
 
     const result = await runOnce(ctx);
 

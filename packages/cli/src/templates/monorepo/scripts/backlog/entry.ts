@@ -41,6 +41,8 @@ import {
   STREAM_OUTCOME,
 } from './render.js';
 import { acquireSlot, prepareSlot, releaseSlotAndDetach } from './slots.js';
+import { ownerOf } from './task-view.js';
+import { isOwnedBy, type Developer } from './team.js';
 import {
   LANE,
   TASK_STATUS,
@@ -219,6 +221,67 @@ export function isDispatcherOwnedCallback(env: CallbackTriggerEnv): boolean {
   return (
     env.BACKLOG_DISPATCH_ACTIVE === '1' && Boolean(env.TASK_ID) && env.NEW_STATUS !== undefined
   );
+}
+
+// ── Queue admission ────────────────────────────────────────────────────────────
+
+/**
+ * The task a status-change callback just moved to `Queued`, or `null` when this invocation is not
+ * that: a timer or `gh`-poll pass carries no status at all, and a re-save of an already `Queued`
+ * task is not a queueing. Queue admission is bounded to this one id.
+ */
+export function queuedTransitionTaskId(env: CallbackTriggerEnv & { OLD_STATUS?: string }): string | null {
+  if (!env.TASK_ID || env.NEW_STATUS !== TASK_STATUS.QUEUED || env.OLD_STATUS === TASK_STATUS.QUEUED) {
+    return null;
+  }
+  return env.TASK_ID;
+}
+
+export type AdmissionBlockReason = 'no-assignee' | 'multiple-assignees' | 'unknown-assignee';
+
+export type QueueAdmission =
+  | { kind: 'admit' }
+  | { kind: 'block'; reason: AdmissionBlockReason; comment: string };
+
+/**
+ * Whether a task that just entered `Queued` may stay there: it needs exactly one assignee, and that
+ * assignee must be a roster developer. It says nothing about WHOSE task it is — a person can queue a
+ * task for a colleague, and the colleague's machine selects it once the change reaches it.
+ *
+ * The comments are the board's Spanish: a person reads them in `Blocked` and fixes the cause.
+ */
+export function checkQueueAdmission(task: Task, developers: readonly Developer[]): QueueAdmission {
+  const owner = ownerOf(task);
+  if (task.assignees.length === 0) {
+    return {
+      kind: 'block',
+      reason: 'no-assignee',
+      comment:
+        'Bloqueado: una tarea en cola necesita un responsable de .backlog/team.yaml. ' +
+        `Asígnaselo (backlog task edit ${task.id} -a @<id>) y vuelve a ponerla en Queued.`,
+    };
+  }
+  if (owner === null) {
+    return {
+      kind: 'block',
+      reason: 'multiple-assignees',
+      comment:
+        `Bloqueado: la tarea tiene más de un responsable (${task.assignees.join(', ')}) y una tarea ` +
+        `tiene un solo desarrollador. Deja uno (backlog task edit ${task.id} -a @<id>) y vuelve a ` +
+        'ponerla en Queued.',
+    };
+  }
+  if (!developers.some((developer) => `@${developer.id}` === owner)) {
+    return {
+      kind: 'block',
+      reason: 'unknown-assignee',
+      comment:
+        `Bloqueado: el responsable ${owner} no está en .backlog/team.yaml. Asigna un desarrollador ` +
+        `del roster (backlog task edit ${task.id} -a @<id>) o añádelo al roster, y vuelve a ponerla ` +
+        'en Queued.',
+    };
+  }
+  return { kind: 'admit' };
 }
 
 // ── Task selection: priority, then age ─────────────────────────────────────────
@@ -442,7 +505,11 @@ export async function runOnce(ctx: RunOnceContext): Promise<RunOnceResult> {
     tasksById: Object.fromEntries(tasks.map((task) => [task.id, task])),
     complete: boardLoad.complete,
   };
-  const queued = tasks.filter((task) => task.status === TASK_STATUS.QUEUED);
+  // Only this machine's own tasks are candidates; `board` above stays WHOLE so guard 3 still sees a
+  // dependency owned by another developer.
+  const queued = tasks.filter(
+    (task) => task.status === TASK_STATUS.QUEUED && isOwnedBy(task, ctx.maintenance.identity),
+  );
   const selected = selectNextTask(queued);
   if (!selected) {
     return { maintenance: maintenanceResult, outcome: { kind: 'no-queued-task' } };
