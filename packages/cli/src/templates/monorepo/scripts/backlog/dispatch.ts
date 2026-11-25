@@ -62,6 +62,7 @@ import {
   upsertHumanReviewSection,
   type CloseRunners,
 } from './close.js';
+import { syncBoard, type BoardSyncGit } from './board-sync.js';
 import {
   acquireSingleFlight,
   formatOutcome,
@@ -70,8 +71,10 @@ import {
   resolveContext,
   resolveMainCheckout,
   runOnce,
+  runPreflight,
   shouldDispatchFromCallback,
   type RunOnceContext,
+  type RunOnceOutcome,
   type SingleFlightFs,
   type SingleFlightResult,
 } from './entry.js';
@@ -155,6 +158,7 @@ import {
   type Task,
   type TaskStatus,
 } from './types.js';
+import { loadTeam, readIdentity } from './team.js';
 import { workerEditCommand } from './worker-edit.js';
 
 const DISPATCH_SUBDIR = '.backlog/.dispatch';
@@ -1069,7 +1073,7 @@ export function realGit(mainCheckoutPath: string, deps: RealGitDeps = {}): Maint
     branchHasUnmergedCommits: (branch: string, baseRef: string): boolean => {
       // The remote-tracking ref, not the local one: the rescue push (`saveWipAndPush`) lands its
       // commits on `origin/<branch>` from inside a SLOT, and this runs in the main checkout, which
-      // never checks the branch out itself. `entry.ts` runs `git fetch origin --prune` at the top
+      // never checks the branch out itself. The board sync (`board-sync.ts`) runs `git fetch origin --prune` at the top
       // of every pass, before maintenance ever executes, so this remote-tracking ref is fresh for
       // the SAME pass that is about to compare it — no extra fetch needed here.
       //
@@ -1115,6 +1119,67 @@ export function realGit(mainCheckoutPath: string, deps: RealGitDeps = {}): Maint
         return false;
       } catch {
         return true;
+      }
+    },
+  };
+}
+
+/** Git's wording for a push that lost a race against another clone (verified against real git). */
+const PUSH_REJECTED_PATTERN = /\[rejected\]|non-fast-forward|fetch first/i;
+
+/**
+ * The real git side of `board-sync.ts`, over the main checkout. The board commit itself is
+ * `realGit`'s existing `commitBacklogChanges` (same pathspec, same `--no-verify`, same exclusion of
+ * foreign files); everything else is plain git, classified so `syncBoard` can tell a conflict from a
+ * refusal and a lost race from any other push failure.
+ */
+export function realBoardSyncGit(
+  mainCheckoutPath: string,
+  deps: { backlogGit?: Pick<MaintenanceGit, 'hasPendingBacklogChanges' | 'commitBacklogChanges'> } = {},
+): BoardSyncGit {
+  const backlogGit = deps.backlogGit ?? realGit(mainCheckoutPath);
+  const git = (args: string[]): string =>
+    execFileSync('git', args, {
+      cwd: mainCheckoutPath,
+      encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'pipe'],
+      timeout: EXTERNAL_CALL_TIMEOUT_MS,
+    });
+  return {
+    currentBranch: () => git(['rev-parse', '--abbrev-ref', 'HEAD']).trim(),
+    hasPendingBacklogChanges: () => backlogGit.hasPendingBacklogChanges(),
+    commitBacklogChanges: (message) => backlogGit.commitBacklogChanges(message),
+    fetch: () => {
+      try {
+        git(['fetch', 'origin', '--prune']);
+      } catch (error) {
+        throw new Error(describeExecFailure(error));
+      }
+    },
+    rebase: () => {
+      try {
+        git(['rebase', 'origin/main']);
+        return { kind: 'ok' };
+      } catch (error) {
+        // Unmerged paths exist only when a rebase STOPPED on a conflict; a refusal (a dirty tracked
+        // file, say) leaves none and no rebase in progress.
+        const paths = git(['diff', '--name-only', '--diff-filter=U'])
+          .split('\n')
+          .map((line) => line.trim())
+          .filter(Boolean);
+        return paths.length > 0
+          ? { kind: 'conflict', paths }
+          : { kind: 'error', message: describeExecFailure(error) };
+      }
+    },
+    abortRebase: () => void git(['rebase', '--abort']),
+    push: () => {
+      try {
+        git(['push', 'origin', 'main']);
+        return { kind: 'ok' };
+      } catch (error) {
+        const message = describeExecFailure(error);
+        return PUSH_REJECTED_PATTERN.test(message) ? { kind: 'rejected' } : { kind: 'error', message };
       }
     },
   };
@@ -2410,8 +2475,40 @@ interface RunPassInput {
   requestDrain: () => void;
 }
 
-async function runPass(input: RunPassInput) {
+async function runPass(input: RunPassInput): Promise<{ outcome: RunOnceOutcome }> {
   const { mainCheckoutPath, repoRoot, dispatchDir, laneConfig } = input;
+
+  // Before ANYTHING reads the board: roster → queue admission → board sync → identity (design D4).
+  // The sync brings in what other clones pushed, so every read below sees it.
+  const preflight = runPreflight({
+    trigger: {
+      TASK_ID: process.env.TASK_ID,
+      NEW_STATUS: process.env.NEW_STATUS,
+      OLD_STATUS: process.env.OLD_STATUS,
+    },
+    loadTeam: () => loadTeam(mainCheckoutPath),
+    readTask: (taskId) =>
+      parseTaskView({
+        id: taskId,
+        output: viewTask(mainCheckoutPath, taskId),
+        attempts: 0,
+      }),
+    blockTask: (task, admission) => {
+      realBacklog(mainCheckoutPath).setStatus(task.id, TASK_STATUS.BLOCKED, admission.comment);
+      notify(`${task.id} blocked: ${admission.reason}`, admission.comment, runOsascript);
+    },
+    syncBoard: () => syncBoard(realBoardSyncGit(mainCheckoutPath)),
+    readIdentity: (developers) => readIdentity(mainCheckoutPath, developers),
+    report: (title, detail) => {
+      console.error(`dispatch.ts: ${title}: ${detail}`);
+      notify(title, detail, runOsascript);
+    },
+  });
+  if (preflight.kind === 'stop') {
+    return { outcome: { kind: 'preflight-stopped', reason: preflight.reason } };
+  }
+  const { identity } = preflight;
+
   // The snapshot maintenance sweeps over. `reloadTasks` below re-reads AFTER that sweep and keeps
   // `tasksById` current, so the close's parent recomputation never derives from a pre-sweep board.
   const board = loadAllTasks(mainCheckoutPath);
@@ -2425,6 +2522,7 @@ async function runPass(input: RunPassInput) {
     ) as LocalLaneSettings;
 
   const maintenance: MaintenanceContext = {
+    identity,
     now: Date.now(),
     ttlMs: LOCK_TTL_MS,
     // T-8 point 5/10: `lanes.json`'s `orphanInProgressThresholdHours` converted to ms — the sweep's
@@ -2457,31 +2555,13 @@ async function runPass(input: RunPassInput) {
   };
   const slotsFs = realMaintenanceFs(mainCheckoutPath, repoRoot);
 
-  // Fetch before reading the remote branch list: a stale list makes a retry look like a first
-  // dispatch, which branches fresh off `origin/main` and abandons the previous attempt's work.
-  //
-  // This list now decides more than a base ref (T-14, 2026-09-08): `guards.ts`'s guard 4b reads it
-  // to refuse a subtask whose parent branch is missing, BEFORE anything else runs. A stale list can
-  // therefore produce a false BLOCK (a branch that IS on the remote reads as missing here) as much
-  // as it can a false PASS (a branch pruned on the remote is still present in a stale local
-  // remote-tracking copy — `--prune` above is what is supposed to prevent that, so its own failure
-  // is exactly the case where it cannot). Measured, not hypothetical: this machine's reconciler log
-  // carries `ssh: connect to host github.com port 22: Operation timed out` from a fetch that failed
-  // on 2026-09-08, the same day this guard shipped.
-  try {
-    execFileSync('git', ['fetch', 'origin', '--prune'], {
-      cwd: repoRoot,
-      stdio: ['ignore', 'pipe', 'pipe'],
-      timeout: EXTERNAL_CALL_TIMEOUT_MS,
-    });
-  } catch (error) {
-    console.error(
-      'dispatch.ts: git fetch failed; the remote branch list may be stale, which can now produce ' +
-        'a false Blocked (guard 4b) as well as a stale base ref:',
-      describeExecFailure(error),
-    );
-  }
-
+  // The remote branch list is read AFTER the board sync above, which fetched with `--prune`: a stale
+  // list makes a retry look like a first dispatch (branching fresh off `origin/main` and abandoning
+  // the previous attempt's work), and since guard 4b it can also produce a false BLOCK (a branch that
+  // IS on the remote reads as missing) or a false PASS (a pruned branch still present in a stale
+  // remote-tracking copy). When the sync FAILED, this pass selects nothing, so the list is not used
+  // to dispatch. Measured, not hypothetical: this machine's reconciler log carries `ssh: connect to
+  // host github.com port 22: Operation timed out` from a fetch that failed on 2026-09-08.
   let remoteBranches: string[] = [];
   try {
     const output = execFileSync('git', ['branch', '-r', '--format=%(refname:short)'], {
@@ -2518,7 +2598,9 @@ async function runPass(input: RunPassInput) {
   const currentCliLockfileHash = hasCliPackage ? readCliLockfileHash(repoRoot) : null;
 
   const ctx: RunOnceContext = {
-    shouldSelect: shouldDispatchFromCallback(env),
+    // A board that could not be synchronized selects nothing this pass: maintenance still runs, but a
+    // dispatch decided over a board known to be stale is exactly what the sync exists to prevent.
+    shouldSelect: shouldDispatchFromCallback(env) && preflight.selectionAllowed,
     maintenance,
     reloadTasks: () => {
       const current = loadAllTasks(mainCheckoutPath);
@@ -2707,6 +2789,7 @@ async function runPass(input: RunPassInput) {
         reviewerModel: laneConfig.lanes.local.reviewerModel,
         reviewerTimeoutMs: laneConfig.lanes.local.reviewerTimeoutMinutes * 60_000,
         requestDrain: input.requestDrain,
+        identity,
         tasksById,
         boardComplete,
         maxAttempts: laneConfig.attempts,

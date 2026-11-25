@@ -36,10 +36,10 @@ copies of that group's edits. This change is supervised: `scripts/backlog/` is o
 
 ## 5. Board synchronization each pass
 
-- [ ] 5.1 Write failing tests in `scripts/backlog/board-sync.test.ts` over an injected git collaborator: not on `main` refuses; commit → fetch → rebase → push order; non-fast-forward rejection retries up to 3 attempts then reports; rebase conflict aborts the rebase and reports the paths; any other push error reports at once; a clean board with nothing to push still fetches and rebases. Verify they fail.
-- [ ] 5.2 Implement `scripts/backlog/board-sync.ts` per design D5, reusing `commitBacklogChanges`; verify 5.1 passes.
-- [ ] 5.3 Wire the pass order of design D4 into `scripts/backlog/dispatch.ts` (roster → admission → sync → identity → load → maintenance → select), removing the standalone `git fetch origin --prune` at the old site and reading the remote branch list after the sync; add tests for the order where it is testable through `runOnce`/its context (sync failure: maintenance runs, selection skipped; missing identity: no maintenance, no selection); verify `pnpm test:backlog` is green.
-- [ ] 5.4 Document the pass order, the `main`-checked-out requirement and the sync failure modes in `scripts/backlog/README.md` ("Process model"); verify the section matches `dispatch.ts`.
+- [x] 5.1 Write failing tests in `scripts/backlog/board-sync.test.ts` over an injected git collaborator: not on `main` refuses; commit → fetch → rebase → push order; non-fast-forward rejection retries up to 3 attempts then reports; rebase conflict aborts the rebase and reports the paths; any other push error reports at once; a clean board with nothing to push still fetches and rebases. Verify they fail.
+- [x] 5.2 Implement `scripts/backlog/board-sync.ts` per design D5, reusing `commitBacklogChanges`; verify 5.1 passes.
+- [x] 5.3 Wire the pass order of design D4 into `scripts/backlog/dispatch.ts` (roster → admission → sync → identity → load → maintenance → select), removing the standalone `git fetch origin --prune` at the old site and reading the remote branch list after the sync; add tests for the order where it is testable through `runOnce`/its context (sync failure: maintenance runs, selection skipped; missing identity: no maintenance, no selection); verify `pnpm test:backlog` is green.
+- [x] 5.4 Document the pass order, the `main`-checked-out requirement and the sync failure modes in `scripts/backlog/README.md` ("Process model"); verify the section matches `dispatch.ts`.
 
 ## 6. Graph refresh moves to CI
 

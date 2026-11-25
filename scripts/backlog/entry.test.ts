@@ -21,12 +21,14 @@ import {
   formatOutcome,
   isDispatcherOwnedCallback,
   queuedTransitionTaskId,
+  runPreflight,
   releaseSingleFlight,
   resolveContext,
   resolveMainCheckout,
   runOnce,
   selectNextTask,
   shouldDispatchFromCallback,
+  type PreflightContext,
   type RunOnceContext,
   type SingleFlightFs,
 } from './entry.js';
@@ -1782,6 +1784,198 @@ describe('runOnce — selection is limited to tasks assigned to this machine', (
   });
 });
 
+// ── Pass order: roster → admission → sync → identity ──────────────────────────
+
+describe('runPreflight', () => {
+  const QUEUED_BY_PERSON = { TASK_ID: 'T-1', NEW_STATUS: 'Queued', OLD_STATUS: 'To Do' };
+
+  function makePreflight(
+    overrides: Partial<PreflightContext> = {},
+    calls: string[] = [],
+  ): PreflightContext {
+    return {
+      trigger: {},
+      loadTeam: () => {
+        calls.push('loadTeam');
+        return { ok: true, developers: ROSTER };
+      },
+      readTask: (taskId) => {
+        calls.push(`readTask(${taskId})`);
+        return baseTask({ id: taskId, assignees: ['@ana'] });
+      },
+      blockTask: (task, admission) => calls.push(`blockTask(${task.id}:${admission.reason})`),
+      syncBoard: () => {
+        calls.push('syncBoard');
+        return { kind: 'synced', attempts: 1 };
+      },
+      readIdentity: () => {
+        calls.push('readIdentity');
+        return { ok: true, id: 'ana' };
+      },
+      report: (title) => calls.push(`report(${title})`),
+      ...overrides,
+    };
+  }
+
+  it('runs roster, admission, sync and identity in that order, then lets the pass continue', () => {
+    const calls: string[] = [];
+
+    const outcome = runPreflight(makePreflight({ trigger: QUEUED_BY_PERSON }, calls));
+
+    assert.deepEqual(calls, ['loadTeam', 'readTask(T-1)', 'syncBoard', 'readIdentity']);
+    assert.deepEqual(outcome, { kind: 'continue', identity: 'ana', selectionAllowed: true });
+  });
+
+  it('stops on an invalid roster before admission, sync or identity, and reports it', () => {
+    const calls: string[] = [];
+
+    const outcome = runPreflight(
+      makePreflight(
+        {
+          trigger: QUEUED_BY_PERSON,
+          loadTeam: () => {
+            calls.push('loadTeam');
+            return { ok: false, reason: 'entry "ana" has the key "token"' };
+          },
+        },
+        calls,
+      ),
+    );
+
+    assert.deepEqual(outcome, { kind: 'stop', reason: 'invalid-roster' });
+    assert.deepEqual(calls, ['loadTeam', 'report(Roster inválido)']);
+  });
+
+  it('blocks a malformed queueing BEFORE the sync, so the Blocked move is what gets pushed', () => {
+    const calls: string[] = [];
+
+    runPreflight(
+      makePreflight(
+        {
+          trigger: QUEUED_BY_PERSON,
+          readTask: () => {
+            calls.push('readTask(T-1)');
+            return baseTask({ id: 'T-1', assignees: [] });
+          },
+        },
+        calls,
+      ),
+    );
+
+    assert.deepEqual(calls, [
+      'loadTeam',
+      'readTask(T-1)',
+      'blockTask(T-1:no-assignee)',
+      'syncBoard',
+      'readIdentity',
+    ]);
+  });
+
+  it('reads no task for a pass with no queueing transition (timer, gh poll, other status)', () => {
+    const calls: string[] = [];
+
+    runPreflight(makePreflight({ trigger: {} }, calls));
+    runPreflight(
+      makePreflight({ trigger: { TASK_ID: 'T-1', NEW_STATUS: 'Blocked', OLD_STATUS: 'Queued' } }, calls),
+    );
+
+    assert.ok(!calls.some((call) => call.startsWith('readTask')));
+  });
+
+  it('does not block a task that already left Queued by the time the pass runs', () => {
+    const calls: string[] = [];
+
+    runPreflight(
+      makePreflight(
+        {
+          trigger: QUEUED_BY_PERSON,
+          readTask: () => baseTask({ id: 'T-1', status: TASK_STATUS.IN_PROGRESS, assignees: [] }),
+        },
+        calls,
+      ),
+    );
+
+    assert.ok(!calls.some((call) => call.startsWith('blockTask')));
+  });
+
+  it("admits a colleague's task without blocking it", () => {
+    const calls: string[] = [];
+
+    runPreflight(
+      makePreflight(
+        {
+          trigger: QUEUED_BY_PERSON,
+          readTask: () => baseTask({ id: 'T-1', assignees: ['@bo'] }),
+        },
+        calls,
+      ),
+    );
+
+    assert.ok(!calls.some((call) => call.startsWith('blockTask')));
+  });
+
+  it('on sync failure reports it, still reads the identity, and forbids selection', () => {
+    const calls: string[] = [];
+
+    const outcome = runPreflight(
+      makePreflight(
+        {
+          syncBoard: () => {
+            calls.push('syncBoard');
+            return { kind: 'failed', reason: 'rebase-conflict', message: 'conflict in T-1' };
+          },
+        },
+        calls,
+      ),
+    );
+
+    assert.deepEqual(outcome, { kind: 'continue', identity: 'ana', selectionAllowed: false });
+    assert.deepEqual(calls, ['loadTeam', 'syncBoard', 'report(Sincronización del tablero)', 'readIdentity']);
+  });
+
+  it('stops without maintenance when the machine has no identity, after admission and sync ran', () => {
+    const calls: string[] = [];
+
+    const outcome = runPreflight(
+      makePreflight(
+        {
+          trigger: QUEUED_BY_PERSON,
+          readTask: () => {
+            calls.push('readTask(T-1)');
+            return baseTask({ id: 'T-1', assignees: [] });
+          },
+          readIdentity: () => {
+            calls.push('readIdentity');
+            return { ok: false, cause: 'missing', reason: 'this machine has no identity' };
+          },
+        },
+        calls,
+      ),
+    );
+
+    assert.deepEqual(outcome, { kind: 'stop', reason: 'no-identity' });
+    // The machine still admitted the queueing and pushed it: a colleague's machine needs both.
+    assert.deepEqual(calls, [
+      'loadTeam',
+      'readTask(T-1)',
+      'blockTask(T-1:no-assignee)',
+      'syncBoard',
+      'readIdentity',
+      'report(Máquina sin identidad)',
+    ]);
+  });
+
+  it('stops when the declared identity is not in the roster', () => {
+    const outcome = runPreflight(
+      makePreflight({
+        readIdentity: () => ({ ok: false, cause: 'unknown', reason: 'the identity "zoe" is not in the roster' }),
+      }),
+    );
+
+    assert.deepEqual(outcome, { kind: 'stop', reason: 'no-identity' });
+  });
+});
+
 // ── T-6.1: the "pass complete" log line must name WHICH task and WHY ─────────
 //
 // Before this, `dispatch.ts` logged only the outcome KIND — every wait and every block collapsed
@@ -1806,6 +2000,13 @@ describe('formatOutcome', () => {
     assert.equal(
       formatOutcome({ kind: 'dispatched', taskId: 'T-1', closeExecuted: [] }),
       'dispatched (T-1)',
+    );
+  });
+
+  it('names the reason a pass stopped before maintenance', () => {
+    assert.equal(
+      formatOutcome({ kind: 'preflight-stopped', reason: 'no-identity' }),
+      'preflight-stopped (no-identity)',
     );
   });
 

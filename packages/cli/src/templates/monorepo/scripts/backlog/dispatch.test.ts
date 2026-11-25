@@ -14,6 +14,7 @@
  * The slot lookup and the command runner are injected, so this suite spawns nothing.
  */
 import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -34,6 +35,7 @@ import {
   readCliLockfileHash,
   readLockfileHash,
   realBacklog,
+  realBoardSyncGit,
   realGh,
   realGit,
   realMaintenanceFs,
@@ -3306,5 +3308,117 @@ describe('buildHookRunners — the hook subprocess environment', () => {
     const runners = buildHookRunners('/repo', '/slots/dispatch-a', MAIN_CHECKOUT, () => '');
 
     assert.equal(runners.runInjectPromptContext('nothing relevant'), '');
+  });
+});
+
+// ── realBoardSyncGit: the real git adapter of board-sync.ts, over throwaway repositories ──────
+//
+// `board-sync.test.ts` proves the order and the retry bound against a fake. What only real git can
+// answer is how each outcome is CLASSIFIED: a conflict (with its paths) versus a refusal, a
+// rejected push versus any other push error. A bare remote and two clones are cheap, so these run
+// real git — no mock stands in for the thing being classified.
+describe('realBoardSyncGit — classification over real repositories', () => {
+  const git = (cwd: string, ...args: string[]): string =>
+    execFileSync('git', args, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
+
+  function setup(): { remote: string; a: string; b: string } {
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'board-sync-git-'));
+    const remote = path.join(root, 'remote.git');
+    git(root, 'init', '--bare', '-b', 'main', remote);
+    const clone = (name: string): string => {
+      const dir = path.join(root, name);
+      git(root, 'clone', '-q', remote, dir);
+      git(dir, 'config', 'user.email', `${name}@example.com`);
+      git(dir, 'config', 'user.name', name);
+      git(dir, 'checkout', '-q', '-B', 'main');
+      return dir;
+    };
+    const a = clone('a');
+    fs.mkdirSync(path.join(a, '.backlog', 'tasks'), { recursive: true });
+    fs.writeFileSync(path.join(a, '.backlog', 'tasks', 'T-1.md'), 'status: To Do\n');
+    git(a, 'add', '-A');
+    git(a, 'commit', '-q', '-m', 'seed');
+    git(a, 'push', '-q', 'origin', 'main');
+    const b = clone('b');
+    return { remote, a, b };
+  }
+
+  const commitFile = (dir: string, file: string, content: string): void => {
+    fs.mkdirSync(path.dirname(path.join(dir, file)), { recursive: true });
+    fs.writeFileSync(path.join(dir, file), content);
+    git(dir, 'add', '-A');
+    git(dir, 'commit', '-q', '-m', `edit ${file}`);
+  };
+
+  it('reports the branch the checkout is on', () => {
+    const { a } = setup();
+    assert.equal(realBoardSyncGit(a).currentBranch(), 'main');
+    git(a, 'checkout', '-q', '-b', 'task/T-9');
+    assert.equal(realBoardSyncGit(a).currentBranch(), 'task/T-9');
+  });
+
+  it('rebases local commits over a remote that moved and then pushes them', () => {
+    const { a, b } = setup();
+    commitFile(a, '.backlog/tasks/T-2.md', 'a\n');
+    git(a, 'push', '-q', 'origin', 'main');
+    commitFile(b, '.backlog/tasks/T-3.md', 'b\n');
+    const sync = realBoardSyncGit(b);
+
+    sync.fetch();
+    assert.deepEqual(sync.rebase(), { kind: 'ok' });
+    assert.deepEqual(sync.push(), { kind: 'ok' });
+    assert.ok(fs.existsSync(path.join(b, '.backlog', 'tasks', 'T-2.md')));
+  });
+
+  it('classifies a rebase conflict with its paths, and abortRebase leaves no rebase in progress', () => {
+    const { a, b } = setup();
+    commitFile(a, '.backlog/tasks/T-1.md', 'status: Done\n');
+    git(a, 'push', '-q', 'origin', 'main');
+    commitFile(b, '.backlog/tasks/T-1.md', 'status: Blocked\n');
+    const sync = realBoardSyncGit(b);
+
+    sync.fetch();
+    const result = sync.rebase();
+
+    assert.deepEqual(result, { kind: 'conflict', paths: ['.backlog/tasks/T-1.md'] });
+    sync.abortRebase();
+    assert.equal(git(b, 'status', '--porcelain').trim(), '');
+    assert.equal(fs.readFileSync(path.join(b, '.backlog', 'tasks', 'T-1.md'), 'utf8'), 'status: Blocked\n');
+  });
+
+  it('classifies a rebase refused over a dirty tracked file as an error, not a conflict', () => {
+    const { a, b } = setup();
+    commitFile(a, '.backlog/tasks/T-2.md', 'a\n');
+    git(a, 'push', '-q', 'origin', 'main');
+    fs.writeFileSync(path.join(b, '.backlog', 'tasks', 'T-1.md'), 'status: dirty\n');
+    const sync = realBoardSyncGit(b);
+
+    sync.fetch();
+    const result = sync.rebase();
+
+    assert.equal(result.kind, 'error');
+  });
+
+  it('classifies a push that lost the race as rejected', () => {
+    const { a, b } = setup();
+    commitFile(b, '.backlog/tasks/T-3.md', 'b\n');
+    const sync = realBoardSyncGit(b);
+    sync.fetch();
+    // Another clone pushes between our fetch and our push.
+    commitFile(a, '.backlog/tasks/T-2.md', 'a\n');
+    git(a, 'push', '-q', 'origin', 'main');
+
+    assert.deepEqual(sync.push(), { kind: 'rejected' });
+  });
+
+  it('classifies any other push failure as an error carrying the cause', () => {
+    const { remote, b } = setup();
+    commitFile(b, '.backlog/tasks/T-3.md', 'b\n');
+    fs.rmSync(remote, { recursive: true, force: true });
+
+    const result = realBoardSyncGit(b).push();
+
+    assert.equal(result.kind, 'error');
+    assert.match(result.kind === 'error' ? result.message : '', /\S/);
   });
 });

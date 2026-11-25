@@ -41,8 +41,9 @@ import {
   STREAM_OUTCOME,
 } from './render.js';
 import { acquireSlot, prepareSlot, releaseSlotAndDetach } from './slots.js';
+import { type BoardSyncResult } from './board-sync.js';
 import { ownerOf } from './task-view.js';
-import { isOwnedBy, type Developer } from './team.js';
+import { isOwnedBy, type Developer, type IdentityLoad, type TeamLoad } from './team.js';
 import {
   LANE,
   TASK_STATUS,
@@ -283,6 +284,77 @@ export function checkQueueAdmission(task: Task, developers: readonly Developer[]
   return { kind: 'admit' };
 }
 
+// ── Preflight: roster → admission → sync → identity ────────────────────────────
+
+export interface PreflightContext {
+  /** The status-change callback's environment; empty for a timer or `gh`-poll pass. */
+  trigger: CallbackTriggerEnv & { OLD_STATUS?: string };
+  loadTeam: () => TeamLoad;
+  /** Reads ONE task from the board (the one the trigger moved to `Queued`). */
+  readTask: (taskId: string) => Task;
+  /** Moves the task to `Blocked` with the admission comment, and notifies. */
+  blockTask: (task: Task, admission: { reason: AdmissionBlockReason; comment: string }) => void;
+  syncBoard: () => BoardSyncResult;
+  readIdentity: (developers: readonly Developer[]) => IdentityLoad;
+  /** Makes a failure visible: a log line and a notification. Never throws. */
+  report: (title: string, detail: string) => void;
+}
+
+export type PreflightOutcome =
+  | { kind: 'stop'; reason: 'invalid-roster' | 'no-identity' }
+  | {
+      kind: 'continue';
+      identity: string;
+      /** False when the board could not be synchronized: maintenance still runs, selection does not. */
+      selectionAllowed: boolean;
+    };
+
+/**
+ * What a pass does before it loads the board (design D4): roster → queue admission → board sync →
+ * identity.
+ *
+ * Admission and sync precede the identity check on purpose: a person can queue a task for a
+ * colleague from a machine that runs no dispatcher, and that machine must still block a malformed
+ * queueing (the check runs where the transition happened) and still push it, or the colleague never
+ * receives it. Neither step needs to know who this machine is.
+ *
+ * The identity check stops the pass before maintenance because the maintenance steps cannot be
+ * filtered without one, and running them unfiltered is exactly the multi-writer defect this removes.
+ */
+export function runPreflight(ctx: PreflightContext): PreflightOutcome {
+  const team = ctx.loadTeam();
+  if (!team.ok) {
+    ctx.report('Roster inválido', team.reason);
+    return { kind: 'stop', reason: 'invalid-roster' };
+  }
+
+  const queuedTaskId = queuedTransitionTaskId(ctx.trigger);
+  if (queuedTaskId !== null) {
+    const task = ctx.readTask(queuedTaskId);
+    // Re-checked against the board: the callback says the task WAS moved to `Queued`, and it may
+    // have moved on by the time this pass runs.
+    if (task.status === TASK_STATUS.QUEUED) {
+      const admission = checkQueueAdmission(task, team.developers);
+      if (admission.kind === 'block') {
+        ctx.blockTask(task, admission);
+      }
+    }
+  }
+
+  const sync = ctx.syncBoard();
+  if (sync.kind === 'failed') {
+    ctx.report('Sincronización del tablero', `${sync.reason}: ${sync.message}`);
+  }
+
+  const identity = ctx.readIdentity(team.developers);
+  if (!identity.ok) {
+    ctx.report('Máquina sin identidad', identity.reason);
+    return { kind: 'stop', reason: 'no-identity' };
+  }
+
+  return { kind: 'continue', identity: identity.id, selectionAllowed: sync.kind === 'synced' };
+}
+
 // ── Task selection: priority, then age ─────────────────────────────────────────
 
 /**
@@ -433,6 +505,7 @@ export type BlockReason = GuardBlockReason | 'local-model-not-loaded' | 'dispatc
 export type WaitReason = GuardWaitReason | 'branch-in-use';
 
 export type RunOnceOutcome =
+  | { kind: 'preflight-stopped'; reason: 'invalid-roster' | 'no-identity' }
   | { kind: 'skipped-by-guard' }
   | { kind: 'no-queued-task' }
   | { kind: 'blocked'; reason: BlockReason; taskId: string }
@@ -454,6 +527,8 @@ export function formatOutcome(outcome: RunOnceOutcome): string {
       return `${outcome.kind} (${outcome.taskId}: ${outcome.reason})`;
     case 'dispatched':
       return `${outcome.kind} (${outcome.taskId})`;
+    case 'preflight-stopped':
+      return `${outcome.kind} (${outcome.reason})`;
     case 'skipped-by-guard':
     case 'no-queued-task':
       return outcome.kind;
