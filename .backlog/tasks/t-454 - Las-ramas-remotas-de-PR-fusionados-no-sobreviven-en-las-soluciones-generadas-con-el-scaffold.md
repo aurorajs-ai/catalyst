@@ -7,7 +7,7 @@ status: In Progress
 assignee:
   - '@carlos'
 created_date: '2026-11-26T19:38:55Z'
-updated_date: '2026-11-26T19:39:19Z'
+updated_date: '2026-11-26T20:18:56Z'
 labels:
   - tier:medium
   - lane:frontier
@@ -42,17 +42,33 @@ Files to touch:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Se decide y documenta en la spec worktree-prune quién borra la rama remota de un PR fusionado, y se retira la premisa falsa
-- [ ] #2 En un repositorio con delete_branch_on_merge desactivado, tras fusionar un PR la rama remota no queda en origin al terminar el flujo
-- [ ] #3 Si el enfoque toca prune: un test de scripts/worktree/prune.test.ts falla si se quita el borrado de la rama remota
-- [ ] #4 Procesos y reglas de negocio de `harness` revisados: procesos con `/processes:check`, reglas con `/business-rules:check` — sin cambios | actualizados <ids>
-- [ ] #5 Documentación técnica revisada con `catalyst-docs-from-spec` (tarea y diff) — sin cambios | actualizada <PR de docs>
+- [x] #1 Se decide y documenta en la spec worktree-prune quién borra la rama remota de un PR fusionado, y se retira la premisa falsa
+- [x] #2 En un repositorio con delete_branch_on_merge desactivado, tras fusionar un PR la rama remota no queda en origin al terminar el flujo
+- [x] #3 Si el enfoque toca prune: un test de scripts/worktree/prune.test.ts falla si se quita el borrado de la rama remota
+- [x] #4 Procesos y reglas de negocio de `harness` revisados: procesos con `/processes:check`, reglas con `/business-rules:check` — sin cambios | actualizados <ids>
+- [x] #5 Documentación técnica revisada con `catalyst-docs-from-spec` (tarea y diff) — sin cambios | actualizada <PR de docs>
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Scoped tests pass with the command declared in the task
-- [ ] #2 Prettier and barrels lint pass on the diff
-- [ ] #3 Every acceptance criterion is checked with evidence
-- [ ] #4 PR opened to main or to the parent branch
+- [x] #1 Scoped tests pass with the command declared in the task
+- [x] #2 Prettier and barrels lint pass on the diff
+- [x] #3 Every acceptance criterion is checked with evidence
+- [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Enfoque decidido en /openspec-explore: prune borra la rama remota (el scaffold no crea el repositorio en GitHub, así que no puede activar delete_branch_on_merge). Change archivado: openspec/changes/archive/2026-11-26-prune-merged-remote-branches.
+- AC#1: openspec/specs/worktree-prune/spec.md, requisito «Remote branch of a merged pull request is deleted» (no depende del ajuste de GitHub); la premisa falsa solo vivía en la propuesta archivada de add-worktree-prune.
+- AC#2: run() borra la remota con git push --force-with-lease=refs/heads/<b>:<prHead> origin --delete <b> tras ls-remote; medido contra un remoto real (measurements.md del change). Además, prune --yes termina con git pull --ff-only origin main en el checkout principal si está en main.
+- AC#3: quitar la llamada deleteRemoteBranch hace fallar 3 tests, entre ellos «deletes the remote branch with the pull request head as the lease, between the worktree and the local branch». pnpm test:worktree: 41/41.
+- AC#4: sin cambios — blueprint/harness no existe (sin processes.yaml ni reglas de negocio).
+- AC#5: sin cambios — ninguna página de la documentación menciona worktree:prune.
+- DoD#2: scripts/ está fuera de los espacios de Prettier a propósito; hr:lint-barrels sin infracciones nuevas en scripts/worktree.
+- judgment-day (un juez): APPROVED, 1 SUGGESTION sin incidente (realIO sin test, por diseño D5).
+- Pendiente manual: borrar la rama remota fix/batch-progress-from-position en syscover/globex-pp-aurora (sin rama local que prune pueda evaluar).
+
+PR: https://github.com/aurorajs-ai/catalyst/pull/794
+<!-- SECTION:NOTES:END -->
