@@ -41,6 +41,7 @@ const baseTask = (overrides: Partial<Task> = {}): Task => ({
   path: 'direct',
   bc: 'o-auth',
   filesToTouch: ['backend/src/@app/o-auth/session.service.ts'],
+  assignees: [],
   testCommand: 'pnpm --filter aurora-back test',
   acceptanceCriteria: [],
   definitionOfDone: [],

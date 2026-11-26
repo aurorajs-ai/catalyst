@@ -57,6 +57,52 @@ export function bootstrapScaffoldRepository(projectDir: string): void {
   git('switch', '-q', '-c', 'main');
 }
 
+const GRAPH_HOLDER_TITLE = 'Grafo de dependencias del tablero (generado, no editar)';
+const GRAPH_HOLDER_LABELS = [
+  'tier:minor',
+  'lane:frontier',
+  'path:direct',
+  'bc:board',
+  'mode:supervised',
+  'board:graph',
+];
+
+/**
+ * Creates the `board:graph` holder task and fills it with the dependency view. The graph workflow
+ * of the scaffold (`.github/workflows/backlog-graph.yml`) refreshes it from then on and finds it by
+ * the label, so a board with no holder would silently get no view. It runs after the install
+ * because `pnpm backlog:graph --write` needs `tsx`, and it lands in the working tree of `main`,
+ * outside the scaffold commit. No test command and no assignee: the holder is never queued, worked
+ * or closed. A missing `backlog` binary fails with the command's own error — the harness needs it.
+ */
+export function createGraphHolderTask(monorepoRoot: string): void {
+  // Without NODE_OPTIONS: in dev mode it carries the ts-node loader, which breaks the project's tsx.
+  const env = { ...process.env };
+  delete env.NODE_OPTIONS;
+  const run = (command: string, args: string[]): void => {
+    execFileSync(command, args, {
+      cwd: monorepoRoot,
+      env,
+      stdio: ['ignore', 'ignore', 'inherit'],
+    });
+  };
+
+  run('backlog', [
+    'task',
+    'create',
+    GRAPH_HOLDER_TITLE,
+    '--type',
+    'chore',
+    '--ordinal',
+    '1',
+    '--labels',
+    GRAPH_HOLDER_LABELS.join(','),
+    '--description',
+    'Esta descripción está GENERADA por el workflow backlog-graph: no la edites a mano.',
+  ]);
+  run('pnpm', ['backlog:graph', '--write']);
+}
+
 export async function newMonorepo(
   appName: string,
   _flags: { force?: boolean },
@@ -83,17 +129,20 @@ export async function newMonorepo(
   // and it lands in the working tree of `main`, outside the scaffold commit
   regenerateBusinessRulesIndex(appName);
 
-  // 5. Copy backend .env file
+  // 5. Create the board's graph-holder task and render the dependency view into it
+  createGraphHolderTask(appName);
+
+  // 6. Copy backend .env file
   const envSrc = join(templatesDir, 'backend', 'env', '.env');
   if (fs.existsSync(envSrc)) {
     fs.copyFileSync(envSrc, join(appName, 'backend', '.env'));
   }
 
-  // 6. Generate the OAuth key pair like `catalyst keys`; `backend/.gitignore` ignores `.keys`, and
+  // 7. Generate the OAuth key pair like `catalyst keys`; `backend/.gitignore` ignores `.keys`, and
   // the scaffold commit already exists, so the keys never enter it
   writeOAuthKeyPair(join(appName, 'backend', '.keys'));
 
-  // 7. Generate GraphQL types
+  // 8. Generate GraphQL types
   execSync('pnpm --filter aurora-back graphql:types', {
     cwd: appName,
     env: cleanEnv,

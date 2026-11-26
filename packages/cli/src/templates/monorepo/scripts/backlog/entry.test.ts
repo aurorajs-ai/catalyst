@@ -17,14 +17,22 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import {
   acquireSingleFlight,
+  checkQueueAdmission,
   formatOutcome,
   isDispatcherOwnedCallback,
+  queuedTransitionTaskId,
+  runInvocation,
+  runPreflight,
+  runQueueAdmission,
   releaseSingleFlight,
   resolveContext,
   resolveMainCheckout,
   runOnce,
   selectNextTask,
   shouldDispatchFromCallback,
+  type InvocationContext,
+  type PreflightContext,
+  type QueueAdmissionContext,
   type RunOnceContext,
   type SingleFlightFs,
 } from './entry.js';
@@ -211,8 +219,8 @@ describe('shouldDispatchFromCallback', () => {
 // ── isDispatcherOwnedCallback ────────────────────────────────────────────────
 //
 // Measured defect (T-5, 2026-09-07): `shouldDispatchFromCallback` only ever suppresses task
-// SELECTION — `runOnce` still runs maintenance unconditionally underneath it (spec: "Maintenance
-// pass precedes task selection"). A dispatcher-owned write (`setInProgress`, `onBlock`, ...) used
+// SELECTION — `runOnce` still runs maintenance unconditionally underneath it (spec: "The maintenance pass precedes task selection on every pass").
+// A dispatcher-owned write (`setInProgress`, `onBlock`, ...) used
 // to fire `onStatusChange` with no sentinel at all, so the nested pass it spawned ran its OWN
 // maintenance sweep — including a `.backlog` git commit — concurrently with the pass that was
 // still mid-dispatch in the SAME checkout, and that concurrent commit is what failed with git
@@ -254,6 +262,8 @@ const baseTask = (overrides: Partial<Task> = {}): Task => ({
   // An ordinary product path, never `scripts/backlog/` — that path is supervised-only (guard 1e)
   // and would block every test in this file that expects the task to reach dispatch.
   filesToTouch: ['backend/src/@app/some-bc/x.service.ts'],
+  // Owned by this machine's identity (see `noopMaintenanceContext`): selection only considers owned tasks.
+  assignees: ['@ana'],
   testCommand: 'pnpm test:backlog',
   acceptanceCriteria: [],
   definitionOfDone: [],
@@ -283,6 +293,90 @@ describe('selectNextTask', () => {
   });
 });
 
+// ── Queue admission ──────────────────────────────────────────────────────────
+
+const ROSTER = [
+  { id: 'ana', name: 'Ana', email: 'ana@example.com' },
+  { id: 'bo', name: 'Bo', email: 'bo@example.com' },
+];
+
+describe('queuedTransitionTaskId', () => {
+  it('names the task when a person moved it to Queued', () => {
+    assert.equal(
+      queuedTransitionTaskId({ TASK_ID: 'T-7', NEW_STATUS: 'Queued', OLD_STATUS: 'To Do' }),
+      'T-7',
+    );
+  });
+
+  it('is null for a timer or gh-poll pass (no status change at all)', () => {
+    assert.equal(queuedTransitionTaskId({}), null);
+  });
+
+  it('is null for a transition to any other status', () => {
+    assert.equal(
+      queuedTransitionTaskId({ TASK_ID: 'T-7', NEW_STATUS: 'Blocked', OLD_STATUS: 'Queued' }),
+      null,
+    );
+  });
+
+  it('is null when the task was already Queued (a re-save is not a queueing)', () => {
+    assert.equal(
+      queuedTransitionTaskId({ TASK_ID: 'T-7', NEW_STATUS: 'Queued', OLD_STATUS: 'Queued' }),
+      null,
+    );
+  });
+
+  it('is null when the callback carries no task id', () => {
+    assert.equal(queuedTransitionTaskId({ NEW_STATUS: 'Queued', OLD_STATUS: 'To Do' }), null);
+  });
+});
+
+describe('checkQueueAdmission', () => {
+  it('blocks a task with no assignee, saying a queued task needs one from the roster', () => {
+    const result = checkQueueAdmission(baseTask({ assignees: [] }), ROSTER);
+
+    assert.equal(result.kind, 'block');
+    assert.equal(result.kind === 'block' && result.reason, 'no-assignee');
+    assert.match(result.kind === 'block' ? result.comment : '', /team\.yaml/);
+  });
+
+  it('blocks a task with two assignees, naming both', () => {
+    const result = checkQueueAdmission(baseTask({ assignees: ['@ana', '@bo'] }), ROSTER);
+
+    assert.equal(result.kind === 'block' && result.reason, 'multiple-assignees');
+    assert.match(result.kind === 'block' ? result.comment : '', /@ana/);
+    assert.match(result.kind === 'block' ? result.comment : '', /@bo/);
+  });
+
+  it('blocks a task assigned to an id the roster does not carry, naming it', () => {
+    const result = checkQueueAdmission(baseTask({ assignees: ['@zoe'] }), ROSTER);
+
+    assert.equal(result.kind === 'block' && result.reason, 'unknown-assignee');
+    assert.match(result.kind === 'block' ? result.comment : '', /@zoe/);
+  });
+
+  it('gives each cause its own comment', () => {
+    const comments = [[], ['@ana', '@bo'], ['@zoe']].map((assignees) => {
+      const result = checkQueueAdmission(baseTask({ assignees }), ROSTER);
+      return result.kind === 'block' ? result.comment : '';
+    });
+
+    assert.equal(new Set(comments).size, 3);
+  });
+
+  it('admits a task assigned to another roster developer: admission is not ownership', () => {
+    assert.deepEqual(checkQueueAdmission(baseTask({ assignees: ['@bo'] }), ROSTER), {
+      kind: 'admit',
+    });
+  });
+
+  it('blocks everything against an empty roster, since nobody can be assigned', () => {
+    const result = checkQueueAdmission(baseTask({ assignees: ['@ana'] }), []);
+
+    assert.equal(result.kind === 'block' && result.reason, 'unknown-assignee');
+  });
+});
+
 // ── runOnce: wiring order via recording doubles ────────────────────────────────
 
 function freeSlots(): SlotRegistry {
@@ -304,6 +398,7 @@ function freeSlots(): SlotRegistry {
 // the double must read back exactly the slots the test set up — not an empty registry.
 function noopMaintenanceContext(tasks: Task[], slots: SlotRegistry): MaintenanceContext {
   return {
+    identity: 'ana',
     now: 0,
     ttlMs: 60_000,
     isPidAlive: () => true,
@@ -347,10 +442,6 @@ function noopMaintenanceContext(tasks: Task[], slots: SlotRegistry): Maintenance
       comment: () => {},
       appendNotes: () => {},
       readNotes: () => null,
-      // No fixture in this suite carries the `board:graph` label (that lives in
-      // `maintenance.test.ts`), so step 5b always resolves to `no-holder` and never calls either.
-      setDescription: () => {},
-      readDescription: () => null,
     },
     git: {
       hasPendingBacklogChanges: () => false,
@@ -1620,6 +1711,449 @@ describe('runOnce — the board is re-read after maintenance', () => {
   });
 });
 
+// ── Multi-developer: a machine only selects its own tasks ────────────────────
+
+describe('runOnce — selection is limited to tasks assigned to this machine', () => {
+  it('never selects another developer\'s task, even with a higher priority', async () => {
+    const theirs = baseTask({ id: 'T-1', assignees: ['@bo'], priority: 9 });
+    const mine = baseTask({ id: 'T-2', assignees: ['@ana'], priority: 1 });
+    const ctx = makeRunOnceContext({ tasks: [theirs, mine] }, []);
+
+    const result = await runOnce(ctx);
+
+    assert.deepEqual(
+      result.outcome.kind === 'dispatched' && result.outcome.taskId,
+      'T-2',
+    );
+  });
+
+  it('selects nothing when the only Queued task belongs to another developer', async () => {
+    const ctx = makeRunOnceContext({ tasks: [baseTask({ assignees: ['@bo'] })] }, []);
+
+    const result = await runOnce(ctx);
+
+    assert.deepEqual(result.outcome, { kind: 'no-queued-task' });
+  });
+
+  it('never selects an unassigned Queued task', async () => {
+    const ctx = makeRunOnceContext({ tasks: [baseTask({ assignees: [] })] }, []);
+
+    const result = await runOnce(ctx);
+
+    assert.deepEqual(result.outcome, { kind: 'no-queued-task' });
+  });
+
+  it('never selects a Queued task with two assignees, even when one of them is this machine', async () => {
+    const ctx = makeRunOnceContext({ tasks: [baseTask({ assignees: ['@ana', '@bo'] })] }, []);
+
+    const result = await runOnce(ctx);
+
+    assert.deepEqual(result.outcome, { kind: 'no-queued-task' });
+  });
+
+  it('lets guard 3 see a dependency owned by another developer: Done releases the waiting task', async () => {
+    const dependency = baseTask({
+      id: 'T-2',
+      status: TASK_STATUS.DONE,
+      assignees: ['@bo'],
+    });
+    const dependent = baseTask({ id: 'T-3', dependsOn: ['T-2'] });
+    const ctx = makeRunOnceContext({ tasks: [dependency, dependent] }, []);
+
+    const result = await runOnce(ctx);
+
+    assert.equal(result.outcome.kind, 'dispatched');
+  });
+
+  it('keeps the task waiting while a dependency owned by another developer is not Done', async () => {
+    const dependency = baseTask({
+      id: 'T-2',
+      status: TASK_STATUS.IN_PROGRESS,
+      assignees: ['@bo'],
+    });
+    const dependent = baseTask({ id: 'T-3', dependsOn: ['T-2'] });
+    const ctx = makeRunOnceContext({ tasks: [dependency, dependent] }, []);
+
+    const result = await runOnce(ctx);
+
+    assert.deepEqual(result.outcome, {
+      kind: 'waiting',
+      reason: 'dependency-not-done',
+      taskId: 'T-3',
+    });
+  });
+});
+
+// ── A dependency wait does not hold the queue ────────────────────────────────
+
+describe('runOnce — a candidate waiting on a dependency does not hold the queue', () => {
+  const unfinishedDependency = baseTask({
+    id: 'T-9',
+    status: TASK_STATUS.IN_PROGRESS,
+    assignees: ['@bo'],
+  });
+
+  it('launches the next owned candidate and leaves the waiting one Queued', async () => {
+    const waiting = baseTask({ id: 'T-1', priority: 5, dependsOn: ['T-9'] });
+    const free = baseTask({ id: 'T-2', priority: 1 });
+    const ctx = makeRunOnceContext({ tasks: [unfinishedDependency, waiting, free] }, []);
+
+    const result = await runOnce(ctx);
+
+    assert.equal(result.outcome.kind === 'dispatched' && result.outcome.taskId, 'T-2');
+  });
+
+  it('keeps the selection order while skipping: the first launchable candidate wins', async () => {
+    const waiting = baseTask({ id: 'T-1', priority: 9, dependsOn: ['T-9'] });
+    const second = baseTask({ id: 'T-2', priority: 3 });
+    const third = baseTask({ id: 'T-3', priority: 1 });
+    const ctx = makeRunOnceContext({ tasks: [unfinishedDependency, third, second, waiting] }, []);
+
+    const result = await runOnce(ctx);
+
+    assert.equal(result.outcome.kind === 'dispatched' && result.outcome.taskId, 'T-2');
+  });
+
+  it('stops the pass on a non-dependency wait: the next candidate is not launched', async () => {
+    const calls: string[] = [];
+    const busyLocal: SlotRegistry = {
+      slots: [
+        {
+          name: 'dispatch-a',
+          path: '/slots/dispatch-a',
+          lane: LANE.LOCAL,
+          taskId: 'T-8',
+          pid: 1,
+          lockfileHash: null,
+        },
+      ],
+    };
+    // T-1 (local lane, no free slot) outranks T-2 (frontier lane, a slot IS free): skipping on
+    // `no-free-slot` would launch T-2, so the pass must stop at T-1.
+    const first = baseTask({ id: 'T-1', priority: 5 });
+    const second = baseTask({
+      id: 'T-2',
+      priority: 1,
+      lane: LANE.FRONTIER,
+      tier: TIER.MEDIUM,
+    });
+    const ctx = makeRunOnceContext(
+      {
+        tasks: [first, second, baseTask({ id: 'T-8', status: TASK_STATUS.IN_PROGRESS })],
+        slots: busyLocal,
+      },
+      calls,
+    );
+
+    const result = await runOnce(ctx);
+
+    assert.deepEqual(result.outcome, { kind: 'waiting', reason: 'no-free-slot', taskId: 'T-1' });
+    assert.deepEqual(calls, []);
+  });
+
+  it('reports waiting for the first candidate when every candidate waits on a dependency', async () => {
+    const first = baseTask({ id: 'T-1', priority: 5, dependsOn: ['T-9'] });
+    const second = baseTask({ id: 'T-2', priority: 1, dependsOn: ['T-9'] });
+    const ctx = makeRunOnceContext({ tasks: [unfinishedDependency, second, first] }, []);
+
+    const result = await runOnce(ctx);
+
+    assert.deepEqual(result.outcome, {
+      kind: 'waiting',
+      reason: 'dependency-not-done',
+      taskId: 'T-1',
+    });
+  });
+});
+
+// ── Queue admission runs per invocation, before the single-flight ─────────────
+
+describe('runQueueAdmission', () => {
+  const QUEUED_BY_PERSON = { TASK_ID: 'T-1', NEW_STATUS: 'Queued', OLD_STATUS: 'To Do' };
+
+  function makeAdmission(
+    overrides: Partial<QueueAdmissionContext> = {},
+    calls: string[] = [],
+  ): QueueAdmissionContext {
+    return {
+      trigger: QUEUED_BY_PERSON,
+      loadTeam: () => {
+        calls.push('loadTeam');
+        return { ok: true, developers: ROSTER };
+      },
+      readTask: (taskId) => {
+        calls.push(`readTask(${taskId})`);
+        return baseTask({ id: taskId, assignees: ['@ana'] });
+      },
+      blockTask: (task, admission) => calls.push(`blockTask(${task.id}:${admission.reason})`),
+      ...overrides,
+    };
+  }
+
+  it('blocks a malformed queueing, naming the cause', () => {
+    const calls: string[] = [];
+
+    const outcome = runQueueAdmission(
+      makeAdmission({ readTask: () => baseTask({ id: 'T-1', assignees: [] }) }, calls),
+    );
+
+    assert.deepEqual(outcome, { kind: 'blocked', reason: 'no-assignee' });
+    assert.deepEqual(calls, ['loadTeam', 'blockTask(T-1:no-assignee)']);
+  });
+
+  it("admits a well-formed task, including a colleague's, without blocking it", () => {
+    const calls: string[] = [];
+
+    const own = runQueueAdmission(makeAdmission({}, calls));
+    const theirs = runQueueAdmission(
+      makeAdmission({ readTask: () => baseTask({ id: 'T-1', assignees: ['@bo'] }) }, calls),
+    );
+
+    assert.deepEqual(own, { kind: 'admitted' });
+    assert.deepEqual(theirs, { kind: 'admitted' });
+    assert.ok(!calls.some((call) => call.startsWith('blockTask')));
+  });
+
+  it('does nothing for a pass with no queueing transition (timer, poll, other status)', () => {
+    const calls: string[] = [];
+
+    runQueueAdmission(makeAdmission({ trigger: {} }, calls));
+    runQueueAdmission(
+      makeAdmission({ trigger: { TASK_ID: 'T-1', NEW_STATUS: 'Blocked', OLD_STATUS: 'Queued' } }, calls),
+    );
+
+    assert.deepEqual(calls, []);
+  });
+
+  it('does not block a task that already left Queued by the time it runs', () => {
+    const calls: string[] = [];
+
+    const outcome = runQueueAdmission(
+      makeAdmission(
+        { readTask: () => baseTask({ id: 'T-1', status: TASK_STATUS.IN_PROGRESS, assignees: [] }) },
+        calls,
+      ),
+    );
+
+    assert.deepEqual(outcome, { kind: 'admitted' });
+    assert.ok(!calls.some((call) => call.startsWith('blockTask')));
+  });
+
+  it('writes nothing against an invalid roster: the pass itself reports it', () => {
+    const calls: string[] = [];
+
+    const outcome = runQueueAdmission(
+      makeAdmission(
+        {
+          loadTeam: () => {
+            calls.push('loadTeam');
+            return { ok: false, reason: 'bad roster' };
+          },
+        },
+        calls,
+      ),
+    );
+
+    assert.deepEqual(outcome, { kind: 'roster-invalid' });
+    assert.deepEqual(calls, ['loadTeam']);
+  });
+});
+
+describe('runInvocation', () => {
+  function makeInvocation(overrides: Partial<InvocationContext> & { lockHeldBy?: number } = {}) {
+    const calls: string[] = [];
+    let lockPid: number | null = overrides.lockHeldBy ?? null;
+    const singleFlight: SingleFlightFs = {
+      readLockPid: () => lockPid,
+      writeLockPid: (pid) => {
+        calls.push('writeLock');
+        lockPid = pid;
+      },
+      removeLock: () => {
+        calls.push('removeLock');
+        lockPid = null;
+      },
+    };
+    const ctx: InvocationContext = {
+      admitTriggeringTask: () => calls.push('admit'),
+      singleFlight,
+      pid: 4242,
+      isPidAlive: () => true,
+      maxPasses: 2,
+      runPass: async (pass) => {
+        calls.push(`pass ${pass}`);
+        return { kind: 'no-queued-task' };
+      },
+      log: (line) => calls.push(`log: ${line}`),
+      error: (line) => calls.push(`error: ${line}`),
+      ...overrides,
+    };
+    return { ctx, calls };
+  }
+
+  it('admits the triggering task BEFORE it tries to take the single-flight lock', async () => {
+    const { ctx, calls } = makeInvocation();
+
+    await runInvocation(ctx);
+
+    assert.ok(calls.indexOf('admit') < calls.indexOf('writeLock'));
+    assert.deepEqual(
+      calls.filter((call) => !call.startsWith('log:')),
+      ['admit', 'writeLock', 'pass 1', 'removeLock'],
+    );
+  });
+
+  // The measured loss: a status change to `Queued` that arrives while another pass runs used to
+  // exit with "already running" before anything looked at the task, so a malformed one stayed
+  // Queued, unowned, forever.
+  it('still admits the triggering task when another pass holds the single-flight lock', async () => {
+    const { ctx, calls } = makeInvocation({ lockHeldBy: 99 });
+
+    await runInvocation(ctx);
+
+    assert.ok(calls.includes('admit'), 'admission must not depend on winning the lock');
+    assert.ok(!calls.includes('pass 1'), 'the pass itself still backs off');
+    assert.ok(calls.some((call) => call.startsWith('error:') && call.includes('99')));
+  });
+
+  it('runs one more pass when a close asked for a drain, never more than the cap', async () => {
+    const { ctx, calls } = makeInvocation({
+      runPass: async (pass, hooks) => {
+        calls.push(`pass ${pass}`);
+        hooks.requestDrain();
+        return { kind: 'no-queued-task' };
+      },
+    });
+
+    await runInvocation(ctx);
+
+    assert.deepEqual(
+      calls.filter((call) => call.startsWith('pass')),
+      ['pass 1', 'pass 2'],
+    );
+    assert.equal(calls.filter((call) => call === 'admit').length, 1, 'admission runs once per invocation');
+  });
+
+  it('releases the lock even when the pass throws', async () => {
+    const { ctx, calls } = makeInvocation({
+      runPass: async () => {
+        throw new Error('boom');
+      },
+    });
+
+    await assert.rejects(runInvocation(ctx), /boom/);
+
+    assert.ok(calls.includes('removeLock'));
+  });
+});
+
+// ── Pass order: roster → sync → identity ──────────────────────────────────────
+
+describe('runPreflight', () => {
+  function makePreflight(
+    overrides: Partial<PreflightContext> = {},
+    calls: string[] = [],
+  ): PreflightContext {
+    return {
+      loadTeam: () => {
+        calls.push('loadTeam');
+        return { ok: true, developers: ROSTER };
+      },
+      syncBoard: () => {
+        calls.push('syncBoard');
+        return { kind: 'synced', attempts: 1 };
+      },
+      readIdentity: () => {
+        calls.push('readIdentity');
+        return { ok: true, id: 'ana' };
+      },
+      report: (title) => calls.push(`report(${title})`),
+      ...overrides,
+    };
+  }
+
+  it('runs roster, sync and identity in that order, then lets the pass continue', () => {
+    const calls: string[] = [];
+
+    const outcome = runPreflight(makePreflight({}, calls));
+
+    assert.deepEqual(calls, ['loadTeam', 'syncBoard', 'readIdentity']);
+    assert.deepEqual(outcome, { kind: 'continue', identity: 'ana', selectionAllowed: true });
+  });
+
+  it('stops on an invalid roster before sync or identity, and reports it', () => {
+    const calls: string[] = [];
+
+    const outcome = runPreflight(
+      makePreflight(
+        {
+          loadTeam: () => {
+            calls.push('loadTeam');
+            return { ok: false, reason: 'entry "ana" has the key "token"' };
+          },
+        },
+        calls,
+      ),
+    );
+
+    assert.deepEqual(outcome, { kind: 'stop', reason: 'invalid-roster' });
+    assert.deepEqual(calls, ['loadTeam', 'report(Roster inválido)']);
+  });
+
+  it('on sync failure reports it, still reads the identity, and forbids selection', () => {
+    const calls: string[] = [];
+
+    const outcome = runPreflight(
+      makePreflight(
+        {
+          syncBoard: () => {
+            calls.push('syncBoard');
+            return { kind: 'failed', reason: 'rebase-conflict', message: 'conflict in T-1' };
+          },
+        },
+        calls,
+      ),
+    );
+
+    assert.deepEqual(outcome, { kind: 'continue', identity: 'ana', selectionAllowed: false });
+    assert.deepEqual(calls, ['loadTeam', 'syncBoard', 'report(Sincronización del tablero)', 'readIdentity']);
+  });
+
+  it('stops without maintenance when the machine has no identity, after the sync ran', () => {
+    const calls: string[] = [];
+
+    const outcome = runPreflight(
+      makePreflight(
+        {
+          readIdentity: () => {
+            calls.push('readIdentity');
+            return { ok: false, cause: 'missing', reason: 'this machine has no identity' };
+          },
+        },
+        calls,
+      ),
+    );
+
+    assert.deepEqual(outcome, { kind: 'stop', reason: 'no-identity' });
+    // The machine still pushed what it had: a colleague's machine needs it.
+    assert.deepEqual(calls, ['loadTeam', 'syncBoard', 'readIdentity', 'report(Máquina sin identidad)']);
+  });
+
+  it('stops when the declared identity is not in the roster', () => {
+    const outcome = runPreflight(
+      makePreflight({
+        readIdentity: () => ({
+          ok: false,
+          cause: 'unknown',
+          reason: 'the identity "zoe" is not in the roster',
+        }),
+      }),
+    );
+
+    assert.deepEqual(outcome, { kind: 'stop', reason: 'no-identity' });
+  });
+});
+
 // ── T-6.1: the "pass complete" log line must name WHICH task and WHY ─────────
 //
 // Before this, `dispatch.ts` logged only the outcome KIND — every wait and every block collapsed
@@ -1644,6 +2178,13 @@ describe('formatOutcome', () => {
     assert.equal(
       formatOutcome({ kind: 'dispatched', taskId: 'T-1', closeExecuted: [] }),
       'dispatched (T-1)',
+    );
+  });
+
+  it('names the reason a pass stopped before maintenance', () => {
+    assert.equal(
+      formatOutcome({ kind: 'preflight-stopped', reason: 'no-identity' }),
+      'preflight-stopped (no-identity)',
     );
   });
 

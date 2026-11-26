@@ -434,6 +434,12 @@ the value together with the orchestrator while decomposing the work. Signals wor
 supervised-only), a security path on `lane:frontier` (it goes through `/security-review` instead of
 a person), and `tier:complex` (it forces `lane:frontier`, not a person).
 
+### 2.4 Roster and assignee
+
+A task's assignee is `@<id>` of an entry in `.backlog/team.yaml`; the id of the developer of this
+machine is the one line in `.backlog/.dispatch/assignee`. What each file holds, and what never goes
+in them, is in `scripts/backlog/README.md` → "Team roster and machine identity".
+
 ## 3. The task rule
 
 - **Minor**: execute now, no task. Create one only if the user explicitly asks to defer it.
@@ -667,7 +673,13 @@ One criterion decides whether a prompt naming a task enters its session: **does 
 intent to work the task now**, or does it only ask about it?
 
 - "trabajemos T-12", "continúa T-12", "haz T-12" → intent to work it → the task moves to
-  `In Progress` directly (never through `Queued`).
+  `In Progress` directly (never through `Queued`), in ONE edit that also assigns it to this machine:
+  `backlog task edit T-12 -s "In Progress" -a @<id>`, `<id>` being the line in the MAIN checkout's
+  `.backlog/.dispatch/assignee`. The merged-PR sweep acts only on tasks assigned to its machine, so
+  an unassigned `In Progress` task would never be closed. Without that file, or with an id absent
+  from `.backlog/team.yaml`, the session stops, says to run `pnpm backlog:daemon install --assignee
+  @<id>` and changes no state; a task assigned to another developer is reported and the person is
+  asked before it is reassigned.
 - "¿por qué está bloqueada T-12?", "¿qué hace T-12?" → a question → the task's state is
   unchanged, no session gate fires.
 
@@ -846,8 +858,10 @@ and a subtask never waits for its own parent this way. No link is ever guessed f
 tasks touch. The waiting section is a topological order, so a task never appears before what it
 waits for. It reads the board fresh at call time, in the main checkout, and edits nothing — this is
 the interface an AI consumer reads, never the graph-holder task described below, which can lag it by
-one maintenance pass. `pnpm backlog:graph --write` also refreshes that task immediately, instead of
-waiting for it.
+one workflow run and by any board change not pushed yet. `--write` is the graph workflow's
+command and a developer never runs it locally: a local write would be committed and pushed by the
+board sync, a second writer of the holder. A developer reads the current view with
+`pnpm backlog:graph` (no flag).
 
 **Check the exit code, not just the text.** The command reports a partial board read on stderr
 BEFORE printing the view — a task waiting on one that could not be read would otherwise render
@@ -866,30 +880,28 @@ what the view's accuracy actually depends on.
 id — this tooling ships to scaffolded applications, whose boards number tasks differently), carries
 the rendered view as its own description, so the order is visible on the terminal board — which
 shows tasks and nothing else; neither a card nor its detail popup shows a dependency anywhere else.
-Pin it with a low `--ordinal`, label it `mode:supervised`, and give it no `Test command:` — it is
-never queued, worked or closed, and a `Queued` holder carrying `mode:supervised` would be refused by
-guard 0 ALONE: guard evaluation is first-wins, so guard 1's separate "no test command" reason never
-even runs against it. Zero holders on a board is a valid state — the feature is simply off. Two or
+Pin it with a low `--ordinal`, label it `mode:supervised`, give it no assignee and no `Test command:`
+— it is never queued, worked or closed. A `Queued` holder is moved to `Blocked` by queue admission
+first (no assignee), and even when assigned it would be refused by guard 0 ALONE: guard evaluation is
+first-wins, so guard 1's separate "no test command" reason never even runs against it. Zero holders on a board is a valid state — the feature is simply off. Two or
 more is an ambiguity, reported by the refresh: the VIEW is written to none of them, but each holder
 that does not already show it gets a plain-text notice instead, naming every id and saying to keep
 the label on only one — removing it from all but one brings the view back on the next refresh.
 
 **The refresh REPLACES THE WHOLE DESCRIPTION, without reading it first.** Whichever text a holder's
 description carries — the view, the ambiguity notice, or anything a person wrote by hand — the next
-refresh overwrites all of it outright, on both `pnpm backlog:graph --write` and the maintenance
-pass. This is accepted behaviour: `board:graph` declares that a task's description is machine-owned
+refresh overwrites all of it outright, on the graph workflow's `--write` run. This is accepted behaviour: `board:graph` declares that a task's description is machine-owned
 from now on, so never put the label on a task whose description is worth keeping (see
 `scripts/backlog/README.md`'s "Accepted risks").
 
-**Refresh timing.** The maintenance pass refreshes the holder on every one of its three triggers (a
-status-change callback, the `launchd` timer, and the periodic `gh` poll), as one step between
-recomputing every parent's derived state and committing the board — so a status change shows at
-once, and a task created or a dependency edited within one timer interval shows on the next pass. It
-writes only when the rendered text differs from the holder's current description, so a pass over an
-unchanged board produces no edit and no commit; it is skipped whole over an incomplete board read,
-since a view derived from part of the board would show a waiting task as ready; and a failure in the
-refresh is reported and never stops the rest of the pass — closing merged tasks, recomputing
-parents, and committing the board all proceed regardless.
+**Refresh timing.** The graph workflow (`.github/workflows/backlog-graph.yml`) is the holder's ONLY
+writer: it runs on every push to `main` that changes a file under `.backlog/tasks/` and commits the
+holder only when its rendered text differs, so a run over an unchanged board produces no commit. No
+reconciler pass and no developer machine writes it — that is what keeps its task file free of
+conflicts between clones. Consequently the holder can lag the board by one workflow run, and it does
+not show board changes that nobody has pushed yet; the board synchronization of the dispatcher pushes
+them within a pass. A failure (a partial board read, two holders, a failed write) ends the run red
+with the command's message and pushes nothing.
 
 ## 14. Archiving a document
 
