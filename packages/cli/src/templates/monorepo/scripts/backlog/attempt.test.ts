@@ -9,7 +9,7 @@
  * (`specs/backlog-task-dispatcher/spec.md` — "Failure path preserves work before blocking"),
  * `pnpm backlog:watch <id>` having a live `run.log` to tail ("Observability of running and busy
  * dispatch state"), and the stream reader refreshing the lock heartbeat so a live worker's lock is
- * never swept as stale ("Maintenance pass precedes task selection").
+ * never swept as stale ("The maintenance pass precedes task selection on every pass").
  */
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

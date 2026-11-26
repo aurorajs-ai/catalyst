@@ -3,14 +3,17 @@
 <plist version="1.0">
 <dict>
 	<!-- Template: launchd expands no variables (`~`, `$HOME`, relative paths), so the installed copy
-	     needs absolute paths. Replace the three markers with your own machine's values before
-	     installing — scripts/backlog/README.md has the command:
+	     needs absolute paths. `pnpm backlog:daemon install --assignee @<id>` renders this file for
+	     the repository it runs in (scripts/backlog/README.md, "Installing the daemon") and replaces
+	     the four markers:
+	       __LABEL__     dev.aurora.backlog-dispatch.<repository>: one agent per repository, so two
+	                     repositories on one machine never share an agent
 	       __NODE_BIN__  directory of the active node/npx (`dirname "$(command -v npx)"`)
-	       __REPO_ROOT__ your main checkout, never a worktree
+	       __REPO_ROOT__ the repository's main checkout, never a worktree
 	       __PATH__      the directories of node, pnpm, backlog, claude, gh, openspec and catalyst
-	     A marker left in place fails visibly: launchd cannot start a job with a missing path. -->
+	     The command refuses to install an agent with a marker left in place. -->
 	<key>Label</key>
-	<string>dev.aurora.backlog-dispatch</string>
+	<string>__LABEL__</string>
 
 	<!-- A short LAUNCHER, not the reconciler itself. launchd tracks the pid of what it starts and
 	     will not start a second instance while that process is alive — and the reconciler lives as

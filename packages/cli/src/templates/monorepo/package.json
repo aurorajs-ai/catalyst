@@ -34,6 +34,7 @@
     "backlog:dispatch": "tsx scripts/backlog/dispatch.ts",
     "backlog:watch": "tsx scripts/backlog/watch.ts",
     "backlog:graph": "tsx scripts/backlog/graph-cli.ts",
+    "backlog:daemon": "tsx scripts/backlog/daemon.ts",
     "test:hooks": "tsx --test \".claude/hooks/**/*.test.ts\"",
     "test:catalyst-regen": "node --import tsx --test \"scripts/catalyst/**/*.test.ts\"",
     "test:skills-index": "node --import tsx --test \".claude/scripts/**/*.test.ts\"",
