@@ -1,10 +1,11 @@
 ---
 id: T-452
 title: Fijar las GitHub Actions por SHA en los workflows y las plantillas
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@carlos'
 created_date: '2026-11-26T13:21:20Z'
-updated_date: '2026-11-26T13:21:26Z'
+updated_date: '2026-11-26T13:24:05Z'
 labels:
   - tier:medium
   - lane:frontier
