@@ -3,11 +3,11 @@ id: T-415
 title: >-
   El tablero y el dispatcher funcionan con varios programadores en un
   repositorio de solución
-status: In Progress
+status: Done
 assignee:
   - '@carlos'
 created_date: '2026-11-17T10:00:00Z'
-updated_date: '2026-11-26T11:09:53Z'
+updated_date: '2026-11-26T11:20:52Z'
 labels:
   - tier:complex
   - lane:frontier
@@ -87,4 +87,27 @@ Evidencia de los criterios (2026-11-26, rama task/T-415, cambio openspec multi-d
 Verificación: judgment-day APPROVED (A1, B1, B3 corregidos; B2 mantenido por decisión del responsable), /code-review high sin hallazgos aplicables, /security-review sin hallazgos. Tests: test:backlog 1682/0, test:packager 514/0, cli:test 5227 passing.
 
 PR: https://github.com/aurorajs-ai/catalyst/pull/785 (docs: https://github.com/aurorajs-ai/docs/pull/20).
+
+## Registro de ejecución
+
+- **Modo:** supervisada — desconocido
+- **Resultado del intento 1:** desconocido
+- **Rondas de corrección:** desconocido — revisor: desconocido
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** desconocido — tipo: desconocido
+- **Fallos de entorno:** desconocido
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #785
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-11-26T11:20:52Z
+
+---
+
+PR mergeado: tarea completada.
+
+---
+<!-- COMMENTS:END -->
