@@ -22,7 +22,7 @@
           },
           {
             "type": "command",
-            "command": "$CLAUDE_PROJECT_DIR/.claude/scripts/daily-tip.sh",
+            "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/scripts/daily-tip.sh\"",
             "timeout": 5
           }
         ]
@@ -142,7 +142,7 @@
   },
   "statusLine": {
     "type": "command",
-    "command": ".claude/scripts/status-line.sh"
+    "command": "bash .claude/scripts/status-line.sh"
   },
   "enabledPlugins": {
     "context7@claude-plugins-official": true,

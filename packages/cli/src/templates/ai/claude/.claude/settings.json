@@ -1,7 +1,7 @@
 {
   "statusLine": {
     "type": "command",
-    "command": ".claude/scripts/status-line.sh"
+    "command": "bash .claude/scripts/status-line.sh"
   },
   "extraKnownMarketplaces": {
     "chrome-devtools-plugins": {
