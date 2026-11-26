@@ -1134,6 +1134,25 @@ describe('ToolsAssistantChat voice controls', () => {
       const group = $('assistant-voice-start')!.closest('hlm-input-group');
       expect(group?.querySelector('[data-testid="assistant-input"]')).not.toBeNull();
     });
+
+    it('focuses the text area on a click on the empty area beside the voice button', async () => {
+      await openChat(both);
+      const addon = $('assistant-voice-start')!.closest<HTMLElement>('hlm-input-group-addon')!;
+
+      addon.click();
+
+      expect(document.activeElement).toBe($('assistant-input'));
+    });
+
+    it('keeps the voice button focus on a click on that button', async () => {
+      await openChat(both);
+      const button = $<HTMLButtonElement>('assistant-voice-start')!;
+      button.focus();
+
+      button.click();
+
+      expect(document.activeElement).toBe(button);
+    });
   });
 
   describe('during a session', () => {
@@ -1149,7 +1168,7 @@ describe('ToolsAssistantChat voice controls', () => {
     });
 
     it.each(['connecting', 'requesting-mic'] as const)(
-      'while %s the pill says Cancel and the waves shrink into the dots',
+      'while %s the pill says Cancel and a spinner replaces the waves, not the dots',
       async (state) => {
         const { fixture, voice } = await openChat({ handsFree: true });
         await activate(fixture, voice, state, 'hands-free');
@@ -1157,7 +1176,8 @@ describe('ToolsAssistantChat voice controls', () => {
         expect(phaseOf()).toBe('opening');
         expect($('assistant-voice-label')?.textContent).toContain('tools.assistant.Voice.Cancel');
         expect($('assistant-voice-wave')?.dataset['shrunk']).toBe('true');
-        expect($('assistant-voice-level')?.dataset['visible']).toBe('true');
+        expect($('assistant-voice-opening')).not.toBeNull();
+        expect($('assistant-voice-level')?.dataset['visible']).toBe('false');
       },
     );
 
@@ -1170,6 +1190,7 @@ describe('ToolsAssistantChat voice controls', () => {
         expect(phaseOf()).toBe('ready');
         expect($('assistant-voice-label')?.textContent).toContain('tools.assistant.Voice.Stop');
         expect($('assistant-voice-label')?.textContent).not.toContain('Listening');
+        expect($('assistant-voice-opening')).toBeNull();
         expect($('assistant-voice-level')?.dataset['visible']).toBe('true');
       },
     );
