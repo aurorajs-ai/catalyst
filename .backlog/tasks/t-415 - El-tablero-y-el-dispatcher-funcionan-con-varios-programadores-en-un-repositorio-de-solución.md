@@ -3,11 +3,11 @@ id: T-415
 title: >-
   El tablero y el dispatcher funcionan con varios programadores en un
   repositorio de solución
-status: Done
+status: In Progress
 assignee:
   - '@carlos'
 created_date: '2026-11-17T10:00:00Z'
-updated_date: '2026-11-26T11:43:29Z'
+updated_date: '2026-11-26T11:45:55Z'
 labels:
   - tier:complex
   - lane:frontier
@@ -110,6 +110,14 @@ created: 2026-11-26T11:20:52Z
 ---
 
 PR mergeado: tarea completada.
+
+---
+
+created: 2026-11-26T11:45:55Z
+
+---
+
+Done escrito a mano revertido a In Progress: la rama task/T-415 existe pero GitHub no reporta su PR como mergeada (estado: OPEN).
 
 ---
 <!-- COMMENTS:END -->
