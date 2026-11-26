@@ -3,11 +3,11 @@ id: T-454
 title: >-
   Las ramas remotas de PR fusionados no sobreviven en las soluciones generadas
   con el scaffold
-status: In Progress
+status: Done
 assignee:
   - '@carlos'
 created_date: '2026-11-26T19:38:55Z'
-updated_date: '2026-11-26T20:18:56Z'
+updated_date: '2026-11-26T22:31:17Z'
 labels:
   - tier:medium
   - lane:frontier
@@ -71,4 +71,27 @@ Enfoque decidido en /openspec-explore: prune borra la rama remota (el scaffold n
 - Pendiente manual: borrar la rama remota fix/batch-progress-from-position en syscover/globex-pp-aurora (sin rama local que prune pueda evaluar).
 
 PR: https://github.com/aurorajs-ai/catalyst/pull/794
+
+## Registro de ejecución
+
+- **Modo:** supervisada — desconocido
+- **Resultado del intento 1:** desconocido
+- **Rondas de corrección:** desconocido — revisor: desconocido
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** desconocido — tipo: desconocido
+- **Fallos de entorno:** desconocido
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #794
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-11-26T22:31:17Z
+
+---
+
+PR mergeado: tarea completada.
+
+---
+<!-- COMMENTS:END -->
