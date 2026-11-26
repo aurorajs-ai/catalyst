@@ -1,0 +1,55 @@
+---
+id: T-453
+title: Los scripts de .claude de las plantillas funcionan sin permiso de ejecución
+status: In Progress
+assignee:
+  - '@carlos'
+created_date: '2026-11-26T13:57:07Z'
+updated_date: '2026-11-26T13:57:39Z'
+labels:
+  - tier:minor
+  - lane:local
+  - path:direct
+  - mode:supervised
+  - bc:cli
+milestone: m-33
+dependencies: []
+references:
+  - https://github.com/syscover/globex-pp-aurora/pull/17
+priority: medium
+type: bug
+ordinal: 327001
+---
+
+## Description
+
+<!-- SECTION:DESCRIPTION:BEGIN -->
+Problema: cada proyecto generado o actualizado con `catalyst` recibe `daily-tip.sh` y `status-line.sh` sin bit de ejecución. El hook SessionStart falla con `Permission denied` y la línea de estado no se muestra.
+
+Evidencia: en git las plantillas tienen modo 100755, y el build local (`dist/`) también. El tarball publicado de `@aurorajs.dev/catalyst-cli@5.1.0` los trae con 644: npm solo conserva el bit en los ficheros de `bin`. En globex-production-planning, `git log --summary -- .claude/scripts/daily-tip.sh` muestra tres cambios de modo, uno por scaffold o upgrade. Arreglo local del proyecto: syscover/globex-pp-aurora#17.
+
+Hecho cuando: los comandos del hook y de la línea de estado invocan el script con `bash`, y un proyecto generado desde el paquete publicado los ejecuta aunque el fichero tenga modo 644.
+
+Test command: pnpm --dir packages/cli test
+
+Files to touch:
+- packages/cli/src/templates/monorepo/.claude/settings.json
+- packages/cli/src/templates/ai/claude/.claude/settings.json
+- .claude/settings.json
+<!-- SECTION:DESCRIPTION:END -->
+
+## Acceptance Criteria
+<!-- AC:BEGIN -->
+- [ ] #1 El hook SessionStart de `packages/cli/src/templates/monorepo/.claude/settings.json` invoca `bash "$CLAUDE_PROJECT_DIR/.claude/scripts/daily-tip.sh"`
+- [ ] #2 El `statusLine.command` de las plantillas `monorepo` y `ai/claude` invoca `status-line.sh` con `bash`
+- [ ] #3 El `.claude/settings.json` propio de catalyst aplica el mismo cambio
+- [ ] #4 Con los dos scripts en modo 644, el hook y la línea de estado se ejecutan sin error en una sesión nueva de Claude Code
+<!-- AC:END -->
+
+## Definition of Done
+<!-- DOD:BEGIN -->
+- [ ] #1 Scoped tests pass with the command declared in the task
+- [ ] #2 Prettier and barrels lint pass on the diff
+- [ ] #3 Every acceptance criterion is checked with evidence
+- [ ] #4 PR opened to main or to the parent branch
+<!-- DOD:END -->
