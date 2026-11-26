@@ -2,7 +2,7 @@
   "name": "aurora-catalyst",
   "version": "0.0.1",
   "private": true,
-  "packageManager": "pnpm@12.5.1",
+  "packageManager": "pnpm@12.23.0",
   "scripts": {
     "dev": "bash scripts/worktree-link.sh && pnpm manual:compile && tsx scripts/dev.ts",
     "core:dev": "pnpm --filter @aurorajs.dev/core-back start:dev",
