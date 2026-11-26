@@ -2,7 +2,7 @@
   "name": "aurora-catalyst",
   "version": "0.0.1",
   "private": true,
-  "packageManager": "pnpm@12.5.1",
+  "packageManager": "pnpm@12.23.0",
   "scripts": {
     "dev": "pnpm manual:compile && concurrently -n back,front -c blue,green \"pnpm back:dev\" \"pnpm front:dev\"",
     "back:dev": "pnpm --filter aurora-back start:dev",
