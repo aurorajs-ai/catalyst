@@ -1784,6 +1784,88 @@ describe('runOnce — selection is limited to tasks assigned to this machine', (
   });
 });
 
+// ── A dependency wait does not hold the queue ────────────────────────────────
+
+describe('runOnce — a candidate waiting on a dependency does not hold the queue', () => {
+  const unfinishedDependency = baseTask({
+    id: 'T-9',
+    status: TASK_STATUS.IN_PROGRESS,
+    assignees: ['@bo'],
+  });
+
+  it('launches the next owned candidate and leaves the waiting one Queued', async () => {
+    const waiting = baseTask({ id: 'T-1', priority: 5, dependsOn: ['T-9'] });
+    const free = baseTask({ id: 'T-2', priority: 1 });
+    const ctx = makeRunOnceContext({ tasks: [unfinishedDependency, waiting, free] }, []);
+
+    const result = await runOnce(ctx);
+
+    assert.equal(result.outcome.kind === 'dispatched' && result.outcome.taskId, 'T-2');
+  });
+
+  it('keeps the selection order while skipping: the first launchable candidate wins', async () => {
+    const waiting = baseTask({ id: 'T-1', priority: 9, dependsOn: ['T-9'] });
+    const second = baseTask({ id: 'T-2', priority: 3 });
+    const third = baseTask({ id: 'T-3', priority: 1 });
+    const ctx = makeRunOnceContext({ tasks: [unfinishedDependency, third, second, waiting] }, []);
+
+    const result = await runOnce(ctx);
+
+    assert.equal(result.outcome.kind === 'dispatched' && result.outcome.taskId, 'T-2');
+  });
+
+  it('stops the pass on a non-dependency wait: the next candidate is not launched', async () => {
+    const calls: string[] = [];
+    const busyLocal: SlotRegistry = {
+      slots: [
+        {
+          name: 'dispatch-a',
+          path: '/slots/dispatch-a',
+          lane: LANE.LOCAL,
+          taskId: 'T-8',
+          pid: 1,
+          lockfileHash: null,
+        },
+      ],
+    };
+    // T-1 (local lane, no free slot) outranks T-2 (frontier lane, a slot IS free): skipping on
+    // `no-free-slot` would launch T-2, so the pass must stop at T-1.
+    const first = baseTask({ id: 'T-1', priority: 5 });
+    const second = baseTask({
+      id: 'T-2',
+      priority: 1,
+      lane: LANE.FRONTIER,
+      tier: TIER.MEDIUM,
+    });
+    const ctx = makeRunOnceContext(
+      {
+        tasks: [first, second, baseTask({ id: 'T-8', status: TASK_STATUS.IN_PROGRESS })],
+        slots: busyLocal,
+      },
+      calls,
+    );
+
+    const result = await runOnce(ctx);
+
+    assert.deepEqual(result.outcome, { kind: 'waiting', reason: 'no-free-slot', taskId: 'T-1' });
+    assert.deepEqual(calls, []);
+  });
+
+  it('reports waiting for the first candidate when every candidate waits on a dependency', async () => {
+    const first = baseTask({ id: 'T-1', priority: 5, dependsOn: ['T-9'] });
+    const second = baseTask({ id: 'T-2', priority: 1, dependsOn: ['T-9'] });
+    const ctx = makeRunOnceContext({ tasks: [unfinishedDependency, second, first] }, []);
+
+    const result = await runOnce(ctx);
+
+    assert.deepEqual(result.outcome, {
+      kind: 'waiting',
+      reason: 'dependency-not-done',
+      taskId: 'T-1',
+    });
+  });
+});
+
 // ── Queue admission runs per invocation, before the single-flight ─────────────
 
 describe('runQueueAdmission', () => {

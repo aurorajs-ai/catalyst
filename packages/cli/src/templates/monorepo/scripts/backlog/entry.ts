@@ -20,7 +20,12 @@ import {
   planClose,
   type CloseRunners,
 } from './close.js';
-import { evaluateGuards, type GuardBlockReason, type GuardWaitReason } from './guards.js';
+import {
+  evaluateGuards,
+  GUARD_WAIT_REASON,
+  type GuardBlockReason,
+  type GuardWaitReason,
+} from './guards.js';
 import {
   buildLaunch,
   composeGrantedAllow,
@@ -445,10 +450,15 @@ export function runPreflight(ctx: PreflightContext): PreflightOutcome {
  * `createdAt` breaking a tie (spec: "Task selection ordering"). Never mutates the input.
  */
 export function selectNextTask(queued: readonly Task[]): Task | null {
-  if (queued.length === 0) {
-    return null;
-  }
-  return [...queued].sort((a, b) => b.priority - a.priority || a.createdAt - b.createdAt)[0];
+  return orderQueued(queued)[0] ?? null;
+}
+
+/**
+ * The selection order as a whole list: `selectNextTask` is its head, and the pass walks the rest
+ * when a candidate waits on an unfinished dependency. Never mutates the input.
+ */
+export function orderQueued(queued: readonly Task[]): Task[] {
+  return [...queued].sort((a, b) => b.priority - a.priority || a.createdAt - b.createdAt);
 }
 
 // ── runOnce: the whole pass, one collaborator per phase ────────────────────────
@@ -667,8 +677,8 @@ export async function runOnce(ctx: RunOnceContext): Promise<RunOnceResult> {
   const queued = tasks.filter(
     (task) => task.status === TASK_STATUS.QUEUED && isOwnedBy(task, ctx.maintenance.identity),
   );
-  const selected = selectNextTask(queued);
-  if (!selected) {
+  const candidates = orderQueued(queued);
+  if (candidates.length === 0) {
     return { maintenance: maintenanceResult, outcome: { kind: 'no-queued-task' } };
   }
 
@@ -676,50 +686,81 @@ export async function runOnce(ctx: RunOnceContext): Promise<RunOnceResult> {
   // ceiling, guard 6's per-lane capacity and the acquisition below must all read the same file.
   const limits = dispatchLimitsFrom(ctx.laneConfig);
 
-  // Loaded HERE, before the guards, and reused by the launch below: guard 1b compares the two lists
-  // (what this worker's settings sources grant vs. what this launch would grant it) and a conflict
-  // between them has no safe automatic answer. Deciding it at launch time meant deciding it after
-  // the slot, the lock and the attempt directory already existed.
-  //
-  // BOTH lanes load a source, so both compose it. The local lane's `--bare` was read as "no
-  // settings load here" until the T-5 run measured otherwise — see `launch.ts`'s settings-source
-  // section. `null` only when the task carries no lane, which guard 1 blocks below anyway.
-  const laneLaunch =
-    selected.lane === LANE.FRONTIER
-      ? ({
-          lane: LANE.FRONTIER,
-          settings: ctx.loadFrontierSettings(),
-          settingsAllow: ctx.loadSettingsAllowRules(LANE.FRONTIER),
-        } as const)
-      : selected.lane === LANE.LOCAL
+  const evaluateCandidate = (candidate: Task) => {
+    // Loaded HERE, before the guards, and reused by the launch below: guard 1b compares the two
+    // lists (what this worker's settings sources grant vs. what this launch would grant it) and a
+    // conflict between them has no safe automatic answer. Deciding it at launch time meant deciding
+    // it after the slot, the lock and the attempt directory already existed.
+    //
+    // BOTH lanes load a source, so both compose it. The local lane's `--bare` was read as "no
+    // settings load here" until the T-5 run measured otherwise — see `launch.ts`'s settings-source
+    // section. `null` only when the task carries no lane, which guard 1 blocks below anyway.
+    const laneLaunch =
+      candidate.lane === LANE.FRONTIER
         ? ({
-            lane: LANE.LOCAL,
-            settings: ctx.loadLocalSettings(),
-            settingsAllow: ctx.loadSettingsAllowRules(LANE.LOCAL),
+            lane: LANE.FRONTIER,
+            settings: ctx.loadFrontierSettings(),
+            settingsAllow: ctx.loadSettingsAllowRules(LANE.FRONTIER),
           } as const)
-        : null;
-  const guardResult = evaluateGuards(
-    selected,
-    board,
-    slots,
-    limits,
-    laneLaunch === null
-      ? null
-      : {
-          settingsAllow: laneLaunch.settingsAllow,
-          // The same composition `buildLaunch` writes into `--allowedTools`, from the same
-          // function: the guard has to compare the surface the launch actually grants, and two
-          // hand-rolled spellings of "the lane list plus the per-task grants" can drift apart.
-          grantedAllow: composeGrantedAllow(
-            selected,
-            laneLaunch.lane === LANE.FRONTIER
-              ? (laneLaunch.settings.permissions?.allow ?? [])
-              : laneLaunch.settings.permissions.allow,
-            ctx.mainCheckoutPath,
-          ),
-        },
-    ctx.remoteBranches,
-  );
+        : candidate.lane === LANE.LOCAL
+          ? ({
+              lane: LANE.LOCAL,
+              settings: ctx.loadLocalSettings(),
+              settingsAllow: ctx.loadSettingsAllowRules(LANE.LOCAL),
+            } as const)
+          : null;
+    const guardResult = evaluateGuards(
+      candidate,
+      board,
+      slots,
+      limits,
+      laneLaunch === null
+        ? null
+        : {
+            settingsAllow: laneLaunch.settingsAllow,
+            // The same composition `buildLaunch` writes into `--allowedTools`, from the same
+            // function: the guard has to compare the surface the launch actually grants, and two
+            // hand-rolled spellings of "the lane list plus the per-task grants" can drift apart.
+            grantedAllow: composeGrantedAllow(
+              candidate,
+              laneLaunch.lane === LANE.FRONTIER
+                ? (laneLaunch.settings.permissions?.allow ?? [])
+                : laneLaunch.settings.permissions.allow,
+              ctx.mainCheckoutPath,
+            ),
+          },
+      ctx.remoteBranches,
+    );
+    return { selected: candidate, laneLaunch, guardResult };
+  };
+
+  // A candidate waiting on an unfinished dependency stays `Queued` and the pass tries the next one:
+  // that dependency can belong to another developer and stay open for days, and holding the whole
+  // queue behind it would starve every task that is ready. Any other wait (no free slot, push
+  // pending) stops the pass and a block is acted on, exactly as for a single candidate.
+  let evaluated: ReturnType<typeof evaluateCandidate> | null = null;
+  for (const candidate of candidates) {
+    const result = evaluateCandidate(candidate);
+    const waitsOnDependency =
+      result.guardResult.kind === 'wait' &&
+      result.guardResult.reason === GUARD_WAIT_REASON.DEPENDENCY_NOT_DONE;
+    if (!waitsOnDependency) {
+      evaluated = result;
+      break;
+    }
+  }
+  if (evaluated === null) {
+    // Every candidate waits on a dependency: report the head of the order, as a single one would.
+    return {
+      maintenance: maintenanceResult,
+      outcome: {
+        kind: 'waiting',
+        reason: GUARD_WAIT_REASON.DEPENDENCY_NOT_DONE,
+        taskId: candidates[0].id,
+      },
+    };
+  }
+  const { selected, laneLaunch, guardResult } = evaluated;
   if (guardResult.kind === 'block') {
     ctx.onBlock(selected, guardResult);
     return {
