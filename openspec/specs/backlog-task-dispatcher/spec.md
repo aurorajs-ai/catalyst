@@ -13,7 +13,8 @@ failure — while never taking a task out of `Blocked` on its own.
 
 The system SHALL invoke the reconciler from exactly three triggers: the backlog's
 `onStatusChange` callback, a recurring launchd timer, and a PR-merged signal obtained by polling
-`gh`.
+`gh`. The launchd timer is installed once per repository on a machine, each with its own label and
+its own working directory, so the timer of one repository never runs the pass of another.
 
 #### Scenario: A status change invokes the reconciler
 
@@ -24,6 +25,11 @@ The system SHALL invoke the reconciler from exactly three triggers: the backlog'
 
 - **WHEN** no task status has changed for the configured interval
 - **THEN** the launchd timer still invokes the reconciler on schedule
+
+#### Scenario: Each repository's timer runs its own pass
+
+- **WHEN** two repositories on the same machine each have their timer installed
+- **THEN** each timer invokes the reconciler in its own repository's main checkout
 
 ### Requirement: Detached callback invocation
 
@@ -39,13 +45,19 @@ returning control immediately, with the reconciler's own output redirected rathe
 ### Requirement: Reconciler operates only on the main checkout
 
 The system SHALL make the reconciler read and write backlog state only in the main checkout,
-addressed via `BACKLOG_CWD`, never in a worktree slot's own copy of the backlog.
+addressed via `BACKLOG_CWD`, never in a worktree slot's own copy of the backlog. The main checkout
+SHALL have `main` checked out, since the board synchronization rebases and pushes that branch.
 
 #### Scenario: A worker slot never touches its own backlog copy
 
 - **WHEN** a worker runs inside a worktree slot
 - **THEN** all backlog reads and writes it triggers resolve to the main checkout via `BACKLOG_CWD`,
   not to any backlog files present in the slot
+
+#### Scenario: A main checkout on another branch is reported
+
+- **WHEN** the reconciler starts and the main checkout has a branch other than `main` checked out
+- **THEN** it reports the branch it found and selects no task
 
 ### Requirement: A worker writes to the board only through the dispatcher's wrapper
 
@@ -70,85 +82,6 @@ distinct exit code and writes nothing.
 - **THEN** the lane's permissions deny the write, and the close's scope check reports any such
   change as a scope violation on either lane
 
-### Requirement: Maintenance pass precedes task selection
-
-The system SHALL run a maintenance pass at the start of every reconciler invocation, before
-selecting a task to dispatch: releasing locks whose PID is dead or whose age exceeds the
-configured threshold, releasing slots with no running process, moving tasks whose PR has merged
-to `Done` — except a task whose lock is still alive, which is a live attempt its own close will
-resolve — recomputing every parent task's derived state, refreshing the graph-holder task when the
-dependency view changed, and committing any pending `.backlog/**`
-changes in the main checkout with a Conventional Commit message and a `.backlog` pathspec, so the
-commit takes the board and nothing a person had staged there. Backlog state lives only in the main
-checkout, addressed via `BACKLOG_CWD`; `auto_commit` stays `false` so Backlog.md never commits on
-its own — the reconciler is the only writer of board-state commits, and every commit it makes
-bypasses the repo hooks, since on a dispatched attempt those hook files are working-tree content the
-worker under dispatch could have written.
-
-The graph-holder refresh (see the `backlog-dependency-graph` capability) writes only when the
-rendered view differs from the holder's current description, so a pass over an unchanged board
-produces no board change and no commit. It runs before the board commit, so a refresh and the
-change that caused it land in the same commit. A failure in the refresh — no holder, more than one
-holder, a write the CLI refuses — is reported and never stops the pass: closing merged tasks,
-recomputing parents, committing the board and selecting a task all proceed as if the refresh had
-not been attempted.
-
-#### Scenario: A dead-PID lock is released before selection
-
-- **WHEN** the reconciler starts and a task's lock file names a PID that is no longer running
-- **THEN** the maintenance pass releases that lock before any `Queued` task is considered for
-  dispatch
-
-#### Scenario: A live attempt is not closed by its previous attempt merged PR
-
-- **WHEN** the maintenance pass finds a merged PR for the branch of a task whose dispatch lock is
-  still alive
-- **THEN** the task stays `In Progress` and the pass leaves it to its own close, since a retry runs
-  on the same branch and the merged PR belongs to an earlier attempt
-
-#### Scenario: A merged PR closes its task during maintenance
-
-- **WHEN** the maintenance pass finds a task whose PR has merged
-- **THEN** it moves that task to `Done` and recomputes its parent's derived state, ahead of
-  selecting the next task to dispatch
-
-#### Scenario: Pending board changes are committed during maintenance
-
-- **WHEN** the maintenance pass finds uncommitted changes under `.backlog/**` in the main checkout
-- **THEN** it commits them with a Conventional Commit message (for example
-  `chore(backlog): sync board state (T-12 -> In Progress)`) before selecting the next task to
-  dispatch
-
-#### Scenario: An unchanged dependency view writes nothing
-
-- **WHEN** the maintenance pass renders the dependency view and it equals the graph-holder task's
-  description
-- **THEN** the holder is not edited and the pass produces no board change on its account
-
-#### Scenario: A changed dependency view refreshes the holder before the board commit
-
-- **WHEN** a dependency was added to a task since the previous pass
-- **THEN** the pass replaces the holder's description with the new view, and the board commit of
-  that same pass includes it
-
-#### Scenario: A failed holder refresh does not stop the pass
-
-- **WHEN** the holder refresh fails
-- **THEN** the pass reports the failure and still closes merged tasks, recomputes parent states,
-  commits pending board changes and proceeds to task selection
-
-#### Scenario: An incomplete board read skips the holder refresh
-
-- **WHEN** the pass could not read every task of the board
-- **THEN** it does not refresh the holder, since a view derived from part of the board would show
-  a waiting task as ready
-
-#### Scenario: A holder that cannot be read is not rewritten
-
-- **WHEN** the pass cannot read the graph-holder task's current description
-- **THEN** it records the failure and does not write the holder, since an unreadable description is
-  not an empty one and rewriting it would commit a board change for content that did not change
-
 ### Requirement: Anti-loop guard on status transitions
 
 The system SHALL act on a status-change trigger only when the new status is `Queued` and the old
@@ -172,19 +105,47 @@ task.
 
 ### Requirement: Task selection ordering
 
-The system SHALL select the next task to dispatch from the `Queued` tasks ordered first by
-priority and then by age.
+The system SHALL select the next task to dispatch from the `Queued` tasks whose assignee equals the
+machine identity, ordered first by priority and then by age. A `Queued` task with no assignee, or
+assigned to another developer, SHALL never be selected by this machine.
 
 #### Scenario: Higher priority is dispatched first
 
-- **WHEN** two tasks are `Queued` with different priority values
+- **WHEN** two tasks assigned to this machine are `Queued` with different priority values
 - **THEN** the reconciler selects the higher-priority task first, regardless of which was queued
   earlier
 
 #### Scenario: Age breaks a priority tie
 
-- **WHEN** two `Queued` tasks share the same priority
+- **WHEN** two `Queued` tasks assigned to this machine share the same priority
 - **THEN** the reconciler selects the one queued earlier first
+
+#### Scenario: Another developer's task is never selected
+
+- **WHEN** the only `Queued` task is assigned to another developer, whatever its priority
+- **THEN** the reconciler selects no task
+
+#### Scenario: An unassigned queued task is never dispatched
+
+- **WHEN** a `Queued` task has no assignee
+- **THEN** no machine selects it
+
+#### Scenario: A candidate waiting on a dependency does not hold the queue
+
+- **WHEN** the first owned `Queued` candidate waits on an unfinished dependency and a later owned
+  candidate passes every guard
+- **THEN** the first stays `Queued` untouched and the reconciler evaluates the next candidate in
+  the same order, launching the first one whose guards pass
+
+#### Scenario: A wait for any other reason still stops the pass
+
+- **WHEN** a candidate waits for a reason other than an unfinished dependency, such as no free slot
+- **THEN** the pass ends without evaluating the following candidates
+
+#### Scenario: Every candidate waits on a dependency
+
+- **WHEN** every owned `Queued` candidate waits on an unfinished dependency
+- **THEN** the pass reports waiting for the first candidate in selection order and launches nothing
 
 ### Requirement: Twelve dispatch guards over the selected task
 
@@ -272,6 +233,12 @@ for in turn; those nested entries are not dependencies of the task. Reading them
 wait depend on the order the board happens to print sibling branches in, and would show, in the
 dependency view, a link nobody declared. A direct dependency cannot reach `Done` before what it
 waits for, so reading only the direct ones loses no ordering.
+
+Guard 3 resolves each dependency against the WHOLE board, whoever the dependency is assigned to: the
+assignee filter decides which task this machine selects, never which dependency it can see. A
+dependency owned by another developer therefore reads with the status its owner last pushed, as the
+board synchronization at the start of the pass brought it in; once its `Done` arrives that way, the
+waiting task passes guard 3 on the same pass, with no person relaying it.
 
 Guard 4b runs after guard 4 (security) and before guard 5: a subtask's parent `task/<parentId>`
 branch must already exist on the remote before a slot is ever taken. Placed after guard 4 so the
@@ -387,6 +354,19 @@ around instead.
 - **WHEN** the selected task declares two dependencies, and the board's rendering of them nests a
   third task under the last one because that dependency waits for it
 - **THEN** the task's dependencies are the two it declares, and guard 3 evaluates only those
+
+#### Scenario: A dependency owned by another developer releases the task when its Done arrives
+
+- **WHEN** the selected task, assigned to this machine, waits for a dependency assigned to another
+  developer, and that developer's dispatcher has pushed the dependency's move to `Done`
+- **THEN** the next pass on this machine pulls that `Done` before loading the board, guard 3 passes,
+  and the task proceeds to the remaining guards without anyone editing it
+
+#### Scenario: A dependency still open on the remote keeps the task waiting
+
+- **WHEN** the selected task waits for a dependency assigned to another developer that is not `Done`
+  on `origin/main`
+- **THEN** the task stays `Queued` and is re-evaluated on the next pass
 
 #### Scenario: A subtask blocks when its parent branch is missing from the remote
 
@@ -918,3 +898,257 @@ refused or blocked for touching a process catalog.
 - **WHEN** a dispatched attempt changes `blueprint/tools/processes.yaml`
 - **THEN** its pull request carries the human-review mark naming that file
 - **AND** the attempt closes normally
+
+### Requirement: The team roster names the developers of the repository
+
+The system SHALL read the developers of the repository from the versioned file `.backlog/team.yaml`,
+a `developers` list whose entries carry exactly `id`, `name` and `email`. A task's assignee SHALL be
+`@<id>` of one entry. An entry with a missing or extra key, or a duplicated `id`, SHALL make the
+roster invalid, and every reader SHALL report that cause instead of using it.
+
+#### Scenario: A valid roster resolves an assignee
+
+- **WHEN** `.backlog/team.yaml` lists an entry with `id: ana`, a name and an email
+- **THEN** the assignee `@ana` resolves to that developer
+
+#### Scenario: An entry with an extra key invalidates the roster
+
+- **WHEN** a roster entry carries a key other than `id`, `name` and `email`, such as a token
+- **THEN** the roster is reported invalid naming the entry and the key, and no reader uses it
+
+#### Scenario: A duplicated id invalidates the roster
+
+- **WHEN** two roster entries share the same `id`
+- **THEN** the roster is reported invalid naming the duplicated id
+
+#### Scenario: An empty roster is valid and resolves nobody
+
+- **WHEN** the roster's `developers` list is empty
+- **THEN** the roster is valid, and every assignee check fails because no id is listed
+
+### Requirement: The machine identity is declared, never inferred
+
+The system SHALL read the developer of this machine from the gitignored file
+`.backlog/.dispatch/assignee` in the main checkout, one line holding a roster `id`. A missing file, an
+empty one, or an id absent from the roster SHALL be a visible error naming the cause. The system
+SHALL NOT fall back to the git user email, the GitHub login or any other source.
+
+#### Scenario: A missing identity file stops the pass before maintenance
+
+- **WHEN** a reconciler pass starts and `.backlog/.dispatch/assignee` does not exist
+- **THEN** the pass reports that the machine has no identity and how to declare it, runs no
+  maintenance step and selects no task
+
+#### Scenario: An identity absent from the roster is refused
+
+- **WHEN** the identity file holds an id that no roster entry carries
+- **THEN** the pass reports the unknown id, runs no maintenance step and selects no task
+
+#### Scenario: A machine with no identity still admits and pushes a person's queueing
+
+- **WHEN** a person on a machine with no identity file moves a task to `Queued`
+- **THEN** the queue admission check still runs for that task and the board synchronization still
+  pushes the change, so the assignee's machine receives it
+
+#### Scenario: The git user is never used as identity
+
+- **WHEN** the identity file is missing and `git config user.email` matches a roster email
+- **THEN** the pass still reports the missing identity and acts on no task
+
+### Requirement: Queueing requires one known assignee
+
+The system SHALL check the task named by a status-change trigger that moves it to `Queued`: a task
+with no assignee, more than one, or one whose id is absent from the roster SHALL be moved to
+`Blocked` with a comment naming the cause and how to fix it. This check runs on the machine where the
+transition happened, whoever the assignee is.
+
+#### Scenario: A task queued without an assignee is blocked
+
+- **WHEN** a person moves a task with no assignee to `Queued`
+- **THEN** the pass moves it to `Blocked` with a comment stating that a queued task needs one assignee
+  from `.backlog/team.yaml`
+
+#### Scenario: A task queued for an unknown developer is blocked
+
+- **WHEN** a person moves to `Queued` a task assigned to `@zoe` and the roster has no `zoe`
+- **THEN** the pass moves it to `Blocked` naming the unknown id
+
+#### Scenario: A task queued for another developer stays queued
+
+- **WHEN** a person on machine A moves to `Queued` a task assigned to the roster developer of machine B
+- **THEN** machine A leaves it `Queued` and does not dispatch it, and machine B selects it once the
+  change reaches it through board synchronization
+
+### Requirement: Every pass synchronizes the board with the remote before loading it
+
+The system SHALL, at the start of every pass and before loading the board, commit pending board
+changes, fetch the remote, rebase the main checkout's `main` onto `origin/main`, and push, retrying a
+rejected push with a new rebase up to a fixed bound. A failure SHALL be reported with its cause and
+SHALL skip task selection for that pass.
+
+#### Scenario: A board commit reaches the remote on the next pass
+
+- **WHEN** the previous pass committed a board change locally
+- **THEN** the next pass pushes it to `origin/main` before loading the board
+
+#### Scenario: A rejected push is rebased and retried
+
+- **WHEN** the push is rejected because another clone pushed first
+- **THEN** the pass rebases onto the new `origin/main` and pushes again, up to the bound
+
+#### Scenario: Two clones pushing board commits converge
+
+- **WHEN** two clones of the same remote each commit a board change to a different task and run a
+  pass
+- **THEN** both commits end on `origin/main` and each clone's board shows both changes after its next
+  pass
+
+#### Scenario: A rebase conflict is aborted and reported
+
+- **WHEN** the rebase onto `origin/main` conflicts
+- **THEN** the pass aborts the rebase, leaves the local commits intact, reports the conflicting paths,
+  and selects no task
+
+#### Scenario: A main checkout not on main is not synchronized
+
+- **WHEN** the main checkout has a branch other than `main` checked out
+- **THEN** the pass reports it, does not rebase or push, and selects no task
+
+#### Scenario: Exhausting the retry bound is reported
+
+- **WHEN** every push attempt up to the bound is rejected
+- **THEN** the pass reports the exhausted retries and selects no task, and the next pass tries again
+
+### Requirement: One command installs one dispatcher daemon per repository
+
+The system SHALL offer `pnpm backlog:daemon` with `install --assignee @<id>`, `status` and
+`uninstall`. `install` SHALL validate the id against the roster, write the machine identity, and
+install a launchd agent whose label is derived from the repository and whose working directory is its
+main checkout, replacing a previous install of the same label. It SHALL be idempotent.
+
+#### Scenario: Install validates the assignee against the roster
+
+- **WHEN** `install --assignee @zoe` runs and the roster has no `zoe`
+- **THEN** it exits non-zero naming the unknown id, and writes neither the identity nor an agent
+
+#### Scenario: Install writes the identity and loads a per-repository agent
+
+- **WHEN** `install --assignee @ana` runs in a repository whose roster lists `ana`
+- **THEN** `.backlog/.dispatch/assignee` holds `ana`, and a launchd agent with a label specific to
+  that repository and a working directory equal to its main checkout is loaded
+
+#### Scenario: Installing twice leaves one agent
+
+- **WHEN** `install` runs twice with the same arguments
+- **THEN** exactly one agent with that label is loaded, rendered from the current template
+
+#### Scenario: An invalid rendered agent is never loaded
+
+- **WHEN** the rendered agent fails `plutil -lint` or still contains a template marker
+- **THEN** install exits non-zero naming the failure and does not load it
+
+#### Scenario: Two repositories on one machine run two daemons
+
+- **WHEN** `install` runs in two different repositories on the same machine
+- **THEN** two agents are loaded with different labels and working directories, and each pass reads
+  and writes only its own repository's board
+
+#### Scenario: Status reports what is installed
+
+- **WHEN** `status` runs
+- **THEN** it prints the machine identity, the agent label, whether the agent is loaded, and its
+  working directory
+
+#### Scenario: Uninstall removes the agent
+
+- **WHEN** `uninstall` runs
+- **THEN** the agent of this repository is unloaded and its plist removed, and other repositories'
+  agents are untouched
+
+### Requirement: The maintenance pass precedes task selection on every pass
+
+The system SHALL run a maintenance pass in every reconciler invocation, after the board
+synchronization and before task selection: release locks whose PID is dead or whose age exceeds the
+threshold, release slots with no running process, move tasks whose PR merged to `Done` — except a
+task whose lock is still alive — recompute every parent's derived state, and commit pending board
+changes. It SHALL NOT refresh the graph-holder task.
+
+#### Scenario: A dead-PID lock is released before selection
+
+- **WHEN** the reconciler starts and a task's lock file names a PID that is no longer running
+- **THEN** the maintenance pass releases that lock before any `Queued` task is considered for
+  dispatch
+
+#### Scenario: A live attempt is not closed by its previous attempt merged PR
+
+- **WHEN** the maintenance pass finds a merged PR for the branch of a task whose dispatch lock is
+  still alive
+- **THEN** the task stays `In Progress` and the pass leaves it to its own close, since a retry runs
+  on the same branch and the merged PR belongs to an earlier attempt
+
+#### Scenario: A merged PR closes its task during maintenance
+
+- **WHEN** the maintenance pass finds a task assigned to this machine whose PR has merged
+- **THEN** it moves that task to `Done` and recomputes its parent's derived state, ahead of
+  selecting the next task to dispatch
+
+#### Scenario: The maintenance pass never writes the graph holder
+
+- **WHEN** a dependency was added to a task since the previous pass
+- **THEN** the pass leaves the graph-holder task's description unchanged, since the graph workflow
+  is its only writer
+
+### Requirement: The reconciler is the only local writer of board commits
+
+The system SHALL commit pending `.backlog/**` changes in the main checkout with a Conventional Commit
+message and a `.backlog` pathspec, bypassing the repo hooks, while Backlog.md's `auto_commit` stays
+`false`. Board state lives only in the main checkout, addressed via `BACKLOG_CWD`. The commit is
+pushed by the board synchronization of the next pass.
+
+#### Scenario: Pending board changes are committed during maintenance
+
+- **WHEN** the maintenance pass finds uncommitted changes under `.backlog/**` in the main checkout
+- **THEN** it commits them with a Conventional Commit message (for example
+  `chore(backlog): sync board state (T-12 -> In Progress)`) before selecting the next task to
+  dispatch
+
+#### Scenario: A file a person staged outside the board is not committed
+
+- **WHEN** a person has staged a file outside `.backlog/` in the main checkout and the pass commits
+  the board
+- **THEN** the board commit contains only `.backlog/**` paths and the person's file stays staged
+
+#### Scenario: A board commit runs no repository hook
+
+- **WHEN** the pass commits the board
+- **THEN** no hook of the repository runs, since on a dispatched attempt those files are working-tree
+  content the worker could have written
+
+### Requirement: Maintenance acts only on tasks assigned to this machine
+
+The system SHALL let the maintenance steps that read a task to decide on it or write it — closing a
+merged task, reverting a hand-written `Done`, blocking an orphan `In Progress`, recomputing a parent —
+consider only tasks whose assignee equals the machine identity. Lock and slot steps need no filter.
+A parent's children are read whoever owns them; the parent is written only by its own assignee.
+
+#### Scenario: A merged PR of another developer's task is left to its owner
+
+- **WHEN** the maintenance pass finds a task assigned to another developer whose PR has merged
+- **THEN** it does not move the task, and that developer's own pass closes it
+
+#### Scenario: An unassigned In Progress task is not touched
+
+- **WHEN** the maintenance pass finds an `In Progress` task with no assignee
+- **THEN** no step of this machine's pass moves, reverts or blocks it
+
+#### Scenario: A parent assigned to another developer is not rewritten
+
+- **WHEN** a child assigned to this machine reaches `Done` and its parent is assigned to another
+  developer
+- **THEN** this pass does not write the parent, and the parent's owner recomputes it
+
+#### Scenario: A lock left by a dead worker is still rescued
+
+- **WHEN** a lock on this machine names a dead worker
+- **THEN** the pass saves its work and blocks the task, since only this machine could have dispatched
+  it
