@@ -345,15 +345,3 @@ solution's tree is taken from the packager's output for it, since the CLI mirror
 
 - **WHEN** `pnpm test:packager` builds the overlay of the application, `identity`, `queue-manager`, the five framework supplier-portal packages and the tree the packager publishes for `business-partner-portal`
 - **THEN** every specifier of the overlay resolves
-
-### Requirement: The mirror carries no installation-specific acme code
-
-No file or directory under `packages/cli/src/templates/{backend,frontend}/` MUST have a path segment
-`acme`, and no `.ts` file there MUST hold a module specifier that starts with `@app/acme` or
-`@bridges/acme`. `acme` is an installation of the product, not part of it.
-
-#### Scenario: The published mirror holds no acme code
-
-- **WHEN** `pnpm test:packager` runs after `node scripts/packager/publish.mjs`
-- **THEN** no path under the backend or frontend templates contains an `acme` segment
-- **AND** no `.ts` file there imports, re-exports or mocks a module under `@app/acme` or `@bridges/acme`

@@ -3,10 +3,10 @@ id: T-415
 title: >-
   El tablero y el dispatcher funcionan con varios programadores en un
   repositorio de solución
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-11-17T10:00:00Z'
-updated_date: '2026-11-19T09:50:00Z'
+updated_date: '2026-11-26T09:44:55Z'
 labels:
   - tier:complex
   - lane:frontier
@@ -49,27 +49,41 @@ Test command: pnpm test:backlog
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 El dispatcher y el reconciliador solo leen para actuar y solo escriben las tareas con assignee igual al programador de la máquina; una tarea sin asignar nunca se despacha
-- [ ] #2 El dispatcher hace fetch antes de cada pasada y push de sus commits del tablero, con pull --rebase y reintento, medido con dos clones contra el mismo remoto
-- [ ] #3 Una tarea que depende de la de otro programador se lanza sola cuando el Done de la dependencia llega por fetch, medido con dos clones
-- [ ] #4 Una GitHub Action genera el grafo (pnpm backlog:graph --write) en cada push a main que cambia .backlog/tasks/**, sin bucle ni ejecuciones simultáneas; el reconciliador local ya no escribe el grafo
-- [ ] #5 catalyst new crea la tarea board:graph y la Action del grafo en el proyecto nuevo
-- [ ] #6 Decidido cómo conviven los push directos a main (dispatchers y Action) con la branch protection del repositorio de solución
-- [ ] #7 Procesos y reglas de negocio de harness revisados: procesos con /processes:check, reglas con /business-rules:check — sin cambios | actualizados <ids>
-- [ ] #8 Documentación técnica revisada con catalyst-docs-from-spec (tarea y diff) — sin cambios | actualizada <PR de docs>
-- [ ] #9 Un daemon del dispatcher por repositorio en la misma máquina: agente de launchd con etiqueta y WorkingDirectory propios por proyecto, y convivencia de N daemons medida (traído del criterio 4 de T-414)
+- [x] #1 El dispatcher y el reconciliador solo leen para actuar y solo escriben las tareas con assignee igual al programador de la máquina; una tarea sin asignar nunca se despacha
+- [x] #2 El dispatcher hace fetch antes de cada pasada y push de sus commits del tablero, con pull --rebase y reintento, medido con dos clones contra el mismo remoto
+- [x] #3 Una tarea que depende de la de otro programador se lanza sola cuando el Done de la dependencia llega por fetch, medido con dos clones
+- [x] #4 Una GitHub Action genera el grafo (pnpm backlog:graph --write) en cada push a main que cambia .backlog/tasks/**, sin bucle ni ejecuciones simultáneas; el reconciliador local ya no escribe el grafo
+- [x] #5 catalyst new crea la tarea board:graph y la Action del grafo en el proyecto nuevo
+- [x] #6 Decidido cómo conviven los push directos a main (dispatchers y Action) con la branch protection del repositorio de solución
+- [x] #7 Procesos y reglas de negocio de harness revisados: procesos con /processes:check, reglas con /business-rules:check — sin cambios | actualizados <ids>
+- [x] #8 Documentación técnica revisada con catalyst-docs-from-spec (tarea y diff) — sin cambios | actualizada <PR de docs>
+- [x] #9 Un daemon del dispatcher por repositorio en la misma máquina: agente de launchd con etiqueta y WorkingDirectory propios por proyecto, y convivencia de N daemons medida (traído del criterio 4 de T-414)
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Scoped tests pass with the command declared in the task
-- [ ] #2 Prettier and barrels lint pass on the diff
-- [ ] #3 Every acceptance criterion is checked with evidence
-- [ ] #4 PR opened to main or to the parent branch
+- [x] #1 Scoped tests pass with the command declared in the task
+- [x] #2 Prettier and barrels lint pass on the diff
+- [x] #3 Every acceptance criterion is checked with evidence
+- [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
 
 ## Implementation Notes
 
 <!-- SECTION:NOTES:BEGIN -->
 Clasificación de BC del responsable (2026-11-17), detalle en T-414: monorepo, harness, BC de framework, BC de solución de framework (distribuible, hoy business-partner-portal, se desarrolla en catalyst) y BC de solución de cliente (repositorio propio). Los repositorios de solución de esta tarea son los de solución de cliente.
+
+Evidencia de los criterios (2026-11-26, rama task/T-415, cambio openspec multi-developer-board-dispatch):
+- #1 Selección y pasos 3/3b/3c/5 filtrados por assignee (entry.ts runOnce + isOwnedBy, maintenance.ts); admisión en cola bloquea sin responsable, con dos o fuera del roster (checkQueueAdmission); entry.test.ts y maintenance.test.ts.
+- #2 board-sync.ts (commit, fetch, rebase, push, 3 intentos) medido con dos clones: evidence/measurements-9.md sección 9.1, incluida la carrera forzada (fix 6fd9812fa).
+- #3 Medido en evidence/measurements-9.md sección 9.2: el Done de A llega por fetch y la tarea de B sale de Queued sin edición manual. Una espera por dependencia ya no bloquea la cola (5cf11083f).
+- #4 .github/workflows/backlog-graph.yml (GITHUB_TOKEN sin bucle, concurrency sin cancelar, backlog.md@1.57.4, solo el fichero del holder); paso 5b eliminado. La ejecución real en GitHub se mide tras el merge (tarea 9.4).
+- #5 catalyst new crea la tarea board:graph y copia el workflow: evidence/scaffold-7.4.md; new-monorepo-graph-holder.test.ts.
+- #6 Sin branch protection en main de los repositorios de solución: PR para código impuesta por el harness, push directo para el tablero; README sección de la decisión.
+- #7 sin cambios (processes:validate OK, br:check 0 reglas impactadas).
+- #8 actualizada https://github.com/aurorajs-ai/docs/pull/20 (incluye la guía de incorporación).
+- #9 pnpm backlog:daemon (daemon.ts, etiqueta dev.aurora.backlog-dispatch.<slug>), N daemons medidos en evidence/measurements-9.md sección 9.3.
+Verificación: judgment-day APPROVED (A1, B1, B3 corregidos; B2 mantenido por decisión del responsable), /code-review high sin hallazgos aplicables, /security-review sin hallazgos. Tests: test:backlog 1682/0, test:packager 514/0, cli:test 5227 passing.
+
+PR: https://github.com/aurorajs-ai/catalyst/pull/785 (docs: https://github.com/aurorajs-ai/docs/pull/20).
 <!-- SECTION:NOTES:END -->
