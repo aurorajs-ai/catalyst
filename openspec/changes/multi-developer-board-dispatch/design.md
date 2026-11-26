@@ -125,6 +125,8 @@ pass stops and says so.
 
 - `entry.ts`: `selectNextTask(queued.filter(owned))`. `evaluateGuards` keeps receiving the WHOLE
   board, so guard 3 resolves a dependency owned by anyone.
+  Selection evaluates the owned candidates in priority-then-age order and skips one that waits on an
+  unfinished dependency, so a dependency owned by another developer cannot starve the queue.
 - `maintenance.ts`: `MaintenanceContext` gains `identity: string`. Steps 3, 3b and 3c skip tasks not
   owned; step 5 reads all children and writes a parent only when the parent is owned. Steps 0, 1, 2
   and 4 work on locks and slots, which only exist on the machine that dispatched them, so they stay
