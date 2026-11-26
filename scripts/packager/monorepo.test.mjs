@@ -138,10 +138,11 @@ describe('the package.json the packager emits into the CLI template', () => {
     assert.match(packageJson.scripts.dev, /^pnpm manual:compile && /);
   });
 
-  it('strips the worktree link step from dev, whose script does not ship', async () => {
-    // An emitted `dev` that calls the worktree link step dies on a missing file, because
-    // `scripts/worktree-link.sh` does not ship. Driven in isolation here, so the break shows up
-    // without regenerating the committed mirror first.
+  it('strips the worktree link step from dev, which runs it only in this repository', async () => {
+    // The scaffolded `dev` is reassigned without this repository's per-worktree machinery; in a
+    // scaffolded app `scripts/worktree-link.sh` runs from the Worktree Gate and the dispatcher,
+    // never from `dev`. Driven in isolation here, so the break shows up without regenerating the
+    // committed mirror first.
     const { packageJson } = await emitTemplate();
 
     assert.doesNotMatch(packageJson.scripts.dev, /worktree-link/);

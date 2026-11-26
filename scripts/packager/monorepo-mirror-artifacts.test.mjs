@@ -281,3 +281,14 @@ describe('the emitted multi-developer board files', () => {
     assert.ok(!roster.includes('@') && !/^\s*name:/m.test(roster));
   });
 });
+
+describe('the emitted worktree link script', () => {
+  // The shipped `CLAUDE.md` (Worktree Gate) and the shipped dispatcher (`slots.ts`, slot
+  // provisioning) both run `bash scripts/worktree-link.sh`; without it a scaffolded app cannot
+  // provision a worktree the backend boots in.
+  it('ships, because the shipped dispatcher invokes it', () => {
+    const slots = fs.readFileSync(path.join(TEMPLATE_DIR, 'scripts', 'backlog', 'slots.ts'), 'utf8');
+    assert.match(slots, /'scripts\/worktree-link\.sh'/);
+    assert.ok(fs.existsSync(path.join(TEMPLATE_DIR, 'scripts', 'worktree-link.sh')));
+  });
+});
