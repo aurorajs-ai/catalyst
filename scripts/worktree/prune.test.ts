@@ -340,6 +340,9 @@ describe('classify - orphan branches', () => {
   });
 });
 
+/** Head of every fake pull request and of every fake remote branch unless a test overrides it. */
+const REMOTE_HEAD = 'e3bcc6c';
+
 interface FakeIO extends PruneIO {
   calls: string[];
   lines: string[];
@@ -384,6 +387,9 @@ function fakeIO(overrides: Partial<PruneIO> = {}): FakeIO {
     currentRoot: () => MAIN_ROOT,
     removeWorktree: (path) => calls.push(`worktree remove ${path}`),
     deleteBranch: (name) => calls.push(`branch -D ${name}`),
+    pullMain: (path) => calls.push(`pull ${path}`),
+    remoteBranchHead: () => REMOTE_HEAD,
+    deleteRemoteBranch: (name, expectedHead) => calls.push(`push --delete ${name} lease=${expectedHead}`),
     pruneWorktrees: () => calls.push('worktree prune'),
     log: (line) => lines.push(line),
     error: (line) => errors.push(line),
@@ -420,10 +426,58 @@ describe('run', () => {
     assert.equal(exitCode, 0);
     assert.deepEqual(io.calls, [
       `worktree remove ${WORKTREES_DIR}/T-398`,
+      `push --delete task/T-398 lease=${REMOTE_HEAD}`,
       'branch -D task/T-398',
+      `push --delete feat/bpp lease=${REMOTE_HEAD}`,
       'branch -D feat/bpp',
       'worktree prune',
+      `pull ${MAIN_ROOT}`,
     ]);
+  });
+
+  it('deletes the remote branch with the pull request head as the lease, between the worktree and the local branch', () => {
+    const io = fakeIO({ remoteBranchHead: () => REMOTE_HEAD });
+    assert.equal(run(['--yes'], io), 0);
+    const remote = io.calls.indexOf(`push --delete task/T-398 lease=${REMOTE_HEAD}`);
+    assert.ok(remote > io.calls.indexOf(`worktree remove ${WORKTREES_DIR}/T-398`));
+    assert.ok(remote < io.calls.indexOf('branch -D task/T-398'));
+  });
+
+  it('skips the remote deletion and still deletes the local branch when the remote branch is gone', () => {
+    const io = fakeIO({ remoteBranchHead: () => null });
+    assert.equal(run(['--yes'], io), 0);
+    assert.ok(!io.calls.some((call) => call.startsWith('push --delete')));
+    assert.ok(io.calls.includes('branch -D task/T-398'));
+    assert.ok(io.calls.includes('branch -D feat/bpp'));
+    assert.deepEqual(io.errors, []);
+  });
+
+  it('keeps the local branch, prints the reason and exits non-zero when the remote branch moved', () => {
+    const io = fakeIO({ remoteBranchHead: () => 'movedhead' });
+    assert.equal(run(['--yes'], io), 1);
+    assert.ok(!io.calls.some((call) => call.startsWith('push --delete')));
+    assert.ok(!io.calls.some((call) => call.startsWith('branch -D')));
+    assert.ok(io.errors.some((line) => line.includes('task/T-398') && line.includes('movedhead')));
+  });
+
+  it('keeps the local branch and exits non-zero when the remote deletion fails', () => {
+    const io = fakeIO({
+      deleteRemoteBranch: () => {
+        throw new Error('stale info');
+      },
+    });
+    assert.equal(run(['--yes'], io), 1);
+    assert.ok(!io.calls.some((call) => call.startsWith('branch -D')));
+    assert.ok(io.errors.some((line) => line.includes('stale info')));
+  });
+
+  it('dry run names the remote deletion and touches no remote branch', () => {
+    const io = fakeIO();
+    assert.equal(run([], io), 0);
+    assert.deepEqual(io.calls, []);
+    assert.ok(io.lines.some((line) => line.includes('remove worktree') && line.includes('remote branch')));
+    assert.ok(io.lines.some((line) => line.includes('remove branch feat/bpp') && line.includes('remote branch')));
+    assert.ok(io.lines.filter((line) => line.startsWith('keep')).every((line) => !line.includes('remote branch')));
   });
 
   it('reports a failed removal, skips that branch, continues and exits non-zero', () => {
@@ -513,5 +567,48 @@ describe('run', () => {
     const exitCode = run(['--force'], io);
     assert.equal(exitCode, 1);
     assert.deepEqual(io.calls, []);
+  });
+
+  it('with --yes pulls the main checkout last, after the prune', () => {
+    const io = fakeIO();
+    assert.equal(run(['--yes'], io), 0);
+    assert.equal(io.calls[io.calls.length - 1], `pull ${MAIN_ROOT}`);
+    assert.equal(io.calls.filter((call) => call.startsWith('pull')).length, 1);
+  });
+
+  it('does not pull and says so when the main checkout is not on main', () => {
+    const io = fakeIO({
+      listWorktreesPorcelain: () =>
+        [`worktree ${MAIN_ROOT}`, 'HEAD main0000', 'branch refs/heads/chore/housekeeping', ''].join('\n'),
+    });
+    assert.equal(run(['--yes'], io), 0);
+    assert.ok(!io.calls.some((call) => call.startsWith('pull')));
+    assert.ok(io.lines.some((line) => line.includes('not on main')));
+  });
+
+  it('prints git\'s error and exits non-zero when the pull fails', () => {
+    const io = fakeIO({
+      pullMain: () => {
+        throw new Error('fatal: Not possible to fast-forward, aborting.');
+      },
+    });
+    assert.equal(run(['--yes'], io), 1);
+    assert.ok(io.errors.some((line) => line.includes('Not possible to fast-forward')));
+  });
+
+  it('pulls even when a removal failed', () => {
+    const io = fakeIO({
+      removeWorktree: () => {
+        throw new Error('cannot remove');
+      },
+    });
+    assert.equal(run(['--yes'], io), 1);
+    assert.ok(io.calls.includes(`pull ${MAIN_ROOT}`));
+  });
+
+  it('dry run does not pull', () => {
+    const io = fakeIO();
+    run([], io);
+    assert.ok(!io.calls.some((call) => call.startsWith('pull')));
   });
 });
