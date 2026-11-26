@@ -4,7 +4,7 @@ title: Grafo de dependencias del tablero (generado, no editar)
 status: To Do
 assignee: []
 created_date: '2026-09-17T10:53:00Z'
-updated_date: '2026-11-26T11:59:33Z'
+updated_date: '2026-11-26T13:30:16Z'
 labels:
   - tier:minor
   - lane:frontier
@@ -40,6 +40,7 @@ LISTAS — sin dependencias abiertas
   T-434 [To Do] - Operaciones con efectos por voz: confirmación programática y verificación del hablante
   T-435 [To Do] - Palabra de activación «Aurora» para la sesión de voz
   T-436 [To Do] - Métricas del canal de voz y batería comparativa en español
+  T-452 [To Do] - Fijar las GitHub Actions por SHA en los workflows y las plantillas
 EN ESPERA
   T-341 [To Do] - Instalar el portal de proveedores en la aplicación de IAG7 y desplegarlo en su VM de Azure  espera a: T-341.1
   T-437 [To Do] - Clasificador de relevancia para el modo manos libres  espera a: T-436
