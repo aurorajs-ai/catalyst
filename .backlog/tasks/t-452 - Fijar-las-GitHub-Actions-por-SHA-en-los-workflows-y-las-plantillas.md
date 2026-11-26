@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@carlos'
 created_date: '2026-11-26T13:21:20Z'
-updated_date: '2026-11-26T13:24:05Z'
+updated_date: '2026-11-26T13:33:13Z'
 labels:
   - tier:medium
   - lane:frontier
@@ -37,18 +37,32 @@ Files to touch:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Cada `uses:` de `.github/workflows/*.yml` apunta a un SHA de 40 caracteres seguido de `# vX.Y.Z`
-- [ ] #2 Cada `uses:` de `packages/cli/src/templates/pipeline/github/coolify/.github/workflows/deploy.yml` apunta a un SHA con su versión en comentario
-- [ ] #3 La copia de `backlog-graph.yml` en `packages/cli/src/templates/monorepo/` queda igual que la raíz tras regenerar el espejo del packager
-- [ ] #4 Cada SHA se comprueba contra la etiqueta publicada de su action (`gh api repos/<owner>/<repo>/git/ref/tags/<tag>`)
-- [ ] #5 Documentación técnica revisada con `catalyst-docs-from-spec` (tarea y diff) — sin cambios | actualizada <PR de docs>
-- [ ] #6 Procesos y reglas de negocio de `cli` revisados: procesos con `/processes:check`, reglas con `/business-rules:check` — sin cambios | actualizados <ids>
+- [x] #1 Cada `uses:` de `.github/workflows/*.yml` apunta a un SHA de 40 caracteres seguido de `# vX.Y.Z`
+- [x] #2 Cada `uses:` de `packages/cli/src/templates/pipeline/github/coolify/.github/workflows/deploy.yml` apunta a un SHA con su versión en comentario
+- [x] #3 La copia de `backlog-graph.yml` en `packages/cli/src/templates/monorepo/` queda igual que la raíz tras regenerar el espejo del packager
+- [x] #4 Cada SHA se comprueba contra la etiqueta publicada de su action (`gh api repos/<owner>/<repo>/git/ref/tags/<tag>`)
+- [x] #5 Documentación técnica revisada con `catalyst-docs-from-spec` (tarea y diff) — sin cambios | actualizada <PR de docs>
+- [x] #6 Procesos y reglas de negocio de `cli` revisados: procesos con `/processes:check`, reglas con `/business-rules:check` — sin cambios | actualizados <ids>
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Scoped tests pass with the command declared in the task
-- [ ] #2 Prettier and barrels lint pass on the diff
-- [ ] #3 Every acceptance criterion is checked with evidence
-- [ ] #4 PR opened to main or to the parent branch
+- [x] #1 Scoped tests pass with the command declared in the task
+- [x] #2 Prettier and barrels lint pass on the diff
+- [x] #3 Every acceptance criterion is checked with evidence
+- [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Evidencia:
+- AC1/AC2: 41 líneas uses: en .github/workflows/*.yml (9 ficheros) y en las dos plantillas; ninguna sin el patrón @<sha40> # vX.Y.Z.
+- Fijado al commit que cada etiqueta flotante resolvía el 2026-11-26 (sin cambio de comportamiento). pnpm/action-setup@v4 apunta a v4.3.0, no a v4.4.0.
+- AC3: tras node scripts/packager/publish.mjs, diff de backlog-graph.yml raíz vs plantilla = idéntico. El packager también reescribe 21 ficheros de frontend (Spartan, tsconfig) y .backlog/config.yml: deriva previa en main, fuera del alcance, descartada.
+- AC4: las 8 parejas action/etiqueta comprobadas con gh api repos/<repo>/git/ref/tags/<tag> (desreferenciando etiquetas anotadas): todas OK.
+- AC5: catalyst-docs-from-spec, modo B — sin cambios (lo que ve el desarrollador no cambia; ninguna página de docs cita estas etiquetas).
+- AC6: no existe blueprint/cli: sin procesos ni reglas de negocio — sin cambios.
+- DoD1: pnpm --dir packages/cli test → 5227 passing.
+- DoD2: Prettier limpio en las líneas del diff; el aviso en deploy.yml:9 (comillas dobles) ya estaba en main.
+<!-- SECTION:NOTES:END -->
