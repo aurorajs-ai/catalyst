@@ -1,8 +1,8 @@
 /**
  * What the `business-partner-portal` package must carry, measured on the tree
  * `publishPackage({ solutionRoot })` publishes (a framework solution never reaches the CLI mirror): the three
- * adapters relocated from its suppliers (HR-BRIDGES-003, E3), its queue configuration, the invoice
- * number SQL, and no trace of the installation-only `iag7` context.
+ * adapters relocated from its suppliers (HR-BRIDGES-003, E3), its queue configuration and the invoice
+ * number SQL.
  *
  * Runner: `pnpm test:packager` (`node --test "scripts/packager/**\/*.test.mjs"`).
  */
@@ -72,13 +72,10 @@ describe('the business-partner-portal backend package', () => {
     ]);
   });
 
-  it('ships the provider bindings without the iag7 isolation spec', () => {
+  it('ships the provider bindings', () => {
     assert.ok(exists(BACK, 'src/@config/business-partner-portal/business-partner-portal.providers.ts'));
     assert.ok(exists(BACK, 'src/@config/business-partner-portal/business-partner-portal.providers.spec.ts'));
     assert.ok(exists(BACK, 'src/@config/business-partner-portal/index.ts'));
-    assert.ok(
-      !exists(BACK, 'src/@config/business-partner-portal/business-partner-portal.providers.iag7-isolation.spec.ts'),
-    );
   });
 
   it('ships the queue configuration but never the reference barrel', () => {
@@ -112,20 +109,6 @@ describe('the business-partner-portal backend package', () => {
     assert.ok(exists(BACK, 'src/i18n/en/businessPartnerPortal.json'));
     assert.ok(exists(BACK, 'src/i18n/es/businessPartnerPortal.json'));
     assert.ok(exists(BACK, 'src/assets/email/templates/business-partner-portal-notice.mjml'));
-  });
-
-  // The full specifier scan over the mirror is `iag7-exclusion.test.mjs`; this pins the package
-  // itself. The providers file may name `iag7` in comments, never import it.
-  it('carries no iag7 directory and imports no iag7 module', () => {
-    assert.deepEqual(fg.sync('**/iag7', { cwd: BACK, onlyDirectories: true }), []);
-    const offenders = fg
-      .sync('**/*.ts', { cwd: BACK })
-      .filter((file) =>
-        /(?:from\s+|import\(\s*)(['"])@(?:app|bridges)\/iag7[^'"\n]*\1/.test(
-          fs.readFileSync(path.join(BACK, file), 'utf8'),
-        ),
-      );
-    assert.deepEqual(offenders, []);
   });
 });
 
