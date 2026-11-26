@@ -22,21 +22,38 @@ import { injectHlmPaginationConfig } from './hlm-pagination.token';
   providers: [provideIcons({ lucideChevronLeft })],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <a
-      [attr.aria-label]="ariaLabel()"
-      [class]="_computedClass()"
-      [link]="link()"
-      [queryParams]="queryParams()"
-      [queryParamsHandling]="queryParamsHandling()"
-      [size]="_size()"
-      hlmPaginationLink
-    >
-      <ng-icon
-        name="lucideChevronLeft"
-        class="rtl:rotate-180"
-      />
-      <span [class]="_labelClass()">{{ text() }}</span>
-    </a>
+    @if (link() === undefined) {
+      <!-- Without a link this is an action, so render a focusable button instead of an anchor without href. -->
+      <button
+        type="button"
+        [attr.aria-label]="ariaLabel()"
+        [class]="_computedClass()"
+        [size]="_size()"
+        hlmPaginationLink
+      >
+        <ng-icon
+          name="lucideChevronLeft"
+          class="rtl:rotate-180"
+        />
+        <span [class]="_labelClass()">{{ text() }}</span>
+      </button>
+    } @else {
+      <a
+        [attr.aria-label]="ariaLabel()"
+        [class]="_computedClass()"
+        [link]="link()"
+        [queryParams]="queryParams()"
+        [queryParamsHandling]="queryParamsHandling()"
+        [size]="_size()"
+        hlmPaginationLink
+      >
+        <ng-icon
+          name="lucideChevronLeft"
+          class=""
+        />
+        <span [class]="_labelClass()">{{ text() }}</span>
+      </a>
+    }
   `,
 })
 export class HlmPaginationPrevious {
