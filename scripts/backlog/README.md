@@ -328,7 +328,7 @@ itself, so both writers below share the exact same decision.
 **Two callers, one function — different resolution each.** `pnpm backlog:graph` (`graph-cli.ts`'s
 entry point, which binds `graph.ts`'s pure `runGraphCli` to the real world) prints the current view
 and edits nothing; `pnpm backlog:graph --write` also calls `decideGraphWrite` and applies a `write`
-decision immediately. It resolves the board through the MAIN checkout with `entry.ts`'s
+decision; only the graph workflow runs it, a developer never does. It resolves the board through the MAIN checkout with `entry.ts`'s
 `resolveContext` — the same resolver every dispatcher entry point uses — so running it from a
 worktree operates the main checkout's board and not the worktree's own copy, which would be a blind
 reconciler.
@@ -733,7 +733,7 @@ owns that risk.
 | `backlog:daemon install --assignee @<id>` / `status` / `uninstall` | `tsx scripts/backlog/daemon.ts` | Install, inspect or remove this repository's dispatcher daemon (see "Installing the daemon") |
 | `backlog:watch` | `tsx scripts/backlog/watch.ts` | Tail a running attempt's log, or list busy slots |
 | `backlog:graph` | `tsx scripts/backlog/graph-cli.ts` | Print the current dependency view (see "The dependency view" above). No board write. Exits non-zero on an unrecognized argument or a partial board read |
-| `backlog:graph --write` | same script, one flag | Also refresh the graph-holder task immediately, instead of waiting for the graph workflow's next run. Exits non-zero instead of writing on an unrecognized argument, a partial board read, more than one holder, or a failed read/write |
+| `backlog:graph --write` | same script, one flag | The graph workflow's command: refreshes the graph-holder task. A developer never runs it locally (a local write would be committed by the board sync as a second writer); read the view with `pnpm backlog:graph`. Exits non-zero instead of writing on an unrecognized argument, a partial board read, more than one holder, or a failed read/write |
 | `test:backlog` | `node --import tsx --test "scripts/backlog/**/*.test.ts"` | Run every dispatcher unit/contract test |
 
 ```bash
