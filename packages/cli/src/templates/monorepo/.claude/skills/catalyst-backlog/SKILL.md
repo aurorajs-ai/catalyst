@@ -858,8 +858,10 @@ and a subtask never waits for its own parent this way. No link is ever guessed f
 tasks touch. The waiting section is a topological order, so a task never appears before what it
 waits for. It reads the board fresh at call time, in the main checkout, and edits nothing — this is
 the interface an AI consumer reads, never the graph-holder task described below, which can lag it by
-one workflow run and by any board change not pushed yet. `pnpm backlog:graph --write` also refreshes
-that task immediately, instead of waiting for the workflow.
+one workflow run and by any board change not pushed yet. `--write` is the graph workflow's
+command and a developer never runs it locally: a local write would be committed and pushed by the
+board sync, a second writer of the holder. A developer reads the current view with
+`pnpm backlog:graph` (no flag).
 
 **Check the exit code, not just the text.** The command reports a partial board read on stderr
 BEFORE printing the view — a task waiting on one that could not be read would otherwise render
@@ -888,7 +890,7 @@ the label on only one — removing it from all but one brings the view back on t
 
 **The refresh REPLACES THE WHOLE DESCRIPTION, without reading it first.** Whichever text a holder's
 description carries — the view, the ambiguity notice, or anything a person wrote by hand — the next
-refresh overwrites all of it outright, on both `pnpm backlog:graph --write` and the graph workflow. This is accepted behaviour: `board:graph` declares that a task's description is machine-owned
+refresh overwrites all of it outright, on the graph workflow's `--write` run. This is accepted behaviour: `board:graph` declares that a task's description is machine-owned
 from now on, so never put the label on a task whose description is worth keeping (see
 `scripts/backlog/README.md`'s "Accepted risks").
 
