@@ -90,6 +90,8 @@ export interface Decision {
   target: string;
   branch: string;
   prNumber?: number;
+  /** Head commit of the merged pull request; set on `remove` decisions only. */
+  prHead?: string;
   reason: string;
 }
 
@@ -100,6 +102,7 @@ interface MergeVerdict {
   action: Decision['action'];
   reason: string;
   prNumber?: number;
+  prHead?: string;
 }
 
 /** A branch qualifies only with a MERGED PR whose head commit is the local head. */
@@ -131,7 +134,12 @@ function judgeBranch(branch: string, localHead: string, pullRequests: PullReques
     };
   }
 
-  return { action: ACTION.REMOVE, reason: `pull request merged (#${latest.number})`, prNumber: latest.number };
+  return {
+    action: ACTION.REMOVE,
+    reason: `pull request merged (#${latest.number})`,
+    prNumber: latest.number,
+    prHead: latest.headRefOid,
+  };
 }
 
 /** Interactive worktrees under `<main>/.claude/worktrees/`: not dispatcher slots, not detached. */
@@ -199,6 +207,12 @@ export interface PruneIO {
   currentRoot(): string;
   removeWorktree(worktreePath: string): void;
   deleteBranch(branch: string): void;
+  /** Head commit of `origin/<branch>`; null when the remote has no such branch. */
+  remoteBranchHead(branch: string): string | null;
+  /** Deletes `origin/<branch>` only while it still points at `expectedHead`. */
+  deleteRemoteBranch(branch: string, expectedHead: string): void;
+  /** Fast-forwards `main` of the checkout at `mainCheckoutPath` from `origin`; throws when git refuses. */
+  pullMain(mainCheckoutPath: string): void;
   pruneWorktrees(): void;
   log(line: string): void;
   error(line: string): void;
@@ -217,7 +231,20 @@ function describeError(error: unknown): string {
 }
 
 function formatDecision(decision: Decision): string {
-  return `${decision.action} ${decision.kind} ${decision.target} - ${decision.reason}`;
+  const remoteNote = decision.action === ACTION.REMOVE ? ' (remote branch deleted too)' : '';
+  return `${decision.action} ${decision.kind} ${decision.target} - ${decision.reason}${remoteNote}`;
+}
+
+/** Deletes `origin/<branch>` when it still holds the merged head; throws when it moved. */
+function deleteRemoteBranchOfMerged(io: PruneIO, branch: string, prHead: string): void {
+  const remoteHead = io.remoteBranchHead(branch);
+  // An absent ref is the normal outcome (GitHub may have deleted it), and the lease below cannot
+  // tell it apart from a moved one: both come back as the same rejection.
+  if (remoteHead === null) return;
+  if (remoteHead !== prHead) {
+    throw new Error(`origin/${branch} points at ${remoteHead}, not at the merged pull request head ${prHead}`);
+  }
+  io.deleteRemoteBranch(branch, prHead);
 }
 
 /** Returns the process exit code. Dry run unless `--yes` is passed. */
@@ -230,10 +257,12 @@ export function run(args: string[], io: PruneIO): number {
   const apply = args.includes(APPLY_FLAG);
 
   let decisions: Decision[];
+  let mainCheckout: WorktreeEntry;
   try {
     const worktrees = parseWorktreeList(io.listWorktreesPorcelain());
     const currentRoot = io.currentRoot();
-    const [mainCheckout, ...linked] = worktrees;
+    let linked: WorktreeEntry[];
+    [mainCheckout, ...linked] = worktrees;
     // Only worktrees classify() may remove are inspected: git status throws on a missing directory
     // and has no business running inside a live dispatcher slot.
     const dirtyPaths = linked
@@ -266,6 +295,9 @@ export function run(args: string[], io: PruneIO): number {
         io.removeWorktree(decision.target);
         removedWorktree = true;
       }
+      if (decision.prHead !== undefined) {
+        deleteRemoteBranchOfMerged(io, decision.branch, decision.prHead);
+      }
       io.deleteBranch(decision.branch);
       io.log(`removed ${decision.kind} ${decision.target}`);
     } catch (error) {
@@ -281,6 +313,17 @@ export function run(args: string[], io: PruneIO): number {
       failed = true;
       io.error(`failed worktree prune: ${describeError(error)}`);
     }
+  }
+
+  if (mainCheckout.branch === DEFAULT_BRANCH) {
+    try {
+      io.pullMain(mainCheckout.path);
+    } catch (error) {
+      failed = true;
+      io.error(`failed ${DEFAULT_BRANCH} pull: ${describeError(error)}`);
+    }
+  } else {
+    io.log(`main checkout is not on ${DEFAULT_BRANCH}, not pulling`);
   }
 
   return failed ? 1 : 0;
@@ -316,6 +359,16 @@ function realIO(): PruneIO {
     },
     deleteBranch: (branch) => {
       git(['branch', '-D', branch]);
+    },
+    remoteBranchHead: (branch) => {
+      const [head] = git(['ls-remote', 'origin', `refs/heads/${branch}`]).split('\t');
+      return head === '' ? null : head;
+    },
+    deleteRemoteBranch: (branch, expectedHead) => {
+      git(['push', `--force-with-lease=refs/heads/${branch}:${expectedHead}`, 'origin', '--delete', branch]);
+    },
+    pullMain: (mainCheckoutPath) => {
+      git(['-C', mainCheckoutPath, 'pull', '--ff-only', 'origin', DEFAULT_BRANCH]);
     },
     pruneWorktrees: () => {
       git(['worktree', 'prune']);
