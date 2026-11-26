@@ -46,6 +46,9 @@ async function copyMonorepo() {
       'scripts/processes/**',
       // `pnpm worktree:prune`: the Worktree Gate in the shipped `CLAUDE.md` points at it.
       'scripts/worktree/**',
+      // The Worktree Gate in the shipped `CLAUDE.md` and the shipped dispatcher (`slots.ts`) both
+      // run it to link the gitignored `backend/.keys` and `backend/.env` into a new worktree.
+      'scripts/worktree-link.sh',
       '.envrc',
       '.gitignore',
       '.mcp.json',
@@ -210,7 +213,7 @@ export async function editPackageJson(publishDir = PUBLISH) {
   // `dev` is reassigned rather than edited in place: a scaffolded app needs it, but not in the
   // shape this repository's root uses. A scaffolded app does not ship `scripts/dev.ts` or
   // `scripts/dev-ports.ts` (the per-worktree port assignment is this repository's own machinery,
-  // same reason `dev:wt` and `scripts/worktree-link.sh` are dropped above), and it has no
+  // same reason `dev:wt` is dropped above), and it has no
   // `core:dev` pane either (no framework watcher to start). `manual:compile` stays first, as in the
   // root: the compiled index is gitignored and the backend reads it only at boot.
   pkg.scripts.dev = 'pnpm manual:compile && concurrently -n back,front -c blue,green "pnpm back:dev" "pnpm front:dev"';
