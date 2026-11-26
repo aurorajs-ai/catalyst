@@ -7,7 +7,7 @@ status: Done
 assignee:
   - '@carlos'
 created_date: '2026-11-17T10:00:00Z'
-updated_date: '2026-11-26T11:20:52Z'
+updated_date: '2026-11-26T11:43:29Z'
 labels:
   - tier:complex
   - lane:frontier
@@ -98,6 +98,8 @@ PR: https://github.com/aurorajs-ai/catalyst/pull/785 (docs: https://github.com/a
 - **Fallos de entorno:** desconocido
 - **Tiempo de ciclo:** desconocido
 - **Fuente:** PR #785
+
+Cierre 2026-11-26: tareas 2.3, 8.4 y 9.4 medidas tras el merge (runs 45809480297 y 45810244955; holder fe0be67f1 sin nueva ejecución). Cambio archivado como openspec/changes/archive/2026-11-26-multi-developer-board-dispatch (specs aplicadas) en https://github.com/aurorajs-ai/catalyst/pull/788. business-rules:promote: sin cambios (la propuesta no declara reglas). Docs: https://github.com/aurorajs-ai/docs/pull/20.
 <!-- SECTION:NOTES:END -->
 
 ## Comments
