@@ -61,6 +61,7 @@
       "@spartan-ng/helm/avatar": ["./libs/ui/avatar/src/index.ts"],
       "@spartan-ng/helm/badge": ["./libs/ui/badge/src/index.ts"],
       "@spartan-ng/helm/breadcrumb": ["./libs/ui/breadcrumb/src/index.ts"],
+      "@spartan-ng/helm/bubble": ["./libs/ui/bubble/src/index.ts"],
       "@spartan-ng/helm/button": ["./libs/ui/button/src/index.ts"],
       "@spartan-ng/helm/button-group": ["./libs/ui/button-group/src/index.ts"],
       "@spartan-ng/helm/calendar": ["./libs/ui/calendar/src/index.ts"],
@@ -84,6 +85,8 @@
       "@spartan-ng/helm/kbd": ["./libs/ui/kbd/src/index.ts"],
       "@spartan-ng/helm/label": ["./libs/ui/label/src/index.ts"],
       "@spartan-ng/helm/menubar": ["./libs/ui/menubar/src/index.ts"],
+      "@spartan-ng/helm/message": ["./libs/ui/message/src/index.ts"],
+      "@spartan-ng/helm/message-scroller": ["./libs/ui/message-scroller/src/index.ts"],
       "@spartan-ng/helm/native-select": ["./libs/ui/native-select/src/index.ts"],
       "@spartan-ng/helm/navigation-menu": ["./libs/ui/navigation-menu/src/index.ts"],
       "@spartan-ng/helm/pagination": ["./libs/ui/pagination/src/index.ts"],
@@ -107,12 +110,9 @@
       "@spartan-ng/helm/toggle": ["./libs/ui/toggle/src/index.ts"],
       "@spartan-ng/helm/toggle-group": ["./libs/ui/toggle-group/src/index.ts"],
       "@spartan-ng/helm/tooltip": ["./libs/ui/tooltip/src/index.ts"],
+      "@spartan-ng/helm/trace": ["./libs/ui/trace/src/index.ts"],
       "@spartan-ng/helm/typography": ["./libs/ui/typography/src/index.ts"],
-      "@spartan-ng/helm/utils": ["./libs/ui/utils/src/index.ts"],
-      "@spartan-ng/helm/message": ["./libs/ui/message/src/index.ts"],
-      "@spartan-ng/helm/message-scroller": ["./libs/ui/message-scroller/src/index.ts"],
-      "@spartan-ng/helm/bubble": ["./libs/ui/bubble/src/index.ts"],
-      "@spartan-ng/helm/trace": ["./libs/ui/trace/src/index.ts"]
+      "@spartan-ng/helm/utils": ["./libs/ui/utils/src/index.ts"]
     }
   },
   "angularCompilerOptions": {
