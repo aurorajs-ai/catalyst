@@ -1175,9 +1175,16 @@ export function realBoardSyncGit(
           .split('\n')
           .map((line) => line.trim())
           .filter(Boolean);
-        return paths.length > 0
-          ? { kind: 'conflict', paths }
-          : { kind: 'error', message: describeExecFailure(error) };
+        if (paths.length > 0) return { kind: 'conflict', paths };
+        // A rebase can also stop with no unmerged path (an untracked file in the way of a pick, the
+        // timeout kill): leaving it would strand the checkout detached mid-rebase.
+        const message = describeExecFailure(error);
+        const inProgress = ['rebase-merge', 'rebase-apply'].some((dir) =>
+          fs.existsSync(path.resolve(mainCheckoutPath, git(['rev-parse', '--git-path', dir]).trim())),
+        );
+        if (!inProgress) return { kind: 'error', message };
+        git(['rebase', '--abort']);
+        return { kind: 'error', message: `${message} — the rebase was aborted and the local commits are intact` };
       }
     },
     abortRebase: () => void git(['rebase', '--abort']),

@@ -3399,6 +3399,31 @@ describe('realBoardSyncGit — classification over real repositories', () => {
     assert.equal(result.kind, 'error');
   });
 
+  it('aborts a rebase that stopped WITHOUT unmerged paths, so the checkout is not left detached mid-rebase', () => {
+    const { a, b } = setup();
+    commitFile(a, '.backlog/tasks/T-2.md', 'a\n');
+    git(a, 'push', '-q', 'origin', 'main');
+    commitFile(b, '.backlog/tasks/T-3.md', 'b\n');
+    commitFile(b, '.backlog/tasks/T-1.md', 'status: Blocked\n');
+    // post-checkout runs after the rebase moved to origin/main and before it replays the second
+    // commit: a tracked file written under the rebase makes that pick stop with no unmerged paths.
+    fs.writeFileSync(
+      path.join(b, '.git', 'hooks', 'post-checkout'),
+      "#!/bin/sh\n[ -n \"$(git status --porcelain)\" ] || echo dirty > .backlog/tasks/T-1.md\n",
+      { mode: 0o755 },
+    );
+    const sync = realBoardSyncGit(b);
+
+    sync.fetch();
+    const result = sync.rebase();
+
+    assert.equal(result.kind, 'error');
+    assert.match((result as { message: string }).message, /rebase was aborted/);
+    assert.equal(git(b, 'rev-parse', '--abbrev-ref', 'HEAD').trim(), 'main');
+    assert.ok(!fs.existsSync(path.join(b, '.git', 'rebase-merge')));
+    assert.ok(!fs.existsSync(path.join(b, '.git', 'rebase-apply')));
+  });
+
   it('classifies a push that lost the race as rejected', () => {
     const { a, b } = setup();
     commitFile(b, '.backlog/tasks/T-3.md', 'b\n');
