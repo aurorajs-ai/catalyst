@@ -1,11 +1,11 @@
 ---
 id: T-452
 title: Fijar las GitHub Actions por SHA en los workflows y las plantillas
-status: In Progress
+status: Done
 assignee:
   - '@carlos'
 created_date: '2026-11-26T13:21:20Z'
-updated_date: '2026-11-26T13:33:13Z'
+updated_date: '2026-11-26T14:11:06Z'
 labels:
   - tier:medium
   - lane:frontier
@@ -65,4 +65,27 @@ Evidencia:
 - AC6: no existe blueprint/cli: sin procesos ni reglas de negocio — sin cambios.
 - DoD1: pnpm --dir packages/cli test → 5227 passing.
 - DoD2: Prettier limpio en las líneas del diff; el aviso en deploy.yml:9 (comillas dobles) ya estaba en main.
+
+## Registro de ejecución
+
+- **Modo:** supervisada — desconocido
+- **Resultado del intento 1:** desconocido
+- **Rondas de corrección:** desconocido — revisor: desconocido
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** desconocido — tipo: desconocido
+- **Fallos de entorno:** desconocido
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #789
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-11-26T14:11:06Z
+
+---
+
+PR mergeado: tarea completada.
+
+---
+<!-- COMMENTS:END -->
