@@ -4,9 +4,10 @@ title: >-
   El tablero y el dispatcher funcionan con varios programadores en un
   repositorio de solución
 status: In Progress
-assignee: []
+assignee:
+  - '@carlos'
 created_date: '2026-11-17T10:00:00Z'
-updated_date: '2026-11-26T09:44:55Z'
+updated_date: '2026-11-26T11:09:53Z'
 labels:
   - tier:complex
   - lane:frontier
