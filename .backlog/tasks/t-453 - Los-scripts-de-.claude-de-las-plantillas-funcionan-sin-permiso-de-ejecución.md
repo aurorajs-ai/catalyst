@@ -1,11 +1,11 @@
 ---
 id: T-453
 title: Los scripts de .claude de las plantillas funcionan sin permiso de ejecución
-status: In Progress
+status: Done
 assignee:
   - '@carlos'
 created_date: '2026-11-26T13:57:07Z'
-updated_date: '2026-11-26T14:09:20Z'
+updated_date: '2026-11-26T15:00:59Z'
 labels:
   - tier:minor
   - lane:local
@@ -64,4 +64,35 @@ Evidencia (commit 71a4c8f0c):
 - DoD2: Prettier avisa en templates/ai/claude/.claude/settings.json, igual que en origin/main (preexistente).
 
 PR: https://github.com/aurorajs-ai/catalyst/pull/791
+
+## Registro de ejecución
+
+- **Modo:** supervisada — desconocido
+- **Resultado del intento 1:** desconocido
+- **Rondas de corrección:** desconocido — revisor: desconocido
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** desconocido — tipo: desconocido
+- **Fallos de entorno:** desconocido
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #791
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-11-26T15:00:59Z
+
+---
+
+PR mergeado: tarea completada.
+
+---
+
+created: 2026-11-26T15:00:59Z
+
+---
+
+rama task/T-453 NO borrada: conserva commits que no están en origin/main (posible push de rescate sobre una PR ya mergeada — T-6.3). Revísala a mano antes de borrarla.
+
+---
+<!-- COMMENTS:END -->
