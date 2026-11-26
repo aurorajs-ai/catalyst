@@ -1,4 +1,4 @@
-project_name: "aurora-catalyst"
+project_name: "catalyst"
 default_status: "To Do"
 # Order is load-bearing: Backlog.md reads the LAST entry as the terminal status, and refuses
 # `task complete` on a task that is not in it ("Task T-n is not <last>. Set status to ...").
