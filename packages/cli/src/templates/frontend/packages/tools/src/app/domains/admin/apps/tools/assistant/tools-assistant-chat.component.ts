@@ -154,8 +154,9 @@ const EXAMPLE_QUESTIONS = ['WhatCanIDo', 'HowToCreate', 'WhichPermissions'] as c
                 class="h-full gap-0 rounded-none py-0 shadow-none ring-0"
                 hlmCard
               >
+                <!-- No divider: a fade below the bar lets the conversation dissolve under it. -->
                 <header
-                  class="border-b py-3"
+                  class="after:from-card relative z-10 items-center py-1.5 after:pointer-events-none after:absolute after:inset-x-0 after:top-full after:h-6 after:bg-linear-to-b after:to-transparent"
                   hlmCardHeader
                 >
                   <h2 hlmCardTitle>{{ t('tools.assistant.Title') }}</h2>
@@ -220,12 +221,14 @@ const EXAMPLE_QUESTIONS = ['WhatCanIDo', 'HowToCreate', 'WhichPermissions'] as c
                       hlmMessageScrollerProvider
                     >
                       <hlm-message-scroller>
+                        <!-- No bottom mask: the floating input box hides the end of the conversation. -->
                         <div
+                          class="scroll-fade-none"
                           [aria-label]="t('tools.assistant.ConversationLabel')"
                           hlmMessageScrollerViewport
                         >
                           <div
-                            class="gap-4 p-4"
+                            class="gap-4 p-4 pb-12"
                             hlmMessageScrollerContent
                           >
                             @for (message of assistant.messages(); track message.id) {
@@ -448,6 +451,7 @@ const EXAMPLE_QUESTIONS = ['WhatCanIDo', 'HowToCreate', 'WhichPermissions'] as c
                           </div>
                         </div>
                         <button
+                          class="data-[direction=end]:bottom-12"
                           [aria-label]="t('tools.assistant.JumpToLatest')"
                           hlmMessageScrollerButton
                         ></button>
@@ -456,8 +460,11 @@ const EXAMPLE_QUESTIONS = ['WhatCanIDo', 'HowToCreate', 'WhichPermissions'] as c
                   }
                 </div>
 
+                <!-- The input box floats: the footer rises 2rem over the conversation, clear in that band
+                     (the conversation shows round the box's corners, no straight cut) and solid below it,
+                     so nothing scrolls past under the box. The scroller pads and lifts its button to match. -->
                 <footer
-                  class="flex-col items-stretch gap-2 border-t p-3"
+                  class="relative z-10 -mt-8 flex-col items-stretch gap-2 bg-[linear-gradient(to_bottom,transparent_2rem,var(--card)_2rem)] p-3 pt-0"
                   hlmCardFooter
                 >
                   @if (hint(); as hintKey) {
@@ -478,7 +485,7 @@ const EXAMPLE_QUESTIONS = ['WhatCanIDo', 'HowToCreate', 'WhichPermissions'] as c
                       {{ t(errorKey) }}
                     </p>
                   }
-                  <hlm-input-group>
+                  <hlm-input-group class="bg-card dark:bg-card rounded-2xl">
                     <textarea
                       data-testid="assistant-input"
                       class="max-h-32 min-h-10"
@@ -515,8 +522,16 @@ const EXAMPLE_QUESTIONS = ['WhatCanIDo', 'HowToCreate', 'WhichPermissions'] as c
                           (keydown)="onWaveKey($event, true)"
                           (keyup)="onWaveKey($event, false)"
                         >
-                          <!-- The waves shrink into the dots when the session opens. -->
+                          <!-- The waves shrink when the session opens: a spinner while the channel opens,
+                               then the level dots. -->
                           <span class="relative grid size-5 shrink-0 place-items-center">
+                            @if (phase() === 'opening') {
+                              <hlm-spinner
+                                data-testid="assistant-voice-opening"
+                                aria-hidden="true"
+                                class="col-start-1 row-start-1 size-4"
+                              />
+                            }
                             <ng-icon
                               name="lucideAudioLines"
                               data-testid="assistant-voice-wave"
@@ -531,8 +546,8 @@ const EXAMPLE_QUESTIONS = ['WhatCanIDo', 'HowToCreate', 'WhichPermissions'] as c
                               data-testid="assistant-voice-level"
                               aria-hidden="true"
                               class="col-start-1 row-start-1 transition-opacity duration-200 motion-reduce:transition-none"
-                              [attr.data-visible]="voice.isActive()"
-                              [class.opacity-0]="!voice.isActive()"
+                              [attr.data-visible]="phase() === 'ready'"
+                              [class.opacity-0]="phase() !== 'ready'"
                               width="20"
                               height="20"
                               viewBox="0 0 20 20"
