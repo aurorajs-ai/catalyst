@@ -51,6 +51,7 @@ on:
       - 'scripts/manual/**'
       - 'scripts/processes/**'
       - 'scripts/worktree/**'
+      - 'scripts/worktree-link.sh'
       - '.envrc'
       - '.gitignore'
       - '.mcp.json'
