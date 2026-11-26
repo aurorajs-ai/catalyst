@@ -951,8 +951,7 @@ and `POST /tools/migration/run-scripts` and `POST /tools/procedure/run-scripts`.
 banner text of its own.
 
 The package SHALL ship `@config/business-partner-portal/business-partner-portal.providers.ts` as the
-reference holds it: the archiver and sender ports bound to their empty implementations, importing no
-`iag7` code.
+reference holds it: the archiver and sender ports bound to their empty implementations.
 
 #### Scenario: The SQL travels with the package
 

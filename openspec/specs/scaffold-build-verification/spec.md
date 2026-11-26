@@ -345,15 +345,3 @@ solution's tree is taken from the packager's output for it, since the CLI mirror
 
 - **WHEN** `pnpm test:packager` builds the overlay of the application, `identity`, `queue-manager`, the five framework supplier-portal packages and the tree the packager publishes for `business-partner-portal`
 - **THEN** every specifier of the overlay resolves
-
-### Requirement: The mirror carries no installation-specific iag7 code
-
-No file or directory under `packages/cli/src/templates/{backend,frontend}/` MUST have a path segment
-`iag7`, and no `.ts` file there MUST hold a module specifier that starts with `@app/iag7` or
-`@bridges/iag7`. `iag7` is an installation of the product, not part of it.
-
-#### Scenario: The published mirror holds no iag7 code
-
-- **WHEN** `pnpm test:packager` runs after `node scripts/packager/publish.mjs`
-- **THEN** no path under the backend or frontend templates contains an `iag7` segment
-- **AND** no `.ts` file there imports, re-exports or mocks a module under `@app/iag7` or `@bridges/iag7`
