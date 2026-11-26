@@ -85,6 +85,7 @@ copies of that group's edits. This change is supervised: `scripts/backlog/` is o
 - [x] 11.1 SPEC CONFORMITY: a read-only verifier walks every requirement and scenario of the four delta specs and classifies each as implemented, partial or missing, with file:line and the covering test; ticked boxes here are not evidence. Any partial or missing item returns to implementation before 11.2.
 - [x] 11.2 `/security-review` over the diff: the graph workflow holds a write-scoped `GITHUB_TOKEN` and pushes to `main`, and `daemon.ts` writes into `~/Library/LaunchAgents`; fix confirmed findings before 11.3.
 - [ ] 11.3 `judgment-day` with two blind judges (orchestrator verifies every severe finding, fix, one scoped re-judge) plus `/code-review high` because the diff touches `packages/`; each judge checks test quality ("would this test fail if the logic broke?"); fix verified findings and verify `pnpm test:backlog`, `pnpm test:packager` and `pnpm cli:test` are green.
+- [x] 11.4 Judgment-day finding B3: a candidate waiting on an unfinished dependency no longer starves the owned `Queued` tasks behind it; `runOnce` walks the candidates in selection order (`orderQueued`), skips a dependency wait, and still stops on any other wait (`entry.test.ts`).
 
 ## Workflow follow-up
 

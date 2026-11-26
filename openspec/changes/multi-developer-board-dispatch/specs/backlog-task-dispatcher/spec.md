@@ -322,6 +322,23 @@ assigned to another developer, SHALL never be selected by this machine.
 - **WHEN** a `Queued` task has no assignee
 - **THEN** no machine selects it
 
+#### Scenario: A candidate waiting on a dependency does not hold the queue
+
+- **WHEN** the first owned `Queued` candidate waits on an unfinished dependency and a later owned
+  candidate passes every guard
+- **THEN** the first stays `Queued` untouched and the reconciler evaluates the next candidate in
+  the same order, launching the first one whose guards pass
+
+#### Scenario: A wait for any other reason still stops the pass
+
+- **WHEN** a candidate waits for a reason other than an unfinished dependency, such as no free slot
+- **THEN** the pass ends without evaluating the following candidates
+
+#### Scenario: Every candidate waits on a dependency
+
+- **WHEN** every owned `Queued` candidate waits on an unfinished dependency
+- **THEN** the pass reports waiting for the first candidate in selection order and launches nothing
+
 ### Requirement: Twelve dispatch guards over the selected task
 
 The system SHALL evaluate twelve guards over the selected `Queued` task, in a fixed order, before
