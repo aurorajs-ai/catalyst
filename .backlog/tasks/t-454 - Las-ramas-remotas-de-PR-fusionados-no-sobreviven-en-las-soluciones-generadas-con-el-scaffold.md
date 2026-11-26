@@ -3,9 +3,11 @@ id: T-454
 title: >-
   Las ramas remotas de PR fusionados no sobreviven en las soluciones generadas
   con el scaffold
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@carlos'
 created_date: '2026-11-26T19:38:55Z'
+updated_date: '2026-11-26T19:39:19Z'
 labels:
   - tier:medium
   - lane:frontier
