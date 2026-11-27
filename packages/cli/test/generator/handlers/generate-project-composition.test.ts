@@ -10,7 +10,7 @@
 import { expect } from 'chai';
 import * as fs from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join, relative } from 'node:path';
+import { basename, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { format } from 'node:util';
 
@@ -147,7 +147,7 @@ describe('catalyst generate and project.composition.ts', () => {
       project = fs.mkdtempSync(
         join(tmpdir(), 'aurora-generate-project-composition-'),
       );
-      renderScaffold(TEMPLATES, project, '0.0.0-test');
+      renderScaffold(TEMPLATES, project, '0.0.0-test', basename(project));
 
       process.chdir(project);
     });
@@ -259,9 +259,14 @@ describe('catalyst generate and project.composition.ts', () => {
       const catalog = loadTemplatePackageManifests(TEMPLATES);
 
       renderProject(
+
         TEMPLATES,
+
         project,
+
         lockfile.cliVersion,
+
+        'demo',
         catalog.filter((manifest) => lockfile.packages.some((entry) => entry.name === manifest.name)),
         lockfile.packages,
       );
