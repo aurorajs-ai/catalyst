@@ -6,7 +6,7 @@
 import { expect } from 'chai';
 import * as fs from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { basename, join } from 'node:path';
 
 import type { PostMergeSteps } from '../../../src/generator/handlers/post-merge.handler.js';
 
@@ -50,9 +50,9 @@ describe('upgradeProject — catalyst upgrade through aurora/scaffold', () => {
   let project: string;
 
   /** A project created at OLD_VERSION with `beta` (and so `alpha`) installed. */
-  function createInstalledProject(): void {
+  function createInstalledProject(projectName = basename(project)): void {
     writeTree(templates, TEMPLATES);
-    renderScaffold(templates, project, OLD_VERSION);
+    renderScaffold(templates, project, OLD_VERSION, projectName);
     bootstrapScaffoldRepository(project);
     installPackage({
       afterMerge() {},
@@ -111,6 +111,15 @@ describe('upgradeProject — catalyst upgrade through aurora/scaffold', () => {
       cliVersion: NEW_VERSION,
       packages: [{ name: 'alpha' }, { name: 'beta' }],
     });
+  });
+
+  it('names the board after the project folder, renaming a board the scaffold named otherwise', () => {
+    writeTree(templates, { 'monorepo/.backlog/config.yml': 'project_name: "catalyst"\n' });
+    createInstalledProject('catalyst');
+
+    upgrade();
+
+    expect(fs.readFileSync(join(project, '.backlog', 'config.yml'), 'utf8')).to.equal('project_name: "project"\n');
   });
 
   it('refuses a project without the lockfile, changing nothing', () => {
@@ -347,7 +356,7 @@ describe('upgradeProject — catalyst upgrade through aurora/scaffold', () => {
       repository = join(tempDir, 'portal-repo');
       url = commitRepositoryTree(repository, portalTree('v1'), OLD_VERSION);
       writeTree(templates, TEMPLATES);
-      renderScaffold(templates, project, OLD_VERSION);
+      renderScaffold(templates, project, OLD_VERSION, basename(project));
       bootstrapScaffoldRepository(project);
       installPackage({
         afterMerge() {},

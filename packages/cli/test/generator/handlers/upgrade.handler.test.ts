@@ -6,7 +6,7 @@
 import { expect } from 'chai';
 import * as fs from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { basename, join } from 'node:path';
 
 import {
   bootstrapScaffoldRepository,
@@ -36,12 +36,12 @@ describe('catalyst upgrade — scaffold commit and merge', () => {
   /** A project created from `TEMPLATES_V1` the way `catalyst new` creates it. */
   function createProject(): void {
     writeTree(templates, TEMPLATES_V1);
-    renderScaffold(templates, project, '2.1.0');
+    renderScaffold(templates, project, '2.1.0', basename(project));
     bootstrapScaffoldRepository(project);
   }
 
   function renderInto(dest: string): string {
-    renderScaffold(templates, dest, '2.1.0');
+    renderScaffold(templates, dest, '2.1.0', 'demo');
     return dest;
   }
 

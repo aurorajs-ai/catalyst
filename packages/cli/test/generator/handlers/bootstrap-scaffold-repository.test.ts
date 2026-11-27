@@ -6,7 +6,7 @@
 import { expect } from 'chai';
 import * as fs from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { basename, join } from 'node:path';
 
 import { bootstrapScaffoldRepository, renderScaffold } from '../../../src/generator/handlers/monorepo.handler.js';
 import { clearGitIdentityEnv, git, setGitIdentityEnv, writeTree } from './scaffold-fixtures.js';
@@ -74,7 +74,7 @@ describe('catalyst new lockfile', () => {
     });
     const project = join(tempDir, 'app');
 
-    renderScaffold(templates, project, '2.1.0');
+    renderScaffold(templates, project, '2.1.0', basename(project));
     bootstrapScaffoldRepository(project);
 
     expect(git(project, 'show', 'aurora/scaffold:aurora.lock.yaml')).to.equal(

@@ -1,7 +1,7 @@
 import { execFileSync, spawnSync } from 'node:child_process';
 import * as fs from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { basename, join } from 'node:path';
 
 import type { PackageManifest } from '../domain/package-manifest.js';
 
@@ -202,7 +202,8 @@ export function renderAndMergeProject(options: RenderAndMergeOptions): UpgradeRe
   const renderedDir = fs.mkdtempSync(join(tmpdir(), options.tempPrefix));
 
   try {
-    renderProject(templatesDir, renderedDir, cliVersion, manifests, locked, options.packageRoots);
+    // The rendering goes through a temporary directory, so the project name comes from the project folder.
+    renderProject(templatesDir, renderedDir, cliVersion, basename(projectDir), manifests, locked, options.packageRoots);
 
     const beforeHead = currentHead(projectDir);
     const beforeScaffoldTip = scaffoldTip(projectDir);
