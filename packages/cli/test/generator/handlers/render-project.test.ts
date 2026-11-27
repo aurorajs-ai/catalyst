@@ -321,6 +321,7 @@ describe('renderProject', () => {
         withDefinitions(),
         project(),
         '2.1.0',
+        'demo',
         catalog,
         lockedNames(catalog),
       );
@@ -347,6 +348,7 @@ describe('renderProject', () => {
         withDefinitions(),
         project(),
         '2.1.0',
+        'demo',
         catalog,
         lockedNames(catalog),
       );
@@ -395,6 +397,7 @@ describe('renderProject', () => {
         cliTemplates,
         project(),
         '3.2.0',
+        'demo',
         manifests,
         [{ name: 'portal', source: repository }],
         new Map([['portal', root]]),
