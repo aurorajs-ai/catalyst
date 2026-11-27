@@ -145,7 +145,6 @@ describe('publishPackage of a framework-solution', () => {
     await publishSolution(root, solutionRoot);
 
     assert.equal(fs.existsSync(path.join(root, 'packages')), false);
-    assert.equal(fs.existsSync(path.join(root, 'packages/cli/src/templates/backend/module-definitions')), false);
   });
 });
 

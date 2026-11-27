@@ -24,8 +24,8 @@ import type {
 import { BACKEND_COMPOSITION_PATHS } from '../../../src/generator/domain/backend-composition.js';
 import { resolvePackageOwnedBoundedContexts } from '../../../src/generator/domain/bounded-context-ownership.js';
 import { FRONTEND_COMPOSITION_PATHS } from '../../../src/generator/domain/frontend-composition.js';
-import { assertRelationshipModulePathsExist } from '../../../src/generator/domain/schema-loader.js';
 import { loadTemplatePackageManifests } from '../../../src/generator/domain/package-manifest-loader.js';
+import { assertRelationshipModulePathsExist } from '../../../src/generator/domain/schema-loader.js';
 import { generateBackModule } from '../../../src/generator/handlers/back.handler.js';
 import { generateFrontModule } from '../../../src/generator/handlers/front.handler.js';
 import { renderScaffold } from '../../../src/generator/handlers/monorepo.handler.js';
