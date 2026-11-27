@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@carlos'
 created_date: '2026-11-27T17:41:36Z'
-updated_date: '2026-11-27T18:11:14Z'
+updated_date: '2026-11-27T19:00:10Z'
 labels:
   - lane:frontier
   - mode:supervised
@@ -55,7 +55,7 @@ Files to touch:
 - [ ] #5 `cli-template-drift-check.yml` se dispara cuando cambia un `blueprint/*/*.module.yaml`, cubierto por `drift-check-paths.test.mjs`
 - [ ] #6 CLI publicado como 5.2.0 (minor) con el procedimiento de publicación del repositorio
 - [ ] #7 Documentación técnica revisada con `catalyst-docs-from-spec` (tarea y diff) — sin cambios | actualizada <PR de docs>
-- [ ] #8 Procesos y reglas de negocio de `cli` revisados: procesos con `/processes:check`, reglas con `/business-rules:check` — sin cambios | actualizados <ids>
+- [x] #8 Procesos y reglas de negocio de `cli` revisados: procesos con `/processes:check`, reglas con `/business-rules:check` — sin cambios (processes:validate 9 ficheros OK, manual:compile OK, el diff no toca blueprint/<bc> ni pantallas; br:check --branch task/T-456: 0 reglas impactadas en 90 ficheros)
 <!-- AC:END -->
 
 ## Definition of Done
