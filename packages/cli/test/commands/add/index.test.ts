@@ -10,7 +10,7 @@ import { runCommand } from '@oclif/test';
 import { expect } from 'chai';
 import * as fs from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { basename, join } from 'node:path';
 
 import type { PackageManifest } from '../../../src/generator/domain/package-manifest.js';
 import type { PostMergeSteps } from '../../../src/generator/handlers/post-merge.handler.js';
@@ -61,7 +61,7 @@ describe('add', () => {
     config = await Config.load(process.env.OCLIF_TEST_ROOT ?? originalCwd);
     project = fs.mkdtempSync(join(tmpdir(), 'catalyst-add-cmd-'));
     setGitIdentityEnv();
-    renderScaffold(getBaseTemplatesDir(), project, config.version);
+    renderScaffold(getBaseTemplatesDir(), project, config.version, basename(project));
     bootstrapScaffoldRepository(project);
     process.chdir(project);
   });
