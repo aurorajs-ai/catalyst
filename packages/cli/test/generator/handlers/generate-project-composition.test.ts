@@ -271,14 +271,22 @@ describe('catalyst generate and project.composition.ts', () => {
         manyToOne('account', 'IamAccount', 'iam/account'),
       ]);
 
-      expect(fs.existsSync(join(project, 'blueprint', 'iam', 'account.module.yaml'))).to.equal(true);
+      expect(
+        fs.existsSync(join(project, 'blueprint', 'iam', 'account.module.yaml')),
+      ).to.equal(true);
       assertRelationshipModulePathsExist(order, project);
 
       await generateBackModule(generationContext('back', order, owners));
       await generateFrontModule(generationContext('front', order, owners));
 
-      expect(fs.existsSync(join(project, 'backend/src/@app/sales/order'))).to.equal(true);
-      expect(fs.existsSync(join(project, 'frontend/src/app/domains/admin/apps/sales/order'))).to.equal(true);
+      expect(
+        fs.existsSync(join(project, 'backend/src/@app/sales/order')),
+      ).to.equal(true);
+      expect(
+        fs.existsSync(
+          join(project, 'frontend/src/app/domains/admin/apps/sales/order'),
+        ),
+      ).to.equal(true);
     });
 
     it('a relation to a project target absent from blueprint/ still fails', () => {
