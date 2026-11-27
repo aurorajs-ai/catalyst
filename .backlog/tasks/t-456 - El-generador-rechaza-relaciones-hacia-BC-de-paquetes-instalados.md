@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@carlos'
 created_date: '2026-11-27T17:41:36Z'
-updated_date: '2026-11-27T19:00:10Z'
+updated_date: '2026-11-27T19:25:08Z'
 labels:
   - lane:frontier
   - mode:supervised
@@ -48,11 +48,11 @@ Files to touch:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Test primero en rojo: el packager escribe los `*.module.yaml` de cada BC propio de un paquete en `templates/backend/module-definitions/<bc>/`, y también en el árbol de una framework-solution
-- [ ] #2 Test primero en rojo: el render copia el sidecar a `blueprint/<bc>/` solo para los paquetes renderizados, y una framework-solution lo lee de su propio clon
-- [ ] #3 Un proyecto instalado con identity genera un módulo con relación many-to-one a `iam/account` sin error, cubierto por un test de extremo a extremo
-- [ ] #4 Un destino del proyecto que no existe sigue lanzando el error actual de `assertRelationshipModulePathsExist`
-- [ ] #5 `cli-template-drift-check.yml` se dispara cuando cambia un `blueprint/*/*.module.yaml`, cubierto por `drift-check-paths.test.mjs`
+- [x] #1 Test primero en rojo: el packager escribe los `*.module.yaml` de cada BC propio de un paquete en `templates/backend/module-definitions/<bc>/`, y también en el árbol de una framework-solution
+- [x] #2 Test primero en rojo: el render copia el sidecar a `blueprint/<bc>/` solo para los paquetes renderizados, y una framework-solution lo lee de su propio clon
+- [x] #3 Un proyecto instalado con identity genera un módulo con relación many-to-one a `iam/account` sin error, cubierto por un test de extremo a extremo
+- [x] #4 Un destino del proyecto que no existe sigue lanzando el error actual de `assertRelationshipModulePathsExist`
+- [x] #5 `cli-template-drift-check.yml` se dispara cuando cambia un `blueprint/*/*.module.yaml`, cubierto por `drift-check-paths.test.mjs`
 - [ ] #6 CLI publicado como 5.2.0 (minor) con el procedimiento de publicación del repositorio
 - [ ] #7 Documentación técnica revisada con `catalyst-docs-from-spec` (tarea y diff) — sin cambios | actualizada <PR de docs>
 - [x] #8 Procesos y reglas de negocio de `cli` revisados: procesos con `/processes:check`, reglas con `/business-rules:check` — sin cambios (processes:validate 9 ficheros OK, manual:compile OK, el diff no toca blueprint/<bc> ni pantallas; br:check --branch task/T-456: 0 reglas impactadas en 90 ficheros)
@@ -60,14 +60,35 @@ Files to touch:
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Scoped tests pass with the command declared in the task
-- [ ] #2 Prettier and barrels lint pass on the diff
+- [x] #1 Scoped tests pass with the command declared in the task
+- [x] #2 Prettier and barrels lint pass on the diff
 - [ ] #3 Every acceptance criterion is checked with evidence
-- [ ] #4 PR opened to main or to the parent branch
+- [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
 
 ## Implementation Notes
 
 <!-- SECTION:NOTES:BEGIN -->
 2026-11-27: alcance replanteado con el propietario en sesión. El primer enfoque (pasar packageOwnedBoundedContexts a la validación) se descartó: el juez midió que cross-schema-resolver vuelve a fallar sin el YAML del destino. Consentimiento explícito para el sidecar module-definitions; tier sube a complex, vía SDD; versión 5.2.0 en vez de 5.1.2.
+
+2026-11-27 — evidencia de los criterios (rama task/T-456, cambio OpenSpec ship-package-module-definitions):
+- #1: scripts/packager/lib/module-definitions-sidecar.test.mjs (rojo ERR_MODULE_NOT_FOUND → 5/5), package-pipeline.test.mjs caso framework-solution (rojo 17/1 → 18/0), module-definitions-sidecar-mirror.test.mjs (rojo 0/13 → 13/0; 70 YAML en 11 BC; BPP en su árbol de solución). pnpm test:packager 526/526.
+- #2: render-project.test.ts describe «module definitions sidecar» (rojo 3/3 → verde): copia a blueprint/<bc>/, solo paquetes renderizados, solución desde su clon.
+- #3: generate-project-composition.test.ts «a project module related to a package bounded context generates with no YAML copied by hand» — genera back y front contra iam/account; sin la entrada de SIDECARS falla con «Schema file not found: .../iam/account.module.yaml».
+- #4: generate-project-composition.test.ts «a relation to a project target absent from blueprint/ still fails»; assertRelationshipModulePathsExist sin cambios.
+- #5: drift-check-paths.test.mjs (rojo SyntaxError export → 7/0); cli-template-drift-check.yml lista blueprint/*/*.module.yaml.
+- Suite CLI completa tras fusionar main: 5231 passing, 1 failing intermitente ajeno (new-monorepo-graph-holder, ENOTEMPTY en rmSync; aislado 6/6). Lint exit 0. Prettier OK en líneas cambiadas; lint de barrels: 39 hallazgos previos en backend/frontend generados, ninguno en el diff.
+- Verificación: conformidad con el spec PASS; judgment-day con dos jueces ciegos sin BLOCKER/CRITICAL, 5 correcciones verificadas aplicadas, rejuicio acotado: todo resuelto (JUDGMENT: APPROVED). /code-review high: 2 hallazgos rechazados por YAGNI (YAML sin código; paths de scaffold-build-check). Avisos de seguridad de los YAML de reporting/hub → T-457.
+- Pendiente tras el merge: #6 publicación 5.2.0 (OTP del propietario) y #7 docs con catalyst-docs-from-spec tras el archivado.
+
+## Registro de ejecución
+
+- **Modo:** supervisada — toca el espejo del packager (`packages/cli/src/templates/`) y un artefacto arquitectónico con consentimiento en sesión
+- **Resultado del intento 1:** Done
+- **Rondas de corrección:** 1 — revisor: judgment-day
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** 1 — tipo: corrección de triaje
+- **Fallos de entorno:** ninguno
+- **Tiempo de ciclo:** sin evidencia
+- **Fuente:** PR #797
 <!-- SECTION:NOTES:END -->
