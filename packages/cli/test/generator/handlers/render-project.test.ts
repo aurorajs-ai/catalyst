@@ -48,7 +48,11 @@ function templatesWithFixtureSidecar(
   }
 
   for (const entry of fs.readdirSync(join(templates, 'backend'))) {
-    if (entry !== sidecar) fs.symlinkSync(join(templates, 'backend', entry), join(fixture, 'backend', entry));
+    if (entry !== sidecar)
+      fs.symlinkSync(
+        join(templates, 'backend', entry),
+        join(fixture, 'backend', entry),
+      );
   }
 
   for (const [relativePath, content] of Object.entries(files)) {
@@ -61,7 +65,10 @@ function templatesWithFixtureSidecar(
 }
 
 /** `tools` carries chapters plus both root files, `iam` only a `CONTEXT.md`. */
-const templatesWithFixtureManual = (templates: string, tempDir: string): string =>
+const templatesWithFixtureManual = (
+  templates: string,
+  tempDir: string,
+): string =>
   templatesWithFixtureSidecar(templates, tempDir, 'manual', {
     'iam/CONTEXT.md': '# Iam\n',
     'tools/actions.yaml': '- id: create-key-value\n',
@@ -278,29 +285,57 @@ describe('renderProject', () => {
     const definitions = {
       'iam/account.module.yaml': 'boundedContext: iam\nmodule: account\n# ñ\n',
       'iam/role.module.yaml': 'boundedContext: iam\nmodule: role\n',
-      'tools/key-value.module.yaml': 'boundedContext: tools\nmodule: key-value\n',
+      'tools/key-value.module.yaml':
+        'boundedContext: tools\nmodule: key-value\n',
     };
     const withDefinitions = (): string =>
-      templatesWithFixtureSidecar(templates, tempDir, 'module-definitions', definitions);
+      templatesWithFixtureSidecar(
+        templates,
+        tempDir,
+        'module-definitions',
+        definitions,
+      );
 
     it('copies each *.module.yaml byte-identical into blueprint/<bc>/, not into a module-definitions/ folder', () => {
       const catalog = loadTemplatePackageManifests(templates);
 
-      renderProject(withDefinitions(), project(), '2.1.0', catalog, lockedNames(catalog));
+      renderProject(
+        withDefinitions(),
+        project(),
+        '2.1.0',
+        catalog,
+        lockedNames(catalog),
+      );
 
       for (const [file, content] of Object.entries(definitions)) {
-        expect(fs.readFileSync(project('blueprint', file), 'utf8')).to.equal(content);
+        expect(fs.readFileSync(project('blueprint', file), 'utf8')).to.equal(
+          content,
+        );
       }
-      expect(fs.existsSync(project('blueprint', 'iam', 'module-definitions'))).to.equal(false);
-      expect(fs.existsSync(project('blueprint', 'tools', 'module-definitions'))).to.equal(false);
+      expect(
+        fs.existsSync(project('blueprint', 'iam', 'module-definitions')),
+      ).to.equal(false);
+      expect(
+        fs.existsSync(project('blueprint', 'tools', 'module-definitions')),
+      ).to.equal(false);
     });
 
     it('copies the definitions of the rendered packages only, not of the rest of the catalog', () => {
-      const catalog = loadTemplatePackageManifests(templates).filter(({ name }) => name === 'tools');
+      const catalog = loadTemplatePackageManifests(templates).filter(
+        ({ name }) => name === 'tools',
+      );
 
-      renderProject(withDefinitions(), project(), '2.1.0', catalog, lockedNames(catalog));
+      renderProject(
+        withDefinitions(),
+        project(),
+        '2.1.0',
+        catalog,
+        lockedNames(catalog),
+      );
 
-      expect(fs.existsSync(project('blueprint', 'tools', 'key-value.module.yaml'))).to.equal(true);
+      expect(
+        fs.existsSync(project('blueprint', 'tools', 'key-value.module.yaml')),
+      ).to.equal(true);
       expect(fs.existsSync(project('blueprint', 'iam'))).to.equal(false);
     });
 
@@ -309,10 +344,12 @@ describe('renderProject', () => {
       const root = join(tempDir, 'portal-tree');
 
       writeTree(root, {
-        'backend/module-definitions/portal/order.module.yaml': 'module: order\n',
+        'backend/module-definitions/portal/order.module.yaml':
+          'module: order\n',
         'backend/packages/portal/package.yaml': `name: portal\nlabel: Portal\nkind: framework-solution\nrepository: ${repository}\nbackend:\n  modules: [portal]\n  paths: [src/@app/portal]\nfrontend:\n  paths: [src/app/domains/admin/apps/portal]\n`,
         'backend/packages/portal/src/@app/portal/portal.ts': '// portal back\n',
-        'frontend/packages/portal/src/app/domains/admin/apps/portal/portal.ts': '// portal front\n',
+        'frontend/packages/portal/src/app/domains/admin/apps/portal/portal.ts':
+          '// portal front\n',
       });
       const manifests = parsePackageManifests([
         {
@@ -327,14 +364,30 @@ describe('renderProject', () => {
           file: 'blueprint/packages/portal.yaml',
         },
       ]);
-      const cliTemplates = templatesWithFixtureSidecar(templates, tempDir, 'module-definitions', {
-        'portal/from-cli.module.yaml': 'module: from-cli\n',
-      });
+      const cliTemplates = templatesWithFixtureSidecar(
+        templates,
+        tempDir,
+        'module-definitions',
+        {
+          'portal/from-cli.module.yaml': 'module: from-cli\n',
+        },
+      );
 
-      renderProject(cliTemplates, project(), '3.2.0', manifests, [{ name: 'portal', source: repository }], new Map([['portal', root]]));
+      renderProject(
+        cliTemplates,
+        project(),
+        '3.2.0',
+        manifests,
+        [{ name: 'portal', source: repository }],
+        new Map([['portal', root]]),
+      );
 
-      expect(fs.readFileSync(project('blueprint/portal/order.module.yaml'), 'utf8')).to.equal('module: order\n');
-      expect(fs.existsSync(project('blueprint/portal/from-cli.module.yaml'))).to.equal(false);
+      expect(
+        fs.readFileSync(project('blueprint/portal/order.module.yaml'), 'utf8'),
+      ).to.equal('module: order\n');
+      expect(
+        fs.existsSync(project('blueprint/portal/from-cli.module.yaml')),
+      ).to.equal(false);
     });
   });
 });
