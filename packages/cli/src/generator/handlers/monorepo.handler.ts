@@ -1,6 +1,6 @@
 import { execFileSync, execSync } from 'node:child_process';
 import * as fs from 'node:fs';
-import { join } from 'node:path';
+import { basename, join } from 'node:path';
 
 import { SCAFFOLD_BRANCH } from '../domain/config.js';
 import { writeProjectLockfile } from '../domain/project-lockfile-io.js';
@@ -8,18 +8,42 @@ import { getBaseTemplatesDir } from '../engine/template-engine.js';
 import { copyDirRecursive, regenerateBusinessRulesIndex } from './handler-utils.js';
 import { writeOAuthKeyPair } from './oauth-key-pair.js';
 
+const BACKLOG_CONFIG_FILE = join('.backlog', 'config.yml');
+const PROJECT_NAME_LINE = /^project_name:.*$/m;
+
+/**
+ * Names the Backlog.md board after the project: `backlog board` titles its terminal
+ * `<project_name> - Board`, so a board left with the template's name is indistinguishable from
+ * every other project's. A scaffold without a board config has nothing to name.
+ */
+function nameBacklogBoard(dest: string, projectName: string): void {
+  const file = join(dest, BACKLOG_CONFIG_FILE);
+  if (!fs.existsSync(file)) return;
+
+  const content = fs.readFileSync(file, 'utf8');
+  if (!PROJECT_NAME_LINE.test(content)) {
+    throw new Error(`${BACKLOG_CONFIG_FILE} of the scaffold has no project_name line to name the board after the project.`);
+  }
+
+  // A JSON string is a valid double-quoted YAML scalar, whatever the name holds.
+  fs.writeFileSync(file, content.replace(PROJECT_NAME_LINE, `project_name: ${JSON.stringify(projectName)}`));
+}
+
 /**
  * Renders the scaffold (monorepo root, `backend/` and `frontend/` applications) into `dest`.
  * Shared by `catalyst new` and `catalyst upgrade`. It runs only the copy: the install, the `.env`
  * copy and the GraphQL codegen stay out, so their output never belongs to a rendering.
+ * `projectName` is the name of the project folder; every rendering of one project must receive the
+ * same one, or `catalyst upgrade` would rename what `catalyst new` named.
  */
-export function renderScaffold(templatesDir: string, dest: string, cliVersion: string): void {
+export function renderScaffold(templatesDir: string, dest: string, cliVersion: string, projectName: string): void {
   const monorepoSrc = join(templatesDir, 'monorepo');
   if (!fs.existsSync(monorepoSrc)) {
     throw new Error(`Monorepo template not found at ${monorepoSrc}`);
   }
 
   copyDirRecursive(monorepoSrc, dest);
+  nameBacklogBoard(dest, projectName);
 
   const backAppSrc = join(templatesDir, 'backend', 'application');
   if (!fs.existsSync(backAppSrc)) {
@@ -114,7 +138,7 @@ export async function newMonorepo(
   const templatesDir = getBaseTemplatesDir();
 
   // 1. Render the scaffold
-  renderScaffold(templatesDir, appName, cliVersion);
+  renderScaffold(templatesDir, appName, cliVersion, basename(appName));
 
   // 2. Commit it as the merge base of future upgrades, before the install adds anything
   bootstrapScaffoldRepository(appName);
