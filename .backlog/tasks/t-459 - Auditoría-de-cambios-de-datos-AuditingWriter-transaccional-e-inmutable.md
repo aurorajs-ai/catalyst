@@ -1,0 +1,67 @@
+---
+id: T-459
+title: 'Auditoría de cambios de datos: AuditingWriter transaccional e inmutable'
+status: To Do
+assignee: []
+created_date: '2026-11-27T18:55:22Z'
+updated_date: '2026-11-27T18:55:27Z'
+labels:
+  - tier:complex
+  - lane:frontier
+  - path:sdd
+  - mode:supervised
+  - bc:auditing
+milestone: m-35
+dependencies:
+  - T-458
+documentation:
+  - >-
+    .backlog/docs/doc-17 -
+    PRD-—-Auditoría-de-datos-y-monitorización-de-integraciones.md
+priority: high
+type: feature
+ordinal: 333001
+---
+
+## Description
+
+<!-- SECTION:DESCRIPTION:BEGIN -->
+Problema: hasAuditing: true promete auditoría y no escribe nada; el cliente que se migra exige el historial de cambios de datos.
+Evidencia: AuditingRunner está enlazado a AuditingRunnerDisabledImplementationService (backend/src/@aurora/shared.module.ts:34); la escritura es void síncrona y fuera de la transacción. El legacy se descarta (purga rota, secretos en claro, rollback roto). PRD doc-17, pieza P2.
+Hecho cuando: cada escritura de una entidad con hasAuditing: true deja, en su misma transacción, un registro inmutable con actor, tenant y valores antes/después enmascarados, consultable desde la aplicación.
+
+Test command: pnpm --filter aurora-back test src/@app/auditing/
+
+Files to touch:
+- packages/core-back/src/domain/persistence/
+- packages/core-back/src/infrastructure/persistence/drizzle/
+- packages/cli/src/templates/
+- blueprint/auditing/
+- backend/src/@app/
+- backend/src/@api/auditing/
+- backend/src/@aurora/shared.module.ts
+- frontend/src/app/domains/admin/apps/auditing/
+<!-- SECTION:DESCRIPTION:END -->
+
+## Acceptance Criteria
+<!-- AC:BEGIN -->
+- [ ] #1 AuditingRunner renombrado a AuditingWriter en core-back, plantillas del CLI y repositorios regenerados
+- [ ] #2 Cada escritura de una entidad con hasAuditing: true guarda su registro en la misma transacción; un rollback no deja registro
+- [ ] #3 Cada registro guarda actor, impersonatedBy y tenant leídos del contexto de petición
+- [ ] #4 Los campos declarados en el YAML como excluidos o enmascarados nunca se guardan en claro, y no se guarda el body de la petición
+- [ ] #5 La API de auditoría es de solo lectura: no hay crear, editar ni borrar
+- [ ] #6 Existe el índice (modelName, auditableId, createdAt) para el historial de un registro
+- [ ] #7 La retención es configurable y la purga borra por lotes sin cargar las filas en memoria
+- [ ] #8 Hay pantallas de solo lectura con lista y detalle de valores antes y después
+- [ ] #9 Procesos y reglas de negocio de `auditing` revisados: procesos con `/processes:check`, reglas con `/business-rules:check` — sin cambios | actualizados <ids>
+- [ ] #10 Documentación técnica revisada con `catalyst-docs-from-spec` (tarea y diff) — sin cambios | actualizada <PR de docs>
+- [ ] #11 Manual de `auditing` revisado con `catalyst-user-manual` (tarea, diff y capítulo) — sin cambios | actualizado <capítulos>
+<!-- AC:END -->
+
+## Definition of Done
+<!-- DOD:BEGIN -->
+- [ ] #1 Scoped tests pass with the command declared in the task
+- [ ] #2 Prettier and barrels lint pass on the diff
+- [ ] #3 Every acceptance criterion is checked with evidence
+- [ ] #4 PR opened to main or to the parent branch
+<!-- DOD:END -->
