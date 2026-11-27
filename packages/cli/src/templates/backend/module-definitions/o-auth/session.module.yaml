@@ -1,0 +1,82 @@
+version: 0.0.1
+boundedContextName: o-auth
+moduleName: session
+moduleNames: sessions
+aggregateName: OAuthSession
+hasOAuth: true
+hasTenant: false
+hasAuditing: false
+description: |
+  Module containing the server-side state of the hub session cookie. Each row backs one `hub_session` JWT: the cookie carries the row id as its `jti`, and every read of the cookie loads the row, so logout, account deactivation and password change can revoke a session server-side. Rows are created and revoked only by the session flow inside the o-auth bounded context, never through a CRUD API. Expired rows are purged by the token-retention scheduled task.
+aggregateProperties:
+  - name: id
+    description: |
+      Unique identifier for the hub session. UUID v4 format, generated on creation and carried by the hub_session cookie as its `jti` claim.
+    type: id
+    primaryKey: true
+    nullable: false
+  - name: accountId
+    description: |
+      ID of the account the session belongs to. Indexed so account-wide revocation (deactivation, password change) can revoke every session of one account. No relationship declared: the account lives in another bounded context (iam).
+    type: id
+    nullable: false
+    index: index
+  - name: isRevoked
+    description: |
+      Indicates whether the session has been revoked. Set to true on logout and on account-wide revocation; a revoked session is no longer accepted by the authorize endpoint even when its cookie has not expired.
+    type: boolean
+    nullable: false
+    defaultValue: false
+    example: false
+  - name: expiresAt
+    description: |
+      Expiration timestamp of the session, equal to the cookie lifetime at creation. Used by the authorize endpoint to reject a session whose cookie outlived it and by the retention purge.
+    type: dateTime
+    nullable: false
+  - name: createdAt
+    description: |
+      Timestamp when the session was created. Automatically set on creation.
+    type: dateTime
+    nullable: true
+  - name: updatedAt
+    description: |
+      Timestamp when the session was last updated. Automatically updated on modification.
+    type: dateTime
+    nullable: true
+excludedOperations:
+  - count
+  - operation: create
+    layers:
+      - api
+  - createBatch
+  - delete
+  - deleteById
+  - operation: find
+    layers:
+      - api
+  - operation: findById
+    layers:
+      - api
+  - operation: get
+    layers:
+      - api
+      - app
+  - getRaw
+  - max
+  - min
+  - operation: paginate
+    layers:
+      - api
+      - app
+  - sum
+  - update
+  - updateAndIncrement
+  - operation: updateById
+    layers:
+      - api
+  - upsert
+excludedFiles:
+  - src/@api/o-auth/session/dto/o-auth-session.dto.ts
+  - src/@api/o-auth/session/dto/o-auth-update-session-by-id.dto.ts
+  - src/@api/o-auth/session/dto/o-auth-update-sessions.dto.ts
+  - src/@api/o-auth/session/dto/index.ts

@@ -1,0 +1,182 @@
+version: 0.0.1
+boundedContextName: o-auth
+moduleName: application
+moduleNames: applications
+aggregateName: OAuthApplication
+hasOAuth: true
+hasTenant: false
+hasAuditing: true
+front:
+  detailMode: dialog
+  gender: feminine
+  solidIcon: lucideAppWindow
+  outlineIcon: lucideAppWindow
+description: |
+  Module containing OAuth 2.0 applications. Applications represent first-party or third-party services that can authenticate and authorize through the OAuth system. Applications can have multiple clients and use a secret for secure authentication.
+aggregateProperties:
+  - name: id
+    description: |
+      Unique identifier for the application. UUID v4 format, generated automatically on creation.
+    type: id
+    primaryKey: true
+    nullable: false
+  - name: rowId
+    description: |
+      Auto-incrementing row identifier. Used for internal ordering and as a numeric alternative to UUID.
+    type: bigint
+    index: unique
+    autoIncrement: true
+    nullable: false
+  - name: code
+    description: |
+      Unique code identifier for the application. Used as the client_id in OAuth flows. Convention: Lowercase, hyphen-separated (e.g., my-app, mobile-client).
+    type: varchar
+    maxLength: 64
+    nullable: false
+    index: unique
+    widget:
+      span: 6
+      detailSort: 1
+  - name: name
+    description: |
+      Human-readable name for the application. Displayed in authorization prompts and admin interfaces.
+    type: varchar
+    maxLength: 128
+    nullable: false
+    widget:
+      span: 12
+      detailSort: 3
+  - name: tokenEndpointAuthMethod
+    description: |
+      How the application authenticates at the token and revocation endpoints (RFC 7591 token_endpoint_auth_method). NONE: public client, identified only by its client_id in the form body, no secret (authorization code + PKCE, e.g. the SPA). CLIENT_SECRET_BASIC: confidential client, presents its secret with HTTP Basic authentication.
+    type: enum
+    enumOptions:
+      - NONE
+      - CLIENT_SECRET_BASIC
+    nullable: false
+    defaultValue: CLIENT_SECRET_BASIC
+    widget:
+      span: 6
+      detailSort: 2
+  - name: secret
+    description: Application secret used for authentication by a CLIENT_SECRET_BASIC application; absent (null) for a NONE application. Stored as a bcrypt hash — never returned in plain text on any read path. Written through the password type handler (via @ApplySchema) which bcrypt-hashes the presented plaintext before storage. Verified at authentication time with bcrypt.compare(presentedPlaintext, storedHash). Setting or updating this field requires passing the new PLAINTEXT value (minimum 8 characters, enforced by the password type handler); the handler hashes it automatically.
+    type: password
+    maxLength: 255
+    nullable: true
+    widget:
+      span: 12
+      detailSort: 4
+  - name: clients
+    description: |
+      Many-to-many relationship with OAuth clients. An application can have multiple clients representing different grant types or deployment environments.
+    type: relationship
+    nullable: true
+    relationship:
+      type: many-to-many
+      singularName: client
+      aggregateName: OAuthClient
+      modulePath: o-auth/client
+      avoidConstraint: true
+      pivot:
+        boundedContextName: o-auth
+        moduleName: application-client
+        moduleNames: applications-clients
+        aggregateName: OAuthApplicationClient
+        hasOAuth: true
+        hasAuditing: true
+        aggregateProperties:
+          - name: applicationId
+            type: id
+            primaryKey: true
+            nullable: false
+            relationship:
+              type: many-to-one
+              aggregateName: OAuthApplication
+              modulePath: o-auth/application
+              field: application
+              avoidConstraint: true
+          - name: clientId
+            type: id
+            primaryKey: true
+            nullable: false
+            relationship:
+              type: many-to-one
+              aggregateName: OAuthClient
+              modulePath: o-auth/client
+              field: client
+              avoidConstraint: true
+        excludedOperations:
+          - count
+          - operation: create
+            layers:
+              - rest
+              - graphql
+              - ui
+          - createBatch
+          - delete
+          - deleteById
+          - find
+          - operation: findById
+            layers:
+              - rest
+              - graphql
+              - ui
+          - get
+          - getRaw
+          - max
+          - min
+          - paginate
+          - sum
+          - update
+          - updateAndIncrement
+          - updateById
+          - upsert
+  - name: createdAt
+    description: |
+      Timestamp when the application was created. Automatically set on creation.
+    type: dateTime
+    nullable: true
+  - name: updatedAt
+    description: |
+      Timestamp when the application was last updated. Automatically updated on modification.
+    type: dateTime
+    nullable: true
+  - name: deletedAt
+    description: |
+      Soft delete timestamp. NULL means active application. When set, application is excluded from normal queries but preserved for audit trail.
+    type: dateTime
+    nullable: true
+excludedOperations:
+  - count
+  - operation: create
+    layers:
+      - rest
+  - createBatch
+  - delete
+  - operation: deleteById
+    layers:
+      - rest
+  - operation: find
+    layers:
+      - rest
+      - graphql
+      - ui
+  - operation: findById
+    layers:
+      - rest
+  - operation: get
+    layers:
+      - rest
+  - getRaw
+  - max
+  - min
+  - operation: paginate
+    layers:
+      - rest
+  - sum
+  - update
+  - updateAndIncrement
+  - operation: updateById
+    layers:
+      - rest
+  - upsert

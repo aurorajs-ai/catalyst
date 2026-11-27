@@ -1,0 +1,138 @@
+version: 0.0.1
+boundedContextName: automation
+moduleName: rules-engine-definition-column
+moduleNames: rules-engine-definition-columns
+aggregateName: AutomationRulesEngineDefinitionColumn
+hasOAuth: true
+hasTenant: false
+hasAuditing: true
+front:
+  gender: feminine
+  outlineIcon: lucideColumns3
+  solidIcon: lucideColumns3
+  displayField: "{kind} {sort}"
+description: |
+  Module for the columns of a decision table. A condition column names the field to compare and the operator; an action column names the action type to run. Each row of the definition holds at most one cell per column. Columns are written only through the save operation of their definition, which validates that the field, operator and action type belong to the definition's entity before any write.
+aggregateProperties:
+  - name: id
+    type: id
+    primaryKey: true
+    nullable: false
+    description: |
+      Unique identifier for the column. UUID v4 format, supplied by the client on the save so the cells of the same payload can point at it.
+  - name: rowId
+    type: bigint
+    index: unique
+    autoIncrement: true
+    nullable: false
+    description: |
+      Auto-incrementing numeric identifier. Used for efficient sorting and internal ordering. Unique across all column records.
+  - name: definitionId
+    type: id
+    nullable: false
+    createOnly: true
+    index: index
+    relationship:
+      type: many-to-one
+      aggregateName: AutomationRulesEngineDefinition
+      modulePath: automation/rules-engine-definition
+      key: id
+      field: definition
+    description: |
+      Foreign key to the definition this column belongs to. Fixed at creation (createOnly): the field and action type checks compare against the definition's entity.
+  - name: kind
+    type: enum
+    enumOptions:
+      - CONDITION
+      - ACTION
+    nullable: false
+    createOnly: true
+    description: |
+      What the column holds. CONDITION: a field and an operator, and each cell is the value the operator compares against. ACTION: an action type, and each cell is the parameters of that action. Fixed at creation (createOnly): changing it would invalidate every cell of the column.
+  - name: sort
+    type: smallint
+    unsigned: true
+    nullable: false
+    defaultValue: 0
+    description: |
+      Position of the column among the columns of its definition, ascending. For an ACTION column it becomes the sort of the generated actions, so actions run in column order.
+  - name: fieldId
+    type: id
+    nullable: true
+    relationship:
+      type: many-to-one
+      aggregateName: AutomationRulesEngineField
+      modulePath: automation/rules-engine-field
+      key: id
+      field: field
+    description: |
+      Foreign key to the field a CONDITION column compares. It must belong to the entity of the definition. NULL for an ACTION column.
+  - name: operatorId
+    type: id
+    nullable: true
+    relationship:
+      type: many-to-one
+      aggregateName: AutomationRulesEngineOperator
+      modulePath: automation/rules-engine-operator
+      key: id
+      field: operator
+    description: |
+      Foreign key to the operator a CONDITION column applies. Its valueKind decides whether the cells of the column carry a value (SINGLE), a list of values (LIST) or neither (NONE). NULL for an ACTION column.
+  - name: actionTypeId
+    type: id
+    nullable: true
+    relationship:
+      type: many-to-one
+      aggregateName: AutomationRulesEngineActionType
+      modulePath: automation/rules-engine-action-type
+      key: id
+      field: actionType
+    description: |
+      Foreign key to the action type an ACTION column runs. It must belong to the entity of the definition. NULL for a CONDITION column.
+  - name: allowedValues
+    type: array
+    arrayOptions:
+      type: varchar
+    nullable: true
+    description: |
+      Optional list of plain text values a CONDITION cell may hold, a value array without identity (it references no aggregate). When present, a cell value must be one of them; NULL accepts any value the field's type allows. The array is replaced as a whole on every save.
+  - name: createdAt
+    type: dateTime
+    nullable: true
+    description: |
+      Timestamp when the column was created. Automatically set by the system. Part of the audit trail.
+  - name: updatedAt
+    type: dateTime
+    nullable: true
+    description: |
+      Timestamp of the last update. Automatically updated by the system on each modification. Part of the audit trail.
+  - name: deletedAt
+    type: dateTime
+    nullable: true
+    description: |
+      Legacy soft delete timestamp kept for schema consistency. Deletes in this platform are physical and no code reads or writes this column.
+excludedOperations:
+  - count
+  - operation: create
+    layers:
+      - api
+      - ui
+  - createBatch
+  - delete
+  - operation: deleteById
+    layers:
+      - rest
+      - graphql
+      - ui
+  - getRaw
+  - max
+  - min
+  - sum
+  - update
+  - operation: updateById
+    layers:
+      - rest
+      - graphql
+      - ui
+  - updateAndIncrement
+  - upsert

@@ -45,7 +45,7 @@ function copyDeclaredPaths(templatesDir: string, dest: string, manifest: Package
 }
 
 interface Sidecar {
-  /** Destination under `blueprint/<bc>/`. */
+  /** Destination under `blueprint/<bc>/`; `'.'` is the bounded-context folder itself. */
   readonly destination: string;
   /** Folder under `templates/backend/`, one subfolder per bounded context. */
   readonly folder: string;
@@ -57,6 +57,9 @@ const SIDECARS: readonly Sidecar[] = [
   { destination: 'business-rules', folder: 'business-rules', rootFiles: new Set() },
   // The packager's `SIDECAR_ROOT_FILES` (`scripts/packager/lib/manual-sidecar.mjs`).
   { destination: 'manual', folder: 'manual', rootFiles: new Set(['actions.yaml', 'CONTEXT.md', 'processes.yaml']) },
+  // `blueprint/<bc>/*.module.yaml` (`scripts/packager/lib/module-definitions-sidecar.mjs`): the generator reads
+  // a relation target's YAML even when the target belongs to an installed package.
+  { destination: '.', folder: 'module-definitions', rootFiles: new Set() },
 ];
 
 /** The sidecars of the package's own bounded contexts, under `blueprint/<bc>/`. */
