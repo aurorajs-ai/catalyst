@@ -8,7 +8,7 @@ import { runCommand } from '@oclif/test';
 import { expect } from 'chai';
 import * as fs from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { basename, join } from 'node:path';
 
 import Upgrade from '../../../src/commands/upgrade/index.js';
 import { getBaseTemplatesDir } from '../../../src/generator/engine/template-engine.js';
@@ -34,7 +34,7 @@ describe('upgrade', () => {
 
   /** Renders the real scaffold; `scaffoldTail` is appended to the file `CONFLICTED_FILE` first. */
   function createProject(scaffoldTail = ''): void {
-    renderScaffold(getBaseTemplatesDir(), project, CLI_VERSION);
+    renderScaffold(getBaseTemplatesDir(), project, CLI_VERSION, basename(project));
     fs.appendFileSync(join(project, CONFLICTED_FILE), scaffoldTail);
     bootstrapScaffoldRepository(project);
   }
