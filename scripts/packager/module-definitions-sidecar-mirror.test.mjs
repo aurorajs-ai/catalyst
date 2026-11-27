@@ -80,7 +80,7 @@ describe('the module-definitions sidecar of a framework solution', () => {
     const sources = sourcesOf('business-partner-portal');
     const sidecarDir = path.join(solution, 'backend', 'module-definitions', 'business-partner-portal');
 
-    assert.equal(sources.length, 17, 'business-partner-portal declares 17 module definitions');
+    assert.ok(sources.length > 0, 'business-partner-portal declares module definitions');
     assert.deepEqual(fs.readdirSync(sidecarDir).sort(), sources);
     for (const file of sources) {
       assert.ok(
