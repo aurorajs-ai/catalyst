@@ -1,0 +1,95 @@
+version: 0.0.1
+boundedContextName: automation
+moduleName: state-machine-category
+moduleNames: state-machine-categories
+aggregateName: AutomationStateMachineCategory
+hasOAuth: true
+hasTenant: false
+hasAuditing: true
+front:
+  gender: feminine
+  outlineIcon: lucideTags
+  solidIcon: lucideTags
+  displayField: "{label}"
+description: |
+  Module for the categories of a state machine. A category groups states under a code that the consuming code reasons about (for example ENTRY, READY, ERROR), so the consumer can filter by category instead of by state. Category codes come only from the consumer's boot registration and are scoped to one machine: two machines may each declare their own ERROR. Clients cannot create or delete a category; they can edit its label and sort.
+aggregateProperties:
+  - name: id
+    type: id
+    primaryKey: true
+    nullable: false
+    description: |
+      Unique identifier for the category. UUID v4 format, generated automatically on creation. Referenced by the states classified under it.
+  - name: rowId
+    type: bigint
+    index: unique
+    autoIncrement: true
+    nullable: false
+    description: |
+      Auto-incrementing numeric identifier. Used for efficient sorting and internal ordering. Unique across all category records.
+  - name: machineId
+    type: id
+    nullable: false
+    createOnly: true
+    index: unique
+    indexFields:
+      - machineId
+      - code
+    relationship:
+      type: many-to-one
+      aggregateName: AutomationStateMachineMachine
+      modulePath: automation/state-machine-machine
+      key: id
+      field: machine
+    description: |
+      Foreign key to the state machine that owns this category. Fixed at creation (createOnly). Combined with code, forms the unique constraint that keeps a category code unambiguous within its machine (the same code MAY repeat across machines).
+  - name: code
+    type: varchar
+    maxLength: 64
+    nullable: false
+    createOnly: true
+    description: |
+      Machine identifier of the category, unique within its machine. Declared by the consumer's registration and referenced by consumer code and by query filters (`state.category.code`), so it is fixed at creation (createOnly) and never edited from the admin screens.
+  - name: label
+    type: varchar
+    maxLength: 128
+    nullable: false
+    description: |
+      Human-readable name of the category shown in the admin screens. Seeded by the registration and client-editable afterwards; the registration never overwrites it.
+  - name: sort
+    type: smallint
+    unsigned: true
+    nullable: true
+    description: |
+      Display order of this category among the other categories of its machine. Ascending, NULLs last. Client-editable.
+  - name: createdAt
+    type: dateTime
+    nullable: true
+    description: |
+      Timestamp when the category was created. Automatically set by the system. Part of the audit trail.
+  - name: updatedAt
+    type: dateTime
+    nullable: true
+    description: |
+      Timestamp of the last update. Automatically updated by the system on each modification. Part of the audit trail.
+  - name: deletedAt
+    type: dateTime
+    nullable: true
+    description: |
+      Legacy soft delete timestamp kept for schema consistency. Deletes in this platform are physical and no code reads or writes this column.
+excludedOperations:
+  - count
+  - createBatch
+  - operation: create
+    layers:
+      - api
+      - ui
+  - delete
+  - deleteById
+  - getRaw
+  - max
+  - min
+  - sum
+  - update
+  - updateAndIncrement
+  - upsert

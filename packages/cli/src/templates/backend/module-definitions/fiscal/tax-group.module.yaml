@@ -1,0 +1,72 @@
+version: 0.0.1
+boundedContextName: fiscal
+moduleName: tax-group
+moduleNames: tax-groups
+aggregateName: FiscalTaxGroup
+hasOAuth: true
+hasTenant: false
+hasAuditing: true
+front:
+  outlineIcon: lucideLayers
+  solidIcon: lucideLayers
+description: |
+  Master catalog of tax groups: the families that say WHICH tax a tax of the catalog is (e.g., VAT, equivalence surcharge, IGIC for the Canary Islands, IPSI for Ceuta and Melilla, personal income tax withholding, other). Each tax belongs to exactly one group, and the groups organize the tax selector of an invoice line in sections, as invoicing applications do. A master instead of free text on the tax, so one group cannot exist under two spellings. The groups differ by country and change with regulation, so they are data and not a closed list in code.
+aggregateProperties:
+  - name: id
+    type: id
+    primaryKey: true
+    nullable: false
+    description: |
+      Unique identifier for the tax group. UUID v4 format, generated automatically on creation. Used as primary key for referencing this group from the taxes of the catalog.
+  - name: rowId
+    type: bigint
+    index: unique
+    indexName: fiscal_tax_group_row_id
+    autoIncrement: true
+    nullable: false
+    description: |
+      Auto-incrementing sequential identifier for the tax group. Used for internal ordering, human-readable reference, and optimized queries. Provides a stable identifier for database operations and sorting.
+  - name: code
+    type: varchar
+    maxLength: 32
+    nullable: false
+    index: unique
+    indexName: fiscal_tax_group_code
+    description: |
+      Unique tax group code used for identification and system integrations. Should be uppercase and alphanumeric (e.g., "IVA", "IVA_RE", "IGIC", "IPSI", "IRPF", "OTHER"). Required and unique across all tax groups because integrations reference the group by this stable key instead of by its display name.
+  - name: name
+    type: varchar
+    maxLength: 128
+    nullable: false
+    description: |
+      Human-readable name of the tax group displayed in user interfaces, such as the section titles of the tax selector of an invoice line (e.g., "VAT", "Equivalence surcharge", "Withholdings", "Other"). Required so users can tell the groups apart.
+  - name: isActive
+    type: boolean
+    nullable: false
+    defaultValue: true
+    description: |
+      Indicates whether the tax group is currently available for use. When false, the group should not be offered for new taxes, while taxes that already reference it stay valid. Prefer deactivating over deleting so existing taxes keep their group. Required field, defaults to true.
+  - name: createdAt
+    type: dateTime
+    nullable: true
+    description: |
+      Timestamp when the tax group was created. Set automatically on record creation. Part of the audit trail of the catalog.
+  - name: updatedAt
+    type: dateTime
+    nullable: true
+    description: |
+      Timestamp of the last modification to this tax group. Updated automatically on any change. Used for audit and for cache invalidation of consumers that read the catalog.
+  - name: deletedAt
+    type: dateTime
+    nullable: true
+    description: |
+      Deletion timestamp required by the module contract of the framework. NULL indicates the tax group has not been deleted. Kept for schema consistency with the rest of the bounded context.
+excludedOperations:
+  - count
+  - createBatch
+  - getRaw
+  - max
+  - min
+  - sum
+  - updateAndIncrement
+  - upsert

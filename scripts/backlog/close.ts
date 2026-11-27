@@ -735,9 +735,10 @@ const mirrorRegenFailure = (question: string): MirrorRegenResult => ({
  * drift gate.
  *
  * It is NOT unconditional: `publish.mjs` is a repo-wide copy of `backend/`, `frontend/` and half the
- * root, and running it on an attempt that changed a `blueprint/*.module.yaml` and nothing else would
- * spend that cost — and put a several-thousand-file mirror diff in front of the reviewer — for no
- * reason at all.
+ * root, and running it on an attempt that touched no root the drift workflow lists would spend that
+ * cost — and put a several-thousand-file mirror diff in front of the reviewer — for no reason at
+ * all. A `blueprint/<bc>/*.module.yaml` IS such a root: packages ship it as the module-definitions
+ * sidecar.
  *
  * The scope check's silence about `packages/cli/src/templates/**` is the STEP ORDER, not a hole in
  * the path lists: `scope-check` already returned its verdict over the pre-regen file set, so a

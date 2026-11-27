@@ -11,7 +11,8 @@
  * every glob `copyMonorepo()` copies against the workflow's `paths:` list and fails if one is
  * missing, so the two cannot drift apart the way they did before. The business-rules sidecar
  * (`lib/business-rules-sidecar.mjs`) is built from `blueprint/*\/business-rules/*.md`, which is not a
- * `copyMonorepo()` glob, so its own source glob is asserted separately.
+ * `copyMonorepo()` glob, so its own source glob is asserted separately; so is the module-definitions
+ * sidecar's (`blueprint/*\/*.module.yaml`).
  *
  * Runner: `pnpm test:packager` (`node --test "scripts/packager/**\/*.test.mjs"`).
  */
@@ -19,7 +20,12 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { describe, it } from 'node:test';
-import { BUSINESS_RULES_SOURCE_GLOB, MANUAL_SOURCE_GLOB, SIDECAR_ROOT_FILE_GLOBS } from './lib/index.mjs';
+import {
+  BUSINESS_RULES_SOURCE_GLOB,
+  MANUAL_SOURCE_GLOB,
+  MODULE_DEFINITIONS_SOURCE_GLOB,
+  SIDECAR_ROOT_FILE_GLOBS,
+} from './lib/index.mjs';
 
 const REPO_ROOT = path.resolve(import.meta.dirname, '..', '..');
 const MONOREPO_PACKAGER_PATH = path.join(REPO_ROOT, 'scripts', 'packager', 'monorepo.mjs');
@@ -64,6 +70,16 @@ describe('the drift-check workflow covers the manual sidecar', () => {
       extractWorkflowPaths().includes(MANUAL_SOURCE_GLOB),
       `the manual sidecar is built from ${MANUAL_SOURCE_GLOB}, but the workflow's paths: filter ` +
         'does not list it',
+    );
+  });
+});
+
+describe('the drift-check workflow covers the module-definitions sidecar', () => {
+  it('lists MODULE_DEFINITIONS_SOURCE_GLOB in paths:, so a PR that changes only a module.yaml runs the check', () => {
+    assert.ok(
+      extractWorkflowPaths().includes(MODULE_DEFINITIONS_SOURCE_GLOB),
+      `the module-definitions sidecar is built from ${MODULE_DEFINITIONS_SOURCE_GLOB}, but the ` +
+        "workflow's paths: filter does not list it",
     );
   });
 });
