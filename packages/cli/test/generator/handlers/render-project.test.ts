@@ -83,17 +83,25 @@ describe('renderProject', () => {
   });
 
   it('renders the bare scaffold byte for byte when the package set is empty', () => {
-    renderScaffold(templates, join(tempDir, 'scaffold'), '2.1.0');
-    renderProject(templates, join(tempDir, 'project'), '2.1.0', [], []);
+    renderScaffold(templates, join(tempDir, 'scaffold'), '2.1.0', 'demo');
+    renderProject(templates, join(tempDir, 'project'), '2.1.0', 'demo', [], []);
 
     expect(snapshot(join(tempDir, 'project'))).to.deep.equal(snapshot(join(tempDir, 'scaffold')));
+  });
+
+  it('names the board of the real scaffold after the project', () => {
+    renderProject(templates, project(), '2.1.0', 'tradichem-production-planning', [], []);
+
+    expect(fs.readFileSync(project('.backlog', 'config.yml'), 'utf8')).to.match(
+      /^project_name: "tradichem-production-planning"$/m,
+    );
   });
 
   it('renders the whole catalog twice into identical trees, lockfile listing every package', () => {
     const catalog = loadTemplatePackageManifests(templates);
 
-    renderProject(templates, join(tempDir, 'first'), '2.1.0', catalog, lockedNames(catalog));
-    renderProject(templates, join(tempDir, 'second'), '2.1.0', catalog, lockedNames(catalog));
+    renderProject(templates, join(tempDir, 'first'), '2.1.0', 'demo', catalog, lockedNames(catalog));
+    renderProject(templates, join(tempDir, 'second'), '2.1.0', 'demo', catalog, lockedNames(catalog));
 
     const first = snapshot(join(tempDir, 'first'));
 
@@ -141,7 +149,7 @@ describe('renderProject', () => {
     it('reads declared paths, sidecars and navigation i18n from that root, never from the CLI one', () => {
       const root = portalRoot();
 
-      renderProject(templates, project(), '3.2.0', portalManifest(), [{ name: 'portal', source: PORTAL_REPOSITORY }], new Map([['portal', root]]));
+      renderProject(templates, project(), '3.2.0', 'demo', portalManifest(), [{ name: 'portal', source: PORTAL_REPOSITORY }], new Map([['portal', root]]));
 
       expect(fs.readFileSync(project('backend/src/@app/portal/portal.ts'), 'utf8')).to.equal('// portal back\n');
       expect(fs.readFileSync(project('frontend/src/app/domains/admin/apps/portal/portal.ts'), 'utf8')).to.equal('// portal front\n');
@@ -155,9 +163,14 @@ describe('renderProject', () => {
       const tools = loadTemplatePackageManifests(templates).filter(({ name }) => name === 'tools');
 
       renderProject(
+
         templates,
+
         project(),
+
         '3.2.0',
+
+        'demo',
         [...tools, ...portalManifest()],
         [{ name: 'tools' }, { name: 'portal', source: PORTAL_REPOSITORY }],
         new Map([['portal', portalRoot()]]),
@@ -173,9 +186,14 @@ describe('renderProject', () => {
       const root = portalRoot();
 
       renderProject(
+
         templates,
+
         project(),
+
         '3.2.0',
+
+        'demo',
         [...tools, ...portalManifest()],
         [{ name: 'tools' }, { name: 'portal', source: PORTAL_REPOSITORY }],
         new Map([['portal', root]]),
@@ -189,7 +207,7 @@ describe('renderProject', () => {
 
     it('fails naming the package when a source entry has no fetched tree', () => {
       expect(() =>
-        renderProject(templates, project(), '3.2.0', [], [{ name: 'portal', source: PORTAL_REPOSITORY }]),
+        renderProject(templates, project(), '3.2.0', 'demo', [], [{ name: 'portal', source: PORTAL_REPOSITORY }]),
       ).to.throw(/portal/);
     });
 
@@ -197,7 +215,7 @@ describe('renderProject', () => {
       fs.mkdirSync(join(tempDir, 'empty-root'), { recursive: true });
 
       expect(() =>
-        renderProject(templates, project(), '3.2.0', portalManifest(), [{ name: 'portal', source: PORTAL_REPOSITORY }], new Map([['portal', join(tempDir, 'empty-root')]])),
+        renderProject(templates, project(), '3.2.0', 'demo', portalManifest(), [{ name: 'portal', source: PORTAL_REPOSITORY }], new Map([['portal', join(tempDir, 'empty-root')]])),
       ).to.throw(/portal.*src\/@app\/portal/);
     });
 
@@ -206,7 +224,7 @@ describe('renderProject', () => {
       const tools = loadTemplatePackageManifests(templates).filter(({ name }) => name === 'tools');
       const manifests = [...tools, ...portalManifest()];
 
-      renderProject(templates, project(), '3.2.0', manifests, [{ name: 'tools' }, { name: 'portal', source: PORTAL_REPOSITORY }], new Map([['portal', root]]));
+      renderProject(templates, project(), '3.2.0', 'demo', manifests, [{ name: 'tools' }, { name: 'portal', source: PORTAL_REPOSITORY }], new Map([['portal', root]]));
 
       const appModule = fs.readFileSync(project('backend/src/app.module.ts'), 'utf8');
 
@@ -219,7 +237,7 @@ describe('renderProject', () => {
     it('copies processes.yaml and CONTEXT.md into blueprint/<bc>/, not into manual/', () => {
       const catalog = loadTemplatePackageManifests(templates);
 
-      renderProject(templatesWithFixtureManual(templates, tempDir), project(), '2.1.0', catalog, lockedNames(catalog));
+      renderProject(templatesWithFixtureManual(templates, tempDir), project(), '2.1.0', 'demo', catalog, lockedNames(catalog));
 
       expect(fs.readFileSync(project('blueprint', 'tools', 'processes.yaml'), 'utf8')).to.equal('processes: []\n');
       expect(fs.readFileSync(project('blueprint', 'tools', 'CONTEXT.md'), 'utf8')).to.equal('# Tools\n');
@@ -230,7 +248,7 @@ describe('renderProject', () => {
     it('copies actions.yaml into blueprint/<bc>/, not into manual/', () => {
       const catalog = loadTemplatePackageManifests(templates);
 
-      renderProject(templatesWithFixtureManual(templates, tempDir), project(), '2.1.0', catalog, lockedNames(catalog));
+      renderProject(templatesWithFixtureManual(templates, tempDir), project(), '2.1.0', 'demo', catalog, lockedNames(catalog));
 
       expect(fs.readFileSync(project('blueprint', 'tools', 'actions.yaml'), 'utf8')).to.equal('- id: create-key-value\n');
       expect(fs.existsSync(project('blueprint', 'tools', 'manual', 'actions.yaml'))).to.equal(false);
@@ -239,7 +257,7 @@ describe('renderProject', () => {
     it('copies the chapters into blueprint/<bc>/manual/, language folders included, beside the catalog', () => {
       const catalog = loadTemplatePackageManifests(templates);
 
-      renderProject(templatesWithFixtureManual(templates, tempDir), project(), '2.1.0', catalog, lockedNames(catalog));
+      renderProject(templatesWithFixtureManual(templates, tempDir), project(), '2.1.0', 'demo', catalog, lockedNames(catalog));
 
       expect(fs.readFileSync(project('blueprint', 'tools', 'manual', 'en', 'key-value.md'), 'utf8')).to.equal('kv\n');
       expect(fs.readFileSync(project('blueprint', 'tools', 'manual', 'es', 'key-value.md'), 'utf8')).to.equal(
@@ -251,7 +269,7 @@ describe('renderProject', () => {
     it('installs a bounded context that ships only CONTEXT.md, with no manual/ folder', () => {
       const catalog = loadTemplatePackageManifests(templates);
 
-      renderProject(templatesWithFixtureManual(templates, tempDir), project(), '2.1.0', catalog, lockedNames(catalog));
+      renderProject(templatesWithFixtureManual(templates, tempDir), project(), '2.1.0', 'demo', catalog, lockedNames(catalog));
 
       expect(fs.readFileSync(project('blueprint', 'iam', 'CONTEXT.md'), 'utf8')).to.equal('# Iam\n');
       expect(fs.existsSync(project('blueprint', 'iam', 'manual'))).to.equal(false);
@@ -261,7 +279,7 @@ describe('renderProject', () => {
     it('copies the sidecars of the rendered packages only, not of the rest of the catalog', () => {
       const catalog = loadTemplatePackageManifests(templates).filter(({ name }) => name === 'tools');
 
-      renderProject(templatesWithFixtureManual(templates, tempDir), project(), '2.1.0', catalog, lockedNames(catalog));
+      renderProject(templatesWithFixtureManual(templates, tempDir), project(), '2.1.0', 'demo', catalog, lockedNames(catalog));
 
       expect(fs.existsSync(project('blueprint', 'tools', 'CONTEXT.md'))).to.equal(true);
       expect(fs.existsSync(project('blueprint', 'iam'))).to.equal(false);

@@ -6,7 +6,7 @@
 import { expect } from 'chai';
 import * as fs from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { basename, join } from 'node:path';
 
 import type { PostMergeSteps } from '../../../src/generator/handlers/post-merge.handler.js';
 
@@ -59,7 +59,7 @@ describe('installPackage — catalyst add through aurora/scaffold', () => {
 
   function createProject(): void {
     writeTree(templates, TEMPLATES);
-    renderScaffold(templates, project, CLI_VERSION);
+    renderScaffold(templates, project, CLI_VERSION, basename(project));
     bootstrapScaffoldRepository(project);
   }
 
@@ -321,7 +321,7 @@ describe('installPackage — catalyst add through aurora/scaffold', () => {
       'backend/packages/alpha/package.yaml':
         'name: alpha\nlabel: Alpha\nkind: framework\nrequires: [beta]\nbackend:\n  paths: [src/@app/alpha]\n',
     });
-    renderScaffold(templates, project, CLI_VERSION);
+    renderScaffold(templates, project, CLI_VERSION, basename(project));
     bootstrapScaffoldRepository(project);
     const tip = scaffoldTip();
 

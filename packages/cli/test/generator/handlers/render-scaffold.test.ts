@@ -37,7 +37,7 @@ describe('renderScaffold', () => {
     });
     const dest = join(tempDir, 'out');
 
-    renderScaffold(templates, dest, '2.1.0');
+    renderScaffold(templates, dest, '2.1.0', 'demo');
 
     expect(fs.readFileSync(join(dest, 'package.json'), 'utf8')).to.equal('{"name":"root"}');
     expect(fs.readFileSync(join(dest, '.gitignore'), 'utf8')).to.equal('node_modules\n');
@@ -58,10 +58,41 @@ describe('renderScaffold', () => {
     });
     const dest = join(tempDir, 'out');
 
-    renderScaffold(templates, dest, '2.1.0');
+    renderScaffold(templates, dest, '2.1.0', 'demo');
 
     expect(fs.readFileSync(join(dest, 'aurora.lock.yaml'), 'utf8')).to.equal(
       'cliVersion: 2.1.0\npackages: []\n',
+    );
+  });
+
+  it('names the board after the project in .backlog/config.yml, keeping the rest of the file', () => {
+    const templates = join(tempDir, 'templates');
+    writeTree(templates, {
+      'backend/application/src/main.ts': '// back',
+      'frontend/application/src/main.ts': '// front',
+      'monorepo/.backlog/config.yml': 'project_name: "catalyst"\ndefault_status: "To Do"\n',
+      'monorepo/package.json': '{}',
+    });
+    const dest = join(tempDir, 'out');
+
+    renderScaffold(templates, dest, '2.1.0', 'tradichem-production-planning');
+
+    expect(fs.readFileSync(join(dest, '.backlog', 'config.yml'), 'utf8')).to.equal(
+      'project_name: "tradichem-production-planning"\ndefault_status: "To Do"\n',
+    );
+  });
+
+  it('fails when the board config has no project_name line', () => {
+    const templates = join(tempDir, 'templates');
+    writeTree(templates, {
+      'backend/application/src/main.ts': '// back',
+      'frontend/application/src/main.ts': '// front',
+      'monorepo/.backlog/config.yml': 'default_status: "To Do"\n',
+      'monorepo/package.json': '{}',
+    });
+
+    expect(() => renderScaffold(templates, join(tempDir, 'out'), '2.1.0', 'demo')).to.throw(
+      /project_name/,
     );
   });
 
@@ -69,7 +100,7 @@ describe('renderScaffold', () => {
     const templates = join(tempDir, 'templates');
     writeTree(templates, { 'monorepo/package.json': '{}' });
 
-    expect(() => renderScaffold(templates, join(tempDir, 'out'), '2.1.0')).to.throw(
+    expect(() => renderScaffold(templates, join(tempDir, 'out'), '2.1.0', 'demo')).to.throw(
       /Backend application template not found/,
     );
   });
