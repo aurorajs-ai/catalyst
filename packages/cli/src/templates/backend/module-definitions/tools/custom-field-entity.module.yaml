@@ -1,0 +1,95 @@
+version: 0.0.1
+boundedContextName: tools
+moduleName: custom-field-entity
+moduleNames: custom-field-entities
+aggregateName: ToolsCustomFieldEntity
+hasOAuth: true
+hasTenant: false
+hasAuditing: true
+front:
+  gender: feminine
+  outlineIcon: lucideDatabase
+  solidIcon: lucideDatabase
+  displayField: "{entityType}"
+description: |
+  Curated registry of aggregates enabled for custom-field association, self-registered by each
+  consuming BC at boot (via the cross-BC registration port under @bridges/tools/custom-field-entity)
+  rather than hand-maintained as runtime configuration. Being custom-field-capable is a CODE
+  property — a values table plus create/find/submit endpoints are generated for the consumer — not
+  something an operator toggles without a redeploy, so this replaced a key-value catalog entry that
+  offered no real "editable without redeploy" benefit and could drift from the actual set of wired
+  consumers. The `custom-field-group` form's entityTypes multiple-select reads this table
+  (filtered isActive=true) to populate its options. `isActive` stays operator-owned: registration
+  only ensures a row exists and refreshes its label, it never flips isActive back on — so a manual
+  deactivation survives every reboot of the registering BC.
+aggregateProperties:
+  - name: id
+    type: id
+    primaryKey: true
+    nullable: false
+    description: |
+      Unique identifier for the custom field entity registration. UUID v4 format, generated
+      automatically on creation.
+  - name: rowId
+    type: bigint
+    index: unique
+    autoIncrement: true
+    nullable: false
+    description: |
+      Auto-incrementing numeric identifier. Used for efficient sorting and internal ordering.
+      Unique across all custom field entity records.
+  - name: entityType
+    type: varchar
+    maxLength: 128
+    nullable: false
+    index: unique
+    description: |
+      The consuming aggregate's aggregateName (BC-prefixed PascalCase, e.g. 'IamTag') — the exact
+      string a custom_field_group.entityTypes array-contains match resolves against. Globally
+      unique: one registration row per consuming aggregate. Set once by the registering BC's boot
+      self-registration and never renamed afterwards (renaming would silently break every group
+      already associated to the old string).
+  - name: label
+    type: varchar
+    maxLength: 128
+    nullable: true
+    description: |
+      Human-readable display name shown in the custom-field-group form's entityTypes selector
+      (e.g. 'Tags' for entityType 'IamTag'). NULL falls back to the raw entityType string on the
+      frontend. Refreshed on every boot registration if the registering BC changes it — the one
+      registration field that IS re-synced (unlike isActive).
+  - name: isActive
+    type: boolean
+    nullable: false
+    defaultValue: true
+    description: |
+      Operator-owned enablement flag for this entity in the custom-field-group form's selector.
+      Defaults to true when a BC first self-registers. Boot registration NEVER writes isActive on
+      an existing row — only a human via this module's admin screen can deactivate or reactivate
+      an entry, and that choice survives every reboot of the registering BC.
+  - name: createdAt
+    type: dateTime
+    nullable: true
+    description: |
+      Timestamp when the record was created. Automatically set by the system. Part of the audit
+      trail.
+  - name: updatedAt
+    type: dateTime
+    nullable: true
+    description: |
+      Timestamp of the last update. Automatically updated by the system on each modification. Part
+      of the audit trail.
+  - name: deletedAt
+    type: dateTime
+    nullable: true
+    description: |
+      Soft delete timestamp. NULL indicates an active registration. Part of the audit trail.
+excludedOperations:
+  - count
+  - getRaw
+  - max
+  - min
+  - sum
+  - update
+  - updateAndIncrement
+  - upsert

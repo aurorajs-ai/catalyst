@@ -34,6 +34,7 @@ on:
       - '.vscode/**'
       - 'blueprint/*/business-rules/*.md'
       - 'blueprint/*/manual/**'
+      - 'blueprint/*/*.module.yaml'
       - 'blueprint/*/processes.yaml'
       - 'blueprint/*/CONTEXT.md'
       - 'blueprint/*/actions.yaml'

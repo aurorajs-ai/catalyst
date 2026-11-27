@@ -1,0 +1,138 @@
+version: 0.0.1
+boundedContextName: dashboard
+moduleName: layout
+moduleNames: layouts
+aggregateName: DashboardLayout
+hasOAuth: true
+hasTenant: false
+hasAuditing: true
+front:
+  outlineIcon: lucideLayoutDashboard
+  solidIcon: lucideLayoutDashboard
+  detailMode: dialog
+description: |
+  Persisted dashboard layout for a single owner (account or role). Each layout belongs to exactly one account (per-user, today's primary use-case) OR to one role (future template use-case), never both and never neither — BR-DASHBOARD-LAYOUT-001. The accountId is a plain UUID column (avoidConstraint: true) resolved from the JWT principal via @CurrentAccount(); no physical FK to iam at the database level. The roleId column reserves space for the role-template story without requiring a migration when that feature ships. Items are the placed widgets; their geometry maps 1:1 to the gridster callback payload.
+aggregateProperties:
+  - name: id
+    type: id
+    primaryKey: true
+    nullable: false
+    description: |
+      Unique identifier for the dashboard layout. UUID v4 format, generated automatically on creation.
+  - name: rowId
+    type: bigint
+    index: unique
+    autoIncrement: true
+    nullable: false
+    description: |
+      Auto-incrementing sequential identifier. Used for internal ordering and human-readable references. Not exposed in external APIs.
+  - name: accountId
+    type: id
+    nullable: true
+    relationship:
+      type: many-to-one
+      aggregateName: IamAccount
+      modulePath: iam/account
+      key: id
+      field: account
+      avoidConstraint: true
+    description: |
+      Reference to the IamAccount that owns this layout (per-user case). Nullable because a role-template layout has no account. Resolved exclusively from the JWT principal via @CurrentAccount() — never fetched cross-BC from iam. avoidConstraint: true keeps dashboard and iam decoupled at the database level (no physical FK).
+  - name: roleId
+    type: id
+    nullable: true
+    relationship:
+      type: many-to-one
+      aggregateName: IamRole
+      modulePath: iam/role
+      key: id
+      field: role
+      avoidConstraint: true
+    description: |
+      Reference to the IamRole that owns this layout (role-template case, future). Nullable because a per-user layout has no role. avoidConstraint: true keeps dashboard and iam decoupled at the database level. The template resolution logic is deferred; only the column ships now so the model does not require a migration when templates arrive.
+  - name: name
+    type: varchar
+    maxLength: 128
+    nullable: true
+    description: |
+      Human-readable label for this layout (e.g., "My dashboard"). Defaults to a localized "My dashboard" in the UI if null. Allows users to name multiple layouts if multi-layout UX is added later.
+  - name: items
+    type: relationship
+    nullable: true
+    relationship:
+      type: one-to-many
+      singularName: item
+      aggregateName: DashboardLayoutItem
+      modulePath: dashboard/layout-item
+      key: layoutId
+      avoidConstraint: false
+    widget:
+      type: grid-elements-manager
+    description: |
+      The placed widgets that make up this layout. Each item records the widget identifier and its gridster geometry (x, y, cols, rows, sort). The geometry maps 1:1 to the gridster itemChange/itemResize callback payload.
+  - name: createdAt
+    type: dateTime
+    nullable: true
+    description: |
+      Timestamp when this layout record was created. Automatically set on creation.
+  - name: updatedAt
+    type: dateTime
+    nullable: true
+    description: |
+      Timestamp of the last modification to this layout. Automatically updated on any field change.
+  - name: deletedAt
+    type: dateTime
+    nullable: true
+    description: |
+      Soft-delete timestamp. NULL means the record is active. When set, the layout is excluded from normal queries but preserved for audit trail.
+additionalApis:
+  - path: dashboard/layout/my-layout
+    resolverType: query
+    httpMethod: post
+  - path: dashboard/layout/save-my-layout
+    resolverType: mutation
+    httpMethod: post
+excludedOperations:
+  - count
+  - createBatch
+  - delete
+  - getRaw
+  - max
+  - min
+  - sum
+  - updateAndIncrement
+  - upsert
+excludedFiles:
+  - src/@api/dashboard/layout/resolvers/dashboard-create-layout.resolver.ts
+  - src/@api/dashboard/layout/controllers/dashboard-create-layout.controller.ts
+  - src/@api/dashboard/layout/dto/dashboard-create-layout.dto.ts
+  - src/@app/dashboard/layout/application/create/dashboard-create-layout.handler.ts
+  - src/@api/dashboard/layout/resolvers/dashboard-update-layout-by-id.resolver.ts
+  - src/@api/dashboard/layout/controllers/dashboard-update-layout-by-id.controller.ts
+  - src/@api/dashboard/layout/dto/dashboard-update-layout-by-id.dto.ts
+  - src/@app/dashboard/layout/application/update/dashboard-update-layout-by-id.handler.ts
+  - src/@app/dashboard/layout/application/update/dashboard-update-layout-by-id.service.ts
+  - src/@api/dashboard/layout/resolvers/dashboard-update-layouts.resolver.ts
+  - src/@api/dashboard/layout/controllers/dashboard-update-layouts.controller.ts
+  - src/@api/dashboard/layout/dto/dashboard-update-layouts.dto.ts
+  - src/@app/dashboard/layout/application/update/dashboard-update-layouts.handler.ts
+  - src/@app/dashboard/layout/application/update/dashboard-update-layouts.service.ts
+  - src/@app/dashboard/layout/application/find/dashboard-find-layout.handler.ts
+  - src/@api/dashboard/layout/resolvers/dashboard-find-layout.resolver.ts
+  - src/@api/dashboard/layout/controllers/dashboard-find-layout.controller.ts
+  - src/@app/dashboard/layout/application/find/dashboard-find-layout-by-id.handler.ts
+  - src/@app/dashboard/layout/application/find/dashboard-find-layout-by-id.service.ts
+  - src/@api/dashboard/layout/resolvers/dashboard-find-layout-by-id.resolver.ts
+  - src/@api/dashboard/layout/controllers/dashboard-find-layout-by-id.controller.ts
+  - src/@app/dashboard/layout/application/get/dashboard-get-layouts.handler.ts
+  - src/@app/dashboard/layout/application/get/dashboard-get-layouts.service.ts
+  - src/@api/dashboard/layout/resolvers/dashboard-get-layouts.resolver.ts
+  - src/@api/dashboard/layout/controllers/dashboard-get-layouts.controller.ts
+  - src/@app/dashboard/layout/application/paginate/dashboard-paginate-layouts.handler.ts
+  - src/@app/dashboard/layout/application/paginate/dashboard-paginate-layouts.service.ts
+  - src/@api/dashboard/layout/resolvers/dashboard-paginate-layouts.resolver.ts
+  - src/@api/dashboard/layout/controllers/dashboard-paginate-layouts.controller.ts
+  - src/@app/dashboard/layout/application/delete/dashboard-delete-layout-by-id.handler.ts
+  - src/@app/dashboard/layout/application/delete/dashboard-delete-layout-by-id.service.ts
+  - src/@api/dashboard/layout/resolvers/dashboard-delete-layout-by-id.resolver.ts
+  - src/@api/dashboard/layout/controllers/dashboard-delete-layout-by-id.controller.ts

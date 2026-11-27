@@ -9,6 +9,7 @@ import { writeBusinessRulesSidecar } from './business-rules-sidecar.mjs';
 import { cleanPublish } from './clean-publish.mjs';
 import { copyToCLI } from './copy-to-cli.mjs';
 import { writeManualSidecar } from './manual-sidecar.mjs';
+import { writeModuleDefinitionsSidecar } from './module-definitions-sidecar.mjs';
 import { writeNavigationI18nFragment } from './navigation-i18n.mjs';
 
 // The one validator of the manifest contract lives in the CLI; the packager imports it instead of
@@ -68,8 +69,8 @@ export function findForeignBoundedContextPaths({ boundedContexts, manifest }) {
 
 /**
  * Publish one package from its manifest into `<templatesRoot>/{backend,frontend}/packages/<name>`:
- * the declared paths (every one must exist), the manifest, and the sidecars of the package's own
- * bounded contexts. Ownership is validated before anything is written. `root` is the source
+ * the declared paths (every one must exist), the manifest, and the sidecars (business rules, manual,
+ * module definitions) of the package's own bounded contexts. Ownership is validated before anything is written. `root` is the source
  * monorepo; every other location derives from it so a test can point it at a fixture tree.
  *
  * A `framework-solution` never goes to `templatesRoot` (the public CLI mirror): it is written, with
@@ -141,6 +142,11 @@ export async function publishPackage({
       writeManualSidecar({
         boundedContext,
         outRoot: `${outRoot}/backend/manual`,
+        sourceRoot: `${root}/blueprint`,
+      });
+      writeModuleDefinitionsSidecar({
+        boundedContext,
+        outRoot: `${outRoot}/backend/module-definitions`,
         sourceRoot: `${root}/blueprint`,
       });
     }

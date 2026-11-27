@@ -1,0 +1,93 @@
+version: 0.0.1
+boundedContextName: o-auth
+moduleName: scope
+moduleNames: scopes
+aggregateName: OAuthScope
+hasOAuth: true
+hasTenant: false
+hasAuditing: true
+front:
+  detailMode: dialog
+  gender: feminine
+  solidIcon: lucideTarget
+  outlineIcon: lucideTarget
+description: |
+  Module containing OAuth 2.0 scopes that define granular permissions for API access. Scopes are associated with roles and used to limit access tokens to specific operations within the authorization framework.
+aggregateProperties:
+  - name: id
+    description: |
+      Unique identifier for the scope. UUID v4 format, generated automatically on creation.
+    type: id
+    primaryKey: true
+    nullable: false
+  - name: rowId
+    description: |
+      Auto-incrementing row identifier. Used for internal ordering and as a numeric alternative to UUID.
+    type: bigint
+    index: unique
+    autoIncrement: true
+    nullable: false
+  - name: code
+    description: |
+      Unique code identifier for the scope. Used in OAuth flows to request specific permissions. Convention: Uppercase, underscore-separated (e.g., READ_USERS, EDIT_POSTS).
+    type: varchar
+    maxLength: 64
+    nullable: false
+    index: unique
+    example: EDIT
+  - name: name
+    description: |
+      Human-readable name for the scope. Displayed in authorization prompts and admin interfaces.
+    type: varchar
+    maxLength: 128
+    nullable: false
+  - name: roleIds
+    description: |
+      Array of role IDs that have access to this scope. Links scopes to the IAM role system for permission management. NULL means no role restrictions.
+    type: array
+    arrayOptions:
+      type: id
+    nullable: true
+  - name: createdAt
+    description: |
+      Timestamp when the scope was created. Automatically set on creation.
+    type: dateTime
+    nullable: true
+  - name: updatedAt
+    description: |
+      Timestamp when the scope was last updated. Automatically updated on modification.
+    type: dateTime
+    nullable: true
+  - name: deletedAt
+    description: |
+      Soft delete timestamp. NULL means active scope. When set, scope is excluded from normal queries but preserved for audit trail.
+    type: dateTime
+    nullable: true
+excludedOperations:
+  - count
+  - operation: create
+    layers:
+      - rest
+  - createBatch
+  - delete
+  - operation: deleteById
+    layers:
+      - rest
+  - find
+  - operation: findById
+    layers:
+      - rest
+  - get
+  - getRaw
+  - max
+  - min
+  - operation: paginate
+    layers:
+      - rest
+  - sum
+  - update
+  - updateAndIncrement
+  - operation: updateById
+    layers:
+      - rest
+  - upsert

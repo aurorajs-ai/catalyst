@@ -185,9 +185,11 @@ A client solution is a project created with `catalyst new` in its own repository
 
 `catalyst upgrade` brings it to the running CLI version through `aurora/scaffold`: it renders the scaffold plus the packages in `aurora.lock.yaml` and merges the result (`catalyst upgrade --help` lists the steps). The render never touches the project's own modules, so the team adapts them to whatever the new version changed and resolves the conflicts the merge reports in the files both sides edited.
 
+The render also writes the `*.module.yaml` of every installed package to `blueprint/<bc>/`, so a project module can relate to a package bounded context and `catalyst generate` resolves the target. Running `catalyst generate` on a package-owned module is possible, and it is the developer's declared choice: without `--force` existing files are skipped, and the ownership guard skips its composition registration (except the field schema of an aggregate the manifest does not declare).
+
 ## A framework solution
 
-A framework solution is a package that catalyst owns and that the public CLI does not ship. Its repository has the CLI template layout (`backend/packages/<name>/package.yaml`, the code under `backend/` and `frontend/`, and the business-rules, manual and navigation i18n sidecars), is tagged with the CLI version literally (`3.2.0`) at every CLI release, and holds exactly one package (`scripts/packager/README.md`, "Releasing framework solutions").
+A framework solution is a package that catalyst owns and that the public CLI does not ship. Its repository has the CLI template layout (`backend/packages/<name>/package.yaml`, the code under `backend/` and `frontend/`, and the business-rules, manual, module-definitions and navigation i18n sidecars), is tagged with the CLI version literally (`3.2.0`) at every CLI release, and holds exactly one package (`scripts/packager/README.md`, "Releasing framework solutions").
 
 Install it from the root of the project, on the branch that should receive it:
 
@@ -213,7 +215,7 @@ From then on `catalyst upgrade` and `catalyst add` fetch every `source` entry at
 
 A package the CLI stopped shipping leaves its files in the project, but the new CLI refuses to upgrade a lockfile that still locks it, and a render without it drops its registrations from the generated composition files. Taking it over as project-owned code is a one-time manual procedure. The example is `production-planning` in `tradichem-pp-aurora`.
 
-1. In the monorepo, before the release that removes the package: copy to the project whatever the monorepo holds for the package and the project lacks. For `production-planning` that is the four business-rule files, the ten `*.module.yaml` and `blueprint/production-planning/.locks/`. A package never ships its module definitions, so without them `catalyst generate` has nothing to regenerate from.
+1. In the monorepo, before the release that removes the package: copy to the project whatever the monorepo holds for the package and the project lacks. For `production-planning` that is the four business-rule files, the ten `*.module.yaml` and `blueprint/production-planning/.locks/`. While the CLI ships a package, the render writes its `*.module.yaml` to `blueprint/<bc>/` (the module-definitions sidecar); the release that removes it stops delivering them, so copy them too, and copy by hand only what the render never delivers, such as `blueprint/<bc>/.locks/`.
 2. In the project, on a clean `main`: remove the package from `aurora.lock.yaml` and commit.
 3. Run `catalyst upgrade` with the new CLI. A clean merge is committed at once. It deletes every package file the project never changed and drops the package's registrations from the generated composition files (`app.module.ts`, `routes.ts`, the Drizzle and field-schema aggregators and the rest). A file the project changed shows as a modify/delete conflict.
 4. Restore the deleted files from the commit before the merge, which `ORIG_HEAD` names:

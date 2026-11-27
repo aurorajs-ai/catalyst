@@ -1,0 +1,108 @@
+version: 0.0.1
+boundedContextName: automation
+moduleName: rules-engine-field
+moduleNames: rules-engine-fields
+aggregateName: AutomationRulesEngineField
+hasOAuth: true
+hasTenant: false
+hasAuditing: true
+front:
+  outlineIcon: lucideTextCursorInput
+  solidIcon: lucideTextCursorInput
+  displayField: "{label}"
+description: |
+  Module for the comparable fields of a rules-engine entity: the catalog a rule condition picks its field from. Field codes come only from the consumer's boot registration, where each one is bound to the resolver that reads its value from the item, and are scoped to one entity. Clients cannot create or delete a field; they can edit its label.
+aggregateProperties:
+  - name: id
+    type: id
+    primaryKey: true
+    nullable: false
+    description: |
+      Unique identifier for the field. UUID v4 format, generated automatically on creation.
+  - name: rowId
+    type: bigint
+    index: unique
+    autoIncrement: true
+    nullable: false
+    description: |
+      Auto-incrementing numeric identifier. Used for efficient sorting and internal ordering. Unique across all field records.
+  - name: entityId
+    type: id
+    nullable: false
+    createOnly: true
+    index: unique
+    indexFields:
+      - entityId
+      - code
+    relationship:
+      type: many-to-one
+      aggregateName: AutomationRulesEngineEntity
+      modulePath: automation/rules-engine-entity
+      key: id
+      field: entity
+    description: |
+      Foreign key to the rules-engine entity that owns this field. Fixed at creation (createOnly). Combined with code, forms the unique constraint that keeps a field code unambiguous within its entity (the same code MAY repeat across entities).
+  - name: code
+    type: varchar
+    maxLength: 128
+    nullable: false
+    createOnly: true
+    description: |
+      Machine identifier of the field, unique within its entity, up to 128 characters so a consumer may build codes from a prefix plus a 64-character identifier. Declared by the consumer's registration, where it is bound to its resolver, and referenced by the conditions of the rules, so it is fixed at creation (createOnly) and never edited from the admin screens.
+  - name: label
+    type: varchar
+    maxLength: 128
+    nullable: false
+    description: |
+      Human-readable name of the field shown in the admin screens and in the condition dropdown. Seeded by the registration and client-editable afterwards; the registration never overwrites it.
+  - name: valueType
+    type: enum
+    enumOptions:
+      - TEXT
+      - NUMBER
+      - OPTIONS
+      - REFERENCE
+      - BOOLEAN
+    nullable: false
+    readOnly: true
+    defaultValue: TEXT
+    description: |
+      Type of the value the field exposes, which tells a client how to render and validate the value of a condition on it: free text, a number, one code out of a list, one code that references consumer data (OPTIONS and REFERENCE take their choices from the consumer's options resolver), or a yes/no fact (BOOLEAN: its value is the text true or false and it takes no options resolver). Owned by the code: the registration writes it at creation and rewrites it on every boot when the declaration differs, so no client writes it (readOnly). The column default TEXT exists only so the migration can add the column to rows registered before the type existed; the next boot overwrites it with the declared type.
+  - name: isLine
+    type: boolean
+    nullable: false
+    readOnly: true
+    defaultValue: false
+    description: |
+      True when the field exposes one value per line of the item (a list of positions) instead of a single value; a condition on it holds when at least one position satisfies it. Owned by the code: the registration writes it at creation and rewrites it on every boot when the declaration differs, so no client writes it (readOnly). The column default false exists only so the migration can add the column to rows registered before the flag existed.
+  - name: createdAt
+    type: dateTime
+    nullable: true
+    description: |
+      Timestamp when the field was created. Automatically set by the system. Part of the audit trail.
+  - name: updatedAt
+    type: dateTime
+    nullable: true
+    description: |
+      Timestamp of the last update. Automatically updated by the system on each modification. Part of the audit trail.
+  - name: deletedAt
+    type: dateTime
+    nullable: true
+    description: |
+      Legacy soft delete timestamp kept for schema consistency. Deletes in this platform are physical and no code reads or writes this column.
+excludedOperations:
+  - count
+  - operation: create
+    layers:
+      - api
+      - ui
+  - createBatch
+  - delete
+  - deleteById
+  - getRaw
+  - max
+  - min
+  - sum
+  - update
+  - updateAndIncrement
+  - upsert
