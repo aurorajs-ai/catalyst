@@ -1,0 +1,117 @@
+version: 0.0.1
+boundedContextName: automation
+moduleName: rules-engine-definition-row
+moduleNames: rules-engine-definition-rows
+aggregateName: AutomationRulesEngineDefinitionRow
+hasOAuth: true
+hasTenant: false
+hasAuditing: true
+front:
+  gender: feminine
+  outlineIcon: lucideRows3
+  solidIcon: lucideRows3
+  displayField: "{sort}"
+description: |
+  Module for the rows of a decision table. Each row generates exactly one rule of the definition's entity: the rule is active when the row is and stops the evaluation when the row is flagged `isStopsEvaluation`, and the row's cells become the rule's conditions and actions. Rows are written only through the save operation of their definition, and reordered through the row reorder operation.
+aggregateProperties:
+  - name: id
+    type: id
+    primaryKey: true
+    nullable: false
+    description: |
+      Unique identifier for the row. UUID v4 format, supplied by the client on the save so the same payload can create or update it.
+  - name: rowId
+    type: bigint
+    index: unique
+    autoIncrement: true
+    nullable: false
+    description: |
+      Auto-incrementing numeric identifier. Used for efficient sorting and internal ordering. Unique across all row records.
+  - name: definitionId
+    type: id
+    nullable: false
+    createOnly: true
+    index: index
+    relationship:
+      type: many-to-one
+      aggregateName: AutomationRulesEngineDefinition
+      modulePath: automation/rules-engine-definition
+      key: id
+      field: definition
+    description: |
+      Foreign key to the definition this row belongs to. Fixed at creation (createOnly): a row never moves to another table, so its generated rule keeps its definition.
+  - name: sort
+    type: smallint
+    unsigned: true
+    nullable: false
+    defaultValue: 0
+    description: |
+      Position of the row among the rows of its definition, ascending. It is the second level of the evaluation order, after the definition's own position. Renumbered by the save and the reorder operations.
+  - name: isActive
+    type: boolean
+    nullable: false
+    defaultValue: true
+    description: |
+      False switches the generated rule off: it is neither evaluated nor reported, but the row and its cells stay so the administrator can switch it back on.
+  - name: isStopsEvaluation
+    type: boolean
+    nullable: false
+    defaultValue: false
+    description: |
+      True makes the generated rule end the evaluation once it matches: its actions run, whatever their outcome, and no rule of later priority is evaluated. A row that does not match, or is inactive, stops nothing.
+  - name: cells
+    type: relationship
+    nullable: true
+    relationship:
+      type: one-to-many
+      singularName: cell
+      aggregateName: AutomationRulesEngineDefinitionCell
+      modulePath: automation/rules-engine-definition-cell
+      key: definitionRowId
+      avoidConstraint: true
+    description: |
+      One-to-many navigation to the cells of the row, at most one per column. A missing cell means "any value" in a condition column and "do nothing" in an action column. Written only through the save operation.
+  - name: createdAt
+    type: dateTime
+    nullable: true
+    description: |
+      Timestamp when the row was created. Automatically set by the system. Part of the audit trail.
+  - name: updatedAt
+    type: dateTime
+    nullable: true
+    description: |
+      Timestamp of the last update. Automatically updated by the system on each modification. Part of the audit trail.
+  - name: deletedAt
+    type: dateTime
+    nullable: true
+    description: |
+      Legacy soft delete timestamp kept for schema consistency. Deletes in this platform are physical and no code reads or writes this column.
+additionalApis:
+  - path: automation/rules-engine-definition-row/reorder
+    resolverType: mutation
+    httpMethod: post
+excludedOperations:
+  - count
+  - operation: create
+    layers:
+      - api
+      - ui
+  - createBatch
+  - delete
+  - operation: deleteById
+    layers:
+      - rest
+      - graphql
+      - ui
+  - getRaw
+  - max
+  - min
+  - sum
+  - update
+  - operation: updateById
+    layers:
+      - rest
+      - graphql
+      - ui
+  - updateAndIncrement
+  - upsert

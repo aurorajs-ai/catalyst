@@ -1,0 +1,94 @@
+version: 0.0.1
+boundedContextName: automation
+moduleName: rules-engine-action-type
+moduleNames: rules-engine-action-types
+aggregateName: AutomationRulesEngineActionType
+hasOAuth: true
+hasTenant: false
+hasAuditing: true
+front:
+  outlineIcon: lucideZap
+  solidIcon: lucideZap
+  displayField: "{label}"
+description: |
+  Module for the action types of a rules-engine entity: the catalog a rule action picks its type from. Action codes come only from the consumer's boot registration, where each one is bound to its handler (plus MOVE_TO_STATE when the entity opts in to the built-in move), and are scoped to one entity. Clients cannot create or delete an action type; they can edit its label.
+aggregateProperties:
+  - name: id
+    type: id
+    primaryKey: true
+    nullable: false
+    description: |
+      Unique identifier for the action type. UUID v4 format, generated automatically on creation.
+  - name: rowId
+    type: bigint
+    index: unique
+    autoIncrement: true
+    nullable: false
+    description: |
+      Auto-incrementing numeric identifier. Used for efficient sorting and internal ordering. Unique across all action type records.
+  - name: entityId
+    type: id
+    nullable: false
+    createOnly: true
+    index: unique
+    indexFields:
+      - entityId
+      - code
+    relationship:
+      type: many-to-one
+      aggregateName: AutomationRulesEngineEntity
+      modulePath: automation/rules-engine-entity
+      key: id
+      field: entity
+    description: |
+      Foreign key to the rules-engine entity that owns this action type. Fixed at creation (createOnly). Combined with code, forms the unique constraint that keeps an action code unambiguous within its entity (the same code MAY repeat across entities).
+  - name: code
+    type: varchar
+    maxLength: 64
+    nullable: false
+    createOnly: true
+    description: |
+      Machine identifier of the action type, unique within its entity. Declared by the consumer's registration, where it is bound to its handler, and referenced by the actions of the rules, so it is fixed at creation (createOnly) and never edited from the admin screens.
+  - name: label
+    type: varchar
+    maxLength: 128
+    nullable: false
+    description: |
+      Human-readable name of the action type shown in the admin screens and in the action dropdown. Seeded by the registration and client-editable afterwards; the registration never overwrites it.
+  - name: parameters
+    type: jsonb
+    nullable: true
+    readOnly: true
+    description: |
+      Declaration of the typed parameters the action takes, as an array of objects with code, label, type, required; the options resolver of an OPTIONS or REFERENCE parameter is code and stays in the in-memory registry. It lets a client render one control per parameter and validate what it stores. Owned by the code: the registration writes it and rewrites it on every boot when the declaration differs, so no client writes it (readOnly). NULL means the action takes no parameters. This is NOT the "foreign aggregate ids in jsonb" case the schema rule warns about: it holds parameter declarations (codes, labels, types), never foreign aggregate ids.
+  - name: createdAt
+    type: dateTime
+    nullable: true
+    description: |
+      Timestamp when the action type was created. Automatically set by the system. Part of the audit trail.
+  - name: updatedAt
+    type: dateTime
+    nullable: true
+    description: |
+      Timestamp of the last update. Automatically updated by the system on each modification. Part of the audit trail.
+  - name: deletedAt
+    type: dateTime
+    nullable: true
+    description: |
+      Legacy soft delete timestamp kept for schema consistency. Deletes in this platform are physical and no code reads or writes this column.
+excludedOperations:
+  - count
+  - operation: create
+    layers:
+      - api
+      - ui
+  - createBatch
+  - delete
+  - deleteById
+  - getRaw
+  - max
+  - min
+  - sum
+  - update
+  - updateAndIncrement
+  - upsert

@@ -1,0 +1,78 @@
+version: 0.0.1
+boundedContextName: automation
+moduleName: rules-engine-entity
+moduleNames: rules-engine-entities
+aggregateName: AutomationRulesEngineEntity
+hasOAuth: true
+hasTenant: false
+hasAuditing: true
+front:
+  gender: feminine
+  outlineIcon: lucideBoxes
+  solidIcon: lucideBoxes
+  displayField: "{label}"
+description: |
+  Module for the entities that consume the rules engine of the `automation` BC. One row per consuming entity (entityType, unique), created only by the consumer's boot registration through IAutomationRulesEngineRegistrar. It is the scope that owns the fields, action types and rules of that entity. Clients neither create nor delete entities; they can only edit the label.
+aggregateProperties:
+  - name: id
+    type: id
+    primaryKey: true
+    nullable: false
+    description: |
+      Unique identifier for the rules-engine entity. UUID v4 format, generated automatically on creation.
+  - name: rowId
+    type: bigint
+    index: unique
+    autoIncrement: true
+    nullable: false
+    description: |
+      Auto-incrementing numeric identifier. Used for efficient sorting and internal ordering. Unique across all entity records.
+  - name: entityType
+    type: varchar
+    maxLength: 128
+    nullable: false
+    createOnly: true
+    index: unique
+    description: |
+      Aggregate name of the consuming entity (for example "FixtureStatefulItem"), the same string as the entity's state machine when it has one. Unique: a consuming entity registers once, and the evaluator resolves the entity by this value. Written only by the consumer's registration and fixed at creation (createOnly).
+  - name: label
+    type: varchar
+    maxLength: 128
+    nullable: false
+    description: |
+      Human-readable name of the entity shown in the admin screens. Seeded by the consumer's registration and freely editable afterwards: once the row exists the registration never overwrites it.
+  - name: createdAt
+    type: dateTime
+    nullable: true
+    description: |
+      Timestamp when the entity was created. Automatically set by the system. Part of the audit trail.
+  - name: updatedAt
+    type: dateTime
+    nullable: true
+    description: |
+      Timestamp of the last update. Automatically updated by the system on each modification. Part of the audit trail.
+  - name: deletedAt
+    type: dateTime
+    nullable: true
+    description: |
+      Legacy soft delete timestamp kept for schema consistency. Deletes in this platform are physical and no code reads or writes this column.
+additionalApis:
+  - path: automation/rules-engine-entity/get-options
+    resolverType: query
+    httpMethod: post
+excludedOperations:
+  - count
+  - operation: create
+    layers:
+      - api
+      - ui
+  - createBatch
+  - delete
+  - deleteById
+  - getRaw
+  - max
+  - min
+  - sum
+  - update
+  - updateAndIncrement
+  - upsert

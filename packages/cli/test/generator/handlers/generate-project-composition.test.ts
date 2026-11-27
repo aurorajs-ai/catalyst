@@ -25,6 +25,7 @@ import { BACKEND_COMPOSITION_PATHS } from '../../../src/generator/domain/backend
 import { resolvePackageOwnedBoundedContexts } from '../../../src/generator/domain/bounded-context-ownership.js';
 import { FRONTEND_COMPOSITION_PATHS } from '../../../src/generator/domain/frontend-composition.js';
 import { loadTemplatePackageManifests } from '../../../src/generator/domain/package-manifest-loader.js';
+import { assertRelationshipModulePathsExist } from '../../../src/generator/domain/schema-loader.js';
 import { generateBackModule } from '../../../src/generator/handlers/back.handler.js';
 import { generateFrontModule } from '../../../src/generator/handlers/front.handler.js';
 import { renderScaffold } from '../../../src/generator/handlers/monorepo.handler.js';
@@ -38,16 +39,6 @@ const TEMPLATES = join(
   '..',
   'src',
   'templates',
-);
-const MONOREPO_BLUEPRINT = join(
-  fileURLToPath(import.meta.url),
-  '..',
-  '..',
-  '..',
-  '..',
-  '..',
-  '..',
-  'blueprint',
 );
 const GENERATED_MARKER = '@aurora-catalyst-generated';
 
@@ -272,23 +263,45 @@ describe('catalyst generate and project.composition.ts', () => {
       );
       owners = resolvePackageOwnedBoundedContexts(catalog, lockfile);
 
-      // Packages ship no `*.module.yaml`; a relation target's schema is read from the monorepo's.
-      for (const target of ['iam/account', 'tools/key-value']) {
-        fs.mkdirSync(join(project, 'blueprint', target.split('/')[0]), {
-          recursive: true,
-        });
-        fs.copyFileSync(
-          join(MONOREPO_BLUEPRINT, `${target}.module.yaml`),
-          join(project, 'blueprint', `${target}.module.yaml`),
-        );
-      }
-
       process.chdir(project);
     });
 
     afterEach(() => {
       process.chdir(originalCwd);
       fs.rmSync(project, { force: true, recursive: true });
+    });
+
+    it('a project module related to a package bounded context generates with no YAML copied by hand', async () => {
+      const order = makeSchema('order', 'orders', 'SalesOrder', 'sales', [
+        manyToOne('account', 'IamAccount', 'iam/account'),
+      ]);
+
+      expect(
+        fs.existsSync(join(project, 'blueprint', 'iam', 'account.module.yaml')),
+      ).to.equal(true);
+      assertRelationshipModulePathsExist(order, project);
+
+      await generateBackModule(generationContext('back', order, owners));
+      await generateFrontModule(generationContext('front', order, owners));
+
+      expect(
+        fs.existsSync(join(project, 'backend/src/@app/sales/order')),
+      ).to.equal(true);
+      expect(
+        fs.existsSync(
+          join(project, 'frontend/src/app/domains/admin/apps/sales/order'),
+        ),
+      ).to.equal(true);
+    });
+
+    it('a relation to a project target absent from blueprint/ still fails', () => {
+      const order = makeSchema('order', 'orders', 'SalesOrder', 'sales', [
+        manyToOne('customer', 'SalesCustomer', 'sales/customer'),
+      ]);
+
+      expect(() => assertRelationshipModulePathsExist(order, project)).to.throw(
+        'relationship.modulePath "sales/customer" does not name an existing schema',
+      );
     });
 
     it('a project-owned module with a cross-BC relation writes the override in project.composition.ts only', async () => {

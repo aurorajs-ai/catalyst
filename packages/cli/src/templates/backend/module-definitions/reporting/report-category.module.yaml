@@ -1,0 +1,88 @@
+version: 0.0.1
+boundedContextName: reporting
+moduleName: report-category
+moduleNames: report-categories
+aggregateName: ReportingReportCategory
+hasOAuth: true
+hasTenant: false
+hasAuditing: true
+description: |
+  Catalog category for grouping reports. Each category carries a required display
+  name (the grouping label shown in the catalog left panel) and a required hex color
+  used to tint report icons and catalog dots. Categories are managed by operators
+  and are independent of the report cubes — they are pure metadata for organizing
+  the report catalog. Constraint: name must be unique (BR-REPORT-CATEGORY).
+front:
+  detailMode: dialog
+  solidIcon: lucideTag
+  outlineIcon: lucideTag
+aggregateProperties:
+  - name: id
+    type: id
+    primaryKey: true
+    nullable: false
+    description: |
+      Unique identifier for the report category. UUID v4.
+  - name: rowId
+    type: bigint
+    index: unique
+    autoIncrement: true
+    nullable: false
+    description: |
+      Auto-incrementing sequential identifier for internal ordering.
+  - name: name
+    type: varchar
+    maxLength: 128
+    nullable: false
+    index: unique
+    description: |
+      Human-readable label for this category (e.g. "Ventas", "Finanzas", "IAM").
+      Displayed as the group heading in the report catalog left panel.
+      Unique constraint enforced by DB unique index (BR-REPORT-CATEGORY-002).
+    widget:
+      span: 12
+  - name: color
+    type: varchar
+    maxLength: 8
+    nullable: false
+    widget:
+      type: color-picker
+      span: 6
+    description: |
+      Hex color code assigned to this category (e.g. "#f97316"). Used to tint
+      report icon backgrounds (13% alpha) and to paint the catalog dot per report
+      card. Format validated as #rrggbb by business rule BR-REPORT-CATEGORY-001.
+  - name: reports
+    type: relationship
+    nullable: true
+    description: |
+      Inverse navigation: the set of Report rows classified under this category.
+      The FK lives on Report.categoryId — this side is navigation only (no FK on
+      report_category). Used for cascade awareness and admin tooling.
+    relationship:
+      type: one-to-many
+      singularName: report
+      aggregateName: ReportingReport
+      modulePath: reporting/report
+      key: categoryId
+  - name: createdAt
+    type: dateTime
+    nullable: true
+    description: Timestamp when the category row was created.
+  - name: updatedAt
+    type: dateTime
+    nullable: true
+    description: Timestamp of the last modification to this category.
+  - name: deletedAt
+    type: dateTime
+    nullable: true
+    description: Soft-delete timestamp. NULL = active.
+excludedOperations:
+  - count
+  - createBatch
+  - getRaw
+  - max
+  - min
+  - sum
+  - updateAndIncrement
+  - upsert

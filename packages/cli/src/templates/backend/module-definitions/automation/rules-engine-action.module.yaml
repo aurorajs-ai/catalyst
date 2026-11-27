@@ -1,0 +1,105 @@
+version: 0.0.1
+boundedContextName: automation
+moduleName: rules-engine-action
+moduleNames: rules-engine-actions
+aggregateName: AutomationRulesEngineAction
+hasOAuth: true
+hasTenant: false
+hasAuditing: true
+front:
+  gender: feminine
+  outlineIcon: lucideZap
+  solidIcon: lucideZap
+  embedSupport: true
+  detailMode: dialog
+  displayField: "{actionTypeId}"
+description: |
+  Module for the actions of a rule: an action type, its parameters and its execution order. Generated from the action cells of a decision-table row and written only by saving its definition: the create, update-by-id and delete operations are excluded from the API and the UI. The action type must belong to the entity of the rule, enforced by the save operation with the same guard the create and update-by-id handlers use. When the rule matches, its actions run one at a time, each in its own savepoint, so one failing action never undoes the others. Bulk writes are excluded so no path bypasses those handlers.
+aggregateProperties:
+  - name: id
+    type: id
+    primaryKey: true
+    nullable: false
+    description: |
+      Unique identifier for the action. UUID v4 format, generated automatically on creation.
+  - name: rowId
+    type: bigint
+    index: unique
+    autoIncrement: true
+    nullable: false
+    description: |
+      Auto-incrementing numeric identifier. Used for efficient sorting and internal ordering. Unique across all action records.
+  - name: ruleId
+    type: id
+    nullable: false
+    createOnly: true
+    index: index
+    relationship:
+      type: many-to-one
+      aggregateName: AutomationRulesEngineRule
+      modulePath: automation/rules-engine-rule
+      key: id
+      field: rule
+    description: |
+      Foreign key to the rule this action belongs to. Fixed at creation (createOnly): the action type check compares against the rule's entity, so the rule cannot change underneath it.
+  - name: actionTypeId
+    type: id
+    nullable: false
+    relationship:
+      type: many-to-one
+      aggregateName: AutomationRulesEngineActionType
+      modulePath: automation/rules-engine-action-type
+      key: id
+      field: actionType
+    description: |
+      Foreign key to the action type that runs. It must belong to the same entity as the action's rule; saving the definition rejects an action type of another entity.
+    widget:
+      type: select
+  - name: parameters
+    type: jsonb
+    nullable: true
+    description: |
+      Opaque, action-owned configuration (for example the stateCode of MOVE_TO_STATE or the recipients of a forward action). The rules engine stores it and hands it to the action handler exactly as sent, without reading, validating or migrating its content; a bad parameter fails its own action at evaluation and the result says why. This is NOT the "foreign aggregate ids in jsonb" case the schema rule warns about: it holds codes (a state code, a field code, e-mail addresses), never foreign aggregate ids, because the engine never interprets it. NULL means the action takes no parameters.
+  - name: sort
+    type: smallint
+    unsigned: true
+    nullable: false
+    defaultValue: 0
+    description: |
+      Execution order of the action among the actions of its rule. Ascending; ties run by creation order (rowId).
+  - name: createdAt
+    type: dateTime
+    nullable: true
+    description: |
+      Timestamp when the action was created. Automatically set by the system. Part of the audit trail.
+  - name: updatedAt
+    type: dateTime
+    nullable: true
+    description: |
+      Timestamp of the last update. Automatically updated by the system on each modification. Part of the audit trail.
+  - name: deletedAt
+    type: dateTime
+    nullable: true
+    description: |
+      Legacy soft delete timestamp kept for schema consistency. Deletes in this platform are physical and no code reads or writes this column.
+excludedOperations:
+  - count
+  - operation: create
+    layers:
+      - api
+      - ui
+  - createBatch
+  - delete
+  - operation: deleteById
+    layers:
+      - rest
+      - graphql
+      - ui
+  - getRaw
+  - max
+  - min
+  - sum
+  - update
+  - updateById
+  - updateAndIncrement
+  - upsert

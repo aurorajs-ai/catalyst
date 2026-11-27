@@ -97,6 +97,7 @@ describe('publishPackage of a framework-solution', () => {
     for (const lang of ['en', 'es']) write(root, `frontend/public/i18n/navigation/${lang}.json`, '{}');
     write(root, 'blueprint/alpha/CONTEXT.md', '# alpha context\n');
     write(root, 'blueprint/alpha/business-rules/BR-ALPHA-001.md', '# rule\n');
+    write(root, 'blueprint/alpha/alpha.module.yaml', 'module: alpha\n# ñ\n');
     return root;
   }
 
@@ -110,7 +111,7 @@ describe('publishPackage of a framework-solution', () => {
     assert.equal(fs.existsSync(path.join(root, 'packages')), false);
   });
 
-  it('writes the package tree, both sidecars and the navigation fragment into solutionRoot', async () => {
+  it('writes the package tree, the three sidecars and the navigation fragment into solutionRoot', async () => {
     const root = makeSolutionRepo();
     const solutionRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'solution-tree-'));
 
@@ -124,12 +125,17 @@ describe('publishPackage of a framework-solution', () => {
       'frontend/packages/alpha/src/app/domains/admin/apps/alpha/alpha.ts',
       'backend/business-rules/alpha/BR-ALPHA-001.md',
       'backend/manual/alpha/CONTEXT.md',
+      'backend/module-definitions/alpha/alpha.module.yaml',
       'frontend/navigation-i18n/alpha/en.json',
       'frontend/navigation-i18n/alpha/es.json',
     ]) {
       assert.equal(fs.existsSync(path.join(solutionRoot, file)), true, file);
     }
     assert.equal(fs.readFileSync(path.join(solutionRoot, 'backend/packages/alpha/package.yaml'), 'utf8'), SOLUTION);
+    assert.equal(
+      fs.readFileSync(path.join(solutionRoot, 'backend/module-definitions/alpha/alpha.module.yaml'), 'utf8'),
+      'module: alpha\n# ñ\n',
+    );
   });
 
   it('never writes the mirror, even when solutionRoot is given', async () => {
