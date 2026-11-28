@@ -21,7 +21,7 @@
       "path": "frontend/src/app/domains/admin/apps/o-auth/scope/data-access/scope.list-config.ts"
     },
     {
-      "integrity": "sha1:97b46bb1404f7d17ae0c20ca12ea9f175301207a",
+      "integrity": "sha1:bd17477f85f4d98b3a7bb11ec179f9e71c4d7f8e",
       "path": "frontend/src/app/domains/admin/apps/o-auth/scope/data-access/scope.resolvers.ts"
     },
     {
@@ -37,7 +37,7 @@
       "path": "frontend/src/app/domains/admin/apps/o-auth/scope/features/scope-list-actions-cell.component.ts"
     },
     {
-      "integrity": "sha1:771c6b412bd7f8e796bd99eb65d1f0a61f653428",
+      "integrity": "sha1:897e660d90cfe3b2c7c6802eca7d3f0d43c6d604",
       "path": "frontend/src/app/domains/admin/apps/o-auth/scope/features/scope-list.component.ts"
     },
     {
