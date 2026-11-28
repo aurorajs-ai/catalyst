@@ -25,7 +25,7 @@
       "path": "frontend/src/app/domains/admin/apps/iam/account/features/account-list-actions-cell.component.ts"
     },
     {
-      "integrity": "sha1:f06dabe37f9f98190ff84cb0981fccf8d1308438",
+      "integrity": "sha1:e238bd98886e9bb476da86a668ebe59469681088",
       "path": "frontend/src/app/domains/admin/apps/iam/account/features/account-list.component.ts"
     },
     {

@@ -21,7 +21,7 @@
       "path": "frontend/src/app/domains/admin/apps/iam/tenant/data-access/tenant.list-config.ts"
     },
     {
-      "integrity": "sha1:743bb32d868aa7fcb10eaaee54da1443b656b19f",
+      "integrity": "sha1:17bb6d50f56d37d5703b7d1b3c343e9f9a815220",
       "path": "frontend/src/app/domains/admin/apps/iam/tenant/data-access/tenant.resolvers.ts"
     },
     {
@@ -37,7 +37,7 @@
       "path": "frontend/src/app/domains/admin/apps/iam/tenant/features/tenant-list-actions-cell.component.ts"
     },
     {
-      "integrity": "sha1:038fd4452fa2c2b83238367af25d2f050c6b53c2",
+      "integrity": "sha1:9c65ef9db10880cf680c4025143e83f8861ebcdb",
       "path": "frontend/src/app/domains/admin/apps/iam/tenant/features/tenant-list.component.ts"
     },
     {
