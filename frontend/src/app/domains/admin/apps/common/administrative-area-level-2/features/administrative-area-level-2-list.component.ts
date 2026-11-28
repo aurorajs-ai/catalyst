@@ -5,6 +5,7 @@
 import { Component, inject, signal, viewChild } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import {
+  buildWorkingStateMetadata,
   ColumnToggle,
   DataTable,
   DEFAULT_PAGE_SIZE,
@@ -23,8 +24,10 @@ import {
   useBreadcrumbs,
   useGraphqlList,
   usePaginatedDataTable,
+  useUrlWorkingState,
   type DataTableColumnDef,
   type DataTableData,
+  type ResolvedWorkingState,
 } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
@@ -64,7 +67,10 @@ import { AdministrativeAreaLevel2ListActionsCell } from './administrative-area-l
       *transloco="let t; scope: 'common'"
       [class]="containerClass"
     >
-      <div class="mb-2 flex items-center justify-between">
+      <div
+        class="mb-2 flex items-center justify-between"
+        data-tour="common.administrative-area-level-2.header"
+      >
         <h1 class="flex items-center gap-2 text-2xl font-bold tracking-tight">
           <ng-icon
             name="lucideMapPin"
@@ -99,9 +105,12 @@ import { AdministrativeAreaLevel2ListActionsCell } from './administrative-area-l
           </a>
           <au-table-filters
             [columns]="filterableColumns()"
+            [value]="paginated.filters.value()"
+            data-tour="common.administrative-area-level-2.filter"
             (filtersChange)="paginated.setFilters($event)"
           />
           <au-column-toggle
+            [tableId]="tableId"
             [table]="paginated.table"
             [columns]="toggleableColumns()"
           />
@@ -118,6 +127,7 @@ import { AdministrativeAreaLevel2ListActionsCell } from './administrative-area-l
         [table]="paginated.table"
         [loading]="paginated.loading()"
         [emptyMessage]="t('common.administrative-area-level-2.NoAdministrativeAreasLevel2Found')"
+        data-tour="common.administrative-area-level-2.table"
       />
 
       <!-- Pagination -->
@@ -167,9 +177,11 @@ export default class AdministrativeAreaLevel2ListComponent {
   protected readonly containerClass = listContainerClass('standalone');
 
   // state
+  protected readonly tableId = 'common.administrativeAreaLevel2.list';
   private readonly dataResolved = this.route.snapshot.data['pagination'] as
     | {
-        pagination: DataTableData<CommonAdministrativeAreaLevel2>;
+        pagination: DataTableData<CommonAdministrativeAreaLevel2> | undefined;
+        workingState: ResolvedWorkingState;
         countryOptions: CommonCountry[];
         administrativeAreaLevel1Options: CommonAdministrativeAreaLevel1[];
       }
@@ -227,7 +239,16 @@ export default class AdministrativeAreaLevel2ListComponent {
     columns: this.columns,
     searchableColumnIds: this.searchColumns,
     defaultPageSize: DEFAULT_PAGE_SIZE,
+    initialState: this.dataResolved?.workingState.state,
     relations: () => this.relations,
+  });
+
+  protected readonly urlState = useUrlWorkingState({
+    tableId: this.tableId,
+    paginated: this.paginated,
+    metadata: buildWorkingStateMetadata(this.baseColumns, { defaultPageSize: DEFAULT_PAGE_SIZE }),
+    resolved: this.dataResolved?.workingState,
+    enabled: () => true,
   });
 
   constructor() {

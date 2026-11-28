@@ -37,7 +37,7 @@
       "path": "frontend/src/app/domains/admin/apps/common/administrative-area-level-3/data-access/administrative-area-level-3.list-config.ts"
     },
     {
-      "integrity": "sha1:4fc7ccb74f8a68a2168f0d276c54d71ff10295d9",
+      "integrity": "sha1:012adc90e78793a9b1e806012891edd969c66652",
       "path": "frontend/src/app/domains/admin/apps/common/administrative-area-level-3/data-access/administrative-area-level-3.resolvers.ts"
     },
     {
@@ -57,7 +57,7 @@
       "path": "frontend/src/app/domains/admin/apps/common/administrative-area-level-3/features/administrative-area-level-3-list-actions-cell.component.ts"
     },
     {
-      "integrity": "sha1:18172b860bed3f5bc97088598e8603f0ee39d702",
+      "integrity": "sha1:2e80d84b5cd4b444a0862d7f88881c04f48e636f",
       "path": "frontend/src/app/domains/admin/apps/common/administrative-area-level-3/features/administrative-area-level-3-list.component.ts"
     },
     {

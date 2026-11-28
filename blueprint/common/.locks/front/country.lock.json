@@ -21,7 +21,7 @@
       "path": "frontend/src/app/domains/admin/apps/common/country/data-access/country.list-config.ts"
     },
     {
-      "integrity": "sha1:78efd42e315c6148c4c6873ae58d44f62dfd7a41",
+      "integrity": "sha1:84698102a764ca78ad68d1cea0710636df0d8a58",
       "path": "frontend/src/app/domains/admin/apps/common/country/data-access/country.resolvers.ts"
     },
     {
@@ -45,7 +45,7 @@
       "path": "frontend/src/app/domains/admin/apps/common/country/features/country-list-translations-cell.component.ts"
     },
     {
-      "integrity": "sha1:c0591ce1ae60d1e59bebdce334b554d760721c8c",
+      "integrity": "sha1:e6452b4447a9c5be013a7e3d1af71efcf9f6274e",
       "path": "frontend/src/app/domains/admin/apps/common/country/features/country-list.component.ts"
     },
     {
