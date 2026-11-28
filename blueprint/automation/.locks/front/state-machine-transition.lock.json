@@ -9,7 +9,7 @@
       "path": "frontend/public/i18n/automation/es.json"
     },
     {
-      "integrity": "sha1:c7fc5a0fced69cf2bee0073a2e4030cabacb226d",
+      "integrity": "sha1:de4c25bd2bea85ca6e94152f0bc700c6f0edecd3",
       "path": "frontend/src/app/domains/admin/apps/automation/automation.navigation.ts"
     },
     {
