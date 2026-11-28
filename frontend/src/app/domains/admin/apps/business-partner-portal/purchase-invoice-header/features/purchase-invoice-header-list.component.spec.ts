@@ -1,6 +1,6 @@
 import '@angular/compiler';
 import { TestBed } from '@angular/core/testing';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, convertToParamMap } from '@angular/router';
 import { CustomFieldCatalogService } from '@aurora';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { toast } from '@spartan-ng/brain/sonner';
@@ -54,13 +54,18 @@ function setupWithRows(rows: ReturnType<typeof row>[]) {
       {
         provide: ActivatedRoute,
         useValue: {
+          queryParamMap: of(convertToParamMap({})),
           snapshot: {
+            queryParamMap: convertToParamMap({}),
             data: {
               pagination: {
                 pagination: { total: rows.length, count: rows.length, rows },
-                legalEntityOptions: [],
-                fiscalPositionOptions: [],
-                paymentMethodOptions: [],
+                workingState: {
+                  state: { search: '', sort: null, page: 0, size: 25, filter: null },
+                  issues: [],
+                  filter: 'none',
+                  skipFetch: false,
+                },
               },
             },
           },
@@ -224,7 +229,10 @@ describe('PurchaseInvoiceHeaderListComponent', () => {
           useValue: { query: () => of({ data: { objects: [] } }), mutate: () => of({ data: {} }) },
         },
         { provide: CustomFieldCatalogService, useValue: { fetch: () => of({ groups: [] }) } },
-        { provide: ActivatedRoute, useValue: { snapshot: { data: {} } } },
+        { provide: ActivatedRoute, useValue: {
+            snapshot: { data: {}, queryParamMap: convertToParamMap({}) },
+            queryParamMap: of(convertToParamMap({})),
+          } },
       ],
     });
 
