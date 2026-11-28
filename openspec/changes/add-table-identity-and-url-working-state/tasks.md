@@ -99,7 +99,7 @@ minus the hand-written lists of group 13. Counts below were measured with `grep 
 - [x] 12.6 Regenerate `hub` (1 list) and `northwind` (1 list) and commit; verify `tableId`s and the type check
 - [x] 12.7 Regenerate `iam` (6 lists) and commit; verify `iam.tag.list` is emitted and the type check passes
 - [x] 12.8 Regenerate `o-auth` (6 lists) and commit; verify `tableId`s and the type check
-- [ ] 12.9 Regenerate `reporting` (2 generated lists; the report viewer and the table widget are group 13) and commit; verify `tableId`s and the type check
+- [x] 12.9 Regenerate `reporting` (2 generated lists; the report viewer and the table widget are group 13) and commit; verify `tableId`s and the type check
 - [ ] 12.10 Regenerate `sap-integration` (5 lists) and commit; verify `tableId`s and the type check
 - [ ] 12.11 Regenerate `tools` (10 generated lists; `procedure` and `migration` are group 13) and commit; verify `tableId`s and the type check
 - [ ] 12.12 Verify the whole regeneration is complete: `grep -rL 'tableId' $(grep -rl 'au-column-toggle' frontend/src/app --include='*.ts' | grep -v spec)` lists no file, and no `.origin` file is left behind (`git status --short | grep '\.origin'` is empty)
