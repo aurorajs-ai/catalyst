@@ -1,11 +1,11 @@
 ---
 id: T-456
 title: El generador rechaza relaciones hacia BC de paquetes instalados
-status: Done
+status: In Progress
 assignee:
   - '@carlos'
 created_date: '2026-11-27T17:41:36Z'
-updated_date: '2026-11-27T23:41:51Z'
+updated_date: '2026-11-28T00:24:31Z'
 labels:
   - lane:frontier
   - mode:supervised
@@ -53,7 +53,7 @@ Files to touch:
 - [x] #3 Un proyecto instalado con identity genera un módulo con relación many-to-one a `iam/account` sin error, cubierto por un test de extremo a extremo
 - [x] #4 Un destino del proyecto que no existe sigue lanzando el error actual de `assertRelationshipModulePathsExist`
 - [x] #5 `cli-template-drift-check.yml` se dispara cuando cambia un `blueprint/*/*.module.yaml`, cubierto por `drift-check-paths.test.mjs`
-- [ ] #6 CLI publicado como 5.2.0 (minor) con el procedimiento de publicación del repositorio
+- [x] #6 CLI publicado como 5.2.0 (minor) con el procedimiento de publicación del repositorio
 - [ ] #7 Documentación técnica revisada con `catalyst-docs-from-spec` (tarea y diff) — sin cambios | actualizada <PR de docs>
 - [x] #8 Procesos y reglas de negocio de `cli` revisados: procesos con `/processes:check`, reglas con `/business-rules:check` — sin cambios (processes:validate 9 ficheros OK, manual:compile OK, el diff no toca blueprint/<bc> ni pantallas; br:check --branch task/T-456: 0 reglas impactadas en 90 ficheros)
 <!-- AC:END -->
@@ -91,6 +91,8 @@ Files to touch:
 - **Fallos de entorno:** ninguno
 - **Tiempo de ciclo:** sin evidencia
 - **Fuente:** PR #797
+
+2026-11-28 — #6: @aurorajs.dev/catalyst-cli@5.2.0 publicado (commit 7d1e7020b, tag catalyst-cli-v5.2.0; visible en el registro a las 01:24). Tarball verificado con npm pack: 70 YAML en dist/templates/backend/module-definitions/ (incluye iam/account.module.yaml) y render-project.js con la entrada module-definitions. Dos intentos previos de release fallaron por el teardown intermitente de new-monorepo-graph-holder.test.ts (ENOTEMPTY), corregido en PR #798 (reintentos de rmSync + volcado de lo que queda).
 <!-- SECTION:NOTES:END -->
 
 ## Comments
