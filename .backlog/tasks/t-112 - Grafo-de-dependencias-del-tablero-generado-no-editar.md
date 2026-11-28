@@ -4,7 +4,7 @@ title: Grafo de dependencias del tablero (generado, no editar)
 status: To Do
 assignee: []
 created_date: '2026-09-17T10:53:00Z'
-updated_date: '2026-11-27T23:50:05Z'
+updated_date: '2026-11-28T00:30:49Z'
 labels:
   - tier:minor
   - lane:frontier
@@ -41,11 +41,12 @@ LISTAS — sin dependencias abiertas
   T-435 [To Do] - Palabra de activación «Aurora» para la sesión de voz
   T-436 [To Do] - Métricas del canal de voz y batería comparativa en español
   T-455 [To Do] - Explorar la generación y el mantenimiento del BPMN 2.0 de cada proceso de negocio
-  T-457 [To Do] - Verificar el aislamiento por cuenta de las APIs genéricas de report, report-favorite y hub app-account
+  T-456 [In Progress] - El generador rechaza relaciones hacia BC de paquetes instalados
   T-458 [To Do] - Contexto de petición: actor, tenant y correlation-id en cualquier capa
 EN ESPERA
   T-341 [To Do] - Instalar el portal de proveedores en la aplicación de IAG7 y desplegarlo en su VM de Azure  espera a: T-341.1
   T-437 [To Do] - Clasificador de relevancia para el modo manos libres  espera a: T-436
+  T-457 [To Do] - Verificar el aislamiento por cuenta de las APIs genéricas de report, report-favorite y hub app-account  espera a: T-456
   T-459 [To Do] - Auditoría de cambios de datos: AuditingWriter transaccional e inmutable  espera a: T-458
   T-460 [To Do] - Monitorización de mensajes con sistemas externos  espera a: T-458
 <!-- SECTION:DESCRIPTION:END -->
