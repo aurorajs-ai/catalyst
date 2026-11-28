@@ -21,7 +21,7 @@
       "path": "frontend/src/app/domains/admin/apps/tools/procedure/data-access/procedure.list-config.ts"
     },
     {
-      "integrity": "sha1:3a15bea40ea37f5773b0737d1b9dcd1a034cee00",
+      "integrity": "sha1:297612df3f3c3ed8f639f3f93ec974c51f7e21f9",
       "path": "frontend/src/app/domains/admin/apps/tools/procedure/data-access/procedure.resolvers.ts"
     },
     {
@@ -41,7 +41,7 @@
       "path": "frontend/src/app/domains/admin/apps/tools/procedure/features/procedure-list-actions-cell.component.ts"
     },
     {
-      "integrity": "sha1:e4733010c291bae57f0d9aa6bad757b35cd5b203",
+      "integrity": "sha1:2e0c745ae80414cc23fd8ba39163a25d31c8f2c0",
       "path": "frontend/src/app/domains/admin/apps/tools/procedure/features/procedure-list.component.ts"
     },
     {

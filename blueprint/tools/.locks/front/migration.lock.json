@@ -21,7 +21,7 @@
       "path": "frontend/src/app/domains/admin/apps/tools/migration/data-access/migration.list-config.ts"
     },
     {
-      "integrity": "sha1:288a801dff0b43eb688ca54a1db01bf5e974ea5c",
+      "integrity": "sha1:7efa131b383eec7db3b5de138782f969913ac060",
       "path": "frontend/src/app/domains/admin/apps/tools/migration/data-access/migration.resolvers.ts"
     },
     {
@@ -41,7 +41,7 @@
       "path": "frontend/src/app/domains/admin/apps/tools/migration/features/migration-list-actions-cell.component.ts"
     },
     {
-      "integrity": "sha1:88dd78d437ea1aa42a9407de82351797cc9dc444",
+      "integrity": "sha1:feeb20c23cfdfb4ddcf8a084eda31376279e84dd",
       "path": "frontend/src/app/domains/admin/apps/tools/migration/features/migration-list.component.ts"
     },
     {
