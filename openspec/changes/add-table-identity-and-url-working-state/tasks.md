@@ -91,7 +91,7 @@ the touched BC. The module list of each BC comes from `ls frontend/src/app/domai
 minus the hand-written lists of group 13. Counts below were measured with `grep -rl au-column-toggle` over
 `frontend/src/app` (72 app files: 68 generated, 4 hand-written).
 
-- [ ] 12.1 Regenerate `automation` (9 lists) and commit; verify each emitted `tableId` is `automation.<module>.list` and the type check passes
+- [x] 12.1 Regenerate `automation` (9 lists) and commit; verify each emitted `tableId` is `automation.<module>.list` and the type check passes
 - [ ] 12.2 Regenerate `business-partner-portal` (17 lists, includes the three `hasCustomFields: true` modules `legal-entity`, `purchase-invoice-header`, `purchase-invoice-position`) and commit; verify each `tableId` is `businessPartnerPortal.<module>.list` and the custom-field lists carry the deferred-prefix wiring
 - [ ] 12.3 Regenerate `common` (5 lists) and commit; verify `tableId`s and the type check
 - [ ] 12.4 Regenerate `fiscal` (3 lists) and commit; verify `tableId`s and the type check

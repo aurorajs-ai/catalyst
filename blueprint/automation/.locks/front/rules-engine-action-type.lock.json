@@ -37,7 +37,7 @@
       "path": "frontend/src/app/domains/admin/apps/automation/rules-engine-action-type/data-access/rules-engine-action-type.list-config.ts"
     },
     {
-      "integrity": "sha1:f3c3f34f26aa06dd3e2a31c5487b563e9c9e52ff",
+      "integrity": "sha1:b997c2ad63c659e9e98e3610647e399c9a24569c",
       "path": "frontend/src/app/domains/admin/apps/automation/rules-engine-action-type/data-access/rules-engine-action-type.resolvers.ts"
     },
     {
@@ -57,7 +57,7 @@
       "path": "frontend/src/app/domains/admin/apps/automation/rules-engine-action-type/features/rules-engine-action-type-list-actions-cell.component.ts"
     },
     {
-      "integrity": "sha1:ca0d4e7c531aee57298f66d3265a0d6d3896a7f4",
+      "integrity": "sha1:5e0ba605b035ce0b9f4028e2dd2687cade19d963",
       "path": "frontend/src/app/domains/admin/apps/automation/rules-engine-action-type/features/rules-engine-action-type-list.component.ts"
     },
     {
