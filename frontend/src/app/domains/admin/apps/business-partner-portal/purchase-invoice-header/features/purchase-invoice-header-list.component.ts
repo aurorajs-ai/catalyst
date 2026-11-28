@@ -14,7 +14,9 @@ import {
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
 import {
+  buildWorkingStateMetadata,
   ColumnToggle,
+  CUSTOM_FIELD_COLUMN_PREFIX,
   CustomFieldCatalogService,
   DataTable,
   DEFAULT_PAGE_SIZE,
@@ -35,9 +37,11 @@ import {
   useBreadcrumbs,
   useGraphqlList,
   usePaginatedDataTable,
+  useUrlWorkingState,
   type CustomFieldFilterMeta,
   type DataTableColumnDef,
   type DataTableData,
+  type ResolvedWorkingState,
 } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
@@ -45,16 +49,11 @@ import { lucideReceipt } from '@ng-icons/lucide';
 import { toast } from '@spartan-ng/brain/sonner';
 import { HlmAlertDialog, HlmAlertDialogImports } from '@spartan-ng/helm/alert-dialog';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
-import {
-  type BusinessPartnerPortalLegalEntity,
-  type BusinessPartnerPortalPaymentMethod,
-  type BusinessPartnerPortalPurchaseInvoiceHeader,
-  type FiscalPosition,
-} from '@src/src/app/aurora.types';
+import { type BusinessPartnerPortalPurchaseInvoiceHeader } from '@src/src/app/aurora.types';
 import { flexRenderComponent } from '@tanstack/angular-table';
-import { lastValueFrom } from 'rxjs';
-import { PURCHASE_INVOICE_HEADER_LIST_CONFIG } from '../data-access/purchase-invoice-header.list-config';
+import { catchError, lastValueFrom, of } from 'rxjs';
 import { reprocessPurchaseInvoice } from '../data-access/purchase-invoice-review.fetcher';
+import { PURCHASE_INVOICE_HEADER_LIST_CONFIG } from '../data-access/purchase-invoice-header.list-config';
 import { getPurchaseInvoiceHeaderStandaloneColumns } from '../purchase-invoice-header.columns';
 import { PurchaseInvoiceHeaderListActionsCell } from './purchase-invoice-header-list-actions-cell.component';
 
@@ -78,7 +77,10 @@ import { PurchaseInvoiceHeaderListActionsCell } from './purchase-invoice-header-
       *transloco="let t; scope: 'business-partner-portal'"
       [class]="containerClass"
     >
-      <div class="mb-2 flex items-center justify-between">
+      <div
+        class="mb-2 flex items-center justify-between"
+        data-tour="business-partner-portal.purchase-invoice-header.header"
+      >
         <h1 class="flex items-center gap-2 text-2xl font-bold tracking-tight">
           <ng-icon
             name="lucideReceipt"
@@ -98,9 +100,12 @@ import { PurchaseInvoiceHeaderListActionsCell } from './purchase-invoice-header-
         <div class="flex items-center gap-2">
           <au-table-filters
             [columns]="filterableColumns()"
+            [value]="paginated.filters.value()"
+            data-tour="business-partner-portal.purchase-invoice-header.filter"
             (filtersChange)="paginated.setFilters($event)"
           />
           <au-column-toggle
+            [tableId]="tableId"
             [table]="paginated.table"
             [columns]="toggleableColumns()"
           />
@@ -115,10 +120,11 @@ import { PurchaseInvoiceHeaderListActionsCell } from './purchase-invoice-header-
       <!-- Table -->
       <au-data-table
         [table]="paginated.table"
-        [loading]="paginated.loading()"
+        [loading]="paginated.loading() || urlState.pending()"
         [emptyMessage]="
           t('business-partner-portal.purchase-invoice-header.NoPurchaseInvoiceHeadersFound')
         "
+        data-tour="business-partner-portal.purchase-invoice-header.table"
       />
 
       <!-- Pagination -->
@@ -208,12 +214,11 @@ export default class PurchaseInvoiceHeaderListComponent {
   protected readonly containerClass = listContainerClass('standalone');
 
   // state
+  protected readonly tableId = 'businessPartnerPortal.purchaseInvoiceHeader.list';
   private readonly dataResolved = this.route.snapshot.data['pagination'] as
     | {
-        pagination: DataTableData<BusinessPartnerPortalPurchaseInvoiceHeader>;
-        legalEntityOptions: BusinessPartnerPortalLegalEntity[];
-        fiscalPositionOptions: FiscalPosition[];
-        paymentMethodOptions: BusinessPartnerPortalPaymentMethod[];
+        pagination: DataTableData<BusinessPartnerPortalPurchaseInvoiceHeader> | undefined;
+        workingState: ResolvedWorkingState;
       }
     | undefined;
   readonly purchaseInvoiceHeaderToDelete =
@@ -233,18 +238,19 @@ export default class PurchaseInvoiceHeaderListComponent {
   // associated with this entity type (the port itself does the scoping), so
   // associatedGroupIds is simply every group id the catalog returned.
   private readonly customFieldCatalogService = inject(CustomFieldCatalogService);
+  // No initialValue: undefined means "not loaded yet", which a deferred URL filter waits for. A failed
+  // catalog resolves as "no definitions" so that wait always ends.
   private readonly customFieldCatalog = toSignal(
-    this.customFieldCatalogService.fetch('BusinessPartnerPortalPurchaseInvoiceHeader'),
-    {
-      initialValue: { groups: [] },
-    },
+    this.customFieldCatalogService
+      .fetch('BusinessPartnerPortalPurchaseInvoiceHeader')
+      .pipe(catchError(() => of({ groups: [] }))),
   );
   // ENCRYPTED is excluded HERE, once — the list never gives it a synthetic column, a search
   // target, or a filter entry, because none of those consumers ever see it in the first place
   // (mergeCustomFieldColumns keeps its own independent exclusion too: it is the @aurora library's
   // own contract for any host, not only this list).
   private readonly customFieldDefinitions = computed(() =>
-    this.customFieldCatalog().groups.flatMap((group) =>
+    (this.customFieldCatalog()?.groups ?? []).flatMap((group) =>
       group.definitions.flatMap((definition) => {
         if (definition.type === 'encrypted') return [];
         return [
@@ -275,7 +281,7 @@ export default class PurchaseInvoiceHeaderListComponent {
     ),
   );
   private readonly customFieldAssociatedGroupIds = computed(() =>
-    this.customFieldCatalog().groups.map((group) => group.groupId),
+    (this.customFieldCatalog()?.groups ?? []).map((group) => group.groupId),
   );
   // baseColumns + one synthetic column per associated definition (never sortable — mergeCustomFieldColumns' own contract).
   private readonly customFieldColumns = computed(() =>
@@ -375,8 +381,27 @@ export default class PurchaseInvoiceHeaderListComponent {
     columns: this.columns,
     searchableColumnIds: this.searchColumns,
     defaultPageSize: DEFAULT_PAGE_SIZE,
+    initialState: this.dataResolved?.workingState.state,
     resolveFilter: (filter) => resolveCustomFieldFilter(filter, this.customFieldFilterMeta()),
     relations: () => ({ ...this.relations, customFieldValues: true }),
+  });
+
+  protected readonly urlState = useUrlWorkingState({
+    tableId: this.tableId,
+    paginated: this.paginated,
+    metadata: buildWorkingStateMetadata(this.baseColumns, {
+      defaultPageSize: DEFAULT_PAGE_SIZE,
+      deferredColumnPrefixes: [CUSTOM_FIELD_COLUMN_PREFIX],
+      deferSearch: true,
+    }),
+    deferredMetadata: () =>
+      this.customFieldCatalog() === undefined
+        ? undefined
+        : buildWorkingStateMetadata(this.customFieldColumns(), {
+            defaultPageSize: DEFAULT_PAGE_SIZE,
+          }),
+    resolved: this.dataResolved?.workingState,
+    enabled: () => true,
   });
 
   constructor() {

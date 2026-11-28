@@ -5,6 +5,7 @@
 import { Component, inject, signal, viewChild } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import {
+  buildWorkingStateMetadata,
   ColumnToggle,
   DataTable,
   DEFAULT_PAGE_SIZE,
@@ -23,8 +24,10 @@ import {
   useBreadcrumbs,
   useGraphqlList,
   usePaginatedDataTable,
+  useUrlWorkingState,
   type DataTableColumnDef,
   type DataTableData,
+  type ResolvedWorkingState,
 } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
@@ -67,7 +70,10 @@ import { PartnerPaymentMethodListActionsCell } from './partner-payment-method-li
       *transloco="let t; scope: 'business-partner-portal'"
       [class]="containerClass"
     >
-      <div class="mb-2 flex items-center justify-between">
+      <div
+        class="mb-2 flex items-center justify-between"
+        data-tour="business-partner-portal.partner-payment-method.header"
+      >
         <h1 class="flex items-center gap-2 text-2xl font-bold tracking-tight">
           <ng-icon
             name="lucideLandmark"
@@ -102,9 +108,12 @@ import { PartnerPaymentMethodListActionsCell } from './partner-payment-method-li
           </a>
           <au-table-filters
             [columns]="filterableColumns()"
+            [value]="paginated.filters.value()"
+            data-tour="business-partner-portal.partner-payment-method.filter"
             (filtersChange)="paginated.setFilters($event)"
           />
           <au-column-toggle
+            [tableId]="tableId"
             [table]="paginated.table"
             [columns]="toggleableColumns()"
           />
@@ -123,6 +132,7 @@ import { PartnerPaymentMethodListActionsCell } from './partner-payment-method-li
         [emptyMessage]="
           t('business-partner-portal.partner-payment-method.NoPartnerPaymentMethodsFound')
         "
+        data-tour="business-partner-portal.partner-payment-method.table"
       />
 
       <!-- Pagination -->
@@ -172,9 +182,11 @@ export default class PartnerPaymentMethodListComponent {
   protected readonly containerClass = listContainerClass('standalone');
 
   // state
+  protected readonly tableId = 'businessPartnerPortal.partnerPaymentMethod.list';
   private readonly dataResolved = this.route.snapshot.data['pagination'] as
     | {
-        pagination: DataTableData<BusinessPartnerPortalPartnerPaymentMethod>;
+        pagination: DataTableData<BusinessPartnerPortalPartnerPaymentMethod> | undefined;
+        workingState: ResolvedWorkingState;
         businessPartnerOptions: BusinessPartnerPortalBusinessPartner[];
         paymentMethodOptions: BusinessPartnerPortalPaymentMethod[];
       }
@@ -234,7 +246,16 @@ export default class PartnerPaymentMethodListComponent {
     columns: this.columns,
     searchableColumnIds: this.searchColumns,
     defaultPageSize: DEFAULT_PAGE_SIZE,
+    initialState: this.dataResolved?.workingState.state,
     relations: () => this.relations,
+  });
+
+  protected readonly urlState = useUrlWorkingState({
+    tableId: this.tableId,
+    paginated: this.paginated,
+    metadata: buildWorkingStateMetadata(this.baseColumns, { defaultPageSize: DEFAULT_PAGE_SIZE }),
+    resolved: this.dataResolved?.workingState,
+    enabled: () => true,
   });
 
   constructor() {

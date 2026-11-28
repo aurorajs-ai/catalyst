@@ -16,6 +16,7 @@ import {
 import { ActivatedRoute } from '@angular/router';
 import {
   buildSortOrder,
+  buildWorkingStateMetadata,
   ColumnToggle,
   DataTable,
   DEFAULT_PAGE_SIZE,
@@ -35,8 +36,10 @@ import {
   useAggregateShell,
   useBreadcrumbs,
   usePaginatedDataTable,
+  useUrlWorkingState,
   type DataTableColumnDef,
   type DataTableData,
+  type ResolvedWorkingState,
 } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
@@ -92,7 +95,10 @@ import { LegalEntityExtractionFieldListActionsCell } from './legal-entity-extrac
       [class]="containerClass()"
     >
       @if (mode() === 'standalone') {
-        <div class="mb-2 flex items-center justify-between">
+        <div
+          class="mb-2 flex items-center justify-between"
+          data-tour="business-partner-portal.legal-entity-extraction-field.header"
+        >
           <h1 class="flex items-center gap-2 text-2xl font-bold tracking-tight">
             <ng-icon
               name="lucideListChecks"
@@ -132,9 +138,12 @@ import { LegalEntityExtractionFieldListActionsCell } from './legal-entity-extrac
           </button>
           <au-table-filters
             [columns]="filterableColumns()"
+            [value]="paginated.filters.value()"
+            data-tour="business-partner-portal.legal-entity-extraction-field.filter"
             (filtersChange)="paginated.setFilters($event)"
           />
           <au-column-toggle
+            [tableId]="tableId"
             [table]="paginated.table"
             [columns]="toggleableColumns()"
           />
@@ -156,6 +165,7 @@ import { LegalEntityExtractionFieldListActionsCell } from './legal-entity-extrac
           )
         "
         [surface]="surface()"
+        data-tour="business-partner-portal.legal-entity-extraction-field.table"
       />
 
       <!-- Pagination -->
@@ -213,6 +223,7 @@ import { LegalEntityExtractionFieldListActionsCell } from './legal-entity-extrac
                 [disabled]="
                   form.signalForm().invalid() || !form.signalForm().dirty() || shell.loading()
                 "
+                data-tour="business-partner-portal.legal-entity-extraction-field.save"
                 form="legal-entity-extraction-field-form-embed"
                 hlmBtn
               >
@@ -245,6 +256,7 @@ import { LegalEntityExtractionFieldListActionsCell } from './legal-entity-extrac
                 [disabled]="
                   form.signalForm().invalid() || !form.signalForm().dirty() || shell.loading()
                 "
+                data-tour="business-partner-portal.legal-entity-extraction-field.save"
                 form="legal-entity-extraction-field-form"
                 hlmBtn
               >
@@ -311,13 +323,18 @@ export default class LegalEntityExtractionFieldListComponent implements OnInit {
   protected readonly containerClass = computed(() => listContainerClass(this.mode()));
 
   // state
+  protected readonly tableId = 'businessPartnerPortal.legalEntityExtractionField.list';
   private readonly dataResolved =
     this.mode() === 'embed'
       ? null
-      : (this.route.snapshot.data['pagination'] as {
-          pagination: DataTableData<BusinessPartnerPortalLegalEntityExtractionField>;
-          extractionFieldOptions: BusinessPartnerPortalExtractionField[];
-        });
+      : (this.route.snapshot.data['pagination'] as
+          | {
+              pagination:
+                DataTableData<BusinessPartnerPortalLegalEntityExtractionField> | undefined;
+              workingState: ResolvedWorkingState;
+              extractionFieldOptions: BusinessPartnerPortalExtractionField[];
+            }
+          | undefined);
   readonly legalEntityExtractionFieldToDelete =
     signal<BusinessPartnerPortalLegalEntityExtractionField | null>(null);
   readonly dialogOpen = signal(false);
@@ -385,6 +402,7 @@ export default class LegalEntityExtractionFieldListComponent implements OnInit {
       columns: this.columns,
       searchableColumnIds: this.searchColumns,
       defaultPageSize: DEFAULT_PAGE_SIZE,
+      initialState: this.dataResolved?.workingState.state,
       constraint: () => {
         const pf = this.parentFilter();
         // Bare scalar equality is not valid DSL: the whitelist validator requires
@@ -393,6 +411,16 @@ export default class LegalEntityExtractionFieldListComponent implements OnInit {
       },
       relations: () => this.relations,
     });
+
+  // The route owns the URL only in standalone mode: signal inputs are not set yet in a field
+  // initializer, so the gate is evaluated inside the binding effects.
+  protected readonly urlState = useUrlWorkingState({
+    tableId: this.tableId,
+    paginated: this.paginated,
+    metadata: buildWorkingStateMetadata(this.baseColumns, { defaultPageSize: DEFAULT_PAGE_SIZE }),
+    resolved: this.dataResolved?.workingState,
+    enabled: () => this.mode() === 'standalone',
+  });
 
   constructor() {
     if (this.dataResolved?.pagination) {

@@ -37,7 +37,7 @@
       "path": "frontend/src/app/domains/admin/apps/business-partner-portal/extraction-template-field/data-access/extraction-template-field.list-config.ts"
     },
     {
-      "integrity": "sha1:7906cbdb401f065f6e8c6f0800ea9905b4b672aa",
+      "integrity": "sha1:9aa2777d6f3f7e12510eb2aa86d5d743ea4dfeee",
       "path": "frontend/src/app/domains/admin/apps/business-partner-portal/extraction-template-field/data-access/extraction-template-field.resolvers.ts"
     },
     {
@@ -53,7 +53,7 @@
       "path": "frontend/src/app/domains/admin/apps/business-partner-portal/extraction-template-field/features/extraction-template-field-list-actions-cell.component.ts"
     },
     {
-      "integrity": "sha1:1a7ce23070faa70714d2ee3a196cb4b255698844",
+      "integrity": "sha1:a97ba3fd7c70506cdee1672395c34417df8b22a7",
       "path": "frontend/src/app/domains/admin/apps/business-partner-portal/extraction-template-field/features/extraction-template-field-list.component.ts"
     },
     {
