@@ -33,7 +33,7 @@ TDD is active for every group that writes hand-written logic: write the failing 
 
 - [x] 5.1 Run Prettier and the barrels lint on the diff (`packages/cli` files from inside `packages/cli`; `scripts/` is outside every Prettier workspace by design) and verify both pass
 - [x] 5.2 Review the `cli` processes with `/processes:check` and the business rules with `/business-rules:check`; record `sin cambios` or the updated ids in the Backlog task T-456 (AC #8)
-- [ ] 5.3 Review the technical documentation with `catalyst-docs-from-spec` (task and diff); record `sin cambios` or the docs PR in T-456 (AC #7)
+- [x] 5.3 Review the technical documentation with `catalyst-docs-from-spec` (task and diff); record `sin cambios` or the docs PR in T-456 (AC #7)
 - [x] 5.4 SPEC CONFORMITY: in fresh context, a read-only verifier (Read/Grep/Glob plus Bash for scoped tests, never edits) walks every requirement and scenario of `specs/package-installer-cli/spec.md` and `specs/bc-package-manifest/spec.md` in this change and classifies each as implemented, partial or missing with file:line and the covering test; checked boxes are not evidence; any partial or missing item returns to groups 1–4 before 5.5
 - [x] 5.5 FINAL verification: `judgment-day` with two blind judges in fresh context over the diff (Complex), orchestrator verifies every severe finding, fix, one scoped re-judge; plus `/code-review high` because the diff touches `packages/`. Verify `pnpm test:packager` and `pnpm --dir packages/cli test` pass after the fixes
 - [x] 5.6 Tick every acceptance criterion of T-456 with its evidence, then open the PR from `task/T-456` to `main`; verify the PR's checks (`cli-tests`, `cli-template-drift-check`, `scaffold-build-check`) are green
