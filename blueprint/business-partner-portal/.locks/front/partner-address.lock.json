@@ -37,7 +37,7 @@
       "path": "frontend/src/app/domains/admin/apps/business-partner-portal/partner-address/data-access/partner-address.list-config.ts"
     },
     {
-      "integrity": "sha1:a955657d070ad2e02b67387b5ad9499bdbb77133",
+      "integrity": "sha1:b7932cf9ad928c793084bced862af155d438cdb1",
       "path": "frontend/src/app/domains/admin/apps/business-partner-portal/partner-address/data-access/partner-address.resolvers.ts"
     },
     {
@@ -57,7 +57,7 @@
       "path": "frontend/src/app/domains/admin/apps/business-partner-portal/partner-address/features/partner-address-list-actions-cell.component.ts"
     },
     {
-      "integrity": "sha1:9d6ac7430492450e7a05f5e48d1b8a313ede5388",
+      "integrity": "sha1:e0c485172b1e7fb4c82ced05dc87ce1179de45b7",
       "path": "frontend/src/app/domains/admin/apps/business-partner-portal/partner-address/features/partner-address-list.component.ts"
     },
     {

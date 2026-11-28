@@ -5,6 +5,7 @@
 import { Component, inject } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import {
+  buildWorkingStateMetadata,
   ColumnToggle,
   DataTable,
   DEFAULT_PAGE_SIZE,
@@ -23,8 +24,10 @@ import {
   useBreadcrumbs,
   useGraphqlList,
   usePaginatedDataTable,
+  useUrlWorkingState,
   type DataTableColumnDef,
   type DataTableData,
+  type ResolvedWorkingState,
 } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
@@ -37,7 +40,6 @@ import {
 import { flexRenderComponent } from '@tanstack/angular-table';
 import { PURCHASE_INVOICE_TAX_BREAKDOWN_LIST_CONFIG } from '../data-access/purchase-invoice-tax-breakdown.list-config';
 import { getPurchaseInvoiceTaxBreakdownStandaloneColumns } from '../purchase-invoice-tax-breakdown.columns';
-import { PurchaseInvoiceTaxBreakdownListActionsCell } from './purchase-invoice-tax-breakdown-list-actions-cell.component';
 
 @Component({
   imports: [
@@ -58,7 +60,10 @@ import { PurchaseInvoiceTaxBreakdownListActionsCell } from './purchase-invoice-t
       *transloco="let t; scope: 'business-partner-portal'"
       [class]="containerClass"
     >
-      <div class="mb-2 flex items-center justify-between">
+      <div
+        class="mb-2 flex items-center justify-between"
+        data-tour="business-partner-portal.purchase-invoice-tax-breakdown.header"
+      >
         <h1 class="flex items-center gap-2 text-2xl font-bold tracking-tight">
           <ng-icon
             name="lucidePercent"
@@ -78,9 +83,12 @@ import { PurchaseInvoiceTaxBreakdownListActionsCell } from './purchase-invoice-t
         <div class="flex items-center gap-2">
           <au-table-filters
             [columns]="filterableColumns()"
+            [value]="paginated.filters.value()"
+            data-tour="business-partner-portal.purchase-invoice-tax-breakdown.filter"
             (filtersChange)="paginated.setFilters($event)"
           />
           <au-column-toggle
+            [tableId]="tableId"
             [table]="paginated.table"
             [columns]="toggleableColumns()"
           />
@@ -101,6 +109,7 @@ import { PurchaseInvoiceTaxBreakdownListActionsCell } from './purchase-invoice-t
             'business-partner-portal.purchase-invoice-tax-breakdown.NoPurchaseInvoiceTaxBreakdownsFound'
           )
         "
+        data-tour="business-partner-portal.purchase-invoice-tax-breakdown.table"
       />
 
       <!-- Pagination -->
@@ -119,9 +128,11 @@ export default class PurchaseInvoiceTaxBreakdownListComponent {
   protected readonly containerClass = listContainerClass('standalone');
 
   // state
+  protected readonly tableId = 'businessPartnerPortal.purchaseInvoiceTaxBreakdown.list';
   private readonly dataResolved = this.route.snapshot.data['pagination'] as
     | {
-        pagination: DataTableData<BusinessPartnerPortalPurchaseInvoiceTaxBreakdown>;
+        pagination: DataTableData<BusinessPartnerPortalPurchaseInvoiceTaxBreakdown> | undefined;
+        workingState: ResolvedWorkingState;
         taxOptions: FiscalTax[];
       }
     | undefined;
@@ -137,18 +148,6 @@ export default class PurchaseInvoiceTaxBreakdownListComponent {
   private readonly relations = getRelationsNode(this.baseColumns);
   protected readonly columns: DataTableColumnDef<BusinessPartnerPortalPurchaseInvoiceTaxBreakdown>[] =
     [
-      {
-        id: 'actions',
-        sticky: 'left',
-        size: 50,
-        enableHiding: false,
-        enableSorting: false,
-        header: '',
-        cell: () =>
-          flexRenderComponent(PurchaseInvoiceTaxBreakdownListActionsCell, {
-            inputs: {},
-          }),
-      },
       {
         id: 'select',
         sticky: 'left',
@@ -174,8 +173,17 @@ export default class PurchaseInvoiceTaxBreakdownListComponent {
       columns: this.columns,
       searchableColumnIds: this.searchColumns,
       defaultPageSize: DEFAULT_PAGE_SIZE,
+      initialState: this.dataResolved?.workingState.state,
       relations: () => this.relations,
     });
+
+  protected readonly urlState = useUrlWorkingState({
+    tableId: this.tableId,
+    paginated: this.paginated,
+    metadata: buildWorkingStateMetadata(this.baseColumns, { defaultPageSize: DEFAULT_PAGE_SIZE }),
+    resolved: this.dataResolved?.workingState,
+    enabled: () => true,
+  });
 
   constructor() {
     if (this.dataResolved?.pagination) {
