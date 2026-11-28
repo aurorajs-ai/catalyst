@@ -37,7 +37,7 @@
       "path": "frontend/src/app/domains/admin/apps/common/administrative-area-level-1/data-access/administrative-area-level-1.list-config.ts"
     },
     {
-      "integrity": "sha1:40e6467d2e6db6d8174a2c38e0979e88c5fc8ffd",
+      "integrity": "sha1:39d7488aad7d126da70899718eec93a3a94628c7",
       "path": "frontend/src/app/domains/admin/apps/common/administrative-area-level-1/data-access/administrative-area-level-1.resolvers.ts"
     },
     {
@@ -57,7 +57,7 @@
       "path": "frontend/src/app/domains/admin/apps/common/administrative-area-level-1/features/administrative-area-level-1-list-actions-cell.component.ts"
     },
     {
-      "integrity": "sha1:1a2adb8190813dd76a07c81490849504e663bbf4",
+      "integrity": "sha1:83e507e0f85d1d33cfaa4b14f3900661b782c6e0",
       "path": "frontend/src/app/domains/admin/apps/common/administrative-area-level-1/features/administrative-area-level-1-list.component.ts"
     },
     {
