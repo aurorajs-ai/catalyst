@@ -1,14 +1,16 @@
+import { NgOptimizedImage } from '@angular/common';
 import { Component } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideGalleryVerticalEnd } from '@ng-icons/lucide';
+import { environment } from 'environments/environment';
 
 import { ResetPasswordForm } from './reset-password-form';
 
 @Component({
   selector: 'app-reset-password',
-  imports: [RouterLink, ResetPasswordForm, NgIcon, TranslocoDirective],
+  imports: [RouterLink, NgOptimizedImage, ResetPasswordForm, NgIcon, TranslocoDirective],
   providers: [provideIcons({ lucideGalleryVerticalEnd }), provideTranslocoScope('auth')],
   host: { class: 'block' },
   template: `
@@ -22,15 +24,25 @@ import { ResetPasswordForm } from './reset-password-form';
             class="flex items-center gap-2 font-medium"
             routerLink="/"
           >
-            <div
-              class="bg-primary text-primary-foreground flex size-6 items-center justify-center rounded-md"
-            >
-              <ng-icon
-                name="lucideGalleryVerticalEnd"
-                class="text-base"
+            @if (brand?.logo; as logo) {
+              <img
+                alt=""
+                class="size-6 object-contain"
+                [ngSrc]="logo"
+                width="24"
+                height="24"
               />
-            </div>
-            Aurora Catalyst
+            } @else {
+              <div
+                class="bg-primary text-primary-foreground flex size-6 items-center justify-center rounded-md"
+              >
+                <ng-icon
+                  name="lucideGalleryVerticalEnd"
+                  class="text-base"
+                />
+              </div>
+            }
+            {{ brandLabel }}
           </a>
         </div>
         <div class="flex flex-1 items-center justify-center">
@@ -49,4 +61,8 @@ import { ResetPasswordForm } from './reset-password-form';
     </div>
   `,
 })
-export default class ResetPasswordComponent {}
+export default class ResetPasswordComponent {
+  // Build-time brand declared per installation in the environment.
+  readonly brand = environment.appearance?.brand;
+  readonly brandLabel = [this.brand?.name, this.brand?.subtitle].filter(Boolean).join(' ');
+}
