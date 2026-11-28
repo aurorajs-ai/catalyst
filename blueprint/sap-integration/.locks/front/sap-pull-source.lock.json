@@ -37,7 +37,7 @@
       "path": "frontend/src/app/domains/admin/apps/sap-integration/sap-pull-source/data-access/sap-pull-source.list-config.ts"
     },
     {
-      "integrity": "sha1:7fb1d90ce220817e2246ed4f1f38d3a76788e4f3",
+      "integrity": "sha1:5a7dd2ecc663d0a23ab3d345e0dcfc06018fc9e6",
       "path": "frontend/src/app/domains/admin/apps/sap-integration/sap-pull-source/data-access/sap-pull-source.resolvers.ts"
     },
     {
@@ -57,7 +57,7 @@
       "path": "frontend/src/app/domains/admin/apps/sap-integration/sap-pull-source/features/sap-pull-source-list-actions-cell.component.ts"
     },
     {
-      "integrity": "sha1:59a32ce92c6208e5953146436a9868ebf65a5a44",
+      "integrity": "sha1:4ac6b0573ee965aa0019e3a8b7adb62da6efda77",
       "path": "frontend/src/app/domains/admin/apps/sap-integration/sap-pull-source/features/sap-pull-source-list.component.ts"
     },
     {
