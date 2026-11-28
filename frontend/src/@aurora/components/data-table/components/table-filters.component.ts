@@ -1,4 +1,4 @@
-import { Component, input, output, signal } from '@angular/core';
+import { Component, effect, input, output, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
@@ -9,16 +9,13 @@ import { HlmPopoverImports } from '@spartan-ng/helm/popover';
 import { HlmSelectImports } from '@spartan-ng/helm/select';
 import { HlmSeparatorImports } from '@spartan-ng/helm/separator';
 
+import { FILTER_OPERATORS } from '../types';
 import type { ColumnFilter, LabeledColumn } from '../types';
 
-const OPERATOR_TRANSLATION_KEYS: Record<string, string> = {
-  contains: 'Contains',
-  equals: 'Equals',
-  startsWith: 'StartsWith',
-  endsWith: 'EndsWith',
-  greaterThan: 'GreaterThan',
-  lessThan: 'LessThan',
-};
+// Translation keys are the operator ids with the first letter capitalized (`startsWith` -> `StartsWith`).
+const OPERATOR_TRANSLATION_KEYS: Record<string, string> = Object.fromEntries(
+  FILTER_OPERATORS.map((operator) => [operator, operator.charAt(0).toUpperCase() + operator.slice(1)]),
+);
 
 @Component({
   selector: 'au-table-filters',
@@ -98,12 +95,9 @@ const OPERATOR_TRANSLATION_KEYS: Record<string, string> = {
               </hlm-select-trigger>
               <hlm-select-content *hlmSelectPortal>
                 <hlm-select-group>
-                  <hlm-select-item value="contains">{{ t('Contains') }}</hlm-select-item>
-                  <hlm-select-item value="equals">{{ t('Equals') }}</hlm-select-item>
-                  <hlm-select-item value="startsWith">{{ t('StartsWith') }}</hlm-select-item>
-                  <hlm-select-item value="endsWith">{{ t('EndsWith') }}</hlm-select-item>
-                  <hlm-select-item value="greaterThan">{{ t('GreaterThan') }}</hlm-select-item>
-                  <hlm-select-item value="lessThan">{{ t('LessThan') }}</hlm-select-item>
+                  @for (operator of operators; track operator) {
+                    <hlm-select-item [value]="operator">{{ t(operatorTranslationKey(operator)) }}</hlm-select-item>
+                  }
                 </hlm-select-group>
               </hlm-select-content>
             </hlm-select>
@@ -166,9 +160,16 @@ const OPERATOR_TRANSLATION_KEYS: Record<string, string> = {
 export class TableFilters {
   // inputs
   readonly columns = input.required<LabeledColumn[]>();
+  /**
+   * Optional controlled value, mirrored into `activeFilters` without emitting `filtersChange`
+   * (same contract as `au-table-search`'s `value`). Lets the host hydrate or clear the chips.
+   */
+  readonly value = input<ColumnFilter[] | undefined>(undefined);
 
   // outputs
   readonly filtersChange = output<ColumnFilter[]>();
+
+  protected readonly operators = FILTER_OPERATORS;
 
   // signals
   readonly activeFilters = signal<ColumnFilter[]>([]);
@@ -181,6 +182,14 @@ export class TableFilters {
 
   operatorTranslationKey(op: string): string {
     return OPERATOR_TRANSLATION_KEYS[op] ?? op;
+  }
+
+  constructor() {
+    effect(() => {
+      const next = this.value();
+      if (next === undefined) return;
+      this.activeFilters.set(next);
+    });
   }
 
   addFilter() {

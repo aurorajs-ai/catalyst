@@ -140,7 +140,10 @@ describe('frontend codegen — GraphQL document + detail resolver (hasCustomFiel
       const rendered = render(RESOLVERS_TEMPLATE, buildTemplateData(CUSTOM_FIELDS_SCHEMA));
       const afterListResolver = rendered.split('ListResolver:')[1];
       const listResolverBody = afterListResolver.slice(0, afterListResolver.indexOf('\nexport const'));
-      expect(listResolverBody).to.match(/constraint:\s*\{\s*relations:\s*\{\s*customFieldValues:\s*true\s*\}\s*\}/);
+      // The constraint now mirrors the parsed where (so the total counts the filtered rows) and
+      // keeps the relations when there is no where.
+      expect(listResolverBody).to.match(/:\s*\{\s*relations:\s*\{\s*customFieldValues:\s*true\s*\}\s*\}/);
+      expect(listResolverBody).to.match(/\{\s*where,\s*relations:\s*\{\s*customFieldValues:\s*true\s*\}\s*\}/);
     });
 
     it('does NOT touch the ListResolver for a module without hasCustomFields', () => {
