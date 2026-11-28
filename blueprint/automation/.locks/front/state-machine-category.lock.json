@@ -37,7 +37,7 @@
       "path": "frontend/src/app/domains/admin/apps/automation/state-machine-category/data-access/state-machine-category.list-config.ts"
     },
     {
-      "integrity": "sha1:8f7b1405ed562036ed163a8f740e94bf96f94599",
+      "integrity": "sha1:efc3de46c5eb7466d32b96009973d155b386fb3d",
       "path": "frontend/src/app/domains/admin/apps/automation/state-machine-category/data-access/state-machine-category.resolvers.ts"
     },
     {
@@ -57,7 +57,7 @@
       "path": "frontend/src/app/domains/admin/apps/automation/state-machine-category/features/state-machine-category-list-actions-cell.component.ts"
     },
     {
-      "integrity": "sha1:e7c735de287c2125bb7c874a0b7aaa5d2ac5c6bf",
+      "integrity": "sha1:3f3a928f0ce5755f02506034c601771e8d71f0c2",
       "path": "frontend/src/app/domains/admin/apps/automation/state-machine-category/features/state-machine-category-list.component.ts"
     },
     {

@@ -4,32 +4,58 @@
  */
 import { type ResolveFn } from '@angular/router';
 import {
+  buildFilterWhere,
+  buildSearchWhere,
   buildSortOrder,
+  buildWorkingStateMetadata,
   DEFAULT_PAGE_SIZE,
   getRelationsNode,
+  getSearchableColumnIds,
   queryFindById,
   queryPaginate,
+  resolveListWorkingState,
+  toColumnFilters,
   type DataTableData,
+  type ResolvedWorkingState,
 } from '@aurora';
 import { type AutomationStateMachineState } from '@src/src/app/aurora.types';
 import { environment } from 'environments/environment';
-import { map } from 'rxjs';
+import { forkJoin, map, of } from 'rxjs';
 import { getStateMachineStateStandaloneColumns } from '../state-machine-state.columns';
 import { STATE_MACHINE_STATE_DETAIL_CONFIG } from './state-machine-state.detail-config';
 import { STATE_MACHINE_STATE_LIST_CONFIG } from './state-machine-state.list-config';
-export const stateMachineStateListResolver: ResolveFn<
-  DataTableData<AutomationStateMachineState>
-> = () => {
+export const stateMachineStateListResolver: ResolveFn<{
+  pagination: DataTableData<AutomationStateMachineState> | undefined;
+  workingState: ResolvedWorkingState;
+}> = (route) => {
   const { queryPagination, paginationKey } = STATE_MACHINE_STATE_LIST_CONFIG;
-  const relations = getRelationsNode(getStateMachineStateStandaloneColumns());
-  return queryPaginate<AutomationStateMachineState>(queryPagination, paginationKey, {
-    query: {
-      offset: 0,
-      limit: DEFAULT_PAGE_SIZE,
-      order: buildSortOrder([]),
-      relations,
-    },
+  const columns = getStateMachineStateStandaloneColumns();
+  const workingState = resolveListWorkingState(route, {
+    tableId: 'automation.stateMachineState.list',
+    metadata: buildWorkingStateMetadata(columns, { defaultPageSize: DEFAULT_PAGE_SIZE }),
   });
+  const { state } = workingState;
+  const searchWhere = buildSearchWhere(state.search, getSearchableColumnIds(columns));
+  const filterWhere = buildFilterWhere(state.filter ? toColumnFilters(state.filter, []) : []);
+  const where =
+    searchWhere && filterWhere ? { and: [searchWhere, filterWhere] } : (searchWhere ?? filterWhere);
+  const relations = getRelationsNode(columns);
+  const query = {
+    offset: state.page * state.size,
+    limit: state.size,
+    order: buildSortOrder(state.sort ? [{ id: state.sort.id, desc: state.sort.desc }] : []),
+    where,
+    relations,
+  };
+  /* A filter on a late column (custom field), or a search in a module that declares them, waits for the
+     component: it fetches once the catalog loads. */
+  const pagination$ = workingState.skipFetch
+    ? of(undefined)
+    : queryPaginate<AutomationStateMachineState>(queryPagination, paginationKey, {
+        query,
+        constraint: where ? { where } : undefined,
+      });
+  return forkJoin({ pagination: pagination$, workingState: of(workingState) });
 };
 
 export const stateMachineStateNewResolver: ResolveFn<
