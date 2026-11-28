@@ -63,6 +63,27 @@ describe('upgrade', () => {
     expect(git(project, 'rev-parse', 'main')).to.equal(mainBefore);
   });
 
+  it('names the board after the main checkout when it runs from a linked worktree', async () => {
+    createProject();
+    const worktree = fs.mkdtempSync(join(tmpdir(), 'catalyst-upgrade-worktree-'));
+
+    try {
+      git(project, 'worktree', 'add', '-b', 'chore/upgrade', worktree);
+      process.chdir(worktree);
+
+      const { error, stdout } = await runCommand('upgrade');
+
+      expect(error).to.equal(undefined);
+      expect(stdout).to.contain('The scaffold is already up to date.');
+      expect(fs.readFileSync(join(worktree, '.backlog', 'config.yml'), 'utf8')).to.contain(
+        `project_name: ${JSON.stringify(basename(project))}`,
+      );
+    } finally {
+      process.chdir(project);
+      fs.rmSync(worktree, { force: true, recursive: true });
+    }
+  });
+
   it('exits non-zero and lists the conflicted paths when the project edited what the scaffold changes', async () => {
     // The recorded scaffold differs from the real one on a trailing line the project also edited
     createProject('\n// scaffold line\n');

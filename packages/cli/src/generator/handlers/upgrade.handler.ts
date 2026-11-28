@@ -127,6 +127,16 @@ export function commitScaffold(
 }
 
 /**
+ * The name of the project folder, which `catalyst new` gave the board. The rendering goes through a
+ * temporary directory, and a linked worktree has a folder of its own, so the name comes from the
+ * main checkout: the first entry of `git worktree list`.
+ */
+function projectFolderName(projectDir: string): string {
+  const mainWorktree = git(projectDir, ['worktree', 'list', '--porcelain']).split('\n')[0];
+  return basename(mainWorktree.replace(/^worktree /, ''));
+}
+
+/**
  * Merges `aurora/scaffold` into the checked-out branch. Returns the conflicted paths, leaving the
  * merge in progress for the developer; any other failure (for example local changes the merge
  * would overwrite) throws with git's own message.
@@ -202,8 +212,7 @@ export function renderAndMergeProject(options: RenderAndMergeOptions): UpgradeRe
   const renderedDir = fs.mkdtempSync(join(tmpdir(), options.tempPrefix));
 
   try {
-    // The rendering goes through a temporary directory, so the project name comes from the project folder.
-    renderProject(templatesDir, renderedDir, cliVersion, basename(projectDir), manifests, locked, options.packageRoots);
+    renderProject(templatesDir, renderedDir, cliVersion, projectFolderName(projectDir), manifests, locked, options.packageRoots);
 
     const beforeHead = currentHead(projectDir);
     const beforeScaffoldTip = scaffoldTip(projectDir);
