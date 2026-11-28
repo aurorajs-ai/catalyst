@@ -57,7 +57,16 @@ describe('newMonorepo — the graph-holder task', () => {
     delete process.env.CALLS_FILE;
     delete process.env.FAIL_ON;
     clearGitIdentityEnv();
-    fs.rmSync(tempDir, { force: true, recursive: true });
+    // Under the full suite this removal intermittently hit ENOTEMPTY (something still writing into the
+    // generated scaffold, cause not yet measured). Retries absorb the race; a removal that still fails
+    // prints what remains, so the next occurrence names the writer.
+    try {
+      fs.rmSync(tempDir, { force: true, maxRetries: 5, recursive: true, retryDelay: 200 });
+    } catch (error) {
+      const left = fs.readdirSync(tempDir, { recursive: true }).slice(0, 50).join('\n  ');
+      console.error(`[graph-holder teardown] ${tempDir} still holds:\n  ${left}`);
+      throw error;
+    }
   });
 
   it('creates the holder and renders the view after the install and the rules index', async () => {
