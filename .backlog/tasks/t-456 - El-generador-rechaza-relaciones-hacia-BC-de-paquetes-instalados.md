@@ -1,11 +1,11 @@
 ---
 id: T-456
 title: El generador rechaza relaciones hacia BC de paquetes instalados
-status: In Progress
+status: Done
 assignee:
   - '@carlos'
 created_date: '2026-11-27T17:41:36Z'
-updated_date: '2026-11-28T00:24:31Z'
+updated_date: '2026-11-28T00:26:28Z'
 labels:
   - lane:frontier
   - mode:supervised
@@ -99,6 +99,14 @@ Files to touch:
 
 <!-- COMMENTS:BEGIN -->
 created: 2026-11-27T23:41:51Z
+
+---
+
+PR mergeado: tarea completada.
+
+---
+
+created: 2026-11-28T00:26:28Z
 
 ---
 
