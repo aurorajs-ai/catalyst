@@ -21,7 +21,7 @@
       "path": "frontend/src/app/domains/admin/apps/hub/app/data-access/app.list-config.ts"
     },
     {
-      "integrity": "sha1:a2ce13f83c20dc10460b923d098b3d20349fa7f6",
+      "integrity": "sha1:5e82f142687675e7972d36c5ac8ed3b2bda9ef9d",
       "path": "frontend/src/app/domains/admin/apps/hub/app/data-access/app.resolvers.ts"
     },
     {
@@ -37,7 +37,7 @@
       "path": "frontend/src/app/domains/admin/apps/hub/app/features/app-list-actions-cell.component.ts"
     },
     {
-      "integrity": "sha1:aebb1e641c4598d66c1b687973a3b270ba11418f",
+      "integrity": "sha1:002fb280eefa5226868bd6eac31d879b71e19683",
       "path": "frontend/src/app/domains/admin/apps/hub/app/features/app-list.component.ts"
     },
     {
