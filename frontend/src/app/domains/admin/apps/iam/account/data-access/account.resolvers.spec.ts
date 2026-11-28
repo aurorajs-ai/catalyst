@@ -14,7 +14,7 @@ import type { ActivatedRouteSnapshot, RouterStateSnapshot } from '@angular/route
 import { RedirectCommand, Router, UrlTree } from '@angular/router';
 import { DEFAULT_PAGE_SIZE, LangService } from '@aurora';
 import { Apollo } from 'apollo-angular';
-import { firstValueFrom, isObservable, of } from 'rxjs';
+import { firstValueFrom, isObservable, of, type Observable } from 'rxjs';
 import { TENANT_LIST_CONFIG } from '../../tenant';
 import {
   accountDetailResolver,
@@ -103,12 +103,50 @@ describe('accountDetailResolver', () => {
 
     it('list resolver does not request tenants', async () => {
       const result = TestBed.runInInjectionContext(() =>
-        accountListResolver({} as ActivatedRouteSnapshot, {} as RouterStateSnapshot),
+        accountListResolver(listRoute(), {} as RouterStateSnapshot),
       );
       if (isObservable(result)) await firstValueFrom(result);
 
       expect(query).toHaveBeenCalled();
       expect(tenantLimits()).toEqual([]);
     });
+  });
+});
+
+function listRoute(params: Record<string, string> = {}): ActivatedRouteSnapshot {
+  return {
+    queryParamMap: { get: (key: string) => params[key] ?? null },
+  } as unknown as ActivatedRouteSnapshot;
+}
+
+describe('accountListResolver working state', () => {
+  const query = vi.fn();
+
+  beforeEach(() => {
+    query.mockReset();
+    query.mockReturnValue(of({ data: {} }));
+    TestBed.configureTestingModule({ providers: [{ provide: Apollo, useValue: { query } }] });
+  });
+
+  async function runList(params: Record<string, string>) {
+    const result = TestBed.runInInjectionContext(() =>
+      accountListResolver(listRoute(params), {} as RouterStateSnapshot),
+    );
+    return (await firstValueFrom(result as Observable<unknown>)) as {
+      workingState: { state: { page: number; size: number } };
+    };
+  }
+
+  it('builds the query from ?page=2&size=20&sort=-email and returns the resolved state', async () => {
+    const resolved = await runList({ page: '2', size: '20', sort: '-email' });
+
+    const variables = query.mock.calls[0][0].variables as {
+      query: { offset: number; limit: number; order: unknown[]; relations?: unknown };
+    };
+    expect(variables.query.offset).toBe(40);
+    expect(variables.query.limit).toBe(20);
+    expect(variables.query.order[0]).toEqual({ field: 'email', dir: 'desc' });
+    expect(variables.query.relations).toBeDefined();
+    expect(resolved.workingState.state).toMatchObject({ page: 2, size: 20 });
   });
 });

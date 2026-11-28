@@ -33,9 +33,9 @@ Facts from the current code that shape the approach:
   turned into a signal with `initialValue: { groups: [] }` (template `-list.component.ts.eta:629-632`),
   so "not loaded yet" and "no definitions" are indistinguishable today. Five YAMLs declare
   `hasCustomFields: true` (fixture ×2, business-partner-portal ×3).
-- 73 components render `au-column-toggle`: 68 generated lists, plus `tools/procedure`,
-  `tools/migration`, `reporting/report-viewer` and `reporting/widgets/table-report-widget`. None
-  passes `tableId`.
+- 71 components render `au-column-toggle`: 68 generated lists, plus `tools/procedure`,
+  `tools/migration` and `reporting/report-viewer`. None passes `tableId`.
+  `reporting/widgets/table-report-widget` names the toggle only in a comment and never mounts it.
 - Notices use the global sonner `toast` from `@spartan-ng/brain/sonner` (e.g. `toast.warning` in
   `supplier-document-list.component.ts:403`); global UI keys live in `frontend/public/i18n/{en,es}.json`.
 
@@ -289,10 +289,9 @@ the component. Nothing is inferred: a module without `hasCustomFields` never emi
   `[value]="paginated.filters.value()"`. That covers hydration, the deferred filter and the
   discard: the notice path sets `[]`.
 - Hand-written route lists (`tools/procedure`, `tools/migration`) follow the same pattern by hand.
-  `report-viewer` and `table-report-widget` get only a `tableId`, because they own no list working
-  state in the spec's sense. The report viewer passes `reporting.report.viewer.<reportId>`, with
+  `report-viewer` gets only a `tableId`, because it owns no list working state in the spec's sense. The report viewer passes `reporting.report.viewer.<reportId>`, with
   the id taken from the loaded report record, so two reports keep separate column layouts as they
-  do today. The widget declares a three-segment id.
+  do today. The table widget mounts no toggle, so it declares no id.
 
 ### D7. Storage keys
 
