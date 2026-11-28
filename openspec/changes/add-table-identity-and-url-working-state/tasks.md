@@ -96,7 +96,7 @@ minus the hand-written lists of group 13. Counts below were measured with `grep 
 - [x] 12.3 Regenerate `common` (5 lists) and commit; verify `tableId`s and the type check
 - [x] 12.4 Regenerate `fiscal` (3 lists) and commit; verify `tableId`s and the type check
 - [x] 12.5 Regenerate `fixture` (3 lists, includes `custom-field-parent` and `custom-field-child` with `hasCustomFields: true`) and commit; verify `tableId`s and the deferred-prefix wiring
-- [ ] 12.6 Regenerate `hub` (1 list) and `lacrem` (1 list) and commit; verify `tableId`s and the type check
+- [x] 12.6 Regenerate `hub` (1 list) and `lacrem` (1 list) and commit; verify `tableId`s and the type check
 - [ ] 12.7 Regenerate `iam` (6 lists) and commit; verify `iam.tag.list` is emitted and the type check passes
 - [ ] 12.8 Regenerate `o-auth` (6 lists) and commit; verify `tableId`s and the type check
 - [ ] 12.9 Regenerate `reporting` (2 generated lists; the report viewer and the table widget are group 13) and commit; verify `tableId`s and the type check

@@ -21,7 +21,7 @@
       "path": "frontend/src/app/domains/admin/apps/lacrem/shipment/data-access/shipment.list-config.ts"
     },
     {
-      "integrity": "sha1:2e31af2c44557eefd39ed89d7deedb307fa09298",
+      "integrity": "sha1:908146efc3b38c9dbd0f0640cd9dbc5bc5a31f15",
       "path": "frontend/src/app/domains/admin/apps/lacrem/shipment/data-access/shipment.resolvers.ts"
     },
     {
@@ -37,7 +37,7 @@
       "path": "frontend/src/app/domains/admin/apps/lacrem/shipment/features/shipment-list-actions-cell.component.ts"
     },
     {
-      "integrity": "sha1:f70732f192b53f2ea5a96d651588c874633c3f75",
+      "integrity": "sha1:328ad5cf7e9983ad81ec1a7bfd66f5bd94c33874",
       "path": "frontend/src/app/domains/admin/apps/lacrem/shipment/features/shipment-list.component.ts"
     },
     {
