@@ -1,11 +1,11 @@
 ---
 id: T-456
 title: El generador rechaza relaciones hacia BC de paquetes instalados
-status: Done
+status: In Progress
 assignee:
   - '@carlos'
 created_date: '2026-11-27T17:41:36Z'
-updated_date: '2026-11-28T00:29:51Z'
+updated_date: '2026-11-28T00:32:18Z'
 labels:
   - lane:frontier
   - mode:supervised
@@ -54,7 +54,7 @@ Files to touch:
 - [x] #4 Un destino del proyecto que no existe sigue lanzando el error actual de `assertRelationshipModulePathsExist`
 - [x] #5 `cli-template-drift-check.yml` se dispara cuando cambia un `blueprint/*/*.module.yaml`, cubierto por `drift-check-paths.test.mjs`
 - [x] #6 CLI publicado como 5.2.0 (minor) con el procedimiento de publicación del repositorio
-- [ ] #7 Documentación técnica revisada con `catalyst-docs-from-spec` (tarea y diff) — sin cambios | actualizada <PR de docs>
+- [x] #7 Documentación técnica revisada con `catalyst-docs-from-spec` (tarea y diff) — sin cambios | actualizada <PR de docs>
 - [x] #8 Procesos y reglas de negocio de `cli` revisados: procesos con `/processes:check`, reglas con `/business-rules:check` — sin cambios (processes:validate 9 ficheros OK, manual:compile OK, el diff no toca blueprint/<bc> ni pantallas; br:check --branch task/T-456: 0 reglas impactadas en 90 ficheros)
 <!-- AC:END -->
 
@@ -62,7 +62,7 @@ Files to touch:
 <!-- DOD:BEGIN -->
 - [x] #1 Scoped tests pass with the command declared in the task
 - [x] #2 Prettier and barrels lint pass on the diff
-- [ ] #3 Every acceptance criterion is checked with evidence
+- [x] #3 Every acceptance criterion is checked with evidence
 - [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
 
@@ -95,6 +95,8 @@ Files to touch:
 2026-11-28 — #6: @aurorajs.dev/catalyst-cli@5.2.0 publicado (commit 7d1e7020b, tag catalyst-cli-v5.2.0; visible en el registro a las 01:24). Tarball verificado con npm pack: 70 YAML en dist/templates/backend/module-definitions/ (incluye iam/account.module.yaml) y render-project.js con la entrada module-definitions. Dos intentos previos de release fallaron por el teardown intermitente de new-monorepo-graph-holder.test.ts (ENOTEMPTY), corregido en PR #798 (reintentos de rmSync + volcado de lo que queda).
 
 2026-11-28 — cambio archivado en openspec/changes/archive/2026-11-28-ship-package-module-definitions (commit fa1c389b1, rama task/T-456): deltas sincronizados en bc-package-manifest (2 MODIFIED) y package-installer-cli (2 ADDED); ambos specs válidos. /business-rules:promote: sin cambios (la propuesta declara «None»). Pendiente: #7 con catalyst-docs-from-spec.
+
+2026-11-28 — #7: documentación técnica actualizada con catalyst-docs-from-spec (modo A) en aurorajs-ai/docs#21: concepto installable-packages, guía install-and-upgrade-packages y referencia module-yaml, en EN y ES; pnpm build sin enlaces rotos. Archivado y tarea 5.3 en la PR #799.
 <!-- SECTION:NOTES:END -->
 
 ## Comments
