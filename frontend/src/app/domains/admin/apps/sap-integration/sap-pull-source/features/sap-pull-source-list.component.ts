@@ -5,6 +5,7 @@
 import { Component, inject, signal, viewChild } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import {
+  buildWorkingStateMetadata,
   ColumnToggle,
   DataTable,
   DEFAULT_PAGE_SIZE,
@@ -22,8 +23,10 @@ import {
   useBreadcrumbs,
   useGraphqlList,
   usePaginatedDataTable,
+  useUrlWorkingState,
   type DataTableColumnDef,
   type DataTableData,
+  type ResolvedWorkingState,
 } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
@@ -62,7 +65,10 @@ import { SapPullSourceListActionsCell } from './sap-pull-source-list-actions-cel
       *transloco="let t; scope: 'sap-integration'"
       [class]="containerClass"
     >
-      <div class="mb-2 flex items-center justify-between">
+      <div
+        class="mb-2 flex items-center justify-between"
+        data-tour="sap-integration.sap-pull-source.header"
+      >
         <h1 class="flex items-center gap-2 text-2xl font-bold tracking-tight">
           <ng-icon
             name="lucideDownloadCloud"
@@ -96,9 +102,12 @@ import { SapPullSourceListActionsCell } from './sap-pull-source-list-actions-cel
           </a>
           <au-table-filters
             [columns]="filterableColumns()"
+            [value]="paginated.filters.value()"
+            data-tour="sap-integration.sap-pull-source.filter"
             (filtersChange)="paginated.setFilters($event)"
           />
           <au-column-toggle
+            [tableId]="tableId"
             [table]="paginated.table"
             [columns]="toggleableColumns()"
           />
@@ -115,6 +124,7 @@ import { SapPullSourceListActionsCell } from './sap-pull-source-list-actions-cel
         [table]="paginated.table"
         [loading]="paginated.loading()"
         [emptyMessage]="t('sap-integration.sap-pull-source.NoSapPullSourcesFound')"
+        data-tour="sap-integration.sap-pull-source.table"
       />
 
       <!-- Pagination -->
@@ -163,6 +173,13 @@ export default class SapPullSourceListComponent {
   protected readonly containerClass = listContainerClass('standalone');
 
   // state
+  protected readonly tableId = 'sapIntegration.sapPullSource.list';
+  private readonly dataResolved = this.route.snapshot.data['pagination'] as
+    | {
+        pagination: DataTableData<SapIntegrationSapPullSource> | undefined;
+        workingState: ResolvedWorkingState;
+      }
+    | undefined;
   readonly sapPullSourceToDelete = signal<SapIntegrationSapPullSource | null>(null);
 
   // columns
@@ -209,12 +226,21 @@ export default class SapPullSourceListComponent {
     columns: this.columns,
     searchableColumnIds: this.searchColumns,
     defaultPageSize: DEFAULT_PAGE_SIZE,
+    initialState: this.dataResolved?.workingState.state,
+  });
+
+  protected readonly urlState = useUrlWorkingState({
+    tableId: this.tableId,
+    paginated: this.paginated,
+    metadata: buildWorkingStateMetadata(this.baseColumns, { defaultPageSize: DEFAULT_PAGE_SIZE }),
+    resolved: this.dataResolved?.workingState,
+    enabled: () => true,
   });
 
   constructor() {
-    const seed = this.route.snapshot.data['pagination'] as
-      DataTableData<SapIntegrationSapPullSource> | undefined;
-    if (seed) this.paginated.seed(seed);
+    if (this.dataResolved?.pagination) {
+      this.paginated.seed(this.dataResolved.pagination);
+    }
   }
 
   // ─── methods ────────────────────────────────────────────────
