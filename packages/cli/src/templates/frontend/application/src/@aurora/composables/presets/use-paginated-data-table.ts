@@ -5,6 +5,7 @@ import { buildFilterWhere } from '../../components/data-table/lib/build-filter-w
 import { buildSearchWhere } from '../../components/data-table/lib/build-search-where';
 import { buildSortOrder } from '../../components/data-table/lib/build-sort-order';
 import { derivePinningState } from '../../components/data-table/lib/column-helpers';
+import { toColumnFilters, toFilterTree } from '../../components/data-table/lib/filter-tree-adapters';
 import type {
   CustomFieldFilter,
   CustomFieldSearchColumn,
@@ -14,7 +15,10 @@ import {
   type ColumnFilter,
   type DataTableColumnDef,
   type DataTableData,
+  type LabeledColumn,
   type ServerTableState,
+  type TableSortState,
+  type TableWorkingState,
 } from '../../components/data-table/types';
 import type { QueryStatement, RelationsBlock, WhereClause } from '../../query-dsl';
 import { useTableColumnOrder } from '../atoms/data-table/use-table-column-order';
@@ -47,6 +51,12 @@ export interface PaginatedDataTableConfig<T> {
     | Array<string | CustomFieldSearchColumn>
     | (() => Array<string | CustomFieldSearchColumn>);
   readonly defaultPageSize?: number;
+  /**
+   * Working state the atoms start with (typically the parsed URL state). Its `size` wins over
+   * `defaultPageSize`. It only hydrates the atoms: the first fetch stays the caller's job
+   * (`seed` with the resolver's page, or `refetch`).
+   */
+  readonly initialState?: TableWorkingState;
   /** External `where` constraint ANDed with the user's search/filter where. */
   readonly constraint?: () => WhereClause | null | undefined;
   /**
@@ -79,10 +89,29 @@ export interface PaginatedDataTable<T> extends DataTableResult<T> {
   readonly state: Signal<ServerTableState>;
   readonly search: ReturnType<typeof useTableSearch>;
   readonly filters: ReturnType<typeof useTableFilters>;
+  /** Serializable snapshot of search, sort, page, size and filter; the preset never reads or writes the URL. */
+  readonly workingState: Signal<TableWorkingState>;
   refetch(): Promise<void>;
   seed(d: DataTableData<T>): void;
   setSearch(s: string): void;
   setFilters(f: ColumnFilter[]): void;
+  /** Sets the sort (null clears it), resets to page 0 and refetches. */
+  setSort(sort: TableSortState | null): void;
+  /** Moves to a zero-based page and refetches. */
+  setPage(page: number): void;
+  /** Sets every atom from `state` without resetting the page and without fetching. */
+  hydrate(state: TableWorkingState): void;
+}
+
+function toLabeledColumns<T>(columns: DataTableColumnDef<T>[]): LabeledColumn[] {
+  const labeled: LabeledColumn[] = [];
+  for (const column of columns) {
+    const key = column.id ?? ('accessorKey' in column ? String(column.accessorKey) : undefined);
+    if (key === undefined) continue;
+    const label = typeof column.label === 'function' ? column.label() : column.label;
+    labeled.push({ key, label: label ?? key });
+  }
+  return labeled;
 }
 
 /**
@@ -106,10 +135,19 @@ export interface PaginatedDataTable<T> extends DataTableResult<T> {
 export function usePaginatedDataTable<T>(
   config: PaginatedDataTableConfig<T>,
 ): PaginatedDataTable<T> {
-  const search = useTableSearch();
-  const sort = useTableSort();
-  const pagination = useTablePagination(config.defaultPageSize ?? DEFAULT_PAGE_SIZE);
-  const filters = useTableFilters();
+  const initial = config.initialState;
+  const resolveColumns = (): DataTableColumnDef<T>[] =>
+    typeof config.columns === 'function' ? config.columns() : config.columns;
+  const filtersFrom = (tree: TableWorkingState['filter']): ColumnFilter[] =>
+    tree === null ? [] : toColumnFilters(tree, toLabeledColumns(resolveColumns()));
+
+  const search = useTableSearch(initial?.search);
+  const sort = useTableSort(initial?.sort ? [{ id: initial.sort.id, desc: initial.sort.desc }] : []);
+  const pagination = useTablePagination(
+    initial?.size ?? config.defaultPageSize ?? DEFAULT_PAGE_SIZE,
+    initial?.page ?? 0,
+  );
+  const filters = useTableFilters(initial ? filtersFrom(initial.filter) : []);
   const selection = useTableSelection();
   const columnVisibility = useTableColumnVisibility();
   const columnOrder = useTableColumnOrder();
@@ -120,8 +158,7 @@ export function usePaginatedDataTable<T>(
   // right state when columns become available.
   let initialPinning: ColumnPinningState = { left: [], right: [] };
   try {
-    const initialColumns = typeof config.columns === 'function' ? config.columns() : config.columns;
-    initialPinning = derivePinningState(initialColumns);
+    initialPinning = derivePinningState(resolveColumns());
   } catch {
     /* leave empty */
   }
@@ -185,6 +222,24 @@ export function usePaginatedDataTable<T>(
     void refetch();
   }
 
+  function setSort(next: TableSortState | null): void {
+    sort.set(next ? [{ id: next.id, desc: next.desc }] : []);
+    resetPageIndex();
+    void refetch();
+  }
+
+  function setPage(page: number): void {
+    pagination.set({ pageIndex: page, pageSize: pagination.state().pageSize });
+    void refetch();
+  }
+
+  function hydrate(next: TableWorkingState): void {
+    search.set(next.search);
+    sort.set(next.sort ? [{ id: next.sort.id, desc: next.sort.desc }] : []);
+    pagination.set({ pageIndex: next.page, pageSize: next.size });
+    filters.set(filtersFrom(next.filter));
+  }
+
   const binding = useDataTable<T>({
     data: () => tableData.data().rows,
     columns: config.columns,
@@ -216,6 +271,17 @@ export function usePaginatedDataTable<T>(
     search: search.value(),
   }));
 
+  const workingState = computed<TableWorkingState>(() => {
+    const currentSort = sort.state()[0];
+    return {
+      search: search.value(),
+      sort: currentSort ? { id: currentSort.id, desc: currentSort.desc } : null,
+      page: pagination.state().pageIndex,
+      size: pagination.state().pageSize,
+      filter: toFilterTree(filters.value()),
+    };
+  });
+
   return {
     ...binding,
     data: tableData.data,
@@ -223,9 +289,13 @@ export function usePaginatedDataTable<T>(
     state,
     search,
     filters,
+    workingState,
     refetch,
     seed: tableData.seed,
     setSearch,
     setFilters,
+    setSort,
+    setPage,
+    hydrate,
   };
 }

@@ -115,8 +115,8 @@ minus the hand-written lists of group 13. Counts below were measured with `grep 
 
 ## 14. Packager mirror
 
-- [ ] 14.1 Run `node scripts/packager/publish.mjs` so `packages/cli/src/templates/frontend/{application,packages}/` mirror the new framework files and templates (never edit them by hand); verify `git status` shows only mirror files under `packages/cli/src/templates/frontend/` and that a second run produces no diff (the `cli-template-drift-check` workflow would fail otherwise)
-- [ ] 14.2 Run `pnpm cli:test` again after the mirror refresh; verify the CLI suite is green
+- [x] 14.1 Run `node scripts/packager/publish.mjs` so `packages/cli/src/templates/frontend/{application,packages}/` mirror the new framework files and templates (never edit them by hand); verify `git status` shows only mirror files under `packages/cli/src/templates/frontend/` and that a second run produces no diff (the `cli-template-drift-check` workflow would fail otherwise)
+- [x] 14.2 Run `pnpm cli:test` again after the mirror refresh; verify the CLI suite is green
 
 ## 15. Documentation
 

@@ -5,6 +5,7 @@
 import { Component, inject } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import {
+  buildWorkingStateMetadata,
   ColumnToggle,
   DataTable,
   DEFAULT_PAGE_SIZE,
@@ -23,8 +24,10 @@ import {
   useBreadcrumbs,
   useGraphqlList,
   usePaginatedDataTable,
+  useUrlWorkingState,
   type DataTableColumnDef,
   type DataTableData,
+  type ResolvedWorkingState,
 } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
@@ -55,7 +58,10 @@ import { StateMachineCategoryListActionsCell } from './state-machine-category-li
       *transloco="let t; scope: 'automation'"
       [class]="containerClass"
     >
-      <div class="mb-2 flex items-center justify-between">
+      <div
+        class="mb-2 flex items-center justify-between"
+        data-tour="automation.state-machine-category.header"
+      >
         <h1 class="flex items-center gap-2 text-2xl font-bold tracking-tight">
           <ng-icon
             name="lucideTags"
@@ -75,9 +81,12 @@ import { StateMachineCategoryListActionsCell } from './state-machine-category-li
         <div class="flex items-center gap-2">
           <au-table-filters
             [columns]="filterableColumns()"
+            [value]="paginated.filters.value()"
+            data-tour="automation.state-machine-category.filter"
             (filtersChange)="paginated.setFilters($event)"
           />
           <au-column-toggle
+            [tableId]="tableId"
             [table]="paginated.table"
             [columns]="toggleableColumns()"
           />
@@ -94,6 +103,7 @@ import { StateMachineCategoryListActionsCell } from './state-machine-category-li
         [table]="paginated.table"
         [loading]="paginated.loading()"
         [emptyMessage]="t('automation.state-machine-category.NoStateMachineCategoriesFound')"
+        data-tour="automation.state-machine-category.table"
       />
 
       <!-- Pagination -->
@@ -113,6 +123,13 @@ export default class StateMachineCategoryListComponent {
   protected readonly containerClass = listContainerClass('standalone');
 
   // state
+  protected readonly tableId = 'automation.stateMachineCategory.list';
+  private readonly dataResolved = this.route.snapshot.data['pagination'] as
+    | {
+        pagination: DataTableData<AutomationStateMachineCategory> | undefined;
+        workingState: ResolvedWorkingState;
+      }
+    | undefined;
 
   // columns
   private readonly baseColumns = getStateMachineCategoryStandaloneColumns({
@@ -163,13 +180,22 @@ export default class StateMachineCategoryListComponent {
     columns: this.columns,
     searchableColumnIds: this.searchColumns,
     defaultPageSize: DEFAULT_PAGE_SIZE,
+    initialState: this.dataResolved?.workingState.state,
     relations: () => this.relations,
   });
 
+  protected readonly urlState = useUrlWorkingState({
+    tableId: this.tableId,
+    paginated: this.paginated,
+    metadata: buildWorkingStateMetadata(this.baseColumns, { defaultPageSize: DEFAULT_PAGE_SIZE }),
+    resolved: this.dataResolved?.workingState,
+    enabled: () => true,
+  });
+
   constructor() {
-    const seed = this.route.snapshot.data['pagination'] as
-      DataTableData<AutomationStateMachineCategory> | undefined;
-    if (seed) this.paginated.seed(seed);
+    if (this.dataResolved?.pagination) {
+      this.paginated.seed(this.dataResolved.pagination);
+    }
   }
 
   // ─── methods ────────────────────────────────────────────────

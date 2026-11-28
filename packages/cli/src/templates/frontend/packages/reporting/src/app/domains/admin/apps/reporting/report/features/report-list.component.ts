@@ -5,6 +5,7 @@
 import { Component, inject, signal, viewChild } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import {
+  buildWorkingStateMetadata,
   ColumnToggle,
   DataTable,
   DEFAULT_PAGE_SIZE,
@@ -23,8 +24,10 @@ import {
   useAggregateShell,
   useBreadcrumbs,
   usePaginatedDataTable,
+  useUrlWorkingState,
   type DataTableColumnDef,
   type DataTableData,
+  type ResolvedWorkingState,
 } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
@@ -66,7 +69,10 @@ import { ReportListActionsCell } from './report-list-actions-cell.component';
       *transloco="let t; scope: 'reporting'"
       [class]="containerClass"
     >
-      <div class="mb-2 flex items-center justify-between">
+      <div
+        class="mb-2 flex items-center justify-between"
+        data-tour="reporting.report.header"
+      >
         <h1 class="flex items-center gap-2 text-2xl font-bold tracking-tight">
           <ng-icon
             name="lucideBarChart2"
@@ -86,9 +92,12 @@ import { ReportListActionsCell } from './report-list-actions-cell.component';
         <div class="flex items-center gap-2">
           <au-table-filters
             [columns]="filterableColumns()"
+            [value]="paginated.filters.value()"
+            data-tour="reporting.report.filter"
             (filtersChange)="paginated.setFilters($event)"
           />
           <au-column-toggle
+            [tableId]="tableId"
             [table]="paginated.table"
             [columns]="toggleableColumns()"
           />
@@ -105,6 +114,7 @@ import { ReportListActionsCell } from './report-list-actions-cell.component';
         [table]="paginated.table"
         [loading]="paginated.loading()"
         [emptyMessage]="t('reporting.report.NoReportsFound')"
+        data-tour="reporting.report.table"
       />
 
       <!-- Pagination -->
@@ -149,6 +159,7 @@ import { ReportListActionsCell } from './report-list-actions-cell.component';
               [disabled]="
                 form.signalForm().invalid() || !form.signalForm().dirty() || shell.loading()
               "
+              data-tour="reporting.report.save"
               form="report-form"
               hlmBtn
             >
@@ -201,6 +212,13 @@ export default class ReportListComponent {
   protected readonly containerClass = listContainerClass('standalone');
 
   // state
+  protected readonly tableId = 'reporting.report.list';
+  private readonly dataResolved = this.route.snapshot.data['pagination'] as
+    | {
+        pagination: DataTableData<ReportingReport> | undefined;
+        workingState: ResolvedWorkingState;
+      }
+    | undefined;
   readonly reportToDelete = signal<ReportingReport | null>(null);
   readonly dialogOpen = signal(false);
   readonly dialogMode = signal<'new' | 'edit'>('new');
@@ -252,13 +270,22 @@ export default class ReportListComponent {
     columns: this.columns,
     searchableColumnIds: this.searchColumns,
     defaultPageSize: DEFAULT_PAGE_SIZE,
+    initialState: this.dataResolved?.workingState.state,
     relations: () => this.relations,
   });
 
+  protected readonly urlState = useUrlWorkingState({
+    tableId: this.tableId,
+    paginated: this.paginated,
+    metadata: buildWorkingStateMetadata(this.baseColumns, { defaultPageSize: DEFAULT_PAGE_SIZE }),
+    resolved: this.dataResolved?.workingState,
+    enabled: () => true,
+  });
+
   constructor() {
-    const seed = this.route.snapshot.data['pagination'] as
-      DataTableData<ReportingReport> | undefined;
-    if (seed) this.paginated.seed(seed);
+    if (this.dataResolved?.pagination) {
+      this.paginated.seed(this.dataResolved.pagination);
+    }
   }
 
   // ─── methods ────────────────────────────────────────────────

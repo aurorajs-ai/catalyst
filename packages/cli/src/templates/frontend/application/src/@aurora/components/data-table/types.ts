@@ -209,3 +209,61 @@ export interface ServerTableState {
   readonly columnFilters: ColumnFilter[];
   readonly search: string;
 }
+
+/**
+ * Stable identity of a data table: `<bc>.<module>.<variant>[.<dataKey>]`, camelCase like the
+ * permission names. The optional fourth segment is a key taken from data (never from the URL).
+ */
+export type TableId = `${string}.${string}.${string}` | `${string}.${string}.${string}.${string}`;
+
+/**
+ * Filter UI-intent operators. The single vocabulary shared by the filter UI and the working-state
+ * parser; `buildFilterWhere` translates them to Query DSL operators.
+ */
+export const FILTER_OPERATORS = [
+  'contains',
+  'equals',
+  'startsWith',
+  'endsWith',
+  'greaterThan',
+  'lessThan',
+] as const;
+
+export type FilterOperator = (typeof FILTER_OPERATORS)[number];
+
+export const DEFAULT_PAGE_SIZE_OPTIONS: readonly number[] = [5, 10, 20, 10000];
+
+export interface FilterLeaf {
+  readonly c: string;
+  readonly o: string;
+  readonly v: string;
+}
+
+export interface FilterAndGroup {
+  readonly and: readonly FilterNode[];
+}
+
+export interface FilterOrGroup {
+  readonly or: readonly FilterNode[];
+}
+
+export type FilterGroup = FilterAndGroup | FilterOrGroup;
+
+export type FilterNode = FilterGroup | FilterLeaf;
+
+/** The root of a serialized filter is always a group. */
+export type FilterTree = FilterGroup;
+
+export interface TableSortState {
+  readonly id: string;
+  readonly desc: boolean;
+}
+
+/** Serializable working state of a list (what the URL and the stored copy carry). */
+export interface TableWorkingState {
+  readonly search: string;
+  readonly sort: TableSortState | null;
+  readonly page: number;
+  readonly size: number;
+  readonly filter: FilterTree | null;
+}

@@ -4,6 +4,13 @@ export type { DataTableConfig, DataTableResult } from './use-data-table';
 export { usePaginatedDataTable } from './use-paginated-data-table';
 export type { PaginatedDataTable, PaginatedDataTableConfig } from './use-paginated-data-table';
 
+export { useUrlWorkingState } from './use-url-working-state';
+export type {
+  UrlWorkingStateBinding,
+  UrlWorkingStateConfig,
+  UrlWorkingStateTable,
+} from './use-url-working-state';
+
 export { useStaticDataTable } from './use-static-data-table';
 export type { StaticDataTableConfig } from './use-static-data-table';
 

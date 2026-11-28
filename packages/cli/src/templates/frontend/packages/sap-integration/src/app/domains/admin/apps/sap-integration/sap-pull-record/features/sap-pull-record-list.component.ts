@@ -5,6 +5,7 @@
 import { Component, inject, signal, viewChild } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import {
+  buildWorkingStateMetadata,
   ColumnToggle,
   DataTable,
   DEFAULT_PAGE_SIZE,
@@ -22,8 +23,10 @@ import {
   useBreadcrumbs,
   useGraphqlList,
   usePaginatedDataTable,
+  useUrlWorkingState,
   type DataTableColumnDef,
   type DataTableData,
+  type ResolvedWorkingState,
 } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
@@ -59,7 +62,10 @@ import { SapPullRecordListActionsCell } from './sap-pull-record-list-actions-cel
       *transloco="let t; scope: 'sap-integration'"
       [class]="containerClass"
     >
-      <div class="mb-2 flex items-center justify-between">
+      <div
+        class="mb-2 flex items-center justify-between"
+        data-tour="sap-integration.sap-pull-record.header"
+      >
         <h1 class="flex items-center gap-2 text-2xl font-bold tracking-tight">
           <ng-icon
             name="lucideInbox"
@@ -80,6 +86,7 @@ import { SapPullRecordListActionsCell } from './sap-pull-record-list-actions-cel
           <a
             hlmBtn
             size="sm"
+            data-tour="sap-integration.sap-pull-record.main-action"
             routerLink="new"
           >
             <ng-icon
@@ -92,9 +99,12 @@ import { SapPullRecordListActionsCell } from './sap-pull-record-list-actions-cel
           </a>
           <au-table-filters
             [columns]="filterableColumns()"
+            [value]="paginated.filters.value()"
+            data-tour="sap-integration.sap-pull-record.filter"
             (filtersChange)="paginated.setFilters($event)"
           />
           <au-column-toggle
+            [tableId]="tableId"
             [table]="paginated.table"
             [columns]="toggleableColumns()"
           />
@@ -111,6 +121,7 @@ import { SapPullRecordListActionsCell } from './sap-pull-record-list-actions-cel
         [table]="paginated.table"
         [loading]="paginated.loading()"
         [emptyMessage]="t('sap-integration.sap-pull-record.NoSapPullRecordsFound')"
+        data-tour="sap-integration.sap-pull-record.table"
       />
 
       <!-- Pagination -->
@@ -159,6 +170,13 @@ export default class SapPullRecordListComponent {
   protected readonly containerClass = listContainerClass('standalone');
 
   // state
+  protected readonly tableId = 'sapIntegration.sapPullRecord.list';
+  private readonly dataResolved = this.route.snapshot.data['pagination'] as
+    | {
+        pagination: DataTableData<SapIntegrationSapPullRecord> | undefined;
+        workingState: ResolvedWorkingState;
+      }
+    | undefined;
   readonly sapPullRecordToDelete = signal<SapIntegrationSapPullRecord | null>(null);
 
   // columns
@@ -205,12 +223,21 @@ export default class SapPullRecordListComponent {
     columns: this.columns,
     searchableColumnIds: this.searchColumns,
     defaultPageSize: DEFAULT_PAGE_SIZE,
+    initialState: this.dataResolved?.workingState.state,
+  });
+
+  protected readonly urlState = useUrlWorkingState({
+    tableId: this.tableId,
+    paginated: this.paginated,
+    metadata: buildWorkingStateMetadata(this.baseColumns, { defaultPageSize: DEFAULT_PAGE_SIZE }),
+    resolved: this.dataResolved?.workingState,
+    enabled: () => true,
   });
 
   constructor() {
-    const seed = this.route.snapshot.data['pagination'] as
-      DataTableData<SapIntegrationSapPullRecord> | undefined;
-    if (seed) this.paginated.seed(seed);
+    if (this.dataResolved?.pagination) {
+      this.paginated.seed(this.dataResolved.pagination);
+    }
   }
 
   // ─── methods ────────────────────────────────────────────────
