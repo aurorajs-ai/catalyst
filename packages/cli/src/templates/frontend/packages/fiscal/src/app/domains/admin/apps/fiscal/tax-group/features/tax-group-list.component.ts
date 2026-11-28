@@ -5,6 +5,7 @@
 import { Component, inject, signal, viewChild } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import {
+  buildWorkingStateMetadata,
   ColumnToggle,
   DataTable,
   DEFAULT_PAGE_SIZE,
@@ -22,8 +23,10 @@ import {
   useBreadcrumbs,
   useGraphqlList,
   usePaginatedDataTable,
+  useUrlWorkingState,
   type DataTableColumnDef,
   type DataTableData,
+  type ResolvedWorkingState,
 } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
@@ -59,7 +62,10 @@ import { TaxGroupListActionsCell } from './tax-group-list-actions-cell.component
       *transloco="let t; scope: 'fiscal'"
       [class]="containerClass"
     >
-      <div class="mb-2 flex items-center justify-between">
+      <div
+        class="mb-2 flex items-center justify-between"
+        data-tour="fiscal.tax-group.header"
+      >
         <h1 class="flex items-center gap-2 text-2xl font-bold tracking-tight">
           <ng-icon
             name="lucideLayers"
@@ -93,9 +99,12 @@ import { TaxGroupListActionsCell } from './tax-group-list-actions-cell.component
           </a>
           <au-table-filters
             [columns]="filterableColumns()"
+            [value]="paginated.filters.value()"
+            data-tour="fiscal.tax-group.filter"
             (filtersChange)="paginated.setFilters($event)"
           />
           <au-column-toggle
+            [tableId]="tableId"
             [table]="paginated.table"
             [columns]="toggleableColumns()"
           />
@@ -112,6 +121,7 @@ import { TaxGroupListActionsCell } from './tax-group-list-actions-cell.component
         [table]="paginated.table"
         [loading]="paginated.loading()"
         [emptyMessage]="t('fiscal.tax-group.NoTaxGroupsFound')"
+        data-tour="fiscal.tax-group.table"
       />
 
       <!-- Pagination -->
@@ -158,6 +168,13 @@ export default class TaxGroupListComponent {
   protected readonly containerClass = listContainerClass('standalone');
 
   // state
+  protected readonly tableId = 'fiscal.taxGroup.list';
+  private readonly dataResolved = this.route.snapshot.data['pagination'] as
+    | {
+        pagination: DataTableData<FiscalTaxGroup> | undefined;
+        workingState: ResolvedWorkingState;
+      }
+    | undefined;
   readonly taxGroupToDelete = signal<FiscalTaxGroup | null>(null);
 
   // columns
@@ -202,12 +219,21 @@ export default class TaxGroupListComponent {
     columns: this.columns,
     searchableColumnIds: this.searchColumns,
     defaultPageSize: DEFAULT_PAGE_SIZE,
+    initialState: this.dataResolved?.workingState.state,
+  });
+
+  protected readonly urlState = useUrlWorkingState({
+    tableId: this.tableId,
+    paginated: this.paginated,
+    metadata: buildWorkingStateMetadata(this.baseColumns, { defaultPageSize: DEFAULT_PAGE_SIZE }),
+    resolved: this.dataResolved?.workingState,
+    enabled: () => true,
   });
 
   constructor() {
-    const seed = this.route.snapshot.data['pagination'] as
-      DataTableData<FiscalTaxGroup> | undefined;
-    if (seed) this.paginated.seed(seed);
+    if (this.dataResolved?.pagination) {
+      this.paginated.seed(this.dataResolved.pagination);
+    }
   }
 
   // ─── methods ────────────────────────────────────────────────
