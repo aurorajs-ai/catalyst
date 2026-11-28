@@ -1,5 +1,7 @@
 {
   "ActiveFilters": "Active filters",
+  "InvalidFilterDiscarded": "Invalid filter discarded: the link filter was not valid, so it was not applied.",
+  "InvalidTableParamsDropped": "Some list parameters were not valid and were ignored.",
   "AddFilter": "Add filter",
   "Back": "Back",
   "Cancel": "Cancel",

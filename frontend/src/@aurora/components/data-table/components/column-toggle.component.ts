@@ -1,6 +1,5 @@
 import { CdkDragDrop, DragDropModule, moveItemInArray } from '@angular/cdk/drag-drop';
-import { Component, computed, effect, inject, input, signal, untracked } from '@angular/core';
-import { Router } from '@angular/router';
+import { Component, computed, effect, input, signal, untracked } from '@angular/core';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import {
@@ -59,7 +58,7 @@ const PINNED_WIDTH_WARNING_RATIO = 0.5;
  * happen exclusively via the lock toggle.
  *
  * Persistence: pinning + visibility + order are serialized to
- * `localStorage` under the key `au-data-table-state:<route>:<tableId>`.
+ * `localStorage` under the key `au-data-table-state:<tableId>`.
  * On init, persisted state is restored before the sync effect runs. Reset
  * removes the storage entry and restores the defaults derived from the
  * column definitions.
@@ -225,20 +224,15 @@ const PINNED_WIDTH_WARNING_RATIO = 0.5;
   `,
 })
 export class ColumnToggle<T> {
-  // injections
-  private readonly router = inject(Router);
-
   // inputs
   readonly table = input.required<Table<T>>();
   readonly columns = input.required<LabeledColumn[]>();
   /**
-   * Optional identifier disambiguating multiple tables on the same route.
-   * Default: empty string. Persistence key is
-   * `au-data-table-state:<route>:<tableId>`. Two `<au-column-toggle>`s on
-   * the same route MUST receive different `tableId` values to persist
-   * independently.
+   * Stable identity of the table (`<bc>.<module>.<variant>[.<dataKey>]`). The persistence key is
+   * `au-data-table-state:<tableId>`: the route, query string and `/:id` take no part in it, so two
+   * `<au-column-toggle>`s on the same route MUST receive different `tableId` values.
    */
-  readonly tableId = input<string>('');
+  readonly tableId = input.required<string>();
 
   // signals
   protected readonly toggleItems = signal<ColumnToggleItem[]>([]);
@@ -437,7 +431,7 @@ export class ColumnToggle<T> {
   // ─── persistence ────────────────────────────────────────────
 
   private storageKey(): string {
-    return `${STORAGE_KEY_PREFIX}:${this.router.url}:${this.tableId()}`;
+    return `${STORAGE_KEY_PREFIX}:${this.tableId()}`;
   }
 
   private readStorage(): PersistedTableState | null {

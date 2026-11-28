@@ -120,11 +120,13 @@ describe('frontend codegen — Aurora Query DSL emission', () => {
         // is imported and invoked, and its result travels as `relations` on
         // the DSL `query` block.
         expect(out).to.include('getRelationsNode');
+        expect(out).to.include('const columns = getTagStandaloneColumns();');
+        expect(out).to.include('const relations = getRelationsNode(columns);');
+        // The sort comes from the parsed working state; an empty sort still ends in the rowId fallback.
         expect(out).to.match(
-          /const relations = getRelationsNode\(getTagStandaloneColumns\(\)\)/,
+          /order:\s*buildSortOrder\(state\.sort \? \[\{ id: state\.sort\.id, desc: state\.sort\.desc \}\] : \[\]\)/,
         );
-        expect(out).to.match(/order:\s*buildSortOrder\(\[\]\)/);
-        expect(out).to.match(/query:\s*\{[\s\S]*?relations,[\s\S]*?\}/);
+        expect(out).to.match(/const query = \{[\s\S]*?relations,[\s\S]*?\};/);
 
         // Regression: no Sequelize `include` array wiring.
         expect(out).to.not.include('getRelationIncludes');
