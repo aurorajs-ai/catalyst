@@ -21,7 +21,7 @@
       "path": "frontend/src/app/domains/admin/apps/reporting/report-category/data-access/report-category.list-config.ts"
     },
     {
-      "integrity": "sha1:8c182231f2338235011abd875eee1d39c966f06e",
+      "integrity": "sha1:cface386dd6c01456a3193232ccb05e0d7da2d12",
       "path": "frontend/src/app/domains/admin/apps/reporting/report-category/data-access/report-category.resolvers.ts"
     },
     {
@@ -37,7 +37,7 @@
       "path": "frontend/src/app/domains/admin/apps/reporting/report-category/features/report-category-list-actions-cell.component.ts"
     },
     {
-      "integrity": "sha1:ed71db6b168881c2a9e7474d02aec8f31914ea33",
+      "integrity": "sha1:c73cea7f44313fea81f43653e36957c6068bd266",
       "path": "frontend/src/app/domains/admin/apps/reporting/report-category/features/report-category-list.component.ts"
     },
     {
