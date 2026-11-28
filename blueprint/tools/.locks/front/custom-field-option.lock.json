@@ -21,7 +21,7 @@
       "path": "frontend/src/app/domains/admin/apps/tools/custom-field-option/data-access/custom-field-option.list-config.ts"
     },
     {
-      "integrity": "sha1:c34be74bdd1b7bca147df8c8d69845406cc4cf76",
+      "integrity": "sha1:144a2f3709aad26c030a09708ead81a04544addc",
       "path": "frontend/src/app/domains/admin/apps/tools/custom-field-option/data-access/custom-field-option.resolvers.ts"
     },
     {
@@ -45,7 +45,7 @@
       "path": "frontend/src/app/domains/admin/apps/tools/custom-field-option/features/custom-field-option-list-translations-cell.component.ts"
     },
     {
-      "integrity": "sha1:04eca32e467fe0a8ddbba8fcda1678c7b3c5de18",
+      "integrity": "sha1:ae97db2249ce595eed7cc480cbe4e91741ef64f7",
       "path": "frontend/src/app/domains/admin/apps/tools/custom-field-option/features/custom-field-option-list.component.ts"
     },
     {
