@@ -1,11 +1,11 @@
 ---
 id: T-456
 title: El generador rechaza relaciones hacia BC de paquetes instalados
-status: Done
+status: In Progress
 assignee:
   - '@carlos'
 created_date: '2026-11-27T17:41:36Z'
-updated_date: '2026-11-28T00:26:28Z'
+updated_date: '2026-11-28T00:27:56Z'
 labels:
   - lane:frontier
   - mode:supervised
@@ -93,6 +93,8 @@ Files to touch:
 - **Fuente:** PR #797
 
 2026-11-28 — #6: @aurorajs.dev/catalyst-cli@5.2.0 publicado (commit 7d1e7020b, tag catalyst-cli-v5.2.0; visible en el registro a las 01:24). Tarball verificado con npm pack: 70 YAML en dist/templates/backend/module-definitions/ (incluye iam/account.module.yaml) y render-project.js con la entrada module-definitions. Dos intentos previos de release fallaron por el teardown intermitente de new-monorepo-graph-holder.test.ts (ENOTEMPTY), corregido en PR #798 (reintentos de rmSync + volcado de lo que queda).
+
+2026-11-28 — cambio archivado en openspec/changes/archive/2026-11-28-ship-package-module-definitions (commit fa1c389b1, rama task/T-456): deltas sincronizados en bc-package-manifest (2 MODIFIED) y package-installer-cli (2 ADDED); ambos specs válidos. /business-rules:promote: sin cambios (la propuesta declara «None»). Pendiente: #7 con catalyst-docs-from-spec.
 <!-- SECTION:NOTES:END -->
 
 ## Comments
