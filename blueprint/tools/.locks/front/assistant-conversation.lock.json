@@ -37,7 +37,7 @@
       "path": "frontend/src/app/domains/admin/apps/tools/assistant-conversation/data-access/assistant-conversation.list-config.ts"
     },
     {
-      "integrity": "sha1:75cb882337ede822d1ec58bbfab9361e46082fd3",
+      "integrity": "sha1:85f9f6ee4889597fa59b8939954af8e92a1a06d7",
       "path": "frontend/src/app/domains/admin/apps/tools/assistant-conversation/data-access/assistant-conversation.resolvers.ts"
     },
     {
@@ -53,7 +53,7 @@
       "path": "frontend/src/app/domains/admin/apps/tools/assistant-conversation/features/assistant-conversation-form.component.ts"
     },
     {
-      "integrity": "sha1:a4b66809c46bbe8cba00f6a161e20c46c7eb0bf5",
+      "integrity": "sha1:8e64f31a34241f9f5f78ab6a95320a347259dad1",
       "path": "frontend/src/app/domains/admin/apps/tools/assistant-conversation/features/assistant-conversation-list.component.ts"
     },
     {
