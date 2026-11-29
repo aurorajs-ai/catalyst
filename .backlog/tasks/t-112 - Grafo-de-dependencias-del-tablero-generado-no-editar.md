@@ -4,7 +4,7 @@ title: Grafo de dependencias del tablero (generado, no editar)
 status: To Do
 assignee: []
 created_date: '2026-09-17T10:53:00Z'
-updated_date: '2026-11-29T09:25:41Z'
+updated_date: '2026-11-29T13:41:41Z'
 labels:
   - tier:minor
   - lane:frontier
@@ -42,7 +42,7 @@ LISTAS — sin dependencias abiertas
   T-455 [To Do] - Explorar la generación y el mantenimiento del BPMN 2.0 de cada proceso de negocio
   T-457 [To Do] - Verificar el aislamiento por cuenta de las APIs genéricas de report, report-favorite y hub app-account
   T-458 [To Do] - Contexto de petición: actor, tenant y correlation-id en cualquier capa
-  T-461 [Blocked] - Dar a cada tabla una identidad estable y conservar su estado de trabajo en la URL
+  T-461 [In Progress] - Dar a cada tabla una identidad estable y conservar su estado de trabajo en la URL
 EN ESPERA
   T-255 [To Do] - Filtrar los listados por tipo de dato, con grupos AND/OR y relaciones asíncronas  espera a: T-461
   T-341 [To Do] - Instalar el portal de proveedores en la aplicación de IAG7 y desplegarlo en su VM de Azure  espera a: T-341.1
