@@ -93,6 +93,8 @@ describe('TableFilters chip label', () => {
   it('falls back to the stored label when the column is no longer declared', () => {
     const { fixture } = createComponent();
 
-    expect(fixture.componentInstance.chipLabel({ ...FILTER, column: 'gone', columnLabel: 'Gone' })).toBe('Gone');
+    expect(
+      fixture.componentInstance.chipLabel({ ...FILTER, column: 'gone', columnLabel: 'Gone' }),
+    ).toBe('Gone');
   });
 });

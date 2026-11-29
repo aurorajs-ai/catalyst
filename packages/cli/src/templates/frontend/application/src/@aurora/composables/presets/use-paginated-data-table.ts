@@ -5,11 +5,14 @@ import { buildFilterWhere } from '../../components/data-table/lib/build-filter-w
 import { buildSearchWhere } from '../../components/data-table/lib/build-search-where';
 import { buildSortOrder } from '../../components/data-table/lib/build-sort-order';
 import { derivePinningState } from '../../components/data-table/lib/column-helpers';
-import { toColumnFilters, toFilterTree } from '../../components/data-table/lib/filter-tree-adapters';
 import type {
   CustomFieldFilter,
   CustomFieldSearchColumn,
 } from '../../components/data-table/lib/custom-field-column';
+import {
+  toColumnFilters,
+  toFilterTree,
+} from '../../components/data-table/lib/filter-tree-adapters';
 import {
   DEFAULT_PAGE_SIZE,
   type ColumnFilter,
@@ -48,8 +51,7 @@ export interface PaginatedDataTableConfig<T> {
    * mounts), a plain array when it never changes.
    */
   readonly searchableColumnIds?:
-    | Array<string | CustomFieldSearchColumn>
-    | (() => Array<string | CustomFieldSearchColumn>);
+    Array<string | CustomFieldSearchColumn> | (() => Array<string | CustomFieldSearchColumn>);
   readonly defaultPageSize?: number;
   /**
    * Working state the atoms start with (typically the parsed URL state). Its `size` wins over
@@ -142,7 +144,9 @@ export function usePaginatedDataTable<T>(
     tree === null ? [] : toColumnFilters(tree, toLabeledColumns(resolveColumns()));
 
   const search = useTableSearch(initial?.search);
-  const sort = useTableSort(initial?.sort ? [{ id: initial.sort.id, desc: initial.sort.desc }] : []);
+  const sort = useTableSort(
+    initial?.sort ? [{ id: initial.sort.id, desc: initial.sort.desc }] : [],
+  );
   const pagination = useTablePagination(
     initial?.size ?? config.defaultPageSize ?? DEFAULT_PAGE_SIZE,
     initial?.page ?? 0,

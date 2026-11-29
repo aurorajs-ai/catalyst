@@ -9,12 +9,15 @@ import { HlmPopoverImports } from '@spartan-ng/helm/popover';
 import { HlmSelectImports } from '@spartan-ng/helm/select';
 import { HlmSeparatorImports } from '@spartan-ng/helm/separator';
 
-import { FILTER_OPERATORS } from '../types';
 import type { ColumnFilter, LabeledColumn } from '../types';
+import { FILTER_OPERATORS } from '../types';
 
 // Translation keys are the operator ids with the first letter capitalized (`startsWith` -> `StartsWith`).
 const OPERATOR_TRANSLATION_KEYS: Record<string, string> = Object.fromEntries(
-  FILTER_OPERATORS.map((operator) => [operator, operator.charAt(0).toUpperCase() + operator.slice(1)]),
+  FILTER_OPERATORS.map((operator) => [
+    operator,
+    operator.charAt(0).toUpperCase() + operator.slice(1),
+  ]),
 );
 
 @Component({
@@ -96,7 +99,9 @@ const OPERATOR_TRANSLATION_KEYS: Record<string, string> = Object.fromEntries(
               <hlm-select-content *hlmSelectPortal>
                 <hlm-select-group>
                   @for (operator of operators; track operator) {
-                    <hlm-select-item [value]="operator">{{ t(operatorTranslationKey(operator)) }}</hlm-select-item>
+                    <hlm-select-item [value]="operator">
+                      {{ t(operatorTranslationKey(operator)) }}
+                    </hlm-select-item>
                   }
                 </hlm-select-group>
               </hlm-select-content>

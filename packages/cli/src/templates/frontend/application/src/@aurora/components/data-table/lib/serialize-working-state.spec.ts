@@ -4,7 +4,13 @@ import { serializeWorkingState } from './serialize-working-state';
 
 const DEFAULTS = { defaultPageSize: 10 };
 
-const DEFAULT_STATE: TableWorkingState = { search: '', sort: null, page: 0, size: 10, filter: null };
+const DEFAULT_STATE: TableWorkingState = {
+  search: '',
+  sort: null,
+  page: 0,
+  size: 10,
+  filter: null,
+};
 
 describe('serializeWorkingState', () => {
   it('omits every param that equals its default', () => {

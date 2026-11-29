@@ -35,10 +35,13 @@ describe('RoleListComponent permissions transfer', () => {
     TestBed.configureTestingModule({
       providers: [
         { provide: RolePermissionsTransfer, useValue: transfer },
-        { provide: ActivatedRoute, useValue: {
+        {
+          provide: ActivatedRoute,
+          useValue: {
             snapshot: { data: {}, queryParamMap: convertToParamMap({}) },
             queryParamMap: of(convertToParamMap({})),
-          } },
+          },
+        },
         { provide: Router, useValue: { navigate: vi.fn() } },
         { provide: Apollo, useValue: { query: () => of({ data: {} }), mutate: () => of({}) } },
         { provide: TranslocoService, useValue: { translate: (key: string) => key } },
