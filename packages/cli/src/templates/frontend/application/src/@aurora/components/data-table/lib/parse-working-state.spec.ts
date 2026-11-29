@@ -1,7 +1,11 @@
 import type { FilterTree } from '../types';
 import { encodeFilterTree } from './filter-tree-codec';
-import { buildWorkingStateMetadata, isSearchDeferred, parseWorkingState } from './parse-working-state';
 import type { WorkingStateMetadataOptions } from './parse-working-state';
+import {
+  buildWorkingStateMetadata,
+  isSearchDeferred,
+  parseWorkingState,
+} from './parse-working-state';
 
 const PROTOTYPE_BASELINE = Object.getOwnPropertyNames(Object.prototype).sort();
 
@@ -15,7 +19,12 @@ function encodeRaw(json: string): string {
 const COLUMNS = [
   { id: 'name', sortable: true, filterable: true },
   { id: 'code', filterable: true },
-  { accessorKey: 'createdAt', sortable: true, filterable: true, customField: { definitionId: 'd1', type: 'date' as const } },
+  {
+    accessorKey: 'createdAt',
+    sortable: true,
+    filterable: true,
+    customField: { definitionId: 'd1', type: 'date' as const },
+  },
   { id: 'secret', sortable: true },
   { id: 'rowId', sortable: true },
 ];
@@ -39,9 +48,18 @@ describe('parseWorkingState', () => {
       ['a group whose children are not an array', encodeRaw('{"and":"x"}')],
       ['an extra key on a group', encodeRaw('{"and":[],"extra":1}')],
       ['an empty group', encodeRaw('{"and":[]}')],
-      ['a __proto__ key', encodeRaw('{"__proto__":{"polluted":true},"and":[{"c":"name","o":"contains","v":"x"}]}')],
-      ['a constructor key', encodeRaw('{"and":[{"c":"name","o":"contains","v":"x","constructor":{}}]}')],
-      ['a group that only has a __proto__ key', encodeRaw('{"__proto__":[{"c":"name","o":"contains","v":"x"}]}')],
+      [
+        'a __proto__ key',
+        encodeRaw('{"__proto__":{"polluted":true},"and":[{"c":"name","o":"contains","v":"x"}]}'),
+      ],
+      [
+        'a constructor key',
+        encodeRaw('{"and":[{"c":"name","o":"contains","v":"x","constructor":{}}]}'),
+      ],
+      [
+        'a group that only has a __proto__ key',
+        encodeRaw('{"__proto__":[{"c":"name","o":"contains","v":"x"}]}'),
+      ],
       [
         'depth 3',
         encodeFilterTree({
@@ -50,15 +68,33 @@ describe('parseWorkingState', () => {
         { maxDepth: 2, groupOperators: ['and', 'or'] },
       ],
       ['33 nodes', encodeRaw(JSON.stringify({ and: manyLeaves })), { maxDepth: 2 }],
-      ['a string value of 257 characters', encodeRaw(JSON.stringify({ and: [leaf('name', 'contains', 'a'.repeat(257))] }))],
+      [
+        'a string value of 257 characters',
+        encodeRaw(JSON.stringify({ and: [leaf('name', 'contains', 'a'.repeat(257))] })),
+      ],
       ['an empty string value', encodeRaw(JSON.stringify({ and: [leaf('name', 'contains', '')] }))],
       ['a non-string value', encodeRaw(JSON.stringify({ and: [leaf('name', 'contains', 123)] }))],
-      ['a non-filterable column', encodeRaw(JSON.stringify({ and: [leaf('secret', 'contains', 'x')] }))],
-      ['an operator outside the column set', encodeRaw(JSON.stringify({ and: [leaf('code', 'contains', 'x')] }))],
-      ['an operator outside the vocabulary', encodeRaw(JSON.stringify({ and: [leaf('name', 'eq', 'x')] }))],
-      ['a leaf with a missing key', encodeRaw(JSON.stringify({ and: [{ c: 'name', o: 'contains' }] }))],
+      [
+        'a non-filterable column',
+        encodeRaw(JSON.stringify({ and: [leaf('secret', 'contains', 'x')] })),
+      ],
+      [
+        'an operator outside the column set',
+        encodeRaw(JSON.stringify({ and: [leaf('code', 'contains', 'x')] })),
+      ],
+      [
+        'an operator outside the vocabulary',
+        encodeRaw(JSON.stringify({ and: [leaf('name', 'eq', 'x')] })),
+      ],
+      [
+        'a leaf with a missing key',
+        encodeRaw(JSON.stringify({ and: [{ c: 'name', o: 'contains' }] })),
+      ],
       ['a leaf that is not an object', encodeRaw(JSON.stringify({ and: ['name'] }))],
-      ['an or group under the default capability', encodeRaw(JSON.stringify({ or: [leaf('name', 'contains', 'x')] }))],
+      [
+        'an or group under the default capability',
+        encodeRaw(JSON.stringify({ or: [leaf('name', 'contains', 'x')] })),
+      ],
       [
         'a subgroup under the default maxDepth',
         encodeRaw(JSON.stringify({ and: [{ and: [leaf('name', 'contains', 'x')] }] })),
@@ -164,12 +200,15 @@ describe('parseWorkingState', () => {
       expect(result.issues).toEqual([]);
     });
 
-    it.each(['unknown', '-unknown', 'code', '--name', '+name', '-', ''])('drops sort %j', (sort) => {
-      const result = parseWorkingState({ sort }, metadata());
+    it.each(['unknown', '-unknown', 'code', '--name', '+name', '-', ''])(
+      'drops sort %j',
+      (sort) => {
+        const result = parseWorkingState({ sort }, metadata());
 
-      expect(result.state.sort).toBeNull();
-      expect(result.issues).toContain('sort');
-    });
+        expect(result.state.sort).toBeNull();
+        expect(result.issues).toContain('sort');
+      },
+    );
 
     it('accepts a valid page', () => {
       const result = parseWorkingState({ page: '2' }, metadata());
@@ -253,7 +292,9 @@ describe('parseWorkingState', () => {
 
     it('defers a mix of a static leaf and a prefixed leaf', () => {
       const filter = encodeRaw(
-        JSON.stringify({ and: [leaf('name', 'contains', 'x'), leaf('customField.abc', 'equals', 'y')] }),
+        JSON.stringify({
+          and: [leaf('name', 'contains', 'x'), leaf('customField.abc', 'equals', 'y')],
+        }),
       );
 
       expect(parseWorkingState({ filter }, prefixed).filter).toBe('deferred');
@@ -261,7 +302,9 @@ describe('parseWorkingState', () => {
 
     it('still invalidates on a bad operator elsewhere', () => {
       const filter = encodeRaw(
-        JSON.stringify({ and: [leaf('customField.abc', 'contains', 'x'), leaf('code', 'contains', 'y')] }),
+        JSON.stringify({
+          and: [leaf('customField.abc', 'contains', 'x'), leaf('code', 'contains', 'y')],
+        }),
       );
       const result = parseWorkingState({ filter }, prefixed);
 

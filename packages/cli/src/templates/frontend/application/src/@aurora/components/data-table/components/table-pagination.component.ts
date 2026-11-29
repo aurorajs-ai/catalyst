@@ -12,8 +12,8 @@ import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmLabelImports } from '@spartan-ng/helm/label';
 import { HlmSelectImports } from '@spartan-ng/helm/select';
 import { hlmMuted } from '@spartan-ng/helm/typography';
-import { DEFAULT_PAGE_SIZE_OPTIONS } from '../types';
 import type { Table } from '@tanstack/angular-table';
+import { DEFAULT_PAGE_SIZE_OPTIONS } from '../types';
 
 @Component({
   selector: 'au-table-pagination',

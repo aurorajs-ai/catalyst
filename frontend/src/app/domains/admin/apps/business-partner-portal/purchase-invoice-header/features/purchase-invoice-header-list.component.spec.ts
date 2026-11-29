@@ -229,10 +229,13 @@ describe('PurchaseInvoiceHeaderListComponent', () => {
           useValue: { query: () => of({ data: { objects: [] } }), mutate: () => of({ data: {} }) },
         },
         { provide: CustomFieldCatalogService, useValue: { fetch: () => of({ groups: [] }) } },
-        { provide: ActivatedRoute, useValue: {
+        {
+          provide: ActivatedRoute,
+          useValue: {
             snapshot: { data: {}, queryParamMap: convertToParamMap({}) },
             queryParamMap: of(convertToParamMap({})),
-          } },
+          },
+        },
       ],
     });
 

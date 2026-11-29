@@ -50,10 +50,13 @@ describe('LegalEntityContactListComponent (embed mode)', () => {
       providers: [
         provideTransloco({ config: { availableLangs: ['en'], defaultLang: 'en' } }),
         { provide: Apollo, useValue: apollo },
-        { provide: ActivatedRoute, useValue: {
+        {
+          provide: ActivatedRoute,
+          useValue: {
             snapshot: { data: {}, queryParamMap: convertToParamMap({}) },
             queryParamMap: of(convertToParamMap({})),
-          } },
+          },
+        },
       ],
     });
     TestBed.overrideComponent(LegalEntityContactListComponent, {

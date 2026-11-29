@@ -272,14 +272,14 @@ Both are exported from the `@aurora` barrel.
 
 All in `@aurora/components/data-table/lib/`:
 
-| Function                          | Returns                     | Used by                                        |
-| --------------------------------- | --------------------------- | ---------------------------------------------- |
-| `resolveLabel(label)`             | `string`                    | Internal — resolves `string \| (() => string)` |
-| `applySortHeaders(columns)`       | `GridColumnDef[]`           | Internal — called by `useDataTable`            |
-| `getFilterableColumns(columns)`   | `LabeledColumn[]`           | List component → `au-table-filters`            |
-| `getExportableColumns(columns)`   | `LabeledColumn[]`           | List component → `au-table-export`             |
-| `getToggleableColumns(columns)`   | `LabeledColumn[]`           | List component → `au-column-toggle`            |
-| `getSearchableColumnIds(columns)` | `string[]`                  | List component → search logic                  |
+| Function                          | Returns                       | Used by                                           |
+| --------------------------------- | ----------------------------- | ------------------------------------------------- |
+| `resolveLabel(label)`             | `string`                      | Internal — resolves `string \| (() => string)`    |
+| `applySortHeaders(columns)`       | `GridColumnDef[]`             | Internal — called by `useDataTable`               |
+| `getFilterableColumns(columns)`   | `LabeledColumn[]`             | List component → `au-table-filters`               |
+| `getExportableColumns(columns)`   | `LabeledColumn[]`             | List component → `au-table-export`                |
+| `getToggleableColumns(columns)`   | `LabeledColumn[]`             | List component → `au-column-toggle`               |
+| `getSearchableColumnIds(columns)` | `string[]`                    | List component → search logic                     |
 | `getRelationsNode(columns)`       | `RelationsBlock \| undefined` | List component / resolver → query DSL `relations` |
 
 ---
@@ -290,8 +290,8 @@ A column that displays / sorts / filters / searches a field from an **associated
 the row's own table) is a relation column. Two pieces describe it:
 
 1. The column id uses dot notation (e.g. `'boundedContext.name'`) — TanStack uses it as the accessor
-   and the data-table builders translate it into an Aurora Query DSL nested `where` object / dot-path
-   `order` field.
+   and the data-table builders translate it into an Aurora Query DSL nested `where` object /
+   dot-path `order` field.
 2. The column declares its association explicitly via `relation: { association }` — used by
    `getRelationsNode` to derive the DSL `relations` node (the successor of the Sequelize `include`
    tree).
@@ -334,17 +334,18 @@ the row's own table) is a relation column. Two pieces describe it:
 
 ### What the builders do automatically
 
-| Builder             | Flat id (`'name'`)                | Relation id (`'boundedContext.name'`)             |
-| -------------------- | ---------------------------------- | ---------------------------------------------------- |
-| `buildSearchWhere`  | `{ name: { iLike: '%v%' } }`     | `{ boundedContext: { name: { iLike: '%v%' } } }` |
-| `buildFilterWhere`  | `{ name: { iLike: '%v%' } }`     | `{ boundedContext: { name: { iLike: '%v%' } } }` |
-| `buildSortOrder`    | `[{ field: 'name', dir: 'asc' }]` | `[{ field: 'boundedContext.name', dir: 'asc' }]` |
+| Builder            | Flat id (`'name'`)                | Relation id (`'boundedContext.name'`)            |
+| ------------------ | --------------------------------- | ------------------------------------------------ |
+| `buildSearchWhere` | `{ name: { iLike: '%v%' } }`      | `{ boundedContext: { name: { iLike: '%v%' } } }` |
+| `buildFilterWhere` | `{ name: { iLike: '%v%' } }`      | `{ boundedContext: { name: { iLike: '%v%' } } }` |
+| `buildSortOrder`   | `[{ field: 'name', dir: 'asc' }]` | `[{ field: 'boundedContext.name', dir: 'asc' }]` |
 
-Bare operator keys (`iLike`, `eq`, `in`, …) with NO `[...]` bracket wrapping and NO `$`-prefix are the
-Aurora Query DSL leaf grammar. A relation predicate nests as a plain object keyed by the relation
-name (`{ boundedContext: { name: { iLike } } }`) — an EXISTS-style filter, not a join column
-reference. `order` stays a dot-path STRING on the `field` key (`'boundedContext.name'`); the backend
-resolves the join transparently — there is no array-tuple form (`['assoc','col',dir]`) anymore.
+Bare operator keys (`iLike`, `eq`, `in`, …) with NO `[...]` bracket wrapping and NO `$`-prefix are
+the Aurora Query DSL leaf grammar. A relation predicate nests as a plain object keyed by the
+relation name (`{ boundedContext: { name: { iLike } } }`) — an EXISTS-style filter, not a join
+column reference. `order` stays a dot-path STRING on the `field` key (`'boundedContext.name'`); the
+backend resolves the join transparently — there is no array-tuple form (`['assoc','col',dir]`)
+anymore.
 
 ### Wiring the `relations` node
 
@@ -363,10 +364,11 @@ queryPaginate<IamPermission>(queryPagination, paginationKey, fields, {
 
 `getRelationsNode` reads the column's `relation` field (it does NOT scan ids), so the dependency is
 visible at the column definition site. It also **deep-merges** relation trees: two columns
-referencing the same root association share an entry (`{ account: { relations: { user: true,
-tenant: true } } }`), and their nested chains are unioned without duplicates. Source column objects
-are never mutated. Returns `undefined` when no column declares a relation, so callers pass the
-result straight through (no length/emptiness checks needed).
+referencing the same root association share an entry
+(`{ account: { relations: { user: true, tenant: true } } }`), and their nested chains are unioned
+without duplicates. Source column objects are never mutated. Returns `undefined` when no column
+declares a relation, so callers pass the result straight through (no length/emptiness checks
+needed).
 
 ### Limitations
 
@@ -380,11 +382,11 @@ result straight through (no length/emptiness checks needed).
   duplicate parent rows per child) — only to-ONE relation columns are safe to mark `sortable: true`.
   This is why the generated m2m column (`relation: { association: '<rel>' }` over a many-to-many
   property) never carries `sortable`, regardless of the target's display field.
-- A relation column whose target aggregate is `table`-i18n (companion table, e.g. `country.name`)
-  IS safe to mark `sortable`/`searchable`/`filterable`: the column's own `relation` chain is still a
+- A relation column whose target aggregate is `table`-i18n (companion table, e.g. `country.name`) IS
+  safe to mark `sortable`/`searchable`/`filterable`: the column's own `relation` chain is still a
   to-ONE hop (the FK into the target), and the backend resolves the translated field through the
-  target's companion internally — the generator emits it exactly like any other text relation
-  column (`__module_name__.columns.ts.eta`, the FK branch has no `table`-i18n special case).
+  target's companion internally — the generator emits it exactly like any other text relation column
+  (`__module_name__.columns.ts.eta`, the FK branch has no `table`-i18n special case).
 
 ---
 
@@ -407,14 +409,14 @@ like the permission names (`iam.tag.list`, `businessPartnerPortal.businessPartne
 
 ### URL params
 
-| Param    | Value                                                            |
-| -------- | ---------------------------------------------------------------- |
-| `search` | free text                                                        |
-| `sort`   | column id; `-col` = descending                                   |
-| `page`   | 0-based non-negative integer                                     |
+| Param    | Value                                                              |
+| -------- | ------------------------------------------------------------------ |
+| `search` | free text                                                          |
+| `sort`   | column id; `-col` = descending                                     |
+| `page`   | 0-based non-negative integer                                       |
 | `size`   | one of the table's page-size options (`DEFAULT_PAGE_SIZE_OPTIONS`) |
-| `filter` | base64url of a compact JSON tree (below)                         |
-| `view`   | reserved and inert: read and preserved, never applied            |
+| `filter` | base64url of a compact JSON tree (below)                           |
+| `view`   | reserved and inert: read and preserved, never applied              |
 
 Only the route-owning list binds the URL. Embedded lists, m2m managers and dialogs keep their state
 in memory (`enabled: () => false` in `useUrlWorkingState`). Writes replace the history entry.
@@ -424,13 +426,13 @@ in memory (`enabled: () => false` in `useUrlWorkingState`). Writes replace the h
 Tree of groups and leaves: `{and:[…]}` / `{or:[…]}` / leaf `{c,o,v}` (column id, operator from
 `FILTER_OPERATORS`, string value). The root is always a group.
 
-| Limit                        | Value                                                          |
-| ---------------------------- | -------------------------------------------------------------- |
-| Encoded length               | 2000 chars (`MAX_FILTER_PARAM_LENGTH`)                         |
-| Nodes                        | 32 (`MAX_FILTER_NODES`)                                        |
-| Chars per string value       | 256, non-empty (`MAX_FILTER_VALUE_LENGTH`)                     |
-| Depth                        | 2 (`MAX_FILTER_DEPTH`); groups must be non-empty               |
-| Per-table grammar            | `groupOperators` (default `['and']`) and `maxDepth` (default 1) in `buildWorkingStateMetadata` |
+| Limit                  | Value                                                                                          |
+| ---------------------- | ---------------------------------------------------------------------------------------------- |
+| Encoded length         | 2000 chars (`MAX_FILTER_PARAM_LENGTH`)                                                         |
+| Nodes                  | 32 (`MAX_FILTER_NODES`)                                                                        |
+| Chars per string value | 256, non-empty (`MAX_FILTER_VALUE_LENGTH`)                                                     |
+| Depth                  | 2 (`MAX_FILTER_DEPTH`); groups must be non-empty                                               |
+| Per-table grammar      | `groupOperators` (default `['and']`) and `maxDepth` (default 1) in `buildWorkingStateMetadata` |
 
 A leaf column must be `filterable` and its operator allowed for it (`operators` option).
 
@@ -443,10 +445,10 @@ A leaf column must be `filterable` and its operator allowed for it (`operators` 
 
 ### localStorage
 
-| Key                                     | Holds                                                        |
-| --------------------------------------- | ------------------------------------------------------------ |
+| Key                                     | Holds                                                                                                              |
+| --------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
 | `au-data-table-working-state:<tableId>` | the URL form of the state; restored when the list is entered with no working-state params, through the same parser |
-| `au-data-table-state:<tableId>`         | column layout (`columnPinning`, `columnVisibility`, `columnOrder`) |
+| `au-data-table-state:<tableId>`         | column layout (`columnPinning`, `columnVisibility`, `columnOrder`)                                                 |
 
 Column layouts stored under the old router-URL keys are not read: users start with the default
 layout once.
@@ -496,14 +498,14 @@ columns or `undefined` while they have not loaded:
 
 ## Component Responsibilities
 
-| Component         | Entity labels                       | UI text                                | Notes                       |
-| ----------------- | ----------------------------------- | -------------------------------------- | --------------------------- |
-| `SortButton`      | Via `input()` — already translated  | None                                   | Completely dumb             |
-| `TableFilters`    | Via `[columns]` — `LabeledColumn[]` | `*transloco` (Filters, Contains, etc.) | Operator labels are UI text |
-| `TableExport`     | Via `[columns]` — `LabeledColumn[]` | `*transloco` (Export, CSV, Excel)      |                             |
+| Component         | Entity labels                       | UI text                                | Notes                                           |
+| ----------------- | ----------------------------------- | -------------------------------------- | ----------------------------------------------- |
+| `SortButton`      | Via `input()` — already translated  | None                                   | Completely dumb                                 |
+| `TableFilters`    | Via `[columns]` — `LabeledColumn[]` | `*transloco` (Filters, Contains, etc.) | Operator labels are UI text                     |
+| `TableExport`     | Via `[columns]` — `LabeledColumn[]` | `*transloco` (Export, CSV, Excel)      |                                                 |
 | `ColumnToggle`    | Via `[columns]` — `LabeledColumn[]` | `*transloco` (Columns, Reset)          | Uses `effect` + `untracked`; requires `tableId` |
-| `TablePagination` | None                                | `*transloco` (Rows per page, etc.)     |                             |
-| `TableSearch`     | Placeholder via `input()`           | None                                   | Completely dumb             |
+| `TablePagination` | None                                | `*transloco` (Rows per page, etc.)     |                                                 |
+| `TableSearch`     | Placeholder via `input()`           | None                                   | Completely dumb                                 |
 
 ---
 

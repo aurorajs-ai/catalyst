@@ -98,7 +98,10 @@ describe('ColumnToggle persistence key', () => {
   });
 
   it('ignores an entry under the old url-based key and applies the declared defaults', () => {
-    localStorage.setItem('au-data-table-state:/iam/tag:iam.tag.list', JSON.stringify(PERSISTED_B_HIDDEN));
+    localStorage.setItem(
+      'au-data-table-state:/iam/tag:iam.tag.list',
+      JSON.stringify(PERSISTED_B_HIDDEN),
+    );
 
     const { table } = mount('iam.tag.list');
 
