@@ -95,7 +95,7 @@ export interface Environment {
   };
   appearance?: {
     /**
-     * The installation's brand, shown in the sidebar header and the browser tab.
+     * The installation's brand, shown in the sidebar header, the auth screens and the browser tab.
      * `logo` and `favicon` are URLs relative to the app root; place the files in
      * `frontend/public/assets/brand/` (e.g. `assets/brand/logo.svg`).
      */
