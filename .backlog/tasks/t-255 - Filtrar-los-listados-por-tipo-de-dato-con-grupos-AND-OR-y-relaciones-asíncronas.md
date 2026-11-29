@@ -3,10 +3,11 @@ id: T-255
 title: >-
   Filtrar los listados por tipo de dato, con grupos AND/OR y relaciones
   asíncronas
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@carlos'
 created_date: '2026-10-10T20:58:00Z'
-updated_date: '2026-11-28T09:13:30Z'
+updated_date: '2026-11-29T18:16:08Z'
 labels:
   - tier:complex
   - lane:frontier
