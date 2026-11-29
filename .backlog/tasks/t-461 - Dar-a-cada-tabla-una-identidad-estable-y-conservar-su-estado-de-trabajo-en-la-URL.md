@@ -7,7 +7,7 @@ status: In Progress
 assignee:
   - '@carlos'
 created_date: '2026-11-28T09:12:48Z'
-updated_date: '2026-11-29T17:22:01Z'
+updated_date: '2026-11-29T17:41:19Z'
 labels:
   - tier:complex
   - lane:frontier
@@ -16,6 +16,9 @@ labels:
   - bc:framework
 milestone: m-11
 dependencies: []
+references:
+  - https://github.com/aurorajs-ai/catalyst/pull/802
+  - https://github.com/aurorajs-ai/docs/pull/23
 priority: high
 type: feature
 ordinal: 335001
@@ -62,8 +65,23 @@ Files to touch:
 - [x] #1 Scoped tests pass with the command declared in the task
 - [x] #2 Prettier and barrels lint pass on the diff
 - [x] #3 Every acceptance criterion is checked with evidence
-- [ ] #4 PR opened to main or to the parent branch
+- [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+## Registro de ejecución
+
+- **Modo:** supervisada — tier:complex con cambio del contrato de generación (tableId en la plantilla del listado), decisión de arquitectura
+- **Resultado del intento 1:** Done
+- **Rondas de corrección:** 2 — revisor: judgment-day
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** 2 — tipo: otra (Blocked huérfano del reconciliador corregido a mano; extensión de Chrome reconectada)
+- **Fallos de entorno:** ninguno
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #802
+<!-- SECTION:NOTES:END -->
 
 ## Comments
 
