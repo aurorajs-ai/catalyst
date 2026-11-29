@@ -5,6 +5,7 @@
 import { Component, inject, signal, viewChild } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import {
+  buildWorkingStateMetadata,
   ColumnToggle,
   DataTable,
   DEFAULT_PAGE_SIZE,
@@ -23,8 +24,10 @@ import {
   useBreadcrumbs,
   useGraphqlList,
   usePaginatedDataTable,
+  useUrlWorkingState,
   type DataTableColumnDef,
   type DataTableData,
+  type ResolvedWorkingState,
 } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
@@ -67,7 +70,10 @@ import { StateMachineTransitionListActionsCell } from './state-machine-transitio
       *transloco="let t; scope: 'automation'"
       [class]="containerClass"
     >
-      <div class="mb-2 flex items-center justify-between">
+      <div
+        class="mb-2 flex items-center justify-between"
+        data-tour="automation.state-machine-transition.header"
+      >
         <h1 class="flex items-center gap-2 text-2xl font-bold tracking-tight">
           <ng-icon
             name="lucideArrowRightLeft"
@@ -101,9 +107,12 @@ import { StateMachineTransitionListActionsCell } from './state-machine-transitio
           </a>
           <au-table-filters
             [columns]="filterableColumns()"
+            [value]="paginated.filters.value()"
+            data-tour="automation.state-machine-transition.filter"
             (filtersChange)="paginated.setFilters($event)"
           />
           <au-column-toggle
+            [tableId]="tableId"
             [table]="paginated.table"
             [columns]="toggleableColumns()"
           />
@@ -120,6 +129,7 @@ import { StateMachineTransitionListActionsCell } from './state-machine-transitio
         [table]="paginated.table"
         [loading]="paginated.loading()"
         [emptyMessage]="t('automation.state-machine-transition.NoStateMachineTransitionsFound')"
+        data-tour="automation.state-machine-transition.table"
       />
 
       <!-- Pagination -->
@@ -169,9 +179,11 @@ export default class StateMachineTransitionListComponent {
   protected readonly containerClass = listContainerClass('standalone');
 
   // state
+  protected readonly tableId = 'automation.stateMachineTransition.list';
   private readonly dataResolved = this.route.snapshot.data['pagination'] as
     | {
-        pagination: DataTableData<AutomationStateMachineTransition>;
+        pagination: DataTableData<AutomationStateMachineTransition> | undefined;
+        workingState: ResolvedWorkingState;
         machineOptions: AutomationStateMachineMachine[];
         fromStateOptions: AutomationStateMachineState[];
         toStateOptions: AutomationStateMachineState[];
@@ -230,7 +242,16 @@ export default class StateMachineTransitionListComponent {
     columns: this.columns,
     searchableColumnIds: this.searchColumns,
     defaultPageSize: DEFAULT_PAGE_SIZE,
+    initialState: this.dataResolved?.workingState.state,
     relations: () => this.relations,
+  });
+
+  protected readonly urlState = useUrlWorkingState({
+    tableId: this.tableId,
+    paginated: this.paginated,
+    metadata: buildWorkingStateMetadata(this.baseColumns, { defaultPageSize: DEFAULT_PAGE_SIZE }),
+    resolved: this.dataResolved?.workingState,
+    enabled: () => true,
   });
 
   constructor() {

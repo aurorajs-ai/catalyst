@@ -21,7 +21,7 @@
       "path": "frontend/src/app/domains/admin/apps/tools/custom-field-group/data-access/custom-field-group.list-config.ts"
     },
     {
-      "integrity": "sha1:66ede0b6d7173624cdb04fe5278c548afdc99989",
+      "integrity": "sha1:05cfad66858cad115952da9208e63d780de59bad",
       "path": "frontend/src/app/domains/admin/apps/tools/custom-field-group/data-access/custom-field-group.resolvers.ts"
     },
     {
@@ -45,7 +45,7 @@
       "path": "frontend/src/app/domains/admin/apps/tools/custom-field-group/features/custom-field-group-list-translations-cell.component.ts"
     },
     {
-      "integrity": "sha1:73d216c318b4b3c4a455bdaaa24dcfb26c881e9b",
+      "integrity": "sha1:505a2362807f0279d81b9fe2029c889d0ed6ece4",
       "path": "frontend/src/app/domains/admin/apps/tools/custom-field-group/features/custom-field-group-list.component.ts"
     },
     {

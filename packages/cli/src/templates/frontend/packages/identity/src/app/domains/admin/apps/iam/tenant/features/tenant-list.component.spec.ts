@@ -7,10 +7,11 @@
 import { OverlayContainer } from '@angular/cdk/overlay';
 import '@angular/compiler';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, convertToParamMap } from '@angular/router';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { type IamTenant } from '@src/src/app/aurora.types';
 import { Apollo } from 'apollo-angular';
+import { of } from 'rxjs';
 import { vi } from 'vitest';
 import { TenantFormComponent } from './tenant-form.component';
 import TenantListComponent from './tenant-list.component';
@@ -29,7 +30,13 @@ describe('TenantListComponent — managed record lock (T-201)', () => {
         }),
       ],
       providers: [
-        { provide: ActivatedRoute, useValue: { snapshot: { data: {} } } },
+        {
+          provide: ActivatedRoute,
+          useValue: {
+            snapshot: { data: {}, queryParamMap: convertToParamMap({}) },
+            queryParamMap: of(convertToParamMap({})),
+          },
+        },
         { provide: Apollo, useValue: { query: vi.fn(), mutate: vi.fn() } },
       ],
     });
@@ -96,7 +103,13 @@ describe('TenantListComponent — edit dialog template wiring (T-201)', () => {
         }),
       ],
       providers: [
-        { provide: ActivatedRoute, useValue: { snapshot: { data: {} } } },
+        {
+          provide: ActivatedRoute,
+          useValue: {
+            snapshot: { data: {}, queryParamMap: convertToParamMap({}) },
+            queryParamMap: of(convertToParamMap({})),
+          },
+        },
         { provide: Apollo, useValue: { query: vi.fn(), mutate: vi.fn() } },
       ],
     });

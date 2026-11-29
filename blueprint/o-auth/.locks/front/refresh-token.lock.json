@@ -21,7 +21,7 @@
       "path": "frontend/src/app/domains/admin/apps/o-auth/refresh-token/data-access/refresh-token.list-config.ts"
     },
     {
-      "integrity": "sha1:124b0d30c76d3c0d6a690e8ba67fd1a42fe8a0fe",
+      "integrity": "sha1:32f7aca78c110c53981f648c0a2049897ddf804a",
       "path": "frontend/src/app/domains/admin/apps/o-auth/refresh-token/data-access/refresh-token.resolvers.ts"
     },
     {
@@ -33,7 +33,7 @@
       "path": "frontend/src/app/domains/admin/apps/o-auth/refresh-token/features/refresh-token-list-actions-cell.component.ts"
     },
     {
-      "integrity": "sha1:37a8352dbd2ade80f731b032bf2d09ebd190d957",
+      "integrity": "sha1:6fa054c994adc4e6612d716d25dc5bb5f2203526",
       "path": "frontend/src/app/domains/admin/apps/o-auth/refresh-token/features/refresh-token-list.component.ts"
     },
     {

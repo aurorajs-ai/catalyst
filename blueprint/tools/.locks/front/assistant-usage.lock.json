@@ -37,7 +37,7 @@
       "path": "frontend/src/app/domains/admin/apps/tools/assistant-usage/data-access/assistant-usage.list-config.ts"
     },
     {
-      "integrity": "sha1:e3814070909af5590734be67e0362e72ce3eef9c",
+      "integrity": "sha1:83202f5c64be5e1348800b5b467a417d686545fd",
       "path": "frontend/src/app/domains/admin/apps/tools/assistant-usage/data-access/assistant-usage.resolvers.ts"
     },
     {
@@ -53,7 +53,7 @@
       "path": "frontend/src/app/domains/admin/apps/tools/assistant-usage/features/assistant-usage-form.component.ts"
     },
     {
-      "integrity": "sha1:4f08e748d9d036abc37fb3cc75cd34d3d329e059",
+      "integrity": "sha1:bf9249439cb8c6f43868adbd022aaabbe010e099",
       "path": "frontend/src/app/domains/admin/apps/tools/assistant-usage/features/assistant-usage-list.component.ts"
     },
     {

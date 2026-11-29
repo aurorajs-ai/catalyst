@@ -516,6 +516,35 @@ declare module '@aurora' {
   export declare function buildSortOrder(order: unknown[]): unknown;
   export declare const DEFAULT_PAGE_SIZE: number;
 
+  // add-table-identity-and-url-working-state: what the generated list resolver and list
+  // component import to read and bind the URL working state.
+  export interface TableWorkingState {
+    search: string;
+    sort: { id: string; desc: boolean } | null;
+    page: number;
+    size: number;
+    filter: unknown;
+  }
+  export interface ResolvedWorkingState {
+    state: TableWorkingState;
+    issues: Array<'filter' | 'sort' | 'page' | 'size'>;
+    filter: 'none' | 'valid' | 'invalid' | 'deferred';
+    deferredFilterRaw?: string;
+    skipFetch: boolean;
+  }
+  export declare const CUSTOM_FIELD_COLUMN_PREFIX: string;
+  export declare function buildFilterWhere(filters: unknown[]): unknown;
+  export declare function buildSearchWhere(value: string, columns: unknown): unknown;
+  export declare function buildWorkingStateMetadata(
+    columns: unknown,
+    options: { defaultPageSize?: number; deferredColumnPrefixes?: string[] },
+  ): unknown;
+  export declare function resolveListWorkingState(
+    route: unknown,
+    options: { tableId: string; metadata: unknown },
+  ): ResolvedWorkingState;
+  export declare function toColumnFilters(tree: unknown, columns: unknown[]): unknown[];
+
   export interface FindByIdVariables {
     readonly constraint?: unknown;
     readonly headers?: Record<string, string>;

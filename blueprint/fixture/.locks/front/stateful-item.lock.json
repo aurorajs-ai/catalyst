@@ -37,7 +37,7 @@
       "path": "frontend/src/app/domains/admin/apps/fixture/stateful-item/data-access/stateful-item.list-config.ts"
     },
     {
-      "integrity": "sha1:791d885564c5ccaf6b42467828d3ef2668a3019c",
+      "integrity": "sha1:6b69b72c8d453a82f9ed9fe27503b814fed77112",
       "path": "frontend/src/app/domains/admin/apps/fixture/stateful-item/data-access/stateful-item.resolvers.ts"
     },
     {
@@ -57,7 +57,7 @@
       "path": "frontend/src/app/domains/admin/apps/fixture/stateful-item/features/stateful-item-list-actions-cell.component.ts"
     },
     {
-      "integrity": "sha1:adc3241c3a550e9970d8e6180f72ab21aa655665",
+      "integrity": "sha1:06189d753b6b6caa1a0cbb9ad23b6add3303badd",
       "path": "frontend/src/app/domains/admin/apps/fixture/stateful-item/features/stateful-item-list.component.ts"
     },
     {

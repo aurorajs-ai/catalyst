@@ -1,6 +1,6 @@
 import '@angular/compiler';
 import { TestBed } from '@angular/core/testing';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute, convertToParamMap, Router } from '@angular/router';
 import { TranslocoService } from '@jsverse/transloco';
 import { toast } from '@spartan-ng/brain/sonner';
 import { type IamRole } from '@src/src/app/aurora.types';
@@ -35,7 +35,13 @@ describe('RoleListComponent permissions transfer', () => {
     TestBed.configureTestingModule({
       providers: [
         { provide: RolePermissionsTransfer, useValue: transfer },
-        { provide: ActivatedRoute, useValue: { snapshot: { data: {} } } },
+        {
+          provide: ActivatedRoute,
+          useValue: {
+            snapshot: { data: {}, queryParamMap: convertToParamMap({}) },
+            queryParamMap: of(convertToParamMap({})),
+          },
+        },
         { provide: Router, useValue: { navigate: vi.fn() } },
         { provide: Apollo, useValue: { query: () => of({ data: {} }), mutate: () => of({}) } },
         { provide: TranslocoService, useValue: { translate: (key: string) => key } },

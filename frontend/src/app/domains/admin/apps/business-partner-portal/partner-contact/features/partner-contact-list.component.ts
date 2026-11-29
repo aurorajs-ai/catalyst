@@ -5,6 +5,7 @@
 import { Component, computed, inject, input, signal, viewChild, type OnInit } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import {
+  buildWorkingStateMetadata,
   ColumnToggle,
   DataTable,
   DEFAULT_PAGE_SIZE,
@@ -23,8 +24,10 @@ import {
   useAggregateShell,
   useBreadcrumbs,
   usePaginatedDataTable,
+  useUrlWorkingState,
   type DataTableColumnDef,
   type DataTableData,
+  type ResolvedWorkingState,
 } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
@@ -76,7 +79,10 @@ import { PartnerContactListActionsCell } from './partner-contact-list-actions-ce
       [class]="containerClass()"
     >
       @if (mode() === 'standalone') {
-        <div class="mb-2 flex items-center justify-between">
+        <div
+          class="mb-2 flex items-center justify-between"
+          data-tour="business-partner-portal.partner-contact.header"
+        >
           <h1 class="flex items-center gap-2 text-2xl font-bold tracking-tight">
             <ng-icon
               name="lucideContact"
@@ -111,9 +117,12 @@ import { PartnerContactListActionsCell } from './partner-contact-list-actions-ce
           </button>
           <au-table-filters
             [columns]="filterableColumns()"
+            [value]="paginated.filters.value()"
+            data-tour="business-partner-portal.partner-contact.filter"
             (filtersChange)="paginated.setFilters($event)"
           />
           <au-column-toggle
+            [tableId]="tableId()"
             [table]="paginated.table"
             [columns]="toggleableColumns()"
           />
@@ -131,6 +140,7 @@ import { PartnerContactListActionsCell } from './partner-contact-list-actions-ce
         [loading]="paginated.loading()"
         [emptyMessage]="t('business-partner-portal.partner-contact.NoPartnerContactsFound')"
         [surface]="surface()"
+        data-tour="business-partner-portal.partner-contact.table"
       />
 
       <!-- Pagination -->
@@ -180,6 +190,7 @@ import { PartnerContactListActionsCell } from './partner-contact-list-actions-ce
                 [disabled]="
                   form.signalForm().invalid() || !form.signalForm().dirty() || shell.loading()
                 "
+                data-tour="business-partner-portal.partner-contact.save"
                 form="partner-contact-form-embed"
                 hlmBtn
               >
@@ -211,6 +222,7 @@ import { PartnerContactListActionsCell } from './partner-contact-list-actions-ce
                 [disabled]="
                   form.signalForm().invalid() || !form.signalForm().dirty() || shell.loading()
                 "
+                data-tour="business-partner-portal.partner-contact.save"
                 form="partner-contact-form"
                 hlmBtn
               >
@@ -277,6 +289,21 @@ export default class PartnerContactListComponent implements OnInit {
   protected readonly containerClass = computed(() => listContainerClass(this.mode()));
 
   // state
+  // Embed and standalone render different columns, so each keeps its own stored layout.
+  protected readonly tableId = computed(() =>
+    this.mode() === 'embed'
+      ? 'businessPartnerPortal.partnerContact.embed'
+      : 'businessPartnerPortal.partnerContact.list',
+  );
+  private readonly dataResolved =
+    this.mode() === 'embed'
+      ? null
+      : (this.route.snapshot.data['pagination'] as
+          | {
+              pagination: DataTableData<BusinessPartnerPortalPartnerContact> | undefined;
+              workingState: ResolvedWorkingState;
+            }
+          | undefined);
   readonly partnerContactToDelete = signal<BusinessPartnerPortalPartnerContact | null>(null);
   readonly dialogOpen = signal(false);
   readonly dialogMode = signal<'new' | 'edit'>('new');
@@ -334,6 +361,7 @@ export default class PartnerContactListComponent implements OnInit {
     columns: this.columns,
     searchableColumnIds: this.searchColumns,
     defaultPageSize: DEFAULT_PAGE_SIZE,
+    initialState: this.dataResolved?.workingState.state,
     constraint: () => {
       const pf = this.parentFilter();
       // Bare scalar equality is not valid DSL: the whitelist validator requires
@@ -343,12 +371,19 @@ export default class PartnerContactListComponent implements OnInit {
     relations: () => this.relations,
   });
 
+  // The route owns the URL only in standalone mode: signal inputs are not set yet in a field
+  // initializer, so the gate is evaluated inside the binding effects.
+  protected readonly urlState = useUrlWorkingState({
+    tableId: 'businessPartnerPortal.partnerContact.list',
+    paginated: this.paginated,
+    metadata: buildWorkingStateMetadata(this.baseColumns, { defaultPageSize: DEFAULT_PAGE_SIZE }),
+    resolved: this.dataResolved?.workingState,
+    enabled: () => this.mode() === 'standalone',
+  });
+
   constructor() {
-    if (this.mode() !== 'embed') {
-      const seed = this.route.snapshot.data['pagination'] as
-        | DataTableData<BusinessPartnerPortalPartnerContact>
-        | undefined;
-      if (seed) this.paginated.seed(seed);
+    if (this.dataResolved?.pagination) {
+      this.paginated.seed(this.dataResolved.pagination);
     }
   }
 

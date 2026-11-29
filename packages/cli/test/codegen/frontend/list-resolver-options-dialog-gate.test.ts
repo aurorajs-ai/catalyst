@@ -64,10 +64,10 @@ describe('frontend codegen — ListResolver relation options gate (T-217)', () =
   it('page form: ListResolver emits no option loaders, type field or forkJoin entry', () => {
     const list = block(renderResolvers('view'), 'List');
 
-    expect(list).to.include('pagination: DataTableData<IamLabelWithRelation>;');
+    expect(list).to.include('pagination: DataTableData<IamLabelWithRelation> | undefined;');
     expect(list).to.not.include('permissionOptions');
     expect(list).to.not.include('PERMISSION_LIST_CONFIG');
-    expect(list).to.include('return forkJoin({ pagination: pagination$ });');
+    expect(list).to.include('return forkJoin({ pagination: pagination$, workingState: of(workingState) });');
   });
 
   it('page form: New and Detail resolvers still load the options', () => {
@@ -86,7 +86,9 @@ describe('frontend codegen — ListResolver relation options gate (T-217)', () =
 
     expect(list).to.include('permissionOptions: IamPermission[];');
     expect(list).to.include('const permissionOptions$ = queryGet(');
-    expect(list).to.include('return forkJoin({ pagination: pagination$, permissionOptions: permissionOptions$ });');
+    expect(list).to.include(
+      'return forkJoin({ pagination: pagination$, workingState: of(workingState), permissionOptions: permissionOptions$ });',
+    );
   });
 
   // add-excluded-operation-layers: the dialog affordances belong to the `ui` layer.
@@ -97,7 +99,7 @@ describe('frontend codegen — ListResolver relation options gate (T-217)', () =
     );
 
     expect(list).to.not.include('permissionOptions');
-    expect(list).to.include('return forkJoin({ pagination: pagination$ });');
+    expect(list).to.include('return forkJoin({ pagination: pagination$, workingState: of(workingState) });');
   });
 
   it('dialog form with create excluded from [api] only and updateById excluded: the New affordance stays, so the options are loaded', () => {
@@ -107,13 +109,15 @@ describe('frontend codegen — ListResolver relation options gate (T-217)', () =
     );
 
     expect(list).to.include('permissionOptions: IamPermission[];');
-    expect(list).to.include('return forkJoin({ pagination: pagination$, permissionOptions: permissionOptions$ });');
+    expect(list).to.include(
+      'return forkJoin({ pagination: pagination$, workingState: of(workingState), permissionOptions: permissionOptions$ });',
+    );
   });
 
   it('dialog form with create and updateById excluded: no dialog is emitted, so no options are loaded', () => {
     const list = block(renderResolvers('dialog', ['create', 'updateById']), 'List');
 
     expect(list).to.not.include('permissionOptions');
-    expect(list).to.include('return forkJoin({ pagination: pagination$ });');
+    expect(list).to.include('return forkJoin({ pagination: pagination$, workingState: of(workingState) });');
   });
 });

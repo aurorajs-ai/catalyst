@@ -37,7 +37,7 @@
       "path": "frontend/src/app/domains/admin/apps/automation/rules-engine-entity/data-access/rules-engine-entity.list-config.ts"
     },
     {
-      "integrity": "sha1:066a75d84d365e712d3b14ffda1d47a06928bfb3",
+      "integrity": "sha1:e124da9723fb3dfe92f5d44278599aa49b878cb7",
       "path": "frontend/src/app/domains/admin/apps/automation/rules-engine-entity/data-access/rules-engine-entity.resolvers.ts"
     },
     {
@@ -57,7 +57,7 @@
       "path": "frontend/src/app/domains/admin/apps/automation/rules-engine-entity/features/rules-engine-entity-list-actions-cell.component.ts"
     },
     {
-      "integrity": "sha1:f994d8d5b7e06e0146c0a3d45c70ffb2fb6a34dd",
+      "integrity": "sha1:88af52859ecef862db18bf8272c0bb24c3ee366a",
       "path": "frontend/src/app/domains/admin/apps/automation/rules-engine-entity/features/rules-engine-entity-list.component.ts"
     },
     {

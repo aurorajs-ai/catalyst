@@ -21,7 +21,7 @@
       "path": "frontend/src/app/domains/admin/apps/common/lang/data-access/lang.list-config.ts"
     },
     {
-      "integrity": "sha1:355f1ec634b526256e6a195c9011783c17e8c55a",
+      "integrity": "sha1:e63884502976fe94f6bb1b6f75ee0913b45a38ec",
       "path": "frontend/src/app/domains/admin/apps/common/lang/data-access/lang.resolvers.ts"
     },
     {
@@ -41,7 +41,7 @@
       "path": "frontend/src/app/domains/admin/apps/common/lang/features/lang-list-actions-cell.component.ts"
     },
     {
-      "integrity": "sha1:e99126410684dd4fc7ba3dff06c07c36ac4f91fc",
+      "integrity": "sha1:fe522b1bfe6cb4f8f57fe438f163e72049ea811c",
       "path": "frontend/src/app/domains/admin/apps/common/lang/features/lang-list.component.ts"
     },
     {

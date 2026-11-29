@@ -11,8 +11,13 @@
  */
 import '@angular/compiler';
 import { TestBed } from '@angular/core/testing';
+import { Router } from '@angular/router';
 import { of } from 'rxjs';
-import type { DataTableColumnDef, DataTableData } from '../../components/data-table/types';
+import type {
+  DataTableColumnDef,
+  DataTableData,
+  TableWorkingState,
+} from '../../components/data-table/types';
 import type { QueryStatement } from '../../query-dsl';
 import { usePaginatedDataTable, type PaginatedDataTableConfig } from './use-paginated-data-table';
 
@@ -247,5 +252,160 @@ describe('usePaginatedDataTable — DSL query composition', () => {
 
       expect(spy.calls[spy.calls.length - 1].query.where).toBeUndefined();
     });
+  });
+});
+
+describe('usePaginatedDataTable — working state', () => {
+  const initialState: TableWorkingState = {
+    search: 'acme',
+    sort: { id: 'name', desc: true },
+    page: 2,
+    size: 25,
+    filter: { and: [{ c: 'name', o: 'equals', v: 'X' }] },
+  };
+
+  it('reflects initialState in the atoms before any fetch', () => {
+    const { spy, table } = setup({ initialState });
+
+    expect(spy.calls).toHaveLength(0);
+    expect(table.search.value()).toBe('acme');
+    expect(table.state().sorting).toEqual([{ id: 'name', desc: true }]);
+    expect(table.state().pagination).toEqual({ pageIndex: 2, pageSize: 25 });
+    expect(table.filters.value()).toEqual([
+      { column: 'name', columnLabel: 'Name', operator: 'equals', value: 'X' },
+    ]);
+  });
+
+  it('sends the initial state in the first fetch', async () => {
+    const { spy, table } = setup({ initialState });
+
+    await table.refetch();
+
+    expect(spy.calls).toHaveLength(1);
+    expect(spy.calls[0].query.offset).toBe(50);
+    expect(spy.calls[0].query.limit).toBe(25);
+    expect(spy.calls[0].query.order).toEqual([
+      { field: 'name', dir: 'desc' },
+      { field: 'rowId', dir: 'desc' },
+    ]);
+    expect(spy.calls[0].query.where).toEqual({
+      and: [
+        { or: [{ name: { iLike: '%acme%' } }, { role: { name: { iLike: '%acme%' } } }] },
+        { name: { eq: 'X' } },
+      ],
+    });
+  });
+
+  it('exposes the default working state when no initialState is given', () => {
+    const { table } = setup();
+
+    expect(table.workingState()).toEqual({
+      search: '',
+      sort: null,
+      page: 0,
+      size: 10,
+      filter: null,
+    });
+  });
+
+  it('emits the current working state after each setter', async () => {
+    const { table } = setup();
+
+    table.setSearch('beta');
+    await settle();
+    expect(table.workingState().search).toBe('beta');
+
+    table.setFilters([{ column: 'name', columnLabel: 'Name', operator: 'contains', value: 'x' }]);
+    await settle();
+    expect(table.workingState().filter).toEqual({ and: [{ c: 'name', o: 'contains', v: 'x' }] });
+
+    table.setSort({ id: 'name', desc: false });
+    await settle();
+    expect(table.workingState().sort).toEqual({ id: 'name', desc: false });
+
+    table.setPage(3);
+    await settle();
+    expect(table.workingState().page).toBe(3);
+  });
+
+  it('setSort resets the page and refetches; setSort(null) clears the sort', async () => {
+    const { spy, table } = setup({ initialState });
+
+    table.setSort({ id: 'name', desc: false });
+    await settle();
+
+    expect(spy.calls).toHaveLength(1);
+    expect(spy.calls[0].query.offset).toBe(0);
+    expect(spy.calls[0].query.order?.[0]).toEqual({ field: 'name', dir: 'asc' });
+
+    table.setSort(null);
+    await settle();
+    expect(table.workingState().sort).toBeNull();
+    expect(spy.calls[1].query.order).toEqual([{ field: 'rowId', dir: 'desc' }]);
+  });
+
+  it('setPage keeps the other state and refetches that page', async () => {
+    const { spy, table } = setup({ initialState });
+
+    table.setPage(4);
+    await settle();
+
+    expect(spy.calls).toHaveLength(1);
+    expect(spy.calls[0].query.offset).toBe(100);
+    expect(spy.calls[0].query.limit).toBe(25);
+    expect(table.workingState().search).toBe('acme');
+  });
+
+  it('search and filter changes still reset to page 0', async () => {
+    const { table } = setup({ initialState });
+
+    table.setSearch('other');
+    await settle();
+    expect(table.workingState().page).toBe(0);
+
+    table.setPage(2);
+    await settle();
+    table.setFilters([]);
+    await settle();
+    expect(table.workingState().page).toBe(0);
+    expect(table.workingState().filter).toBeNull();
+  });
+
+  it('hydrate sets the atoms without resetting the page and without fetching', async () => {
+    const { spy, table } = setup();
+
+    table.hydrate(initialState);
+    await settle();
+
+    expect(spy.calls).toHaveLength(0);
+    expect(table.workingState()).toEqual(initialState);
+    expect(table.state().pagination).toEqual({ pageIndex: 2, pageSize: 25 });
+  });
+
+  it('hydrate with a null filter and null sort clears them', () => {
+    const { table } = setup({ initialState });
+
+    table.hydrate({ ...initialState, sort: null, filter: null });
+
+    expect(table.filters.value()).toEqual([]);
+    expect(table.state().sorting).toEqual([]);
+  });
+
+  it('never navigates: search, sort, page, filter and hydrate leave the router alone', async () => {
+    const router = { navigate: vi.fn(), navigateByUrl: vi.fn() };
+    TestBed.configureTestingModule({ providers: [{ provide: Router, useValue: router }] });
+    const before = window.location.href;
+    const { table } = setup({ initialState });
+
+    table.setSearch('x');
+    table.setPage(1);
+    table.setSort({ id: 'name', desc: true });
+    table.filters.set([{ column: 'name', columnLabel: 'Name', operator: 'contains', value: 'a' }]);
+    table.hydrate(initialState);
+    await settle();
+
+    expect(router.navigate).not.toHaveBeenCalled();
+    expect(router.navigateByUrl).not.toHaveBeenCalled();
+    expect(window.location.href).toBe(before);
   });
 });

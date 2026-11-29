@@ -8,6 +8,9 @@
   const modUpperSnake = it.fmt.toUpperSnakeCase(it.schema.moduleName);
   const aggregate = it.schema.aggregateName;
   const ownBcKebab = it.fmt.toKebabCase(it.schema.boundedContextName);
+  /* Stable table identity: <bc>.<module>.list, camelCase segments (same formatter as the list component). */
+  const tableId = `${it.fmt.toCamelCase(it.schema.boundedContextName)}.${modCamel}.list`;
+  const hasCustomFields = Boolean(it.schema.hasCustomFields);
 
   // Relational widget types — pre-load options for each in the resolver.
   // NOTE: GRID_SELECT_MULTIPLE_ELEMENTS is intentionally excluded — the pivot
@@ -105,6 +108,9 @@
   const hasForeignKey = columnsEmitted && listEmitted
     && it.filters.hasForeignKeyRelationshipProperties(it.schema.aggregateProperties || []);
   const ownModPascal = it.fmt.toPascalCase(it.schema.moduleName);
+  /* The list resolver parses the URL working state against the columns metadata, so it needs the
+     columns file. A YAML that excludes it keeps the fixed-default resolver (no URL state). */
+  const listUniform = columnsEmitted && listEmitted;
 
   // Sync option relations preload all rows via queryGet (returns T[] directly);
   // async option relations fetch only the first page via queryPaginate (host
@@ -129,6 +135,18 @@
   if (listEmitted) auroraItems.push('type DataTableData');
   if (hasSyncOptionRel) auroraItems.push('queryGet');
   if (hasForeignKey) auroraItems.push('getRelationsNode');
+  if (listUniform) {
+    auroraItems.push(
+      'buildFilterWhere',
+      'buildSearchWhere',
+      'buildWorkingStateMetadata',
+      'getSearchableColumnIds',
+      'resolveListWorkingState',
+      'toColumnFilters',
+      'type ResolvedWorkingState',
+    );
+    if (hasCustomFields) auroraItems.push('CUSTOM_FIELD_COLUMN_PREFIX');
+  }
 
   const aggregateTypeItems = listEmitted || usesFindById ? ['type ' + aggregate] : [];
   for (const meta of relMeta) {
@@ -161,9 +179,17 @@
   // requires the FULL entity, so the coalesced value additionally needs `as ${aggregate} | null`
   // — a type-only narrowing cast (the resolved object is real, just structurally narrower than
   // the canonical type used for component typing; consumers only ever read the selected subset).
-  if (!hasRelational && usesFindById) {
-    importsArray.push({ items: ['map'], path: 'rxjs' });
+  const rxjsItems = new Set();
+  if (!hasRelational && usesFindById) rxjsItems.add('map');
+  if (hasRelational) {
+    rxjsItems.add('forkJoin');
+    rxjsItems.add('map');
   }
+  if (listUniform) {
+    rxjsItems.add('forkJoin');
+    rxjsItems.add('of');
+  }
+  if (rxjsItems.size > 0) importsArray.push({ items: [...rxjsItems], path: 'rxjs' });
 
   /* D2: the NewResolver guide fetch (below) pins Content-Language to the
      BASE language, never the target :langId — the backend i18n join resolves
@@ -173,13 +199,11 @@
     importsArray.push({ items: ['environment'], path: 'environments/environment' });
   }
 
-  if (hasForeignKey) {
+  if (listUniform) {
     importsArray.push({ items: ['get' + ownModPascal + 'StandaloneColumns'], path: '../' + modKebab + '.columns' });
   }
 
   if (hasRelational) {
-    const rxjsItems = ['forkJoin', 'map'];
-    importsArray.push({ items: rxjsItems, path: 'rxjs' });
     // Dedup target list-config imports — group symbols by barrel path so that
     // two FKs targeting the same module produce ONE import with two symbols
     // instead of two separate imports (D4 in the design).
@@ -249,7 +273,6 @@ _%>
   // when the module opted in — independent of m2m/i18n, so a module with
   // NEITHER still gets the relation requested (it previously called
   // queryFindById with no constraint at all).
-  const hasCustomFields = Boolean(it.schema.hasCustomFields);
   const detailRelationEntries = hasCustomFields
     ? [...m2mRelationEntries, 'customFieldValues: true']
     : m2mRelationEntries;
@@ -277,8 +300,72 @@ _%>
     && (!it.filters.isOperationExcluded(it.schema, 'create', 'ui') || !it.filters.isOperationExcluded(it.schema, 'updateById', 'ui'));
   const listLoadsOptions = dialogEmitted && hasRelational;
 _%>
+<% if (listUniform) { -%>
+export const <%= modCamel %>ListResolver: ResolveFn<{
+  pagination: DataTableData<<%= aggregate %>> | undefined;
+  workingState: ResolvedWorkingState;
+<% if (listLoadsOptions) { -%>
+<%= emitOptionsTypeFields() %>
+<% } -%>
+}> = (route) => {
+  const { queryPagination, paginationKey } = <%= modUpperSnake %>_LIST_CONFIG;
+  const columns = get<%= ownModPascal %>StandaloneColumns();
+<% if (hasCustomFields) { -%>
+  const workingState = resolveListWorkingState(route, {
+    tableId: '<%= tableId %>',
+    metadata: buildWorkingStateMetadata(columns, {
+      defaultPageSize: DEFAULT_PAGE_SIZE,
+      deferredColumnPrefixes: [CUSTOM_FIELD_COLUMN_PREFIX],
+      deferSearch: true,
+    }),
+  });
+<% } else { -%>
+  const workingState = resolveListWorkingState(route, {
+    tableId: '<%= tableId %>',
+    metadata: buildWorkingStateMetadata(columns, { defaultPageSize: DEFAULT_PAGE_SIZE }),
+  });
+<% } -%>
+  const { state } = workingState;
+  const searchWhere = buildSearchWhere(state.search, getSearchableColumnIds(columns));
+  const filterWhere = buildFilterWhere(state.filter ? toColumnFilters(state.filter, []) : []);
+  const where = searchWhere && filterWhere ? { and: [searchWhere, filterWhere] } : (searchWhere ?? filterWhere);
+<% if (hasForeignKey) { -%>
+  const relations = getRelationsNode(columns);
+<% } -%>
+  const query = {
+    offset: state.page * state.size,
+    limit: state.size,
+    order: buildSortOrder(state.sort ? [{ id: state.sort.id, desc: state.sort.desc }] : []),
+    where,
+<% if (hasForeignKey) { -%>
+    relations,
+<% } -%>
+  };
+  /* A filter on a late column (custom field), or a search in a module that declares them, waits for the
+     component: it fetches once the catalog loads. */
+  const pagination$ = workingState.skipFetch
+    ? of(undefined)
+    : queryPaginate<<%= aggregate %>>(queryPagination, paginationKey, {
+        query,
+<% if (needsListRelations) { -%>
+        constraint: where
+          ? { where, relations: <%= listRelationsLiteral %> }
+          : { relations: <%= listRelationsLiteral %> },
+<% } else { -%>
+        constraint: where ? { where } : undefined,
+<% } -%>
+      });
+<% if (listLoadsOptions) { -%>
+<%~ emitOptionLoaders('  ') -%>
+  return forkJoin({ pagination: pagination$, workingState: of(workingState), <%= emitOptionsForkJoinFields() %> });
+<% } else { -%>
+  return forkJoin({ pagination: pagination$, workingState: of(workingState) });
+<% } -%>
+};
+
+<% } -%>
 <% if (hasRelational) { -%>
-<% if (listEmitted) { -%>
+<% if (listEmitted && !listUniform) { -%>
 export const <%= modCamel %>ListResolver: ResolveFn<{
   pagination: DataTableData<<%= aggregate %>>;
 <% if (listLoadsOptions) { -%>
@@ -373,7 +460,7 @@ export const <%= modCamel %>DetailResolver: ResolveFn<{
 };
 <% } -%>
 <% } else { -%>
-<% if (listEmitted) { -%>
+<% if (listEmitted && !listUniform) { -%>
 export const <%= modCamel %>ListResolver: ResolveFn<DataTableData<<%= aggregate %>>> = () => {
   const { queryPagination, paginationKey } = <%= modUpperSnake %>_LIST_CONFIG;
 <% if (hasForeignKey) { -%>

@@ -37,7 +37,7 @@
       "path": "frontend/src/app/domains/admin/apps/business-partner-portal/legal-entity-extraction-field/data-access/legal-entity-extraction-field.list-config.ts"
     },
     {
-      "integrity": "sha1:12af3b05673dff1144aadaf7f91f0b3abeacc000",
+      "integrity": "sha1:e2e116118bb3d6dfcc0951228c169d4d11d77a91",
       "path": "frontend/src/app/domains/admin/apps/business-partner-portal/legal-entity-extraction-field/data-access/legal-entity-extraction-field.resolvers.ts"
     },
     {
@@ -57,7 +57,7 @@
       "path": "frontend/src/app/domains/admin/apps/business-partner-portal/legal-entity-extraction-field/features/legal-entity-extraction-field-list-actions-cell.component.ts"
     },
     {
-      "integrity": "sha1:3c7b287497bb9963f057eba7468c41a5aaf434c8",
+      "integrity": "sha1:24c57593a9ba3a9725ef0102cca71f2e86bda723",
       "path": "frontend/src/app/domains/admin/apps/business-partner-portal/legal-entity-extraction-field/features/legal-entity-extraction-field-list.component.ts"
     },
     {

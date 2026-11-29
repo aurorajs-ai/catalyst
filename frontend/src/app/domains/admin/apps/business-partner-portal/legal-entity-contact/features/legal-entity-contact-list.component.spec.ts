@@ -1,7 +1,7 @@
 import '@angular/compiler';
 import { Component, input, output } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, convertToParamMap } from '@angular/router';
 import { provideTransloco } from '@jsverse/transloco';
 import {
   type BusinessPartnerPortalLegalEntityContact,
@@ -50,7 +50,13 @@ describe('LegalEntityContactListComponent (embed mode)', () => {
       providers: [
         provideTransloco({ config: { availableLangs: ['en'], defaultLang: 'en' } }),
         { provide: Apollo, useValue: apollo },
-        { provide: ActivatedRoute, useValue: { snapshot: { data: {} } } },
+        {
+          provide: ActivatedRoute,
+          useValue: {
+            snapshot: { data: {}, queryParamMap: convertToParamMap({}) },
+            queryParamMap: of(convertToParamMap({})),
+          },
+        },
       ],
     });
     TestBed.overrideComponent(LegalEntityContactListComponent, {

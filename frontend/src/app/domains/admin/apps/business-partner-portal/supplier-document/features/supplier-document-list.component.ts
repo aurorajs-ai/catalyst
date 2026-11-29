@@ -23,6 +23,7 @@ import {
 } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import {
+  buildWorkingStateMetadata,
   ColumnToggle,
   CurrentAccountService,
   DataTable,
@@ -43,8 +44,10 @@ import {
   useBreadcrumbs,
   useGraphqlList,
   usePaginatedDataTable,
+  useUrlWorkingState,
   type DataTableColumnDef,
   type DataTableData,
+  type ResolvedWorkingState,
 } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
@@ -54,7 +57,6 @@ import { HlmAlertDialogImports } from '@spartan-ng/helm/alert-dialog';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import {
   type BusinessPartnerPortalLegalEntity,
-  type BusinessPartnerPortalPurchaseInvoiceHeader,
   type BusinessPartnerPortalSupplierDocument,
 } from '@src/src/app/aurora.types';
 import { flexRenderComponent } from '@tanstack/angular-table';
@@ -107,7 +109,10 @@ type PendingConfirmAction = {
       *transloco="let t; scope: 'business-partner-portal'"
       [class]="containerClass"
     >
-      <div class="mb-2 flex items-center justify-between">
+      <div
+        class="mb-2 flex items-center justify-between"
+        data-tour="business-partner-portal.supplier-document.header"
+      >
         <h1 class="flex items-center gap-2 text-2xl font-bold tracking-tight">
           <ng-icon
             name="lucideCloudUpload"
@@ -143,9 +148,12 @@ type PendingConfirmAction = {
           }
           <au-table-filters
             [columns]="filterableColumns()"
+            [value]="paginated.filters.value()"
+            data-tour="business-partner-portal.supplier-document.filter"
             (filtersChange)="paginated.setFilters($event)"
           />
           <au-column-toggle
+            [tableId]="tableId"
             [table]="paginated.table"
             [columns]="toggleableColumns()"
           />
@@ -162,6 +170,7 @@ type PendingConfirmAction = {
         [table]="paginated.table"
         [loading]="paginated.loading()"
         [emptyMessage]="t('business-partner-portal.supplier-document.NoSupplierDocumentsFound')"
+        data-tour="business-partner-portal.supplier-document.table"
       />
 
       <!-- Pagination -->
@@ -285,11 +294,12 @@ export default class SupplierDocumentListComponent {
   protected readonly containerClass = listContainerClass('standalone');
 
   // state
+  protected readonly tableId = 'businessPartnerPortal.supplierDocument.list';
   private readonly dataResolved = this.route.snapshot.data['pagination'] as
     | {
-        pagination: DataTableData<BusinessPartnerPortalSupplierDocument>;
+        pagination: DataTableData<BusinessPartnerPortalSupplierDocument> | undefined;
+        workingState: ResolvedWorkingState;
         legalEntityOptions: BusinessPartnerPortalLegalEntity[];
-        purchaseInvoiceHeaderOptions: BusinessPartnerPortalPurchaseInvoiceHeader[];
       }
     | undefined;
 
@@ -351,7 +361,16 @@ export default class SupplierDocumentListComponent {
     columns: this.columns,
     searchableColumnIds: this.searchColumns,
     defaultPageSize: DEFAULT_PAGE_SIZE,
+    initialState: this.dataResolved?.workingState.state,
     relations: () => this.relations,
+  });
+
+  protected readonly urlState = useUrlWorkingState({
+    tableId: this.tableId,
+    paginated: this.paginated,
+    metadata: buildWorkingStateMetadata(this.baseColumns, { defaultPageSize: DEFAULT_PAGE_SIZE }),
+    resolved: this.dataResolved?.workingState,
+    enabled: () => true,
   });
 
   // permission gates
