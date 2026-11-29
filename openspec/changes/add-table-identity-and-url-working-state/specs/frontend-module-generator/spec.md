@@ -46,8 +46,8 @@ When the component runs in `embed` mode (and `supportsEmbed === true`), `paginat
 
 #### Scenario: Resolver reads the URL state
 
-- **WHEN** the route is opened as `/iam/tag?page=2&size=25&sort=-name`
-- **THEN** the resolver fetches page 2 with 25 rows ordered by `name` descending and the seeded `paginated` state reports the same page, size and sort
+- **WHEN** the route is opened as `/iam/tag?page=2&size=20&sort=-name`
+- **THEN** the resolver fetches page 2 with 20 rows ordered by `name` descending and the seeded `paginated` state reports the same page, size and sort
 
 #### Scenario: Resolver without URL state keeps the defaults
 

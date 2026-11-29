@@ -11,6 +11,7 @@
  */
 import '@angular/compiler';
 import { TestBed } from '@angular/core/testing';
+import { Router } from '@angular/router';
 import { of } from 'rxjs';
 import type {
   DataTableColumnDef,
@@ -390,16 +391,21 @@ describe('usePaginatedDataTable — working state', () => {
     expect(table.state().sorting).toEqual([]);
   });
 
-  it('never touches the router or window.location', async () => {
+  it('never navigates: search, sort, page, filter and hydrate leave the router alone', async () => {
+    const router = { navigate: vi.fn(), navigateByUrl: vi.fn() };
+    TestBed.configureTestingModule({ providers: [{ provide: Router, useValue: router }] });
     const before = window.location.href;
     const { table } = setup({ initialState });
 
     table.setSearch('x');
     table.setPage(1);
     table.setSort({ id: 'name', desc: true });
+    table.filters.set([{ column: 'name', columnLabel: 'Name', operator: 'contains', value: 'a' }]);
     table.hydrate(initialState);
     await settle();
 
+    expect(router.navigate).not.toHaveBeenCalled();
+    expect(router.navigateByUrl).not.toHaveBeenCalled();
     expect(window.location.href).toBe(before);
   });
 });

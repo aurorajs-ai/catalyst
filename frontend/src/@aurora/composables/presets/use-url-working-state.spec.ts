@@ -20,7 +20,13 @@ vi.mock('@spartan-ng/brain/sonner', () => ({ toast: { warning: vi.fn() } }));
 const TABLE_ID = 'iam.tag.list';
 const COPY_KEY = `au-data-table-working-state:${TABLE_ID}`;
 
-const DEFAULT_STATE: TableWorkingState = { search: '', sort: null, page: 0, size: 10, filter: null };
+const DEFAULT_STATE: TableWorkingState = {
+  search: '',
+  sort: null,
+  page: 0,
+  size: 10,
+  filter: null,
+};
 
 const COLUMNS = [
   { id: 'name', sortable: true, filterable: true },
@@ -201,6 +207,27 @@ describe('useUrlWorkingState', () => {
     });
   });
 
+  describe('deep link entry', () => {
+    it('triggers no fetch on entry: the resolver seed is the only one', () => {
+      const url = { page: '2', size: '20', sort: '-name' };
+      const resolved = parseWorkingState(url, METADATA);
+      const { paginated, router, queryParamMap$ } = setup({
+        url,
+        resolved,
+        state: resolved.state,
+      });
+
+      // The router echoes the URL it already has.
+      queryParamMap$.next(convertToParamMap(url));
+      TestBed.tick();
+
+      expect(resolved.state).toMatchObject({ page: 2, size: 20, sort: { id: 'name', desc: true } });
+      expect(paginated.refetch).not.toHaveBeenCalled();
+      expect(paginated.hydrate).not.toHaveBeenCalled();
+      expect(router.navigate).not.toHaveBeenCalled();
+    });
+  });
+
   describe('embedded lists (enabled false)', () => {
     it('neither reads nor writes the URL nor the copy', () => {
       const { router, paginated, queryParamMap$, workingState } = setup({
@@ -218,10 +245,56 @@ describe('useUrlWorkingState', () => {
       expect(paginated.refetch).not.toHaveBeenCalled();
       expect(toast.warning).not.toHaveBeenCalled();
     });
+    it('never touches the route when disabled, even if its param map is unavailable', () => {
+      const touched = vi.fn();
+      const route = {
+        get snapshot() {
+          touched('snapshot');
+          return {};
+        },
+        get queryParamMap(): never {
+          touched('queryParamMap');
+          throw new Error('queryParamMap read while disabled');
+        },
+      };
+      const router = { navigate: vi.fn(() => Promise.resolve(true)) };
+      const workingState = signal<TableWorkingState>({ ...DEFAULT_STATE, search: 'acme' });
+      TestBed.configureTestingModule({
+        providers: [
+          { provide: Router, useValue: router },
+          { provide: ActivatedRoute, useValue: route },
+          { provide: TranslocoService, useValue: { translate: (key: string) => key } },
+        ],
+      });
+
+      TestBed.runInInjectionContext(() =>
+        useUrlWorkingState({
+          tableId: TABLE_ID,
+          paginated: {
+            workingState: workingState.asReadonly(),
+            hydrate: vi.fn(),
+            refetch: vi.fn(() => Promise.resolve()),
+          },
+          metadata: METADATA,
+          enabled: () => false,
+        }),
+      );
+      workingState.set({ ...DEFAULT_STATE, search: 'beta' });
+      TestBed.tick();
+
+      expect(touched).not.toHaveBeenCalled();
+      expect(router.navigate).not.toHaveBeenCalled();
+      expect(copy()).toBeNull();
+    });
   });
 
   describe('notices', () => {
-    const orTree = { or: [{ c: 'name', o: 'contains', v: 'x' }, { c: 'secret', o: 'contains', v: 'y' }] };
+    const orTree = {
+      or: [
+        { c: 'name', o: 'contains', v: 'x' },
+        { c: 'secret', o: 'contains', v: 'y' },
+      ],
+    };
 
     it('discards an invalid filter with exactly one toast and rewrites the URL without it', () => {
       const filter = encodeRaw(JSON.stringify(orTree));
@@ -367,16 +440,17 @@ describe('useUrlWorkingState', () => {
       const { binding, paginated, router } = deferredSetup(metadata);
 
       metadata.set(
-        buildWorkingStateMetadata(
-          [...COLUMNS, { id: 'customField.abc', filterable: true }],
-          {},
-        ),
+        buildWorkingStateMetadata([...COLUMNS, { id: 'customField.abc', filterable: true }], {}),
       );
       TestBed.tick();
 
       expect(binding.pending()).toBe(false);
       expect(paginated.hydrate).toHaveBeenCalledTimes(1);
-      expect(paginated.hydrate).toHaveBeenCalledWith({ ...DEFAULT_STATE, search: 'q', filter: tree });
+      expect(paginated.hydrate).toHaveBeenCalledWith({
+        ...DEFAULT_STATE,
+        search: 'q',
+        filter: tree,
+      });
       expect(paginated.refetch).toHaveBeenCalledTimes(1);
       expect(toast.warning).not.toHaveBeenCalled();
       // The URL already carries the filter, so nothing needs rewriting.

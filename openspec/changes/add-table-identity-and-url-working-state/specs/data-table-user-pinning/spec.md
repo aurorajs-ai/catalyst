@@ -16,7 +16,7 @@ The component MUST persist the user's column visibility, order, and pinning stat
 
 #### Scenario: Two distinct tables on the same route persist independently
 
-- **WHEN** two `<au-column-toggle>` components on the same route are given different `tableId` inputs (e.g. `iam.role.list` and `iam.role.m2mManager`)
+- **WHEN** two `<au-column-toggle>` components on the same route are given different `tableId` inputs (e.g. `businessPartnerPortal.legalEntityContact.list` and `businessPartnerPortal.legalEntityExtractionField.list`, both embedded in the legal entity detail)
 - **THEN** their persisted states are stored under different localStorage keys and do not interfere with each other
 
 #### Scenario: Key does not change with the URL

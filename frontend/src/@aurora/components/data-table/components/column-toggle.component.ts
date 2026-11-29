@@ -18,7 +18,7 @@ import type {
   Table,
   VisibilityState,
 } from '@tanstack/angular-table';
-import type { DataTableColumnDef, LabeledColumn } from '../types';
+import type { DataTableColumnDef, LabeledColumn, TableId } from '../types';
 
 interface ColumnToggleItem extends LabeledColumn {
   visible: boolean;
@@ -232,7 +232,7 @@ export class ColumnToggle<T> {
    * `au-data-table-state:<tableId>`: the route, query string and `/:id` take no part in it, so two
    * `<au-column-toggle>`s on the same route MUST receive different `tableId` values.
    */
-  readonly tableId = input.required<string>();
+  readonly tableId = input.required<TableId>();
 
   // signals
   protected readonly toggleItems = signal<ColumnToggleItem[]>([]);
