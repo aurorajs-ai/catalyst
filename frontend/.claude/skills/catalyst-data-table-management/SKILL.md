@@ -2,10 +2,12 @@
 name: catalyst-data-table-management
 description: >
   Data table management patterns for Aurora Catalyst (TanStack Table + Spartan). Covers column
-  definitions, cell rendering (text, HTML, components), reactive translations, and the data-table
-  infrastructure (sort, filter, export, toggle, pagination, search). Trigger: When defining data
-  table columns, rendering custom cells, managing column translations, or working with
-  sortable/filterable/exportable columns.
+  definitions, cell rendering (text, HTML, components), reactive translations, the data-table
+  infrastructure (sort, filter, export, toggle, pagination, search), table identity (`tableId`) and
+  the working state kept in the URL and in localStorage. Trigger: When defining data table columns,
+  rendering custom cells, managing column translations, working with sortable/filterable/exportable
+  columns, adding a `tableId`, wiring `useUrlWorkingState` / `resolveListWorkingState`, or reading
+  and writing the `search`/`sort`/`page`/`size`/`filter` query params.
 license: MIT
 metadata:
   author: aurora
@@ -21,6 +23,7 @@ metadata:
 - Passing translated column labels to data-table infrastructure components
 - Debugging translation reactivity on language change in tables
 - Understanding the separation between entity i18n and component UI i18n
+- Naming a table (`tableId`) or keeping its search/sort/page/filter in the URL
 
 ---
 
@@ -226,6 +229,7 @@ Inside `*transloco="let t; scope: 'scopeName'"`, the column functions are called
 <div *transloco="let t; scope: 'iam'">
   <au-table-filters [columns]="filterableColumns()" />
   <au-column-toggle
+    [tableId]="tableId"
     [table]="table"
     [columns]="toggleableColumns()"
   />
@@ -384,6 +388,112 @@ result straight through (no length/emptiness checks needed).
 
 ---
 
+## Table Identity and Working State
+
+### `tableId`
+
+Every table that persists anything has a `tableId`: `<bc>.<module>.<variant>[.<dataKey>]`, camelCase
+like the permission names (`iam.tag.list`, `businessPartnerPortal.businessPartner.list`).
+
+- `<variant>` tells apart the tables of one module (`list`, `viewer`, ...). Generated lists emit
+  `<bc>.<module>.list`.
+- `<dataKey>` is optional and comes from DATA, only for a table whose columns depend on a record:
+  the report viewer uses `reporting.report.viewer.<reportId>`.
+- The id never derives from the URL or the router state.
+- The first two segments plus `get` name the module's read permission (`iam.tag` → `iam.tag.get`),
+  whatever follows. This is a naming rule that keeps the id aligned with the permission names; no
+  code reads the permission from the id.
+- `au-column-toggle` takes `tableId` as a required input (`input.required<string>()`).
+
+### URL params
+
+| Param    | Value                                                            |
+| -------- | ---------------------------------------------------------------- |
+| `search` | free text                                                        |
+| `sort`   | column id; `-col` = descending                                   |
+| `page`   | 0-based non-negative integer                                     |
+| `size`   | one of the table's page-size options (`DEFAULT_PAGE_SIZE_OPTIONS`) |
+| `filter` | base64url of a compact JSON tree (below)                         |
+| `view`   | reserved and inert: read and preserved, never applied            |
+
+Only the route-owning list binds the URL. Embedded lists, m2m managers and dialogs keep their state
+in memory (`enabled: () => false` in `useUrlWorkingState`). Writes replace the history entry.
+
+### The `filter` param
+
+Tree of groups and leaves: `{and:[…]}` / `{or:[…]}` / leaf `{c,o,v}` (column id, operator from
+`FILTER_OPERATORS`, string value). The root is always a group.
+
+| Limit                        | Value                                                          |
+| ---------------------------- | -------------------------------------------------------------- |
+| Encoded length               | 2000 chars (`MAX_FILTER_PARAM_LENGTH`)                         |
+| Nodes                        | 32 (`MAX_FILTER_NODES`)                                        |
+| Chars per string value       | 256, non-empty (`MAX_FILTER_VALUE_LENGTH`)                     |
+| Depth                        | 2 (`MAX_FILTER_DEPTH`); groups must be non-empty               |
+| Per-table grammar            | `groupOperators` (default `['and']`) and `maxDepth` (default 1) in `buildWorkingStateMetadata` |
+
+A leaf column must be `filterable` and its operator allowed for it (`operators` option).
+
+### Invalid input
+
+- An invalid part of `filter` discards the WHOLE filter (dropping one branch of an `or` would change
+  the result), with a notice and a URL rewrite to the canonical form.
+- An invalid scalar (`sort`, `page`, `size`) is dropped to its default, with a notice.
+- Notices are shown by the component after the route activates, never by the resolver.
+
+### localStorage
+
+| Key                                     | Holds                                                        |
+| --------------------------------------- | ------------------------------------------------------------ |
+| `au-data-table-working-state:<tableId>` | the URL form of the state; restored when the list is entered with no working-state params, through the same parser |
+| `au-data-table-state:<tableId>`         | column layout (`columnPinning`, `columnVisibility`, `columnOrder`) |
+
+Column layouts stored under the old router-URL keys are not read: users start with the default
+layout once.
+
+### Resolver and component flow
+
+```typescript
+// tag.resolvers.ts — the route resolver parses the entry once
+const workingState = resolveListWorkingState(route, {
+  tableId: 'iam.tag.list',
+  metadata: buildWorkingStateMetadata(columns, { defaultPageSize: DEFAULT_PAGE_SIZE }),
+});
+// returns { pagination, workingState }; workingState.skipFetch = true when the first fetch must wait
+
+// tag-list.component.ts — atoms are created hydrated, then the URL is bound
+protected readonly paginated = usePaginatedDataTable<IamTag>({
+  // ...
+  initialState: this.dataResolved?.workingState.state,
+});
+protected readonly urlState = useUrlWorkingState({
+  tableId: this.tableId,
+  paginated: this.paginated,
+  metadata: buildWorkingStateMetadata(this.baseColumns, { defaultPageSize: DEFAULT_PAGE_SIZE }),
+  resolved: this.dataResolved?.workingState,
+  enabled: () => true,
+});
+```
+
+`useUrlWorkingState` rewrites the URL to the canonical form, shows the notices, follows external
+query changes and keeps the stored copy in sync. It returns `{ pending }`.
+
+### Custom-field columns
+
+Their columns exist only after the catalog loads. A module with custom fields passes
+`deferredColumnPrefixes` and `deferSearch: true` to `buildWorkingStateMetadata` (in resolver AND
+component) and `deferredMetadata` to `useUrlWorkingState`, returning the metadata with the late
+columns or `undefined` while they have not loaded:
+
+- a `filter` on an unknown column with a deferred prefix is `deferred`, not invalid; a non-empty
+  search is held too (`deferSearch`);
+- the resolver then sets `skipFetch`; the component fetches once `deferredMetadata()` returns
+  (`paginated.refetch()`);
+- `urlState.pending()` is true meanwhile: show the table's loading state. See
+  `fixture/custom-field-parent/features/custom-field-parent-list.component.ts`.
+
+---
+
 ## Component Responsibilities
 
 | Component         | Entity labels                       | UI text                                | Notes                       |
@@ -391,7 +501,7 @@ result straight through (no length/emptiness checks needed).
 | `SortButton`      | Via `input()` — already translated  | None                                   | Completely dumb             |
 | `TableFilters`    | Via `[columns]` — `LabeledColumn[]` | `*transloco` (Filters, Contains, etc.) | Operator labels are UI text |
 | `TableExport`     | Via `[columns]` — `LabeledColumn[]` | `*transloco` (Export, CSV, Excel)      |                             |
-| `ColumnToggle`    | Via `[columns]` — `LabeledColumn[]` | `*transloco` (Columns, Reset)          | Uses `effect` + `untracked` |
+| `ColumnToggle`    | Via `[columns]` — `LabeledColumn[]` | `*transloco` (Columns, Reset)          | Uses `effect` + `untracked`; requires `tableId` |
 | `TablePagination` | None                                | `*transloco` (Rows per page, etc.)     |                             |
 | `TableSearch`     | Placeholder via `input()`           | None                                   | Completely dumb             |
 

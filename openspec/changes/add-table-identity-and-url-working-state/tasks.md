@@ -120,8 +120,8 @@ minus the hand-written lists of group 13. Counts below were measured with `grep 
 
 ## 15. Documentation
 
-- [ ] 15.1 Document the `tableId` format (`<bc>.<module>.<variant>[.<dataKey>]`, camelCase, no URL dependency, permission derivation), the URL params (`search`, `sort`, `page`, `size`, `filter`, reserved `view`), the `filter` tree format and limits (2000 chars, 32 nodes, 256 chars per string, depth 2), the whole-filter-discard policy, the localStorage keys and the BREAKING loss of old column layouts in `frontend/.claude/skills/catalyst-data-table-management/SKILL.md`; verify the skill states the present behavior only and its examples match `parse-working-state.ts`
-- [ ] 15.2 Because `SKILL.md` changed, invoke `catalyst-update-skill-registry` and verify `.claude/skills/REGISTRY.md` reflects the skill
+- [x] 15.1 Document the `tableId` format (`<bc>.<module>.<variant>[.<dataKey>]`, camelCase, no URL dependency, permission derivation), the URL params (`search`, `sort`, `page`, `size`, `filter`, reserved `view`), the `filter` tree format and limits (2000 chars, 32 nodes, 256 chars per string, depth 2), the whole-filter-discard policy, the localStorage keys and the BREAKING loss of old column layouts in `frontend/.claude/skills/catalyst-data-table-management/SKILL.md`; verify the skill states the present behavior only and its examples match `parse-working-state.ts`
+- [x] 15.2 Because `SKILL.md` changed, invoke `catalyst-update-skill-registry` and verify `.claude/skills/REGISTRY.md` reflects the skill
 
 ## 16. Integration and verification
 
