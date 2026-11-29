@@ -1,13 +1,15 @@
+import { NgOptimizedImage } from '@angular/common';
 import { Component } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideGalleryVerticalEnd } from '@ng-icons/lucide';
+import { environment } from 'environments/environment';
 
 import { SignupForm } from './signup-form';
 
 @Component({
   selector: 'app-sign-up',
-  imports: [RouterLink, SignupForm, NgIcon],
+  imports: [RouterLink, NgOptimizedImage, SignupForm, NgIcon],
   providers: [provideIcons({ lucideGalleryVerticalEnd })],
   host: { class: 'block' },
   template: `
@@ -18,15 +20,25 @@ import { SignupForm } from './signup-form';
             class="flex items-center gap-2 font-medium"
             routerLink="/"
           >
-            <div
-              class="bg-primary text-primary-foreground flex size-6 items-center justify-center rounded-md"
-            >
-              <ng-icon
-                name="lucideGalleryVerticalEnd"
-                class="text-base"
+            @if (brand?.logo; as logo) {
+              <img
+                alt=""
+                class="size-6 object-contain"
+                [ngSrc]="logo"
+                width="24"
+                height="24"
               />
-            </div>
-            Aurora Catalyst
+            } @else {
+              <div
+                class="bg-primary text-primary-foreground flex size-6 items-center justify-center rounded-md"
+              >
+                <ng-icon
+                  name="lucideGalleryVerticalEnd"
+                  class="text-base"
+                />
+              </div>
+            }
+            {{ brandLabel }}
           </a>
         </div>
         <div class="flex flex-1 items-center justify-center">
@@ -45,4 +57,8 @@ import { SignupForm } from './signup-form';
     </div>
   `,
 })
-export default class SignUpComponent {}
+export default class SignUpComponent {
+  // Build-time brand declared per installation in the environment.
+  readonly brand = environment.appearance?.brand;
+  readonly brandLabel = [this.brand?.name, this.brand?.subtitle].filter(Boolean).join(' ');
+}
