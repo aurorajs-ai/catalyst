@@ -57,7 +57,7 @@
       "path": "frontend/src/app/domains/admin/apps/business-partner-portal/partner-extraction-field/features/partner-extraction-field-list-actions-cell.component.ts"
     },
     {
-      "integrity": "sha1:bc6dae47dc014ed5716ccc95090dbef11f25f766",
+      "integrity": "sha1:4adee266cbbe330066ec60e475de91bc3b2c8ea5",
       "path": "frontend/src/app/domains/admin/apps/business-partner-portal/partner-extraction-field/features/partner-extraction-field-list.component.ts"
     },
     {

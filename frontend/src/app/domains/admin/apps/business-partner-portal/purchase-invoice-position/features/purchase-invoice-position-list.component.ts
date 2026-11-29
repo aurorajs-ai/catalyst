@@ -41,7 +41,6 @@ import { lucideList } from '@ng-icons/lucide';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { type BusinessPartnerPortalPurchaseInvoicePosition } from '@src/src/app/aurora.types';
 import { flexRenderComponent } from '@tanstack/angular-table';
-import { catchError, of } from 'rxjs';
 import { PURCHASE_INVOICE_POSITION_LIST_CONFIG } from '../data-access/purchase-invoice-position.list-config';
 import { getPurchaseInvoicePositionStandaloneColumns } from '../purchase-invoice-position.columns';
 import { PurchaseInvoicePositionListActionsCell } from './purchase-invoice-position-list-actions-cell.component';
@@ -149,12 +148,9 @@ export default class PurchaseInvoicePositionListComponent {
   // associated with this entity type (the port itself does the scoping), so
   // associatedGroupIds is simply every group id the catalog returned.
   private readonly customFieldCatalogService = inject(CustomFieldCatalogService);
-  // No initialValue: undefined means "not loaded yet", which a deferred URL filter waits for. A failed
-  // catalog resolves as "no definitions" so that wait always ends.
+  // No initialValue: undefined means "not loaded yet", which a deferred URL filter waits for.
   private readonly customFieldCatalog = toSignal(
-    this.customFieldCatalogService
-      .fetch('BusinessPartnerPortalPurchaseInvoicePosition')
-      .pipe(catchError(() => of({ groups: [] }))),
+    this.customFieldCatalogService.fetch('BusinessPartnerPortalPurchaseInvoicePosition'),
   );
   // ENCRYPTED is excluded HERE, once — the list never gives it a synthetic column, a search
   // target, or a filter entry, because none of those consumers ever see it in the first place

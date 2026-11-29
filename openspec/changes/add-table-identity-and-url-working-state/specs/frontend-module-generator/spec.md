@@ -2,7 +2,7 @@
 
 ### Requirement: List-component template emits the `tableId`
 
-The `<mod>-list.component.ts` template SHALL emit a `tableId` with the format `<bc>.<module>.list`, built from the module's bounded context and module name in the YAML (camelCase segments), and SHALL pass it to `au-column-toggle`. The route-owning list SHALL also bind its working state to the URL; a list in `mode="embed"` SHALL keep its working state in memory.
+The `<mod>-list.component.ts` template SHALL emit a `tableId` with the format `<bc>.<module>.list`, built from the module's bounded context and module name in the YAML (camelCase segments), and SHALL pass it to `au-column-toggle`. A list that supports embedding SHALL use `<bc>.<module>.embed` instead while it runs with `mode() === 'embed'`, because its embedded columns differ from the standalone ones and the persisted layout must not leak between the two. The route-owning list SHALL also bind its working state to the URL; a list in `mode="embed"` SHALL keep its working state in memory.
 
 #### Scenario: Id emitted from the YAML
 
@@ -13,6 +13,11 @@ The `<mod>-list.component.ts` template SHALL emit a `tableId` with the format `<
 
 - **WHEN** the codegen processes module `businessPartner` of bounded context `businessPartnerPortal`
 - **THEN** the emitted `tableId` is `businessPartnerPortal.businessPartner.list`
+
+#### Scenario: Embedded instance has its own id
+
+- **WHEN** the emitted list of an embed-capable module runs with `mode() === 'embed'`
+- **THEN** its column toggle receives `<bc>.<module>.embed`, and in standalone mode `<bc>.<module>.list`
 
 #### Scenario: Embed mode does not bind the URL
 

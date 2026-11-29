@@ -42,7 +42,7 @@ import { HlmAlertDialog, HlmAlertDialogImports } from '@spartan-ng/helm/alert-di
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { type FixtureCustomFieldParent } from '@src/src/app/aurora.types';
 import { flexRenderComponent } from '@tanstack/angular-table';
-import { catchError, lastValueFrom, of } from 'rxjs';
+import { lastValueFrom } from 'rxjs';
 import { getCustomFieldParentStandaloneColumns } from '../custom-field-parent.columns';
 import { CUSTOM_FIELD_PARENT_LIST_CONFIG } from '../data-access/custom-field-parent.list-config';
 import { CustomFieldParentListActionsCell } from './custom-field-parent-list-actions-cell.component';
@@ -196,12 +196,9 @@ export default class CustomFieldParentListComponent {
   // associated with this entity type (the port itself does the scoping), so
   // associatedGroupIds is simply every group id the catalog returned.
   private readonly customFieldCatalogService = inject(CustomFieldCatalogService);
-  // No initialValue: undefined means "not loaded yet", which a deferred URL filter waits for. A failed
-  // catalog resolves as "no definitions" so that wait always ends.
+  // No initialValue: undefined means "not loaded yet", which a deferred URL filter waits for.
   private readonly customFieldCatalog = toSignal(
-    this.customFieldCatalogService
-      .fetch('FixtureCustomFieldParent')
-      .pipe(catchError(() => of({ groups: [] }))),
+    this.customFieldCatalogService.fetch('FixtureCustomFieldParent'),
   );
   // ENCRYPTED is excluded HERE, once — the list never gives it a synthetic column, a search
   // target, or a filter entry, because none of those consumers ever see it in the first place

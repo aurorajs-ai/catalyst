@@ -127,7 +127,7 @@ const OPERATOR_TRANSLATION_KEYS: Record<string, string> = Object.fromEntries(
                   class="flex items-center justify-between gap-2 rounded-md border px-2 py-1.5 text-xs"
                 >
                   <span class="truncate">
-                    <span class="font-medium">{{ filter.columnLabel }}</span>
+                    <span class="font-medium">{{ chipLabel(filter) }}</span>
                     {{ t(operatorTranslationKey(filter.operator)) }}
                     <span class="font-medium">{{ filter.value }}</span>
                   </span>
@@ -179,6 +179,14 @@ export class TableFilters {
 
   readonly operatorKey = () =>
     OPERATOR_TRANSLATION_KEYS[this.filterOperator()] ?? this.filterOperator();
+
+  /**
+   * Chip label read from the current columns at render time: a filter restored from the URL is
+   * built before the translations load, so its stored `columnLabel` can still be a raw key.
+   */
+  chipLabel(filter: ColumnFilter): string {
+    return this.columns().find((c) => c.key === filter.column)?.label ?? filter.columnLabel;
+  }
 
   operatorTranslationKey(op: string): string {
     return OPERATOR_TRANSLATION_KEYS[op] ?? op;

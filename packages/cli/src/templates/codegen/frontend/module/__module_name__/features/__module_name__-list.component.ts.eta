@@ -11,7 +11,8 @@
   const modNamesKebab = it.fmt.toKebabCase(it.schema.moduleNames);
   const modUpperSnake = it.fmt.toUpperSnakeCase(it.schema.moduleName);
   /* Stable table identity: <bc>.<module>.list, camelCase segments (the resolver emits the same id). */
-  const tableId = `${it.fmt.toCamelCase(it.schema.boundedContextName)}.${modCamel}.list`;
+  const tableIdBase = `${it.fmt.toCamelCase(it.schema.boundedContextName)}.${modCamel}`;
+  const tableId = `${tableIdBase}.list`;
   const aggregate = it.schema.aggregateName;
 
   // Icon: direct ng-icons name from front.outlineIcon (e.g. "lucideTag")
@@ -252,7 +253,6 @@
   ];
   if (hasCustomFields) {
     importsArray.push({ items: ['toSignal'], path: '@angular/core/rxjs-interop' });
-    importsArray.push({ items: ['catchError', 'of'], path: 'rxjs' });
   }
 
   if (it.isI18n) {
@@ -474,7 +474,7 @@ _%>
             (filtersChange)="paginated.setFilters($event)"
           />
           <au-column-toggle
-            [tableId]="tableId"
+            [tableId]="tableId<% if (supportsEmbed) { %>()<% } %>"
             [table]="paginated.table"
             [columns]="toggleableColumns()"
           />
@@ -577,7 +577,12 @@ export default class <%= modPascal %>ListComponent<% if (supportsEmbed) { %> imp
 <% } -%>
 
   // state
+<% if (supportsEmbed) { -%>
+  // Embed and standalone render different columns, so each keeps its own stored layout.
+  protected readonly tableId = computed(() => (this.mode() === 'embed' ? '<%= tableIdBase %>.embed' : '<%= tableId %>'));
+<% } else { -%>
   protected readonly tableId = '<%= tableId %>';
+<% } -%>
 <% if (supportsEmbed) { -%>
   private readonly dataResolved =
     this.mode() === 'embed'
@@ -643,10 +648,9 @@ export default class <%= modPascal %>ListComponent<% if (supportsEmbed) { %> imp
   // associated with this entity type (the port itself does the scoping), so
   // associatedGroupIds is simply every group id the catalog returned.
   private readonly customFieldCatalogService = inject(CustomFieldCatalogService);
-  // No initialValue: undefined means "not loaded yet", which a deferred URL filter waits for. A failed
-  // catalog resolves as "no definitions" so that wait always ends.
+  // No initialValue: undefined means "not loaded yet", which a deferred URL filter waits for.
   private readonly customFieldCatalog = toSignal(
-    this.customFieldCatalogService.fetch('<%= aggregate %>').pipe(catchError(() => of({ groups: [] }))),
+    this.customFieldCatalogService.fetch('<%= aggregate %>'),
   );
   // ENCRYPTED is excluded HERE, once — the list never gives it a synthetic column, a search
   // target, or a filter entry, because none of those consumers ever see it in the first place
@@ -861,7 +865,7 @@ export default class <%= modPascal %>ListComponent<% if (supportsEmbed) { %> imp
   // initializer, so the gate is evaluated inside the binding effects.
 <% } -%>
   protected readonly urlState = useUrlWorkingState({
-    tableId: this.tableId,
+    tableId: <% if (supportsEmbed) { %>'<%= tableId %>'<% } else { %>this.tableId<% } %>,
     paginated: this.paginated,
 <% if (hasCustomFields) { -%>
     metadata: buildWorkingStateMetadata(this.baseColumns, {

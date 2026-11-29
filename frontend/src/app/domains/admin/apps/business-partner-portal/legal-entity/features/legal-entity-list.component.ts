@@ -51,7 +51,7 @@ import {
   type ToolsMailbox,
 } from '@src/src/app/aurora.types';
 import { flexRenderComponent } from '@tanstack/angular-table';
-import { catchError, lastValueFrom, of } from 'rxjs';
+import { lastValueFrom } from 'rxjs';
 import { LEGAL_ENTITY_LIST_CONFIG } from '../data-access/legal-entity.list-config';
 import { getLegalEntityStandaloneColumns } from '../legal-entity.columns';
 import { LegalEntityListActionsCell } from './legal-entity-list-actions-cell.component';
@@ -211,12 +211,9 @@ export default class LegalEntityListComponent {
   // associated with this entity type (the port itself does the scoping), so
   // associatedGroupIds is simply every group id the catalog returned.
   private readonly customFieldCatalogService = inject(CustomFieldCatalogService);
-  // No initialValue: undefined means "not loaded yet", which a deferred URL filter waits for. A failed
-  // catalog resolves as "no definitions" so that wait always ends.
+  // No initialValue: undefined means "not loaded yet", which a deferred URL filter waits for.
   private readonly customFieldCatalog = toSignal(
-    this.customFieldCatalogService
-      .fetch('BusinessPartnerPortalLegalEntity')
-      .pipe(catchError(() => of({ groups: [] }))),
+    this.customFieldCatalogService.fetch('BusinessPartnerPortalLegalEntity'),
   );
   // ENCRYPTED is excluded HERE, once — the list never gives it a synthetic column, a search
   // target, or a filter entry, because none of those consumers ever see it in the first place

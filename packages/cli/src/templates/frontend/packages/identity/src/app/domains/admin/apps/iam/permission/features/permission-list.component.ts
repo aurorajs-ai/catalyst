@@ -116,7 +116,7 @@ import { PermissionListActionsCell } from './permission-list-actions-cell.compon
             (filtersChange)="paginated.setFilters($event)"
           />
           <au-column-toggle
-            [tableId]="tableId"
+            [tableId]="tableId()"
             [table]="paginated.table"
             [columns]="toggleableColumns()"
           />
@@ -273,7 +273,10 @@ export default class PermissionListComponent implements OnInit {
   protected readonly containerClass = computed(() => listContainerClass(this.mode()));
 
   // state
-  protected readonly tableId = 'iam.permission.list';
+  // Embed and standalone render different columns, so each keeps its own stored layout.
+  protected readonly tableId = computed(() =>
+    this.mode() === 'embed' ? 'iam.permission.embed' : 'iam.permission.list',
+  );
   private readonly dataResolved =
     this.mode() === 'embed'
       ? null
@@ -355,7 +358,7 @@ export default class PermissionListComponent implements OnInit {
   // The route owns the URL only in standalone mode: signal inputs are not set yet in a field
   // initializer, so the gate is evaluated inside the binding effects.
   protected readonly urlState = useUrlWorkingState({
-    tableId: this.tableId,
+    tableId: 'iam.permission.list',
     paginated: this.paginated,
     metadata: buildWorkingStateMetadata(this.baseColumns, { defaultPageSize: DEFAULT_PAGE_SIZE }),
     resolved: this.dataResolved?.workingState,
