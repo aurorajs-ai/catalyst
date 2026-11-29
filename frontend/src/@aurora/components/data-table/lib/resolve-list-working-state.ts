@@ -1,5 +1,6 @@
 import type { ActivatedRouteSnapshot } from '@angular/router';
 import { readWorkingStateCopy } from '../services/working-state-storage';
+import type { TableId } from '../types';
 import {
   isSearchDeferred,
   parseWorkingState,
@@ -12,7 +13,7 @@ import {
 const OWNED_PARAM_KEYS = ['search', 'sort', 'page', 'size', 'filter'] as const;
 
 export interface ResolveListWorkingStateOptions {
-  readonly tableId: string;
+  readonly tableId: TableId;
   readonly metadata: WorkingStateMetadata;
   readonly valueRules?: ValueRules;
 }

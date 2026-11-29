@@ -1,19 +1,25 @@
 import { convertToParamMap, type ActivatedRouteSnapshot } from '@angular/router';
 import { writeWorkingStateCopy } from '../services/working-state-storage';
 import { buildWorkingStateMetadata } from './parse-working-state';
-import { resolveListWorkingState } from './resolve-list-working-state';
+import {
+  resolveListWorkingState,
+  type ResolveListWorkingStateOptions,
+} from './resolve-list-working-state';
 
 const TABLE_ID = 'iam.tag.list';
 const COPY_KEY = `au-data-table-working-state:${TABLE_ID}`;
 
 const COLUMNS = [{ id: 'name', sortable: true, filterable: true }];
-const OPTIONS = { tableId: TABLE_ID, metadata: buildWorkingStateMetadata(COLUMNS, {}) };
-const DEFERRING = {
+const OPTIONS: ResolveListWorkingStateOptions = {
+  tableId: TABLE_ID,
+  metadata: buildWorkingStateMetadata(COLUMNS, {}),
+};
+const DEFERRING: ResolveListWorkingStateOptions = {
   tableId: TABLE_ID,
   metadata: buildWorkingStateMetadata(COLUMNS, { deferredColumnPrefixes: ['customField.'] }),
 };
 
-const DEFERRING_SEARCH = {
+const DEFERRING_SEARCH: ResolveListWorkingStateOptions = {
   tableId: TABLE_ID,
   metadata: buildWorkingStateMetadata(COLUMNS, { deferSearch: true }),
 };
@@ -91,7 +97,10 @@ describe('resolveListWorkingState', () => {
   });
 
   it('signals no fetch for a non-empty search when the table defers its search', () => {
-    const result = resolveListWorkingState(snapshot({ search: 'acme', page: '1' }), DEFERRING_SEARCH);
+    const result = resolveListWorkingState(
+      snapshot({ search: 'acme', page: '1' }),
+      DEFERRING_SEARCH,
+    );
 
     expect(result.skipFetch).toBe(true);
     expect(result.filter).toBe('none');

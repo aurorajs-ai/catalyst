@@ -1,5 +1,12 @@
-import { computed, effect, inject, signal, untracked, type Signal } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import {
+  computed,
+  DestroyRef,
+  effect,
+  inject,
+  signal,
+  untracked,
+  type Signal,
+} from '@angular/core';
 import { ActivatedRoute, Router, type ParamMap } from '@angular/router';
 import { TranslocoService } from '@jsverse/transloco';
 import { toast } from '@spartan-ng/brain/sonner';
@@ -14,7 +21,7 @@ import {
 } from '../../components/data-table/lib/parse-working-state';
 import { serializeWorkingState } from '../../components/data-table/lib/serialize-working-state';
 import { writeWorkingStateCopy } from '../../components/data-table/services/working-state-storage';
-import type { TableWorkingState } from '../../components/data-table/types';
+import type { TableId, TableWorkingState } from '../../components/data-table/types';
 
 /** The params this binding owns. `view` and foreign params are never read or written here. */
 const OWNED_PARAM_KEYS = ['search', 'sort', 'page', 'size', 'filter'] as const;
@@ -27,7 +34,7 @@ export interface UrlWorkingStateTable {
 }
 
 export interface UrlWorkingStateConfig {
-  readonly tableId: string;
+  readonly tableId: TableId;
   readonly paginated: UrlWorkingStateTable;
   /** Allow-list used to parse external query changes. */
   readonly metadata: WorkingStateMetadata;
@@ -75,6 +82,7 @@ export function useUrlWorkingState(config: UrlWorkingStateConfig): UrlWorkingSta
   const router = inject(Router);
   const route = inject(ActivatedRoute);
   const transloco = inject(TranslocoService);
+  const destroyRef = inject(DestroyRef);
   const { paginated, metadata } = config;
 
   const deferredRaw = signal<string | undefined>(config.resolved?.deferredFilterRaw);
@@ -86,8 +94,11 @@ export function useUrlWorkingState(config: UrlWorkingStateConfig): UrlWorkingSta
   );
 
   // What the URL carries, as far as this binding knows. Own writes update it synchronously so
-  // that the router's echo is recognized and not re-applied as an external change.
-  let knownParams = readOwnedParams(route.snapshot.queryParamMap);
+  // that the router's echo is recognized and not re-applied as an external change. Read lazily:
+  // a disabled (embedded) binding must never touch the route.
+  let knownParams: WorkingStateParams | undefined;
+  const known = (): WorkingStateParams =>
+    (knownParams ??= readOwnedParams(route.snapshot.queryParamMap));
 
   function notify(issues: readonly WorkingStateIssue[]): void {
     const messages: string[] = [];
@@ -99,7 +110,7 @@ export function useUrlWorkingState(config: UrlWorkingStateConfig): UrlWorkingSta
   }
 
   function writeUrl(params: WorkingStateParams): void {
-    if (sameParams(params, knownParams)) return;
+    if (sameParams(params, known())) return;
     knownParams = params;
     const queryParams: Record<string, string | null> = {};
     for (const key of OWNED_PARAM_KEYS) queryParams[key] = params[key] ?? null;
@@ -120,6 +131,41 @@ export function useUrlWorkingState(config: UrlWorkingStateConfig): UrlWorkingSta
     if (!config.enabled() || entryNoticeShown) return;
     entryNoticeShown = true;
     notify(config.resolved?.issues ?? []);
+  });
+
+  const followQuery = (map: ParamMap): void => {
+    if (!config.enabled()) return;
+    const incoming = readOwnedParams(map);
+    if (sameParams(incoming, known())) return;
+    knownParams = incoming;
+
+    const hasParams = OWNED_PARAM_KEYS.some((key) => incoming[key] !== undefined);
+    if (!hasParams) {
+      // Re-entering the same list without params: the current state is what the user left.
+      writeUrl(serialize(paginated.workingState()));
+      return;
+    }
+
+    const result = parseWorkingState(incoming, metadata, config.valueRules);
+    notify(result.issues);
+    const waitsForSearch = isSearchDeferred(metadata, result.state.search);
+    deferredRaw.set(result.deferredFilterRaw);
+    searchDeferred.set(waitsForSearch);
+    paginated.hydrate(result.state);
+    if (result.filter !== 'deferred' && !waitsForSearch) void paginated.refetch();
+  };
+
+  // Subscribes once, the first time the binding is enabled; `route.queryParamMap` is not touched
+  // before that. Declared before the write effect: its first emission must be compared with the
+  // URL as it was before this binding wrote anything.
+  let subscribed = false;
+  effect(() => {
+    if (!config.enabled() || subscribed) return;
+    subscribed = true;
+    untracked(() => {
+      const subscription = route.queryParamMap.subscribe(followQuery);
+      destroyRef.onDestroy(() => subscription.unsubscribe());
+    });
   });
 
   // Canonical URL and stored copy follow the state. While a deferred filter is pending the state
@@ -153,28 +199,6 @@ export function useUrlWorkingState(config: UrlWorkingStateConfig): UrlWorkingSta
       searchDeferred.set(false);
       void paginated.refetch();
     });
-  });
-
-  route.queryParamMap.pipe(takeUntilDestroyed()).subscribe((map) => {
-    if (!config.enabled()) return;
-    const incoming = readOwnedParams(map);
-    if (sameParams(incoming, knownParams)) return;
-    knownParams = incoming;
-
-    const hasParams = OWNED_PARAM_KEYS.some((key) => incoming[key] !== undefined);
-    if (!hasParams) {
-      // Re-entering the same list without params: the current state is what the user left.
-      writeUrl(serialize(paginated.workingState()));
-      return;
-    }
-
-    const result = parseWorkingState(incoming, metadata, config.valueRules);
-    notify(result.issues);
-    const waitsForSearch = isSearchDeferred(metadata, result.state.search);
-    deferredRaw.set(result.deferredFilterRaw);
-    searchDeferred.set(waitsForSearch);
-    paginated.hydrate(result.state);
-    if (result.filter !== 'deferred' && !waitsForSearch) void paginated.refetch();
   });
 
   return { pending };

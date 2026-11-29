@@ -6,7 +6,7 @@ Defines the stable identity of a data table (`tableId`), the serializable workin
 
 ### Requirement: Every table SHALL declare a stable tableId
 
-Every data table SHALL declare a `tableId` with the format `<bc>.<module>.<variant>[.<dataKey>]`. `<bc>` and `<module>` MUST be camelCase, cased like the permission names. `<variant>` distinguishes tables of one module. The optional `<dataKey>` is a stable key taken from data, declared only by a table whose columns depend on a data record; generated lists never emit it. The id MUST NOT depend on the URL or router state.
+Every data table that persists state (it mounts `au-column-toggle` or binds its working state) SHALL declare a `tableId` with the format `<bc>.<module>.<variant>[.<dataKey>]`, with `<bc>` and `<module>` in camelCase like the permission names. `<variant>` distinguishes tables of one module. The optional `<dataKey>` comes from data, only for a table whose columns depend on a record. The id MUST NOT depend on the URL or router state.
 
 #### Scenario: Main list id
 
@@ -15,8 +15,8 @@ Every data table SHALL declare a `tableId` with the format `<bc>.<module>.<varia
 
 #### Scenario: Two tables on one route
 
-- **WHEN** a detail route renders the main list of a module and an m2m manager of the same module
-- **THEN** each table has a distinct `tableId` (e.g. `iam.role.list` and `iam.role.m2mManager`)
+- **WHEN** a detail route renders two lists that each mount a column toggle
+- **THEN** each table has a distinct `tableId` (e.g. `businessPartnerPortal.legalEntityContact.list` and `businessPartnerPortal.legalEntityExtractionField.list`, both embedded in the legal entity detail)
 
 #### Scenario: Permission derivation
 
@@ -39,8 +39,8 @@ The working state of a list (search, sort, page, size, filter) SHALL map to the 
 
 #### Scenario: Readable params
 
-- **WHEN** the user searches `acme`, sorts by `createdAt` descending and goes to page 2 with 25 rows
-- **THEN** the URL query contains `search=acme&sort=-createdAt&page=2&size=25`
+- **WHEN** the user searches `acme`, sorts by `createdAt` descending and goes to page 2 with 20 rows
+- **THEN** the URL query contains `search=acme&sort=-createdAt&page=2&size=20`
 
 #### Scenario: Default values are not required
 
@@ -181,8 +181,8 @@ On first load of a route-owning list, the working state parsed from the URL (or 
 
 #### Scenario: Deep link to page 2
 
-- **WHEN** the user opens `/iam/tag?page=2&size=25&sort=-name`
-- **THEN** the first fetched page is page 2 with 25 rows ordered by `name` descending, and no page-0 fetch precedes it
+- **WHEN** the user opens `/iam/tag?page=2&size=20&sort=-name`
+- **THEN** the first fetched page is page 2 with 20 rows ordered by `name` descending, and no page-0 fetch precedes it
 
 #### Scenario: No params and no stored copy
 
