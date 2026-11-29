@@ -76,3 +76,23 @@ describe('TableFilters controlled value', () => {
     ]);
   });
 });
+
+describe('TableFilters chip label', () => {
+  it('reflects the current column label, not the one captured when the filter was restored', () => {
+    const { fixture } = createComponent();
+    const restored: ColumnFilter = { ...FILTER, columnLabel: 'common.name.key' };
+    fixture.componentRef.setInput('value', [restored]);
+    fixture.detectChanges();
+
+    expect(fixture.componentInstance.chipLabel(restored)).toBe('Name');
+
+    fixture.componentRef.setInput('columns', [{ key: 'name', label: 'Nombre' }]);
+    expect(fixture.componentInstance.chipLabel(restored)).toBe('Nombre');
+  });
+
+  it('falls back to the stored label when the column is no longer declared', () => {
+    const { fixture } = createComponent();
+
+    expect(fixture.componentInstance.chipLabel({ ...FILTER, column: 'gone', columnLabel: 'Gone' })).toBe('Gone');
+  });
+});

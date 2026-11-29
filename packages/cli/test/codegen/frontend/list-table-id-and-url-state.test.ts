@@ -109,6 +109,21 @@ describe('frontend codegen — list component: table identity and URL working st
       expect(out).to.match(/<au-column-toggle[^>]*\[tableId\]="tableId"/);
     });
 
+    it('an embeddable list keeps the .list id standalone and uses a distinct .embed id in embed mode', () => {
+      const out = renderList(EMBED);
+
+      expect(out).to.match(
+        /protected readonly tableId = computed\(\(\) => \(this\.mode\(\) === 'embed' \? 'iam\.tag\.embed' : 'iam\.tag\.list'\)\);/,
+      );
+      expect(out).to.match(/<au-column-toggle[^>]*\[tableId\]="tableId\(\)"/);
+      // The route owns the URL only in standalone mode, so the binding keeps the standalone id.
+      expect(out).to.include("tableId: 'iam.tag.list',");
+    });
+
+    it('a non-embeddable list has no .embed id', () => {
+      expect(renderList(TAG)).to.not.include('.embed');
+    });
+
     it('multi-word segments keep camelCase: businessPartnerPortal.businessPartner.list', () => {
       const out = renderList(BUSINESS_PARTNER);
 
@@ -189,15 +204,14 @@ describe('frontend codegen — list component: table identity and URL working st
   });
 
   describe('custom fields (hasCustomFields: true)', () => {
-    it('the catalog signal has no initialValue and falls back to no definitions on error', () => {
+    it('the catalog signal has no initialValue and does not swallow a failed fetch', () => {
       const out = renderList(CUSTOM_FIELDS);
       const catalog = out.match(/private readonly customFieldCatalog = toSignal\([\s\S]*?\);\n/);
 
       expect(catalog, 'customFieldCatalog signal').to.not.be.null;
       expect(catalog![0]).to.not.include('initialValue');
-      expect(catalog![0]).to.include('catchError(() => of({ groups: [] }))');
-      expect(out).to.match(/import \{[^}]*catchError[^}]*\} from 'rxjs'/);
-      expect(out).to.match(/import \{[^}]*\bof\b[^}]*\} from 'rxjs'/);
+      expect(catalog![0]).to.not.include('catchError');
+      expect(out).to.not.include('catchError');
     });
 
     it('the metadata defers custom-field columns and the late metadata waits for the catalog', () => {

@@ -139,7 +139,7 @@ import { PartnerExtractionFieldListActionsCell } from './partner-extraction-fiel
             (filtersChange)="paginated.setFilters($event)"
           />
           <au-column-toggle
-            [tableId]="tableId"
+            [tableId]="tableId()"
             [table]="paginated.table"
             [columns]="toggleableColumns()"
           />
@@ -309,7 +309,12 @@ export default class PartnerExtractionFieldListComponent implements OnInit {
   protected readonly containerClass = computed(() => listContainerClass(this.mode()));
 
   // state
-  protected readonly tableId = 'businessPartnerPortal.partnerExtractionField.list';
+  // Embed and standalone render different columns, so each keeps its own stored layout.
+  protected readonly tableId = computed(() =>
+    this.mode() === 'embed'
+      ? 'businessPartnerPortal.partnerExtractionField.embed'
+      : 'businessPartnerPortal.partnerExtractionField.list',
+  );
   private readonly dataResolved =
     this.mode() === 'embed'
       ? null
@@ -399,7 +404,7 @@ export default class PartnerExtractionFieldListComponent implements OnInit {
   // The route owns the URL only in standalone mode: signal inputs are not set yet in a field
   // initializer, so the gate is evaluated inside the binding effects.
   protected readonly urlState = useUrlWorkingState({
-    tableId: this.tableId,
+    tableId: 'businessPartnerPortal.partnerExtractionField.list',
     paginated: this.paginated,
     metadata: buildWorkingStateMetadata(this.baseColumns, { defaultPageSize: DEFAULT_PAGE_SIZE }),
     resolved: this.dataResolved?.workingState,

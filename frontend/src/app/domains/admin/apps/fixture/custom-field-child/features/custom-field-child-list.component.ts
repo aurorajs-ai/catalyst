@@ -45,7 +45,7 @@ import { HlmDialogImports } from '@spartan-ng/helm/dialog';
 import { HlmSpinnerImports } from '@spartan-ng/helm/spinner';
 import { type FixtureCustomFieldChild } from '@src/src/app/aurora.types';
 import { flexRenderComponent } from '@tanstack/angular-table';
-import { catchError, lastValueFrom, of } from 'rxjs';
+import { lastValueFrom } from 'rxjs';
 import {
   getCustomFieldChildEmbedColumns,
   getCustomFieldChildStandaloneColumns,
@@ -125,7 +125,7 @@ import { CustomFieldChildListActionsCell } from './custom-field-child-list-actio
             (filtersChange)="paginated.setFilters($event)"
           />
           <au-column-toggle
-            [tableId]="tableId"
+            [tableId]="tableId()"
             [table]="paginated.table"
             [columns]="toggleableColumns()"
           />
@@ -285,7 +285,10 @@ export default class CustomFieldChildListComponent implements OnInit {
   protected readonly containerClass = computed(() => listContainerClass(this.mode()));
 
   // state
-  protected readonly tableId = 'fixture.customFieldChild.list';
+  // Embed and standalone render different columns, so each keeps its own stored layout.
+  protected readonly tableId = computed(() =>
+    this.mode() === 'embed' ? 'fixture.customFieldChild.embed' : 'fixture.customFieldChild.list',
+  );
   private readonly dataResolved =
     this.mode() === 'embed'
       ? null
@@ -312,12 +315,9 @@ export default class CustomFieldChildListComponent implements OnInit {
   // associated with this entity type (the port itself does the scoping), so
   // associatedGroupIds is simply every group id the catalog returned.
   private readonly customFieldCatalogService = inject(CustomFieldCatalogService);
-  // No initialValue: undefined means "not loaded yet", which a deferred URL filter waits for. A failed
-  // catalog resolves as "no definitions" so that wait always ends.
+  // No initialValue: undefined means "not loaded yet", which a deferred URL filter waits for.
   private readonly customFieldCatalog = toSignal(
-    this.customFieldCatalogService
-      .fetch('FixtureCustomFieldChild')
-      .pipe(catchError(() => of({ groups: [] }))),
+    this.customFieldCatalogService.fetch('FixtureCustomFieldChild'),
   );
   // ENCRYPTED is excluded HERE, once — the list never gives it a synthetic column, a search
   // target, or a filter entry, because none of those consumers ever see it in the first place
@@ -461,7 +461,7 @@ export default class CustomFieldChildListComponent implements OnInit {
   // The route owns the URL only in standalone mode: signal inputs are not set yet in a field
   // initializer, so the gate is evaluated inside the binding effects.
   protected readonly urlState = useUrlWorkingState({
-    tableId: this.tableId,
+    tableId: 'fixture.customFieldChild.list',
     paginated: this.paginated,
     metadata: buildWorkingStateMetadata(this.baseColumns, {
       defaultPageSize: DEFAULT_PAGE_SIZE,

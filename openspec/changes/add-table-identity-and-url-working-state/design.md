@@ -197,8 +197,8 @@ invalid part elsewhere still discards the whole filter immediately.
   wrong flash. It returns `pagination: undefined` and the parsed state, and the scalars are already
   applied.
 - Component: the template turns the catalog into a signal WITHOUT `initialValue`, so `undefined`
-  means "not loaded". It also adds `catchError(() => of({ groups: [] }))`, so a failed catalog
-  resolves too, as "no definitions". Once the catalog has loaded, `useUrlWorkingState` re-parses
+  means "not loaded". It adds no `catchError`: a failed catalog fetch stays visible (the table keeps
+  its loading state) instead of resolving as "no definitions". Once the catalog has loaded, `useUrlWorkingState` re-parses
   `deferredFilterRaw` against metadata built from `customFieldColumns()`, with no deferred prefixes.
   A valid filter is hydrated into the atom with `paginated.hydrate(...)` and then fetched once. An
   invalid one is discarded with the notice and the URL is rewritten; the fetch then runs without a
@@ -321,7 +321,10 @@ route has activated.
 - `tableId` in the list template: `` `${toCamelCase(bc)}.${toCamelCase(module)}.list` ``, the same
   formatters the `@Auth('<bc>.<module>.get')` decorators use in the backend templates. For example,
   `businessPartnerPortal.businessPartner.list`. It is emitted as a `protected readonly tableId`, then
-  bound to `<au-column-toggle [tableId]="tableId">` and passed to `useUrlWorkingState`.
+  bound to `<au-column-toggle [tableId]="tableId">` and passed to `useUrlWorkingState`. An
+  embed-capable list emits `tableId` as a `computed` that returns `<bc>.<module>.embed` in embed mode
+  (its columns differ, so the stored layout must not be shared with the standalone list), and
+  `useUrlWorkingState` keeps the literal `.list` id because it is enabled only in standalone mode.
 - Embed mode: the template passes `enabled: () => this.mode() === 'standalone'`, evaluated inside
   the effect. Signal inputs are applied after the constructor, so reading `mode()` in a field
   initializer is not a reliable gate. A list rendered with `mode="embed"` sits under its host's

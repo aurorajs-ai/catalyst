@@ -57,7 +57,7 @@
       "path": "frontend/src/app/domains/admin/apps/business-partner-portal/legal-entity/features/legal-entity-list-actions-cell.component.ts"
     },
     {
-      "integrity": "sha1:a4aac31f9e5b0f3a8f6b0e6ee0b39c4d23a850a5",
+      "integrity": "sha1:43b2f882fd26c19da7b33f3b71058161915efdd5",
       "path": "frontend/src/app/domains/admin/apps/business-partner-portal/legal-entity/features/legal-entity-list.component.ts"
     },
     {
