@@ -7,7 +7,7 @@ status: In Progress
 assignee:
   - '@carlos'
 created_date: '2026-11-28T09:12:48Z'
-updated_date: '2026-11-29T17:12:16Z'
+updated_date: '2026-11-29T17:22:01Z'
 labels:
   - tier:complex
   - lane:frontier
@@ -59,9 +59,9 @@ Files to touch:
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Scoped tests pass with the command declared in the task
-- [ ] #2 Prettier and barrels lint pass on the diff
-- [ ] #3 Every acceptance criterion is checked with evidence
+- [x] #1 Scoped tests pass with the command declared in the task
+- [x] #2 Prettier and barrels lint pass on the diff
+- [x] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
 
@@ -111,6 +111,15 @@ created: 2026-11-29T17:12:16Z
 ---
 
 #12: actualizada en https://github.com/aurorajs-ai/docs/pull/23 (commit 62e44b9, rama docs/table-identity-and-url-working-state). Escrita con `catalyst-docs-from-spec` desde el change archivado `openspec/changes/archive/2026-11-29-add-table-identity-and-url-working-state/`: concepto, guía y referencia nuevas del estado de trabajo de la tabla (en, es), referencia de composables e índices. `pnpm build` 214 páginas; `pnpm check:links` 478 enlaces, ninguno roto.
+
+---
+
+author: @carlos
+created: 2026-11-29T17:22:01Z
+
+---
+
+DoD (HEAD 815642f70): #1 test acotado de la tarea 148 ficheros / 1872 tests en verde; #2 Prettier aplicado a 14 ficheros de frontend/ y espejo regenerado (`pnpm test:packager` 526 en verde), `hr:lint-barrels` sin violaciones blocking (solo avisos HR-BARRELS-005 en generados); #3 los 13 criterios marcados con evidencia. Pendiente #4: PR a main.
 
 ---
 <!-- COMMENTS:END -->
