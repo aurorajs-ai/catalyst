@@ -1,0 +1,205 @@
+# data-table-working-state Specification
+
+## Purpose
+Defines the stable identity of a data table (`tableId`), the serializable working state of a list (search, sort, page, size, filter), its URL codec, its per-table localStorage copy and the strict allow-list parser that validates any externally supplied state before it reaches the table or the backend.
+
+## Requirements
+
+### Requirement: Every table SHALL declare a stable tableId
+
+Every data table that persists state (it mounts `au-column-toggle` or binds its working state) SHALL declare a `tableId` with the format `<bc>.<module>.<variant>[.<dataKey>]`, with `<bc>` and `<module>` in camelCase like the permission names. `<variant>` distinguishes tables of one module. The optional `<dataKey>` comes from data, only for a table whose columns depend on a record. The id MUST NOT depend on the URL or router state.
+
+#### Scenario: Main list id
+
+- **WHEN** the IAM `tag` module declares its main list
+- **THEN** its `tableId` is `iam.tag.list`
+
+#### Scenario: Two tables on one route
+
+- **WHEN** a detail route renders two lists that each mount a column toggle
+- **THEN** each table has a distinct `tableId` (e.g. `businessPartnerPortal.legalEntityContact.list` and `businessPartnerPortal.legalEntityExtractionField.list`, both embedded in the legal entity detail)
+
+#### Scenario: Permission derivation
+
+- **WHEN** the `tableId` is `businessPartnerPortal.businessPartner.list`, or `reporting.report.viewer.<reportId>` with a data key
+- **THEN** the first two segments followed by `get` yield the existing permission name (`businessPartnerPortal.businessPartner.get`, `reporting.report.get`), whatever follows the second segment
+
+#### Scenario: No table falls back to an empty id
+
+- **WHEN** any list component renders `au-column-toggle`, whether generated (the generator emits the id, see `frontend-module-generator`) or hand-written (it declares its own id)
+- **THEN** the `tableId` it passes is a non-empty string matching `<bc>.<module>.<variant>[.<dataKey>]`
+
+#### Scenario: Report viewer tables keyed by report
+
+- **WHEN** the report viewer renders report `A` and, later, report `B`, whose columns differ
+- **THEN** their `tableId`s are `reporting.report.viewer.<idOfA>` and `reporting.report.viewer.<idOfB>`, the data key comes from the report record and not from the URL, and each report's column layout is stored under its own key without affecting the other
+
+### Requirement: The working state SHALL be serializable to URL parameters
+
+The working state of a list (search, sort, page, size, filter) SHALL map to the URL query params `search`, `sort`, `page`, `size` and `filter`. `sort` is a column key, prefixed by `-` for descending. `page` is a zero-based integer. `size` is one of the table's page-size options. The param `view` is reserved: it MUST be accepted without error and MUST have no effect.
+
+#### Scenario: Readable params
+
+- **WHEN** the user searches `acme`, sorts by `createdAt` descending and goes to page 2 with 20 rows
+- **THEN** the URL query contains `search=acme&sort=-createdAt&page=2&size=20`
+
+#### Scenario: Default values are not required
+
+- **WHEN** the working state equals the defaults (no search, default sort, page 0, default size, no filter)
+- **THEN** the URL carries none of these params
+
+#### Scenario: Reserved view param is inert
+
+- **WHEN** the list is opened with `?view=anything`
+- **THEN** the table state and the notice area are unaffected by the `view` param
+
+### Requirement: The filter param SHALL encode a compact JSON tree in base64url
+
+The `filter` param SHALL be the base64url encoding of a JSON tree. A node is `{"and":[...]}`, `{"or":[...]}` or a leaf `{"c":<columnKey>,"o":<operator>,"v":<value>}`. The maximum depth is 2 (root group plus one level of subgroups). The tree stores UI intent (e.g. `contains`, `equals`), never the translated Query DSL `where`. The current filter UI produces a single root `and` group.
+
+#### Scenario: Flat filter list encoding
+
+- **WHEN** a tree with two leaves in a root `and` group, `{"and":[{"c":"name","o":"contains","v":"acme"},{"c":"code","o":"equals","v":"A-1"}]}`, is encoded
+- **THEN** `filter` is a base64url string that decodes to the same tree; the codec does not interpret the operator or the value
+
+#### Scenario: Round trip
+
+- **WHEN** a valid tree is encoded and then parsed against the same table metadata
+- **THEN** the parsed result equals the original tree
+
+#### Scenario: Depth limit
+
+- **WHEN** the decoded tree nests a group inside a group inside a group
+- **THEN** the parser rejects the filter as exceeding the maximum depth
+
+### Requirement: Only the route-owning list SHALL bind its working state to the URL
+
+Only the list that owns its route SHALL read and write its working state in the URL. Secondary tables (an embedded list in `mode="embed"`, an m2m manager, a selection dialog) MUST keep their working state in memory and MUST NOT read or write URL query params.
+
+#### Scenario: Route list writes the URL
+
+- **WHEN** the user sorts the route-owning list `iam.tag.list` by `name`
+- **THEN** the URL query changes to include `sort=name`
+
+#### Scenario: Embedded list leaves the URL alone
+
+- **WHEN** the user searches in a list rendered with `mode="embed"` inside a detail view
+- **THEN** the URL query is unchanged and the search is held in memory
+
+### Requirement: Entering a list with no params SHALL restore the last state of that table
+
+The last URL working state of each route-owning table SHALL be copied to localStorage under a key built from its `tableId`. Entering the list with none of the working-state params present MUST restore that copy into the table and the URL. A reload with params keeps the state in the URL.
+
+#### Scenario: Return from the sidebar
+
+- **WHEN** the user filters `iam.tag.list`, navigates elsewhere, then opens the list again from the sidebar with no query params
+- **THEN** the search, sort, page, size and filter of the previous visit are applied and written to the URL
+
+#### Scenario: Reload keeps the state
+
+- **WHEN** the user reloads the browser on `/iam/tag?search=acme&sort=-createdAt&page=2`
+- **THEN** the table shows the same search, sort and page
+
+#### Scenario: Explicit params win over the copy
+
+- **WHEN** the list is opened with `?search=beta` and a stored copy has `search=acme`
+- **THEN** the table uses `beta`, and the stored copy is updated to the new state
+
+#### Scenario: Copies are per table
+
+- **WHEN** two tables with different `tableId` store their state
+- **THEN** each is stored under its own key and restoring one does not affect the other
+
+### Requirement: A pure strict parser SHALL validate the working state against an allow-list
+
+A pure function SHALL parse the URL working state against the table's metadata. For `filter` it MUST reject: invalid base64url, an encoded length above the maximum, JSON that fails a guarded parse, a node that is not one of the allowed shapes, any extra key, depth above 2, node count above the maximum, a column that is not a filterable column of the table, an operator not allowed for that column, and a value of the wrong type.
+
+#### Scenario: Table-driven rejection classes
+
+- **WHEN** the parser receives each of: `filter=!!!`, an oversized string, `bm90LWpzb24` (not JSON), `{"and":"x"}`, `{"and":[],"extra":1}`, a three-level tree, a tree over the node limit, `{"c":"secret","o":"eq","v":"x"}` for a non-filterable column, `{"c":"name","o":"gt","v":"x"}` for an operator not allowed on `name`, and `{"c":"createdAt","o":"eq","v":123}` with a wrong value type
+- **THEN** each input is rejected and no part of it reaches the table state
+
+#### Scenario: Prototype pollution payload
+
+- **WHEN** the decoded JSON contains `__proto__` or `constructor` keys
+- **THEN** the filter is rejected as having extra keys and `Object.prototype` is not modified
+
+#### Scenario: Valid tree accepted
+
+- **WHEN** the filter is `{"and":[{"c":"name","o":"contains","v":"acme"}]}` and `name` is filterable with `contains` allowed
+- **THEN** the parser returns the tree unchanged
+
+### Requirement: An invalid filter SHALL be discarded whole
+
+If any part of `filter` is invalid, the parser SHALL discard the entire filter, never a single leaf, because dropping a branch of an `or` silently changes the result. The UI MUST show a visible notice and the URL MUST be rewritten without the `filter` param.
+
+#### Scenario: One bad leaf discards everything
+
+- **WHEN** `filter` holds an `or` group with a valid leaf and a leaf on a non-filterable column
+- **THEN** the table applies no filter, a notice tells the user the filter was invalid and discarded, and the URL no longer contains `filter`
+
+#### Scenario: Other params survive
+
+- **WHEN** `filter` is invalid but `search=acme` and `sort=name` are valid
+- **THEN** search and sort are applied and only `filter` is removed from the URL
+
+### Requirement: An invalid scalar param SHALL be dropped with a notice
+
+An invalid `sort` (unknown or non-sortable column, or malformed direction), `page` (not an integer greater than or equal to 0) or `size` (not one of the page-size options) SHALL be dropped, the default applied, a visible notice shown and the URL rewritten without that param. Valid params are kept.
+
+#### Scenario: Unsortable column
+
+- **WHEN** the URL has `sort=-notAColumn`
+- **THEN** the default sort is applied, a notice is shown and `sort` is removed from the URL
+
+#### Scenario: Bad page and size
+
+- **WHEN** the URL has `page=-1&size=7` and 7 is not a page-size option
+- **THEN** both are dropped, defaults apply, and the URL is rewritten without them
+
+#### Scenario: Valid sort
+
+- **WHEN** the URL has `sort=-createdAt` and `createdAt` is sortable
+- **THEN** the table sorts by `createdAt` descending
+
+### Requirement: Per-type value rules SHALL be injectable into the parser
+
+The parser SHALL receive per-type value rules as an input keyed by column type, so a later change can add type-aware rules without reshaping the parser. With no rule injected for a type, value checking MUST be limited to what the current column metadata allows.
+
+#### Scenario: Injected rule rejects a value
+
+- **WHEN** a rule is injected for type `date` that rejects non-ISO strings and the filter has `{"c":"createdAt","o":"eq","v":"yesterday"}`
+- **THEN** the filter is rejected as invalid
+
+#### Scenario: No rule injected
+
+- **WHEN** no rule is injected for the column type
+- **THEN** the parser accepts any value that satisfies the generic checks and the operator allow-list
+
+### Requirement: The URL state SHALL be consumed on first load
+
+On first load of a route-owning list, the working state parsed from the URL (or restored from the stored copy) SHALL drive the first fetch. The route resolver MUST NOT always fetch page 0 with the default sort when the URL carries a valid state.
+
+#### Scenario: Deep link to page 2
+
+- **WHEN** the user opens `/iam/tag?page=2&size=20&sort=-name`
+- **THEN** the first fetched page is page 2 with 20 rows ordered by `name` descending, and no page-0 fetch precedes it
+
+#### Scenario: No params and no stored copy
+
+- **WHEN** the list is opened with no params and no stored copy
+- **THEN** the first fetch uses page 0 and the default sort
+
+#### Scenario: Search in a custom-field module waits for the definitions
+
+- **WHEN** a list whose module declares custom fields is entered with a non-empty `search` (from the URL or from the stored copy)
+- **THEN** no first fetch runs before the custom-field definitions load, the table shows its loading state, and once they arrive exactly one fetch runs with every searchable column, static and custom-field; an empty search fetches immediately, and a list without custom fields is unaffected
+
+### Requirement: Column keys not yet known at parse time
+
+The allow-list MUST be evaluated against the column metadata available when the parser runs. How columns whose definitions arrive after mount (custom-field columns) are treated is left to design, and this requirement does not constrain it.
+
+#### Scenario: Statically declared column
+
+- **WHEN** the filter references a column declared statically in the table's column definitions
+- **THEN** the allow-list check uses that column's declared filterable flag and allowed operators
