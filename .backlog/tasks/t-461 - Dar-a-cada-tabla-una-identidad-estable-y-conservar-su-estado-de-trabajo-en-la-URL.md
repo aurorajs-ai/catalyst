@@ -7,7 +7,7 @@ status: In Progress
 assignee:
   - '@carlos'
 created_date: '2026-11-28T09:12:48Z'
-updated_date: '2026-11-29T14:56:04Z'
+updated_date: '2026-11-29T17:12:16Z'
 labels:
   - tier:complex
   - lane:frontier
@@ -53,7 +53,7 @@ Files to touch:
 - [x] #9 El analizador tiene tests de tabla con entradas maliciosas
 - [x] #10 La skill de tablas documenta el tableId y el formato de los parámetros de URL
 - [x] #11 Procesos y reglas de negocio de `framework` revisados: procesos con `/processes:check`, reglas con `/business-rules:check` — sin cambios | actualizados <ids>
-- [ ] #12 Documentación técnica revisada con `catalyst-docs-from-spec` (tarea y diff) — sin cambios | actualizada <PR de docs>
+- [x] #12 Documentación técnica revisada con `catalyst-docs-from-spec` (tarea y diff) — sin cambios | actualizada <PR de docs>
 - [x] #13 Revisión visual hecha por una persona
 <!-- AC:END -->
 
@@ -102,6 +102,15 @@ created: 2026-11-29T14:56:04Z
 ---
 
 #13: revisión visual hecha en el navegador (app del worktree, puerto 4258) mientras la persona la observaba, y aprobada por ella el 2026-11-29. Comprobado: Países con search/sort/page en la URL, recarga y vuelta desde el menú conservan el estado; Etiquetas restaura la copia guardada con filtro; ocultar «Idioma» en los contactos embebidos de la sociedad no cambia la lista principal de contactos; `?filter=!!!&search=b` descarta el filtro, conserva la búsqueda, limpia la URL y muestra el aviso «Filtro descartado».
+
+---
+
+author: @carlos
+created: 2026-11-29T17:12:16Z
+
+---
+
+#12: actualizada en https://github.com/aurorajs-ai/docs/pull/23 (commit 62e44b9, rama docs/table-identity-and-url-working-state). Escrita con `catalyst-docs-from-spec` desde el change archivado `openspec/changes/archive/2026-11-29-add-table-identity-and-url-working-state/`: concepto, guía y referencia nuevas del estado de trabajo de la tabla (en, es), referencia de composables e índices. `pnpm build` 214 páginas; `pnpm check:links` 478 enlaces, ninguno roto.
 
 ---
 <!-- COMMENTS:END -->
