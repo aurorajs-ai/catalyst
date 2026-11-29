@@ -3,11 +3,11 @@ id: T-461
 title: >-
   Dar a cada tabla una identidad estable y conservar su estado de trabajo en la
   URL
-status: In Progress
+status: Done
 assignee:
   - '@carlos'
 created_date: '2026-11-28T09:12:48Z'
-updated_date: '2026-11-29T17:41:19Z'
+updated_date: '2026-11-29T18:02:15Z'
 labels:
   - tier:complex
   - lane:frontier
@@ -138,6 +138,22 @@ created: 2026-11-29T17:22:01Z
 ---
 
 DoD (HEAD 815642f70): #1 test acotado de la tarea 148 ficheros / 1872 tests en verde; #2 Prettier aplicado a 14 ficheros de frontend/ y espejo regenerado (`pnpm test:packager` 526 en verde), `hr:lint-barrels` sin violaciones blocking (solo avisos HR-BARRELS-005 en generados); #3 los 13 criterios marcados con evidencia. Pendiente #4: PR a main.
+
+---
+
+created: 2026-11-29T18:02:15Z
+
+---
+
+PR mergeado: tarea completada.
+
+---
+
+created: 2026-11-29T18:02:15Z
+
+---
+
+rama task/T-461 NO borrada: conserva commits que no están en origin/main (posible push de rescate sobre una PR ya mergeada — T-6.3). Revísala a mano antes de borrarla.
 
 ---
 <!-- COMMENTS:END -->
