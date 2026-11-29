@@ -4,25 +4,57 @@
  */
 import { type ResolveFn } from '@angular/router';
 import {
+  buildFilterWhere,
+  buildSearchWhere,
   buildSortOrder,
+  buildWorkingStateMetadata,
   DEFAULT_PAGE_SIZE,
+  getRelationsNode,
+  getSearchableColumnIds,
   queryFindById,
   queryPaginate,
+  resolveListWorkingState,
+  toColumnFilters,
   type DataTableData,
+  type ResolvedWorkingState,
 } from '@aurora';
 import { type HubApp } from '@src/src/app/aurora.types';
-import { map } from 'rxjs';
+import { forkJoin, map, of } from 'rxjs';
+import { getAppStandaloneColumns } from '../app.columns';
 import { APP_DETAIL_CONFIG } from './app.detail-config';
 import { APP_LIST_CONFIG } from './app.list-config';
-export const appListResolver: ResolveFn<DataTableData<HubApp>> = () => {
+export const appListResolver: ResolveFn<{
+  pagination: DataTableData<HubApp> | undefined;
+  workingState: ResolvedWorkingState;
+}> = (route) => {
   const { queryPagination, paginationKey } = APP_LIST_CONFIG;
-  return queryPaginate<HubApp>(queryPagination, paginationKey, {
-    query: {
-      offset: 0,
-      limit: DEFAULT_PAGE_SIZE,
-      order: buildSortOrder([]),
-    },
+  const columns = getAppStandaloneColumns();
+  const workingState = resolveListWorkingState(route, {
+    tableId: 'hub.app.list',
+    metadata: buildWorkingStateMetadata(columns, { defaultPageSize: DEFAULT_PAGE_SIZE }),
   });
+  const { state } = workingState;
+  const searchWhere = buildSearchWhere(state.search, getSearchableColumnIds(columns));
+  const filterWhere = buildFilterWhere(state.filter ? toColumnFilters(state.filter, []) : []);
+  const where =
+    searchWhere && filterWhere ? { and: [searchWhere, filterWhere] } : (searchWhere ?? filterWhere);
+  const relations = getRelationsNode(columns);
+  const query = {
+    offset: state.page * state.size,
+    limit: state.size,
+    order: buildSortOrder(state.sort ? [{ id: state.sort.id, desc: state.sort.desc }] : []),
+    where,
+    relations,
+  };
+  /* A filter on a late column (custom field), or a search in a module that declares them, waits for the
+     component: it fetches once the catalog loads. */
+  const pagination$ = workingState.skipFetch
+    ? of(undefined)
+    : queryPaginate<HubApp>(queryPagination, paginationKey, {
+        query,
+        constraint: where ? { where } : undefined,
+      });
+  return forkJoin({ pagination: pagination$, workingState: of(workingState) });
 };
 
 export const appNewResolver: ResolveFn<boolean> = () => {

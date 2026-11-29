@@ -1,4 +1,4 @@
-import { Component, input, output, signal } from '@angular/core';
+import { Component, effect, input, output, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
@@ -10,15 +10,15 @@ import { HlmSelectImports } from '@spartan-ng/helm/select';
 import { HlmSeparatorImports } from '@spartan-ng/helm/separator';
 
 import type { ColumnFilter, LabeledColumn } from '../types';
+import { FILTER_OPERATORS } from '../types';
 
-const OPERATOR_TRANSLATION_KEYS: Record<string, string> = {
-  contains: 'Contains',
-  equals: 'Equals',
-  startsWith: 'StartsWith',
-  endsWith: 'EndsWith',
-  greaterThan: 'GreaterThan',
-  lessThan: 'LessThan',
-};
+// Translation keys are the operator ids with the first letter capitalized (`startsWith` -> `StartsWith`).
+const OPERATOR_TRANSLATION_KEYS: Record<string, string> = Object.fromEntries(
+  FILTER_OPERATORS.map((operator) => [
+    operator,
+    operator.charAt(0).toUpperCase() + operator.slice(1),
+  ]),
+);
 
 @Component({
   selector: 'au-table-filters',
@@ -98,12 +98,11 @@ const OPERATOR_TRANSLATION_KEYS: Record<string, string> = {
               </hlm-select-trigger>
               <hlm-select-content *hlmSelectPortal>
                 <hlm-select-group>
-                  <hlm-select-item value="contains">{{ t('Contains') }}</hlm-select-item>
-                  <hlm-select-item value="equals">{{ t('Equals') }}</hlm-select-item>
-                  <hlm-select-item value="startsWith">{{ t('StartsWith') }}</hlm-select-item>
-                  <hlm-select-item value="endsWith">{{ t('EndsWith') }}</hlm-select-item>
-                  <hlm-select-item value="greaterThan">{{ t('GreaterThan') }}</hlm-select-item>
-                  <hlm-select-item value="lessThan">{{ t('LessThan') }}</hlm-select-item>
+                  @for (operator of operators; track operator) {
+                    <hlm-select-item [value]="operator">
+                      {{ t(operatorTranslationKey(operator)) }}
+                    </hlm-select-item>
+                  }
                 </hlm-select-group>
               </hlm-select-content>
             </hlm-select>
@@ -133,7 +132,7 @@ const OPERATOR_TRANSLATION_KEYS: Record<string, string> = {
                   class="flex items-center justify-between gap-2 rounded-md border px-2 py-1.5 text-xs"
                 >
                   <span class="truncate">
-                    <span class="font-medium">{{ filter.columnLabel }}</span>
+                    <span class="font-medium">{{ chipLabel(filter) }}</span>
                     {{ t(operatorTranslationKey(filter.operator)) }}
                     <span class="font-medium">{{ filter.value }}</span>
                   </span>
@@ -166,9 +165,16 @@ const OPERATOR_TRANSLATION_KEYS: Record<string, string> = {
 export class TableFilters {
   // inputs
   readonly columns = input.required<LabeledColumn[]>();
+  /**
+   * Optional controlled value, mirrored into `activeFilters` without emitting `filtersChange`
+   * (same contract as `au-table-search`'s `value`). Lets the host hydrate or clear the chips.
+   */
+  readonly value = input<ColumnFilter[] | undefined>(undefined);
 
   // outputs
   readonly filtersChange = output<ColumnFilter[]>();
+
+  protected readonly operators = FILTER_OPERATORS;
 
   // signals
   readonly activeFilters = signal<ColumnFilter[]>([]);
@@ -179,8 +185,24 @@ export class TableFilters {
   readonly operatorKey = () =>
     OPERATOR_TRANSLATION_KEYS[this.filterOperator()] ?? this.filterOperator();
 
+  /**
+   * Chip label read from the current columns at render time: a filter restored from the URL is
+   * built before the translations load, so its stored `columnLabel` can still be a raw key.
+   */
+  chipLabel(filter: ColumnFilter): string {
+    return this.columns().find((c) => c.key === filter.column)?.label ?? filter.columnLabel;
+  }
+
   operatorTranslationKey(op: string): string {
     return OPERATOR_TRANSLATION_KEYS[op] ?? op;
+  }
+
+  constructor() {
+    effect(() => {
+      const next = this.value();
+      if (next === undefined) return;
+      this.activeFilters.set(next);
+    });
   }
 
   addFilter() {

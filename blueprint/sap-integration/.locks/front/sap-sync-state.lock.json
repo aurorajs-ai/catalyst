@@ -21,7 +21,7 @@
       "path": "frontend/src/app/domains/admin/apps/sap-integration/sap-sync-state/data-access/sap-sync-state.list-config.ts"
     },
     {
-      "integrity": "sha1:3a7c44e8c66d6dcbf2bbaaf329fb9eb6a2753d13",
+      "integrity": "sha1:2d8e8525f3e41e33eccd219ecab65c58ee4012f9",
       "path": "frontend/src/app/domains/admin/apps/sap-integration/sap-sync-state/data-access/sap-sync-state.resolvers.ts"
     },
     {
@@ -41,7 +41,7 @@
       "path": "frontend/src/app/domains/admin/apps/sap-integration/sap-sync-state/features/sap-sync-state-list-actions-cell.component.ts"
     },
     {
-      "integrity": "sha1:3f2bc8b53860e3bda64e87b0021c8b31fb57cde4",
+      "integrity": "sha1:eab6664340150a55bdad425ebd12dccb644552da",
       "path": "frontend/src/app/domains/admin/apps/sap-integration/sap-sync-state/features/sap-sync-state-list.component.ts"
     },
     {

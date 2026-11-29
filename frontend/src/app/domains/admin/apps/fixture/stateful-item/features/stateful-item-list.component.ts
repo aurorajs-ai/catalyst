@@ -5,6 +5,7 @@
 import { Component, inject, signal, viewChild } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import {
+  buildWorkingStateMetadata,
   ColumnToggle,
   DataTable,
   DEFAULT_PAGE_SIZE,
@@ -23,8 +24,10 @@ import {
   useBreadcrumbs,
   useGraphqlList,
   usePaginatedDataTable,
+  useUrlWorkingState,
   type DataTableColumnDef,
   type DataTableData,
+  type ResolvedWorkingState,
 } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
@@ -60,7 +63,10 @@ import { StatefulItemListActionsCell } from './stateful-item-list-actions-cell.c
       *transloco="let t; scope: 'fixture'"
       [class]="containerClass"
     >
-      <div class="mb-2 flex items-center justify-between">
+      <div
+        class="mb-2 flex items-center justify-between"
+        data-tour="fixture.stateful-item.header"
+      >
         <h1 class="flex items-center gap-2 text-2xl font-bold tracking-tight">
           <ng-icon
             name="lucideWorkflow"
@@ -81,6 +87,7 @@ import { StatefulItemListActionsCell } from './stateful-item-list-actions-cell.c
           <a
             hlmBtn
             size="sm"
+            data-tour="fixture.stateful-item.main-action"
             routerLink="new"
           >
             <ng-icon
@@ -93,9 +100,12 @@ import { StatefulItemListActionsCell } from './stateful-item-list-actions-cell.c
           </a>
           <au-table-filters
             [columns]="filterableColumns()"
+            [value]="paginated.filters.value()"
+            data-tour="fixture.stateful-item.filter"
             (filtersChange)="paginated.setFilters($event)"
           />
           <au-column-toggle
+            [tableId]="tableId"
             [table]="paginated.table"
             [columns]="toggleableColumns()"
           />
@@ -112,6 +122,7 @@ import { StatefulItemListActionsCell } from './stateful-item-list-actions-cell.c
         [table]="paginated.table"
         [loading]="paginated.loading()"
         [emptyMessage]="t('fixture.stateful-item.NoStatefulItemsFound')"
+        data-tour="fixture.stateful-item.table"
       />
 
       <!-- Pagination -->
@@ -160,6 +171,13 @@ export default class StatefulItemListComponent {
   protected readonly containerClass = listContainerClass('standalone');
 
   // state
+  protected readonly tableId = 'fixture.statefulItem.list';
+  private readonly dataResolved = this.route.snapshot.data['pagination'] as
+    | {
+        pagination: DataTableData<FixtureStatefulItem> | undefined;
+        workingState: ResolvedWorkingState;
+      }
+    | undefined;
   readonly statefulItemToDelete = signal<FixtureStatefulItem | null>(null);
 
   // columns
@@ -205,13 +223,22 @@ export default class StatefulItemListComponent {
     columns: this.columns,
     searchableColumnIds: this.searchColumns,
     defaultPageSize: DEFAULT_PAGE_SIZE,
+    initialState: this.dataResolved?.workingState.state,
     relations: () => this.relations,
   });
 
+  protected readonly urlState = useUrlWorkingState({
+    tableId: this.tableId,
+    paginated: this.paginated,
+    metadata: buildWorkingStateMetadata(this.baseColumns, { defaultPageSize: DEFAULT_PAGE_SIZE }),
+    resolved: this.dataResolved?.workingState,
+    enabled: () => true,
+  });
+
   constructor() {
-    const seed = this.route.snapshot.data['pagination'] as
-      DataTableData<FixtureStatefulItem> | undefined;
-    if (seed) this.paginated.seed(seed);
+    if (this.dataResolved?.pagination) {
+      this.paginated.seed(this.dataResolved.pagination);
+    }
   }
 
   // ─── methods ────────────────────────────────────────────────

@@ -5,6 +5,7 @@
 import { Component, inject, signal, viewChild } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import {
+  buildWorkingStateMetadata,
   ColumnToggle,
   DataTable,
   DEFAULT_PAGE_SIZE,
@@ -22,8 +23,10 @@ import {
   useBreadcrumbs,
   useGraphqlList,
   usePaginatedDataTable,
+  useUrlWorkingState,
   type DataTableColumnDef,
   type DataTableData,
+  type ResolvedWorkingState,
 } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
@@ -58,7 +61,10 @@ import { SapSyncErrorListActionsCell } from './sap-sync-error-list-actions-cell.
       *transloco="let t; scope: 'sap-integration'"
       [class]="containerClass"
     >
-      <div class="mb-2 flex items-center justify-between">
+      <div
+        class="mb-2 flex items-center justify-between"
+        data-tour="sap-integration.sap-sync-error.header"
+      >
         <h1 class="flex items-center gap-2 text-2xl font-bold tracking-tight">
           <ng-icon
             name="lucideAlertCircle"
@@ -78,9 +84,12 @@ import { SapSyncErrorListActionsCell } from './sap-sync-error-list-actions-cell.
         <div class="flex items-center gap-2">
           <au-table-filters
             [columns]="filterableColumns()"
+            [value]="paginated.filters.value()"
+            data-tour="sap-integration.sap-sync-error.filter"
             (filtersChange)="paginated.setFilters($event)"
           />
           <au-column-toggle
+            [tableId]="tableId"
             [table]="paginated.table"
             [columns]="toggleableColumns()"
           />
@@ -97,6 +106,7 @@ import { SapSyncErrorListActionsCell } from './sap-sync-error-list-actions-cell.
         [table]="paginated.table"
         [loading]="paginated.loading()"
         [emptyMessage]="t('sap-integration.sap-sync-error.NoSapSyncErrorsFound')"
+        data-tour="sap-integration.sap-sync-error.table"
       />
 
       <!-- Pagination -->
@@ -145,6 +155,13 @@ export default class SapSyncErrorListComponent {
   protected readonly containerClass = listContainerClass('standalone');
 
   // state
+  protected readonly tableId = 'sapIntegration.sapSyncError.list';
+  private readonly dataResolved = this.route.snapshot.data['pagination'] as
+    | {
+        pagination: DataTableData<SapIntegrationSapSyncError> | undefined;
+        workingState: ResolvedWorkingState;
+      }
+    | undefined;
   readonly sapSyncErrorToDelete = signal<SapIntegrationSapSyncError | null>(null);
 
   // columns
@@ -190,13 +207,21 @@ export default class SapSyncErrorListComponent {
     columns: this.columns,
     searchableColumnIds: this.searchColumns,
     defaultPageSize: DEFAULT_PAGE_SIZE,
+    initialState: this.dataResolved?.workingState.state,
+  });
+
+  protected readonly urlState = useUrlWorkingState({
+    tableId: this.tableId,
+    paginated: this.paginated,
+    metadata: buildWorkingStateMetadata(this.baseColumns, { defaultPageSize: DEFAULT_PAGE_SIZE }),
+    resolved: this.dataResolved?.workingState,
+    enabled: () => true,
   });
 
   constructor() {
-    const seed = this.route.snapshot.data['pagination'] as
-      | DataTableData<SapIntegrationSapSyncError>
-      | undefined;
-    if (seed) this.paginated.seed(seed);
+    if (this.dataResolved?.pagination) {
+      this.paginated.seed(this.dataResolved.pagination);
+    }
   }
 
   // ─── methods ────────────────────────────────────────────────

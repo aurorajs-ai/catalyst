@@ -74,9 +74,10 @@ describe('frontend codegen — unified foreign-key predicate (T-122)', () => {
 
         expect(out).to.include('getRelationsNode');
         expect(out).to.match(
-          /const relations = getRelationsNode\(getRefreshTokenStandaloneColumns\(\)\)/,
+          /const columns = getRefreshTokenStandaloneColumns\(\);/,
         );
-        expect(out).to.match(/query:\s*\{[\s\S]*?relations,[\s\S]*?\}/);
+        expect(out).to.include('const relations = getRelationsNode(columns);');
+        expect(out).to.match(/const query = \{[\s\S]*?relations,[\s\S]*?\};/);
       });
     });
 
@@ -100,9 +101,8 @@ describe('frontend codegen — unified foreign-key predicate (T-122)', () => {
         const schema = loadSchema('iam', 'tag');
         const out = render(TEMPLATE_RESOLVERS, buildTemplateData(schema));
 
-        expect(out).to.match(
-          /const relations = getRelationsNode\(getTagStandaloneColumns\(\)\)/,
-        );
+        expect(out).to.include('const columns = getTagStandaloneColumns();');
+        expect(out).to.include('const relations = getRelationsNode(columns);');
       });
     });
 

@@ -5,6 +5,7 @@
 import { Component, inject, signal, viewChild } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import {
+  buildWorkingStateMetadata,
   ColumnToggle,
   DataTable,
   DEFAULT_PAGE_SIZE,
@@ -23,8 +24,10 @@ import {
   useBreadcrumbs,
   useGraphqlList,
   usePaginatedDataTable,
+  useUrlWorkingState,
   type DataTableColumnDef,
   type DataTableData,
+  type ResolvedWorkingState,
 } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
@@ -61,7 +64,10 @@ import { CustomFieldOptionListTranslationsCell } from './custom-field-option-lis
       *transloco="let t; scope: 'tools'"
       [class]="containerClass"
     >
-      <div class="mb-2 flex items-center justify-between">
+      <div
+        class="mb-2 flex items-center justify-between"
+        data-tour="tools.custom-field-option.header"
+      >
         <h1 class="flex items-center gap-2 text-2xl font-bold tracking-tight">
           <ng-icon
             name="lucideList"
@@ -82,6 +88,7 @@ import { CustomFieldOptionListTranslationsCell } from './custom-field-option-lis
           <a
             hlmBtn
             size="sm"
+            data-tour="tools.custom-field-option.main-action"
             routerLink="new"
           >
             <ng-icon
@@ -94,9 +101,12 @@ import { CustomFieldOptionListTranslationsCell } from './custom-field-option-lis
           </a>
           <au-table-filters
             [columns]="filterableColumns()"
+            [value]="paginated.filters.value()"
+            data-tour="tools.custom-field-option.filter"
             (filtersChange)="paginated.setFilters($event)"
           />
           <au-column-toggle
+            [tableId]="tableId"
             [table]="paginated.table"
             [columns]="toggleableColumns()"
           />
@@ -113,6 +123,7 @@ import { CustomFieldOptionListTranslationsCell } from './custom-field-option-lis
         [table]="paginated.table"
         [loading]="paginated.loading()"
         [emptyMessage]="t('tools.custom-field-option.NoCustomFieldOptionsFound')"
+        data-tour="tools.custom-field-option.table"
       />
 
       <!-- Pagination -->
@@ -161,6 +172,13 @@ export default class CustomFieldOptionListComponent {
   protected readonly containerClass = listContainerClass('standalone');
 
   // state
+  protected readonly tableId = 'tools.customFieldOption.list';
+  private readonly dataResolved = this.route.snapshot.data['pagination'] as
+    | {
+        pagination: DataTableData<ToolsCustomFieldOption> | undefined;
+        workingState: ResolvedWorkingState;
+      }
+    | undefined;
   readonly customFieldOptionToDelete = signal<ToolsCustomFieldOption | null>(null);
 
   // columns
@@ -219,14 +237,22 @@ export default class CustomFieldOptionListComponent {
     columns: this.columns,
     searchableColumnIds: this.searchColumns,
     defaultPageSize: DEFAULT_PAGE_SIZE,
+    initialState: this.dataResolved?.workingState.state,
     relations: () => this.relations,
   });
 
+  protected readonly urlState = useUrlWorkingState({
+    tableId: this.tableId,
+    paginated: this.paginated,
+    metadata: buildWorkingStateMetadata(this.baseColumns, { defaultPageSize: DEFAULT_PAGE_SIZE }),
+    resolved: this.dataResolved?.workingState,
+    enabled: () => true,
+  });
+
   constructor() {
-    const seed = this.route.snapshot.data['pagination'] as
-      | DataTableData<ToolsCustomFieldOption>
-      | undefined;
-    if (seed) this.paginated.seed(seed);
+    if (this.dataResolved?.pagination) {
+      this.paginated.seed(this.dataResolved.pagination);
+    }
   }
 
   // ─── methods ────────────────────────────────────────────────

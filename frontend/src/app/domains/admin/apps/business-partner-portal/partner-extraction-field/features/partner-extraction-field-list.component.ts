@@ -16,6 +16,7 @@ import {
 import { ActivatedRoute } from '@angular/router';
 import {
   buildSortOrder,
+  buildWorkingStateMetadata,
   ColumnToggle,
   DataTable,
   DEFAULT_PAGE_SIZE,
@@ -35,8 +36,10 @@ import {
   useAggregateShell,
   useBreadcrumbs,
   usePaginatedDataTable,
+  useUrlWorkingState,
   type DataTableColumnDef,
   type DataTableData,
+  type ResolvedWorkingState,
 } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
@@ -92,7 +95,10 @@ import { PartnerExtractionFieldListActionsCell } from './partner-extraction-fiel
       [class]="containerClass()"
     >
       @if (mode() === 'standalone') {
-        <div class="mb-2 flex items-center justify-between">
+        <div
+          class="mb-2 flex items-center justify-between"
+          data-tour="business-partner-portal.partner-extraction-field.header"
+        >
           <h1 class="flex items-center gap-2 text-2xl font-bold tracking-tight">
             <ng-icon
               name="lucideListChecks"
@@ -128,9 +134,12 @@ import { PartnerExtractionFieldListActionsCell } from './partner-extraction-fiel
           </button>
           <au-table-filters
             [columns]="filterableColumns()"
+            [value]="paginated.filters.value()"
+            data-tour="business-partner-portal.partner-extraction-field.filter"
             (filtersChange)="paginated.setFilters($event)"
           />
           <au-column-toggle
+            [tableId]="tableId()"
             [table]="paginated.table"
             [columns]="toggleableColumns()"
           />
@@ -150,6 +159,7 @@ import { PartnerExtractionFieldListActionsCell } from './partner-extraction-fiel
           t('business-partner-portal.partner-extraction-field.NoPartnerExtractionFieldsFound')
         "
         [surface]="surface()"
+        data-tour="business-partner-portal.partner-extraction-field.table"
       />
 
       <!-- Pagination -->
@@ -203,6 +213,7 @@ import { PartnerExtractionFieldListActionsCell } from './partner-extraction-fiel
                 [disabled]="
                   form.signalForm().invalid() || !form.signalForm().dirty() || shell.loading()
                 "
+                data-tour="business-partner-portal.partner-extraction-field.save"
                 form="partner-extraction-field-form-embed"
                 hlmBtn
               >
@@ -235,6 +246,7 @@ import { PartnerExtractionFieldListActionsCell } from './partner-extraction-fiel
                 [disabled]="
                   form.signalForm().invalid() || !form.signalForm().dirty() || shell.loading()
                 "
+                data-tour="business-partner-portal.partner-extraction-field.save"
                 form="partner-extraction-field-form"
                 hlmBtn
               >
@@ -297,13 +309,22 @@ export default class PartnerExtractionFieldListComponent implements OnInit {
   protected readonly containerClass = computed(() => listContainerClass(this.mode()));
 
   // state
+  // Embed and standalone render different columns, so each keeps its own stored layout.
+  protected readonly tableId = computed(() =>
+    this.mode() === 'embed'
+      ? 'businessPartnerPortal.partnerExtractionField.embed'
+      : 'businessPartnerPortal.partnerExtractionField.list',
+  );
   private readonly dataResolved =
     this.mode() === 'embed'
       ? null
-      : (this.route.snapshot.data['pagination'] as {
-          pagination: DataTableData<BusinessPartnerPortalPartnerExtractionField>;
-          extractionFieldOptions: BusinessPartnerPortalExtractionField[];
-        });
+      : (this.route.snapshot.data['pagination'] as
+          | {
+              pagination: DataTableData<BusinessPartnerPortalPartnerExtractionField> | undefined;
+              workingState: ResolvedWorkingState;
+              extractionFieldOptions: BusinessPartnerPortalExtractionField[];
+            }
+          | undefined);
   readonly partnerExtractionFieldToDelete =
     signal<BusinessPartnerPortalPartnerExtractionField | null>(null);
   readonly dialogOpen = signal(false);
@@ -369,6 +390,7 @@ export default class PartnerExtractionFieldListComponent implements OnInit {
       columns: this.columns,
       searchableColumnIds: this.searchColumns,
       defaultPageSize: DEFAULT_PAGE_SIZE,
+      initialState: this.dataResolved?.workingState.state,
       constraint: () => {
         const pf = this.parentFilter();
         // Bare scalar equality is not valid DSL: the whitelist validator requires
@@ -378,6 +400,16 @@ export default class PartnerExtractionFieldListComponent implements OnInit {
       relations: () => this.relations,
     },
   );
+
+  // The route owns the URL only in standalone mode: signal inputs are not set yet in a field
+  // initializer, so the gate is evaluated inside the binding effects.
+  protected readonly urlState = useUrlWorkingState({
+    tableId: 'businessPartnerPortal.partnerExtractionField.list',
+    paginated: this.paginated,
+    metadata: buildWorkingStateMetadata(this.baseColumns, { defaultPageSize: DEFAULT_PAGE_SIZE }),
+    resolved: this.dataResolved?.workingState,
+    enabled: () => this.mode() === 'standalone',
+  });
 
   constructor() {
     if (this.dataResolved?.pagination) {

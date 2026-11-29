@@ -16,8 +16,9 @@ export interface TablePaginationAtom {
  */
 export function useTablePagination(
   defaultPageSize: number = DEFAULT_PAGE_SIZE,
+  initialPageIndex = 0,
 ): TablePaginationAtom {
-  const state = signal<PaginationState>({ pageIndex: 0, pageSize: defaultPageSize });
+  const state = signal<PaginationState>({ pageIndex: initialPageIndex, pageSize: defaultPageSize });
   const offset = computed(() => state().pageIndex * state().pageSize);
   const limit = computed(() => state().pageSize);
 

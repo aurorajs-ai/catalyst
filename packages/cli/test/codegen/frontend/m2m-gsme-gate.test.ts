@@ -185,17 +185,18 @@ describe('frontend codegen — m2m gate: grid-select-multiple-elements excluded 
     });
 
     // OPTIONAL: GSME-only schema collapses to the scalar resolver shape.
-    it('(j) GSME-only schema (role-with-gsme-nonnullable) emits the scalar ListResolver shape', () => {
+    it('(j) GSME-only schema (role-with-gsme-nonnullable) emits the unified ListResolver shape without options', () => {
       withFixturesCwd(() => {
         const schema = loadSchema('iam', 'role-with-gsme-nonnullable');
         const out = render(TEMPLATE_RESOLVERS, buildTemplateData(schema));
 
-        // No relational fields remain after excluding GSME → scalar shape.
-        // The scalar ListResolver is typed as ResolveFn<DataTableData<T>>,
-        // NOT as ResolveFn<{ pagination: DataTableData<T>; ... }>.
-        expect(out).to.include(
-          'export const roleWithGsmeNonnullableListResolver: ResolveFn<DataTableData<IamRoleWithGsmeNonnullable>>',
-        );
+        // No relational fields remain after excluding GSME → no option fields. Every list
+        // resolver returns the unified { pagination, workingState } shape, so it is NOT typed
+        // as the bare ResolveFn<DataTableData<T>> any more.
+        expect(out).to.include('export const roleWithGsmeNonnullableListResolver: ResolveFn<{');
+        expect(out).to.include('pagination: DataTableData<IamRoleWithGsmeNonnullable> | undefined;');
+        expect(out).to.include('workingState: ResolvedWorkingState;');
+        expect(out).to.not.include('ResolveFn<DataTableData<IamRoleWithGsmeNonnullable>>');
         // No options in return type
         expect(out).to.not.include('permissionOptions');
       });

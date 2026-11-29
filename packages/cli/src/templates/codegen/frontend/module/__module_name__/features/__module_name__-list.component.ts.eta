@@ -10,6 +10,9 @@
   const modNamesPascal = it.fmt.toPascalCase(it.schema.moduleNames);
   const modNamesKebab = it.fmt.toKebabCase(it.schema.moduleNames);
   const modUpperSnake = it.fmt.toUpperSnakeCase(it.schema.moduleName);
+  /* Stable table identity: <bc>.<module>.list, camelCase segments (the resolver emits the same id). */
+  const tableIdBase = `${it.fmt.toCamelCase(it.schema.boundedContextName)}.${modCamel}`;
+  const tableId = `${tableIdBase}.list`;
   const aggregate = it.schema.aggregateName;
 
   // Icon: direct ng-icons name from front.outlineIcon (e.g. "lucideTag")
@@ -188,6 +191,9 @@
     'TableSearch',
     'useBreadcrumbs',
     'usePaginatedDataTable',
+    'useUrlWorkingState',
+    'buildWorkingStateMetadata',
+    'type ResolvedWorkingState',
   ];
   auroraItems.push(dialogEmitted ? 'useAggregateShell' : 'useGraphqlList');
   if (dialogNeedsAsyncSearch) auroraItems.push('useAsyncSearchList');
@@ -200,6 +206,7 @@
       'mergeCustomFieldColumns',
       'resolveCustomFieldFilter',
       'type CustomFieldFilterMeta',
+      'CUSTOM_FIELD_COLUMN_PREFIX',
     );
   }
 
@@ -463,9 +470,11 @@ _%>
           <au-table-filters
             data-tour="<%= bcKebab %>.<%= modKebab %>.filter"
             [columns]="filterableColumns()"
+            [value]="paginated.filters.value()"
             (filtersChange)="paginated.setFilters($event)"
           />
           <au-column-toggle
+            [tableId]="tableId<% if (supportsEmbed) { %>()<% } %>"
             [table]="paginated.table"
             [columns]="toggleableColumns()"
           />
@@ -481,7 +490,11 @@ _%>
       <au-data-table
         data-tour="<%= bcKebab %>.<%= modKebab %>.table"
         [table]="paginated.table"
+<% if (hasCustomFields) { -%>
+        [loading]="paginated.loading() || urlState.pending()"
+<% } else { -%>
         [loading]="paginated.loading()"
+<% } -%>
         [emptyMessage]="t('<%= bcKebab %>.<%= modKebab %>.No<%= modNamesPascal %>Found')"
 <% if (supportsEmbed) { -%>
         [surface]="surface()"
@@ -564,27 +577,35 @@ export default class <%= modPascal %>ListComponent<% if (supportsEmbed) { %> imp
 <% } -%>
 
   // state
-<% if (hasRelational) { -%>
+<% if (supportsEmbed) { -%>
+  // Embed and standalone render different columns, so each keeps its own stored layout.
+  protected readonly tableId = computed(() => (this.mode() === 'embed' ? '<%= tableIdBase %>.embed' : '<%= tableId %>'));
+<% } else { -%>
+  protected readonly tableId = '<%= tableId %>';
+<% } -%>
 <% if (supportsEmbed) { -%>
   private readonly dataResolved =
     this.mode() === 'embed'
       ? null
-      : (this.route.snapshot.data['pagination'] as {
-          pagination: DataTableData<<%= aggregate %>>;
+      : (this.route.snapshot.data['pagination'] as
+          | {
+              pagination: DataTableData<<%= aggregate %>> | undefined;
+              workingState: ResolvedWorkingState;
 <% for (const meta of relMeta) { -%>
-          <%= meta.relSingular %>Options: <%= meta.targetAggregate %>[];
+              <%= meta.relSingular %>Options: <%= meta.targetAggregate %>[];
 <% } -%>
-        });
+            }
+          | undefined);
 <% } else { -%>
   private readonly dataResolved = this.route.snapshot.data['pagination'] as
     | {
-        pagination: DataTableData<<%= aggregate %>>;
+        pagination: DataTableData<<%= aggregate %>> | undefined;
+        workingState: ResolvedWorkingState;
 <% for (const meta of relMeta) { -%>
         <%= meta.relSingular %>Options: <%= meta.targetAggregate %>[];
 <% } -%>
       }
     | undefined;
-<% } -%>
 <% } -%>
 <% if (!deleteByIdExcluded) { -%>
   readonly <%= modCamel %>ToDelete = signal<<%= aggregate %> | null>(null);
@@ -627,15 +648,16 @@ export default class <%= modPascal %>ListComponent<% if (supportsEmbed) { %> imp
   // associated with this entity type (the port itself does the scoping), so
   // associatedGroupIds is simply every group id the catalog returned.
   private readonly customFieldCatalogService = inject(CustomFieldCatalogService);
-  private readonly customFieldCatalog = toSignal(this.customFieldCatalogService.fetch('<%= aggregate %>'), {
-    initialValue: { groups: [] },
-  });
+  // No initialValue: undefined means "not loaded yet", which a deferred URL filter waits for.
+  private readonly customFieldCatalog = toSignal(
+    this.customFieldCatalogService.fetch('<%= aggregate %>'),
+  );
   // ENCRYPTED is excluded HERE, once — the list never gives it a synthetic column, a search
   // target, or a filter entry, because none of those consumers ever see it in the first place
   // (mergeCustomFieldColumns keeps its own independent exclusion too: it is the @aurora library's
   // own contract for any host, not only this list).
   private readonly customFieldDefinitions = computed(() =>
-    this.customFieldCatalog().groups.flatMap((group) =>
+    (this.customFieldCatalog()?.groups ?? []).flatMap((group) =>
       group.definitions.flatMap((definition) => {
         if (definition.type === 'encrypted') return [];
         return [{
@@ -662,7 +684,7 @@ export default class <%= modPascal %>ListComponent<% if (supportsEmbed) { %> imp
     ),
   );
   private readonly customFieldAssociatedGroupIds = computed(() =>
-    this.customFieldCatalog().groups.map((group) => group.groupId),
+    (this.customFieldCatalog()?.groups ?? []).map((group) => group.groupId),
   );
   // baseColumns + one synthetic column per associated definition (never sortable — mergeCustomFieldColumns' own contract).
   private readonly customFieldColumns = computed(() =>
@@ -817,6 +839,7 @@ export default class <%= modPascal %>ListComponent<% if (supportsEmbed) { %> imp
     columns: this.columns,
     searchableColumnIds: this.searchColumns,
     defaultPageSize: DEFAULT_PAGE_SIZE,
+    initialState: this.dataResolved?.workingState.state,
 <% if (hasCustomFields) { -%>
     resolveFilter: (filter) => resolveCustomFieldFilter(filter, this.customFieldFilterMeta()),
 <% } -%>
@@ -837,20 +860,38 @@ export default class <%= modPascal %>ListComponent<% if (supportsEmbed) { %> imp
 <% } -%>
   });
 
+<% if (supportsEmbed) { -%>
+  // The route owns the URL only in standalone mode: signal inputs are not set yet in a field
+  // initializer, so the gate is evaluated inside the binding effects.
+<% } -%>
+  protected readonly urlState = useUrlWorkingState({
+    tableId: <% if (supportsEmbed) { %>'<%= tableId %>'<% } else { %>this.tableId<% } %>,
+    paginated: this.paginated,
+<% if (hasCustomFields) { -%>
+    metadata: buildWorkingStateMetadata(this.baseColumns, {
+      defaultPageSize: DEFAULT_PAGE_SIZE,
+      deferredColumnPrefixes: [CUSTOM_FIELD_COLUMN_PREFIX],
+      deferSearch: true,
+    }),
+    deferredMetadata: () =>
+      this.customFieldCatalog() === undefined
+        ? undefined
+        : buildWorkingStateMetadata(this.customFieldColumns(), { defaultPageSize: DEFAULT_PAGE_SIZE }),
+<% } else { -%>
+    metadata: buildWorkingStateMetadata(this.baseColumns, { defaultPageSize: DEFAULT_PAGE_SIZE }),
+<% } -%>
+    resolved: this.dataResolved?.workingState,
+<% if (supportsEmbed) { -%>
+    enabled: () => this.mode() === 'standalone',
+<% } else { -%>
+    enabled: () => true,
+<% } -%>
+  });
+
   constructor() {
-<% if (hasRelational) { -%>
     if (this.dataResolved?.pagination) {
       this.paginated.seed(this.dataResolved.pagination);
     }
-<% } else if (supportsEmbed) { -%>
-    if (this.mode() !== 'embed') {
-      const seed = this.route.snapshot.data['pagination'] as DataTableData<<%= aggregate %>> | undefined;
-      if (seed) this.paginated.seed(seed);
-    }
-<% } else { -%>
-    const seed = this.route.snapshot.data['pagination'] as DataTableData<<%= aggregate %>> | undefined;
-    if (seed) this.paginated.seed(seed);
-<% } -%>
   }
 
   // ─── methods ────────────────────────────────────────────────

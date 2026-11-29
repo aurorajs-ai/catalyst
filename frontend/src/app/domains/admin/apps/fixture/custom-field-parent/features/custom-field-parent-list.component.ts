@@ -6,7 +6,9 @@ import { Component, computed, inject, signal, viewChild } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import {
+  buildWorkingStateMetadata,
   ColumnToggle,
+  CUSTOM_FIELD_COLUMN_PREFIX,
   CustomFieldCatalogService,
   DataTable,
   DEFAULT_PAGE_SIZE,
@@ -26,9 +28,11 @@ import {
   useBreadcrumbs,
   useGraphqlList,
   usePaginatedDataTable,
+  useUrlWorkingState,
   type CustomFieldFilterMeta,
   type DataTableColumnDef,
   type DataTableData,
+  type ResolvedWorkingState,
 } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
@@ -65,7 +69,10 @@ import { CustomFieldParentListTranslationsCell } from './custom-field-parent-lis
       *transloco="let t; scope: 'fixture'"
       [class]="containerClass"
     >
-      <div class="mb-2 flex items-center justify-between">
+      <div
+        class="mb-2 flex items-center justify-between"
+        data-tour="fixture.custom-field-parent.header"
+      >
         <h1 class="flex items-center gap-2 text-2xl font-bold tracking-tight">
           <ng-icon
             name="lucidePuzzle"
@@ -86,6 +93,7 @@ import { CustomFieldParentListTranslationsCell } from './custom-field-parent-lis
           <a
             hlmBtn
             size="sm"
+            data-tour="fixture.custom-field-parent.main-action"
             routerLink="new"
           >
             <ng-icon
@@ -98,9 +106,12 @@ import { CustomFieldParentListTranslationsCell } from './custom-field-parent-lis
           </a>
           <au-table-filters
             [columns]="filterableColumns()"
+            [value]="paginated.filters.value()"
+            data-tour="fixture.custom-field-parent.filter"
             (filtersChange)="paginated.setFilters($event)"
           />
           <au-column-toggle
+            [tableId]="tableId"
             [table]="paginated.table"
             [columns]="toggleableColumns()"
           />
@@ -115,8 +126,9 @@ import { CustomFieldParentListTranslationsCell } from './custom-field-parent-lis
       <!-- Table -->
       <au-data-table
         [table]="paginated.table"
-        [loading]="paginated.loading()"
+        [loading]="paginated.loading() || urlState.pending()"
         [emptyMessage]="t('fixture.custom-field-parent.NoCustomFieldParentsFound')"
+        data-tour="fixture.custom-field-parent.table"
       />
 
       <!-- Pagination -->
@@ -165,6 +177,13 @@ export default class CustomFieldParentListComponent {
   protected readonly containerClass = listContainerClass('standalone');
 
   // state
+  protected readonly tableId = 'fixture.customFieldParent.list';
+  private readonly dataResolved = this.route.snapshot.data['pagination'] as
+    | {
+        pagination: DataTableData<FixtureCustomFieldParent> | undefined;
+        workingState: ResolvedWorkingState;
+      }
+    | undefined;
   readonly customFieldParentToDelete = signal<FixtureCustomFieldParent | null>(null);
 
   // columns
@@ -177,18 +196,16 @@ export default class CustomFieldParentListComponent {
   // associated with this entity type (the port itself does the scoping), so
   // associatedGroupIds is simply every group id the catalog returned.
   private readonly customFieldCatalogService = inject(CustomFieldCatalogService);
+  // No initialValue: undefined means "not loaded yet", which a deferred URL filter waits for.
   private readonly customFieldCatalog = toSignal(
     this.customFieldCatalogService.fetch('FixtureCustomFieldParent'),
-    {
-      initialValue: { groups: [] },
-    },
   );
   // ENCRYPTED is excluded HERE, once — the list never gives it a synthetic column, a search
   // target, or a filter entry, because none of those consumers ever see it in the first place
   // (mergeCustomFieldColumns keeps its own independent exclusion too: it is the @aurora library's
   // own contract for any host, not only this list).
   private readonly customFieldDefinitions = computed(() =>
-    this.customFieldCatalog().groups.flatMap((group) =>
+    (this.customFieldCatalog()?.groups ?? []).flatMap((group) =>
       group.definitions.flatMap((definition) => {
         if (definition.type === 'encrypted') return [];
         return [
@@ -219,7 +236,7 @@ export default class CustomFieldParentListComponent {
     ),
   );
   private readonly customFieldAssociatedGroupIds = computed(() =>
-    this.customFieldCatalog().groups.map((group) => group.groupId),
+    (this.customFieldCatalog()?.groups ?? []).map((group) => group.groupId),
   );
   // baseColumns + one synthetic column per associated definition (never sortable — mergeCustomFieldColumns' own contract).
   private readonly customFieldColumns = computed(() =>
@@ -316,14 +333,33 @@ export default class CustomFieldParentListComponent {
     columns: this.columns,
     searchableColumnIds: this.searchColumns,
     defaultPageSize: DEFAULT_PAGE_SIZE,
+    initialState: this.dataResolved?.workingState.state,
     resolveFilter: (filter) => resolveCustomFieldFilter(filter, this.customFieldFilterMeta()),
     relations: () => ({ customFieldValues: true }),
   });
 
+  protected readonly urlState = useUrlWorkingState({
+    tableId: this.tableId,
+    paginated: this.paginated,
+    metadata: buildWorkingStateMetadata(this.baseColumns, {
+      defaultPageSize: DEFAULT_PAGE_SIZE,
+      deferredColumnPrefixes: [CUSTOM_FIELD_COLUMN_PREFIX],
+      deferSearch: true,
+    }),
+    deferredMetadata: () =>
+      this.customFieldCatalog() === undefined
+        ? undefined
+        : buildWorkingStateMetadata(this.customFieldColumns(), {
+            defaultPageSize: DEFAULT_PAGE_SIZE,
+          }),
+    resolved: this.dataResolved?.workingState,
+    enabled: () => true,
+  });
+
   constructor() {
-    const seed = this.route.snapshot.data['pagination'] as
-      DataTableData<FixtureCustomFieldParent> | undefined;
-    if (seed) this.paginated.seed(seed);
+    if (this.dataResolved?.pagination) {
+      this.paginated.seed(this.dataResolved.pagination);
+    }
   }
 
   // ─── methods ────────────────────────────────────────────────

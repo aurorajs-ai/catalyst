@@ -1,5 +1,6 @@
 import {
   Component,
+  computed,
   effect,
   inject,
   Injector,
@@ -48,6 +49,7 @@ import {
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmSkeletonImports } from '@spartan-ng/helm/skeleton';
 import { from, map } from 'rxjs';
+import { reportViewerTableId } from './report-viewer-table-id';
 
 /**
  * Generic report viewer component (T13).
@@ -270,10 +272,13 @@ import { from, map } from 'rxjs';
               </div>
               <div class="flex shrink-0 items-center gap-2">
                 @if (tableBinding()) {
-                  <au-column-toggle
-                    [table]="tableBinding()!.table"
-                    [columns]="toggleColumns"
-                  />
+                  @if (viewerTableId(); as tableId) {
+                    <au-column-toggle
+                      [tableId]="tableId"
+                      [table]="tableBinding()!.table"
+                      [columns]="toggleColumns"
+                    />
+                  }
                   <au-table-export
                     [table]="tableBinding()!.table"
                     [columns]="exportColumns"
@@ -307,6 +312,8 @@ import { from, map } from 'rxjs';
 })
 export class ReportViewerComponent {
   readonly report = input<ReportDefinition | null>(null);
+
+  protected readonly viewerTableId = computed(() => reportViewerTableId(this.report()?.id));
 
   private readonly transloco = inject(TranslocoService);
 

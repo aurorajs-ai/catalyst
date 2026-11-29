@@ -21,7 +21,7 @@
       "path": "frontend/src/app/domains/admin/apps/fixture/custom-field-parent/data-access/custom-field-parent.list-config.ts"
     },
     {
-      "integrity": "sha1:dc5522982602b28d4e654c549642841c4d53fe6e",
+      "integrity": "sha1:2eb2b086170fbbebb5c5d468d00bb53658b70504",
       "path": "frontend/src/app/domains/admin/apps/fixture/custom-field-parent/data-access/custom-field-parent.resolvers.ts"
     },
     {
@@ -45,7 +45,7 @@
       "path": "frontend/src/app/domains/admin/apps/fixture/custom-field-parent/features/custom-field-parent-list-translations-cell.component.ts"
     },
     {
-      "integrity": "sha1:77f54bf326775d0df981bba0ae9d229d9bb6cfc1",
+      "integrity": "sha1:4e72eabd4646d3c2e3f1dc0442bc370f90a2e876",
       "path": "frontend/src/app/domains/admin/apps/fixture/custom-field-parent/features/custom-field-parent-list.component.ts"
     },
     {

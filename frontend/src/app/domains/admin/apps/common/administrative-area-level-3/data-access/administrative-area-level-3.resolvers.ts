@@ -4,13 +4,20 @@
  */
 import { type ResolveFn } from '@angular/router';
 import {
+  buildFilterWhere,
+  buildSearchWhere,
   buildSortOrder,
+  buildWorkingStateMetadata,
   DEFAULT_PAGE_SIZE,
   getRelationsNode,
+  getSearchableColumnIds,
   queryFindById,
   queryGet,
   queryPaginate,
+  resolveListWorkingState,
+  toColumnFilters,
   type DataTableData,
+  type ResolvedWorkingState,
 } from '@aurora';
 import {
   type CommonAdministrativeAreaLevel1,
@@ -18,7 +25,7 @@ import {
   type CommonAdministrativeAreaLevel3,
   type CommonCountry,
 } from '@src/src/app/aurora.types';
-import { forkJoin, map } from 'rxjs';
+import { forkJoin, map, of } from 'rxjs';
 import { ADMINISTRATIVE_AREA_LEVEL_1_LIST_CONFIG } from '../../administrative-area-level-1';
 import { ADMINISTRATIVE_AREA_LEVEL_2_LIST_CONFIG } from '../../administrative-area-level-2';
 import { COUNTRY_LIST_CONFIG } from '../../country';
@@ -26,44 +33,37 @@ import { getAdministrativeAreaLevel3StandaloneColumns } from '../administrative-
 import { ADMINISTRATIVE_AREA_LEVEL_3_DETAIL_CONFIG } from './administrative-area-level-3.detail-config';
 import { ADMINISTRATIVE_AREA_LEVEL_3_LIST_CONFIG } from './administrative-area-level-3.list-config';
 export const administrativeAreaLevel3ListResolver: ResolveFn<{
-  pagination: DataTableData<CommonAdministrativeAreaLevel3>;
-  countryOptions: CommonCountry[];
-  administrativeAreaLevel1Options: CommonAdministrativeAreaLevel1[];
-  administrativeAreaLevel2Options: CommonAdministrativeAreaLevel2[];
-}> = () => {
+  pagination: DataTableData<CommonAdministrativeAreaLevel3> | undefined;
+  workingState: ResolvedWorkingState;
+}> = (route) => {
   const { queryPagination, paginationKey } = ADMINISTRATIVE_AREA_LEVEL_3_LIST_CONFIG;
-  const relations = getRelationsNode(getAdministrativeAreaLevel3StandaloneColumns());
-  const pagination$ = queryPaginate<CommonAdministrativeAreaLevel3>(
-    queryPagination,
-    paginationKey,
-    {
-      query: {
-        offset: 0,
-        limit: DEFAULT_PAGE_SIZE,
-        order: buildSortOrder([]),
-        relations,
-      },
-    },
-  );
-  const countryOptions$ = queryGet(COUNTRY_LIST_CONFIG.queryGet, COUNTRY_LIST_CONFIG.getKey, {
-    query: { order: buildSortOrder([]) },
-  }).pipe(map((rows) => rows as CommonCountry[]));
-  const administrativeAreaLevel1Options$ = queryGet(
-    ADMINISTRATIVE_AREA_LEVEL_1_LIST_CONFIG.queryGet,
-    ADMINISTRATIVE_AREA_LEVEL_1_LIST_CONFIG.getKey,
-    { query: { order: buildSortOrder([]) } },
-  ).pipe(map((rows) => rows as CommonAdministrativeAreaLevel1[]));
-  const administrativeAreaLevel2Options$ = queryGet(
-    ADMINISTRATIVE_AREA_LEVEL_2_LIST_CONFIG.queryGet,
-    ADMINISTRATIVE_AREA_LEVEL_2_LIST_CONFIG.getKey,
-    { query: { order: buildSortOrder([]) } },
-  ).pipe(map((rows) => rows as CommonAdministrativeAreaLevel2[]));
-  return forkJoin({
-    pagination: pagination$,
-    countryOptions: countryOptions$,
-    administrativeAreaLevel1Options: administrativeAreaLevel1Options$,
-    administrativeAreaLevel2Options: administrativeAreaLevel2Options$,
+  const columns = getAdministrativeAreaLevel3StandaloneColumns();
+  const workingState = resolveListWorkingState(route, {
+    tableId: 'common.administrativeAreaLevel3.list',
+    metadata: buildWorkingStateMetadata(columns, { defaultPageSize: DEFAULT_PAGE_SIZE }),
   });
+  const { state } = workingState;
+  const searchWhere = buildSearchWhere(state.search, getSearchableColumnIds(columns));
+  const filterWhere = buildFilterWhere(state.filter ? toColumnFilters(state.filter, []) : []);
+  const where =
+    searchWhere && filterWhere ? { and: [searchWhere, filterWhere] } : (searchWhere ?? filterWhere);
+  const relations = getRelationsNode(columns);
+  const query = {
+    offset: state.page * state.size,
+    limit: state.size,
+    order: buildSortOrder(state.sort ? [{ id: state.sort.id, desc: state.sort.desc }] : []),
+    where,
+    relations,
+  };
+  /* A filter on a late column (custom field), or a search in a module that declares them, waits for the
+     component: it fetches once the catalog loads. */
+  const pagination$ = workingState.skipFetch
+    ? of(undefined)
+    : queryPaginate<CommonAdministrativeAreaLevel3>(queryPagination, paginationKey, {
+        query,
+        constraint: where ? { where } : undefined,
+      });
+  return forkJoin({ pagination: pagination$, workingState: of(workingState) });
 };
 
 export const administrativeAreaLevel3NewResolver: ResolveFn<{
