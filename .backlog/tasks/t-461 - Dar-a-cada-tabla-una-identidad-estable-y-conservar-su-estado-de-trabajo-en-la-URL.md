@@ -7,7 +7,7 @@ status: In Progress
 assignee:
   - '@carlos'
 created_date: '2026-11-28T09:12:48Z'
-updated_date: '2026-11-29T13:32:13Z'
+updated_date: '2026-11-29T14:56:04Z'
 labels:
   - tier:complex
   - lane:frontier
@@ -54,7 +54,7 @@ Files to touch:
 - [x] #10 La skill de tablas documenta el tableId y el formato de los parámetros de URL
 - [x] #11 Procesos y reglas de negocio de `framework` revisados: procesos con `/processes:check`, reglas con `/business-rules:check` — sin cambios | actualizados <ids>
 - [ ] #12 Documentación técnica revisada con `catalyst-docs-from-spec` (tarea y diff) — sin cambios | actualizada <PR de docs>
-- [ ] #13 Revisión visual hecha por una persona
+- [x] #13 Revisión visual hecha por una persona
 <!-- AC:END -->
 
 ## Definition of Done
@@ -93,6 +93,15 @@ Evidencia de los criterios marcados (rama task/T-461, HEAD e39c37e2d):
 - #10: `frontend/.claude/skills/catalyst-data-table-management/SKILL.md`, sección «Table Identity and Working State» (0a13bf4bd).
 - #11: `framework` no tiene `blueprint/framework/`. `/processes:check --branch task/T-461`: catálogo válido; los 12 BC tocados solo reciben `tableId` y estado en la URL en el listado, sin pantalla nueva ni cambio de orden en ningún proceso → sin cambios. `/business-rules:check --branch task/T-461`: coinciden reglas BR-BPP-*, BR-TOOLS-*, BR-REPORT-* por ruta; ninguna cambia (el diff no toca su comportamiento, como declara el proposal; BR-REPORT-015 se mantiene) → sin cambios.
 - Judgment Day: ronda 1 con dos jueces + /code-review high; ronda 2 con un juez → APPROVED.
+
+---
+
+author: @carlos
+created: 2026-11-29T14:56:04Z
+
+---
+
+#13: revisión visual hecha en el navegador (app del worktree, puerto 4258) mientras la persona la observaba, y aprobada por ella el 2026-11-29. Comprobado: Países con search/sort/page en la URL, recarga y vuelta desde el menú conservan el estado; Etiquetas restaura la copia guardada con filtro; ocultar «Idioma» en los contactos embebidos de la sociedad no cambia la lista principal de contactos; `?filter=!!!&search=b` descarta el filtro, conserva la búsqueda, limpia la URL y muestra el aviso «Filtro descartado».
 
 ---
 <!-- COMMENTS:END -->
