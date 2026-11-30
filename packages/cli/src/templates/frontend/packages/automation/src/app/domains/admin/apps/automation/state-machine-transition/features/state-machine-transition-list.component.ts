@@ -24,6 +24,7 @@ import {
   useBreadcrumbs,
   useGraphqlList,
   usePaginatedDataTable,
+  useRelationFilterSource,
   useUrlWorkingState,
   type DataTableColumnDef,
   type DataTableData,
@@ -42,6 +43,8 @@ import {
 } from '@src/src/app/aurora.types';
 import { flexRenderComponent } from '@tanstack/angular-table';
 import { lastValueFrom } from 'rxjs';
+import { STATE_MACHINE_MACHINE_LIST_CONFIG } from '../../state-machine-machine';
+import { getStateMachineMachineStandaloneColumns } from '../../state-machine-machine/state-machine-machine.columns';
 import { STATE_MACHINE_TRANSITION_LIST_CONFIG } from '../data-access/state-machine-transition.list-config';
 import { getStateMachineTransitionStandaloneColumns } from '../state-machine-transition.columns';
 import { StateMachineTransitionListActionsCell } from './state-machine-transition-list-actions-cell.component';
@@ -107,6 +110,7 @@ import { StateMachineTransitionListActionsCell } from './state-machine-transitio
           </a>
           <au-table-filters
             [columns]="filterableColumns()"
+            [relationSources]="relationFilterSources"
             [value]="paginated.filters.value()"
             data-tour="automation.state-machine-transition.filter"
             (filtersChange)="paginated.setFilters($event)"
@@ -230,6 +234,18 @@ export default class StateMachineTransitionListComponent {
     ...this.baseColumns,
   ];
 
+  // relation filter sources
+  protected readonly machineFilterSource = useRelationFilterSource<AutomationStateMachineMachine>({
+    listConfig: STATE_MACHINE_MACHINE_LIST_CONFIG,
+    searchColumns: getSearchableColumnIds(
+      getStateMachineMachineStandaloneColumns({ translator: this.transloco }),
+    ),
+    displayFieldTemplate: '{label}',
+  });
+  protected readonly relationFilterSources = {
+    'machine.label': this.machineFilterSource,
+  };
+
   // composables
   private readonly breadcrumb = useBreadcrumbs([
     { translation: 'navigation.StateMachineTransitions' },
@@ -250,6 +266,7 @@ export default class StateMachineTransitionListComponent {
     tableId: this.tableId,
     paginated: this.paginated,
     metadata: buildWorkingStateMetadata(this.baseColumns, { defaultPageSize: DEFAULT_PAGE_SIZE }),
+    relationSources: this.relationFilterSources,
     resolved: this.dataResolved?.workingState,
     enabled: () => true,
   });

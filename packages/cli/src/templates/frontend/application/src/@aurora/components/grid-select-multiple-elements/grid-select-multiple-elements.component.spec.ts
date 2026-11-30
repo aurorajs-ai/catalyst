@@ -77,4 +77,23 @@ describe('GridSelectMultipleElements', () => {
       expect(emitted).toEqual([]);
     });
   });
+
+  describe('emitted ServerTableState (linkedStateChange)', () => {
+    it('carries filter: null and no columnFilters', () => {
+      const emitted: ServerTableState[] = [];
+      component.linkedStateChange.subscribe((state) => emitted.push(state));
+
+      // biome-ignore lint/suspicious/noExplicitAny: invoke private emitter
+      (component as any).emitLinkedStateChange();
+
+      expect(emitted).toHaveLength(1);
+      expect(emitted[0]).toEqual({
+        sorting: [],
+        pagination: { pageIndex: 0, pageSize: 10 },
+        filter: null,
+        search: '',
+      });
+      expect('columnFilters' in emitted[0]).toBe(false);
+    });
+  });
 });

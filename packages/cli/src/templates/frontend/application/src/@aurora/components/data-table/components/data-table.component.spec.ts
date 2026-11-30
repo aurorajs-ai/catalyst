@@ -123,7 +123,7 @@ function buildFakeTable(colDef: Partial<DataTableColumnDef<unknown[]>>): Table<u
     header: 'Amount',
     cell: 'Cell',
     ...colDef,
-  };
+  } as DataTableColumnDef<unknown[]>;
 
   const column = {
     columnDef: fullColDef,
