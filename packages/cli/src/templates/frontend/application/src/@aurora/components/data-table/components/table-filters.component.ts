@@ -61,7 +61,7 @@ import { FilterBuilder } from './filter-builder.component';
           </button>
           @if (nodes().length) {
             <button
-              [attr.aria-label]="t('ActiveFilters')"
+              [attr.aria-label]="t('ActiveFiltersCount', { count: nodes().length })"
               data-active-filters-trigger
               hlmBtn
               hlmPopoverTrigger
@@ -226,9 +226,15 @@ export class TableFilters {
     this.sheetOpen.set(false);
   }
 
-  /** Clear in the panel removes the filter at once; the panel stays open on an empty draft. */
+  /**
+   * Clear in the panel removes the filter at once; the panel stays open on the emptied draft. That
+   * draft keeps the root operator, so it is restored after `set` resets `draft` to the null tree.
+   */
   protected onCleared(): void {
-    if (this.tree() !== null) this.set(null);
+    if (this.tree() === null) return;
+    const emptied = this.draft();
+    this.set(null);
+    this.draft.set(emptied);
   }
 
   protected onCancel(): void {

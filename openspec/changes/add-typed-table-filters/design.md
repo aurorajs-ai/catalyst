@@ -276,7 +276,7 @@ useUrlWorkingState deferred effect:
 | Component | Role | Inputs / outputs |
 | --- | --- | --- |
 | `au-table-filters` (edited, same selector) | toolbar host: split button (`hlmButtonGroup`): Filters opens the `hlm-sheet`; a second part, only while a filter is applied, shows the node count and opens an `hlm-popover` with one chip per root node and "Clear" ("Limpiar") | `columns: FilterableColumn[]`, `relationSources` (default `{}`), `value: FilterTree \| null` → `filtersChange: FilterTree \| null` |
-| `au-filter-builder` (new, presentational) | sheet body; edits a draft copied from `value` | same inputs → `apply: FilterTree \| null`, `cancel` |
+| `au-filter-builder` (new, presentational) | sheet body; edits a draft copied from `value` | same inputs → `apply: FilterTree \| null`, `cancel`, `cleared`, `draftChange: FilterGroup` (every edit, so the host keeps the draft) |
 | `au-filter-condition` (new, presentational) | one row: column, operator, value control by filter type | column + leaf draft → `change`, `remove` |
 
 - Controls: text and textArray → `hlmInput`; number → one input, or two for `between`; date → two
@@ -288,8 +288,12 @@ useUrlWorkingState deferred effect:
 - Builder rules: a root group plus at most one level of subgroups; one AND ("Y") / OR ("O") switch per
   group; "+ condición" in every group; "+ grupo" only at the root; "Limpiar" empties the draft and removes the applied filter at once (the builder emits `cleared`; the panel stays open on the empty draft, so Cancel no longer restores the old filter; decided with the owner in the visual review, so it behaves like "Limpiar" of the popover; both buttons share the `Clear` label); "Aplicar"
   emits the draft, or `null` when it is empty. "Aplicar" stays disabled while a condition is incomplete
-  or a subgroup is empty, so the builder never emits a tree the parser would reject. Closing without
-  applying discards the draft.
+  or a subgroup is empty, so the builder never emits a tree the parser would reject.
+- Draft lifetime: `au-table-filters` holds the draft (fed by `draftChange`) because the builder is
+  destroyed when the sheet closes. Closing with X, Esc or the backdrop keeps the draft for the next
+  opening; "Cancelar" discards it and returns to the applied filter; a new applied filter (apply, a
+  removed chip, the `value` input, a URL restore) replaces it. The draft lasts as long as the screen.
+  Decided with the owner during the visual review.
 - Chips live in the popover, not in the toolbar, so applying or removing a filter never shifts the table. "Limpiar" emits `null` and closes the popover; removing the last chip does the same. Decided with the owner during the visual review (11.7), replacing the first design's chips in the toolbar.
 - Chips: one per child of the root. A leaf chip reads `<column> <operator> <value>`: enum through
   `resolveEnumLabel`, relation through `labels()`, `between` as from–to with an open bound shown
