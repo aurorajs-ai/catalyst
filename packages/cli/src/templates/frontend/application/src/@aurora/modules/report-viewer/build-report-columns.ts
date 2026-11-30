@@ -105,8 +105,8 @@ function buildCellFn(meta: ReportColumnMeta, display: ColumnDisplay | undefined,
  *    tabular-nums font variant.
  *  - Boolean cells: use `BooleanCell` flex-render component.
  *  - All columns are sortable and exportable (unless overridden via display).
- *  - When `display` is present, data hints (size, minSize, sortable, filterable, exportable,
- *    searchable, align) override the role-based defaults (D3).
+ *  - When `display` is present, data hints (size, minSize, sortable, exportable, searchable,
+ *    align) override the role-based defaults (D3).
  *  - `display.columnType` drives cell renderer selection; `display.cellRenderer` takes
  *    priority via the registry with graceful fallback (D4).
  *  - Absent `display` → identical output to before (D5 backward compat).
