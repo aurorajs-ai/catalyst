@@ -88,13 +88,17 @@ import { FilterBuilder } from './filter-builder.component';
           <hlm-sheet-header>
             <h2 hlmSheetTitle>{{ t('Filters') }}</h2>
           </hlm-sheet-header>
-          <au-filter-builder
-            [columns]="columns()"
-            [relationSources]="relationSources()"
-            [value]="tree()"
-            (apply)="onApply($event)"
-            (cancel)="sheetOpen.set(false)"
-          />
+          <!-- Deferred: the builder and its controls (pickers, selects) load when the panel
+               first opens instead of in the initial bundle of every list. -->
+          @defer (on immediate) {
+            <au-filter-builder
+              [columns]="columns()"
+              [relationSources]="relationSources()"
+              [value]="tree()"
+              (apply)="onApply($event)"
+              (cancel)="sheetOpen.set(false)"
+            />
+          }
         </hlm-sheet-content>
       </hlm-sheet>
     </div>
