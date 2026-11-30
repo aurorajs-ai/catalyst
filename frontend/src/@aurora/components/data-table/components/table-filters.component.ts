@@ -130,7 +130,13 @@ import { FilterBuilder } from './filter-builder.component';
           [closeLabel]="t('Close')"
         >
           <hlm-sheet-header>
-            <h2 hlmSheetTitle>{{ t('Filters') }}</h2>
+            <h2
+              class="flex items-center gap-2 text-lg"
+              hlmSheetTitle
+            >
+              <ng-icon name="lucideFilter" />
+              {{ t('Filters') }}
+            </h2>
             <p hlmSheetDescription>{{ t('FiltersDescription') }}</p>
           </hlm-sheet-header>
           <!-- Deferred: the builder and its controls (pickers, selects) load when the panel
