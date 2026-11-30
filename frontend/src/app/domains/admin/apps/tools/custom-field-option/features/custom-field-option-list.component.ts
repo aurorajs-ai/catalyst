@@ -24,6 +24,7 @@ import {
   useBreadcrumbs,
   useGraphqlList,
   usePaginatedDataTable,
+  useRelationFilterSource,
   useUrlWorkingState,
   type DataTableColumnDef,
   type DataTableData,
@@ -35,9 +36,14 @@ import { lucideList, lucidePlus } from '@ng-icons/lucide';
 import { toast } from '@spartan-ng/brain/sonner';
 import { HlmAlertDialog, HlmAlertDialogImports } from '@spartan-ng/helm/alert-dialog';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
-import { type ToolsCustomFieldOption } from '@src/src/app/aurora.types';
+import {
+  type ToolsCustomFieldDefinition,
+  type ToolsCustomFieldOption,
+} from '@src/src/app/aurora.types';
 import { flexRenderComponent } from '@tanstack/angular-table';
 import { lastValueFrom } from 'rxjs';
+import { CUSTOM_FIELD_DEFINITION_LIST_CONFIG } from '../../custom-field-definition';
+import { getCustomFieldDefinitionStandaloneColumns } from '../../custom-field-definition/custom-field-definition.columns';
 import { getCustomFieldOptionStandaloneColumns } from '../custom-field-option.columns';
 import { CUSTOM_FIELD_OPTION_LIST_CONFIG } from '../data-access/custom-field-option.list-config';
 import { CustomFieldOptionListActionsCell } from './custom-field-option-list-actions-cell.component';
@@ -101,6 +107,7 @@ import { CustomFieldOptionListTranslationsCell } from './custom-field-option-lis
           </a>
           <au-table-filters
             [columns]="filterableColumns()"
+            [relationSources]="relationFilterSources"
             [value]="paginated.filters.value()"
             data-tour="tools.custom-field-option.filter"
             (filtersChange)="paginated.setFilters($event)"
@@ -229,6 +236,18 @@ export default class CustomFieldOptionListComponent {
     ...this.baseColumns,
   ];
 
+  // relation filter sources
+  protected readonly definitionFilterSource = useRelationFilterSource<ToolsCustomFieldDefinition>({
+    listConfig: CUSTOM_FIELD_DEFINITION_LIST_CONFIG,
+    searchColumns: getSearchableColumnIds(
+      getCustomFieldDefinitionStandaloneColumns({ translator: this.transloco }),
+    ),
+    displayFieldTemplate: '{key}',
+  });
+  protected readonly relationFilterSources = {
+    'definition.key': this.definitionFilterSource,
+  };
+
   // composables
   private readonly breadcrumb = useBreadcrumbs([{ translation: 'navigation.CustomFieldOptions' }]);
   private readonly list = useGraphqlList<ToolsCustomFieldOption>(CUSTOM_FIELD_OPTION_LIST_CONFIG);
@@ -245,6 +264,7 @@ export default class CustomFieldOptionListComponent {
     tableId: this.tableId,
     paginated: this.paginated,
     metadata: buildWorkingStateMetadata(this.baseColumns, { defaultPageSize: DEFAULT_PAGE_SIZE }),
+    relationSources: this.relationFilterSources,
     resolved: this.dataResolved?.workingState,
     enabled: () => true,
   });

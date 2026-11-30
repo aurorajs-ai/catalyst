@@ -1,100 +1,331 @@
 import '@angular/compiler';
-import { TestBed } from '@angular/core/testing';
-import type { ColumnFilter, LabeledColumn } from '../types';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { TranslocoTestingModule } from '@jsverse/transloco';
+import type { FilterableColumn, FilterTree } from '../types';
 import { TableFilters } from './table-filters.component';
 
-const COLUMNS: LabeledColumn[] = [{ key: 'name', label: 'Name' }];
-
-const FILTER: ColumnFilter = {
-  column: 'name',
-  columnLabel: 'Name',
-  operator: 'contains',
-  value: 'acme',
+const TRANSLATIONS = {
+  Filters: 'Filters',
+  ActiveFilters: 'Active filters',
+  ActiveFiltersCount: 'Active filters: {{count}}',
+  Close: 'Close',
+  Contains: 'contains',
+  Equals: 'equals',
+  StartsWith: 'starts with',
+  EndsWith: 'ends with',
+  Between: 'between',
+  And: 'And',
+  Or: 'Or',
+  AddCondition: '+ condition',
+  AddGroup: '+ group',
+  Apply: 'Apply',
+  Clear: 'Clear',
+  Cancel: 'Cancel',
+  Delete: 'Delete',
+  From: 'From',
+  To: 'To',
+  Value: 'Value...',
 };
 
-/**
- * Same strategy as `table-export.component.spec.ts`: the Spartan/Transloco template is stripped so
- * the component runs in JSDOM; the chips are rendered from `activeFilters()`, which is asserted.
- */
-function createComponent() {
-  TestBed.configureTestingModule({ imports: [TableFilters] });
-  TestBed.overrideComponent(TableFilters, { set: { imports: [], template: '' } });
-  const fixture = TestBed.createComponent(TableFilters);
-  fixture.componentRef.setInput('columns', COLUMNS);
-  const emitted: ColumnFilter[][] = [];
-  fixture.componentInstance.filtersChange.subscribe((filters) => emitted.push(filters));
-  return { fixture, emitted };
-}
+const COLUMNS: FilterableColumn[] = [
+  {
+    key: 'name',
+    label: 'Name',
+    filter: { type: 'text' },
+    operators: ['contains', 'equals', 'startsWith', 'endsWith'],
+  },
+  { key: 'amount', label: 'Amount', filter: { type: 'number' }, operators: ['equals', 'between'] },
+];
 
-describe('TableFilters controlled value', () => {
-  it('syncs the value input into activeFilters without emitting filtersChange', () => {
-    const { fixture, emitted } = createComponent();
+const NAME_LEAF = { c: 'name', o: 'contains', v: 'acme' } as const;
+const AMOUNT_LEAF = { c: 'amount', o: 'equals', v: '5' } as const;
+const SUBGROUP = { and: [AMOUNT_LEAF, { c: 'name', o: 'equals', v: 'x' }] } as const;
 
-    fixture.componentRef.setInput('value', [FILTER]);
-    fixture.detectChanges();
+const TWO_NODES: FilterTree = { or: [NAME_LEAF, SUBGROUP] };
 
-    expect(fixture.componentInstance.activeFilters()).toEqual([FILTER]);
-    expect(emitted).toEqual([]);
+describe('TableFilters', () => {
+  let fixture: ComponentFixture<TableFilters>;
+  let emitted: Array<FilterTree | null>;
+
+  beforeAll(() => {
+    Element.prototype.scrollIntoView ??= () => undefined;
+    globalThis.ResizeObserver ??= class {
+      observe() {}
+      unobserve() {}
+      disconnect() {}
+    };
   });
 
-  it('clears the active filters when the value is set to [] without emitting', () => {
-    const { fixture, emitted } = createComponent();
-    fixture.componentRef.setInput('value', [FILTER]);
+  const flush = async () => {
     fixture.detectChanges();
-
-    fixture.componentRef.setInput('value', []);
+    await fixture.whenStable();
     fixture.detectChanges();
+  };
 
-    expect(fixture.componentInstance.activeFilters()).toEqual([]);
-    expect(emitted).toEqual([]);
+  const render = async (value?: FilterTree | null) => {
+    TestBed.configureTestingModule({
+      imports: [
+        TableFilters,
+        TranslocoTestingModule.forRoot({
+          langs: { en: TRANSLATIONS },
+          translocoConfig: { defaultLang: 'en', availableLangs: ['en'] },
+          preloadLangs: true,
+        }),
+      ],
+    });
+    fixture = TestBed.createComponent(TableFilters);
+    fixture.componentRef.setInput('columns', COLUMNS);
+    if (value !== undefined) fixture.componentRef.setInput('value', value);
+    emitted = [];
+    fixture.componentInstance.filtersChange.subscribe((tree) => emitted.push(tree));
+    await flush();
+  };
+
+  const root = () => fixture.nativeElement as HTMLElement;
+  const activeTrigger = () =>
+    root().querySelector<HTMLButtonElement>('button[data-active-filters-trigger]');
+  /** The chips live in the active-filters popover, which renders in the overlay container. */
+  const chips = () => [
+    ...document.querySelectorAll<HTMLElement>('hlm-popover-content [data-filter-chip]'),
+  ];
+  const chipTexts = () => chips().map((chip) => chip.textContent?.replace(/\s+/g, ' ').trim());
+  const trigger = () => root().querySelector<HTMLButtonElement>('button[data-filter-trigger]')!;
+  const openActive = async () => {
+    activeTrigger()!.click();
+    await flush();
+  };
+  const removeChip = async (index: number) => {
+    chips()[index].querySelector<HTMLButtonElement>('button')!.click();
+    await flush();
+  };
+  const popoverButton = (text: string) =>
+    [...document.querySelectorAll<HTMLButtonElement>('hlm-popover-content button')].find(
+      (button) => button.textContent?.trim() === text,
+    );
+  const conditionCount = () => document.querySelectorAll('au-filter-condition').length;
+  const removeFirstCondition = async () => {
+    document
+      .querySelector<HTMLButtonElement>('au-filter-condition button[aria-label="Delete"]')!
+      .click();
+    await flush();
+  };
+  const overlayButton = (text: string) =>
+    [...document.querySelectorAll<HTMLButtonElement>('hlm-sheet-content button')].find(
+      (button) => button.textContent?.trim() === text,
+    );
+
+  afterEach(() => {
+    document.querySelector('.cdk-overlay-container')?.replaceChildren();
   });
 
-  it('leaves the filters alone while the value input is undefined', () => {
-    const { fixture } = createComponent();
-    fixture.componentInstance.filterColumn.set('name');
-    fixture.componentInstance.filterValue.set('x');
-    fixture.componentInstance.addFilter();
+  describe('active filters', () => {
+    it('keeps the chips out of the toolbar', async () => {
+      await render(TWO_NODES);
 
-    fixture.detectChanges();
+      expect(root().querySelectorAll('[data-filter-chip]')).toHaveLength(0);
+    });
 
-    expect(fixture.componentInstance.activeFilters()).toHaveLength(1);
+    it('shows the active-filters button with the number of root nodes', async () => {
+      await render(TWO_NODES);
+
+      expect(activeTrigger()?.textContent?.replace(/\s+/g, ' ')).toContain('2');
+      expect(activeTrigger()?.getAttribute('aria-label')).toBe('Active filters: 2');
+      expect(trigger().textContent).not.toMatch(/\d/);
+    });
+
+    it('hides the active-filters button when there is no filter', async () => {
+      await render(null);
+
+      expect(activeTrigger()).toBeNull();
+    });
+
+    it('opens a popover with one chip per root node, a subgroup being one chip', async () => {
+      await render(TWO_NODES);
+
+      await openActive();
+
+      expect(chipTexts()).toEqual(['Name contains acme', '(Amount equals 5 And Name equals x)']);
+    });
+
+    it('removing a leaf chip emits the root without it and keeps the root operator', async () => {
+      await render(TWO_NODES);
+      await openActive();
+
+      await removeChip(0);
+
+      expect(emitted).toEqual([{ or: [SUBGROUP] }]);
+      expect(chipTexts()).toEqual(['(Amount equals 5 And Name equals x)']);
+    });
+
+    it('removing a subgroup chip drops the whole subgroup and keeps the root operator', async () => {
+      await render(TWO_NODES);
+      await openActive();
+
+      await removeChip(1);
+
+      expect(emitted).toEqual([{ or: [NAME_LEAF] }]);
+    });
+
+    it('removing the last chip emits null, closes the popover and hides the button', async () => {
+      await render({ and: [NAME_LEAF] });
+      await openActive();
+
+      await removeChip(0);
+
+      expect(emitted).toEqual([null]);
+      expect(document.querySelector('hlm-popover-content')).toBeNull();
+      expect(activeTrigger()).toBeNull();
+    });
+
+    it('Clear in the popover emits null, closes the popover and hides the button', async () => {
+      await render(TWO_NODES);
+      await openActive();
+
+      popoverButton('Clear')!.click();
+      await flush();
+
+      expect(emitted).toEqual([null]);
+      expect(document.querySelector('hlm-popover-content')).toBeNull();
+      expect(activeTrigger()).toBeNull();
+    });
   });
 
-  it('still emits filtersChange for a filter the user adds', () => {
-    const { fixture, emitted } = createComponent();
-    fixture.componentRef.setInput('value', [FILTER]);
-    fixture.detectChanges();
+  describe('controlled value', () => {
+    it('syncs chips from the value input without emitting filtersChange', async () => {
+      await render(null);
 
-    fixture.componentInstance.filterColumn.set('name');
-    fixture.componentInstance.filterValue.set('beta');
-    fixture.componentInstance.addFilter();
+      fixture.componentRef.setInput('value', TWO_NODES);
+      await flush();
 
-    expect(emitted).toHaveLength(1);
-    expect(emitted[0]).toEqual([
-      FILTER,
-      { column: 'name', columnLabel: 'Name', operator: 'contains', value: 'beta' },
-    ]);
-  });
-});
+      expect(activeTrigger()?.textContent).toContain('2');
+      expect(emitted).toEqual([]);
+    });
 
-describe('TableFilters chip label', () => {
-  it('reflects the current column label, not the one captured when the filter was restored', () => {
-    const { fixture } = createComponent();
-    const restored: ColumnFilter = { ...FILTER, columnLabel: 'common.name.key' };
-    fixture.componentRef.setInput('value', [restored]);
-    fixture.detectChanges();
+    it('clears the chips when the value is set to null from outside, without emitting', async () => {
+      await render(TWO_NODES);
 
-    expect(fixture.componentInstance.chipLabel(restored)).toBe('Name');
+      fixture.componentRef.setInput('value', null);
+      await flush();
 
-    fixture.componentRef.setInput('columns', [{ key: 'name', label: 'Nombre' }]);
-    expect(fixture.componentInstance.chipLabel(restored)).toBe('Nombre');
+      expect(activeTrigger()).toBeNull();
+      expect(emitted).toEqual([]);
+    });
   });
 
-  it('falls back to the stored label when the column is no longer declared', () => {
-    const { fixture } = createComponent();
+  describe('side panel', () => {
+    it('opens the builder in an hlm-sheet', async () => {
+      await render(TWO_NODES);
+      expect(document.querySelector('au-filter-builder')).toBeNull();
 
-    expect(
-      fixture.componentInstance.chipLabel({ ...FILTER, column: 'gone', columnLabel: 'Gone' }),
-    ).toBe('Gone');
+      trigger().click();
+      await flush();
+
+      expect(document.querySelector('hlm-sheet-content au-filter-builder')).not.toBeNull();
+    });
+
+    it('closing without applying leaves the value unchanged and emits nothing', async () => {
+      await render(TWO_NODES);
+      trigger().click();
+      await flush();
+
+      await removeFirstCondition();
+      overlayButton('Cancel')!.click();
+      await flush();
+
+      expect(emitted).toEqual([]);
+      expect(activeTrigger()?.textContent).toContain('2');
+    });
+
+    describe('draft between openings', () => {
+      const open = async () => {
+        trigger().click();
+        await flush();
+      };
+
+      it('closing with the close button keeps the edited draft for the next opening', async () => {
+        await render(TWO_NODES);
+        await open();
+        await removeFirstCondition();
+
+        overlayButton('Close')!.click();
+        await flush();
+        expect(document.querySelector('au-filter-builder')).toBeNull();
+        await open();
+
+        expect(emitted).toEqual([]);
+        expect(activeTrigger()?.textContent).toContain('2');
+        expect(conditionCount()).toBe(2);
+      });
+
+      it('Cancel discards the draft and reopens on the applied filter', async () => {
+        await render(TWO_NODES);
+        await open();
+        await removeFirstCondition();
+
+        overlayButton('Cancel')!.click();
+        await flush();
+        await open();
+
+        expect(conditionCount()).toBe(3);
+      });
+
+      it('a new applied value replaces a kept draft', async () => {
+        await render(TWO_NODES);
+        await open();
+        await removeFirstCondition();
+        overlayButton('Close')!.click();
+        await flush();
+        expect(document.querySelector('au-filter-builder')).toBeNull();
+
+        fixture.componentRef.setInput('value', { and: [NAME_LEAF] });
+        await flush();
+        await open();
+
+        expect(conditionCount()).toBe(1);
+      });
+    });
+
+    it('applying emits the draft, updates the chips and closes the panel', async () => {
+      await render(TWO_NODES);
+      trigger().click();
+      await flush();
+
+      await removeFirstCondition();
+      overlayButton('Apply')!.click();
+      await flush();
+
+      expect(emitted).toEqual([{ or: [SUBGROUP] }]);
+      expect(activeTrigger()?.textContent).toContain('1');
+      expect(document.querySelector('au-filter-builder')).toBeNull();
+    });
+
+    it('Clear in the panel removes the filter at once and keeps the panel open and empty', async () => {
+      await render(TWO_NODES);
+      trigger().click();
+      await flush();
+
+      overlayButton('Clear')!.click();
+      await flush();
+
+      expect(emitted).toEqual([null]);
+      expect(activeTrigger()).toBeNull();
+      expect(document.querySelector('hlm-sheet-content au-filter-builder')).not.toBeNull();
+      expect(conditionCount()).toBe(0);
+      const rootOr = document.querySelector(
+        'hlm-sheet-content hlm-toggle-group button[value="or"]',
+      );
+      expect(rootOr?.getAttribute('aria-pressed')).toBe('true');
+    });
+
+    it('Clear in the panel emits nothing when no filter is applied', async () => {
+      await render(null);
+      trigger().click();
+      await flush();
+
+      overlayButton('Clear')!.click();
+      await flush();
+
+      expect(emitted).toEqual([]);
+    });
   });
 });

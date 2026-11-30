@@ -12,7 +12,7 @@ import '@angular/compiler';
 import { TestBed } from '@angular/core/testing';
 import type { ActivatedRouteSnapshot, RouterStateSnapshot } from '@angular/router';
 import { RedirectCommand, Router, UrlTree } from '@angular/router';
-import { DEFAULT_PAGE_SIZE, LangService } from '@aurora';
+import { DEFAULT_PAGE_SIZE, encodeFilterTree, LangService } from '@aurora';
 import { Apollo } from 'apollo-angular';
 import { firstValueFrom, isObservable, of, type Observable } from 'rxjs';
 import { TENANT_LIST_CONFIG } from '../../tenant';
@@ -148,5 +148,30 @@ describe('accountListResolver working state', () => {
     expect(variables.query.order[0]).toEqual({ field: 'email', dir: 'desc' });
     expect(variables.query.relations).toBeDefined();
     expect(resolved.workingState.state).toMatchObject({ page: 2, size: 20 });
+  });
+
+  it('compiles the typed filter tree with the module columns into the exact where', () => {
+    const filter = encodeFilterTree({
+      and: [
+        {
+          or: [
+            { c: 'email', o: 'contains', v: 'a' },
+            { c: 'username', o: 'equals', v: 'b' },
+          ],
+        },
+        { c: 'type', o: 'in', v: ['SERVICE'] },
+      ],
+    });
+    TestBed.runInInjectionContext(() =>
+      accountListResolver(listRoute({ filter }), {} as RouterStateSnapshot),
+    );
+
+    const variables = query.mock.calls[0][0].variables as { query: { where: unknown } };
+    expect(variables.query.where).toEqual({
+      and: [
+        { or: [{ email: { iLike: '%a%' } }, { username: { eq: 'b' } }] },
+        { type: { in: ['SERVICE'] } },
+      ],
+    });
   });
 });

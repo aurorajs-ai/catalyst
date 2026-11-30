@@ -215,11 +215,11 @@ describe('buildReportColumns', () => {
       expect((cols[0] as { sortable?: boolean }).sortable).toBe(false);
     });
 
-    it('applies filterable: false from display config', () => {
-      const display: ColumnDisplay = { filterable: false };
+    it.each([true, false])('does not copy filterable: %s from display config', (filterable) => {
+      const display: ColumnDisplay = { filterable };
       const meta: ReportColumnMeta[] = [{ key: 'region', role: 'dimension', display }];
       const cols = buildReportColumns(meta);
-      expect((cols[0] as { filterable?: boolean }).filterable).toBe(false);
+      expect(cols[0]).not.toHaveProperty('filterable');
     });
 
     it('applies exportable: false from display config', () => {

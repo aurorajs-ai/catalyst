@@ -5,7 +5,7 @@
       "path": "frontend/src/app/domains/admin/apps/fixture/fixture.types.ts"
     },
     {
-      "integrity": "sha1:e0de9cb986d70bd3dfc549844532013ecdb9c0bc",
+      "integrity": "sha1:3939483ca79a4cc46eb8d74489e03710e0a2bd6b",
       "path": "frontend/src/app/domains/admin/apps/fixture/custom-field-parent/custom-field-parent.columns.ts"
     },
     {
@@ -21,7 +21,7 @@
       "path": "frontend/src/app/domains/admin/apps/fixture/custom-field-parent/data-access/custom-field-parent.list-config.ts"
     },
     {
-      "integrity": "sha1:2eb2b086170fbbebb5c5d468d00bb53658b70504",
+      "integrity": "sha1:1a9ef2380d8750d68c9c79f245eb0c6099dbfbd1",
       "path": "frontend/src/app/domains/admin/apps/fixture/custom-field-parent/data-access/custom-field-parent.resolvers.ts"
     },
     {

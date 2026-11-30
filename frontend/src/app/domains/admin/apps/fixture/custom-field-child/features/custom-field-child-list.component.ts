@@ -29,6 +29,7 @@ import {
   useAggregateShell,
   useBreadcrumbs,
   usePaginatedDataTable,
+  useRelationFilterSource,
   useUrlWorkingState,
   type CustomFieldFilterMeta,
   type DataTableColumnDef,
@@ -43,9 +44,14 @@ import { HlmAlertDialog, HlmAlertDialogImports } from '@spartan-ng/helm/alert-di
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmDialogImports } from '@spartan-ng/helm/dialog';
 import { HlmSpinnerImports } from '@spartan-ng/helm/spinner';
-import { type FixtureCustomFieldChild } from '@src/src/app/aurora.types';
+import {
+  type FixtureCustomFieldChild,
+  type FixtureCustomFieldParent,
+} from '@src/src/app/aurora.types';
 import { flexRenderComponent } from '@tanstack/angular-table';
 import { lastValueFrom } from 'rxjs';
+import { CUSTOM_FIELD_PARENT_LIST_CONFIG } from '../../custom-field-parent';
+import { getCustomFieldParentStandaloneColumns } from '../../custom-field-parent/custom-field-parent.columns';
 import {
   getCustomFieldChildEmbedColumns,
   getCustomFieldChildStandaloneColumns,
@@ -120,6 +126,7 @@ import { CustomFieldChildListActionsCell } from './custom-field-child-list-actio
           </button>
           <au-table-filters
             [columns]="filterableColumns()"
+            [relationSources]="relationFilterSources"
             [value]="paginated.filters.value()"
             data-tour="fixture.custom-field-child.filter"
             (filtersChange)="paginated.setFilters($event)"
@@ -436,6 +443,18 @@ export default class CustomFieldChildListComponent implements OnInit {
     ...this.customFieldColumns(),
   ];
 
+  // relation filter sources
+  protected readonly parentFilterSource = useRelationFilterSource<FixtureCustomFieldParent>({
+    listConfig: CUSTOM_FIELD_PARENT_LIST_CONFIG,
+    searchColumns: getSearchableColumnIds(
+      getCustomFieldParentStandaloneColumns({ translator: this.transloco }),
+    ),
+    displayFieldTemplate: '{name}',
+  });
+  protected readonly relationFilterSources = {
+    'parent.name': this.parentFilterSource,
+  };
+
   // composables
   private readonly breadcrumb = useBreadcrumbs([{ translation: 'navigation.CustomFieldChildren' }]);
   readonly shell = useAggregateShell<FixtureCustomFieldChild>({
@@ -474,6 +493,7 @@ export default class CustomFieldChildListComponent implements OnInit {
         : buildWorkingStateMetadata(this.customFieldColumns(), {
             defaultPageSize: DEFAULT_PAGE_SIZE,
           }),
+    relationSources: this.relationFilterSources,
     resolved: this.dataResolved?.workingState,
     enabled: () => this.mode() === 'standalone',
   });

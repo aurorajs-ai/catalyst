@@ -27,6 +27,29 @@ describe('filter tree codec', () => {
         ],
       },
     ],
+    [
+      'range and list leaves with an open bound',
+      {
+        and: [
+          { c: 'amount', o: 'between', v: ['10', ''] },
+          { c: 'status', o: 'in', v: ['open', 'paid'] },
+        ],
+      },
+    ],
+    [
+      'an and with an or subgroup',
+      {
+        and: [
+          { c: 'name', o: 'contains', v: 'a' },
+          {
+            or: [
+              { c: 'code', o: 'equals', v: '1' },
+              { c: 'code', o: 'equals', v: '2' },
+            ],
+          },
+        ],
+      },
+    ],
   ];
 
   it.each(trees)('round-trips %s', (_label, tree) => {

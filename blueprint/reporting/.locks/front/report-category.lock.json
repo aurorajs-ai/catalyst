@@ -5,7 +5,7 @@
       "path": "frontend/src/app/domains/admin/apps/reporting/reporting.types.ts"
     },
     {
-      "integrity": "sha1:96d2e4077b1120785b4a8b3e6500f7128d314853",
+      "integrity": "sha1:b2ce908abf14cb3b22f369acd3d38a276f90fa88",
       "path": "frontend/src/app/domains/admin/apps/reporting/report-category/report-category.columns.ts"
     },
     {
@@ -21,7 +21,7 @@
       "path": "frontend/src/app/domains/admin/apps/reporting/report-category/data-access/report-category.list-config.ts"
     },
     {
-      "integrity": "sha1:cface386dd6c01456a3193232ccb05e0d7da2d12",
+      "integrity": "sha1:ce063d8c2c12f58a552f09e82dcfc4d3ac0a4097",
       "path": "frontend/src/app/domains/admin/apps/reporting/report-category/data-access/report-category.resolvers.ts"
     },
     {

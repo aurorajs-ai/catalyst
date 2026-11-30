@@ -24,6 +24,7 @@ import {
   useBreadcrumbs,
   useGraphqlList,
   usePaginatedDataTable,
+  useRelationFilterSource,
   useUrlWorkingState,
   type DataTableColumnDef,
   type DataTableData,
@@ -43,6 +44,12 @@ import {
 } from '@src/src/app/aurora.types';
 import { flexRenderComponent } from '@tanstack/angular-table';
 import { lastValueFrom } from 'rxjs';
+import { ADMINISTRATIVE_AREA_LEVEL_1_LIST_CONFIG } from '../../administrative-area-level-1';
+import { getAdministrativeAreaLevel1StandaloneColumns } from '../../administrative-area-level-1/administrative-area-level-1.columns';
+import { ADMINISTRATIVE_AREA_LEVEL_2_LIST_CONFIG } from '../../administrative-area-level-2';
+import { getAdministrativeAreaLevel2StandaloneColumns } from '../../administrative-area-level-2/administrative-area-level-2.columns';
+import { COUNTRY_LIST_CONFIG } from '../../country';
+import { getCountryStandaloneColumns } from '../../country/country.columns';
 import { getAdministrativeAreaLevel3StandaloneColumns } from '../administrative-area-level-3.columns';
 import { ADMINISTRATIVE_AREA_LEVEL_3_LIST_CONFIG } from '../data-access/administrative-area-level-3.list-config';
 import { AdministrativeAreaLevel3ListActionsCell } from './administrative-area-level-3-list-actions-cell.component';
@@ -106,6 +113,7 @@ import { AdministrativeAreaLevel3ListActionsCell } from './administrative-area-l
           </a>
           <au-table-filters
             [columns]="filterableColumns()"
+            [relationSources]="relationFilterSources"
             [value]="paginated.filters.value()"
             data-tour="common.administrative-area-level-3.filter"
             (filtersChange)="paginated.setFilters($event)"
@@ -229,6 +237,36 @@ export default class AdministrativeAreaLevel3ListComponent {
     ...this.baseColumns,
   ];
 
+  // relation filter sources
+  protected readonly countryFilterSource = useRelationFilterSource<CommonCountry>({
+    listConfig: COUNTRY_LIST_CONFIG,
+    searchColumns: getSearchableColumnIds(
+      getCountryStandaloneColumns({ translator: this.transloco }),
+    ),
+    displayFieldTemplate: '{name}',
+  });
+  protected readonly administrativeAreaLevel1FilterSource =
+    useRelationFilterSource<CommonAdministrativeAreaLevel1>({
+      listConfig: ADMINISTRATIVE_AREA_LEVEL_1_LIST_CONFIG,
+      searchColumns: getSearchableColumnIds(
+        getAdministrativeAreaLevel1StandaloneColumns({ translator: this.transloco }),
+      ),
+      displayFieldTemplate: '{name}',
+    });
+  protected readonly administrativeAreaLevel2FilterSource =
+    useRelationFilterSource<CommonAdministrativeAreaLevel2>({
+      listConfig: ADMINISTRATIVE_AREA_LEVEL_2_LIST_CONFIG,
+      searchColumns: getSearchableColumnIds(
+        getAdministrativeAreaLevel2StandaloneColumns({ translator: this.transloco }),
+      ),
+      displayFieldTemplate: '{name}',
+    });
+  protected readonly relationFilterSources = {
+    'country.name': this.countryFilterSource,
+    'administrativeAreaLevel1.name': this.administrativeAreaLevel1FilterSource,
+    'administrativeAreaLevel2.name': this.administrativeAreaLevel2FilterSource,
+  };
+
   // composables
   private readonly breadcrumb = useBreadcrumbs([
     { translation: 'navigation.AdministrativeAreasLevel3' },
@@ -249,6 +287,7 @@ export default class AdministrativeAreaLevel3ListComponent {
     tableId: this.tableId,
     paginated: this.paginated,
     metadata: buildWorkingStateMetadata(this.baseColumns, { defaultPageSize: DEFAULT_PAGE_SIZE }),
+    relationSources: this.relationFilterSources,
     resolved: this.dataResolved?.workingState,
     enabled: () => true,
   });

@@ -16,6 +16,7 @@ import { of } from 'rxjs';
 import type {
   DataTableColumnDef,
   DataTableData,
+  FilterTree,
   TableWorkingState,
 } from '../../components/data-table/types';
 import type { QueryStatement } from '../../query-dsl';
@@ -41,15 +42,34 @@ function makePaginateSpy() {
 }
 
 const columns: DataTableColumnDef<Row>[] = [
-  { id: 'name', accessorKey: 'name', label: 'Name', sortable: true, searchable: true },
+  {
+    id: 'name',
+    accessorKey: 'name',
+    label: 'Name',
+    sortable: true,
+    searchable: true,
+    filterable: true,
+    filter: { type: 'text' },
+  },
   {
     id: 'role.name',
     accessorKey: 'role.name',
     label: 'Role',
     relation: { association: 'role' },
     searchable: true,
+    filterable: true,
+    filter: { type: 'relation', field: 'roleId' },
+  },
+  {
+    id: 'customField.def-1',
+    label: 'Contact',
+    filterable: true,
+    filter: { type: 'text' },
+    customField: { definitionId: 'def-1', type: 'text' },
   },
 ];
+
+const nameEquals = (value: string): FilterTree => ({ and: [{ c: 'name', o: 'equals', v: value }] });
 
 function setup(overrides?: Partial<PaginatedDataTableConfig<Row>>) {
   const spy = makePaginateSpy();
@@ -105,7 +125,7 @@ describe('usePaginatedDataTable — DSL query composition', () => {
 
     table.setSearch('tag');
     await settle();
-    table.setFilters([{ column: 'name', columnLabel: 'Name', operator: 'equals', value: 'X' }]);
+    table.setFilters(nameEquals('X'));
     await settle();
 
     const lastCall = spy.calls[spy.calls.length - 1];
@@ -220,14 +240,7 @@ describe('usePaginatedDataTable — DSL query composition', () => {
             : filter,
       });
 
-      table.setFilters([
-        {
-          column: 'customField.def-1',
-          columnLabel: 'Contact',
-          operator: 'contains',
-          value: 'mail',
-        },
-      ]);
+      table.setFilters({ and: [{ c: 'customField.def-1', o: 'contains', v: 'mail' }] });
       await settle();
 
       expect(spy.calls[spy.calls.length - 1].query.where).toEqual({
@@ -240,17 +253,24 @@ describe('usePaginatedDataTable — DSL query composition', () => {
     it('drops a filter resolveFilter returns undefined for, instead of an always-false condition', async () => {
       const { spy, table } = setup({ resolveFilter: () => undefined });
 
-      table.setFilters([
-        {
-          column: 'customField.def-1',
-          columnLabel: 'Contact',
-          operator: 'contains',
-          value: 'nope',
-        },
-      ]);
+      table.setFilters({ and: [{ c: 'customField.def-1', o: 'contains', v: 'nope' }] });
       await settle();
 
       expect(spy.calls[spy.calls.length - 1].query.where).toBeUndefined();
+    });
+
+    it('drops the custom-field leaf resolveFilter dismisses and keeps its sibling', async () => {
+      const { spy, table } = setup({ resolveFilter: () => undefined });
+
+      table.setFilters({
+        and: [
+          { c: 'customField.def-1', o: 'contains', v: 'nope' },
+          { c: 'name', o: 'equals', v: 'X' },
+        ],
+      });
+      await settle();
+
+      expect(spy.calls[spy.calls.length - 1].query.where).toEqual({ name: { eq: 'X' } });
     });
   });
 });
@@ -261,7 +281,7 @@ describe('usePaginatedDataTable — working state', () => {
     sort: { id: 'name', desc: true },
     page: 2,
     size: 25,
-    filter: { and: [{ c: 'name', o: 'equals', v: 'X' }] },
+    filter: nameEquals('X'),
   };
 
   it('reflects initialState in the atoms before any fetch', () => {
@@ -271,9 +291,77 @@ describe('usePaginatedDataTable — working state', () => {
     expect(table.search.value()).toBe('acme');
     expect(table.state().sorting).toEqual([{ id: 'name', desc: true }]);
     expect(table.state().pagination).toEqual({ pageIndex: 2, pageSize: 25 });
-    expect(table.filters.value()).toEqual([
-      { column: 'name', columnLabel: 'Name', operator: 'equals', value: 'X' },
-    ]);
+    expect(table.filters.value()).toBe(initialState.filter);
+  });
+
+  describe('filter tree', () => {
+    const roleId = '11111111-1111-4111-8111-111111111111';
+    const otherRoleId = '22222222-2222-4222-8222-222222222222';
+    const tree: FilterTree = {
+      or: [
+        { c: 'role.name', o: 'in', v: [roleId, otherRoleId] },
+        { and: [{ c: 'name', o: 'startsWith', v: 'A' }] },
+      ],
+    };
+    const treeWhere = {
+      or: [{ roleId: { in: [roleId, otherRoleId] } }, { name: { iLike: 'A%' } }],
+    };
+
+    it('compiles initialState.filter, with a relation leaf on the FK and an or group, in the first fetch', async () => {
+      const { spy, table } = setup({ initialState: { ...initialState, search: '', filter: tree } });
+
+      await table.refetch();
+
+      expect(spy.calls[0].query.where).toEqual(treeWhere);
+    });
+
+    it('hydrate sets the tree as is and the next fetch compiles it', async () => {
+      const { spy, table } = setup();
+
+      table.hydrate({ ...initialState, search: '', filter: tree });
+
+      expect(table.filters.value()).toBe(tree);
+      await table.refetch();
+      expect(spy.calls[0].query.where).toEqual(treeWhere);
+    });
+
+    it('workingState.filter is the atom value', async () => {
+      const { table } = setup();
+
+      table.setFilters(tree);
+      await settle();
+
+      expect(table.workingState().filter).toBe(tree);
+      expect(table.state().filter).toBe(tree);
+    });
+
+    it('setFilters(tree) resets to page 0 and refetches with the compiled where', async () => {
+      const { spy, table } = setup({ initialState: { ...initialState, filter: null } });
+
+      table.setFilters(tree);
+      await settle();
+
+      expect(spy.calls).toHaveLength(1);
+      expect(spy.calls[0].query.offset).toBe(0);
+      expect(spy.calls[0].query.where).toEqual({
+        and: [
+          { or: [{ name: { iLike: '%acme%' } }, { role: { name: { iLike: '%acme%' } } }] },
+          treeWhere,
+        ],
+      });
+    });
+
+    it('setFilters(null) clears the filter and refetches without it', async () => {
+      const { spy, table } = setup();
+      table.setFilters(tree);
+      await settle();
+
+      table.setFilters(null);
+      await settle();
+
+      expect(table.workingState().filter).toBeNull();
+      expect(spy.calls[spy.calls.length - 1].query.where).toBeUndefined();
+    });
   });
 
   it('sends the initial state in the first fetch', async () => {
@@ -315,7 +403,7 @@ describe('usePaginatedDataTable — working state', () => {
     await settle();
     expect(table.workingState().search).toBe('beta');
 
-    table.setFilters([{ column: 'name', columnLabel: 'Name', operator: 'contains', value: 'x' }]);
+    table.setFilters({ and: [{ c: 'name', o: 'contains', v: 'x' }] });
     await settle();
     expect(table.workingState().filter).toEqual({ and: [{ c: 'name', o: 'contains', v: 'x' }] });
 
@@ -365,7 +453,7 @@ describe('usePaginatedDataTable — working state', () => {
 
     table.setPage(2);
     await settle();
-    table.setFilters([]);
+    table.setFilters(null);
     await settle();
     expect(table.workingState().page).toBe(0);
     expect(table.workingState().filter).toBeNull();
@@ -387,7 +475,7 @@ describe('usePaginatedDataTable — working state', () => {
 
     table.hydrate({ ...initialState, sort: null, filter: null });
 
-    expect(table.filters.value()).toEqual([]);
+    expect(table.filters.value()).toBeNull();
     expect(table.state().sorting).toEqual([]);
   });
 
@@ -400,7 +488,7 @@ describe('usePaginatedDataTable — working state', () => {
     table.setSearch('x');
     table.setPage(1);
     table.setSort({ id: 'name', desc: true });
-    table.filters.set([{ column: 'name', columnLabel: 'Name', operator: 'contains', value: 'a' }]);
+    table.filters.set({ and: [{ c: 'name', o: 'contains', v: 'a' }] });
     table.hydrate(initialState);
     await settle();
 

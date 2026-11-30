@@ -26,6 +26,7 @@ import {
   useBreadcrumbs,
   useGraphqlGet,
   usePaginatedDataTable,
+  useRelationFilterSource,
   useUrlWorkingState,
   type DataTableColumnDef,
   type DataTableData,
@@ -40,18 +41,28 @@ import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmDialogImports } from '@spartan-ng/helm/dialog';
 import { HlmSpinnerImports } from '@spartan-ng/helm/spinner';
 import {
+  type BusinessPartnerPortalBusinessPartner,
   type BusinessPartnerPortalPartnerAddress,
   type CommonAdministrativeAreaLevel1,
   type CommonAdministrativeAreaLevel2,
   type CommonAdministrativeAreaLevel3,
   type CommonCountry,
+  type IamTenant,
 } from '@src/src/app/aurora.types';
 import { flexRenderComponent } from '@tanstack/angular-table';
 import { lastValueFrom } from 'rxjs';
 import { ADMINISTRATIVE_AREA_LEVEL_1_LIST_CONFIG } from '../../../common/administrative-area-level-1';
+import { getAdministrativeAreaLevel1StandaloneColumns } from '../../../common/administrative-area-level-1/administrative-area-level-1.columns';
 import { ADMINISTRATIVE_AREA_LEVEL_2_LIST_CONFIG } from '../../../common/administrative-area-level-2';
+import { getAdministrativeAreaLevel2StandaloneColumns } from '../../../common/administrative-area-level-2/administrative-area-level-2.columns';
 import { ADMINISTRATIVE_AREA_LEVEL_3_LIST_CONFIG } from '../../../common/administrative-area-level-3';
+import { getAdministrativeAreaLevel3StandaloneColumns } from '../../../common/administrative-area-level-3/administrative-area-level-3.columns';
 import { COUNTRY_LIST_CONFIG } from '../../../common/country';
+import { getCountryStandaloneColumns } from '../../../common/country/country.columns';
+import { TENANT_LIST_CONFIG } from '../../../iam/tenant';
+import { getTenantStandaloneColumns } from '../../../iam/tenant/tenant.columns';
+import { BUSINESS_PARTNER_LIST_CONFIG } from '../../business-partner';
+import { getBusinessPartnerStandaloneColumns } from '../../business-partner/business-partner.columns';
 import { PARTNER_ADDRESS_DETAIL_CONFIG } from '../data-access/partner-address.detail-config';
 import { PARTNER_ADDRESS_LIST_CONFIG } from '../data-access/partner-address.list-config';
 import {
@@ -129,6 +140,7 @@ import { PartnerAddressListActionsCell } from './partner-address-list-actions-ce
           </button>
           <au-table-filters
             [columns]="filterableColumns()"
+            [relationSources]="relationFilterSources"
             [value]="paginated.filters.value()"
             data-tour="business-partner-portal.partner-address.filter"
             (filtersChange)="paginated.setFilters($event)"
@@ -404,6 +416,62 @@ export default class PartnerAddressListComponent implements OnInit {
     ...this.baseColumns,
   ];
 
+  // relation filter sources
+  protected readonly tenantFilterSource = useRelationFilterSource<IamTenant>({
+    listConfig: TENANT_LIST_CONFIG,
+    searchColumns: getSearchableColumnIds(
+      getTenantStandaloneColumns({ translator: this.transloco }),
+    ),
+    displayFieldTemplate: '{name}',
+  });
+  protected readonly businessPartnerFilterSource =
+    useRelationFilterSource<BusinessPartnerPortalBusinessPartner>({
+      listConfig: BUSINESS_PARTNER_LIST_CONFIG,
+      searchColumns: getSearchableColumnIds(
+        getBusinessPartnerStandaloneColumns({ translator: this.transloco }),
+      ),
+      displayFieldTemplate: '{tin}',
+    });
+  protected readonly countryFilterSource = useRelationFilterSource<CommonCountry>({
+    listConfig: COUNTRY_LIST_CONFIG,
+    searchColumns: getSearchableColumnIds(
+      getCountryStandaloneColumns({ translator: this.transloco }),
+    ),
+    displayFieldTemplate: '{name}',
+  });
+  protected readonly administrativeAreaLevel1FilterSource =
+    useRelationFilterSource<CommonAdministrativeAreaLevel1>({
+      listConfig: ADMINISTRATIVE_AREA_LEVEL_1_LIST_CONFIG,
+      searchColumns: getSearchableColumnIds(
+        getAdministrativeAreaLevel1StandaloneColumns({ translator: this.transloco }),
+      ),
+      displayFieldTemplate: '{name}',
+    });
+  protected readonly administrativeAreaLevel2FilterSource =
+    useRelationFilterSource<CommonAdministrativeAreaLevel2>({
+      listConfig: ADMINISTRATIVE_AREA_LEVEL_2_LIST_CONFIG,
+      searchColumns: getSearchableColumnIds(
+        getAdministrativeAreaLevel2StandaloneColumns({ translator: this.transloco }),
+      ),
+      displayFieldTemplate: '{name}',
+    });
+  protected readonly administrativeAreaLevel3FilterSource =
+    useRelationFilterSource<CommonAdministrativeAreaLevel3>({
+      listConfig: ADMINISTRATIVE_AREA_LEVEL_3_LIST_CONFIG,
+      searchColumns: getSearchableColumnIds(
+        getAdministrativeAreaLevel3StandaloneColumns({ translator: this.transloco }),
+      ),
+      displayFieldTemplate: '{name}',
+    });
+  protected readonly relationFilterSources = {
+    'tenant.name': this.tenantFilterSource,
+    'businessPartner.tin': this.businessPartnerFilterSource,
+    'country.name': this.countryFilterSource,
+    'administrativeAreaLevel1.name': this.administrativeAreaLevel1FilterSource,
+    'administrativeAreaLevel2.name': this.administrativeAreaLevel2FilterSource,
+    'administrativeAreaLevel3.name': this.administrativeAreaLevel3FilterSource,
+  };
+
   // composables
   private readonly breadcrumb = useBreadcrumbs([{ translation: 'navigation.PartnerAddresses' }]);
   readonly shell = useAggregateShell<BusinessPartnerPortalPartnerAddress>({
@@ -431,6 +499,7 @@ export default class PartnerAddressListComponent implements OnInit {
     tableId: 'businessPartnerPortal.partnerAddress.list',
     paginated: this.paginated,
     metadata: buildWorkingStateMetadata(this.baseColumns, { defaultPageSize: DEFAULT_PAGE_SIZE }),
+    relationSources: this.relationFilterSources,
     resolved: this.dataResolved?.workingState,
     enabled: () => this.mode() === 'standalone',
   });

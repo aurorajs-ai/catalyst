@@ -142,7 +142,6 @@
       'buildWorkingStateMetadata',
       'getSearchableColumnIds',
       'resolveListWorkingState',
-      'toColumnFilters',
       'type ResolvedWorkingState',
     );
     if (hasCustomFields) auroraItems.push('CUSTOM_FIELD_COLUMN_PREFIX');
@@ -327,7 +326,7 @@ export const <%= modCamel %>ListResolver: ResolveFn<{
 <% } -%>
   const { state } = workingState;
   const searchWhere = buildSearchWhere(state.search, getSearchableColumnIds(columns));
-  const filterWhere = buildFilterWhere(state.filter ? toColumnFilters(state.filter, []) : []);
+  const filterWhere = buildFilterWhere(state.filter, columns);
   const where = searchWhere && filterWhere ? { and: [searchWhere, filterWhere] } : (searchWhere ?? filterWhere);
 <% if (hasForeignKey) { -%>
   const relations = getRelationsNode(columns);

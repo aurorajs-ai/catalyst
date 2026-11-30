@@ -36,6 +36,7 @@ import {
   useAggregateShell,
   useBreadcrumbs,
   usePaginatedDataTable,
+  useRelationFilterSource,
   useUrlWorkingState,
   type DataTableColumnDef,
   type DataTableData,
@@ -51,11 +52,15 @@ import { HlmDialogImports } from '@spartan-ng/helm/dialog';
 import { HlmSpinnerImports } from '@spartan-ng/helm/spinner';
 import {
   type BusinessPartnerPortalExtractionField,
+  type BusinessPartnerPortalLegalEntity,
   type BusinessPartnerPortalLegalEntityExtractionField,
 } from '@src/src/app/aurora.types';
 import { flexRenderComponent } from '@tanstack/angular-table';
 import { lastValueFrom } from 'rxjs';
 import { EXTRACTION_FIELD_LIST_CONFIG } from '../../extraction-field';
+import { getExtractionFieldStandaloneColumns } from '../../extraction-field/extraction-field.columns';
+import { LEGAL_ENTITY_LIST_CONFIG } from '../../legal-entity';
+import { getLegalEntityStandaloneColumns } from '../../legal-entity/legal-entity.columns';
 import { LEGAL_ENTITY_EXTRACTION_FIELD_DETAIL_CONFIG } from '../data-access/legal-entity-extraction-field.detail-config';
 import { LEGAL_ENTITY_EXTRACTION_FIELD_LIST_CONFIG } from '../data-access/legal-entity-extraction-field.list-config';
 import {
@@ -138,6 +143,7 @@ import { LegalEntityExtractionFieldListActionsCell } from './legal-entity-extrac
           </button>
           <au-table-filters
             [columns]="filterableColumns()"
+            [relationSources]="relationFilterSources"
             [value]="paginated.filters.value()"
             data-tour="business-partner-portal.legal-entity-extraction-field.filter"
             (filtersChange)="paginated.setFilters($event)"
@@ -393,6 +399,28 @@ export default class LegalEntityExtractionFieldListComponent implements OnInit {
       ...this.baseColumns,
     ];
 
+  // relation filter sources
+  protected readonly legalEntityFilterSource =
+    useRelationFilterSource<BusinessPartnerPortalLegalEntity>({
+      listConfig: LEGAL_ENTITY_LIST_CONFIG,
+      searchColumns: getSearchableColumnIds(
+        getLegalEntityStandaloneColumns({ translator: this.transloco }),
+      ),
+      displayFieldTemplate: '{name}',
+    });
+  protected readonly extractionFieldFilterSource =
+    useRelationFilterSource<BusinessPartnerPortalExtractionField>({
+      listConfig: EXTRACTION_FIELD_LIST_CONFIG,
+      searchColumns: getSearchableColumnIds(
+        getExtractionFieldStandaloneColumns({ translator: this.transloco }),
+      ),
+      displayFieldTemplate: '{code} ({scope}, {origin})',
+    });
+  protected readonly relationFilterSources = {
+    'legalEntity.name': this.legalEntityFilterSource,
+    'extractionField.code': this.extractionFieldFilterSource,
+  };
+
   // composables
   private readonly breadcrumb = useBreadcrumbs([
     { translation: 'navigation.LegalEntityExtractionFields' },
@@ -423,6 +451,7 @@ export default class LegalEntityExtractionFieldListComponent implements OnInit {
     tableId: 'businessPartnerPortal.legalEntityExtractionField.list',
     paginated: this.paginated,
     metadata: buildWorkingStateMetadata(this.baseColumns, { defaultPageSize: DEFAULT_PAGE_SIZE }),
+    relationSources: this.relationFilterSources,
     resolved: this.dataResolved?.workingState,
     enabled: () => this.mode() === 'standalone',
   });

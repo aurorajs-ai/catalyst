@@ -20,6 +20,7 @@ export const getRefreshTokenStandaloneColumns = (properties?: {
       label: () => translator?.translate('o-auth.refresh-token.RowId') ?? 'RowId',
       sortable: true,
       filterable: true,
+      filter: { type: 'number' },
       exportable: true,
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },
@@ -31,9 +32,10 @@ export const getRefreshTokenStandaloneColumns = (properties?: {
       relation: { association: 'accessToken' },
       label: () => translator?.translate('o-auth.refresh-token.AccessToken') ?? 'AccessToken',
       sortable: true,
-      // NOT searchable/filterable: the search box and the filter UI default to 'iLike'
-      // ('contains'), and this column's accessor is 'accessToken.id', a 'uuid' column —
-      // Postgres has no 'uuid ~~* text' operator, so either would abort the paginate query.
+      // NOT searchable: the search box builds an 'iLike' on this column's accessor 'accessToken.id', a 'uuid' column —
+      // Postgres has no 'uuid ~~* text' operator, so it would abort the paginate query.
+      filterable: true,
+      filter: { type: 'relation', field: 'accessTokenId' },
       exportable: true,
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },
@@ -46,6 +48,7 @@ export const getRefreshTokenStandaloneColumns = (properties?: {
       sortable: true,
       searchable: true,
       filterable: true,
+      filter: { type: 'text' },
       exportable: true,
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },
@@ -56,6 +59,7 @@ export const getRefreshTokenStandaloneColumns = (properties?: {
       label: () => translator?.translate('o-auth.refresh-token.IsRevoked') ?? 'IsRevoked',
       sortable: true,
       filterable: true,
+      filter: { type: 'boolean' },
       exportable: true,
       cell: () => flexRenderComponent(BooleanCell, { inputs: {} }),
     },
@@ -66,6 +70,7 @@ export const getRefreshTokenStandaloneColumns = (properties?: {
       label: () => translator?.translate('o-auth.refresh-token.ExpiresAt') ?? 'ExpiresAt',
       sortable: true,
       filterable: true,
+      filter: { type: 'dateTime' },
       exportable: true,
       cell: () => flexRenderComponent(DateCell, { inputs: { kind: 'dateTime' } }),
     },

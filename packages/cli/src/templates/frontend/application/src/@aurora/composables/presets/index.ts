@@ -11,6 +11,9 @@ export type {
   UrlWorkingStateTable,
 } from './use-url-working-state';
 
+export { useRelationFilterSource } from './use-relation-filter-source';
+export type { RelationFilterSourceConfig } from './use-relation-filter-source';
+
 export { useStaticDataTable } from './use-static-data-table';
 export type { StaticDataTableConfig } from './use-static-data-table';
 

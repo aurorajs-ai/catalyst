@@ -24,6 +24,7 @@ import {
   useAggregateShell,
   useBreadcrumbs,
   usePaginatedDataTable,
+  useRelationFilterSource,
   useUrlWorkingState,
   type DataTableColumnDef,
   type DataTableData,
@@ -37,9 +38,11 @@ import { HlmAlertDialog, HlmAlertDialogImports } from '@spartan-ng/helm/alert-di
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmDialogImports } from '@spartan-ng/helm/dialog';
 import { HlmSpinnerImports } from '@spartan-ng/helm/spinner';
-import { type ReportingReport } from '@src/src/app/aurora.types';
+import { type ReportingReport, type ReportingReportCategory } from '@src/src/app/aurora.types';
 import { flexRenderComponent } from '@tanstack/angular-table';
 import { lastValueFrom } from 'rxjs';
+import { REPORT_CATEGORY_LIST_CONFIG } from '../../report-category';
+import { getReportCategoryStandaloneColumns } from '../../report-category/report-category.columns';
 import { REPORT_DETAIL_CONFIG } from '../data-access/report.detail-config';
 import { REPORT_LIST_CONFIG } from '../data-access/report.list-config';
 import { getReportStandaloneColumns } from '../report.columns';
@@ -92,6 +95,7 @@ import { ReportListActionsCell } from './report-list-actions-cell.component';
         <div class="flex items-center gap-2">
           <au-table-filters
             [columns]="filterableColumns()"
+            [relationSources]="relationFilterSources"
             [value]="paginated.filters.value()"
             data-tour="reporting.report.filter"
             (filtersChange)="paginated.setFilters($event)"
@@ -259,6 +263,18 @@ export default class ReportListComponent {
     ...this.baseColumns,
   ];
 
+  // relation filter sources
+  protected readonly categoryFilterSource = useRelationFilterSource<ReportingReportCategory>({
+    listConfig: REPORT_CATEGORY_LIST_CONFIG,
+    searchColumns: getSearchableColumnIds(
+      getReportCategoryStandaloneColumns({ translator: this.transloco }),
+    ),
+    displayFieldTemplate: '{name}',
+  });
+  protected readonly relationFilterSources = {
+    'category.name': this.categoryFilterSource,
+  };
+
   // composables
   private readonly breadcrumb = useBreadcrumbs([{ translation: 'navigation.Reports' }]);
   readonly shell = useAggregateShell<ReportingReport>({
@@ -278,6 +294,7 @@ export default class ReportListComponent {
     tableId: this.tableId,
     paginated: this.paginated,
     metadata: buildWorkingStateMetadata(this.baseColumns, { defaultPageSize: DEFAULT_PAGE_SIZE }),
+    relationSources: this.relationFilterSources,
     resolved: this.dataResolved?.workingState,
     enabled: () => true,
   });

@@ -24,6 +24,7 @@ import {
   useBreadcrumbs,
   useGraphqlList,
   usePaginatedDataTable,
+  useRelationFilterSource,
   useUrlWorkingState,
   type DataTableColumnDef,
   type DataTableData,
@@ -33,8 +34,13 @@ import { provideTranslocoScope, TranslocoDirective, TranslocoService } from '@js
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideTags } from '@ng-icons/lucide';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
-import { type AutomationStateMachineCategory } from '@src/src/app/aurora.types';
+import {
+  type AutomationStateMachineCategory,
+  type AutomationStateMachineMachine,
+} from '@src/src/app/aurora.types';
 import { flexRenderComponent } from '@tanstack/angular-table';
+import { STATE_MACHINE_MACHINE_LIST_CONFIG } from '../../state-machine-machine';
+import { getStateMachineMachineStandaloneColumns } from '../../state-machine-machine/state-machine-machine.columns';
 import { STATE_MACHINE_CATEGORY_LIST_CONFIG } from '../data-access/state-machine-category.list-config';
 import { getStateMachineCategoryStandaloneColumns } from '../state-machine-category.columns';
 import { StateMachineCategoryListActionsCell } from './state-machine-category-list-actions-cell.component';
@@ -81,6 +87,7 @@ import { StateMachineCategoryListActionsCell } from './state-machine-category-li
         <div class="flex items-center gap-2">
           <au-table-filters
             [columns]="filterableColumns()"
+            [relationSources]="relationFilterSources"
             [value]="paginated.filters.value()"
             data-tour="automation.state-machine-category.filter"
             (filtersChange)="paginated.setFilters($event)"
@@ -168,6 +175,18 @@ export default class StateMachineCategoryListComponent {
     ...this.baseColumns,
   ];
 
+  // relation filter sources
+  protected readonly machineFilterSource = useRelationFilterSource<AutomationStateMachineMachine>({
+    listConfig: STATE_MACHINE_MACHINE_LIST_CONFIG,
+    searchColumns: getSearchableColumnIds(
+      getStateMachineMachineStandaloneColumns({ translator: this.transloco }),
+    ),
+    displayFieldTemplate: '{label}',
+  });
+  protected readonly relationFilterSources = {
+    'machine.label': this.machineFilterSource,
+  };
+
   // composables
   private readonly breadcrumb = useBreadcrumbs([
     { translation: 'navigation.StateMachineCategories' },
@@ -188,6 +207,7 @@ export default class StateMachineCategoryListComponent {
     tableId: this.tableId,
     paginated: this.paginated,
     metadata: buildWorkingStateMetadata(this.baseColumns, { defaultPageSize: DEFAULT_PAGE_SIZE }),
+    relationSources: this.relationFilterSources,
     resolved: this.dataResolved?.workingState,
     enabled: () => true,
   });

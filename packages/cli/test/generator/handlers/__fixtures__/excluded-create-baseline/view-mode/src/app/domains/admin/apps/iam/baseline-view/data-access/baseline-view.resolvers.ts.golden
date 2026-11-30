@@ -6,7 +6,7 @@ import { getBaselineViewStandaloneColumns } from '../baseline-view.columns';
 import { BASELINE_VIEW_DETAIL_CONFIG } from './baseline-view.detail-config';
 import { BASELINE_VIEW_LIST_CONFIG } from './baseline-view.list-config';
 import { type ResolveFn } from '@angular/router';
-import { buildFilterWhere, buildSearchWhere, buildSortOrder, buildWorkingStateMetadata, DEFAULT_PAGE_SIZE, getSearchableColumnIds, queryFindById, queryPaginate, resolveListWorkingState, toColumnFilters, type DataTableData, type ResolvedWorkingState } from '@aurora';
+import { buildFilterWhere, buildSearchWhere, buildSortOrder, buildWorkingStateMetadata, DEFAULT_PAGE_SIZE, getSearchableColumnIds, queryFindById, queryPaginate, resolveListWorkingState, type DataTableData, type ResolvedWorkingState } from '@aurora';
 import { type IamBaselineSample } from '@src/src/app/aurora.types';
 import { forkJoin, map, of } from 'rxjs';
 export const baselineViewListResolver: ResolveFn<{
@@ -21,7 +21,7 @@ export const baselineViewListResolver: ResolveFn<{
   });
   const { state } = workingState;
   const searchWhere = buildSearchWhere(state.search, getSearchableColumnIds(columns));
-  const filterWhere = buildFilterWhere(state.filter ? toColumnFilters(state.filter, []) : []);
+  const filterWhere = buildFilterWhere(state.filter, columns);
   const where = searchWhere && filterWhere ? { and: [searchWhere, filterWhere] } : (searchWhere ?? filterWhere);
   const query = {
     offset: state.page * state.size,
