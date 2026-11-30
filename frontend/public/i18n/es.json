@@ -49,6 +49,7 @@
   "Export": "Exportar",
   "FilterPlaceholder": "Filtrar por todas las columnas...",
   "Filters": "Filtros",
+  "FiltersDescription": "Combina condiciones con Y u O y pulsa Aplicar para filtrar la tabla.",
   "GeneratePassword": "Generar contraseña",
   "GreaterThan": "Mayor que",
   "Help": "Ayuda",

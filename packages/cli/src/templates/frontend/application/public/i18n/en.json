@@ -49,6 +49,7 @@
   "Export": "Export",
   "FilterPlaceholder": "Filter by all columns...",
   "Filters": "Filters",
+  "FiltersDescription": "Combine conditions with And or Or, then press Apply to filter the table.",
   "GeneratePassword": "Generate password",
   "GreaterThan": "Greater than",
   "Help": "Help",
