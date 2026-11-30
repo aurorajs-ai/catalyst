@@ -37,11 +37,8 @@ import { HlmButtonImports } from '@spartan-ng/helm/button';
 import {
   type BusinessPartnerPortalPurchaseInvoiceHeader,
   type BusinessPartnerPortalPurchaseInvoiceTrace,
-  type IamAccount,
 } from '@src/src/app/aurora.types';
 import { flexRenderComponent } from '@tanstack/angular-table';
-import { ACCOUNT_LIST_CONFIG } from '../../../iam/account';
-import { getAccountStandaloneColumns } from '../../../iam/account/account.columns';
 import { PURCHASE_INVOICE_HEADER_LIST_CONFIG } from '../../purchase-invoice-header';
 import { getPurchaseInvoiceHeaderStandaloneColumns } from '../../purchase-invoice-header/purchase-invoice-header.columns';
 import { PURCHASE_INVOICE_TRACE_LIST_CONFIG } from '../data-access/purchase-invoice-trace.list-config';
@@ -172,16 +169,8 @@ export default class PurchaseInvoiceTraceListComponent {
       ),
       displayFieldTemplate: '{invoiceNumber}',
     });
-  protected readonly accountFilterSource = useRelationFilterSource<IamAccount>({
-    listConfig: ACCOUNT_LIST_CONFIG,
-    searchColumns: getSearchableColumnIds(
-      getAccountStandaloneColumns({ translator: this.transloco }),
-    ),
-    displayFieldTemplate: '{email}',
-  });
   protected readonly relationFilterSources = {
     'purchaseInvoiceHeader.invoiceNumber': this.purchaseInvoiceHeaderFilterSource,
-    'account.email': this.accountFilterSource,
   };
 
   // composables
