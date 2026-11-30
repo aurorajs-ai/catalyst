@@ -7,7 +7,7 @@
 - `useTableSearch()` → `{ value: Signal<string>, set(s: string): void, debouncedValue: Signal<string> }`. Mantiene la query de búsqueda libre. El debouncedValue (300ms default) sirve a hosts que disparan refetch.
 - `useTableSort()` → `{ state: Signal<SortingState>, set(s: SortingState): void }`. Estado de ordenación TanStack-compatible.
 - `useTablePagination(defaultPageSize?)` → `{ state: Signal<PaginationState>, set(s: PaginationState): void, offset: Signal<number>, limit: Signal<number> }`. Page index + page size + accessors derivados.
-- `useTableFilters()` → `{ value: Signal<FilterTree>, set(f: FilterTree): void }`. El estado es el árbol de filtro (grupos AND/OR y hojas tipadas), el mismo que viaja en el parámetro `filter` de la URL; el compilador de filtros lo traduce a `where`.
+- `useTableFilters()` → `{ value: Signal<FilterTree | null>, set(f: FilterTree | null): void }`. El estado es el árbol de filtro (`null` significa sin filtro) (grupos AND/OR y hojas tipadas), el mismo que viaja en el parámetro `filter` de la URL; el compilador de filtros lo traduce a `where`.
 - `useTableSelection()` → `{ ids: Signal<Set<string>>, toggleId(id: string): void, clear(): void, isSelected(id: string): Signal<boolean>, toRowSelectionState(visibleIds: () => string[]): Signal<RowSelectionState> }`. Selección por id; cross-page persistente cuando el binding pasa `getRowId: r => r.id`.
 - `useTableColumnVisibility()` → `{ state: Signal<VisibilityState>, set(s: VisibilityState): void }`. In-memory; persistencia delegable a wrapper externo.
 - `useTableColumnOrder()` → `{ state: Signal<ColumnOrderState>, set(s: ColumnOrderState): void }`.

@@ -83,10 +83,10 @@ describe('describeFilterNode leaf', () => {
     );
   });
 
-  it('falls back to the id when the column has no relation source', () => {
-    expect(
+  it('throws when a relation column has no entry in relationSources', () => {
+    expect(() =>
       describe_({ c: 'legalEntity.name', o: 'notIn', v: ['id-1'] }, { relationSources: {} }),
-    ).toBe('Legal entity is none of id-1');
+    ).toThrow('Relation filter on "legalEntity.name" has no entry in relationSources.');
   });
 
   it('translates boolean values as Yes / No', () => {

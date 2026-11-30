@@ -252,6 +252,12 @@ describe('FilterCondition', () => {
       expect(emitted).toEqual([{ c: 'kinds', o: 'overlap', v: ['A', 'B'] }]);
     });
 
+    it('throws when a relation column has no entry in relationSources', async () => {
+      await expect(render({ c: 'legalEntity.name', o: 'in', v: ['id-1'] }, {})).rejects.toThrow(
+        'no relation source for "legalEntity.name"',
+      );
+    });
+
     it('binds the relation control to its source and builds selected from labels()', async () => {
       const source = fakeSource();
       await render(

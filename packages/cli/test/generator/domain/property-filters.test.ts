@@ -1084,6 +1084,9 @@ describe('getColumnFilterType', () => {
     ['jsonb', makeProperty({ type: 'jsonb' }), null],
     ['blob', makeProperty({ type: 'blob' }), null],
     ['timestamp', makeProperty({ type: 'timestamp' }), null],
+    ['password', makeProperty({ type: 'password' }), null],
+    ['secret', makeProperty({ type: 'secret' }), null],
+    ['encrypted', makeProperty({ type: 'encrypted' }), null],
     ['id', makeProperty({ type: 'id' }), null],
   ];
 
