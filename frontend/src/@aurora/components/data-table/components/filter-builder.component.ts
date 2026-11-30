@@ -109,13 +109,17 @@ import { FilterCondition } from './filter-condition.component';
               size="sm"
               (valueChange)="onGroupOperator(groupIndex, $event)"
             >
+              <!-- Primary on the pressed item: the default bg-muted equals the sheet's popover
+                   background in dark mode, so the active operator was invisible. -->
               <button
+                class="aria-pressed:bg-primary aria-pressed:text-primary-foreground data-[state=on]:bg-primary data-[state=on]:text-primary-foreground"
                 hlmToggleGroupItem
                 value="and"
               >
                 {{ t('And') }}
               </button>
               <button
+                class="aria-pressed:bg-primary aria-pressed:text-primary-foreground data-[state=on]:bg-primary data-[state=on]:text-primary-foreground"
                 hlmToggleGroupItem
                 value="or"
               >
