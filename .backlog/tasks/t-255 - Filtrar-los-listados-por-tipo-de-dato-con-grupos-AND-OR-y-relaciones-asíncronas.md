@@ -7,7 +7,7 @@ status: Done
 assignee:
   - '@carlos'
 created_date: '2026-10-10T20:58:00Z'
-updated_date: '2026-11-30T22:42:49Z'
+updated_date: '2026-11-30T22:49:16Z'
 labels:
   - tier:complex
   - lane:frontier
@@ -100,6 +100,8 @@ PR: https://github.com/aurorajs-ai/catalyst/pull/804
 - **Fallos de entorno:** desconocido
 - **Tiempo de ciclo:** desconocido
 - **Fuente:** PR #805
+
+Documentación técnica (#12): catalyst-docs-from-spec sobre el cambio archivado → PR aurorajs-ai/docs#24 (concepto, guía y referencia de filtros tipados en EN y ES; páginas de estado de trabajo, composables y module-yaml actualizadas).
 <!-- SECTION:NOTES:END -->
 
 ## Comments
