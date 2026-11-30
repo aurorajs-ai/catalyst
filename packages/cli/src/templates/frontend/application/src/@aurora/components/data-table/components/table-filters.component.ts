@@ -114,7 +114,7 @@ import { FilterBuilder } from './filter-builder.component';
             size="sm"
             (click)="clearAll()"
           >
-            {{ t('ClearFilters') }}
+            {{ t('Clear') }}
           </button>
         </hlm-popover-content>
       </hlm-popover>
