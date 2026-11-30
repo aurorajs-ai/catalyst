@@ -103,6 +103,7 @@ import { FilterCondition } from './filter-condition.component';
           <div class="flex items-center justify-between gap-2">
             <hlm-toggle-group
               type="single"
+              [nullable]="false"
               [value]="operatorOf(group)"
               variant="outline"
               size="sm"
