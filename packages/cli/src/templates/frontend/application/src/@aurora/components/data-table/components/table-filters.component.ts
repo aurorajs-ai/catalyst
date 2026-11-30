@@ -131,6 +131,7 @@ import { FilterBuilder } from './filter-builder.component';
         >
           <hlm-sheet-header>
             <h2 hlmSheetTitle>{{ t('Filters') }}</h2>
+            <p hlmSheetDescription>{{ t('FiltersDescription') }}</p>
           </hlm-sheet-header>
           <!-- Deferred: the builder and its controls (pickers, selects) load when the panel
                first opens instead of in the initial bundle of every list. -->
