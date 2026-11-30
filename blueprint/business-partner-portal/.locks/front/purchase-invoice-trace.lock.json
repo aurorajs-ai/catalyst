@@ -21,7 +21,7 @@
       "path": "frontend/src/app/domains/admin/apps/business-partner-portal/business-partner-portal.types.ts"
     },
     {
-      "integrity": "sha1:c8084ccbf4516fc9b0d0adfc2f2fe03a2d6b1f67",
+      "integrity": "sha1:bbe13bd63a0aa017ab05797d00a454e1d7bfd6e5",
       "path": "frontend/src/app/domains/admin/apps/business-partner-portal/purchase-invoice-trace/purchase-invoice-trace.columns.ts"
     },
     {
@@ -37,7 +37,7 @@
       "path": "frontend/src/app/domains/admin/apps/business-partner-portal/purchase-invoice-trace/data-access/purchase-invoice-trace.list-config.ts"
     },
     {
-      "integrity": "sha1:b3aeab67e9b45e0d33842274edb5e1772d8b31e5",
+      "integrity": "sha1:94027195d4024d9303d0f4b695743ef44df0c712",
       "path": "frontend/src/app/domains/admin/apps/business-partner-portal/purchase-invoice-trace/data-access/purchase-invoice-trace.resolvers.ts"
     },
     {
@@ -53,7 +53,7 @@
       "path": "frontend/src/app/domains/admin/apps/business-partner-portal/purchase-invoice-trace/features/purchase-invoice-trace-form.component.ts"
     },
     {
-      "integrity": "sha1:746f06359d3707b33398648417602d363aecc8bc",
+      "integrity": "sha1:4011c3662762e1ab42f2f12b0bd8ad5819e3e6bf",
       "path": "frontend/src/app/domains/admin/apps/business-partner-portal/purchase-invoice-trace/features/purchase-invoice-trace-list.component.ts"
     },
     {
