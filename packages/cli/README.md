@@ -397,9 +397,28 @@ What `provision` leaves on the server, per environment: a Coolify project and en
 
   `backend/.keys/` is gitignored. Keep a copy of the private key outside the repository: without it nobody can decrypt the file.
 
-## Known limit: SSH must reach the server from GitHub
+## Reachability: how the workflow reaches the server
 
-The workflow connects to the server over SSH from a GitHub-hosted runner, so the server's SSH port must be reachable from the internet. Restricting SSH to a VPN or to fixed addresses at the provider breaks deployments. The key it uses can only start a deployment (see "The deploy trigger").
+The workflow's deploy step connects to the server over SSH, and where it runs decides what must be reachable:
+
+- **`runner` undeclared (the default).** The deploy step runs on a hosted runner, so the server's SSH port must be reachable from the internet; a server that is not needs `runner: true`.
+- **`runner: true` (a server reachable only through a VPN).** `provision` installs a self-hosted runner on the server and the deploy step runs there. The server needs outbound HTTPS to `github.com`, `api.github.com`, `*.actions.githubusercontent.com`, `results-receiver.actions.githubusercontent.com`, `*.blob.core.windows.net`, `objects.githubusercontent.com`, `objects-origin.githubusercontent.com`, `github-releases.githubusercontent.com`, `github-registry-files.githubusercontent.com`, `release-assets.githubusercontent.com`, `ghcr.io` and `pkg-containers.githubusercontent.com`, and no inbound port. The list follows [GitHub's "Accessible domains by function"](https://docs.github.com/en/actions/reference/runners/self-hosted-runners); GitHub may change it. The `gh` you run `provision` with needs admin rights on `project.repo` for an environment that declares `runner: true`, and again when you remove one: GitHub allows managing self-hosted runners only to repository administrators. A project that never declared `runner` needs no more than the write access `provision` already used: the runner API is called only when the environment's `<ENV>_DEPLOY_RUNNER` variable exists.
+
+The key the deploy step uses can only start a deployment (see "The deploy trigger").
+
+### The self-hosted runner
+
+With `runner: true`, `provision` installs the official `actions/runner` release (a version the CLI pins and verifies by checksum) for the deploy identity `<project>.<env>`, registers it in `project.repo` with the name and label `<project>-<env>`, and runs it as a systemd service that starts at boot. It then sets the GitHub variable `<ENV>_DEPLOY_RUNNER` to `["self-hosted","<project>-<env>"]`. Switching `runner` off (or removing it) and running `provision` again stops the service, removes its account and directory from the server, deregisters it from GitHub and deletes the variable: the next deploy job runs on `ubuntu-latest` again. Environments outside the run are never touched. The runner updates itself from GitHub: the version the CLI pins is only the install version. After declaring or removing `runner`, regenerate the workflow with `catalyst pipeline --force` if the project still has the earlier single-job-per-half workflow, which ignores `<ENV>_DEPLOY_RUNNER`.
+
+Each half of the workflow is two jobs. The build job (checkout, install, tests, image build and push) always runs on a hosted runner. The deploy job holds only the SSH deploy step, takes no repository permission, and runs on the runners that `<ENV>_DEPLOY_RUNNER` names, or on `ubuntu-latest` when the variable is absent. The runner therefore runs no third-party code.
+
+Security posture of the runner. A self-hosted runner sits inside the server's network: GitHub's own guidance is that it can be persistently compromised by untrusted code in a workflow.
+
+- It runs only the deploy step: the same `ssh` call, with the same deploy key and forced command as a hosted runner, so it gains no privilege over Coolify.
+- Its account is one per deploy identity, with a locked password and no sudo rights, and outside the `docker` group (control of the Docker daemon is root-equivalent). It cannot read the deploy token file, Coolify's files or any application's runtime variables.
+- It opens no inbound port: it long-polls GitHub over outbound HTTPS.
+- The runner is registered on the repository, so a workflow on any branch can target its label. Anyone with write access to the repository can therefore run a job on the server, inside the VPN; that is the same group that can already read the deploy key from a workflow on any branch. Branch protection on `environments/**` controls who deploys, not who reaches the runner: grant write access to `project.repo` only to people you would give a shell on the server.
+- The server side (files, owners, modes, the registration token) is in `ansible/README.md`, "Runner contract".
 
 ## `aurora.yaml`
 
@@ -424,7 +443,7 @@ deployment:
       email: ops@my-domain.com
 
 server:
-  host: 203.0.113.10              # also where GitHub connects; an IPv4 address with dns.provider
+  host: 203.0.113.10              # also the host the deploy step connects to; an IPv4 address with dns.provider
   ssh:
     user: root
     private_key: ~/.ssh/project.pem   # an OpenSSH key
@@ -440,11 +459,14 @@ environments:                     # names match ^[a-z][a-z0-9-]*$
       dot_env_enc: .env.prod.enc  # optional, default .env.<env>.enc, relative to dir
       database: { type: postgresql, name: prod_db, user: prod_user }   # absent = no database
       redis: true                 # optional, absent = no Redis
+    runner: true                  # optional, default false: a self-hosted runner on this server runs the deploy jobs (a server behind a VPN)
     front:
       domain: app.my-domain.com
       dns_zone: my-domain.com
       env_configuration: prod     # Angular configuration, default = the environment name
 ```
+
+`runner` sits on the environment, beside `source`, `back` and `front`, and must be `true` or `false`.
 
 A resource is created only when its declaration exists: the CLI never reads the installed packages or the git remote to decide. `back.database.type` must be `postgresql`. A `dns_zone` without `deployment.dns.provider` is an error. Every problem is reported in one message before any remote action. Each environment may override `server:`; environments that share a host and port share one server.
 
@@ -457,6 +479,8 @@ A resource is created only when its declaration exists: the CLI never reads the 
 | `IONOS_API_KEY` | `deployment.dns.provider: ionos` is declared and at least one `domain` is (read only then: case 1) |
 | `CATALYST_SUDO_PASSWORD` | The SSH user is not root and its sudo asks for a password |
 | `CATALYST_COOLIFY_ADMIN_PASSWORD` | The Coolify admin account does not exist yet |
+
+`runner: true` needs no variable of yours: `provision` asks `gh` for a one-hour registration token right before each server's run and passes it on the standard input.
 
 They are never written to `aurora.yaml`, a file or a log. `gh` must be authenticated; its token is `gh`'s own.
 
@@ -566,7 +590,7 @@ With a declared domain (cases 1 and 2) the commands above are the whole flow. Wi
 
 `provision` creates a `catalyst-deploy` account on the server. Its only entry per project and environment (the deploy identity `<project>.<env>`, so two projects on one server never overwrite each other) is a restricted key (`restrict,command=…`): any connection runs one forced command that accepts exactly `backend` or `frontend`, starts the Coolify deployment of that application and waits for its result. It has no shell, no forwarding, no sudo and no Docker access. The Coolify token it uses lives on the server (`0400`), never in GitHub. Provisioning a project leaves the entries, files and tokens of the other projects on that server untouched. An entry of the earlier environment-only format belongs to no project: the next `provision` removes it (the audit reports it until then), and the project that held it must run `provision` again to get a new key, since its old one stops logging in.
 
-GitHub holds, per environment `<ENV>` (upper case, `-` as `_`): the secret `<ENV>_DEPLOY_SSH_KEY`, and the variables `<ENV>_DEPLOY_SSH_HOST`, `<ENV>_DEPLOY_SSH_PORT`, `<ENV>_DEPLOY_SSH_KNOWN_HOSTS` (the server's host keys, read over the connection `provision` already trusts), `<ENV>_DEPLOY_SSH_KEY_FINGERPRINT` and `<ENV>_FRONT_ENV_CONFIGURATION`. The workflow checks the host key strictly (`StrictHostKeyChecking=yes`).
+GitHub holds, per environment `<ENV>` (upper case, `-` as `_`): the secret `<ENV>_DEPLOY_SSH_KEY`, and the variables `<ENV>_DEPLOY_SSH_HOST`, `<ENV>_DEPLOY_SSH_PORT`, `<ENV>_DEPLOY_SSH_KNOWN_HOSTS` (the server's host keys, read over the connection `provision` already trusts), `<ENV>_DEPLOY_SSH_KEY_FINGERPRINT`, `<ENV>_FRONT_ENV_CONFIGURATION` and, with `runner: true`, `<ENV>_DEPLOY_RUNNER` (the JSON list of runner labels the deploy jobs run on). The workflow checks the host key strictly (`StrictHostKeyChecking=yes`).
 
 **Rotating the deploy key**: delete the GitHub secret `<ENV>_DEPLOY_SSH_KEY` and run `catalyst provision`. A new key pair is generated in memory, the server's entry is replaced (the old key stops working at once) and the new private half is written to GitHub.
 
