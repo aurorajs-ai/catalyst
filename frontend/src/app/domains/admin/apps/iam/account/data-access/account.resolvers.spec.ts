@@ -153,7 +153,12 @@ describe('accountListResolver working state', () => {
   it('compiles the typed filter tree with the module columns into the exact where', () => {
     const filter = encodeFilterTree({
       and: [
-        { or: [{ c: 'email', o: 'contains', v: 'a' }, { c: 'username', o: 'equals', v: 'b' }] },
+        {
+          or: [
+            { c: 'email', o: 'contains', v: 'a' },
+            { c: 'username', o: 'equals', v: 'b' },
+          ],
+        },
         { c: 'type', o: 'in', v: ['SERVICE'] },
       ],
     });

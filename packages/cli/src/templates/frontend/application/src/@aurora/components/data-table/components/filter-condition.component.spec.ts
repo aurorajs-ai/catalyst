@@ -143,8 +143,7 @@ describe('FilterCondition', () => {
 
   const root = () => fixture.nativeElement as HTMLElement;
   const textInputs = () => [...root().querySelectorAll<HTMLInputElement>('input[hlmInput]')];
-  const numberInputs = () =>
-    [...root().querySelectorAll<HTMLInputElement>('input[type="number"]')];
+  const numberInputs = () => [...root().querySelectorAll<HTMLInputElement>('input[type="number"]')];
   const selects = () => [...root().querySelectorAll<HTMLSelectElement>('select')];
   const optionTexts = (select: HTMLSelectElement) =>
     [...select.options].map((option) => option.textContent?.trim());
@@ -219,9 +218,7 @@ describe('FilterCondition', () => {
       expect(pickers).toHaveLength(2);
       pickers[0].componentInstance.value.set('2026-01-01T08:00:00.000Z');
       await flush();
-      expect(emitted).toEqual([
-        { c: 'sentAt', o: 'between', v: ['2026-01-01T08:00:00.000Z', ''] },
-      ]);
+      expect(emitted).toEqual([{ c: 'sentAt', o: 'between', v: ['2026-01-01T08:00:00.000Z', ''] }]);
     });
 
     it('renders a Yes / No select for a boolean column', async () => {
@@ -300,12 +297,7 @@ describe('FilterCondition', () => {
       await render({ c: 'name', o: 'contains', v: '' });
 
       expect(optionTexts(selects()[0])).toContain('Legal entity');
-      expect(optionTexts(selects()[1])).toEqual([
-        'contains',
-        'equals',
-        'starts with',
-        'ends with',
-      ]);
+      expect(optionTexts(selects()[1])).toEqual(['contains', 'equals', 'starts with', 'ends with']);
       expect(selects()[0].value).toBe('name');
       expect(selects()[1].value).toBe('contains');
     });

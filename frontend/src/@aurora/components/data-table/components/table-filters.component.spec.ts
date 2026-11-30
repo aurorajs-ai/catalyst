@@ -100,10 +100,7 @@ describe('TableFilters', () => {
     it('renders one chip per root node, a subgroup being one chip', async () => {
       await render(TWO_NODES);
 
-      expect(chipTexts()).toEqual([
-        'Name contains acme',
-        '(Amount equals 5 And Name equals x)',
-      ]);
+      expect(chipTexts()).toEqual(['Name contains acme', '(Amount equals 5 And Name equals x)']);
     });
 
     it('renders no chip when there is no filter', async () => {

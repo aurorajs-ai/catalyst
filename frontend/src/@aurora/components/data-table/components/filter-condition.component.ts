@@ -13,12 +13,7 @@ import { MultipleSearchSelect } from '../../multiple-search-select/multiple-sear
 import type { Option } from '../../types';
 import { FILTER_OPERATOR_TRANSLATION_KEYS } from '../lib/describe-filter-node';
 import { emptyFilterLeaf, emptyFilterValue, filterValueKind } from '../lib/filter-draft';
-import type {
-  FilterableColumn,
-  FilterLeaf,
-  FilterOperator,
-  RelationFilterSource,
-} from '../types';
+import type { FilterableColumn, FilterLeaf, FilterOperator, RelationFilterSource } from '../types';
 
 type ValueControl =
   | 'text'
@@ -116,11 +111,11 @@ type ValueControl =
         }
         @case ('number') {
           <input
+            type="number"
             class="h-8 w-full"
             [value]="single()"
             [placeholder]="t('Value')"
             hlmInput
-            type="number"
             step="any"
             (input)="onSingleInput($event)"
           />
@@ -128,22 +123,22 @@ type ValueControl =
         @case ('numberRange') {
           <div class="grid grid-cols-2 gap-2">
             <input
+              type="number"
               class="h-8 w-full"
-              [value]="range()[0]"
               [attr.aria-label]="t('From')"
+              [value]="range()[0]"
               [placeholder]="t('From')"
               hlmInput
-              type="number"
               step="any"
               (input)="onBoundInput(0, $event)"
             />
             <input
+              type="number"
               class="h-8 w-full"
-              [value]="range()[1]"
               [attr.aria-label]="t('To')"
+              [value]="range()[1]"
               [placeholder]="t('To')"
               hlmInput
-              type="number"
               step="any"
               (input)="onBoundInput(1, $event)"
             />
@@ -254,7 +249,8 @@ export class FilterCondition {
   protected readonly column = computed<FilterableColumn>(() => {
     const key = this.leaf().c;
     const column = this.columns().find((candidate) => candidate.key === key);
-    if (column === undefined) throw new Error(`au-filter-condition: unknown filter column "${key}"`);
+    if (column === undefined)
+      throw new Error(`au-filter-condition: unknown filter column "${key}"`);
     return column;
   });
 
@@ -315,7 +311,8 @@ export class FilterCondition {
   protected readonly relationSource = computed<RelationFilterSource>(() => {
     const key = this.leaf().c;
     const source = this.relationSources()[key];
-    if (source === undefined) throw new Error(`au-filter-condition: no relation source for "${key}"`);
+    if (source === undefined)
+      throw new Error(`au-filter-condition: no relation source for "${key}"`);
     return source;
   });
 
@@ -342,7 +339,11 @@ export class FilterCondition {
     const leaf = this.leaf();
     if (operator === null || operator === undefined || operator === leaf.o) return;
     const keepsValue = filterValueKind(operator) === filterValueKind(leaf.o);
-    this.change.emit({ c: leaf.c, o: operator, v: keepsValue ? leaf.v : emptyFilterValue(operator) });
+    this.change.emit({
+      c: leaf.c,
+      o: operator,
+      v: keepsValue ? leaf.v : emptyFilterValue(operator),
+    });
   }
 
   protected onSingleInput(event: Event): void {

@@ -102,7 +102,9 @@ describe('FilterBuilder', () => {
   };
   const switches = () => [...root().querySelectorAll<HTMLElement>('hlm-toggle-group')];
   const toggleItem = (group: HTMLElement, value: string) =>
-    group.querySelector<HTMLButtonElement>(`button[data-value="${value}"], button[value="${value}"]`);
+    group.querySelector<HTMLButtonElement>(
+      `button[data-value="${value}"], button[value="${value}"]`,
+    );
 
   describe('draft', () => {
     it('copies the value and never mutates it', async () => {
@@ -235,8 +237,9 @@ describe('FilterBuilder', () => {
     it('removes a condition and a whole subgroup', async () => {
       await render(WITH_SUBGROUP);
 
-      const removeButtons = () =>
-        [...root().querySelectorAll<HTMLButtonElement>('button[aria-label="Delete"]')];
+      const removeButtons = () => [
+        ...root().querySelectorAll<HTMLButtonElement>('button[aria-label="Delete"]'),
+      ];
       await click(removeButtons()[0]);
       await click(button('Apply'));
 
@@ -343,7 +346,11 @@ describe('FilterBuilder', () => {
 
       const tree = applied[0] as FilterTree;
       const metadata = buildWorkingStateMetadata(
-        COLUMNS.map((column) => ({ id: column.key, filterable: true as const, filter: column.filter })),
+        COLUMNS.map((column) => ({
+          id: column.key,
+          filterable: true as const,
+          filter: column.filter,
+        })),
         { operators: Object.fromEntries(COLUMNS.map((column) => [column.key, column.operators])) },
       );
       const parsed = parseWorkingState({ filter: encodeFilterTree(tree) }, metadata);

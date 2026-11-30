@@ -453,9 +453,7 @@ describe('useUrlWorkingState', () => {
       const metadata = signal<WorkingStateMetadata | undefined>(undefined);
       const { binding, paginated, router } = deferredSetup(metadata);
 
-      metadata.set(
-        buildWorkingStateMetadata([...COLUMNS, CUSTOM_FIELD_COLUMN], {}),
-      );
+      metadata.set(buildWorkingStateMetadata([...COLUMNS, CUSTOM_FIELD_COLUMN], {}));
       TestBed.tick();
 
       expect(binding.pending()).toBe(false);

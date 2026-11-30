@@ -82,8 +82,8 @@ import { FilterBuilder } from './filter-builder.component';
       >
         <hlm-sheet-content
           *hlmSheetPortal
-          [closeLabel]="t('Close')"
           class="data-[side=right]:sm:max-w-2xl"
+          [closeLabel]="t('Close')"
         >
           <hlm-sheet-header>
             <h2 hlmSheetTitle>{{ t('Filters') }}</h2>
