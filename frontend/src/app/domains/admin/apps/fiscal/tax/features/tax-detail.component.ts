@@ -235,14 +235,14 @@ export default class TaxDetailComponent {
     setLinkedState: (state: ServerTableState): void => {
       this.positionLinkedTable.sort.set(state.sorting);
       this.positionLinkedTable.pagination.set(state.pagination);
-      this.positionLinkedTable.filters.set(state.columnFilters);
+      this.positionLinkedTable.filters.set(state.filter);
       this.positionLinkedTable.search.set(state.search);
       void this.positionLinkedTable.refetch();
     },
     setCandidatesState: (state: ServerTableState): void => {
       this.positionCandidatesTable.sort.set(state.sorting);
       this.positionCandidatesTable.pagination.set(state.pagination);
-      this.positionCandidatesTable.filters.set(state.columnFilters);
+      this.positionCandidatesTable.filters.set(state.filter);
       this.positionCandidatesTable.search.set(state.search);
       void this.positionCandidatesTable.refetch();
     },

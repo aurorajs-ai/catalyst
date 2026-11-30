@@ -499,8 +499,8 @@ export class ReportViewerComponent {
 
   /**
    * Currently applied report filters (from the filter bar). Kept as its OWN
-   * signal — the table binding's `state().columnFilters` is a DIFFERENT,
-   * generic data-table concept (`{ column, columnLabel, operator, value }`),
+   * signal — the table binding's `state().filter` is a DIFFERENT,
+   * generic data-table concept (the `FilterTree` of the table filters),
    * not the cube-driven `ReportFilter[]` the engine expects.
    */
   private readonly appliedFilters = signal<ReportFilter[]>([]);

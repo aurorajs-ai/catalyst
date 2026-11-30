@@ -246,7 +246,7 @@ export class GridPickDialog<T extends { id: string }> {
     this.stateChange.emit({
       sorting: this.binding.sort.state(),
       pagination: this.binding.pagination.state(),
-      columnFilters: [],
+      filter: null,
       search: this.search.debouncedValue(),
     });
   }

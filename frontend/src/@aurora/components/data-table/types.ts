@@ -248,7 +248,7 @@ export interface ColumnFilter {
 export interface ServerTableState {
   readonly sorting: SortingState;
   readonly pagination: PaginationState;
-  readonly columnFilters: ColumnFilter[];
+  readonly filter: FilterTree | null;
   readonly search: string;
 }
 
