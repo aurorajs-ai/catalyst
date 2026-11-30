@@ -24,6 +24,7 @@ import {
   useBreadcrumbs,
   useGraphqlList,
   usePaginatedDataTable,
+  useRelationFilterSource,
   useUrlWorkingState,
   type DataTableColumnDef,
   type DataTableData,
@@ -34,10 +35,15 @@ import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucidePercent } from '@ng-icons/lucide';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import {
+  type BusinessPartnerPortalPurchaseInvoicePosition,
   type BusinessPartnerPortalPurchaseInvoicePositionTax,
   type FiscalTax,
 } from '@src/src/app/aurora.types';
 import { flexRenderComponent } from '@tanstack/angular-table';
+import { TAX_LIST_CONFIG } from '../../../fiscal/tax';
+import { getTaxStandaloneColumns } from '../../../fiscal/tax/tax.columns';
+import { PURCHASE_INVOICE_POSITION_LIST_CONFIG } from '../../purchase-invoice-position';
+import { getPurchaseInvoicePositionStandaloneColumns } from '../../purchase-invoice-position/purchase-invoice-position.columns';
 import { PURCHASE_INVOICE_POSITION_TAX_LIST_CONFIG } from '../data-access/purchase-invoice-position-tax.list-config';
 import { getPurchaseInvoicePositionTaxStandaloneColumns } from '../purchase-invoice-position-tax.columns';
 import { PurchaseInvoicePositionTaxListActionsCell } from './purchase-invoice-position-tax-list-actions-cell.component';
@@ -84,6 +90,7 @@ import { PurchaseInvoicePositionTaxListActionsCell } from './purchase-invoice-po
         <div class="flex items-center gap-2">
           <au-table-filters
             [columns]="filterableColumns()"
+            [relationSources]="relationFilterSources"
             [value]="paginated.filters.value()"
             data-tour="business-partner-portal.purchase-invoice-position-tax.filter"
             (filtersChange)="paginated.setFilters($event)"
@@ -173,6 +180,25 @@ export default class PurchaseInvoicePositionTaxListComponent {
       ...this.baseColumns,
     ];
 
+  // relation filter sources
+  protected readonly purchaseInvoicePositionFilterSource =
+    useRelationFilterSource<BusinessPartnerPortalPurchaseInvoicePosition>({
+      listConfig: PURCHASE_INVOICE_POSITION_LIST_CONFIG,
+      searchColumns: getSearchableColumnIds(
+        getPurchaseInvoicePositionStandaloneColumns({ translator: this.transloco }),
+      ),
+      displayFieldTemplate: '{positionNumber} - {description}',
+    });
+  protected readonly taxFilterSource = useRelationFilterSource<FiscalTax>({
+    listConfig: TAX_LIST_CONFIG,
+    searchColumns: getSearchableColumnIds(getTaxStandaloneColumns({ translator: this.transloco })),
+    displayFieldTemplate: '{name}',
+  });
+  protected readonly relationFilterSources = {
+    'purchaseInvoicePosition.positionNumber': this.purchaseInvoicePositionFilterSource,
+    'tax.name': this.taxFilterSource,
+  };
+
   // composables
   private readonly breadcrumb = useBreadcrumbs([
     { translation: 'navigation.PurchaseInvoicePositionTaxes' },
@@ -194,6 +220,7 @@ export default class PurchaseInvoicePositionTaxListComponent {
     tableId: this.tableId,
     paginated: this.paginated,
     metadata: buildWorkingStateMetadata(this.baseColumns, { defaultPageSize: DEFAULT_PAGE_SIZE }),
+    relationSources: this.relationFilterSources,
     resolved: this.dataResolved?.workingState,
     enabled: () => true,
   });

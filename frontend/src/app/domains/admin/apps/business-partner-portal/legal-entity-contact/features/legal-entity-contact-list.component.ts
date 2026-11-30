@@ -26,6 +26,7 @@ import {
   useBreadcrumbs,
   useGraphqlGet,
   usePaginatedDataTable,
+  useRelationFilterSource,
   useUrlWorkingState,
   type DataTableColumnDef,
   type DataTableData,
@@ -40,12 +41,16 @@ import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmDialogImports } from '@spartan-ng/helm/dialog';
 import { HlmSpinnerImports } from '@spartan-ng/helm/spinner';
 import {
+  type BusinessPartnerPortalLegalEntity,
   type BusinessPartnerPortalLegalEntityContact,
   type CommonLang,
 } from '@src/src/app/aurora.types';
 import { flexRenderComponent } from '@tanstack/angular-table';
 import { lastValueFrom } from 'rxjs';
 import { LANG_LIST_CONFIG } from '../../../common/lang';
+import { getLangStandaloneColumns } from '../../../common/lang/lang.columns';
+import { LEGAL_ENTITY_LIST_CONFIG } from '../../legal-entity';
+import { getLegalEntityStandaloneColumns } from '../../legal-entity/legal-entity.columns';
 import { LEGAL_ENTITY_CONTACT_DETAIL_CONFIG } from '../data-access/legal-entity-contact.detail-config';
 import { LEGAL_ENTITY_CONTACT_LIST_CONFIG } from '../data-access/legal-entity-contact.list-config';
 import {
@@ -124,6 +129,7 @@ import { LegalEntityContactListActionsCell } from './legal-entity-contact-list-a
           </button>
           <au-table-filters
             [columns]="filterableColumns()"
+            [relationSources]="relationFilterSources"
             [value]="paginated.filters.value()"
             data-tour="business-partner-portal.legal-entity-contact.filter"
             (filtersChange)="paginated.setFilters($event)"
@@ -371,6 +377,25 @@ export default class LegalEntityContactListComponent implements OnInit {
     ...this.baseColumns,
   ];
 
+  // relation filter sources
+  protected readonly legalEntityFilterSource =
+    useRelationFilterSource<BusinessPartnerPortalLegalEntity>({
+      listConfig: LEGAL_ENTITY_LIST_CONFIG,
+      searchColumns: getSearchableColumnIds(
+        getLegalEntityStandaloneColumns({ translator: this.transloco }),
+      ),
+      displayFieldTemplate: '{name}',
+    });
+  protected readonly langFilterSource = useRelationFilterSource<CommonLang>({
+    listConfig: LANG_LIST_CONFIG,
+    searchColumns: getSearchableColumnIds(getLangStandaloneColumns({ translator: this.transloco })),
+    displayFieldTemplate: '{name}',
+  });
+  protected readonly relationFilterSources = {
+    'legalEntity.name': this.legalEntityFilterSource,
+    'lang.name': this.langFilterSource,
+  };
+
   // composables
   private readonly breadcrumb = useBreadcrumbs([{ translation: 'navigation.LegalEntityContacts' }]);
   readonly shell = useAggregateShell<BusinessPartnerPortalLegalEntityContact>({
@@ -398,6 +423,7 @@ export default class LegalEntityContactListComponent implements OnInit {
     tableId: 'businessPartnerPortal.legalEntityContact.list',
     paginated: this.paginated,
     metadata: buildWorkingStateMetadata(this.baseColumns, { defaultPageSize: DEFAULT_PAGE_SIZE }),
+    relationSources: this.relationFilterSources,
     resolved: this.dataResolved?.workingState,
     enabled: () => this.mode() === 'standalone',
   });

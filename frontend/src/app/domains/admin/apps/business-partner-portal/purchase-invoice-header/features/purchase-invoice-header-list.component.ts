@@ -37,6 +37,7 @@ import {
   useBreadcrumbs,
   useGraphqlList,
   usePaginatedDataTable,
+  useRelationFilterSource,
   useUrlWorkingState,
   type CustomFieldFilterMeta,
   type DataTableColumnDef,
@@ -49,9 +50,20 @@ import { lucideReceipt } from '@ng-icons/lucide';
 import { toast } from '@spartan-ng/brain/sonner';
 import { HlmAlertDialog, HlmAlertDialogImports } from '@spartan-ng/helm/alert-dialog';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
-import { type BusinessPartnerPortalPurchaseInvoiceHeader } from '@src/src/app/aurora.types';
+import {
+  type BusinessPartnerPortalLegalEntity,
+  type BusinessPartnerPortalPaymentMethod,
+  type BusinessPartnerPortalPurchaseInvoiceHeader,
+  type FiscalPosition,
+} from '@src/src/app/aurora.types';
 import { flexRenderComponent } from '@tanstack/angular-table';
 import { lastValueFrom } from 'rxjs';
+import { POSITION_LIST_CONFIG } from '../../../fiscal/position';
+import { getPositionStandaloneColumns } from '../../../fiscal/position/position.columns';
+import { LEGAL_ENTITY_LIST_CONFIG } from '../../legal-entity';
+import { getLegalEntityStandaloneColumns } from '../../legal-entity/legal-entity.columns';
+import { PAYMENT_METHOD_LIST_CONFIG } from '../../payment-method';
+import { getPaymentMethodStandaloneColumns } from '../../payment-method/payment-method.columns';
 import { PURCHASE_INVOICE_HEADER_LIST_CONFIG } from '../data-access/purchase-invoice-header.list-config';
 import { reprocessPurchaseInvoice } from '../data-access/purchase-invoice-review.fetcher';
 import { getPurchaseInvoiceHeaderStandaloneColumns } from '../purchase-invoice-header.columns';
@@ -100,6 +112,7 @@ import { PurchaseInvoiceHeaderListActionsCell } from './purchase-invoice-header-
         <div class="flex items-center gap-2">
           <au-table-filters
             [columns]="filterableColumns()"
+            [relationSources]="relationFilterSources"
             [value]="paginated.filters.value()"
             data-tour="business-partner-portal.purchase-invoice-header.filter"
             (filtersChange)="paginated.setFilters($event)"
@@ -366,6 +379,36 @@ export default class PurchaseInvoiceHeaderListComponent {
       ...this.customFieldColumns(),
     ];
 
+  // relation filter sources
+  protected readonly legalEntityFilterSource =
+    useRelationFilterSource<BusinessPartnerPortalLegalEntity>({
+      listConfig: LEGAL_ENTITY_LIST_CONFIG,
+      searchColumns: getSearchableColumnIds(
+        getLegalEntityStandaloneColumns({ translator: this.transloco }),
+      ),
+      displayFieldTemplate: '{name}',
+    });
+  protected readonly fiscalPositionFilterSource = useRelationFilterSource<FiscalPosition>({
+    listConfig: POSITION_LIST_CONFIG,
+    searchColumns: getSearchableColumnIds(
+      getPositionStandaloneColumns({ translator: this.transloco }),
+    ),
+    displayFieldTemplate: '{name}',
+  });
+  protected readonly paymentMethodFilterSource =
+    useRelationFilterSource<BusinessPartnerPortalPaymentMethod>({
+      listConfig: PAYMENT_METHOD_LIST_CONFIG,
+      searchColumns: getSearchableColumnIds(
+        getPaymentMethodStandaloneColumns({ translator: this.transloco }),
+      ),
+      displayFieldTemplate: '{name}',
+    });
+  protected readonly relationFilterSources = {
+    'legalEntity.name': this.legalEntityFilterSource,
+    'fiscalPosition.name': this.fiscalPositionFilterSource,
+    'paymentMethod.name': this.paymentMethodFilterSource,
+  };
+
   // composables
   private readonly breadcrumb = useBreadcrumbs([
     { translation: 'navigation.PurchaseInvoiceHeaders' },
@@ -397,6 +440,7 @@ export default class PurchaseInvoiceHeaderListComponent {
         : buildWorkingStateMetadata(this.customFieldColumns(), {
             defaultPageSize: DEFAULT_PAGE_SIZE,
           }),
+    relationSources: this.relationFilterSources,
     resolved: this.dataResolved?.workingState,
     enabled: () => true,
   });

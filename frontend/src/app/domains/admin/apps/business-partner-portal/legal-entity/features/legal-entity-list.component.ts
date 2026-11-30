@@ -29,6 +29,7 @@ import {
   useBreadcrumbs,
   useGraphqlList,
   usePaginatedDataTable,
+  useRelationFilterSource,
   useUrlWorkingState,
   type CustomFieldFilterMeta,
   type DataTableColumnDef,
@@ -52,6 +53,18 @@ import {
 } from '@src/src/app/aurora.types';
 import { flexRenderComponent } from '@tanstack/angular-table';
 import { lastValueFrom } from 'rxjs';
+import { ADMINISTRATIVE_AREA_LEVEL_1_LIST_CONFIG } from '../../../common/administrative-area-level-1';
+import { getAdministrativeAreaLevel1StandaloneColumns } from '../../../common/administrative-area-level-1/administrative-area-level-1.columns';
+import { ADMINISTRATIVE_AREA_LEVEL_2_LIST_CONFIG } from '../../../common/administrative-area-level-2';
+import { getAdministrativeAreaLevel2StandaloneColumns } from '../../../common/administrative-area-level-2/administrative-area-level-2.columns';
+import { ADMINISTRATIVE_AREA_LEVEL_3_LIST_CONFIG } from '../../../common/administrative-area-level-3';
+import { getAdministrativeAreaLevel3StandaloneColumns } from '../../../common/administrative-area-level-3/administrative-area-level-3.columns';
+import { COUNTRY_LIST_CONFIG } from '../../../common/country';
+import { getCountryStandaloneColumns } from '../../../common/country/country.columns';
+import { FILE_STORAGE_LIST_CONFIG } from '../../../tools/file-storage';
+import { getFileStorageStandaloneColumns } from '../../../tools/file-storage/file-storage.columns';
+import { MAILBOX_LIST_CONFIG } from '../../../tools/mailbox';
+import { getMailboxStandaloneColumns } from '../../../tools/mailbox/mailbox.columns';
 import { LEGAL_ENTITY_LIST_CONFIG } from '../data-access/legal-entity.list-config';
 import { getLegalEntityStandaloneColumns } from '../legal-entity.columns';
 import { LegalEntityListActionsCell } from './legal-entity-list-actions-cell.component';
@@ -117,6 +130,7 @@ import { LegalEntityListActionsCell } from './legal-entity-list-actions-cell.com
           </a>
           <au-table-filters
             [columns]="filterableColumns()"
+            [relationSources]="relationFilterSources"
             [value]="paginated.filters.value()"
             data-tour="business-partner-portal.legal-entity.filter"
             (filtersChange)="paginated.setFilters($event)"
@@ -332,6 +346,61 @@ export default class LegalEntityListComponent {
     ...this.customFieldColumns(),
   ];
 
+  // relation filter sources
+  protected readonly countryFilterSource = useRelationFilterSource<CommonCountry>({
+    listConfig: COUNTRY_LIST_CONFIG,
+    searchColumns: getSearchableColumnIds(
+      getCountryStandaloneColumns({ translator: this.transloco }),
+    ),
+    displayFieldTemplate: '{name}',
+  });
+  protected readonly administrativeAreaLevel1FilterSource =
+    useRelationFilterSource<CommonAdministrativeAreaLevel1>({
+      listConfig: ADMINISTRATIVE_AREA_LEVEL_1_LIST_CONFIG,
+      searchColumns: getSearchableColumnIds(
+        getAdministrativeAreaLevel1StandaloneColumns({ translator: this.transloco }),
+      ),
+      displayFieldTemplate: '{name}',
+    });
+  protected readonly administrativeAreaLevel2FilterSource =
+    useRelationFilterSource<CommonAdministrativeAreaLevel2>({
+      listConfig: ADMINISTRATIVE_AREA_LEVEL_2_LIST_CONFIG,
+      searchColumns: getSearchableColumnIds(
+        getAdministrativeAreaLevel2StandaloneColumns({ translator: this.transloco }),
+      ),
+      displayFieldTemplate: '{name}',
+    });
+  protected readonly administrativeAreaLevel3FilterSource =
+    useRelationFilterSource<CommonAdministrativeAreaLevel3>({
+      listConfig: ADMINISTRATIVE_AREA_LEVEL_3_LIST_CONFIG,
+      searchColumns: getSearchableColumnIds(
+        getAdministrativeAreaLevel3StandaloneColumns({ translator: this.transloco }),
+      ),
+      displayFieldTemplate: '{name}',
+    });
+  protected readonly mailboxFilterSource = useRelationFilterSource<ToolsMailbox>({
+    listConfig: MAILBOX_LIST_CONFIG,
+    searchColumns: getSearchableColumnIds(
+      getMailboxStandaloneColumns({ translator: this.transloco }),
+    ),
+    displayFieldTemplate: '{name} - {address}',
+  });
+  protected readonly archiveFileStorageFilterSource = useRelationFilterSource<ToolsFileStorage>({
+    listConfig: FILE_STORAGE_LIST_CONFIG,
+    searchColumns: getSearchableColumnIds(
+      getFileStorageStandaloneColumns({ translator: this.transloco }),
+    ),
+    displayFieldTemplate: '{name}',
+  });
+  protected readonly relationFilterSources = {
+    'country.name': this.countryFilterSource,
+    'administrativeAreaLevel1.name': this.administrativeAreaLevel1FilterSource,
+    'administrativeAreaLevel2.name': this.administrativeAreaLevel2FilterSource,
+    'administrativeAreaLevel3.name': this.administrativeAreaLevel3FilterSource,
+    'mailbox.name': this.mailboxFilterSource,
+    'archiveFileStorage.name': this.archiveFileStorageFilterSource,
+  };
+
   // composables
   private readonly breadcrumb = useBreadcrumbs([{ translation: 'navigation.LegalEntities' }]);
   private readonly list =
@@ -360,6 +429,7 @@ export default class LegalEntityListComponent {
         : buildWorkingStateMetadata(this.customFieldColumns(), {
             defaultPageSize: DEFAULT_PAGE_SIZE,
           }),
+    relationSources: this.relationFilterSources,
     resolved: this.dataResolved?.workingState,
     enabled: () => true,
   });
