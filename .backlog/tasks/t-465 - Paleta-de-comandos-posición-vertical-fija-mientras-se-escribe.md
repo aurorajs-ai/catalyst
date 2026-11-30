@@ -1,11 +1,11 @@
 ---
 id: T-465
 title: 'Paleta de comandos: posición vertical fija mientras se escribe'
-status: In Progress
+status: Done
 assignee:
   - '@carlos'
 created_date: '2026-11-30T21:58:41Z'
-updated_date: '2026-11-30T22:10:41Z'
+updated_date: '2026-11-30T22:37:52Z'
 labels:
   - tier:minor
   - lane:local
@@ -73,3 +73,15 @@ PR: https://github.com/aurorajs-ai/catalyst/pull/803
 - **Tiempo de ciclo:** desconocido
 - **Fuente:** PR #803
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-11-30T22:37:52Z
+
+---
+
+PR mergeado: tarea completada.
+
+---
+<!-- COMMENTS:END -->
