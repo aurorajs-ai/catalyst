@@ -4,6 +4,7 @@ import type { Property } from '../../../src/generator/domain/model.js';
 
 import {
   getCreateCommandProperties,
+  getColumnFilterType,
   getEnumProperties,
   getFormDetailFieldsProperties,
   getFormDetailFieldsPropertiesForTab,
@@ -1055,4 +1056,43 @@ describe('form tabs with relation sections (widget.tab on GEM / GSME)', () => {
     });
   });
 });
+});
+
+describe('getColumnFilterType', () => {
+  const arrayOf = (type: Property['type'], enumOptions?: string[]): Property =>
+    makeProperty({ arrayOptions: { enumOptions, type }, type: 'array' });
+
+  const table: Array<[string, Property, null | string]> = [
+    ['varchar', makeProperty({ type: 'varchar' }), 'text'],
+    ['char', makeProperty({ type: 'char' }), 'text'],
+    ['text', makeProperty({ type: 'text' }), 'text'],
+    ['int', makeProperty({ type: 'int' }), 'number'],
+    ['smallint', makeProperty({ type: 'smallint' }), 'number'],
+    ['bigint', makeProperty({ type: 'bigint' }), 'number'],
+    ['decimal', makeProperty({ type: 'decimal' }), 'number'],
+    ['float', makeProperty({ type: 'float' }), 'number'],
+    ['date', makeProperty({ type: 'date' }), 'date'],
+    ['dateTime', makeProperty({ type: 'dateTime' }), 'dateTime'],
+    ['boolean', makeProperty({ type: 'boolean' }), 'boolean'],
+    ['enum', makeProperty({ enumOptions: ['A', 'B'], type: 'enum' }), 'enum'],
+    ['array of enum', arrayOf('enum', ['A', 'B']), 'enumArray'],
+    ['array of varchar', arrayOf('varchar'), 'textArray'],
+    ['array of id', arrayOf('id'), null],
+    ['array of int', arrayOf('int'), null],
+    ['array of text', arrayOf('text'), null],
+    ['json', makeProperty({ type: 'json' }), null],
+    ['jsonb', makeProperty({ type: 'jsonb' }), null],
+    ['blob', makeProperty({ type: 'blob' }), null],
+    ['timestamp', makeProperty({ type: 'timestamp' }), null],
+    ['password', makeProperty({ type: 'password' }), null],
+    ['secret', makeProperty({ type: 'secret' }), null],
+    ['encrypted', makeProperty({ type: 'encrypted' }), null],
+    ['id', makeProperty({ type: 'id' }), null],
+  ];
+
+  for (const [label, property, expected] of table) {
+    it(`maps ${label} to ${String(expected)}`, () => {
+      expect(getColumnFilterType(property)).to.equal(expected);
+    });
+  }
 });

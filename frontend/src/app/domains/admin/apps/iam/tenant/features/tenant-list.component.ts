@@ -24,6 +24,7 @@ import {
   useAggregateShell,
   useBreadcrumbs,
   usePaginatedDataTable,
+  useRelationFilterSource,
   useUrlWorkingState,
   type DataTableColumnDef,
   type DataTableData,
@@ -106,6 +107,7 @@ import { TenantListActionsCell } from './tenant-list-actions-cell.component';
           </button>
           <au-table-filters
             [columns]="filterableColumns()"
+            [relationSources]="relationFilterSources"
             [value]="paginated.filters.value()"
             data-tour="iam.tenant.filter"
             (filtersChange)="paginated.setFilters($event)"
@@ -302,6 +304,18 @@ export default class TenantListComponent {
     ...this.baseColumns,
   ];
 
+  // relation filter sources
+  protected readonly parentFilterSource = useRelationFilterSource<IamTenant>({
+    listConfig: TENANT_LIST_CONFIG,
+    searchColumns: getSearchableColumnIds(
+      getTenantStandaloneColumns({ translator: this.transloco }),
+    ),
+    displayFieldTemplate: '{name}',
+  });
+  protected readonly relationFilterSources = {
+    'parent.name': this.parentFilterSource,
+  };
+
   // composables
   private readonly breadcrumb = useBreadcrumbs([{ translation: 'navigation.Tenants' }]);
   readonly shell = useAggregateShell<IamTenant>({
@@ -321,6 +335,7 @@ export default class TenantListComponent {
     tableId: this.tableId,
     paginated: this.paginated,
     metadata: buildWorkingStateMetadata(this.baseColumns, { defaultPageSize: DEFAULT_PAGE_SIZE }),
+    relationSources: this.relationFilterSources,
     resolved: this.dataResolved?.workingState,
     enabled: () => true,
   });

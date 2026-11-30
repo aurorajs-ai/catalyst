@@ -21,7 +21,7 @@
       "path": "frontend/src/app/domains/admin/apps/automation/automation.types.ts"
     },
     {
-      "integrity": "sha1:961e6277417aafd1f1f778b3ce6f0ef8805f0bc7",
+      "integrity": "sha1:f2b0578a1a53085715252c6dc885c94512153e42",
       "path": "frontend/src/app/domains/admin/apps/automation/rules-engine-field/rules-engine-field.columns.ts"
     },
     {
@@ -37,7 +37,7 @@
       "path": "frontend/src/app/domains/admin/apps/automation/rules-engine-field/data-access/rules-engine-field.list-config.ts"
     },
     {
-      "integrity": "sha1:3a04b0467de70db53a0a32501777e0ff2a8b8e65",
+      "integrity": "sha1:4f3d54715e2336a6d289a829a6d82761527da1db",
       "path": "frontend/src/app/domains/admin/apps/automation/rules-engine-field/data-access/rules-engine-field.resolvers.ts"
     },
     {
@@ -57,7 +57,7 @@
       "path": "frontend/src/app/domains/admin/apps/automation/rules-engine-field/features/rules-engine-field-list-actions-cell.component.ts"
     },
     {
-      "integrity": "sha1:fb7e530811cd5dc23f5c781ccf03bdfedbf7e569",
+      "integrity": "sha1:23d8ab0d6c6489685d3d946701a6f368b92ca3e1",
       "path": "frontend/src/app/domains/admin/apps/automation/rules-engine-field/features/rules-engine-field-list.component.ts"
     },
     {

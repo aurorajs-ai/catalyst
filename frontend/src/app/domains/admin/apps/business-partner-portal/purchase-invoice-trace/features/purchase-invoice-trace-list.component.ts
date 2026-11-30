@@ -24,6 +24,7 @@ import {
   useBreadcrumbs,
   useGraphqlList,
   usePaginatedDataTable,
+  useRelationFilterSource,
   useUrlWorkingState,
   type DataTableColumnDef,
   type DataTableData,
@@ -33,8 +34,13 @@ import { provideTranslocoScope, TranslocoDirective, TranslocoService } from '@js
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideFileClock } from '@ng-icons/lucide';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
-import { type BusinessPartnerPortalPurchaseInvoiceTrace } from '@src/src/app/aurora.types';
+import {
+  type BusinessPartnerPortalPurchaseInvoiceHeader,
+  type BusinessPartnerPortalPurchaseInvoiceTrace,
+} from '@src/src/app/aurora.types';
 import { flexRenderComponent } from '@tanstack/angular-table';
+import { PURCHASE_INVOICE_HEADER_LIST_CONFIG } from '../../purchase-invoice-header';
+import { getPurchaseInvoiceHeaderStandaloneColumns } from '../../purchase-invoice-header/purchase-invoice-header.columns';
 import { PURCHASE_INVOICE_TRACE_LIST_CONFIG } from '../data-access/purchase-invoice-trace.list-config';
 import { getPurchaseInvoiceTraceStandaloneColumns } from '../purchase-invoice-trace.columns';
 
@@ -80,6 +86,7 @@ import { getPurchaseInvoiceTraceStandaloneColumns } from '../purchase-invoice-tr
         <div class="flex items-center gap-2">
           <au-table-filters
             [columns]="filterableColumns()"
+            [relationSources]="relationFilterSources"
             [value]="paginated.filters.value()"
             data-tour="business-partner-portal.purchase-invoice-trace.filter"
             (filtersChange)="paginated.setFilters($event)"
@@ -153,6 +160,19 @@ export default class PurchaseInvoiceTraceListComponent {
     ...this.baseColumns,
   ];
 
+  // relation filter sources
+  protected readonly purchaseInvoiceHeaderFilterSource =
+    useRelationFilterSource<BusinessPartnerPortalPurchaseInvoiceHeader>({
+      listConfig: PURCHASE_INVOICE_HEADER_LIST_CONFIG,
+      searchColumns: getSearchableColumnIds(
+        getPurchaseInvoiceHeaderStandaloneColumns({ translator: this.transloco }),
+      ),
+      displayFieldTemplate: '{invoiceNumber}',
+    });
+  protected readonly relationFilterSources = {
+    'purchaseInvoiceHeader.invoiceNumber': this.purchaseInvoiceHeaderFilterSource,
+  };
+
   // composables
   private readonly breadcrumb = useBreadcrumbs([
     { translation: 'navigation.PurchaseInvoiceTraces' },
@@ -173,6 +193,7 @@ export default class PurchaseInvoiceTraceListComponent {
     tableId: this.tableId,
     paginated: this.paginated,
     metadata: buildWorkingStateMetadata(this.baseColumns, { defaultPageSize: DEFAULT_PAGE_SIZE }),
+    relationSources: this.relationFilterSources,
     resolved: this.dataResolved?.workingState,
     enabled: () => true,
   });

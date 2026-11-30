@@ -25,6 +25,7 @@ import {
   useAsyncSearchList,
   useBreadcrumbs,
   usePaginatedDataTable,
+  useRelationFilterSource,
   useUrlWorkingState,
   type DataTableColumnDef,
   type DataTableData,
@@ -109,6 +110,7 @@ import { AssistantUsagePolicyListActionsCell } from './assistant-usage-policy-li
           </button>
           <au-table-filters
             [columns]="filterableColumns()"
+            [relationSources]="relationFilterSources"
             [value]="paginated.filters.value()"
             data-tour="tools.assistant-usage-policy.filter"
             (filtersChange)="paginated.setFilters($event)"
@@ -294,6 +296,16 @@ export default class AssistantUsagePolicyListComponent {
     ...this.baseColumns,
   ];
 
+  // relation filter sources
+  protected readonly roleFilterSource = useRelationFilterSource<IamRole>({
+    listConfig: ROLE_LIST_CONFIG,
+    searchColumns: getSearchableColumnIds(getRoleStandaloneColumns({ translator: this.transloco })),
+    displayFieldTemplate: '{name}',
+  });
+  protected readonly relationFilterSources = {
+    'role.name': this.roleFilterSource,
+  };
+
   // composables
   private readonly breadcrumb = useBreadcrumbs([
     { translation: 'navigation.AssistantUsagePolicies' },
@@ -315,6 +327,7 @@ export default class AssistantUsagePolicyListComponent {
     tableId: this.tableId,
     paginated: this.paginated,
     metadata: buildWorkingStateMetadata(this.baseColumns, { defaultPageSize: DEFAULT_PAGE_SIZE }),
+    relationSources: this.relationFilterSources,
     resolved: this.dataResolved?.workingState,
     enabled: () => true,
   });

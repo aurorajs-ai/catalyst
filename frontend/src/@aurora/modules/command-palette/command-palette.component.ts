@@ -1,3 +1,4 @@
+import { createGlobalPositionStrategy } from '@angular/cdk/overlay';
 import {
   afterNextRender,
   Component,
@@ -68,6 +69,7 @@ const MANUAL_COLLAPSED_LIMIT = 3;
         [state]="palette.isOpen() ? 'open' : 'closed'"
         [title]="t('command-palette.Title')"
         [description]="t('command-palette.Description')"
+        [positionStrategy]="topAnchored"
         dialogContentClass="w-[min(92vw,36rem)]"
         (stateChange)="onStateChange($event)"
       >
@@ -169,6 +171,14 @@ export class CommandPalette {
   private readonly transloco = inject(TranslocoService);
   private readonly injector = inject(Injector);
   private readonly command = viewChild(BrnCommand);
+
+  /**
+   * The list grows and shrinks while the user types; a vertically centred dialog would move its
+   * top edge with every result change, so the palette is anchored to a fixed top offset instead.
+   */
+  protected readonly topAnchored = createGlobalPositionStrategy(this.injector)
+    .centerHorizontally()
+    .top('15vh');
 
   protected readonly groupKeys: Record<Exclude<GroupId, 'assistant'>, string> = {
     onThisScreen: 'OnThisScreen',

@@ -24,6 +24,7 @@ import {
   useAggregateShell,
   useBreadcrumbs,
   usePaginatedDataTable,
+  useRelationFilterSource,
   useUrlWorkingState,
   type DataTableColumnDef,
   type DataTableData,
@@ -43,6 +44,8 @@ import {
 } from '@src/src/app/aurora.types';
 import { flexRenderComponent } from '@tanstack/angular-table';
 import { lastValueFrom } from 'rxjs';
+import { EXTRACTION_FIELD_LIST_CONFIG } from '../../extraction-field';
+import { getExtractionFieldStandaloneColumns } from '../../extraction-field/extraction-field.columns';
 import { EXTRACTION_TEMPLATE_FIELD_DETAIL_CONFIG } from '../data-access/extraction-template-field.detail-config';
 import { EXTRACTION_TEMPLATE_FIELD_LIST_CONFIG } from '../data-access/extraction-template-field.list-config';
 import { getExtractionTemplateFieldStandaloneColumns } from '../extraction-template-field.columns';
@@ -113,6 +116,7 @@ import { ExtractionTemplateFieldListActionsCell } from './extraction-template-fi
           </button>
           <au-table-filters
             [columns]="filterableColumns()"
+            [relationSources]="relationFilterSources"
             [value]="paginated.filters.value()"
             data-tour="business-partner-portal.extraction-template-field.filter"
             (filtersChange)="paginated.setFilters($event)"
@@ -303,6 +307,19 @@ export default class ExtractionTemplateFieldListComponent {
     ...this.baseColumns,
   ];
 
+  // relation filter sources
+  protected readonly extractionFieldFilterSource =
+    useRelationFilterSource<BusinessPartnerPortalExtractionField>({
+      listConfig: EXTRACTION_FIELD_LIST_CONFIG,
+      searchColumns: getSearchableColumnIds(
+        getExtractionFieldStandaloneColumns({ translator: this.transloco }),
+      ),
+      displayFieldTemplate: '{code} ({scope}, {origin})',
+    });
+  protected readonly relationFilterSources = {
+    'extractionField.code': this.extractionFieldFilterSource,
+  };
+
   // composables
   private readonly breadcrumb = useBreadcrumbs([
     { translation: 'navigation.ExtractionTemplateFields' },
@@ -325,6 +342,7 @@ export default class ExtractionTemplateFieldListComponent {
     tableId: this.tableId,
     paginated: this.paginated,
     metadata: buildWorkingStateMetadata(this.baseColumns, { defaultPageSize: DEFAULT_PAGE_SIZE }),
+    relationSources: this.relationFilterSources,
     resolved: this.dataResolved?.workingState,
     enabled: () => true,
   });

@@ -1,9 +1,67 @@
-import type { TableId } from './types';
-import { DEFAULT_PAGE_SIZE_OPTIONS, FILTER_OPERATORS } from './types';
+import type {
+  ColumnFilterSpec,
+  DataTableColumnDef,
+  FilterLeaf,
+  OptionsColumnFilter,
+  TableId,
+} from './types';
+import {
+  COLUMN_FILTER_TYPE,
+  CUSTOM_FIELD_FILTER_OPERATORS,
+  DEFAULT_PAGE_SIZE_OPTIONS,
+  FILTER_OPERATORS,
+  FILTER_OPERATORS_BY_TYPE,
+} from './types';
 
 describe('data-table shared constants', () => {
   it('declares the single filter operator vocabulary', () => {
     expect([...FILTER_OPERATORS]).toEqual([
+      'contains',
+      'equals',
+      'startsWith',
+      'endsWith',
+      'greaterThan',
+      'lessThan',
+      'between',
+      'in',
+      'notIn',
+      'overlap',
+    ]);
+  });
+
+  it('declares the nine column filter types', () => {
+    expect(Object.values(COLUMN_FILTER_TYPE).sort()).toEqual(
+      [
+        'boolean',
+        'date',
+        'dateTime',
+        'enum',
+        'enumArray',
+        'number',
+        'relation',
+        'text',
+        'textArray',
+      ].sort(),
+    );
+    expect(COLUMN_FILTER_TYPE.DATE_TIME).toBe('dateTime');
+  });
+
+  it('declares exactly the operators of each filter type', () => {
+    expect(FILTER_OPERATORS_BY_TYPE).toEqual({
+      text: ['contains', 'equals', 'startsWith', 'endsWith'],
+      number: ['equals', 'between'],
+      date: ['between'],
+      dateTime: ['between'],
+      boolean: ['equals'],
+      enum: ['in', 'notIn'],
+      relation: ['in', 'notIn'],
+      enumArray: ['overlap'],
+      textArray: ['contains'],
+    });
+  });
+
+  it('keeps the six pre-change operators for custom-field columns', () => {
+    expect([...CUSTOM_FIELD_FILTER_OPERATORS]).toEqual([
       'contains',
       'equals',
       'startsWith',
@@ -28,5 +86,39 @@ describe('TableId', () => {
     const oneSegment: TableId = 'list';
 
     expect([list, viewer, twoSegments, oneSegment]).toHaveLength(4);
+  });
+});
+
+describe('column filter declaration (compile-time)', () => {
+  it('requires a filter when filterable is true', () => {
+    const typed: DataTableColumnDef<unknown> = {
+      id: 'name',
+      filterable: true,
+      filter: { type: 'text' },
+    };
+    // @ts-expect-error a filterable column must declare its filter type
+    const untyped: DataTableColumnDef<unknown> = { id: 'name', filterable: true };
+    const plain: DataTableColumnDef<unknown> = { id: 'name' };
+
+    expect([typed, untyped, plain]).toHaveLength(3);
+  });
+
+  it('requires options and i18nPrefix on an options filter', () => {
+    const full: OptionsColumnFilter = { type: 'enum', options: ['a'], i18nPrefix: 'bc.mod.Status' };
+    // @ts-expect-error options and i18nPrefix are required
+    const bare: ColumnFilterSpec = { type: 'enum' };
+    // @ts-expect-error i18nPrefix is required
+    const noPrefix: OptionsColumnFilter = { type: 'enumArray', options: ['a'] };
+
+    expect([full, bare, noPrefix]).toHaveLength(3);
+  });
+
+  it('accepts a string or a string array as the leaf value', () => {
+    const single: FilterLeaf = { c: 'name', o: 'contains', v: 'a' };
+    const list: FilterLeaf = { c: 'status', o: 'in', v: ['a', 'b'] };
+    // @ts-expect-error a number is not a leaf value
+    const wrong: FilterLeaf = { c: 'name', o: 'contains', v: 1 };
+
+    expect([single, list, wrong]).toHaveLength(3);
   });
 });

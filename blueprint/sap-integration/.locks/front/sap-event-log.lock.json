@@ -5,7 +5,7 @@
       "path": "frontend/src/app/domains/admin/apps/sap-integration/sap-integration.types.ts"
     },
     {
-      "integrity": "sha1:990c89bdea5e70655bed1c57aa2a403d5a048510",
+      "integrity": "sha1:ad21956a98177709ab7a69b41da8f97fa1be179e",
       "path": "frontend/src/app/domains/admin/apps/sap-integration/sap-event-log/sap-event-log.columns.ts"
     },
     {
@@ -21,7 +21,7 @@
       "path": "frontend/src/app/domains/admin/apps/sap-integration/sap-event-log/data-access/sap-event-log.list-config.ts"
     },
     {
-      "integrity": "sha1:ba87dbeadcff6ad0acdd3bc8782fa0a6cd192b1a",
+      "integrity": "sha1:18318031f5d925ac87927ba08f82d1af28ea46e3",
       "path": "frontend/src/app/domains/admin/apps/sap-integration/sap-event-log/data-access/sap-event-log.resolvers.ts"
     },
     {

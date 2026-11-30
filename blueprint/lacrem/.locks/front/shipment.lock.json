@@ -5,7 +5,7 @@
       "path": "frontend/src/app/domains/admin/apps/lacrem/lacrem.types.ts"
     },
     {
-      "integrity": "sha1:662c37da1bb98e289ec8229f1d4eacb707365355",
+      "integrity": "sha1:3b89c008934ba65fd7e90d13cfa02acac61abcd4",
       "path": "frontend/src/app/domains/admin/apps/lacrem/shipment/shipment.columns.ts"
     },
     {
@@ -21,7 +21,7 @@
       "path": "frontend/src/app/domains/admin/apps/lacrem/shipment/data-access/shipment.list-config.ts"
     },
     {
-      "integrity": "sha1:908146efc3b38c9dbd0f0640cd9dbc5bc5a31f15",
+      "integrity": "sha1:82d24d4834ca6f745fabe37170a31bd377c67f56",
       "path": "frontend/src/app/domains/admin/apps/lacrem/shipment/data-access/shipment.resolvers.ts"
     },
     {

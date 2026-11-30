@@ -24,6 +24,7 @@ import {
   useBreadcrumbs,
   useGraphqlList,
   usePaginatedDataTable,
+  useRelationFilterSource,
   useUrlWorkingState,
   type DataTableColumnDef,
   type DataTableData,
@@ -42,6 +43,10 @@ import {
 } from '@src/src/app/aurora.types';
 import { flexRenderComponent } from '@tanstack/angular-table';
 import { lastValueFrom } from 'rxjs';
+import { BUSINESS_PARTNER_LIST_CONFIG } from '../../business-partner';
+import { getBusinessPartnerStandaloneColumns } from '../../business-partner/business-partner.columns';
+import { PAYMENT_METHOD_LIST_CONFIG } from '../../payment-method';
+import { getPaymentMethodStandaloneColumns } from '../../payment-method/payment-method.columns';
 import { PARTNER_PAYMENT_METHOD_LIST_CONFIG } from '../data-access/partner-payment-method.list-config';
 import { getPartnerPaymentMethodStandaloneColumns } from '../partner-payment-method.columns';
 import { PartnerPaymentMethodListActionsCell } from './partner-payment-method-list-actions-cell.component';
@@ -108,6 +113,7 @@ import { PartnerPaymentMethodListActionsCell } from './partner-payment-method-li
           </a>
           <au-table-filters
             [columns]="filterableColumns()"
+            [relationSources]="relationFilterSources"
             [value]="paginated.filters.value()"
             data-tour="business-partner-portal.partner-payment-method.filter"
             (filtersChange)="paginated.setFilters($event)"
@@ -234,6 +240,28 @@ export default class PartnerPaymentMethodListComponent {
     ...this.baseColumns,
   ];
 
+  // relation filter sources
+  protected readonly businessPartnerFilterSource =
+    useRelationFilterSource<BusinessPartnerPortalBusinessPartner>({
+      listConfig: BUSINESS_PARTNER_LIST_CONFIG,
+      searchColumns: getSearchableColumnIds(
+        getBusinessPartnerStandaloneColumns({ translator: this.transloco }),
+      ),
+      displayFieldTemplate: '{tin}',
+    });
+  protected readonly paymentMethodFilterSource =
+    useRelationFilterSource<BusinessPartnerPortalPaymentMethod>({
+      listConfig: PAYMENT_METHOD_LIST_CONFIG,
+      searchColumns: getSearchableColumnIds(
+        getPaymentMethodStandaloneColumns({ translator: this.transloco }),
+      ),
+      displayFieldTemplate: '{name}',
+    });
+  protected readonly relationFilterSources = {
+    'businessPartner.tin': this.businessPartnerFilterSource,
+    'paymentMethod.name': this.paymentMethodFilterSource,
+  };
+
   // composables
   private readonly breadcrumb = useBreadcrumbs([
     { translation: 'navigation.PartnerPaymentMethods' },
@@ -254,6 +282,7 @@ export default class PartnerPaymentMethodListComponent {
     tableId: this.tableId,
     paginated: this.paginated,
     metadata: buildWorkingStateMetadata(this.baseColumns, { defaultPageSize: DEFAULT_PAGE_SIZE }),
+    relationSources: this.relationFilterSources,
     resolved: this.dataResolved?.workingState,
     enabled: () => true,
   });

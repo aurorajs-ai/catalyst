@@ -24,6 +24,7 @@ import {
   useBreadcrumbs,
   useGraphqlList,
   usePaginatedDataTable,
+  useRelationFilterSource,
   useUrlWorkingState,
   type DataTableColumnDef,
   type DataTableData,
@@ -35,9 +36,11 @@ import { lucideScanBarcode } from '@ng-icons/lucide';
 import { toast } from '@spartan-ng/brain/sonner';
 import { HlmAlertDialog, HlmAlertDialogImports } from '@spartan-ng/helm/alert-dialog';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
-import { type OAuthAuthorizationCode } from '@src/src/app/aurora.types';
+import { type OAuthAuthorizationCode, type OAuthClient } from '@src/src/app/aurora.types';
 import { flexRenderComponent } from '@tanstack/angular-table';
 import { lastValueFrom } from 'rxjs';
+import { CLIENT_LIST_CONFIG } from '../../client';
+import { getClientStandaloneColumns } from '../../client/client.columns';
 import { getAuthorizationCodeStandaloneColumns } from '../authorization-code.columns';
 import { AUTHORIZATION_CODE_LIST_CONFIG } from '../data-access/authorization-code.list-config';
 import { AuthorizationCodeListActionsCell } from './authorization-code-list-actions-cell.component';
@@ -85,6 +88,7 @@ import { AuthorizationCodeListActionsCell } from './authorization-code-list-acti
         <div class="flex items-center gap-2">
           <au-table-filters
             [columns]="filterableColumns()"
+            [relationSources]="relationFilterSources"
             [value]="paginated.filters.value()"
             data-tour="o-auth.authorization-code.filter"
             (filtersChange)="paginated.setFilters($event)"
@@ -201,6 +205,18 @@ export default class AuthorizationCodeListComponent {
     ...this.baseColumns,
   ];
 
+  // relation filter sources
+  protected readonly clientFilterSource = useRelationFilterSource<OAuthClient>({
+    listConfig: CLIENT_LIST_CONFIG,
+    searchColumns: getSearchableColumnIds(
+      getClientStandaloneColumns({ translator: this.transloco }),
+    ),
+    displayFieldTemplate: '{name}',
+  });
+  protected readonly relationFilterSources = {
+    'client.name': this.clientFilterSource,
+  };
+
   // composables
   private readonly breadcrumb = useBreadcrumbs([{ translation: 'navigation.AuthorizationCodes' }]);
   private readonly list = useGraphqlList<OAuthAuthorizationCode>(AUTHORIZATION_CODE_LIST_CONFIG);
@@ -217,6 +233,7 @@ export default class AuthorizationCodeListComponent {
     tableId: this.tableId,
     paginated: this.paginated,
     metadata: buildWorkingStateMetadata(this.baseColumns, { defaultPageSize: DEFAULT_PAGE_SIZE }),
+    relationSources: this.relationFilterSources,
     resolved: this.dataResolved?.workingState,
     enabled: () => true,
   });

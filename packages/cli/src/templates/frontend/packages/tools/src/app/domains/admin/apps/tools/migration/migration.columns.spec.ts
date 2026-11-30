@@ -97,3 +97,24 @@ describe('getMigrationStandaloneColumns — status badge cells (TDD 5.3)', () =>
     expect(col('executionOrder').sortable).toBe(true);
   });
 });
+
+describe('getMigrationStandaloneColumns — typed filters', () => {
+  const columns = getMigrationStandaloneColumns();
+  const filterOf = (id: string) => columns.find((column) => column.id === id)?.filter;
+
+  it('declares the filter type each property type implies', () => {
+    expect(filterOf('rowId')).toEqual({ type: 'number' });
+    expect(filterOf('name')).toEqual({ type: 'text' });
+    expect(filterOf('isActive')).toEqual({ type: 'boolean' });
+    expect(filterOf('isExecuted')).toEqual({ type: 'boolean' });
+    expect(filterOf('upScript')).toEqual({ type: 'text' });
+    expect(filterOf('downScript')).toEqual({ type: 'text' });
+    expect(filterOf('executionOrder')).toEqual({ type: 'number' });
+    expect(filterOf('executedAt')).toEqual({ type: 'dateTime' });
+  });
+
+  it('gives every filterable column a filter', () => {
+    const missing = columns.filter((column) => column.filterable && !column.filter);
+    expect(missing.map((column) => column.id)).toEqual([]);
+  });
+});

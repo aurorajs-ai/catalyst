@@ -21,6 +21,7 @@ const staticColumns: DataTableColumnDef<FakeEntity>[] = [
     label: 'Name',
     sortable: true,
     filterable: true,
+    filter: { type: 'text' },
     searchable: true,
   },
 ];
@@ -93,6 +94,21 @@ describe('mergeCustomFieldColumns', () => {
       ['group-1'],
     );
     expect(merged[1].filterable).toBe(false);
+  });
+
+  it('declares a free-text filter on a filterable synthetic column and none otherwise', () => {
+    const merged = mergeCustomFieldColumns(
+      staticColumns,
+      [
+        definition({ definitionId: 'on', filterable: true }),
+        definition({ definitionId: 'off', filterable: false }),
+      ],
+      ['group-1'],
+    );
+    const on = merged.find((col) => col.customField?.definitionId === 'on');
+    const off = merged.find((col) => col.customField?.definitionId === 'off');
+    expect(on?.filter).toEqual({ type: 'text' });
+    expect(off?.filter).toBeUndefined();
   });
 
   it('marks text/select/multiselect definitions searchable when the definition opts in', () => {

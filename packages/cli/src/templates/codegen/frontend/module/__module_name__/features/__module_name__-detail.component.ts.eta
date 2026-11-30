@@ -617,14 +617,14 @@ export default class <%= modPascal %>DetailComponent {
     setLinkedState: (state: ServerTableState): void => {
       this.<%= meta.relSingular %>LinkedTable.sort.set(state.sorting);
       this.<%= meta.relSingular %>LinkedTable.pagination.set(state.pagination);
-      this.<%= meta.relSingular %>LinkedTable.filters.set(state.columnFilters);
+      this.<%= meta.relSingular %>LinkedTable.filters.set(state.filter);
       this.<%= meta.relSingular %>LinkedTable.search.set(state.search);
       void this.<%= meta.relSingular %>LinkedTable.refetch();
     },
     setCandidatesState: (state: ServerTableState): void => {
       this.<%= meta.relSingular %>CandidatesTable.sort.set(state.sorting);
       this.<%= meta.relSingular %>CandidatesTable.pagination.set(state.pagination);
-      this.<%= meta.relSingular %>CandidatesTable.filters.set(state.columnFilters);
+      this.<%= meta.relSingular %>CandidatesTable.filters.set(state.filter);
       this.<%= meta.relSingular %>CandidatesTable.search.set(state.search);
       void this.<%= meta.relSingular %>CandidatesTable.refetch();
     },
