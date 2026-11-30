@@ -1,5 +1,4 @@
 import { resolveEnumLabel, type EnumLabelTranslator } from '../../../lib/resolve-enum-label';
-import { groupChildrenOf, groupOperatorOf, isFilterLeaf } from './filter-draft';
 import type {
   FilterableColumn,
   FilterLeaf,
@@ -7,6 +6,7 @@ import type {
   FilterOperator,
   RelationFilterSource,
 } from '../types';
+import { groupChildrenOf, groupOperatorOf, isFilterLeaf } from './filter-draft';
 
 /** Global i18n key of each operator label (`public/i18n/{lang}.json`, root scope). */
 export const FILTER_OPERATOR_TRANSLATION_KEYS: Readonly<Record<FilterOperator, string>> = {
@@ -83,5 +83,7 @@ export function describeFilterNode(node: FilterNode, context: DescribeFilterCont
   if (isFilterLeaf(node)) return describeLeaf(node, context);
 
   const joiner = context.translator.translate(groupOperatorOf(node) === 'and' ? 'And' : 'Or');
-  return `(${groupChildrenOf(node).map((child) => describeFilterNode(child, context)).join(` ${joiner} `)})`;
+  return `(${groupChildrenOf(node)
+    .map((child) => describeFilterNode(child, context))
+    .join(` ${joiner} `)})`;
 }

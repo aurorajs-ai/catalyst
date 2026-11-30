@@ -97,13 +97,13 @@ import { FilterCondition } from './filter-condition.component';
       >
         <div
           class="flex flex-col gap-2"
-          [class]="groupIndex === null ? '' : 'rounded-md border border-dashed p-2'"
           [attr.data-subgroup]="groupIndex === null ? null : ''"
+          [class]="groupIndex === null ? '' : 'rounded-md border border-dashed p-2'"
         >
           <div class="flex items-center justify-between gap-2">
             <hlm-toggle-group
-              [value]="operatorOf(group)"
               type="single"
+              [value]="operatorOf(group)"
               variant="outline"
               size="sm"
               (valueChange)="onGroupOperator(groupIndex, $event)"

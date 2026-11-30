@@ -42,7 +42,8 @@ export function useRelationFilterSource<T extends { id: string }>(
   const labels = signal<ReadonlyMap<string, string>>(new Map());
   const remember = (seen: readonly Option[]): void => {
     labels.update(
-      (known) => new Map([...known, ...seen.map((option) => [option.value, option.label] as const)]),
+      (known) =>
+        new Map([...known, ...seen.map((option) => [option.value, option.label] as const)]),
     );
   };
 

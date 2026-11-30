@@ -108,7 +108,10 @@ describe('useRelationFilterSource', () => {
 
     expect(queries[1]['offset']).toBe(DEFAULT_PAGE_SIZE);
     expect(source.options()).toHaveLength(DEFAULT_PAGE_SIZE + 1);
-    expect(source.options()[DEFAULT_PAGE_SIZE]).toEqual({ value: 'id-100', label: 'C100 - Role 100' });
+    expect(source.options()[DEFAULT_PAGE_SIZE]).toEqual({
+      value: 'id-100',
+      label: 'C100 - Role 100',
+    });
   });
 
   it('keeps the label of every id seen in options even after a new search replaces them', async () => {

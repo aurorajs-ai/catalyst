@@ -1,10 +1,5 @@
 import { signal } from '@angular/core';
-import type {
-  FilterableColumn,
-  FilterLeaf,
-  FilterNode,
-  RelationFilterSource,
-} from '../types';
+import type { FilterableColumn, FilterLeaf, FilterNode, RelationFilterSource } from '../types';
 import { describeFilterNode, type DescribeFilterContext } from './describe-filter-node';
 
 const TRANSLATIONS: Record<string, string> = {
@@ -89,9 +84,9 @@ describe('describeFilterNode leaf', () => {
   });
 
   it('falls back to the id when the column has no relation source', () => {
-    expect(describe_({ c: 'legalEntity.name', o: 'notIn', v: ['id-1'] }, { relationSources: {} })).toBe(
-      'Legal entity is none of id-1',
-    );
+    expect(
+      describe_({ c: 'legalEntity.name', o: 'notIn', v: ['id-1'] }, { relationSources: {} }),
+    ).toBe('Legal entity is none of id-1');
   });
 
   it('translates boolean values as Yes / No', () => {
@@ -116,9 +111,7 @@ describe('describeFilterNode group', () => {
   const amountLeaf: FilterLeaf = { c: 'amount', o: 'equals', v: '5' };
 
   it('summarizes the conditions joined by the group operator, in parentheses', () => {
-    expect(describe_({ or: [nameLeaf, amountLeaf] })).toBe(
-      '(Name contains a OR Amount equals 5)',
-    );
+    expect(describe_({ or: [nameLeaf, amountLeaf] })).toBe('(Name contains a OR Amount equals 5)');
     expect(describe_({ and: [nameLeaf, amountLeaf] })).toBe(
       '(Name contains a AND Amount equals 5)',
     );

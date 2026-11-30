@@ -44,7 +44,12 @@ describe('procedureListResolver', () => {
   it('compiles the typed filter tree with the module columns into the exact where', () => {
     const filter = encodeFilterTree({
       and: [
-        { or: [{ c: 'name', o: 'contains', v: 'calc' }, { c: 'version', o: 'equals', v: '2' }] },
+        {
+          or: [
+            { c: 'name', o: 'contains', v: 'calc' },
+            { c: 'version', o: 'equals', v: '2' },
+          ],
+        },
         { c: 'type', o: 'in', v: ['TRIGGER'] },
       ],
     });

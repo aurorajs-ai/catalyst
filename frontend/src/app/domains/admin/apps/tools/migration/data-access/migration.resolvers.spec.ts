@@ -44,7 +44,12 @@ describe('migrationListResolver', () => {
   it('compiles the typed filter tree with the module columns into the exact where', () => {
     const filter = encodeFilterTree({
       and: [
-        { or: [{ c: 'name', o: 'contains', v: 'add' }, { c: 'executionOrder', o: 'equals', v: '2' }] },
+        {
+          or: [
+            { c: 'name', o: 'contains', v: 'add' },
+            { c: 'executionOrder', o: 'equals', v: '2' },
+          ],
+        },
         { c: 'isActive', o: 'equals', v: 'true' },
       ],
     });
