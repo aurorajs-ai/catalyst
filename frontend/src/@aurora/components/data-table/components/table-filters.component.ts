@@ -41,7 +41,7 @@ import { FilterBuilder } from './filter-builder.component';
     >
       <hlm-popover
         [state]="activeOpen() ? 'open' : 'closed'"
-        align="start"
+        align="end"
         sideOffset="6"
         (stateChanged)="activeOpen.set($event === 'open')"
       >
@@ -70,7 +70,7 @@ import { FilterBuilder } from './filter-builder.component';
             >
               <ng-icon name="lucideListFilter" />
               <span
-                class="bg-primary text-primary-foreground inline-flex size-5 items-center justify-center rounded-full text-[10px] font-bold"
+                class="bg-primary text-primary-foreground ml-1 inline-flex size-5 items-center justify-center rounded-full text-[10px] font-bold"
               >
                 {{ nodes().length }}
               </span>
