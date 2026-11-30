@@ -30,8 +30,9 @@ import { FilterCondition } from './filter-condition.component';
 
 /**
  * Side-panel body of the table filter: edits a DRAFT copy of `value` (a root group plus at most one
- * level of subgroups) and hands it to the host only on `apply`. Presentational: it never touches the
- * list, so closing the panel without applying leaves everything as it was.
+ * level of subgroups), reports each edit on `draftChange` and hands it to the host as the filter only
+ * on `apply`. Presentational: it never touches the list, so closing the panel without applying leaves
+ * the list as it was.
  *
  * A group is addressed by `groupIndex`: `null` is the root, a number is the index of a subgroup among
  * the root's children (the format allows one level only, so that is enough to reach any group).
@@ -188,6 +189,8 @@ export class FilterBuilder {
   // outputs
   readonly apply = output<FilterTree | null>();
   readonly cancel = output<void>();
+  /** Every edit, so the host can keep the draft while the panel is closed. */
+  readonly draftChange = output<FilterGroup>();
 
   /** Copied from `value` (and again whenever it changes); edits replace nodes, never mutate them. */
   protected readonly draft = linkedSignal<FilterTree | null, FilterGroup>({
@@ -276,7 +279,7 @@ export class FilterBuilder {
   }
 
   protected clear(): void {
-    this.draft.update((root) => makeFilterGroup(groupOperatorOf(root), []));
+    this.setDraft(makeFilterGroup(groupOperatorOf(this.draft()), []));
   }
 
   protected applyDraft(): void {
@@ -285,12 +288,19 @@ export class FilterBuilder {
   }
 
   private editGroup(groupIndex: number | null, edit: (group: FilterGroup) => FilterGroup): void {
-    this.draft.update((root) => {
-      if (groupIndex === null) return edit(root);
-      const children = groupChildrenOf(root).map((child, position) =>
-        position === groupIndex && !isFilterLeaf(child) ? edit(child) : child,
-      );
-      return makeFilterGroup(groupOperatorOf(root), children);
-    });
+    const root = this.draft();
+    if (groupIndex === null) {
+      this.setDraft(edit(root));
+      return;
+    }
+    const children = groupChildrenOf(root).map((child, position) =>
+      position === groupIndex && !isFilterLeaf(child) ? edit(child) : child,
+    );
+    this.setDraft(makeFilterGroup(groupOperatorOf(root), children));
+  }
+
+  private setDraft(draft: FilterGroup): void {
+    this.draft.set(draft);
+    this.draftChange.emit(draft);
   }
 }
