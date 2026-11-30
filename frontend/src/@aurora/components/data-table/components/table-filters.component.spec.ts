@@ -102,6 +102,13 @@ describe('TableFilters', () => {
     [...document.querySelectorAll<HTMLButtonElement>('hlm-popover-content button')].find(
       (button) => button.textContent?.trim() === text,
     );
+  const conditionCount = () => document.querySelectorAll('au-filter-condition').length;
+  const removeFirstCondition = async () => {
+    document
+      .querySelector<HTMLButtonElement>('au-filter-condition button[aria-label="Delete"]')!
+      .click();
+    await flush();
+  };
   const overlayButton = (text: string) =>
     [...document.querySelectorAll<HTMLButtonElement>('hlm-sheet-content button')].find(
       (button) => button.textContent?.trim() === text,
@@ -220,8 +227,7 @@ describe('TableFilters', () => {
       trigger().click();
       await flush();
 
-      overlayButton('Clear')?.click();
-      await flush();
+      await removeFirstCondition();
       overlayButton('Cancel')?.click();
       await flush();
 
@@ -230,7 +236,6 @@ describe('TableFilters', () => {
     });
 
     describe('draft between openings', () => {
-      const conditionCount = () => document.querySelectorAll('au-filter-condition').length;
       const open = async () => {
         trigger().click();
         await flush();
@@ -239,8 +244,7 @@ describe('TableFilters', () => {
       it('closing with the close button keeps the edited draft for the next opening', async () => {
         await render(TWO_NODES);
         await open();
-        overlayButton('Clear')?.click();
-        await flush();
+        await removeFirstCondition();
 
         overlayButton('Close')?.click();
         await flush();
@@ -248,14 +252,13 @@ describe('TableFilters', () => {
 
         expect(emitted).toEqual([]);
         expect(activeTrigger()?.textContent).toContain('2');
-        expect(conditionCount()).toBe(0);
+        expect(conditionCount()).toBe(2);
       });
 
       it('Cancel discards the draft and reopens on the applied filter', async () => {
         await render(TWO_NODES);
         await open();
-        overlayButton('Clear')?.click();
-        await flush();
+        await removeFirstCondition();
 
         overlayButton('Cancel')?.click();
         await flush();
@@ -267,8 +270,7 @@ describe('TableFilters', () => {
       it('a new applied value replaces a kept draft', async () => {
         await render(TWO_NODES);
         await open();
-        overlayButton('Clear')?.click();
-        await flush();
+        await removeFirstCondition();
         overlayButton('Close')?.click();
         await flush();
 
@@ -285,14 +287,38 @@ describe('TableFilters', () => {
       trigger().click();
       await flush();
 
-      overlayButton('Clear')?.click();
-      await flush();
+      await removeFirstCondition();
       overlayButton('Apply')?.click();
+      await flush();
+
+      expect(emitted).toEqual([{ or: [SUBGROUP] }]);
+      expect(activeTrigger()?.textContent).toContain('1');
+      expect(document.querySelector('au-filter-builder')).toBeNull();
+    });
+
+    it('Clear in the panel removes the filter at once and keeps the panel open and empty', async () => {
+      await render(TWO_NODES);
+      trigger().click();
+      await flush();
+
+      overlayButton('Clear')?.click();
       await flush();
 
       expect(emitted).toEqual([null]);
       expect(activeTrigger()).toBeNull();
-      expect(document.querySelector('au-filter-builder')).toBeNull();
+      expect(document.querySelector('hlm-sheet-content au-filter-builder')).not.toBeNull();
+      expect(conditionCount()).toBe(0);
+    });
+
+    it('Clear in the panel emits nothing when no filter is applied', async () => {
+      await render(null);
+      trigger().click();
+      await flush();
+
+      overlayButton('Clear')?.click();
+      await flush();
+
+      expect(emitted).toEqual([]);
     });
   });
 });

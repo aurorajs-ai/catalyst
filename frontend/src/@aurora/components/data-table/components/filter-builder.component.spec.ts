@@ -51,6 +51,7 @@ describe('FilterBuilder', () => {
   let fixture: ComponentFixture<FilterBuilder>;
   let applied: Array<FilterTree | null>;
   let cancelled: number;
+  let cleared: number;
 
   const flush = async () => {
     fixture.detectChanges();
@@ -74,8 +75,10 @@ describe('FilterBuilder', () => {
     fixture.componentRef.setInput('value', value);
     applied = [];
     cancelled = 0;
+    cleared = 0;
     fixture.componentInstance.apply.subscribe((tree) => applied.push(tree));
     fixture.componentInstance.cancel.subscribe(() => (cancelled += 1));
+    fixture.componentInstance.cleared.subscribe(() => (cleared += 1));
     await flush();
   };
 
@@ -283,14 +286,14 @@ describe('FilterBuilder', () => {
   });
 
   describe('clear, apply and cancel', () => {
-    it('clears the draft and applies null', async () => {
+    it('clears the draft and reports it on cleared, without apply', async () => {
       await render(NAME_ACME);
 
       await click(button('Clear'));
-      expect(conditions()).toHaveLength(0);
-      await click(button('Apply'));
 
-      expect(applied).toEqual([null]);
+      expect(conditions()).toHaveLength(0);
+      expect(cleared).toBe(1);
+      expect(applied).toEqual([]);
     });
 
     it('applies null when the draft is empty from the start', async () => {
