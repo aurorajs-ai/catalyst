@@ -82,6 +82,7 @@ function buildTemplateData(schema: ModuleDefinitionSchema): Record<string, unkno
 // same order, same capability flags — can be compared directly.
 function shapeOf(block: string): string {
   return block
+    .replaceAll('tagId', '<REL>Id')
     .replaceAll('sectionTable', '<REL>')
     .replaceAll(/\blabel\b/g, '<FIELD>')
     .replaceAll(/\btag\b/g, '<REL>')

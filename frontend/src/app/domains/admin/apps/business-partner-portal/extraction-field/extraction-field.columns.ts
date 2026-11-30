@@ -21,6 +21,7 @@ export const getExtractionFieldStandaloneColumns = (properties?: {
         translator?.translate('business-partner-portal.extraction-field.RowId') ?? 'RowId',
       sortable: true,
       filterable: true,
+      filter: { type: 'number' },
       exportable: true,
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },
@@ -32,6 +33,11 @@ export const getExtractionFieldStandaloneColumns = (properties?: {
         translator?.translate('business-partner-portal.extraction-field.Scope') ?? 'Scope',
       sortable: true,
       filterable: true,
+      filter: {
+        type: 'enum',
+        options: ['HEADER', 'LINE'],
+        i18nPrefix: 'business-partner-portal.extraction-field.Scope',
+      },
       exportable: true,
       cell: () =>
         flexRenderComponent(EnumCell, {
@@ -47,6 +53,7 @@ export const getExtractionFieldStandaloneColumns = (properties?: {
       sortable: true,
       searchable: true,
       filterable: true,
+      filter: { type: 'text' },
       exportable: true,
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },
@@ -58,6 +65,11 @@ export const getExtractionFieldStandaloneColumns = (properties?: {
         translator?.translate('business-partner-portal.extraction-field.Origin') ?? 'Origin',
       sortable: true,
       filterable: true,
+      filter: {
+        type: 'enum',
+        options: ['FIXED', 'CUSTOM'],
+        i18nPrefix: 'business-partner-portal.extraction-field.Origin',
+      },
       exportable: true,
       cell: () =>
         flexRenderComponent(EnumCell, {
@@ -74,6 +86,7 @@ export const getExtractionFieldStandaloneColumns = (properties?: {
       sortable: true,
       searchable: true,
       filterable: true,
+      filter: { type: 'text' },
       exportable: true,
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },

@@ -24,6 +24,7 @@ import {
   useBreadcrumbs,
   useGraphqlList,
   usePaginatedDataTable,
+  useRelationFilterSource,
   useUrlWorkingState,
   type DataTableColumnDef,
   type DataTableData,
@@ -35,9 +36,17 @@ import { lucideCircleDot, lucidePlus } from '@ng-icons/lucide';
 import { toast } from '@spartan-ng/brain/sonner';
 import { HlmAlertDialog, HlmAlertDialogImports } from '@spartan-ng/helm/alert-dialog';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
-import { type AutomationStateMachineState } from '@src/src/app/aurora.types';
+import {
+  type AutomationStateMachineCategory,
+  type AutomationStateMachineMachine,
+  type AutomationStateMachineState,
+} from '@src/src/app/aurora.types';
 import { flexRenderComponent } from '@tanstack/angular-table';
 import { lastValueFrom } from 'rxjs';
+import { STATE_MACHINE_CATEGORY_LIST_CONFIG } from '../../state-machine-category';
+import { getStateMachineCategoryStandaloneColumns } from '../../state-machine-category/state-machine-category.columns';
+import { STATE_MACHINE_MACHINE_LIST_CONFIG } from '../../state-machine-machine';
+import { getStateMachineMachineStandaloneColumns } from '../../state-machine-machine/state-machine-machine.columns';
 import { STATE_MACHINE_STATE_LIST_CONFIG } from '../data-access/state-machine-state.list-config';
 import { getStateMachineStateStandaloneColumns } from '../state-machine-state.columns';
 import { StateMachineStateListActionsCell } from './state-machine-state-list-actions-cell.component';
@@ -101,6 +110,7 @@ import { StateMachineStateListTranslationsCell } from './state-machine-state-lis
           </a>
           <au-table-filters
             [columns]="filterableColumns()"
+            [relationSources]="relationFilterSources"
             [value]="paginated.filters.value()"
             data-tour="automation.state-machine-state.filter"
             (filtersChange)="paginated.setFilters($event)"
@@ -229,6 +239,28 @@ export default class StateMachineStateListComponent {
     ...this.baseColumns,
   ];
 
+  // relation filter sources
+  protected readonly machineFilterSource = useRelationFilterSource<AutomationStateMachineMachine>({
+    listConfig: STATE_MACHINE_MACHINE_LIST_CONFIG,
+    searchColumns: getSearchableColumnIds(
+      getStateMachineMachineStandaloneColumns({ translator: this.transloco }),
+    ),
+    displayFieldTemplate: '{label}',
+  });
+  protected readonly categoryFilterSource = useRelationFilterSource<AutomationStateMachineCategory>(
+    {
+      listConfig: STATE_MACHINE_CATEGORY_LIST_CONFIG,
+      searchColumns: getSearchableColumnIds(
+        getStateMachineCategoryStandaloneColumns({ translator: this.transloco }),
+      ),
+      displayFieldTemplate: '{label}',
+    },
+  );
+  protected readonly relationFilterSources = {
+    'machine.label': this.machineFilterSource,
+    'category.label': this.categoryFilterSource,
+  };
+
   // composables
   private readonly breadcrumb = useBreadcrumbs([{ translation: 'navigation.StateMachineStates' }]);
   private readonly list = useGraphqlList<AutomationStateMachineState>(
@@ -247,6 +279,7 @@ export default class StateMachineStateListComponent {
     tableId: this.tableId,
     paginated: this.paginated,
     metadata: buildWorkingStateMetadata(this.baseColumns, { defaultPageSize: DEFAULT_PAGE_SIZE }),
+    relationSources: this.relationFilterSources,
     resolved: this.dataResolved?.workingState,
     enabled: () => true,
   });

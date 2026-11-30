@@ -5,7 +5,7 @@
       "path": "frontend/src/app/domains/admin/apps/common/common.types.ts"
     },
     {
-      "integrity": "sha1:6e1fe6c9cc639185d5e87a3d3b6b0710d8c846c6",
+      "integrity": "sha1:402f8ba8a77d80c7c7508a037dbaf65e852f746a",
       "path": "frontend/src/app/domains/admin/apps/common/lang/lang.columns.ts"
     },
     {
@@ -21,7 +21,7 @@
       "path": "frontend/src/app/domains/admin/apps/common/lang/data-access/lang.list-config.ts"
     },
     {
-      "integrity": "sha1:e63884502976fe94f6bb1b6f75ee0913b45a38ec",
+      "integrity": "sha1:989b39201ad7f579ffac2e35cab3cdb5d6f9a10f",
       "path": "frontend/src/app/domains/admin/apps/common/lang/data-access/lang.resolvers.ts"
     },
     {

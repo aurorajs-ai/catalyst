@@ -24,6 +24,7 @@ import {
   useBreadcrumbs,
   useGraphqlList,
   usePaginatedDataTable,
+  useRelationFilterSource,
   useUrlWorkingState,
   type DataTableColumnDef,
   type DataTableData,
@@ -38,6 +39,8 @@ import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { type CommonAdministrativeAreaLevel1, type CommonCountry } from '@src/src/app/aurora.types';
 import { flexRenderComponent } from '@tanstack/angular-table';
 import { lastValueFrom } from 'rxjs';
+import { COUNTRY_LIST_CONFIG } from '../../country';
+import { getCountryStandaloneColumns } from '../../country/country.columns';
 import { getAdministrativeAreaLevel1StandaloneColumns } from '../administrative-area-level-1.columns';
 import { ADMINISTRATIVE_AREA_LEVEL_1_LIST_CONFIG } from '../data-access/administrative-area-level-1.list-config';
 import { AdministrativeAreaLevel1ListActionsCell } from './administrative-area-level-1-list-actions-cell.component';
@@ -101,6 +104,7 @@ import { AdministrativeAreaLevel1ListActionsCell } from './administrative-area-l
           </a>
           <au-table-filters
             [columns]="filterableColumns()"
+            [relationSources]="relationFilterSources"
             [value]="paginated.filters.value()"
             data-tour="common.administrative-area-level-1.filter"
             (filtersChange)="paginated.setFilters($event)"
@@ -222,6 +226,18 @@ export default class AdministrativeAreaLevel1ListComponent {
     ...this.baseColumns,
   ];
 
+  // relation filter sources
+  protected readonly countryFilterSource = useRelationFilterSource<CommonCountry>({
+    listConfig: COUNTRY_LIST_CONFIG,
+    searchColumns: getSearchableColumnIds(
+      getCountryStandaloneColumns({ translator: this.transloco }),
+    ),
+    displayFieldTemplate: '{name}',
+  });
+  protected readonly relationFilterSources = {
+    'country.name': this.countryFilterSource,
+  };
+
   // composables
   private readonly breadcrumb = useBreadcrumbs([
     { translation: 'navigation.AdministrativeAreasLevel1' },
@@ -242,6 +258,7 @@ export default class AdministrativeAreaLevel1ListComponent {
     tableId: this.tableId,
     paginated: this.paginated,
     metadata: buildWorkingStateMetadata(this.baseColumns, { defaultPageSize: DEFAULT_PAGE_SIZE }),
+    relationSources: this.relationFilterSources,
     resolved: this.dataResolved?.workingState,
     enabled: () => true,
   });

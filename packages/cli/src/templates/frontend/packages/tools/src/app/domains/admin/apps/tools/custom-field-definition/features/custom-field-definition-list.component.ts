@@ -24,6 +24,7 @@ import {
   useBreadcrumbs,
   useGraphqlList,
   usePaginatedDataTable,
+  useRelationFilterSource,
   useUrlWorkingState,
   type DataTableColumnDef,
   type DataTableData,
@@ -41,6 +42,8 @@ import {
 } from '@src/src/app/aurora.types';
 import { flexRenderComponent } from '@tanstack/angular-table';
 import { lastValueFrom } from 'rxjs';
+import { CUSTOM_FIELD_GROUP_LIST_CONFIG } from '../../custom-field-group';
+import { getCustomFieldGroupStandaloneColumns } from '../../custom-field-group/custom-field-group.columns';
 import { getCustomFieldDefinitionStandaloneColumns } from '../custom-field-definition.columns';
 import { CUSTOM_FIELD_DEFINITION_LIST_CONFIG } from '../data-access/custom-field-definition.list-config';
 import { CustomFieldDefinitionListActionsCell } from './custom-field-definition-list-actions-cell.component';
@@ -104,6 +107,7 @@ import { CustomFieldDefinitionListTranslationsCell } from './custom-field-defini
           </a>
           <au-table-filters
             [columns]="filterableColumns()"
+            [relationSources]="relationFilterSources"
             [value]="paginated.filters.value()"
             data-tour="tools.custom-field-definition.filter"
             (filtersChange)="paginated.setFilters($event)"
@@ -233,6 +237,18 @@ export default class CustomFieldDefinitionListComponent {
     ...this.baseColumns,
   ];
 
+  // relation filter sources
+  protected readonly groupFilterSource = useRelationFilterSource<ToolsCustomFieldGroup>({
+    listConfig: CUSTOM_FIELD_GROUP_LIST_CONFIG,
+    searchColumns: getSearchableColumnIds(
+      getCustomFieldGroupStandaloneColumns({ translator: this.transloco }),
+    ),
+    displayFieldTemplate: '{code}',
+  });
+  protected readonly relationFilterSources = {
+    'group.code': this.groupFilterSource,
+  };
+
   // composables
   private readonly breadcrumb = useBreadcrumbs([
     { translation: 'navigation.CustomFieldDefinitions' },
@@ -253,6 +269,7 @@ export default class CustomFieldDefinitionListComponent {
     tableId: this.tableId,
     paginated: this.paginated,
     metadata: buildWorkingStateMetadata(this.baseColumns, { defaultPageSize: DEFAULT_PAGE_SIZE }),
+    relationSources: this.relationFilterSources,
     resolved: this.dataResolved?.workingState,
     enabled: () => true,
   });

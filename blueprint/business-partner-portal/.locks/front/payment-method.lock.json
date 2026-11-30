@@ -5,7 +5,7 @@
       "path": "frontend/src/app/domains/admin/apps/business-partner-portal/business-partner-portal.types.ts"
     },
     {
-      "integrity": "sha1:17ce3dfa6ee88afd086abfd1e60607d16209176c",
+      "integrity": "sha1:51ceaf5451789c0808a83eeebec69a73df452849",
       "path": "frontend/src/app/domains/admin/apps/business-partner-portal/payment-method/payment-method.columns.ts"
     },
     {
@@ -21,7 +21,7 @@
       "path": "frontend/src/app/domains/admin/apps/business-partner-portal/payment-method/data-access/payment-method.list-config.ts"
     },
     {
-      "integrity": "sha1:0845f221ad1e1331f6c36c1153c0802e42056622",
+      "integrity": "sha1:dfa250335531448487a54e3147aca64f78fe18f5",
       "path": "frontend/src/app/domains/admin/apps/business-partner-portal/payment-method/data-access/payment-method.resolvers.ts"
     },
     {

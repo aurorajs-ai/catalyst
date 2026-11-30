@@ -35,7 +35,7 @@ Use this skill when:
 
 - [Types & Varchar Standards](types-reference.md) — Type selection guide, byte-optimized varchar lengths
 - [Patterns & Workflow](patterns-workflow.md) — Common patterns, analysis/editing workflows, change log template
-- [Front Presentation](front-presentation.md) — `displayFields`, `front.dialogWidth` tokens, form layout (`group`/`span`/`detailSort`), the auto-expand row rule, group-title i18n keys, the `dialog-string-list` / `inline-string-list` widgets for `varchar[]`
+- [Front Presentation](front-presentation.md) — `displayFields`, `front.dialogWidth` tokens, form layout (`group`/`span`/`detailSort`), the auto-expand row rule, group-title i18n keys, the `dialog-string-list` / `inline-string-list` widgets for `varchar[]`, the YAML type to list-filter type table
 
 ---
 

@@ -110,3 +110,29 @@ describe('getProcedureStandaloneColumns — status badge cells (TDD 5.3)', () =>
     expect(col('isUpdated').sortable).toBe(true);
   });
 });
+
+describe('getProcedureStandaloneColumns — typed filters', () => {
+  const columns = getProcedureStandaloneColumns();
+  const filterOf = (id: string) => columns.find((column) => column.id === id)?.filter;
+
+  it('declares the filter type each property type implies', () => {
+    expect(filterOf('name')).toEqual({ type: 'text' });
+    expect(filterOf('type')).toEqual({
+      type: 'enum',
+      options: ['FUNCTION', 'PROCEDURE', 'TRIGGER'],
+      i18nPrefix: 'tools.procedure.Type',
+    });
+    expect(filterOf('version')).toEqual({ type: 'number' });
+    expect(filterOf('rowId')).toEqual({ type: 'number' });
+    expect(filterOf('isActive')).toEqual({ type: 'boolean' });
+    expect(filterOf('isExecuted')).toEqual({ type: 'boolean' });
+    expect(filterOf('isUpdated')).toEqual({ type: 'boolean' });
+    expect(filterOf('executedAt')).toEqual({ type: 'dateTime' });
+    expect(filterOf('checkedAt')).toEqual({ type: 'dateTime' });
+  });
+
+  it('gives every filterable column a filter', () => {
+    const missing = columns.filter((column) => column.filterable && !column.filter);
+    expect(missing.map((column) => column.id)).toEqual([]);
+  });
+});

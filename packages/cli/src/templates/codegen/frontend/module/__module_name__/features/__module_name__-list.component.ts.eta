@@ -126,6 +126,33 @@
   // (emitted by columns.ts.eta) never actually requested from the server.
   const hasForeignKey = it.filters.hasForeignKeyRelationshipProperties(it.schema.aggregateProperties || []);
 
+  /* Relation filter sources (design D3): one per FK relation that emits a column, selected by the
+     same predicate and the same grid filter as the columns template, and keyed by the column id the
+     filter leaves carry. */
+  const filterSourceRels = hasForeignKey
+    ? it.filters.getGridFieldsProperties(it.schema.aggregateProperties)
+        .filter(p => it.predicates.isAllowProperty(it.schema.moduleName, p, { allowManyToManyRelationShip: true }))
+        .filter(p => !it.predicates.isMaskedReadProperty(p))
+        .filter(p => it.filters.isForeignKeyRelationshipProperty(p))
+        .map(p => {
+          const targetModulePath = p.relationship.modulePath;
+          const targetMod = it.mappers.getModuleNameFromPropertyRelationship(targetModulePath) ?? '';
+          const targetInfo = it.crossSchema.getTargetDisplayFieldInfo(targetModulePath);
+          const relCamel = it.fmt.toCamelCase(p.relationship.field);
+          return {
+            columnId: `${relCamel}.${targetInfo.isEmbeddedI18n ? targetInfo.searchTextName : targetInfo.name}`,
+            displayTemplate: it.crossSchema.getTargetDisplayFieldTemplate(targetModulePath),
+            sourceName: `${relCamel}FilterSource`,
+            targetAggregate: it.mappers.getAggregateNameFromPropertyRelationship(targetModulePath) ?? p.relationship.aggregateName,
+            targetMod,
+            targetModulePath,
+            targetPascal: it.fmt.toPascalCase(targetMod),
+            targetUpperSnake: it.fmt.toUpperSnakeCase(targetMod),
+          };
+        })
+    : [];
+  const hasFilterSources = filterSourceRels.length > 0;
+
   // SPEC-19: m2m relations with a declared widget contribute STATIC entries to
   // the DSL `relations` node —
   // we know them at codegen time from the schema (one entry per m2m widget).
@@ -198,6 +225,7 @@
   auroraItems.push(dialogEmitted ? 'useAggregateShell' : 'useGraphqlList');
   if (dialogNeedsAsyncSearch) auroraItems.push('useAsyncSearchList');
   if (hasForeignKey) auroraItems.push('getRelationsNode');
+  if (hasFilterSources) auroraItems.push('useRelationFilterSource');
   if (embedLoadsOptions) auroraItems.push('buildSortOrder', 'queryGet');
   auroraItems.push('type DataTableColumnDef', 'type DataTableData');
   if (hasCustomFields) {
@@ -346,6 +374,32 @@
     }
   }
 
+  /* A symbol already imported by another block (dialog relations, embed options, or the module
+     itself on a self reference) is never imported twice, whatever path that block used. */
+  if (hasFilterSources) {
+    const isImported = (name) => importsArray.some(i => [].concat(i.items).includes(name));
+    const typesImport = importsArray.find(i => i.path === '@src/src/app/aurora.types');
+    for (const rel of filterSourceRels) {
+      const targetBcKebab = it.fmt.toKebabCase(it.mappers.getBoundedContextNameFromPropertyRelationship(rel.targetModulePath) ?? '');
+      const targetModKebab = it.fmt.toKebabCase(rel.targetMod);
+      const sameBc = targetBcKebab === bcKebab;
+      const lcName = `${rel.targetUpperSnake}_LIST_CONFIG`;
+      if (!isImported(lcName)) {
+        importsArray.push({ items: [lcName], path: sameBc ? `../../${targetModKebab}` : `../../../${targetBcKebab}/${targetModKebab}` });
+      }
+      const colsName = `get${rel.targetPascal}StandaloneColumns`;
+      if (!isImported(colsName)) {
+        importsArray.push({
+          items: [colsName],
+          path: sameBc
+            ? `../../${targetModKebab}/${targetModKebab}.columns`
+            : `../../../${targetBcKebab}/${targetModKebab}/${targetModKebab}.columns`,
+        });
+      }
+      if (!isImported('type ' + rel.targetAggregate)) typesImport.items.push('type ' + rel.targetAggregate);
+    }
+  }
+
   // Conditional module icon import (may be lucide or another icon library)
   if (moduleIcon) {
     importsArray.push({ items: [moduleIcon], path: iconModule });
@@ -470,6 +524,9 @@ _%>
           <au-table-filters
             data-tour="<%= bcKebab %>.<%= modKebab %>.filter"
             [columns]="filterableColumns()"
+<% if (hasFilterSources) { -%>
+            [relationSources]="relationFilterSources"
+<% } -%>
             [value]="paginated.filters.value()"
             (filtersChange)="paginated.setFilters($event)"
           />
@@ -824,6 +881,22 @@ export default class <%= modPascal %>ListComponent<% if (supportsEmbed) { %> imp
   ];
 <% } -%>
 
+<% if (hasFilterSources) { -%>
+  // relation filter sources
+<% for (const rel of filterSourceRels) { -%>
+  protected readonly <%= rel.sourceName %> = useRelationFilterSource<<%= rel.targetAggregate %>>({
+    listConfig: <%= rel.targetUpperSnake %>_LIST_CONFIG,
+    searchColumns: getSearchableColumnIds(get<%= rel.targetPascal %>StandaloneColumns({ translator: this.transloco })),
+    displayFieldTemplate: '<%= rel.displayTemplate %>',
+  });
+<% } -%>
+  protected readonly relationFilterSources = {
+<% for (const rel of filterSourceRels) { -%>
+    '<%= rel.columnId %>': this.<%= rel.sourceName %>,
+<% } -%>
+  };
+
+<% } -%>
   // composables
   private readonly breadcrumb = useBreadcrumbs([{ translation: 'navigation.<%= modNamesPascal %>' }]);
 <% if (dialogEmitted) { -%>
@@ -879,6 +952,9 @@ export default class <%= modPascal %>ListComponent<% if (supportsEmbed) { %> imp
         : buildWorkingStateMetadata(this.customFieldColumns(), { defaultPageSize: DEFAULT_PAGE_SIZE }),
 <% } else { -%>
     metadata: buildWorkingStateMetadata(this.baseColumns, { defaultPageSize: DEFAULT_PAGE_SIZE }),
+<% } -%>
+<% if (hasFilterSources) { -%>
+    relationSources: this.relationFilterSources,
 <% } -%>
     resolved: this.dataResolved?.workingState,
 <% if (supportsEmbed) { -%>

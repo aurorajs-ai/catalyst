@@ -14,7 +14,6 @@ import {
   queryFindById,
   queryPaginate,
   resolveListWorkingState,
-  toColumnFilters,
   type DataTableData,
   type ResolvedWorkingState,
 } from '@aurora';
@@ -35,7 +34,7 @@ export const stateMachineHistoryListResolver: ResolveFn<{
   });
   const { state } = workingState;
   const searchWhere = buildSearchWhere(state.search, getSearchableColumnIds(columns));
-  const filterWhere = buildFilterWhere(state.filter ? toColumnFilters(state.filter, []) : []);
+  const filterWhere = buildFilterWhere(state.filter, columns);
   const where =
     searchWhere && filterWhere ? { and: [searchWhere, filterWhere] } : (searchWhere ?? filterWhere);
   const relations = getRelationsNode(columns);

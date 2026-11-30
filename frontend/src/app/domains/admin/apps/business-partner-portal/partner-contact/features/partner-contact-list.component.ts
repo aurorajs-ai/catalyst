@@ -24,6 +24,7 @@ import {
   useAggregateShell,
   useBreadcrumbs,
   usePaginatedDataTable,
+  useRelationFilterSource,
   useUrlWorkingState,
   type DataTableColumnDef,
   type DataTableData,
@@ -37,9 +38,20 @@ import { HlmAlertDialog, HlmAlertDialogImports } from '@spartan-ng/helm/alert-di
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmDialogImports } from '@spartan-ng/helm/dialog';
 import { HlmSpinnerImports } from '@spartan-ng/helm/spinner';
-import { type BusinessPartnerPortalPartnerContact } from '@src/src/app/aurora.types';
+import {
+  type BusinessPartnerPortalBusinessPartner,
+  type BusinessPartnerPortalPartnerContact,
+  type IamAccount,
+  type IamTenant,
+} from '@src/src/app/aurora.types';
 import { flexRenderComponent } from '@tanstack/angular-table';
 import { lastValueFrom } from 'rxjs';
+import { ACCOUNT_LIST_CONFIG } from '../../../iam/account';
+import { getAccountStandaloneColumns } from '../../../iam/account/account.columns';
+import { TENANT_LIST_CONFIG } from '../../../iam/tenant';
+import { getTenantStandaloneColumns } from '../../../iam/tenant/tenant.columns';
+import { BUSINESS_PARTNER_LIST_CONFIG } from '../../business-partner';
+import { getBusinessPartnerStandaloneColumns } from '../../business-partner/business-partner.columns';
 import { PARTNER_CONTACT_DETAIL_CONFIG } from '../data-access/partner-contact.detail-config';
 import { PARTNER_CONTACT_LIST_CONFIG } from '../data-access/partner-contact.list-config';
 import {
@@ -117,6 +129,7 @@ import { PartnerContactListActionsCell } from './partner-contact-list-actions-ce
           </button>
           <au-table-filters
             [columns]="filterableColumns()"
+            [relationSources]="relationFilterSources"
             [value]="paginated.filters.value()"
             data-tour="business-partner-portal.partner-contact.filter"
             (filtersChange)="paginated.setFilters($event)"
@@ -350,6 +363,35 @@ export default class PartnerContactListComponent implements OnInit {
     ...this.baseColumns,
   ];
 
+  // relation filter sources
+  protected readonly tenantFilterSource = useRelationFilterSource<IamTenant>({
+    listConfig: TENANT_LIST_CONFIG,
+    searchColumns: getSearchableColumnIds(
+      getTenantStandaloneColumns({ translator: this.transloco }),
+    ),
+    displayFieldTemplate: '{name}',
+  });
+  protected readonly businessPartnerFilterSource =
+    useRelationFilterSource<BusinessPartnerPortalBusinessPartner>({
+      listConfig: BUSINESS_PARTNER_LIST_CONFIG,
+      searchColumns: getSearchableColumnIds(
+        getBusinessPartnerStandaloneColumns({ translator: this.transloco }),
+      ),
+      displayFieldTemplate: '{tin}',
+    });
+  protected readonly accountFilterSource = useRelationFilterSource<IamAccount>({
+    listConfig: ACCOUNT_LIST_CONFIG,
+    searchColumns: getSearchableColumnIds(
+      getAccountStandaloneColumns({ translator: this.transloco }),
+    ),
+    displayFieldTemplate: '{email}',
+  });
+  protected readonly relationFilterSources = {
+    'tenant.name': this.tenantFilterSource,
+    'businessPartner.tin': this.businessPartnerFilterSource,
+    'account.email': this.accountFilterSource,
+  };
+
   // composables
   private readonly breadcrumb = useBreadcrumbs([{ translation: 'navigation.PartnerContacts' }]);
   readonly shell = useAggregateShell<BusinessPartnerPortalPartnerContact>({
@@ -377,6 +419,7 @@ export default class PartnerContactListComponent implements OnInit {
     tableId: 'businessPartnerPortal.partnerContact.list',
     paginated: this.paginated,
     metadata: buildWorkingStateMetadata(this.baseColumns, { defaultPageSize: DEFAULT_PAGE_SIZE }),
+    relationSources: this.relationFilterSources,
     resolved: this.dataResolved?.workingState,
     enabled: () => this.mode() === 'standalone',
   });

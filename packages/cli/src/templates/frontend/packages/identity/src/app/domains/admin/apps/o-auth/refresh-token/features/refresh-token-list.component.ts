@@ -23,6 +23,7 @@ import {
   useBreadcrumbs,
   useGraphqlList,
   usePaginatedDataTable,
+  useRelationFilterSource,
   useUrlWorkingState,
   type DataTableColumnDef,
   type DataTableData,
@@ -34,9 +35,11 @@ import { lucideHash } from '@ng-icons/lucide';
 import { toast } from '@spartan-ng/brain/sonner';
 import { HlmAlertDialog, HlmAlertDialogImports } from '@spartan-ng/helm/alert-dialog';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
-import { type OAuthRefreshToken } from '@src/src/app/aurora.types';
+import { type OAuthAccessToken, type OAuthRefreshToken } from '@src/src/app/aurora.types';
 import { flexRenderComponent } from '@tanstack/angular-table';
 import { lastValueFrom } from 'rxjs';
+import { ACCESS_TOKEN_LIST_CONFIG } from '../../access-token';
+import { getAccessTokenStandaloneColumns } from '../../access-token/access-token.columns';
 import { REFRESH_TOKEN_LIST_CONFIG } from '../data-access/refresh-token.list-config';
 import { getRefreshTokenStandaloneColumns } from '../refresh-token.columns';
 import { RefreshTokenListActionsCell } from './refresh-token-list-actions-cell.component';
@@ -84,6 +87,7 @@ import { RefreshTokenListActionsCell } from './refresh-token-list-actions-cell.c
         <div class="flex items-center gap-2">
           <au-table-filters
             [columns]="filterableColumns()"
+            [relationSources]="relationFilterSources"
             [value]="paginated.filters.value()"
             data-tour="o-auth.refresh-token.filter"
             (filtersChange)="paginated.setFilters($event)"
@@ -196,6 +200,18 @@ export default class RefreshTokenListComponent {
     ...this.baseColumns,
   ];
 
+  // relation filter sources
+  protected readonly accessTokenFilterSource = useRelationFilterSource<OAuthAccessToken>({
+    listConfig: ACCESS_TOKEN_LIST_CONFIG,
+    searchColumns: getSearchableColumnIds(
+      getAccessTokenStandaloneColumns({ translator: this.transloco }),
+    ),
+    displayFieldTemplate: '{id}',
+  });
+  protected readonly relationFilterSources = {
+    'accessToken.id': this.accessTokenFilterSource,
+  };
+
   // composables
   private readonly breadcrumb = useBreadcrumbs([{ translation: 'navigation.RefreshTokens' }]);
   private readonly list = useGraphqlList<OAuthRefreshToken>(REFRESH_TOKEN_LIST_CONFIG);
@@ -211,6 +227,7 @@ export default class RefreshTokenListComponent {
     tableId: this.tableId,
     paginated: this.paginated,
     metadata: buildWorkingStateMetadata(this.baseColumns, { defaultPageSize: DEFAULT_PAGE_SIZE }),
+    relationSources: this.relationFilterSources,
     resolved: this.dataResolved?.workingState,
     enabled: () => true,
   });

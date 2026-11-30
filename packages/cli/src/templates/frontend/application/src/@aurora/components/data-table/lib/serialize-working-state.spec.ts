@@ -47,6 +47,24 @@ describe('serializeWorkingState', () => {
     expect(serializeWorkingState(state, DEFAULTS).size).toBe('25');
   });
 
+  it('round-trips a tree with a between leaf, a list leaf and an or subgroup', () => {
+    const filter: FilterTree = {
+      and: [
+        { c: 'amount', o: 'between', v: ['', '20'] },
+        { c: 'status', o: 'notIn', v: ['open'] },
+        {
+          or: [
+            { c: 'name', o: 'contains', v: 'a' },
+            { c: 'code', o: 'equals', v: 'b' },
+          ],
+        },
+      ],
+    };
+    const params = serializeWorkingState({ ...DEFAULT_STATE, filter }, DEFAULTS);
+
+    expect(decodeFilterParam(params.filter ?? '')).toEqual({ ok: true, json: filter });
+  });
+
   it('encodes a non-null filter so that the codec reads it back', () => {
     const filter: FilterTree = { and: [{ c: 'name', o: 'contains', v: 'acme' }] };
     const params = serializeWorkingState({ ...DEFAULT_STATE, filter }, DEFAULTS);

@@ -1,6 +1,6 @@
 import { convertToParamMap, type ActivatedRouteSnapshot } from '@angular/router';
 import { writeWorkingStateCopy } from '../services/working-state-storage';
-import { buildWorkingStateMetadata } from './parse-working-state';
+import { buildWorkingStateMetadata, type WorkingStateColumn } from './parse-working-state';
 import {
   resolveListWorkingState,
   type ResolveListWorkingStateOptions,
@@ -9,7 +9,15 @@ import {
 const TABLE_ID = 'iam.tag.list';
 const COPY_KEY = `au-data-table-working-state:${TABLE_ID}`;
 
-const COLUMNS = [{ id: 'name', sortable: true, filterable: true }];
+const COLUMNS: WorkingStateColumn[] = [
+  { id: 'name', sortable: true, filterable: true, filter: { type: 'text' } },
+  {
+    id: 'legalEntity.name',
+    filterable: true,
+    filter: { type: 'relation', field: 'legalEntityId' },
+  },
+];
+const LEGAL_ENTITY_ID = '3f2504e0-4f89-41d3-9a0c-0305e82c3301';
 const OPTIONS: ResolveListWorkingStateOptions = {
   tableId: TABLE_ID,
   metadata: buildWorkingStateMetadata(COLUMNS, {}),
@@ -94,6 +102,32 @@ describe('resolveListWorkingState', () => {
     expect(result.deferredFilterRaw).toBe(filter);
     expect(result.state.page).toBe(1);
     expect(result.skipFetch).toBe(true);
+  });
+
+  it('signals no fetch for a relation leaf and forwards the ids to look up', () => {
+    const filter = encodeRaw(
+      JSON.stringify({
+        and: [{ c: 'legalEntity.name', o: 'in', v: [LEGAL_ENTITY_ID] }],
+      }),
+    );
+
+    const result = resolveListWorkingState(snapshot({ filter, page: '1' }), OPTIONS);
+
+    expect(result.filter).toBe('deferred');
+    expect(result.skipFetch).toBe(true);
+    expect(result.state.filter).toBeNull();
+    expect(result.state.page).toBe(1);
+    expect(result.pendingRelationIds).toEqual(new Map([['legalEntity.name', [LEGAL_ENTITY_ID]]]));
+  });
+
+  it('keeps the fetch and reports no pending ids for a filter without a relation leaf', () => {
+    const filter = encodeRaw(JSON.stringify({ and: [{ c: 'name', o: 'contains', v: 'x' }] }));
+
+    const result = resolveListWorkingState(snapshot({ filter }), OPTIONS);
+
+    expect(result.filter).toBe('valid');
+    expect(result.skipFetch).toBe(false);
+    expect(result.pendingRelationIds).toBeUndefined();
   });
 
   it('signals no fetch for a non-empty search when the table defers its search', () => {

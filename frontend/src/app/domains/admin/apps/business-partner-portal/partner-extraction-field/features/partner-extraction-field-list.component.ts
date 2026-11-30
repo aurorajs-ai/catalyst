@@ -36,6 +36,7 @@ import {
   useAggregateShell,
   useBreadcrumbs,
   usePaginatedDataTable,
+  useRelationFilterSource,
   useUrlWorkingState,
   type DataTableColumnDef,
   type DataTableData,
@@ -50,12 +51,16 @@ import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmDialogImports } from '@spartan-ng/helm/dialog';
 import { HlmSpinnerImports } from '@spartan-ng/helm/spinner';
 import {
+  type BusinessPartnerPortalBusinessPartner,
   type BusinessPartnerPortalExtractionField,
   type BusinessPartnerPortalPartnerExtractionField,
 } from '@src/src/app/aurora.types';
 import { flexRenderComponent } from '@tanstack/angular-table';
 import { lastValueFrom } from 'rxjs';
+import { BUSINESS_PARTNER_LIST_CONFIG } from '../../business-partner';
+import { getBusinessPartnerStandaloneColumns } from '../../business-partner/business-partner.columns';
 import { EXTRACTION_FIELD_LIST_CONFIG } from '../../extraction-field';
+import { getExtractionFieldStandaloneColumns } from '../../extraction-field/extraction-field.columns';
 import { PARTNER_EXTRACTION_FIELD_DETAIL_CONFIG } from '../data-access/partner-extraction-field.detail-config';
 import { PARTNER_EXTRACTION_FIELD_LIST_CONFIG } from '../data-access/partner-extraction-field.list-config';
 import {
@@ -134,6 +139,7 @@ import { PartnerExtractionFieldListActionsCell } from './partner-extraction-fiel
           </button>
           <au-table-filters
             [columns]="filterableColumns()"
+            [relationSources]="relationFilterSources"
             [value]="paginated.filters.value()"
             data-tour="business-partner-portal.partner-extraction-field.filter"
             (filtersChange)="paginated.setFilters($event)"
@@ -376,6 +382,28 @@ export default class PartnerExtractionFieldListComponent implements OnInit {
     ...this.baseColumns,
   ];
 
+  // relation filter sources
+  protected readonly businessPartnerFilterSource =
+    useRelationFilterSource<BusinessPartnerPortalBusinessPartner>({
+      listConfig: BUSINESS_PARTNER_LIST_CONFIG,
+      searchColumns: getSearchableColumnIds(
+        getBusinessPartnerStandaloneColumns({ translator: this.transloco }),
+      ),
+      displayFieldTemplate: '{tin}',
+    });
+  protected readonly extractionFieldFilterSource =
+    useRelationFilterSource<BusinessPartnerPortalExtractionField>({
+      listConfig: EXTRACTION_FIELD_LIST_CONFIG,
+      searchColumns: getSearchableColumnIds(
+        getExtractionFieldStandaloneColumns({ translator: this.transloco }),
+      ),
+      displayFieldTemplate: '{code} ({scope}, {origin})',
+    });
+  protected readonly relationFilterSources = {
+    'businessPartner.tin': this.businessPartnerFilterSource,
+    'extractionField.code': this.extractionFieldFilterSource,
+  };
+
   // composables
   private readonly breadcrumb = useBreadcrumbs([
     { translation: 'navigation.PartnerExtractionFields' },
@@ -407,6 +435,7 @@ export default class PartnerExtractionFieldListComponent implements OnInit {
     tableId: 'businessPartnerPortal.partnerExtractionField.list',
     paginated: this.paginated,
     metadata: buildWorkingStateMetadata(this.baseColumns, { defaultPageSize: DEFAULT_PAGE_SIZE }),
+    relationSources: this.relationFilterSources,
     resolved: this.dataResolved?.workingState,
     enabled: () => this.mode() === 'standalone',
   });

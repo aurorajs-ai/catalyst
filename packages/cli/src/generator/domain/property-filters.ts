@@ -219,6 +219,35 @@ export const getQueryableI18nFieldNames = (props: Property[]): string[] =>
 export const getNotI18nProperties = (props: Property[]): Property[] =>
   props?.filter((p) => !p.isI18n);
 
+/** Filter types a generated column can declare; mirrors `COLUMN_FILTER_TYPE` of `@aurora` minus `relation`. */
+export type ColumnFilterType =
+  | 'boolean'
+  | 'date'
+  | 'dateTime'
+  | 'enum'
+  | 'enumArray'
+  | 'number'
+  | 'text'
+  | 'textArray';
+
+const NUMBER_FILTER_TYPES: ReadonlySet<string> = new Set(['bigint', 'decimal', 'float', 'int', 'smallint']);
+const TEXT_FILTER_TYPES: ReadonlySet<string> = new Set(['char', 'text', 'varchar']);
+const SAME_NAME_FILTER_TYPES: ReadonlySet<string> = new Set(['boolean', 'date', 'dateTime', 'enum']);
+
+/**
+ * The single YAML type to column filter type mapping. `null` means the column is not
+ * filterable (json, blob, id, timestamp, arrays of anything but enum/varchar). Relation
+ * columns are decided by the columns template, which owns the FK branch.
+ */
+export function getColumnFilterType(property: Property): ColumnFilterType | null {
+  if (NUMBER_FILTER_TYPES.has(property.type)) return 'number';
+  if (TEXT_FILTER_TYPES.has(property.type)) return 'text';
+  if (SAME_NAME_FILTER_TYPES.has(property.type)) return property.type as ColumnFilterType;
+  if (property.type !== 'array') return null;
+  if (property.arrayOptions?.type === 'enum') return 'enumArray';
+  return property.arrayOptions?.type === 'varchar' ? 'textArray' : null;
+}
+
 export const getEnumProperties = (props: Property[]): Property[] =>
   props?.filter(
     (p) =>

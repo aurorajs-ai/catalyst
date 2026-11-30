@@ -417,14 +417,14 @@ export default class LegalEntityDetailComponent {
     setLinkedState: (state: ServerTableState): void => {
       this.businessPartnerLinkedTable.sort.set(state.sorting);
       this.businessPartnerLinkedTable.pagination.set(state.pagination);
-      this.businessPartnerLinkedTable.filters.set(state.columnFilters);
+      this.businessPartnerLinkedTable.filters.set(state.filter);
       this.businessPartnerLinkedTable.search.set(state.search);
       void this.businessPartnerLinkedTable.refetch();
     },
     setCandidatesState: (state: ServerTableState): void => {
       this.businessPartnerCandidatesTable.sort.set(state.sorting);
       this.businessPartnerCandidatesTable.pagination.set(state.pagination);
-      this.businessPartnerCandidatesTable.filters.set(state.columnFilters);
+      this.businessPartnerCandidatesTable.filters.set(state.filter);
       this.businessPartnerCandidatesTable.search.set(state.search);
       void this.businessPartnerCandidatesTable.refetch();
     },

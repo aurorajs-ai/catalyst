@@ -21,7 +21,7 @@
       "path": "frontend/src/app/domains/admin/apps/tools/tools.types.ts"
     },
     {
-      "integrity": "sha1:3ca8ecb819577d6e804214edd28aba380e782e69",
+      "integrity": "sha1:92366b266ec4825e95af8f34ea746d5f7754ab89",
       "path": "frontend/src/app/domains/admin/apps/tools/assistant-usage/assistant-usage.columns.ts"
     },
     {
@@ -37,7 +37,7 @@
       "path": "frontend/src/app/domains/admin/apps/tools/assistant-usage/data-access/assistant-usage.list-config.ts"
     },
     {
-      "integrity": "sha1:83202f5c64be5e1348800b5b467a417d686545fd",
+      "integrity": "sha1:16abfe8b94adfec0eea7c92529690292fc2406ac",
       "path": "frontend/src/app/domains/admin/apps/tools/assistant-usage/data-access/assistant-usage.resolvers.ts"
     },
     {

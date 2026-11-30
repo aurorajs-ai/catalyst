@@ -245,14 +245,14 @@ export default class RoleDetailComponent {
     setLinkedState: (state: ServerTableState): void => {
       this.permissionLinkedTable.sort.set(state.sorting);
       this.permissionLinkedTable.pagination.set(state.pagination);
-      this.permissionLinkedTable.filters.set(state.columnFilters);
+      this.permissionLinkedTable.filters.set(state.filter);
       this.permissionLinkedTable.search.set(state.search);
       void this.permissionLinkedTable.refetch();
     },
     setCandidatesState: (state: ServerTableState): void => {
       this.permissionCandidatesTable.sort.set(state.sorting);
       this.permissionCandidatesTable.pagination.set(state.pagination);
-      this.permissionCandidatesTable.filters.set(state.columnFilters);
+      this.permissionCandidatesTable.filters.set(state.filter);
       this.permissionCandidatesTable.search.set(state.search);
       void this.permissionCandidatesTable.refetch();
     },

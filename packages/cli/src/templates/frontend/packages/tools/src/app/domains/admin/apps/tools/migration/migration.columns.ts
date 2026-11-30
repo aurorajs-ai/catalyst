@@ -45,6 +45,7 @@ export const getMigrationStandaloneColumns = (properties?: {
       label: () => translator?.translate('tools.migration.RowId') ?? 'RowId',
       sortable: true,
       filterable: true,
+      filter: { type: 'number' },
       exportable: true,
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },
@@ -57,6 +58,7 @@ export const getMigrationStandaloneColumns = (properties?: {
       sortable: true,
       searchable: true,
       filterable: true,
+      filter: { type: 'text' },
       exportable: true,
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },
@@ -68,6 +70,7 @@ export const getMigrationStandaloneColumns = (properties?: {
       label: () => translator?.translate('tools.migration.IsActive') ?? 'Active',
       sortable: true,
       filterable: true,
+      filter: { type: 'boolean' },
       exportable: true,
       cell: (info) =>
         boolBadge(
@@ -84,6 +87,7 @@ export const getMigrationStandaloneColumns = (properties?: {
       label: () => translator?.translate('tools.migration.IsExecuted') ?? 'Executed',
       sortable: true,
       filterable: true,
+      filter: { type: 'boolean' },
       exportable: true,
       cell: (info) =>
         boolBadge(
@@ -103,6 +107,7 @@ export const getMigrationStandaloneColumns = (properties?: {
       sortable: true,
       searchable: true,
       filterable: true,
+      filter: { type: 'text' },
       exportable: true,
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },
@@ -115,6 +120,7 @@ export const getMigrationStandaloneColumns = (properties?: {
       sortable: true,
       searchable: true,
       filterable: true,
+      filter: { type: 'text' },
       exportable: true,
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },
@@ -125,6 +131,7 @@ export const getMigrationStandaloneColumns = (properties?: {
       label: () => translator?.translate('tools.migration.ExecutionOrder') ?? 'ExecutionOrder',
       sortable: true,
       filterable: true,
+      filter: { type: 'number' },
       exportable: true,
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },
@@ -135,6 +142,7 @@ export const getMigrationStandaloneColumns = (properties?: {
       label: () => translator?.translate('tools.migration.ExecutedAt') ?? 'ExecutedAt',
       sortable: true,
       filterable: true,
+      filter: { type: 'dateTime' },
       exportable: true,
       cell: () => flexRenderComponent(DateCell, { inputs: { kind: 'dateTime' } }),
     },

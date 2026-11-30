@@ -350,3 +350,44 @@ What the YAML does **not** control: `sortable`, `alphabetical`, `insertPosition`
 `separators` and `validator` have no YAML keys, so a generated field uses the defaults (stored in
 insertion order, new values at the end, bulk add on). A hand-written consumer sets them on
 `<au-string-list>`. The texts come from the root `StringList.*` i18n keys.
+
+---
+
+## List filters — which YAML type gets which filter
+
+Every list column the generator emits declares `filterable: true` plus a `filter: { type: … }`, or
+neither. The mapping is fixed by `getColumnFilterType` (`packages/cli/src/generator/domain/property-filters.ts`)
+for scalar properties and by the columns template (`__module_name__.columns.ts.eta`) for relations. The
+YAML declares nothing here: there is no `filterable` or `filter` key to set, so the type of the property
+decides.
+
+| YAML property                                              | Filter type | Control                      |
+| ---------------------------------------------------------- | ----------- | ---------------------------- |
+| `varchar`, `char`, `text`                                  | `text`      | text input                   |
+| `int`, `smallint`, `bigint`, `decimal`, `float`            | `number`    | number input or range        |
+| `date`                                                     | `date`      | date range                   |
+| `dateTime`                                                 | `dateTime`  | date-time range              |
+| `boolean`                                                  | `boolean`   | Yes / No select              |
+| `enum`                                                     | `enum`      | multi-select of the options  |
+| `array` with `arrayOptions.type: enum`                     | `enumArray` | multi-select of the options  |
+| `array` with `arrayOptions.type: varchar`                  | `textArray` | text input                   |
+| embedded-i18n `varchar` (the `<field>I18nSearchText` column) | `text`    | text input                   |
+| many-to-one, and one-to-one that owns the FK (`field` set) | `relation`  | search-select over the target |
+| one-to-one navigation (no `field`, no `widget`), many-to-many | `text` only when the target's display field is text-shaped; otherwise not filterable | text input |
+| `json`, `jsonb`, `blob`, `timestamp`                       | not filterable | —                         |
+| `array` of anything but `enum` or `varchar` (for example `id`) | not filterable | —                     |
+| `id` (not an FK relation), `password`, `secret`, `encrypted` | no column at all | —                      |
+
+Details that bite:
+
+- **A relation column filters by the FK, whatever the display field is.** It is always filterable;
+  `searchable` (the free-text box) is still gated on a text-shaped display field. The list component
+  gets one `useRelationFilterSource` per such column, keyed by the column id, using the target's
+  `front.displayField` as the label template.
+- **hasOne and many-to-many keep the text gate.** Their column reads the target's display field through
+  a nested path; a non-text display field has no free-text operator, so the column is neither searchable
+  nor filterable.
+- **An enum filter needs no extra YAML.** The options come from `enumOptions` and the labels from the
+  same `<bc>.<module>.<PropPascal>` i18n keys the enum cell uses.
+- **Runtime behavior** (operators per type, the filter tree, the URL form) is in the
+  `catalyst-data-table-management` skill (frontend), not here.

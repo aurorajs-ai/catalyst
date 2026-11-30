@@ -21,7 +21,11 @@ import {
 } from '../../components/data-table/lib/parse-working-state';
 import { serializeWorkingState } from '../../components/data-table/lib/serialize-working-state';
 import { writeWorkingStateCopy } from '../../components/data-table/services/working-state-storage';
-import type { TableId, TableWorkingState } from '../../components/data-table/types';
+import type {
+  RelationFilterSource,
+  TableId,
+  TableWorkingState,
+} from '../../components/data-table/types';
 
 /** The params this binding owns. `view` and foreign params are never read or written here. */
 const OWNED_PARAM_KEYS = ['search', 'sort', 'page', 'size', 'filter'] as const;
@@ -51,6 +55,12 @@ export interface UrlWorkingStateConfig {
    * have not loaded. Resolves a `deferred` filter once it returns metadata.
    */
   readonly deferredMetadata?: () => WorkingStateMetadata | undefined;
+  /**
+   * Relation data sources by filter column id. A filter with relation leaves is only restored
+   * after `findByIds` confirms that every id still exists, so a restored filter never changes
+   * its result afterwards.
+   */
+  readonly relationSources?: Readonly<Record<string, RelationFilterSource>>;
 }
 
 export interface UrlWorkingStateBinding {
@@ -86,6 +96,7 @@ export function useUrlWorkingState(config: UrlWorkingStateConfig): UrlWorkingSta
   const { paginated, metadata } = config;
 
   const deferredRaw = signal<string | undefined>(config.resolved?.deferredFilterRaw);
+  const pendingRelationIds = signal(config.resolved?.pendingRelationIds);
   const searchDeferred = signal(
     config.resolved !== undefined && isSearchDeferred(metadata, config.resolved.state.search),
   );
@@ -97,6 +108,9 @@ export function useUrlWorkingState(config: UrlWorkingStateConfig): UrlWorkingSta
   // that the router's echo is recognized and not re-applied as an external change. Read lazily:
   // a disabled (embedded) binding must never touch the route.
   let knownParams: WorkingStateParams | undefined;
+  // Bumped by every accepted external change and every lookup start: a lookup that finishes under
+  // an older value was overtaken and must not touch the table.
+  let generation = 0;
   const known = (): WorkingStateParams =>
     (knownParams ??= readOwnedParams(route.snapshot.queryParamMap));
 
@@ -141,15 +155,18 @@ export function useUrlWorkingState(config: UrlWorkingStateConfig): UrlWorkingSta
 
     const hasParams = OWNED_PARAM_KEYS.some((key) => incoming[key] !== undefined);
     if (!hasParams) {
-      // Re-entering the same list without params: the current state is what the user left.
+      // Re-entering the same list without params: the current state is what the user left, and
+      // a lookup in flight stays valid because the deferred state is not replaced.
       writeUrl(serialize(paginated.workingState()));
       return;
     }
+    generation += 1;
 
     const result = parseWorkingState(incoming, metadata, config.valueRules);
     notify(result.issues);
     const waitsForSearch = isSearchDeferred(metadata, result.state.search);
     deferredRaw.set(result.deferredFilterRaw);
+    pendingRelationIds.set(result.pendingRelationIds);
     searchDeferred.set(waitsForSearch);
     paginated.hydrate(result.state);
     if (result.filter !== 'deferred' && !waitsForSearch) void paginated.refetch();
@@ -178,26 +195,58 @@ export function useUrlWorkingState(config: UrlWorkingStateConfig): UrlWorkingSta
     writeUrl(params);
   });
 
-  // A deferred filter is parsed once its columns exist; a deferred search needs no parsing. Either
-  // way the first fetch runs once, with every column the table can search.
+  function relationSourceOf(columnId: string): RelationFilterSource {
+    const source = config.relationSources?.[columnId];
+    if (source === undefined) {
+      throw new Error(`Relation filter on "${columnId}" has no entry in relationSources.`);
+    }
+    return source;
+  }
+
+  // A deferred filter is parsed once its columns exist, and its relation ids once they were
+  // looked up; a deferred search needs no parsing. Either way the first fetch runs once, with
+  // every column the table can search.
   effect(() => {
     const raw = deferredRaw();
     if ((raw === undefined && !searchDeferred()) || !config.enabled()) return;
-    const lateMetadata = config.deferredMetadata?.();
+    const lateMetadata = config.deferredMetadata ? config.deferredMetadata() : metadata;
+    // Tracked: every re-parse yields a new map, which restarts the lookup even when `raw` is the
+    // same string.
+    const lookups = raw === undefined ? undefined : pendingRelationIds();
     if (lateMetadata === undefined) return;
 
     untracked(() => {
-      if (raw !== undefined) {
-        const result = parseWorkingState({ filter: raw }, lateMetadata, config.valueRules);
-        if (result.filter === 'valid') {
-          paginated.hydrate({ ...paginated.workingState(), filter: result.state.filter });
-        } else {
-          notify(['filter']);
+      const lookupGeneration = ++generation;
+
+      const finish = (relationIds?: ReadonlySet<string>): void => {
+        if (lookupGeneration !== generation) return;
+        if (raw !== undefined) {
+          const result = parseWorkingState(
+            { filter: raw },
+            relationIds === undefined ? lateMetadata : { ...lateMetadata, relationIds },
+            config.valueRules,
+          );
+          if (result.filter === 'valid') {
+            paginated.hydrate({ ...paginated.workingState(), filter: result.state.filter });
+          } else {
+            notify(['filter']);
+          }
         }
+        deferredRaw.set(undefined);
+        pendingRelationIds.set(undefined);
+        searchDeferred.set(false);
+        void paginated.refetch();
+      };
+
+      if (lookups === undefined) {
+        finish();
+        return;
       }
-      deferredRaw.set(undefined);
-      searchDeferred.set(false);
-      void paginated.refetch();
+
+      // A failed lookup is not caught: it surfaces, and the table keeps its loading state.
+      void Promise.all(
+        [...lookups].map(([columnId, ids]) => relationSourceOf(columnId).findByIds(ids)),
+      ).then((found) => finish(new Set(found.flatMap((ids) => [...ids]))));
     });
   });
 

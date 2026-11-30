@@ -798,3 +798,21 @@ describe('CommandPalette shortcut', () => {
     expect(document.activeElement).toBe(searchInput());
   });
 });
+
+describe('CommandPalette position', () => {
+  const pane = () => document.body.querySelector<HTMLElement>('.cdk-overlay-pane');
+
+  it('anchors its top edge instead of centring vertically, and keeps it while typing', async () => {
+    const context = setup();
+    await openPalette(context);
+
+    expect(pane()?.parentElement?.style.alignItems).toBe('flex-start');
+    expect(pane()?.parentElement?.style.justifyContent).toBe('center');
+    expect(pane()?.style.marginTop).toBe('15vh');
+
+    await type(context, 'clave');
+
+    expect(pane()?.parentElement?.style.alignItems).toBe('flex-start');
+    expect(pane()?.style.marginTop).toBe('15vh');
+  });
+});

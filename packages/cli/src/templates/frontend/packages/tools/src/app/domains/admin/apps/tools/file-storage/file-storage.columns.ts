@@ -20,6 +20,7 @@ export const getFileStorageStandaloneColumns = (properties?: {
       label: () => translator?.translate('tools.file-storage.RowId') ?? 'RowId',
       sortable: true,
       filterable: true,
+      filter: { type: 'number' },
       exportable: true,
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },
@@ -32,6 +33,7 @@ export const getFileStorageStandaloneColumns = (properties?: {
       sortable: true,
       searchable: true,
       filterable: true,
+      filter: { type: 'text' },
       exportable: true,
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },
@@ -42,6 +44,7 @@ export const getFileStorageStandaloneColumns = (properties?: {
       label: () => translator?.translate('tools.file-storage.Provider') ?? 'Provider',
       sortable: true,
       filterable: true,
+      filter: { type: 'enum', options: ['SFTP'], i18nPrefix: 'tools.file-storage.Provider' },
       exportable: true,
       cell: () =>
         flexRenderComponent(EnumCell, { inputs: { prefix: 'tools.file-storage.Provider' } }),
@@ -53,6 +56,11 @@ export const getFileStorageStandaloneColumns = (properties?: {
       label: () => translator?.translate('tools.file-storage.Status') ?? 'Status',
       sortable: true,
       filterable: true,
+      filter: {
+        type: 'enum',
+        options: ['CONFIGURED', 'CONNECTION_ERROR', 'VERIFIED'],
+        i18nPrefix: 'tools.file-storage.Status',
+      },
       exportable: true,
       cell: () =>
         flexRenderComponent(EnumCell, { inputs: { prefix: 'tools.file-storage.Status' } }),
