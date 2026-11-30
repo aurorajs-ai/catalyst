@@ -2,7 +2,7 @@ import '@angular/compiler';
 import { type ComponentRef } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { TranslocoTestingModule } from '@jsverse/transloco';
-import type { DataTableColumnDef, DataTableData } from '../data-table/types';
+import type { DataTableColumnDef, DataTableData, ServerTableState } from '../data-table/types';
 import { GridPickDialog } from './grid-pick-dialog.component';
 
 interface Permission {
@@ -154,6 +154,25 @@ describe('GridPickDialog', () => {
       // biome-ignore lint/suspicious/noExplicitAny: read protected atom
       const ids = (component as any).binding.selection.ids() as Set<string>;
       expect(ids.size).toBe(0);
+    });
+  });
+
+  describe('emitted ServerTableState (stateChange)', () => {
+    it('carries filter: null and no columnFilters', () => {
+      const emitted: ServerTableState[] = [];
+      component.stateChange.subscribe((state) => emitted.push(state));
+
+      // biome-ignore lint/suspicious/noExplicitAny: invoke private emitter
+      (component as any).emitStateChange();
+
+      expect(emitted).toHaveLength(1);
+      expect(emitted[0]).toEqual({
+        sorting: [],
+        pagination: { pageIndex: 0, pageSize: 10 },
+        filter: null,
+        search: '',
+      });
+      expect('columnFilters' in emitted[0]).toBe(false);
     });
   });
 });

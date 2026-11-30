@@ -10,6 +10,8 @@
  */
 
 import { expect } from 'chai';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 import type { ModuleDefinitionSchema } from '../../../src/generator/domain/model.js';
 
@@ -91,7 +93,16 @@ const COLUMNS_EXCLUDED = schemaOf({
   excludedFiles: ['src/app/domains/admin/apps/iam/tag/tag.columns.ts'],
 });
 
-const renderList = (schema: ModuleDefinitionSchema): string => render(LIST_TEMPLATE, buildTemplateData(schema));
+/* The list resolves each FK target from the blueprint on disk, so it renders from the fixtures. */
+const renderList = (schema: ModuleDefinitionSchema): string => {
+  const previous = process.cwd();
+  process.chdir(join(dirname(fileURLToPath(import.meta.url)), '__fixtures__'));
+  try {
+    return render(LIST_TEMPLATE, buildTemplateData(schema));
+  } finally {
+    process.chdir(previous);
+  }
+};
 const renderResolvers = (schema: ModuleDefinitionSchema): string => render(RESOLVERS_TEMPLATE, buildTemplateData(schema));
 
 function listResolverBlock(out: string, mod: string): string {
@@ -268,7 +279,7 @@ describe('frontend codegen — list resolver: URL working state', () => {
 
     expect(list).to.include('buildSortOrder(state.sort ? [{ id: state.sort.id, desc: state.sort.desc }] : [])');
     expect(list).to.include('buildSearchWhere(state.search, getSearchableColumnIds(columns))');
-    expect(list).to.include('buildFilterWhere(state.filter ? toColumnFilters(state.filter, []) : [])');
+    expect(list).to.include('buildFilterWhere(state.filter, columns)');
     expect(list).to.include('offset: state.page * state.size,');
     expect(list).to.include('limit: state.size,');
     expect(list).to.include('where,');
@@ -296,7 +307,6 @@ describe('frontend codegen — list resolver: URL working state', () => {
       'buildWorkingStateMetadata',
       'getSearchableColumnIds',
       'resolveListWorkingState',
-      'toColumnFilters',
       'type ResolvedWorkingState',
     ]) {
       expect(out, symbol).to.match(new RegExp(`import \\{[^}]*${symbol}[^}]*\\} from '@aurora'`));

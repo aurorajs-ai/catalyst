@@ -21,7 +21,7 @@
       "path": "frontend/src/app/domains/admin/apps/fiscal/fiscal.types.ts"
     },
     {
-      "integrity": "sha1:fcef4aae789964d00c514d25f08091829e4e2503",
+      "integrity": "sha1:ff68d0a4c761846cd014b28aa9e31d8f90993fba",
       "path": "frontend/src/app/domains/admin/apps/fiscal/position/position.columns.ts"
     },
     {
@@ -37,7 +37,7 @@
       "path": "frontend/src/app/domains/admin/apps/fiscal/position/data-access/position.list-config.ts"
     },
     {
-      "integrity": "sha1:716a7faebb4fd13375969c379f2f83ebcc157af3",
+      "integrity": "sha1:62f033010a797e068f6563b7294efc44bafbd0b3",
       "path": "frontend/src/app/domains/admin/apps/fiscal/position/data-access/position.resolvers.ts"
     },
     {

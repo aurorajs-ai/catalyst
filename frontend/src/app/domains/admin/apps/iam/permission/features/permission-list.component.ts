@@ -24,6 +24,7 @@ import {
   useAggregateShell,
   useBreadcrumbs,
   usePaginatedDataTable,
+  useRelationFilterSource,
   useUrlWorkingState,
   type DataTableColumnDef,
   type DataTableData,
@@ -40,6 +41,8 @@ import { HlmSpinnerImports } from '@spartan-ng/helm/spinner';
 import { type IamBoundedContext, type IamPermission } from '@src/src/app/aurora.types';
 import { flexRenderComponent } from '@tanstack/angular-table';
 import { lastValueFrom } from 'rxjs';
+import { BOUNDED_CONTEXT_LIST_CONFIG } from '../../bounded-context';
+import { getBoundedContextStandaloneColumns } from '../../bounded-context/bounded-context.columns';
 import { PERMISSION_DETAIL_CONFIG } from '../data-access/permission.detail-config';
 import { PERMISSION_LIST_CONFIG } from '../data-access/permission.list-config';
 import { getPermissionEmbedColumns, getPermissionStandaloneColumns } from '../permission.columns';
@@ -111,6 +114,7 @@ import { PermissionListActionsCell } from './permission-list-actions-cell.compon
           </button>
           <au-table-filters
             [columns]="filterableColumns()"
+            [relationSources]="relationFilterSources"
             [value]="paginated.filters.value()"
             data-tour="iam.permission.filter"
             (filtersChange)="paginated.setFilters($event)"
@@ -334,6 +338,18 @@ export default class PermissionListComponent implements OnInit {
     ...this.baseColumns,
   ];
 
+  // relation filter sources
+  protected readonly boundedContextFilterSource = useRelationFilterSource<IamBoundedContext>({
+    listConfig: BOUNDED_CONTEXT_LIST_CONFIG,
+    searchColumns: getSearchableColumnIds(
+      getBoundedContextStandaloneColumns({ translator: this.transloco }),
+    ),
+    displayFieldTemplate: '{name}',
+  });
+  protected readonly relationFilterSources = {
+    'boundedContext.name': this.boundedContextFilterSource,
+  };
+
   // composables
   private readonly breadcrumb = useBreadcrumbs([{ translation: 'navigation.Permissions' }]);
   readonly shell = useAggregateShell<IamPermission>({
@@ -361,6 +377,7 @@ export default class PermissionListComponent implements OnInit {
     tableId: 'iam.permission.list',
     paginated: this.paginated,
     metadata: buildWorkingStateMetadata(this.baseColumns, { defaultPageSize: DEFAULT_PAGE_SIZE }),
+    relationSources: this.relationFilterSources,
     resolved: this.dataResolved?.workingState,
     enabled: () => this.mode() === 'standalone',
   });

@@ -131,6 +131,7 @@ _%>
       sortable: true,
       searchable: true,
       filterable: true,
+      filter: { type: 'text' },
       exportable: true,
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },
@@ -164,6 +165,7 @@ _%>
     ? `${targetCamel}.${targetInfo.searchTextName}`
     : `${targetCamel}.${targetInfo.name}`;
   const fkLabel = `translator?.translate('${bcKebab}.${modKebab}.${targetPascal}') ?? '${targetPascal}'`;
+  const fkField = it.fmt.toCamelCase(it.mappers.getPropertyName(property));
 _%>
     {
       accessorFn: (row) => <%= fkAccessorExpr %>,
@@ -175,12 +177,12 @@ _%>
       sortable: true,
 <% if (targetInfo.isTextDisplayField) { -%>
       searchable: true,
-      filterable: true,
 <% } else { -%>
-      // NOT searchable/filterable: the search box and the filter UI default to 'iLike'
-      // ('contains'), and this column's accessor is '<%= fkIdValue %>', a '<%= targetInfo.nonTextSqlTypeNoun %>' column —
-      // Postgres has no '<%= targetInfo.nonTextSqlTypeNoun %> ~~* text' operator, so either would abort the paginate query.
+      // NOT searchable: the search box builds an 'iLike' on this column's accessor '<%= fkIdValue %>', a '<%= targetInfo.nonTextSqlTypeNoun %>' column —
+      // Postgres has no '<%= targetInfo.nonTextSqlTypeNoun %> ~~* text' operator, so it would abort the paginate query.
 <% } -%>
+      filterable: true,
+      filter: { type: 'relation', field: '<%= fkField %>' },
       exportable: true,
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },
@@ -214,6 +216,7 @@ _%>
 <% if (hasOneTargetInfo.isTextDisplayField) { -%>
       searchable: true,
       filterable: true,
+      filter: { type: 'text' },
 <% } else { -%>
       // NOT searchable/filterable: the search box and the filter UI default to 'iLike'
       // ('contains'), and this column's accessor is '<%= hasOneIdValue %>', a '<%= hasOneTargetInfo.nonTextSqlTypeNoun %>' column —
@@ -257,6 +260,7 @@ _%>
 <% if (m2mTargetInfo.isTextDisplayField) { -%>
       searchable: true,
       filterable: true,
+      filter: { type: 'text' },
 <% } else { -%>
       // NOT searchable/filterable: the search box and the filter UI default to 'iLike'
       // ('contains'), and this column's accessor is '<%= m2mIdValue %>', a '<%= m2mTargetInfo.nonTextSqlTypeNoun %>' column —
@@ -274,6 +278,7 @@ _%>
       label: () => translator?.translate('<%= bcKebab %>.<%= modKebab %>.<%= it.fmt.toPascalCase(it.mappers.getPropertyName(property)) %>') ?? '<%= it.fmt.toPascalCase(it.mappers.getPropertyName(property)) %>',
       sortable: true,
       filterable: true,
+      filter: { type: 'boolean' },
       exportable: true,
       cell: () => flexRenderComponent(BooleanCell, { inputs: {} }),
     },
@@ -283,6 +288,7 @@ _%>
   // (rendering a comma-joined translated list is out of scope for now).
   const enumSizing = it.filters.getColumnSizingForProperty(property);
   const enumPascal = it.fmt.toPascalCase(it.mappers.getPropertyName(property));
+  const enumOptionsLiteral = (property.enumOptions ?? []).map((o) => `'${o}'`).join(', ');
 _%>
     {
       accessorKey: '<%= it.fmt.toCamelCase(it.mappers.getPropertyName(property)) %>',
@@ -291,6 +297,7 @@ _%>
       label: () => translator?.translate('<%= bcKebab %>.<%= modKebab %>.<%= enumPascal %>') ?? '<%= enumPascal %>',
       sortable: true,
       filterable: true,
+      filter: { type: 'enum', options: [<%= enumOptionsLiteral %>], i18nPrefix: '<%= bcKebab %>.<%= modKebab %>.<%= enumPascal %>' },
       exportable: true,
       cell: () => flexRenderComponent(EnumCell, { inputs: { prefix: '<%= bcKebab %>.<%= modKebab %>.<%= enumPascal %>' } }),
     },
@@ -313,11 +320,20 @@ _%>
       label: () => translator?.translate('<%= bcKebab %>.<%= modKebab %>.<%= datePascal %>') ?? '<%= datePascal %>',
       sortable: true,
       filterable: true,
+      filter: { type: '<%= property.type %>' },
       exportable: true,
       cell: () => flexRenderComponent(DateCell, { inputs: <%= dateInputs %> }),
     },
 <% } else if (property.type !== it.propertyType.ID) { -%>
-<%_ const scalarSizing = it.filters.getColumnSizingForProperty(property); _%>
+<%_
+  const scalarSizing = it.filters.getColumnSizingForProperty(property);
+  const scalarFilterType = it.filters.getColumnFilterType(property);
+  const scalarPascal = it.fmt.toPascalCase(it.mappers.getPropertyName(property));
+  const scalarOptions = property.arrayOptions?.enumOptions ?? [];
+  const scalarFilter = scalarFilterType === 'enumArray'
+    ? `{ type: 'enumArray', options: [${scalarOptions.map((o) => `'${o}'`).join(', ')}], i18nPrefix: '${bcKebab}.${modKebab}.${scalarPascal}' }`
+    : `{ type: '${scalarFilterType}' }`;
+_%>
     {
       accessorKey: '<%= it.fmt.toCamelCase(it.mappers.getPropertyName(property)) %>',
       id: '<%= it.fmt.toCamelCase(it.mappers.getPropertyName(property)) %>',
@@ -330,7 +346,10 @@ _%>
 <% if (it.predicates.isUnaccentProperty(property, it.config)) { -%>
       searchable: true,
 <% } -%>
+<% if (scalarFilterType) { -%>
       filterable: true,
+      filter: <%~ scalarFilter %>,
+<% } -%>
       exportable: true,
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },

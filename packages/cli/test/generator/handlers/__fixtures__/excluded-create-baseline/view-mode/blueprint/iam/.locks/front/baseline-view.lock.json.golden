@@ -21,7 +21,7 @@
       "path": "src/app/domains/admin/apps/iam/iam.types.ts"
     },
     {
-      "integrity": "sha1:37d61c833da3211021b63ab9ae5068b35fb886ac",
+      "integrity": "sha1:bd6a170fe4d2a48c40002dbaf065212a967bf2e5",
       "path": "src/app/domains/admin/apps/iam/baseline-view/baseline-view.columns.ts"
     },
     {
@@ -37,7 +37,7 @@
       "path": "src/app/domains/admin/apps/iam/baseline-view/data-access/baseline-view.list-config.ts"
     },
     {
-      "integrity": "sha1:9b08e8154f6fdbb25ac32bbb35138b666ae75964",
+      "integrity": "sha1:cac55c06690cc06f0113312e21f72a81279108b5",
       "path": "src/app/domains/admin/apps/iam/baseline-view/data-access/baseline-view.resolvers.ts"
     },
     {

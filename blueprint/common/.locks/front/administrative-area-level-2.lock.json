@@ -21,7 +21,7 @@
       "path": "frontend/src/app/domains/admin/apps/common/common.types.ts"
     },
     {
-      "integrity": "sha1:4056cfab7575c33d451ba88f857fe3c9da8154e3",
+      "integrity": "sha1:734accc5fa037625cb6f2a1a0f2f9dfbed8758a4",
       "path": "frontend/src/app/domains/admin/apps/common/administrative-area-level-2/administrative-area-level-2.columns.ts"
     },
     {
@@ -37,7 +37,7 @@
       "path": "frontend/src/app/domains/admin/apps/common/administrative-area-level-2/data-access/administrative-area-level-2.list-config.ts"
     },
     {
-      "integrity": "sha1:e44b07b800912caac6424c9bc003125a89c4949b",
+      "integrity": "sha1:14edcdc3a971250b9b9b0932bf631b051d0dd174",
       "path": "frontend/src/app/domains/admin/apps/common/administrative-area-level-2/data-access/administrative-area-level-2.resolvers.ts"
     },
     {
@@ -57,7 +57,7 @@
       "path": "frontend/src/app/domains/admin/apps/common/administrative-area-level-2/features/administrative-area-level-2-list-actions-cell.component.ts"
     },
     {
-      "integrity": "sha1:15ba93766628e6e2ae49d21a39a37fcc8fd223f2",
+      "integrity": "sha1:3d170d71a2aae5563b8399a08ca40b0cd440ad8a",
       "path": "frontend/src/app/domains/admin/apps/common/administrative-area-level-2/features/administrative-area-level-2-list.component.ts"
     },
     {

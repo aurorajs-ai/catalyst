@@ -24,6 +24,7 @@ import {
   useBreadcrumbs,
   useGraphqlList,
   usePaginatedDataTable,
+  useRelationFilterSource,
   useUrlWorkingState,
   type DataTableColumnDef,
   type DataTableData,
@@ -33,8 +34,13 @@ import { provideTranslocoScope, TranslocoDirective, TranslocoService } from '@js
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideZap } from '@ng-icons/lucide';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
-import { type AutomationRulesEngineActionType } from '@src/src/app/aurora.types';
+import {
+  type AutomationRulesEngineActionType,
+  type AutomationRulesEngineEntity,
+} from '@src/src/app/aurora.types';
 import { flexRenderComponent } from '@tanstack/angular-table';
+import { RULES_ENGINE_ENTITY_LIST_CONFIG } from '../../rules-engine-entity';
+import { getRulesEngineEntityStandaloneColumns } from '../../rules-engine-entity/rules-engine-entity.columns';
 import { RULES_ENGINE_ACTION_TYPE_LIST_CONFIG } from '../data-access/rules-engine-action-type.list-config';
 import { getRulesEngineActionTypeStandaloneColumns } from '../rules-engine-action-type.columns';
 import { RulesEngineActionTypeListActionsCell } from './rules-engine-action-type-list-actions-cell.component';
@@ -81,6 +87,7 @@ import { RulesEngineActionTypeListActionsCell } from './rules-engine-action-type
         <div class="flex items-center gap-2">
           <au-table-filters
             [columns]="filterableColumns()"
+            [relationSources]="relationFilterSources"
             [value]="paginated.filters.value()"
             data-tour="automation.rules-engine-action-type.filter"
             (filtersChange)="paginated.setFilters($event)"
@@ -168,6 +175,18 @@ export default class RulesEngineActionTypeListComponent {
     ...this.baseColumns,
   ];
 
+  // relation filter sources
+  protected readonly entityFilterSource = useRelationFilterSource<AutomationRulesEngineEntity>({
+    listConfig: RULES_ENGINE_ENTITY_LIST_CONFIG,
+    searchColumns: getSearchableColumnIds(
+      getRulesEngineEntityStandaloneColumns({ translator: this.transloco }),
+    ),
+    displayFieldTemplate: '{label}',
+  });
+  protected readonly relationFilterSources = {
+    'entity.label': this.entityFilterSource,
+  };
+
   // composables
   private readonly breadcrumb = useBreadcrumbs([
     { translation: 'navigation.RulesEngineActionTypes' },
@@ -188,6 +207,7 @@ export default class RulesEngineActionTypeListComponent {
     tableId: this.tableId,
     paginated: this.paginated,
     metadata: buildWorkingStateMetadata(this.baseColumns, { defaultPageSize: DEFAULT_PAGE_SIZE }),
+    relationSources: this.relationFilterSources,
     resolved: this.dataResolved?.workingState,
     enabled: () => true,
   });

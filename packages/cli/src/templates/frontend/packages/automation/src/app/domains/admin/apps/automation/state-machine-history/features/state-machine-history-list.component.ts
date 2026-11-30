@@ -24,6 +24,7 @@ import {
   useBreadcrumbs,
   useGraphqlList,
   usePaginatedDataTable,
+  useRelationFilterSource,
   useUrlWorkingState,
   type DataTableColumnDef,
   type DataTableData,
@@ -33,8 +34,13 @@ import { provideTranslocoScope, TranslocoDirective, TranslocoService } from '@js
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideHistory } from '@ng-icons/lucide';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
-import { type AutomationStateMachineHistory } from '@src/src/app/aurora.types';
+import {
+  type AutomationStateMachineHistory,
+  type AutomationStateMachineMachine,
+} from '@src/src/app/aurora.types';
 import { flexRenderComponent } from '@tanstack/angular-table';
+import { STATE_MACHINE_MACHINE_LIST_CONFIG } from '../../state-machine-machine';
+import { getStateMachineMachineStandaloneColumns } from '../../state-machine-machine/state-machine-machine.columns';
 import { STATE_MACHINE_HISTORY_LIST_CONFIG } from '../data-access/state-machine-history.list-config';
 import { getStateMachineHistoryStandaloneColumns } from '../state-machine-history.columns';
 
@@ -80,6 +86,7 @@ import { getStateMachineHistoryStandaloneColumns } from '../state-machine-histor
         <div class="flex items-center gap-2">
           <au-table-filters
             [columns]="filterableColumns()"
+            [relationSources]="relationFilterSources"
             [value]="paginated.filters.value()"
             data-tour="automation.state-machine-history.filter"
             (filtersChange)="paginated.setFilters($event)"
@@ -151,6 +158,18 @@ export default class StateMachineHistoryListComponent {
     ...this.baseColumns,
   ];
 
+  // relation filter sources
+  protected readonly machineFilterSource = useRelationFilterSource<AutomationStateMachineMachine>({
+    listConfig: STATE_MACHINE_MACHINE_LIST_CONFIG,
+    searchColumns: getSearchableColumnIds(
+      getStateMachineMachineStandaloneColumns({ translator: this.transloco }),
+    ),
+    displayFieldTemplate: '{label}',
+  });
+  protected readonly relationFilterSources = {
+    'machine.label': this.machineFilterSource,
+  };
+
   // composables
   private readonly breadcrumb = useBreadcrumbs([
     { translation: 'navigation.StateMachineHistories' },
@@ -171,6 +190,7 @@ export default class StateMachineHistoryListComponent {
     tableId: this.tableId,
     paginated: this.paginated,
     metadata: buildWorkingStateMetadata(this.baseColumns, { defaultPageSize: DEFAULT_PAGE_SIZE }),
+    relationSources: this.relationFilterSources,
     resolved: this.dataResolved?.workingState,
     enabled: () => true,
   });

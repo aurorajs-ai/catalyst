@@ -44,6 +44,7 @@ import {
   useBreadcrumbs,
   useGraphqlList,
   usePaginatedDataTable,
+  useRelationFilterSource,
   useUrlWorkingState,
   type DataTableColumnDef,
   type DataTableData,
@@ -61,6 +62,8 @@ import {
 } from '@src/src/app/aurora.types';
 import { flexRenderComponent } from '@tanstack/angular-table';
 import { lastValueFrom } from 'rxjs';
+import { LEGAL_ENTITY_LIST_CONFIG } from '../../legal-entity';
+import { getLegalEntityStandaloneColumns } from '../../legal-entity/legal-entity.columns';
 import {
   mutateRecoverSupplierDocument,
   mutateRejectSupplierDocument,
@@ -148,6 +151,7 @@ type PendingConfirmAction = {
           }
           <au-table-filters
             [columns]="filterableColumns()"
+            [relationSources]="relationFilterSources"
             [value]="paginated.filters.value()"
             data-tour="business-partner-portal.supplier-document.filter"
             (filtersChange)="paginated.setFilters($event)"
@@ -351,6 +355,19 @@ export default class SupplierDocumentListComponent {
     ...this.listColumns,
   ];
 
+  // relation filter sources
+  protected readonly legalEntityFilterSource =
+    useRelationFilterSource<BusinessPartnerPortalLegalEntity>({
+      listConfig: LEGAL_ENTITY_LIST_CONFIG,
+      searchColumns: getSearchableColumnIds(
+        getLegalEntityStandaloneColumns({ translator: this.transloco }),
+      ),
+      displayFieldTemplate: '{name}',
+    });
+  protected readonly relationFilterSources = {
+    'legalEntity.name': this.legalEntityFilterSource,
+  };
+
   // composables
   private readonly breadcrumb = useBreadcrumbs([{ translation: 'navigation.SupplierDocuments' }]);
   private readonly list = useGraphqlList<BusinessPartnerPortalSupplierDocument>(
@@ -369,6 +386,7 @@ export default class SupplierDocumentListComponent {
     tableId: this.tableId,
     paginated: this.paginated,
     metadata: buildWorkingStateMetadata(this.baseColumns, { defaultPageSize: DEFAULT_PAGE_SIZE }),
+    relationSources: this.relationFilterSources,
     resolved: this.dataResolved?.workingState,
     enabled: () => true,
   });

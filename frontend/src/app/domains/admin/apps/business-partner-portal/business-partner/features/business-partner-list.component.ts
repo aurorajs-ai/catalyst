@@ -24,6 +24,7 @@ import {
   useBreadcrumbs,
   useGraphqlList,
   usePaginatedDataTable,
+  useRelationFilterSource,
   useUrlWorkingState,
   type DataTableColumnDef,
   type DataTableData,
@@ -39,9 +40,14 @@ import {
   type BusinessPartnerPortalBusinessPartner,
   type BusinessPartnerPortalLegalEntity,
   type FiscalPosition,
+  type IamTenant,
 } from '@src/src/app/aurora.types';
 import { flexRenderComponent } from '@tanstack/angular-table';
 import { lastValueFrom } from 'rxjs';
+import { POSITION_LIST_CONFIG } from '../../../fiscal/position';
+import { getPositionStandaloneColumns } from '../../../fiscal/position/position.columns';
+import { TENANT_LIST_CONFIG } from '../../../iam/tenant';
+import { getTenantStandaloneColumns } from '../../../iam/tenant/tenant.columns';
 import { getBusinessPartnerStandaloneColumns } from '../business-partner.columns';
 import { BUSINESS_PARTNER_LIST_CONFIG } from '../data-access/business-partner.list-config';
 import { BusinessPartnerListActionsCell } from './business-partner-list-actions-cell.component';
@@ -107,6 +113,7 @@ import { BusinessPartnerListActionsCell } from './business-partner-list-actions-
           </a>
           <au-table-filters
             [columns]="filterableColumns()"
+            [relationSources]="relationFilterSources"
             [value]="paginated.filters.value()"
             data-tour="business-partner-portal.business-partner.filter"
             (filtersChange)="paginated.setFilters($event)"
@@ -228,6 +235,26 @@ export default class BusinessPartnerListComponent {
     ...this.baseColumns,
   ];
 
+  // relation filter sources
+  protected readonly tenantFilterSource = useRelationFilterSource<IamTenant>({
+    listConfig: TENANT_LIST_CONFIG,
+    searchColumns: getSearchableColumnIds(
+      getTenantStandaloneColumns({ translator: this.transloco }),
+    ),
+    displayFieldTemplate: '{name}',
+  });
+  protected readonly purchasesFiscalPositionFilterSource = useRelationFilterSource<FiscalPosition>({
+    listConfig: POSITION_LIST_CONFIG,
+    searchColumns: getSearchableColumnIds(
+      getPositionStandaloneColumns({ translator: this.transloco }),
+    ),
+    displayFieldTemplate: '{name}',
+  });
+  protected readonly relationFilterSources = {
+    'tenant.name': this.tenantFilterSource,
+    'purchasesFiscalPosition.name': this.purchasesFiscalPositionFilterSource,
+  };
+
   // composables
   private readonly breadcrumb = useBreadcrumbs([{ translation: 'navigation.BusinessPartners' }]);
   private readonly list = useGraphqlList<BusinessPartnerPortalBusinessPartner>(
@@ -246,6 +273,7 @@ export default class BusinessPartnerListComponent {
     tableId: this.tableId,
     paginated: this.paginated,
     metadata: buildWorkingStateMetadata(this.baseColumns, { defaultPageSize: DEFAULT_PAGE_SIZE }),
+    relationSources: this.relationFilterSources,
     resolved: this.dataResolved?.workingState,
     enabled: () => true,
   });

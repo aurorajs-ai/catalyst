@@ -24,6 +24,7 @@ import {
   useBreadcrumbs,
   useGraphqlList,
   usePaginatedDataTable,
+  useRelationFilterSource,
   useUrlWorkingState,
   type DataTableColumnDef,
   type DataTableData,
@@ -33,8 +34,13 @@ import { provideTranslocoScope, TranslocoDirective, TranslocoService } from '@js
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideTextCursorInput } from '@ng-icons/lucide';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
-import { type AutomationRulesEngineField } from '@src/src/app/aurora.types';
+import {
+  type AutomationRulesEngineEntity,
+  type AutomationRulesEngineField,
+} from '@src/src/app/aurora.types';
 import { flexRenderComponent } from '@tanstack/angular-table';
+import { RULES_ENGINE_ENTITY_LIST_CONFIG } from '../../rules-engine-entity';
+import { getRulesEngineEntityStandaloneColumns } from '../../rules-engine-entity/rules-engine-entity.columns';
 import { RULES_ENGINE_FIELD_LIST_CONFIG } from '../data-access/rules-engine-field.list-config';
 import { getRulesEngineFieldStandaloneColumns } from '../rules-engine-field.columns';
 import { RulesEngineFieldListActionsCell } from './rules-engine-field-list-actions-cell.component';
@@ -81,6 +87,7 @@ import { RulesEngineFieldListActionsCell } from './rules-engine-field-list-actio
         <div class="flex items-center gap-2">
           <au-table-filters
             [columns]="filterableColumns()"
+            [relationSources]="relationFilterSources"
             [value]="paginated.filters.value()"
             data-tour="automation.rules-engine-field.filter"
             (filtersChange)="paginated.setFilters($event)"
@@ -168,6 +175,18 @@ export default class RulesEngineFieldListComponent {
     ...this.baseColumns,
   ];
 
+  // relation filter sources
+  protected readonly entityFilterSource = useRelationFilterSource<AutomationRulesEngineEntity>({
+    listConfig: RULES_ENGINE_ENTITY_LIST_CONFIG,
+    searchColumns: getSearchableColumnIds(
+      getRulesEngineEntityStandaloneColumns({ translator: this.transloco }),
+    ),
+    displayFieldTemplate: '{label}',
+  });
+  protected readonly relationFilterSources = {
+    'entity.label': this.entityFilterSource,
+  };
+
   // composables
   private readonly breadcrumb = useBreadcrumbs([{ translation: 'navigation.RulesEngineFields' }]);
   private readonly list = useGraphqlList<AutomationRulesEngineField>(
@@ -186,6 +205,7 @@ export default class RulesEngineFieldListComponent {
     tableId: this.tableId,
     paginated: this.paginated,
     metadata: buildWorkingStateMetadata(this.baseColumns, { defaultPageSize: DEFAULT_PAGE_SIZE }),
+    relationSources: this.relationFilterSources,
     resolved: this.dataResolved?.workingState,
     enabled: () => true,
   });

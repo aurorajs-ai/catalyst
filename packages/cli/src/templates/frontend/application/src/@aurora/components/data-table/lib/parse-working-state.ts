@@ -1,5 +1,13 @@
-import type { ColumnCustomField, FilterTree, TableSortState, TableWorkingState } from '../types';
+import type {
+  ColumnCustomField,
+  ColumnFilterDeclaration,
+  ColumnFilterSpec,
+  FilterTree,
+  TableSortState,
+  TableWorkingState,
+} from '../types';
 import { DEFAULT_PAGE_SIZE, DEFAULT_PAGE_SIZE_OPTIONS, FILTER_OPERATORS } from '../types';
+import { filterOperatorsOf } from './column-helpers';
 import { decodeFilterParam } from './filter-tree-codec';
 
 export const MAX_FILTER_NODES = 32;
@@ -21,18 +29,19 @@ export interface WorkingStateParams {
 }
 
 /** The slice of a column definition the parser reads. `DataTableColumnDef` satisfies it. */
-export interface WorkingStateColumn {
+export type WorkingStateColumn = ColumnFilterDeclaration & {
   readonly id?: string;
   readonly accessorKey?: unknown;
   readonly sortable?: boolean;
-  readonly filterable?: boolean;
   readonly customField?: ColumnCustomField;
-}
+};
 
 export interface FilterableColumnMetadata {
   readonly operators: readonly string[];
-  /** Column type that selects the injected value rule; absent for static columns. */
+  /** Selects the injected value rule: the custom-field type, else the filter type. */
   readonly type?: string;
+  /** Source of the built-in value rule; absent for custom-field columns, which get none. */
+  readonly filter?: ColumnFilterSpec;
 }
 
 export interface WorkingStateMetadata {
@@ -45,13 +54,19 @@ export interface WorkingStateMetadata {
   readonly deferredColumnPrefixes: readonly string[];
   /** A non-empty search waits for the late columns too (see `isSearchDeferred`). */
   readonly deferSearch: boolean;
+  /**
+   * Relation ids known to exist. Undefined: a valid relation leaf is reported as pending
+   * (`deferred`) instead of being checked; defined: every relation id must be in it.
+   */
+  readonly relationIds?: ReadonlySet<string>;
 }
 
 export interface WorkingStateMetadataOptions {
   readonly pageSizes?: readonly number[];
   readonly defaultPageSize?: number;
-  /** What the table can apply. Defaults to the flat `and` that today's filter UI produces. */
+  /** What the table can apply. Defaults to `and` and `or`. */
   readonly groupOperators?: readonly GroupOperator[];
+  /** Defaults to 2: the root group plus one level of subgroups. */
   readonly maxDepth?: number;
   /** Unknown columns with one of these prefixes make the filter `deferred` instead of invalid. */
   readonly deferredColumnPrefixes?: readonly string[];
@@ -60,8 +75,10 @@ export interface WorkingStateMetadataOptions {
    * before they exist would miss matches: a non-empty search then waits like a deferred filter.
    */
   readonly deferSearch?: boolean;
-  /** Allowed operators per column key; a column not listed accepts every `FILTER_OPERATORS` entry. */
+  /** Allowed operators per column key; a column not listed accepts those of its filter type. */
   readonly operators?: Readonly<Record<string, readonly string[]>>;
+  /** Relation ids known to exist (see `WorkingStateMetadata.relationIds`). */
+  readonly relationIds?: ReadonlySet<string>;
 }
 
 export type ValueRule = (value: string, operator: string) => boolean;
@@ -72,6 +89,8 @@ export interface WorkingStateParseResult {
   readonly issues: WorkingStateIssue[];
   readonly filter: 'none' | 'valid' | 'invalid' | 'deferred';
   readonly deferredFilterRaw?: string;
+  /** Relation ids of a `deferred` filter still to look up, by column id. */
+  readonly pendingRelationIds?: ReadonlyMap<string, readonly string[]>;
   /** Reserved param: read and preserved, never applied. */
   readonly view?: string;
 }
@@ -79,7 +98,7 @@ export interface WorkingStateParseResult {
 interface ParsedLeaf {
   c: string;
   o: string;
-  v: string;
+  v: string | string[];
 }
 
 function columnKey(column: WorkingStateColumn): string | undefined {
@@ -100,8 +119,9 @@ export function buildWorkingStateMetadata(
     if (column.sortable === true) sortable.add(key);
     if (column.filterable === true) {
       filterable.set(key, {
-        operators: options.operators?.[key] ?? FILTER_OPERATORS,
-        type: column.customField?.type,
+        operators: options.operators?.[key] ?? filterOperatorsOf(column),
+        type: column.customField?.type ?? column.filter.type,
+        ...(column.customField === undefined ? { filter: column.filter } : {}),
       });
     }
   }
@@ -111,10 +131,11 @@ export function buildWorkingStateMetadata(
     sortable,
     pageSizes: options.pageSizes ?? DEFAULT_PAGE_SIZE_OPTIONS,
     defaultPageSize: options.defaultPageSize ?? DEFAULT_PAGE_SIZE,
-    groupOperators: options.groupOperators ?? ['and'],
-    maxDepth: options.maxDepth ?? 1,
+    groupOperators: options.groupOperators ?? ['and', 'or'],
+    maxDepth: options.maxDepth ?? 2,
     deferredColumnPrefixes: options.deferredColumnPrefixes ?? [],
     deferSearch: options.deferSearch ?? false,
+    ...(options.relationIds === undefined ? {} : { relationIds: options.relationIds }),
   };
 }
 
@@ -128,6 +149,8 @@ interface FilterValidationContext {
   readonly valueRules: ValueRules;
   nodes: number;
   deferred: boolean;
+  /** Relation ids of the valid relation leaves met while `metadata.relationIds` is undefined. */
+  readonly pendingRelationIds: Map<string, string[]>;
 }
 
 function isPlainObject(value: unknown): value is Record<string, unknown> {
@@ -139,8 +162,83 @@ function hasExactKeys(value: Record<string, unknown>, keys: readonly string[]): 
   return own.length === keys.length && keys.every((key) => own.includes(key));
 }
 
-function isValidValue(value: unknown): value is string {
+function isNonEmptyValue(value: unknown): value is string {
   return typeof value === 'string' && value.length > 0 && value.length <= MAX_FILTER_VALUE_LENGTH;
+}
+
+const SINGLE_VALUE_OPERATORS: readonly string[] = [
+  'contains',
+  'equals',
+  'startsWith',
+  'endsWith',
+  'greaterThan',
+  'lessThan',
+];
+
+/**
+ * The shape of `v` the operator requires, rebuilt from fresh literals; `null` when it does not
+ * fit. `between` is a pair where an empty string is an open bound, never both.
+ */
+function readValue(operator: string, value: unknown): string | string[] | null {
+  if (SINGLE_VALUE_OPERATORS.includes(operator)) {
+    return isNonEmptyValue(value) ? value : null;
+  }
+
+  if (!Array.isArray(value)) return null;
+  const elements: unknown[] = value;
+
+  if (operator === 'between') {
+    const [from, to] = elements;
+    if (elements.length !== 2) return null;
+    const isBound = (bound: unknown): bound is string =>
+      typeof bound === 'string' && bound.length <= MAX_FILTER_VALUE_LENGTH;
+    if (!isBound(from) || !isBound(to) || (from === '' && to === '')) return null;
+    return [from, to];
+  }
+
+  // in, notIn, overlap
+  if (elements.length === 0 || !elements.every(isNonEmptyValue)) return null;
+  return [...elements] as string[];
+}
+
+function isCalendarDay(year: number, month: number, day: number): boolean {
+  const date = new Date(Date.UTC(year, month - 1, day));
+  return (
+    date.getUTCFullYear() === year && date.getUTCMonth() === month - 1 && date.getUTCDate() === day
+  );
+}
+
+const NUMBER_PATTERN = /^-?\d+(\.\d+)?$/;
+const DATE_PATTERN = /^(\d{4})-(\d{2})-(\d{2})$/;
+// What `au-datetime-picker` writes: `Date#toISOString()`.
+const DATE_TIME_PATTERN = /^(\d{4})-(\d{2})-(\d{2})T\d{2}:\d{2}:\d{2}(\.\d{3})?Z$/;
+const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+function matchesCalendarDay(pattern: RegExp, value: string): boolean {
+  const match = pattern.exec(value);
+  return match !== null && isCalendarDay(Number(match[1]), Number(match[2]), Number(match[3]));
+}
+
+/** The format a non-empty scalar must have, decided by the column's declared filter type. */
+function matchesFilterType(filter: ColumnFilterSpec, value: string): boolean {
+  switch (filter.type) {
+    case 'number':
+      return NUMBER_PATTERN.test(value);
+    case 'date':
+      return matchesCalendarDay(DATE_PATTERN, value);
+    case 'dateTime':
+      return matchesCalendarDay(DATE_TIME_PATTERN, value) && Number.isFinite(Date.parse(value));
+    case 'boolean':
+      return value === 'true' || value === 'false';
+    case 'enum':
+    case 'enumArray':
+      return filter.options.includes(value);
+    case 'relation':
+      return UUID_PATTERN.test(value);
+    case 'text':
+    case 'textArray':
+      return true;
+  }
 }
 
 function isVocabularyOperator(operator: unknown): operator is string {
@@ -151,16 +249,57 @@ function isDeferredColumn(column: string, metadata: WorkingStateMetadata): boole
   return metadata.deferredColumnPrefixes.some((prefix) => column.startsWith(prefix));
 }
 
+function nonEmptyScalars(value: string | string[]): string[] {
+  const scalars = typeof value === 'string' ? [value] : value;
+  return scalars.filter((scalar) => scalar !== '');
+}
+
+/** Built-in rule first (static columns only), then the injected one, over each non-empty scalar. */
+function passesValueRules(
+  known: FilterableColumnMetadata,
+  operator: string,
+  value: string | string[],
+  valueRules: ValueRules,
+): boolean {
+  const injected = known.type === undefined ? undefined : valueRules[known.type];
+  return nonEmptyScalars(value).every(
+    (scalar) =>
+      (known.filter === undefined || matchesFilterType(known.filter, scalar)) &&
+      (injected === undefined || injected(scalar, operator)),
+  );
+}
+
+/**
+ * Checks the ids of a relation leaf against `relationIds` when they are known; otherwise records
+ * them as pending, which makes the whole filter `deferred` until the caller looks them up.
+ */
+function acceptRelationIds(
+  column: string,
+  ids: string[],
+  context: FilterValidationContext,
+): boolean {
+  const known = context.metadata.relationIds;
+  if (known !== undefined) return ids.every((id) => known.has(id));
+
+  context.deferred = true;
+  const pending = context.pendingRelationIds.get(column) ?? [];
+  for (const id of ids) {
+    if (!pending.includes(id)) pending.push(id);
+  }
+  context.pendingRelationIds.set(column, pending);
+  return true;
+}
+
 function validateLeaf(
   raw: Record<string, unknown>,
   context: FilterValidationContext,
 ): ParsedLeaf | null {
   const column = raw['c'];
   const operator = raw['o'];
-  const value = raw['v'];
-  if (typeof column !== 'string' || !isVocabularyOperator(operator) || !isValidValue(value)) {
-    return null;
-  }
+  if (typeof column !== 'string' || !isVocabularyOperator(operator)) return null;
+
+  const value = readValue(operator, raw['v']);
+  if (value === null) return null;
 
   const known = context.metadata.filterable.get(column);
   if (known === undefined) {
@@ -171,9 +310,9 @@ function validateLeaf(
   }
 
   if (!known.operators.includes(operator)) return null;
-  if (known.type !== undefined) {
-    const rule = context.valueRules[known.type];
-    if (rule !== undefined && !rule(value, operator)) return null;
+  if (!passesValueRules(known, operator, value, context.valueRules)) return null;
+  if (known.filter?.type === 'relation' && !acceptRelationIds(column, value as string[], context)) {
+    return null;
   }
 
   return { c: column, o: operator, v: value };
@@ -217,7 +356,7 @@ function validateNode(
 type FilterOutcome =
   | { kind: 'none' }
   | { kind: 'invalid' }
-  | { kind: 'deferred'; raw: string }
+  | { kind: 'deferred'; raw: string; pendingRelationIds: ReadonlyMap<string, readonly string[]> }
   | { kind: 'valid'; tree: FilterTree };
 
 function parseFilter(
@@ -230,12 +369,20 @@ function parseFilter(
   const decoded = decodeFilterParam(raw);
   if (!decoded.ok) return { kind: 'invalid' };
 
-  const context: FilterValidationContext = { metadata, valueRules, nodes: 0, deferred: false };
+  const context: FilterValidationContext = {
+    metadata,
+    valueRules,
+    nodes: 0,
+    deferred: false,
+    pendingRelationIds: new Map(),
+  };
   const root = validateNode(decoded.json, 1, context);
   // A leaf is not a valid root: the tree always starts with a group.
   if (root === null || 'c' in root) return { kind: 'invalid' };
 
-  if (context.deferred) return { kind: 'deferred', raw };
+  if (context.deferred) {
+    return { kind: 'deferred', raw, pendingRelationIds: context.pendingRelationIds };
+  }
   return { kind: 'valid', tree: root };
 }
 
@@ -300,6 +447,9 @@ export function parseWorkingState(
     issues,
     filter: outcome.kind,
     ...(outcome.kind === 'deferred' ? { deferredFilterRaw: outcome.raw } : {}),
+    ...(outcome.kind === 'deferred' && outcome.pendingRelationIds.size > 0
+      ? { pendingRelationIds: outcome.pendingRelationIds }
+      : {}),
     ...(params.view !== undefined ? { view: params.view } : {}),
   };
 }

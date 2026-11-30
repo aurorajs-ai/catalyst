@@ -5,7 +5,7 @@
       "path": "frontend/src/app/domains/admin/apps/tools/tools.types.ts"
     },
     {
-      "integrity": "sha1:11b81ecc17b6e008e5562d9b127829af7280df13",
+      "integrity": "sha1:bed86c2ff965f5e007a5b235c8e441e0256f9a18",
       "path": "frontend/src/app/domains/admin/apps/tools/custom-field-group/custom-field-group.columns.ts"
     },
     {
@@ -21,7 +21,7 @@
       "path": "frontend/src/app/domains/admin/apps/tools/custom-field-group/data-access/custom-field-group.list-config.ts"
     },
     {
-      "integrity": "sha1:05cfad66858cad115952da9208e63d780de59bad",
+      "integrity": "sha1:6d8ef1e3661e9f85204b5e7e34db9165f717a003",
       "path": "frontend/src/app/domains/admin/apps/tools/custom-field-group/data-access/custom-field-group.resolvers.ts"
     },
     {

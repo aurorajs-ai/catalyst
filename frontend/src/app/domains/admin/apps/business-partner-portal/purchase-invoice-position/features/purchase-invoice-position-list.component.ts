@@ -29,6 +29,7 @@ import {
   useBreadcrumbs,
   useGraphqlList,
   usePaginatedDataTable,
+  useRelationFilterSource,
   useUrlWorkingState,
   type CustomFieldFilterMeta,
   type DataTableColumnDef,
@@ -39,8 +40,13 @@ import { provideTranslocoScope, TranslocoDirective, TranslocoService } from '@js
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideList } from '@ng-icons/lucide';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
-import { type BusinessPartnerPortalPurchaseInvoicePosition } from '@src/src/app/aurora.types';
+import {
+  type BusinessPartnerPortalPurchaseInvoiceHeader,
+  type BusinessPartnerPortalPurchaseInvoicePosition,
+} from '@src/src/app/aurora.types';
 import { flexRenderComponent } from '@tanstack/angular-table';
+import { PURCHASE_INVOICE_HEADER_LIST_CONFIG } from '../../purchase-invoice-header';
+import { getPurchaseInvoiceHeaderStandaloneColumns } from '../../purchase-invoice-header/purchase-invoice-header.columns';
 import { PURCHASE_INVOICE_POSITION_LIST_CONFIG } from '../data-access/purchase-invoice-position.list-config';
 import { getPurchaseInvoicePositionStandaloneColumns } from '../purchase-invoice-position.columns';
 import { PurchaseInvoicePositionListActionsCell } from './purchase-invoice-position-list-actions-cell.component';
@@ -87,6 +93,7 @@ import { PurchaseInvoicePositionListActionsCell } from './purchase-invoice-posit
         <div class="flex items-center gap-2">
           <au-table-filters
             [columns]="filterableColumns()"
+            [relationSources]="relationFilterSources"
             [value]="paginated.filters.value()"
             data-tour="business-partner-portal.purchase-invoice-position.filter"
             (filtersChange)="paginated.setFilters($event)"
@@ -265,6 +272,19 @@ export default class PurchaseInvoicePositionListComponent {
       ...this.customFieldColumns(),
     ];
 
+  // relation filter sources
+  protected readonly purchaseInvoiceHeaderFilterSource =
+    useRelationFilterSource<BusinessPartnerPortalPurchaseInvoiceHeader>({
+      listConfig: PURCHASE_INVOICE_HEADER_LIST_CONFIG,
+      searchColumns: getSearchableColumnIds(
+        getPurchaseInvoiceHeaderStandaloneColumns({ translator: this.transloco }),
+      ),
+      displayFieldTemplate: '{invoiceNumber}',
+    });
+  protected readonly relationFilterSources = {
+    'purchaseInvoiceHeader.invoiceNumber': this.purchaseInvoiceHeaderFilterSource,
+  };
+
   // composables
   private readonly breadcrumb = useBreadcrumbs([
     { translation: 'navigation.PurchaseInvoicePositions' },
@@ -297,6 +317,7 @@ export default class PurchaseInvoicePositionListComponent {
         : buildWorkingStateMetadata(this.customFieldColumns(), {
             defaultPageSize: DEFAULT_PAGE_SIZE,
           }),
+    relationSources: this.relationFilterSources,
     resolved: this.dataResolved?.workingState,
     enabled: () => true,
   });

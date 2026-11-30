@@ -5,7 +5,7 @@
       "path": "frontend/src/app/domains/admin/apps/tools/tools.types.ts"
     },
     {
-      "integrity": "sha1:0f2d78610e7609e3e0745a6f59c62bc95a90329f",
+      "integrity": "sha1:90c5a711479efd6981bcfc01d552b4461a004704",
       "path": "frontend/src/app/domains/admin/apps/tools/file-storage/file-storage.columns.ts"
     },
     {
@@ -21,7 +21,7 @@
       "path": "frontend/src/app/domains/admin/apps/tools/file-storage/data-access/file-storage.list-config.ts"
     },
     {
-      "integrity": "sha1:18a3509ba2cdcc7fd9d818634814bab6ec648954",
+      "integrity": "sha1:8b187ada12a2bca3df812ef76800d83b0ea1ef04",
       "path": "frontend/src/app/domains/admin/apps/tools/file-storage/data-access/file-storage.resolvers.ts"
     },
     {

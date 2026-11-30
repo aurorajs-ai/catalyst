@@ -46,7 +46,7 @@ export interface ColumnDisplay {
   minSize?: number;
   /** Whether the column is sortable. */
   sortable?: boolean;
-  /** Whether the column is filterable. */
+  /** Not read by the viewer: a report is filtered through its cube form, not per column. */
   filterable?: boolean;
   /** Whether the column is exportable. */
   exportable?: boolean;
