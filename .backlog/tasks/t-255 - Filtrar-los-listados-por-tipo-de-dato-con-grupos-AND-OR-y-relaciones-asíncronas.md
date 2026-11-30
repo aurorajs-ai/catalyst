@@ -92,14 +92,14 @@ PR: https://github.com/aurorajs-ai/catalyst/pull/804
 
 ## Registro de ejecución
 
-- **Modo:** supervisada — desconocido
-- **Resultado del intento 1:** desconocido
-- **Rondas de corrección:** desconocido — revisor: desconocido
+- **Modo:** supervisada — etiqueta mode:supervised: cambio del framework (bc:framework, tier:complex, ruta SDD)
+- **Resultado del intento 1:** Done
+- **Rondas de corrección:** 3 — revisor: judgment-day, code-review
 - **Arreglos posteriores al merge:** ninguno conocido al cierre
-- **Intervenciones humanas:** desconocido — tipo: desconocido
-- **Fallos de entorno:** desconocido
+- **Intervenciones humanas:** 11 — tipo: otra (cambios pedidos en la revisión visual: Y/O no seleccionable, borde punteado en modo oscuro, borrador al cerrar, botón partido con popover, icono, alineación, espacio, Limpiar del panel, etiqueta Limpiar, descripción, icono y tamaño del título)
+- **Fallos de entorno:** ninguno
 - **Tiempo de ciclo:** desconocido
-- **Fuente:** PR #805
+- **Fuente:** PR #804
 
 Documentación técnica (#12): catalyst-docs-from-spec sobre el cambio archivado → PR aurorajs-ai/docs#24 (concepto, guía y referencia de filtros tipados en EN y ES; páginas de estado de trabajo, composables y module-yaml actualizadas).
 <!-- SECTION:NOTES:END -->
