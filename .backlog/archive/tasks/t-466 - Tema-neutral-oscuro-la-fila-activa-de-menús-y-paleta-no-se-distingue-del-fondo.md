@@ -6,6 +6,7 @@ title: >-
 status: To Do
 assignee: []
 created_date: '2026-11-30T22:34:53Z'
+updated_date: '2026-11-30T22:39:29Z'
 labels:
   - tier:minor
   - lane:local
@@ -51,3 +52,15 @@ Files to touch:
 - [ ] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-11-30T22:39:29Z
+
+---
+
+Ya no hace falta: el commit 80d827fde (T-255), ya en main, cambia --popover a oklch(0.205 0 0) en :root.dark .theme-neutral; --muted sigue en oklch(0.269 0 0), así que la fila activa ya se distingue del fondo.
+
+---
+<!-- COMMENTS:END -->
