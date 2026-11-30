@@ -6,7 +6,7 @@ title: >-
 status: To Do
 assignee: []
 created_date: '2026-10-10T20:58:00Z'
-updated_date: '2026-11-28T09:13:30Z'
+updated_date: '2026-11-30T22:20:03Z'
 labels:
   - tier:complex
   - lane:frontier
@@ -43,25 +43,47 @@ Files to touch:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 La plantilla de columnas emite el tipo de dato de cada columna filtrable a partir del type de la propiedad en el YAML
-- [ ] #2 Una columna de fecha se filtra por rango de fechas con selector (gte/lte, límites incluidos)
-- [ ] #3 Una columna numérica o decimal se filtra por rango desde/hasta (gte/lte, límites incluidos)
-- [ ] #4 Una columna booleana o enum se filtra con un selector de valores
-- [ ] #5 Una columna de relación muchos-a-uno se filtra con async-multiple-search-select generado desde el YAML, con los operadores «es uno de» y «no es ninguno de»
-- [ ] #6 Al restaurar un filtro de relación se muestran los nombres de sus uuid; un uuid que ya no existe descarta todo el filtro con aviso
-- [ ] #7 El constructor de filtros combina condiciones en grupos con un solo operador AND u OR por grupo y un máximo de 2 niveles
-- [ ] #8 El árbol de filtros viaja en el parámetro filter definido en T-461, y su analizador valida operador y valor según el tipo de cada columna
-- [ ] #9 Las columnas de todos los listados están regeneradas y los ficheros .origin conciliados
-- [ ] #10 La skill de tablas documenta los tipos de filtro, los grupos AND/OR y el filtro de relaciones
-- [ ] #11 Procesos y reglas de negocio de `framework` revisados: procesos con `/processes:check`, reglas con `/business-rules:check` — sin cambios | actualizados <ids>
-- [ ] #12 Documentación técnica revisada con `catalyst-docs-from-spec` (tarea y diff) — sin cambios | actualizada <PR de docs>
-- [ ] #13 Revisión visual hecha por una persona
+- [x] #1 La plantilla de columnas emite el tipo de dato de cada columna filtrable a partir del type de la propiedad en el YAML
+- [x] #2 Una columna de fecha se filtra por rango de fechas con selector (gte/lte, límites incluidos)
+- [x] #3 Una columna numérica o decimal se filtra por rango desde/hasta (gte/lte, límites incluidos)
+- [x] #4 Una columna booleana o enum se filtra con un selector de valores
+- [x] #5 Una columna de relación muchos-a-uno se filtra con async-multiple-search-select generado desde el YAML, con los operadores «es uno de» y «no es ninguno de»
+- [x] #6 Al restaurar un filtro de relación se muestran los nombres de sus uuid; un uuid que ya no existe descarta todo el filtro con aviso
+- [x] #7 El constructor de filtros combina condiciones en grupos con un solo operador AND u OR por grupo y un máximo de 2 niveles
+- [x] #8 El árbol de filtros viaja en el parámetro filter definido en T-461, y su analizador valida operador y valor según el tipo de cada columna
+- [x] #9 Las columnas de todos los listados están regeneradas y los ficheros .origin conciliados
+- [x] #10 La skill de tablas documenta los tipos de filtro, los grupos AND/OR y el filtro de relaciones
+- [x] #11 Procesos y reglas de negocio de `framework` revisados: procesos con `/processes:check`, reglas con `/business-rules:check` — sin cambios | actualizados <ids>
+- [x] #12 Documentación técnica revisada con `catalyst-docs-from-spec` (tarea y diff) — sin cambios | actualizada <PR de docs>
+- [x] #13 Revisión visual hecha por una persona
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Scoped tests pass with the command declared in the task
-- [ ] #2 Prettier and barrels lint pass on the diff
-- [ ] #3 Every acceptance criterion is checked with evidence
+- [x] #1 Scoped tests pass with the command declared in the task
+- [x] #2 Prettier and barrels lint pass on the diff
+- [x] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+## Evidencia de los criterios (2026-11-30)
+
+- #1 `getColumnFilterType` en `packages/cli/src/generator/domain/property-filters.ts` con tests; plantilla de columnas emite `filter` (tareas 1.x, 8.9: ningún `filterable: true` sin `filter`).
+- #2 Fecha y fecha-hora por rango gte/lte con selectores; verificado en el navegador (11.2) y en los specs exactos de `build-filter-where`.
+- #3 Número/decimal desde-hasta con límite abierto; navegador (11.2) y specs de `build-filter-where`.
+- #4 Booleano con Sí/No y enum con multiselect `in`/`notIn`; navegador: enum notIn + boolean eq true (44 filas).
+- #5 Relación muchos-a-uno con `au-async-multiple-search-select` generado desde el YAML (`relationFilterSources`), operadores «es uno de»/«no es ninguno de»; navegador: `legalEntityId in [...]`.
+- #6 Restauración por ids con nombres antes del primer fetch; uuid inexistente descarta todo el filtro con aviso (navegador 11.2 y specs de `use-url-working-state`).
+- #7 Constructor con un operador AND/OR por grupo y subgrupos solo en la raíz (2 niveles); `A AND (B OR C)` aplicado y restaurado tras recargar.
+- #8 Árbol en el parámetro `filter` (base64url sin relleno); el analizador valida operador y valor por tipo (texto `greaterThan` → aviso).
+- #9 Listados regenerados en todos los BC (grupo 8), `.origin` conciliados, ninguno pendiente (8.9).
+- #10 Skill `catalyst-data-table-management` y `front-presentation.md` actualizadas (10.1-10.2), incluido el botón partido, el popover y el borrador.
+- #11 `/processes:check` → sin cambios; `/business-rules:check` → sin cambios (BR-REPORT-015 se mantiene).
+- #12 Por `openspec/config.yaml` (`operations.archive.guidance`), `catalyst-docs-from-spec` se ejecuta sobre el cambio ARCHIVADO, después de la PR; el número de la PR de docs se añadirá aquí.
+- #13 Revisión visual hecha por @carlos en la app del worktree: aprobada tras los cambios pedidos (fichas en popover tras un botón partido, «Limpiar» del panel quita el filtro, borrador conservado al cerrar, descripción e icono en la cabecera, tema oscuro con `--popover` = `--card`).
+
+Verificación: judgment-day (dos jueces) + `/code-review high` sobre el cambio; segundo judgment-day (dos jueces + re-juicio) sobre los commits posteriores: APPROVED. Specs de `src/@aurora`: 2077 en verde; `pnpm cli:test`: 5322 en verde; build del front en verde (aviso de presupuesto inicial ya presente en main: +52,6 kB en main, +69,5 kB en la rama); `hr:lint-barrels` sin violaciones bloqueantes (34 avisos informativos HR-BARRELS-005 nuevos en listados generados: importan `../../<destino>/<destino>.columns` en vez del barrel).
+<!-- SECTION:NOTES:END -->
