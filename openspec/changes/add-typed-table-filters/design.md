@@ -301,7 +301,7 @@ useUrlWorkingState deferred effect:
   root without that node, so the root operator never changes; an emptied root emits `null`.
 - Label text (pure, so it is testable without the DOM) lives in `lib/describe-filter-node.ts`.
 - New global i18n keys go in `frontend/public/i18n/{en,es}.json` beside `ActiveFilters`: `Between`,
-  `IsOneOf`, `IsNoneOf`, `HasAnyOf`, `And`, `Or`, `AddCondition`, `AddGroup`, `Apply`, `Clear`, `From`, `To`, `Yes`, `No`.
+  `IsOneOf`, `IsNoneOf`, `HasAnyOf`, `And`, `Or`, `AddCondition`, `AddGroup`, `Apply`, `Clear`, `From`, `To`, `Yes`, `No`, `ActiveFiltersCount` (accessible name of the active-filters button), `FiltersDescription` (panel description).
 
 ### D12. Generator
 
