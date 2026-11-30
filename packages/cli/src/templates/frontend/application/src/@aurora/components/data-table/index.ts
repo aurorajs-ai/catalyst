@@ -1,6 +1,8 @@
 export * from './cells';
 export * from './components/column-toggle.component';
 export * from './components/data-table.component';
+export * from './components/filter-builder.component';
+export * from './components/filter-condition.component';
 export * from './components/head-selection.component';
 export * from './components/row-selection.component';
 export * from './components/sort-button.component';
@@ -13,7 +15,7 @@ export * from './lib/build-search-where';
 export * from './lib/build-sort-order';
 export * from './lib/column-helpers';
 export * from './lib/custom-field-column';
-export * from './lib/filter-tree-adapters';
+export * from './lib/describe-filter-node';
 export * from './lib/filter-tree-codec';
 export * from './lib/get-relations-node';
 export * from './lib/merge-custom-field-columns';

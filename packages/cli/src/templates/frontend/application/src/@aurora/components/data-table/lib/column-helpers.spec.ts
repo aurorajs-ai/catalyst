@@ -6,7 +6,12 @@
  */
 import { flexRenderComponent } from '@tanstack/angular-table';
 import type { DataTableColumnDef } from '../types';
-import { applySortHeaders, getExportableColumns } from './column-helpers';
+import {
+  applySortHeaders,
+  filterOperatorsOf,
+  getExportableColumns,
+  getFilterableColumns,
+} from './column-helpers';
 
 describe('applySortHeaders', () => {
   it('passes align to SortButton inputs when column declares align: "right"', () => {
@@ -98,5 +103,84 @@ describe('getExportableColumns', () => {
     const [result] = getExportableColumns(cols);
 
     expect(result.numeric).toBeUndefined();
+  });
+});
+
+describe('getFilterableColumns', () => {
+  const columns: DataTableColumnDef<unknown>[] = [
+    { id: 'name', label: 'Name', filterable: true, filter: { type: 'text' } },
+    { id: 'amount', label: () => 'Amount', filterable: true, filter: { type: 'number' } },
+    {
+      id: 'status',
+      label: 'Status',
+      filterable: true,
+      filter: { type: 'enum', options: ['open', 'paid'], i18nPrefix: 'a.b.Status' },
+    },
+    {
+      id: 'legalEntity.name',
+      label: 'Legal entity',
+      filterable: true,
+      filter: { type: 'relation', field: 'legalEntityId' },
+    },
+    {
+      id: 'customField.d1',
+      label: 'Custom',
+      filterable: true,
+      filter: { type: 'text' },
+      customField: { definitionId: 'd1', type: 'number' },
+    },
+    { id: 'hidden', label: 'Hidden' },
+    { id: 'off', label: 'Off', filterable: false },
+  ];
+
+  it('returns key, label, filter and operators of each filterable column only', () => {
+    expect(getFilterableColumns(columns)).toEqual([
+      {
+        key: 'name',
+        label: 'Name',
+        filter: { type: 'text' },
+        operators: ['contains', 'equals', 'startsWith', 'endsWith'],
+      },
+      {
+        key: 'amount',
+        label: 'Amount',
+        filter: { type: 'number' },
+        operators: ['equals', 'between'],
+      },
+      {
+        key: 'status',
+        label: 'Status',
+        filter: { type: 'enum', options: ['open', 'paid'], i18nPrefix: 'a.b.Status' },
+        operators: ['in', 'notIn'],
+      },
+      {
+        key: 'legalEntity.name',
+        label: 'Legal entity',
+        filter: { type: 'relation', field: 'legalEntityId' },
+        operators: ['in', 'notIn'],
+      },
+      {
+        key: 'customField.d1',
+        label: 'Custom',
+        filter: { type: 'text' },
+        operators: ['contains', 'equals', 'startsWith', 'endsWith', 'greaterThan', 'lessThan'],
+      },
+    ]);
+  });
+});
+
+describe('filterOperatorsOf', () => {
+  it('returns the per-type set for a static column', () => {
+    expect(filterOperatorsOf({ filter: { type: 'date' } })).toEqual(['between']);
+    expect(filterOperatorsOf({ filter: { type: 'textArray' } })).toEqual(['contains']);
+  });
+
+  it('returns the six pre-change operators for a custom-field column whatever its filter type', () => {
+    expect(
+      filterOperatorsOf({
+        filter: { type: 'text' },
+        customField: { definitionId: 'd1', type: 'date' },
+      }),
+    ).toEqual(['contains', 'equals', 'startsWith', 'endsWith', 'greaterThan', 'lessThan']);
   });
 });

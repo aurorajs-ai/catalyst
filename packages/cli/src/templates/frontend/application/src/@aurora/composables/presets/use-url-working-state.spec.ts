@@ -9,10 +9,15 @@ import { encodeFilterTree } from '../../components/data-table/lib/filter-tree-co
 import {
   buildWorkingStateMetadata,
   parseWorkingState,
+  type WorkingStateColumn,
   type WorkingStateMetadata,
 } from '../../components/data-table/lib/parse-working-state';
 import { writeWorkingStateCopy } from '../../components/data-table/services/working-state-storage';
-import type { FilterTree, TableWorkingState } from '../../components/data-table/types';
+import type {
+  FilterTree,
+  RelationFilterSource,
+  TableWorkingState,
+} from '../../components/data-table/types';
 import { useUrlWorkingState, type UrlWorkingStateConfig } from './use-url-working-state';
 
 vi.mock('@spartan-ng/brain/sonner', () => ({ toast: { warning: vi.fn() } }));
@@ -28,10 +33,17 @@ const DEFAULT_STATE: TableWorkingState = {
   filter: null,
 };
 
-const COLUMNS = [
-  { id: 'name', sortable: true, filterable: true },
-  { id: 'createdAt', sortable: true, filterable: true },
+const COLUMNS: WorkingStateColumn[] = [
+  { id: 'name', sortable: true, filterable: true, filter: { type: 'text' } },
+  { id: 'createdAt', sortable: true, filterable: true, filter: { type: 'text' } },
 ];
+
+const CUSTOM_FIELD_COLUMN: WorkingStateColumn = {
+  id: 'customField.abc',
+  filterable: true,
+  filter: { type: 'text' },
+  customField: { definitionId: 'abc', type: 'text' },
+};
 
 const METADATA = buildWorkingStateMetadata(COLUMNS, {});
 const DEFERRING_METADATA = buildWorkingStateMetadata(COLUMNS, {
@@ -54,6 +66,7 @@ interface SetupOptions {
   enabled?: boolean;
   metadata?: WorkingStateMetadata;
   deferredMetadata?: () => WorkingStateMetadata | undefined;
+  relationSources?: Readonly<Record<string, RelationFilterSource>>;
 }
 
 function setup(options: SetupOptions = {}) {
@@ -88,6 +101,7 @@ function setup(options: SetupOptions = {}) {
     resolved: options.resolved,
     enabled: () => enabled(),
     deferredMetadata: options.deferredMetadata,
+    relationSources: options.relationSources,
   };
   const binding = TestBed.runInInjectionContext(() => useUrlWorkingState(config));
   TestBed.tick();
@@ -440,7 +454,7 @@ describe('useUrlWorkingState', () => {
       const { binding, paginated, router } = deferredSetup(metadata);
 
       metadata.set(
-        buildWorkingStateMetadata([...COLUMNS, { id: 'customField.abc', filterable: true }], {}),
+        buildWorkingStateMetadata([...COLUMNS, CUSTOM_FIELD_COLUMN], {}),
       );
       TestBed.tick();
 
@@ -474,6 +488,297 @@ describe('useUrlWorkingState', () => {
       expect(navigatedParams(router)).toMatchObject({ queryParams: { filter: null, search: 'q' } });
     });
   });
+  describe('deferred relation filter', () => {
+    const idA = '11111111-1111-4111-8111-111111111111';
+    const idB = '22222222-2222-4222-8222-222222222222';
+    const tree: FilterTree = { and: [{ c: 'role.name', o: 'in', v: [idA, idB] }] };
+    const filter = encodeFilterTree(tree);
+    const REL_METADATA = buildWorkingStateMetadata(
+      [
+        ...COLUMNS,
+        { id: 'role.name', filterable: true, filter: { type: 'relation', field: 'roleId' } },
+      ],
+      {},
+    );
+
+    function sourceFor(findByIds: RelationFilterSource['findByIds']): RelationFilterSource {
+      return {
+        options: signal([]),
+        loading: signal(false),
+        labels: signal(new Map()),
+        onSearch: vi.fn(),
+        onLoadMore: vi.fn(),
+        findByIds,
+      };
+    }
+
+    function relationSetup(
+      findByIds: RelationFilterSource['findByIds'],
+      extra: Partial<SetupOptions> = {},
+    ) {
+      const resolved = parseWorkingState({ filter, search: 'q' }, REL_METADATA);
+      expect(resolved.filter).toBe('deferred');
+      expect(resolved.pendingRelationIds).toEqual(new Map([['role.name', [idA, idB]]]));
+      return setup({
+        url: { filter, search: 'q' },
+        resolved,
+        state: resolved.state,
+        metadata: REL_METADATA,
+        relationSources: { 'role.name': sourceFor(findByIds) },
+        ...extra,
+      });
+    }
+
+    async function flush(): Promise<void> {
+      await new Promise((resolve) => setTimeout(resolve, 0));
+      TestBed.tick();
+    }
+
+    it('is pending and writes neither the URL nor the copy while the lookup runs', () => {
+      const { binding, router, paginated } = relationSetup(() => new Promise(() => undefined));
+
+      expect(binding.pending()).toBe(true);
+      expect(router.navigate).not.toHaveBeenCalled();
+      expect(copy()).toBeNull();
+      expect(paginated.refetch).not.toHaveBeenCalled();
+    });
+
+    it('hydrates the filter and fetches once when every id exists, with no notice', async () => {
+      const findByIds = vi.fn(() => Promise.resolve(new Set([idA, idB])));
+      const { binding, paginated, router } = relationSetup(findByIds);
+
+      await flush();
+
+      expect(findByIds).toHaveBeenCalledTimes(1);
+      expect(findByIds).toHaveBeenCalledWith([idA, idB]);
+      expect(binding.pending()).toBe(false);
+      expect(paginated.hydrate).toHaveBeenCalledTimes(1);
+      expect(paginated.hydrate).toHaveBeenCalledWith({
+        ...DEFAULT_STATE,
+        search: 'q',
+        filter: tree,
+      });
+      expect(paginated.refetch).toHaveBeenCalledTimes(1);
+      expect(toast.warning).not.toHaveBeenCalled();
+      // The URL already carries the filter, so nothing needs rewriting.
+      expect(router.navigate).not.toHaveBeenCalled();
+      expect(copy()).toEqual({ search: 'q', filter });
+    });
+
+    it('discards the whole filter with one notice and fetches once when an id is missing', async () => {
+      const findByIds = vi.fn(() => Promise.resolve(new Set([idA])));
+      const { binding, paginated, router } = relationSetup(findByIds);
+
+      await flush();
+
+      expect(binding.pending()).toBe(false);
+      expect(toast.warning).toHaveBeenCalledTimes(1);
+      expect(toast.warning).toHaveBeenCalledWith('InvalidFilterDiscarded');
+      expect(paginated.hydrate).not.toHaveBeenCalled();
+      expect(paginated.refetch).toHaveBeenCalledTimes(1);
+      expect(navigatedParams(router)).toMatchObject({ queryParams: { filter: null, search: 'q' } });
+    });
+
+    it('does no lookup when the filter has no relation leaf', () => {
+      const findByIds = vi.fn(() => Promise.resolve(new Set<string>()));
+      const textFilter = encodeFilterTree({ and: [{ c: 'name', o: 'contains', v: 'x' }] });
+      const resolved = parseWorkingState({ filter: textFilter }, REL_METADATA);
+      expect(resolved.filter).toBe('valid');
+
+      const { binding, paginated } = setup({
+        url: { filter: textFilter },
+        resolved,
+        state: resolved.state,
+        metadata: REL_METADATA,
+        relationSources: { 'role.name': sourceFor(findByIds) },
+      });
+
+      expect(findByIds).not.toHaveBeenCalled();
+      expect(binding.pending()).toBe(false);
+      expect(paginated.refetch).not.toHaveBeenCalled();
+    });
+
+    it('does no lookup for a deferred custom-field filter', () => {
+      const findByIds = vi.fn(() => Promise.resolve(new Set<string>()));
+      const customFilter = encodeFilterTree({
+        and: [{ c: 'customField.abc', o: 'contains', v: 'x' }],
+      });
+      const metadata = signal<WorkingStateMetadata | undefined>(undefined);
+      const resolved = parseWorkingState({ filter: customFilter }, DEFERRING_METADATA);
+
+      setup({
+        url: { filter: customFilter },
+        resolved,
+        state: resolved.state,
+        metadata: DEFERRING_METADATA,
+        deferredMetadata: () => metadata(),
+        relationSources: { 'role.name': sourceFor(findByIds) },
+      });
+      metadata.set(buildWorkingStateMetadata([...COLUMNS, CUSTOM_FIELD_COLUMN], {}));
+      TestBed.tick();
+
+      expect(findByIds).not.toHaveBeenCalled();
+    });
+
+    it('waits for the late columns, then looks the relations up and parses with them', async () => {
+      const findByIds = vi.fn(() => Promise.resolve(new Set([idA, idB])));
+      const late = signal<WorkingStateMetadata | undefined>(undefined);
+      const { binding, paginated } = relationSetup(findByIds, {
+        deferredMetadata: () => late(),
+      });
+
+      await flush();
+      expect(findByIds).not.toHaveBeenCalled();
+      expect(binding.pending()).toBe(true);
+
+      late.set(REL_METADATA);
+      await flush();
+
+      expect(findByIds).toHaveBeenCalledTimes(1);
+      expect(binding.pending()).toBe(false);
+      expect(paginated.hydrate).toHaveBeenCalledWith({
+        ...DEFAULT_STATE,
+        search: 'q',
+        filter: tree,
+      });
+      expect(paginated.refetch).toHaveBeenCalledTimes(1);
+    });
+
+    it('discards a lookup overtaken by a newer external URL change', async () => {
+      let resolveLookup: (found: ReadonlySet<string>) => void = () => undefined;
+      const findByIds = vi.fn(
+        () => new Promise<ReadonlySet<string>>((resolve) => (resolveLookup = resolve)),
+      );
+      const { binding, paginated, queryParamMap$ } = relationSetup(findByIds);
+
+      queryParamMap$.next(convertToParamMap({ search: 'zeta' }));
+      TestBed.tick();
+      expect(paginated.hydrate).toHaveBeenCalledTimes(1);
+      expect(paginated.hydrate).toHaveBeenCalledWith({ ...DEFAULT_STATE, search: 'zeta' });
+      expect(paginated.refetch).toHaveBeenCalledTimes(1);
+      expect(binding.pending()).toBe(false);
+
+      resolveLookup(new Set([idA, idB]));
+      await flush();
+
+      expect(paginated.hydrate).toHaveBeenCalledTimes(1);
+      expect(paginated.refetch).toHaveBeenCalledTimes(1);
+      expect(toast.warning).not.toHaveBeenCalled();
+    });
+
+    it('looks relations up for a relation filter that arrives with an external URL change', async () => {
+      const findByIds = vi.fn(() => Promise.resolve(new Set([idA, idB])));
+      const { binding, paginated, queryParamMap$ } = setup({
+        metadata: REL_METADATA,
+        relationSources: { 'role.name': sourceFor(findByIds) },
+      });
+
+      queryParamMap$.next(convertToParamMap({ filter }));
+      TestBed.tick();
+      expect(binding.pending()).toBe(true);
+      expect(paginated.refetch).not.toHaveBeenCalled();
+
+      await flush();
+
+      expect(findByIds).toHaveBeenCalledWith([idA, idB]);
+      expect(binding.pending()).toBe(false);
+      expect(paginated.hydrate).toHaveBeenLastCalledWith({ ...DEFAULT_STATE, filter: tree });
+      expect(paginated.refetch).toHaveBeenCalledTimes(1);
+    });
+
+    describe('an external change that keeps the same filter while the lookup is in flight', () => {
+      function pendingLookups() {
+        const resolvers: Array<(found: ReadonlySet<string>) => void> = [];
+        const findByIds = vi.fn(
+          () =>
+            new Promise<ReadonlySet<string>>((resolve) => {
+              resolvers.push(resolve);
+            }),
+        );
+        return { findByIds, resolveAll: () => resolvers.forEach((r) => r(new Set([idA, idB]))) };
+      }
+
+      it('restarts the lookup on a page-only change and leaves the table not pending', async () => {
+        const { findByIds, resolveAll } = pendingLookups();
+        const { binding, paginated, queryParamMap$ } = relationSetup(findByIds);
+
+        queryParamMap$.next(convertToParamMap({ filter, search: 'q', page: '2' }));
+        TestBed.tick();
+        resolveAll();
+        await flush();
+
+        expect(binding.pending()).toBe(false);
+        expect(paginated.refetch).toHaveBeenCalledTimes(1);
+        expect(paginated.hydrate).toHaveBeenLastCalledWith({
+          ...DEFAULT_STATE,
+          search: 'q',
+          page: 2,
+          filter: tree,
+        });
+        expect(toast.warning).not.toHaveBeenCalled();
+      });
+
+      it('keeps the in-flight lookup valid when the list is re-entered with no params', async () => {
+        const { findByIds, resolveAll } = pendingLookups();
+        const { binding, paginated, queryParamMap$ } = relationSetup(findByIds);
+
+        queryParamMap$.next(convertToParamMap({}));
+        TestBed.tick();
+        resolveAll();
+        await flush();
+
+        expect(findByIds).toHaveBeenCalledTimes(1);
+        expect(binding.pending()).toBe(false);
+        expect(paginated.refetch).toHaveBeenCalledTimes(1);
+        expect(paginated.hydrate).toHaveBeenLastCalledWith({
+          ...DEFAULT_STATE,
+          search: 'q',
+          filter: tree,
+        });
+      });
+    });
+
+    it('throws when a pending relation leaf has no entry in relationSources', () => {
+      const resolved = parseWorkingState({ filter }, REL_METADATA);
+
+      expect(() =>
+        setup({
+          url: { filter },
+          resolved,
+          state: resolved.state,
+          metadata: REL_METADATA,
+          relationSources: {},
+        }),
+      ).toThrow('Relation filter on "role.name" has no entry in relationSources.');
+    });
+
+    // The binding must not swallow a failed lookup, so it surfaces as an unhandled rejection.
+    const nodeProcess = (
+      globalThis as unknown as {
+        process: {
+          on(event: string, listener: (reason: unknown) => void): void;
+          off(event: string, listener: (reason: unknown) => void): void;
+        };
+      }
+    ).process;
+
+    it('does not catch a failed lookup: the table stays pending and never fetches', async () => {
+      const unhandled: unknown[] = [];
+      const onUnhandled = (reason: unknown): void => void unhandled.push(reason);
+      nodeProcess.on('unhandledRejection', onUnhandled);
+      const failure = new Error('lookup failed');
+      const { binding, paginated } = relationSetup(() => Promise.reject(failure));
+
+      await flush();
+      nodeProcess.off('unhandledRejection', onUnhandled);
+
+      expect(unhandled).toContain(failure);
+      expect(binding.pending()).toBe(true);
+      expect(paginated.refetch).not.toHaveBeenCalled();
+      expect(toast.warning).not.toHaveBeenCalled();
+    });
+  });
+
   describe('deferred search (custom-field module)', () => {
     function searchSetup(
       deferredMetadata: WritableSignal<WorkingStateMetadata | undefined>,
