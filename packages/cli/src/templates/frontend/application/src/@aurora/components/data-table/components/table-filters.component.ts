@@ -1,7 +1,7 @@
 import { Component, computed, inject, input, linkedSignal, output, signal } from '@angular/core';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
-import { lucideFilter, lucideX } from '@ng-icons/lucide';
+import { lucideFilter, lucideListFilter, lucideX } from '@ng-icons/lucide';
 import { HlmBadgeImports } from '@spartan-ng/helm/badge';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmButtonGroupImports } from '@spartan-ng/helm/button-group';
@@ -32,7 +32,7 @@ import { FilterBuilder } from './filter-builder.component';
     HlmSheetImports,
     FilterBuilder,
   ],
-  providers: [provideIcons({ lucideFilter, lucideX })],
+  providers: [provideIcons({ lucideFilter, lucideListFilter, lucideX })],
   host: { class: 'block' },
   template: `
     <div
@@ -68,6 +68,7 @@ import { FilterBuilder } from './filter-builder.component';
               variant="outline"
               size="sm"
             >
+              <ng-icon name="lucideListFilter" />
               <span
                 class="bg-primary text-primary-foreground inline-flex size-5 items-center justify-center rounded-full text-[10px] font-bold"
               >
