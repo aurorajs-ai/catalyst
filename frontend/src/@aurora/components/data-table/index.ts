@@ -13,7 +13,6 @@ export * from './lib/build-search-where';
 export * from './lib/build-sort-order';
 export * from './lib/column-helpers';
 export * from './lib/custom-field-column';
-export * from './lib/filter-tree-adapters';
 export * from './lib/filter-tree-codec';
 export * from './lib/get-relations-node';
 export * from './lib/merge-custom-field-columns';
