@@ -7,7 +7,7 @@ status: In Progress
 assignee:
   - '@carlos'
 created_date: '2026-10-10T20:58:00Z'
-updated_date: '2026-11-30T22:20:03Z'
+updated_date: '2026-11-30T22:21:16Z'
 labels:
   - tier:complex
   - lane:frontier
@@ -64,7 +64,7 @@ Files to touch:
 - [x] #1 Scoped tests pass with the command declared in the task
 - [x] #2 Prettier and barrels lint pass on the diff
 - [x] #3 Every acceptance criterion is checked with evidence
-- [ ] #4 PR opened to main or to the parent branch
+- [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
 
 ## Implementation Notes
@@ -87,6 +87,8 @@ Files to touch:
 - #13 Revisión visual hecha por @carlos en la app del worktree: aprobada tras los cambios pedidos (fichas en popover tras un botón partido, «Limpiar» del panel quita el filtro, borrador conservado al cerrar, descripción e icono en la cabecera, tema oscuro con `--popover` = `--card`).
 
 Verificación: judgment-day (dos jueces) + `/code-review high` sobre el cambio; segundo judgment-day (dos jueces + re-juicio) sobre los commits posteriores: APPROVED. Specs de `src/@aurora`: 2077 en verde; `pnpm cli:test`: 5322 en verde; build del front en verde (aviso de presupuesto inicial ya presente en main: +52,6 kB en main, +69,5 kB en la rama); `hr:lint-barrels` sin violaciones bloqueantes (34 avisos informativos HR-BARRELS-005 nuevos en listados generados: importan `../../<destino>/<destino>.columns` en vez del barrel).
+
+PR: https://github.com/aurorajs-ai/catalyst/pull/804
 <!-- SECTION:NOTES:END -->
 
 ## Comments
