@@ -21,7 +21,7 @@
       "path": "frontend/src/app/domains/admin/apps/tools/tools.types.ts"
     },
     {
-      "integrity": "sha1:a2181f6970eb54971f9d533c48e9c016d93e10db",
+      "integrity": "sha1:a85708e4c1f460df091a3918fdd35c2222c51e5d",
       "path": "frontend/src/app/domains/admin/apps/tools/mailbox/mailbox.columns.ts"
     },
     {
@@ -37,7 +37,7 @@
       "path": "frontend/src/app/domains/admin/apps/tools/mailbox/data-access/mailbox.list-config.ts"
     },
     {
-      "integrity": "sha1:eb8a0192cc6f1abf6c54208f037a9c05a3811fff",
+      "integrity": "sha1:8af90adfff654779b71c5025f6b8d14fa4f1c42e",
       "path": "frontend/src/app/domains/admin/apps/tools/mailbox/data-access/mailbox.resolvers.ts"
     },
     {

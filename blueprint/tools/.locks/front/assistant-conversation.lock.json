@@ -21,7 +21,7 @@
       "path": "frontend/src/app/domains/admin/apps/tools/tools.types.ts"
     },
     {
-      "integrity": "sha1:ddc46a155eea6313d5ee1d4aa0d7e39ad902169a",
+      "integrity": "sha1:bb8a93c931e9d8ae641a46482187a22b373c025e",
       "path": "frontend/src/app/domains/admin/apps/tools/assistant-conversation/assistant-conversation.columns.ts"
     },
     {
@@ -37,7 +37,7 @@
       "path": "frontend/src/app/domains/admin/apps/tools/assistant-conversation/data-access/assistant-conversation.list-config.ts"
     },
     {
-      "integrity": "sha1:85f9f6ee4889597fa59b8939954af8e92a1a06d7",
+      "integrity": "sha1:f67950dd5a48efbc9c029251a581ee40dec410dd",
       "path": "frontend/src/app/domains/admin/apps/tools/assistant-conversation/data-access/assistant-conversation.resolvers.ts"
     },
     {
