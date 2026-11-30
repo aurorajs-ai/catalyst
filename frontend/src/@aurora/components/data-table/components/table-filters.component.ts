@@ -13,7 +13,7 @@ import { FilterBuilder } from './filter-builder.component';
 /**
  * Toolbar host of the table filter: a trigger with the node count, one chip per root node and the
  * side panel (`hlm-sheet`) that holds the builder. The filter is applied only from the builder's
- * `apply`; closing the panel any other way changes nothing.
+ * `apply`; closing the panel any other way leaves the list and chips as they were.
  */
 @Component({
   selector: 'au-table-filters',
@@ -94,9 +94,10 @@ import { FilterBuilder } from './filter-builder.component';
             <au-filter-builder
               [columns]="columns()"
               [relationSources]="relationSources()"
-              [value]="tree()"
+              [value]="draft()"
               (apply)="onApply($event)"
-              (cancel)="sheetOpen.set(false)"
+              (cancel)="onCancel()"
+              (draftChange)="draft.set($event)"
             />
           }
         </hlm-sheet-content>
@@ -124,6 +125,12 @@ export class TableFilters {
 
   /** The filter shown in the chips; follows `value` and also what the user applies here. */
   protected readonly tree = linkedSignal(() => this.value());
+
+  /**
+   * What the builder shows. It outlives the panel (the builder is destroyed on close), so edits
+   * survive closing with X/Esc/backdrop until Cancel or a new applied filter resets it.
+   */
+  protected readonly draft = linkedSignal<FilterTree | null>(() => this.tree());
 
   protected readonly nodes = computed<readonly FilterNode[]>(() => {
     const tree = this.tree();
@@ -153,6 +160,11 @@ export class TableFilters {
 
   protected onApply(tree: FilterTree | null): void {
     this.set(tree);
+    this.sheetOpen.set(false);
+  }
+
+  protected onCancel(): void {
+    this.draft.set(this.tree());
     this.sheetOpen.set(false);
   }
 

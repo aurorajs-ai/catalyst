@@ -197,6 +197,57 @@ describe('TableFilters', () => {
       expect(chips()).toHaveLength(2);
     });
 
+    describe('draft between openings', () => {
+      const conditionCount = () => document.querySelectorAll('au-filter-condition').length;
+      const open = async () => {
+        trigger().click();
+        await flush();
+      };
+
+      it('closing with the close button keeps the edited draft for the next opening', async () => {
+        await render(TWO_NODES);
+        await open();
+        overlayButton('Clear')?.click();
+        await flush();
+
+        overlayButton('Close')?.click();
+        await flush();
+        await open();
+
+        expect(emitted).toEqual([]);
+        expect(chips()).toHaveLength(2);
+        expect(conditionCount()).toBe(0);
+      });
+
+      it('Cancel discards the draft and reopens on the applied filter', async () => {
+        await render(TWO_NODES);
+        await open();
+        overlayButton('Clear')?.click();
+        await flush();
+
+        overlayButton('Cancel')?.click();
+        await flush();
+        await open();
+
+        expect(conditionCount()).toBe(3);
+      });
+
+      it('a new applied value replaces a kept draft', async () => {
+        await render(TWO_NODES);
+        await open();
+        overlayButton('Clear')?.click();
+        await flush();
+        overlayButton('Close')?.click();
+        await flush();
+
+        fixture.componentRef.setInput('value', { and: [NAME_LEAF] });
+        await flush();
+        await open();
+
+        expect(conditionCount()).toBe(1);
+      });
+    });
+
     it('applying emits the draft, updates the chips and closes the panel', async () => {
       await render(TWO_NODES);
       trigger().click();
