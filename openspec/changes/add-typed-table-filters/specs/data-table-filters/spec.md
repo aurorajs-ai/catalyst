@@ -15,7 +15,7 @@ Each filterable column SHALL carry one filter type that fixes its control and it
 
 #### Scenario: Non-filterable types offer no condition
 
-- **WHEN** a column holds `json`, `jsonb`, `blob`, `password`, `secret`, `encrypted`, `id` or an array of `id`
+- **WHEN** a column holds `json`, `jsonb`, `blob`, `password`, `secret`, `encrypted`, `timestamp`, `id`, or an array whose element type is neither `enum` nor `varchar`
 - **THEN** the column is not offered in the filter builder
 
 #### Scenario: Custom-field columns keep their current filter

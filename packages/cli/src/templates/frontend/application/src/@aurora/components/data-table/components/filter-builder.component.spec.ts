@@ -4,7 +4,7 @@ import { By } from '@angular/platform-browser';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { encodeFilterTree } from '../lib/filter-tree-codec';
 import { buildWorkingStateMetadata, parseWorkingState } from '../lib/parse-working-state';
-import type { FilterableColumn, FilterTree } from '../types';
+import type { FilterableColumn, FilterLeaf, FilterTree } from '../types';
 import { FilterBuilder } from './filter-builder.component';
 import { FilterCondition } from './filter-condition.component';
 
@@ -232,6 +232,32 @@ describe('FilterBuilder', () => {
 
       expect(root().querySelectorAll('[data-subgroup]')).toHaveLength(1);
       expect(button('Apply').disabled).toBe(true);
+    });
+
+    const ACME: FilterLeaf = { c: 'name', o: 'contains', v: 'acme' };
+    const Z: FilterLeaf = { c: 'name', o: 'contains', v: 'z' };
+
+    it.each([
+      {
+        title: 'and root',
+        value: { and: [ACME] } as FilterTree,
+        expected: { and: [ACME, { or: [Z] }] } as FilterTree,
+      },
+      {
+        title: 'or root',
+        value: { or: [ACME] } as FilterTree,
+        expected: { or: [ACME, { and: [Z] }] } as FilterTree,
+      },
+    ])('creates the subgroup of an $title with the opposite operator', async (testCase) => {
+      await render(testCase.value);
+
+      await click(button('+ group'));
+      // The new subgroup is empty and renders before the root's own buttons.
+      await click(buttons('+ condition')[0]);
+      await type(textInputs().at(-1) as HTMLInputElement, 'z');
+      await click(button('Apply'));
+
+      expect(applied).toEqual([testCase.expected]);
     });
 
     it('removes a condition and a whole subgroup', async () => {

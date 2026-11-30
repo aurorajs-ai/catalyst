@@ -47,8 +47,12 @@ function describeValue(
       .join(', ');
   }
   if (filter?.type === 'relation') {
-    const labels = context.relationSources[leaf.c]?.labels();
-    return values.map((id) => labels?.get(id) ?? id).join(', ');
+    const source = context.relationSources[leaf.c];
+    if (source === undefined) {
+      throw new Error(`Relation filter on "${leaf.c}" has no entry in relationSources.`);
+    }
+    const labels = source.labels();
+    return values.map((id) => labels.get(id) ?? id).join(', ');
   }
   if (filter?.type === 'boolean') {
     return values

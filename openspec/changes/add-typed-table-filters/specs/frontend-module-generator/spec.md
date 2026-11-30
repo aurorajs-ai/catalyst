@@ -61,7 +61,7 @@ The list-component template SHALL NOT introduce any custom search-clause logic f
 
 ### Requirement: The columns template emits the filter type of each filterable column
 
-For every filterable column, `<mod>.columns.ts` SHALL declare its filter type as plain data, derived from the YAML `type` (the types are listed in `data-table-filters`). Columns of type json, jsonb, blob, password, secret, encrypted, id and array of id SHALL NOT be filterable. `columns.ts` MUST NOT import any other module to do this.
+For every filterable column, `<mod>.columns.ts` SHALL declare its filter type as plain data, derived from the YAML `type` (the types are listed in `data-table-filters`). Columns of type json, jsonb, blob, password, secret, encrypted, timestamp, id, and arrays whose element type is neither enum nor varchar SHALL NOT be filterable. `columns.ts` MUST NOT import any other module to do this.
 
 #### Scenario: Type per YAML type
 
@@ -101,7 +101,7 @@ For every filterable column, `<mod>.columns.ts` SHALL declare its filter type as
 
 ### Requirement: The list component creates one data source per relation filter and mounts the side-panel builder
 
-The `<mod>-list.component.ts` template SHALL, for each column with the `relation` filter type, create one asynchronous search data source over the target aggregate (the same pattern the detail component uses for its relation fields) and pass the sources to the filter builder, which it mounts as a side panel. A module with no relation filter creates no data source.
+The `<mod>-list.component.ts` template SHALL, for each column with the `relation` filter type, create one asynchronous search data source over the target aggregate (through `useRelationFilterSource`, one per foreign-key relation) and pass the sources to the filter builder, which it mounts as a side panel. A module with no relation filter creates no data source.
 
 #### Scenario: One data source per foreign-key relation
 
