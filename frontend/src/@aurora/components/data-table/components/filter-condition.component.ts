@@ -1,4 +1,4 @@
-import { Component, computed, inject, input, output } from '@angular/core';
+import { Component, computed, effect, inject, input, output, untracked } from '@angular/core';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideX } from '@ng-icons/lucide';
@@ -306,6 +306,13 @@ export class FilterCondition {
       value,
       label: resolveEnumLabel(this.transloco, filter.i18nPrefix, value),
     }));
+  });
+
+  // The picker opens with an empty list otherwise: the select never asks for the first page itself.
+  private readonly loadRelationFirstPage = effect(() => {
+    if (this.control() !== 'relation') return;
+    const source = this.relationSource();
+    untracked(() => source.loadFirstPage());
   });
 
   protected readonly relationSource = computed<RelationFilterSource>(() => {

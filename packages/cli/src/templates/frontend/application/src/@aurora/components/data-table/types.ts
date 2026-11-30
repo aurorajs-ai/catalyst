@@ -319,6 +319,8 @@ export interface RelationFilterSource {
   readonly labels: Signal<ReadonlyMap<string, string>>;
   onSearch(term: string): void;
   onLoadMore(): void;
+  /** Loads the unfiltered first page the first time it is called; later calls do nothing. */
+  loadFirstPage(): void;
   /** Resolves the subset of `ids` that still exist. */
   findByIds(ids: readonly string[]): Promise<ReadonlySet<string>>;
 }

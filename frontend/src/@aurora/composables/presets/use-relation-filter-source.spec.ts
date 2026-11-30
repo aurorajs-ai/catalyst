@@ -6,7 +6,7 @@ import '@angular/compiler';
 import { TestBed } from '@angular/core/testing';
 import { gql } from '@apollo/client/core';
 import { Apollo } from 'apollo-angular';
-import { of } from 'rxjs';
+import { of, throwError } from 'rxjs';
 import { DEFAULT_PAGE_SIZE } from '../../components/data-table/types';
 import { useRelationFilterSource } from './use-relation-filter-source';
 
@@ -33,14 +33,21 @@ function settle(): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, 0));
 }
 
-function setup(options: { pages: Role[][]; existing?: Role[] }) {
+function setup(options: { pages: Role[][]; existing?: Role[]; failLookup?: boolean }) {
   const queries: Record<string, unknown>[] = [];
+  const policies: unknown[] = [];
   let listCall = 0;
   const apolloMock = {
-    query: (request: { variables?: { query?: Record<string, unknown> } }) => {
+    query: (request: { variables?: { query?: Record<string, unknown> }; errorPolicy?: string }) => {
       const query = request.variables?.query ?? {};
       queries.push(query);
       const where = query['where'] as { id?: { in: string[] } } | undefined;
+      if (where?.id?.in) {
+        policies.push(request.errorPolicy);
+        // Apollo rejects a response carrying errors only under `errorPolicy: 'none'`.
+        if (options.failLookup && request.errorPolicy === 'none')
+          return throwError(() => new Error('GraphQL error'));
+      }
       let rows: Role[];
       if (where?.id?.in) {
         rows = (options.existing ?? []).filter((row) => where.id?.in.includes(row.id));
@@ -61,7 +68,7 @@ function setup(options: { pages: Role[][]; existing?: Role[] }) {
       displayFieldTemplate: '{code} - {name}',
     }),
   );
-  return { source, queries };
+  return { source, queries, policies };
 }
 
 describe('useRelationFilterSource', () => {
@@ -130,7 +137,39 @@ describe('useRelationFilterSource', () => {
     ]);
   });
 
+  describe('loadFirstPage', () => {
+    it('issues nothing when the source is constructed', async () => {
+      const { queries } = setup({ pages: [[role(1)]] });
+      await settle();
+
+      expect(queries).toEqual([]);
+    });
+
+    it('loads the unfiltered first page once and fills the options', async () => {
+      const { source, queries } = setup({ pages: [[role(1), role(2)]] });
+
+      source.loadFirstPage();
+      source.loadFirstPage();
+      await settle();
+      source.loadFirstPage();
+      await settle();
+
+      expect(queries).toHaveLength(1);
+      expect(queries[0]['where']).toBeUndefined();
+      expect(queries[0]['offset']).toBe(0);
+      expect(queries[0]['limit']).toBe(DEFAULT_PAGE_SIZE);
+      expect(source.options()).toHaveLength(2);
+    });
+  });
+
   describe('findByIds', () => {
+    it('rejects when the lookup carries a GraphQL error', async () => {
+      const { source, policies } = setup({ pages: [[]], failLookup: true });
+
+      await expect(source.findByIds(['id-1'])).rejects.toThrow('GraphQL error');
+      expect(policies).toEqual(['none']);
+    });
+
     it('queries exactly where id in ids with limit = ids.length', async () => {
       const { source, queries } = setup({ pages: [[]], existing: [role(1), role(2)] });
 

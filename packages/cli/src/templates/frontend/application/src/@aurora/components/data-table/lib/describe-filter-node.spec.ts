@@ -46,6 +46,7 @@ function relationSource(labels: Record<string, string>): RelationFilterSource {
     labels: signal(new Map(Object.entries(labels))),
     onSearch: () => undefined,
     onLoadMore: () => undefined,
+    loadFirstPage: () => undefined,
     findByIds: () => Promise.resolve(new Set<string>()),
   };
 }
