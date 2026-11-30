@@ -271,11 +271,11 @@ useUrlWorkingState deferred effect:
   (`use-url-working-state.ts:186-187`), which would leave a relation filter pending forever on lists without custom fields.
 - A failed lookup is not caught: the table keeps its loading state, as a failed catalog does in T-461 D5 (golden rule 2).
 
-### D11. Builder in a side panel, chips per root node
+### D11. Builder in a side panel, chips per root node in a popover
 
 | Component | Role | Inputs / outputs |
 | --- | --- | --- |
-| `au-table-filters` (edited, same selector) | toolbar host: trigger button with node count, one chip per root node, the `hlm-sheet` | `columns: FilterableColumn[]`, `relationSources` (default `{}`), `value: FilterTree \| null` → `filtersChange: FilterTree \| null` |
+| `au-table-filters` (edited, same selector) | toolbar host: split button (`hlmButtonGroup`): Filters opens the `hlm-sheet`; a second part, only while a filter is applied, shows the node count and opens an `hlm-popover` with one chip per root node and "Clear filters" | `columns: FilterableColumn[]`, `relationSources` (default `{}`), `value: FilterTree \| null` → `filtersChange: FilterTree \| null` |
 | `au-filter-builder` (new, presentational) | sheet body; edits a draft copied from `value` | same inputs → `apply: FilterTree \| null`, `cancel` |
 | `au-filter-condition` (new, presentational) | one row: column, operator, value control by filter type | column + leaf draft → `change`, `remove` |
 
@@ -290,6 +290,7 @@ useUrlWorkingState deferred effect:
   emits the draft, or `null` when it is empty. "Aplicar" stays disabled while a condition is incomplete
   or a subgroup is empty, so the builder never emits a tree the parser would reject. Closing without
   applying discards the draft.
+- Chips live in the popover, not in the toolbar, so applying or removing a filter never shifts the table. "Clear filters" emits `null` and closes the popover; removing the last chip does the same. Decided with the owner during the visual review (11.7), replacing the first design's chips in the toolbar.
 - Chips: one per child of the root. A leaf chip reads `<column> <operator> <value>`: enum through
   `resolveEnumLabel`, relation through `labels()`, `between` as from–to with an open bound shown
   one-sided. A subgroup chip summarizes its conditions joined by its operator. Removing a chip emits the

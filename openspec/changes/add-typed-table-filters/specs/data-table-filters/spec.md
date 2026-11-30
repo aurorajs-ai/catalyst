@@ -1,6 +1,6 @@
 ## Purpose
 
-Defines the column filter of a data table: the filter type of each column and the control and operators it offers, the AND/OR group builder in a side panel, the toolbar chips, and the relation filter with its restore from a saved state. It describes what the user can filter by and how the filter behaves, not how the URL encodes it (see `data-table-working-state`).
+Defines the column filter of a data table: the filter type of each column and the control and operators it offers, the AND/OR group builder in a side panel, the active-filter chips, and the relation filter with its restore from a saved state. It describes what the user can filter by and how the filter behaves, not how the URL encodes it (see `data-table-working-state`).
 
 ## ADDED Requirements
 
@@ -136,25 +136,44 @@ The filter builder SHALL open in a side panel. It shows a root group and at most
 #### Scenario: Not applied yet
 
 - **WHEN** the user edits conditions in the panel and closes it without applying
-- **THEN** the list and the toolbar chips are unchanged
+- **THEN** the list and the active-filter chips are unchanged
 
-### Requirement: The toolbar SHALL show one chip per root node
+### Requirement: The filter control SHALL be a split button
 
-The toolbar SHALL show one chip for each node directly under the root group. A condition is one chip and a subgroup is one chip. Removing a chip SHALL remove that whole node, so removing a chip never changes the operator that joins the remaining nodes.
+The filter control in the toolbar SHALL be a split button. Its first part SHALL open the side panel. Its second part SHALL appear only while a filter is applied, SHALL show the number of root nodes, and SHALL open the active-filter popover. The toolbar itself SHALL show no chips.
+
+#### Scenario: No filter applied
+
+- **WHEN** no filter is applied
+- **THEN** the toolbar shows only the first part of the button
+
+#### Scenario: Filter applied
+
+- **WHEN** the applied filter has one root condition and one subgroup
+- **THEN** the second part of the button shows 2 and the toolbar shows no chips
+
+### Requirement: The active-filter popover SHALL show one chip per root node
+
+The popover SHALL show one chip for each node directly under the root group, and a button that removes the whole filter. A condition is one chip and a subgroup is one chip. Removing a chip SHALL remove that whole node, so it never changes the operator that joins the remaining nodes. When no node remains, the popover SHALL close.
 
 #### Scenario: Subgroup is one chip
 
 - **WHEN** the applied filter has one root condition and one subgroup with three conditions
-- **THEN** the toolbar shows two chips
+- **THEN** the popover shows two chips
 
 #### Scenario: Removing a subgroup chip
 
 - **WHEN** the user removes the chip of a subgroup
 - **THEN** the whole subgroup disappears from the filter and the remaining nodes keep the root operator
 
+#### Scenario: Clear the whole filter
+
+- **WHEN** the user clears the filter from the popover
+- **THEN** the list shows its rows with no filter, the popover closes and the second part of the button disappears
+
 ### Requirement: A relation filter restored from a saved state SHALL show names and be validated before the list is fetched
 
-When the filter comes from the URL or the stored copy, the list SHALL NOT be fetched until the related records of every relation condition have been looked up by id; their names are then shown in the chip and in the builder. If any id no longer exists, the WHOLE filter SHALL be discarded with a visible notice and the list SHALL be fetched without it. The user never sees a result that changes after the first paint.
+When the filter comes from the URL or the stored copy, the list SHALL NOT be fetched until the related records of every relation condition have been looked up by id; their names are then shown in the chips and in the builder. If any id no longer exists, the WHOLE filter SHALL be discarded with a visible notice and the list SHALL be fetched without it. The user never sees a result that changes after the first paint.
 
 #### Scenario: Restore with names
 

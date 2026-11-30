@@ -474,8 +474,11 @@ list for `in`, `notIn`, `overlap` and the `[from, to]` pair of `between`.
 
 ### The filter UI
 
-`au-table-filters` is the toolbar host: a trigger showing the node count, **one chip per root node**
-and a side panel (`hlm-sheet`) holding `au-filter-builder`. The builder sits in a `@defer` block, so
+`au-table-filters` is the toolbar host: a split button (`hlmButtonGroup`) and a side panel
+(`hlm-sheet`) holding `au-filter-builder`. The first part of the button opens the panel. The second
+part exists only while a filter is applied: it shows the node count and opens an `hlm-popover` with
+**one chip per root node** and "Clear filters" (emits `null`). The toolbar shows no chips, so the
+table never shifts when a filter changes. The builder sits in a `@defer` block, so
 it and its controls (pickers, selects) load when the panel first opens, not in the initial bundle.
 `au-filter-builder` and `au-filter-condition` are internal to `au-table-filters` and are NOT exported
 from the barrel: a re-export would pull them back into every eager import of the data table.
