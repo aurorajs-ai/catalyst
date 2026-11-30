@@ -4,6 +4,8 @@ import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideFilter, lucideX } from '@ng-icons/lucide';
 import { HlmBadgeImports } from '@spartan-ng/helm/badge';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
+import { HlmButtonGroupImports } from '@spartan-ng/helm/button-group';
+import { HlmPopoverImports } from '@spartan-ng/helm/popover';
 import { HlmSheetImports } from '@spartan-ng/helm/sheet';
 import { describeFilterNode } from '../lib/describe-filter-node';
 import { groupChildrenOf, groupOperatorOf, makeFilterGroup } from '../lib/filter-draft';
@@ -11,9 +13,12 @@ import type { FilterableColumn, FilterNode, FilterTree, RelationFilterSource } f
 import { FilterBuilder } from './filter-builder.component';
 
 /**
- * Toolbar host of the table filter: a trigger with the node count, one chip per root node and the
- * side panel (`hlm-sheet`) that holds the builder. The filter is applied only from the builder's
- * `apply`; closing the panel any other way leaves the list and chips as they were.
+ * Toolbar host of the table filter: a split button whose first part opens the side panel
+ * (`hlm-sheet`) that holds the builder, and whose second part, shown only while a filter is
+ * applied, carries the node count and opens a popover with one chip per root node and a button
+ * that clears the whole filter. Chips stay out of the toolbar so the table does not shift. The
+ * filter is applied only from the builder's `apply`; closing the panel any other way leaves the
+ * list and chips as they were.
  */
 @Component({
   selector: 'au-table-filters',
@@ -22,6 +27,8 @@ import { FilterBuilder } from './filter-builder.component';
     TranslocoDirective,
     HlmBadgeImports,
     HlmButtonImports,
+    HlmButtonGroupImports,
+    HlmPopoverImports,
     HlmSheetImports,
     FilterBuilder,
   ],
@@ -30,50 +37,86 @@ import { FilterBuilder } from './filter-builder.component';
   template: `
     <div
       *transloco="let t"
-      class="flex flex-wrap items-center gap-2"
+      class="flex items-center"
     >
-      <button
-        class="relative"
-        data-filter-trigger
-        hlmBtn
-        variant="outline"
-        size="sm"
-        (click)="sheetOpen.set(true)"
+      <hlm-popover
+        [state]="activeOpen() ? 'open' : 'closed'"
+        align="start"
+        sideOffset="6"
+        (stateChanged)="activeOpen.set($event === 'open')"
       >
-        <ng-icon
-          name="lucideFilter"
-          class="sm:mr-1"
-        />
-        <span class="hidden sm:inline">{{ t('Filters') }}</span>
-        @if (nodes().length) {
-          <span
-            class="bg-primary text-primary-foreground ml-1.5 inline-flex size-5 items-center justify-center rounded-full text-[10px] font-bold"
+        <div hlmButtonGroup>
+          <button
+            data-filter-trigger
+            hlmBtn
+            variant="outline"
+            size="sm"
+            (click)="sheetOpen.set(true)"
           >
-            {{ nodes().length }}
-          </span>
-        }
-      </button>
-
-      @for (node of nodes(); track $index) {
-        <span
-          class="max-w-full gap-1 pr-1"
-          data-filter-chip
-          hlmBadge
-          variant="secondary"
+            <ng-icon
+              name="lucideFilter"
+              class="sm:mr-1"
+            />
+            <span class="hidden sm:inline">{{ t('Filters') }}</span>
+          </button>
+          @if (nodes().length) {
+            <button
+              [attr.aria-label]="t('ActiveFilters')"
+              data-active-filters-trigger
+              hlmBtn
+              hlmPopoverTrigger
+              variant="outline"
+              size="sm"
+            >
+              <span
+                class="bg-primary text-primary-foreground inline-flex size-5 items-center justify-center rounded-full text-[10px] font-bold"
+              >
+                {{ nodes().length }}
+              </span>
+            </button>
+          }
+        </div>
+        <hlm-popover-content
+          *hlmPopoverPortal
+          class="w-80"
         >
-          <span class="truncate">{{ chipText(node) }}</span>
+          <hlm-popover-header>
+            <h3 hlmPopoverTitle>{{ t('ActiveFilters') }}</h3>
+          </hlm-popover-header>
+          <div class="flex flex-wrap gap-2">
+            @for (node of nodes(); track $index) {
+              <span
+                class="max-w-full gap-1 pr-1"
+                data-filter-chip
+                hlmBadge
+                variant="secondary"
+              >
+                <span class="truncate">{{ chipText(node) }}</span>
+                <button
+                  type="button"
+                  [attr.aria-label]="t('Delete')"
+                  hlmBtn
+                  variant="ghost"
+                  size="icon-xs"
+                  (click)="removeNode($index)"
+                >
+                  <ng-icon name="lucideX" />
+                </button>
+              </span>
+            }
+          </div>
           <button
             type="button"
-            [attr.aria-label]="t('Delete')"
+            class="self-end"
             hlmBtn
-            variant="ghost"
-            size="icon-xs"
-            (click)="removeNode($index)"
+            variant="outline"
+            size="sm"
+            (click)="clearAll()"
           >
-            <ng-icon name="lucideX" />
+            {{ t('ClearFilters') }}
           </button>
-        </span>
-      }
+        </hlm-popover-content>
+      </hlm-popover>
 
       <hlm-sheet
         [state]="sheetOpen() ? 'open' : 'closed'"
@@ -122,6 +165,7 @@ export class TableFilters {
   readonly filtersChange = output<FilterTree | null>();
 
   protected readonly sheetOpen = signal(false);
+  protected readonly activeOpen = signal(false);
 
   /** The filter shown in the chips; follows `value` and also what the user applies here. */
   protected readonly tree = linkedSignal(() => this.value());
@@ -155,7 +199,17 @@ export class TableFilters {
     const tree = this.tree();
     if (tree === null) return;
     const rest = groupChildrenOf(tree).filter((_, position) => position !== index);
-    this.set(rest.length === 0 ? null : makeFilterGroup(groupOperatorOf(tree), rest));
+    if (rest.length === 0) {
+      this.clearAll();
+      return;
+    }
+    this.set(makeFilterGroup(groupOperatorOf(tree), rest));
+  }
+
+  /** The popover closes with the filter: its trigger disappears once nothing is applied. */
+  protected clearAll(): void {
+    this.activeOpen.set(false);
+    this.set(null);
   }
 
   protected onApply(tree: FilterTree | null): void {

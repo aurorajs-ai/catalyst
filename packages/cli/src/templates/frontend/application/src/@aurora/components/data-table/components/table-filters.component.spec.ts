@@ -6,6 +6,8 @@ import { TableFilters } from './table-filters.component';
 
 const TRANSLATIONS = {
   Filters: 'Filters',
+  ActiveFilters: 'Active filters',
+  ClearFilters: 'Clear filters',
   Close: 'Close',
   Contains: 'contains',
   Equals: 'equals',
@@ -80,13 +82,26 @@ describe('TableFilters', () => {
   };
 
   const root = () => fixture.nativeElement as HTMLElement;
-  const chips = () => [...root().querySelectorAll<HTMLElement>('[data-filter-chip]')];
+  const activeTrigger = () =>
+    root().querySelector<HTMLButtonElement>('button[data-active-filters-trigger]');
+  /** The chips live in the active-filters popover, which renders in the overlay container. */
+  const chips = () => [
+    ...document.querySelectorAll<HTMLElement>('hlm-popover-content [data-filter-chip]'),
+  ];
   const chipTexts = () => chips().map((chip) => chip.textContent?.replace(/\s+/g, ' ').trim());
   const trigger = () => root().querySelector<HTMLButtonElement>('button[data-filter-trigger]')!;
+  const openActive = async () => {
+    activeTrigger()!.click();
+    await flush();
+  };
   const removeChip = async (index: number) => {
     chips()[index].querySelector<HTMLButtonElement>('button')!.click();
     await flush();
   };
+  const popoverButton = (text: string) =>
+    [...document.querySelectorAll<HTMLButtonElement>('hlm-popover-content button')].find(
+      (button) => button.textContent?.trim() === text,
+    );
   const overlayButton = (text: string) =>
     [...document.querySelectorAll<HTMLButtonElement>('hlm-sheet-content button')].find(
       (button) => button.textContent?.trim() === text,
@@ -96,21 +111,37 @@ describe('TableFilters', () => {
     document.querySelector('.cdk-overlay-container')?.replaceChildren();
   });
 
-  describe('chips', () => {
-    it('renders one chip per root node, a subgroup being one chip', async () => {
+  describe('active filters', () => {
+    it('keeps the chips out of the toolbar', async () => {
       await render(TWO_NODES);
+
+      expect(root().querySelectorAll('[data-filter-chip]')).toHaveLength(0);
+    });
+
+    it('shows the active-filters button with the number of root nodes', async () => {
+      await render(TWO_NODES);
+
+      expect(activeTrigger()?.textContent?.replace(/\s+/g, ' ')).toContain('2');
+      expect(trigger().textContent).not.toMatch(/\d/);
+    });
+
+    it('hides the active-filters button when there is no filter', async () => {
+      await render(null);
+
+      expect(activeTrigger()).toBeNull();
+    });
+
+    it('opens a popover with one chip per root node, a subgroup being one chip', async () => {
+      await render(TWO_NODES);
+
+      await openActive();
 
       expect(chipTexts()).toEqual(['Name contains acme', '(Amount equals 5 And Name equals x)']);
     });
 
-    it('renders no chip when there is no filter', async () => {
-      await render(null);
-
-      expect(chips()).toHaveLength(0);
-    });
-
     it('removing a leaf chip emits the root without it and keeps the root operator', async () => {
       await render(TWO_NODES);
+      await openActive();
 
       await removeChip(0);
 
@@ -120,33 +151,34 @@ describe('TableFilters', () => {
 
     it('removing a subgroup chip drops the whole subgroup and keeps the root operator', async () => {
       await render(TWO_NODES);
+      await openActive();
 
       await removeChip(1);
 
       expect(emitted).toEqual([{ or: [NAME_LEAF] }]);
     });
 
-    it('emits null when the last chip is removed', async () => {
+    it('removing the last chip emits null, closes the popover and hides the button', async () => {
       await render({ and: [NAME_LEAF] });
+      await openActive();
 
       await removeChip(0);
 
       expect(emitted).toEqual([null]);
-      expect(chips()).toHaveLength(0);
+      expect(document.querySelector('hlm-popover-content')).toBeNull();
+      expect(activeTrigger()).toBeNull();
     });
-  });
 
-  describe('trigger', () => {
-    it('shows the number of root nodes', async () => {
+    it('clear filters emits null, closes the popover and hides the button', async () => {
       await render(TWO_NODES);
+      await openActive();
 
-      expect(trigger().textContent?.replace(/\s+/g, ' ')).toContain('2');
-    });
+      popoverButton('Clear filters')!.click();
+      await flush();
 
-    it('shows no count when there is no filter', async () => {
-      await render(null);
-
-      expect(trigger().textContent).not.toMatch(/\d/);
+      expect(emitted).toEqual([null]);
+      expect(document.querySelector('hlm-popover-content')).toBeNull();
+      expect(activeTrigger()).toBeNull();
     });
   });
 
@@ -157,7 +189,7 @@ describe('TableFilters', () => {
       fixture.componentRef.setInput('value', TWO_NODES);
       await flush();
 
-      expect(chips()).toHaveLength(2);
+      expect(activeTrigger()?.textContent).toContain('2');
       expect(emitted).toEqual([]);
     });
 
@@ -167,7 +199,7 @@ describe('TableFilters', () => {
       fixture.componentRef.setInput('value', null);
       await flush();
 
-      expect(chips()).toHaveLength(0);
+      expect(activeTrigger()).toBeNull();
       expect(emitted).toEqual([]);
     });
   });
@@ -194,7 +226,7 @@ describe('TableFilters', () => {
       await flush();
 
       expect(emitted).toEqual([]);
-      expect(chips()).toHaveLength(2);
+      expect(activeTrigger()?.textContent).toContain('2');
     });
 
     describe('draft between openings', () => {
@@ -215,7 +247,7 @@ describe('TableFilters', () => {
         await open();
 
         expect(emitted).toEqual([]);
-        expect(chips()).toHaveLength(2);
+        expect(activeTrigger()?.textContent).toContain('2');
         expect(conditionCount()).toBe(0);
       });
 
@@ -259,7 +291,7 @@ describe('TableFilters', () => {
       await flush();
 
       expect(emitted).toEqual([null]);
-      expect(chips()).toHaveLength(0);
+      expect(activeTrigger()).toBeNull();
       expect(document.querySelector('au-filter-builder')).toBeNull();
     });
   });
