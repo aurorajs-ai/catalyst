@@ -4,7 +4,7 @@ title: Grafo de dependencias del tablero (generado, no editar)
 status: To Do
 assignee: []
 created_date: '2026-09-17T10:53:00Z'
-updated_date: '2026-11-30T18:28:41Z'
+updated_date: '2026-11-30T22:07:26Z'
 labels:
   - tier:minor
   - lane:frontier
@@ -45,6 +45,7 @@ LISTAS — sin dependencias abiertas
   T-458 [To Do] - Contexto de petición: actor, tenant y correlation-id en cualquier capa
   T-462 [To Do] - Guardar en el servidor las vistas de los listados, por usuario y por tenant
   T-464 [In Progress] - Desplegar en servidores sin acceso SSH desde GitHub con un runner propio declarado en aurora.yaml
+  T-465 [In Progress] - Paleta de comandos: posición vertical fija mientras se escribe
 EN ESPERA
   T-341 [To Do] - Instalar el portal de proveedores en la aplicación de IAG7 y desplegarlo en su VM de Azure  espera a: T-341.1
   T-437 [To Do] - Clasificador de relevancia para el modo manos libres  espera a: T-436
