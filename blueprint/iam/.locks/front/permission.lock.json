@@ -5,7 +5,7 @@
       "path": "frontend/src/app/domains/admin/apps/iam/iam.types.ts"
     },
     {
-      "integrity": "sha1:ccb4a9a74d4665cf315af911f1c486e083cfec2c",
+      "integrity": "sha1:60c4599657fbdffbe0af26cd46b49b2e759f2e10",
       "path": "frontend/src/app/domains/admin/apps/iam/permission/permission.columns.ts"
     },
     {
@@ -21,7 +21,7 @@
       "path": "frontend/src/app/domains/admin/apps/iam/permission/data-access/permission.list-config.ts"
     },
     {
-      "integrity": "sha1:b02c1f9e38161ef5662d7bc9df0fd324c7dd52ab",
+      "integrity": "sha1:d1f6efaa64afbf75288b10183e916bb100e82eed",
       "path": "frontend/src/app/domains/admin/apps/iam/permission/data-access/permission.resolvers.ts"
     },
     {
@@ -41,7 +41,7 @@
       "path": "frontend/src/app/domains/admin/apps/iam/permission/features/permission-list-actions-cell.component.ts"
     },
     {
-      "integrity": "sha1:53dabee800892e703de68d780faa1bb9fe1107d1",
+      "integrity": "sha1:49518c2d0042b1fa7d7c2059fb26769c541cddcd",
       "path": "frontend/src/app/domains/admin/apps/iam/permission/features/permission-list.component.ts"
     },
     {
