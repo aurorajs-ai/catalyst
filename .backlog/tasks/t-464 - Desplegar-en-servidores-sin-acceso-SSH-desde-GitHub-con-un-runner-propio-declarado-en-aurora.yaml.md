@@ -7,7 +7,7 @@ status: In Progress
 assignee:
   - '@carlos'
 created_date: '2026-11-30T17:57:38Z'
-updated_date: '2026-11-30T22:59:00Z'
+updated_date: '2026-11-30T23:11:20Z'
 labels:
   - tier:complex
   - lane:frontier
@@ -42,13 +42,13 @@ Files to touch:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 aurora.yaml acepta environments.<env>.runner (booleano, por defecto false) y la validación rechaza otro tipo
-- [ ] #2 La plantilla deploy.yml separa build-backend/build-frontend (ubuntu-latest) de deploy-backend/deploy-frontend, que solo ejecutan el paso ssh
-- [ ] #3 Los jobs de despliegue toman runs-on de la variable <ENV>_DEPLOY_RUNNER y, sin ella, usan ubuntu-latest
-- [ ] #4 provision instala, registra (etiqueta <proyecto>-<entorno>) y arranca el runner con un usuario fuera del grupo docker cuando runner: true, de forma idempotente
-- [ ] #5 provision desregistra y desinstala el runner y borra la variable al pasar runner de true a false
-- [ ] #6 El README documenta runner y elimina el límite «restricting SSH to a VPN at the provider breaks deployments»
-- [ ] #7 Procesos y reglas de negocio de `cli` revisados: procesos con `/processes:check`, reglas con `/business-rules:check` — sin cambios | actualizados <ids>
+- [x] #1 aurora.yaml acepta environments.<env>.runner (booleano, por defecto false) y la validación rechaza otro tipo
+- [x] #2 La plantilla deploy.yml separa build-backend/build-frontend (ubuntu-latest) de deploy-backend/deploy-frontend, que solo ejecutan el paso ssh
+- [x] #3 Los jobs de despliegue toman runs-on de la variable <ENV>_DEPLOY_RUNNER y, sin ella, usan ubuntu-latest
+- [x] #4 provision instala, registra (etiqueta <proyecto>-<entorno>) y arranca el runner con un usuario fuera del grupo docker cuando runner: true, de forma idempotente
+- [x] #5 provision desregistra y desinstala el runner y borra la variable al pasar runner de true a false
+- [x] #6 El README documenta runner y elimina el límite «restricting SSH to a VPN at the provider breaks deployments»
+- [x] #7 Procesos y reglas de negocio de `cli` revisados: procesos con `/processes:check`, reglas con `/business-rules:check` — sin cambios | actualizados <ids>
 - [ ] #8 Documentación técnica revisada con `catalyst-docs-from-spec` (tarea y diff) — sin cambios | actualizada <PR de docs>
 <!-- AC:END -->
 
@@ -71,4 +71,15 @@ Files to touch:
 - runner retirado + provision: servicio, drop-in, directorio y cuenta eliminados; runner desregistrado y variable borrada; audit sin drift; sin procesos ni unidades catalyst-runner@ en el servidor.
 - El playbook completo (rol runner incluido) corrió en el servidor con el ansible-core fijado: cierra la comprobación de sintaxis de 4.4.
 - Estado final: development sin runner, como antes de la prueba. No probado: un servidor accesible solo por VPN (queda para QA de ACME con autorización de IT).
+
+Evidencia de los criterios de aceptación (2026-12-01, rama task/T-464):
+- #1: deployment-resolver.ts valida y resuelve runner (por defecto false); tests en deployment-resolver.test.ts y config.test.ts, incluido «runner "yes"» en el error único.
+- #2: deploy.yml con build-backend/build-frontend en ubuntu-latest y deploy-backend/deploy-frontend con permissions: {} y un solo paso ssh; tests en coolify-set.test.ts; actionlint sin errores.
+- #3: runs-on: fromJSON(vars[format('{0}DEPLOY_RUNNER', …)] || '"ubuntu-latest"'); prueba real: deploy-frontend corrió en el runner propio con la variable (run 46531024542).
+- #4: rol runner (cuenta propia sin sudo ni docker, etiqueta <proyecto>-<entorno>, unidad systemd); prueba real en desarrollo: runner online y segundo provision con 0 cambios tras --no-overwrite-dir.
+- #5: prueba real: runner: false + provision desregistró el runner, borró la variable y desinstaló servicio, cuenta y directorio; audit sin drift.
+- #6: README.md: sección del runner (alcance, hosts de salida, permisos, postura de seguridad); el límite de la VPN eliminado.
+- #7: sin cambios: cli no tiene procesos (no existe blueprint/cli/processes.yaml) ni reglas de negocio (0 reglas BR-CLI en el índice).
+- #8: pendiente del archivo del cambio (vía SDD: paso de docs de operations.archive.guidance en openspec/config.yaml).
+Verificación: pnpm cli:test 5389 passing tras fusionar main; 8.3 conformidad sin parciales; 8.4 seguridad con 3 hallazgos corregidos; 8.5 judgment-day aprobado en la ronda 2 y /code-review high con 1 corrección (README).
 <!-- SECTION:NOTES:END -->
