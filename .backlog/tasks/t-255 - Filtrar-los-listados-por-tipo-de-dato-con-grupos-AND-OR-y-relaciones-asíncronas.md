@@ -3,11 +3,11 @@ id: T-255
 title: >-
   Filtrar los listados por tipo de dato, con grupos AND/OR y relaciones
   asíncronas
-status: In Progress
+status: Done
 assignee:
   - '@carlos'
 created_date: '2026-10-10T20:58:00Z'
-updated_date: '2026-11-30T22:21:16Z'
+updated_date: '2026-11-30T22:42:49Z'
 labels:
   - tier:complex
   - lane:frontier
@@ -89,6 +89,17 @@ Files to touch:
 Verificación: judgment-day (dos jueces) + `/code-review high` sobre el cambio; segundo judgment-day (dos jueces + re-juicio) sobre los commits posteriores: APPROVED. Specs de `src/@aurora`: 2077 en verde; `pnpm cli:test`: 5322 en verde; build del front en verde (aviso de presupuesto inicial ya presente en main: +52,6 kB en main, +69,5 kB en la rama); `hr:lint-barrels` sin violaciones bloqueantes (34 avisos informativos HR-BARRELS-005 nuevos en listados generados: importan `../../<destino>/<destino>.columns` en vez del barrel).
 
 PR: https://github.com/aurorajs-ai/catalyst/pull/804
+
+## Registro de ejecución
+
+- **Modo:** supervisada — desconocido
+- **Resultado del intento 1:** desconocido
+- **Rondas de corrección:** desconocido — revisor: desconocido
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** desconocido — tipo: desconocido
+- **Fallos de entorno:** desconocido
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #805
 <!-- SECTION:NOTES:END -->
 
 ## Comments
@@ -99,6 +110,22 @@ created: 2026-11-30T18:19:13Z
 ---
 
 In Progress huérfano: sin lock en .backlog/.dispatch/locks/, sin slot en slots.json, sin carpeta de intento .backlog/.dispatch/T-255/, y con updated_date de hace 24.1h (umbral 24.0h). Si era una sesión interactiva viva, corrígelo a mano y refresca la tarea.
+
+---
+
+created: 2026-11-30T22:42:48Z
+
+---
+
+PR mergeado: tarea completada.
+
+---
+
+created: 2026-11-30T22:42:49Z
+
+---
+
+rama task/T-255 NO borrada: conserva commits que no están en origin/main (posible push de rescate sobre una PR ya mergeada — T-6.3). Revísala a mano antes de borrarla.
 
 ---
 <!-- COMMENTS:END -->
