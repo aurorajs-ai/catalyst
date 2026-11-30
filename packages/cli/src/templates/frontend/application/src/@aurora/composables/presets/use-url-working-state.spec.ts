@@ -506,6 +506,7 @@ describe('useUrlWorkingState', () => {
         labels: signal(new Map()),
         onSearch: vi.fn(),
         onLoadMore: vi.fn(),
+        loadFirstPage: vi.fn(),
         findByIds,
       };
     }

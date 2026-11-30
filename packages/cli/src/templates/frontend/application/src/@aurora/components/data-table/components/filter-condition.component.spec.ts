@@ -72,9 +72,10 @@ const COLUMNS: FilterableColumn[] = [
 function fakeSource(): RelationFilterSource & {
   searches: string[];
   loadMores: number;
+  firstPageLoads: number;
 } {
   const searches: string[] = [];
-  const state = { loadMores: 0 };
+  const state = { loadMores: 0, firstPageLoads: 0 };
   return {
     options: signal([{ value: 'id-2', label: 'Globex' }]),
     loading: signal(true),
@@ -83,8 +84,14 @@ function fakeSource(): RelationFilterSource & {
     onLoadMore: () => {
       state.loadMores += 1;
     },
+    loadFirstPage: () => {
+      state.firstPageLoads += 1;
+    },
     findByIds: () => Promise.resolve(new Set<string>()),
     searches,
+    get firstPageLoads() {
+      return state.firstPageLoads;
+    },
     get loadMores() {
       return state.loadMores;
     },
@@ -281,6 +288,21 @@ describe('FilterCondition', () => {
       instance.value.set(['id-1']);
       await flush();
       expect(emitted).toEqual([{ c: 'legalEntity.name', o: 'in', v: ['id-1'] }]);
+    });
+
+    it('loads the first page of the relation source once when it renders a relation control', async () => {
+      const source = fakeSource();
+      await render({ c: 'legalEntity.name', o: 'in', v: [] }, { 'legalEntity.name': source });
+      await flush();
+
+      expect(source.firstPageLoads).toBe(1);
+    });
+
+    it('does not load any relation source for a non-relation condition', async () => {
+      const source = fakeSource();
+      await render({ c: 'name', o: 'contains', v: '' }, { 'legalEntity.name': source });
+
+      expect(source.firstPageLoads).toBe(0);
     });
 
     it('keeps free text and the six operators for a custom-field column', async () => {

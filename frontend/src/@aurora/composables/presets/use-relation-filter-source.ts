@@ -1,10 +1,11 @@
-import { computed, signal } from '@angular/core';
+import { computed, inject, signal } from '@angular/core';
+import type { TypedDocumentNode } from '@apollo/client/core';
+import { Apollo } from 'apollo-angular';
 import { firstValueFrom } from 'rxjs';
-import type { RelationFilterSource } from '../../components/data-table/types';
+import type { DataTableData, RelationFilterSource } from '../../components/data-table/types';
 import type { Option } from '../../components/types';
 import { expandDisplayFieldTemplate } from '../../lib/expand-display-field-template';
 import { useAsyncSearchList, type UseAsyncSearchListConfig } from '../../lib/use-async-search-list';
-import { useGraphqlPaginate } from '../atoms/graphql/use-graphql-paginate';
 
 export interface RelationFilterSourceConfig {
   /** GraphQL list config of the target aggregate. */
@@ -27,10 +28,7 @@ export function useRelationFilterSource<T extends { id: string }>(
     listConfig: config.listConfig,
     searchColumns: config.searchColumns,
   });
-  const byIds = useGraphqlPaginate<T>(
-    config.listConfig.queryPagination,
-    config.listConfig.paginationKey,
-  );
+  const apollo = inject(Apollo);
 
   const toOption = (row: T): Option => ({
     value: row.id,
@@ -59,12 +57,28 @@ export function useRelationFilterSource<T extends { id: string }>(
     remember(options());
   }
 
+  let firstPageRequested = false;
+  function loadFirstPage(): void {
+    if (firstPageRequested) return;
+    firstPageRequested = true;
+    void onSearch('');
+  }
+
+  // `errorPolicy: 'none'` makes a GraphQL error reject: under the app default ('all') it would
+  // resolve as an empty page, i.e. "none of the ids exist", and a valid filter would be discarded.
   async function findByIds(ids: readonly string[]): Promise<ReadonlySet<string>> {
-    const data = await firstValueFrom(
-      byIds.paginate({ query: { where: { id: { in: [...ids] } }, limit: ids.length } }),
+    const result = await firstValueFrom(
+      apollo.query<Record<string, DataTableData<T>>>({
+        query: config.listConfig.queryPagination as TypedDocumentNode<
+          Record<string, DataTableData<T>>
+        >,
+        variables: { query: { where: { id: { in: [...ids] } }, limit: ids.length } },
+        errorPolicy: 'none',
+      }),
     );
-    remember(data.rows.map(toOption));
-    return new Set(data.rows.map((row) => row.id));
+    const rows = result.data?.[config.listConfig.paginationKey]?.rows ?? [];
+    remember(rows.map(toOption));
+    return new Set(rows.map((row) => row.id));
   }
 
   return {
@@ -73,6 +87,7 @@ export function useRelationFilterSource<T extends { id: string }>(
     labels: labels.asReadonly(),
     onSearch: (term) => void onSearch(term),
     onLoadMore: () => void onLoadMore(),
+    loadFirstPage,
     findByIds,
   };
 }
