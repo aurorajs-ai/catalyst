@@ -88,16 +88,17 @@ describe('frontend codegen — relation column search/filter eligibility (Defect
   const out = withFixturesCwd(() => render(TEMPLATE_COLUMNS, buildTemplateData(schema)));
 
   describe('FK owner (many-to-one)', () => {
-    it('(a) non-text target (uuid) — NEITHER searchable NOR filterable, column still emitted/labelled/exportable', () => {
+    it('(a) non-text target (uuid) — NOT searchable, but filterable by its FK; column still emitted/labelled/exportable', () => {
       const column = captureColumn(out, 'section.id');
 
       expect(column).to.not.include('searchable: true');
-      expect(column).to.not.include('filterable: true');
+      expect(column).to.include('filterable: true');
+      expect(column).to.include("filter: { type: 'relation', field: 'sectionId' }");
       expect(column).to.include('exportable: true');
       expect(column).to.include('sortable: true');
       expect(column).to.include("label: () => translator?.translate('iam.relation-search-eligibility.SectionIdDisplay')");
       expect(column).to.match(
-        /\/\/ NOT searchable\/filterable:.*\n.*section\.id.*uuid.*\n.*Postgres has no 'uuid ~~\* text' operator/,
+        /\/\/ NOT searchable:.*section\.id.*uuid.*\n.*Postgres has no 'uuid ~~\* text' operator/,
       );
       // Judgment Day round 1 (confirmed warning, eta-templating Rule 4c):
       // the "NOT searchable/filterable" COMMENT must never emit a literal
@@ -114,6 +115,7 @@ describe('frontend codegen — relation column search/filter eligibility (Defect
 
       expect(column).to.include('searchable: true');
       expect(column).to.include('filterable: true');
+      expect(column).to.include("filter: { type: 'relation', field: 'sectionTableId' }");
       expect(column).to.include('exportable: true');
     });
   });

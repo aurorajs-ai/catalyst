@@ -533,7 +533,7 @@ declare module '@aurora' {
     skipFetch: boolean;
   }
   export declare const CUSTOM_FIELD_COLUMN_PREFIX: string;
-  export declare function buildFilterWhere(filters: unknown[]): unknown;
+  export declare function buildFilterWhere(tree: unknown, columns: unknown, resolveFilter?: unknown): unknown;
   export declare function buildSearchWhere(value: string, columns: unknown): unknown;
   export declare function buildWorkingStateMetadata(
     columns: unknown,
