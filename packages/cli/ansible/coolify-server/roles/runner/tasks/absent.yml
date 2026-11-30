@@ -1,0 +1,34 @@
+# Removes the runner of one deploy identity that the run no longer declares: service, drop-in,
+# directory and account. `absent` is the loop item: identity, account. The GitHub registration is not
+# removed here (that needs a removal token): the application layer deletes it through the API.
+
+- name: Look for the runner service drop-in of {{ absent.identity }}
+  ansible.builtin.stat:
+    path: "/etc/systemd/system/catalyst-runner@{{ absent.identity }}.service.d"
+  register: absent_dropin
+
+- name: Stop and disable the runner service of {{ absent.identity }}
+  ansible.builtin.systemd:
+    name: "catalyst-runner@{{ absent.identity }}.service"
+    enabled: false
+    state: stopped
+  when: absent_dropin.stat.exists
+
+- name: Remove the runner service drop-in of {{ absent.identity }}
+  ansible.builtin.file:
+    path: "/etc/systemd/system/catalyst-runner@{{ absent.identity }}.service.d"
+    state: absent
+  notify: Reload systemd for the runner units
+
+- name: Remove the runner directory of {{ absent.identity }}
+  ansible.builtin.file:
+    path: "/opt/catalyst-runner/{{ absent.identity }}"
+    state: absent
+
+# force: a job process the stopped service left behind must not keep the account.
+- name: Remove the runner account of {{ absent.identity }}
+  ansible.builtin.user:
+    name: "{{ absent.account }}"
+    state: absent
+    force: true
+    remove: false

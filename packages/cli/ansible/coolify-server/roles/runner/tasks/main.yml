@@ -1,0 +1,75 @@
+# GitHub Actions self-hosted runner, one per deploy identity that declares `runner: true`
+# (see "Runner contract" in ../README.md). It runs only the deploy jobs' SSH step: its account is
+# outside the docker group and has no sudo rights. Declarations: runner_identities and runner_absent.
+# The registration token is a secret: it reaches identity.yml only through CATALYST_RUNNER_TOKEN, in
+# the environment of the playbook run.
+
+# Only when a runner is declared: a server that declares none must not fail on its architecture.
+- name: Read the package architecture of the runner
+  ansible.builtin.command: dpkg --print-architecture
+  register: runner_dpkg_arch
+  check_mode: false
+  changed_when: false
+  when: runner_identities | length > 0
+
+- name: Map the package architecture to the runner release asset
+  ansible.builtin.set_fact:
+    runner_arch: "{{ {'amd64': 'x64', 'arm64': 'arm64'}[runner_dpkg_arch.stdout | trim] }}"
+  when: runner_identities | length > 0
+
+- name: Create the runner directory
+  ansible.builtin.file:
+    path: /opt/catalyst-runner
+    state: directory
+    owner: root
+    group: root
+    mode: '0755'
+  when: runner_identities | length > 0
+
+# %i is the raw instance name, the deploy identity. The account is set per instance by a drop-in,
+# because it is derived from the identity. NoNewPrivileges, ProtectSystem and PrivateTmp harden the
+# listener; KillMode=process, KillSignal and TimeoutStopSec follow the upstream template, so a
+# running job is not killed by a restart.
+- name: Install the runner service template
+  ansible.builtin.copy:
+    dest: /etc/systemd/system/catalyst-runner@.service
+    owner: root
+    group: root
+    mode: '0644'
+    content: |
+      [Unit]
+      Description=Catalyst GitHub Actions runner of %i
+      After=network-online.target
+      Wants=network-online.target
+
+      [Service]
+      ExecStart=/opt/catalyst-runner/%i/runsvc.sh
+      WorkingDirectory=/opt/catalyst-runner/%i
+      KillMode=process
+      KillSignal=SIGTERM
+      TimeoutStopSec=5min
+      Restart=always
+      NoNewPrivileges=yes
+      ProtectSystem=full
+      PrivateTmp=yes
+      SyslogIdentifier=catalyst-runner
+
+      [Install]
+      WantedBy=multi-user.target
+  when: runner_identities | length > 0
+  notify: Reload systemd for the runner units
+
+- name: Set up the runner of each declared identity
+  ansible.builtin.include_tasks: identity.yml
+  loop: "{{ runner_identities }}"
+  loop_control:
+    loop_var: runner
+    label: "{{ runner.identity }}"
+
+# Only the identities this run lists as absent: the runner of another project is none of its business.
+- name: Remove the runner of each identity that no longer declares one
+  ansible.builtin.include_tasks: absent.yml
+  loop: "{{ runner_absent }}"
+  loop_control:
+    loop_var: absent
+    label: "{{ absent.identity }}"
