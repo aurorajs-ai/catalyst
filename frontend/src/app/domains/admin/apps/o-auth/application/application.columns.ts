@@ -20,6 +20,7 @@ export const getApplicationStandaloneColumns = (properties?: {
       label: () => translator?.translate('o-auth.application.RowId') ?? 'RowId',
       sortable: true,
       filterable: true,
+      filter: { type: 'number' },
       exportable: true,
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },
@@ -32,6 +33,7 @@ export const getApplicationStandaloneColumns = (properties?: {
       sortable: true,
       searchable: true,
       filterable: true,
+      filter: { type: 'text' },
       exportable: true,
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },
@@ -44,6 +46,7 @@ export const getApplicationStandaloneColumns = (properties?: {
       sortable: true,
       searchable: true,
       filterable: true,
+      filter: { type: 'text' },
       exportable: true,
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },
@@ -56,6 +59,11 @@ export const getApplicationStandaloneColumns = (properties?: {
         'TokenEndpointAuthMethod',
       sortable: true,
       filterable: true,
+      filter: {
+        type: 'enum',
+        options: ['NONE', 'CLIENT_SECRET_BASIC'],
+        i18nPrefix: 'o-auth.application.TokenEndpointAuthMethod',
+      },
       exportable: true,
       cell: () =>
         flexRenderComponent(EnumCell, {
@@ -76,6 +84,7 @@ export const getApplicationStandaloneColumns = (properties?: {
       header: () => translator?.translate('o-auth.application.Clients') ?? 'Clients',
       searchable: true,
       filterable: true,
+      filter: { type: 'text' },
       exportable: true,
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },
