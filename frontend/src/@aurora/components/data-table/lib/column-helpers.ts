@@ -1,6 +1,15 @@
 import { flexRenderComponent, type ColumnPinningState } from '@tanstack/angular-table';
 import { SortButton } from '../components/sort-button.component';
-import type { DataTableColumnDef, LabeledColumn } from '../types';
+import {
+  CUSTOM_FIELD_FILTER_OPERATORS,
+  FILTER_OPERATORS_BY_TYPE,
+  type ColumnCustomField,
+  type ColumnFilterSpec,
+  type DataTableColumnDef,
+  type FilterableColumn,
+  type FilterOperator,
+  type LabeledColumn,
+} from '../types';
 
 /**
  * Builds the initial `ColumnPinningState` for TanStack's column pinning from
@@ -51,13 +60,31 @@ export function applySortHeaders<T>(columns: DataTableColumnDef<T>[]): DataTable
   });
 }
 
-export function getFilterableColumns<T>(columns: DataTableColumnDef<T>[]): LabeledColumn[] {
-  return columns
-    .filter(
-      (col): col is DataTableColumnDef<T> & { id: string; label: string | (() => string) } =>
-        !!col.filterable && !!col.id && !!col.label,
-    )
-    .map((col) => ({ key: col.id, label: resolveLabel(col.label) }));
+/**
+ * The operators a filterable column accepts: the six pre-change ones for a custom-field column
+ * (it keeps free text), the set of its declared filter type otherwise. The single source for the
+ * filter UI and the working-state parser.
+ */
+export function filterOperatorsOf(column: {
+  readonly filter: ColumnFilterSpec;
+  readonly customField?: ColumnCustomField;
+}): readonly FilterOperator[] {
+  if (column.customField !== undefined) return CUSTOM_FIELD_FILTER_OPERATORS;
+  return FILTER_OPERATORS_BY_TYPE[column.filter.type];
+}
+
+export function getFilterableColumns<T>(columns: DataTableColumnDef<T>[]): FilterableColumn[] {
+  return columns.flatMap((col) => {
+    if (col.filterable !== true || !col.id || !col.label) return [];
+    return [
+      {
+        key: col.id,
+        label: resolveLabel(col.label),
+        filter: col.filter,
+        operators: filterOperatorsOf(col),
+      },
+    ];
+  });
 }
 
 export function getExportableColumns<T>(columns: DataTableColumnDef<T>[]): LabeledColumn[] {
