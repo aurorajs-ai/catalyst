@@ -3,11 +3,11 @@ id: T-255
 title: >-
   Filtrar los listados por tipo de dato, con grupos AND/OR y relaciones
   asíncronas
-status: In Progress
+status: Blocked
 assignee:
   - '@carlos'
 created_date: '2026-10-10T20:58:00Z'
-updated_date: '2026-11-29T18:16:08Z'
+updated_date: '2026-11-30T18:19:13Z'
 labels:
   - tier:complex
   - lane:frontier
@@ -66,3 +66,15 @@ Files to touch:
 - [ ] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-11-30T18:19:13Z
+
+---
+
+In Progress huérfano: sin lock en .backlog/.dispatch/locks/, sin slot en slots.json, sin carpeta de intento .backlog/.dispatch/T-255/, y con updated_date de hace 24.1h (umbral 24.0h). Si era una sesión interactiva viva, corrígelo a mano y refresca la tarea.
+
+---
+<!-- COMMENTS:END -->
