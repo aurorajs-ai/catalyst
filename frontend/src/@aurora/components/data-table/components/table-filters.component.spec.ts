@@ -7,7 +7,6 @@ import { TableFilters } from './table-filters.component';
 const TRANSLATIONS = {
   Filters: 'Filters',
   ActiveFilters: 'Active filters',
-  ClearFilters: 'Clear filters',
   Close: 'Close',
   Contains: 'contains',
   Equals: 'equals',
@@ -176,11 +175,11 @@ describe('TableFilters', () => {
       expect(activeTrigger()).toBeNull();
     });
 
-    it('clear filters emits null, closes the popover and hides the button', async () => {
+    it('Clear in the popover emits null, closes the popover and hides the button', async () => {
       await render(TWO_NODES);
       await openActive();
 
-      popoverButton('Clear filters')!.click();
+      popoverButton('Clear')!.click();
       await flush();
 
       expect(emitted).toEqual([null]);
