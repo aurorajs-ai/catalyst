@@ -7,7 +7,7 @@ status: In Progress
 assignee:
   - '@carlos'
 created_date: '2026-11-30T17:57:38Z'
-updated_date: '2026-11-30T17:57:43Z'
+updated_date: '2026-11-30T22:59:00Z'
 labels:
   - tier:complex
   - lane:frontier
@@ -59,3 +59,16 @@ Files to touch:
 - [ ] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+8.2 Prueba real en s15.beopen.cloud (Ubuntu 26.04 x86_64, entorno development de IAG7, rama de prueba test/deploy-runner, CLI del worktree compilado), 2026-11-30:
+- provision con runner: true: 13 cambios; runner iag7-business-partner-portal-development online en GitHub; variable DEVELOPMENT_DEPLOY_RUNNER = ["self-hosted","iag7-business-partner-portal-development"].
+- Segundo provision: 1 cambio (el directorio pasaba de 0700 a 0755 porque la entrada ./ del tarball es 0755). Corregido con tar --no-overwrite-dir (test rojo y luego verde); tras reinstalar, el segundo provision da 0 cambios en servidor y 0 en aplicaciones.
+- provision audit: sin drift.
+- Push a environments/development (run 46531024542): build-frontend en ubuntu-latest; deploy-frontend en el runner propio, success; frontend 200. Backend omitido por el filtro de cambios (mismo paso SSH).
+- runner retirado + provision: servicio, drop-in, directorio y cuenta eliminados; runner desregistrado y variable borrada; audit sin drift; sin procesos ni unidades catalyst-runner@ en el servidor.
+- El playbook completo (rol runner incluido) corrió en el servidor con el ansible-core fijado: cierra la comprobación de sintaxis de 4.4.
+- Estado final: development sin runner, como antes de la prueba. No probado: un servidor accesible solo por VPN (queda para QA de IAG7 con autorización de IT).
+<!-- SECTION:NOTES:END -->
