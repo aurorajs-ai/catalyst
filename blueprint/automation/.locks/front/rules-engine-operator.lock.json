@@ -21,7 +21,7 @@
       "path": "frontend/src/app/domains/admin/apps/automation/automation.types.ts"
     },
     {
-      "integrity": "sha1:1075097374925c8bb229bc5e1c6b7142109c3e2f",
+      "integrity": "sha1:b05e6aa824b2cfaa63388796e9d55b15e17587b7",
       "path": "frontend/src/app/domains/admin/apps/automation/rules-engine-operator/rules-engine-operator.columns.ts"
     },
     {
@@ -37,7 +37,7 @@
       "path": "frontend/src/app/domains/admin/apps/automation/rules-engine-operator/data-access/rules-engine-operator.list-config.ts"
     },
     {
-      "integrity": "sha1:c4dbe68ff2b3703a0c4eaae00ad80a09acd4e202",
+      "integrity": "sha1:08cdab2ed6dce591e458992c2142ce60300b9435",
       "path": "frontend/src/app/domains/admin/apps/automation/rules-engine-operator/data-access/rules-engine-operator.resolvers.ts"
     },
     {

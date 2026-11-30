@@ -9,7 +9,7 @@
       "path": "frontend/public/i18n/automation/es.json"
     },
     {
-      "integrity": "sha1:de4c25bd2bea85ca6e94152f0bc700c6f0edecd3",
+      "integrity": "sha1:c7fc5a0fced69cf2bee0073a2e4030cabacb226d",
       "path": "frontend/src/app/domains/admin/apps/automation/automation.navigation.ts"
     },
     {
@@ -21,7 +21,7 @@
       "path": "frontend/src/app/domains/admin/apps/automation/automation.types.ts"
     },
     {
-      "integrity": "sha1:2cb91a3a49eba9900524b0e294977b51e22e4c4d",
+      "integrity": "sha1:c947844dd2b848d489d2c035bcc72c34e57c3514",
       "path": "frontend/src/app/domains/admin/apps/automation/state-machine-transition/state-machine-transition.columns.ts"
     },
     {
@@ -37,7 +37,7 @@
       "path": "frontend/src/app/domains/admin/apps/automation/state-machine-transition/data-access/state-machine-transition.list-config.ts"
     },
     {
-      "integrity": "sha1:5aab29cb66afd6b698299e4a73672d34f94fe88d",
+      "integrity": "sha1:930a3f8375f050d368b0b0d7f10d72cc2c51a5a3",
       "path": "frontend/src/app/domains/admin/apps/automation/state-machine-transition/data-access/state-machine-transition.resolvers.ts"
     },
     {
@@ -57,7 +57,7 @@
       "path": "frontend/src/app/domains/admin/apps/automation/state-machine-transition/features/state-machine-transition-list-actions-cell.component.ts"
     },
     {
-      "integrity": "sha1:47b15e9959b491d8166a95bd124b95d5cec4a95b",
+      "integrity": "sha1:8b23c67a0da20825a9aa968d24797ae397950ef0",
       "path": "frontend/src/app/domains/admin/apps/automation/state-machine-transition/features/state-machine-transition-list.component.ts"
     },
     {
