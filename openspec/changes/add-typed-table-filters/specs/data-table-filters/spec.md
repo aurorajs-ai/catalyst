@@ -116,7 +116,7 @@ Every foreign-key column (many-to-one, or BelongsTo one-to-one with a `field`) S
 
 ### Requirement: The filter builder SHALL open in a side panel and combine conditions in AND/OR groups
 
-The filter builder SHALL open in a side panel. It shows a root group and at most one level of subgroups. Each group has one operator, AND or OR. The user can add a condition to any group, add a subgroup to the root group only, clear all conditions and apply. Nothing reaches the list until the user applies.
+The filter builder SHALL open in a side panel. It shows a root group and at most one level of subgroups. Each group has one operator, AND or OR. The user can add a condition to any group, add a subgroup to the root group only, clear all conditions and apply. Nothing reaches the list until the user applies, except clearing: clearing SHALL remove the filter from the list at once and keep the panel open with no conditions.
 
 #### Scenario: Group with its own operator
 
@@ -128,10 +128,10 @@ The filter builder SHALL open in a side panel. It shows a root group and at most
 - **WHEN** the user looks at a subgroup in the builder
 - **THEN** it offers adding a condition but not adding another subgroup
 
-#### Scenario: Clear and apply
+#### Scenario: Clear in the panel
 
-- **WHEN** the user clears the builder and applies
-- **THEN** the list shows its rows with no filter
+- **WHEN** a filter is applied and the user clears the builder
+- **THEN** the list shows its rows with no filter at once, and the panel stays open with no conditions
 
 #### Scenario: Not applied yet
 

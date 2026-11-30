@@ -31,7 +31,7 @@ import { FilterCondition } from './filter-condition.component';
 /**
  * Side-panel body of the table filter: edits a DRAFT copy of `value` (a root group plus at most one
  * level of subgroups), reports each edit on `draftChange` and hands it to the host as the filter only
- * on `apply`. Presentational: it never touches the list, so closing the panel without applying leaves
+ * on `apply`, except Clear, which the host applies at once through `cleared`. Presentational: it never touches the list, so closing the panel without applying leaves
  * the list as it was.
  *
  * A group is addressed by `groupIndex`: `null` is the root, a number is the index of a subgroup among
@@ -189,6 +189,8 @@ export class FilterBuilder {
   // outputs
   readonly apply = output<FilterTree | null>();
   readonly cancel = output<void>();
+  /** Clear removes the applied filter at once, so the host acts on it without waiting for apply. */
+  readonly cleared = output<void>();
   /** Every edit, so the host can keep the draft while the panel is closed. */
   readonly draftChange = output<FilterGroup>();
 
@@ -280,6 +282,7 @@ export class FilterBuilder {
 
   protected clear(): void {
     this.setDraft(makeFilterGroup(groupOperatorOf(this.draft()), []));
+    this.cleared.emit();
   }
 
   protected applyDraft(): void {

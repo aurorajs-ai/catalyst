@@ -487,8 +487,9 @@ from the barrel: a re-export would pull them back into every eager import of the
   `<column> <from> – <to>`, one-sided `≥ <from>` / `≤ <to>` when a bound is open); a subgroup reads its
   conditions joined by its own operator, in parentheses. The text comes from the pure
   `describeFilterNode`. Removing a chip removes the node; the operator joining the rest never changes.
-- The builder edits a DRAFT copy and emits `apply` only from its Apply button; closing the panel any
-  other way changes nothing. Apply is enabled exactly when the working-state parser
+- The builder edits a DRAFT copy and emits `apply` only from its Apply button. Its Clear is the one
+  exception: it empties the draft and emits `cleared`, and the host removes the applied filter at
+  once while the panel stays open. Closing the panel any other way changes nothing. Apply is enabled exactly when the working-state parser
   (`parseWorkingState`) would accept the draft, so the URL can always restore what the user applied.
 - "+ group" adds a subgroup whose operator is the opposite of the root's (that is why a subgroup
   exists) and is offered only at the root. Each condition row is `au-filter-condition`: column, operator

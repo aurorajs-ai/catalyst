@@ -286,7 +286,7 @@ useUrlWorkingState deferred effect:
   and `[selected]` built from `labels()` for the current ids); custom-field columns → free text with
   `CUSTOM_FIELD_FILTER_OPERATORS`.
 - Builder rules: a root group plus at most one level of subgroups; one AND ("Y") / OR ("O") switch per
-  group; "+ condición" in every group; "+ grupo" only at the root; "Limpiar" empties the draft; "Aplicar"
+  group; "+ condición" in every group; "+ grupo" only at the root; "Limpiar" empties the draft and removes the applied filter at once (the builder emits `cleared`; the panel stays open on the empty draft, so Cancel no longer restores the old filter; decided with the owner in the visual review, so it behaves like "Limpiar filtros" of the popover); "Aplicar"
   emits the draft, or `null` when it is empty. "Aplicar" stays disabled while a condition is incomplete
   or a subgroup is empty, so the builder never emits a tree the parser would reject. Closing without
   applying discards the draft.

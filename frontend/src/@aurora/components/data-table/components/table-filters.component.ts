@@ -17,8 +17,8 @@ import { FilterBuilder } from './filter-builder.component';
  * (`hlm-sheet`) that holds the builder, and whose second part, shown only while a filter is
  * applied, carries the node count and opens a popover with one chip per root node and a button
  * that clears the whole filter. Chips stay out of the toolbar so the table does not shift. The
- * filter is applied only from the builder's `apply`; closing the panel any other way leaves the
- * list and chips as they were.
+ * filter changes only on the builder's `apply` or Clear (which removes it at once and keeps the
+ * panel open); closing the panel any other way leaves the list and chips as they were.
  */
 @Component({
   selector: 'au-table-filters',
@@ -141,6 +141,7 @@ import { FilterBuilder } from './filter-builder.component';
               [value]="draft()"
               (apply)="onApply($event)"
               (cancel)="onCancel()"
+              (cleared)="onCleared()"
               (draftChange)="draft.set($event)"
             />
           }
@@ -216,6 +217,11 @@ export class TableFilters {
   protected onApply(tree: FilterTree | null): void {
     this.set(tree);
     this.sheetOpen.set(false);
+  }
+
+  /** Clear in the panel removes the filter at once; the panel stays open on an empty draft. */
+  protected onCleared(): void {
+    if (this.tree() !== null) this.set(null);
   }
 
   protected onCancel(): void {
