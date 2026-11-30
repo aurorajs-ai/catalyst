@@ -138,6 +138,25 @@ The filter builder SHALL open in a side panel. It shows a root group and at most
 - **WHEN** the user edits conditions in the panel and closes it without applying
 - **THEN** the list and the active-filter chips are unchanged
 
+### Requirement: The panel SHALL keep an unapplied draft until Cancel or a new applied filter
+
+When the user closes the panel without applying, by its close button, Escape or a click outside, the edited conditions SHALL be shown again the next time the panel opens. Cancel SHALL discard them and show the applied filter. A new applied filter SHALL replace them.
+
+#### Scenario: Close keeps the draft
+
+- **WHEN** the user edits conditions, closes the panel with its close button and opens it again
+- **THEN** the panel shows the edited conditions, and the list is unchanged
+
+#### Scenario: Cancel discards the draft
+
+- **WHEN** the user edits conditions and presses Cancel, then opens the panel again
+- **THEN** the panel shows the applied filter
+
+#### Scenario: A new applied filter replaces the draft
+
+- **WHEN** a draft is kept and the applied filter changes
+- **THEN** the next opening of the panel shows the new applied filter
+
 ### Requirement: The filter control SHALL be a split button
 
 The filter control in the toolbar SHALL be a split button. Its first part SHALL open the side panel. Its second part SHALL appear only while a filter is applied, SHALL show the number of root nodes, and SHALL open the active-filter popover. The toolbar itself SHALL show no chips.

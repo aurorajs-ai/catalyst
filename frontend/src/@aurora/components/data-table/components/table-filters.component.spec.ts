@@ -7,6 +7,7 @@ import { TableFilters } from './table-filters.component';
 const TRANSLATIONS = {
   Filters: 'Filters',
   ActiveFilters: 'Active filters',
+  ActiveFiltersCount: 'Active filters: {{count}}',
   Close: 'Close',
   Contains: 'contains',
   Equals: 'equals',
@@ -128,6 +129,7 @@ describe('TableFilters', () => {
       await render(TWO_NODES);
 
       expect(activeTrigger()?.textContent?.replace(/\s+/g, ' ')).toContain('2');
+      expect(activeTrigger()?.getAttribute('aria-label')).toBe('Active filters: 2');
       expect(trigger().textContent).not.toMatch(/\d/);
     });
 
@@ -227,7 +229,7 @@ describe('TableFilters', () => {
       await flush();
 
       await removeFirstCondition();
-      overlayButton('Cancel')?.click();
+      overlayButton('Cancel')!.click();
       await flush();
 
       expect(emitted).toEqual([]);
@@ -245,8 +247,9 @@ describe('TableFilters', () => {
         await open();
         await removeFirstCondition();
 
-        overlayButton('Close')?.click();
+        overlayButton('Close')!.click();
         await flush();
+        expect(document.querySelector('au-filter-builder')).toBeNull();
         await open();
 
         expect(emitted).toEqual([]);
@@ -259,7 +262,7 @@ describe('TableFilters', () => {
         await open();
         await removeFirstCondition();
 
-        overlayButton('Cancel')?.click();
+        overlayButton('Cancel')!.click();
         await flush();
         await open();
 
@@ -270,8 +273,9 @@ describe('TableFilters', () => {
         await render(TWO_NODES);
         await open();
         await removeFirstCondition();
-        overlayButton('Close')?.click();
+        overlayButton('Close')!.click();
         await flush();
+        expect(document.querySelector('au-filter-builder')).toBeNull();
 
         fixture.componentRef.setInput('value', { and: [NAME_LEAF] });
         await flush();
@@ -287,7 +291,7 @@ describe('TableFilters', () => {
       await flush();
 
       await removeFirstCondition();
-      overlayButton('Apply')?.click();
+      overlayButton('Apply')!.click();
       await flush();
 
       expect(emitted).toEqual([{ or: [SUBGROUP] }]);
@@ -300,13 +304,17 @@ describe('TableFilters', () => {
       trigger().click();
       await flush();
 
-      overlayButton('Clear')?.click();
+      overlayButton('Clear')!.click();
       await flush();
 
       expect(emitted).toEqual([null]);
       expect(activeTrigger()).toBeNull();
       expect(document.querySelector('hlm-sheet-content au-filter-builder')).not.toBeNull();
       expect(conditionCount()).toBe(0);
+      const rootOr = document.querySelector(
+        'hlm-sheet-content hlm-toggle-group button[value="or"]',
+      );
+      expect(rootOr?.getAttribute('aria-pressed')).toBe('true');
     });
 
     it('Clear in the panel emits nothing when no filter is applied', async () => {
@@ -314,7 +322,7 @@ describe('TableFilters', () => {
       trigger().click();
       await flush();
 
-      overlayButton('Clear')?.click();
+      overlayButton('Clear')!.click();
       await flush();
 
       expect(emitted).toEqual([]);

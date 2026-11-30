@@ -1,5 +1,6 @@
 {
   "ActiveFilters": "Filtros activos",
+  "ActiveFiltersCount": "Filtros activos: {{count}}",
   "Between": "Entre",
   "IsOneOf": "es uno de",
   "IsNoneOf": "no es ninguno de",

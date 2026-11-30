@@ -204,6 +204,16 @@ describe('FilterBuilder', () => {
       ]);
     });
 
+    it('keeps the active operator selected when it is clicked again', async () => {
+      await render(WITH_SUBGROUP);
+      const and = toggleItem(switches()[0], 'and')!;
+      expect(and.getAttribute('aria-pressed')).toBe('true');
+
+      await click(and);
+
+      expect(and.getAttribute('aria-pressed')).toBe('true');
+    });
+
     it('adds a condition on the first column to the group it belongs to', async () => {
       await render(WITH_SUBGROUP);
 
