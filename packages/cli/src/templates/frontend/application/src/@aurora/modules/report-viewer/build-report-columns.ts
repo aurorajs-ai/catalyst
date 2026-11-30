@@ -158,8 +158,6 @@ export function buildReportColumns(
     // ── Toggles ────────────────────────────────────────────────────────────
     // display overrides role default (true) when declared.
     const sortable = display?.sortable ?? true;
-    // DataTableColumnDef has no default filterable — leave undefined unless set.
-    const filterable = display?.filterable ?? undefined;
     const exportable = display?.exportable ?? true;
     // searchable: apply only when explicitly declared (no role-based default — not all report
     // columns should participate in search by default).
@@ -186,8 +184,6 @@ export function buildReportColumns(
       },
       // align: only set when right-aligned (left is the default, no class needed)
       ...(align !== undefined ? { align } : {}),
-      // filterable: only set when explicitly declared in display
-      ...(filterable !== undefined ? { filterable } : {}),
       // searchable: only set when explicitly declared in display
       ...(searchable !== undefined ? { searchable } : {}),
       // numeric: only set when true — feeds the CSV/XLS export generator

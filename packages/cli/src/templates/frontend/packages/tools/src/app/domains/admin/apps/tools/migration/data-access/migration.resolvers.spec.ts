@@ -1,6 +1,7 @@
 import '@angular/compiler';
 import { TestBed } from '@angular/core/testing';
 import type { ActivatedRouteSnapshot, RouterStateSnapshot } from '@angular/router';
+import { encodeFilterTree } from '@aurora';
 import { Apollo } from 'apollo-angular';
 import { firstValueFrom, of, type Observable } from 'rxjs';
 import { migrationListResolver } from './migration.resolvers';
@@ -38,5 +39,25 @@ describe('migrationListResolver', () => {
     expect(variables.query.limit).toBe(20);
     expect(variables.query.order[0]).toEqual({ field: 'name', dir: 'desc' });
     expect(resolved.workingState.state).toMatchObject({ page: 2, size: 20 });
+  });
+
+  it('compiles the typed filter tree with the module columns into the exact where', () => {
+    const filter = encodeFilterTree({
+      and: [
+        { or: [{ c: 'name', o: 'contains', v: 'add' }, { c: 'executionOrder', o: 'equals', v: '2' }] },
+        { c: 'isActive', o: 'equals', v: 'true' },
+      ],
+    });
+    TestBed.runInInjectionContext(() =>
+      migrationListResolver(listRoute({ filter }), {} as RouterStateSnapshot),
+    );
+
+    const variables = query.mock.calls[0][0].variables as { query: { where: unknown } };
+    expect(variables.query.where).toEqual({
+      and: [
+        { or: [{ name: { iLike: '%add%' } }, { executionOrder: { eq: 2 } }] },
+        { isActive: { eq: true } },
+      ],
+    });
   });
 });
