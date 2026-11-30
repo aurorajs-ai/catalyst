@@ -1,4 +1,5 @@
 import { BooleanInput } from '@angular/cdk/coercion';
+import { PositionStrategy } from '@angular/cdk/overlay';
 import {
   booleanAttribute,
   ChangeDetectionStrategy,
@@ -21,6 +22,7 @@ import { ClassValue } from 'cn';
   template: `
     <hlm-dialog
       [state]="_state()"
+      [positionStrategy]="positionStrategy()"
       (stateChanged)="stateChanged($event)"
     >
       <hlm-dialog-content
@@ -47,6 +49,9 @@ export class HlmCommandDialog {
   public readonly showCloseButton = input<boolean, BooleanInput>(false, {
     transform: booleanAttribute,
   });
+
+  /** Forwarded to `hlm-dialog`; `null` keeps Brain's default (centred on both axes). */
+  public readonly positionStrategy = input<PositionStrategy | null>(null);
 
   public readonly dialogContentClass = input<ClassValue>('');
   protected readonly _computedDialogContentClass = computed(() =>

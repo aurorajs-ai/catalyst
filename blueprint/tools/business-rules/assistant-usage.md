@@ -271,7 +271,7 @@ El asistente solo puede ofrecer acciones que una pantalla ha declarado en `actio
 - `frontend/src/@aurora/modules/guided-action/guided-action-runner.service.ts:101-114` — `prefillForm`: espera el registro del formulario acotada por `CREATE_CONTROL_TIMEOUT_MS`; si no llega, un `console.warn` y nada escrito (casos 14, 15).
 - `frontend/src/@aurora/modules/assisted-form/assisted-form.service.ts:127-151` — `patch`: descarta lo que no es una opción del formulario abierto, un campo deshabilitado o inexistente (caso 16).
 - `frontend/src/app/domains/admin/apps/tools/assistant/tools-assistant.service.ts:255-278` — `runAction`: delega en el ejecutor con el `prefill` de la acción y envía solo los informes del turno (casos 17, 18, 20).
-- `frontend/src/@aurora/modules/command-palette/command-palette.component.ts:398` — la paleta llama a `runner.run(action)` sin opciones (caso 19).
+- `frontend/src/@aurora/modules/command-palette/command-palette.component.ts:408` — la paleta llama a `runner.run(action)` sin opciones (caso 19).
 
 ### Tests
 
