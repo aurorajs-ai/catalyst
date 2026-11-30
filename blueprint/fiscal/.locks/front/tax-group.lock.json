@@ -21,7 +21,7 @@
       "path": "frontend/src/app/domains/admin/apps/fiscal/fiscal.types.ts"
     },
     {
-      "integrity": "sha1:0028c6d41e78674a9d093c4cf70b3bf8e5866f0e",
+      "integrity": "sha1:1c84bcfb8b92e715b7b9215fe95853e6088d2123",
       "path": "frontend/src/app/domains/admin/apps/fiscal/tax-group/tax-group.columns.ts"
     },
     {
@@ -37,7 +37,7 @@
       "path": "frontend/src/app/domains/admin/apps/fiscal/tax-group/data-access/tax-group.list-config.ts"
     },
     {
-      "integrity": "sha1:5681fa2c28f8bab7794b19e38854aaf2e18cad4f",
+      "integrity": "sha1:5f8d0147dc51f66cb4b79c98a5de681d8ba82f5f",
       "path": "frontend/src/app/domains/admin/apps/fiscal/tax-group/data-access/tax-group.resolvers.ts"
     },
     {
