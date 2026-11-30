@@ -7,7 +7,7 @@ status: In Progress
 assignee:
   - '@carlos'
 created_date: '2026-10-10T20:58:00Z'
-updated_date: '2026-11-30T22:21:16Z'
+updated_date: '2026-11-30T22:38:10Z'
 labels:
   - tier:complex
   - lane:frontier
@@ -89,6 +89,8 @@ Files to touch:
 Verificación: judgment-day (dos jueces) + `/code-review high` sobre el cambio; segundo judgment-day (dos jueces + re-juicio) sobre los commits posteriores: APPROVED. Specs de `src/@aurora`: 2077 en verde; `pnpm cli:test`: 5322 en verde; build del front en verde (aviso de presupuesto inicial ya presente en main: +52,6 kB en main, +69,5 kB en la rama); `hr:lint-barrels` sin violaciones bloqueantes (34 avisos informativos HR-BARRELS-005 nuevos en listados generados: importan `../../<destino>/<destino>.columns` en vez del barrel).
 
 PR: https://github.com/aurorajs-ai/catalyst/pull/804
+
+Archivo (2026-11-30): cambio archivado como openspec/changes/archive/2026-11-30-add-typed-table-filters; specs principales sincronizadas (data-table-filters nueva; data-table-working-state, frontend-module-generator, frontend-query-dsl-builders y data-table-composables actualizadas). /business-rules:promote: sin cambios (la propuesta solo declara BR-REPORT-015 como mantiene, sin reglas nuevas).
 <!-- SECTION:NOTES:END -->
 
 ## Comments
