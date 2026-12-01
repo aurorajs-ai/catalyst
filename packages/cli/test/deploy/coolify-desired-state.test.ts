@@ -67,6 +67,7 @@ function makeTarget(overrides: Partial<CoolifyEnvironmentTarget['back']> = {}): 
     },
     name: 'prod',
     project: { name: 'example', repo: 'example-org/example' },
+    runner: false,
     server: { host: '203.0.113.10', port: 22, privateKeyPath: '/k', user: 'root' },
     source: 'main',
   };

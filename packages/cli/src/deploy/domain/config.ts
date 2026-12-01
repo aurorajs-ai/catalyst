@@ -60,6 +60,7 @@ interface RawEnvironmentConfig {
   back?: RawTargetConfig;
   backups?: null | RawBackupsConfig;
   front?: RawTargetConfig;
+  runner?: boolean;
   server?: RawServerConfig;
   source?: string;
 }
@@ -168,6 +169,8 @@ export interface EnvironmentConfig {
   /** Present when the environment declares `backups`, even an empty block. */
   backups?: EnvironmentBackupsConfig;
   front?: TargetConfig;
+  /** `true` runs the deploy jobs on a self-hosted runner. Not validated here. */
+  runner?: boolean;
   server: ServerConfig;
   source: string;
 }
@@ -310,6 +313,7 @@ export function loadConfig(configPath: string): AuroraConfig {
       : server;
 
     const envConfig: EnvironmentConfig = {
+      runner: rawEnv.runner,
       server: envServer,
       source: rawEnv.source ?? 'main',
     };

@@ -3,6 +3,7 @@ import { basename } from 'node:path';
 import type { BackupDestination } from '../domain/backup-declaration.js';
 import type { DeployKeyEntry } from '../domain/deploy-key.js';
 import type { CoolifyServerTarget } from '../domain/deployment-resolver.js';
+import type { CiCdPort } from '../ports/cicd.port.js';
 import type { LoggerPort } from '../ports/logger.port.js';
 import type {
   AuditOptions,
@@ -44,6 +45,7 @@ const LOCK_BUSY_EXIT = 75;
 const LOCK_COMMAND = ['flock', '-n', '-E', String(LOCK_BUSY_EXIT), LOCK_FILE];
 const VENV_ROOT = '/opt/catalyst/ansible';
 const ADMIN_PASSWORD_ENV_VAR = 'CATALYST_COOLIFY_ADMIN_PASSWORD';
+const RUNNER_TOKEN_ENV_VAR = 'CATALYST_RUNNER_TOKEN';
 
 const PROBE_TIMEOUT_MS = 60_000;
 const BOOTSTRAP_TIMEOUT_MS = 10 * 60_000;
@@ -61,6 +63,8 @@ export interface CoolifyPlatformSecrets {
 export interface CoolifyPlatformAdapterOptions {
   /** Directory of the playbook bundle; defaults to the one shipped in the package. */
   bundleDir?: string;
+  /** Issues the self-hosted runner registration token a `provision` run delivers to the playbook. */
+  cicd: CiCdPort;
   logger: LoggerPort;
   remoteShell: RemoteShellPort;
   secrets: CoolifyPlatformSecrets;
@@ -91,12 +95,14 @@ function toRemoteTarget(target: CoolifyServerTarget): RemoteTarget {
  */
 export class CoolifyPlatformAdapter implements PlatformPort {
   private readonly bundleDir: string;
+  private readonly cicd: CiCdPort;
   private readonly logger: LoggerPort;
   private readonly remoteShell: RemoteShellPort;
   private readonly secrets: CoolifyPlatformSecrets;
 
   constructor(options: CoolifyPlatformAdapterOptions) {
     this.bundleDir = options.bundleDir ?? resolveBundleDir();
+    this.cicd = options.cicd;
     this.logger = options.logger;
     this.remoteShell = options.remoteShell;
     this.secrets = options.secrets;
@@ -385,6 +391,15 @@ export class CoolifyPlatformAdapter implements PlatformPort {
     const secrets: Record<string, string> = adminPasswordRequired
       ? { [ADMIN_PASSWORD_ENV_VAR]: this.secrets.adminPassword! }
       : {};
+
+    // One token per server, requested right before its playbook: it lives one hour, so a
+    // multi-server run cannot spend it on an earlier server. The audit registers nothing.
+    const runnerEnvironment = target.environments.find((environment) => environment.runner);
+    if (mode === 'ensure' && runnerEnvironment) {
+      secrets[RUNNER_TOKEN_ENV_VAR] = await this.cicd.createRunnerRegistrationToken({
+        repo: runnerEnvironment.project.repo,
+      });
+    }
 
     const result = await this.remoteShell.run({
       argv: [

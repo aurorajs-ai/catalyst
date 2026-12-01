@@ -416,6 +416,7 @@ describe('resolveDeployment', () => {
                 },
                 name: 'prod',
                 project: { name: 'p', repo: 'o/p' },
+                runner: false,
                 server: {
                   host: '203.0.113.10',
                   port: 22,
@@ -684,6 +685,52 @@ describe('resolveDeployment', () => {
 
       expect(message).to.include('environments.prod.back.redis');
       expect(message).to.include('true or false');
+    });
+
+    describe('runner', () => {
+      function runnerOf(runner?: EnvironmentConfig['runner']): boolean {
+        const result = resolveDeployment(
+          makeConfig({ overrides: { prod: { runner } } }),
+          ['prod'],
+          io,
+        );
+
+        return environmentsOf(result)[0].runner;
+      }
+
+      it('resolves runner: true to true', () => {
+        expect(runnerOf(true)).to.equal(true);
+      });
+
+      it('resolves an absent runner to false', () => {
+        expect(runnerOf()).to.equal(false);
+      });
+
+      it('resolves runner: false to false', () => {
+        expect(runnerOf(false)).to.equal(false);
+      });
+
+      it('rejects a non-boolean runner together with the other declaration errors', () => {
+        const message = errorOf(() =>
+          resolveDeployment(
+            makeConfig({
+              overrides: {
+                prod: {
+                  back: target({ redis: 'yes' as unknown as boolean }),
+                  runner: 'yes' as unknown as boolean,
+                },
+              },
+            }),
+            ['prod'],
+            io,
+          ),
+        );
+
+        expect(message).to.include(
+          'environments.prod.runner "yes" is not valid: true or false is required.',
+        );
+        expect(message).to.include('environments.prod.back.redis');
+      });
     });
 
     for (const bad of ['repo', 'a/b/c', '/b', 'a/', 'a b/c', '']) {

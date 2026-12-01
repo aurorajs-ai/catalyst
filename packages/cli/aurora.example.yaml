@@ -49,6 +49,7 @@ sheets:
 
 # Each environment's back and front are required, and:
 #   back.redis: true            optional; absent = no Redis
+#   runner: true                optional, per environment; absent = false (see prod below)
 #   back.domain / front.domain  optional; absent = Coolify generates the public domain
 #   back.database.type          must be postgresql
 #
@@ -96,6 +97,8 @@ environments:
 
   prod:
     source: qa # promotes qa → prod (pushes to environments/prod)
+    # runner: true # install a self-hosted runner on this server and run the deploy jobs on it,
+    #              # for a server that GitHub-hosted runners cannot reach over SSH (default: false)
     server: # override server for prod
       host: 10.0.0.1
       # ssh:

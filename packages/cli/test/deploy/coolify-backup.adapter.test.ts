@@ -41,6 +41,7 @@ function target(name = 'prod', server = '203.0.113.10'): CoolifyEnvironmentTarge
     front: { envConfiguration: name, image: 'ghcr.io/o/p/frontend' },
     name,
     project: { name: 'alpha', repo: 'o/p' },
+    runner: false,
     server: { host: server, port: 22, privateKeyPath: '/k', user: 'ubuntu' },
     source: 'main',
   };
