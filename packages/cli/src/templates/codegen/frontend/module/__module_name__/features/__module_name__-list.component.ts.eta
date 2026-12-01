@@ -204,6 +204,7 @@
   const auroraItems = [
     'ColumnToggle',
     'DataTable',
+    'DataTableViews',
     'DEFAULT_PAGE_SIZE',
     'getExportableColumns',
     'getFilterableColumns',
@@ -410,6 +411,7 @@
     ...(usesIcons ? ['NgIcon'] : []),
     'ColumnToggle',
     'DataTable',
+    'DataTableViews',
     'TableExport',
     'TableFilters',
     'TablePagination',
@@ -486,11 +488,29 @@ _%>
 
       <!-- Toolbar -->
       <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-        <au-table-search
-          [placeholder]="t('FilterPlaceholder')"
-          [value]="paginated.search.value()"
-          (search)="paginated.setSearch($event)"
-        />
+        <div class="flex items-center gap-2">
+          <au-table-search
+            [placeholder]="t('FilterPlaceholder')"
+            [value]="paginated.search.value()"
+            (search)="paginated.setSearch($event)"
+          />
+<% if (supportsEmbed) { -%>
+          @if (mode() === 'standalone') {
+<% } -%>
+<% const vi = supportsEmbed ? '    ' : ''; -%>
+<%~ vi %>          <au-data-table-views
+<%~ vi %>            [tableId]="tableId<% if (supportsEmbed) { %>()<% } %>"
+<%~ vi %>            [workingState]="urlState"
+<%~ vi %>            [columnToggle]="columnToggle"
+<%~ vi %>            [columns]="filterableColumns()"
+<% if (hasFilterSources) { -%>
+<%~ vi %>            [relationSources]="relationFilterSources"
+<% } -%>
+<%~ vi %>          />
+<% if (supportsEmbed) { -%>
+          }
+<% } -%>
+        </div>
         <div class="flex items-center gap-2">
 <% if (!createExcluded) { -%>
 <% if (isDialog) { -%>
@@ -531,6 +551,7 @@ _%>
             (filtersChange)="paginated.setFilters($event)"
           />
           <au-column-toggle
+            #columnToggle
             [tableId]="tableId<% if (supportsEmbed) { %>()<% } %>"
             [table]="paginated.table"
             [columns]="toggleableColumns()"
@@ -547,11 +568,7 @@ _%>
       <au-data-table
         data-tour="<%= bcKebab %>.<%= modKebab %>.table"
         [table]="paginated.table"
-<% if (hasCustomFields) { -%>
         [loading]="paginated.loading() || urlState.pending()"
-<% } else { -%>
-        [loading]="paginated.loading()"
-<% } -%>
         [emptyMessage]="t('<%= bcKebab %>.<%= modKebab %>.No<%= modNamesPascal %>Found')"
 <% if (supportsEmbed) { -%>
         [surface]="surface()"
