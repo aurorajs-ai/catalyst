@@ -129,7 +129,7 @@ const SUDO_PERMISSION = 'iam.sudo';
       lucideUsers,
     }),
   ],
-  host: { class: 'block' },
+  host: { class: 'block shrink-0' },
   template: `
     @if (store.available) {
       <ng-container *transloco="let t">
@@ -146,7 +146,13 @@ const SUDO_PERMISSION = 'iam.sudo';
             [attr.data-views-trigger-icon]="kindIcon()"
             [name]="kindIcon()"
           />
-          <span class="sr-only max-w-48 truncate sm:not-sr-only">
+          <!-- Two spans, not sr-only + sm:not-sr-only: not-sr-only resets white-space and
+               overflow, so the name wrapped and the button shrank on narrow screens. -->
+          <span class="sr-only">{{ activeView()?.name ?? t('TableViews.DefaultView') }}</span>
+          <span
+            aria-hidden="true"
+            class="hidden max-w-48 truncate sm:block"
+          >
             {{ activeView()?.name ?? t('TableViews.DefaultView') }}
           </span>
           @if (modified()) {
