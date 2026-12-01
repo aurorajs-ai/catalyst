@@ -3,11 +3,11 @@ id: T-464
 title: >-
   Desplegar en servidores sin acceso SSH desde GitHub con un runner propio
   declarado en aurora.yaml
-status: In Progress
+status: Done
 assignee:
   - '@carlos'
 created_date: '2026-11-30T17:57:38Z'
-updated_date: '2026-12-01T11:42:18Z'
+updated_date: '2026-12-01T12:07:41Z'
 labels:
   - tier:complex
   - lane:frontier
@@ -121,6 +121,14 @@ created: 2026-12-01T11:42:18Z
 ---
 
 Done escrito a mano revertido a In Progress: la rama task/T-464 existe pero GitHub no reporta su PR como mergeada (estado: OPEN).
+
+---
+
+created: 2026-12-01T12:07:41Z
+
+---
+
+PR mergeado: tarea completada.
 
 ---
 <!-- COMMENTS:END -->
