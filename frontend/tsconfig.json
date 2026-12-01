@@ -28,8 +28,8 @@
       "@aurora/components/data-table/services/data-table-views-store": [
         "./src/@aurora/components/data-table/services/data-table-views-store.ts"
       ],
-      "@aurora/components/data-table/services/local-storage-data-table-layout-store": [
-        "./src/@aurora/components/data-table/services/local-storage-data-table-layout-store.ts"
+      "@aurora/components/data-table/services/session-storage-data-table-layout-store": [
+        "./src/@aurora/components/data-table/services/session-storage-data-table-layout-store.ts"
       ],
       "@aurora/components/data-table/services/no-data-table-views-store": [
         "./src/@aurora/components/data-table/services/no-data-table-views-store.ts"

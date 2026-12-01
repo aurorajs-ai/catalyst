@@ -9,6 +9,7 @@ import type { EnvironmentProviders, Provider } from '@angular/core';
 import { CustomFieldCatalogService } from '@aurora/components/custom-field-capture-form/custom-field-catalog.service';
 import { DataTableLayoutStore } from '@aurora/components/data-table/services/data-table-layout-store';
 import { DataTableViewsStore } from '@aurora/components/data-table/services/data-table-views-store';
+import { SessionStorageDataTableLayoutStore } from '@aurora/components/data-table/services/session-storage-data-table-layout-store';
 import { CurrentAccountService } from '@aurora/modules/authentication';
 import { CommandPaletteAssistant } from '@aurora/modules/command-palette/command-palette-assistant';
 import { HelpAssistantEntry } from '@aurora/modules/manual';
@@ -16,7 +17,6 @@ import { CurrentAccountIamAdapter } from './domains/admin/apps/iam/account/adapt
 import { ToolsCommandPaletteAssistant } from './domains/admin/apps/tools/assistant/tools-command-palette-assistant';
 import { ToolsHelpAssistantEntry } from './domains/admin/apps/tools/assistant/tools-help-assistant-entry';
 import { CustomFieldCatalogToolsAdapter } from './domains/admin/apps/tools/custom-field-definition/data-access/custom-field-catalog.adapter';
-import { TableViewLayoutToolsStore } from './domains/admin/apps/tools/table-view/data-access/table-view-layout-tools-store';
 import { TableViewToolsStore } from './domains/admin/apps/tools/table-view/data-access/table-view-tools-store';
 import { projectProviders } from './project.composition';
 /**
@@ -26,7 +26,7 @@ import { projectProviders } from './project.composition';
  */
 export const auroraPortProviders: Array<EnvironmentProviders | Provider> = [
   { provide: CurrentAccountService, useClass: CurrentAccountIamAdapter },
-  { provide: DataTableLayoutStore, useClass: TableViewLayoutToolsStore },
+  { provide: DataTableLayoutStore, useClass: SessionStorageDataTableLayoutStore },
   { provide: DataTableViewsStore, useClass: TableViewToolsStore },
   { provide: CustomFieldCatalogService, useClass: CustomFieldCatalogToolsAdapter },
   { provide: HelpAssistantEntry, useClass: ToolsHelpAssistantEntry },

@@ -63,7 +63,7 @@ const PINNED_WIDTH_WARNING_RATIO = 0.5;
  *
  * Persistence: pinning + visibility + order go through the `DataTableLayoutStore`
  * port, keyed by `tableId`. The declared defaults apply first; the stored layout
- * is applied when the port emits it (at once for `localStorage`, later for a
+ * is applied when the port emits it (at once for `sessionStorage`, later for a
  * remote store). Reset clears the stored layout and restores the defaults derived
  * from the column definitions.
  */

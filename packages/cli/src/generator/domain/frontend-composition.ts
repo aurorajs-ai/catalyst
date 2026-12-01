@@ -54,8 +54,8 @@ const DEFAULT_BINDINGS: PackageManifestBinding[] = [
   },
   {
     adapter: {
-      from: '@aurora/components/data-table/services/local-storage-data-table-layout-store',
-      name: 'LocalStorageDataTableLayoutStore',
+      from: '@aurora/components/data-table/services/session-storage-data-table-layout-store',
+      name: 'SessionStorageDataTableLayoutStore',
     },
     token: {
       from: '@aurora/components/data-table/services/data-table-layout-store',

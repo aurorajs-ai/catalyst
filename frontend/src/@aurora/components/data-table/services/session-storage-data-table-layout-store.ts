@@ -9,12 +9,12 @@ function storageKey(tableId: TableId): string {
   return `${STORAGE_KEY_PREFIX}:${tableId}`;
 }
 
-/** Scaffold adapter: the layout stays in this browser, under the key earlier versions used. */
+/** Scaffold adapter: the layout lasts for the browser tab session, like the rest of the manual table state. */
 @Injectable()
-export class LocalStorageDataTableLayoutStore extends DataTableLayoutStore {
+export class SessionStorageDataTableLayoutStore extends DataTableLayoutStore {
   load(tableId: TableId): Observable<ColumnLayout | null> {
     try {
-      const raw = localStorage.getItem(storageKey(tableId));
+      const raw = sessionStorage.getItem(storageKey(tableId));
       if (!raw) return of(null);
 
       const parsed = JSON.parse(raw) as Partial<ColumnLayout>;
@@ -28,7 +28,7 @@ export class LocalStorageDataTableLayoutStore extends DataTableLayoutStore {
 
   save(tableId: TableId, layout: ColumnLayout): void {
     try {
-      localStorage.setItem(storageKey(tableId), JSON.stringify(layout));
+      sessionStorage.setItem(storageKey(tableId), JSON.stringify(layout));
     } catch {
       // Quota or blocked storage: the layout simply is not kept.
     }
@@ -36,7 +36,7 @@ export class LocalStorageDataTableLayoutStore extends DataTableLayoutStore {
 
   clear(tableId: TableId): void {
     try {
-      localStorage.removeItem(storageKey(tableId));
+      sessionStorage.removeItem(storageKey(tableId));
     } catch {
       // Blocked storage: nothing to clear.
     }
