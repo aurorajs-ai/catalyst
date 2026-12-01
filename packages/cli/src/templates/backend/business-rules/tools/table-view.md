@@ -199,10 +199,8 @@ Guardar las columnas por defecto de un `tableId` crea o reemplaza la única vist
 
 ### Tests
 
-- `backend/src/@app/tools/table-view/application/save-default-columns/tools-save-default-columns-table-view.handler.spec.ts` — `'stores one personal, untenanted default view of the token account in a single upsert'`, `'derives the same id for the same account and tableId, so concurrent saves meet on one row'`, `'derives another id for %s'`, `'keeps the filter and sort of the existing default view and replaces only the columns'`, `'returns the view read back after the save'`, `'refuses with a 403 without the read permission derived from the tableId and writes nothing'`.
 - `backend/src/@app/tools/table-view/application/update-own/tools-update-own-table-view.handler.spec.ts` — `'never turns the default view into a shared one'`, `'ignores a tableId, owner or default flag in the payload'`.
 - `backend/src/@app/tools/table-view/application/create-own/tools-create-own-table-view.handler.spec.ts` — `'takes the owner from the token whatever the payload says and never writes isDefault'`.
-- `backend/test/acceptance/tools/table-view.e2e-spec.ts` — `'two sequential default-column saves leave one default row with the last layout'`, `'two concurrent default-column saves leave exactly one default row'`.
 
 ### Reglas relacionadas
 

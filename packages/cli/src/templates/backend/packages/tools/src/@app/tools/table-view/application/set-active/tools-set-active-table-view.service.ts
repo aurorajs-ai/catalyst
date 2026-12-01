@@ -4,12 +4,11 @@ import { HandlerMeta } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';
 
 /**
- * Creates or replaces a default view in ONE statement (`INSERT ... ON CONFLICT (id) DO UPDATE`).
- * A find-then-insert would race, and the table has no partial unique index to catch a duplicate:
- * the deterministic id is what makes two concurrent saves converge on one row.
+ * Upserts the default view in ONE statement. The caller restricts the conflict update through
+ * `handlerMeta.repositoryOptions.conflictUpdateFields`, so an existing row keeps its columns.
  */
 @Injectable()
-export class ToolsSaveDefaultColumnsTableViewService {
+export class ToolsSetActiveTableViewService {
   constructor(private readonly repository: ToolsDrizzleTableViewRepository) {}
 
   async main(view: ToolsCreateTableViewInput, handlerMeta?: HandlerMeta): Promise<void> {
