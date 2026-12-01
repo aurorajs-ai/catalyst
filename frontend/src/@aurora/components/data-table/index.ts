@@ -28,7 +28,7 @@ export * from './services/column-config-storage';
 export * from './services/data-table-layout-store';
 export * from './services/data-table-views-store';
 export * from './services/in-memory-column-config-storage';
-export * from './services/local-storage-data-table-layout-store';
+export * from './services/session-storage-data-table-layout-store';
 export * from './services/no-data-table-views-store';
 export * from './services/working-state-storage';
 export * from './types';

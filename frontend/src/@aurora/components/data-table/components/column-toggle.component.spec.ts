@@ -6,7 +6,7 @@ import { Subject, of } from 'rxjs';
 import { useTableColumnVisibility } from '../../../composables/atoms/data-table/use-table-column-visibility';
 import { useDataTable } from '../../../composables/presets/use-data-table';
 import { DataTableLayoutStore, type ColumnLayout } from '../services/data-table-layout-store';
-import { LocalStorageDataTableLayoutStore } from '../services/local-storage-data-table-layout-store';
+import { SessionStorageDataTableLayoutStore } from '../services/session-storage-data-table-layout-store';
 import type { DataTableColumnDef, LabeledColumn } from '../types';
 import { ColumnToggle } from './column-toggle.component';
 
@@ -38,7 +38,7 @@ const PERSISTED_B_HIDDEN = {
 function mount(
   tableId: string,
   router = { url: '/iam/tag' },
-  store: DataTableLayoutStore = new LocalStorageDataTableLayoutStore(),
+  store: DataTableLayoutStore = new SessionStorageDataTableLayoutStore(),
   declared: { columns?: DataTableColumnDef<Row>[]; visibility?: VisibilityState } = {},
 ) {
   TestBed.configureTestingModule({
@@ -66,12 +66,12 @@ function mount(
 }
 
 function stored(key: string): unknown {
-  const raw = localStorage.getItem(key);
+  const raw = sessionStorage.getItem(key);
   return raw === null ? null : JSON.parse(raw);
 }
 
 describe('ColumnToggle persistence key', () => {
-  beforeEach(() => localStorage.clear());
+  beforeEach(() => sessionStorage.clear());
 
   it('persists under au-data-table-state:<tableId>', () => {
     const { fixture, table } = mount('iam.tag.list');
@@ -83,7 +83,7 @@ describe('ColumnToggle persistence key', () => {
   });
 
   it('restores the entry stored under the tableId key', () => {
-    localStorage.setItem(KEY, JSON.stringify(PERSISTED_B_HIDDEN));
+    sessionStorage.setItem(KEY, JSON.stringify(PERSISTED_B_HIDDEN));
 
     const { table } = mount('iam.tag.list');
 
@@ -100,11 +100,11 @@ describe('ColumnToggle persistence key', () => {
     fixture.detectChanges();
 
     expect(stored(KEY)).toMatchObject({ columnVisibility: { b: false } });
-    expect(Object.keys(localStorage)).toEqual([KEY]);
+    expect(Object.keys(sessionStorage)).toEqual([KEY]);
   });
 
   it('keeps two tableIds independent', () => {
-    localStorage.setItem(OTHER_KEY, JSON.stringify(PERSISTED_B_HIDDEN));
+    sessionStorage.setItem(OTHER_KEY, JSON.stringify(PERSISTED_B_HIDDEN));
 
     const { fixture, table } = mount('iam.tag.list');
     expect(table.getState().columnVisibility).toEqual({});
@@ -117,7 +117,7 @@ describe('ColumnToggle persistence key', () => {
   });
 
   it('ignores an entry under the old url-based key and applies the declared defaults', () => {
-    localStorage.setItem(
+    sessionStorage.setItem(
       'au-data-table-state:/iam/tag:iam.tag.list',
       JSON.stringify(PERSISTED_B_HIDDEN),
     );
@@ -129,13 +129,13 @@ describe('ColumnToggle persistence key', () => {
   });
 
   it('removes the entry of the current key on reset and restores the defaults', () => {
-    localStorage.setItem(KEY, JSON.stringify(PERSISTED_B_HIDDEN));
-    localStorage.setItem(OTHER_KEY, JSON.stringify(PERSISTED_B_HIDDEN));
+    sessionStorage.setItem(KEY, JSON.stringify(PERSISTED_B_HIDDEN));
+    sessionStorage.setItem(OTHER_KEY, JSON.stringify(PERSISTED_B_HIDDEN));
     const { fixture, table } = mount('iam.tag.list');
 
     (fixture.componentInstance as unknown as { reset(): void }).reset();
 
-    expect(localStorage.getItem(KEY)).toBeNull();
+    expect(sessionStorage.getItem(KEY)).toBeNull();
     expect(stored(OTHER_KEY)).toEqual(PERSISTED_B_HIDDEN);
 
     fixture.detectChanges();
@@ -154,7 +154,7 @@ function fakeStore(load: DataTableLayoutStore['load']) {
 }
 
 describe('ColumnToggle through the layout store port', () => {
-  beforeEach(() => localStorage.clear());
+  beforeEach(() => sessionStorage.clear());
 
   it('restores a layout loaded through the port', () => {
     const store = fakeStore(() => of(LOADED));
@@ -211,7 +211,7 @@ describe('ColumnToggle through the layout store port', () => {
     expect(table.getState().columnVisibility).toEqual({});
   });
 
-  it('persists every change through the port, not through localStorage', () => {
+  it('persists every change through the port, not through sessionStorage', () => {
     const store = fakeStore(() => of(null));
     const { fixture, table } = mount('iam.tag.list', undefined, store);
 
@@ -222,7 +222,7 @@ describe('ColumnToggle through the layout store port', () => {
       'iam.tag.list',
       expect.objectContaining({ columnVisibility: { a: false } }),
     );
-    expect(Object.keys(localStorage)).toEqual([]);
+    expect(Object.keys(sessionStorage)).toEqual([]);
   });
 
   it('does not save back the layout it has just loaded', () => {
@@ -273,7 +273,7 @@ describe('ColumnToggle apply API', () => {
     };
   }
 
-  beforeEach(() => localStorage.clear());
+  beforeEach(() => sessionStorage.clear());
 
   it('declaredLayout returns the declared pinning, visibility and order', () => {
     const { fixture } = mountDeclared();
