@@ -43,6 +43,14 @@ const row = (overrides: Record<string, unknown> = {}) => ({
   ...overrides,
 });
 
+/** Returns the view only to a lookup scoped to its real owner, as the database would. */
+const visibleOnlyToOwner = (ownerId: string, view: Record<string, unknown>) =>
+  vi.fn(async (_id: string, constraint: unknown) =>
+    JSON.stringify(constraint) === JSON.stringify({ where: { ownerAccountId: { eq: ownerId } } })
+      ? view
+      : null,
+  );
+
 describe('ToolsUpdateOwnTableViewHandler', () => {
   let handler: ToolsUpdateOwnTableViewHandler;
   const updateService = { main: vi.fn() };
@@ -106,7 +114,9 @@ describe('ToolsUpdateOwnTableViewHandler', () => {
     });
 
     it('answers not found for a view outside its reach and writes nothing', async () => {
-      findByIdService.main.mockResolvedValue(null);
+      findByIdService.main.mockImplementation(
+        visibleOnlyToOwner(OTHER_ID, row({ ownerAccountId: OTHER_ID })),
+      );
 
       await expect(
         handler.main({ id: VIEW_ID, name: 'Renamed' }, account(), handlerMeta),
@@ -293,7 +303,9 @@ describe('ToolsUpdateOwnTableViewHandler', () => {
     });
 
     it('answers not found for a personal view of another account', async () => {
-      findByIdService.main.mockResolvedValue(null);
+      findByIdService.main.mockImplementation(
+        visibleOnlyToOwner(OTHER_ID, row({ ownerAccountId: OTHER_ID })),
+      );
 
       await expect(
         handler.main({ id: VIEW_ID, name: 'Renamed' }, sudo(), handlerMeta),
