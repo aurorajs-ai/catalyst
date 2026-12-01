@@ -34,7 +34,7 @@ export class ToolsSetActiveTableViewHandler {
 
     toolsAssertTableViewReadPermission(account, tableId);
 
-    // Same id as save-default-columns: both writers meet on the account's one default row.
+    // Deterministic id: concurrent first writes converge on the account's one default row.
     const id = uuid(`tools.tableView.default:${account.id}:${tableId}`);
 
     await this.setActiveService.main(

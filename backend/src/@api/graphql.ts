@@ -3901,11 +3901,6 @@ export interface ToolsUpdateOwnTableViewInput {
     state?: Nullable<JSON>;
 }
 
-export interface ToolsSaveDefaultColumnsInput {
-    tableId: GraphQLString;
-    columns: JSON;
-}
-
 export interface ToolsSetActiveTableViewInput {
     tableId: GraphQLString;
     viewId?: Nullable<string>;
@@ -4630,7 +4625,6 @@ export interface IMutation {
     toolsCreateOwnTableView(payload: ToolsCreateOwnTableViewInput): ToolsTableView | Promise<ToolsTableView>;
     toolsUpdateOwnTableView(payload: ToolsUpdateOwnTableViewInput): ToolsTableView | Promise<ToolsTableView>;
     toolsDeleteOwnTableView(id: string): boolean | Promise<boolean>;
-    toolsSaveDefaultColumnsTableView(payload: ToolsSaveDefaultColumnsInput): ToolsTableView | Promise<ToolsTableView>;
     toolsSetActiveTableView(payload: ToolsSetActiveTableViewInput): ToolsTableView | Promise<ToolsTableView>;
     manualReportSearchNoClick(lang: string, query: string): boolean | Promise<boolean>;
 }

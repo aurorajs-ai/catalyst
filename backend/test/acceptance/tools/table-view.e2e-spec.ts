@@ -284,14 +284,11 @@ describe('tools table views (e2e)', () => {
     expect(await visibleIds(READER_S1)).toContain(shared);
   });
 
-  describe('update, delete, sudo and default columns against the real database', () => {
+  describe('update, delete, sudo and the default row against the real database', () => {
     const UPDATE = `mutation ($payload: ToolsUpdateOwnTableViewInput!) {
       toolsUpdateOwnTableView(payload: $payload) { id name isShared tenantId }
     }`;
     const DELETE = `mutation ($id: ID!) { toolsDeleteOwnTableView(id: $id) }`;
-    const SAVE_COLUMNS = `mutation ($payload: ToolsSaveDefaultColumnsInput!) {
-      toolsSaveDefaultColumnsTableView(payload: $payload) { id isDefault }
-    }`;
 
     const statusOf = (body: {
       errors?: Array<{ extensions?: { originalError?: { statusCode?: number } } }>;
@@ -303,8 +300,6 @@ describe('tools table views (e2e)', () => {
           sql`SELECT name, is_shared, tenant_id FROM tools_table_view WHERE id = ${id}`,
         )
       ).rows;
-
-    const layout = (hidden: string) => ({ columnVisibility: { [hidden]: false } });
 
     it('another account cannot update the personal view of someone else', async () => {
       const id = await createView(OWNER_S1, { name: 'private' });
@@ -390,39 +385,51 @@ describe('tools table views (e2e)', () => {
         )
       ).rows;
 
-    it('two sequential default-column saves leave one default row with the last layout', async () => {
-      await gql(READER_S2, SAVE_COLUMNS, {
-        payload: { tableId: TABLE_ID, columns: layout('a') },
+    const SET_ACTIVE = `mutation ($payload: ToolsSetActiveTableViewInput!) {
+      toolsSetActiveTableView(payload: $payload) { id isDefault isShared activeViewId }
+    }`;
+
+    const pointerOf = async (accountId: string) =>
+      (
+        await db.execute<{ active_view_id: string | null }>(
+          sql`SELECT active_view_id FROM tools_table_view
+              WHERE owner_account_id = ${accountId} AND table_id = ${TABLE_ID}
+                AND is_default = true`,
+        )
+      ).rows;
+
+    it('two sequential sets leave one default row with the last pointer', async () => {
+      const first = randomUUID();
+      const second = randomUUID();
+      await gql(READER_S2, SET_ACTIVE, { payload: { tableId: TABLE_ID, viewId: first } }).expect(
+        200,
+      );
+      const res = await gql(READER_S2, SET_ACTIVE, {
+        payload: { tableId: TABLE_ID, viewId: second },
       }).expect(200);
-      const second = await gql(READER_S2, SAVE_COLUMNS, {
-        payload: { tableId: TABLE_ID, columns: layout('b') },
-      }).expect(200);
-      expect(second.body.errors).toBeUndefined();
+      expect(res.body.errors).toBeUndefined();
 
       const rows = await defaultRows(READER_S2);
       expect(rows).toHaveLength(1);
-      expect(rows[0].state.columns).toEqual(layout('b'));
+      expect(rows[0].state).toEqual({});
+      expect(await pointerOf(READER_S2)).toEqual([{ active_view_id: second }]);
     });
 
-    it('two concurrent default-column saves leave exactly one default row', async () => {
+    it('two concurrent sets leave exactly one default row', async () => {
+      const ids = [randomUUID(), randomUUID()];
       const results = await Promise.all(
-        ['a', 'b'].map((hidden) =>
-          gql(READER_C, SAVE_COLUMNS, {
-            payload: { tableId: TABLE_ID, columns: layout(hidden) },
-          }).expect(200),
+        ids.map((viewId) =>
+          gql(READER_C, SET_ACTIVE, { payload: { tableId: TABLE_ID, viewId } }).expect(200),
         ),
       );
       for (const res of results) expect(res.body.errors).toBeUndefined();
 
-      const rows = await defaultRows(READER_C);
-      expect(rows).toHaveLength(1);
-      expect([layout('a'), layout('b')]).toContainEqual(rows[0].state.columns);
+      expect(await defaultRows(READER_C)).toHaveLength(1);
+      const [{ active_view_id }] = await pointerOf(READER_C);
+      expect(ids).toContain(active_view_id);
     });
 
     describe('active view pointer', () => {
-      const SET_ACTIVE = `mutation ($payload: ToolsSetActiveTableViewInput!) {
-        toolsSetActiveTableView(payload: $payload) { id isDefault isShared activeViewId }
-      }`;
       const VISIBLE_WITH_POINTER = `query ($tableId: GraphQLString!) {
         toolsGetVisibleTableView(tableId: $tableId) { id isDefault activeViewId state }
       }`;
@@ -430,15 +437,6 @@ describe('tools table views (e2e)', () => {
 
       const setActive = (accountId: string, viewId: string | null) =>
         gql(accountId, SET_ACTIVE, { payload: { tableId: TABLE_ID, viewId } }).expect(200);
-
-      const pointerOf = async (accountId: string) =>
-        (
-          await db.execute<{ active_view_id: string | null }>(
-            sql`SELECT active_view_id FROM tools_table_view
-                WHERE owner_account_id = ${accountId} AND table_id = ${TABLE_ID}
-                  AND is_default = true`,
-          )
-        ).rows;
 
       it('set-active on a fresh account creates one personal default row holding the pointer', async () => {
         const res = await setActive(READER_S1, OTHER_VIEW_ID);
@@ -451,27 +449,6 @@ describe('tools table views (e2e)', () => {
         });
         expect(await defaultRows(READER_S1)).toHaveLength(1);
         expect(await pointerOf(READER_S1)).toEqual([{ active_view_id: OTHER_VIEW_ID }]);
-      });
-
-      it('set-active then save-default-columns keeps the pointer', async () => {
-        await setActive(OWNER_P, OTHER_VIEW_ID);
-        const saved = await gql(OWNER_P, SAVE_COLUMNS, {
-          payload: { tableId: TABLE_ID, columns: layout('a') },
-        }).expect(200);
-        expect(saved.body.errors).toBeUndefined();
-
-        expect(await pointerOf(OWNER_P)).toEqual([{ active_view_id: OTHER_VIEW_ID }]);
-        expect((await defaultRows(OWNER_P))[0].state.columns).toEqual(layout('a'));
-      });
-
-      it('save-default-columns then set-active keeps the columns', async () => {
-        await gql(OWNER_S1, SAVE_COLUMNS, {
-          payload: { tableId: TABLE_ID, columns: layout('b') },
-        }).expect(200);
-        await setActive(OWNER_S1, OTHER_VIEW_ID);
-
-        expect((await defaultRows(OWNER_S1))[0].state.columns).toEqual(layout('b'));
-        expect(await pointerOf(OWNER_S1)).toEqual([{ active_view_id: OTHER_VIEW_ID }]);
       });
 
       it('a null viewId clears the pointer and keeps the row', async () => {
