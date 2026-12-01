@@ -36,7 +36,7 @@ The working state of a list (search, sort, page, size, filter) SHALL map to the 
 
 ### Requirement: Entering a list with no params SHALL restore the last state of that table
 
-The last URL working state of each route-owning table, `view` included, SHALL be copied to `sessionStorage` under a key built from its `tableId`, so it lives only as long as the browser tab session. Entering the list with none of the working-state params present MUST restore that copy into the table and the URL. With no params and no copy (a new session), the list MUST start from the account's active view: its filter and sort through the parser, the server column state, and no search; with no active view, from the defaults. A reload with params keeps the state in the URL.
+The last URL working state of each route-owning table, `view` included, SHALL be copied to `sessionStorage` under a key built from its `tableId`, so it lives only as long as the browser tab session. Entering the list with none of the working-state params present MUST restore that copy into the table and the URL. With no params and no copy (a new session), the list MUST start from the account's active view: its filter and sort through the parser and its column layout through the column state, and no search; with «Vista predeterminada» active or no active view, from the defaults and the list's declared columns. Column changes the user makes by hand (visibility, order, pinning) live only in the browser tab session, like the search, the page, the manual filter and the sort: only the active view travels across sessions and devices. A reload with params keeps the state in the URL.
 
 #### Scenario: Return from the sidebar
 
@@ -66,17 +66,29 @@ The last URL working state of each route-owning table, `view` included, SHALL be
 
 #### Scenario: A new session starts from the active view
 
-- **GIVEN** an application with the `tools` package and an account whose active view of `iam.tag.list` is `A`, with a filter and a sort
+- **GIVEN** an application with the `tools` package and an account whose active view of `iam.tag.list` is `A`, with a filter, a sort and a column layout
 - **WHEN** the user opens `iam.tag.list` with no params in a new session, on any device
-- **THEN** the first and only fetch uses `A`'s filter and sort, page 0 and no search; the columns follow the account's server column state; the URL carries `view=<id of A>`
+- **THEN** the first and only fetch uses `A`'s filter and sort, page 0 and no search; the columns follow `A`'s column layout; the URL carries `view=<id of A>`
 
 #### Scenario: A new session without an active view
 
 - **WHEN** the user opens a list with no params in a new session and no view is active
-- **THEN** the first fetch uses page 0, the default sort, no filter and no search
+- **THEN** the first fetch uses page 0, the default sort, no filter and no search, and the columns are the list's declared columns
 
 #### Scenario: A shared link wins over the active view
 
 - **GIVEN** an account whose active view of `iam.tag.list` is `A`
 - **WHEN** the user opens a link to `iam.tag.list` carrying a `filter` in a new session
 - **THEN** the link's filter is applied and `A`'s filter is not
+
+#### Scenario: A new session with the default view active
+
+- **GIVEN** an account that customised the columns of `iam.tag.list` in an earlier session and whose active view is «Vista predeterminada»
+- **WHEN** the user opens `iam.tag.list` with no params in a new session
+- **THEN** the columns are the list's declared columns
+
+#### Scenario: Manual column changes end with the session
+
+- **GIVEN** the user hid a column of `iam.tag.list` while no view was active
+- **WHEN** the user opens `iam.tag.list` from another device or in a new browser session
+- **THEN** the hidden column is shown again, as the list declares it

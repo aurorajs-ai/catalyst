@@ -18,8 +18,9 @@ See proposal.md for the motivation. The pieces this change builds on, as they ar
   `working-state-storage.ts`). The copy lives in `localStorage`.
 - **Column layout**: `au-column-toggle` owns the TanStack column state and persists every change
   through the `DataTableLayoutStore` port (effect at `column-toggle.component.ts:311-329`,
-  `persist()` at `:467-480`). The `tools` adapter reads the default row from `get-visible`,
-  debounces `save-default-columns`, and `clear` deletes the default row.
+  `persist()` at `:467-480`). Before decision D-H (below) the `tools` adapter read the default
+  row from `get-visible` and debounced `save-default-columns`; that adapter and that operation
+  are removed.
 - **Session**: `CurrentAccountService` exposes `accountId` and `hasPermission`, not tenants.
   `IamAccount.tenants: [IamTenant]` exists in the GraphQL schema
   (`iam-account.graphql:81`) and the principal returned by `iamMeAccount` already carries
@@ -35,6 +36,9 @@ See proposal.md for the motivation. The pieces this change builds on, as they ar
 **Goals:**
 
 - The manager of the acceptance criteria, with every behavior of `data-table-views-manager`.
+- Column changes as session state (decision D-H, owner 2026-12-01): visibility, order and pinning
+  last for the browser tab session, like the manual filter, sort, search and page; only the active
+  view crosses sessions and devices.
 - The active view as part of the table state: URL and session copy in-session, the default row
   across sessions and devices.
 - A session-scoped working-state copy.
@@ -85,7 +89,7 @@ export abstract class DataTableViewsStore {
   an error observable naming the missing `tools` binding. They are unreachable through the UI
   (the manager does not render), so reaching them is a wiring bug that must be visible, not
   absorbed. Bound in the scaffold defaults of `packages/cli/src/generator/domain/frontend-composition.ts`
-  next to `LocalStorageDataTableLayoutStore`.
+  next to `SessionStorageDataTableLayoutStore`.
 - **`tools` adapter** `TableViewToolsStore` in
   `frontend/src/app/domains/admin/apps/tools/table-view/data-access/table-view-tools-store.ts`,
   over the documents of `table-view.graphql.ts` plus the new `setActiveTableViewMutation`
@@ -128,16 +132,16 @@ and `@CurrentAccount()`. The handler:
 
 1. `toolsAssertTableViewTableId(tableId)` and `toolsAssertTableViewReadPermission(account, tableId)`
    (BR-TOOLS-TABLE-VIEW-001).
-2. Upserts the default row (same deterministic id as `save-default-columns`) with
+2. Upserts the default row (deterministic id `uuid('tools.tableView.default:<account>:<tableId>')`) with
    `{ id, tableId, name: 'default', ownerAccountId: account.id, isShared: false, tenantId: null,
    isDefault: true, state: {}, activeViewId: viewId ?? null }` and
-   `conflictUpdateFields: ['activeViewId', 'updatedAt']`, so an existing row keeps its columns.
+   `conflictUpdateFields: ['activeViewId', 'updatedAt']`. The row holds ONLY the pointer (decision
+   D-H): `set-active` creates it, `state` stays `{}`, and an old row that still carries an unused
+   `state.columns` keeps it untouched (no migration; nothing reads it).
 3. Reads the row back and returns it.
 
-`save-default-columns` does not put `activeViewId` in its payload, so `executeUpsert` leaves the
-column untouched on conflict; its handler spec and the e2e test pin that (it is the only thing
-standing between a column save and losing the pointer). Two writers, two disjoint fields: no
-read-modify-write race between them.
+There is a single writer of the default row, so there is no concurrent-writer race and nothing
+that could clear the pointer by accident.
 
 No visibility check on `viewId`: the pointer lives only in the caller's own row, it never grants
 reading another view (`get-visible` keeps deciding that), and the client must handle a pointer
@@ -152,29 +156,23 @@ The default row is still never listed as a view (D1) and still never shared
 
 - **A `view` key inside the default row's `state`.** It contradicts the state contract ("only
   filter, sort and columns", `toolsAssertTableViewState` exact keys) with a key valid on one kind
-  of row only, and both writers would read-modify-write the same JSON column: a column save
-  debounced at 500 ms racing a view choice would drop one of the two writes.
-- **Extending `toolsSaveDefaultColumnsTableView` with an optional `activeViewId`.** Couples the
-  layout store and the views store: every column save would have to carry the current pointer,
-  and a debounced save could carry a stale one.
+  of row only.
 - **A self-referencing relationship (FK with `ON DELETE SET NULL`).** Covers deletion only, not a
   view that stops being visible, and adds a self-relation to the generator for no gain.
 
-Business rules: BR-TOOLS-TABLE-VIEW-004 says the default view "solo guarda columnas"; D-C
-contradicts it, so the proposal derogates it and declares a replacement plus a rule for
-`set-active` (crystallized by `/business-rules:promote` after archive). The new handler and the
-touched `save-default-columns` handler cite the rules they implement with `@rule` in the same
-task.
+Business rules: BR-TOOLS-TABLE-VIEW-004 says the default view "solo guarda columnas" and
+describes the operation that saves them; D-C and D-H make the row hold only the pointer, so the
+proposal derogates it and declares a replacement (crystallized by `/business-rules:promote` after
+archive). The new handler cites the rules it implements with `@rule` in the same task.
 
-### D3. The `tools` layout store resets columns without deleting the default row
+### D3. REMOVED (decision D-H): no server column path, no `tools` layout adapter
 
-`TableViewLayoutToolsStore.clear` deletes the default row today. With D2 that would also forget
-the active view whenever the user clicks the column toggle's «Reset». It changes to a
-`save-default-columns` with `columns: {}` (valid for `toolsAssertTableViewState`: every key is
-optional), cancelling any pending debounced save first. `load` already answers `null` for a row
-whose columns lack `columnPinning`, `columnVisibility` or `columnOrder`, so the declared defaults
-apply. The `data-table-user-pinning` requirement ("Reset … MUST clear the persisted layout") still
-holds: the layout is cleared, the row that also holds the pointer is kept.
+D3 used to keep the default row alive when the column toggle reset. With D-H the `tools` package
+binds nothing to `DataTableLayoutStore`: `TableViewLayoutToolsStore`, the
+`toolsSaveDefaultColumnsTableView` mutation, the `tools/table-view/save-default-columns`
+additional API and its handler, service, DTO, controller, resolver, specs and e2e cases are
+deleted, and the frontend document with them. The `data-table-user-pinning` requirement becomes
+session-scoped (delta spec).
 
 ### D4. `useUrlWorkingState` owns the active view, the views snapshot and how a view is applied
 
@@ -230,7 +228,9 @@ copy" rule stay; `view` joins the stored keys (D4). A copy is per browser tab se
 or a new browser session starts from the active view, which is the intended behavior. Existing
 `localStorage` copies are abandoned, never read and not migrated (same treatment T-461 gave the
 old router-URL keys). The column layout key of the scaffold store (`au-data-table-state:<tableId>`)
-stays in `localStorage`: the layout is not session-scoped (decision D-D).
+moves to `sessionStorage` too: `SessionStorageDataTableLayoutStore` (renamed from
+`LocalStorageDataTableLayoutStore`) is the only adapter, in every application (decision D-H).
+Layouts left in `localStorage` are abandoned and not migrated.
 
 ### D6. A new session waits for the active view before the first fetch
 
@@ -242,7 +242,8 @@ injection context) and, when there are no owned URL params, no session copy and
 `useUrlWorkingState` treats `awaitsActiveView` as pending (the existing `pending` signal, which
 the template now binds to the loading state for every list, D9). When `views()` arrives:
 `activeViewId` from the snapshot; found → `applyParams` with its filter and sort (origin
-`'view'`, no `setActive` call: the server already holds it); missing → fallback (D4); null → just
+`'view'`, no `setActive` call: the server already holds it) and `entryView` is set to that view so
+the manager applies its columns (D7); missing → fallback (D4); null → just
 `refetch()`. Exactly one fetch runs, as with a deferred filter today. The URL wins: any owned
 param, or a session copy, skips this path entirely (`data-table-working-state`, "A shared link
 wins over the active view").
@@ -265,8 +266,13 @@ filter control already receives) and optional `relationSources`. It renders noth
 - **Choosing.** A stored view: `workingState.applyView(view)` and, when the view has `columns`,
   `columnToggle.applyLayout(view.state.columns)`; dropped ids → `TableViews.UnknownColumnsDropped`.
   «Vista predeterminada»: `workingState.applyView(null)` and `columnToggle.reset()`. The column
-  toggle's own effect then persists the applied layout through `DataTableLayoutStore`
-  (decision D-D), with no extra code.
+  toggle's own effect then keeps the applied layout for the session through
+  `DataTableLayoutStore`, with no extra code.
+- **New-session entry.** The binding exposes `entryView`, the stored view it applied when the
+  list started from the server's active view (D6). The manager reacts to it with the same
+  `applyLayout` path as a choice (dropped ids included), so the entry applies filter, sort AND
+  columns. With «Vista predeterminada» or no active view nothing is applied: the toggle starts
+  from the declared columns, because a new session has no kept layout.
 - **Who may edit.** `view.ownerAccountId === account.accountId()` OR
   (`account.hasPermission('iam.sudo')` AND `view.isShared`) — BR-TOOLS-TABLE-VIEW-003. Owner-only
   fields (share switch, tenant) for the owner only.
@@ -365,11 +371,10 @@ the logic it covers is broken (no assertion on a mock's own return).
 
 ## Risks / Trade-offs
 
-- [Each list entry with `tools` now issues two `get-visible` reads (layout store and views store)]
-  → Accepted: one small indexed query each; sharing them would couple two ports for a cost no
-  one has measured as a problem.
+- [Existing default rows keep an unused `state.columns`] → Harmless; nothing reads it and the
+  row is deleted with its account (BR-TOOLS-TABLE-VIEW-005). No cleanup code (golden rule 3).
 - [A colleague's deletion clears the user's filter and sort on the next entry] → It is the
-  owner's rule (D-C) and it comes with a notice; the columns are kept.
+  owner's rule (D-C) and it comes with a notice; the session's columns are kept.
 - [`sessionStorage` is per tab: opening a list in a new tab starts from the active view, not from
   the other tab's search] → Intended by D-E; a shared link with params still wins.
 - [A `view` param pointing to a view the account cannot see] → Same fallback as a deleted view;

@@ -13,9 +13,9 @@ their template is.
 - [x] 1.2 Generate the migration `pnpm db:generate --name add-tools-table-view-active-view`; verify `migration.sql` only adds the nullable `active_view_id` column and `pnpm db:check` reports no drift
 - [x] 1.3 RED: handler spec for `set-active` (400 on a malformed `tableId`; 403 without the list's read permission, `iam.sudo` included, writing nothing; one upsert on the deterministic default id of the token account with `isDefault: true`, personal, untenanted, `state: {}` on insert and `activeViewId` = the given id or null; `conflictUpdateFields` limited to `activeViewId` and `updatedAt`; returns the row read back) and see it fail
 - [x] 1.4 GREEN: refine the scaffolded `set-active` handler, service, DTO, controller and resolver (`@Auth()`, `@CurrentAccount()`, `ToolsSetActiveTableViewInput` in the `# AI customization` block of `tools-table-view.graphql`), citing `@rule BR-TOOLS-TABLE-VIEW-001` in the handler JSDoc; verify 1.3 passes with `pnpm --filter aurora-back test src/@app/tools/table-view/`
-- [x] 1.5 PIN: extend the `save-default-columns` handler spec so its upsert payload never carries `activeViewId` (a column save must not clear the pointer); the current handler already complies, so verify the spec passes and that it fails when `activeViewId: null` is temporarily added to the payload; keep the handler's `@rule BR-TOOLS-TABLE-VIEW-004` citation
-- [x] 1.6 Extend `backend/test/acceptance/tools/table-view.e2e-spec.ts`: set-active then save-default-columns keeps the pointer; save-default-columns then set-active keeps the columns; set-active on a fresh account creates one default row; 403 without the derived permission; `get-visible` returns the default row with `activeViewId`; verify with `pnpm --filter aurora-back test:e2e test/acceptance/tools/table-view.e2e-spec.ts`
-- [x] 1.7 Document `set-active` and the pointer in the table-view section of `backend/.claude/skills/catalyst-tools/SKILL.md` (owner operations table, default view rule, frontend `DataTableViewsStore` binding) and in `blueprint/tools/CONTEXT.md`; verify both describe the present state only and name the six operations
+- [x] 1.5 (superseded by 12.1: the `save-default-columns` operation this pin protected is removed; the pointer now has a single writer, `set-active`)
+- [x] 1.6 Extend `backend/test/acceptance/tools/table-view.e2e-spec.ts` (the cases that combined `save-default-columns` with `set-active` are removed by 12.1): set-active on a fresh account creates one default row; 403 without the derived permission; `get-visible` returns the default row with `activeViewId`; verify with `pnpm --filter aurora-back test:e2e test/acceptance/tools/table-view.e2e-spec.ts`
+- [x] 1.7 Document `set-active` and the pointer in the table-view section of `backend/.claude/skills/catalyst-tools/SKILL.md` (owner operations table, default view rule, frontend `DataTableViewsStore` binding) and in `blueprint/tools/CONTEXT.md`; verify both describe the present state only (rewritten by 12.8 for the five operations)
 
 ## 2. Session surface: direct tenants
 
@@ -27,7 +27,7 @@ their template is.
 - [x] 3.1 RED: spec for `NoDataTableViewsStore` (`available` false; `list` emits no views and no active id; `setActive` does nothing; `create`/`update`/`delete` error naming the missing `tools` binding) and see it fail
 - [x] 3.2 GREEN: add the abstract `DataTableViewsStore` (with `TableViewState`, `SavedTableView`, `TableViewsSnapshot`) and `NoDataTableViewsStore` under `frontend/src/@aurora/components/data-table/services/`, exported through the data-table barrel (design D1); verify 3.1 passes
 - [x] 3.3 RED: extend `packages/cli/test/generator/domain/frontend-composition.test.ts` so a scaffold without `tools` binds `DataTableViewsStore` to `NoDataTableViewsStore`, and see it fail with `pnpm cli:test`
-- [x] 3.4 GREEN: add the default binding next to `LocalStorageDataTableLayoutStore`; re-render `frontend/src/app/aurora-port.providers.ts`; verify 3.3 passes
+- [x] 3.4 GREEN: add the default binding next to the scaffold layout store (renamed `SessionStorageDataTableLayoutStore` by 12.3); re-render `frontend/src/app/aurora-port.providers.ts`; verify 3.3 passes
 
 ## 4. Session-scoped copy and the new-session entry
 
@@ -58,8 +58,8 @@ their template is.
 
 - [x] 8.1 RED: spec for `TableViewToolsStore` (`available` true; `list` maps `get-visible` to views without the default row and `activeViewId` from it; `create`/`update`/`delete` call the owner mutations; `setActive` calls `toolsSetActiveTableView` and logs a failure without throwing) and see it fail
 - [x] 8.2 GREEN: implement `tools/table-view/data-access/table-view-tools-store.ts` and add `setActiveTableViewMutation` to `table-view.graphql.ts` (inside its customization region), citing `@rule BR-TOOLS-TABLE-VIEW-001` on `list`; verify 8.1 passes
-- [x] 8.3 RED: change the `TableViewLayoutToolsStore` spec so `clear` cancels the pending save and sends `save-default-columns` with `columns: {}` instead of deleting the default view, and see it fail
-- [x] 8.4 GREEN: change `clear` (design D3); verify 8.3 passes
+- [x] 8.3 (superseded by 12.1: `TableViewLayoutToolsStore` is removed, so its `clear` no longer exists)
+- [x] 8.4 (superseded by 12.1, see 8.3)
 - [x] 8.5 Add the `DataTableViewsStore` → `TableViewToolsStore` binding to `blueprint/packages/tools.yaml` `frontend.bindings` and re-render `aurora-port.providers.ts`; verify the file binds it and the frontend builds (`pnpm --filter aurora-front build`)
 
 ## 9. Generator, regenerated lists and the packager mirror
@@ -83,11 +83,26 @@ their template is.
 - [ ] 11.5 SECURITY REVIEW: run `/security-review` over the change's diff in fresh context, not by the implementer (new authenticated `set-active` endpoint, permission-gated sharing and editing, `iam.sudo` handling); fix confirmed findings; verify their tests pass
 - [ ] 11.6 FINAL VERIFICATION: `judgment-day` in fresh context (two blind judges, orchestrator verifies every severe finding, fix, one scoped re-judge) plus `/code-review high` because the diff touches `packages/`; the judges also check that each new test fails when its logic is broken; fix verified findings and verify the suites of 11.2 stay green
 
+## 12. Session-scoped column state and removal of the server column path
+
+Owner decision 2026-12-01 (proposal, "Decision record"). Removals need no RED; every behavior
+change has one.
+
+- [ ] 12.1 Remove the server column path: delete `save-default-columns` from `blueprint/tools/table-view.module.yaml` `additionalApis`, regenerate back and front for `tools/table-view` (`pnpm cli:build`, then `catalyst generate back|front module --name=tools/table-view --force`), reconcile each `.origin` hunk by hunk per `.claude/skills/catalyst-cli/SKILL.md`, delete the `save-default-columns` handler, service, DTO/input, controller, resolver and specs, the `toolsSaveDefaultColumnsTableView` GraphQL operation, the e2e cases that exercise it, the frontend document in `table-view.graphql.ts` and `TableViewLayoutToolsStore` with its spec; run `pnpm front:graphql:types`; verify `tsc --noEmit` of both apps and `rg -i "save-default-columns|saveDefaultColumns|TableViewLayoutToolsStore"` finds nothing outside archives, the packager mirror and the lock files
+- [ ] 12.2 RED: spec for `SessionStorageDataTableLayoutStore` (reads and writes `sessionStorage`, never `localStorage`; a layout left in `localStorage` is not read; storage errors degrade to no layout; `clear` removes the session key) and see it fail
+- [ ] 12.3 GREEN: rename `LocalStorageDataTableLayoutStore` to `SessionStorageDataTableLayoutStore` and switch it to `sessionStorage`; update every reference (barrel, `aurora-port.providers.ts`, the CLI default bindings in `packages/cli/src/generator/domain/frontend-composition.ts` and its test, the specs that name it); verify 12.2 and `pnpm cli:test` (no failures beyond the three known packager-mirror ones)
+- [ ] 12.4 Remove the `DataTableLayoutStore` binding of `tools` from `blueprint/packages/tools.yaml` and re-render `frontend/src/app/aurora-port.providers.ts`; verify the file binds `SessionStorageDataTableLayoutStore` and `DataTableViewsStore` → `TableViewToolsStore` only
+- [ ] 12.5 RED: extend `use-url-working-state.spec.ts`: with `awaitsActiveView` and the server's active view found, `entryView` becomes that view (and stays `undefined` for no active view, «Vista predeterminada», a missing view, or a start with params or a copy); and see it fail
+- [ ] 12.6 GREEN: add `entryView` to the binding (design D6); verify 12.5 and the existing binding specs pass
+- [ ] 12.7 RED then GREEN in `data-table-views.component.spec.ts`: when `entryView` is set and has `columns`, the manager applies them through `applyLayout` and warns on dropped ids; with no `columns`, or no `entryView`, the toggle is untouched (declared columns); verify the test fails when the effect is removed
+- [ ] 12.8 Update the present-state docs: the table-view section of `backend/.claude/skills/catalyst-tools/SKILL.md` and `blueprint/tools/CONTEXT.md` (five owner operations, default row = active view pointer only, no `DataTableLayoutStore` binding by `tools`), remove the i18n/docs mentions of saving default columns, regenerate `.claude/skills/REGISTRY.md` (`catalyst-update-skill-registry`); verify `rg -i "save-default-columns|default columns"` finds none in those files
+- [ ] 12.9 Verify: backend and frontend `tsc --noEmit`, the touched specs plus `src/@aurora/components/data-table/**` and `src/@aurora/composables/**`, the table-view e2e, `pnpm br:validate`, `catalyst origin list --json` empty, `git status` clean
+
 ## Workflow follow-up
 
 - Archive the change with `/openspec-archive-change` once the gates pass and the PR merges.
 - Run `/business-rules:promote` (BR-TOOLS-TABLE-VIEW-004 derogated, two new `tools/table-view`
-  rules) and record the promoted ids in Backlog T-463. The new rules get their ids only at
+  rules; BR-TOOLS-TABLE-VIEW-001 "Implementa" pointers repointed to `set-active`) and record the promoted ids in Backlog T-463. The new rules get their ids only at
   promote, so the implementation cites only the existing ids.
 - Document the archived change with `catalyst-docs-from-spec` of the docs project (acceptance
   criterion 11) and record the docs PR number in Backlog T-463.
