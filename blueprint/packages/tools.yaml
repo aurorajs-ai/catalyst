@@ -90,6 +90,12 @@ frontend:
       adapter:
         name: TableViewLayoutToolsStore
         from: ./domains/admin/apps/tools/table-view/data-access/table-view-layout-tools-store
+    - token:
+        name: DataTableViewsStore
+        from: '@aurora/components/data-table/services/data-table-views-store'
+      adapter:
+        name: TableViewToolsStore
+        from: ./domains/admin/apps/tools/table-view/data-access/table-view-tools-store
   paths:
     - src/app/domains/admin/apps/tools
     - public/i18n/tools

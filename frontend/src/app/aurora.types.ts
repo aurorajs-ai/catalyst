@@ -35837,3 +35837,26 @@ export type ToolsSaveDefaultColumnsTableViewMutation = {
     updatedAt?: string | null;
   };
 };
+
+export type ToolsSetActiveTableViewMutationVariables = Exact<{
+  payload: ToolsSetActiveTableViewInput;
+}>;
+
+export type ToolsSetActiveTableViewMutation = {
+  __typename?: 'Mutation';
+  toolsSetActiveTableView: {
+    __typename?: 'ToolsTableView';
+    id: string;
+    rowId: number;
+    tableId: string;
+    name: string;
+    ownerAccountId?: string | null;
+    isShared: boolean;
+    tenantId?: string | null;
+    isDefault: boolean;
+    state: any;
+    activeViewId?: string | null;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+  };
+};

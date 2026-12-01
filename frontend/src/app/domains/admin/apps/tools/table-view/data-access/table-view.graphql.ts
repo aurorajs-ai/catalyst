@@ -20,6 +20,8 @@ import {
   type ToolsPaginateTableViewsQueryVariables,
   type ToolsSaveDefaultColumnsTableViewMutation,
   type ToolsSaveDefaultColumnsTableViewMutationVariables,
+  type ToolsSetActiveTableViewMutation,
+  type ToolsSetActiveTableViewMutationVariables,
   type ToolsTableViewFieldsFragment,
   type ToolsUpdateOwnTableViewMutation,
   type ToolsUpdateOwnTableViewMutationVariables,
@@ -153,3 +155,19 @@ export const saveDefaultColumnsTableViewMutation: TypedDocumentNode<
   }
   ${toolsTableViewFields}
 `;
+
+// #region customizations
+// Records the account's active view of a list in its default row (add-table-views-manager, D2).
+export const setActiveTableViewMutation: TypedDocumentNode<
+  ToolsSetActiveTableViewMutation,
+  ToolsSetActiveTableViewMutationVariables
+> = gql`
+  mutation ToolsSetActiveTableView($payload: ToolsSetActiveTableViewInput!) {
+    toolsSetActiveTableView(payload: $payload) {
+      id
+      ...ToolsTableViewFields
+    }
+  }
+  ${toolsTableViewFields}
+`;
+// #endregion

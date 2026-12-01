@@ -124,7 +124,7 @@ describe('TableViewLayoutToolsStore', () => {
   });
 
   describe('clear', () => {
-    it('deletes the default view by id', () => {
+    it('sends save-default-columns with empty columns and never deletes the default view', () => {
       const { apollo, store } = setup();
 
       store.clear(TABLE_ID);
@@ -132,21 +132,25 @@ describe('TableViewLayoutToolsStore', () => {
       expect(apollo.mutate).toHaveBeenCalledTimes(1);
       expect(apollo.mutate).toHaveBeenCalledWith(
         expect.objectContaining({
-          mutation: deleteOwnTableViewMutation,
-          variables: { id: 'v2' },
+          mutation: saveDefaultColumnsTableViewMutation,
+          variables: { payload: { tableId: TABLE_ID, columns: {} } },
         }),
+      );
+      expect(apollo.mutate).not.toHaveBeenCalledWith(
+        expect.objectContaining({ mutation: deleteOwnTableViewMutation }),
       );
     });
 
-    it('deletes nothing when there is no default view', () => {
+    it('resets without reading the default view: the row also holds the active-view pointer', () => {
       const { apollo, store } = setup([personalView]);
 
       store.clear(TABLE_ID);
 
-      expect(apollo.mutate).not.toHaveBeenCalled();
+      expect(apollo.query).not.toHaveBeenCalled();
+      expect(apollo.mutate).toHaveBeenCalledTimes(1);
     });
 
-    it('drops a pending save of the same tableId', () => {
+    it('cancels a pending save of the same tableId and sends only the reset', () => {
       const { apollo, store } = setup();
 
       store.save(TABLE_ID, LAYOUT_A);
@@ -154,12 +158,14 @@ describe('TableViewLayoutToolsStore', () => {
       vi.advanceTimersByTime(500);
 
       expect(apollo.mutate).toHaveBeenCalledTimes(1);
-      expect(apollo.mutate).not.toHaveBeenCalledWith(
-        expect.objectContaining({ mutation: saveDefaultColumnsTableViewMutation }),
+      expect(apollo.mutate).toHaveBeenCalledWith(
+        expect.objectContaining({
+          variables: { payload: { tableId: TABLE_ID, columns: {} } },
+        }),
       );
     });
 
-    it('does not throw when the delete fails', () => {
+    it('does not throw when the reset fails', () => {
       const { apollo, store } = setup();
       const log = vi.spyOn(console, 'error').mockImplementation(() => undefined);
       apollo.mutate.mockReturnValue(throwError(() => new Error('500')));

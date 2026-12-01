@@ -10,7 +10,6 @@ import {
 import { Apollo } from 'apollo-angular';
 import { catchError, map, of, type Observable } from 'rxjs';
 import {
-  deleteOwnTableViewMutation,
   getVisibleTableViewQuery,
   saveDefaultColumnsTableViewMutation,
 } from './table-view.graphql';
@@ -62,23 +61,23 @@ export class TableViewLayoutToolsStore extends DataTableLayoutStore {
     );
   }
 
+  /**
+   * Empties the stored columns instead of deleting the default row: the row also holds the
+   * account's active-view pointer, which a column reset must not forget. `load` answers `null` for
+   * a row without columns, so the declared defaults apply.
+   */
   clear(tableId: TableId): void {
     clearTimeout(this.pendingSaves.get(tableId));
     this.pendingSaves.delete(tableId);
 
-    this.visibleViews(tableId).subscribe({
-      next: (views) => {
-        const defaultView = views.find((view) => view.isDefault);
-        if (!defaultView) return;
-
-        this.apollo
-          .mutate({ mutation: deleteOwnTableViewMutation, variables: { id: defaultView.id } })
-          .subscribe({
-            error: (error: unknown) => console.error('Could not clear the column layout', error),
-          });
-      },
-      error: (error: unknown) => console.error('Could not clear the column layout', error),
-    });
+    this.apollo
+      .mutate({
+        mutation: saveDefaultColumnsTableViewMutation,
+        variables: { payload: { tableId, columns: {} } },
+      })
+      .subscribe({
+        error: (error: unknown) => console.error('Could not clear the column layout', error),
+      });
   }
 
   /** Always from the network: the default view changes under this store on every save and clear. */
