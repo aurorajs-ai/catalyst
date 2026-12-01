@@ -6,15 +6,17 @@
 // choose the `accountId`. The fix keeps the generic report CRUD as an admin surface, gives the
 // end-user operations their own permission, and removes every generic pivot transport.
 
+import {
+  ReportingExecuteReportReportController,
+  ReportingExecuteReportReportResolver,
+  ReportingGetReportingCatalogReportController,
+  ReportingGetReportingCatalogReportResolver,
+  ReportingToggleReportFavoriteReportController,
+  ReportingToggleReportFavoriteReportResolver,
+} from '@api/reporting/report/index.js';
 import { ReportingReportFieldSchema } from '@app/reporting/report/domain/index.js';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { ReportingExecuteReportReportController } from './report/controllers/reporting-execute-report-report.controller.js';
-import { ReportingGetReportingCatalogReportController } from './report/controllers/reporting-get-reporting-catalog-report.controller.js';
-import { ReportingToggleReportFavoriteReportController } from './report/controllers/reporting-toggle-report-favorite-report.controller.js';
-import { ReportingExecuteReportReportResolver } from './report/resolvers/reporting-execute-report-report.resolver.js';
-import { ReportingGetReportingCatalogReportResolver } from './report/resolvers/reporting-get-reporting-catalog-report.resolver.js';
-import { ReportingToggleReportFavoriteReportResolver } from './report/resolvers/reporting-toggle-report-favorite-report.resolver.js';
 import { ReportingModule } from './reporting.module.js';
 
 const END_USER_PERMISSION = 'reporting.catalog.access';
@@ -34,6 +36,32 @@ describe('reporting end-user operations are gated by their own permission', () =
   it.each(cases)('%s requires only the end-user permission', (_name, target) => {
     expect(permissionsOf(target)).toEqual([END_USER_PERMISSION]);
   });
+});
+
+describe('the generic report CRUD stays an admin surface', () => {
+  // These transports apply no account or tenant filter. End users are kept out only because
+  // they require `reporting.report.*`, which end-user roles never hold.
+  const GENERIC_REPORT =
+    /^Reporting(Create|Find|Get|Paginate|Update|Delete)(Report|Reports)(ById)?(Controller|Resolver)$/;
+
+  const generic = (key: 'controllers' | 'providers'): Function[] =>
+    (Reflect.getMetadata(key, ReportingModule) as unknown[]).filter(
+      (entry): entry is Function => typeof entry === 'function' && GENERIC_REPORT.test(entry.name),
+    );
+
+  it('registers the nine CRUD operations on both transports', () => {
+    expect(generic('controllers')).toHaveLength(9);
+    expect(generic('providers')).toHaveLength(9);
+  });
+
+  it.each([...generic('controllers'), ...generic('providers')].map((t) => [t.name, t]))(
+    '%s requires an admin reporting.report permission',
+    (_name, target) => {
+      expect(permissionsOf(target as object)).toEqual([
+        expect.stringMatching(/^reporting\.report\./),
+      ]);
+    },
+  );
 });
 
 describe('ReportingModule registers no generic report-favorite transport', () => {
