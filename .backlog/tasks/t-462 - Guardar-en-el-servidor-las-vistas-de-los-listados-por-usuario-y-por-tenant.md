@@ -1,11 +1,11 @@
 ---
 id: T-462
 title: Guardar en el servidor las vistas de los listados, por usuario y por tenant
-status: Done
+status: In Progress
 assignee:
   - '@carlos'
 created_date: '2026-11-28T09:13:04Z'
-updated_date: '2026-12-01T17:22:08Z'
+updated_date: '2026-12-01T17:39:23Z'
 labels:
   - tier:complex
   - lane:frontier
@@ -72,14 +72,14 @@ Files to touch:
 - [x] #12 Procesos y reglas de negocio de `iam` revisados: procesos con `/processes:check`, reglas con `/business-rules:check` — sin cambios | actualizados <ids>
 - [x] #13 Manual de `tools` revisado con `catalyst-user-manual` (tarea, diff y capítulo) — sin cambios | actualizado <capítulos>
 - [x] #14 Manual de `iam` revisado con `catalyst-user-manual` (tarea, diff y capítulo) — sin cambios | actualizado <capítulos>
-- [ ] #15 Documentación técnica revisada con `catalyst-docs-from-spec` (tarea y diff) — sin cambios | actualizada <PR de docs>
+- [x] #15 Documentación técnica revisada con `catalyst-docs-from-spec` (tarea y diff) — sin cambios | actualizada <PR de docs>
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
 - [x] #1 Scoped tests pass with the command declared in the task
 - [x] #2 Prettier and barrels lint pass on the diff
-- [ ] #3 Every acceptance criterion is checked with evidence
+- [x] #3 Every acceptance criterion is checked with evidence
 - [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
 
@@ -116,6 +116,8 @@ PR #810 abierta a main (https://github.com/aurorajs-ai/catalyst/pull/810). Antes
 - **Fallos de entorno:** desconocido
 - **Tiempo de ciclo:** desconocido
 - **Fuente:** PR #810
+
+Cierre tras el merge de #810: change archivado en openspec/changes/archive/2026-12-01-add-server-side-table-views con las cinco specs sincronizadas. /business-rules:promote: BR-IAM-ACCOUNT-023 y BR-TOOLS-TABLE-VIEW-001 a -005 activas, citadas con @rule en el código; br:validate 0 errores y 0 avisos. AC #15: actualizada, PR de docs aurorajs-ai/docs#26 (concepto table-views y actualizaciones de tenant-scope y data-table-working-state, en y es).
 <!-- SECTION:NOTES:END -->
 
 ## Comments
