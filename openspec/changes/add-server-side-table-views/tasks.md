@@ -30,31 +30,31 @@ a partial view with no `.origin`.
 
 ## 4. `tools/table-view`: module and generation
 
-- [ ] 4.1 Write `blueprint/tools/table-view.module.yaml` per design D1/D2 (properties, descriptions explaining WHY, `hasTenant: false`, plain-id `ownerAccountId`/`tenantId`, every generated write and `getRaw` in `excludedOperations`, the five `additionalApis`, `front` icon and `displayField`); check index names ≤ 63 characters; verify it loads with `catalyst generate back module --name=tools/table-view`
-- [ ] 4.2 Generate back and front (`catalyst generate back|front module --name=tools/table-view`), add `table-view` to `blueprint/packages/tools.yaml` `backend.aggregates`, restore any rewritten BC-level file, and verify `pnpm --filter aurora-back exec tsc --noEmit` and the frontend build compile
-- [ ] 4.3 Generate the migration `pnpm db:generate --name add-tools-table-view` and verify `pnpm db:check` reports no drift
+- [x] 4.1 Write `blueprint/tools/table-view.module.yaml` per design D1/D2 (properties, descriptions explaining WHY, `hasTenant: false`, plain-id `ownerAccountId`/`tenantId`, every generated write and `getRaw` in `excludedOperations`, the five `additionalApis`, `front` icon and `displayField`); check index names ≤ 63 characters; verify it loads with `catalyst generate back module --name=tools/table-view`
+- [x] 4.2 Generate back and front (`catalyst generate back|front module --name=tools/table-view`), add `table-view` to `blueprint/packages/tools.yaml` `backend.aggregates`, restore any rewritten BC-level file, and verify `pnpm --filter aurora-back exec tsc --noEmit` and the frontend build compile
+- [x] 4.3 Generate the migration `pnpm db:generate --name add-tools-table-view` and verify `pnpm db:check` reports no drift
 - [ ] 4.4 Add `tools.tableView.share` to `backend/src/@app/tools/tools.seed.ts` under `#region tools.tableView` (fixed id, `roleIds: []`) and its i18n labels; verify the backend boots and the permission row exists (`pnpm db:query "select name from iam_permission where name = 'tools.tableView.share'"`)
 
 ## 5. `tools/table-view`: domain rules
 
-- [ ] 5.1 RED: specs for `toolsTableViewReadPermission` (three and four segments → `<bc>.<module>.get`), `toolsAssertTableViewTableId` (valid, uppercase first char, two segments, five segments, > 255) and `toolsAssertTableViewState` (accepted shape; `search`, `page`, `size`, unknown key, wrong types, `filter` > 2000, `sort` > 255, serialized > 16 KB rejected with 400), and see them fail
-- [ ] 5.2 GREEN: implement them in `@app/tools/table-view/domain/` with `TOOLS_TABLE_VIEW_SUDO_PERMISSION` and `TOOLS_TABLE_VIEW_SHARE_PERMISSION`; add the `tools.error.tableView*` i18n keys in `backend/src/i18n/{en,es}/tools.json`; verify 5.1 passes
+- [x] 5.1 RED: specs for `toolsTableViewReadPermission` (three and four segments → `<bc>.<module>.get`), `toolsAssertTableViewTableId` (valid, uppercase first char, two segments, five segments, > 255) and `toolsAssertTableViewState` (accepted shape; `search`, `page`, `size`, unknown key, wrong types, `filter` > 2000, `sort` > 255, serialized > 16 KB rejected with 400), and see them fail
+- [x] 5.2 GREEN: implement them in `@app/tools/table-view/domain/` with `TOOLS_TABLE_VIEW_SUDO_PERMISSION` and `TOOLS_TABLE_VIEW_SHARE_PERMISSION`; add the `tools.error.tableView*` i18n keys in `backend/src/i18n/{en,es}/tools.json`; verify 5.1 passes
 
 ## 6. `tools/table-view`: owner operations
 
-- [ ] 6.1 RED: handler spec for `get-visible` (403 without the derived permission, sudo included; the query carries the `tableId`, own personal views, shared views in direct tenant ids ∪ `dAncestorTenants`, never `dTenants`; empty tenants → no shared branch match) and see it fail
-- [ ] 6.2 GREEN: refine the scaffolded `get-visible` handler, controller and resolver (`@Auth()`, `@CurrentAccount()`, `tableId` argument, list output); the new `tools/table-view` rules get their ids only at promote, so no `@rule` is cited yet; verify 6.1 passes
-- [ ] 6.3 RED: handler spec for `create-own` (owner from the token whatever the payload says; personal view stored without tenant; 403 sharing without `tools.tableView.share`; 400 shared without tenant or with a non-direct tenant; 400 invalid state or tableId; `isDefault` never writable) and see it fail
-- [ ] 6.4 GREEN: refine the `create-own` scaffold; verify 6.3 passes
-- [ ] 6.5 RED: handler specs for `update-own` and `delete-own` (owner edits and deletes; another account → 404; sudo edits and deletes a shared view of another account and an ownerless one; sudo on a foreign personal view → 404; sudo changing `isShared`/`tenantId` of a foreign view → 400; owner unsharing clears the tenant; default view cannot become shared; derived permission checked on the stored `tableId`; delta with `Obj.diffAtomic`) and see them fail
-- [ ] 6.6 GREEN: refine the `update-own` and `delete-own` scaffolds with the caller-built repository constraint (design D10); verify 6.5 passes
-- [ ] 6.7 RED: handler spec for `save-default-columns` (deterministic id from account and `tableId`; one `upsert` on `id`; `filter` and `sort` of an existing row kept; personal, untenanted, `isDefault: true`; 403 without the derived permission) and see it fail
-- [ ] 6.8 GREEN: refine the `save-default-columns` scaffold using `uuid(seed)` from `@aurorajs.dev/core-back`; verify 6.7 passes
+- [x] 6.1 RED: handler spec for `get-visible` (403 without the derived permission, sudo included; the query carries the `tableId`, own personal views, shared views in direct tenant ids ∪ `dAncestorTenants`, never `dTenants`; empty tenants → no shared branch match) and see it fail
+- [x] 6.2 GREEN: refine the scaffolded `get-visible` handler, controller and resolver (`@Auth()`, `@CurrentAccount()`, `tableId` argument, list output); the new `tools/table-view` rules get their ids only at promote, so no `@rule` is cited yet; verify 6.1 passes
+- [x] 6.3 RED: handler spec for `create-own` (owner from the token whatever the payload says; personal view stored without tenant; 403 sharing without `tools.tableView.share`; 400 shared without tenant or with a non-direct tenant; 400 invalid state or tableId; `isDefault` never writable) and see it fail
+- [x] 6.4 GREEN: refine the `create-own` scaffold; verify 6.3 passes
+- [x] 6.5 RED: handler specs for `update-own` and `delete-own` (owner edits and deletes; another account → 404; sudo edits and deletes a shared view of another account and an ownerless one; sudo on a foreign personal view → 404; sudo changing `isShared`/`tenantId` of a foreign view → 400; owner unsharing clears the tenant; default view cannot become shared; derived permission checked on the stored `tableId`; delta with `Obj.diffAtomic`) and see them fail
+- [x] 6.6 GREEN: refine the `update-own` and `delete-own` scaffolds with the caller-built repository constraint (design D10); verify 6.5 passes
+- [x] 6.7 RED: handler spec for `save-default-columns` (deterministic id from account and `tableId`; one `upsert` on `id`; `filter` and `sort` of an existing row kept; personal, untenanted, `isDefault: true`; 403 without the derived permission) and see it fail
+- [x] 6.8 GREEN: refine the `save-default-columns` scaffold using `uuid(seed)` from `@aurorajs.dev/core-back`; verify 6.7 passes
 
 ## 7. `tools/table-view`: account deletion
 
-- [ ] 7.1 RED: spec for the `iam.account.deleted` listener (deletes the account's non-shared views, sets `ownerAccountId` null on its shared views, touches no other account's rows) and see it fail
-- [ ] 7.2 GREEN: implement the listener with a locally typed payload (no `@app/iam` import, HR-BRIDGES-004) and register it with the module's services; verify 7.1 passes and `pnpm back:lint` reports no boundary violation
+- [x] 7.1 RED: spec for the `iam.account.deleted` listener (deletes the account's non-shared views, sets `ownerAccountId` null on its shared views, touches no other account's rows) and see it fail
+- [x] 7.2 GREEN: implement the listener with a locally typed payload (no `@app/iam` import, HR-BRIDGES-004) and register it with the module's services; verify 7.1 passes and `pnpm back:lint` reports no boundary violation
 
 ## 8. Acceptance test
 

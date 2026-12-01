@@ -38,6 +38,14 @@
     "assistantQuestionTooLong": "La pregunta es demasiado larga. El máximo es de {maxLength} caracteres",
     "assistantInvalidInput": "La conversación o el idioma de la petición no es válido",
     "assistantInvalidScreen": "El contexto de pantalla de la petición no es válido: {section}",
-    "assistantTurnNotStored": "No se ha podido guardar la respuesta. Inténtalo de nuevo más tarde"
+    "assistantTurnNotStored": "No se ha podido guardar la respuesta. Inténtalo de nuevo más tarde",
+    "tableViewInvalidTableId": "El identificador de la tabla no es válido",
+    "tableViewInvalidName": "El nombre de una vista debe tener entre 1 y 128 caracteres",
+    "tableViewInvalidState": "La vista guardada no es válida: {detail}",
+    "tableViewForbidden": "No tienes el permiso {permission} para este listado",
+    "tableViewShareTenantInvalid": "Una vista compartida necesita uno de tus propios tenants",
+    "tableViewDefaultNotShareable": "La vista predeterminada no se puede compartir",
+    "tableViewForeignSharingChange": "No se puede cambiar el uso compartido de una vista de otra cuenta",
+    "tableViewNotFound": "No existe ninguna vista con id \"{id}\""
   }
 }
