@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@carlos'
 created_date: '2026-11-28T09:13:04Z'
-updated_date: '2026-12-01T16:55:31Z'
+updated_date: '2026-12-01T17:03:39Z'
 labels:
   - tier:complex
   - lane:frontier
@@ -80,7 +80,7 @@ Files to touch:
 - [x] #1 Scoped tests pass with the command declared in the task
 - [x] #2 Prettier and barrels lint pass on the diff
 - [ ] #3 Every acceptance criterion is checked with evidence
-- [ ] #4 PR opened to main or to the parent branch
+- [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
 
 ## Implementation Notes
@@ -103,4 +103,6 @@ Evidencia de los criterios (rama task/T-462, change add-server-side-table-views,
 - #15 pendiente: catalyst-docs-from-spec tras archivar el change.
 Gates: /security-review sin hallazgos; judgment-day APPROVED (dos jueces; carrera de au-column-toggle y tests tautológicos corregidos, prueba de mutación hecha).
 DoD #2: Prettier limpio salvo los snapshot.json de drizzle-kit (los anteriores tampoco lo están); lint de barrels con dos avisos HR-BARRELS-005 intencionados en table-view-layout-tools-store(.spec).ts (evita meter el barrel de componentes en el bundle inicial).
+
+PR #810 abierta a main (https://github.com/aurorajs-ai/catalyst/pull/810). Antes del push: fusión de main sin conflictos, packager sin drift, backend 881 tests, frontend 4584 tests y build, CLI 5389 tests. Pendiente tras el merge: archivar el change, /business-rules:promote y AC #15 (catalyst-docs-from-spec).
 <!-- SECTION:NOTES:END -->
