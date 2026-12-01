@@ -114,13 +114,13 @@ function navigatedParams(router: { navigate: ReturnType<typeof vi.fn> }, call = 
 }
 
 function copy(): unknown {
-  const raw = localStorage.getItem(COPY_KEY);
+  const raw = sessionStorage.getItem(COPY_KEY);
   return raw === null ? null : JSON.parse(raw);
 }
 
 describe('useUrlWorkingState', () => {
   beforeEach(() => {
-    localStorage.clear();
+    sessionStorage.clear();
     vi.mocked(toast.warning).mockClear();
   });
 
@@ -184,7 +184,7 @@ describe('useUrlWorkingState', () => {
     });
   });
 
-  describe('the localStorage copy', () => {
+  describe('the sessionStorage copy', () => {
     it('copies the serialized state on the first run and on every change', () => {
       const { workingState } = setup({ state: { ...DEFAULT_STATE, search: 'acme' } });
       expect(copy()).toEqual({ search: 'acme' });

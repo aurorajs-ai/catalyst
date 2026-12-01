@@ -31,10 +31,10 @@ their template is.
 
 ## 4. Session-scoped copy and the new-session entry
 
-- [ ] 4.1 RED: extend `working-state-storage.spec.ts` (reads and writes `sessionStorage`, never `localStorage`; `view` is stored and restored; storage errors degrade to no copy) and see it fail
-- [ ] 4.2 GREEN: switch `working-state-storage.ts` to `sessionStorage` and add `view` to the stored keys (design D5); verify 4.1 passes
-- [ ] 4.3 RED: extend `resolve-list-working-state.spec.ts`, run in an injection context with a stubbed `DataTableViewsStore` (no params, no copy, store available → defaults with `awaitsActiveView` and `skipFetch`; store unavailable → defaults with neither; any owned URL param or a copy → parsed as today with neither; `view` alone counts as a URL param only when the store is available) and see it fail
-- [ ] 4.4 GREEN: implement it in `resolve-list-working-state.ts` keeping the synchronous signature (design D6); verify 4.3 and the existing resolver specs pass
+- [x] 4.1 RED: extend `working-state-storage.spec.ts` (reads and writes `sessionStorage`, never `localStorage`; `view` is stored and restored; storage errors degrade to no copy) and see it fail
+- [x] 4.2 GREEN: switch `working-state-storage.ts` to `sessionStorage` and add `view` to the stored keys (design D5); verify 4.1 passes
+- [x] 4.3 RED: extend `resolve-list-working-state.spec.ts`, run in an injection context with a stubbed `DataTableViewsStore` (no params, no copy, store available → defaults with `awaitsActiveView` and `skipFetch`; store unavailable → defaults with neither; any owned URL param or a copy → parsed as today with neither; `view` alone counts as a URL param only when the store is available) and see it fail
+- [x] 4.4 GREEN: implement it in `resolve-list-working-state.ts` keeping the synchronous signature (design D6); verify 4.3 and the existing resolver specs pass
 
 ## 5. Working-state binding: active view, snapshot and applying a view
 
