@@ -326,6 +326,94 @@ describe('DataTableViews', () => {
     });
   });
 
+  describe('the trigger and the menu markup', () => {
+    const icon = (row: string) =>
+      q(`[data-view-id=${row}] [data-views-icon]`)?.getAttribute('data-views-icon');
+
+    it('shows the layout icon, the view name and a chevron on the trigger', async () => {
+      await render({ activeViewId: 'a', params: { filter: NAME_FILTER, sort: '-createdAt' } });
+
+      const trigger = q('[data-views-trigger]') as HTMLElement;
+      expect(trigger.querySelector('ng-icon[name=lucideLayoutList]')).not.toBeNull();
+      expect(trigger.querySelector('ng-icon[name=lucideChevronDown]')).not.toBeNull();
+      expect(text('[data-views-trigger]')).toContain('A');
+    });
+
+    it('shows the default view name on the trigger when no view is active', async () => {
+      await render();
+
+      expect(text('[data-views-trigger]')).toContain('Default view');
+    });
+
+    it('marks a modified view with an amber dot and a screen-reader label', async () => {
+      await render({ activeViewId: 'a', params: { sort: 'name' } });
+
+      const dot = q('[data-views-trigger] [data-views-modified]') as HTMLElement;
+      expect(dot.className).toContain('bg-amber-500');
+      expect(text('[data-views-trigger]')).toContain('Modified');
+    });
+
+    it('puts a check in the leading slot of the active entry only', async () => {
+      await render({ activeViewId: 'a' });
+      await openMenu();
+
+      expect(icon('a')).toBe('lucideCheck');
+      expect(icon('b')).toBe('lucideBookmark');
+      expect(icon('t')).toBe('lucideUsers');
+      expect(icon('default')).toBe('none');
+    });
+
+    it('checks «Vista predeterminada» when it is the active one', async () => {
+      await render();
+      await openMenu();
+
+      expect(icon('default')).toBe('lucideCheck');
+      expect(icon('a')).toBe('lucideBookmark');
+    });
+
+    it('checks an active shared view in place of the users icon', async () => {
+      await render({ activeViewId: 't' });
+      await openMenu();
+
+      expect(icon('t')).toBe('lucideCheck');
+    });
+
+    it('keeps the leading slot of «Vista predeterminada» as wide as an icon', async () => {
+      await render({ activeViewId: 'a' });
+      await openMenu();
+
+      const slot = q('[data-view-id=default] [data-views-icon]') as HTMLElement;
+      expect(slot.className).toContain('size-4');
+    });
+
+    it('ends the menu with the save entries, the plus and save icons on them', async () => {
+      await render({ activeViewId: 'a', params: { sort: 'name' } });
+      await openMenu();
+
+      const entries = [
+        ...body().querySelectorAll('[data-views-save-new], [data-views-save-changes]'),
+      ];
+      expect(entries.map((entry) => entry.hasAttribute('data-views-save-new'))).toEqual([
+        true,
+        false,
+      ]);
+      expect(q('[data-views-save-new] ng-icon[name=lucidePlus]')).not.toBeNull();
+      expect(q('[data-views-save-changes] ng-icon[name=lucideSave]')).not.toBeNull();
+    });
+
+    it('reveals edit and delete on hover or focus of the row, keeping them reachable', async () => {
+      await render();
+      await openMenu();
+
+      for (const selector of ['[data-view-edit=a]', '[data-view-delete=a]']) {
+        const className = q(selector)?.className ?? '';
+        expect(className).toContain('group-hover/row:opacity-100');
+        expect(className).toContain('group-focus-within/row:opacity-100');
+        expect(q(selector)?.classList.contains('hidden')).toBe(false);
+      }
+    });
+  });
+
   describe('choosing', () => {
     it('applies the view and its columns and warns about the dropped ones', async () => {
       const { workingState, toggle } = await render();
