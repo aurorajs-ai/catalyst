@@ -1,0 +1,690 @@
+import {
+  afterNextRender,
+  Component,
+  computed,
+  inject,
+  input,
+  signal,
+  viewChild,
+  type Signal,
+} from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
+import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
+import { NgIcon, provideIcons } from '@ng-icons/core';
+import { lucideBookmark, lucideCheck, lucidePencil, lucideTrash2 } from '@ng-icons/lucide';
+import { toast } from '@spartan-ng/brain/sonner';
+import { HlmAlertDialog, HlmAlertDialogImports } from '@spartan-ng/helm/alert-dialog';
+import { HlmBadgeImports } from '@spartan-ng/helm/badge';
+import { HlmButtonImports } from '@spartan-ng/helm/button';
+import { HlmDialogImports } from '@spartan-ng/helm/dialog';
+import { HlmDropdownMenuImports } from '@spartan-ng/helm/dropdown-menu';
+import { HlmFieldImports } from '@spartan-ng/helm/field';
+import { HlmInputImports } from '@spartan-ng/helm/input';
+import { HlmSelectImports } from '@spartan-ng/helm/select';
+import { HlmSwitchImports } from '@spartan-ng/helm/switch';
+import type {
+  ColumnOrderState,
+  ColumnPinningState,
+  VisibilityState,
+} from '@tanstack/angular-table';
+import { finalize, type Observable } from 'rxjs';
+import type { UrlWorkingStateBinding } from '../../../composables/presets/use-url-working-state';
+import { CurrentAccountService } from '../../../modules/authentication/shared/current-account.service';
+import { describeFilterNode } from '../lib/describe-filter-node';
+import { groupChildrenOf } from '../lib/filter-draft';
+import { decodeFilterParam } from '../lib/filter-tree-codec';
+import { buildViewState, isViewModified } from '../lib/table-view-state';
+import type { ColumnLayout } from '../services/data-table-layout-store';
+import {
+  DataTableViewsStore,
+  type SavedTableView,
+  type TableViewState,
+} from '../services/data-table-views-store';
+import type {
+  FilterableColumn,
+  FilterNode,
+  FilterTree,
+  LabeledColumn,
+  RelationFilterSource,
+  TableId,
+} from '../types';
+
+/** The slice of `ColumnToggle` the manager reads and drives; `<au-column-toggle>` satisfies it. */
+export interface ViewsColumnToggle {
+  readonly columns: Signal<readonly LabeledColumn[]>;
+  readonly table: Signal<{
+    getState(): {
+      columnPinning: ColumnPinningState;
+      columnVisibility: VisibilityState;
+      columnOrder: ColumnOrderState;
+    };
+  }>;
+  declaredLayout(): ColumnLayout;
+  applyLayout(layout: ColumnLayout): readonly string[];
+  reset(): void;
+}
+
+/** What the save dialog is doing: saving the current state as a new view, or updating one. */
+type DialogMode =
+  | { readonly kind: 'create' }
+  | { readonly kind: 'update'; readonly view: SavedTableView; readonly state: TableViewState };
+
+interface ViewSummary {
+  readonly filters: readonly string[];
+  readonly sort: string | null;
+  readonly columns: readonly string[];
+}
+
+const SHARE_PERMISSION = 'tools.tableView.share';
+const SUDO_PERMISSION = 'iam.sudo';
+
+/**
+ * Views manager of a route-owning list: a selector of the saved views (filter, sort and column
+ * layout) of one `tableId`, with the dialogs to save, update and delete them. It renders nothing
+ * when the application binds no views store. Search, page and page size are never part of a view.
+ *
+ * The state lives in the `workingState` binding (active view, snapshot, applying a view); this
+ * component only presents it and drives the column toggle for the column half of a view.
+ */
+@Component({
+  selector: 'au-data-table-views',
+  imports: [
+    NgIcon,
+    ReactiveFormsModule,
+    TranslocoDirective,
+    HlmAlertDialogImports,
+    HlmBadgeImports,
+    HlmButtonImports,
+    HlmDialogImports,
+    HlmDropdownMenuImports,
+    HlmFieldImports,
+    HlmInputImports,
+    HlmSelectImports,
+    HlmSwitchImports,
+  ],
+  providers: [provideIcons({ lucideBookmark, lucideCheck, lucidePencil, lucideTrash2 })],
+  host: { class: 'block' },
+  template: `
+    @if (store.available) {
+      <ng-container *transloco="let t">
+        <button
+          type="button"
+          [hlmDropdownMenuTrigger]="menu"
+          data-views-trigger
+          hlmBtn
+          variant="outline"
+          size="sm"
+          align="start"
+        >
+          <ng-icon
+            name="lucideBookmark"
+            class="sm:mr-1"
+          />
+          <span class="sr-only max-w-40 truncate sm:not-sr-only">
+            {{ activeView()?.name ?? t('TableViews.DefaultView') }}
+          </span>
+          @if (modified()) {
+            <span
+              aria-hidden="true"
+              class="bg-primary size-1.5 rounded-full"
+              data-views-modified
+            ></span>
+            <span class="sr-only">{{ t('TableViews.Modified') }}</span>
+          }
+        </button>
+
+        <ng-template #menu>
+          <hlm-dropdown-menu class="w-72">
+            @for (group of groups(); track group.key) {
+              @if (!$first) {
+                <hlm-dropdown-menu-separator />
+              }
+              <hlm-dropdown-menu-label [attr.data-views-group]="group.key">
+                {{ group.key === 'mine' ? t('TableViews.MyViews') : t('TableViews.TeamViews') }}
+              </hlm-dropdown-menu-label>
+              <hlm-dropdown-menu-group>
+                @if (group.key === 'mine') {
+                  <button
+                    type="button"
+                    hlmDropdownMenuItem
+                    data-view-id="default"
+                    (click)="chooseDefault()"
+                  >
+                    <ng-icon
+                      name="lucideCheck"
+                      aria-hidden="true"
+                      class="shrink-0"
+                      [class.invisible]="activeView() !== null"
+                    />
+                    <span class="flex-1 truncate">{{ t('TableViews.DefaultView') }}</span>
+                    @if (activeView() === null) {
+                      <span class="sr-only">{{ t('TableViews.Active') }}</span>
+                      @if (modified()) {
+                        <span
+                          hlmBadge
+                          variant="outline"
+                          data-views-modified-badge
+                        >
+                          {{ t('TableViews.Modified') }}
+                        </span>
+                      }
+                    }
+                  </button>
+                }
+                @for (view of group.views; track view.id) {
+                  <div class="flex items-center">
+                    <button
+                      type="button"
+                      class="min-w-0 flex-1"
+                      [attr.data-view-id]="view.id"
+                      hlmDropdownMenuItem
+                      (click)="choose(view)"
+                    >
+                      <ng-icon
+                        name="lucideCheck"
+                        aria-hidden="true"
+                        class="shrink-0"
+                        [class.invisible]="activeView()?.id !== view.id"
+                      />
+                      <span class="flex-1 truncate">{{ view.name }}</span>
+                      @if (activeView()?.id === view.id) {
+                        <span class="sr-only">{{ t('TableViews.Active') }}</span>
+                        @if (modified()) {
+                          <span
+                            hlmBadge
+                            variant="outline"
+                            data-views-modified-badge
+                          >
+                            {{ t('TableViews.Modified') }}
+                          </span>
+                        }
+                      }
+                    </button>
+                    @if (canEdit(view)) {
+                      <button
+                        type="button"
+                        class="w-auto"
+                        [attr.data-view-edit]="view.id"
+                        [attr.aria-label]="t('TableViews.Edit') + ': ' + view.name"
+                        hlmDropdownMenuItem
+                        (click)="openUpdate(view, view.state)"
+                      >
+                        <ng-icon name="lucidePencil" />
+                      </button>
+                      <button
+                        type="button"
+                        class="w-auto"
+                        [attr.data-view-delete]="view.id"
+                        [attr.aria-label]="t('TableViews.Delete') + ': ' + view.name"
+                        hlmDropdownMenuItem
+                        variant="destructive"
+                        (click)="requestDelete(view)"
+                      >
+                        <ng-icon name="lucideTrash2" />
+                      </button>
+                    }
+                  </div>
+                }
+              </hlm-dropdown-menu-group>
+            }
+            <hlm-dropdown-menu-separator />
+            <button
+              type="button"
+              hlmDropdownMenuItem
+              data-views-save-new
+              (click)="openCreate()"
+            >
+              {{ t('TableViews.SaveCurrent') }}
+            </button>
+            @if (canSaveChanges()) {
+              <button
+                type="button"
+                hlmDropdownMenuItem
+                data-views-save-changes
+                (click)="openSaveChanges()"
+              >
+                {{ t('TableViews.SaveChanges') }}
+              </button>
+            }
+          </hlm-dropdown-menu>
+        </ng-template>
+
+        <!-- Save / update dialog -->
+        <hlm-dialog
+          [state]="dialogOpen() ? 'open' : 'closed'"
+          (closed)="dialogOpen.set(false)"
+          closeOnOutsidePointerEvents="false"
+          autoFocus="[data-views-name]"
+        >
+          <hlm-dialog-content
+            *hlmDialogPortal="let ctx"
+            class="max-h-[90vh] w-[min(92vw,32rem)] overflow-y-auto sm:max-w-none"
+            data-views-dialog
+          >
+            <hlm-dialog-header>
+              <h3 hlmDialogTitle>
+                {{
+                  dialogMode()?.kind === 'update'
+                    ? t('TableViews.SaveChanges')
+                    : t('TableViews.SaveCurrent')
+                }}
+              </h3>
+            </hlm-dialog-header>
+            <form
+              id="table-view-form"
+              class="flex flex-col gap-4"
+              (submit)="$event.preventDefault(); submit()"
+            >
+              <hlm-field>
+                <label hlmFieldLabel>{{ t('TableViews.Name') }}</label>
+                <input
+                  aria-required="true"
+                  [formControl]="nameControl"
+                  data-views-name
+                  hlmInput
+                />
+                <hlm-field-error validator="required">
+                  {{ t('Validations.Required') }}
+                </hlm-field-error>
+              </hlm-field>
+
+              @if (showShare()) {
+                <hlm-field>
+                  <label
+                    class="has-data-checked:bg-transparent"
+                    hlmFieldLabel
+                  >
+                    <hlm-switch
+                      class="mr-2"
+                      [formControl]="shareControl"
+                      data-views-share
+                    />
+                    {{ t('TableViews.ShareWithTeam') }}
+                  </label>
+                </hlm-field>
+                @if (shareOn() && tenants().length > 1) {
+                  <hlm-field>
+                    <label hlmFieldLabel>{{ t('TableViews.Tenant') }}</label>
+                    <hlm-select
+                      [formControl]="tenantControl"
+                      data-views-tenant
+                    >
+                      <hlm-select-trigger class="w-full">
+                        <hlm-select-value />
+                      </hlm-select-trigger>
+                      <hlm-select-content *hlmSelectPortal>
+                        <hlm-select-group>
+                          @for (tenant of tenants(); track tenant.id) {
+                            <hlm-select-item [value]="tenant.id">{{ tenant.name }}</hlm-select-item>
+                          }
+                        </hlm-select-group>
+                      </hlm-select-content>
+                    </hlm-select>
+                  </hlm-field>
+                }
+              }
+
+              <section
+                class="flex flex-col gap-1 text-sm"
+                data-views-summary
+              >
+                <h4 class="font-medium">{{ t('TableViews.Content') }}</h4>
+                <p>
+                  <span class="text-muted-foreground">{{ t('TableViews.Filter') }}:</span>
+                  {{
+                    summary().filters.length > 0
+                      ? summary().filters.join(' · ')
+                      : t('TableViews.None')
+                  }}
+                </p>
+                <p>
+                  <span class="text-muted-foreground">{{ t('TableViews.Sort') }}:</span>
+                  {{ summary().sort ?? t('TableViews.None') }}
+                </p>
+                <p>
+                  <span class="text-muted-foreground">{{ t('Columns') }}:</span>
+                  {{
+                    summary().columns.length > 0
+                      ? summary().columns.join(', ')
+                      : t('TableViews.None')
+                  }}
+                </p>
+              </section>
+            </form>
+            <hlm-dialog-footer>
+              <button
+                type="button"
+                hlmBtn
+                variant="outline"
+                (click)="ctx.close()"
+              >
+                {{ t('Cancel') }}
+              </button>
+              <button
+                type="submit"
+                [disabled]="saving()"
+                form="table-view-form"
+                data-views-submit
+                hlmBtn
+              >
+                {{ t('Save') }}
+              </button>
+            </hlm-dialog-footer>
+          </hlm-dialog-content>
+        </hlm-dialog>
+
+        <!-- Delete confirmation -->
+        <hlm-alert-dialog>
+          <hlm-alert-dialog-content *hlmAlertDialogPortal="let ctx">
+            <hlm-alert-dialog-header>
+              <h2 hlmAlertDialogTitle>{{ t('TableViews.Delete') }}</h2>
+              <p hlmAlertDialogDescription>
+                {{ t('TableViews.DeleteConfirm', { name: viewToDelete()?.name }) }}
+                @if (viewToDelete()?.isShared) {
+                  <span data-views-delete-shared-warning>
+                    {{ t('TableViews.DeleteSharedWarning') }}
+                  </span>
+                }
+              </p>
+            </hlm-alert-dialog-header>
+            <hlm-alert-dialog-footer>
+              <button
+                hlmAlertDialogCancel
+                (click)="ctx.close()"
+              >
+                {{ t('Cancel') }}
+              </button>
+              <button
+                hlmAlertDialogAction
+                data-views-delete-confirm
+                (click)="confirmDelete(); ctx.close()"
+              >
+                {{ t('TableViews.Delete') }}
+              </button>
+            </hlm-alert-dialog-footer>
+          </hlm-alert-dialog-content>
+        </hlm-alert-dialog>
+      </ng-container>
+    }
+  `,
+})
+export class DataTableViews {
+  protected readonly store = inject(DataTableViewsStore);
+  private readonly account = inject(CurrentAccountService);
+  private readonly transloco = inject(TranslocoService);
+
+  // inputs
+  readonly tableId = input.required<TableId>();
+  readonly workingState = input.required<UrlWorkingStateBinding>();
+  readonly columnToggle = input.required<ViewsColumnToggle>();
+  /** The columns the filter control receives: they name the leaves of a filter in the summary. */
+  readonly columns = input.required<readonly FilterableColumn[]>();
+  readonly relationSources = input<Readonly<Record<string, RelationFilterSource>>>({});
+
+  private readonly deleteDialog = viewChild(HlmAlertDialog);
+
+  // dialogs
+  protected readonly dialogOpen = signal(false);
+  protected readonly dialogMode = signal<DialogMode | null>(null);
+  protected readonly viewToDelete = signal<SavedTableView | null>(null);
+  protected readonly saving = signal(false);
+  protected readonly nameControl = new FormControl('', {
+    nonNullable: true,
+    validators: [Validators.required],
+  });
+  protected readonly shareControl = new FormControl(false, { nonNullable: true });
+  protected readonly tenantControl = new FormControl<string | null>(null);
+  protected readonly shareOn = toSignal(this.shareControl.valueChanges, { initialValue: false });
+
+  // derived state
+  protected readonly tenants = this.account.tenants;
+  private readonly views = computed(() => this.workingState().views()?.views ?? []);
+  /** «Mis vistas» always shows (it holds «Vista predeterminada»); «Del equipo» only with shared views. */
+  protected readonly groups = computed(() => {
+    const views = this.views();
+    const team = views.filter((view) => view.isShared);
+    return [
+      { key: 'mine', views: views.filter((view) => !view.isShared) },
+      ...(team.length > 0 ? [{ key: 'team', views: team }] : []),
+    ];
+  });
+
+  /** The active stored view; `null` is «Vista predeterminada» (also while the id is unresolved). */
+  protected readonly activeView = computed(() => {
+    const id = this.workingState().activeViewId();
+    return this.views().find((view) => view.id === id) ?? null;
+  });
+
+  /**
+   * Flips after the first render: the toggle captures its declared layout in its own first
+   * effect, which may run after this component's first read of it.
+   */
+  private readonly rendered = signal(false);
+
+  private readonly layout = computed<ColumnLayout>(() => {
+    const state = this.columnToggle().table().getState();
+    return this.normalize({
+      columnPinning: state.columnPinning,
+      columnVisibility: state.columnVisibility,
+      columnOrder: state.columnOrder,
+    });
+  });
+
+  protected readonly modified = computed(() => {
+    const reference = this.activeView()?.state ?? {
+      columns: this.declared(),
+    };
+    return isViewModified(
+      this.workingState().params(),
+      this.layout(),
+      reference.columns === undefined
+        ? reference
+        : { ...reference, columns: this.normalize(reference.columns) },
+    );
+  });
+
+  protected readonly canSaveChanges = computed(() => {
+    const view = this.activeView();
+    return view !== null && this.canEdit(view) && this.modified();
+  });
+
+  private readonly canShare = computed(
+    () => this.account.hasPermission(SHARE_PERMISSION) && this.tenants().length > 0,
+  );
+
+  /** The share fields belong to the owner: a sudo editing a colleague's view never sees them. */
+  protected readonly showShare = computed(() => {
+    const mode = this.dialogMode();
+    if (mode === null || !this.canShare()) return false;
+    return mode.kind === 'create' || this.isOwner(mode.view);
+  });
+
+  protected readonly summary = computed<ViewSummary>(() => {
+    const mode = this.dialogMode();
+    if (mode === null) return { filters: [], sort: null, columns: [] };
+    return this.summarize(
+      mode.kind === 'create'
+        ? buildViewState(this.workingState().params(), this.layout())
+        : mode.state,
+    );
+  });
+
+  constructor() {
+    afterNextRender(() => this.rendered.set(true));
+  }
+
+  protected canEdit(view: SavedTableView): boolean {
+    return this.isOwner(view) || (view.isShared && this.account.hasPermission(SUDO_PERMISSION));
+  }
+
+  protected choose(view: SavedTableView): void {
+    this.workingState().applyView(view);
+    const columns = view.state.columns;
+    if (columns === undefined) return;
+    if (this.columnToggle().applyLayout(columns).length > 0) {
+      toast.warning(this.transloco.translate('TableViews.UnknownColumnsDropped'));
+    }
+  }
+
+  protected chooseDefault(): void {
+    this.workingState().applyView(null);
+    this.columnToggle().reset();
+  }
+
+  protected openCreate(): void {
+    this.nameControl.reset('');
+    this.shareControl.reset(false);
+    this.tenantControl.reset(this.tenants()[0]?.id ?? null);
+    this.dialogMode.set({ kind: 'create' });
+    this.dialogOpen.set(true);
+  }
+
+  protected openSaveChanges(): void {
+    const view = this.activeView();
+    if (view === null) return;
+    this.openUpdate(view, buildViewState(this.workingState().params(), this.layout()));
+  }
+
+  protected openUpdate(view: SavedTableView, state: TableViewState): void {
+    this.nameControl.reset(view.name);
+    this.shareControl.reset(view.isShared);
+    this.tenantControl.reset(view.tenantId ?? this.tenants()[0]?.id ?? null);
+    this.dialogMode.set({ kind: 'update', view, state });
+    this.dialogOpen.set(true);
+  }
+
+  protected submit(): void {
+    const mode = this.dialogMode();
+    const name = this.nameControl.value.trim();
+    if (mode === null) return;
+    if (name === '') {
+      this.nameControl.setErrors({ required: true });
+      this.nameControl.markAsTouched();
+      return;
+    }
+
+    const shared = this.showShare() && this.shareControl.value;
+    const tenantId = shared
+      ? this.tenants().length > 1
+        ? this.tenantControl.value
+        : (this.tenants()[0]?.id ?? null)
+      : null;
+
+    this.saving.set(true);
+    if (mode.kind === 'create') {
+      const state = buildViewState(this.workingState().params(), this.layout());
+      this.finish(
+        this.store.create(this.tableId(), { name, isShared: shared, tenantId, state }),
+        (created) => {
+          this.workingState().reloadViews();
+          this.workingState().markActive(created.id);
+        },
+      );
+      return;
+    }
+
+    this.finish(
+      this.store.update({
+        id: mode.view.id,
+        name,
+        ...(this.showShare() ? { isShared: shared, tenantId } : {}),
+        state: mode.state,
+      }),
+      () => this.workingState().reloadViews(),
+    );
+  }
+
+  protected requestDelete(view: SavedTableView): void {
+    this.viewToDelete.set(view);
+    this.deleteDialog()?.open();
+  }
+
+  protected confirmDelete(): void {
+    const view = this.viewToDelete();
+    if (view === null) return;
+    const wasActive = this.workingState().activeViewId() === view.id;
+    this.store.delete(view.id).subscribe(() => {
+      // Before the reload: a snapshot without the active id must not read as an unavailable view.
+      if (wasActive) this.workingState().markActive(null);
+      this.workingState().reloadViews();
+    });
+  }
+
+  // ─── private ────────────────────────────────────────────────
+
+  /** A failed save is not caught: it surfaces through the app's GraphQL error handling. */
+  private finish<R>(request: Observable<R>, onSaved: (result: R) => void): void {
+    request.pipe(finalize(() => this.saving.set(false))).subscribe((result) => {
+      onSaved(result);
+      toast.success(this.transloco.translate('TableViews.Saved'));
+      this.dialogOpen.set(false);
+    });
+  }
+
+  private isOwner(view: SavedTableView): boolean {
+    const accountId = this.account.accountId();
+    return accountId !== null && view.ownerAccountId === accountId;
+  }
+
+  private declared(): ColumnLayout {
+    // Tracked so it is read again once the toggle has captured its declared layout.
+    this.rendered();
+    return this.columnToggle().declaredLayout();
+  }
+
+  /** The toggle's `[]` order means its natural order, which `declaredLayout` spells out. */
+  private normalize(layout: ColumnLayout): ColumnLayout {
+    return layout.columnOrder.length > 0
+      ? layout
+      : { ...layout, columnOrder: this.declared().columnOrder };
+  }
+
+  private summarize(state: TableViewState): ViewSummary {
+    const columnLabels = new Map(
+      this.columnToggle()
+        .columns()
+        .map((c) => [c.key, c.label]),
+    );
+    const filterLabels = new Map(this.columns().map((c) => [c.key, c.label]));
+
+    const decoded = state.filter === undefined ? null : decodeFilterParam(state.filter);
+    const filters =
+      decoded?.ok === true
+        ? groupChildrenOf(decoded.json as FilterTree).map((node: FilterNode) =>
+            describeFilterNode(node, {
+              columns: this.columns(),
+              relationSources: this.relationSources(),
+              translator: this.transloco,
+            }),
+          )
+        : [];
+
+    let sort: string | null = null;
+    if (state.sort !== undefined) {
+      const desc = state.sort.startsWith('-');
+      const id = desc ? state.sort.slice(1) : state.sort;
+      const label = columnLabels.get(id) ?? filterLabels.get(id) ?? id;
+      const direction = this.transloco.translate(
+        desc ? 'TableViews.Descending' : 'TableViews.Ascending',
+      );
+      sort = `${label} (${direction})`;
+    }
+
+    const columns = this.visibleColumns(state.columns).map((id) => columnLabels.get(id) ?? id);
+    return { filters, sort, columns };
+  }
+
+  /** Visible column ids in display order; declared visibility holds for the ones a layout omits. */
+  private visibleColumns(layout: ColumnLayout | undefined): string[] {
+    if (layout === undefined) return [];
+    const ids = this.columnToggle()
+      .columns()
+      .map((column) => column.key);
+    const visibility = { ...this.declared().columnVisibility, ...layout.columnVisibility };
+    const order = layout.columnOrder.length > 0 ? layout.columnOrder : ids;
+    return [...order, ...ids.filter((id) => !order.includes(id))].filter(
+      (id) => ids.includes(id) && visibility[id] !== false,
+    );
+  }
+}

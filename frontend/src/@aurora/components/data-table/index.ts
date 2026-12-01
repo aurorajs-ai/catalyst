@@ -1,5 +1,6 @@
 export * from './cells';
 export * from './components/column-toggle.component';
+export * from './components/data-table-views.component';
 export * from './components/data-table.component';
 export * from './components/head-selection.component';
 export * from './components/row-selection.component';
