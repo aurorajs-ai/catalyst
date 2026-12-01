@@ -197,7 +197,7 @@
       "path": "backend/src/@api/reporting/report/controllers/reporting-update-reports.controller.ts"
     },
     {
-      "integrity": "sha1:9f76105f7e8874a36589eb5cb8cec042945d5c87",
+      "integrity": "sha1:2d0fc72f08c186696e46c0b0efa6d06cb170e401",
       "path": "backend/src/@api/reporting/report/dto/reporting-report.dto.ts"
     },
     {
@@ -217,7 +217,7 @@
       "path": "backend/src/@api/reporting/report/dto/index.ts"
     },
     {
-      "integrity": "sha1:0104872fc41d718e16924cad0825e72d30c11883",
+      "integrity": "sha1:9bd03c9095ee4ecfa59b6eb7316f337f06c2f273",
       "path": "backend/src/@api/reporting/report/graphql/reporting-report.graphql"
     },
     {

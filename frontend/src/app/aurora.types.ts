@@ -10216,7 +10216,7 @@ export type ReportingExecuteReportInput = {
 
 export type ReportingReport = {
   __typename?: 'ReportingReport';
-  /** Owning account for non-system (user-created) reports.NULL for system reports (isSystem=true). Used to enforce account-scopedvisibility (visibility='account'). BR-REPORT-FAVORITE: this field is setfrom @CurrentAccount() on creation, never from client payload. */
+  /** Owning account of a user-created report. readOnly: never accepted from theclient payload. No code path sets it today: system reports (isSystem=true) andthe generic admin create both leave it NULL. Read by the visibility rulereportingIsReportVisible (owner match for non-system reports). */
   accountId?: Maybe<Scalars['ID']['output']>;
   category?: Maybe<ReportingReportCategory>;
   /** FK to the report_category row that classifies this report. Drives icon tint + catalog grouping. */
