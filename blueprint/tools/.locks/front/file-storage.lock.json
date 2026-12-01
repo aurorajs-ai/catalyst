@@ -41,7 +41,7 @@
       "path": "frontend/src/app/domains/admin/apps/tools/file-storage/features/file-storage-list-actions-cell.component.ts"
     },
     {
-      "integrity": "sha1:d330479c81ed5c32727a86ae809768a5930f2c48",
+      "integrity": "sha1:5611b1069710d17e162551a32ce337028026c285",
       "path": "frontend/src/app/domains/admin/apps/tools/file-storage/features/file-storage-list.component.ts"
     },
     {

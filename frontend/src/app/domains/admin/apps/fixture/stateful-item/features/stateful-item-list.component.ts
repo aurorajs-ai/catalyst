@@ -8,6 +8,7 @@ import {
   buildWorkingStateMetadata,
   ColumnToggle,
   DataTable,
+  DataTableViews,
   DEFAULT_PAGE_SIZE,
   getExportableColumns,
   getFilterableColumns,
@@ -24,6 +25,7 @@ import {
   useBreadcrumbs,
   useGraphqlList,
   usePaginatedDataTable,
+  useRelationFilterSource,
   useUrlWorkingState,
   type DataTableColumnDef,
   type DataTableData,
@@ -35,9 +37,14 @@ import { lucidePlus, lucideWorkflow } from '@ng-icons/lucide';
 import { toast } from '@spartan-ng/brain/sonner';
 import { HlmAlertDialog, HlmAlertDialogImports } from '@spartan-ng/helm/alert-dialog';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
-import { type FixtureStatefulItem } from '@src/src/app/aurora.types';
+import {
+  type AutomationStateMachineState,
+  type FixtureStatefulItem,
+} from '@src/src/app/aurora.types';
 import { flexRenderComponent } from '@tanstack/angular-table';
 import { lastValueFrom } from 'rxjs';
+import { STATE_MACHINE_STATE_LIST_CONFIG } from '../../../automation/state-machine-state';
+import { getStateMachineStateStandaloneColumns } from '../../../automation/state-machine-state/state-machine-state.columns';
 import { STATEFUL_ITEM_LIST_CONFIG } from '../data-access/stateful-item.list-config';
 import { getStatefulItemStandaloneColumns } from '../stateful-item.columns';
 import { StatefulItemListActionsCell } from './stateful-item-list-actions-cell.component';
@@ -49,6 +56,7 @@ import { StatefulItemListActionsCell } from './stateful-item-list-actions-cell.c
     NgIcon,
     ColumnToggle,
     DataTable,
+    DataTableViews,
     TableExport,
     TableFilters,
     TablePagination,
@@ -78,11 +86,20 @@ import { StatefulItemListActionsCell } from './stateful-item-list-actions-cell.c
 
       <!-- Toolbar -->
       <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-        <au-table-search
-          [placeholder]="t('FilterPlaceholder')"
-          [value]="paginated.search.value()"
-          (search)="paginated.setSearch($event)"
-        />
+        <div class="flex items-center gap-2">
+          <au-table-search
+            [placeholder]="t('FilterPlaceholder')"
+            [value]="paginated.search.value()"
+            (search)="paginated.setSearch($event)"
+          />
+          <au-data-table-views
+            [tableId]="tableId"
+            [workingState]="urlState"
+            [columnToggle]="columnToggle"
+            [columns]="filterableColumns()"
+            [relationSources]="relationFilterSources"
+          />
+        </div>
         <div class="flex items-center gap-2">
           <a
             hlmBtn
@@ -100,11 +117,13 @@ import { StatefulItemListActionsCell } from './stateful-item-list-actions-cell.c
           </a>
           <au-table-filters
             [columns]="filterableColumns()"
+            [relationSources]="relationFilterSources"
             [value]="paginated.filters.value()"
             data-tour="fixture.stateful-item.filter"
             (filtersChange)="paginated.setFilters($event)"
           />
           <au-column-toggle
+            #columnToggle
             [tableId]="tableId"
             [table]="paginated.table"
             [columns]="toggleableColumns()"
@@ -120,7 +139,7 @@ import { StatefulItemListActionsCell } from './stateful-item-list-actions-cell.c
       <!-- Table -->
       <au-data-table
         [table]="paginated.table"
-        [loading]="paginated.loading()"
+        [loading]="paginated.loading() || urlState.pending()"
         [emptyMessage]="t('fixture.stateful-item.NoStatefulItemsFound')"
         data-tour="fixture.stateful-item.table"
       />
@@ -215,6 +234,18 @@ export default class StatefulItemListComponent {
     ...this.baseColumns,
   ];
 
+  // relation filter sources
+  protected readonly stateFilterSource = useRelationFilterSource<AutomationStateMachineState>({
+    listConfig: STATE_MACHINE_STATE_LIST_CONFIG,
+    searchColumns: getSearchableColumnIds(
+      getStateMachineStateStandaloneColumns({ translator: this.transloco }),
+    ),
+    displayFieldTemplate: '{code}',
+  });
+  protected readonly relationFilterSources = {
+    'state.code': this.stateFilterSource,
+  };
+
   // composables
   private readonly breadcrumb = useBreadcrumbs([{ translation: 'navigation.StatefulItems' }]);
   private readonly list = useGraphqlList<FixtureStatefulItem>(STATEFUL_ITEM_LIST_CONFIG);
@@ -231,6 +262,7 @@ export default class StatefulItemListComponent {
     tableId: this.tableId,
     paginated: this.paginated,
     metadata: buildWorkingStateMetadata(this.baseColumns, { defaultPageSize: DEFAULT_PAGE_SIZE }),
+    relationSources: this.relationFilterSources,
     resolved: this.dataResolved?.workingState,
     enabled: () => true,
   });

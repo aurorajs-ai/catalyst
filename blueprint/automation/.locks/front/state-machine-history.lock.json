@@ -53,7 +53,7 @@
       "path": "frontend/src/app/domains/admin/apps/automation/state-machine-history/features/state-machine-history-form.component.ts"
     },
     {
-      "integrity": "sha1:7557fbcfb0c71c5a374b8ad083c0409da46d0a1e",
+      "integrity": "sha1:7ed7fef890bacddb0f47478452e6e2ebe8d8341f",
       "path": "frontend/src/app/domains/admin/apps/automation/state-machine-history/features/state-machine-history-list.component.ts"
     },
     {

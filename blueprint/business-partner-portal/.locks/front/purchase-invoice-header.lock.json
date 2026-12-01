@@ -41,7 +41,7 @@
       "path": "frontend/src/app/domains/admin/apps/business-partner-portal/purchase-invoice-header/features/purchase-invoice-header-list-actions-cell.component.ts"
     },
     {
-      "integrity": "sha1:bc447374a7c8a67fb62e9956136c805b43acaba5",
+      "integrity": "sha1:c21d39e527cc984c43a921b4aba3ccb952a3d3ed",
       "path": "frontend/src/app/domains/admin/apps/business-partner-portal/purchase-invoice-header/features/purchase-invoice-header-list.component.ts"
     },
     {

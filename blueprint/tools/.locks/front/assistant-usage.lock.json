@@ -53,7 +53,7 @@
       "path": "frontend/src/app/domains/admin/apps/tools/assistant-usage/features/assistant-usage-form.component.ts"
     },
     {
-      "integrity": "sha1:bf9249439cb8c6f43868adbd022aaabbe010e099",
+      "integrity": "sha1:fd7f7d4b4f82bd0d59847079ae272364e2d871fe",
       "path": "frontend/src/app/domains/admin/apps/tools/assistant-usage/features/assistant-usage-list.component.ts"
     },
     {

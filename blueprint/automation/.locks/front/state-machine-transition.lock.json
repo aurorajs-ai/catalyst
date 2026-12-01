@@ -57,7 +57,7 @@
       "path": "frontend/src/app/domains/admin/apps/automation/state-machine-transition/features/state-machine-transition-list-actions-cell.component.ts"
     },
     {
-      "integrity": "sha1:8b23c67a0da20825a9aa968d24797ae397950ef0",
+      "integrity": "sha1:2bed6296cef96402b8a271eab815859c2e36cc4c",
       "path": "frontend/src/app/domains/admin/apps/automation/state-machine-transition/features/state-machine-transition-list.component.ts"
     },
     {
