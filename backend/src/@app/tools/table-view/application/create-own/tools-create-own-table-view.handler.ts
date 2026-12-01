@@ -23,6 +23,11 @@ export class ToolsCreateOwnTableViewHandler {
     private readonly findByIdService: ToolsFindTableViewByIdService,
   ) {}
 
+  /**
+   * @rule BR-TOOLS-TABLE-VIEW-001 — the read permission of the list is derived from the tableId.
+   * @rule BR-TOOLS-TABLE-VIEW-002 — sharing needs the global permission and a direct tenant of the owner.
+   * @rule BR-TOOLS-TABLE-VIEW-004 — a created view is never the default one.
+   */
   // No @ApplySchema: the payload is not aggregate-shaped (no id, no owner, no default flag) and
   // every field is validated here. The stored row is built field by field, so an owner, id or
   // isDefault sent by the client never reaches it.
