@@ -3870,6 +3870,7 @@ export interface ToolsCreateTableViewInput {
     tenantId?: Nullable<string>;
     isDefault: GraphQLBoolean;
     state: JSON;
+    activeViewId?: Nullable<string>;
 }
 
 export interface ToolsUpdateTableViewByIdInput {
@@ -3881,6 +3882,7 @@ export interface ToolsUpdateTableViewByIdInput {
     tenantId?: Nullable<string>;
     isDefault?: Nullable<GraphQLBoolean>;
     state?: Nullable<JSON>;
+    activeViewId?: Nullable<string>;
 }
 
 export interface ToolsCreateOwnTableViewInput {
@@ -3904,6 +3906,11 @@ export interface ToolsSaveDefaultColumnsInput {
     columns: JSON;
 }
 
+export interface ToolsSetActiveTableViewInput {
+    tableId: GraphQLString;
+    viewId?: Nullable<string>;
+}
+
 export interface ToolsUpdateTableViewsInput {
     id?: Nullable<string>;
     tableId?: Nullable<GraphQLString>;
@@ -3913,6 +3920,7 @@ export interface ToolsUpdateTableViewsInput {
     tenantId?: Nullable<string>;
     isDefault?: Nullable<GraphQLBoolean>;
     state?: Nullable<JSON>;
+    activeViewId?: Nullable<string>;
 }
 
 export interface QueryStatementInput {
@@ -4623,6 +4631,7 @@ export interface IMutation {
     toolsUpdateOwnTableView(payload: ToolsUpdateOwnTableViewInput): ToolsTableView | Promise<ToolsTableView>;
     toolsDeleteOwnTableView(id: string): boolean | Promise<boolean>;
     toolsSaveDefaultColumnsTableView(payload: ToolsSaveDefaultColumnsInput): ToolsTableView | Promise<ToolsTableView>;
+    toolsSetActiveTableView(payload: ToolsSetActiveTableViewInput): ToolsTableView | Promise<ToolsTableView>;
     manualReportSearchNoClick(lang: string, query: string): boolean | Promise<boolean>;
 }
 
@@ -6620,6 +6629,7 @@ export interface ToolsTableView {
     tenantId?: Nullable<string>;
     isDefault: GraphQLBoolean;
     state: JSON;
+    activeViewId?: Nullable<string>;
     createdAt?: Nullable<GraphQLISODateTime>;
     updatedAt?: Nullable<GraphQLISODateTime>;
     deletedAt?: Nullable<GraphQLISODateTime>;

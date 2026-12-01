@@ -69,7 +69,7 @@ The decisive difference is **how each is consumed**, and it changes how you desi
 | Read or send e-mail through an administrator-configured address           | **mailbox**         | **Runtime (you call it)**      | Store a `mailboxId`; inject `TOOLS_MAILBOX_INBOUND` or `TOOLS_MAILBOX_SENDER`      |
 | Write a file to an administrator-configured external storage (SFTP)       | **file-storage**    | **Runtime (you call it)**      | Store a `fileStorageId`; inject `TOOLS_FILE_STORAGE_WRITER`, call `write`           |
 | Bound the tokens an account may spend on the manual assistant             | **assistant**       | **Generated modules + in-BC service** | Per-role policy rows; call `ToolsAssistantQuotaService.check` before the provider |
-| Saved views of a list (filter, sort, columns), personal or shared by tenant | **table-view**    | **Generated module + hand-written owner operations** | Frontend only: the view manager and the `DataTableLayoutStore` adapter call its five operations |
+| Saved views of a list (filter, sort, columns), personal or shared by tenant | **table-view**    | **Generated module + hand-written owner operations** | Frontend only: the view manager and the `DataTableLayoutStore` adapter call its six operations |
 
 `tools` is an infrastructure provider consumed by all other BCs. Its behavioral cross-BC surface is
 the set of ports it publishes (key-value, custom-fields, mailbox, file-storage; see
@@ -911,7 +911,7 @@ layout (visibility, order, pinning). It belongs to one list, identified by a `ta
 ### Owner operations
 
 The generated writes are excluded; the administration screen only reads (`tools.tableView.get`).
-Every write goes through five `additionalApis`, all `@Auth()` with the account taken from the token
+Every write goes through six `additionalApis`, all `@Auth()` with the account taken from the token
 (`@CurrentAccount()`), never from the payload:
 
 | Operation | Purpose |
@@ -920,7 +920,8 @@ Every write goes through five `additionalApis`, all `@Auth()` with the account t
 | `create-own` | Create a personal or a shared view |
 | `update-own` | Rename, change the state, share or unshare |
 | `delete-own` | Delete a view |
-| `save-default-columns` | Create or replace the account's default view (columns only) |
+| `save-default-columns` | Create or replace the columns of the account's default view |
+| `set-active` | Record the view the account last chose for the `tableId` (`activeViewId` of its default view) |
 
 ### Rules
 
@@ -939,9 +940,14 @@ Every write goes through five `additionalApis`, all `@Auth()` with the account t
   including ownerless ones, but never moves them (tenant or personal) and never touches another
   account's personal view. A view the account may not edit answers 404, so its existence does not leak.
 - **Default view.** One personal view per account and `tableId`, flagged `isDefault`, written only by
-  `save-default-columns`: deterministic UUID v5 id (`uuid(seed)` of `core-back`) plus upsert, so
-  concurrent saves keep one row. It stores columns only and is never shared; no other operation
-  creates or converts a default view.
+  `save-default-columns` and `set-active`: deterministic UUID v5 id (`uuid(seed)` of `core-back`)
+  plus upsert, so concurrent saves keep one row. It is never shared; no other operation creates or
+  converts a default view. The two writers own disjoint fields: `save-default-columns` the columns
+  (its payload never carries `activeViewId`, so a column save keeps the pointer) and `set-active`
+  the `activeViewId` pointer (upsert with `conflictUpdateFields` limited to `activeViewId` and
+  `updatedAt`, so an existing row keeps its columns). The pointer is a plain id, not checked
+  against the visible views: the client resolves it and falls back to «Vista predeterminada» when
+  it is stale. `get-visible` returns the default row with its `activeViewId`.
 - **Account cleanup.** The `iam.account.deleted` listener deletes the account's personal views
   (default included) and keeps its shared views with `ownerAccountId` null.
 
@@ -952,7 +958,13 @@ port `au-column-toggle` uses to load and save its layout. The scaffold binds
 `LocalStorageDataTableLayoutStore`; an application that installs `tools` gets
 `TableViewLayoutToolsStore`, bound through `frontend.bindings` of `blueprint/packages/tools.yaml`
 into `aurora-port.providers.ts`. It reads the default view from `get-visible`, debounces saves
-(500 ms) into `save-default-columns` and clears by deleting the default view.
+(500 ms) into `save-default-columns` and clears by saving empty columns (the row also holds the
+active view pointer, so it is kept).
+
+`DataTableViewsStore` is the port of the views manager (`au-data-table-views`). The scaffold binds
+`NoDataTableViewsStore` (no views, manager not rendered); an application that installs `tools` gets
+`TableViewToolsStore`, bound the same way. It lists the visible views without the default row,
+takes `activeViewId` from it, calls the owner operations and `set-active`.
 
 ### What does NOT belong
 

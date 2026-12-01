@@ -70,6 +70,13 @@ export class ToolsTableViewDto {
 
   @ApiProperty({
     type: String,
+    description:
+      'Only meaningful on the default view: the id of the view the account last chose for this tableId, so a new session starts from it. A plain id with no relationship on purpose: a view can stop being visible without being deleted (unshared, moved), so the client resolves the pointer against the visible views and falls back to the default view; a foreign key would cover only one of those cases. Null means «Vista predeterminada».',
+  })
+  activeViewId?: string;
+
+  @ApiProperty({
+    type: String,
     description: 'Timestamp when the view was created. Set automatically on creation.',
   })
   createdAt?: string;

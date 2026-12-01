@@ -69,7 +69,7 @@
       "path": "backend/src/@app/tools/table-view/application/sum/tools-sum-table-view.service.ts"
     },
     {
-      "integrity": "sha1:a0bd2593c80fcc1a8604e61340881a5fafa480fe",
+      "integrity": "sha1:56c5e773b3cd71c8f306faf57d23eb86d052adef",
       "path": "backend/src/@app/tools/table-view/domain/tools-table-view.field-schema.ts"
     },
     {
@@ -77,7 +77,7 @@
       "path": "backend/src/@app/tools/table-view/domain/index.ts"
     },
     {
-      "integrity": "sha1:bdf54e6f29e5d54f441c6f230373acf1b7c5f769",
+      "integrity": "sha1:3821321d7b242d1cd1ae2a52209dddaa737fe426",
       "path": "backend/src/@app/tools/table-view/index.ts"
     },
     {
@@ -85,7 +85,7 @@
       "path": "backend/src/@app/tools/table-view/infrastructure/drizzle/tools-drizzle-table-view.repository.ts"
     },
     {
-      "integrity": "sha1:a38c7cbb63a323c76ae15b5a761af2aa5d9441a9",
+      "integrity": "sha1:4119c3c1c714e63becdea69393bd446511d1f06a",
       "path": "backend/src/@app/tools/table-view/infrastructure/drizzle/tools-drizzle-table-view.schema.ts"
     },
     {
@@ -129,15 +129,15 @@
       "path": "backend/src/@api/tools/table-view/controllers/tools-sum-table-view.controller.ts"
     },
     {
-      "integrity": "sha1:81abb67ed4ac5e75d1918a462dae9a4217a4355f",
+      "integrity": "sha1:4c64fdf80fe2328f29b45ce9b37596a5bdc83131",
       "path": "backend/src/@api/tools/table-view/dto/tools-table-view.dto.ts"
     },
     {
-      "integrity": "sha1:60841a5e81a9c5fda57422113bb0c56fb7e8dcab",
+      "integrity": "sha1:c4e7ab1289fd3cf1f9aa964963315ab9c48e1cde",
       "path": "backend/src/@api/tools/table-view/dto/tools-update-table-view-by-id.dto.ts"
     },
     {
-      "integrity": "sha1:10dc977dafd20bc3be9ca668c50ac5dafda78edb",
+      "integrity": "sha1:20f2b9aeaa81d2adc208c53fa87ee2f5551b08a2",
       "path": "backend/src/@api/tools/table-view/dto/tools-update-table-views.dto.ts"
     },
     {
@@ -145,11 +145,11 @@
       "path": "backend/src/@api/tools/table-view/dto/index.ts"
     },
     {
-      "integrity": "sha1:d2a3abdcc8316e64472e061816129b258f6965e2",
+      "integrity": "sha1:fa0a496d0fa5ba570f2480575e14842b5f8d3650",
       "path": "backend/src/@api/tools/table-view/graphql/tools-table-view.graphql"
     },
     {
-      "integrity": "sha1:c84ad05233ed33d7412bfe0c8fc4879961edd7f8",
+      "integrity": "sha1:d4e15ebda86a265f0cf531e00060eb2a3f56b8f0",
       "path": "backend/src/@api/tools/table-view/index.ts"
     },
     {
@@ -243,6 +243,18 @@
     {
       "integrity": "sha1:fa61764a539dbd6589f53b7b6bc5133ead7ddf86",
       "path": "backend/src/@app/tools/table-view/application/save-default-columns/tools-save-default-columns-table-view.handler.ts"
+    },
+    {
+      "integrity": "sha1:2052ae5c397268f03b66ced34ea8f7fe49ccdd30",
+      "path": "backend/src/@api/tools/table-view/controllers/tools-set-active-table-view.controller.ts"
+    },
+    {
+      "integrity": "sha1:7f3a799f3b066eced798ea69969da8b2b9100cbe",
+      "path": "backend/src/@api/tools/table-view/resolvers/tools-set-active-table-view.resolver.ts"
+    },
+    {
+      "integrity": "sha1:2dbf5a43c6e7f300609f8e0186fa311d983e8fdf",
+      "path": "backend/src/@app/tools/table-view/application/set-active/tools-set-active-table-view.handler.ts"
     }
   ],
   "version": "0.2.0"
