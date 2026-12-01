@@ -9,7 +9,7 @@ import {
   type Signal,
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
+import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideBookmark, lucideCheck, lucidePencil, lucideTrash2 } from '@ng-icons/lucide';
@@ -72,8 +72,9 @@ type DialogMode =
 
 interface ViewSummary {
   readonly filters: readonly string[];
-  readonly sort: string | null;
-  readonly columns: readonly string[];
+  /** Label of the sort column; `null` when the view has no sort. */
+  readonly sortColumn: string | null;
+  readonly columnCount: number;
 }
 
 const SHARE_PERMISSION = 'tools.tableView.share';
@@ -260,16 +261,18 @@ const SUDO_PERMISSION = 'iam.sudo';
           <hlm-dialog-content
             *hlmDialogPortal="let ctx"
             class="max-h-[90vh] w-[min(92vw,32rem)] overflow-y-auto sm:max-w-none"
+            [closeLabel]="t('Close')"
             data-views-dialog
           >
             <hlm-dialog-header>
               <h3 hlmDialogTitle>
                 {{
                   dialogMode()?.kind === 'update'
-                    ? t('TableViews.SaveChanges')
-                    : t('TableViews.SaveCurrent')
+                    ? t('TableViews.EditTitle')
+                    : t('TableViews.SaveTitle')
                 }}
               </h3>
+              <p hlmDialogDescription>{{ t('TableViews.SaveDescription') }}</p>
             </hlm-dialog-header>
             <form
               id="table-view-form"
@@ -280,29 +283,37 @@ const SUDO_PERMISSION = 'iam.sudo';
                 <label hlmFieldLabel>{{ t('TableViews.Name') }}</label>
                 <input
                   aria-required="true"
+                  [placeholder]="t('TableViews.NamePlaceholder')"
                   [formControl]="nameControl"
                   data-views-name
                   hlmInput
                 />
-                <hlm-field-error validator="required">
-                  {{ t('Validations.Required') }}
-                </hlm-field-error>
               </hlm-field>
 
               @if (showShare()) {
-                <hlm-field>
-                  <label
-                    class="has-data-checked:bg-transparent"
-                    hlmFieldLabel
-                  >
-                    <hlm-switch
-                      class="mr-2"
-                      [formControl]="shareControl"
-                      data-views-share
-                    />
-                    {{ t('TableViews.ShareWithTeam') }}
-                  </label>
-                </hlm-field>
+                <div class="flex items-center justify-between gap-4">
+                  <div class="flex min-w-0 flex-col gap-1">
+                    <label
+                      class="text-sm leading-none font-medium"
+                      for="table-view-share"
+                    >
+                      {{ t('TableViews.ShareWithTeam') }}
+                    </label>
+                    <p
+                      id="table-view-share-help"
+                      class="text-muted-foreground text-sm"
+                      data-views-share-help
+                    >
+                      {{ t('TableViews.ShareHelp') }}
+                    </p>
+                  </div>
+                  <hlm-switch
+                    class="shrink-0"
+                    [formControl]="shareControl"
+                    data-views-share
+                    inputId="table-view-share"
+                  />
+                </div>
                 @if (shareOn() && tenants().length > 1) {
                   <hlm-field>
                     <label hlmFieldLabel>{{ t('TableViews.Tenant') }}</label>
@@ -326,29 +337,15 @@ const SUDO_PERMISSION = 'iam.sudo';
               }
 
               <section
-                class="flex flex-col gap-1 text-sm"
+                class="bg-muted flex flex-col gap-2 rounded-lg p-4"
                 data-views-summary
               >
-                <h4 class="font-medium">{{ t('TableViews.Content') }}</h4>
-                <p>
-                  <span class="text-muted-foreground">{{ t('TableViews.Filter') }}:</span>
-                  {{
-                    summary().filters.length > 0
-                      ? summary().filters.join(' · ')
-                      : t('TableViews.None')
-                  }}
-                </p>
-                <p>
-                  <span class="text-muted-foreground">{{ t('TableViews.Sort') }}:</span>
-                  {{ summary().sort ?? t('TableViews.None') }}
-                </p>
-                <p>
-                  <span class="text-muted-foreground">{{ t('Columns') }}:</span>
-                  {{
-                    summary().columns.length > 0
-                      ? summary().columns.join(', ')
-                      : t('TableViews.None')
-                  }}
+                <h4 class="text-muted-foreground text-xs">{{ t('TableViews.Content') }}</h4>
+                <p
+                  class="text-sm"
+                  data-views-summary-line
+                >
+                  {{ summaryLine(t) }}
                 </p>
               </section>
             </form>
@@ -363,7 +360,7 @@ const SUDO_PERMISSION = 'iam.sudo';
               </button>
               <button
                 type="submit"
-                [disabled]="saving()"
+                [disabled]="saving() || nameBlank()"
                 form="table-view-form"
                 data-views-submit
                 hlmBtn
@@ -429,13 +426,12 @@ export class DataTableViews {
   protected readonly dialogMode = signal<DialogMode | null>(null);
   protected readonly viewToDelete = signal<SavedTableView | null>(null);
   protected readonly saving = signal(false);
-  protected readonly nameControl = new FormControl('', {
-    nonNullable: true,
-    validators: [Validators.required],
-  });
+  protected readonly nameControl = new FormControl('', { nonNullable: true });
   protected readonly shareControl = new FormControl(false, { nonNullable: true });
   protected readonly tenantControl = new FormControl<string | null>(null);
   protected readonly shareOn = toSignal(this.shareControl.valueChanges, { initialValue: false });
+  private readonly nameValue = toSignal(this.nameControl.valueChanges, { initialValue: '' });
+  protected readonly nameBlank = computed(() => this.nameValue().trim() === '');
 
   // derived state
   protected readonly tenants = this.account.tenants;
@@ -502,7 +498,7 @@ export class DataTableViews {
 
   protected readonly summary = computed<ViewSummary>(() => {
     const mode = this.dialogMode();
-    if (mode === null) return { filters: [], sort: null, columns: [] };
+    if (mode === null) return { filters: [], sortColumn: null, columnCount: 0 };
     return this.summarize(
       mode.kind === 'create'
         ? buildViewState(this.workingState().params(), this.layout())
@@ -512,6 +508,18 @@ export class DataTableViews {
 
   constructor() {
     afterNextRender(() => this.rendered.set(true));
+  }
+
+  /** `filter · N visible columns · sorted by X`, each part in the account's language. */
+  protected summaryLine(t: (key: string, params?: Record<string, unknown>) => string): string {
+    const summary = this.summary();
+    return [
+      summary.filters.length > 0 ? summary.filters.join(', ') : t('TableViews.NoFilters'),
+      t('TableViews.VisibleColumns', { count: summary.columnCount }),
+      summary.sortColumn === null
+        ? t('TableViews.NoSort')
+        : t('TableViews.SortBy', { column: summary.sortColumn }),
+    ].join(' · ');
   }
 
   protected canEdit(view: SavedTableView): boolean {
@@ -558,11 +566,7 @@ export class DataTableViews {
     const mode = this.dialogMode();
     const name = this.nameControl.value.trim();
     if (mode === null) return;
-    if (name === '') {
-      this.nameControl.setErrors({ required: true });
-      this.nameControl.markAsTouched();
-      return;
-    }
+    if (name === '') return;
 
     const shared = this.showShare() && this.shareControl.value;
     const tenantId = shared
@@ -660,19 +664,13 @@ export class DataTableViews {
           )
         : [];
 
-    let sort: string | null = null;
+    let sortColumn: string | null = null;
     if (state.sort !== undefined) {
-      const desc = state.sort.startsWith('-');
-      const id = desc ? state.sort.slice(1) : state.sort;
-      const label = columnLabels.get(id) ?? filterLabels.get(id) ?? id;
-      const direction = this.transloco.translate(
-        desc ? 'TableViews.Descending' : 'TableViews.Ascending',
-      );
-      sort = `${label} (${direction})`;
+      const id = state.sort.startsWith('-') ? state.sort.slice(1) : state.sort;
+      sortColumn = columnLabels.get(id) ?? filterLabels.get(id) ?? id;
     }
 
-    const columns = this.visibleColumns(state.columns).map((id) => columnLabels.get(id) ?? id);
-    return { filters, sort, columns };
+    return { filters, sortColumn, columnCount: this.visibleColumns(state.columns).length };
   }
 
   /** Visible column ids in display order; declared visibility holds for the ones a layout omits. */
