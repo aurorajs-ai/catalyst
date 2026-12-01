@@ -171,25 +171,23 @@ const SUDO_PERMISSION = 'iam.sudo';
                 @if (group.key === 'mine') {
                   <button
                     type="button"
+                    class="text-left"
                     hlmDropdownMenuItem
                     data-view-id="default"
                     (click)="chooseDefault()"
                   >
-                    @if (activeView() === null) {
-                      <ng-icon
-                        name="lucideCheck"
-                        aria-hidden="true"
-                        class="shrink-0"
-                        data-views-icon="lucideCheck"
-                      />
-                    } @else {
-                      <span
-                        aria-hidden="true"
-                        class="size-4 shrink-0"
-                        data-views-icon="none"
-                      ></span>
-                    }
-                    <span class="flex-1 truncate">{{ t('TableViews.DefaultView') }}</span>
+                    <ng-icon
+                      aria-hidden="true"
+                      class="text-muted-foreground shrink-0 text-[length:--spacing(4)]"
+                      [attr.data-views-icon]="defaultIcon()"
+                      [name]="defaultIcon()"
+                    />
+                    <span
+                      class="flex-1 truncate"
+                      data-views-label
+                    >
+                      {{ t('TableViews.DefaultView') }}
+                    </span>
                     @if (activeView() === null) {
                       <span class="sr-only">{{ t('TableViews.Active') }}</span>
                       @if (modified()) {
@@ -208,18 +206,23 @@ const SUDO_PERMISSION = 'iam.sudo';
                   <div class="group/row flex items-center">
                     <button
                       type="button"
-                      class="min-w-0 flex-1"
+                      class="min-w-0 flex-1 text-left"
                       [attr.data-view-id]="view.id"
                       hlmDropdownMenuItem
                       (click)="choose(view)"
                     >
                       <ng-icon
                         aria-hidden="true"
-                        class="shrink-0"
+                        class="text-muted-foreground shrink-0 text-[length:--spacing(4)]"
                         [attr.data-views-icon]="iconOf(view, group.key)"
                         [name]="iconOf(view, group.key)"
                       />
-                      <span class="flex-1 truncate">{{ view.name }}</span>
+                      <span
+                        class="flex-1 truncate"
+                        data-views-label
+                      >
+                        {{ view.name }}
+                      </span>
                       @if (activeView()?.id === view.id) {
                         <span class="sr-only">{{ t('TableViews.Active') }}</span>
                         @if (modified()) {
@@ -234,27 +237,32 @@ const SUDO_PERMISSION = 'iam.sudo';
                       }
                     </button>
                     @if (canEdit(view)) {
-                      <button
-                        type="button"
-                        class="w-auto opacity-0 group-focus-within/row:opacity-100 group-hover/row:opacity-100 focus-visible:opacity-100"
-                        [attr.data-view-edit]="view.id"
-                        [attr.aria-label]="t('TableViews.Edit') + ': ' + view.name"
-                        hlmDropdownMenuItem
-                        (click)="openUpdate(view, view.state)"
+                      <div
+                        class="ml-auto flex shrink-0"
+                        data-view-actions
                       >
-                        <ng-icon name="lucidePencil" />
-                      </button>
-                      <button
-                        type="button"
-                        class="w-auto opacity-0 group-focus-within/row:opacity-100 group-hover/row:opacity-100 focus-visible:opacity-100"
-                        [attr.data-view-delete]="view.id"
-                        [attr.aria-label]="t('TableViews.Delete') + ': ' + view.name"
-                        hlmDropdownMenuItem
-                        variant="destructive"
-                        (click)="requestDelete(view)"
-                      >
-                        <ng-icon name="lucideTrash2" />
-                      </button>
+                        <button
+                          type="button"
+                          class="w-auto opacity-0 group-focus-within/row:opacity-100 group-hover/row:opacity-100 focus-visible:opacity-100"
+                          [attr.data-view-edit]="view.id"
+                          [attr.aria-label]="t('TableViews.Edit') + ': ' + view.name"
+                          hlmDropdownMenuItem
+                          (click)="openUpdate(view, view.state)"
+                        >
+                          <ng-icon name="lucidePencil" />
+                        </button>
+                        <button
+                          type="button"
+                          class="w-auto opacity-0 group-focus-within/row:opacity-100 group-hover/row:opacity-100 focus-visible:opacity-100"
+                          [attr.data-view-delete]="view.id"
+                          [attr.aria-label]="t('TableViews.Delete') + ': ' + view.name"
+                          hlmDropdownMenuItem
+                          variant="destructive"
+                          (click)="requestDelete(view)"
+                        >
+                          <ng-icon name="lucideTrash2" />
+                        </button>
+                      </div>
                     }
                   </div>
                 }
@@ -556,6 +564,10 @@ export class DataTableViews {
   }
 
   /** Leading icon of a row: a check when active, else the kind of view (team or personal). */
+  protected defaultIcon(): string {
+    return this.activeView() === null ? 'lucideCheck' : 'lucideLayoutList';
+  }
+
   protected iconOf(view: SavedTableView, group: string): string {
     if (this.activeView()?.id === view.id) return 'lucideCheck';
     return group === 'team' ? 'lucideUsers' : 'lucideBookmark';

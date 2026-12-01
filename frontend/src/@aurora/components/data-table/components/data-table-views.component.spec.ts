@@ -360,7 +360,7 @@ describe('DataTableViews', () => {
       expect(icon('a')).toBe('lucideCheck');
       expect(icon('b')).toBe('lucideBookmark');
       expect(icon('t')).toBe('lucideUsers');
-      expect(icon('default')).toBe('none');
+      expect(icon('default')).toBe('lucideLayoutList');
     });
 
     it('checks «Vista predeterminada» when it is the active one', async () => {
@@ -378,12 +378,41 @@ describe('DataTableViews', () => {
       expect(icon('t')).toBe('lucideCheck');
     });
 
-    it('keeps the leading slot of «Vista predeterminada» as wide as an icon', async () => {
+    it('draws every leading icon the same size, muted, with the label in the normal color', async () => {
       await render({ activeViewId: 'a' });
       await openMenu();
 
-      const slot = q('[data-view-id=default] [data-views-icon]') as HTMLElement;
-      expect(slot.className).toContain('size-4');
+      for (const row of ['default', 'a', 'b', 't']) {
+        const slot = q(`[data-view-id=${row}] [data-views-icon]`) as HTMLElement;
+        expect(slot.className).toContain('text-muted-foreground');
+        expect(slot.className).toContain('text-[length:--spacing(4)]');
+        const label = q(`[data-view-id=${row}] [data-views-label]`) as HTMLElement;
+        expect(label.className).not.toContain('text-muted-foreground');
+      }
+    });
+
+    it('left-aligns every label right after its icon: a button centers its text by default', async () => {
+      await render({ activeViewId: 'a' });
+      await openMenu();
+
+      for (const row of ['default', 'a', 'b', 't']) {
+        const item = q(`[data-view-id=${row}]`) as HTMLElement;
+        expect(item.classList.contains('text-left')).toBe(true);
+        expect(item.firstElementChild?.hasAttribute('data-views-icon')).toBe(true);
+        expect(item.querySelector('[data-views-label]')?.previousElementSibling).toBe(
+          item.firstElementChild,
+        );
+      }
+    });
+
+    it('pushes edit and delete to the far right in their own group', async () => {
+      await render();
+      await openMenu();
+
+      const actions = q('[data-view-actions]') as HTMLElement;
+      expect(actions.classList.contains('ml-auto')).toBe(true);
+      expect(actions.querySelector('[data-view-edit=a]')).not.toBeNull();
+      expect(actions.querySelector('[data-view-delete=a]')).not.toBeNull();
     });
 
     it('ends the menu with the save entries, the plus and save icons on them', async () => {
