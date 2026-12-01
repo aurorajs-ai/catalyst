@@ -173,6 +173,27 @@ describe('ColumnToggle through the layout store port', () => {
     expect(table.getState().columnOrder).toEqual(['b', 'a']);
   });
 
+  it('does not save before the port has emitted, so a late layout is not overwritten', () => {
+    const arrival = new Subject<ColumnLayout | null>();
+    const store = fakeStore(() => arrival);
+    const { fixture, table } = mount('iam.tag.list', undefined, store);
+
+    table.setColumnPinning({ left: ['a'], right: [] });
+    fixture.detectChanges();
+    expect(store.save).not.toHaveBeenCalled();
+
+    arrival.next(LOADED);
+    fixture.detectChanges();
+
+    expect(store.save).not.toHaveBeenCalled();
+    expect(table.getState().columnVisibility).toEqual({ b: false });
+    expect(table.getState().columnOrder).toEqual(['b', 'a']);
+
+    table.setColumnVisibility({ a: false });
+    fixture.detectChanges();
+    expect(store.save).toHaveBeenCalledTimes(1);
+  });
+
   it('keeps the declared defaults when the port has no layout', () => {
     const { table } = mount(
       'iam.tag.list',

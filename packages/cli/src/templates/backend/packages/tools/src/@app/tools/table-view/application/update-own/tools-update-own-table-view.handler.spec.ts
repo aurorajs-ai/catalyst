@@ -43,6 +43,23 @@ const row = (overrides: Record<string, unknown> = {}) => ({
   ...overrides,
 });
 
+type EqWhere = Record<string, { eq: unknown }>;
+
+/**
+ * Applies the lookup constraint to the stored view, as the database would: a missing constraint
+ * returns the row, so a handler that drops or widens its ownership scope fails these tests.
+ */
+const filteredByConstraint = (view: Record<string, unknown>) =>
+  vi.fn(async (_id: string, constraint?: { where?: EqWhere | { or: EqWhere[] } }) => {
+    const where = constraint?.where;
+    if (!where) return view;
+    const branches = 'or' in where ? (where.or as EqWhere[]) : [where as EqWhere];
+    const matches = branches.some((branch) =>
+      Object.entries(branch).every(([field, { eq }]) => view[field] === eq),
+    );
+    return matches ? view : null;
+  });
+
 describe('ToolsUpdateOwnTableViewHandler', () => {
   let handler: ToolsUpdateOwnTableViewHandler;
   const updateService = { main: vi.fn() };
@@ -106,7 +123,9 @@ describe('ToolsUpdateOwnTableViewHandler', () => {
     });
 
     it('answers not found for a view outside its reach and writes nothing', async () => {
-      findByIdService.main.mockResolvedValue(null);
+      findByIdService.main.mockImplementation(
+        filteredByConstraint(row({ ownerAccountId: OTHER_ID })),
+      );
 
       await expect(
         handler.main({ id: VIEW_ID, name: 'Renamed' }, account(), handlerMeta),
@@ -293,7 +312,9 @@ describe('ToolsUpdateOwnTableViewHandler', () => {
     });
 
     it('answers not found for a personal view of another account', async () => {
-      findByIdService.main.mockResolvedValue(null);
+      findByIdService.main.mockImplementation(
+        filteredByConstraint(row({ ownerAccountId: OTHER_ID })),
+      );
 
       await expect(
         handler.main({ id: VIEW_ID, name: 'Renamed' }, sudo(), handlerMeta),
