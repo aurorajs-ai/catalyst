@@ -3,11 +3,11 @@ id: T-464
 title: >-
   Desplegar en servidores sin acceso SSH desde GitHub con un runner propio
   declarado en aurora.yaml
-status: Done
+status: In Progress
 assignee:
   - '@carlos'
 created_date: '2026-11-30T17:57:38Z'
-updated_date: '2026-12-01T07:57:55Z'
+updated_date: '2026-12-01T11:42:18Z'
 labels:
   - tier:complex
   - lane:frontier
@@ -49,7 +49,7 @@ Files to touch:
 - [x] #5 provision desregistra y desinstala el runner y borra la variable al pasar runner de true a false
 - [x] #6 El README documenta runner y elimina el límite «restricting SSH to a VPN at the provider breaks deployments»
 - [x] #7 Procesos y reglas de negocio de `cli` revisados: procesos con `/processes:check`, reglas con `/business-rules:check` — sin cambios | actualizados <ids>
-- [ ] #8 Documentación técnica revisada con `catalyst-docs-from-spec` (tarea y diff) — sin cambios | actualizada <PR de docs>
+- [x] #8 Documentación técnica revisada con `catalyst-docs-from-spec` (tarea y diff) — sin cambios | actualizada <PR de docs>
 <!-- AC:END -->
 
 ## Definition of Done
@@ -93,6 +93,8 @@ Verificación: pnpm cli:test 5389 passing tras fusionar main; 8.3 conformidad si
 - **Fallos de entorno:** desconocido
 - **Tiempo de ciclo:** desconocido
 - **Fuente:** PR #806
+
+#8: cambio archivado en openspec/changes/archive/2026-12-01-add-self-hosted-deploy-runner/ (PR #807, specs principales sincronizadas); documentación técnica con catalyst-docs-from-spec en aurorajs-ai/docs#25 (concepto, guía y referencia de aurora.yaml del despliegue en Coolify, EN y ES). business-rules:promote: sin cambios (la propuesta no declara reglas).
 <!-- SECTION:NOTES:END -->
 
 ## Comments
@@ -111,6 +113,14 @@ created: 2026-12-01T07:57:55Z
 ---
 
 rama task/T-464 NO borrada: conserva commits que no están en origin/main (posible push de rescate sobre una PR ya mergeada — T-6.3). Revísala a mano antes de borrarla.
+
+---
+
+created: 2026-12-01T11:42:18Z
+
+---
+
+Done escrito a mano revertido a In Progress: la rama task/T-464 existe pero GitHub no reporta su PR como mergeada (estado: OPEN).
 
 ---
 <!-- COMMENTS:END -->
