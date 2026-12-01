@@ -5329,7 +5329,6 @@ export type Mutation = {
   toolsReportAssistantActionAssistantConversation: Scalars['Boolean']['output'];
   toolsRunScriptsMigration: Scalars['Boolean']['output'];
   toolsRunScriptsProcedure: Scalars['Boolean']['output'];
-  toolsSaveDefaultColumnsTableView: ToolsTableView;
   toolsSetActiveTableView: ToolsTableView;
   toolsTestConnectionFileStorage: ToolsFileStorageConnectionTestResult;
   toolsTestInboundConnectionMailbox: ToolsMailboxConnectionTestResult;
@@ -6745,10 +6744,6 @@ export type MutationToolsRunScriptsMigrationArgs = {
 export type MutationToolsRunScriptsProcedureArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   payload: ToolsUpdateProcedureByIdInput;
-};
-
-export type MutationToolsSaveDefaultColumnsTableViewArgs = {
-  payload: ToolsSaveDefaultColumnsInput;
 };
 
 export type MutationToolsSetActiveTableViewArgs = {
@@ -11693,11 +11688,6 @@ export type ToolsReportAssistantActionInput = {
   openedActionId: Scalars['GraphQLString']['input'];
 };
 
-export type ToolsSaveDefaultColumnsInput = {
-  columns: Scalars['JSON']['input'];
-  tableId: Scalars['GraphQLString']['input'];
-};
-
 export type ToolsSetActiveTableViewInput = {
   tableId: Scalars['GraphQLString']['input'];
   viewId?: InputMaybe<Scalars['ID']['input']>;
@@ -11711,9 +11701,9 @@ export type ToolsTableView = {
   createdAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
   /** Legacy deletion timestamp required by the module contract. Not used: views are really deleted. */
   deletedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
-  /** Unique identifier of the view. UUID v4 format, generated automatically on creation. The default view of an account and table is the exception: its id is derived deterministically from both, so concurrent saves converge on one row. */
+  /** Unique identifier of the view. UUID v4 format, generated automatically on creation. The default view of an account and table is the exception: its id is derived deterministically from both, so concurrent writes converge on one row. */
   id: Scalars['ID']['output'];
-  /** Whether the view is the automatic personal view of the owner for the tableId, saved by the column toggle with the column layout only. Never writable through create or update; only the save-default-columns operation sets it. */
+  /** Whether the view is the automatic personal view of the owner for the tableId, holding only the pointer to the active view of the account. Never writable through create or update; only the set-active operation sets it. */
   isDefault: Scalars['GraphQLBoolean']['output'];
   /** Whether the view is shared with a tenant. A shared view requires the `tools.tableView.share` permission of its owner and a tenantId; a personal view carries no tenant. The default view is never shared. */
   isShared: Scalars['GraphQLBoolean']['output'];
@@ -35813,29 +35803,6 @@ export type ToolsDeleteOwnTableViewMutationVariables = Exact<{
 export type ToolsDeleteOwnTableViewMutation = {
   __typename?: 'Mutation';
   toolsDeleteOwnTableView: boolean;
-};
-
-export type ToolsSaveDefaultColumnsTableViewMutationVariables = Exact<{
-  payload: ToolsSaveDefaultColumnsInput;
-}>;
-
-export type ToolsSaveDefaultColumnsTableViewMutation = {
-  __typename?: 'Mutation';
-  toolsSaveDefaultColumnsTableView: {
-    __typename?: 'ToolsTableView';
-    id: string;
-    rowId: number;
-    tableId: string;
-    name: string;
-    ownerAccountId?: string | null;
-    isShared: boolean;
-    tenantId?: string | null;
-    isDefault: boolean;
-    state: any;
-    activeViewId?: string | null;
-    createdAt?: string | null;
-    updatedAt?: string | null;
-  };
 };
 
 export type ToolsSetActiveTableViewMutationVariables = Exact<{

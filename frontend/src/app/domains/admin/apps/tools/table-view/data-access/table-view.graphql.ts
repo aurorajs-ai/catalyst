@@ -18,8 +18,6 @@ import {
   type ToolsGetVisibleTableViewQueryVariables,
   type ToolsPaginateTableViewsQuery,
   type ToolsPaginateTableViewsQueryVariables,
-  type ToolsSaveDefaultColumnsTableViewMutation,
-  type ToolsSaveDefaultColumnsTableViewMutationVariables,
   type ToolsSetActiveTableViewMutation,
   type ToolsSetActiveTableViewMutationVariables,
   type ToolsTableViewFieldsFragment,
@@ -142,18 +140,6 @@ export const deleteOwnTableViewMutation: TypedDocumentNode<
   mutation ToolsDeleteOwnTableView($id: ID!) {
     toolsDeleteOwnTableView(id: $id)
   }
-`;
-export const saveDefaultColumnsTableViewMutation: TypedDocumentNode<
-  ToolsSaveDefaultColumnsTableViewMutation,
-  ToolsSaveDefaultColumnsTableViewMutationVariables
-> = gql`
-  mutation ToolsSaveDefaultColumnsTableView($payload: ToolsSaveDefaultColumnsInput!) {
-    toolsSaveDefaultColumnsTableView(payload: $payload) {
-      id
-      ...ToolsTableViewFields
-    }
-  }
-  ${toolsTableViewFields}
 `;
 
 // #region customizations

@@ -8,7 +8,7 @@ export class ToolsUpdateTableViewByIdDto {
   @ApiProperty({
     type: String,
     description:
-      'Unique identifier of the view. UUID v4 format, generated automatically on creation. The default view of an account and table is the exception: its id is derived deterministically from both, so concurrent saves converge on one row.',
+      'Unique identifier of the view. UUID v4 format, generated automatically on creation. The default view of an account and table is the exception: its id is derived deterministically from both, so concurrent writes converge on one row.',
   })
   id: string;
 
@@ -50,7 +50,7 @@ export class ToolsUpdateTableViewByIdDto {
   @ApiProperty({
     type: Boolean,
     description:
-      'Whether the view is the automatic personal view of the owner for the tableId, saved by the column toggle with the column layout only. Never writable through create or update; only the save-default-columns operation sets it.',
+      'Whether the view is the automatic personal view of the owner for the tableId, holding only the pointer to the active view of the account. Never writable through create or update; only the set-active operation sets it.',
   })
   isDefault?: boolean;
 
