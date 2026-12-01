@@ -3,7 +3,7 @@
  *
  * ## Backend contract (verified — SDL 2026-07-01)
  * - Operation:   `reportingToggleReportFavoriteReport` (Mutation)
- * - Auth:        @Auth('reporting.report.get')
+ * - Auth:        @Auth('reporting.catalog.access')
  * - Variables:   payload: ReportingUpdateReportByIdInput! (uses `id` field for the report id)
  *                constraint: QueryStatementInput (optional)
  * - Returns:     Boolean! — true when the report is now favorited, false when unfavorited.

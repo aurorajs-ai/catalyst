@@ -1,6 +1,6 @@
 import { execFileSync } from 'node:child_process';
 
-import type { CiCdPort } from '../ports/cicd.port.js';
+import type { CiCdPort, CiCdRunner } from '../ports/cicd.port.js';
 import type { LoggerPort } from '../ports/logger.port.js';
 
 import { childEnvironment } from '../domain/child-env.js';
@@ -21,6 +21,57 @@ export class GithubCiCdAdapter implements CiCdPort {
     private readonly logger: LoggerPort,
     private readonly runner: GhRunner = defaultRunner,
   ) {}
+
+  async createRunnerRegistrationToken(params: { repo: string }): Promise<string> {
+    // The token is the command's whole stdout: it is returned, never logged.
+    return this.gh([
+      'api',
+      '--method',
+      'POST',
+      `repos/${params.repo}/actions/runners/registration-token`,
+      '--jq',
+      '.token',
+    ]);
+  }
+
+  async deleteRunner(params: { id: number; repo: string }): Promise<void> {
+    this.gh([
+      'api',
+      '--method',
+      'DELETE',
+      `repos/${params.repo}/actions/runners/${params.id}`,
+    ]);
+  }
+
+  async deleteVariables(params: {
+    names: string[];
+    repo: string;
+  }): Promise<void> {
+    for (const name of params.names) {
+      this.gh(['variable', 'delete', name, '--repo', params.repo]);
+      this.logger.info(`  Variable deleted: ${name}`);
+    }
+  }
+
+  async findRunnerByName(params: {
+    name: string;
+    repo: string;
+  }): Promise<CiCdRunner | undefined> {
+    // `--jq` runs per page, so the output is one JSON object per line across every page.
+    const output = this.gh([
+      'api',
+      '--paginate',
+      `repos/${params.repo}/actions/runners`,
+      '--jq',
+      '.runners[] | {id, name}',
+    ]);
+    const runners: CiCdRunner[] = output
+      .split('\n')
+      .filter((line) => line.trim() !== '')
+      .map((line) => JSON.parse(line));
+
+    return runners.find((runner) => runner.name === params.name);
+  }
 
   async listSecretNames(params: { repo: string }): Promise<string[]> {
     const output = this.gh(['secret', 'list', '--repo', params.repo, '--json', 'name']);

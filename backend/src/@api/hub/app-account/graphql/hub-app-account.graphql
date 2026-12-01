@@ -49,34 +49,3 @@ input HubUpdateAppsAccountsInput {
   x: GraphQLInt
   y: GraphQLInt
 }
-type Query {
-  hubFindAppAccount(query: QueryStatementInput, constraint: QueryStatementInput): HubAppAccount
-
-  hubFindAppAccountById(appId: ID, accountId: ID, constraint: QueryStatementInput): HubAppAccount
-
-  hubGetAppsAccounts(query: QueryStatementInput, constraint: QueryStatementInput): [HubAppAccount]!
-
-  hubPaginateAppsAccounts(query: QueryStatementInput, constraint: QueryStatementInput): Pagination!
-}
-
-type Mutation {
-  hubCreateAppAccount(payload: HubCreateAppAccountInput!): HubAppAccount
-
-  hubCreateAppsAccounts(payload: [HubCreateAppAccountInput]!): Boolean!
-
-  hubUpdateAppAccountById(
-    payload: HubUpdateAppAccountByIdInput!
-    constraint: QueryStatementInput
-  ): HubAppAccount
-
-  hubDeleteAppAccountById(
-    appId: ID!
-    accountId: ID!
-    constraint: QueryStatementInput
-  ): HubAppAccount
-
-  hubDeleteAppsAccounts(
-    query: QueryStatementInput
-    constraint: QueryStatementInput
-  ): [HubAppAccount]!
-}

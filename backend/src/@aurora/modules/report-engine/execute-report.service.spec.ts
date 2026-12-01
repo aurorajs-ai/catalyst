@@ -99,7 +99,7 @@ describe('ExecuteReportService — permission enforcement', () => {
   // ──────────────────────────────────────────────────────────────────────────
   it('throws ForbiddenException listing ALL missing permissions when account lacks multiple', async () => {
     const cube = makeCube({ requiredPermissions: ['iam.account.get', 'iam.role.get'] });
-    const account = makeAccount(['reporting.report.get']); // neither iam permission
+    const account = makeAccount(['reporting.catalog.access']); // neither iam permission
 
     const service = makeService(cube);
 
@@ -113,7 +113,7 @@ describe('ExecuteReportService — permission enforcement', () => {
   // ──────────────────────────────────────────────────────────────────────────
   it('proceeds without throwing when the account holds all required permissions', async () => {
     const cube = makeCube({ requiredPermissions: ['iam.account.get'] });
-    const account = makeAccount(['iam.account.get', 'reporting.report.get']);
+    const account = makeAccount(['iam.account.get', 'reporting.catalog.access']);
 
     const service = makeService(cube);
 

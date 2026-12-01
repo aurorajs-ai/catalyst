@@ -394,8 +394,33 @@ class FakeServer implements RemoteShellPort {
 
 class FakeCiCd implements CiCdPort {
   readonly calls: Array<{ kind: string; payload: unknown }> = [];
+  readonly lookups: string[] = [];
+  runners: Array<{ id: number; name: string }> = [];
   secrets = new Set<string>();
   variables: Record<string, string> = {};
+
+  async createRunnerRegistrationToken(): Promise<string> {
+    throw new Error('the application layer never requests a registration token');
+  }
+
+  async deleteRunner(params: { id: number; repo: string }): Promise<void> {
+    this.calls.push({ kind: 'deleteRunner', payload: params });
+    this.runners = this.runners.filter((runner) => runner.id !== params.id);
+  }
+
+  async deleteVariables(params: { names: string[]; repo: string }): Promise<void> {
+    this.calls.push({ kind: 'deleteVariables', payload: params });
+    for (const name of params.names) delete this.variables[name];
+  }
+
+  async findRunnerByName(params: {
+    name: string;
+    repo: string;
+  }): Promise<undefined | { id: number; name: string }> {
+    // A read, like listVariables: `calls` holds the writes only, `lookups` every runner API read.
+    this.lookups.push(params.name);
+    return this.runners.find((runner) => runner.name === params.name);
+  }
 
   async listSecretNames(): Promise<string[]> {
     return [...this.secrets];
@@ -473,6 +498,7 @@ function makeTarget(): CoolifyEnvironmentTarget {
     },
     name: 'prod',
     project: { name: 'example', repo: 'example-org/example' },
+    runner: false,
     server: { host: '203.0.113.10', port: 2222, privateKeyPath: '/k', user: 'ops' },
     source: 'main',
   };
@@ -900,6 +926,143 @@ describe('CoolifyApplicationAdapter', () => {
       expect((variableCalls[0].payload as { variables: Record<string, string> }).variables).to.deep.equal({
         PROD_DEPLOY_SSH_PORT: '2222',
       });
+    });
+  });
+
+  describe('deploy runner', () => {
+    const RUNNER_VARIABLE = 'PROD_DEPLOY_RUNNER';
+    const RUNNER_VALUE = '["self-hosted","example-prod"]';
+    const runnerTarget = (): CoolifyEnvironmentTarget => ({ ...makeTarget(), runner: true });
+    const writes = (rig: Rig, kind: string) => rig.cicd.calls.filter((call) => call.kind === kind);
+
+    it('sets the runner variable to the self-hosted label list of the project and environment', async () => {
+      const rig = arrange();
+
+      const result = await rig.adapter.ensureApplications(runnerTarget());
+
+      expect(rig.cicd.variables[RUNNER_VARIABLE]).to.equal(RUNNER_VALUE);
+      expect(result.changed.map((item) => item.description)).to.include(`set variable ${RUNNER_VARIABLE}`);
+    });
+
+    it('rewrites nothing and reports nothing when the variable already holds the value', async () => {
+      const rig = arrange();
+      await rig.adapter.ensureApplications(runnerTarget());
+      rig.cicd.calls.length = 0;
+
+      const result = await rig.adapter.ensureApplications(runnerTarget());
+
+      expect(result.changed).to.deep.equal([]);
+      expect(rig.cicd.calls).to.deep.equal([]);
+    });
+
+    it('rewrites only the runner variable when it differs', async () => {
+      const rig = arrange();
+      await rig.adapter.ensureApplications(runnerTarget());
+      rig.cicd.calls.length = 0;
+      rig.cicd.variables[RUNNER_VARIABLE] = '["self-hosted","other"]';
+
+      await rig.adapter.ensureApplications(runnerTarget());
+
+      expect(writes(rig, 'setVariables').map((call) => call.payload)).to.deep.equal([
+        { repo: 'example-org/example', variables: { [RUNNER_VARIABLE]: RUNNER_VALUE } },
+      ]);
+    });
+
+    it('deregisters the registered runner and deletes the variable when the environment declares none', async () => {
+      const rig = arrange();
+      rig.cicd.runners = [
+        { id: 7, name: 'example-prod' },
+        { id: 8, name: 'example-dev' },
+      ];
+      rig.cicd.variables[RUNNER_VARIABLE] = RUNNER_VALUE;
+
+      const result = await rig.adapter.ensureApplications(makeTarget());
+
+      expect(rig.cicd.runners).to.deep.equal([{ id: 8, name: 'example-dev' }]);
+      expect(rig.cicd.variables).to.not.have.property(RUNNER_VARIABLE);
+      expect(writes(rig, 'deleteRunner').map((call) => call.payload)).to.deep.equal([
+        { id: 7, repo: 'example-org/example' },
+      ]);
+      expect(writes(rig, 'deleteVariables').map((call) => call.payload)).to.deep.equal([
+        { names: [RUNNER_VARIABLE], repo: 'example-org/example' },
+      ]);
+      expect(result.changed.map((item) => item.description)).to.include.members([
+        `deleted variable ${RUNNER_VARIABLE}`,
+        'deregistered runner example-prod',
+      ]);
+    });
+
+    it('deletes the variable last: it is the marker that a runner may exist, so a failure mid-way is retried', async () => {
+      const rig = arrange();
+      rig.cicd.runners = [{ id: 7, name: 'example-prod' }];
+      rig.cicd.variables[RUNNER_VARIABLE] = RUNNER_VALUE;
+
+      await rig.adapter.ensureApplications(makeTarget());
+
+      const removals = rig.cicd.calls
+        .map((call) => call.kind)
+        .filter((kind) => kind === 'deleteRunner' || kind === 'deleteVariables');
+      expect(removals).to.deep.equal(['deleteRunner', 'deleteVariables']);
+    });
+
+    it('keeps the variable, to retry on the next run, when the runner cannot be deregistered', async () => {
+      const rig = arrange();
+      rig.cicd.runners = [{ id: 7, name: 'example-prod' }];
+      rig.cicd.variables[RUNNER_VARIABLE] = RUNNER_VALUE;
+      rig.cicd.deleteRunner = async () => {
+        throw new Error('gh CLI error: HTTP 403');
+      };
+
+      await rejection(rig.adapter.ensureApplications(makeTarget()));
+
+      expect(rig.cicd.variables[RUNNER_VARIABLE]).to.equal(RUNNER_VALUE);
+    });
+
+    it('calls no runner API at all when the variable is absent, even if a runner of that name exists', async () => {
+      const rig = arrange();
+      rig.cicd.runners = [{ id: 7, name: 'example-prod' }];
+
+      const result = await rig.adapter.ensureApplications(makeTarget());
+
+      expect(rig.cicd.lookups).to.deep.equal([]);
+      expect(writes(rig, 'deleteRunner')).to.deep.equal([]);
+      expect(writes(rig, 'deleteVariables')).to.deep.equal([]);
+      expect(rig.cicd.runners).to.have.length(1);
+      expect(result.changed.map((item) => item.description).join('\n')).to.not.match(/runner/i);
+    });
+
+    it('deletes only the variable when it is present and no runner is registered', async () => {
+      const rig = arrange();
+      rig.cicd.variables[RUNNER_VARIABLE] = RUNNER_VALUE;
+
+      const result = await rig.adapter.ensureApplications(makeTarget());
+
+      expect(rig.cicd.lookups).to.deep.equal(['example-prod']);
+      expect(writes(rig, 'deleteRunner')).to.deep.equal([]);
+      expect(writes(rig, 'deleteVariables')).to.have.length(1);
+      expect(result.changed.map((item) => item.description)).to.include(`deleted variable ${RUNNER_VARIABLE}`);
+    });
+
+    it('calls nothing and reports nothing when the environment declares none and none exists', async () => {
+      const rig = arrange();
+      await rig.adapter.ensureApplications(makeTarget());
+      rig.cicd.calls.length = 0;
+
+      const result = await rig.adapter.ensureApplications(makeTarget());
+
+      expect(rig.cicd.calls).to.deep.equal([]);
+      expect(result.changed).to.deep.equal([]);
+    });
+
+    it('never touches the runner variable or the runners of another environment', async () => {
+      const rig = arrange();
+      rig.cicd.runners = [{ id: 9, name: 'example-dev' }];
+      rig.cicd.variables.DEV_DEPLOY_RUNNER = '["self-hosted","example-dev"]';
+
+      await rig.adapter.ensureApplications(makeTarget());
+
+      expect(rig.cicd.runners).to.have.length(1);
+      expect(rig.cicd.variables.DEV_DEPLOY_RUNNER).to.equal('["self-hosted","example-dev"]');
     });
   });
 

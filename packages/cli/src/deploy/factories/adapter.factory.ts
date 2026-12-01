@@ -43,6 +43,7 @@ export function readCoolifySecrets(): CoolifyPlatformSecrets {
 
 export function createCoolifyAdapters(
   secrets: CoolifyPlatformSecrets,
+  createCicd: (logger: LoggerPort) => CiCdPort = createGithubCicd,
 ): ProvisionPorts {
   const logger = new CliLoggerAdapter();
   const remoteShell = new OpenSshRemoteShellAdapter();
@@ -51,7 +52,7 @@ export function createCoolifyAdapters(
     // The read side (the audit): it holds no destination secret.
     backups: new CoolifyBackupAdapter({ logger, remoteShell, secrets: { sudoPassword: secrets.sudoPassword } }),
     logger,
-    platform: new CoolifyPlatformAdapter({ logger, remoteShell, secrets }),
+    platform: new CoolifyPlatformAdapter({ cicd: createCicd(logger), logger, remoteShell, secrets }),
     remoteShell,
   };
 }

@@ -90,6 +90,8 @@ Verificación: judgment-day (dos jueces) + `/code-review high` sobre el cambio; 
 
 PR: https://github.com/aurorajs-ai/catalyst/pull/804
 
+Archivo (2026-11-30): cambio archivado como openspec/changes/archive/2026-11-30-add-typed-table-filters; specs principales sincronizadas (data-table-filters nueva; data-table-working-state, frontend-module-generator, frontend-query-dsl-builders y data-table-composables actualizadas). /business-rules:promote: sin cambios (la propuesta solo declara BR-REPORT-015 como mantiene, sin reglas nuevas).
+
 ## Registro de ejecución
 
 - **Modo:** supervisada — etiqueta mode:supervised: cambio del framework (bc:framework, tier:complex, ruta SDD)
