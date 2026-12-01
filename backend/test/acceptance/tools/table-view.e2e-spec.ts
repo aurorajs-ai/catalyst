@@ -50,7 +50,18 @@ describe('tools table views (e2e)', () => {
   const NO_READ = randomUUID();
   const LEAVER = randomUUID();
   const ADMIN = randomUUID();
-  const ACCOUNT_IDS = [OWNER_P, OWNER_S1, READER_S1, READER_S2, READER_C, NO_READ, LEAVER, ADMIN];
+  const SUDO = randomUUID();
+  const ACCOUNT_IDS = [
+    OWNER_P,
+    OWNER_S1,
+    READER_S1,
+    READER_S2,
+    READER_C,
+    NO_READ,
+    LEAVER,
+    ADMIN,
+    SUDO,
+  ];
   const TENANT_IDS = [TENANT_P, TENANT_C, TENANT_S1, TENANT_S2];
 
   const tokens = new Map<string, string>();
@@ -169,6 +180,7 @@ describe('tools table views (e2e)', () => {
     await insertAccount(NO_READ, [], TENANT_S1, [TENANT_P]);
     await insertAccount(LEAVER, both, TENANT_S1, [TENANT_P]);
     await insertAccount(ADMIN, ['iam.account.delete'], null, []);
+    await insertAccount(SUDO, ['iam.sudo', READ_PERMISSION], TENANT_S1, [TENANT_P]);
 
     sharedInP = await createView(OWNER_P, { name: 'P shared', isShared: true, tenantId: TENANT_P });
     sharedInS1 = await createView(OWNER_S1, {
@@ -181,7 +193,12 @@ describe('tools table views (e2e)', () => {
   afterAll(async () => {
     if (db) {
       await deleteAccessTokenFixtures(db);
-      await db.execute(sql`DELETE FROM tools_table_view WHERE table_id = ${TABLE_ID}`);
+      for (const id of ACCOUNT_IDS) {
+        await db.execute(sql`DELETE FROM tools_table_view WHERE owner_account_id = ${id}`);
+      }
+      for (const id of TENANT_IDS) {
+        await db.execute(sql`DELETE FROM tools_table_view WHERE tenant_id = ${id}`);
+      }
       for (const id of ACCOUNT_IDS) {
         await db.execute(sql`DELETE FROM iam_tenant_account WHERE account_id = ${id}`);
         await db.execute(sql`DELETE FROM iam_account WHERE id = ${id}`);
@@ -265,5 +282,141 @@ describe('tools table views (e2e)', () => {
     );
 
     expect(await visibleIds(READER_S1)).toContain(shared);
+  });
+
+  describe('update, delete, sudo and default columns against the real database', () => {
+    const UPDATE = `mutation ($payload: ToolsUpdateOwnTableViewInput!) {
+      toolsUpdateOwnTableView(payload: $payload) { id name isShared tenantId }
+    }`;
+    const DELETE = `mutation ($id: ID!) { toolsDeleteOwnTableView(id: $id) }`;
+    const SAVE_COLUMNS = `mutation ($payload: ToolsSaveDefaultColumnsInput!) {
+      toolsSaveDefaultColumnsTableView(payload: $payload) { id isDefault }
+    }`;
+
+    const statusOf = (body: {
+      errors?: Array<{ extensions?: { originalError?: { statusCode?: number } } }>;
+    }) => body.errors?.[0]?.extensions?.originalError?.statusCode;
+
+    const rowOf = async (id: string) =>
+      (
+        await db.execute<{ name: string; is_shared: boolean; tenant_id: string | null }>(
+          sql`SELECT name, is_shared, tenant_id FROM tools_table_view WHERE id = ${id}`,
+        )
+      ).rows;
+
+    const layout = (hidden: string) => ({ columnVisibility: { [hidden]: false } });
+
+    it('another account cannot update the personal view of someone else', async () => {
+      const id = await createView(OWNER_S1, { name: 'private' });
+
+      const res = await gql(READER_S1, UPDATE, { payload: { id, name: 'hijacked' } }).expect(200);
+
+      expect(statusOf(res.body)).toBe(404);
+      expect(await rowOf(id)).toEqual([{ name: 'private', is_shared: false, tenant_id: null }]);
+    });
+
+    it('another account cannot delete the personal view of someone else', async () => {
+      const id = await createView(OWNER_S1, { name: 'private to delete' });
+
+      const res = await gql(READER_S1, DELETE, { id }).expect(200);
+
+      expect(statusOf(res.body)).toBe(404);
+      expect(await rowOf(id)).toHaveLength(1);
+    });
+
+    it('iam.sudo cannot update the personal view of another account', async () => {
+      const id = await createView(OWNER_S1, { name: 'private for sudo' });
+
+      const res = await gql(SUDO, UPDATE, { payload: { id, name: 'hijacked' } }).expect(200);
+
+      expect(statusOf(res.body)).toBe(404);
+      expect(await rowOf(id)).toEqual([
+        { name: 'private for sudo', is_shared: false, tenant_id: null },
+      ]);
+    });
+
+    it('iam.sudo cannot delete the personal view of another account', async () => {
+      const id = await createView(OWNER_S1, { name: 'private for sudo delete' });
+
+      const res = await gql(SUDO, DELETE, { id }).expect(200);
+
+      expect(statusOf(res.body)).toBe(404);
+      expect(await rowOf(id)).toHaveLength(1);
+    });
+
+    it('iam.sudo renames a shared view of another account but cannot change its sharing', async () => {
+      const id = await createView(OWNER_S1, {
+        name: 'shared for sudo',
+        isShared: true,
+        tenantId: TENANT_S1,
+      });
+
+      const renamed = await gql(SUDO, UPDATE, { payload: { id, name: 'renamed by sudo' } }).expect(
+        200,
+      );
+      expect(renamed.body.errors).toBeUndefined();
+      expect(renamed.body.data.toolsUpdateOwnTableView.name).toBe('renamed by sudo');
+
+      const unshare = await gql(SUDO, UPDATE, { payload: { id, isShared: false } }).expect(200);
+      expect(statusOf(unshare.body)).toBe(400);
+
+      const move = await gql(SUDO, UPDATE, { payload: { id, tenantId: TENANT_P } }).expect(200);
+      expect(statusOf(move.body)).toBe(400);
+
+      expect(await rowOf(id)).toEqual([
+        { name: 'renamed by sudo', is_shared: true, tenant_id: TENANT_S1 },
+      ]);
+    });
+
+    it('iam.sudo deletes a shared view of another account', async () => {
+      const id = await createView(OWNER_S1, {
+        name: 'shared to be deleted',
+        isShared: true,
+        tenantId: TENANT_S1,
+      });
+
+      const res = await gql(SUDO, DELETE, { id }).expect(200);
+
+      expect(res.body.errors).toBeUndefined();
+      expect(await rowOf(id)).toHaveLength(0);
+    });
+
+    const defaultRows = async (accountId: string) =>
+      (
+        await db.execute<{ state: { columns: unknown } }>(
+          sql`SELECT state FROM tools_table_view
+              WHERE owner_account_id = ${accountId} AND table_id = ${TABLE_ID}
+                AND is_default = true`,
+        )
+      ).rows;
+
+    it('two sequential default-column saves leave one default row with the last layout', async () => {
+      await gql(READER_S2, SAVE_COLUMNS, {
+        payload: { tableId: TABLE_ID, columns: layout('a') },
+      }).expect(200);
+      const second = await gql(READER_S2, SAVE_COLUMNS, {
+        payload: { tableId: TABLE_ID, columns: layout('b') },
+      }).expect(200);
+      expect(second.body.errors).toBeUndefined();
+
+      const rows = await defaultRows(READER_S2);
+      expect(rows).toHaveLength(1);
+      expect(rows[0].state.columns).toEqual(layout('b'));
+    });
+
+    it('two concurrent default-column saves leave exactly one default row', async () => {
+      const results = await Promise.all(
+        ['a', 'b'].map((hidden) =>
+          gql(READER_C, SAVE_COLUMNS, {
+            payload: { tableId: TABLE_ID, columns: layout(hidden) },
+          }).expect(200),
+        ),
+      );
+      for (const res of results) expect(res.body.errors).toBeUndefined();
+
+      const rows = await defaultRows(READER_C);
+      expect(rows).toHaveLength(1);
+      expect([layout('a'), layout('b')]).toContainEqual(rows[0].state.columns);
+    });
   });
 });

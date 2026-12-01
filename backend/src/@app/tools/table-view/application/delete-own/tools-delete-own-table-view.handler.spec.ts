@@ -31,6 +31,14 @@ const row = (overrides: Record<string, unknown> = {}) => ({
   ...overrides,
 });
 
+/** Returns the view only to a lookup scoped to its real owner, as the database would. */
+const visibleOnlyToOwner = (ownerId: string, view: Record<string, unknown>) =>
+  vi.fn(async (_id: string, constraint: unknown) =>
+    JSON.stringify(constraint) === JSON.stringify({ where: { ownerAccountId: { eq: ownerId } } })
+      ? view
+      : null,
+  );
+
 describe('ToolsDeleteOwnTableViewHandler', () => {
   let handler: ToolsDeleteOwnTableViewHandler;
   const deleteService = { main: vi.fn() };
@@ -62,7 +70,9 @@ describe('ToolsDeleteOwnTableViewHandler', () => {
   });
 
   it('answers not found for a view outside its reach and deletes nothing', async () => {
-    findByIdService.main.mockResolvedValue(null);
+    findByIdService.main.mockImplementation(
+      visibleOnlyToOwner(OTHER_ID, row({ ownerAccountId: OTHER_ID })),
+    );
 
     await expect(handler.main(VIEW_ID, account(), handlerMeta)).rejects.toThrow(NotFoundException);
 
@@ -95,7 +105,9 @@ describe('ToolsDeleteOwnTableViewHandler', () => {
   });
 
   it('answers not found for a personal view of another account even as iam.sudo', async () => {
-    findByIdService.main.mockResolvedValue(null);
+    findByIdService.main.mockImplementation(
+      visibleOnlyToOwner(OTHER_ID, row({ ownerAccountId: OTHER_ID })),
+    );
 
     await expect(
       handler.main(
