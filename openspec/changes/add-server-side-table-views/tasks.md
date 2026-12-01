@@ -88,7 +88,7 @@ If the owner declines, delete this group and record AC #8's frontend half as mov
 
 ## 12. Verification gates (fresh context, never the implementer)
 
-- [ ] 12.1 SPEC CONFORMITY: a read-only verifier (Read/Grep/Glob plus scoped test runs) walks every requirement and scenario of the five delta specs and classifies each as implemented, partial or missing with file:line and covering test; checked boxes are not evidence; anything partial or missing returns to its group before 12.2
+- [x] 12.1 SPEC CONFORMITY: a read-only verifier (Read/Grep/Glob plus scoped test runs) walks every requirement and scenario of the five delta specs and classifies each as implemented, partial or missing with file:line and covering test; checked boxes are not evidence; anything partial or missing returns to its group before 12.2
 - [ ] 12.2 SECURITY REVIEW: `/security-review` over the change's diff (it touches `AuthenticatedAccount`, the account loader, the hub query and new authenticated endpoints); fix every confirmed finding before 12.3
 - [ ] 12.3 FINAL VERIFICATION: `judgment-day` with two blind judges (Complex), the orchestrator verifies every severe finding, fixes, one scoped re-judge; judges also answer, per new test, "would it fail if the logic broke?"
 
