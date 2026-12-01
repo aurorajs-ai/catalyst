@@ -3,11 +3,11 @@ id: T-255
 title: >-
   Filtrar los listados por tipo de dato, con grupos AND/OR y relaciones
   asíncronas
-status: In Progress
+status: Done
 assignee:
   - '@carlos'
 created_date: '2026-10-10T20:58:00Z'
-updated_date: '2026-11-30T22:38:10Z'
+updated_date: '2026-11-30T22:49:16Z'
 labels:
   - tier:complex
   - lane:frontier
@@ -91,6 +91,19 @@ Verificación: judgment-day (dos jueces) + `/code-review high` sobre el cambio; 
 PR: https://github.com/aurorajs-ai/catalyst/pull/804
 
 Archivo (2026-11-30): cambio archivado como openspec/changes/archive/2026-11-30-add-typed-table-filters; specs principales sincronizadas (data-table-filters nueva; data-table-working-state, frontend-module-generator, frontend-query-dsl-builders y data-table-composables actualizadas). /business-rules:promote: sin cambios (la propuesta solo declara BR-REPORT-015 como mantiene, sin reglas nuevas).
+
+## Registro de ejecución
+
+- **Modo:** supervisada — etiqueta mode:supervised: cambio del framework (bc:framework, tier:complex, ruta SDD)
+- **Resultado del intento 1:** Done
+- **Rondas de corrección:** 3 — revisor: judgment-day, code-review
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** 11 — tipo: otra (cambios pedidos en la revisión visual: Y/O no seleccionable, borde punteado en modo oscuro, borrador al cerrar, botón partido con popover, icono, alineación, espacio, Limpiar del panel, etiqueta Limpiar, descripción, icono y tamaño del título)
+- **Fallos de entorno:** ninguno
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #804
+
+Documentación técnica (#12): catalyst-docs-from-spec sobre el cambio archivado → PR aurorajs-ai/docs#24 (concepto, guía y referencia de filtros tipados en EN y ES; páginas de estado de trabajo, composables y module-yaml actualizadas).
 <!-- SECTION:NOTES:END -->
 
 ## Comments
@@ -101,6 +114,22 @@ created: 2026-11-30T18:19:13Z
 ---
 
 In Progress huérfano: sin lock en .backlog/.dispatch/locks/, sin slot en slots.json, sin carpeta de intento .backlog/.dispatch/T-255/, y con updated_date de hace 24.1h (umbral 24.0h). Si era una sesión interactiva viva, corrígelo a mano y refresca la tarea.
+
+---
+
+created: 2026-11-30T22:42:48Z
+
+---
+
+PR mergeado: tarea completada.
+
+---
+
+created: 2026-11-30T22:42:49Z
+
+---
+
+rama task/T-255 NO borrada: conserva commits que no están en origin/main (posible push de rescate sobre una PR ya mergeada — T-6.3). Revísala a mano antes de borrarla.
 
 ---
 <!-- COMMENTS:END -->

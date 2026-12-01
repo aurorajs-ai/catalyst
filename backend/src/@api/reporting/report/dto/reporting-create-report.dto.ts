@@ -69,13 +69,6 @@ export class ReportingCreateReportDto {
   @ApiProperty({
     type: String,
     description:
-      "Owning account for non-system (user-created) reports.NULL for system reports (isSystem=true). Used to enforce account-scopedvisibility (visibility='account'). BR-REPORT-FAVORITE: this field is setfrom @CurrentAccount() on creation, never from client payload.",
-  })
-  accountId?: string;
-
-  @ApiProperty({
-    type: String,
-    description:
       'Scoping tenant for this report. The catalog query filters by`tenantId IN account.dTenants`. NULL means not scoped to any specific tenant(would be visible regardless of tenant context — use with care, typically onlyfor isSystem reports that span all tenants).',
   })
   tenantId?: string;

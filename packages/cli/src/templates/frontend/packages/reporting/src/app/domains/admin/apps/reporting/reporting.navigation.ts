@@ -6,7 +6,7 @@ export const reportingNavigation: NavItem[] = [
     translation: 'navigation.Reporting',
     url: '/reporting',
     icon: 'lucideChartBar',
-    permission: 'reporting.access',
+    permission: 'reporting.catalog.access',
   },
   {
     title: 'Report manager',

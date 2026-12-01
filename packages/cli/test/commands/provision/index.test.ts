@@ -254,6 +254,21 @@ describe('provision', () => {
         },
       };
       const cicd: CiCdPort = {
+        async createRunnerRegistrationToken() {
+          spies.cicdCalls.push('createRunnerRegistrationToken');
+          return 'registration-token';
+        },
+        async deleteRunner() {
+          spies.cicdCalls.push('deleteRunner');
+        },
+        async deleteVariables() {
+          spies.cicdCalls.push('deleteVariables');
+        },
+        async findRunnerByName() {
+          spies.cicdCalls.push('findRunnerByName');
+          // eslint-disable-next-line unicorn/no-useless-undefined -- the port answers undefined when no runner matches
+          return undefined;
+        },
         async listSecretNames() {
           spies.cicdCalls.push('listSecretNames');
           return [];

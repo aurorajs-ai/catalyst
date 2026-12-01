@@ -192,7 +192,6 @@ export class ReportFormComponent {
     updateFrequency: string;
     selection: string | null;
     isSystem: boolean;
-    accountId: string | null;
     tenantId: string | null;
   }>(() => {
     const init = this.initial();
@@ -206,7 +205,6 @@ export class ReportFormComponent {
       updateFrequency: init?.updateFrequency ?? '',
       selection: init?.selection ?? null,
       isSystem: init?.isSystem ?? false,
-      accountId: init?.accountId ?? null,
       tenantId: init?.tenantId ?? null,
     };
   });

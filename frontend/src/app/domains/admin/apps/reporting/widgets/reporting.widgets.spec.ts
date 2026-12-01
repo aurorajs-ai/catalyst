@@ -6,7 +6,7 @@
  *
  * Coverage:
  *   1. All three ids are registered in the AURORA_WIDGET multi-token.
- *   2. Each widget carries the `reporting.report.get` permission — the exact
+ *   2. Each widget carries the `reporting.catalog.access` permission — the exact
  *      `@Auth` string on `ReportingExecuteReportReportResolver`.
  *   3. Each widget lands in the catalog tab matching its shape (KPIs/charts/tables).
  *   4. Each widget declares a `config` contract: `version` matches the shared
@@ -22,7 +22,7 @@ import { AURORA_WIDGET, filterWidgets } from '@aurora';
 import { REPORT_WIDGET_CONFIG_VERSION } from './report-widget-config.validators';
 import { reportingWidgetProviders } from './reporting.widgets';
 
-const REPORT_PERMISSION = 'reporting.report.get';
+const REPORT_PERMISSION = 'reporting.catalog.access';
 
 function collectWidgets() {
   return TestBed.runInInjectionContext(() => inject(AURORA_WIDGET, { optional: true }) ?? []);
@@ -53,7 +53,7 @@ describe('reportingWidgetProviders — widget registration', () => {
 
 describe('reportingWidgetProviders — permission gate', () => {
   it.each(['reporting.report-value', 'reporting.report-series', 'reporting.report-table'])(
-    '%s gates on reporting.report.get',
+    '%s gates on reporting.catalog.access',
     (id) => {
       const widgets = collectWidgets();
       const widget = widgets.find((w) => w.id === id)!;
@@ -158,7 +158,7 @@ describe('reportingWidgetProviders — config contract', () => {
 // ── 5. Catalog visibility via filterWidgets ─────────────────────────────────────
 
 describe('reportingWidgetProviders — catalog visibility (filterWidgets)', () => {
-  it('shows all three widgets when the account holds reporting.report.get', () => {
+  it('shows all three widgets when the account holds reporting.catalog.access', () => {
     const widgets = collectWidgets();
     const visible = filterWidgets([...widgets], [REPORT_PERMISSION], true);
     const reportingVisible = visible.filter((w) => w.id.startsWith('reporting.'));

@@ -13,7 +13,7 @@
       "path": "frontend/src/app/domains/admin/apps/reporting/report/data-access/report.detail-config.ts"
     },
     {
-      "integrity": "sha1:475584d532eab0d4e7b74c14fd21b6b8a328c166",
+      "integrity": "sha1:e574c7d92fd03cb818eb7fb50707c042980e9127",
       "path": "frontend/src/app/domains/admin/apps/reporting/report/data-access/report.graphql.ts"
     },
     {
@@ -29,11 +29,11 @@
       "path": "frontend/src/app/domains/admin/apps/reporting/report/data-access/index.ts"
     },
     {
-      "integrity": "sha1:6e30366a6af1eff9f8eb3c92237755575be7a6f6",
+      "integrity": "sha1:7257f6b0b11d2227e43e7b14fa115cd5efac6be7",
       "path": "frontend/src/app/domains/admin/apps/reporting/report/features/report-form.component.ts"
     },
     {
-      "integrity": "sha1:c2a1e7620c125d6452371b537524cf09f1bbb743",
+      "integrity": "sha1:4dff9b178c7648a7a65ae01f57a5245a29b35535",
       "path": "frontend/src/app/domains/admin/apps/reporting/report/features/report-list-actions-cell.component.ts"
     },
     {

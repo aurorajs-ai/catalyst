@@ -79,7 +79,7 @@ La fila de preferencia `HubAppAccount` se crea y modifica **exclusivamente para 
 ### Reglas relacionadas
 
 - **BR-HUB-APP-ACCOUNT-002** — define que la fila se crea de forma perezosa y nunca se duplica.
-- **BR-HUB-APP-004** — define la política de autorización de los endpoints de preferencias (`hub.launchpad.access`).
+- **BR-HUB-APP-019** — define la política de autorización de los endpoints de preferencias (`hub.launchpad.access`).
 
 ---
 
@@ -162,4 +162,4 @@ Razón: el campo `sort` fue eliminado del pivot `hub_app_account` y reemplazado 
 
 ## Apuntadores hacia hub/app
 
-- La política de autorización de los endpoints de preferencias está en [`app.md`](./app.md) como **BR-HUB-APP-004**.
+- La política de autorización de los endpoints de preferencias está en [`app.md`](./app.md) como **BR-HUB-APP-019** (sucesora de BR-HUB-APP-004).

@@ -418,7 +418,7 @@ export interface ReportCube {
    *
    * This is a SECURITY BOUNDARY — it must be declared by the cube author (developer) and
    * is immutable at runtime. Absence or empty array means no extra requirement beyond the
-   * general `reporting.report.get` permission already checked by the catalog/execute handler.
+   * general `reporting.catalog.access` permission already checked by the catalog/execute handler.
    *
    * @example
    * requiredPermissions: ['iam.account.get']

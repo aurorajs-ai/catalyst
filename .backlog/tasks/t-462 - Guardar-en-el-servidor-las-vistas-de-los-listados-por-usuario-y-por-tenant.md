@@ -1,10 +1,11 @@
 ---
 id: T-462
 title: Guardar en el servidor las vistas de los listados, por usuario y por tenant
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@carlos'
 created_date: '2026-11-28T09:13:04Z'
-updated_date: '2026-11-28T09:13:15Z'
+updated_date: '2026-12-01T10:00:29Z'
 labels:
   - tier:complex
   - lane:frontier
@@ -28,18 +29,31 @@ Evidencia: `meta` no sirve: `iamAddMeMetaItems` nunca sustituye un elemento (`ia
 Hecho cuando: `tools/table-view` guarda vistas personales y compartidas con las reglas de visibilidad por permiso y por tenant, edición, borrado y vista predeterminada acordadas en la exploración del 2026-11-27/28.
 Medir en el diseño: si el modo Aurora Hub tiene tabla local de tenants; el mecanismo de borrado entre `iam` y `tools`; si el backend rechaza una columna desconocida en el `where`.
 
-Allowed new artifacts: módulo `tools/table-view`; puerto de lectura de la jerarquía de tenants (puerto en el consumidor, adaptador en `@bridges/iam/tenant/`); un permiso global para compartir vistas (consentidos por el usuario el 2026-11-28).
+Cambio de diseño (exploración del 2026-12-01, change `add-server-side-table-views`): los antecesores ya no se leen con un puerto de tenants. `iam` los persiste en la columna `iam_account.dAncestorTenants` (mismo ciclo de vida que `dTenants`, nunca frontera de autorización) y viajan en `AuthenticatedAccount`, también en modo Aurora Hub vía `iamMeAccount`. El puerto de lectura de la jerarquía de tenants queda descartado.
 
-Test command: pnpm --filter aurora-back test src/@app/tools/table-view/ src/@bridges/iam/tenant/
+Allowed new artifacts: módulo `tools/table-view`; un permiso global para compartir vistas (`tools.tableView.share`) (consentidos por el usuario el 2026-11-28); columna `iam_account.dAncestorTenants` y puerto de frontend `DataTableLayoutStore` en `@aurora/components/data-table/` con adaptador `localStorage` y adaptador `tools` (consentidos por el usuario el 2026-12-01).
+
+Test command: pnpm --filter aurora-back test src/@app/tools/table-view/ src/@app/iam/ src/@bridges/iam/account/
 
 Files to touch:
 - blueprint/tools/
-- backend/src/@app/tools/table-view/
-- backend/src/@api/tools/table-view/
-- backend/src/@bridges/iam/tenant/
+- blueprint/iam/account.module.yaml
+- blueprint/iam/CONTEXT.md
+- blueprint/packages/tools.yaml
+- backend/src/@app/tools/
+- backend/src/@api/tools/
+- backend/src/@app/iam/account/
+- backend/src/@app/iam/shared/
+- backend/src/@api/iam/account/
+- backend/src/@bridges/iam/account/
+- backend/src/@aurora/modules/authentication/
+- backend/src/i18n/
 - backend/test/acceptance/tools/
+- frontend/src/@aurora/components/data-table/
 - frontend/src/app/domains/admin/apps/tools/
+- frontend/src/app/aurora.types.ts
 - backend/.claude/skills/catalyst-tools/
+- frontend/.claude/skills/catalyst-data-table-management/
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria

@@ -3,6 +3,12 @@ name: Deploy monorepo for Coolify
 # Builds the images of the half that changed, pushes them to GHCR as <image>:<sha> and
 # <image>:<env>, and asks the server to redeploy the application over SSH. The key can only run
 # the forced command of the deploy account: it starts a deployment and waits for its result.
+#
+# Each half is two jobs. The build job (checkout, install, tests, image build and push) always runs
+# on a hosted runner. The deploy job holds only the SSH step: it runs on the runner that the GitHub
+# variable <ENV>_DEPLOY_RUNNER names (a JSON list of labels, set by `catalyst provision` when the
+# environment declares `runner: true`), or on ubuntu-latest when the variable is absent. That keeps
+# third-party code off a self-hosted runner, which sits inside the server's network.
 on:
   push:
     branches:
@@ -75,7 +81,7 @@ jobs:
           echo "backend=$( [ "$BACK" -gt 0 ] && echo true || echo false )" >> "$GITHUB_OUTPUT"
           echo "frontend=$( [ "$FRONT" -gt 0 ] && echo true || echo false )" >> "$GITHUB_OUTPUT"
 
-  deploy-backend:
+  build-backend:
     needs: [resolve, changes]
     if: needs.changes.outputs.backend == 'true'
     runs-on: ubuntu-latest
@@ -124,7 +130,14 @@ jobs:
             ${{ env.IMAGE }}:${{ github.sha }}
             ${{ env.IMAGE }}:${{ env.ENV_NAME }}
 
-      # Last step: the job's result is the exit code of the deployment.
+  # Coolify pulls <image>:<env> from GHCR itself, so this job needs nothing the build produced.
+  # It runs only when its build job succeeded: a skipped or failed build skips the deploy.
+  deploy-backend:
+    needs: [resolve, build-backend]
+    runs-on: ${{ fromJSON(vars[format('{0}DEPLOY_RUNNER', needs.resolve.outputs.env_prefix)] || '"ubuntu-latest"') }}
+    permissions: {}
+    steps:
+      # The job's result is the exit code of the deployment.
       - name: Deploy the backend
         # Only this step reads the deploy key, so no other step or action of the job can.
         env:
@@ -142,7 +155,7 @@ jobs:
           ssh -o StrictHostKeyChecking=yes -o UserKnownHostsFile="$RUNNER_TEMP/known_hosts" -o BatchMode=yes \
             -p "$DEPLOY_PORT" "catalyst-deploy@$DEPLOY_HOST" backend
 
-  deploy-frontend:
+  build-frontend:
     needs: [resolve, changes]
     if: needs.changes.outputs.frontend == 'true'
     runs-on: ubuntu-latest
@@ -179,7 +192,12 @@ jobs:
             ${{ env.IMAGE }}:${{ github.sha }}
             ${{ env.IMAGE }}:${{ env.ENV_NAME }}
 
-      # Last step: the job's result is the exit code of the deployment.
+  deploy-frontend:
+    needs: [resolve, build-frontend]
+    runs-on: ${{ fromJSON(vars[format('{0}DEPLOY_RUNNER', needs.resolve.outputs.env_prefix)] || '"ubuntu-latest"') }}
+    permissions: {}
+    steps:
+      # The job's result is the exit code of the deployment.
       - name: Deploy the frontend
         # Only this step reads the deploy key, so no other step or action of the job can.
         env:
