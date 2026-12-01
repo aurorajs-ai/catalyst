@@ -22,6 +22,7 @@ backend:
       - mailbox
       - migration
       - procedure
+      - table-view
   relations:
     toolsAssistantUsagePolicy:
       role: { one: iamRole, from: roleId, to: id }
@@ -83,6 +84,12 @@ frontend:
       adapter:
         name: ToolsCommandPaletteAssistant
         from: ./domains/admin/apps/tools/assistant/tools-command-palette-assistant
+    - token:
+        name: DataTableLayoutStore
+        from: '@aurora/components/data-table/services/data-table-layout-store'
+      adapter:
+        name: TableViewLayoutToolsStore
+        from: ./domains/admin/apps/tools/table-view/data-access/table-view-layout-tools-store
   paths:
     - src/app/domains/admin/apps/tools
     - public/i18n/tools

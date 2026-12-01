@@ -513,6 +513,52 @@ export const permissions = [
     roleIds: [],
   },
   /* #endregion tools.fileStorage */
+
+  /* #region tools.tableView */
+  {
+    id: 'e6777745-519c-5aa5-8d01-c5819e46bfbc',
+    name: 'tools.tableView.access',
+    boundedContextId: '350811ee-8f03-5cec-b081-f31ed63ad9cb',
+    roleIds: [],
+  },
+  {
+    id: 'c1eabdf3-3d9d-5be5-971c-1309b8abae4f',
+    name: 'tools.tableView.get',
+    boundedContextId: '350811ee-8f03-5cec-b081-f31ed63ad9cb',
+    roleIds: [],
+  },
+  {
+    id: '23f136e5-607b-5604-b615-9e41593c4c4e',
+    name: 'tools.tableView.create',
+    boundedContextId: '350811ee-8f03-5cec-b081-f31ed63ad9cb',
+    roleIds: [],
+  },
+  {
+    id: '46200009-392f-59bd-b576-9c38993060a4',
+    name: 'tools.tableView.update',
+    boundedContextId: '350811ee-8f03-5cec-b081-f31ed63ad9cb',
+    roleIds: [],
+  },
+  {
+    id: 'e05603b0-620e-56e3-bd5e-ee28d1b338db',
+    name: 'tools.tableView.upsert',
+    boundedContextId: '350811ee-8f03-5cec-b081-f31ed63ad9cb',
+    roleIds: [],
+  },
+  {
+    id: '7f9b9c7f-a03f-5db0-a938-ad9adbb61eab',
+    name: 'tools.tableView.delete',
+    boundedContextId: '350811ee-8f03-5cec-b081-f31ed63ad9cb',
+    roleIds: [],
+  },
+  // Not a CRUD permission: the global grant to share a saved view with a tenant.
+  {
+    id: '5c313f33-c5f2-57f5-9a12-84e7098041fa',
+    name: 'tools.tableView.share',
+    boundedContextId: '350811ee-8f03-5cec-b081-f31ed63ad9cb',
+    roleIds: [],
+  },
+  /* #endregion tools.tableView */
 ];
 
 // #region AI customizations — tools.assistant key-values, seeded through TOOLS_KEY_VALUE_SEEDER

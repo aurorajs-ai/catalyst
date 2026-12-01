@@ -6,6 +6,7 @@ export * from './functions/iam-is-two-factor-available.function.js';
 export * from './functions/iam-list-items.function.js';
 export * from './functions/iam-managed-by.function.js';
 export * from './functions/iam-omit-avatar-from-rows.function.js';
+export * from './functions/iam-resolve-account-ancestor-tenants.function.js';
 export * from './functions/iam-resolve-account-tenants.function.js';
 export * from './functions/iam-resolve-meta-list-request.function.js';
 export * from './functions/iam-totp.function.js';

@@ -1,7 +1,7 @@
 ---
 name: catalyst-tools
 description: >
-  Platform tooling provided by the `tools` bounded context — seven reusable capabilities you should
+  Platform tooling provided by the `tools` bounded context — eight reusable capabilities you should
   reach for instead of reinventing them: key-value (runtime application-wide config / feature flags /
   encrypted secrets), procedures (lifecycle of Postgres FUNCTIONs / PROCEDUREs / TRIGGERs),
   migrations (DDL/DML schema evolution with activation + rollback), custom-fields (runtime-defined
@@ -10,7 +10,9 @@ description: >
   reads and/or sends from, with an encrypted secret per direction, consumed by id through two ports),
   file-storage (a catalog of external storages the platform WRITES files to, SFTP today, with one
   encrypted secret per row, consumed by id through one write-only port), and assistant (the usage policies, the monthly token ledger and
-  the quota check of the help-center assistant, plus the manual section reader it consumes).
+  the quota check of the help-center assistant, plus the manual section reader it consumes), and
+  table-view (server-side saved views of a list: filter, sort and column layout, personal or shared
+  by tenant, plus the automatic default view that stores the column layout of each account).
   Trigger: whenever a design needs to STORE OR READ
   configuration at runtime, persist a feature flag, keep an encrypted credential, SEED a BC's
   configuration keys at bootstrap, INSTALL OR VERSION a stored procedure / function / trigger, EVOLVE
@@ -24,7 +26,9 @@ description: >
   `tools.error.fileStorage*`, `tools/file-storage/*` endpoints,
   `tools.assistant.access`, `tools.assistant.ask`, `tools.assistant.*` key-values,
   `ToolsAssistantQuotaService`, `ManualSectionReader`, `ToolsAssistantUsagePolicy`,
-  `ToolsAssistantUsage`, the assistant monthly token quota or cap,
+  `ToolsAssistantUsage`, the assistant monthly token quota or cap, `ToolsTableView`,
+  `tools.tableView.share`, `tools/table-view/*` endpoints, `dAncestorTenants`, `DataTableLayoutStore`,
+  `TableViewLayoutToolsStore`, saved views of a list,
   `TOOLS_KEY_VALUE_CONFIG`, `IToolsKeyValueConfig`, `TOOLS_KEY_VALUE_SEEDER`, `IToolsKeyValueSeeder`,
   files under `database/migrations/` or `database/procedures/`, `run-scripts` endpoints,
   `hasCustomFields`, `customFieldValues`, `TOOLS_CUSTOM_FIELD_DEFINITION_READER`,
@@ -43,7 +47,7 @@ metadata:
 ## When to Use
 
 Reach for this skill at **design time**, before hand-rolling infrastructure. The `tools` BC already
-provides seven capabilities. Ask yourself, while shaping any feature:
+provides eight capabilities. Ask yourself, while shaping any feature:
 
 - "Does this need a value that changes without a redeploy?" → **key-value**
 - "Does this need DB-side logic (a function, trigger, heavy calc in SQL)?" → **procedures**
@@ -52,6 +56,7 @@ provides seven capabilities. Ask yourself, while shaping any feature:
 - "Does a BC need to read or send e-mail through an address an administrator configures?" → **mailbox**
 - "Does a BC need to write a file to an external storage (SFTP) an administrator configures?" → **file-storage**
 - "Does a feature call an LLM on behalf of an account and need a per-role monthly token limit and a global cap?" → **assistant**
+- "Does a list need views the user saves and may share with the tenant (filter, sort, columns)?" → **table-view**
 
 The decisive difference is **how each is consumed**, and it changes how you design:
 
@@ -64,6 +69,7 @@ The decisive difference is **how each is consumed**, and it changes how you desi
 | Read or send e-mail through an administrator-configured address           | **mailbox**         | **Runtime (you call it)**      | Store a `mailboxId`; inject `TOOLS_MAILBOX_INBOUND` or `TOOLS_MAILBOX_SENDER`      |
 | Write a file to an administrator-configured external storage (SFTP)       | **file-storage**    | **Runtime (you call it)**      | Store a `fileStorageId`; inject `TOOLS_FILE_STORAGE_WRITER`, call `write`           |
 | Bound the tokens an account may spend on the manual assistant             | **assistant**       | **Generated modules + in-BC service** | Per-role policy rows; call `ToolsAssistantQuotaService.check` before the provider |
+| Saved views of a list (filter, sort, columns), personal or shared by tenant | **table-view**    | **Generated module + hand-written owner operations** | Frontend only: the view manager and the `DataTableLayoutStore` adapter call its five operations |
 
 `tools` is an infrastructure provider consumed by all other BCs. Its behavioral cross-BC surface is
 the set of ports it publishes (key-value, custom-fields, mailbox, file-storage; see
@@ -894,6 +900,71 @@ Present state: the voice channel of the assistant (`backend/src/@app/tools/assis
 
 ---
 
+## table-view — saved views of a list
+
+A view is a named, server-side snapshot of how a list looks: its filter, its sort and its column
+layout (visibility, order, pinning). It belongs to one list, identified by a `tableId`
+(`<bc>.<module>.<variant>[.<dataKey>]`, camelCase segments, e.g. `iam.tag.list`). Aggregate
+`ToolsTableView`, module `blueprint/tools/table-view.module.yaml`, code in
+`backend/src/@app/tools/table-view/`.
+
+### Owner operations
+
+The generated writes are excluded; the administration screen only reads (`tools.tableView.get`).
+Every write goes through five `additionalApis`, all `@Auth()` with the account taken from the token
+(`@CurrentAccount()`), never from the payload:
+
+| Operation | Purpose |
+| --- | --- |
+| `get-visible` | The views of one `tableId` the account may see |
+| `create-own` | Create a personal or a shared view |
+| `update-own` | Rename, change the state, share or unshare |
+| `delete-own` | Delete a view |
+| `save-default-columns` | Create or replace the account's default view (columns only) |
+
+### Rules
+
+- **State.** `state` holds only `filter`, `sort` and `columns`. Any other key (search, page, size)
+  is rejected with a 400: the working state of the list lives in the URL.
+- **Read permission.** Every operation derives `<bc>.<module>.get` from the first two segments of
+  the `tableId` and answers 403 without it. The client never sends it; `iam.sudo` does not exempt.
+- **Visibility.** `get-visible` returns the account's own personal views plus the shared views whose
+  `tenantId` is one of its DIRECT tenants (`account.tenants`) or one of their ancestors
+  (`account.dAncestorTenants`). Never `dTenants`: a parent does not see its children's views, and
+  siblings do not see each other's. An empty tenant list matches nothing.
+- **Sharing.** Needs the global permission `tools.tableView.share` and a `tenantId` that is a direct
+  tenant of the owner (400 otherwise). A personal view carries no tenant. Permission-to-role
+  assignment is manual (the seed ships `roleIds: []`).
+- **Edit and delete.** Only the owner. `iam.sudo` also edits and deletes SHARED views of others,
+  including ownerless ones, but never moves them (tenant or personal) and never touches another
+  account's personal view. A view the account may not edit answers 404, so its existence does not leak.
+- **Default view.** One personal view per account and `tableId`, flagged `isDefault`, written only by
+  `save-default-columns`: deterministic UUID v5 id (`uuid(seed)` of `core-back`) plus upsert, so
+  concurrent saves keep one row. It stores columns only and is never shared; no other operation
+  creates or converts a default view.
+- **Account cleanup.** The `iam.account.deleted` listener deletes the account's personal views
+  (default included) and keeps its shared views with `ownerAccountId` null.
+
+### Frontend
+
+`DataTableLayoutStore` (`@aurora/components/data-table/services/data-table-layout-store`) is the
+port `au-column-toggle` uses to load and save its layout. The scaffold binds
+`LocalStorageDataTableLayoutStore`; an application that installs `tools` gets
+`TableViewLayoutToolsStore`, bound through `frontend.bindings` of `blueprint/packages/tools.yaml`
+into `aurora-port.providers.ts`. It reads the default view from `get-visible`, debounces saves
+(500 ms) into `save-default-columns` and clears by deleting the default view.
+
+### What does NOT belong
+
+- Search, page or page size in `state`.
+- Using `dAncestorTenants` or the view's `tenantId` as an authorization or data scope: it only
+  decides which shared views an account sees.
+- Generated writes or a `hasTenant: true` scope on this module: the visibility rule is hand-written
+  (direct plus ancestors, not `dTenants`).
+- Validating a saved filter against the list's columns on the server.
+
+---
+
 ## Decision summary
 
 | You need…                                                | Use            | Authored where                              | Triggered how                          |
@@ -906,6 +977,7 @@ Present state: the voice channel of the assistant (`backend/src/@app/tools/assis
 | Read an administrator-configured mailbox                 | **mailbox**    | `<bc>/<module>.module.yaml` (`mailboxId` FK) | Inject `TOOLS_MAILBOX_INBOUND`, `resolveConnection` → `MailboxReaderService` |
 | Send e-mail from an administrator-configured mailbox     | **mailbox**    | same `mailboxId` FK                          | Inject `TOOLS_MAILBOX_SENDER`, `send` |
 | Write a file to an administrator-configured external storage | **file-storage** | `<bc>/<module>.module.yaml` (`fileStorageId` FK) | Inject `TOOLS_FILE_STORAGE_WRITER`, `write` |
+| Persist the column layout of a list per account | **table-view** | `blueprint/packages/tools.yaml` (`frontend.bindings`) | Installing `tools` binds `TableViewLayoutToolsStore` to `DataTableLayoutStore` |
 | Bound per-account / global monthly tokens of the assistant | **assistant** | `blueprint/tools/assistant-usage-policy.module.yaml` (policy rows) + key-value caps | Call `ToolsAssistantQuotaService.check` before the provider; record with `increment` |
 | A lifecycle or client-edited rules for your aggregate | `automation` BC | See `catalyst-automation` | See `catalyst-automation` |
 
@@ -940,6 +1012,9 @@ GET  /tools/file-storage/get-secret-template  # provider
 - **Custom-field ports**: `backend/src/@bridges/tools/custom-field/ports/` (definition reader) and
   `backend/src/@bridges/tools/custom-field-entity/ports/` (entity registrar).
 - **Custom-field live example**: `blueprint/fixture/`, `backend/test/acceptance/fixture/`.
+- **Table views**: `blueprint/tools/table-view.module.yaml`, `backend/src/@app/tools/table-view/`,
+  `backend/test/acceptance/tools/table-view.e2e-spec.ts`, frontend adapter
+  `frontend/src/app/domains/admin/apps/tools/table-view/data-access/`.
 - **Assistant**: `blueprint/tools/assistant-usage*.module.yaml`, `backend/src/@app/tools/assistant-usage/`
   (quota in `application/quota/`), `backend/src/@aurora/modules/manual/` (section reader), seeds in
   `backend/src/@app/tools/tools.seed.ts`; specs `openspec/specs/tools-assistant-*/` and

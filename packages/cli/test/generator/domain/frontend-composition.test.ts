@@ -166,8 +166,10 @@ ${WIDGETS_DOC}export const auroraWidgetProviders: EnvironmentProviders[] = [...p
 `);
     });
 
-    it('generates aurora-port.providers.ts binding only the anonymous current account', () => {
+    it('generates aurora-port.providers.ts binding the anonymous current account and the localStorage layout store', () => {
       expect(files[PORTS]).to.equal(`${HEADER}import type { EnvironmentProviders, Provider } from '@angular/core';
+import { DataTableLayoutStore } from '@aurora/components/data-table/services/data-table-layout-store';
+import { LocalStorageDataTableLayoutStore } from '@aurora/components/data-table/services/local-storage-data-table-layout-store';
 import {
   AnonymousCurrentAccountAdapter,
   CurrentAccountService,
@@ -175,6 +177,7 @@ import {
 import { projectProviders } from './project.composition';
 ${PORTS_DOC}export const auroraPortProviders: Array<EnvironmentProviders | Provider> = [
   { provide: CurrentAccountService, useClass: AnonymousCurrentAccountAdapter },
+  { provide: DataTableLayoutStore, useClass: LocalStorageDataTableLayoutStore },
   ...projectProviders,
 ];
 `);
@@ -240,12 +243,15 @@ ${WIDGETS_DOC}export const auroraWidgetProviders: EnvironmentProviders[] = [
     it('generates aurora-port.providers.ts with the manifest adapter replacing the default', () => {
       expect(files[PORTS]).to.equal(`${HEADER}import type { EnvironmentProviders, Provider } from '@angular/core';
 import { CustomFieldCatalogService } from '@aurora/components/custom-field-capture-form/custom-field-catalog.service';
+import { DataTableLayoutStore } from '@aurora/components/data-table/services/data-table-layout-store';
+import { LocalStorageDataTableLayoutStore } from '@aurora/components/data-table/services/local-storage-data-table-layout-store';
 import { CurrentAccountService } from '@aurora/modules/authentication';
 import { CurrentAccountIamAdapter } from './domains/admin/apps/iam/account/adapters';
 import { CustomFieldCatalogReportingAdapter } from './domains/admin/apps/reporting/custom-field/adapters';
 import { projectProviders } from './project.composition';
 ${PORTS_DOC}export const auroraPortProviders: Array<EnvironmentProviders | Provider> = [
   { provide: CurrentAccountService, useClass: CurrentAccountIamAdapter },
+  { provide: DataTableLayoutStore, useClass: LocalStorageDataTableLayoutStore },
   { provide: CustomFieldCatalogService, useClass: CustomFieldCatalogReportingAdapter },
   ...projectProviders,
 ];

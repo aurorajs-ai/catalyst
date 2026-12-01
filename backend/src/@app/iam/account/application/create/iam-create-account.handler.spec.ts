@@ -395,13 +395,53 @@ describe('IamCreateAccountHandler', () => {
     expect(new Set(persisted.dTenants)).toEqual(new Set([T_ROOT, T_CHILD_1, T_CHILD_2]));
   });
 
-  it('leaves tenantIds intact when hasAddChildTenants is false', async () => {
+  it('leaves tenantIds and dTenants intact when hasAddChildTenants is false', async () => {
     const payload = buildPayload({ tenantIds: [T_ROOT], hasAddChildTenants: false });
     await handler.main(payload, buildCurrentAccount());
 
-    expect(getTenantsService.main).not.toHaveBeenCalled();
     const persisted = createService.main.mock.calls[0][0];
     expect(persisted.tenantIds).toEqual([T_ROOT]);
+    expect(persisted.dTenants).toEqual([T_ROOT]);
+  });
+
+  it('does not read the tenant table when the account has no direct tenant', async () => {
+    const payload = buildPayload({ tenantIds: [], hasAddChildTenants: false });
+    await handler.main(payload, buildCurrentAccount());
+
+    expect(getTenantsService.main).not.toHaveBeenCalled();
+    expect(createService.main.mock.calls[0][0].dAncestorTenants).toEqual([]);
+  });
+
+  it('persists dAncestorTenants from the direct tenants, reading the tenant rows even with hasAddChildTenants false', async () => {
+    getTenantsService.main.mockResolvedValueOnce([
+      { id: T_ROOT, parentId: null },
+      { id: T_CHILD_1, parentId: T_ROOT },
+      { id: T_CHILD_2, parentId: T_CHILD_1 },
+      { id: T_OTHER, parentId: null },
+    ]);
+
+    const payload = buildPayload({ tenantIds: [T_CHILD_2], hasAddChildTenants: false });
+    await handler.main(payload, buildCurrentAccount());
+
+    expect(getTenantsService.main).toHaveBeenCalledTimes(1);
+    const persisted = createService.main.mock.calls[0][0];
+    expect(persisted.dTenants).toEqual([T_CHILD_2]);
+    expect(new Set(persisted.dAncestorTenants)).toEqual(new Set([T_ROOT, T_CHILD_1]));
+  });
+
+  it('derives dAncestorTenants from the direct tenants only, not from the descendants added to dTenants', async () => {
+    getTenantsService.main.mockResolvedValueOnce([
+      { id: T_ROOT, parentId: null },
+      { id: T_CHILD_1, parentId: T_ROOT },
+      { id: T_CHILD_2, parentId: T_CHILD_1 },
+    ]);
+
+    const payload = buildPayload({ tenantIds: [T_CHILD_1], hasAddChildTenants: true });
+    await handler.main(payload, buildCurrentAccount());
+
+    const persisted = createService.main.mock.calls[0][0];
+    expect(new Set(persisted.dTenants)).toEqual(new Set([T_CHILD_1, T_CHILD_2]));
+    expect(persisted.dAncestorTenants).toEqual([T_ROOT]);
   });
 
   it('rejects a non-SUDO caller whose own hasAddChildTenants is false setting it true on the new account', async () => {

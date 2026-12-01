@@ -16,6 +16,7 @@ import { toolsKeyValueTable } from '@app/tools/key-value/index.js';
 import { toolsMailboxTable } from '@app/tools/mailbox/index.js';
 import { toolsMigrationTable } from '@app/tools/migration/index.js';
 import { toolsProcedureTable } from '@app/tools/procedure/index.js';
+import { toolsTableViewTable } from '@app/tools/table-view/index.js';
 
 export const toolsSchema = {
   toolsKeyValue: toolsKeyValueTable,
@@ -30,6 +31,7 @@ export const toolsSchema = {
   toolsAssistantUsage: toolsAssistantUsageTable,
   toolsAssistantConversation: toolsAssistantConversationTable,
   toolsFileStorage: toolsFileStorageTable,
+  toolsTableView: toolsTableViewTable,
 };
 
 export const toolsRelations = defineRelations(toolsSchema, (r) => ({
@@ -55,4 +57,5 @@ export const toolsRelations = defineRelations(toolsSchema, (r) => ({
   toolsAssistantUsage: {},
   toolsAssistantConversation: {},
   toolsFileStorage: {},
+  toolsTableView: {},
 }));

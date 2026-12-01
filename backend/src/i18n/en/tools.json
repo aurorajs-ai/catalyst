@@ -38,6 +38,14 @@
     "assistantQuestionTooLong": "The question is too long. The maximum is {maxLength} characters",
     "assistantInvalidInput": "The conversation or language of the request is not valid",
     "assistantInvalidScreen": "The screen context of the request is not valid: {section}",
-    "assistantTurnNotStored": "The answer could not be stored. Try again later"
+    "assistantTurnNotStored": "The answer could not be stored. Try again later",
+    "tableViewInvalidTableId": "The table identifier is not valid",
+    "tableViewInvalidName": "The name of a view must have between 1 and 128 characters",
+    "tableViewInvalidState": "The saved view is not valid: {detail}",
+    "tableViewForbidden": "You do not have the permission {permission} for this list",
+    "tableViewShareTenantInvalid": "A shared view needs one of your own tenants",
+    "tableViewDefaultNotShareable": "The default view cannot be shared",
+    "tableViewForeignSharingChange": "The sharing of a view of another account cannot be changed",
+    "tableViewNotFound": "No view with id \"{id}\""
   }
 }

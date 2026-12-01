@@ -30,6 +30,7 @@ export const iamRoleAccountFields: TypedDocumentNode<IamRoleAccountFieldsFragmen
       dApplicationCodes
       dPermissions
       dTenants
+      dAncestorTenants
       hasAddChildTenants
       meta
       managedBy

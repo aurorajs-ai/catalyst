@@ -43,6 +43,7 @@ import {
 } from './mailbox/data-access';
 import { migrationDetailResolver, migrationListResolver } from './migration/data-access';
 import { procedureDetailResolver, procedureListResolver } from './procedure/data-access';
+import { tableViewListResolver } from './table-view/data-access';
 
 export const toolsRoutes: Routes = [
   {
@@ -255,5 +256,10 @@ export const toolsRoutes: Routes = [
     loadComponent: () => import('./file-storage/features/file-storage-detail.component'),
     data: { mode: 'edit' },
     resolve: { item: fileStorageDetailResolver },
+  },
+  {
+    path: 'table-view',
+    loadComponent: () => import('./table-view/features/table-view-list.component'),
+    resolve: { pagination: tableViewListResolver },
   },
 ];
