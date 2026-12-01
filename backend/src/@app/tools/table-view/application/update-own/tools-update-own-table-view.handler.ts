@@ -29,6 +29,10 @@ export class ToolsUpdateOwnTableViewHandler {
     private readonly findByIdService: ToolsFindTableViewByIdService,
   ) {}
 
+  /**
+   * @rule BR-TOOLS-TABLE-VIEW-001 — the read permission is checked against the stored tableId.
+   * @rule BR-TOOLS-TABLE-VIEW-003 — only the owner edits; iam.sudo also edits shared views of others.
+   */
   // No @ApplySchema: the payload is not aggregate-shaped, and only name, state, isShared and
   // tenantId are ever read from it, so a tableId, owner or default flag sent by the client is lost.
   async main(
@@ -77,6 +81,9 @@ export class ToolsUpdateOwnTableViewHandler {
    * The owner shares, moves or unshares its own view. Unsharing clears the tenant whatever the
    * payload says. The share permission and the direct-tenant rule apply only when the view becomes
    * shared or changes tenant: renaming an already shared view needs neither again.
+   *
+   * @rule BR-TOOLS-TABLE-VIEW-002
+   * @rule BR-TOOLS-TABLE-VIEW-004 — the default view is never shared.
    */
   private resolveOwnerSharing(
     payload: ToolsUpdateOwnTableViewInput | ToolsUpdateOwnTableViewDto,
@@ -101,6 +108,8 @@ export class ToolsUpdateOwnTableViewHandler {
   /**
    * `iam.sudo` acting on a shared view of someone else changes only name and state: it cannot pick
    * a tenant for another account's view, and an ownerless view has nobody to unshare it to.
+   *
+   * @rule BR-TOOLS-TABLE-VIEW-003
    */
   private assertForeignSharingUnchanged(
     payload: ToolsUpdateOwnTableViewInput | ToolsUpdateOwnTableViewDto,
