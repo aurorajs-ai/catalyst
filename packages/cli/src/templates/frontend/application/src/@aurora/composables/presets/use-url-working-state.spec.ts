@@ -4,7 +4,7 @@ import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute, convertToParamMap, Router, type ParamMap } from '@angular/router';
 import { TranslocoService } from '@jsverse/transloco';
 import { toast } from '@spartan-ng/brain/sonner';
-import { BehaviorSubject } from 'rxjs';
+import { BehaviorSubject, EMPTY, Subject } from 'rxjs';
 import { encodeFilterTree } from '../../components/data-table/lib/filter-tree-codec';
 import {
   buildWorkingStateMetadata,
@@ -12,6 +12,11 @@ import {
   type WorkingStateColumn,
   type WorkingStateMetadata,
 } from '../../components/data-table/lib/parse-working-state';
+import {
+  DataTableViewsStore,
+  type SavedTableView,
+  type TableViewsSnapshot,
+} from '../../components/data-table/services/data-table-views-store';
 import { writeWorkingStateCopy } from '../../components/data-table/services/working-state-storage';
 import type {
   FilterTree,
@@ -59,10 +64,23 @@ function encodeRaw(json: string): string {
   return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 }
 
+/** A views store the test drives: `snapshot$` is the answer of `list`. */
+function viewsStoreStub(available: boolean) {
+  const snapshot$ = new Subject<TableViewsSnapshot>();
+  const store = {
+    available,
+    list: vi.fn(() => (available ? snapshot$.asObservable() : EMPTY)),
+    setActive: vi.fn(),
+  };
+  return { store, snapshot$ };
+}
+
 interface SetupOptions {
+  /** Defaults to an unavailable store (an application without `tools`). */
+  viewsStore?: ReturnType<typeof viewsStoreStub>['store'];
   url?: Record<string, string>;
   state?: TableWorkingState;
-  resolved?: ReturnType<typeof parseWorkingState>;
+  resolved?: ReturnType<typeof parseWorkingState> & { awaitsActiveView?: boolean };
   enabled?: boolean;
   metadata?: WorkingStateMetadata;
   deferredMetadata?: () => WorkingStateMetadata | undefined;
@@ -91,6 +109,10 @@ function setup(options: SetupOptions = {}) {
       { provide: Router, useValue: router },
       { provide: ActivatedRoute, useValue: route },
       { provide: TranslocoService, useValue: { translate: (key: string) => key } },
+      {
+        provide: DataTableViewsStore,
+        useValue: options.viewsStore ?? viewsStoreStub(false).store,
+      },
     ],
   });
 
@@ -114,13 +136,13 @@ function navigatedParams(router: { navigate: ReturnType<typeof vi.fn> }, call = 
 }
 
 function copy(): unknown {
-  const raw = localStorage.getItem(COPY_KEY);
+  const raw = sessionStorage.getItem(COPY_KEY);
   return raw === null ? null : JSON.parse(raw);
 }
 
 describe('useUrlWorkingState', () => {
   beforeEach(() => {
-    localStorage.clear();
+    sessionStorage.clear();
     vi.mocked(toast.warning).mockClear();
   });
 
@@ -184,7 +206,7 @@ describe('useUrlWorkingState', () => {
     });
   });
 
-  describe('the localStorage copy', () => {
+  describe('the sessionStorage copy', () => {
     it('copies the serialized state on the first run and on every change', () => {
       const { workingState } = setup({ state: { ...DEFAULT_STATE, search: 'acme' } });
       expect(copy()).toEqual({ search: 'acme' });
@@ -278,6 +300,7 @@ describe('useUrlWorkingState', () => {
           { provide: Router, useValue: router },
           { provide: ActivatedRoute, useValue: route },
           { provide: TranslocoService, useValue: { translate: (key: string) => key } },
+          { provide: DataTableViewsStore, useValue: viewsStoreStub(true).store },
         ],
       });
 
@@ -846,6 +869,490 @@ describe('useUrlWorkingState', () => {
 
       expect(binding.pending()).toBe(false);
       expect(paginated.refetch).toHaveBeenCalledTimes(1);
+    });
+  });
+  describe('views', () => {
+    const NAME_TREE: FilterTree = { and: [{ c: 'name', o: 'contains', v: 'x' }] };
+    const VIEW_A: SavedTableView = {
+      id: 'view-a',
+      name: 'A',
+      isShared: false,
+      tenantId: null,
+      ownerAccountId: 'account-1',
+      state: { filter: encodeFilterTree(NAME_TREE), sort: '-createdAt' },
+    };
+    const SECRET_FILTER = encodeRaw(
+      JSON.stringify({ and: [{ c: 'secret', o: 'contains', v: 'y' }] }),
+    );
+
+    function withStore(options: SetupOptions = {}) {
+      const { store, snapshot$ } = viewsStoreStub(true);
+      const result = setup({ ...options, viewsStore: store });
+      return { ...result, store, snapshot$ };
+    }
+
+    function load(snapshot$: Subject<TableViewsSnapshot>, snapshot: TableViewsSnapshot): void {
+      snapshot$.next(snapshot);
+      TestBed.tick();
+    }
+
+    describe('the view param', () => {
+      it('is owned with an available store: written to the URL and the copy', () => {
+        const { router } = withStore({
+          url: { view: 'view-a' },
+          resolved: parseWorkingState({ view: 'view-a' }, METADATA),
+          state: { ...DEFAULT_STATE, search: 'a' },
+        });
+
+        expect(navigatedParams(router)).toMatchObject({
+          queryParams: { search: 'a', view: 'view-a' },
+        });
+        expect(copy()).toEqual({ search: 'a', view: 'view-a' });
+      });
+
+      it('does not navigate when the URL already carries the active view', () => {
+        const { router } = withStore({
+          url: { view: 'view-a' },
+          resolved: parseWorkingState({ view: 'view-a' }, METADATA),
+        });
+
+        expect(router.navigate).not.toHaveBeenCalled();
+      });
+
+      it('stays out of the URL and the copy without a views store', () => {
+        const { router } = setup({
+          resolved: parseWorkingState({ view: 'view-a' }, METADATA),
+          state: { ...DEFAULT_STATE, search: 'a' },
+        });
+
+        const written = navigatedParams(router) as { queryParams: object };
+        expect(Object.keys(written.queryParams)).not.toContain('view');
+        expect(copy()).toEqual({ search: 'a' });
+      });
+    });
+
+    describe('the views snapshot', () => {
+      it('is loaded once when the binding is enabled', () => {
+        const { binding, store, snapshot$ } = withStore();
+
+        expect(store.list).toHaveBeenCalledTimes(1);
+        expect(store.list).toHaveBeenCalledWith(TABLE_ID);
+        expect(binding.views()).toBeUndefined();
+
+        const snapshot = { views: [VIEW_A], activeViewId: null };
+        load(snapshot$, snapshot);
+        expect(binding.views()).toEqual(snapshot);
+        expect(store.list).toHaveBeenCalledTimes(1);
+      });
+
+      it('is not loaded for an embedded list', () => {
+        const { store } = withStore({ enabled: false });
+
+        expect(store.list).not.toHaveBeenCalled();
+      });
+
+      it('is not loaded without a views store', () => {
+        const none = viewsStoreStub(false);
+        setup({ viewsStore: none.store });
+
+        expect(none.store.list).not.toHaveBeenCalled();
+      });
+
+      it('is read again by reloadViews', () => {
+        const { binding, store, snapshot$ } = withStore();
+        load(snapshot$, { views: [], activeViewId: null });
+
+        binding.reloadViews();
+        load(snapshot$, { views: [VIEW_A], activeViewId: null });
+
+        expect(store.list).toHaveBeenCalledTimes(2);
+        expect(binding.views()?.views).toEqual([VIEW_A]);
+      });
+    });
+
+    describe('params', () => {
+      it('is the serialized state, without view', () => {
+        const { binding, workingState } = withStore({
+          url: { view: 'view-a' },
+          resolved: parseWorkingState({ view: 'view-a' }, METADATA),
+        });
+        expect(binding.params()).toEqual({});
+
+        workingState.set({ ...DEFAULT_STATE, search: 'acme', sort: { id: 'name', desc: false } });
+
+        expect(binding.params()).toEqual({ search: 'acme', sort: 'name' });
+      });
+    });
+
+    describe('applyView', () => {
+      const entryUrl = { search: 'acme', page: '2', size: '20' };
+      const entryState: TableWorkingState = {
+        ...DEFAULT_STATE,
+        search: 'acme',
+        page: 2,
+        size: 20,
+      };
+
+      it('keeps search, page and size, applies filter and sort, and fetches once', () => {
+        const { binding, paginated } = withStore({ url: entryUrl, state: entryState });
+
+        binding.applyView(VIEW_A);
+        TestBed.tick();
+
+        expect(paginated.hydrate).toHaveBeenCalledTimes(1);
+        expect(paginated.hydrate).toHaveBeenCalledWith({
+          search: 'acme',
+          page: 2,
+          size: 20,
+          sort: { id: 'createdAt', desc: true },
+          filter: NAME_TREE,
+        });
+        expect(paginated.refetch).toHaveBeenCalledTimes(1);
+        expect(binding.activeViewId()).toBe('view-a');
+      });
+
+      it('writes view, filter and sort to the URL and the copy and records it on the server', () => {
+        const { binding, router, store } = withStore({ url: entryUrl, state: entryState });
+
+        binding.applyView(VIEW_A);
+        TestBed.tick();
+
+        const expected = {
+          search: 'acme',
+          page: '2',
+          size: '20',
+          sort: '-createdAt',
+          filter: encodeFilterTree(NAME_TREE),
+          view: 'view-a',
+        };
+        expect(router.navigate).toHaveBeenCalledTimes(1);
+        expect(navigatedParams(router)).toMatchObject({ queryParams: expected });
+        expect(copy()).toEqual(expected);
+        expect(store.setActive).toHaveBeenCalledWith(TABLE_ID, 'view-a');
+      });
+
+      it('applyView(null) clears filter and sort, keeps the rest and records the default', () => {
+        const state: TableWorkingState = {
+          ...entryState,
+          sort: { id: 'name', desc: false },
+          filter: NAME_TREE,
+        };
+        const url = {
+          ...entryUrl,
+          sort: 'name',
+          filter: encodeFilterTree(NAME_TREE),
+          view: 'view-a',
+        };
+        const { binding, paginated, router, store } = withStore({
+          url,
+          state,
+          resolved: parseWorkingState(url, METADATA),
+        });
+
+        binding.applyView(null);
+        TestBed.tick();
+
+        expect(paginated.hydrate).toHaveBeenCalledWith({ ...entryState, sort: null, filter: null });
+        expect(paginated.refetch).toHaveBeenCalledTimes(1);
+        expect(binding.activeViewId()).toBeNull();
+        expect(navigatedParams(router)).toMatchObject({
+          queryParams: { sort: null, filter: null, view: null, search: 'acme' },
+        });
+        expect(store.setActive).toHaveBeenCalledWith(TABLE_ID, null);
+      });
+
+      it('discards an invalid view filter with the view notice, never the link notice', () => {
+        const { binding, paginated } = withStore({ url: entryUrl, state: entryState });
+
+        binding.applyView({
+          ...VIEW_A,
+          state: { filter: SECRET_FILTER, sort: '-createdAt' },
+        });
+        TestBed.tick();
+
+        expect(toast.warning).toHaveBeenCalledTimes(1);
+        expect(toast.warning).toHaveBeenCalledWith('TableViews.InvalidFilterDiscarded');
+        expect(paginated.hydrate).toHaveBeenCalledWith(
+          expect.objectContaining({ filter: null, sort: { id: 'createdAt', desc: true } }),
+        );
+        expect(paginated.refetch).toHaveBeenCalledTimes(1);
+      });
+
+      describe('with a relation leaf', () => {
+        const idA = '11111111-1111-4111-8111-111111111111';
+        const relationTree: FilterTree = { and: [{ c: 'role.name', o: 'in', v: [idA] }] };
+        const REL_METADATA = buildWorkingStateMetadata(
+          [
+            ...COLUMNS,
+            { id: 'role.name', filterable: true, filter: { type: 'relation', field: 'roleId' } },
+          ],
+          {},
+        );
+        const relationView: SavedTableView = {
+          ...VIEW_A,
+          state: { filter: encodeFilterTree(relationTree) },
+        };
+
+        function relationSource(findByIds: RelationFilterSource['findByIds']) {
+          return {
+            'role.name': {
+              options: signal([]),
+              loading: signal(false),
+              labels: signal(new Map()),
+              onSearch: vi.fn(),
+              onLoadMore: vi.fn(),
+              loadFirstPage: vi.fn(),
+              findByIds,
+            },
+          };
+        }
+
+        async function flush(): Promise<void> {
+          await new Promise((resolve) => setTimeout(resolve, 0));
+          TestBed.tick();
+        }
+
+        it('waits for the id lookup, then fetches once already filtered', async () => {
+          const findByIds = vi.fn(() => Promise.resolve(new Set([idA])));
+          const { binding, paginated } = withStore({
+            metadata: REL_METADATA,
+            relationSources: relationSource(findByIds),
+          });
+
+          binding.applyView(relationView);
+          TestBed.tick();
+          expect(binding.pending()).toBe(true);
+          expect(paginated.refetch).not.toHaveBeenCalled();
+
+          await flush();
+
+          expect(findByIds).toHaveBeenCalledWith([idA]);
+          expect(binding.pending()).toBe(false);
+          expect(paginated.hydrate).toHaveBeenLastCalledWith(
+            expect.objectContaining({ filter: relationTree }),
+          );
+          expect(paginated.refetch).toHaveBeenCalledTimes(1);
+          expect(toast.warning).not.toHaveBeenCalled();
+        });
+
+        it('discards the filter with the view notice when an id no longer exists', async () => {
+          const findByIds = vi.fn(() => Promise.resolve(new Set<string>()));
+          const { binding, paginated } = withStore({
+            metadata: REL_METADATA,
+            relationSources: relationSource(findByIds),
+          });
+
+          binding.applyView(relationView);
+          TestBed.tick();
+          await flush();
+
+          expect(toast.warning).toHaveBeenCalledTimes(1);
+          expect(toast.warning).toHaveBeenCalledWith('TableViews.InvalidFilterDiscarded');
+          expect(binding.pending()).toBe(false);
+          expect(paginated.refetch).toHaveBeenCalledTimes(1);
+        });
+      });
+    });
+
+    describe('markActive', () => {
+      it('writes the id without parsing or fetching, and records it on the server', () => {
+        const { binding, paginated, router, store } = withStore({
+          state: { ...DEFAULT_STATE, search: 'a' },
+          url: { search: 'a' },
+        });
+
+        binding.markActive('view-a');
+        TestBed.tick();
+
+        expect(binding.activeViewId()).toBe('view-a');
+        expect(navigatedParams(router)).toMatchObject({
+          queryParams: { search: 'a', view: 'view-a' },
+        });
+        expect(store.setActive).toHaveBeenCalledWith(TABLE_ID, 'view-a');
+        expect(paginated.hydrate).not.toHaveBeenCalled();
+        expect(paginated.refetch).not.toHaveBeenCalled();
+      });
+
+      it('markActive(null) removes the view from the URL and keeps the state', () => {
+        const { binding, paginated, router, store } = withStore({
+          url: { view: 'view-a' },
+          resolved: parseWorkingState({ view: 'view-a' }, METADATA),
+        });
+
+        binding.markActive(null);
+        TestBed.tick();
+
+        expect(binding.activeViewId()).toBeNull();
+        expect(navigatedParams(router)).toMatchObject({ queryParams: { view: null } });
+        expect(store.setActive).toHaveBeenCalledWith(TABLE_ID, null);
+        expect(paginated.hydrate).not.toHaveBeenCalled();
+        expect(paginated.refetch).not.toHaveBeenCalled();
+      });
+    });
+
+    describe('an active view that is not in the snapshot', () => {
+      const filter = encodeFilterTree(NAME_TREE);
+      const url = { view: 'gone', filter, sort: '-createdAt' };
+
+      function staleSetup() {
+        const resolved = parseWorkingState(url, METADATA);
+        return withStore({ url, resolved, state: resolved.state });
+      }
+
+      it('clears filter and sort, records the default and shows the notice', () => {
+        const { binding, paginated, store, snapshot$ } = staleSetup();
+
+        load(snapshot$, { views: [VIEW_A], activeViewId: 'gone' });
+
+        expect(paginated.hydrate).toHaveBeenCalledWith({
+          ...DEFAULT_STATE,
+          sort: null,
+          filter: null,
+        });
+        expect(paginated.refetch).toHaveBeenCalledTimes(1);
+        expect(store.setActive).toHaveBeenCalledWith(TABLE_ID, null);
+        expect(binding.activeViewId()).toBeNull();
+        expect(toast.warning).toHaveBeenCalledTimes(1);
+        expect(toast.warning).toHaveBeenCalledWith('TableViews.ActiveViewUnavailable');
+      });
+
+      it('leaves everything alone when the active view is in the snapshot', () => {
+        const { binding, paginated, store, snapshot$ } = staleSetup();
+
+        load(snapshot$, { views: [{ ...VIEW_A, id: 'gone' }], activeViewId: 'gone' });
+
+        expect(paginated.hydrate).not.toHaveBeenCalled();
+        expect(paginated.refetch).not.toHaveBeenCalled();
+        expect(store.setActive).not.toHaveBeenCalled();
+        expect(binding.activeViewId()).toBe('gone');
+        expect(toast.warning).not.toHaveBeenCalled();
+      });
+
+      it('does not fall back for an id marked active before its reload arrives', () => {
+        const { binding, paginated, snapshot$ } = withStore();
+        load(snapshot$, { views: [], activeViewId: null });
+
+        binding.markActive('created');
+        TestBed.tick();
+
+        expect(paginated.hydrate).not.toHaveBeenCalled();
+        expect(toast.warning).not.toHaveBeenCalled();
+      });
+    });
+
+    describe('awaitsActiveView (a new session)', () => {
+      function newSession() {
+        const resolved = {
+          ...parseWorkingState({}, METADATA),
+          awaitsActiveView: true,
+        };
+        return withStore({ resolved, state: resolved.state });
+      }
+
+      it('stays pending, writing nothing and fetching nothing, until the snapshot arrives', () => {
+        const { binding, paginated, router } = newSession();
+
+        expect(binding.pending()).toBe(true);
+        expect(router.navigate).not.toHaveBeenCalled();
+        expect(copy()).toBeNull();
+        expect(paginated.refetch).not.toHaveBeenCalled();
+      });
+
+      it('applies the active view of the server, fetches once and does not call setActive', () => {
+        const { binding, paginated, router, store, snapshot$ } = newSession();
+
+        load(snapshot$, { views: [VIEW_A], activeViewId: 'view-a' });
+
+        expect(binding.pending()).toBe(false);
+        expect(paginated.hydrate).toHaveBeenCalledWith({
+          ...DEFAULT_STATE,
+          sort: { id: 'createdAt', desc: true },
+          filter: NAME_TREE,
+        });
+        expect(paginated.refetch).toHaveBeenCalledTimes(1);
+        expect(store.setActive).not.toHaveBeenCalled();
+        expect(binding.activeViewId()).toBe('view-a');
+        expect(navigatedParams(router)).toMatchObject({
+          queryParams: { view: 'view-a', sort: '-createdAt', filter: encodeFilterTree(NAME_TREE) },
+        });
+      });
+
+      it('just fetches once when no view is active', () => {
+        const { binding, paginated, store, snapshot$ } = newSession();
+
+        load(snapshot$, { views: [VIEW_A], activeViewId: null });
+
+        expect(binding.pending()).toBe(false);
+        expect(paginated.hydrate).not.toHaveBeenCalled();
+        expect(paginated.refetch).toHaveBeenCalledTimes(1);
+        expect(store.setActive).not.toHaveBeenCalled();
+      });
+
+      it('falls back with the notice and one fetch when the active view is missing', () => {
+        const { binding, paginated, store, snapshot$ } = newSession();
+
+        load(snapshot$, { views: [], activeViewId: 'gone' });
+
+        expect(binding.pending()).toBe(false);
+        expect(paginated.refetch).toHaveBeenCalledTimes(1);
+        expect(store.setActive).toHaveBeenCalledWith(TABLE_ID, null);
+        expect(toast.warning).toHaveBeenCalledWith('TableViews.ActiveViewUnavailable');
+        expect(binding.activeViewId()).toBeNull();
+      });
+
+      describe('entryView (the columns of the view the session started from)', () => {
+        const VIEW_WITH_COLUMNS: SavedTableView = {
+          ...VIEW_A,
+          state: {
+            ...VIEW_A.state,
+            columns: {
+              columnPinning: { left: [], right: [] },
+              columnVisibility: { name: false },
+              columnOrder: ['name'],
+            },
+          },
+        };
+
+        it('is undefined until the snapshot arrives', () => {
+          const { binding } = newSession();
+
+          expect(binding.entryView()).toBeUndefined();
+        });
+
+        it('is the active view of the server once applied', () => {
+          const { binding, snapshot$ } = newSession();
+
+          load(snapshot$, { views: [VIEW_WITH_COLUMNS], activeViewId: 'view-a' });
+
+          expect(binding.entryView()).toEqual(VIEW_WITH_COLUMNS);
+        });
+
+        it('stays undefined when no view is active', () => {
+          const { binding, snapshot$ } = newSession();
+
+          load(snapshot$, { views: [VIEW_WITH_COLUMNS], activeViewId: null });
+
+          expect(binding.entryView()).toBeUndefined();
+        });
+
+        it('stays undefined when the active view is missing', () => {
+          const { binding, snapshot$ } = newSession();
+
+          load(snapshot$, { views: [], activeViewId: 'gone' });
+
+          expect(binding.entryView()).toBeUndefined();
+        });
+
+        it('stays undefined when the list starts from the URL, whatever the server holds', () => {
+          const url = { view: 'view-a' };
+          const resolved = parseWorkingState(url, METADATA);
+          const { binding, snapshot$ } = withStore({ url, resolved, state: resolved.state });
+
+          load(snapshot$, { views: [VIEW_WITH_COLUMNS], activeViewId: 'view-a' });
+
+          expect(binding.entryView()).toBeUndefined();
+        });
+      });
     });
   });
 });

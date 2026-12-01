@@ -64,6 +64,11 @@ export class CurrentAccountIamAdapter extends CurrentAccountService {
 
   readonly email = computed(() => this.account()?.email ?? '');
   readonly accountId = computed(() => this.account()?.id ?? null);
+  readonly tenants = computed(() =>
+    (this.account()?.tenants ?? []).flatMap((tenant) =>
+      tenant ? [{ id: tenant.id, name: tenant.name }] : [],
+    ),
+  );
   readonly avatarSrc = this.avatarSig.asReadonly();
   readonly initials = computed(() => {
     const account = this.account();

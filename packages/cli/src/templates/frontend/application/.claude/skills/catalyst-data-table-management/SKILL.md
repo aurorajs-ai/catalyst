@@ -3,11 +3,14 @@ name: catalyst-data-table-management
 description: >
   Data table management patterns for Aurora Catalyst (TanStack Table + Spartan). Covers column
   definitions, cell rendering (text, HTML, components), reactive translations, the data-table
-  infrastructure (sort, filter, export, toggle, pagination, search), table identity (`tableId`) and
-  the working state kept in the URL and in localStorage. Trigger: When defining data table columns,
+  infrastructure (sort, filter, export, toggle, pagination, search), table identity (`tableId`), the
+  working state kept in the URL and in `sessionStorage`, and the saved views manager
+  (`au-data-table-views`, `DataTableViewsStore`). Trigger: When defining data table columns,
   rendering custom cells, managing column translations, working with sortable/filterable/exportable
-  columns, adding a `tableId`, wiring `useUrlWorkingState` / `resolveListWorkingState`, or reading
-  and writing the `search`/`sort`/`page`/`size`/`filter` query params.
+  columns, adding a `tableId`, wiring `useUrlWorkingState` / `resolveListWorkingState`, reading
+  and writing the `search`/`sort`/`page`/`size`/`filter`/`view` query params, adding the views
+  manager to a list, saved views, active view, `DataTableViewsStore`, `DataTableLayoutStore`,
+  `ColumnToggle.applyLayout`, or the column layout of a table.
 license: MIT
 metadata:
   author: aurora
@@ -24,6 +27,7 @@ metadata:
 - Debugging translation reactivity on language change in tables
 - Understanding the separation between entity i18n and component UI i18n
 - Naming a table (`tableId`) or keeping its search/sort/page/filter in the URL
+- Adding the saved views manager to a list, or binding a `DataTableViewsStore` adapter
 
 ---
 
@@ -238,6 +242,7 @@ Inside `*transloco="let t; scope: 'scopeName'"`, the column functions are called
     (filtersChange)="paginated.setFilters($event)"
   />
   <au-column-toggle
+    #columnToggle
     [tableId]="tableId"
     [table]="table"
     [columns]="toggleableColumns()"
@@ -562,7 +567,10 @@ like the permission names (`iam.tag.list`, `businessPartnerPortal.businessPartne
 | `page`   | 0-based non-negative integer                                       |
 | `size`   | one of the table's page-size options (`DEFAULT_PAGE_SIZE_OPTIONS`) |
 | `filter` | base64url of a compact JSON tree (below)                           |
-| `view`   | reserved and inert: read and preserved, never applied              |
+| `view`   | id of the active saved view; owned only when a views store is available |
+
+`view` names the view the list is on. Without a views store (`DataTableViewsStore.available` false)
+it stays inert: read and preserved, never applied, and not counted as an entry param.
 
 Only the route-owning list binds the URL. Embedded lists, m2m managers and dialogs keep their state
 in memory (`enabled: () => false` in `useUrlWorkingState`). Writes replace the history entry.
@@ -614,29 +622,30 @@ their six operators, so their saved URLs are unaffected.
 - An invalid scalar (`sort`, `page`, `size`) is dropped to its default, with a notice.
 - Notices are shown by the component after the route activates, never by the resolver.
 
-### localStorage and the column layout port
+### Session copy and the column layout port
+
+Both live in `sessionStorage`: they survive a reload of the tab and end with the browser session.
 
 | Key                                     | Holds                                                                                                              |
 | --------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
-| `au-data-table-working-state:<tableId>` | the URL form of the state; restored when the list is entered with no working-state params, through the same parser |
-| `au-data-table-state:<tableId>`         | column layout (`columnPinning`, `columnVisibility`, `columnOrder`), written by the scaffold's layout store         |
+| `au-data-table-working-state:<tableId>` | the URL form of the state (including `view`); restored when the list is entered with no working-state params, through the same parser |
+| `au-data-table-state:<tableId>`         | column layout (`columnPinning`, `columnVisibility`, `columnOrder`), written by `SessionStorageDataTableLayoutStore` |
 
-`au-column-toggle` no longer touches `localStorage`: it persists the column layout through the
-`DataTableLayoutStore` port (`load(tableId)` returns an observable, `save` and `clear` are
-fire-and-forget; none throws). The declared defaults apply first and the stored layout when `load`
-emits, so a remote store may answer late. A layout equal to the one the store already holds is not
-saved back, and `reset()` calls `clear`.
+`au-column-toggle` persists the column layout through the `DataTableLayoutStore` port (`load(tableId)`
+returns an observable, `save` and `clear` are fire-and-forget; none throws). The declared defaults
+apply first and the stored layout when `load` emits. A layout equal to the one the store already
+holds is not saved back, and `reset()` calls `clear`.
 
-- The scaffold binds `LocalStorageDataTableLayoutStore`, which keeps the key above and degrades to
-  "no layout" when storage fails.
-- The `tools` package binds `TableViewLayoutToolsStore` (`blueprint/packages/tools.yaml`
-  `frontend.bindings`; the last binding wins): `load` takes the `isDefault` row of
-  `toolsGetVisibleTableView`, `save` debounces 500 ms per `tableId` into one
-  `toolsSaveDefaultColumnsTableView`, `clear` deletes the default view. A failed save is logged and
-  the next change retries.
-- Layouts already in `localStorage` are not migrated when the `tools` binding takes over: users
-  start with the default layout once. Layouts under the old router-URL keys are not read either.
-- The filter, the sort and the page never go through this port: they live in the URL.
+- The scaffold binds `SessionStorageDataTableLayoutStore` (`aurora-port.providers.ts`); it degrades to
+  "no layout" when storage fails. No package replaces it: the column layout never goes to the server
+  as the account's own state.
+- Entry order of a list: URL params, else the session copy, else (with a views store) the active
+  view of the account (see "Saved views"), else the declared defaults.
+- The filter, the sort and the page never go through the layout port: they live in the URL.
+- `ColumnToggle` exposes `declaredLayout()` (the layout declared at first render: what a default view
+  is), `applyLayout(layout)` (applies a stored layout, ignores unknown column ids and returns them;
+  declared sticky columns stay pinned and declared visibility holds for the columns the layout does
+  not name) and `reset()` (restores the declared layout and clears the stored one).
 
 ### Resolver and component flow
 
@@ -663,7 +672,70 @@ protected readonly urlState = useUrlWorkingState({
 ```
 
 `useUrlWorkingState` rewrites the URL to the canonical form, shows the notices, follows external
-query changes and keeps the stored copy in sync. It returns `{ pending }`.
+query changes and keeps the stored copy in sync. It returns the `UrlWorkingStateBinding`:
+`pending`, `activeViewId`, `views`, `entryView`, `params`, `applyView`, `markActive` and
+`reloadViews`. Pass `relationSources` when the list has relation filters, so a view's relation
+filter resolves. In the template, bind loading as `paginated.loading() || urlState.pending()`:
+`pending` is also true on a new session while the first fetch waits for the active view.
+
+---
+
+## Saved Views
+
+A saved view holds a filter, a sort and a column layout. Search, page and page size never belong to
+a view. «Vista predeterminada» is the declared state of the list (no filter, no sort,
+`declaredLayout()`); it is not a stored view.
+
+### The port
+
+`DataTableViewsStore` (`list`, `create`, `update`, `delete`, `setActive`, and `available`):
+
+- `list(tableId)` emits `{ views, activeViewId }`: the views visible to the account and the one it
+  last chose (`null` is the default view). The account's default row never appears as a view.
+- `NoDataTableViewsStore` is the scaffold default (`available` false): the manager does not render,
+  `view` stays inert, and the write methods error so a wiring mistake is visible.
+- `TableViewToolsStore` is the `tools` adapter (`blueprint/packages/tools.yaml` `frontend.bindings`;
+  the last binding wins): views and the active-view pointer live on the server, so they follow the
+  account across browsers. Sharing needs a permission; editing a shared view needs `iam.sudo`.
+
+### The component
+
+```html
+<au-data-table-views
+  [tableId]="tableId"
+  [workingState]="urlState"
+  [columnToggle]="columnToggle"
+  [columns]="filterableColumns()"
+  [relationSources]="relationFilterSources"
+/>
+```
+
+| Input             | Meaning                                                                         |
+| ----------------- | ------------------------------------------------------------------------------- |
+| `tableId`         | the table the views belong to                                                   |
+| `workingState`    | the `useUrlWorkingState` binding (applies filter and sort, marks the active view) |
+| `columnToggle`    | the `#columnToggle` reference of `au-column-toggle` (applies and resets columns)  |
+| `columns`         | the `filterableColumns()`: they name the leaves of a filter in the summary      |
+| `relationSources` | optional; the list's `relationFilterSources` when it has relation filters       |
+
+Generated lists place it beside `au-table-search`; a list that supports embedding renders it only
+inside `@if (mode() === 'standalone')`, so an embedded list shows no manager. Hand-written lists
+(`tools/procedure`, `tools/migration`) carry the same toolbar.
+
+### Behavior
+
+- Choosing a view applies its filter and sort (search, page and size stay) and its columns
+  (`applyLayout`); choosing the default view clears filter and sort and calls `reset()`. Both record
+  the choice through `setActive`.
+- A new session (no URL params, no session copy) starts from the active view: filter and sort through
+  the working state (`entryView`), columns through the manager; the first fetch waits meanwhile
+  (`urlState.pending()`). The default view starts from the declared columns.
+- The trigger shows a modified mark when the current state differs from the active view; saving
+  creates a view or updates the active one.
+- Notices (toasts, in the account's language): `TableViews.InvalidFilterDiscarded` (the filter of a
+  view was invalid and was not applied), `TableViews.UnknownColumnsDropped` (columns of a view no
+  longer exist), `TableViews.ActiveViewUnavailable` (the active view was deleted: the default view
+  is restored) and `TableViews.Saved`.
 
 ### Custom-field columns
 
@@ -689,7 +761,8 @@ columns or `undefined` while they have not loaded:
 | `SortButton`      | Via `input()` — already translated  | None                                   | Completely dumb                                 |
 | `TableFilters`    | Via `[columns]` — `FilterableColumn[]` | `*transloco` (Filters, And, Or, Contains, etc.) | Operator labels are UI text; enum values use `resolveEnumLabel`, relation names `labels()` |
 | `TableExport`     | Via `[columns]` — `LabeledColumn[]` | `*transloco` (Export, CSV, Excel)      |                                                 |
-| `ColumnToggle`    | Via `[columns]` — `LabeledColumn[]` | `*transloco` (Columns, Reset)          | Uses `effect` + `untracked`; requires `tableId` |
+| `ColumnToggle`    | Via `[columns]` — `LabeledColumn[]` | `*transloco` (Columns, Reset)          | Uses `effect` + `untracked`; requires `tableId`; exposes `applyLayout`/`reset`/`declaredLayout` |
+| `DataTableViews`  | Via `[columns]` — `FilterableColumn[]` | `*transloco` (`TableViews.*`)       | Needs `DataTableViewsStore` and `CurrentAccountService`; renders only when the store is `available` |
 | `TablePagination` | None                                | `*transloco` (Rows per page, etc.)     |                                                 |
 | `TableSearch`     | Placeholder via `input()`           | None                                   | Completely dumb                                 |
 
