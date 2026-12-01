@@ -168,6 +168,7 @@ export class IamAccountLoaderAdapter implements IAccountLoader {
    * or an empty object when nothing changed.
    *
    * @rule BR-IAM-ACCOUNT-015
+   * @rule BR-IAM-ACCOUNT-023 — dAncestorTenants is recomputed here with dTenants, in one write.
    * @rule BR-IAM-ACCOUNT-007 — runs only when the caller asks (`refreshTenants`); the per-request
    *   load never reaches it, so no tenant query is issued there.
    */

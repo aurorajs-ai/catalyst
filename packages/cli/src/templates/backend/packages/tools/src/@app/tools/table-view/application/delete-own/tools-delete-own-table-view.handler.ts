@@ -20,6 +20,10 @@ export class ToolsDeleteOwnTableViewHandler {
     private readonly findByIdService: ToolsFindTableViewByIdService,
   ) {}
 
+  /**
+   * @rule BR-TOOLS-TABLE-VIEW-001 — the read permission is checked against the stored tableId.
+   * @rule BR-TOOLS-TABLE-VIEW-003 — only the owner deletes; iam.sudo also deletes shared views of others.
+   */
   // The primitive id is the whole payload, so there is nothing for @ApplySchema to validate.
   async main(
     id: string,
