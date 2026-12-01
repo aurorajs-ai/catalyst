@@ -266,6 +266,12 @@ export class ColumnToggle<T> {
    */
   private lastKnownLayout: string | null = null;
 
+  /**
+   * True once the store's `load()` has emitted (even `null`). A remote store answers late; saving
+   * before that would overwrite the user's stored layout with the declared defaults.
+   */
+  private layoutLoaded = false;
+
   // computeds
   /**
    * Sticky-zone items ordered by `columnPinning.left` — NOT by `columnOrder`.
@@ -418,6 +424,7 @@ export class ColumnToggle<T> {
       .load(this.tableId())
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((layout) => {
+        this.layoutLoaded = true;
         if (!layout) return;
         this.lastKnownLayout = this.serialize(layout);
         table.setColumnPinning(layout.columnPinning);
@@ -458,6 +465,7 @@ export class ColumnToggle<T> {
   }
 
   private persist(table: Table<T>): void {
+    if (!this.layoutLoaded) return;
     const state = table.getState();
     const layout: ColumnLayout = {
       columnPinning: state.columnPinning,
