@@ -34,6 +34,7 @@ function makeAccount(roleIds: string[]): AuthenticatedAccount {
     dApplicationCodes: [],
     dPermissions: { all: [] },
     dTenants: [],
+    dAncestorTenants: [],
     hasAddChildTenants: false,
     meta: null,
     roles: roleIds.map((id) => ({

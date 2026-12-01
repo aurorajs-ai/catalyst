@@ -21,6 +21,7 @@ import {
   iamAssertManagedRecordWritable,
   iamCreatePermissionsFromRoles,
   IamPermissions,
+  iamResolveAccountAncestorTenants,
   iamResolveAccountTenants,
 } from '@app/iam/shared/index.js';
 import { IamGetTenantsService } from '@app/iam/tenant/index.js';
@@ -65,7 +66,8 @@ export class IamUpdateAccountByIdHandler {
   ) {}
 
   /**
-   * @rule BR-IAM-ACCOUNT-012 — dApplicationCodes/dPermissions/dTenants are readonly for clients.
+   * @rule BR-IAM-ACCOUNT-012 — dApplicationCodes/dPermissions/dTenants/dAncestorTenants are readonly for clients.
+   * @rule BR-IAM-ACCOUNT-015 — dTenants and dAncestorTenants are derived from the direct tenants.
    * @rule BR-IAM-ACCOUNT-014 — a record managed by another module refuses this write with a 409.
    * @rule BR-IAM-ACCOUNT-017 — the caller must hold the permissions of the roles being ADDED only.
    * @rule BR-IAM-ACCOUNT-018 — an account holding SUDO can only be updated by a caller holding SUDO.
@@ -236,6 +238,7 @@ export class IamUpdateAccountByIdHandler {
 
     let directTenantIds: string[] | undefined;
     let resolvedTenantIds: string[] | undefined;
+    let resolvedAncestorTenantIds: string[] | undefined;
     // Hoisted out of the `if` below (not re-declared inside it) so the escalation guard can also
     // see the account's CURRENT direct membership — the set an empty `tenantIds: []` would remove.
     const existingDirectTenantIds = (existing.tenants ?? [])
@@ -250,14 +253,17 @@ export class IamUpdateAccountByIdHandler {
       const effectiveHasAddChildTenants =
         payload.hasAddChildTenants ?? Boolean(existing.hasAddChildTenants);
 
+      // One read serves both derivations; ancestors are needed whatever the flag.
       const tenants =
-        effectiveHasAddChildTenants && effectiveDirectTenantIds.length > 0
-          ? await this.getTenantsService.main()
-          : [];
+        effectiveDirectTenantIds.length > 0 ? await this.getTenantsService.main() : [];
       resolvedTenantIds = iamResolveAccountTenants(
         effectiveDirectTenantIds,
         tenants,
         effectiveHasAddChildTenants,
+      );
+      resolvedAncestorTenantIds = iamResolveAccountAncestorTenants(
+        effectiveDirectTenantIds,
+        tenants,
       );
     }
     // #endregion
@@ -346,6 +352,9 @@ export class IamUpdateAccountByIdHandler {
     }
     if (resolvedTenantIds !== undefined) {
       enrichedPayload.dTenants = resolvedTenantIds;
+    }
+    if (resolvedAncestorTenantIds !== undefined) {
+      enrichedPayload.dAncestorTenants = resolvedAncestorTenantIds;
     }
 
     // HR-PERSISTENCE-001: compute this delta with Obj.diffAtomic, never Obj.diff.
