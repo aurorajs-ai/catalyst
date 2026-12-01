@@ -1,5 +1,15 @@
 import { CdkDragDrop, DragDropModule, moveItemInArray } from '@angular/cdk/drag-drop';
-import { Component, computed, effect, input, signal, untracked } from '@angular/core';
+import {
+  Component,
+  computed,
+  DestroyRef,
+  effect,
+  inject,
+  input,
+  signal,
+  untracked,
+} from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import {
@@ -18,6 +28,7 @@ import type {
   Table,
   VisibilityState,
 } from '@tanstack/angular-table';
+import { DataTableLayoutStore, type ColumnLayout } from '../services/data-table-layout-store';
 import type { DataTableColumnDef, LabeledColumn, TableId } from '../types';
 
 interface ColumnToggleItem extends LabeledColumn {
@@ -27,13 +38,6 @@ interface ColumnToggleItem extends LabeledColumn {
   canUnpin: boolean;
 }
 
-interface PersistedTableState {
-  columnPinning: ColumnPinningState;
-  columnVisibility: VisibilityState;
-  columnOrder: ColumnOrderState;
-}
-
-const STORAGE_KEY_PREFIX = 'au-data-table-state';
 const PINNED_WIDTH_WARNING_RATIO = 0.5;
 
 /**
@@ -57,11 +61,11 @@ const PINNED_WIDTH_WARNING_RATIO = 0.5;
  * CDK rejects cross-zone drops automatically. Cross-zone transitions
  * happen exclusively via the lock toggle.
  *
- * Persistence: pinning + visibility + order are serialized to
- * `localStorage` under the key `au-data-table-state:<tableId>`.
- * On init, persisted state is restored before the sync effect runs. Reset
- * removes the storage entry and restores the defaults derived from the
- * column definitions.
+ * Persistence: pinning + visibility + order go through the `DataTableLayoutStore`
+ * port, keyed by `tableId`. The declared defaults apply first; the stored layout
+ * is applied when the port emits it (at once for `localStorage`, later for a
+ * remote store). Reset clears the stored layout and restores the defaults derived
+ * from the column definitions.
  */
 @Component({
   selector: 'au-column-toggle',
@@ -228,11 +232,14 @@ export class ColumnToggle<T> {
   readonly table = input.required<Table<T>>();
   readonly columns = input.required<LabeledColumn[]>();
   /**
-   * Stable identity of the table (`<bc>.<module>.<variant>[.<dataKey>]`). The persistence key is
-   * `au-data-table-state:<tableId>`: the route, query string and `/:id` take no part in it, so two
+   * Stable identity of the table (`<bc>.<module>.<variant>[.<dataKey>]`). The layout is stored
+   * under it: the route, query string and `/:id` take no part in it, so two
    * `<au-column-toggle>`s on the same route MUST receive different `tableId` values.
    */
   readonly tableId = input.required<TableId>();
+
+  private readonly layoutStore = inject(DataTableLayoutStore);
+  private readonly destroyRef = inject(DestroyRef);
 
   // signals
   protected readonly toggleItems = signal<ColumnToggleItem[]>([]);
@@ -250,8 +257,14 @@ export class ColumnToggle<T> {
   private defaultVisibility: VisibilityState = {};
   private defaultOrder: ColumnOrderState = [];
 
-  /** True once we've performed the localStorage restore + default snapshot. */
+  /** True once we've performed the stored-layout request + default snapshot. */
   private initialized = false;
+
+  /**
+   * Serialized layout the store already holds (loaded, saved or cleared). A change that produces
+   * the same layout is not written back: a remote store would otherwise save on every page open.
+   */
+  private lastKnownLayout: string | null = null;
 
   // computeds
   /**
@@ -361,7 +374,12 @@ export class ColumnToggle<T> {
   }
 
   protected reset() {
-    this.removeStorage();
+    this.lastKnownLayout = this.serialize({
+      columnPinning: this.defaultPinning,
+      columnVisibility: this.defaultVisibility,
+      columnOrder: this.defaultOrder,
+    });
+    this.layoutStore.clear(this.tableId());
     this.table().setColumnPinning(this.defaultPinning);
     this.table().setColumnVisibility(this.defaultVisibility);
     this.table().setColumnOrder(this.defaultOrder);
@@ -394,13 +412,18 @@ export class ColumnToggle<T> {
     this.defaultOrder =
       orderState.length > 0 ? [...orderState] : table.getAllColumns().map((c) => c.id);
 
-    // Restore from localStorage if a persisted entry exists.
-    const persisted = this.readStorage();
-    if (persisted) {
-      table.setColumnPinning(persisted.columnPinning);
-      table.setColumnVisibility(persisted.columnVisibility);
-      table.setColumnOrder(persisted.columnOrder);
-    }
+    // Apply the stored layout whenever the port emits it; a synchronous store lands before the
+    // first items are built, a remote one afterwards (the sync effect rebuilds on the change).
+    this.layoutStore
+      .load(this.tableId())
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((layout) => {
+        if (!layout) return;
+        this.lastKnownLayout = this.serialize(layout);
+        table.setColumnPinning(layout.columnPinning);
+        table.setColumnVisibility(layout.columnVisibility);
+        table.setColumnOrder(layout.columnOrder);
+      });
 
     this.initialized = true;
     this.rebuildItems(table, labelMap);
@@ -430,46 +453,21 @@ export class ColumnToggle<T> {
 
   // ─── persistence ────────────────────────────────────────────
 
-  private storageKey(): string {
-    return `${STORAGE_KEY_PREFIX}:${this.tableId()}`;
-  }
-
-  private readStorage(): PersistedTableState | null {
-    if (typeof localStorage === 'undefined') return null;
-    try {
-      const raw = localStorage.getItem(this.storageKey());
-      if (!raw) return null;
-      const parsed = JSON.parse(raw) as PersistedTableState;
-      if (!parsed.columnPinning || !parsed.columnVisibility || !parsed.columnOrder) {
-        return null;
-      }
-      return parsed;
-    } catch {
-      return null;
-    }
+  private serialize(layout: ColumnLayout): string {
+    return JSON.stringify([layout.columnPinning, layout.columnVisibility, layout.columnOrder]);
   }
 
   private persist(table: Table<T>): void {
-    if (typeof localStorage === 'undefined') return;
-    try {
-      const state = table.getState();
-      const persisted: PersistedTableState = {
-        columnPinning: state.columnPinning,
-        columnVisibility: state.columnVisibility,
-        columnOrder: state.columnOrder,
-      };
-      localStorage.setItem(this.storageKey(), JSON.stringify(persisted));
-    } catch {
-      // ignore quota / serialization errors silently
-    }
-  }
+    const state = table.getState();
+    const layout: ColumnLayout = {
+      columnPinning: state.columnPinning,
+      columnVisibility: state.columnVisibility,
+      columnOrder: state.columnOrder,
+    };
+    const serialized = this.serialize(layout);
+    if (serialized === this.lastKnownLayout) return;
 
-  private removeStorage(): void {
-    if (typeof localStorage === 'undefined') return;
-    try {
-      localStorage.removeItem(this.storageKey());
-    } catch {
-      // ignore
-    }
+    this.lastKnownLayout = serialized;
+    this.layoutStore.save(this.tableId(), layout);
   }
 }

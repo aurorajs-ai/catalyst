@@ -8,6 +8,7 @@ import { OverlayContainer } from '@angular/cdk/overlay';
 import '@angular/compiler';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute, convertToParamMap } from '@angular/router';
+import { DataTableLayoutStore, LocalStorageDataTableLayoutStore } from '@aurora/components';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { type IamTenant } from '@src/src/app/aurora.types';
 import { Apollo } from 'apollo-angular';
@@ -30,6 +31,7 @@ describe('TenantListComponent — managed record lock (T-201)', () => {
         }),
       ],
       providers: [
+        { provide: DataTableLayoutStore, useClass: LocalStorageDataTableLayoutStore },
         {
           provide: ActivatedRoute,
           useValue: {
@@ -103,6 +105,7 @@ describe('TenantListComponent — edit dialog template wiring (T-201)', () => {
         }),
       ],
       providers: [
+        { provide: DataTableLayoutStore, useClass: LocalStorageDataTableLayoutStore },
         {
           provide: ActivatedRoute,
           useValue: {

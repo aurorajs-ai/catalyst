@@ -6,6 +6,8 @@
  * project.composition.ts instead of editing this file.
  */
 import type { EnvironmentProviders, Provider } from '@angular/core';
+import { DataTableLayoutStore } from '@aurora/components/data-table/services/data-table-layout-store';
+import { LocalStorageDataTableLayoutStore } from '@aurora/components/data-table/services/local-storage-data-table-layout-store';
 import {
   AnonymousCurrentAccountAdapter,
   CurrentAccountService,
@@ -18,5 +20,6 @@ import { projectProviders } from './project.composition';
  */
 export const auroraPortProviders: Array<EnvironmentProviders | Provider> = [
   { provide: CurrentAccountService, useClass: AnonymousCurrentAccountAdapter },
+  { provide: DataTableLayoutStore, useClass: LocalStorageDataTableLayoutStore },
   ...projectProviders,
 ];

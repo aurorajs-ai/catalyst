@@ -29,6 +29,11 @@ export interface AuthenticatedAccount {
   dApplicationCodes: string[];
   dPermissions: { all: string[] } & Record<string, string[]>;
   dTenants: string[];
+  /** Ancestors of the account's DIRECT tenants (denormalized, same lifecycle as `dTenants`).
+   * Visibility data only: it decides which shared table views the account sees and is NOT an
+   * authorization boundary — tenant-scoped data keeps reading `dTenants`. Required so the type
+   * checker flags any principal builder that forgets it. */
+  dAncestorTenants: string[];
   /** Whether this account's tenant scope auto-expands to descendants of its direct tenants.
    * Read by the create/update account handlers to gate widening the flag on ANOTHER account —
    * a caller may only grant it if their own principal already carries it (or holds SUDO). Must

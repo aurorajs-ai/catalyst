@@ -614,15 +614,29 @@ their six operators, so their saved URLs are unaffected.
 - An invalid scalar (`sort`, `page`, `size`) is dropped to its default, with a notice.
 - Notices are shown by the component after the route activates, never by the resolver.
 
-### localStorage
+### localStorage and the column layout port
 
 | Key                                     | Holds                                                                                                              |
 | --------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
 | `au-data-table-working-state:<tableId>` | the URL form of the state; restored when the list is entered with no working-state params, through the same parser |
-| `au-data-table-state:<tableId>`         | column layout (`columnPinning`, `columnVisibility`, `columnOrder`)                                                 |
+| `au-data-table-state:<tableId>`         | column layout (`columnPinning`, `columnVisibility`, `columnOrder`), written by the scaffold's layout store         |
 
-Column layouts stored under the old router-URL keys are not read: users start with the default
-layout once.
+`au-column-toggle` no longer touches `localStorage`: it persists the column layout through the
+`DataTableLayoutStore` port (`load(tableId)` returns an observable, `save` and `clear` are
+fire-and-forget; none throws). The declared defaults apply first and the stored layout when `load`
+emits, so a remote store may answer late. A layout equal to the one the store already holds is not
+saved back, and `reset()` calls `clear`.
+
+- The scaffold binds `LocalStorageDataTableLayoutStore`, which keeps the key above and degrades to
+  "no layout" when storage fails.
+- The `tools` package binds `TableViewLayoutToolsStore` (`blueprint/packages/tools.yaml`
+  `frontend.bindings`; the last binding wins): `load` takes the `isDefault` row of
+  `toolsGetVisibleTableView`, `save` debounces 500 ms per `tableId` into one
+  `toolsSaveDefaultColumnsTableView`, `clear` deletes the default view. A failed save is logged and
+  the next change retries.
+- Layouts already in `localStorage` are not migrated when the `tools` binding takes over: users
+  start with the default layout once. Layouts under the old router-URL keys are not read either.
+- The filter, the sort and the page never go through this port: they live in the URL.
 
 ### Resolver and component flow
 

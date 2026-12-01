@@ -1,0 +1,269 @@
+/**
+ * E2E — saved table views: visibility by tenant tree, derived permission and account cleanup.
+ *
+ * Fully-booted `AppModule`, real database, real GraphQL resolvers. The tenant tree is
+ * P <- C and P <- S1, P <- S2 (raw SQL). Accounts carry the direct tenant through the
+ * `iam_tenant_account` pivot and the ancestors in `d_ancestor_tenants`, as the IAM handlers store
+ * them. The list read permission is `iam.tag.get`, derived from the `tableId` `iam.tag.list`.
+ *
+ * Also proves task 4.4: the `tools.tableView.share` permission row exists after the boot seeders.
+ */
+
+import { BOOTSTRAP_OAUTH_CLIENT_ID } from '@api/o-auth/o-auth-bootstrap.seeder.js';
+import { JWT_SIGNER, type IJwtSigner } from '@aurora/modules/authentication/domain/ports/index.js';
+import { DRIZZLE_CONNECTION } from '@aurorajs.dev/core-back';
+import { INestApplication } from '@nestjs/common';
+import { Test, TestingModule } from '@nestjs/testing';
+import { sql } from 'drizzle-orm';
+import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
+import { generateKeyPairSync, randomUUID } from 'node:crypto';
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import request from 'supertest';
+import type { App } from 'supertest/types.js';
+import { AppModule } from '../../../src/app.module.js';
+import {
+  createAccessTokenFixture,
+  deleteAccessTokenFixtures,
+} from '../authentication/authentication-access-token.fixture.js';
+
+const TABLE_ID = 'iam.tag.list';
+const READ_PERMISSION = 'iam.tag.get';
+const SHARE_PERMISSION = 'tools.tableView.share';
+
+describe('tools table views (e2e)', () => {
+  let app: INestApplication<App>;
+  let db: NodePgDatabase;
+  let jwtSigner: IJwtSigner;
+  let tmpKeysDir: string;
+
+  const TENANT_P = randomUUID();
+  const TENANT_C = randomUUID();
+  const TENANT_S1 = randomUUID();
+  const TENANT_S2 = randomUUID();
+  const OWNER_P = randomUUID();
+  const OWNER_S1 = randomUUID();
+  const READER_S1 = randomUUID();
+  const READER_S2 = randomUUID();
+  const READER_C = randomUUID();
+  const NO_READ = randomUUID();
+  const LEAVER = randomUUID();
+  const ADMIN = randomUUID();
+  const ACCOUNT_IDS = [OWNER_P, OWNER_S1, READER_S1, READER_S2, READER_C, NO_READ, LEAVER, ADMIN];
+  const TENANT_IDS = [TENANT_P, TENANT_C, TENANT_S1, TENANT_S2];
+
+  const tokens = new Map<string, string>();
+
+  const insertTenant = async (id: string, parentId: string | null) => {
+    await db.execute(sql`
+      INSERT INTO iam_tenant (id, parent_id, name, is_active, created_at)
+      VALUES (${id}, ${parentId}, ${`e2e-table-view-${id}`}, true, NOW())
+    `);
+  };
+
+  const insertAccount = async (
+    id: string,
+    permissions: string[],
+    directTenantId: string | null,
+    ancestorTenantIds: string[],
+  ) => {
+    const dPermissions = JSON.stringify({ all: permissions });
+    const ancestors = `{${ancestorTenantIds.join(',')}}`;
+    const direct = directTenantId ? `{${directTenantId}}` : '{}';
+
+    await db.execute(sql`
+      INSERT INTO iam_account (id, type, email, username, is_active, client_id, d_application_codes, d_permissions, d_tenants, d_ancestor_tenants, created_at)
+      VALUES (
+        ${id}, 'USER', ${`e2e-table-view-${id}@test.local`}, ${`e2e-table-view-${id}`},
+        true, ${BOOTSTRAP_OAUTH_CLIENT_ID}, ARRAY[]::varchar[], ${dPermissions}::jsonb,
+        ${direct}::uuid[], ${ancestors}::uuid[], NOW()
+      )
+    `);
+
+    if (directTenantId) {
+      await db.execute(sql`
+        INSERT INTO iam_tenant_account (tenant_id, account_id) VALUES (${directTenantId}, ${id})
+      `);
+    }
+
+    tokens.set(id, (await createAccessTokenFixture(db, jwtSigner, { accountId: id })).token);
+  };
+
+  const gql = (accountId: string, query: string, variables: Record<string, unknown> = {}) =>
+    request(app.getHttpServer())
+      .post('/graphql')
+      .set('Authorization', `Bearer ${tokens.get(accountId)}`)
+      .set('Content-Type', 'application/json')
+      .send({ query, variables });
+
+  const CREATE = `mutation ($payload: ToolsCreateOwnTableViewInput!) {
+    toolsCreateOwnTableView(payload: $payload) { id name isShared tenantId ownerAccountId }
+  }`;
+  const VISIBLE = `query ($tableId: GraphQLString!) {
+    toolsGetVisibleTableView(tableId: $tableId) { id name isShared ownerAccountId }
+  }`;
+
+  const createView = async (
+    accountId: string,
+    payload: { name: string; isShared?: boolean; tenantId?: string },
+  ): Promise<string> => {
+    const res = await gql(accountId, CREATE, {
+      payload: { tableId: TABLE_ID, state: { sort: 'name' }, ...payload },
+    }).expect(200);
+
+    expect(res.body.errors).toBeUndefined();
+
+    return res.body.data.toolsCreateOwnTableView.id as string;
+  };
+
+  const visibleIds = async (accountId: string): Promise<string[]> => {
+    const res = await gql(accountId, VISIBLE, { tableId: TABLE_ID }).expect(200);
+
+    expect(res.body.errors).toBeUndefined();
+
+    return (res.body.data.toolsGetVisibleTableView as Array<{ id: string }>).map((row) => row.id);
+  };
+
+  let sharedInP: string;
+  let sharedInS1: string;
+
+  beforeAll(async () => {
+    process.env.OAUTH_STRATEGY = 'local-provider';
+
+    // Ephemeral RSA keypair — this suite's own, never the dev environment's `.keys/`.
+    tmpKeysDir = mkdtempSync(join(tmpdir(), 'aurora-e2e-table-view-keys-'));
+    const { privateKey, publicKey } = generateKeyPairSync('rsa', {
+      modulusLength: 2048,
+      privateKeyEncoding: { type: 'pkcs1', format: 'pem' },
+      publicKeyEncoding: { type: 'spki', format: 'pem' },
+    });
+    const privateKeyPath = join(tmpKeysDir, 'oauth-private.key');
+    const publicKeyPath = join(tmpKeysDir, 'oauth-public.key');
+    writeFileSync(privateKeyPath, privateKey);
+    writeFileSync(publicKeyPath, publicKey);
+    process.env.OAUTH_PRIVATE_KEY_PATH = privateKeyPath;
+    process.env.OAUTH_PUBLIC_KEY_PATH = publicKeyPath;
+
+    const moduleRef: TestingModule = await Test.createTestingModule({
+      imports: [AppModule],
+    }).compile();
+
+    app = moduleRef.createNestApplication();
+    await app.init();
+
+    db = moduleRef.get(DRIZZLE_CONNECTION, { strict: false });
+    jwtSigner = moduleRef.get(JWT_SIGNER, { strict: false });
+
+    await insertTenant(TENANT_P, null);
+    await insertTenant(TENANT_C, TENANT_P);
+    await insertTenant(TENANT_S1, TENANT_P);
+    await insertTenant(TENANT_S2, TENANT_P);
+
+    const both = [READ_PERMISSION, SHARE_PERMISSION];
+    await insertAccount(OWNER_P, both, TENANT_P, []);
+    await insertAccount(OWNER_S1, both, TENANT_S1, [TENANT_P]);
+    await insertAccount(READER_S1, [READ_PERMISSION], TENANT_S1, [TENANT_P]);
+    await insertAccount(READER_S2, [READ_PERMISSION], TENANT_S2, [TENANT_P]);
+    await insertAccount(READER_C, [READ_PERMISSION], TENANT_C, [TENANT_P]);
+    await insertAccount(NO_READ, [], TENANT_S1, [TENANT_P]);
+    await insertAccount(LEAVER, both, TENANT_S1, [TENANT_P]);
+    await insertAccount(ADMIN, ['iam.account.delete'], null, []);
+
+    sharedInP = await createView(OWNER_P, { name: 'P shared', isShared: true, tenantId: TENANT_P });
+    sharedInS1 = await createView(OWNER_S1, {
+      name: 'S1 shared',
+      isShared: true,
+      tenantId: TENANT_S1,
+    });
+  }, 60_000);
+
+  afterAll(async () => {
+    if (db) {
+      await deleteAccessTokenFixtures(db);
+      await db.execute(sql`DELETE FROM tools_table_view WHERE table_id = ${TABLE_ID}`);
+      for (const id of ACCOUNT_IDS) {
+        await db.execute(sql`DELETE FROM iam_tenant_account WHERE account_id = ${id}`);
+        await db.execute(sql`DELETE FROM iam_account WHERE id = ${id}`);
+      }
+      for (const id of TENANT_IDS) {
+        await db.execute(sql`DELETE FROM iam_tenant WHERE id = ${id}`);
+      }
+    }
+    delete process.env.OAUTH_STRATEGY;
+    delete process.env.OAUTH_PRIVATE_KEY_PATH;
+    delete process.env.OAUTH_PUBLIC_KEY_PATH;
+    rmSync(tmpKeysDir, { recursive: true, force: true });
+    await app?.close();
+  }, 30_000);
+
+  it('seeds the tools.tableView.share permission at boot (task 4.4)', async () => {
+    const res = await db.execute<{ name: string }>(
+      sql`SELECT name FROM iam_permission WHERE name = ${SHARE_PERMISSION}`,
+    );
+
+    expect(res.rows).toEqual([{ name: SHARE_PERMISSION }]);
+  });
+
+  it('a sibling tenant does not see the shared view of another sibling', async () => {
+    const ids = await visibleIds(READER_S2);
+
+    expect(ids).not.toContain(sharedInS1);
+    expect(ids).toContain(sharedInP);
+  });
+
+  it('a member of the same tenant sees the shared view', async () => {
+    expect(await visibleIds(READER_S1)).toContain(sharedInS1);
+  });
+
+  it('a child tenant sees the view shared in its parent, not the one of a sibling branch', async () => {
+    const ids = await visibleIds(READER_C);
+
+    expect(ids).toContain(sharedInP);
+    expect(ids).not.toContain(sharedInS1);
+  });
+
+  it('the parent tenant does not see a view shared in its child', async () => {
+    expect(await visibleIds(OWNER_P)).not.toContain(sharedInS1);
+  });
+
+  it('without the permission derived from the tableId the read is a 403', async () => {
+    const res = await gql(NO_READ, VISIBLE, { tableId: TABLE_ID }).expect(200);
+
+    expect(res.body.errors?.[0]?.extensions?.originalError?.statusCode).toBe(403);
+    expect(res.body.data).toBeNull();
+  });
+
+  it('deleting the owner account removes its personal view and leaves its shared view ownerless', async () => {
+    const personal = await createView(LEAVER, { name: 'leaver personal' });
+    const shared = await createView(LEAVER, {
+      name: 'leaver shared',
+      isShared: true,
+      tenantId: TENANT_S1,
+    });
+
+    // The reader of the same tenant sees the shared view but never the personal one.
+    const before = await visibleIds(READER_S1);
+    expect(before).toContain(shared);
+    expect(before).not.toContain(personal);
+
+    const del = await gql(ADMIN, `mutation ($id: ID!) { iamDeleteAccountById(id: $id) { id } }`, {
+      id: LEAVER,
+    }).expect(200);
+    expect(del.body.errors).toBeUndefined();
+
+    // The listener runs after the delete and outside its transaction: wait for it.
+    await vi.waitFor(
+      async () => {
+        const rows = await db.execute<{ id: string; owner_account_id: string | null }>(
+          sql`SELECT id, owner_account_id FROM tools_table_view WHERE id IN (${personal}, ${shared})`,
+        );
+
+        expect(rows.rows).toEqual([{ id: shared, owner_account_id: null }]);
+      },
+      { timeout: 5_000, interval: 100 },
+    );
+
+    expect(await visibleIds(READER_S1)).toContain(shared);
+  });
+});

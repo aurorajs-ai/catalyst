@@ -380,5 +380,20 @@
     "ConnectionError.HOST_KEY_MISMATCH": "la clave del servidor no coincide con la huella guardada",
     "ConnectionError.CONNECTION_FAILED": "no se pudo alcanzar el servidor",
     "ConnectionError.WRITE_FAILED": "no se pudo escribir el fichero de prueba"
+  },
+  "table-view": {
+    "RowId": "ID de fila",
+    "TableId": "Tabla",
+    "Name": "Nombre",
+    "OwnerAccountId": "Propietario",
+    "IsShared": "Compartida",
+    "TenantId": "Compartida en el tenant",
+    "IsDefault": "Vista predeterminada",
+    "State": "Estado",
+    "Title": "Vistas de tabla",
+    "TableView": "Vista de tabla",
+    "TableViewDetails": "Detalles de la vista de tabla",
+    "TableViewDetailsDescription": "Vista guardada de un listado: filtro, orden y columnas.",
+    "NoTableViewsFound": "No hay vistas de tabla guardadas."
   }
 }

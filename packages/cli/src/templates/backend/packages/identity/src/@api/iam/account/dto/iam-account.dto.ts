@@ -112,6 +112,13 @@ export class IamAccountDto {
   dTenants: string[];
 
   @ApiProperty({
+    type: Array,
+    description:
+      "Denormalized array of the ancestor tenant IDs (parent, grandparent, up to the root) of the account's DIRECT tenant associations, deduplicated and excluding the direct tenants themselves. Independent of hasAddChildTenants. Walked in memory over the tenant rows with a visited set, so a parentId cycle or a self-parent ends the walk and a parentId that names no tenant ends that branch. Same lifecycle as dTenants: recalculated on account create, on account update that touches the tenant scope, and on every token issuance (password / authorization_code / refresh_token grants); persist is write-only-if-changed and a recalculation failure at token issuance is fail-soft. It is NOT an authorization boundary: it only decides which shared table views an account sees, never which data it reads. Using it as a data scope would open each account to the data of its parent tenants; tenant-scoped data keeps reading dTenants only. Empty array means no ancestors.",
+  })
+  dAncestorTenants: string[];
+
+  @ApiProperty({
     type: Boolean,
     description:
       "Controls whether dTenants is widened to include descendant tenants of the account's direct tenant associations. When true, every recalculation of dTenants (account create, account update, and the token-issuance refresh) unions the direct tenants with their current descendants in the tenant tree; when false, dTenants holds only the direct associations. Persisted so that the token-issuance refresh - which has no other way to know the caller's original intent - can honor the same choice made when the account was created or last updated. Defaults to false, preserving today's behavior of no expansion unless explicitly requested.",
