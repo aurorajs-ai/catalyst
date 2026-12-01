@@ -206,10 +206,12 @@ const SUDO_PERMISSION = 'iam.sudo';
                   </button>
                 }
                 @for (view of group.views; track view.id) {
-                  <div class="group/row flex items-center">
+                  <div
+                    class="group/row hover:bg-accent focus-within:bg-accent flex items-center rounded-sm"
+                  >
                     <button
                       type="button"
-                      class="min-w-0 flex-1 text-left"
+                      class="min-w-0 flex-1 text-left hover:bg-transparent focus:bg-transparent"
                       [attr.data-view-id]="view.id"
                       hlmDropdownMenuItem
                       (click)="choose(view)"
@@ -246,7 +248,7 @@ const SUDO_PERMISSION = 'iam.sudo';
                       >
                         <button
                           type="button"
-                          class="w-auto opacity-0 group-focus-within/row:opacity-100 group-hover/row:opacity-100 focus-visible:opacity-100"
+                          class="w-auto opacity-0 group-focus-within/row:opacity-100 group-hover/row:opacity-100 hover:bg-transparent focus:bg-transparent focus-visible:opacity-100 data-[variant=destructive]:hover:bg-transparent data-[variant=destructive]:focus:bg-transparent"
                           [attr.data-view-edit]="view.id"
                           [attr.aria-label]="t('TableViews.Edit') + ': ' + view.name"
                           hlmDropdownMenuItem
@@ -256,7 +258,7 @@ const SUDO_PERMISSION = 'iam.sudo';
                         </button>
                         <button
                           type="button"
-                          class="w-auto opacity-0 group-focus-within/row:opacity-100 group-hover/row:opacity-100 focus-visible:opacity-100"
+                          class="w-auto opacity-0 group-focus-within/row:opacity-100 group-hover/row:opacity-100 hover:bg-transparent focus:bg-transparent focus-visible:opacity-100 data-[variant=destructive]:hover:bg-transparent data-[variant=destructive]:focus:bg-transparent"
                           [attr.data-view-delete]="view.id"
                           [attr.aria-label]="t('TableViews.Delete') + ': ' + view.name"
                           hlmDropdownMenuItem
@@ -309,7 +311,10 @@ const SUDO_PERMISSION = 'iam.sudo';
             data-views-dialog
           >
             <hlm-dialog-header>
-              <h3 hlmDialogTitle class="text-lg">
+              <h3
+                class="text-lg"
+                hlmDialogTitle
+              >
                 {{
                   dialogMode()?.kind === 'update'
                     ? t('TableViews.EditTitle')
