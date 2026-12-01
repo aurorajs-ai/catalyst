@@ -68,7 +68,7 @@ const makeAccount = (
   id: 'account-uuid-1',
   dTenants: ['tenant-A'],
   // Uses the seeded CRUD permission (custom per-op strings are not seeded by catalyst generate)
-  dPermissions: { all: ['reporting.report.get'] },
+  dPermissions: { all: ['reporting.catalog.access'] },
   ...overrides,
 });
 
@@ -387,7 +387,7 @@ describe('ReportingGetReportingCatalogReportHandler', () => {
     it('includes reports whose cube required permissions the account holds', async () => {
       const account = makeAccount({
         dTenants: ['tenant-A'],
-        dPermissions: { all: ['reporting.report.get', 'x.read'] },
+        dPermissions: { all: ['reporting.catalog.access', 'x.read'] },
       });
 
       const result = await handlerWithRegistry.main(undefined, undefined, {

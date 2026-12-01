@@ -128,7 +128,6 @@ input ReportingCreateReportInput {
   updateFrequency: GraphQLString
   selection: JSON!
   isSystem: GraphQLBoolean!
-  accountId: ID
   tenantId: ID
   favoriteIds: [ID!]
 }
@@ -139,7 +138,6 @@ input ReportingUpdateReportByIdInput {
   categoryId: ID
   owner: GraphQLString
   updateFrequency: GraphQLString
-  accountId: ID
   tenantId: ID
   favoriteIds: [ID!]
 }
@@ -150,7 +148,6 @@ input ReportingUpdateReportsInput {
   categoryId: ID
   owner: GraphQLString
   updateFrequency: GraphQLString
-  accountId: ID
   tenantId: ID
   favoriteIds: [ID!]
 }

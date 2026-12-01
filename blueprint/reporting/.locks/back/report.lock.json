@@ -1,7 +1,7 @@
 {
   "files": [
     {
-      "integrity": "sha1:9241e45089ac0078d67db0a20526ac0d4993bdc6",
+      "integrity": "sha1:9bbd5353d402cf055595115a6f30f113241488ff",
       "path": "backend/src/@app/reporting/reporting.seed.ts"
     },
     {
@@ -77,7 +77,7 @@
       "path": "backend/src/@app/reporting/report/application/update/reporting-update-reports.service.ts"
     },
     {
-      "integrity": "sha1:7e0b160557e66918bc0b1eddbba7c81972835682",
+      "integrity": "sha1:f6b818dc97503a454a41ab3d577a09abdb819ae5",
       "path": "backend/src/@app/reporting/report/domain/reporting-report.field-schema.ts"
     },
     {
@@ -85,11 +85,11 @@
       "path": "backend/src/@app/reporting/report/domain/index.ts"
     },
     {
-      "integrity": "sha1:af78b0fede8933c15b15363b775c794527752594",
+      "integrity": "sha1:704ace44488f63c9065b896933dd847b703db4aa",
       "path": "backend/src/@app/reporting/report/index.ts"
     },
     {
-      "integrity": "sha1:f8a3610480d911c8ed6c0d30773cf3d19e320a5a",
+      "integrity": "sha1:d68041b6197f30691505f8d20be7e15a79619c61",
       "path": "backend/src/@app/reporting/report/infrastructure/drizzle/reporting-drizzle-report.repository.ts"
     },
     {
@@ -97,7 +97,7 @@
       "path": "backend/src/@app/reporting/report/infrastructure/drizzle/reporting-drizzle-report.schema.ts"
     },
     {
-      "integrity": "sha1:e52f73544d216dcf7fc1f48a6f067a3e0c18b0ba",
+      "integrity": "sha1:2bb53c9a58f8b4878bba757ee1e14ce69e31e479",
       "path": "backend/src/@app/reporting/report-favorite/application/create/reporting-create-report-favorite.handler.ts"
     },
     {
@@ -105,23 +105,7 @@
       "path": "backend/src/@app/reporting/report-favorite/application/create/reporting-create-report-favorite.service.ts"
     },
     {
-      "integrity": "sha1:79f17f37073324138f33ed50019ecc6be231b801",
-      "path": "backend/src/@app/reporting/report-favorite/application/create/reporting-create-reports-favorites.handler.ts"
-    },
-    {
-      "integrity": "sha1:2125f3907669408c536d1e96a0ad6a117acd1ab9",
-      "path": "backend/src/@app/reporting/report-favorite/application/create/reporting-create-reports-favorites.service.ts"
-    },
-    {
-      "integrity": "sha1:5d1beb3b1fb194222239e3ae4d774e989fb5c279",
-      "path": "backend/src/@app/reporting/report-favorite/application/delete/reporting-delete-report-favorite-by-id.handler.ts"
-    },
-    {
-      "integrity": "sha1:de1397ee2bc55b482904c155fcd6955b8b31a6e6",
-      "path": "backend/src/@app/reporting/report-favorite/application/delete/reporting-delete-report-favorite-by-id.service.ts"
-    },
-    {
-      "integrity": "sha1:4336cb2a245958e03811d66f9cb732f074a0501a",
+      "integrity": "sha1:b009d4b0a4b67eec0a698026e9e2753153913e7c",
       "path": "backend/src/@app/reporting/report-favorite/application/delete/reporting-delete-reports-favorites.handler.ts"
     },
     {
@@ -129,7 +113,7 @@
       "path": "backend/src/@app/reporting/report-favorite/application/delete/reporting-delete-reports-favorites.service.ts"
     },
     {
-      "integrity": "sha1:08e01a49d54b77e001dad8bbcfc57c6fc3618735",
+      "integrity": "sha1:5b1897c52da752aeb222b9ede0bd075500ca3115",
       "path": "backend/src/@app/reporting/report-favorite/application/find/reporting-find-report-favorite-by-id.handler.ts"
     },
     {
@@ -137,7 +121,7 @@
       "path": "backend/src/@app/reporting/report-favorite/application/find/reporting-find-report-favorite-by-id.service.ts"
     },
     {
-      "integrity": "sha1:54f210cc25cf4b162272c5ce4dd842011e008e0e",
+      "integrity": "sha1:b57dd0c68601970e3a5949325149da1c1e9f5fc5",
       "path": "backend/src/@app/reporting/report-favorite/application/find/reporting-find-report-favorite.handler.ts"
     },
     {
@@ -145,28 +129,12 @@
       "path": "backend/src/@app/reporting/report-favorite/application/find/reporting-find-report-favorite.service.ts"
     },
     {
-      "integrity": "sha1:a3c4f4b9d45810baa406d7ca194708991d9e90e4",
+      "integrity": "sha1:09d9573302832c4049a22db042655a7ee9c50d74",
       "path": "backend/src/@app/reporting/report-favorite/application/get/reporting-get-reports-favorites.handler.ts"
     },
     {
       "integrity": "sha1:336133b0932a681a64fab18478e36e3e4dee95ba",
       "path": "backend/src/@app/reporting/report-favorite/application/get/reporting-get-reports-favorites.service.ts"
-    },
-    {
-      "integrity": "sha1:9db0f3d3d6344825d14bbeca10a5bd4f9da87a37",
-      "path": "backend/src/@app/reporting/report-favorite/application/paginate/reporting-paginate-reports-favorites.handler.ts"
-    },
-    {
-      "integrity": "sha1:9aafbc2949f732c8ea35908f22c7f77b2482496e",
-      "path": "backend/src/@app/reporting/report-favorite/application/paginate/reporting-paginate-reports-favorites.service.ts"
-    },
-    {
-      "integrity": "sha1:331f340ebfa23233867c42fec6435115688f39ea",
-      "path": "backend/src/@app/reporting/report-favorite/application/update/reporting-update-report-favorite-by-id.handler.ts"
-    },
-    {
-      "integrity": "sha1:273fb1deaf29219ca72e10514cf7e160e7ed31dd",
-      "path": "backend/src/@app/reporting/report-favorite/application/update/reporting-update-report-favorite-by-id.service.ts"
     },
     {
       "integrity": "sha1:2d8cb85cbe2f2e3408a3412de3a7f6b8632a92cd",
@@ -177,7 +145,7 @@
       "path": "backend/src/@app/reporting/report-favorite/domain/index.ts"
     },
     {
-      "integrity": "sha1:f966126763bb8f0f23b4961eb26bc55092e44d9b",
+      "integrity": "sha1:a460bcaa4449cc975646e9e470e53d92e1050cce",
       "path": "backend/src/@app/reporting/report-favorite/index.ts"
     },
     {
@@ -233,15 +201,15 @@
       "path": "backend/src/@api/reporting/report/dto/reporting-report.dto.ts"
     },
     {
-      "integrity": "sha1:a8a77ae624db10de2d74f20afc93bf52bb2ab9ce",
+      "integrity": "sha1:bb9df8f5f27fdd02700d3ecfc45b669d88a1e57b",
       "path": "backend/src/@api/reporting/report/dto/reporting-create-report.dto.ts"
     },
     {
-      "integrity": "sha1:2802c47f3d8168468eeef66abc122474d4bf0815",
+      "integrity": "sha1:971cd701eeb5a2a685e1fbe4cd1b2f89423fb685",
       "path": "backend/src/@api/reporting/report/dto/reporting-update-report-by-id.dto.ts"
     },
     {
-      "integrity": "sha1:96c5f64c07236e99ee78cf3759885383277d071b",
+      "integrity": "sha1:a6c05403eab621eb44bab19f97781855cede2d75",
       "path": "backend/src/@api/reporting/report/dto/reporting-update-reports.dto.ts"
     },
     {
@@ -249,7 +217,7 @@
       "path": "backend/src/@api/reporting/report/dto/index.ts"
     },
     {
-      "integrity": "sha1:7182986d9d198a17fffd54d4062ce28428a1d513",
+      "integrity": "sha1:0104872fc41d718e16924cad0825e72d30c11883",
       "path": "backend/src/@api/reporting/report/graphql/reporting-report.graphql"
     },
     {
@@ -297,48 +265,8 @@
       "path": "backend/src/@api/reporting/reporting.seeder.ts"
     },
     {
-      "integrity": "sha1:c82e39f153f91eaf54d7cf3c9be24ac35074e69a",
-      "path": "backend/src/@api/reporting/report-favorite/controllers/reporting-create-report-favorite.controller.ts"
-    },
-    {
-      "integrity": "sha1:414c78040dc6b8faf25e09fa6ff71bbd059606bf",
-      "path": "backend/src/@api/reporting/report-favorite/controllers/reporting-create-reports-favorites.controller.ts"
-    },
-    {
-      "integrity": "sha1:aab54fc38d920ccf5703e58e7fe74480516b3041",
-      "path": "backend/src/@api/reporting/report-favorite/controllers/reporting-delete-report-favorite-by-id.controller.ts"
-    },
-    {
-      "integrity": "sha1:0824301f9d095499cc1bdf53024eab5af1810ecf",
-      "path": "backend/src/@api/reporting/report-favorite/controllers/reporting-delete-reports-favorites.controller.ts"
-    },
-    {
-      "integrity": "sha1:f2efc2541292efe8f2133cdd8e0e9084281dd0be",
-      "path": "backend/src/@api/reporting/report-favorite/controllers/reporting-find-report-favorite-by-id.controller.ts"
-    },
-    {
-      "integrity": "sha1:07cc525f22b8bee005096a860f83fa4207708d55",
-      "path": "backend/src/@api/reporting/report-favorite/controllers/reporting-find-report-favorite.controller.ts"
-    },
-    {
-      "integrity": "sha1:229a00b89bdac4ab5028290f5121f100bf1dcf1a",
-      "path": "backend/src/@api/reporting/report-favorite/controllers/reporting-get-reports-favorites.controller.ts"
-    },
-    {
-      "integrity": "sha1:aede1c83bdda63501e2690015fe498dde6d3b861",
-      "path": "backend/src/@api/reporting/report-favorite/controllers/reporting-paginate-reports-favorites.controller.ts"
-    },
-    {
-      "integrity": "sha1:5f8ba5e6725358404772ccb08453e1596bb77a3d",
-      "path": "backend/src/@api/reporting/report-favorite/controllers/reporting-update-report-favorite-by-id.controller.ts"
-    },
-    {
       "integrity": "sha1:a740602ec78f05a0508e7b91befb52fcd93f1392",
       "path": "backend/src/@api/reporting/report-favorite/dto/reporting-report-favorite.dto.ts"
-    },
-    {
-      "integrity": "sha1:b92f677ebb1643d2a34f5df03e6fe014f0cffc4f",
-      "path": "backend/src/@api/reporting/report-favorite/dto/reporting-create-report-favorite.dto.ts"
     },
     {
       "integrity": "sha1:aee6c1951668c033e2b4927160baa9c5861537ee",
@@ -349,92 +277,68 @@
       "path": "backend/src/@api/reporting/report-favorite/dto/reporting-update-reports-favorites.dto.ts"
     },
     {
-      "integrity": "sha1:8748b800683587855a556c926ea936a12b37c1d0",
+      "integrity": "sha1:82504644600a37148d87b58e5bb57bc8be61aa16",
       "path": "backend/src/@api/reporting/report-favorite/dto/index.ts"
     },
     {
-      "integrity": "sha1:bfb59f8866a476412b572a994bb77b3da9ed0496",
+      "integrity": "sha1:88e41c78aab79f17e36dfe99def9d27dcd88ae96",
       "path": "backend/src/@api/reporting/report-favorite/graphql/reporting-report-favorite.graphql"
     },
     {
-      "integrity": "sha1:361908a35c3d16fe07ba44331a84accc24c8d36f",
+      "integrity": "sha1:76140014522130f9e217ae0ffba1caade03734e1",
       "path": "backend/src/@api/reporting/report-favorite/index.ts"
     },
     {
-      "integrity": "sha1:fd259271a99aafade1b0309df1a905dea48ecce3",
-      "path": "backend/src/@api/reporting/report-favorite/resolvers/reporting-create-report-favorite.resolver.ts"
-    },
-    {
-      "integrity": "sha1:ae4cdc129737cb1cfdf1b6380b4741450f8b8031",
-      "path": "backend/src/@api/reporting/report-favorite/resolvers/reporting-create-reports-favorites.resolver.ts"
-    },
-    {
-      "integrity": "sha1:c4451f1099b1e7c1c22e5f86020af92d9838426c",
-      "path": "backend/src/@api/reporting/report-favorite/resolvers/reporting-delete-report-favorite-by-id.resolver.ts"
-    },
-    {
-      "integrity": "sha1:84a6fc4d402e37561d530a36af7ac2e3bbf88f8b",
-      "path": "backend/src/@api/reporting/report-favorite/resolvers/reporting-delete-reports-favorites.resolver.ts"
-    },
-    {
-      "integrity": "sha1:c57b2b8e69d2b96f98beac9de3d8179d7dbb8adf",
-      "path": "backend/src/@api/reporting/report-favorite/resolvers/reporting-find-report-favorite-by-id.resolver.ts"
-    },
-    {
-      "integrity": "sha1:a22046049490d60c0176f21c86398fadc722050f",
-      "path": "backend/src/@api/reporting/report-favorite/resolvers/reporting-find-report-favorite.resolver.ts"
-    },
-    {
-      "integrity": "sha1:42f62d0f853a77c2615853d70a8a229f83856eac",
-      "path": "backend/src/@api/reporting/report-favorite/resolvers/reporting-get-reports-favorites.resolver.ts"
-    },
-    {
-      "integrity": "sha1:97327fb544918d858063c50fa3c0f5291228b986",
-      "path": "backend/src/@api/reporting/report-favorite/resolvers/reporting-paginate-reports-favorites.resolver.ts"
-    },
-    {
-      "integrity": "sha1:815637e0d238d3c08d13b906b9ac73f581b8ec75",
-      "path": "backend/src/@api/reporting/report-favorite/resolvers/reporting-update-report-favorite-by-id.resolver.ts"
-    },
-    {
-      "integrity": "sha1:485115127a2362b8cde01bf6ff045cd541ddf4ad",
+      "integrity": "sha1:d9cc593f055efde03e9108ab7dccfdd080c72acf",
       "path": "backend/src/@api/reporting/report/controllers/reporting-execute-report-report.controller.ts"
     },
     {
-      "integrity": "sha1:47a373eac7ebd17d8d31de19dee0f2c30dc21a1b",
+      "integrity": "sha1:8ebca4e694b5e6222e8a4ffb88c22a0564282dc0",
       "path": "backend/src/@api/reporting/report/resolvers/reporting-execute-report-report.resolver.ts"
     },
     {
-      "integrity": "sha1:fae1b8e9229aabbfca21e420b67811376c34302f",
+      "integrity": "sha1:aab3e781f600fe90c41b2c19cb2b20ba8b958053",
       "path": "backend/src/@app/reporting/report/application/execute-report/reporting-execute-report-report.handler.ts"
     },
     {
-      "integrity": "sha1:fed7ae14eba473a34ffcc2ccd89a7d49b084cdbd",
+      "integrity": "sha1:aff208630ddbdfcf2fa767b9c661adf8334118a8",
       "path": "backend/src/@api/reporting/report/controllers/reporting-get-reporting-catalog-report.controller.ts"
     },
     {
-      "integrity": "sha1:953d787a680620a4a91d3cca2554324de1046ed6",
+      "integrity": "sha1:8b64b4292269d46f35ecce435a4f2a8459b082cc",
       "path": "backend/src/@api/reporting/report/resolvers/reporting-get-reporting-catalog-report.resolver.ts"
     },
     {
-      "integrity": "sha1:48a116e5957bf6b7fccb5d93ba61e4f5db9b76e1",
+      "integrity": "sha1:0c4e37fc0bdd4e915c8a266e62eb651b65efd80a",
       "path": "backend/src/@app/reporting/report/application/get-reporting-catalog/reporting-get-reporting-catalog-report.handler.ts"
     },
     {
-      "integrity": "sha1:2f413ce9b8c5c49b2625b1e68ac57e4314e75d28",
+      "integrity": "sha1:c6e52e92b03cea99f9ad176e94a5682b9573dab1",
       "path": "backend/src/@api/reporting/report/controllers/reporting-toggle-report-favorite-report.controller.ts"
     },
     {
-      "integrity": "sha1:407e4b6e3dfc8aedfec54e570e47bec7e2bef973",
+      "integrity": "sha1:97fc5d269e3029d28cf6685f601fc89330304f61",
       "path": "backend/src/@api/reporting/report/resolvers/reporting-toggle-report-favorite-report.resolver.ts"
     },
     {
-      "integrity": "sha1:5aca3b19c0535f42d534522c5cd7bea5dce3f420",
+      "integrity": "sha1:5f97f32a34c21db848cfb8c9c97506aff0770c57",
       "path": "backend/src/@app/reporting/report/application/toggle-report-favorite/reporting-toggle-report-favorite-report.handler.ts"
     },
     {
-      "integrity": "sha1:369a69151830eefac5a1fd14fea226da27fc35f4",
+      "integrity": "sha1:506edad9ec2fc607bcab5262b962cdadf9720ab4",
       "path": "backend/src/@app/reporting/report/application/reporting-report.payload-types.ts"
+    },
+    {
+      "integrity": "sha1:95453cea851f58f873c816146b01f5826b40f050",
+      "path": "backend/src/@app/reporting/index.ts"
+    },
+    {
+      "integrity": "sha1:56f984fc19e9001dd96d46bd77279ae13d78215c",
+      "path": "backend/src/@api/reporting/reporting.module.ts"
+    },
+    {
+      "integrity": "sha1:56f984fc19e9001dd96d46bd77279ae13d78215c",
+      "path": "backend/src/@api/reporting/reporting.module.ts"
     }
   ],
   "version": "0.2.0"

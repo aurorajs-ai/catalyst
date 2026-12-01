@@ -4159,9 +4159,9 @@ export type HubAppAccount = {
   appId: Scalars['ID']['output'];
   /** Whether the account has marked this app as a favorite. Defaults to false on lazy upsert when the first interaction is a drag-and-drop reorder (not a star). Flipped by toggle-favorite; never deleted. */
   isFavorite: Scalars['GraphQLBoolean']['output'];
-  /** Canonical desktop column position for this app in the account's launchpad grid — the ONLY horizontal position state. Favorites (isFavorite=true) live in the single-row dock: x = dock order (left-to-right), y is always 0. Non-favorites live in the 2D all-apps grid (grid-fixed, float:false / gravity — tiles pack toward the top-left, NO gaps): x is the column position. Null means the account has never placed the tile; the frontend falls back to flow placement within the group. */
+  /** Canonical desktop column position for this app in the account's launchpad grid — the ONLY horizontal position state. Favorites (isFavorite=true) live in the single-row dock: x = dock order (left-to-right), y is always 0. Non-favorites live in the 2D others grid: x is the free column position (float:true, gaps allowed). Null means the account has never placed the tile; the frontend falls back to flow placement within the group. */
   x?: Maybe<Scalars['GraphQLInt']['output']>;
-  /** Canonical desktop row position for this app in the account's launchpad grid — the ONLY vertical position state. Favorites (isFavorite=true) always have y=0 (single-row dock). Non-favorites have a row position in the 2D all-apps grid (grid-fixed, float:false / gravity — tiles pack upward, NO gaps above a tile). Null means the account has never placed the tile; the frontend falls back to flow placement within the group. */
+  /** Canonical desktop row position for this app in the account's launchpad grid — the ONLY vertical position state. Favorites (isFavorite=true) always have y=0 (single-row dock). Non-favorites have a free y value in the 2D others grid (float:true, gaps allowed). Null means the account has never placed the tile; the frontend falls back to flow placement within the group. */
   y?: Maybe<Scalars['GraphQLInt']['output']>;
 };
 
@@ -5168,14 +5168,9 @@ export type Mutation = {
   fixtureUpdateStatefulItemById?: Maybe<FixtureStatefulItem>;
   fixtureUpsertCustomFieldChild?: Maybe<FixtureCustomFieldChild>;
   hubCreateApp?: Maybe<HubApp>;
-  hubCreateAppAccount?: Maybe<HubAppAccount>;
-  hubCreateAppsAccounts: Scalars['Boolean']['output'];
-  hubDeleteAppAccountById?: Maybe<HubAppAccount>;
   hubDeleteAppById?: Maybe<HubApp>;
-  hubDeleteAppsAccounts: Array<Maybe<HubAppAccount>>;
   hubSaveMyLaunchpadLayoutApp: Scalars['GraphQLBoolean']['output'];
   hubToggleFavoriteApp: HubToggleFavoriteResult;
-  hubUpdateAppAccountById?: Maybe<HubAppAccount>;
   hubUpdateAppById?: Maybe<HubApp>;
   iamActivateTwoFactorMeAccount: IamTwoFactorRecoveryCodes;
   iamAddMeMetaItems: Scalars['JSON']['output'];
@@ -5246,20 +5241,15 @@ export type Mutation = {
   queueManagerUpdateJobData: Scalars['Boolean']['output'];
   reportingCreateReport?: Maybe<ReportingReport>;
   reportingCreateReportCategory?: Maybe<ReportingReportCategory>;
-  reportingCreateReportFavorite?: Maybe<ReportingReportFavorite>;
-  reportingCreateReportsFavorites: Scalars['Boolean']['output'];
   reportingDeleteReportById?: Maybe<ReportingReport>;
   reportingDeleteReportCategories: Array<Maybe<ReportingReportCategory>>;
   reportingDeleteReportCategoryById?: Maybe<ReportingReportCategory>;
-  reportingDeleteReportFavoriteById?: Maybe<ReportingReportFavorite>;
   reportingDeleteReports: Array<Maybe<ReportingReport>>;
-  reportingDeleteReportsFavorites: Array<Maybe<ReportingReportFavorite>>;
   reportingExecuteReportReport: ReportingReportResult;
   reportingToggleReportFavoriteReport: Scalars['Boolean']['output'];
   reportingUpdateReportById?: Maybe<ReportingReport>;
   reportingUpdateReportCategories: Array<Maybe<ReportingReportCategory>>;
   reportingUpdateReportCategoryById?: Maybe<ReportingReportCategory>;
-  reportingUpdateReportFavoriteById?: Maybe<ReportingReportFavorite>;
   reportingUpdateReports: Array<Maybe<ReportingReport>>;
   sapIntegrationCreateSapEventLog?: Maybe<SapIntegrationSapEventLog>;
   sapIntegrationCreateSapPullRecord?: Maybe<SapIntegrationSapPullRecord>;
@@ -6062,28 +6052,9 @@ export type MutationHubCreateAppArgs = {
   payload: HubCreateAppInput;
 };
 
-export type MutationHubCreateAppAccountArgs = {
-  payload: HubCreateAppAccountInput;
-};
-
-export type MutationHubCreateAppsAccountsArgs = {
-  payload: Array<InputMaybe<HubCreateAppAccountInput>>;
-};
-
-export type MutationHubDeleteAppAccountByIdArgs = {
-  accountId: Scalars['ID']['input'];
-  appId: Scalars['ID']['input'];
-  constraint?: InputMaybe<QueryStatementInput>;
-};
-
 export type MutationHubDeleteAppByIdArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   id: Scalars['ID']['input'];
-};
-
-export type MutationHubDeleteAppsAccountsArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  query?: InputMaybe<QueryStatementInput>;
 };
 
 export type MutationHubSaveMyLaunchpadLayoutAppArgs = {
@@ -6092,11 +6063,6 @@ export type MutationHubSaveMyLaunchpadLayoutAppArgs = {
 
 export type MutationHubToggleFavoriteAppArgs = {
   payload: HubToggleFavoriteAppInput;
-};
-
-export type MutationHubUpdateAppAccountByIdArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  payload: HubUpdateAppAccountByIdInput;
 };
 
 export type MutationHubUpdateAppByIdArgs = {
@@ -6370,14 +6336,6 @@ export type MutationReportingCreateReportCategoryArgs = {
   payload: ReportingCreateReportCategoryInput;
 };
 
-export type MutationReportingCreateReportFavoriteArgs = {
-  payload: ReportingCreateReportFavoriteInput;
-};
-
-export type MutationReportingCreateReportsFavoritesArgs = {
-  payload: Array<InputMaybe<ReportingCreateReportFavoriteInput>>;
-};
-
 export type MutationReportingDeleteReportByIdArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   id: Scalars['ID']['input'];
@@ -6393,17 +6351,7 @@ export type MutationReportingDeleteReportCategoryByIdArgs = {
   id: Scalars['ID']['input'];
 };
 
-export type MutationReportingDeleteReportFavoriteByIdArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  reportId: Scalars['ID']['input'];
-};
-
 export type MutationReportingDeleteReportsArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  query?: InputMaybe<QueryStatementInput>;
-};
-
-export type MutationReportingDeleteReportsFavoritesArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
@@ -6431,11 +6379,6 @@ export type MutationReportingUpdateReportCategoriesArgs = {
 export type MutationReportingUpdateReportCategoryByIdArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   payload: ReportingUpdateReportCategoryByIdInput;
-};
-
-export type MutationReportingUpdateReportFavoriteByIdArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  payload: ReportingUpdateReportFavoriteByIdInput;
 };
 
 export type MutationReportingUpdateReportsArgs = {
@@ -7649,14 +7592,10 @@ export type Query = {
   fixtureSumCustomFieldParent?: Maybe<Scalars['Float']['output']>;
   hello?: Maybe<Scalars['String']['output']>;
   hubFindApp?: Maybe<HubApp>;
-  hubFindAppAccount?: Maybe<HubAppAccount>;
-  hubFindAppAccountById?: Maybe<HubAppAccount>;
   hubFindAppById?: Maybe<HubApp>;
   hubGetApps: Array<Maybe<HubApp>>;
-  hubGetAppsAccounts: Array<Maybe<HubAppAccount>>;
   hubMyPreferencesApp: Array<HubAppPreference>;
   hubPaginateApps: Pagination;
-  hubPaginateAppsAccounts: Pagination;
   iamCheckUniqueEmailAccount: Scalars['Boolean']['output'];
   iamCheckUniqueUsernameAccount: Scalars['Boolean']['output'];
   iamCountAccount?: Maybe<Scalars['Int']['output']>;
@@ -7728,15 +7667,11 @@ export type Query = {
   reportingFindReportById?: Maybe<ReportingReport>;
   reportingFindReportCategory?: Maybe<ReportingReportCategory>;
   reportingFindReportCategoryById?: Maybe<ReportingReportCategory>;
-  reportingFindReportFavorite?: Maybe<ReportingReportFavorite>;
-  reportingFindReportFavoriteById?: Maybe<ReportingReportFavorite>;
   reportingGetReportCategories: Array<Maybe<ReportingReportCategory>>;
   reportingGetReportingCatalogReport: Array<Maybe<ReportingCatalogReport>>;
   reportingGetReports: Array<Maybe<ReportingReport>>;
-  reportingGetReportsFavorites: Array<Maybe<ReportingReportFavorite>>;
   reportingPaginateReportCategories: Pagination;
   reportingPaginateReports: Pagination;
-  reportingPaginateReportsFavorites: Pagination;
   sapIntegrationFindSapEventLog?: Maybe<SapIntegrationSapEventLog>;
   sapIntegrationFindSapEventLogById?: Maybe<SapIntegrationSapEventLog>;
   sapIntegrationFindSapPullRecord?: Maybe<SapIntegrationSapPullRecord>;
@@ -8847,17 +8782,6 @@ export type QueryHubFindAppArgs = {
   query?: InputMaybe<QueryStatementInput>;
 };
 
-export type QueryHubFindAppAccountArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  query?: InputMaybe<QueryStatementInput>;
-};
-
-export type QueryHubFindAppAccountByIdArgs = {
-  accountId?: InputMaybe<Scalars['ID']['input']>;
-  appId?: InputMaybe<Scalars['ID']['input']>;
-  constraint?: InputMaybe<QueryStatementInput>;
-};
-
 export type QueryHubFindAppByIdArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   id?: InputMaybe<Scalars['ID']['input']>;
@@ -8868,17 +8792,7 @@ export type QueryHubGetAppsArgs = {
   query?: InputMaybe<QueryStatementInput>;
 };
 
-export type QueryHubGetAppsAccountsArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  query?: InputMaybe<QueryStatementInput>;
-};
-
 export type QueryHubPaginateAppsArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  query?: InputMaybe<QueryStatementInput>;
-};
-
-export type QueryHubPaginateAppsAccountsArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
@@ -9131,16 +9045,6 @@ export type QueryReportingFindReportCategoryByIdArgs = {
   id?: InputMaybe<Scalars['ID']['input']>;
 };
 
-export type QueryReportingFindReportFavoriteArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  query?: InputMaybe<QueryStatementInput>;
-};
-
-export type QueryReportingFindReportFavoriteByIdArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  reportId?: InputMaybe<Scalars['ID']['input']>;
-};
-
 export type QueryReportingGetReportCategoriesArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
@@ -9156,22 +9060,12 @@ export type QueryReportingGetReportsArgs = {
   query?: InputMaybe<QueryStatementInput>;
 };
 
-export type QueryReportingGetReportsFavoritesArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  query?: InputMaybe<QueryStatementInput>;
-};
-
 export type QueryReportingPaginateReportCategoriesArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
 
 export type QueryReportingPaginateReportsArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  query?: InputMaybe<QueryStatementInput>;
-};
-
-export type QueryReportingPaginateReportsFavoritesArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
@@ -10284,7 +10178,6 @@ export type ReportingCreateReportFavoriteInput = {
 };
 
 export type ReportingCreateReportInput = {
-  accountId?: InputMaybe<Scalars['ID']['input']>;
   categoryId: Scalars['ID']['input'];
   definitionKey: Scalars['GraphQLString']['input'];
   description?: InputMaybe<Scalars['GraphQLString']['input']>;
@@ -10501,7 +10394,6 @@ export type ReportingResultMeta = {
 };
 
 export type ReportingUpdateReportByIdInput = {
-  accountId?: InputMaybe<Scalars['ID']['input']>;
   categoryId?: InputMaybe<Scalars['ID']['input']>;
   description?: InputMaybe<Scalars['GraphQLString']['input']>;
   favoriteIds?: InputMaybe<Array<Scalars['ID']['input']>>;
@@ -10536,7 +10428,6 @@ export type ReportingUpdateReportsFavoritesInput = {
 };
 
 export type ReportingUpdateReportsInput = {
-  accountId?: InputMaybe<Scalars['ID']['input']>;
   categoryId?: InputMaybe<Scalars['ID']['input']>;
   description?: InputMaybe<Scalars['GraphQLString']['input']>;
   favoriteIds?: InputMaybe<Array<Scalars['ID']['input']>>;
