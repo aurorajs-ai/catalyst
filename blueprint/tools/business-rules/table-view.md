@@ -71,7 +71,7 @@ Toda operación sobre vistas exige el permiso de lectura del listado, derivado d
 - `backend/src/@app/tools/table-view/application/get-visible/tools-get-visible-table-view.handler.ts:29` — exige la lectura derivada del `tableId` antes de leer.
 - `backend/src/@app/tools/table-view/application/get-visible/tools-get-visible-table-view.handler.ts:32-48` — construye el `QueryStatement` desde el principal: ramas personal (`:37`) y compartida (`:40-44`, solo si hay tenants), tenants = directos (`account.tenants`) + `dAncestorTenants`; nada filtra después.
 - `backend/src/@app/tools/table-view/domain/tools-assert-table-view-read-permission.function.ts:11-20` y `.../tools-table-view-read-permission.function.ts:5-9` — valida el `tableId` (400) y lanza 403 sin `<bc>.<módulo>.get`; sin bypass de `iam.sudo`.
-- `backend/src/@app/tools/table-view/application/create-own/tools-create-own-table-view.handler.ts:37`, `.../update-own/tools-update-own-table-view.handler.ts:45`, `.../delete-own/tools-delete-own-table-view.handler.ts:35` y `.../save-default-columns/tools-save-default-columns-table-view.handler.ts:33` — la misma exigencia en el resto de operaciones (en update y delete sobre el `tableId` almacenado).
+- `backend/src/@app/tools/table-view/application/create-own/tools-create-own-table-view.handler.ts:37`, `.../update-own/tools-update-own-table-view.handler.ts:45` y `.../delete-own/tools-delete-own-table-view.handler.ts:35` — la misma exigencia en el resto de operaciones (en update y delete sobre el `tableId` almacenado).
 - `backend/src/@app/tools/table-view/domain/tools-table-view-account.types.ts:5-11` — el principal solo aporta `tenants` directos y `dAncestorTenants`; `tools` no importa nada de `@app/iam`.
 
 ### Tests
@@ -226,18 +226,13 @@ Guardar las columnas por defecto de un `tableId` crea o reemplaza la única vist
 
 ### Implementa
 
-- `backend/src/@app/tools/table-view/application/save-default-columns/tools-save-default-columns-table-view.handler.ts:33-58` — id determinista `uuid('tools.tableView.default:<cuenta>:<tableId>')` (`:37`), fila personal sin tenant con `isDefault: true` (`:44-49`), conserva `filter` y `sort` existentes y escribe `columns` (`:51-55`); valida `columns` en `:34`.
-- `backend/src/@app/tools/table-view/application/save-default-columns/tools-save-default-columns-table-view.service.ts:11-17` — `repository.upsert` (un solo `INSERT ... ON CONFLICT (id) DO UPDATE`); la tabla no tiene índice único parcial, la convergencia depende del id determinista.
 - `backend/src/@app/tools/table-view/application/update-own/tools-update-own-table-view.handler.ts:90` — la predeterminada no puede compartirse.
 - `backend/src/@app/tools/table-view/application/create-own/tools-create-own-table-view.handler.ts:53` — `isDefault: false` en toda creación normal.
-- `frontend/src/app/domains/admin/apps/tools/table-view/data-access/table-view-layout-tools-store.ts:29-62` — consumidor: carga la disposición desde la vista `isDefault` y guarda con la mutación de columnas por defecto (debounce de 500 ms).
 
 ### Tests
 
-- `backend/src/@app/tools/table-view/application/save-default-columns/tools-save-default-columns-table-view.handler.spec.ts` — `'stores one personal, untenanted default view of the token account in a single upsert'`, `'derives the same id for the same account and tableId, so concurrent saves meet on one row'`, `'derives another id for %s'`, `'keeps the filter and sort of the existing default view and replaces only the columns'`, `'returns the view read back after the save'`, `'refuses with a 403 without the read permission derived from the tableId and writes nothing'`.
 - `backend/src/@app/tools/table-view/application/update-own/tools-update-own-table-view.handler.spec.ts` — `'never turns the default view into a shared one'`, `'ignores a tableId, owner or default flag in the payload'`.
 - `backend/src/@app/tools/table-view/application/create-own/tools-create-own-table-view.handler.spec.ts` — `'takes the owner from the token whatever the payload says and never writes isDefault'`.
-- `backend/test/acceptance/tools/table-view.e2e-spec.ts` — `'two sequential default-column saves leave one default row with the last layout'`, `'two concurrent default-column saves leave exactly one default row'`.
 
 ### Reglas relacionadas
 
