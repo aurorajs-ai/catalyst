@@ -83,7 +83,7 @@ function sameParams(a: WorkingStateParams, b: WorkingStateParams): boolean {
 
 /**
  * Binds the working state of a route-owning list to the URL query params and to the per-table
- * localStorage copy. The resolver already parsed the entry and the atoms were created hydrated,
+ * session copy. The resolver already parsed the entry and the atoms were created hydrated,
  * so this only (1) rewrites the URL to the canonical form, (2) shows the notices, (3) follows
  * external query changes and (4) resolves a deferred filter. Writes replace the history entry.
  * MUST be called from an injection context.
