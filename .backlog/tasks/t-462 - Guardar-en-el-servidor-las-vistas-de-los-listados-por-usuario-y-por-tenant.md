@@ -1,11 +1,11 @@
 ---
 id: T-462
 title: Guardar en el servidor las vistas de los listados, por usuario y por tenant
-status: In Progress
+status: Done
 assignee:
   - '@carlos'
 created_date: '2026-11-28T09:13:04Z'
-updated_date: '2026-12-01T17:03:39Z'
+updated_date: '2026-12-01T17:22:08Z'
 labels:
   - tier:complex
   - lane:frontier
@@ -105,4 +105,27 @@ Gates: /security-review sin hallazgos; judgment-day APPROVED (dos jueces; carrer
 DoD #2: Prettier limpio salvo los snapshot.json de drizzle-kit (los anteriores tampoco lo están); lint de barrels con dos avisos HR-BARRELS-005 intencionados en table-view-layout-tools-store(.spec).ts (evita meter el barrel de componentes en el bundle inicial).
 
 PR #810 abierta a main (https://github.com/aurorajs-ai/catalyst/pull/810). Antes del push: fusión de main sin conflictos, packager sin drift, backend 881 tests, frontend 4584 tests y build, CLI 5389 tests. Pendiente tras el merge: archivar el change, /business-rules:promote y AC #15 (catalyst-docs-from-spec).
+
+## Registro de ejecución
+
+- **Modo:** supervisada — desconocido
+- **Resultado del intento 1:** desconocido
+- **Rondas de corrección:** desconocido — revisor: desconocido
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** desconocido — tipo: desconocido
+- **Fallos de entorno:** desconocido
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #810
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-12-01T17:22:08Z
+
+---
+
+PR mergeado: tarea completada.
+
+---
+<!-- COMMENTS:END -->
