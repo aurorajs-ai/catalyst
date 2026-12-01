@@ -41,7 +41,7 @@
       "path": "frontend/src/app/domains/admin/apps/sap-integration/sap-sync-state/features/sap-sync-state-list-actions-cell.component.ts"
     },
     {
-      "integrity": "sha1:eab6664340150a55bdad425ebd12dccb644552da",
+      "integrity": "sha1:56dc432a94ccf823858720bbe4a262d0b21516a4",
       "path": "frontend/src/app/domains/admin/apps/sap-integration/sap-sync-state/features/sap-sync-state-list.component.ts"
     },
     {

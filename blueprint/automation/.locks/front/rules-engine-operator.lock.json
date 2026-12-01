@@ -57,7 +57,7 @@
       "path": "frontend/src/app/domains/admin/apps/automation/rules-engine-operator/features/rules-engine-operator-list-actions-cell.component.ts"
     },
     {
-      "integrity": "sha1:2bb0a0e1763a467783fd10f58f20ddd6a9d1c82b",
+      "integrity": "sha1:1b077881453ffb081cfbbea5023db0328170ef9f",
       "path": "frontend/src/app/domains/admin/apps/automation/rules-engine-operator/features/rules-engine-operator-list.component.ts"
     },
     {

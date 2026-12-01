@@ -8,6 +8,7 @@ import {
   buildWorkingStateMetadata,
   ColumnToggle,
   DataTable,
+  DataTableViews,
   DEFAULT_PAGE_SIZE,
   getExportableColumns,
   getFilterableColumns,
@@ -48,6 +49,7 @@ import { SapEventLogListActionsCell } from './sap-event-log-list-actions-cell.co
     NgIcon,
     ColumnToggle,
     DataTable,
+    DataTableViews,
     TableExport,
     TableFilters,
     TablePagination,
@@ -77,11 +79,19 @@ import { SapEventLogListActionsCell } from './sap-event-log-list-actions-cell.co
 
       <!-- Toolbar -->
       <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-        <au-table-search
-          [placeholder]="t('FilterPlaceholder')"
-          [value]="paginated.search.value()"
-          (search)="paginated.setSearch($event)"
-        />
+        <div class="flex items-center gap-2">
+          <au-table-search
+            [placeholder]="t('FilterPlaceholder')"
+            [value]="paginated.search.value()"
+            (search)="paginated.setSearch($event)"
+          />
+          <au-data-table-views
+            [tableId]="tableId"
+            [workingState]="urlState"
+            [columnToggle]="columnToggle"
+            [columns]="filterableColumns()"
+          />
+        </div>
         <div class="flex items-center gap-2">
           <au-table-filters
             [columns]="filterableColumns()"
@@ -90,6 +100,7 @@ import { SapEventLogListActionsCell } from './sap-event-log-list-actions-cell.co
             (filtersChange)="paginated.setFilters($event)"
           />
           <au-column-toggle
+            #columnToggle
             [tableId]="tableId"
             [table]="paginated.table"
             [columns]="toggleableColumns()"
@@ -105,7 +116,7 @@ import { SapEventLogListActionsCell } from './sap-event-log-list-actions-cell.co
       <!-- Table -->
       <au-data-table
         [table]="paginated.table"
-        [loading]="paginated.loading()"
+        [loading]="paginated.loading() || urlState.pending()"
         [emptyMessage]="t('sap-integration.sap-event-log.NoSapEventLogsFound')"
         data-tour="sap-integration.sap-event-log.table"
       />

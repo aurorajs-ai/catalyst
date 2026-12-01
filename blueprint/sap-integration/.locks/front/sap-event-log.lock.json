@@ -41,7 +41,7 @@
       "path": "frontend/src/app/domains/admin/apps/sap-integration/sap-event-log/features/sap-event-log-list-actions-cell.component.ts"
     },
     {
-      "integrity": "sha1:6c56ee41ff07a1973845674fd3b6e30fef564329",
+      "integrity": "sha1:99b63132600d9ed19317981735285431382b1983",
       "path": "frontend/src/app/domains/admin/apps/sap-integration/sap-event-log/features/sap-event-log-list.component.ts"
     },
     {

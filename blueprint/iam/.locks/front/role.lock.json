@@ -41,7 +41,7 @@
       "path": "frontend/src/app/domains/admin/apps/iam/role/features/role-list-actions-cell.component.ts"
     },
     {
-      "integrity": "sha1:12eb7fd922cd714ed90021d7c59c7e64244fe6ad",
+      "integrity": "sha1:904cbfb81b86e490d9771623a1d252c6280a9a00",
       "path": "frontend/src/app/domains/admin/apps/iam/role/features/role-list.component.ts"
     },
     {

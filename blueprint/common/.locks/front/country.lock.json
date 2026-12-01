@@ -45,7 +45,7 @@
       "path": "frontend/src/app/domains/admin/apps/common/country/features/country-list-translations-cell.component.ts"
     },
     {
-      "integrity": "sha1:e6452b4447a9c5be013a7e3d1af71efcf9f6274e",
+      "integrity": "sha1:bd4200fee6de6bf81c2c9cfe832c47eb6f5137da",
       "path": "frontend/src/app/domains/admin/apps/common/country/features/country-list.component.ts"
     },
     {

@@ -33,7 +33,7 @@
       "path": "frontend/src/app/domains/admin/apps/o-auth/authorization-code/features/authorization-code-list-actions-cell.component.ts"
     },
     {
-      "integrity": "sha1:a806ded201da3d12d989548e7b950e2d3d2f96aa",
+      "integrity": "sha1:c24ebe15ac7ec77ab207b55ae7a6455be7a74920",
       "path": "frontend/src/app/domains/admin/apps/o-auth/authorization-code/features/authorization-code-list.component.ts"
     },
     {

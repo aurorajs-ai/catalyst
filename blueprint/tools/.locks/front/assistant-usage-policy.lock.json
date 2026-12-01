@@ -53,7 +53,7 @@
       "path": "frontend/src/app/domains/admin/apps/tools/assistant-usage-policy/features/assistant-usage-policy-list-actions-cell.component.ts"
     },
     {
-      "integrity": "sha1:7ef2136442427edf066401531e2cb8b7c57fc32b",
+      "integrity": "sha1:ba690ecc234e4e138c02a8300be5f166fad1b8ca",
       "path": "frontend/src/app/domains/admin/apps/tools/assistant-usage-policy/features/assistant-usage-policy-list.component.ts"
     },
     {

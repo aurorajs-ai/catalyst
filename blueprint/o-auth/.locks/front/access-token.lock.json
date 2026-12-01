@@ -33,7 +33,7 @@
       "path": "frontend/src/app/domains/admin/apps/o-auth/access-token/features/access-token-list-actions-cell.component.ts"
     },
     {
-      "integrity": "sha1:2ee510aab885e263e08659c8e99c553dfd13e3ef",
+      "integrity": "sha1:dfad45cda11191464f14e5eea3fd6021314fecd8",
       "path": "frontend/src/app/domains/admin/apps/o-auth/access-token/features/access-token-list.component.ts"
     },
     {
