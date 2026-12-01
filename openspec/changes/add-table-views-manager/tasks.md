@@ -56,11 +56,11 @@ their template is.
 
 ## 8. `tools` adapters
 
-- [ ] 8.1 RED: spec for `TableViewToolsStore` (`available` true; `list` maps `get-visible` to views without the default row and `activeViewId` from it; `create`/`update`/`delete` call the owner mutations; `setActive` calls `toolsSetActiveTableView` and logs a failure without throwing) and see it fail
-- [ ] 8.2 GREEN: implement `tools/table-view/data-access/table-view-tools-store.ts` and add `setActiveTableViewMutation` to `table-view.graphql.ts` (inside its customization region), citing `@rule BR-TOOLS-TABLE-VIEW-001` on `list`; verify 8.1 passes
-- [ ] 8.3 RED: change the `TableViewLayoutToolsStore` spec so `clear` cancels the pending save and sends `save-default-columns` with `columns: {}` instead of deleting the default view, and see it fail
-- [ ] 8.4 GREEN: change `clear` (design D3); verify 8.3 passes
-- [ ] 8.5 Add the `DataTableViewsStore` → `TableViewToolsStore` binding to `blueprint/packages/tools.yaml` `frontend.bindings` and re-render `aurora-port.providers.ts`; verify the file binds it and the frontend builds (`pnpm --filter aurora-front build`)
+- [x] 8.1 RED: spec for `TableViewToolsStore` (`available` true; `list` maps `get-visible` to views without the default row and `activeViewId` from it; `create`/`update`/`delete` call the owner mutations; `setActive` calls `toolsSetActiveTableView` and logs a failure without throwing) and see it fail
+- [x] 8.2 GREEN: implement `tools/table-view/data-access/table-view-tools-store.ts` and add `setActiveTableViewMutation` to `table-view.graphql.ts` (inside its customization region), citing `@rule BR-TOOLS-TABLE-VIEW-001` on `list`; verify 8.1 passes
+- [x] 8.3 RED: change the `TableViewLayoutToolsStore` spec so `clear` cancels the pending save and sends `save-default-columns` with `columns: {}` instead of deleting the default view, and see it fail
+- [x] 8.4 GREEN: change `clear` (design D3); verify 8.3 passes
+- [x] 8.5 Add the `DataTableViewsStore` → `TableViewToolsStore` binding to `blueprint/packages/tools.yaml` `frontend.bindings` and re-render `aurora-port.providers.ts`; verify the file binds it and the frontend builds (`pnpm --filter aurora-front build`)
 
 ## 9. Generator, regenerated lists and the packager mirror
 
