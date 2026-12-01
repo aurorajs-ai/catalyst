@@ -4159,9 +4159,9 @@ export type HubAppAccount = {
   appId: Scalars['ID']['output'];
   /** Whether the account has marked this app as a favorite. Defaults to false on lazy upsert when the first interaction is a drag-and-drop reorder (not a star). Flipped by toggle-favorite; never deleted. */
   isFavorite: Scalars['GraphQLBoolean']['output'];
-  /** Canonical desktop column position for this app in the account's launchpad grid — the ONLY horizontal position state. Favorites (isFavorite=true) live in the single-row dock: x = dock order (left-to-right), y is always 0. Non-favorites live in the 2D others grid: x is the free column position (float:true, gaps allowed). Null means the account has never placed the tile; the frontend falls back to flow placement within the group. */
+  /** Canonical desktop column position for this app in the account's launchpad grid — the ONLY horizontal position state. Favorites (isFavorite=true) live in the single-row dock: x = dock order (left-to-right), y is always 0. Non-favorites live in the 2D all-apps grid (grid-fixed, float:false / gravity — tiles pack toward the top-left, NO gaps): x is the column position. Null means the account has never placed the tile; the frontend falls back to flow placement within the group. */
   x?: Maybe<Scalars['GraphQLInt']['output']>;
-  /** Canonical desktop row position for this app in the account's launchpad grid — the ONLY vertical position state. Favorites (isFavorite=true) always have y=0 (single-row dock). Non-favorites have a free y value in the 2D others grid (float:true, gaps allowed). Null means the account has never placed the tile; the frontend falls back to flow placement within the group. */
+  /** Canonical desktop row position for this app in the account's launchpad grid — the ONLY vertical position state. Favorites (isFavorite=true) always have y=0 (single-row dock). Non-favorites have a row position in the 2D all-apps grid (grid-fixed, float:false / gravity — tiles pack upward, NO gaps above a tile). Null means the account has never placed the tile; the frontend falls back to flow placement within the group. */
   y?: Maybe<Scalars['GraphQLInt']['output']>;
 };
 
