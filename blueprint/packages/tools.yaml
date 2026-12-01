@@ -22,6 +22,7 @@ backend:
       - mailbox
       - migration
       - procedure
+      - table-view
   relations:
     toolsAssistantUsagePolicy:
       role: { one: iamRole, from: roleId, to: id }
