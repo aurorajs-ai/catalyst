@@ -44,7 +44,7 @@ type ReportingReport {
   """
   isSystem: GraphQLBoolean!
   """
-  Owning account for non-system (user-created) reports.NULL for system reports (isSystem=true). Used to enforce account-scopedvisibility (visibility='account'). BR-REPORT-FAVORITE: this field is setfrom @CurrentAccount() on creation, never from client payload.
+  Owning account of a user-created report. readOnly: never accepted from theclient payload. No code path sets it today: system reports (isSystem=true) andthe generic admin create both leave it NULL. Read by the visibility rulereportingIsReportVisible (owner match for non-system reports).
   """
   accountId: ID
   """
@@ -128,7 +128,6 @@ input ReportingCreateReportInput {
   updateFrequency: GraphQLString
   selection: JSON!
   isSystem: GraphQLBoolean!
-  accountId: ID
   tenantId: ID
   favoriteIds: [ID!]
 }
@@ -139,7 +138,6 @@ input ReportingUpdateReportByIdInput {
   categoryId: ID
   owner: GraphQLString
   updateFrequency: GraphQLString
-  accountId: ID
   tenantId: ID
   favoriteIds: [ID!]
 }
@@ -150,7 +148,6 @@ input ReportingUpdateReportsInput {
   categoryId: ID
   owner: GraphQLString
   updateFrequency: GraphQLString
-  accountId: ID
   tenantId: ID
   favoriteIds: [ID!]
 }

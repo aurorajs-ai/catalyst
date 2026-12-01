@@ -10,7 +10,7 @@ aggregates:
   - o-auth/application-client
   - iam/bounded-context
   - iam/permission
-last_updated: 2026-11-03
+last_updated: 2026-12-01
 keywords:
   - app satélite
   - satellite app
@@ -318,7 +318,7 @@ Capa 1 (saneado del eager-load):
 
 | Campo     | Valor                                                                                              |
 | --------- | -------------------------------------------------------------------------------------------------- |
-| Estado    | `active`                                                                                           |
+| Estado    | `derogated`                                                                                        |
 | Severidad | `blocking`                                                                                         |
 | Origen    | openspec/changes/archive/2026-06-10-add-hub-app-favorites/proposal.md                             |
 
@@ -358,6 +358,11 @@ Request → @Auth('hub.app-account.*')
 - **BR-HUB-APP-ACCOUNT-001** — los endpoints de preferencias son seguros precisamente porque combinan `hub.launchpad.access` con `@CurrentAccount()` (sin posibilidad de acceder a otra cuenta).
 - **BR-HUB-APP-009**, **BR-HUB-APP-006**, **BR-HUB-APP-003** — complementarias: definen la operación de registro/provisión OAuth que sigue protegida por sus propios permisos admin. (BR-HUB-APP-009 es la sucesora de BR-HUB-APP-001, derogada).
 - **BR-HUB-APP-011** — define el filtro de visibilidad server-side que se aplica DESPUÉS de que esta regla autorice el acceso al endpoint.
+
+### Derogación
+
+Derogada el 2026-12-01 por **BR-HUB-APP-019** (tarea T-457).
+Razón: el enunciado afirmaba que el CRUD generado del pivot `hub/app-account` seguía protegido por `hub.app-account.*`. Ese CRUD se retiró: no filtraba por cuenta y permitía leer o escribir las preferencias de otra cuenta. El pivot ya no expone ningún transporte genérico y la regla sucesora lo declara.
 
 ---
 
@@ -1187,3 +1192,58 @@ Una `HubApp` desactivada (`isActive = false`) no da acceso: sus clientes OAuth p
 - **BR-HUB-APP-014** — el registro provisiona el `OAuthClient`; esta regla fija con qué `isActive` nace.
 - **BR-HUB-APP-015** — comparte con esta regla el guard de clientes compartidos (`filterOwnedClients`).
 - **BR-HUB-APP-016** — el filtro del launchpad por permiso; esta regla le añade la condición `isActive !== false`.
+
+---
+
+## BR-HUB-APP-019 — El launchpad y los endpoints de preferencias requieren `hub.launchpad.access`, y el pivot `hub/app-account` no expone ningún transporte genérico
+
+| Campo     | Valor                                                                                              |
+| --------- | -------------------------------------------------------------------------------------------------- |
+| Estado    | `active`                                                                                           |
+| Severidad | `blocking`                                                                                         |
+| Origen    | T-457 (cierre de las APIs genéricas del pivot `hub/app-account`; sucede a BR-HUB-APP-004)          |
+
+### Enunciado
+
+Los endpoints de lectura del launchpad (`hubGetApps`) y los endpoints de preferencias de usuario (`toggle-favorite`, `save-my-launchpad-layout`, `my-preferences`) están protegidos por el permiso `hub.launchpad.access`. Cualquier cuenta autenticada a la que se le asigne este permiso puede usar el launchpad; no se requieren permisos administrativos `hub.app.*`. Las operaciones administrativas de `hub/app` (create, update, delete) mantienen sus permisos `hub.app.*`. El pivot `hub/app-account` NO expone ningún transporte genérico (ni REST ni GraphQL): los únicos caminos hacia `HubAppAccount` son `toggle-favorite`, `save-my-launchpad-layout` y `my-preferences`, los tres bajo `hub.launchpad.access` y resolviendo la cuenta desde el JWT (BR-HUB-APP-ACCOUNT-001).
+
+### Diagrama de cascada
+
+```
+Request → @Auth('hub.launchpad.access')
+  │
+  ├─ hubGetApps                → hub-get-apps.resolver.ts / hub-get-apps.controller.ts
+  ├─ toggle-favorite           → hub-toggle-favorite-app.resolver.ts / .controller.ts
+  ├─ save-my-launchpad-layout  → hub-save-my-launchpad-layout-app.resolver.ts / .controller.ts
+  └─ my-preferences            → hub-my-preferences-app.resolver.ts / .controller.ts
+        └─ únicos caminos hacia HubAppAccount (cuenta siempre desde el JWT)
+
+Request → @Auth('hub.app.create/update/delete')
+  └─ CRUD admin hub/app → inalterado
+
+Pivot hub/app-account
+  └─ sin controlador ni resolver genérico (excluido en app.module.yaml)
+```
+
+### Casos exhaustivos
+
+| # | Rol / permisos del llamante | Endpoint                  | Resultado                                            |
+| - | --------------------------- | ------------------------- | ---------------------------------------------------- |
+| 1 | Cuenta con `hub.launchpad.access` | `hubGetApps` / `toggle-favorite` / `save-my-launchpad-layout` / `my-preferences` | Autorizado; retorna datos |
+| 2 | Cuenta sin `hub.launchpad.access` ni `hub.app.*` | `hubGetApps` | 403 — no tiene el permiso de launchpad |
+| 3 | Cuenta con `hub.launchpad.access` pero sin `hub.app.create` | `HubCreateApp` mutation | 403 — el CRUD admin sigue protegido |
+| 4 | Cuenta con `hub.app.create` pero sin `hub.launchpad.access` | `hubGetApps` | 403 — el permiso admin no cubre el launchpad |
+| 5 | Administrador con todos los permisos | Cualquier endpoint que exista | Autorizado en todos los casos |
+| 6 | Cualquier llamante, incluido el Administrador | Operación genérica sobre `hub/app-account` (create, find, get, paginate, update, delete) | No existe: el pivot no registra controlador ni resolver, por lo que no hay ruta que autorizar |
+
+### Tests
+
+- `backend/src/@api/hub/hub-account-isolation.spec.ts:'has no app-account controller'`
+- `backend/src/@api/hub/hub-account-isolation.spec.ts:'has no app-account resolver'`
+
+### Reglas relacionadas
+
+- **BR-HUB-APP-004** — regla derogada por esta; añadía además el CRUD genérico del pivot, que ya no existe.
+- **BR-HUB-APP-ACCOUNT-001** — los endpoints de preferencias son seguros porque combinan `hub.launchpad.access` con `@CurrentAccount()`, y ahora son el único camino hacia el pivot.
+- **BR-HUB-APP-009**, **BR-HUB-APP-006**, **BR-HUB-APP-003** — complementarias: definen la operación de registro/provisión OAuth que sigue protegida por sus propios permisos admin.
+- **BR-HUB-APP-011** — define el filtro de visibilidad server-side que se aplica DESPUÉS de que esta regla autorice el acceso al endpoint.
