@@ -13,7 +13,7 @@
       "path": "frontend/src/app/domains/admin/apps/hub/app/data-access/app.detail-config.ts"
     },
     {
-      "integrity": "sha1:26e40a9ec08958016f7e08a2117f5f8f8c1a5ccb",
+      "integrity": "sha1:508652e443cc1d9898a760749fa1cbb2ac61a211",
       "path": "frontend/src/app/domains/admin/apps/hub/app/data-access/app.graphql.ts"
     },
     {
@@ -29,15 +29,15 @@
       "path": "frontend/src/app/domains/admin/apps/hub/app/data-access/index.ts"
     },
     {
-      "integrity": "sha1:f9301f9c97c390546ef37c30ac019ce8fd60b52e",
+      "integrity": "sha1:37216a46000f601ab4345e98265956c07781cf85",
       "path": "frontend/src/app/domains/admin/apps/hub/app/features/app-form.component.ts"
     },
     {
-      "integrity": "sha1:2c9767e36bacada1a2f5ec0c59a1e0e2af1b5550",
+      "integrity": "sha1:88735c96a57a5a36b2bdb44c8038d3517ba2f0ac",
       "path": "frontend/src/app/domains/admin/apps/hub/app/features/app-list-actions-cell.component.ts"
     },
     {
-      "integrity": "sha1:002fb280eefa5226868bd6eac31d879b71e19683",
+      "integrity": "sha1:2a2419ce751bd15a9e2ed51c12e5a84923775c6d",
       "path": "frontend/src/app/domains/admin/apps/hub/app/features/app-list.component.ts"
     },
     {

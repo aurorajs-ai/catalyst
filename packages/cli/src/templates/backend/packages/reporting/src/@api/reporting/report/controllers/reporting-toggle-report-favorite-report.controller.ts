@@ -4,9 +4,9 @@
  *
  * MANUALLY MAINTAINED — re-apply after regen:
  *  - Payload type: ToggleReportFavoriteInput (replaces ReportingUpdateReportByIdDto).
- *  - @Auth('reporting.report.get') — toggle-favorite is a viewer action (mirrors
- *    hub.launchpad.access gating hub favorites), gated by the seeded read permission.
- *    The custom reporting.report.toggle-favorite string is not seeded.
+ *  - @Auth('reporting.catalog.access') — toggle-favorite is a viewer action (mirrors
+ *    hub.launchpad.access gating hub favorites), gated by the end-user catalog permission,
+ *    never by the admin CRUD permission reporting.report.get.
  *  - @CurrentAccount() param decorator — forwarded to handlerMeta.currentAccount.
  *    Without this accountId is undefined; the favorite lookup/delete becomes
  *    unscoped by account → IDOR (can delete another account's favorite).
@@ -29,7 +29,7 @@ import { ApiCreatedResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 
 @ApiTags('[reporting] report')
 @Controller('reporting/report/toggle-report-favorite')
-@Auth('reporting.report.get')
+@Auth('reporting.catalog.access')
 export class ReportingToggleReportFavoriteReportController {
   constructor(private readonly handler: ReportingToggleReportFavoriteReportHandler) {}
 

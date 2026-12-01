@@ -79,6 +79,7 @@ export const ReportingReportFieldSchema: FieldSchema[] = [
     type: 'id',
     nullable: true,
     maxLength: 36,
+    readOnly: true,
   },
   {
     name: 'visibility',

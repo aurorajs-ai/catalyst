@@ -3,7 +3,7 @@
  *
  * ## Backend contract (design D8 — harden-report-engine-extension-points)
  * - Operation:   `reportingGetReportingCatalogReport` (Query)
- * - Auth:        @Auth('reporting.report.get')
+ * - Auth:        @Auth('reporting.catalog.access')
  * - Variables:   query: QueryStatementInput, constraint: QueryStatementInput
  * - Returns:     [ReportingCatalogReport]! (dedicated read-model type, NOT
  *   ReportingReport — no `selection`; adds `resultMode` and `filterDescriptors`)

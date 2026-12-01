@@ -3,7 +3,7 @@
  *
  * ## Backend contract (design D2/D3 — execution BY REPORT INSTANCE)
  * - Operation:   `reportingExecuteReportReport` (Mutation)
- * - Auth:        @Auth('reporting.report.get')
+ * - Auth:        @Auth('reporting.catalog.access')
  * - Payload:     ReportingExecuteReportInput
  *                  { reportId: ID!, filters: [ReportingReportFilterInput!],
  *                    sort: [ReportingReportSortInput!], pagination: ReportingReportPaginationInput }
