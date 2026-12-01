@@ -309,7 +309,7 @@ const SUDO_PERMISSION = 'iam.sudo';
             data-views-dialog
           >
             <hlm-dialog-header>
-              <h3 hlmDialogTitle>
+              <h3 hlmDialogTitle class="text-lg">
                 {{
                   dialogMode()?.kind === 'update'
                     ? t('TableViews.EditTitle')
