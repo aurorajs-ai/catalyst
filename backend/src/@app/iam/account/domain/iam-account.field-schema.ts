@@ -90,6 +90,12 @@ export const IamAccountFieldSchema: FieldSchema[] = [
     readOnly: true,
   },
   {
+    name: 'dAncestorTenants',
+    type: 'array',
+    nullable: false,
+    readOnly: true,
+  },
+  {
     name: 'hasAddChildTenants',
     type: 'boolean',
     nullable: false,

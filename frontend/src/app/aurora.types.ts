@@ -4328,6 +4328,8 @@ export type IamAccount = {
   code?: Maybe<Scalars['GraphQLString']['output']>;
   /** Timestamp when the account was created. Automatically set on record insertion. Part of audit trail. */
   createdAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** Denormalized array of the ancestor tenant IDs (parent, grandparent, up to the root) of the account's DIRECT tenant associations, deduplicated and excluding the direct tenants themselves. Independent of hasAddChildTenants. Walked in memory over the tenant rows with a visited set, so a parentId cycle or a self-parent ends the walk and a parentId that names no tenant ends that branch. Same lifecycle as dTenants: recalculated on account create, on account update that touches the tenant scope, and on every token issuance (password / authorization_code / refresh_token grants); persist is write-only-if-changed and a recalculation failure at token issuance is fail-soft. It is NOT an authorization boundary: it only decides which shared table views an account sees, never which data it reads. Using it as a data scope would open each account to the data of its parent tenants; tenant-scoped data keeps reading dTenants only. Empty array means no ancestors. */
+  dAncestorTenants: Array<Scalars['ID']['output']>;
   /** Denormalized array of application codes that this account has access to. Stored for query performance optimization to avoid joins. Should be kept in sync with the account's roles and permissions. Updated automatically when roles or permissions change. Required field - empty array indicates no application access. */
   dApplicationCodes: Array<Scalars['GraphQLString']['output']>;
   /** Denormalized JSON structure containing the flattened permission tree for this account. Combines permissions from all assigned roles for fast authorization checks. Structure: { "all": ["permission.name", ...], "[roleId]": ["permission.name", ...] }. Recalculated on account create, on account update with roleIds, and on every token issuance (password / authorization_code / refresh_token grants). Persist is write-only-if-changed: no UPDATE is issued when the snapshot is already current. A recalculation failure at token issuance is fail-soft (the stored snapshot is returned and the error is logged; the token issuance always succeeds). Required field - empty object indicates no permissions granted. Uses JSONB for efficient querying and indexing in PostgreSQL. */
@@ -28576,6 +28578,7 @@ export type IamAccountFieldsFragment = {
   dApplicationCodes: Array<string>;
   dPermissions: any;
   dTenants: Array<string>;
+  dAncestorTenants: Array<string>;
   hasAddChildTenants: boolean;
   meta?: any | null;
   managedBy?: string | null;
@@ -28665,6 +28668,7 @@ export type IamGetAccountsQuery = {
     dApplicationCodes: Array<string>;
     dPermissions: any;
     dTenants: Array<string>;
+    dAncestorTenants: Array<string>;
     hasAddChildTenants: boolean;
     meta?: any | null;
     managedBy?: string | null;
@@ -28745,6 +28749,7 @@ export type IamFindAccountByIdQuery = {
     dApplicationCodes: Array<string>;
     dPermissions: any;
     dTenants: Array<string>;
+    dAncestorTenants: Array<string>;
     hasAddChildTenants: boolean;
     meta?: any | null;
     managedBy?: string | null;
@@ -28823,6 +28828,7 @@ export type IamCreateAccountMutation = {
     dApplicationCodes: Array<string>;
     dPermissions: any;
     dTenants: Array<string>;
+    dAncestorTenants: Array<string>;
     hasAddChildTenants: boolean;
     meta?: any | null;
     managedBy?: string | null;
@@ -28902,6 +28908,7 @@ export type IamUpdateAccountByIdMutation = {
     dApplicationCodes: Array<string>;
     dPermissions: any;
     dTenants: Array<string>;
+    dAncestorTenants: Array<string>;
     hasAddChildTenants: boolean;
     meta?: any | null;
     managedBy?: string | null;
@@ -28981,6 +28988,7 @@ export type IamDeleteAccountByIdMutation = {
     dApplicationCodes: Array<string>;
     dPermissions: any;
     dTenants: Array<string>;
+    dAncestorTenants: Array<string>;
     hasAddChildTenants: boolean;
     meta?: any | null;
     managedBy?: string | null;
@@ -29601,6 +29609,7 @@ export type IamRoleAccountFieldsFragment = {
     dApplicationCodes: Array<string>;
     dPermissions: any;
     dTenants: Array<string>;
+    dAncestorTenants: Array<string>;
     hasAddChildTenants: boolean;
     meta?: any | null;
     managedBy?: string | null;
@@ -29933,6 +29942,7 @@ export type IamTenantAccountFieldsFragment = {
     dApplicationCodes: Array<string>;
     dPermissions: any;
     dTenants: Array<string>;
+    dAncestorTenants: Array<string>;
     hasAddChildTenants: boolean;
     meta?: any | null;
     managedBy?: string | null;
