@@ -74,8 +74,8 @@ If the owner declines, delete this group and record AC #8's frontend half as mov
 
 ## 10. Documentation
 
-- [ ] 10.1 Add a `table-view` section to `backend/.claude/skills/catalyst-tools/SKILL.md` (what it is, owner operations, visibility, share permission, default view, account cleanup, what does NOT belong) and update `blueprint/tools/CONTEXT.md`; run `catalyst-update-skill-registry`; verify the registry diff matches
-- [ ] 10.2 Update the technical notes of `blueprint/iam/CONTEXT.md` for `dAncestorTenants` (visibility only, never a data scope); verify the text names no consumer BC as a dependency of IAM beyond what the field description says
+- [x] 10.1 Add a `table-view` section to `backend/.claude/skills/catalyst-tools/SKILL.md` (what it is, owner operations, visibility, share permission, default view, account cleanup, what does NOT belong) and update `blueprint/tools/CONTEXT.md`; run `catalyst-update-skill-registry`; verify the registry diff matches
+- [x] 10.2 Update the technical notes of `blueprint/iam/CONTEXT.md` for `dAncestorTenants` (visibility only, never a data scope); verify the text names no consumer BC as a dependency of IAM beyond what the field description says
 - [ ] 10.3 Run the packager (`node scripts/packager/publish.mjs`) and verify `git status` shows the mirrored `@aurora` and `tools`/`identity` templates and the `cli-template-drift-check` workflow script passes locally
 
 ## 11. Reviews owed to the acceptance criteria
