@@ -7,7 +7,7 @@ aggregates:
   - iam/tenant
   - iam/tenant-account
   - o-auth/application
-last_updated: 2026-11-01
+last_updated: 2026-12-01
 keywords:
   - segundo factor
   - two-factor
@@ -38,6 +38,9 @@ keywords:
   - recompute
   - recálculo de permisos
   - permission refresh
+  - dAncestorTenants
+  - antecesores de tenant
+  - ancestor tenants
   - write-only-if-changed
   - fail-soft
   - snapshot
@@ -1091,6 +1094,7 @@ iamResetTwoFactorAccount(id)         [@Auth('iam.account.resetTwoFactor')]
 
 - **`iamEnrollTwoFactorMeAccount` / `iamActivateTwoFactorMeAccount` / `iamDisableTwoFactorMeAccount` / `iamRegenerateTwoFactorRecoveryCodesMeAccount`** → ver **BR-IAM-USER-013** y **BR-IAM-USER-012** (viven en [`user.md`](./user.md)).
 - **`iamMeTwoFactorAccount`** (estado) → ver **BR-IAM-USER-015** (vive en [`user.md`](./user.md)).
+- **`iamDeleteAccountById`** → ver **BR-TOOLS-TABLE-VIEW-005** (borra las vistas personales de la cuenta y deja sin propietario las compartidas; vive en `tools/business-rules/table-view.md`).
 
 ---
 
@@ -1733,3 +1737,104 @@ Los casos 1, 3 y 4 no tienen test propio.
 ### Reglas relacionadas
 
 - **BR-IAM-ACCOUNT-016** — escribir una contraseña nueva revoca todas las sesiones (caso 5).
+
+---
+
+## BR-IAM-ACCOUNT-023 — `dAncestorTenants` se deriva de los antecesores de los tenants directos, termina ante un ciclo en `parentId`, se recalcula como `dTenants` y no es frontera de autorización
+
+| Campo      | Valor                                                                                          |
+| ---------- | ---------------------------------------------------------------------------------------------- |
+| Estado     | `active`                                                                                       |
+| Severidad  | `blocking`                                                                                     |
+| Origen     | `openspec/changes/archive/2026-12-01-add-server-side-table-views/proposal.md`                  |
+| Trigger en | iam/account (create, update que toca el alcance de tenants, emisión de token); iam/tenant (la jerarquía que se recorre) |
+| Efecto en  | iam/account — campo `dAncestorTenants`; lo lee `tools/table-view` (BR-TOOLS-TABLE-VIEW-001)    |
+
+### Enunciado
+
+`IamAccount.dAncestorTenants` es el snapshot persistido y de solo lectura para el cliente de los antecesores (padre, abuelo, hasta la raíz) de los tenants DIRECTOS de la cuenta, sin duplicados y sin los propios tenants directos; no depende de `hasAddChildTenants`. Lo produce una única función compartida (`iamResolveAccountAncestorTenants`) en los mismos tres puntos y con las mismas filas de tenant que `dTenants` (create, update que toca el alcance y refresco en emisión de token); el recorrido es en memoria con un conjunto de visitados, de modo que un ciclo en `parentId` o un tenant padre de sí mismo termina en vez de bucle, y un `parentId` que no nombra ningún tenant corta esa rama. No es frontera de autorización: solo decide qué vistas compartidas ve la cuenta; el alcance de datos por tenant sigue leyendo `dTenants`.
+
+### Diagrama de cascada
+
+```
+emisión de token (authorization_code | refresh_token | client_credentials | impersonación)
+  │
+  ▼ accountLoader.loadById(id, { refreshTenants: true })      (misma puerta que BR-IAM-ACCOUNT-007 y -015)
+  │
+  ▼ IamAccountLoaderAdapter.refreshTenants()
+      │  tenants directos = account.tenants (pivote)
+      │  filas de tenant (una sola lectura, solo si hay tenant directo)
+      ▼
+  iamResolveAccountTenants → dTenants   +   iamResolveAccountAncestorTenants → dAncestorTenants
+      │
+      ▼ ¿algún conjunto ORDENADO distinto del almacenado?
+      │      no → no hay UPDATE
+      │      sí → UN solo UPDATE con las columnas que cambiaron + evicción de la caché de autenticación
+      ▼
+  AuthenticatedAccount.dAncestorTenants  →  tools/table-view: vistas compartidas visibles (BR-TOOLS-TABLE-VIEW-001)
+```
+
+### Casos exhaustivos
+
+**Derivación** (`iamResolveAccountAncestorTenants`)
+
+| #  | Escenario                                                                                  | Resultado                                                         |
+| -- | ------------------------------------------------------------------------------------------ | ----------------------------------------------------------------- |
+| 1  | Cadena R ← P ← C, tenant directo `{C}`                                                      | `{P, R}`: toda la cadena hasta la raíz                            |
+| 2  | Dos tenants directos hijos del mismo padre P                                                | `{P}`: el antecesor compartido aparece una sola vez               |
+| 3  | Tenants directos `{P, C}` con C hijo de P                                                   | Sin P: un tenant directo nunca figura entre los antecesores (ya está en `dTenants`) |
+| 4  | Tenants directos en ramas distintas                                                         | Unión de los antecesores de cada rama                             |
+| 5  | Tenant directo raíz, o cuenta sin tenants directos                                          | Conjunto vacío                                                    |
+| 6  | `hasAddChildTenants` verdadero o falso, mismos tenants directos                             | Mismo resultado; el flag solo afecta a `dTenants`                 |
+| 7  | Tenant que es su propio padre                                                               | Termina; conjunto vacío                                           |
+| 8  | Ciclo A → B → A, tenant directo `{A}`                                                       | Termina; `{B}` (el otro miembro del ciclo; el directo se excluye) |
+| 9  | `parentId` que no nombra ningún tenant existente                                            | Esa rama termina y el id inexistente no se lista                  |
+| 10 | Tenant directo ausente de las filas leídas                                                  | Se ignora; no falla                                               |
+
+**Recálculo y escritura**
+
+| #  | Punto de escritura                                                                          | Resultado                                                         |
+| -- | ------------------------------------------------------------------------------------------ | ----------------------------------------------------------------- |
+| 11 | `iamCreateAccount` con tenants directos (flag `false`)                                      | Lee las filas de tenant igualmente y persiste `dAncestorTenants`  |
+| 12 | `iamUpdateAccountById` con `tenantIds` o `hasAddChildTenants` en el payload                 | Recalcula `dAncestorTenants` desde los tenants directos efectivos (los nuevos, o los almacenados si solo cambia el flag) |
+| 13 | `iamUpdateAccountById` sin `tenantIds` ni `hasAddChildTenants`                              | `dAncestorTenants` ausente del payload: queda sin tocar           |
+| 14 | Emisión de token (`refreshTenants`), conjunto recalculado igual al almacenado (ordenados)   | No hay `UPDATE`                                                   |
+| 15 | Emisión de token, solo cambió `dAncestorTenants`                                            | Un `UPDATE` solo con esa columna                                  |
+| 16 | Emisión de token, cambiaron `dTenants` y `dAncestorTenants`                                 | UN solo `UPDATE` con las dos columnas                             |
+| 17 | Emisión de token, falla la lectura de tenants, sin `'strict'`                               | Se registra y se devuelve el snapshot almacenado de AMBAS columnas (fail-soft) |
+| 18 | Mismo fallo con `'strict'`                                                                  | El error se relanza                                               |
+| 19 | Carga por petición (sin `refreshTenants`)                                                   | No recalcula ni consulta tenants; devuelve lo almacenado          |
+| 20 | Cliente intenta escribir `dAncestorTenants`                                                 | Rechazo: columna derivada `readOnly` (BR-IAM-ACCOUNT-012)         |
+
+**Frontera de autorización**
+
+| #  | Escenario                                                                                   | Resultado                                                         |
+| -- | ------------------------------------------------------------------------------------------ | ----------------------------------------------------------------- |
+| 21 | Cuenta con tenant directo C hijo de P lee un agregado con alcance por tenant con datos de P | No ve los de P: el alcance por tenant lee `dTenants`, nunca `dAncestorTenants` |
+| 22 | Cuenta consulta las vistas guardadas de un listado                                          | Único consumidor de `dAncestorTenants`: ve las vistas compartidas de sus tenants directos y de sus antecesores |
+
+### Implementa
+
+- `backend/src/@app/iam/shared/functions/iam-resolve-account-ancestor-tenants.function.ts:18-44` — `iamResolveAccountAncestorTenants(directTenantIds, tenants)`: recorrido en memoria con UN conjunto de visitados (`:26`, `:31`), un `parentId` inexistente corta la rama (`:34`) y los tenants directos se excluyen al final (`:41`).
+- `backend/src/@app/iam/account/application/create/iam-create-account.handler.ts:145-153` — lee las filas de tenant siempre que haya tenant directo y deriva `resolvedAncestorTenantIds`; `:217` lo escribe en el payload interno.
+- `backend/src/@app/iam/account/application/update/iam-update-account-by-id.handler.ts:236-269` — `touchesTenantScope` (`tenantIds` o `hasAddChildTenants`) decide el recálculo; `:350-358` solo escribe `dAncestorTenants` si se recalculó.
+- `backend/src/@bridges/iam/account/adapters/iam-account-loader.adapter.ts:174-235` — `refreshTenants`: una lectura de tenants para las dos derivaciones (`:186-193`), `iamResolveAccountAncestorTenants` (`:201`), comparación de conjuntos ORDENADOS (`:214`), un solo `UPDATE` y evicción de caché, y fail-soft / `'strict'` (`:224-235`).
+- `backend/src/@bridges/iam/account/adapters/iam-account-loader.adapter.ts:313` — el valor almacenado llega al principal autenticado (`AuthenticatedAccount.dAncestorTenants`).
+- `backend/src/@app/iam/account/domain/iam-account.field-schema.ts:92-96` — `dAncestorTenants` declarada `readOnly: true`; `backend/src/@app/iam/account/infrastructure/drizzle/iam-drizzle-account.schema.ts:33` — columna `d_ancestor_tenants uuid[] not null default '{}'`; `backend/src/database/migrations/drizzle/20261201100740_add-iam-account-d-ancestor-tenants/` — migración.
+- `backend/src/@app/o-auth/flows/application/create-token/services/o-auth-create-token-authorization-code.service.ts:112`, `o-auth-create-token-refresh.service.ts:106`, `o-auth-create-token-client-credentials.service.ts:84` y `backend/src/@app/o-auth/flows/application/impersonate-token/services/o-auth-create-impersonate-token.service.ts:60` — las cuatro emisiones pasan `refreshTenants: true`.
+- `backend/src/@app/tools/table-view/application/get-visible/tools-get-visible-table-view.handler.ts:32-34` — único lector de `dAncestorTenants` fuera de iam (cuenta como evidencia del caso 22; ningún alcance de datos lo lee).
+
+### Tests
+
+- `backend/src/@app/iam/shared/functions/iam-resolve-account-ancestor-tenants.function.spec.ts` — tabla de casos: `'collects the chain up to the root'`, `'lists an ancestor shared by several direct tenants once'`, `'excludes a direct tenant even when it is the ancestor of another direct tenant'`, `'unions the ancestors of tenants in different branches'`, `'returns nothing for a root tenant'`, `'returns nothing without direct tenants'`, `'terminates on a self-parented tenant'`, `'terminates on a two-tenant cycle and returns the other member'`, `'ends the branch at a parent that names no tenant row, without listing it'`, `'ignores a direct tenant that is missing from the rows'`.
+- `backend/src/@app/iam/account/application/create/iam-create-account.handler.spec.ts` — `'persists dAncestorTenants from the direct tenants, reading the tenant rows even with hasAddChildTenants false'`, `'derives dAncestorTenants from the direct tenants only, not from the descendants added to dTenants'`.
+- `backend/src/@app/iam/account/application/update/iam-update-account-by-id.handler.spec.ts` — `'recomputes dAncestorTenants when tenantIds changes, reading the tenant rows with hasAddChildTenants false'`, `'recomputes dAncestorTenants from the stored direct tenants when only hasAddChildTenants changes'`, `'leaves dAncestorTenants untouched when the update does not touch the tenant scope'`.
+- `backend/src/@bridges/iam/account/adapters/iam-account-loader.adapter.spec.ts` — `describe('refreshTenants: true — dAncestorTenants')`: `'returns the current ancestors even when hasAddChildTenants is false'`, `'does not write when the same ancestors come back in a different order'`, `'writes once, with only the ancestors, when only they changed'`, `'writes dTenants and dAncestorTenants in ONE update when both changed'`, `'falls back to BOTH stored values when the tenant read throws (fail-soft)'`, `"rethrows the tenant read failure under 'strict'"`, `'returns the stored ancestors and issues no tenant query without refreshTenants'`.
+- Caso 21 no tiene test propio: se sostiene por lectura del código (ningún alcance lee `dAncestorTenants`).
+
+### Reglas relacionadas
+
+- **BR-IAM-ACCOUNT-015** — la derivación hermana de `dTenants` y los chequeos de alcance del llamante; esta regla no los toca (`dAncestorTenants` no amplía ningún alcance de escritura).
+- **BR-IAM-ACCOUNT-007** — misma puerta (`IAccountLoader.loadById`) y mismo adaptador; el camino por petición nunca recalcula (caso 19).
+- **BR-IAM-ACCOUNT-012** — `dAncestorTenants` se une a las columnas derivadas que el cliente no puede escribir (caso 20).
+- **BR-TOOLS-TABLE-VIEW-001** — consume `dAncestorTenants` para la visibilidad de las vistas compartidas (vive en `tools/business-rules/table-view.md`).
