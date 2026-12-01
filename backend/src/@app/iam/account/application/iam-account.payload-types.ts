@@ -19,6 +19,7 @@ export type IamCreateAccountPayload = IamCreateAccountInput & {
   dApplicationCodes?: string[];
   dPermissions?: any;
   dTenants?: string[];
+  dAncestorTenants?: string[];
   managedBy?: string;
 };
 
@@ -26,6 +27,7 @@ export type IamUpdateAccountByIdPayload = IamUpdateAccountByIdInput & {
   dApplicationCodes?: string[];
   dPermissions?: any;
   dTenants?: string[];
+  dAncestorTenants?: string[];
   managedBy?: string;
 };
 
@@ -33,5 +35,6 @@ export type IamUpdateAccountsPayload = IamUpdateAccountsInput & {
   dApplicationCodes?: string[];
   dPermissions?: any;
   dTenants?: string[];
+  dAncestorTenants?: string[];
   managedBy?: string;
 };

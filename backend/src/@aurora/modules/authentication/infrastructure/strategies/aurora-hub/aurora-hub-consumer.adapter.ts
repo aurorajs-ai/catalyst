@@ -78,6 +78,7 @@ export class AuroraHubConsumerAdapter implements IAuthenticationStrategy {
             dApplicationCodes
             dPermissions
             dTenants
+            dAncestorTenants
             hasAddChildTenants
             meta
             roles {

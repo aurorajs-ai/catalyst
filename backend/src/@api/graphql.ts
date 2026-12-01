@@ -5687,6 +5687,7 @@ export interface IamAccount {
     dApplicationCodes: GraphQLString[];
     dPermissions: JSON;
     dTenants: string[];
+    dAncestorTenants: string[];
     hasAddChildTenants: GraphQLBoolean;
     meta?: Nullable<JSON>;
     roles?: Nullable<Nullable<IamRole>[]>;

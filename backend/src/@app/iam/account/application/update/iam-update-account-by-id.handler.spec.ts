@@ -34,6 +34,7 @@ const T_ROOT = '11111111-1111-4111-8111-111111111111';
 const T_CHILD_1 = '11111111-1111-4111-8111-111111111112';
 const T_CHILD_2 = '11111111-1111-4111-8111-111111111113';
 const T_OTHER = '22222222-2222-4222-8222-222222222222';
+const T_OTHER_CHILD = '22222222-2222-4222-8222-222222222223';
 
 /**
  * A rejection driven by `readonly: true` (in `sanitize-record.function.ts`) is not the ONLY way
@@ -277,10 +278,52 @@ describe('IamUpdateAccountByIdHandler', () => {
     const payload = buildPayload({ tenantIds: [T_ROOT], hasAddChildTenants: false });
     await handler.main(payload, buildCaller());
 
-    expect(getTenantsService.main).not.toHaveBeenCalled();
     const persisted = updateByIdService.main.mock.calls[0][0];
     expect(persisted.tenantIds).toEqual([T_ROOT]);
     expect(persisted.dTenants).toEqual([T_ROOT]);
+  });
+
+  it('recomputes dAncestorTenants when tenantIds changes, reading the tenant rows with hasAddChildTenants false', async () => {
+    findByIdService.main.mockResolvedValueOnce(
+      buildExisting({ hasAddChildTenants: false, dAncestorTenants: [T_ROOT] }),
+    );
+    getTenantsService.main.mockResolvedValueOnce([
+      { id: T_ROOT, parentId: null },
+      { id: T_CHILD_1, parentId: T_ROOT },
+      { id: T_OTHER, parentId: null },
+      { id: T_OTHER_CHILD, parentId: T_OTHER },
+    ]);
+
+    await handler.main(buildPayload({ tenantIds: [T_OTHER_CHILD] }), buildCaller());
+
+    expect(getTenantsService.main).toHaveBeenCalledTimes(1);
+    const persisted = updateByIdService.main.mock.calls[0][0];
+    expect(persisted.dAncestorTenants).toEqual([T_OTHER]);
+  });
+
+  it('recomputes dAncestorTenants from the stored direct tenants when only hasAddChildTenants changes', async () => {
+    findByIdService.main.mockResolvedValueOnce(
+      buildExisting({
+        hasAddChildTenants: false,
+        tenants: [{ id: T_CHILD_1 }],
+        dAncestorTenants: [],
+      } as unknown as Partial<IamAccount>),
+    );
+    getTenantsService.main.mockResolvedValueOnce([
+      { id: T_ROOT, parentId: null },
+      { id: T_CHILD_1, parentId: T_ROOT },
+    ]);
+
+    await handler.main(buildPayload({ hasAddChildTenants: true }), buildCaller());
+
+    expect(updateByIdService.main.mock.calls[0][0].dAncestorTenants).toEqual([T_ROOT]);
+  });
+
+  it('leaves dAncestorTenants untouched when the update does not touch the tenant scope', async () => {
+    await handler.main(buildPayload({ email: 'new@example.com' }), buildCaller());
+
+    expect(getTenantsService.main).not.toHaveBeenCalled();
+    expect(updateByIdService.main.mock.calls[0][0]).not.toHaveProperty('dAncestorTenants');
   });
 
   it('persists the hasAddChildTenants flag itself, not only the tenant ids it derived', async () => {
@@ -644,7 +687,8 @@ describe('IamUpdateAccountByIdHandler', () => {
     const payload = buildPayload({ hasAddChildTenants: false });
     await expect(handler.main(payload, caller)).resolves.toBeDefined();
 
-    expect(getTenantsService.main).not.toHaveBeenCalled();
+    // The rows are read for the ancestors whatever the flag; the flag false keeps dTenants direct.
+    expect(getTenantsService.main).toHaveBeenCalledTimes(1);
     const persisted = updateByIdService.main.mock.calls[0][0];
     expect(persisted).not.toHaveProperty('tenantIds'); // membership (pivot) untouched
     expect(new Set(persisted.dTenants)).toEqual(new Set([T_ROOT, T_OTHER]));
