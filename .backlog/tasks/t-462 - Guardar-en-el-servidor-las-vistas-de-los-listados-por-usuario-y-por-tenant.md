@@ -1,10 +1,11 @@
 ---
 id: T-462
 title: Guardar en el servidor las vistas de los listados, por usuario y por tenant
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@carlos'
 created_date: '2026-11-28T09:13:04Z'
-updated_date: '2026-11-28T09:13:15Z'
+updated_date: '2026-12-01T06:41:22Z'
 labels:
   - tier:complex
   - lane:frontier
