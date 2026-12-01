@@ -24,7 +24,7 @@ import { ReportingExecuteReportReportHandler } from './reporting-execute-report-
 const makeAccount = (overrides: Partial<{ id: string; dTenants: string[] }> = {}) => ({
   id: 'account-uuid-1',
   dTenants: ['tenant-A'],
-  dPermissions: { all: ['reporting.report.get'] },
+  dPermissions: { all: ['reporting.catalog.access'] },
   ...overrides,
 });
 

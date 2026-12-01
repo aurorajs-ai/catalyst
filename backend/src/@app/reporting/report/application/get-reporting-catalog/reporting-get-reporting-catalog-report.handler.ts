@@ -43,11 +43,11 @@ import { HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { Inject, Injectable } from '@nestjs/common';
 
 // Permission key required to access the catalog.
-// Reuses the seeded `reporting.report.get` permission (the YAML-generated seed).
-// Custom per-operation permissions (execute, toggle-favorite, get-reporting-catalog)
-// are not seeded by `catalyst generate` — using an unseeded permission would 403
-// every caller until an operator manually inserts the row.
-const REPORTING_READ_PERMISSION = 'reporting.report.get';
+// End-user permission of the catalog, seeded by hand in `reporting.seed.ts` (precedent:
+// `hub.launchpad.access`). It is NOT `reporting.report.get`: that one is the admin CRUD
+// permission of the generic report endpoints, which do not filter by account or tenant,
+// so granting it to end users would let them read other accounts' private reports.
+const REPORTING_READ_PERMISSION = 'reporting.catalog.access';
 
 // QueryStatement constraint that eager-loads the category relation via the
 // Aurora Query DSL. GraphQL field selection alone does NOT trigger eager-loading

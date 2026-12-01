@@ -170,6 +170,27 @@ aggregateProperties:
           - update
           - updateAndIncrement
           - upsert
+          - createBatch
+          - deleteById
+          - paginate
+          - operation: create
+            layers:
+              - api
+              - ui
+          - delete
+          - find
+          - operation: findById
+            layers:
+              - api
+              - ui
+          - operation: get
+            layers:
+              - api
+              - ui
+          - operation: updateById
+            layers:
+              - api
+              - ui
 additionalApis:
   - path: hub/app/toggle-favorite
     resolverType: mutation

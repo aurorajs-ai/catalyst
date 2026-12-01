@@ -23,7 +23,7 @@ const makeAccount = (id = 'account-uuid-1') => ({
   id,
   dTenants: ['tenant-A'],
   // Uses the seeded CRUD permission (custom per-op strings are not seeded by catalyst generate)
-  dPermissions: { all: ['reporting.report.get'] },
+  dPermissions: { all: ['reporting.catalog.access'] },
 });
 
 describe('ReportingToggleReportFavoriteReportHandler', () => {

@@ -15,18 +15,21 @@ import {
  * resolvers and controllers keep the narrower public input (design.md D8).
  */
 export type ReportingCreateReportPayload = ReportingCreateReportInput & {
+  accountId?: string;
   visibility?: string;
   lastRunAt?: string;
   lastRowCount?: number;
 };
 
 export type ReportingUpdateReportByIdPayload = ReportingUpdateReportByIdInput & {
+  accountId?: string;
   visibility?: string;
   lastRunAt?: string;
   lastRowCount?: number;
 };
 
 export type ReportingUpdateReportsPayload = ReportingUpdateReportsInput & {
+  accountId?: string;
   visibility?: string;
   lastRunAt?: string;
   lastRowCount?: number;
