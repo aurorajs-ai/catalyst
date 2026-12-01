@@ -3,11 +3,11 @@ id: T-464
 title: >-
   Desplegar en servidores sin acceso SSH desde GitHub con un runner propio
   declarado en aurora.yaml
-status: In Progress
+status: Done
 assignee:
   - '@carlos'
 created_date: '2026-11-30T17:57:38Z'
-updated_date: '2026-11-30T23:11:20Z'
+updated_date: '2026-12-01T07:57:55Z'
 labels:
   - tier:complex
   - lane:frontier
@@ -82,4 +82,35 @@ Evidencia de los criterios de aceptación (2026-12-01, rama task/T-464):
 - #7: sin cambios: cli no tiene procesos (no existe blueprint/cli/processes.yaml) ni reglas de negocio (0 reglas BR-CLI en el índice).
 - #8: pendiente del archivo del cambio (vía SDD: paso de docs de operations.archive.guidance en openspec/config.yaml).
 Verificación: pnpm cli:test 5389 passing tras fusionar main; 8.3 conformidad sin parciales; 8.4 seguridad con 3 hallazgos corregidos; 8.5 judgment-day aprobado en la ronda 2 y /code-review high con 1 corrección (README).
+
+## Registro de ejecución
+
+- **Modo:** supervisada — desconocido
+- **Resultado del intento 1:** desconocido
+- **Rondas de corrección:** desconocido — revisor: desconocido
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** desconocido — tipo: desconocido
+- **Fallos de entorno:** desconocido
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #806
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-12-01T07:57:54Z
+
+---
+
+PR mergeado: tarea completada.
+
+---
+
+created: 2026-12-01T07:57:55Z
+
+---
+
+rama task/T-464 NO borrada: conserva commits que no están en origin/main (posible push de rescate sobre una PR ya mergeada — T-6.3). Revísala a mano antes de borrarla.
+
+---
+<!-- COMMENTS:END -->
