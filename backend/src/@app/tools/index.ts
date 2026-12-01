@@ -58,6 +58,11 @@ import {
   ToolsProcedureHandlers,
   ToolsProcedureServices,
 } from './procedure/index.js';
+import {
+  ToolsDrizzleTableViewRepository,
+  ToolsTableViewHandlers,
+  ToolsTableViewServices,
+} from './table-view/index.js';
 
 /**
  * @aurora-catalyst-generated
@@ -76,6 +81,7 @@ export const ToolsHandlers = [
   ...ToolsAssistantUsageHandlers,
   ...ToolsAssistantConversationHandlers,
   ...ToolsFileStorageHandlers,
+  ...ToolsTableViewHandlers,
 ];
 export const ToolsServices = [
   ...ToolsKeyValueServices,
@@ -90,6 +96,7 @@ export const ToolsServices = [
   ...ToolsAssistantUsageServices,
   ...ToolsAssistantConversationServices,
   ...ToolsFileStorageServices,
+  ...ToolsTableViewServices,
 ];
 export const ToolsRepositories = [
   ToolsDrizzleKeyValueRepository,
@@ -104,4 +111,5 @@ export const ToolsRepositories = [
   ToolsDrizzleAssistantUsageRepository,
   ToolsDrizzleAssistantConversationRepository,
   ToolsDrizzleFileStorageRepository,
+  ToolsDrizzleTableViewRepository,
 ];

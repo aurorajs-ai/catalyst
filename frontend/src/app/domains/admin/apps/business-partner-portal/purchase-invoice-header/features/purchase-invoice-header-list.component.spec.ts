@@ -2,6 +2,7 @@ import '@angular/compiler';
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute, convertToParamMap } from '@angular/router';
 import { CustomFieldCatalogService } from '@aurora';
+import { DataTableLayoutStore, LocalStorageDataTableLayoutStore } from '@aurora/components';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { toast } from '@spartan-ng/brain/sonner';
 import { Apollo } from 'apollo-angular';
@@ -49,6 +50,7 @@ function setupWithRows(rows: ReturnType<typeof row>[]) {
       }),
     ],
     providers: [
+      { provide: DataTableLayoutStore, useClass: LocalStorageDataTableLayoutStore },
       { provide: Apollo, useValue: apollo },
       { provide: CustomFieldCatalogService, useValue: { fetch: () => of({ groups: [] }) } },
       {
@@ -224,6 +226,7 @@ describe('PurchaseInvoiceHeaderListComponent', () => {
         }),
       ],
       providers: [
+        { provide: DataTableLayoutStore, useClass: LocalStorageDataTableLayoutStore },
         {
           provide: Apollo,
           useValue: { query: () => of({ data: { objects: [] } }), mutate: () => of({ data: {} }) },

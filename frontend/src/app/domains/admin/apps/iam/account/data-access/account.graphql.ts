@@ -75,6 +75,7 @@ export const iamAccountFields: TypedDocumentNode<IamAccountFieldsFragment, unkno
     dApplicationCodes
     dPermissions
     dTenants
+    dAncestorTenants
     hasAddChildTenants
     meta
     roles {

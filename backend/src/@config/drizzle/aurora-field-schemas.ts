@@ -102,6 +102,7 @@ import { ToolsKeyValueFieldSchema } from '@app/tools/key-value/domain/index.js';
 import { ToolsMailboxFieldSchema } from '@app/tools/mailbox/domain/index.js';
 import { ToolsMigrationFieldSchema } from '@app/tools/migration/domain/index.js';
 import { ToolsProcedureFieldSchema } from '@app/tools/procedure/domain/index.js';
+import { ToolsTableViewFieldSchema } from '@app/tools/table-view/domain/index.js';
 import { FieldSchema } from '@aurorajs.dev/core-back';
 import { projectFieldSchemas } from '../../project.composition.js';
 
@@ -127,6 +128,7 @@ export const auroraFieldSchemas: Record<string, FieldSchema[]> = {
   ToolsMailbox: ToolsMailboxFieldSchema,
   ToolsMigration: ToolsMigrationFieldSchema,
   ToolsProcedure: ToolsProcedureFieldSchema,
+  ToolsTableView: ToolsTableViewFieldSchema,
   IamAccount: IamAccountFieldSchema,
   IamBoundedContext: IamBoundedContextFieldSchema,
   IamPermission: IamPermissionFieldSchema,

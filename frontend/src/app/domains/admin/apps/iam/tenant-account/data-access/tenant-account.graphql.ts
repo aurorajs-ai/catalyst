@@ -32,6 +32,7 @@ export const iamTenantAccountFields: TypedDocumentNode<IamTenantAccountFieldsFra
         dApplicationCodes
         dPermissions
         dTenants
+        dAncestorTenants
         hasAddChildTenants
         meta
         managedBy

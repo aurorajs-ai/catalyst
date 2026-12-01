@@ -23,6 +23,7 @@ const ROLE_ID_B = 'role-bbbb-bbbb-bbbb-bbbbbbbbbbbb';
 
 const TENANT_ROOT_ID = 'tenant-aaaa-aaaa-aaaa-aaaaaaaaaaaa';
 const TENANT_CHILD_ID = 'tenant-bbbb-bbbb-bbbb-bbbbbbbbbbbb';
+const TENANT_NEW_PARENT_ID = 'tenant-cccc-cccc-cccc-cccccccccccc';
 
 /** Helper to build a fake IamAccount plain object (no Sequelize, no toJSON needed). */
 const buildFakeAccount = (overrides: Record<string, unknown> = {}) => ({
@@ -37,6 +38,7 @@ const buildFakeAccount = (overrides: Record<string, unknown> = {}) => ({
   dApplicationCodes: [],
   dPermissions: { all: [], [ROLE_ID_A]: [] } as Record<string, string[]>,
   dTenants: [],
+  dAncestorTenants: [],
   hasAddChildTenants: false,
   meta: null,
   // Shallow roles (no permissions) — as the main query now returns them.
@@ -662,10 +664,13 @@ describe('IamAccountLoaderAdapter', () => {
         dTenants: [TENANT_ROOT_ID],
       });
       findAccount.main.mockResolvedValue(account);
+      getTenants.main.mockResolvedValue([
+        { id: TENANT_ROOT_ID, parentId: null },
+        { id: TENANT_CHILD_ID, parentId: TENANT_ROOT_ID },
+      ]);
 
       const result = await adapter.loadById(ACCOUNT_ID, { refreshTenants: true });
 
-      expect(getTenants.main).not.toHaveBeenCalled();
       expect(result).not.toBeNull();
       expect(result!.dTenants).toEqual([TENANT_ROOT_ID]);
       expect(result!.dTenants).not.toContain(TENANT_CHILD_ID);
@@ -810,6 +815,138 @@ describe('IamAccountLoaderAdapter', () => {
         'Tenants DB error — simulated failure',
       );
       expect(updateAccountById.main).not.toHaveBeenCalled();
+    });
+  });
+
+  // ─── dAncestorTenants — refreshed with dTenants through the same door ───────────────
+
+  describe('refreshTenants: true — dAncestorTenants', () => {
+    const rowsWithNewParent = [
+      { id: TENANT_NEW_PARENT_ID, parentId: null },
+      { id: TENANT_ROOT_ID, parentId: TENANT_NEW_PARENT_ID },
+      { id: TENANT_CHILD_ID, parentId: TENANT_ROOT_ID },
+    ];
+
+    it('returns the current ancestors even when hasAddChildTenants is false', async () => {
+      findAccount.main.mockResolvedValue(
+        buildFakeAccount({
+          hasAddChildTenants: false,
+          tenants: [{ id: TENANT_CHILD_ID, name: 'Child' }],
+          dTenants: [TENANT_CHILD_ID],
+          dAncestorTenants: [TENANT_ROOT_ID],
+        }),
+      );
+      getTenants.main.mockResolvedValue(rowsWithNewParent);
+
+      const result = await adapter.loadById(ACCOUNT_ID, { refreshTenants: true });
+
+      expect(getTenants.main).toHaveBeenCalledTimes(1);
+      expect(new Set(result!.dAncestorTenants)).toEqual(
+        new Set([TENANT_ROOT_ID, TENANT_NEW_PARENT_ID]),
+      );
+    });
+
+    it('does not write when the same ancestors come back in a different order', async () => {
+      findAccount.main.mockResolvedValue(
+        buildFakeAccount({
+          tenants: [{ id: TENANT_CHILD_ID, name: 'Child' }],
+          dTenants: [TENANT_CHILD_ID],
+          dAncestorTenants: [TENANT_ROOT_ID, TENANT_NEW_PARENT_ID],
+        }),
+      );
+      getTenants.main.mockResolvedValue(rowsWithNewParent);
+
+      await adapter.loadById(ACCOUNT_ID, { refreshTenants: true });
+
+      expect(updateAccountById.main).not.toHaveBeenCalled();
+      expect(accountCacheInvalidator.invalidate).not.toHaveBeenCalled();
+    });
+
+    it('writes once, with only the ancestors, when only they changed', async () => {
+      findAccount.main.mockResolvedValue(
+        buildFakeAccount({
+          tenants: [{ id: TENANT_CHILD_ID, name: 'Child' }],
+          dTenants: [TENANT_CHILD_ID],
+          dAncestorTenants: [TENANT_ROOT_ID],
+        }),
+      );
+      getTenants.main.mockResolvedValue(rowsWithNewParent);
+
+      const result = await adapter.loadById(ACCOUNT_ID, { refreshTenants: true });
+
+      expect(updateAccountById.main).toHaveBeenCalledTimes(1);
+      const written = updateAccountById.main.mock.calls[0][0];
+      expect(Object.keys(written).sort()).toEqual(['dAncestorTenants', 'id']);
+      expect(new Set(written.dAncestorTenants)).toEqual(
+        new Set([TENANT_ROOT_ID, TENANT_NEW_PARENT_ID]),
+      );
+      expect(accountCacheInvalidator.invalidate).toHaveBeenCalledTimes(1);
+      expect(new Set(result!.dAncestorTenants)).toEqual(
+        new Set([TENANT_ROOT_ID, TENANT_NEW_PARENT_ID]),
+      );
+    });
+
+    it('writes dTenants and dAncestorTenants in ONE update when both changed', async () => {
+      findAccount.main.mockResolvedValue(
+        buildFakeAccount({
+          hasAddChildTenants: false,
+          tenants: [{ id: TENANT_CHILD_ID, name: 'Child' }],
+          dTenants: [TENANT_ROOT_ID],
+          dAncestorTenants: [],
+        }),
+      );
+      getTenants.main.mockResolvedValue(rowsWithNewParent);
+
+      await adapter.loadById(ACCOUNT_ID, { refreshTenants: true });
+
+      expect(updateAccountById.main).toHaveBeenCalledTimes(1);
+      const written = updateAccountById.main.mock.calls[0][0];
+      expect(Object.keys(written).sort()).toEqual(['dAncestorTenants', 'dTenants', 'id']);
+      expect(written.dTenants).toEqual([TENANT_CHILD_ID]);
+      expect(accountCacheInvalidator.invalidate).toHaveBeenCalledTimes(1);
+    });
+
+    it('falls back to BOTH stored values when the tenant read throws (fail-soft)', async () => {
+      findAccount.main.mockResolvedValue(
+        buildFakeAccount({
+          tenants: [{ id: TENANT_CHILD_ID, name: 'Child' }],
+          dTenants: [TENANT_CHILD_ID],
+          dAncestorTenants: [TENANT_ROOT_ID],
+        }),
+      );
+      getTenants.main.mockRejectedValue(new Error('Tenants DB error — simulated failure'));
+
+      const result = await adapter.loadById(ACCOUNT_ID, { refreshTenants: true });
+
+      expect(result!.dTenants).toEqual([TENANT_CHILD_ID]);
+      expect(result!.dAncestorTenants).toEqual([TENANT_ROOT_ID]);
+      expect(updateAccountById.main).not.toHaveBeenCalled();
+    });
+
+    it("rethrows the tenant read failure under 'strict'", async () => {
+      findAccount.main.mockResolvedValue(
+        buildFakeAccount({ tenants: [{ id: TENANT_CHILD_ID, name: 'Child' }] }),
+      );
+      getTenants.main.mockRejectedValue(new Error('Tenants DB error — simulated failure'));
+
+      await expect(adapter.loadById(ACCOUNT_ID, { refreshTenants: 'strict' })).rejects.toThrow(
+        'Tenants DB error — simulated failure',
+      );
+    });
+
+    it('returns the stored ancestors and issues no tenant query without refreshTenants', async () => {
+      findAccount.main.mockResolvedValue(
+        buildFakeAccount({
+          tenants: [{ id: TENANT_CHILD_ID, name: 'Child' }],
+          dAncestorTenants: [TENANT_ROOT_ID],
+        }),
+      );
+
+      const result = await adapter.loadById(ACCOUNT_ID);
+
+      expect(getTenants.main).not.toHaveBeenCalled();
+      expect(updateAccountById.main).not.toHaveBeenCalled();
+      expect(result!.dAncestorTenants).toEqual([TENANT_ROOT_ID]);
     });
   });
 

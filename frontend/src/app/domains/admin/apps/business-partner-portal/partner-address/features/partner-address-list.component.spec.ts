@@ -2,6 +2,7 @@ import '@angular/compiler';
 import { Component, input, output } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute, convertToParamMap } from '@angular/router';
+import { DataTableLayoutStore, LocalStorageDataTableLayoutStore } from '@aurora/components';
 import { provideTransloco } from '@jsverse/transloco';
 import {
   type BusinessPartnerPortalPartnerAddress,
@@ -66,6 +67,7 @@ describe('PartnerAddressListComponent (embed mode)', () => {
     };
     TestBed.configureTestingModule({
       providers: [
+        { provide: DataTableLayoutStore, useClass: LocalStorageDataTableLayoutStore },
         provideTransloco({ config: { availableLangs: ['en'], defaultLang: 'en' } }),
         { provide: Apollo, useValue: apollo },
         {

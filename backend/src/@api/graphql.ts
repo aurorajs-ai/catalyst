@@ -3861,6 +3861,60 @@ export interface ToolsUpdateProceduresInput {
     checkedAt?: Nullable<GraphQLISODateTime>;
 }
 
+export interface ToolsCreateTableViewInput {
+    id: string;
+    tableId: GraphQLString;
+    name: GraphQLString;
+    ownerAccountId?: Nullable<string>;
+    isShared: GraphQLBoolean;
+    tenantId?: Nullable<string>;
+    isDefault: GraphQLBoolean;
+    state: JSON;
+}
+
+export interface ToolsUpdateTableViewByIdInput {
+    id: string;
+    tableId?: Nullable<GraphQLString>;
+    name?: Nullable<GraphQLString>;
+    ownerAccountId?: Nullable<string>;
+    isShared?: Nullable<GraphQLBoolean>;
+    tenantId?: Nullable<string>;
+    isDefault?: Nullable<GraphQLBoolean>;
+    state?: Nullable<JSON>;
+}
+
+export interface ToolsCreateOwnTableViewInput {
+    tableId: GraphQLString;
+    name: GraphQLString;
+    isShared?: Nullable<GraphQLBoolean>;
+    tenantId?: Nullable<string>;
+    state: JSON;
+}
+
+export interface ToolsUpdateOwnTableViewInput {
+    id: string;
+    name?: Nullable<GraphQLString>;
+    isShared?: Nullable<GraphQLBoolean>;
+    tenantId?: Nullable<string>;
+    state?: Nullable<JSON>;
+}
+
+export interface ToolsSaveDefaultColumnsInput {
+    tableId: GraphQLString;
+    columns: JSON;
+}
+
+export interface ToolsUpdateTableViewsInput {
+    id?: Nullable<string>;
+    tableId?: Nullable<GraphQLString>;
+    name?: Nullable<GraphQLString>;
+    ownerAccountId?: Nullable<string>;
+    isShared?: Nullable<GraphQLBoolean>;
+    tenantId?: Nullable<string>;
+    isDefault?: Nullable<GraphQLBoolean>;
+    state?: Nullable<JSON>;
+}
+
 export interface QueryStatementInput {
     where?: Nullable<JSON>;
     relations?: Nullable<JSON>;
@@ -4231,6 +4285,15 @@ export interface IQuery {
     toolsFindProcedureById(id?: Nullable<string>, constraint?: Nullable<QueryStatementInput>): Nullable<ToolsProcedure> | Promise<Nullable<ToolsProcedure>>;
     toolsGetProcedures(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<ToolsProcedure>[] | Promise<Nullable<ToolsProcedure>[]>;
     toolsPaginateProcedures(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Pagination | Promise<Pagination>;
+    toolsFindTableView(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<ToolsTableView> | Promise<Nullable<ToolsTableView>>;
+    toolsFindTableViewById(id?: Nullable<string>, constraint?: Nullable<QueryStatementInput>): Nullable<ToolsTableView> | Promise<Nullable<ToolsTableView>>;
+    toolsGetTableViews(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<ToolsTableView>[] | Promise<Nullable<ToolsTableView>[]>;
+    toolsPaginateTableViews(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Pagination | Promise<Pagination>;
+    toolsCountTableView(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<number> | Promise<Nullable<number>>;
+    toolsSumTableView(field: string, query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<number> | Promise<Nullable<number>>;
+    toolsMaxTableView(field: string, query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<number> | Promise<Nullable<number>>;
+    toolsMinTableView(field: string, query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<number> | Promise<Nullable<number>>;
+    toolsGetVisibleTableView(tableId: GraphQLString): Nullable<ToolsTableView>[] | Promise<Nullable<ToolsTableView>[]>;
     coreGetLangs(): Nullable<CoreLang>[] | Promise<Nullable<CoreLang>[]>;
     coreGetFallbackLang(): Nullable<CoreLang> | Promise<Nullable<CoreLang>>;
     coreGetSearchKeyLang(): Nullable<CoreSearchKeyLang> | Promise<Nullable<CoreSearchKeyLang>>;
@@ -4556,6 +4619,10 @@ export interface IMutation {
     toolsDownScriptProcedure(payload: ToolsUpdateProcedureByIdInput, constraint?: Nullable<QueryStatementInput>): boolean | Promise<boolean>;
     toolsCheckScriptProcedure(payload: ToolsUpdateProcedureByIdInput, constraint?: Nullable<QueryStatementInput>): boolean | Promise<boolean>;
     toolsRunScriptsProcedure(payload: ToolsUpdateProcedureByIdInput, constraint?: Nullable<QueryStatementInput>): boolean | Promise<boolean>;
+    toolsCreateOwnTableView(payload: ToolsCreateOwnTableViewInput): ToolsTableView | Promise<ToolsTableView>;
+    toolsUpdateOwnTableView(payload: ToolsUpdateOwnTableViewInput): ToolsTableView | Promise<ToolsTableView>;
+    toolsDeleteOwnTableView(id: string): boolean | Promise<boolean>;
+    toolsSaveDefaultColumnsTableView(payload: ToolsSaveDefaultColumnsInput): ToolsTableView | Promise<ToolsTableView>;
     manualReportSearchNoClick(lang: string, query: string): boolean | Promise<boolean>;
 }
 
@@ -5666,6 +5733,7 @@ export interface IamAccount {
     dApplicationCodes: GraphQLString[];
     dPermissions: JSON;
     dTenants: string[];
+    dAncestorTenants: string[];
     hasAddChildTenants: GraphQLBoolean;
     meta?: Nullable<JSON>;
     roles?: Nullable<Nullable<IamRole>[]>;
@@ -6537,6 +6605,21 @@ export interface ToolsProcedure {
     hash?: Nullable<GraphQLString>;
     executedAt?: Nullable<GraphQLISODateTime>;
     checkedAt?: Nullable<GraphQLISODateTime>;
+    createdAt?: Nullable<GraphQLISODateTime>;
+    updatedAt?: Nullable<GraphQLISODateTime>;
+    deletedAt?: Nullable<GraphQLISODateTime>;
+}
+
+export interface ToolsTableView {
+    id: string;
+    rowId: GraphQLInt;
+    tableId: GraphQLString;
+    name: GraphQLString;
+    ownerAccountId?: Nullable<string>;
+    isShared: GraphQLBoolean;
+    tenantId?: Nullable<string>;
+    isDefault: GraphQLBoolean;
+    state: JSON;
     createdAt?: Nullable<GraphQLISODateTime>;
     updatedAt?: Nullable<GraphQLISODateTime>;
     deletedAt?: Nullable<GraphQLISODateTime>;

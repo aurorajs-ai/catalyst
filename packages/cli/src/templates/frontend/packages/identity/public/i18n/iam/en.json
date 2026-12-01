@@ -58,7 +58,8 @@
     "ResetTwoFactorDescription": "The user will have to set up two-step verification again. Sessions that are already open are kept.",
     "ResetTwoFactorConfirm": "Reset",
     "ResetTwoFactorCancel": "Cancel",
-    "ResetTwoFactorDone": "Two-step verification reset"
+    "ResetTwoFactorDone": "Two-step verification reset",
+    "DAncestorTenants": "DAncestorTenants"
   },
   "bounded-context": {
     "BoundedContext": "Bounded Context",

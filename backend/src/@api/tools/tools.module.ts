@@ -90,6 +90,7 @@ import { ToolsKeyValueApiControllers, ToolsKeyValueApiResolvers } from './key-va
 import { ToolsMailboxApiControllers, ToolsMailboxApiResolvers } from './mailbox/index.js';
 import { ToolsMigrationApiControllers, ToolsMigrationApiResolvers } from './migration/index.js';
 import { ToolsProcedureApiControllers, ToolsProcedureApiResolvers } from './procedure/index.js';
+import { ToolsTableViewApiControllers, ToolsTableViewApiResolvers } from './table-view/index.js';
 import { ToolsSeeder } from './tools.seeder.js';
 
 @Module({
@@ -125,6 +126,7 @@ import { ToolsSeeder } from './tools.seeder.js';
     ...ToolsAssistantUsageApiControllers,
     ...ToolsAssistantConversationApiControllers,
     ...ToolsFileStorageApiControllers,
+    ...ToolsTableViewApiControllers,
   ],
   providers: [
     {
@@ -202,6 +204,7 @@ import { ToolsSeeder } from './tools.seeder.js';
     ...ToolsAssistantUsageApiResolvers,
     ...ToolsAssistantConversationApiResolvers,
     ...ToolsFileStorageApiResolvers,
+    ...ToolsTableViewApiResolvers,
   ],
   exports: [
     ToolsKeyValueConfigAdapter,

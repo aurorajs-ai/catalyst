@@ -380,5 +380,20 @@
     "ConnectionError.HOST_KEY_MISMATCH": "the server key does not match the saved fingerprint",
     "ConnectionError.CONNECTION_FAILED": "the server could not be reached",
     "ConnectionError.WRITE_FAILED": "the test file could not be written"
+  },
+  "table-view": {
+    "RowId": "Row ID",
+    "TableId": "Table",
+    "Name": "Name",
+    "OwnerAccountId": "Owner",
+    "IsShared": "Shared",
+    "TenantId": "Shared in tenant",
+    "IsDefault": "Default view",
+    "State": "State",
+    "Title": "Table views",
+    "TableView": "Table view",
+    "TableViewDetails": "Table view details",
+    "TableViewDetailsDescription": "Saved view of a list: filter, sort and columns.",
+    "NoTableViewsFound": "No table views found."
   }
 }
