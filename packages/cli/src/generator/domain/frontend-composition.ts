@@ -62,6 +62,16 @@ const DEFAULT_BINDINGS: PackageManifestBinding[] = [
       name: 'DataTableLayoutStore',
     },
   },
+  {
+    adapter: {
+      from: '@aurora/components/data-table/services/no-data-table-views-store',
+      name: 'NoDataTableViewsStore',
+    },
+    token: {
+      from: '@aurora/components/data-table/services/data-table-views-store',
+      name: 'DataTableViewsStore',
+    },
+  },
 ];
 
 const WIDGETS_DOC = `/**

@@ -24,10 +24,10 @@ their template is.
 
 ## 3. `DataTableViewsStore` port and scaffold default
 
-- [ ] 3.1 RED: spec for `NoDataTableViewsStore` (`available` false; `list` emits no views and no active id; `setActive` does nothing; `create`/`update`/`delete` error naming the missing `tools` binding) and see it fail
-- [ ] 3.2 GREEN: add the abstract `DataTableViewsStore` (with `TableViewState`, `SavedTableView`, `TableViewsSnapshot`) and `NoDataTableViewsStore` under `frontend/src/@aurora/components/data-table/services/`, exported through the data-table barrel (design D1); verify 3.1 passes
-- [ ] 3.3 RED: extend `packages/cli/test/generator/domain/frontend-composition.test.ts` so a scaffold without `tools` binds `DataTableViewsStore` to `NoDataTableViewsStore`, and see it fail with `pnpm cli:test`
-- [ ] 3.4 GREEN: add the default binding next to `LocalStorageDataTableLayoutStore`; re-render `frontend/src/app/aurora-port.providers.ts`; verify 3.3 passes
+- [x] 3.1 RED: spec for `NoDataTableViewsStore` (`available` false; `list` emits no views and no active id; `setActive` does nothing; `create`/`update`/`delete` error naming the missing `tools` binding) and see it fail
+- [x] 3.2 GREEN: add the abstract `DataTableViewsStore` (with `TableViewState`, `SavedTableView`, `TableViewsSnapshot`) and `NoDataTableViewsStore` under `frontend/src/@aurora/components/data-table/services/`, exported through the data-table barrel (design D1); verify 3.1 passes
+- [x] 3.3 RED: extend `packages/cli/test/generator/domain/frontend-composition.test.ts` so a scaffold without `tools` binds `DataTableViewsStore` to `NoDataTableViewsStore`, and see it fail with `pnpm cli:test`
+- [x] 3.4 GREEN: add the default binding next to `LocalStorageDataTableLayoutStore`; re-render `frontend/src/app/aurora-port.providers.ts`; verify 3.3 passes
 
 ## 4. Session-scoped copy and the new-session entry
 
