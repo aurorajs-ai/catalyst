@@ -197,6 +197,36 @@ environments:
     expect(config.environments.get('prod')!.back?.redis).to.equal(false);
   });
 
+  it('parses runner per environment and leaves it undefined when absent', () => {
+    const path = writeYaml(`
+project:
+  name: test-project
+  repo: org/repo
+deployment:
+  provider: coolify
+server:
+  host: 1.2.3.4
+environments:
+  dev:
+    back: {}
+    front: {}
+  prod:
+    runner: true
+    back: {}
+    front: {}
+  stage:
+    runner: "yes"
+    back: {}
+    front: {}
+`);
+
+    const config = loadConfig(path);
+
+    expect(config.environments.get('dev')!.runner).to.equal(undefined);
+    expect(config.environments.get('prod')!.runner).to.equal(true);
+    expect(config.environments.get('stage')!.runner).to.equal('yes');
+  });
+
   it('loads a file without deployment.dns, back.redis or domains', () => {
     const path = writeYaml(`
 project:

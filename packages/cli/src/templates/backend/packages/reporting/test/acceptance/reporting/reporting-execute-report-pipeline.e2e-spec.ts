@@ -46,7 +46,7 @@ describeOrSkip('Reporting pipeline smoke (T19.3) [DB-dependent]', () => {
   let db: NodePgDatabase;
 
   // A minimal fake HandlerMeta. `dPermissions.all` MUST carry both the catalog
-  // permission (`reporting.report.get`) and the IAM cube's own `requiredPermissions`
+  // permission (`reporting.catalog.access`) and the IAM cube's own `requiredPermissions`
   // (`iam.account.get`, `iam.role.get` — see accounts-by-role.cube.ts) or the catalog's
   // cube-level permission filter drops the report before any other assertion runs.
   // `dTenants` MUST be non-empty — ReportTenantScoper rejects an empty array with a 403
@@ -56,7 +56,7 @@ describeOrSkip('Reporting pipeline smoke (T19.3) [DB-dependent]', () => {
     timezone: 'UTC',
     currentAccount: {
       id: '00000000-0000-0000-0000-000000000001',
-      dPermissions: { all: ['reporting.report.get', 'iam.account.get', 'iam.role.get'] },
+      dPermissions: { all: ['reporting.catalog.access', 'iam.account.get', 'iam.role.get'] },
       dTenants: ['00000000-0000-0000-0000-000000000001'],
     },
   };

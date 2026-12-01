@@ -67,6 +67,8 @@ export interface CoolifyEnvironmentTarget {
   front: CoolifyFrontTarget;
   name: string;
   project: { name: string; repo: string };
+  /** `true`: the deploy jobs run on a self-hosted runner installed on the server. */
+  runner: boolean;
   /** The server that hosts the environment: where the application layer connects. */
   server: ServerAddress;
   source: string;
@@ -344,6 +346,12 @@ function resolveEnvironment(
     validateTarget(front, `${prefix}.front`, dnsDeclared, errors);
   }
 
+  if (env.runner !== undefined && typeof env.runner !== 'boolean') {
+    errors.push(
+      `${prefix}.runner "${String(env.runner)}" is not valid: true or false is required.`,
+    );
+  }
+
   if (dnsDeclared && !isIpv4(env.server.host ?? '')) {
     const message = `${serverKeyPath(config, envName, env)}.host "${env.server.host}" is not valid with deployment.dns.provider: the DNS record is an A record, so an IPv4 address is required.`;
     if (!errors.includes(message)) {
@@ -390,6 +398,7 @@ function resolveEnvironment(
     ...(backups && { backups }),
     name: envName,
     project: { name: config.project.name, repo: config.project.repo },
+    runner: env.runner ?? false,
     server,
     source: env.source,
   };

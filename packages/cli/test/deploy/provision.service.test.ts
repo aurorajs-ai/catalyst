@@ -350,6 +350,7 @@ function envTarget(
     },
     name,
     project: { name: 'p', repo: 'o/p' },
+    runner: false,
     server: { host, port: 22, privateKeyPath: '/k', user: 'root' },
     source: 'main',
   };

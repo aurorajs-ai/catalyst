@@ -23,7 +23,7 @@
  * convention as every other BC's widget registry, keeping widgets zero-JS
  * until their `component`/`editor` factory actually resolves.
  *
- * Permission gate: `reporting.report.get` — the exact `@Auth` string every
+ * Permission gate: `reporting.catalog.access` — the exact `@Auth` string every
  * report widget's execution goes through (`ReportingExecuteReportReportResolver`),
  * so a widget is never visible to a session whose own execution would 403.
  */
@@ -35,7 +35,7 @@ import {
   validateValueWidgetConfig,
 } from './report-widget-config.validators';
 
-const REPORT_PERMISSION = 'reporting.report.get';
+const REPORT_PERMISSION = 'reporting.catalog.access';
 
 export const reportingWidgetProviders = [
   provideWidget({

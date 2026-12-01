@@ -30,6 +30,10 @@ export interface PlaybookVars {
   docker_address_pool: string;
   /** An action of the run (`provision --full-upgrade`), not a declaration of `aurora.yaml`. */
   full_upgrade: boolean;
+  /** The identities of the run without `runner: true`: their runner service, account and directory are removed. */
+  runner_absent: Array<{ account: string; identity: string }>;
+  /** The environments of this run that declare `runner: true`. The registration token is a secret, not a variable. */
+  runner_identities: Array<{ account: string; identity: string; name: string; repo_url: string }>;
   ssh_port: number;
 }
 
@@ -54,6 +58,36 @@ function buildBackupVars(
       .map((environment) => ({ identity: identityOf(environment), schedule: environment.backups!.schedule }))
       .sort((a, b) => a.identity.localeCompare(b.identity)),
     backup_unscheduled: unscheduled.map((environment) => identityOf(environment)).sort((a, b) => a.localeCompare(b)),
+  };
+  /* eslint-enable camelcase */
+}
+
+/**
+ * Linux account names stop at 32 characters and an identity can be longer, so the account is a
+ * fixed-length digest of it; the identity travels in the account's GECOS field.
+ */
+const runnerAccount = (identity: string): string =>
+  `catalyst-runner-${createHash('sha256').update(identity).digest('hex').slice(0, 10)}`;
+
+const byIdentity = (a: { identity: string }, b: { identity: string }): number => a.identity.localeCompare(b.identity);
+
+function buildRunnerVars(target: CoolifyServerTarget): Pick<PlaybookVars, 'runner_absent' | 'runner_identities'> {
+  const declared = target.environments.filter((environment) => environment.runner);
+  const absent = target.environments.filter((environment) => !environment.runner);
+
+  /* eslint-disable camelcase -- Ansible variable names are snake_case */
+  return {
+    runner_absent: absent
+      .map((environment) => ({ account: runnerAccount(identityOf(environment)), identity: identityOf(environment) }))
+      .sort(byIdentity),
+    runner_identities: declared
+      .map((environment) => ({
+        account: runnerAccount(identityOf(environment)),
+        identity: identityOf(environment),
+        name: `${environment.project.name}-${environment.name}`,
+        repo_url: `https://github.com/${environment.project.repo}`,
+      }))
+      .sort(byIdentity),
   };
   /* eslint-enable camelcase */
 }
@@ -89,6 +123,7 @@ export function buildPlaybookVars(
       .map((entry) => ({ identity: entry.identity, public_key: entry.publicKey })),
     docker_address_pool: target.dockerAddressPool,
     full_upgrade: options.fullUpgrade ?? false,
+    ...buildRunnerVars(target),
     ssh_port: target.port,
   };
   /* eslint-enable camelcase */

@@ -3089,7 +3089,6 @@ export interface ReportingCreateReportInput {
     updateFrequency?: Nullable<GraphQLString>;
     selection: JSON;
     isSystem: GraphQLBoolean;
-    accountId?: Nullable<string>;
     tenantId?: Nullable<string>;
     favoriteIds?: Nullable<string[]>;
 }
@@ -3100,7 +3099,6 @@ export interface ReportingUpdateReportByIdInput {
     categoryId?: Nullable<string>;
     owner?: Nullable<GraphQLString>;
     updateFrequency?: Nullable<GraphQLString>;
-    accountId?: Nullable<string>;
     tenantId?: Nullable<string>;
     favoriteIds?: Nullable<string[]>;
 }
@@ -3111,7 +3109,6 @@ export interface ReportingUpdateReportsInput {
     categoryId?: Nullable<string>;
     owner?: Nullable<GraphQLString>;
     updateFrequency?: Nullable<GraphQLString>;
-    accountId?: Nullable<string>;
     tenantId?: Nullable<string>;
     favoriteIds?: Nullable<string[]>;
 }
@@ -4145,10 +4142,6 @@ export interface IQuery {
     fixtureFindStatefulItemById(id?: Nullable<string>, constraint?: Nullable<QueryStatementInput>): Nullable<FixtureStatefulItem> | Promise<Nullable<FixtureStatefulItem>>;
     fixtureGetStatefulItems(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<FixtureStatefulItem>[] | Promise<Nullable<FixtureStatefulItem>[]>;
     fixturePaginateStatefulItems(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Pagination | Promise<Pagination>;
-    hubFindAppAccount(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<HubAppAccount> | Promise<Nullable<HubAppAccount>>;
-    hubFindAppAccountById(appId?: Nullable<string>, accountId?: Nullable<string>, constraint?: Nullable<QueryStatementInput>): Nullable<HubAppAccount> | Promise<Nullable<HubAppAccount>>;
-    hubGetAppsAccounts(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<HubAppAccount>[] | Promise<Nullable<HubAppAccount>[]>;
-    hubPaginateAppsAccounts(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Pagination | Promise<Pagination>;
     hubFindApp(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<HubApp> | Promise<Nullable<HubApp>>;
     hubFindAppById(id?: Nullable<string>, constraint?: Nullable<QueryStatementInput>): Nullable<HubApp> | Promise<Nullable<HubApp>>;
     hubGetApps(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<HubApp>[] | Promise<Nullable<HubApp>[]>;
@@ -4206,10 +4199,6 @@ export interface IQuery {
     reportingFindReportCategoryById(id?: Nullable<string>, constraint?: Nullable<QueryStatementInput>): Nullable<ReportingReportCategory> | Promise<Nullable<ReportingReportCategory>>;
     reportingGetReportCategories(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<ReportingReportCategory>[] | Promise<Nullable<ReportingReportCategory>[]>;
     reportingPaginateReportCategories(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Pagination | Promise<Pagination>;
-    reportingFindReportFavorite(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<ReportingReportFavorite> | Promise<Nullable<ReportingReportFavorite>>;
-    reportingFindReportFavoriteById(reportId?: Nullable<string>, constraint?: Nullable<QueryStatementInput>): Nullable<ReportingReportFavorite> | Promise<Nullable<ReportingReportFavorite>>;
-    reportingGetReportsFavorites(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<ReportingReportFavorite>[] | Promise<Nullable<ReportingReportFavorite>[]>;
-    reportingPaginateReportsFavorites(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Pagination | Promise<Pagination>;
     reportingFindReport(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<ReportingReport> | Promise<Nullable<ReportingReport>>;
     reportingFindReportById(id?: Nullable<string>, constraint?: Nullable<QueryStatementInput>): Nullable<ReportingReport> | Promise<Nullable<ReportingReport>>;
     reportingGetReports(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<ReportingReport>[] | Promise<Nullable<ReportingReport>[]>;
@@ -4463,11 +4452,6 @@ export interface IMutation {
     fixtureUpdateStatefulItemById(payload: FixtureUpdateStatefulItemByIdInput, constraint?: Nullable<QueryStatementInput>): Nullable<FixtureStatefulItem> | Promise<Nullable<FixtureStatefulItem>>;
     fixtureDeleteStatefulItemById(id: string, constraint?: Nullable<QueryStatementInput>): Nullable<FixtureStatefulItem> | Promise<Nullable<FixtureStatefulItem>>;
     fixtureTransitionStatefulItem(payload: FixtureTransitionStatefulItemInput): Nullable<FixtureStatefulItem> | Promise<Nullable<FixtureStatefulItem>>;
-    hubCreateAppAccount(payload: HubCreateAppAccountInput): Nullable<HubAppAccount> | Promise<Nullable<HubAppAccount>>;
-    hubCreateAppsAccounts(payload: Nullable<HubCreateAppAccountInput>[]): boolean | Promise<boolean>;
-    hubUpdateAppAccountById(payload: HubUpdateAppAccountByIdInput, constraint?: Nullable<QueryStatementInput>): Nullable<HubAppAccount> | Promise<Nullable<HubAppAccount>>;
-    hubDeleteAppAccountById(appId: string, accountId: string, constraint?: Nullable<QueryStatementInput>): Nullable<HubAppAccount> | Promise<Nullable<HubAppAccount>>;
-    hubDeleteAppsAccounts(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<HubAppAccount>[] | Promise<Nullable<HubAppAccount>[]>;
     hubCreateApp(payload: HubCreateAppInput): Nullable<HubApp> | Promise<Nullable<HubApp>>;
     hubUpdateAppById(payload: HubUpdateAppByIdInput, constraint?: Nullable<QueryStatementInput>): Nullable<HubApp> | Promise<Nullable<HubApp>>;
     hubDeleteAppById(id: string, constraint?: Nullable<QueryStatementInput>): Nullable<HubApp> | Promise<Nullable<HubApp>>;
@@ -4533,11 +4517,6 @@ export interface IMutation {
     reportingUpdateReportCategories(payload: ReportingUpdateReportCategoriesInput, query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<ReportingReportCategory>[] | Promise<Nullable<ReportingReportCategory>[]>;
     reportingDeleteReportCategoryById(id: string, constraint?: Nullable<QueryStatementInput>): Nullable<ReportingReportCategory> | Promise<Nullable<ReportingReportCategory>>;
     reportingDeleteReportCategories(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<ReportingReportCategory>[] | Promise<Nullable<ReportingReportCategory>[]>;
-    reportingCreateReportFavorite(payload: ReportingCreateReportFavoriteInput): Nullable<ReportingReportFavorite> | Promise<Nullable<ReportingReportFavorite>>;
-    reportingCreateReportsFavorites(payload: Nullable<ReportingCreateReportFavoriteInput>[]): boolean | Promise<boolean>;
-    reportingUpdateReportFavoriteById(payload: ReportingUpdateReportFavoriteByIdInput, constraint?: Nullable<QueryStatementInput>): Nullable<ReportingReportFavorite> | Promise<Nullable<ReportingReportFavorite>>;
-    reportingDeleteReportFavoriteById(reportId: string, constraint?: Nullable<QueryStatementInput>): Nullable<ReportingReportFavorite> | Promise<Nullable<ReportingReportFavorite>>;
-    reportingDeleteReportsFavorites(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<ReportingReportFavorite>[] | Promise<Nullable<ReportingReportFavorite>[]>;
     reportingCreateReport(payload: ReportingCreateReportInput): Nullable<ReportingReport> | Promise<Nullable<ReportingReport>>;
     reportingUpdateReportById(payload: ReportingUpdateReportByIdInput, constraint?: Nullable<QueryStatementInput>): Nullable<ReportingReport> | Promise<Nullable<ReportingReport>>;
     reportingUpdateReports(payload: ReportingUpdateReportsInput, query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<ReportingReport>[] | Promise<Nullable<ReportingReport>[]>;

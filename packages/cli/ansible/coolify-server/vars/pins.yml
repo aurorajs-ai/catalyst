@@ -12,3 +12,10 @@ rclone_version: '1.75.2'
 rclone_sha256:
   amd64: efbfe852181f7191eb3c9043ed1ab49c9b2d0ba045c61c926a5da111c939ec5c
   arm64: b8ba161d5c837206fad79ff1aabf0a81aa02a5fb164cdbc0ff5db4160aecd278
+
+# Self-hosted runner (roles/runner). The official actions/runner release; asset names use x64/arm64.
+# The pin is the INSTALL version: the runner keeps its upstream self-update on (see ansible/README.md).
+actions_runner_version: '2.338.2'
+actions_runner_sha256:
+  x64: baebf204307bac6193480852732f0aba2ae97b6c5597c244f4d5558390147c40
+  arm64: 670adb2f268fe21dcbb58b3db0e0aa9d5b3bddfe2c651481336e561ff86de945
