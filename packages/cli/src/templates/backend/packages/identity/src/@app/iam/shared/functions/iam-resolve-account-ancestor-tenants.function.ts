@@ -13,7 +13,7 @@ import type { IamTenantTreeRow } from './iam-resolve-account-tenants.function.js
  * Not an authorization boundary: it only decides which shared table views an account sees.
  * Tenant-scoped data keeps reading `dTenants`.
  *
- * @rule BR-IAM-ACCOUNT-015
+ * @rule BR-IAM-ACCOUNT-023
  */
 export const iamResolveAccountAncestorTenants = (
   directTenantIds: string[],
