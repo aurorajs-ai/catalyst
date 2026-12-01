@@ -2,7 +2,12 @@ import '@angular/compiler';
 import { Component, input, output } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute, convertToParamMap } from '@angular/router';
-import { DataTableLayoutStore, SessionStorageDataTableLayoutStore } from '@aurora/components';
+import {
+  DataTableLayoutStore,
+  DataTableViewsStore,
+  NoDataTableViewsStore,
+  SessionStorageDataTableLayoutStore,
+} from '@aurora/components';
 import { provideTransloco } from '@jsverse/transloco';
 import {
   type BusinessPartnerPortalLegalEntityContact,
@@ -50,6 +55,7 @@ describe('LegalEntityContactListComponent (embed mode)', () => {
     TestBed.configureTestingModule({
       providers: [
         { provide: DataTableLayoutStore, useClass: SessionStorageDataTableLayoutStore },
+        { provide: DataTableViewsStore, useClass: NoDataTableViewsStore },
         provideTransloco({ config: { availableLangs: ['en'], defaultLang: 'en' } }),
         { provide: Apollo, useValue: apollo },
         {

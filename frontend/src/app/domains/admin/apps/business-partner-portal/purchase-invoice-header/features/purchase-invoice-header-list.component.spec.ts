@@ -1,8 +1,14 @@
 import '@angular/compiler';
+import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute, convertToParamMap } from '@angular/router';
-import { CustomFieldCatalogService } from '@aurora';
-import { DataTableLayoutStore, SessionStorageDataTableLayoutStore } from '@aurora/components';
+import { CurrentAccountService, CustomFieldCatalogService } from '@aurora';
+import {
+  DataTableLayoutStore,
+  DataTableViewsStore,
+  NoDataTableViewsStore,
+  SessionStorageDataTableLayoutStore,
+} from '@aurora/components';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { toast } from '@spartan-ng/brain/sonner';
 import { Apollo } from 'apollo-angular';
@@ -51,6 +57,12 @@ function setupWithRows(rows: ReturnType<typeof row>[]) {
     ],
     providers: [
       { provide: DataTableLayoutStore, useClass: SessionStorageDataTableLayoutStore },
+      { provide: DataTableViewsStore, useClass: NoDataTableViewsStore },
+      {
+        // the views manager reads the session account to gate sharing and editing
+        provide: CurrentAccountService,
+        useValue: { tenants: signal([]), accountId: signal(null), hasPermission: () => false },
+      },
       { provide: Apollo, useValue: apollo },
       { provide: CustomFieldCatalogService, useValue: { fetch: () => of({ groups: [] }) } },
       {
@@ -227,6 +239,12 @@ describe('PurchaseInvoiceHeaderListComponent', () => {
       ],
       providers: [
         { provide: DataTableLayoutStore, useClass: SessionStorageDataTableLayoutStore },
+        { provide: DataTableViewsStore, useClass: NoDataTableViewsStore },
+        {
+          // the views manager reads the session account to gate sharing and editing
+          provide: CurrentAccountService,
+          useValue: { tenants: signal([]), accountId: signal(null), hasPermission: () => false },
+        },
         {
           provide: Apollo,
           useValue: { query: () => of({ data: { objects: [] } }), mutate: () => of({ data: {} }) },

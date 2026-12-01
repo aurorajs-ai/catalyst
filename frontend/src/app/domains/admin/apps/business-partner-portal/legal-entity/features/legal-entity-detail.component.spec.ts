@@ -8,7 +8,12 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { ActivatedRoute, provideRouter } from '@angular/router';
 import { CustomFieldCatalogService } from '@aurora';
-import { DataTableLayoutStore, SessionStorageDataTableLayoutStore } from '@aurora/components';
+import {
+  DataTableLayoutStore,
+  DataTableViewsStore,
+  NoDataTableViewsStore,
+  SessionStorageDataTableLayoutStore,
+} from '@aurora/components';
 import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { toast } from '@spartan-ng/brain/sonner';
 import {
@@ -64,6 +69,7 @@ describe('LegalEntityDetailComponent', () => {
       ],
       providers: [
         { provide: DataTableLayoutStore, useClass: SessionStorageDataTableLayoutStore },
+        { provide: DataTableViewsStore, useClass: NoDataTableViewsStore },
         provideRouter([]),
         {
           provide: Apollo,
