@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@carlos'
 created_date: '2026-11-28T09:13:04Z'
-updated_date: '2026-12-01T17:39:23Z'
+updated_date: '2026-12-01T17:41:27Z'
 labels:
   - tier:complex
   - lane:frontier
@@ -128,6 +128,14 @@ created: 2026-12-01T17:22:08Z
 ---
 
 PR mergeado: tarea completada.
+
+---
+
+created: 2026-12-01T17:41:27Z
+
+---
+
+Done escrito a mano revertido a In Progress: la rama task/T-462 existe pero GitHub no reporta su PR como mergeada (estado: OPEN).
 
 ---
 <!-- COMMENTS:END -->
