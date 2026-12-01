@@ -20,6 +20,8 @@ export class ToolsGetVisibleTableViewHandler {
    * direct tenants and their ancestors. The statement is built here from the principal, never from
    * the client, and nothing filters the rows afterwards. With no tenant at all the shared branch is
    * left out (fail-closed): the account sees only its own personal views.
+   *
+   * @rule BR-TOOLS-TABLE-VIEW-001
    */
   async main(
     tableId: string,

@@ -68,6 +68,7 @@ export class IamUpdateAccountByIdHandler {
   /**
    * @rule BR-IAM-ACCOUNT-012 — dApplicationCodes/dPermissions/dTenants/dAncestorTenants are readonly for clients.
    * @rule BR-IAM-ACCOUNT-015 — dTenants and dAncestorTenants are derived from the direct tenants.
+   * @rule BR-IAM-ACCOUNT-023 — dAncestorTenants comes from the shared ancestor walk, never from the client.
    * @rule BR-IAM-ACCOUNT-014 — a record managed by another module refuses this write with a 409.
    * @rule BR-IAM-ACCOUNT-017 — the caller must hold the permissions of the roles being ADDED only.
    * @rule BR-IAM-ACCOUNT-018 — an account holding SUDO can only be updated by a caller holding SUDO.

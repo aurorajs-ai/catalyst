@@ -16,6 +16,8 @@ interface IamAccountDeletedDomainEvent {
  * Fire-and-forget and outside the delete transaction: if this fails after the account is gone, the
  * personal views stay orphaned and invisible (their owner can no longer sign in) and the event
  * loader logs the failure, so there is no `try/catch` here.
+ *
+ * @rule BR-TOOLS-TABLE-VIEW-005
  */
 @Injectable()
 export class ToolsTableViewAccountDeletedListener {
