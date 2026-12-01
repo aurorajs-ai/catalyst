@@ -19,8 +19,8 @@ their template is.
 
 ## 2. Session surface: direct tenants
 
-- [ ] 2.1 RED: extend the `CurrentAccountIamAdapter` spec (`tenants` maps `iamMeAccount.tenants` to `{ id, name }`, empty before load) and the anonymous adapter spec (`tenants` empty, no query), and see them fail
-- [ ] 2.2 GREEN: add `tenants` to `CurrentAccountService` (`frontend/src/@aurora/modules/authentication/shared/current-account.service.ts`), the anonymous adapter and the IAM adapter; add `tenants { id name }` to `meAccountQuery` (`account.graphql.ts`); add the member to the port stubs of the dashboard specs; run `pnpm front:graphql:types`; verify 2.1 passes and `pnpm --filter aurora-front exec tsc --noEmit -p tsconfig.app.json` compiles
+- [x] 2.1 RED: extend the `CurrentAccountIamAdapter` spec (`tenants` maps `iamMeAccount.tenants` to `{ id, name }`, empty before load) and the anonymous adapter spec (`tenants` empty, no query), and see them fail
+- [x] 2.2 GREEN: add `tenants` to `CurrentAccountService` (`frontend/src/@aurora/modules/authentication/shared/current-account.service.ts`), the anonymous adapter and the IAM adapter; add `tenants { id name }` to `meAccountQuery` (`account.graphql.ts`); add the member to the port stubs of the dashboard specs; run `pnpm front:graphql:types`; verify 2.1 passes and `pnpm --filter aurora-front exec tsc --noEmit -p tsconfig.app.json` compiles
 
 ## 3. `DataTableViewsStore` port and scaffold default
 

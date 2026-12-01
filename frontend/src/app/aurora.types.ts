@@ -29122,6 +29122,7 @@ export type IamMeAccountQuery = {
     email?: string | null;
     username: string;
     dPermissions: any;
+    tenants?: Array<{ __typename?: 'IamTenant'; id: string; name: string } | null> | null;
     user?: {
       __typename?: 'IamUser';
       id: string;

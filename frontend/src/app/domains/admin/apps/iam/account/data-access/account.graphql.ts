@@ -201,6 +201,10 @@ export const meAccountQuery: TypedDocumentNode<IamMeAccountQuery, IamMeAccountQu
       email
       username
       dPermissions
+      tenants {
+        id
+        name
+      }
       user {
         id
         name

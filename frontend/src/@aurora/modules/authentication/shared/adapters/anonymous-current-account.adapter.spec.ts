@@ -24,6 +24,14 @@ describe('AnonymousCurrentAccountAdapter', () => {
     });
   });
 
+  describe('tenants signal', () => {
+    it('is empty: an anonymous session belongs to no tenant, also after load()', () => {
+      adapter.load();
+
+      expect(adapter.tenants()).toEqual([]);
+    });
+  });
+
   describe('load()', () => {
     it('is a no-op: calling it does not throw', () => {
       expect(() => adapter.load()).not.toThrow();
