@@ -3,9 +3,11 @@ id: T-457
 title: >-
   Verificar el aislamiento por cuenta de las APIs genéricas de report,
   report-favorite y hub app-account
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@carlos'
 created_date: '2026-11-27T18:50:12Z'
+updated_date: '2026-12-01T07:56:39Z'
 labels:
   - tier:medium
   - lane:frontier
