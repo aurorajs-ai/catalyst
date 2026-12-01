@@ -89,30 +89,6 @@
       "path": "backend/src/@app/hub/app-account/application/create/hub-create-app-account.service.ts"
     },
     {
-      "integrity": "sha1:a5001b3844736824208307bb1cff9fb45f38a4fc",
-      "path": "backend/src/@app/hub/app-account/application/create/hub-create-apps-accounts.handler.ts"
-    },
-    {
-      "integrity": "sha1:62eacc0a1a8b4cff41e5a292d076ac99616f5dbe",
-      "path": "backend/src/@app/hub/app-account/application/create/hub-create-apps-accounts.service.ts"
-    },
-    {
-      "integrity": "sha1:ccdf485518ab6ba7c9b5d7cb8504781861f15ff0",
-      "path": "backend/src/@app/hub/app-account/application/delete/hub-delete-app-account-by-id.handler.ts"
-    },
-    {
-      "integrity": "sha1:7475f9b0b0b6cbfb89f90941985069e2344d85ff",
-      "path": "backend/src/@app/hub/app-account/application/delete/hub-delete-app-account-by-id.service.ts"
-    },
-    {
-      "integrity": "sha1:ce285fbfde0542f30d2e0be92f386de1f826ebc9",
-      "path": "backend/src/@app/hub/app-account/application/delete/hub-delete-apps-accounts.handler.ts"
-    },
-    {
-      "integrity": "sha1:6b2d34cb73ee7d2934605b4915d4f03cec0f8e3c",
-      "path": "backend/src/@app/hub/app-account/application/delete/hub-delete-apps-accounts.service.ts"
-    },
-    {
       "integrity": "sha1:d1a6e0f07a1dc71f100432d8c86cc167e69b8cfc",
       "path": "backend/src/@app/hub/app-account/application/find/hub-find-app-account-by-id.handler.ts"
     },
@@ -121,28 +97,12 @@
       "path": "backend/src/@app/hub/app-account/application/find/hub-find-app-account-by-id.service.ts"
     },
     {
-      "integrity": "sha1:a1d2caf76dedd7eaec2cded0a26dd59629ae5904",
-      "path": "backend/src/@app/hub/app-account/application/find/hub-find-app-account.handler.ts"
-    },
-    {
-      "integrity": "sha1:f7be39d339fde1c1d8ed90e559be12346c7f3020",
-      "path": "backend/src/@app/hub/app-account/application/find/hub-find-app-account.service.ts"
-    },
-    {
       "integrity": "sha1:84fba24a03747299797d040cd8167f0b09a7de3e",
       "path": "backend/src/@app/hub/app-account/application/get/hub-get-apps-accounts.handler.ts"
     },
     {
       "integrity": "sha1:fc0e4f0f995209a935f03c3b37842fbb90b75412",
       "path": "backend/src/@app/hub/app-account/application/get/hub-get-apps-accounts.service.ts"
-    },
-    {
-      "integrity": "sha1:ac8fef12a086a13b2e22a746f3f49003c7c41aba",
-      "path": "backend/src/@app/hub/app-account/application/paginate/hub-paginate-apps-accounts.handler.ts"
-    },
-    {
-      "integrity": "sha1:585c163590bf7df73edecd0f6c0a3ab124ff5298",
-      "path": "backend/src/@app/hub/app-account/application/paginate/hub-paginate-apps-accounts.service.ts"
     },
     {
       "integrity": "sha1:a9c41e877ffccec5adb3bf219406df03ea025a9f",
@@ -257,55 +217,15 @@
       "path": "backend/src/@api/hub/app/resolvers/hub-update-app-by-id.resolver.ts"
     },
     {
-      "integrity": "sha1:b68c8631403912460fe2053a13db615788bd1f2b",
-      "path": "backend/src/@api/hub/app-account/controllers/hub-create-app-account.controller.ts"
-    },
-    {
-      "integrity": "sha1:df8a5ecb9bdb9066f4f07d099918140cb3d7bc48",
-      "path": "backend/src/@api/hub/app-account/controllers/hub-create-apps-accounts.controller.ts"
-    },
-    {
-      "integrity": "sha1:8c1b17c6d199fb357198d1af7298d5bec721feb5",
-      "path": "backend/src/@api/hub/app-account/controllers/hub-delete-app-account-by-id.controller.ts"
-    },
-    {
-      "integrity": "sha1:f7dac8500a0dbc6b2139f25103d1f4d182f5777c",
-      "path": "backend/src/@api/hub/app-account/controllers/hub-delete-apps-accounts.controller.ts"
-    },
-    {
-      "integrity": "sha1:76bef7e1c3ec4de7ea0fdfe9759471b8ce2e7869",
-      "path": "backend/src/@api/hub/app-account/controllers/hub-find-app-account-by-id.controller.ts"
-    },
-    {
-      "integrity": "sha1:4245c61d30a316724e8fafad305610cab096a37a",
-      "path": "backend/src/@api/hub/app-account/controllers/hub-find-app-account.controller.ts"
-    },
-    {
-      "integrity": "sha1:31ff3382ed68a0afb53dd93d6597334ccc85f6dc",
-      "path": "backend/src/@api/hub/app-account/controllers/hub-get-apps-accounts.controller.ts"
-    },
-    {
-      "integrity": "sha1:ec9c84dedab99498e779d4b48bc42f8eea4689d6",
-      "path": "backend/src/@api/hub/app-account/controllers/hub-paginate-apps-accounts.controller.ts"
-    },
-    {
-      "integrity": "sha1:edcecfbfeababc492885cd05944cc00e334df6c5",
-      "path": "backend/src/@api/hub/app-account/controllers/hub-update-app-account-by-id.controller.ts"
-    },
-    {
-      "integrity": "sha1:c1f04fab79881b1e6a0d798a41f1329ec1c69886",
+      "integrity": "sha1:1678fd94e7b1ede992e4f137cc60328357d834ed",
       "path": "backend/src/@api/hub/app-account/dto/hub-app-account.dto.ts"
     },
     {
-      "integrity": "sha1:5fe0e00a9a8a42894c5a8f0e0c56c5db85bb93c1",
-      "path": "backend/src/@api/hub/app-account/dto/hub-create-app-account.dto.ts"
-    },
-    {
-      "integrity": "sha1:0b4f422ed8e61fb92efbf3a2a399f1a1acc82901",
+      "integrity": "sha1:ccac0d1ac0b1b5e1a9cee77604b24ebbb1b6a659",
       "path": "backend/src/@api/hub/app-account/dto/hub-update-app-account-by-id.dto.ts"
     },
     {
-      "integrity": "sha1:d03bfcde3b41f93622a145e17833a92e99d0b58f",
+      "integrity": "sha1:ac346cc73953540a932bcda9609b6325912063f5",
       "path": "backend/src/@api/hub/app-account/dto/hub-update-apps-accounts.dto.ts"
     },
     {
@@ -313,48 +233,12 @@
       "path": "backend/src/@api/hub/app-account/dto/index.ts"
     },
     {
-      "integrity": "sha1:cf3926cfc65eacaf2befafd778ea810649820c49",
+      "integrity": "sha1:016e52a9a2c6658929a912de99f49ff49ec899d4",
       "path": "backend/src/@api/hub/app-account/graphql/hub-app-account.graphql"
     },
     {
       "integrity": "sha1:5c4b998525b061ac57c34d7a02d2d53e105ea906",
       "path": "backend/src/@api/hub/app-account/index.ts"
-    },
-    {
-      "integrity": "sha1:43c7e257ea7554b2ea2c38c130226ca4c0a5882a",
-      "path": "backend/src/@api/hub/app-account/resolvers/hub-create-app-account.resolver.ts"
-    },
-    {
-      "integrity": "sha1:9f48329d42e6642dae596d43413a8365393a6c8d",
-      "path": "backend/src/@api/hub/app-account/resolvers/hub-create-apps-accounts.resolver.ts"
-    },
-    {
-      "integrity": "sha1:6a670a895b5be3beb8444385285894ac0cdaf341",
-      "path": "backend/src/@api/hub/app-account/resolvers/hub-delete-app-account-by-id.resolver.ts"
-    },
-    {
-      "integrity": "sha1:97d0880fccc98b5df917778bee0b00c052b8b2bb",
-      "path": "backend/src/@api/hub/app-account/resolvers/hub-delete-apps-accounts.resolver.ts"
-    },
-    {
-      "integrity": "sha1:94f43a1edafb34869e8b0956524b5b256687db1a",
-      "path": "backend/src/@api/hub/app-account/resolvers/hub-find-app-account-by-id.resolver.ts"
-    },
-    {
-      "integrity": "sha1:10580348452f84b06bc334105b703dbab41f0b06",
-      "path": "backend/src/@api/hub/app-account/resolvers/hub-find-app-account.resolver.ts"
-    },
-    {
-      "integrity": "sha1:618e5c0af07e60a0a963180d20c4336ef952d839",
-      "path": "backend/src/@api/hub/app-account/resolvers/hub-get-apps-accounts.resolver.ts"
-    },
-    {
-      "integrity": "sha1:6490da2a17128d57554a57af210ed5ce9fce58ff",
-      "path": "backend/src/@api/hub/app-account/resolvers/hub-paginate-apps-accounts.resolver.ts"
-    },
-    {
-      "integrity": "sha1:55806a99441685dd41632a74b7043878eda9fc6b",
-      "path": "backend/src/@api/hub/app-account/resolvers/hub-update-app-account-by-id.resolver.ts"
     },
     {
       "integrity": "sha1:543995efcac1c4d7d65a4a8f0e808fc43b61f845",
