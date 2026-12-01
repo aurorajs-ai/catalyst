@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Cross-cutting platform capabilities offered to every other bounded context: database migrations, stored procedures, webhooks, application-wide key-value configuration, runtime-defined custom fields, a catalog of mailboxes the platform reads and sends from, and a catalog of file storages the platform writes files to. Central hub for cross-cutting technical concerns.
+Cross-cutting platform capabilities offered to every other bounded context: database migrations, stored procedures, webhooks, application-wide key-value configuration, runtime-defined custom fields, a catalog of mailboxes the platform reads and sends from, a catalog of file storages the platform writes files to, and server-side saved views of a list. Central hub for cross-cutting technical concerns.
 
 ## Modules
 
@@ -15,6 +15,7 @@ Cross-cutting platform capabilities offered to every other bounded context: data
 | key-value | Application-wide configuration store. Supports multiple data types (string, number, boolean, date, object, array, secret) with caching and activation control. |
 | mailbox | Catalog of e-mail addresses the platform logs into: one row per address, usable by any bounded context by id. Each direction (inbound = read, outbound = send) has its own provider (inbound `GOOGLE`/`IMAP`/`MICROSOFT_365`, outbound `GOOGLE`/`MICROSOFT_365`/`SMTP`), JSON secret (BR-TOOLS-MAILBOX-001) and status (`CONFIGURED`/`VERIFIED`/`CONNECTION_ERROR`, BR-TOOLS-MAILBOX-002). Not the supplier-portal PRD's "Buzones/Códigos" (destination addresses). |
 | file-storage | Catalog of external storages the platform writes files to (write-only), usable by any bounded context by id. One row per storage with a provider (`SFTP`), an encrypted JSON secret validated on save by the provider's own parser, and a server-maintained status (`CONFIGURED`/`VERIFIED`/`CONNECTION_ERROR`). Consumers write through the port `TOOLS_FILE_STORAGE_WRITER` (`write`, `testConnection`) and reference the row by a real foreign key; the secret never leaves `tools`. Reading or serving files is `storage-account`, not this module. |
+| table-view | Saved views of a list, identified by its `tableId` (`<bc>.<module>.<variant>[.<dataKey>]`). A view stores a name, an owner, `isShared`, a `tenantId`, `isDefault` and a `state` holding only filter, sort and column layout. Written only through five owner operations (`get-visible`, `create-own`, `update-own`, `delete-own`, `save-default-columns`); the generated administration screen is read-only. |
 | custom-field-group | Visual section rendered on a consuming entity's form and reuse unit for its definitions. Associates to N entities via its own `entityTypes` array of aggregateName strings (BR-TOOLS-CUSTOM-FIELD-004). `sort` orders it among sibling groups (BR-TOOLS-CUSTOM-FIELD-009). `isTab` renders it as its own runtime tab (BR-TOOLS-CUSTOM-FIELD-010). `icon` is an image URL (not a Lucide name) rendered as an `<img>` beside the label/tab trigger. `headerClasses` merges Tailwind utility classes over the default section-header style. |
 | custom-field-definition | Typed field definition (TEXT/NUMBER/DATE/BOOLEAN/SELECT/MULTISELECT/ENCRYPTED), belonging to one group (BR-TOOLS-CUSTOM-FIELD-001). Carries `required`, `searchable` and, for NUMBER, `scale`. `type` is `createOnly` (BR-TOOLS-CUSTOM-FIELD-008). An ENCRYPTED value lives in `value_encrypted` (BR-TOOLS-CUSTOM-FIELD-007). `sort` orders it among sibling definitions within its group (BR-TOOLS-CUSTOM-FIELD-009). `classes` merges Tailwind utility classes over the field's per-type default width. Consuming aggregates resolve it through `IToolsCustomFieldDefinitionReader`. |
 | custom-field-option | Option catalog backing SELECT/MULTISELECT definitions. Each option belongs to exactly one definition and carries a machine `code` (BR-TOOLS-CUSTOM-FIELD-005) plus a translatable label. |
@@ -89,6 +90,26 @@ seeder.
   account with domain-wide delegation for `https://mail.google.com/`.
 - **Out of scope.** System mail (password reset, notices) stays in `@config/mailer`.
 - Detail: `backend/.claude/skills/catalyst-tools/SKILL.md` § mailbox.
+
+## Table views capability
+
+- **Owner operations.** The account always comes from the token, never from the payload. Every
+  operation requires the list's read permission `<bc>.<module>.get`, derived from the `tableId`;
+  `iam.sudo` does not exempt.
+- **Visibility.** An account sees its own personal views and the shared views of its direct tenants
+  and of their ancestors (`dAncestorTenants` of the principal). It never sees the shared views of
+  its children or siblings.
+- **Sharing.** Needs `tools.tableView.share` (seeded with `roleIds: []`, assigned manually) and one
+  direct tenant of the owner. Only the owner edits or deletes a view; `iam.sudo` also edits and
+  deletes shared views of others, never their personal views.
+- **State.** Filter, sort and column layout only. Search, page and page size are rejected: they live
+  in the URL.
+- **Default view.** One personal view per account and `tableId`, columns only, created or replaced
+  by `save-default-columns` (deterministic UUID v5 id plus upsert). It is what the installed
+  frontend adapter of `DataTableLayoutStore` reads and writes.
+- **Account deletion.** The `iam.account.deleted` listener deletes the account's personal views and
+  keeps its shared views with no owner.
+- Detail: `backend/.claude/skills/catalyst-tools/SKILL.md` § table-view.
 
 ## Dependencies
 
