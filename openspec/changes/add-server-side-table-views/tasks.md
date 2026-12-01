@@ -84,7 +84,7 @@ If the owner declines, delete this group and record AC #8's frontend half as mov
 - [x] 11.2 AC #12 — run `/processes:check` and `/business-rules:check` over the `iam` diff; record the result in the Backlog task
 - [x] 11.3 AC #13 — review the `tools` manual with `catalyst-user-manual` (task, diff and chapter); write the `table-view` admin chapter if the screen is in the navigation tree; record the result
 - [x] 11.4 AC #14 — review the `iam` manual with `catalyst-user-manual`; record «sin cambios» or the chapters updated
-- [ ] 11.5 Verify `pnpm --filter aurora-back test src/@app/tools/table-view/ src/@app/iam/`, the e2e of 8.1, Prettier and the barrels lint pass on the whole diff
+- [x] 11.5 Verify `pnpm --filter aurora-back test src/@app/tools/table-view/ src/@app/iam/`, the e2e of 8.1, Prettier and the barrels lint pass on the whole diff
 
 ## 12. Verification gates (fresh context, never the implementer)
 
