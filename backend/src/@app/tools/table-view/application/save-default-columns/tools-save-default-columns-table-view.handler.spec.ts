@@ -68,6 +68,12 @@ describe('ToolsSaveDefaultColumnsTableViewHandler', () => {
     expect(saveService.main.mock.calls[0][1]).toBe(handlerMeta);
   });
 
+  it('never carries activeViewId, so a column save leaves the active view pointer untouched', async () => {
+    await handler.main({ tableId: 'iam.tag.list', columns: COLUMNS }, account(), handlerMeta);
+
+    expect(Object.keys(saved())).not.toContain('activeViewId');
+  });
+
   it('derives the same id for the same account and tableId, so concurrent saves meet on one row', async () => {
     await handler.main({ tableId: 'iam.tag.list', columns: COLUMNS }, account(), handlerMeta);
     await handler.main({ tableId: 'iam.tag.list', columns: {} }, account(), handlerMeta);

@@ -36,6 +36,7 @@ export const toolsTableViewFields: TypedDocumentNode<ToolsTableViewFieldsFragmen
     tenantId
     isDefault
     state
+    activeViewId
     createdAt
     updatedAt
   }

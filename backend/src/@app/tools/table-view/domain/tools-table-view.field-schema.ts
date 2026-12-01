@@ -63,6 +63,12 @@ export const ToolsTableViewFieldSchema: FieldSchema[] = [
     nullable: false,
   },
   {
+    name: 'activeViewId',
+    type: 'id',
+    nullable: true,
+    maxLength: 36,
+  },
+  {
     name: 'createdAt',
     type: 'dateTime',
     nullable: true,
