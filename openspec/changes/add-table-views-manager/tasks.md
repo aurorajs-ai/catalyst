@@ -43,10 +43,10 @@ their template is.
 
 ## 6. Column toggle apply API and the view-state module
 
-- [ ] 6.1 RED: spec for `lib/table-view-state.ts` (`buildViewState` never carries search, page or size; `isViewModified` ignores search, page, size and `view`, compares filters canonically, reads an undecodable stored filter as modified, compares columns only when the reference has them, and uses the declared layout for «Vista predeterminada») and see it fail
-- [ ] 6.2 GREEN: implement `lib/table-view-state.ts` and export it through the barrel (design D8); verify 6.1 passes
-- [ ] 6.3 RED: extend `column-toggle.component.spec.ts` (`declaredLayout()` returns the snapshot; `applyLayout` drops unknown ids and returns them, keeps declared sticky columns pinned, keeps the declared visibility of columns the layout omits, and the change is persisted through `DataTableLayoutStore`; `reset()` is callable from outside) and see it fail
-- [ ] 6.4 GREEN: add the public surface to `column-toggle.component.ts` without changing its persistence (design D8); verify 6.3 and the existing toggle specs pass
+- [x] 6.1 RED: spec for `lib/table-view-state.ts` (`buildViewState` never carries search, page or size; `isViewModified` ignores search, page, size and `view`, compares filters canonically, reads an undecodable stored filter as modified, compares columns only when the reference has them, and uses the declared layout for «Vista predeterminada») and see it fail
+- [x] 6.2 GREEN: implement `lib/table-view-state.ts` and export it through the barrel (design D8); verify 6.1 passes
+- [x] 6.3 RED: extend `column-toggle.component.spec.ts` (`declaredLayout()` returns the snapshot; `applyLayout` drops unknown ids and returns them, keeps declared sticky columns pinned, keeps the declared visibility of columns the layout omits, and the change is persisted through `DataTableLayoutStore`; `reset()` is callable from outside) and see it fail
+- [x] 6.4 GREEN: add the public surface to `column-toggle.component.ts` without changing its persistence (design D8); verify 6.3 and the existing toggle specs pass
 
 ## 7. The views manager component
 
