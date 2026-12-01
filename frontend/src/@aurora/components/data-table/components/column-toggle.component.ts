@@ -379,7 +379,55 @@ export class ColumnToggle<T> {
     column.pin(isPinnedLeft ? false : 'left');
   }
 
-  protected reset() {
+  /** The layout the table declared at first render: what `reset()` restores and a default view is. */
+  declaredLayout(): ColumnLayout {
+    return {
+      columnPinning: {
+        left: [...(this.defaultPinning.left ?? [])],
+        right: [...(this.defaultPinning.right ?? [])],
+      },
+      columnVisibility: { ...this.defaultVisibility },
+      columnOrder: [...this.defaultOrder],
+    };
+  }
+
+  /**
+   * Applies a stored layout (a saved view's) to the table; the persistence effect then saves it
+   * as the account's layout, like any other change. Ids the table does not have are ignored and
+   * returned. Declared sticky columns stay pinned (hard locks) and declared visibility holds for
+   * the columns the layout does not name.
+   */
+  applyLayout(layout: ColumnLayout): readonly string[] {
+    const table = this.table();
+    const known = new Set(table.getAllColumns().map((column) => column.id));
+    const dropped = new Set<string>();
+    const keep = (ids: readonly string[]): string[] =>
+      ids.filter((id) => {
+        if (known.has(id)) return true;
+        dropped.add(id);
+        return false;
+      });
+
+    const left = keep(layout.columnPinning.left ?? []);
+    const right = keep(layout.columnPinning.right ?? []);
+    const visibility = Object.fromEntries(
+      Object.entries(layout.columnVisibility).filter(([id]) => keep([id]).length > 0),
+    );
+    const order = keep(layout.columnOrder);
+
+    const declaredLeft = (this.defaultPinning.left ?? []).filter((id) => !left.includes(id));
+    const declaredRight = (this.defaultPinning.right ?? []).filter((id) => !right.includes(id));
+    table.setColumnPinning({
+      left: [...declaredLeft, ...left],
+      right: [...right, ...declaredRight],
+    });
+    table.setColumnVisibility({ ...this.defaultVisibility, ...visibility });
+    table.setColumnOrder(order);
+
+    return [...dropped];
+  }
+
+  reset() {
     this.lastKnownLayout = this.serialize({
       columnPinning: this.defaultPinning,
       columnVisibility: this.defaultVisibility,

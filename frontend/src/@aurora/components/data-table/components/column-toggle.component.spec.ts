@@ -1,8 +1,9 @@
 import '@angular/compiler';
 import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
-import type { Table } from '@tanstack/angular-table';
+import type { Table, VisibilityState } from '@tanstack/angular-table';
 import { Subject, of } from 'rxjs';
+import { useTableColumnVisibility } from '../../../composables/atoms/data-table/use-table-column-visibility';
 import { useDataTable } from '../../../composables/presets/use-data-table';
 import { DataTableLayoutStore, type ColumnLayout } from '../services/data-table-layout-store';
 import { LocalStorageDataTableLayoutStore } from '../services/local-storage-data-table-layout-store';
@@ -38,6 +39,7 @@ function mount(
   tableId: string,
   router = { url: '/iam/tag' },
   store: DataTableLayoutStore = new LocalStorageDataTableLayoutStore(),
+  declared: { columns?: DataTableColumnDef<Row>[]; visibility?: VisibilityState } = {},
 ) {
   TestBed.configureTestingModule({
     providers: [
@@ -48,7 +50,12 @@ function mount(
   TestBed.overrideComponent(ColumnToggle, { set: { imports: [], template: '' } });
 
   const table = TestBed.runInInjectionContext(
-    () => useDataTable<Row>({ data: () => [], columns: TABLE_COLUMNS }).table,
+    () =>
+      useDataTable<Row>({
+        data: () => [],
+        columns: declared.columns ?? TABLE_COLUMNS,
+        columnVisibility: useTableColumnVisibility(declared.visibility),
+      }).table,
   );
   const fixture = TestBed.createComponent(ColumnToggle<Row>);
   fixture.componentRef.setInput('table', table as Table<Row>);
@@ -237,5 +244,149 @@ describe('ColumnToggle through the layout store port', () => {
     expect(store.clear).toHaveBeenCalledWith('iam.tag.list');
     expect(store.save).not.toHaveBeenCalled();
     expect(table.getState().columnVisibility).toEqual({});
+  });
+});
+
+describe('ColumnToggle apply API', () => {
+  // `a` is declared sticky (a hard lock) and `d` is declared hidden.
+  const DECLARED_COLUMNS: DataTableColumnDef<Row>[] = [
+    { id: 'a', accessorKey: 'a', sticky: 'left' },
+    { id: 'b', accessorKey: 'b' },
+    { id: 'c', accessorKey: 'a' },
+    { id: 'd', accessorKey: 'b' },
+  ];
+  const DECLARED_VISIBILITY: VisibilityState = { d: false };
+
+  function mountDeclared(store: DataTableLayoutStore = fakeStore(() => of(null))) {
+    return mount('iam.tag.list', undefined, store, {
+      columns: DECLARED_COLUMNS,
+      visibility: DECLARED_VISIBILITY,
+    });
+  }
+
+  function layout(overrides: Partial<ColumnLayout> = {}): ColumnLayout {
+    return {
+      columnPinning: { left: [], right: [] },
+      columnVisibility: {},
+      columnOrder: [],
+      ...overrides,
+    };
+  }
+
+  beforeEach(() => localStorage.clear());
+
+  it('declaredLayout returns the declared pinning, visibility and order', () => {
+    const { fixture } = mountDeclared();
+
+    expect(fixture.componentInstance.declaredLayout()).toEqual({
+      columnPinning: { left: ['a'], right: [] },
+      columnVisibility: { d: false },
+      columnOrder: ['a', 'b', 'c', 'd'],
+    });
+  });
+
+  it('declaredLayout does not follow later changes of the table', () => {
+    const { fixture, table } = mountDeclared();
+
+    table.setColumnVisibility({ b: false });
+    table.setColumnPinning({ left: ['a', 'b'], right: [] });
+    fixture.detectChanges();
+
+    expect(fixture.componentInstance.declaredLayout()).toMatchObject({
+      columnPinning: { left: ['a'], right: [] },
+      columnVisibility: { d: false },
+    });
+  });
+
+  it('applyLayout applies pinning, visibility and order and returns no dropped id', () => {
+    const { fixture, table } = mountDeclared();
+
+    const dropped = fixture.componentInstance.applyLayout(
+      layout({
+        columnPinning: { left: ['a', 'b'], right: [] },
+        columnVisibility: { c: false },
+        columnOrder: ['c', 'b', 'a', 'd'],
+      }),
+    );
+
+    expect(dropped).toEqual([]);
+    expect(table.getState().columnPinning).toEqual({ left: ['a', 'b'], right: [] });
+    expect(table.getState().columnVisibility).toEqual({ d: false, c: false });
+    expect(table.getState().columnOrder).toEqual(['c', 'b', 'a', 'd']);
+  });
+
+  it('applyLayout drops the ids the table does not have and returns them once each', () => {
+    const { fixture, table } = mountDeclared();
+
+    const dropped = fixture.componentInstance.applyLayout(
+      layout({
+        columnPinning: { left: ['a', 'ghost'], right: [] },
+        columnVisibility: { c: false, ghost: false, phantom: true },
+        columnOrder: ['ghost', 'c', 'a'],
+      }),
+    );
+
+    expect(dropped).toEqual(['ghost', 'phantom']);
+    expect(table.getState().columnPinning).toEqual({ left: ['a'], right: [] });
+    expect(table.getState().columnVisibility).toEqual({ d: false, c: false });
+    expect(table.getState().columnOrder).toEqual(['c', 'a']);
+  });
+
+  it('applyLayout keeps a declared sticky column pinned when the layout leaves it unpinned', () => {
+    const { fixture, table } = mountDeclared();
+
+    fixture.componentInstance.applyLayout(
+      layout({ columnPinning: { left: ['b'], right: [] }, columnOrder: ['b', 'a', 'c', 'd'] }),
+    );
+
+    expect(table.getState().columnPinning.left).toEqual(['a', 'b']);
+  });
+
+  it('applyLayout keeps the declared visibility of a column the layout omits', () => {
+    const { fixture, table } = mountDeclared();
+
+    fixture.componentInstance.applyLayout(layout({ columnVisibility: { b: false } }));
+
+    expect(table.getState().columnVisibility).toEqual({ d: false, b: false });
+  });
+
+  it('applyLayout lets the layout override a declared visibility it names', () => {
+    const { fixture, table } = mountDeclared();
+
+    fixture.componentInstance.applyLayout(layout({ columnVisibility: { d: true } }));
+
+    expect(table.getState().columnVisibility).toEqual({ d: true });
+  });
+
+  it('persists the applied layout through the layout store', () => {
+    const store = fakeStore(() => of(null));
+    const { fixture } = mountDeclared(store);
+
+    fixture.componentInstance.applyLayout(
+      layout({ columnVisibility: { c: false }, columnOrder: ['c', 'b', 'a', 'd'] }),
+    );
+    fixture.detectChanges();
+
+    expect(store.save).toHaveBeenLastCalledWith(
+      'iam.tag.list',
+      expect.objectContaining({
+        columnVisibility: { d: false, c: false },
+        columnOrder: ['c', 'b', 'a', 'd'],
+      }),
+    );
+  });
+
+  it('reset is callable from outside and restores the declared layout', () => {
+    const store = fakeStore(() => of(null));
+    const { fixture, table } = mountDeclared(store);
+    fixture.componentInstance.applyLayout(layout({ columnVisibility: { c: false } }));
+    fixture.detectChanges();
+
+    fixture.componentInstance.reset();
+    fixture.detectChanges();
+
+    expect(store.clear).toHaveBeenCalledWith('iam.tag.list');
+    expect(table.getState().columnVisibility).toEqual({ d: false });
+    expect(table.getState().columnPinning).toEqual({ left: ['a'], right: [] });
   });
 });
