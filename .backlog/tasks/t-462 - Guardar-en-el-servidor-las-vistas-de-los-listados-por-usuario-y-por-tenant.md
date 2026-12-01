@@ -1,11 +1,11 @@
 ---
 id: T-462
 title: Guardar en el servidor las vistas de los listados, por usuario y por tenant
-status: In Progress
+status: Done
 assignee:
   - '@carlos'
 created_date: '2026-11-28T09:13:04Z'
-updated_date: '2026-12-01T17:41:27Z'
+updated_date: '2026-12-01T17:57:03Z'
 labels:
   - tier:complex
   - lane:frontier
@@ -136,6 +136,14 @@ created: 2026-12-01T17:41:27Z
 ---
 
 Done escrito a mano revertido a In Progress: la rama task/T-462 existe pero GitHub no reporta su PR como mergeada (estado: OPEN).
+
+---
+
+created: 2026-12-01T17:57:03Z
+
+---
+
+PR mergeado: tarea completada.
 
 ---
 <!-- COMMENTS:END -->
