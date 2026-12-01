@@ -3,11 +3,11 @@ id: T-457
 title: >-
   Verificar el aislamiento por cuenta de las APIs genéricas de report,
   report-favorite y hub app-account
-status: In Progress
+status: Done
 assignee:
   - '@carlos'
 created_date: '2026-11-27T18:50:12Z'
-updated_date: '2026-12-01T12:06:05Z'
+updated_date: '2026-12-01T12:22:40Z'
 labels:
   - tier:medium
   - lane:frontier
@@ -102,4 +102,35 @@ Evidencia de los criterios (rama task/T-457):
 Tests: 33 ficheros y 339 tests de reporting y hub en verde. `tsc` del backend limpio. `ng build` y 264 tests del frontend de reporting en verde.
 
 Nota de despliegue: el permiso nuevo `reporting.catalog.access` lo recibe solo el rol Administrator. Los demás roles necesitan que alguien se lo asigne desde el panel de IAM. Según el propietario, hoy ningún rol no administrador usa el catálogo.
+
+## Registro de ejecución
+
+- **Modo:** supervisada — desconocido
+- **Resultado del intento 1:** desconocido
+- **Rondas de corrección:** desconocido — revisor: desconocido
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** desconocido — tipo: desconocido
+- **Fallos de entorno:** desconocido
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #809
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-12-01T12:22:40Z
+
+---
+
+PR mergeado: tarea completada.
+
+---
+
+created: 2026-12-01T12:22:40Z
+
+---
+
+rama task/T-457 NO borrada: conserva commits que no están en origin/main (posible push de rescate sobre una PR ya mergeada — T-6.3). Revísala a mano antes de borrarla.
+
+---
+<!-- COMMENTS:END -->
