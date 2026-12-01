@@ -29,14 +29,18 @@ const TRANSLATIONS = {
     SaveCurrent: 'Save current view…',
     SaveChanges: 'Save changes to the view',
     ShareWithTeam: 'Share with the team',
-    Name: 'Name',
+    SaveTitle: 'Save view',
+    EditTitle: 'Edit view',
+    SaveDescription: 'Filters, visible columns, their order and the sort are saved.',
+    Name: 'View name',
+    NamePlaceholder: 'e.g. Open orders of this week',
+    ShareHelp: 'Visible to the users of your team. Only you can edit it.',
     Tenant: 'Tenant',
-    Content: 'Content',
-    Filter: 'Filter',
-    Sort: 'Sort',
-    Ascending: 'ascending',
-    Descending: 'descending',
-    None: 'None',
+    Content: 'View content',
+    NoFilters: 'No filters',
+    VisibleColumns: '{{count}} visible columns',
+    SortBy: 'sorted by {{column}}',
+    NoSort: 'no sort',
     Active: 'Active',
     Modified: 'Modified',
     Edit: 'Edit',
@@ -46,7 +50,7 @@ const TRANSLATIONS = {
     UnknownColumnsDropped: 'Some columns were ignored.',
     Saved: 'View saved.',
   },
-  Validations: { Required: 'This field is required.' },
+  Close: 'Close',
   Columns: 'Columns',
   Cancel: 'Cancel',
   Save: 'Save',
@@ -371,16 +375,38 @@ describe('DataTableViews', () => {
   describe('«Guardar vista actual…»', () => {
     const params = { filter: NAME_FILTER, sort: '-createdAt' };
 
-    it('requires a name: nothing is saved and the dialog stays open', async () => {
+    it('lays the dialog out: title, description, name field and footer', async () => {
+      await render({ params });
+      await openMenu();
+
+      await click('[data-views-save-new]');
+
+      expect(text('[data-views-dialog] h3')).toBe('Save view');
+      expect(text('[data-views-dialog] p')).toContain('Filters, visible columns');
+      expect(text('[data-views-dialog] label')).toBe('View name');
+      expect((q('[data-views-name]') as HTMLInputElement).placeholder).toBe(
+        'e.g. Open orders of this week',
+      );
+      expect(text('[data-views-submit]')).toBe('Save');
+    });
+
+    it('keeps Save disabled while the name is blank and never saves a blank name', async () => {
       const { store } = await render({ params });
       await openMenu();
       await click('[data-views-save-new]');
 
-      await click('[data-views-submit]');
+      expect((q('[data-views-submit]') as HTMLButtonElement).disabled).toBe(true);
+      await typeName('   ');
+      expect((q('[data-views-submit]') as HTMLButtonElement).disabled).toBe(true);
+      // Enter in the input submits the form without the button.
+      (q('#table-view-form') as HTMLFormElement).dispatchEvent(new Event('submit'));
+      await flush();
 
       expect(store.create).not.toHaveBeenCalled();
       expect(q('[data-views-dialog]')).not.toBeNull();
-      expect(text('[data-views-dialog]')).toContain('This field is required.');
+
+      await typeName('Open');
+      expect((q('[data-views-submit]') as HTMLButtonElement).disabled).toBe(false);
     });
 
     it('saves a personal view with the current filter, sort and columns, and activates it', async () => {
@@ -420,7 +446,7 @@ describe('DataTableViews', () => {
       expect(Object.keys(input.state).sort()).toEqual(['columns', 'filter', 'sort']);
     });
 
-    it('describes the filter, the sort and the visible columns', async () => {
+    it('summarizes filter, visible columns and sort in one line', async () => {
       await render({
         params,
         layout: { ...DECLARED, columnVisibility: { status: false } },
@@ -429,22 +455,28 @@ describe('DataTableViews', () => {
 
       await click('[data-views-save-new]');
 
-      const summary = text('[data-views-summary]');
-      expect(summary).toContain('Name');
-      expect(summary).toContain('acme');
-      expect(summary).toContain('Created at (descending)');
-      expect(summary).toContain('Name, Created at');
-      expect(summary).not.toContain('Status');
+      const line = text('[data-views-summary-line]');
+      expect(line).toContain('acme');
+      expect(line).toMatch(/ · 2 visible columns · sorted by Created at$/);
+      expect(text('[data-views-summary]')).toContain('View content');
     });
 
-    it('says None for a list without filter or sort', async () => {
+    it('says no filters and no sort for a plain list', async () => {
       await render({ params: {} });
       await openMenu();
 
       await click('[data-views-save-new]');
 
-      expect(text('[data-views-summary]')).toContain('Filter: None');
-      expect(text('[data-views-summary]')).toContain('Sort: None');
+      expect(text('[data-views-summary-line]')).toBe('No filters · 3 visible columns · no sort');
+    });
+
+    it('titles the update variants «Edit view»', async () => {
+      await render({ activeViewId: 'a', params: { sort: 'name' } });
+      await openMenu();
+
+      await click('[data-views-save-changes]');
+
+      expect(text('[data-views-dialog] h3')).toBe('Edit view');
     });
   });
 
@@ -459,6 +491,14 @@ describe('DataTableViews', () => {
       await click('[data-views-save-new]');
       return result;
     }
+
+    it('explains the share switch with a helper line', async () => {
+      await openSave({ permissions: [SHARE], tenants: [T1] });
+
+      expect(text('[data-views-share-help]')).toBe(
+        'Visible to the users of your team. Only you can edit it.',
+      );
+    });
 
     it('offers no switch without the share permission', async () => {
       await openSave({ tenants: [T1] });
@@ -621,7 +661,7 @@ describe('DataTableViews', () => {
 
       expect(q('[data-views-share]')).toBeNull();
       expect(q('[data-views-tenant]')).toBeNull();
-      expect(text('[data-views-summary]')).toContain('Filter:');
+      expect(q('[data-views-summary-line]')).not.toBeNull();
       await click('[data-views-submit]');
 
       const input = store.update.mock.calls[0][0] as object;
@@ -668,7 +708,7 @@ describe('DataTableViews', () => {
 
       await click('[data-view-edit=b]');
       expect((q('[data-views-name]') as HTMLInputElement).value).toBe('B');
-      expect(text('[data-views-summary]')).toContain('Created at (descending)');
+      expect(text('[data-views-summary-line]')).toContain('sorted by Created at');
       await typeName('B2');
       await click('[data-views-submit]');
 
