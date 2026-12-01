@@ -7,6 +7,8 @@ import { TOOLS_TABLE_VIEW_SUDO_PERMISSION } from './tools-table-view-permissions
  * Repository constraint that decides which views the caller may edit or delete: its own, plus for
  * `iam.sudo` every shared one (ownerless included), never the personal views of others. A row
  * outside it is a plain not-found, so a foreign personal view never leaks.
+ *
+ * @rule BR-TOOLS-TABLE-VIEW-003
  */
 export function toolsTableViewOwnershipConstraint(
   account: Pick<ToolsTableViewAccount, 'id' | 'dPermissions'>,

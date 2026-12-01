@@ -21,6 +21,10 @@ export class ToolsSaveDefaultColumnsTableViewHandler {
     private readonly findByIdService: ToolsFindTableViewByIdService,
   ) {}
 
+  /**
+   * @rule BR-TOOLS-TABLE-VIEW-001 — the read permission of the list is derived from the tableId.
+   * @rule BR-TOOLS-TABLE-VIEW-004 — one default view per account and tableId, columns only.
+   */
   // No @ApplySchema: the payload is not aggregate-shaped, and `columns` is validated as the
   // `columns` part of a view state.
   async main(
