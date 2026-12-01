@@ -1299,6 +1299,60 @@ describe('useUrlWorkingState', () => {
         expect(toast.warning).toHaveBeenCalledWith('TableViews.ActiveViewUnavailable');
         expect(binding.activeViewId()).toBeNull();
       });
+
+      describe('entryView (the columns of the view the session started from)', () => {
+        const VIEW_WITH_COLUMNS: SavedTableView = {
+          ...VIEW_A,
+          state: {
+            ...VIEW_A.state,
+            columns: {
+              columnPinning: { left: [], right: [] },
+              columnVisibility: { name: false },
+              columnOrder: ['name'],
+            },
+          },
+        };
+
+        it('is undefined until the snapshot arrives', () => {
+          const { binding } = newSession();
+
+          expect(binding.entryView()).toBeUndefined();
+        });
+
+        it('is the active view of the server once applied', () => {
+          const { binding, snapshot$ } = newSession();
+
+          load(snapshot$, { views: [VIEW_WITH_COLUMNS], activeViewId: 'view-a' });
+
+          expect(binding.entryView()).toEqual(VIEW_WITH_COLUMNS);
+        });
+
+        it('stays undefined when no view is active', () => {
+          const { binding, snapshot$ } = newSession();
+
+          load(snapshot$, { views: [VIEW_WITH_COLUMNS], activeViewId: null });
+
+          expect(binding.entryView()).toBeUndefined();
+        });
+
+        it('stays undefined when the active view is missing', () => {
+          const { binding, snapshot$ } = newSession();
+
+          load(snapshot$, { views: [], activeViewId: 'gone' });
+
+          expect(binding.entryView()).toBeUndefined();
+        });
+
+        it('stays undefined when the list starts from the URL, whatever the server holds', () => {
+          const url = { view: 'view-a' };
+          const resolved = parseWorkingState(url, METADATA);
+          const { binding, snapshot$ } = withStore({ url, resolved, state: resolved.state });
+
+          load(snapshot$, { views: [VIEW_WITH_COLUMNS], activeViewId: 'view-a' });
+
+          expect(binding.entryView()).toBeUndefined();
+        });
+      });
     });
   });
 });

@@ -85,6 +85,12 @@ export interface UrlWorkingStateBinding {
   readonly activeViewId: Signal<string | null>;
   /** The views visible to the account; `undefined` until the first load (and always without a store). */
   readonly views: Signal<TableViewsSnapshot | undefined>;
+  /**
+   * The stored view a new session started from, set once it is applied; `undefined` otherwise
+   * (no active view, «Vista predeterminada», a missing view, or a start from the URL or the copy).
+   * The views manager applies its columns, which the working state does not own.
+   */
+  readonly entryView: Signal<SavedTableView | undefined>;
   /** The current serialized state, `view` excluded: what a view saves and is compared against. */
   readonly params: Signal<WorkingStateParams>;
   /**
@@ -137,6 +143,7 @@ export function useUrlWorkingState(config: UrlWorkingStateConfig): UrlWorkingSta
     viewsAvailable ? (config.resolved?.view ?? null) : null,
   );
   const views = signal<TableViewsSnapshot | undefined>(undefined);
+  const entryView = signal<SavedTableView | undefined>(undefined);
   const awaitingActiveView = signal(config.resolved?.awaitsActiveView === true);
 
   const deferredRaw = signal<string | undefined>(config.resolved?.deferredFilterRaw);
@@ -308,6 +315,7 @@ export function useUrlWorkingState(config: UrlWorkingStateConfig): UrlWorkingSta
         // The server already holds it as active: no `setActive`.
         activeViewId.set(id);
         applyParams({ ...params(), filter: view.state.filter, sort: view.state.sort }, 'view');
+        entryView.set(view);
       }
     });
   });
@@ -371,6 +379,7 @@ export function useUrlWorkingState(config: UrlWorkingStateConfig): UrlWorkingSta
     pending,
     activeViewId: activeViewId.asReadonly(),
     views: views.asReadonly(),
+    entryView: entryView.asReadonly(),
     params,
     applyView,
     markActive,
