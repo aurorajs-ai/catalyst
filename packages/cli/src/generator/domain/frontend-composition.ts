@@ -52,6 +52,16 @@ const DEFAULT_BINDINGS: PackageManifestBinding[] = [
       name: 'CurrentAccountService',
     },
   },
+  {
+    adapter: {
+      from: '@aurora/components/data-table/services/local-storage-data-table-layout-store',
+      name: 'LocalStorageDataTableLayoutStore',
+    },
+    token: {
+      from: '@aurora/components/data-table/services/data-table-layout-store',
+      name: 'DataTableLayoutStore',
+    },
+  },
 ];
 
 const WIDGETS_DOC = `/**

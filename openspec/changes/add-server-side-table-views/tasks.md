@@ -33,7 +33,7 @@ a partial view with no `.origin`.
 - [x] 4.1 Write `blueprint/tools/table-view.module.yaml` per design D1/D2 (properties, descriptions explaining WHY, `hasTenant: false`, plain-id `ownerAccountId`/`tenantId`, every generated write and `getRaw` in `excludedOperations`, the five `additionalApis`, `front` icon and `displayField`); check index names ≤ 63 characters; verify it loads with `catalyst generate back module --name=tools/table-view`
 - [x] 4.2 Generate back and front (`catalyst generate back|front module --name=tools/table-view`), add `table-view` to `blueprint/packages/tools.yaml` `backend.aggregates`, restore any rewritten BC-level file, and verify `pnpm --filter aurora-back exec tsc --noEmit` and the frontend build compile
 - [x] 4.3 Generate the migration `pnpm db:generate --name add-tools-table-view` and verify `pnpm db:check` reports no drift
-- [ ] 4.4 Add `tools.tableView.share` to `backend/src/@app/tools/tools.seed.ts` under `#region tools.tableView` (fixed id, `roleIds: []`) and its i18n labels; verify the backend boots and the permission row exists (`pnpm db:query "select name from iam_permission where name = 'tools.tableView.share'"`)
+- [x] 4.4 Add `tools.tableView.share` to `backend/src/@app/tools/tools.seed.ts` under `#region tools.tableView` (fixed id, `roleIds: []`) and its i18n labels; verify the backend boots and the permission row exists (`pnpm db:query "select name from iam_permission where name = 'tools.tableView.share'"`)
 
 ## 5. `tools/table-view`: domain rules
 
@@ -58,19 +58,19 @@ a partial view with no `.origin`.
 
 ## 8. Acceptance test
 
-- [ ] 8.1 Write `backend/test/acceptance/tools/table-view.e2e-spec.ts`: raw-SQL tenants P ← C and siblings S1, S2 under P; accounts with `d_permissions` (`iam.tag.get`, `tools.tableView.share`) and `d_ancestor_tenants`; tokens via `createAccessTokenFixture`. Cases: a sibling (S2) does not see S1's shared view; a child (C) sees P's shared view; no derived permission → 403; deleting the owner account removes its personal view and leaves its shared view ownerless and still visible. Verify `pnpm --filter aurora-back test:e2e test/acceptance/tools/table-view.e2e-spec.ts` passes
+- [x] 8.1 Write `backend/test/acceptance/tools/table-view.e2e-spec.ts`: raw-SQL tenants P ← C and siblings S1, S2 under P; accounts with `d_permissions` (`iam.tag.get`, `tools.tableView.share`) and `d_ancestor_tenants`; tokens via `createAccessTokenFixture`. Cases: a sibling (S2) does not see S1's shared view; a child (C) sees P's shared view; no derived permission → 403; deleting the owner account removes its personal view and leaves its shared view ownerless and still visible. Verify `pnpm --filter aurora-back test:e2e test/acceptance/tools/table-view.e2e-spec.ts` passes
 
 ## 9. Frontend layout store
 
 If the owner declines, delete this group and record AC #8's frontend half as moved to T-463.
 
-- [ ] 9.1 RED: spec for `LocalStorageDataTableLayoutStore` (same key `au-data-table-state:<tableId>`, load/save/clear, storage errors degrade to "no layout") and see it fail
-- [ ] 9.2 GREEN: add the abstract `DataTableLayoutStore` port and the `localStorage` adapter in `frontend/src/@aurora/components/data-table/`, export them through the data-table barrel, bind the adapter as the scaffold default; verify 9.1 passes with `pnpm --filter aurora-front test --include=src/@aurora/components/data-table/**/*.spec.ts --watch=false`
-- [ ] 9.3 RED: extend `column-toggle.component.spec.ts` (restores a layout loaded through the port, applies a late layout on arrival, persists through the port, reset calls `clear`) and see it fail
-- [ ] 9.4 GREEN: make `au-column-toggle` persist through the port; verify 9.3 and the existing column-toggle specs pass
-- [ ] 9.5 RED: spec for `TableViewLayoutToolsStore` (load picks the `isDefault` row of `get-visible`; several changes within 500 ms produce one `save-default-columns` with the last layout; clear deletes the default view; a failed save does not throw) and see it fail
-- [ ] 9.6 GREEN: implement the adapter and the GraphQL documents of the five owner operations in `frontend/src/app/domains/admin/apps/tools/table-view/data-access/`, add the binding to `blueprint/packages/tools.yaml` `frontend.bindings`, re-render `aurora-port.providers.ts`; verify 9.5 passes and the frontend builds
-- [ ] 9.7 Update the localStorage section of `frontend/.claude/skills/catalyst-data-table-management/SKILL.md` (layout through the port, `tools` binding, no migration), run `catalyst-update-skill-registry`; verify the registry diff lists only that skill
+- [x] 9.1 RED: spec for `LocalStorageDataTableLayoutStore` (same key `au-data-table-state:<tableId>`, load/save/clear, storage errors degrade to "no layout") and see it fail
+- [x] 9.2 GREEN: add the abstract `DataTableLayoutStore` port and the `localStorage` adapter in `frontend/src/@aurora/components/data-table/`, export them through the data-table barrel, bind the adapter as the scaffold default; verify 9.1 passes with `pnpm --filter aurora-front test --include=src/@aurora/components/data-table/**/*.spec.ts --watch=false`
+- [x] 9.3 RED: extend `column-toggle.component.spec.ts` (restores a layout loaded through the port, applies a late layout on arrival, persists through the port, reset calls `clear`) and see it fail
+- [x] 9.4 GREEN: make `au-column-toggle` persist through the port; verify 9.3 and the existing column-toggle specs pass
+- [x] 9.5 RED: spec for `TableViewLayoutToolsStore` (load picks the `isDefault` row of `get-visible`; several changes within 500 ms produce one `save-default-columns` with the last layout; clear deletes the default view; a failed save does not throw) and see it fail
+- [x] 9.6 GREEN: implement the adapter and the GraphQL documents of the five owner operations in `frontend/src/app/domains/admin/apps/tools/table-view/data-access/`, add the binding to `blueprint/packages/tools.yaml` `frontend.bindings`, re-render `aurora-port.providers.ts`; verify 9.5 passes and the frontend builds
+- [x] 9.7 Update the localStorage section of `frontend/.claude/skills/catalyst-data-table-management/SKILL.md` (layout through the port, `tools` binding, no migration), run `catalyst-update-skill-registry`; verify the registry diff lists only that skill
 
 ## 10. Documentation
 
