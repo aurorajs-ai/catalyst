@@ -66,6 +66,26 @@ describe('aurora.example.yaml', () => {
     expect(result.servers[0].environments[0].back.redis).to.equal(true);
   });
 
+  it('documents the commented runner declaration, off by default', () => {
+    const shipped = readFileSync(EXAMPLE_PATH, 'utf8');
+    const text = uncommentBlock(
+      uncommentBlock(uncommentBlock(shipped, '# deployment:'), '# ssh:'),
+      '# ssh:',
+    );
+    const environments = (source: string) =>
+      resolveDeployment(loadFrom(source), ['dev', 'prod'], io).servers.flatMap(
+        (server) => server.environments,
+      );
+
+    expect(environments(text).map((env) => env.runner)).to.deep.equal([false, false]);
+    expect(text).to.include('# runner: true');
+
+    const enabled = environments(text.replace('# runner: true', 'runner: true'));
+
+    expect(enabled.find((env) => env.name === 'prod')?.runner).to.equal(true);
+    expect(enabled.find((env) => env.name === 'dev')?.runner).to.equal(false);
+  });
+
   it('resolves its commented backups blocks once they are enabled', () => {
     const shipped = readFileSync(EXAMPLE_PATH, 'utf8');
     const text = uncommentBlock(

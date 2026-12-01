@@ -64,7 +64,7 @@ export default class Provision extends Command {
 
   protected createService(): { logger: LoggerPort; service: ProvisionService } {
     const secrets = readCoolifySecrets();
-    const ports = createCoolifyAdapters(secrets);
+    const ports = createCoolifyAdapters(secrets, (logger) => this.createCicd(logger));
     const service = new ProvisionService(ports, {
       adminPasswordSet: Boolean(secrets.adminPassword),
     });
