@@ -67,12 +67,12 @@ their template is.
 - [x] 9.1 RED: extend `packages/cli/test/codegen/frontend/list-table-id-and-url-state.test.ts` (standalone module emits `<au-data-table-views>` beside `<au-table-search>` bound to its `tableId`, `urlState`, the `#columnToggle` reference and `filterableColumns()`, plus `relationFilterSources` only with relation filters; an embed-capable module gates it with `mode() === 'standalone'`; `[loading]` binds `urlState.pending()` for a module without custom fields) and see it fail
 - [ ] 9.2 GREEN: change `__module_name__-list.component.ts.eta` (design D9) and update the golden fixtures; verify 9.1 and the whole `pnpm cli:test` pass, including the rendered-frontend typecheck
 - [x] 9.3 Run `pnpm cli:build` and regenerate the frontend modules of every bounded context with `--force`; reconcile every `.origin` file one by one (adopt only the toolbar, loading and import hunks; reject drift); revert the BC-scope navigation and icon files; verify `catalyst origin list --json` is empty and the frontend builds
-- [ ] 9.4 Edit the hand-written `tools/procedure` and `tools/migration` list components with the same toolbar and loading binding; verify the frontend builds and each list renders the manager
+- [x] 9.4 Edit the hand-written `tools/procedure` and `tools/migration` list components with the same toolbar and loading binding; verify the frontend builds and each list renders the manager
 - [ ] 9.5 Run the packager (`node scripts/packager/publish.mjs`); verify `git status` shows the mirrored `@aurora`, i18n and package templates and the `cli-template-drift-check` workflow script passes locally
 
 ## 10. Data-table skill
 
-- [ ] 10.1 Document the views manager in `frontend/.claude/skills/catalyst-data-table-management/SKILL.md` (the `view` param owned, the `sessionStorage` copy, the new-session entry from the active view, `DataTableViewsStore` and its two adapters, `au-data-table-views` and its inputs, `ColumnToggle.applyLayout`/`reset`/`declaredLayout`, the notices, the triggers in the description); run `catalyst-update-skill-registry`; verify the registry diff lists only the skills this change edited (this one and `catalyst-tools`)
+- [x] 10.1 Document the views manager in `frontend/.claude/skills/catalyst-data-table-management/SKILL.md` (the `view` param owned, the `sessionStorage` copy, the new-session entry from the active view, `DataTableViewsStore` and its two adapters, `au-data-table-views` and its inputs, `ColumnToggle.applyLayout`/`reset`/`declaredLayout`, the notices, the triggers in the description); run `catalyst-update-skill-registry`; verify the registry diff lists only the skills this change edited (this one and `catalyst-tools`)
 
 ## 11. Integration and verification
 
