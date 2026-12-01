@@ -8,6 +8,8 @@
 import type { EnvironmentProviders, Provider } from '@angular/core';
 import { CustomFieldCatalogService } from '@aurora/components/custom-field-capture-form/custom-field-catalog.service';
 import { DataTableLayoutStore } from '@aurora/components/data-table/services/data-table-layout-store';
+import { DataTableViewsStore } from '@aurora/components/data-table/services/data-table-views-store';
+import { NoDataTableViewsStore } from '@aurora/components/data-table/services/no-data-table-views-store';
 import { CurrentAccountService } from '@aurora/modules/authentication';
 import { CommandPaletteAssistant } from '@aurora/modules/command-palette/command-palette-assistant';
 import { HelpAssistantEntry } from '@aurora/modules/manual';
@@ -25,6 +27,7 @@ import { projectProviders } from './project.composition';
 export const auroraPortProviders: Array<EnvironmentProviders | Provider> = [
   { provide: CurrentAccountService, useClass: CurrentAccountIamAdapter },
   { provide: DataTableLayoutStore, useClass: TableViewLayoutToolsStore },
+  { provide: DataTableViewsStore, useClass: NoDataTableViewsStore },
   { provide: CustomFieldCatalogService, useClass: CustomFieldCatalogToolsAdapter },
   { provide: HelpAssistantEntry, useClass: ToolsHelpAssistantEntry },
   { provide: CommandPaletteAssistant, useClass: ToolsCommandPaletteAssistant },
