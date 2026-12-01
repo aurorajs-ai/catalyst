@@ -12,7 +12,17 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
-import { lucideBookmark, lucideCheck, lucidePencil, lucideTrash2 } from '@ng-icons/lucide';
+import {
+  lucideBookmark,
+  lucideCheck,
+  lucideChevronDown,
+  lucideLayoutList,
+  lucidePencil,
+  lucidePlus,
+  lucideSave,
+  lucideTrash2,
+  lucideUsers,
+} from '@ng-icons/lucide';
 import { toast } from '@spartan-ng/brain/sonner';
 import { HlmAlertDialog, HlmAlertDialogImports } from '@spartan-ng/helm/alert-dialog';
 import { HlmBadgeImports } from '@spartan-ng/helm/badge';
@@ -104,7 +114,19 @@ const SUDO_PERMISSION = 'iam.sudo';
     HlmSelectImports,
     HlmSwitchImports,
   ],
-  providers: [provideIcons({ lucideBookmark, lucideCheck, lucidePencil, lucideTrash2 })],
+  providers: [
+    provideIcons({
+      lucideBookmark,
+      lucideCheck,
+      lucideChevronDown,
+      lucideLayoutList,
+      lucidePencil,
+      lucidePlus,
+      lucideSave,
+      lucideTrash2,
+      lucideUsers,
+    }),
+  ],
   host: { class: 'block' },
   template: `
     @if (store.available) {
@@ -118,21 +140,22 @@ const SUDO_PERMISSION = 'iam.sudo';
           size="sm"
           align="start"
         >
-          <ng-icon
-            name="lucideBookmark"
-            class="sm:mr-1"
-          />
-          <span class="sr-only max-w-40 truncate sm:not-sr-only">
+          <ng-icon name="lucideLayoutList" />
+          <span class="sr-only max-w-48 truncate sm:not-sr-only">
             {{ activeView()?.name ?? t('TableViews.DefaultView') }}
           </span>
           @if (modified()) {
             <span
               aria-hidden="true"
-              class="bg-primary size-1.5 rounded-full"
+              class="size-2 rounded-full bg-amber-500"
               data-views-modified
             ></span>
             <span class="sr-only">{{ t('TableViews.Modified') }}</span>
           }
+          <ng-icon
+            name="lucideChevronDown"
+            class="text-muted-foreground"
+          />
         </button>
 
         <ng-template #menu>
@@ -152,12 +175,20 @@ const SUDO_PERMISSION = 'iam.sudo';
                     data-view-id="default"
                     (click)="chooseDefault()"
                   >
-                    <ng-icon
-                      name="lucideCheck"
-                      aria-hidden="true"
-                      class="shrink-0"
-                      [class.invisible]="activeView() !== null"
-                    />
+                    @if (activeView() === null) {
+                      <ng-icon
+                        name="lucideCheck"
+                        aria-hidden="true"
+                        class="shrink-0"
+                        data-views-icon="lucideCheck"
+                      />
+                    } @else {
+                      <span
+                        aria-hidden="true"
+                        class="size-4 shrink-0"
+                        data-views-icon="none"
+                      ></span>
+                    }
                     <span class="flex-1 truncate">{{ t('TableViews.DefaultView') }}</span>
                     @if (activeView() === null) {
                       <span class="sr-only">{{ t('TableViews.Active') }}</span>
@@ -174,7 +205,7 @@ const SUDO_PERMISSION = 'iam.sudo';
                   </button>
                 }
                 @for (view of group.views; track view.id) {
-                  <div class="flex items-center">
+                  <div class="group/row flex items-center">
                     <button
                       type="button"
                       class="min-w-0 flex-1"
@@ -183,10 +214,10 @@ const SUDO_PERMISSION = 'iam.sudo';
                       (click)="choose(view)"
                     >
                       <ng-icon
-                        name="lucideCheck"
                         aria-hidden="true"
                         class="shrink-0"
-                        [class.invisible]="activeView()?.id !== view.id"
+                        [attr.data-views-icon]="iconOf(view, group.key)"
+                        [name]="iconOf(view, group.key)"
                       />
                       <span class="flex-1 truncate">{{ view.name }}</span>
                       @if (activeView()?.id === view.id) {
@@ -205,7 +236,7 @@ const SUDO_PERMISSION = 'iam.sudo';
                     @if (canEdit(view)) {
                       <button
                         type="button"
-                        class="w-auto"
+                        class="w-auto opacity-0 group-focus-within/row:opacity-100 group-hover/row:opacity-100 focus-visible:opacity-100"
                         [attr.data-view-edit]="view.id"
                         [attr.aria-label]="t('TableViews.Edit') + ': ' + view.name"
                         hlmDropdownMenuItem
@@ -215,7 +246,7 @@ const SUDO_PERMISSION = 'iam.sudo';
                       </button>
                       <button
                         type="button"
-                        class="w-auto"
+                        class="w-auto opacity-0 group-focus-within/row:opacity-100 group-hover/row:opacity-100 focus-visible:opacity-100"
                         [attr.data-view-delete]="view.id"
                         [attr.aria-label]="t('TableViews.Delete') + ': ' + view.name"
                         hlmDropdownMenuItem
@@ -236,6 +267,7 @@ const SUDO_PERMISSION = 'iam.sudo';
               data-views-save-new
               (click)="openCreate()"
             >
+              <ng-icon name="lucidePlus" />
               {{ t('TableViews.SaveCurrent') }}
             </button>
             @if (canSaveChanges()) {
@@ -245,6 +277,7 @@ const SUDO_PERMISSION = 'iam.sudo';
                 data-views-save-changes
                 (click)="openSaveChanges()"
               >
+                <ng-icon name="lucideSave" />
                 {{ t('TableViews.SaveChanges') }}
               </button>
             }
@@ -520,6 +553,12 @@ export class DataTableViews {
         ? t('TableViews.NoSort')
         : t('TableViews.SortBy', { column: summary.sortColumn }),
     ].join(' · ');
+  }
+
+  /** Leading icon of a row: a check when active, else the kind of view (team or personal). */
+  protected iconOf(view: SavedTableView, group: string): string {
+    if (this.activeView()?.id === view.id) return 'lucideCheck';
+    return group === 'team' ? 'lucideUsers' : 'lucideBookmark';
   }
 
   protected canEdit(view: SavedTableView): boolean {
