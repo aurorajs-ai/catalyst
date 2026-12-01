@@ -1,9 +1,9 @@
 {
-  "generatedAt": "2026-11-30T22:10:17.043Z",
+  "generatedAt": "2026-12-01T12:23:23.481Z",
   "totalFiles": 42,
-  "totalRules": 359,
+  "totalRules": 361,
   "activeRules": 237,
-  "derogatedRules": 122,
+  "derogatedRules": 124,
   "proposedRules": 0,
   "byId": {
     "BR-AUTOMATION-RULES-ENGINE-001": {
@@ -16263,7 +16263,7 @@
       ],
       "state": "derogated",
       "severity": "blocking",
-      "last_updated": "2026-11-03"
+      "last_updated": "2026-12-01"
     },
     "BR-HUB-APP-002": {
       "id": "BR-HUB-APP-002",
@@ -16368,7 +16368,7 @@
       ],
       "state": "derogated",
       "severity": "blocking",
-      "last_updated": "2026-11-03"
+      "last_updated": "2026-12-01"
     },
     "BR-HUB-APP-003": {
       "id": "BR-HUB-APP-003",
@@ -16473,7 +16473,7 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-11-03"
+      "last_updated": "2026-12-01"
     },
     "BR-HUB-APP-004": {
       "id": "BR-HUB-APP-004",
@@ -16576,9 +16576,9 @@
         "seeder de boot",
         "boot seeder"
       ],
-      "state": "active",
+      "state": "derogated",
       "severity": "blocking",
-      "last_updated": "2026-11-03"
+      "last_updated": "2026-12-01"
     },
     "BR-HUB-APP-005": {
       "id": "BR-HUB-APP-005",
@@ -16683,7 +16683,7 @@
       ],
       "state": "derogated",
       "severity": "blocking",
-      "last_updated": "2026-11-03"
+      "last_updated": "2026-12-01"
     },
     "BR-HUB-APP-006": {
       "id": "BR-HUB-APP-006",
@@ -16788,7 +16788,7 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-11-03"
+      "last_updated": "2026-12-01"
     },
     "BR-HUB-APP-007": {
       "id": "BR-HUB-APP-007",
@@ -16893,7 +16893,7 @@
       ],
       "state": "derogated",
       "severity": "blocking",
-      "last_updated": "2026-11-03"
+      "last_updated": "2026-12-01"
     },
     "BR-HUB-APP-008": {
       "id": "BR-HUB-APP-008",
@@ -16998,7 +16998,7 @@
       ],
       "state": "active",
       "severity": "informational",
-      "last_updated": "2026-11-03"
+      "last_updated": "2026-12-01"
     },
     "BR-HUB-APP-009": {
       "id": "BR-HUB-APP-009",
@@ -17103,7 +17103,7 @@
       ],
       "state": "derogated",
       "severity": "blocking",
-      "last_updated": "2026-11-03"
+      "last_updated": "2026-12-01"
     },
     "BR-HUB-APP-010": {
       "id": "BR-HUB-APP-010",
@@ -17208,7 +17208,7 @@
       ],
       "state": "derogated",
       "severity": "blocking",
-      "last_updated": "2026-11-03"
+      "last_updated": "2026-12-01"
     },
     "BR-HUB-APP-011": {
       "id": "BR-HUB-APP-011",
@@ -17313,7 +17313,7 @@
       ],
       "state": "derogated",
       "severity": "blocking",
-      "last_updated": "2026-11-03"
+      "last_updated": "2026-12-01"
     },
     "BR-HUB-APP-012": {
       "id": "BR-HUB-APP-012",
@@ -17418,7 +17418,7 @@
       ],
       "state": "derogated",
       "severity": "blocking",
-      "last_updated": "2026-11-03"
+      "last_updated": "2026-12-01"
     },
     "BR-HUB-APP-013": {
       "id": "BR-HUB-APP-013",
@@ -17523,7 +17523,7 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-11-03"
+      "last_updated": "2026-12-01"
     },
     "BR-HUB-APP-014": {
       "id": "BR-HUB-APP-014",
@@ -17628,7 +17628,7 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-11-03"
+      "last_updated": "2026-12-01"
     },
     "BR-HUB-APP-015": {
       "id": "BR-HUB-APP-015",
@@ -17733,7 +17733,7 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-11-03"
+      "last_updated": "2026-12-01"
     },
     "BR-HUB-APP-016": {
       "id": "BR-HUB-APP-016",
@@ -17838,7 +17838,7 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-11-03"
+      "last_updated": "2026-12-01"
     },
     "BR-HUB-APP-017": {
       "id": "BR-HUB-APP-017",
@@ -17943,7 +17943,7 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-11-03"
+      "last_updated": "2026-12-01"
     },
     "BR-HUB-APP-018": {
       "id": "BR-HUB-APP-018",
@@ -18048,7 +18048,112 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-11-03"
+      "last_updated": "2026-12-01"
+    },
+    "BR-HUB-APP-019": {
+      "id": "BR-HUB-APP-019",
+      "title": "El launchpad y los endpoints de preferencias requieren `hub.launchpad.access`, y el pivot `hub/app-account` no expone ningún transporte genérico",
+      "filePath": "blueprint/hub/business-rules/app.md",
+      "bounded_contexts": [
+        "hub",
+        "o-auth",
+        "iam"
+      ],
+      "aggregates": [
+        "hub/app",
+        "o-auth/application",
+        "o-auth/client",
+        "o-auth/application-client",
+        "iam/bounded-context",
+        "iam/permission"
+      ],
+      "paths": [
+        "backend/src/@app/hub/app/application/create/**",
+        "backend/src/@app/hub/app/application/delete/**",
+        "backend/src/@app/hub/app/application/get/**",
+        "backend/src/@app/hub/app/application/find/**",
+        "backend/src/@app/hub/app/application/paginate/**",
+        "backend/src/@app/hub/app/application/toggle-favorite/**",
+        "backend/src/@app/hub/app/application/save-my-launchpad-layout/**",
+        "backend/src/@app/hub/app/application/my-preferences/**",
+        "backend/src/@app/hub/app/shared/**",
+        "backend/src/@app/hub/app/domain/**",
+        "backend/src/@app/o-auth/application/domain/**",
+        "backend/src/@app/o-auth/shared/functions/**",
+        "backend/src/@bridges/o-auth/application/adapters/**",
+        "backend/src/@bridges/o-auth/application/ports/**",
+        "backend/src/@bridges/iam/permission/adapters/**",
+        "backend/src/@bridges/iam/permission/ports/**",
+        "backend/src/@bridges/iam/bounded-context/adapters/**",
+        "backend/src/@bridges/iam/bounded-context/ports/**",
+        "backend/src/@api/hub/app/resolvers/**",
+        "backend/src/@api/hub/hub-per-app-permission.seeder.ts",
+        "backend/src/@app/hub/hub.seed.ts",
+        "backend/test/acceptance/hub/hub-app-provisioning.e2e-spec.ts",
+        "backend/test/acceptance/hub/hub-app-deprovisioning.e2e-spec.ts",
+        "backend/test/acceptance/hub/hub-per-app-access.e2e-spec.ts",
+        "frontend/src/app/domains/admin/apps/hub/app/**"
+      ],
+      "keywords": [
+        "app satélite",
+        "satellite app",
+        "provisión OAuth",
+        "OAuth provisioning",
+        "deprovisión OAuth",
+        "OAuth deprovisioning",
+        "transacción atómica",
+        "atomic transaction",
+        "dueño único",
+        "single owner",
+        "dueño bidireccional",
+        "two-directional owner",
+        "secret de un solo envío",
+        "one-time secret",
+        "credential bundle",
+        "applicationId",
+        "HubApp",
+        "OAuthApplication",
+        "OAuthClient",
+        "autorización",
+        "authorization code",
+        "refresh token revocation",
+        "revocación refresh token",
+        "asimetría de borrado",
+        "delete asymmetry",
+        "code liberado",
+        "freed code",
+        "dangling applicationId",
+        "dashboard",
+        "hub.dashboard.access",
+        "acceso al dashboard",
+        "dashboard access",
+        "launchpad",
+        "hub.launchpad.access",
+        "acceso al launchpad",
+        "launchpad access",
+        "save my launchpad layout",
+        "saveMyLaunchpadLayout",
+        "input bounds launchpad layout",
+        "bounded context por app",
+        "per-app bounded context",
+        "permiso dinámico",
+        "dynamic permission",
+        "IamBoundedContext",
+        "IamPermission",
+        "namespace collision",
+        "colisión de namespace",
+        "charset guard",
+        "filtro de visibilidad",
+        "visibility filter",
+        "dPermissions",
+        "migración idempotente",
+        "idempotent migration",
+        "seeder de boot",
+        "boot seeder"
+      ],
+      "state": "active",
+      "severity": "blocking",
+      "last_updated": "2026-12-01"
     },
     "BR-IAM-ACCOUNT-001": {
       "id": "BR-IAM-ACCOUNT-001",
@@ -24365,9 +24470,43 @@
         "account scoping",
         "ReportFavorite"
       ],
+      "state": "derogated",
+      "severity": "blocking",
+      "last_updated": "2026-12-01"
+    },
+    "BR-REPORT-FAVORITE-002": {
+      "id": "BR-REPORT-FAVORITE-002",
+      "title": "El favorito de un reporte pertenece exclusivamente a la cuenta del JWT y solo se escribe con `toggleReportFavorite`",
+      "filePath": "blueprint/reporting/business-rules/report-favorite.md",
+      "bounded_contexts": [
+        "reporting"
+      ],
+      "aggregates": [
+        "reporting/report-favorite"
+      ],
+      "paths": [
+        "backend/src/@app/reporting/report-favorite/**",
+        "backend/src/@api/reporting/report-favorite/**",
+        "backend/src/@app/reporting/report/application/toggle-report-favorite/**",
+        "blueprint/reporting/report-favorite.module.yaml"
+      ],
+      "keywords": [
+        "favorito de reporte",
+        "report favorite",
+        "propiedad del favorito",
+        "favorite ownership",
+        "accountId del JWT",
+        "currentAccount",
+        "lazy upsert",
+        "idempotente",
+        "idempotent",
+        "IDOR",
+        "account scoping",
+        "ReportFavorite"
+      ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-07-02"
+      "last_updated": "2026-12-01"
     },
     "BR-REPORT-001": {
       "id": "BR-REPORT-001",
@@ -27480,6 +27619,7 @@
       "BR-HUB-APP-016",
       "BR-HUB-APP-017",
       "BR-HUB-APP-018",
+      "BR-HUB-APP-019",
       "BR-OAUTH-APPLICATION-001",
       "BR-OAUTH-APPLICATION-002",
       "BR-OAUTH-APPLICATION-003"
@@ -27506,6 +27646,7 @@
       "BR-HUB-APP-016",
       "BR-HUB-APP-017",
       "BR-HUB-APP-018",
+      "BR-HUB-APP-019",
       "BR-IAM-ACCOUNT-001",
       "BR-IAM-ACCOUNT-002",
       "BR-IAM-ACCOUNT-003",
@@ -27572,6 +27713,7 @@
       "BR-HUB-APP-016",
       "BR-HUB-APP-017",
       "BR-HUB-APP-018",
+      "BR-HUB-APP-019",
       "BR-IAM-ACCOUNT-001",
       "BR-IAM-ACCOUNT-002",
       "BR-IAM-ACCOUNT-003",
@@ -27642,6 +27784,7 @@
       "BR-REPORT-CATEGORY-001",
       "BR-REPORT-CATEGORY-002",
       "BR-REPORT-FAVORITE-001",
+      "BR-REPORT-FAVORITE-002",
       "BR-REPORT-001",
       "BR-REPORT-002",
       "BR-REPORT-003",
@@ -28406,6 +28549,7 @@
       "BR-HUB-APP-016",
       "BR-HUB-APP-017",
       "BR-HUB-APP-018",
+      "BR-HUB-APP-019",
       "BR-OAUTH-APPLICATION-001",
       "BR-OAUTH-APPLICATION-002",
       "BR-OAUTH-APPLICATION-003"
@@ -28460,6 +28604,7 @@
       "BR-HUB-APP-016",
       "BR-HUB-APP-017",
       "BR-HUB-APP-018",
+      "BR-HUB-APP-019",
       "BR-IAM-ACCOUNT-001",
       "BR-IAM-ACCOUNT-002",
       "BR-IAM-ACCOUNT-003",
@@ -28505,6 +28650,7 @@
       "BR-HUB-APP-016",
       "BR-HUB-APP-017",
       "BR-HUB-APP-018",
+      "BR-HUB-APP-019",
       "BR-OAUTH-CLIENT-001"
     ],
     "o-auth/application-client": [
@@ -28525,7 +28671,8 @@
       "BR-HUB-APP-015",
       "BR-HUB-APP-016",
       "BR-HUB-APP-017",
-      "BR-HUB-APP-018"
+      "BR-HUB-APP-018",
+      "BR-HUB-APP-019"
     ],
     "iam/bounded-context": [
       "BR-HUB-APP-001",
@@ -28545,7 +28692,8 @@
       "BR-HUB-APP-015",
       "BR-HUB-APP-016",
       "BR-HUB-APP-017",
-      "BR-HUB-APP-018"
+      "BR-HUB-APP-018",
+      "BR-HUB-APP-019"
     ],
     "iam/permission": [
       "BR-HUB-APP-001",
@@ -28566,6 +28714,7 @@
       "BR-HUB-APP-016",
       "BR-HUB-APP-017",
       "BR-HUB-APP-018",
+      "BR-HUB-APP-019",
       "BR-IAM-ROLE-001",
       "BR-IAM-ROLE-002",
       "BR-IAM-ROLE-003",
@@ -28708,7 +28857,8 @@
       "BR-REPORT-CATEGORY-002"
     ],
     "reporting/report-favorite": [
-      "BR-REPORT-FAVORITE-001"
+      "BR-REPORT-FAVORITE-001",
+      "BR-REPORT-FAVORITE-002"
     ],
     "reporting/report": [
       "BR-REPORT-001",
@@ -29534,7 +29684,8 @@
       "BR-HUB-APP-015",
       "BR-HUB-APP-016",
       "BR-HUB-APP-017",
-      "BR-HUB-APP-018"
+      "BR-HUB-APP-018",
+      "BR-HUB-APP-019"
     ],
     "asimetría de borrado": [
       "BR-BPP-001",
@@ -29556,7 +29707,8 @@
       "BR-HUB-APP-015",
       "BR-HUB-APP-016",
       "BR-HUB-APP-017",
-      "BR-HUB-APP-018"
+      "BR-HUB-APP-018",
+      "BR-HUB-APP-019"
     ],
     "nested tenant group": [
       "BR-BPP-001",
@@ -39160,7 +39312,8 @@
       "BR-HUB-APP-ACCOUNT-001",
       "BR-HUB-APP-ACCOUNT-002",
       "BR-HUB-APP-ACCOUNT-003",
-      "BR-REPORT-FAVORITE-001"
+      "BR-REPORT-FAVORITE-001",
+      "BR-REPORT-FAVORITE-002"
     ],
     "idempotencia": [
       "BR-HUB-APP-ACCOUNT-001",
@@ -39177,7 +39330,8 @@
       "BR-HUB-APP-ACCOUNT-001",
       "BR-HUB-APP-ACCOUNT-002",
       "BR-HUB-APP-ACCOUNT-003",
-      "BR-REPORT-FAVORITE-001"
+      "BR-REPORT-FAVORITE-001",
+      "BR-REPORT-FAVORITE-002"
     ],
     "propietario de preferencia": [
       "BR-HUB-APP-ACCOUNT-001",
@@ -39210,7 +39364,8 @@
       "BR-HUB-APP-015",
       "BR-HUB-APP-016",
       "BR-HUB-APP-017",
-      "BR-HUB-APP-018"
+      "BR-HUB-APP-018",
+      "BR-HUB-APP-019"
     ],
     "save my launchpad layout": [
       "BR-HUB-APP-ACCOUNT-001",
@@ -39233,7 +39388,8 @@
       "BR-HUB-APP-015",
       "BR-HUB-APP-016",
       "BR-HUB-APP-017",
-      "BR-HUB-APP-018"
+      "BR-HUB-APP-018",
+      "BR-HUB-APP-019"
     ],
     "app satélite": [
       "BR-HUB-APP-001",
@@ -39253,7 +39409,8 @@
       "BR-HUB-APP-015",
       "BR-HUB-APP-016",
       "BR-HUB-APP-017",
-      "BR-HUB-APP-018"
+      "BR-HUB-APP-018",
+      "BR-HUB-APP-019"
     ],
     "satellite app": [
       "BR-HUB-APP-001",
@@ -39273,7 +39430,8 @@
       "BR-HUB-APP-015",
       "BR-HUB-APP-016",
       "BR-HUB-APP-017",
-      "BR-HUB-APP-018"
+      "BR-HUB-APP-018",
+      "BR-HUB-APP-019"
     ],
     "provisión oauth": [
       "BR-HUB-APP-001",
@@ -39293,7 +39451,8 @@
       "BR-HUB-APP-015",
       "BR-HUB-APP-016",
       "BR-HUB-APP-017",
-      "BR-HUB-APP-018"
+      "BR-HUB-APP-018",
+      "BR-HUB-APP-019"
     ],
     "oauth provisioning": [
       "BR-HUB-APP-001",
@@ -39313,7 +39472,8 @@
       "BR-HUB-APP-015",
       "BR-HUB-APP-016",
       "BR-HUB-APP-017",
-      "BR-HUB-APP-018"
+      "BR-HUB-APP-018",
+      "BR-HUB-APP-019"
     ],
     "deprovisión oauth": [
       "BR-HUB-APP-001",
@@ -39333,7 +39493,8 @@
       "BR-HUB-APP-015",
       "BR-HUB-APP-016",
       "BR-HUB-APP-017",
-      "BR-HUB-APP-018"
+      "BR-HUB-APP-018",
+      "BR-HUB-APP-019"
     ],
     "oauth deprovisioning": [
       "BR-HUB-APP-001",
@@ -39353,7 +39514,8 @@
       "BR-HUB-APP-015",
       "BR-HUB-APP-016",
       "BR-HUB-APP-017",
-      "BR-HUB-APP-018"
+      "BR-HUB-APP-018",
+      "BR-HUB-APP-019"
     ],
     "transacción atómica": [
       "BR-HUB-APP-001",
@@ -39373,7 +39535,8 @@
       "BR-HUB-APP-015",
       "BR-HUB-APP-016",
       "BR-HUB-APP-017",
-      "BR-HUB-APP-018"
+      "BR-HUB-APP-018",
+      "BR-HUB-APP-019"
     ],
     "atomic transaction": [
       "BR-HUB-APP-001",
@@ -39393,7 +39556,8 @@
       "BR-HUB-APP-015",
       "BR-HUB-APP-016",
       "BR-HUB-APP-017",
-      "BR-HUB-APP-018"
+      "BR-HUB-APP-018",
+      "BR-HUB-APP-019"
     ],
     "dueño único": [
       "BR-HUB-APP-001",
@@ -39413,7 +39577,8 @@
       "BR-HUB-APP-015",
       "BR-HUB-APP-016",
       "BR-HUB-APP-017",
-      "BR-HUB-APP-018"
+      "BR-HUB-APP-018",
+      "BR-HUB-APP-019"
     ],
     "single owner": [
       "BR-HUB-APP-001",
@@ -39433,7 +39598,8 @@
       "BR-HUB-APP-015",
       "BR-HUB-APP-016",
       "BR-HUB-APP-017",
-      "BR-HUB-APP-018"
+      "BR-HUB-APP-018",
+      "BR-HUB-APP-019"
     ],
     "dueño bidireccional": [
       "BR-HUB-APP-001",
@@ -39453,7 +39619,8 @@
       "BR-HUB-APP-015",
       "BR-HUB-APP-016",
       "BR-HUB-APP-017",
-      "BR-HUB-APP-018"
+      "BR-HUB-APP-018",
+      "BR-HUB-APP-019"
     ],
     "two-directional owner": [
       "BR-HUB-APP-001",
@@ -39473,7 +39640,8 @@
       "BR-HUB-APP-015",
       "BR-HUB-APP-016",
       "BR-HUB-APP-017",
-      "BR-HUB-APP-018"
+      "BR-HUB-APP-018",
+      "BR-HUB-APP-019"
     ],
     "secret de un solo envío": [
       "BR-HUB-APP-001",
@@ -39493,7 +39661,8 @@
       "BR-HUB-APP-015",
       "BR-HUB-APP-016",
       "BR-HUB-APP-017",
-      "BR-HUB-APP-018"
+      "BR-HUB-APP-018",
+      "BR-HUB-APP-019"
     ],
     "one-time secret": [
       "BR-HUB-APP-001",
@@ -39513,7 +39682,8 @@
       "BR-HUB-APP-015",
       "BR-HUB-APP-016",
       "BR-HUB-APP-017",
-      "BR-HUB-APP-018"
+      "BR-HUB-APP-018",
+      "BR-HUB-APP-019"
     ],
     "credential bundle": [
       "BR-HUB-APP-001",
@@ -39533,7 +39703,8 @@
       "BR-HUB-APP-015",
       "BR-HUB-APP-016",
       "BR-HUB-APP-017",
-      "BR-HUB-APP-018"
+      "BR-HUB-APP-018",
+      "BR-HUB-APP-019"
     ],
     "applicationid": [
       "BR-HUB-APP-001",
@@ -39553,7 +39724,8 @@
       "BR-HUB-APP-015",
       "BR-HUB-APP-016",
       "BR-HUB-APP-017",
-      "BR-HUB-APP-018"
+      "BR-HUB-APP-018",
+      "BR-HUB-APP-019"
     ],
     "hubapp": [
       "BR-HUB-APP-001",
@@ -39573,7 +39745,8 @@
       "BR-HUB-APP-015",
       "BR-HUB-APP-016",
       "BR-HUB-APP-017",
-      "BR-HUB-APP-018"
+      "BR-HUB-APP-018",
+      "BR-HUB-APP-019"
     ],
     "oauthapplication": [
       "BR-HUB-APP-001",
@@ -39594,6 +39767,7 @@
       "BR-HUB-APP-016",
       "BR-HUB-APP-017",
       "BR-HUB-APP-018",
+      "BR-HUB-APP-019",
       "BR-OAUTH-APPLICATION-001",
       "BR-OAUTH-APPLICATION-002",
       "BR-OAUTH-APPLICATION-003"
@@ -39616,7 +39790,8 @@
       "BR-HUB-APP-015",
       "BR-HUB-APP-016",
       "BR-HUB-APP-017",
-      "BR-HUB-APP-018"
+      "BR-HUB-APP-018",
+      "BR-HUB-APP-019"
     ],
     "autorización": [
       "BR-HUB-APP-001",
@@ -39636,7 +39811,8 @@
       "BR-HUB-APP-015",
       "BR-HUB-APP-016",
       "BR-HUB-APP-017",
-      "BR-HUB-APP-018"
+      "BR-HUB-APP-018",
+      "BR-HUB-APP-019"
     ],
     "authorization code": [
       "BR-HUB-APP-001",
@@ -39657,6 +39833,7 @@
       "BR-HUB-APP-016",
       "BR-HUB-APP-017",
       "BR-HUB-APP-018",
+      "BR-HUB-APP-019",
       "BR-OAUTH-AUTHCODE-001",
       "BR-OAUTH-AUTHCODE-002",
       "BR-OAUTH-AUTHCODE-003",
@@ -39683,7 +39860,8 @@
       "BR-HUB-APP-015",
       "BR-HUB-APP-016",
       "BR-HUB-APP-017",
-      "BR-HUB-APP-018"
+      "BR-HUB-APP-018",
+      "BR-HUB-APP-019"
     ],
     "revocación refresh token": [
       "BR-HUB-APP-001",
@@ -39703,7 +39881,8 @@
       "BR-HUB-APP-015",
       "BR-HUB-APP-016",
       "BR-HUB-APP-017",
-      "BR-HUB-APP-018"
+      "BR-HUB-APP-018",
+      "BR-HUB-APP-019"
     ],
     "code liberado": [
       "BR-HUB-APP-001",
@@ -39723,7 +39902,8 @@
       "BR-HUB-APP-015",
       "BR-HUB-APP-016",
       "BR-HUB-APP-017",
-      "BR-HUB-APP-018"
+      "BR-HUB-APP-018",
+      "BR-HUB-APP-019"
     ],
     "freed code": [
       "BR-HUB-APP-001",
@@ -39743,7 +39923,8 @@
       "BR-HUB-APP-015",
       "BR-HUB-APP-016",
       "BR-HUB-APP-017",
-      "BR-HUB-APP-018"
+      "BR-HUB-APP-018",
+      "BR-HUB-APP-019"
     ],
     "dangling applicationid": [
       "BR-HUB-APP-001",
@@ -39763,7 +39944,8 @@
       "BR-HUB-APP-015",
       "BR-HUB-APP-016",
       "BR-HUB-APP-017",
-      "BR-HUB-APP-018"
+      "BR-HUB-APP-018",
+      "BR-HUB-APP-019"
     ],
     "dashboard": [
       "BR-HUB-APP-001",
@@ -39783,7 +39965,8 @@
       "BR-HUB-APP-015",
       "BR-HUB-APP-016",
       "BR-HUB-APP-017",
-      "BR-HUB-APP-018"
+      "BR-HUB-APP-018",
+      "BR-HUB-APP-019"
     ],
     "hub.dashboard.access": [
       "BR-HUB-APP-001",
@@ -39803,7 +39986,8 @@
       "BR-HUB-APP-015",
       "BR-HUB-APP-016",
       "BR-HUB-APP-017",
-      "BR-HUB-APP-018"
+      "BR-HUB-APP-018",
+      "BR-HUB-APP-019"
     ],
     "acceso al dashboard": [
       "BR-HUB-APP-001",
@@ -39823,7 +40007,8 @@
       "BR-HUB-APP-015",
       "BR-HUB-APP-016",
       "BR-HUB-APP-017",
-      "BR-HUB-APP-018"
+      "BR-HUB-APP-018",
+      "BR-HUB-APP-019"
     ],
     "dashboard access": [
       "BR-HUB-APP-001",
@@ -39843,7 +40028,8 @@
       "BR-HUB-APP-015",
       "BR-HUB-APP-016",
       "BR-HUB-APP-017",
-      "BR-HUB-APP-018"
+      "BR-HUB-APP-018",
+      "BR-HUB-APP-019"
     ],
     "launchpad": [
       "BR-HUB-APP-001",
@@ -39863,7 +40049,8 @@
       "BR-HUB-APP-015",
       "BR-HUB-APP-016",
       "BR-HUB-APP-017",
-      "BR-HUB-APP-018"
+      "BR-HUB-APP-018",
+      "BR-HUB-APP-019"
     ],
     "hub.launchpad.access": [
       "BR-HUB-APP-001",
@@ -39883,7 +40070,8 @@
       "BR-HUB-APP-015",
       "BR-HUB-APP-016",
       "BR-HUB-APP-017",
-      "BR-HUB-APP-018"
+      "BR-HUB-APP-018",
+      "BR-HUB-APP-019"
     ],
     "acceso al launchpad": [
       "BR-HUB-APP-001",
@@ -39903,7 +40091,8 @@
       "BR-HUB-APP-015",
       "BR-HUB-APP-016",
       "BR-HUB-APP-017",
-      "BR-HUB-APP-018"
+      "BR-HUB-APP-018",
+      "BR-HUB-APP-019"
     ],
     "launchpad access": [
       "BR-HUB-APP-001",
@@ -39923,7 +40112,8 @@
       "BR-HUB-APP-015",
       "BR-HUB-APP-016",
       "BR-HUB-APP-017",
-      "BR-HUB-APP-018"
+      "BR-HUB-APP-018",
+      "BR-HUB-APP-019"
     ],
     "input bounds launchpad layout": [
       "BR-HUB-APP-001",
@@ -39943,7 +40133,8 @@
       "BR-HUB-APP-015",
       "BR-HUB-APP-016",
       "BR-HUB-APP-017",
-      "BR-HUB-APP-018"
+      "BR-HUB-APP-018",
+      "BR-HUB-APP-019"
     ],
     "bounded context por app": [
       "BR-HUB-APP-001",
@@ -39963,7 +40154,8 @@
       "BR-HUB-APP-015",
       "BR-HUB-APP-016",
       "BR-HUB-APP-017",
-      "BR-HUB-APP-018"
+      "BR-HUB-APP-018",
+      "BR-HUB-APP-019"
     ],
     "per-app bounded context": [
       "BR-HUB-APP-001",
@@ -39983,7 +40175,8 @@
       "BR-HUB-APP-015",
       "BR-HUB-APP-016",
       "BR-HUB-APP-017",
-      "BR-HUB-APP-018"
+      "BR-HUB-APP-018",
+      "BR-HUB-APP-019"
     ],
     "permiso dinámico": [
       "BR-HUB-APP-001",
@@ -40003,7 +40196,8 @@
       "BR-HUB-APP-015",
       "BR-HUB-APP-016",
       "BR-HUB-APP-017",
-      "BR-HUB-APP-018"
+      "BR-HUB-APP-018",
+      "BR-HUB-APP-019"
     ],
     "dynamic permission": [
       "BR-HUB-APP-001",
@@ -40023,7 +40217,8 @@
       "BR-HUB-APP-015",
       "BR-HUB-APP-016",
       "BR-HUB-APP-017",
-      "BR-HUB-APP-018"
+      "BR-HUB-APP-018",
+      "BR-HUB-APP-019"
     ],
     "iamboundedcontext": [
       "BR-HUB-APP-001",
@@ -40043,7 +40238,8 @@
       "BR-HUB-APP-015",
       "BR-HUB-APP-016",
       "BR-HUB-APP-017",
-      "BR-HUB-APP-018"
+      "BR-HUB-APP-018",
+      "BR-HUB-APP-019"
     ],
     "iampermission": [
       "BR-HUB-APP-001",
@@ -40063,7 +40259,8 @@
       "BR-HUB-APP-015",
       "BR-HUB-APP-016",
       "BR-HUB-APP-017",
-      "BR-HUB-APP-018"
+      "BR-HUB-APP-018",
+      "BR-HUB-APP-019"
     ],
     "namespace collision": [
       "BR-HUB-APP-001",
@@ -40083,7 +40280,8 @@
       "BR-HUB-APP-015",
       "BR-HUB-APP-016",
       "BR-HUB-APP-017",
-      "BR-HUB-APP-018"
+      "BR-HUB-APP-018",
+      "BR-HUB-APP-019"
     ],
     "colisión de namespace": [
       "BR-HUB-APP-001",
@@ -40103,7 +40301,8 @@
       "BR-HUB-APP-015",
       "BR-HUB-APP-016",
       "BR-HUB-APP-017",
-      "BR-HUB-APP-018"
+      "BR-HUB-APP-018",
+      "BR-HUB-APP-019"
     ],
     "charset guard": [
       "BR-HUB-APP-001",
@@ -40123,7 +40322,8 @@
       "BR-HUB-APP-015",
       "BR-HUB-APP-016",
       "BR-HUB-APP-017",
-      "BR-HUB-APP-018"
+      "BR-HUB-APP-018",
+      "BR-HUB-APP-019"
     ],
     "filtro de visibilidad": [
       "BR-HUB-APP-001",
@@ -40143,7 +40343,8 @@
       "BR-HUB-APP-015",
       "BR-HUB-APP-016",
       "BR-HUB-APP-017",
-      "BR-HUB-APP-018"
+      "BR-HUB-APP-018",
+      "BR-HUB-APP-019"
     ],
     "visibility filter": [
       "BR-HUB-APP-001",
@@ -40163,7 +40364,8 @@
       "BR-HUB-APP-015",
       "BR-HUB-APP-016",
       "BR-HUB-APP-017",
-      "BR-HUB-APP-018"
+      "BR-HUB-APP-018",
+      "BR-HUB-APP-019"
     ],
     "dpermissions": [
       "BR-HUB-APP-001",
@@ -40184,6 +40386,7 @@
       "BR-HUB-APP-016",
       "BR-HUB-APP-017",
       "BR-HUB-APP-018",
+      "BR-HUB-APP-019",
       "BR-IAM-ACCOUNT-001",
       "BR-IAM-ACCOUNT-002",
       "BR-IAM-ACCOUNT-003",
@@ -40225,7 +40428,8 @@
       "BR-HUB-APP-015",
       "BR-HUB-APP-016",
       "BR-HUB-APP-017",
-      "BR-HUB-APP-018"
+      "BR-HUB-APP-018",
+      "BR-HUB-APP-019"
     ],
     "idempotent migration": [
       "BR-HUB-APP-001",
@@ -40245,7 +40449,8 @@
       "BR-HUB-APP-015",
       "BR-HUB-APP-016",
       "BR-HUB-APP-017",
-      "BR-HUB-APP-018"
+      "BR-HUB-APP-018",
+      "BR-HUB-APP-019"
     ],
     "seeder de boot": [
       "BR-HUB-APP-001",
@@ -40265,7 +40470,8 @@
       "BR-HUB-APP-015",
       "BR-HUB-APP-016",
       "BR-HUB-APP-017",
-      "BR-HUB-APP-018"
+      "BR-HUB-APP-018",
+      "BR-HUB-APP-019"
     ],
     "boot seeder": [
       "BR-HUB-APP-001",
@@ -40285,7 +40491,8 @@
       "BR-HUB-APP-015",
       "BR-HUB-APP-016",
       "BR-HUB-APP-017",
-      "BR-HUB-APP-018"
+      "BR-HUB-APP-018",
+      "BR-HUB-APP-019"
     ],
     "segundo factor": [
       "BR-IAM-ACCOUNT-001",
@@ -43675,34 +43882,44 @@
       "BR-REPORT-CATEGORY-002"
     ],
     "favorito de reporte": [
-      "BR-REPORT-FAVORITE-001"
+      "BR-REPORT-FAVORITE-001",
+      "BR-REPORT-FAVORITE-002"
     ],
     "report favorite": [
-      "BR-REPORT-FAVORITE-001"
+      "BR-REPORT-FAVORITE-001",
+      "BR-REPORT-FAVORITE-002"
     ],
     "propiedad del favorito": [
-      "BR-REPORT-FAVORITE-001"
+      "BR-REPORT-FAVORITE-001",
+      "BR-REPORT-FAVORITE-002"
     ],
     "favorite ownership": [
-      "BR-REPORT-FAVORITE-001"
+      "BR-REPORT-FAVORITE-001",
+      "BR-REPORT-FAVORITE-002"
     ],
     "accountid del jwt": [
-      "BR-REPORT-FAVORITE-001"
+      "BR-REPORT-FAVORITE-001",
+      "BR-REPORT-FAVORITE-002"
     ],
     "idempotente": [
-      "BR-REPORT-FAVORITE-001"
+      "BR-REPORT-FAVORITE-001",
+      "BR-REPORT-FAVORITE-002"
     ],
     "idempotent": [
-      "BR-REPORT-FAVORITE-001"
+      "BR-REPORT-FAVORITE-001",
+      "BR-REPORT-FAVORITE-002"
     ],
     "idor": [
-      "BR-REPORT-FAVORITE-001"
+      "BR-REPORT-FAVORITE-001",
+      "BR-REPORT-FAVORITE-002"
     ],
     "account scoping": [
-      "BR-REPORT-FAVORITE-001"
+      "BR-REPORT-FAVORITE-001",
+      "BR-REPORT-FAVORITE-002"
     ],
     "reportfavorite": [
-      "BR-REPORT-FAVORITE-001"
+      "BR-REPORT-FAVORITE-001",
+      "BR-REPORT-FAVORITE-002"
     ],
     "tenant scoping": [
       "BR-REPORT-001",
@@ -48326,7 +48543,8 @@
         "BR-HUB-APP-015",
         "BR-HUB-APP-016",
         "BR-HUB-APP-017",
-        "BR-HUB-APP-018"
+        "BR-HUB-APP-018",
+        "BR-HUB-APP-019"
       ]
     },
     {
@@ -48352,7 +48570,8 @@
         "BR-HUB-APP-015",
         "BR-HUB-APP-016",
         "BR-HUB-APP-017",
-        "BR-HUB-APP-018"
+        "BR-HUB-APP-018",
+        "BR-HUB-APP-019"
       ]
     },
     {
@@ -48378,7 +48597,8 @@
         "BR-HUB-APP-015",
         "BR-HUB-APP-016",
         "BR-HUB-APP-017",
-        "BR-HUB-APP-018"
+        "BR-HUB-APP-018",
+        "BR-HUB-APP-019"
       ]
     },
     {
@@ -48425,7 +48645,8 @@
         "BR-HUB-APP-015",
         "BR-HUB-APP-016",
         "BR-HUB-APP-017",
-        "BR-HUB-APP-018"
+        "BR-HUB-APP-018",
+        "BR-HUB-APP-019"
       ]
     },
     {
@@ -48448,7 +48669,8 @@
         "BR-HUB-APP-015",
         "BR-HUB-APP-016",
         "BR-HUB-APP-017",
-        "BR-HUB-APP-018"
+        "BR-HUB-APP-018",
+        "BR-HUB-APP-019"
       ]
     },
     {
@@ -48471,7 +48693,8 @@
         "BR-HUB-APP-015",
         "BR-HUB-APP-016",
         "BR-HUB-APP-017",
-        "BR-HUB-APP-018"
+        "BR-HUB-APP-018",
+        "BR-HUB-APP-019"
       ]
     },
     {
@@ -48494,7 +48717,8 @@
         "BR-HUB-APP-015",
         "BR-HUB-APP-016",
         "BR-HUB-APP-017",
-        "BR-HUB-APP-018"
+        "BR-HUB-APP-018",
+        "BR-HUB-APP-019"
       ]
     },
     {
@@ -48517,7 +48741,8 @@
         "BR-HUB-APP-015",
         "BR-HUB-APP-016",
         "BR-HUB-APP-017",
-        "BR-HUB-APP-018"
+        "BR-HUB-APP-018",
+        "BR-HUB-APP-019"
       ]
     },
     {
@@ -48540,7 +48765,8 @@
         "BR-HUB-APP-015",
         "BR-HUB-APP-016",
         "BR-HUB-APP-017",
-        "BR-HUB-APP-018"
+        "BR-HUB-APP-018",
+        "BR-HUB-APP-019"
       ]
     },
     {
@@ -48563,7 +48789,8 @@
         "BR-HUB-APP-015",
         "BR-HUB-APP-016",
         "BR-HUB-APP-017",
-        "BR-HUB-APP-018"
+        "BR-HUB-APP-018",
+        "BR-HUB-APP-019"
       ]
     },
     {
@@ -48586,7 +48813,8 @@
         "BR-HUB-APP-015",
         "BR-HUB-APP-016",
         "BR-HUB-APP-017",
-        "BR-HUB-APP-018"
+        "BR-HUB-APP-018",
+        "BR-HUB-APP-019"
       ]
     },
     {
@@ -48609,7 +48837,8 @@
         "BR-HUB-APP-015",
         "BR-HUB-APP-016",
         "BR-HUB-APP-017",
-        "BR-HUB-APP-018"
+        "BR-HUB-APP-018",
+        "BR-HUB-APP-019"
       ]
     },
     {
@@ -48632,7 +48861,8 @@
         "BR-HUB-APP-015",
         "BR-HUB-APP-016",
         "BR-HUB-APP-017",
-        "BR-HUB-APP-018"
+        "BR-HUB-APP-018",
+        "BR-HUB-APP-019"
       ]
     },
     {
@@ -48655,7 +48885,8 @@
         "BR-HUB-APP-015",
         "BR-HUB-APP-016",
         "BR-HUB-APP-017",
-        "BR-HUB-APP-018"
+        "BR-HUB-APP-018",
+        "BR-HUB-APP-019"
       ]
     },
     {
@@ -48678,7 +48909,8 @@
         "BR-HUB-APP-015",
         "BR-HUB-APP-016",
         "BR-HUB-APP-017",
-        "BR-HUB-APP-018"
+        "BR-HUB-APP-018",
+        "BR-HUB-APP-019"
       ]
     },
     {
@@ -48701,7 +48933,8 @@
         "BR-HUB-APP-015",
         "BR-HUB-APP-016",
         "BR-HUB-APP-017",
-        "BR-HUB-APP-018"
+        "BR-HUB-APP-018",
+        "BR-HUB-APP-019"
       ]
     },
     {
@@ -48724,7 +48957,8 @@
         "BR-HUB-APP-015",
         "BR-HUB-APP-016",
         "BR-HUB-APP-017",
-        "BR-HUB-APP-018"
+        "BR-HUB-APP-018",
+        "BR-HUB-APP-019"
       ]
     },
     {
@@ -48747,7 +48981,8 @@
         "BR-HUB-APP-015",
         "BR-HUB-APP-016",
         "BR-HUB-APP-017",
-        "BR-HUB-APP-018"
+        "BR-HUB-APP-018",
+        "BR-HUB-APP-019"
       ]
     },
     {
@@ -48770,7 +49005,8 @@
         "BR-HUB-APP-015",
         "BR-HUB-APP-016",
         "BR-HUB-APP-017",
-        "BR-HUB-APP-018"
+        "BR-HUB-APP-018",
+        "BR-HUB-APP-019"
       ]
     },
     {
@@ -48793,7 +49029,8 @@
         "BR-HUB-APP-015",
         "BR-HUB-APP-016",
         "BR-HUB-APP-017",
-        "BR-HUB-APP-018"
+        "BR-HUB-APP-018",
+        "BR-HUB-APP-019"
       ]
     },
     {
@@ -48816,7 +49053,8 @@
         "BR-HUB-APP-015",
         "BR-HUB-APP-016",
         "BR-HUB-APP-017",
-        "BR-HUB-APP-018"
+        "BR-HUB-APP-018",
+        "BR-HUB-APP-019"
       ]
     },
     {
@@ -48839,7 +49077,8 @@
         "BR-HUB-APP-015",
         "BR-HUB-APP-016",
         "BR-HUB-APP-017",
-        "BR-HUB-APP-018"
+        "BR-HUB-APP-018",
+        "BR-HUB-APP-019"
       ]
     },
     {
@@ -48862,7 +49101,8 @@
         "BR-HUB-APP-015",
         "BR-HUB-APP-016",
         "BR-HUB-APP-017",
-        "BR-HUB-APP-018"
+        "BR-HUB-APP-018",
+        "BR-HUB-APP-019"
       ]
     },
     {
@@ -48885,7 +49125,8 @@
         "BR-HUB-APP-015",
         "BR-HUB-APP-016",
         "BR-HUB-APP-017",
-        "BR-HUB-APP-018"
+        "BR-HUB-APP-018",
+        "BR-HUB-APP-019"
       ]
     },
     {
@@ -48908,7 +49149,8 @@
         "BR-HUB-APP-015",
         "BR-HUB-APP-016",
         "BR-HUB-APP-017",
-        "BR-HUB-APP-018"
+        "BR-HUB-APP-018",
+        "BR-HUB-APP-019"
       ]
     },
     {
@@ -51246,6 +51488,7 @@
       "pattern": "backend/src/@app/reporting/report-favorite/**",
       "ruleIds": [
         "BR-REPORT-FAVORITE-001",
+        "BR-REPORT-FAVORITE-002",
         "BR-REPORT-001",
         "BR-REPORT-002",
         "BR-REPORT-003",
@@ -51266,19 +51509,22 @@
     {
       "pattern": "backend/src/@api/reporting/report-favorite/**",
       "ruleIds": [
-        "BR-REPORT-FAVORITE-001"
+        "BR-REPORT-FAVORITE-001",
+        "BR-REPORT-FAVORITE-002"
       ]
     },
     {
       "pattern": "backend/src/@app/reporting/report/application/toggle-report-favorite/**",
       "ruleIds": [
-        "BR-REPORT-FAVORITE-001"
+        "BR-REPORT-FAVORITE-001",
+        "BR-REPORT-FAVORITE-002"
       ]
     },
     {
       "pattern": "blueprint/reporting/report-favorite.module.yaml",
       "ruleIds": [
-        "BR-REPORT-FAVORITE-001"
+        "BR-REPORT-FAVORITE-001",
+        "BR-REPORT-FAVORITE-002"
       ]
     },
     {

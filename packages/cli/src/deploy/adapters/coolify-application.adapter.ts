@@ -363,6 +363,8 @@ export class CoolifyApplicationAdapter implements ApplicationPort {
     const prefix = githubEnvPrefix(environment.name);
     const keyName = `${prefix}_DEPLOY_SSH_KEY`;
     const fingerprintName = `${prefix}_DEPLOY_SSH_KEY_FINGERPRINT`;
+    const runnerVariable = `${prefix}_DEPLOY_RUNNER`;
+    const runnerName = `${environment.project.name}-${environment.name}`;
 
     const entries = parseDeployKeyEntries((await this.readFile(run, buildReadFileCommand(DEPLOY_AUTHORIZED_KEYS_FILE))) ?? '');
     const entry = entries.find((candidate) => candidate.identity === identity);
@@ -392,6 +394,8 @@ export class CoolifyApplicationAdapter implements ApplicationPort {
       }),
       [`${prefix}_DEPLOY_SSH_PORT`]: String(remote.port),
       [`${prefix}_FRONT_ENV_CONFIGURATION`]: environment.front.envConfiguration,
+      // The server layer ran first, so the variable never points at a runner that was not registered.
+      ...(environment.runner && { [runnerVariable]: JSON.stringify(['self-hosted', runnerName]) }),
     };
     const differing = Object.fromEntries(Object.entries(desired).filter(([name, value]) => variables[name] !== value));
 
@@ -400,6 +404,10 @@ export class CoolifyApplicationAdapter implements ApplicationPort {
       for (const name of Object.keys(differing)) {
         run.items.push({ area: 'github', description: `set variable ${name}` });
       }
+    }
+
+    if (!environment.runner) {
+      await this.removeRunner(run, { name: runnerName, variable: runnerVariable, variables });
     }
 
     const frontEnvConfigurationChanged = `${prefix}_FRONT_ENV_CONFIGURATION` in differing;
@@ -429,6 +437,31 @@ export class CoolifyApplicationAdapter implements ApplicationPort {
     );
 
     return frontEnvConfigurationChanged;
+  }
+
+  /**
+   * An environment that does not declare a runner leaves none behind. `<ENV>_DEPLOY_RUNNER` is the
+   * CLI's own marker that a runner may exist, so it gates everything: without it no runner API is
+   * called (the runner list requires repository admin, which a project that never used a runner may
+   * not grant). The variable goes last, so a failure mid-way is retried by the next run.
+   */
+  private async removeRunner(
+    run: Run,
+    runner: { name: string; variable: string; variables: Record<string, string> },
+  ): Promise<void> {
+    if (!(runner.variable in runner.variables)) {
+      return;
+    }
+
+    const { repo } = run.environment.project;
+    const registered = await this.cicd.findRunnerByName({ name: runner.name, repo });
+    if (registered) {
+      await this.cicd.deleteRunner({ id: registered.id, repo });
+      run.items.push({ area: 'github', description: `deregistered runner ${runner.name}` });
+    }
+
+    await this.cicd.deleteVariables({ names: [runner.variable], repo });
+    run.items.push({ area: 'github', description: `deleted variable ${runner.variable}` });
   }
 
   private async ensureRegistryCredential(run: Run): Promise<void> {
