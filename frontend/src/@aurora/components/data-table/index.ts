@@ -23,6 +23,8 @@ export * from './lib/resolve-custom-field-filter';
 export * from './lib/resolve-list-working-state';
 export * from './lib/serialize-working-state';
 export * from './services/column-config-storage';
+export * from './services/data-table-layout-store';
 export * from './services/in-memory-column-config-storage';
+export * from './services/local-storage-data-table-layout-store';
 export * from './services/working-state-storage';
 export * from './types';
