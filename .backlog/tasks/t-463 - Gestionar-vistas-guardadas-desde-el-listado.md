@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@carlos'
 created_date: '2026-11-28T09:13:04Z'
-updated_date: '2026-12-01T19:35:04Z'
+updated_date: '2026-12-01T23:26:21Z'
 labels:
   - tier:complex
   - lane:frontier
@@ -77,6 +77,22 @@ created: 2026-12-01T19:35:04Z
 ---
 
 Exploración del 2026-12-01, decisiones del propietario: (1) puerto `DataTableViewsStore` consentido; (2) la «Vista predeterminada» es virtual e inmutable; la fila `isDefault` es el estado de tabla de la cuenta; (3) la vista activa forma parte del estado de la tabla: `view=<id>` en la URL y en la fila `isDefault` del servidor (alcance ampliado al backend, consentido); (4) búsqueda, ordenación, página y filtro manual solo duran la sesión (`sessionStorage`; revisa T-461 D7). Cambio OpenSpec: `add-table-views-manager`.
+
+---
+
+created: 2026-12-01T23:26:17Z
+
+---
+
+Revisión visual (2026-12-02): el propietario probó el gestor en el piloto `iam/tag` y en los listados `tools/procedure` y `tools/migration` con `pnpm dev` del worktree. Ajustes pedidos y aplicados: diálogo «Guardar vista» según maqueta, botón y menú según maqueta, iconos por tipo de vista, título más grande, resaltado de fila completa. Decisión nueva del propietario: los cambios de columnas duran solo la sesión; se elimina el camino de servidor que guardaba columnas (`toolsSaveDefaultColumnsTableView`, `TableViewLayoutToolsStore`). Resultado final: aprobado.
+
+---
+
+created: 2026-12-01T23:26:21Z
+
+---
+
+Corrección al comentario #2: la revisión visual confirmada por el propietario cubre el piloto `iam/tag`; no consta que revisara `tools/procedure` ni `tools/migration`.
 
 ---
 <!-- COMMENTS:END -->
