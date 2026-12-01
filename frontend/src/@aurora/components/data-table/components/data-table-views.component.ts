@@ -140,7 +140,10 @@ const SUDO_PERMISSION = 'iam.sudo';
           size="sm"
           align="start"
         >
-          <ng-icon name="lucideLayoutList" />
+          <ng-icon
+            [attr.data-views-trigger-icon]="kindIcon()"
+            [name]="kindIcon()"
+          />
           <span class="sr-only max-w-48 truncate sm:not-sr-only">
             {{ activeView()?.name ?? t('TableViews.DefaultView') }}
           </span>
@@ -564,6 +567,13 @@ export class DataTableViews {
   }
 
   /** Leading icon of a row: a check when active, else the kind of view (team or personal). */
+  /** The kind of the active view: default, team or personal. */
+  protected kindIcon(): string {
+    const view = this.activeView();
+    if (view === null) return 'lucideLayoutList';
+    return view.isShared ? 'lucideUsers' : 'lucideBookmark';
+  }
+
   protected defaultIcon(): string {
     return this.activeView() === null ? 'lucideCheck' : 'lucideLayoutList';
   }

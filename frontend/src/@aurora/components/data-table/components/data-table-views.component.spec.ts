@@ -334,9 +334,27 @@ describe('DataTableViews', () => {
       await render({ activeViewId: 'a', params: { filter: NAME_FILTER, sort: '-createdAt' } });
 
       const trigger = q('[data-views-trigger]') as HTMLElement;
-      expect(trigger.querySelector('ng-icon[name=lucideLayoutList]')).not.toBeNull();
+      expect(
+        trigger.querySelector('[data-views-trigger-icon]')?.getAttribute('data-views-trigger-icon'),
+      ).toBe('lucideBookmark');
       expect(trigger.querySelector('ng-icon[name=lucideChevronDown]')).not.toBeNull();
       expect(text('[data-views-trigger]')).toContain('A');
+    });
+
+    it('follows the kind of the active view in the trigger icon', async () => {
+      const triggerIcon = () =>
+        q('[data-views-trigger-icon]')?.getAttribute('data-views-trigger-icon');
+
+      const { workingState } = await render();
+      expect(triggerIcon()).toBe('lucideLayoutList');
+
+      workingState.activeViewId.set('a');
+      await flush();
+      expect(triggerIcon()).toBe('lucideBookmark');
+
+      workingState.activeViewId.set('t');
+      await flush();
+      expect(triggerIcon()).toBe('lucideUsers');
     });
 
     it('shows the default view name on the trigger when no view is active', async () => {
