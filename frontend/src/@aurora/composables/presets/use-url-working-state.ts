@@ -7,9 +7,11 @@ import {
   untracked,
   type Signal,
 } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, type ParamMap } from '@angular/router';
 import { TranslocoService } from '@jsverse/transloco';
 import { toast } from '@spartan-ng/brain/sonner';
+import { take } from 'rxjs';
 import {
   isSearchDeferred,
   parseWorkingState,
@@ -20,6 +22,11 @@ import {
   type WorkingStateParseResult,
 } from '../../components/data-table/lib/parse-working-state';
 import { serializeWorkingState } from '../../components/data-table/lib/serialize-working-state';
+import {
+  DataTableViewsStore,
+  type SavedTableView,
+  type TableViewsSnapshot,
+} from '../../components/data-table/services/data-table-views-store';
 import { writeWorkingStateCopy } from '../../components/data-table/services/working-state-storage';
 import type {
   RelationFilterSource,
@@ -27,8 +34,13 @@ import type {
   TableWorkingState,
 } from '../../components/data-table/types';
 
-/** The params this binding owns. `view` and foreign params are never read or written here. */
-const OWNED_PARAM_KEYS = ['search', 'sort', 'page', 'size', 'filter'] as const;
+/** The params this binding always owns. `view` joins them only with a views store. */
+const BASE_PARAM_KEYS = ['search', 'sort', 'page', 'size', 'filter'] as const;
+
+type ParamKey = keyof WorkingStateParams;
+
+/** Where a parsed state came from: it decides which notice an invalid filter shows. */
+type NoticeOrigin = 'link' | 'view';
 
 /** The slice of `PaginatedDataTable` the binding needs. */
 export interface UrlWorkingStateTable {
@@ -44,7 +56,10 @@ export interface UrlWorkingStateConfig {
   readonly metadata: WorkingStateMetadata;
   readonly valueRules?: ValueRules;
   /** The route resolver's parse of this entry (URL params or the stored copy); absent when embedded. */
-  readonly resolved?: WorkingStateParseResult;
+  readonly resolved?: WorkingStateParseResult & {
+    /** A new session in an application with views: the first fetch waits for the active view. */
+    readonly awaitsActiveView?: boolean;
+  };
   /**
    * Evaluated inside effects. False for a list that does not own its route (embed): the binding
    * then neither reads nor writes the URL nor the stored copy.
@@ -66,19 +81,37 @@ export interface UrlWorkingStateConfig {
 export interface UrlWorkingStateBinding {
   /** True while a deferred filter waits for its columns: the table must show its loading state. */
   readonly pending: Signal<boolean>;
+  /** The view the list is on; `null` is «Vista predeterminada». Always `null` without a views store. */
+  readonly activeViewId: Signal<string | null>;
+  /** The views visible to the account; `undefined` until the first load (and always without a store). */
+  readonly views: Signal<TableViewsSnapshot | undefined>;
+  /** The current serialized state, `view` excluded: what a view saves and is compared against. */
+  readonly params: Signal<WorkingStateParams>;
+  /**
+   * Applies a view's filter and sort (`null`: none) keeping search, page and size, and makes it the
+   * active view in the URL, the copy and the server. Columns are the caller's.
+   */
+  applyView(view: SavedTableView | null): void;
+  /** Records `viewId` as active without touching the table: its state already is the list's. */
+  markActive(viewId: string | null): void;
+  reloadViews(): void;
 }
 
-function readOwnedParams(map: ParamMap): WorkingStateParams {
+function readOwnedParams(map: ParamMap, keys: readonly ParamKey[]): WorkingStateParams {
   const params: WorkingStateParams = {};
-  for (const key of OWNED_PARAM_KEYS) {
+  for (const key of keys) {
     const value = map.get(key);
     if (value !== null) params[key] = value;
   }
   return params;
 }
 
-function sameParams(a: WorkingStateParams, b: WorkingStateParams): boolean {
-  return OWNED_PARAM_KEYS.every((key) => a[key] === b[key]);
+function sameParams(
+  a: WorkingStateParams,
+  b: WorkingStateParams,
+  keys: readonly ParamKey[],
+): boolean {
+  return keys.every((key) => a[key] === b[key]);
 }
 
 /**
@@ -93,7 +126,18 @@ export function useUrlWorkingState(config: UrlWorkingStateConfig): UrlWorkingSta
   const route = inject(ActivatedRoute);
   const transloco = inject(TranslocoService);
   const destroyRef = inject(DestroyRef);
+  const viewsStore = inject(DataTableViewsStore);
   const { paginated, metadata } = config;
+
+  const viewsAvailable = viewsStore.available;
+  const ownedKeys: readonly ParamKey[] = viewsAvailable
+    ? [...BASE_PARAM_KEYS, 'view']
+    : BASE_PARAM_KEYS;
+  const activeViewId = signal<string | null>(
+    viewsAvailable ? (config.resolved?.view ?? null) : null,
+  );
+  const views = signal<TableViewsSnapshot | undefined>(undefined);
+  const awaitingActiveView = signal(config.resolved?.awaitsActiveView === true);
 
   const deferredRaw = signal<string | undefined>(config.resolved?.deferredFilterRaw);
   const pendingRelationIds = signal(config.resolved?.pendingRelationIds);
@@ -101,8 +145,11 @@ export function useUrlWorkingState(config: UrlWorkingStateConfig): UrlWorkingSta
     config.resolved !== undefined && isSearchDeferred(metadata, config.resolved.state.search),
   );
   const pending = computed(
-    () => (deferredRaw() !== undefined || searchDeferred()) && config.enabled(),
+    () =>
+      (deferredRaw() !== undefined || searchDeferred() || awaitingActiveView()) && config.enabled(),
   );
+  // Kept with the deferred state so a relation id found missing later shows the right notice.
+  let deferredOrigin: NoticeOrigin = 'link';
 
   // What the URL carries, as far as this binding knows. Own writes update it synchronously so
   // that the router's echo is recognized and not re-applied as an external change. Read lazily:
@@ -112,11 +159,17 @@ export function useUrlWorkingState(config: UrlWorkingStateConfig): UrlWorkingSta
   // an older value was overtaken and must not touch the table.
   let generation = 0;
   const known = (): WorkingStateParams =>
-    (knownParams ??= readOwnedParams(route.snapshot.queryParamMap));
+    (knownParams ??= readOwnedParams(route.snapshot.queryParamMap, ownedKeys));
 
-  function notify(issues: readonly WorkingStateIssue[]): void {
+  function notify(issues: readonly WorkingStateIssue[], origin: NoticeOrigin): void {
     const messages: string[] = [];
-    if (issues.includes('filter')) messages.push(transloco.translate('InvalidFilterDiscarded'));
+    if (issues.includes('filter')) {
+      messages.push(
+        transloco.translate(
+          origin === 'view' ? 'TableViews.InvalidFilterDiscarded' : 'InvalidFilterDiscarded',
+        ),
+      );
+    }
     if (issues.some((issue) => issue !== 'filter')) {
       messages.push(transloco.translate('InvalidTableParamsDropped'));
     }
@@ -124,10 +177,10 @@ export function useUrlWorkingState(config: UrlWorkingStateConfig): UrlWorkingSta
   }
 
   function writeUrl(params: WorkingStateParams): void {
-    if (sameParams(params, known())) return;
+    if (sameParams(params, known(), ownedKeys)) return;
     knownParams = params;
     const queryParams: Record<string, string | null> = {};
-    for (const key of OWNED_PARAM_KEYS) queryParams[key] = params[key] ?? null;
+    for (const key of ownedKeys) queryParams[key] = params[key] ?? null;
     void router.navigate([], {
       relativeTo: route,
       queryParams,
@@ -139,37 +192,69 @@ export function useUrlWorkingState(config: UrlWorkingStateConfig): UrlWorkingSta
   const serialize = (state: TableWorkingState): WorkingStateParams =>
     serializeWorkingState(state, { defaultPageSize: metadata.defaultPageSize });
 
-  // Notices of the entry parse, once, after the route has activated.
-  let entryNoticeShown = false;
-  effect(() => {
-    if (!config.enabled() || entryNoticeShown) return;
-    entryNoticeShown = true;
-    notify(config.resolved?.issues ?? []);
-  });
+  const params = computed(() => serialize(paginated.workingState()));
 
-  const followQuery = (map: ParamMap): void => {
-    if (!config.enabled()) return;
-    const incoming = readOwnedParams(map);
-    if (sameParams(incoming, known())) return;
-    knownParams = incoming;
+  // The URL and the copy carry the active view beside the state; without a store `view` is inert.
+  const withView = (state: WorkingStateParams): WorkingStateParams => {
+    const id = activeViewId();
+    return viewsAvailable && id !== null ? { ...state, view: id } : state;
+  };
 
-    const hasParams = OWNED_PARAM_KEYS.some((key) => incoming[key] !== undefined);
-    if (!hasParams) {
-      // Re-entering the same list without params: the current state is what the user left, and
-      // a lookup in flight stays valid because the deferred state is not replaced.
-      writeUrl(serialize(paginated.workingState()));
-      return;
-    }
+  /** One path for a link and a view: parse, notify, set the deferred state, hydrate, refetch. */
+  function applyParams(incoming: WorkingStateParams, origin: NoticeOrigin): void {
     generation += 1;
-
     const result = parseWorkingState(incoming, metadata, config.valueRules);
-    notify(result.issues);
+    notify(result.issues, origin);
     const waitsForSearch = isSearchDeferred(metadata, result.state.search);
+    deferredOrigin = origin;
     deferredRaw.set(result.deferredFilterRaw);
     pendingRelationIds.set(result.pendingRelationIds);
     searchDeferred.set(waitsForSearch);
     paginated.hydrate(result.state);
     if (result.filter !== 'deferred' && !waitsForSearch) void paginated.refetch();
+  }
+
+  function applyView(view: SavedTableView | null): void {
+    // `hydrate` does not reset the page, so a view never moves search, page or size.
+    applyParams({ ...params(), filter: view?.state.filter, sort: view?.state.sort }, 'view');
+    markActive(view?.id ?? null);
+  }
+
+  function markActive(viewId: string | null): void {
+    activeViewId.set(viewId);
+    viewsStore.setActive(config.tableId, viewId);
+  }
+
+  function loadViews(): void {
+    viewsStore
+      .list(config.tableId)
+      .pipe(take(1), takeUntilDestroyed(destroyRef))
+      .subscribe((snapshot) => views.set(snapshot));
+  }
+
+  // Notices of the entry parse, once, after the route has activated.
+  let entryNoticeShown = false;
+  effect(() => {
+    if (!config.enabled() || entryNoticeShown) return;
+    entryNoticeShown = true;
+    notify(config.resolved?.issues ?? [], 'link');
+  });
+
+  const followQuery = (map: ParamMap): void => {
+    if (!config.enabled()) return;
+    const incoming = readOwnedParams(map, ownedKeys);
+    if (sameParams(incoming, known(), ownedKeys)) return;
+    knownParams = incoming;
+
+    const hasParams = ownedKeys.some((key) => incoming[key] !== undefined);
+    if (!hasParams) {
+      // Re-entering the same list without params: the current state is what the user left, and
+      // a lookup in flight stays valid because the deferred state is not replaced.
+      writeUrl(withView(params()));
+      return;
+    }
+    if (viewsAvailable) activeViewId.set(incoming.view ?? null);
+    applyParams(incoming, 'link');
   };
 
   // Subscribes once, the first time the binding is enabled; `route.queryParamMap` is not touched
@@ -188,11 +273,43 @@ export function useUrlWorkingState(config: UrlWorkingStateConfig): UrlWorkingSta
   // Canonical URL and stored copy follow the state. While a deferred filter is pending the state
   // has no filter yet, so writing would erase it from the URL and from the copy.
   effect(() => {
-    const state = paginated.workingState();
+    const written = withView(params());
     if (!config.enabled() || pending()) return;
-    const params = serialize(state);
-    writeWorkingStateCopy(config.tableId, params);
-    writeUrl(params);
+    writeWorkingStateCopy(config.tableId, written);
+    writeUrl(written);
+  });
+
+  // The snapshot loads once, the first time the binding is enabled with a views store.
+  let viewsRequested = false;
+  effect(() => {
+    if (!viewsAvailable || !config.enabled() || viewsRequested) return;
+    viewsRequested = true;
+    untracked(loadViews);
+  });
+
+  // Reacts to a snapshot, never to `activeViewId`: a view just saved is marked active before the
+  // reload that contains it arrives, and must not read as missing.
+  effect(() => {
+    const snapshot = views();
+    if (snapshot === undefined || !config.enabled()) return;
+    untracked(() => {
+      const awaiting = awaitingActiveView();
+      awaitingActiveView.set(false);
+      const id = awaiting ? snapshot.activeViewId : activeViewId();
+      if (id === null) {
+        if (awaiting) void paginated.refetch();
+        return;
+      }
+      const view = snapshot.views.find((candidate) => candidate.id === id);
+      if (view === undefined) {
+        applyView(null);
+        toast.warning(transloco.translate('TableViews.ActiveViewUnavailable'));
+      } else if (awaiting) {
+        // The server already holds it as active: no `setActive`.
+        activeViewId.set(id);
+        applyParams({ ...params(), filter: view.state.filter, sort: view.state.sort }, 'view');
+      }
+    });
   });
 
   function relationSourceOf(columnId: string): RelationFilterSource {
@@ -229,7 +346,7 @@ export function useUrlWorkingState(config: UrlWorkingStateConfig): UrlWorkingSta
           if (result.filter === 'valid') {
             paginated.hydrate({ ...paginated.workingState(), filter: result.state.filter });
           } else {
-            notify(['filter']);
+            notify(['filter'], deferredOrigin);
           }
         }
         deferredRaw.set(undefined);
@@ -250,5 +367,13 @@ export function useUrlWorkingState(config: UrlWorkingStateConfig): UrlWorkingSta
     });
   });
 
-  return { pending };
+  return {
+    pending,
+    activeViewId: activeViewId.asReadonly(),
+    views: views.asReadonly(),
+    params,
+    applyView,
+    markActive,
+    reloadViews: loadViews,
+  };
 }
