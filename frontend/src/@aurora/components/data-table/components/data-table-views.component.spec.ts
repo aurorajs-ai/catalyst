@@ -103,6 +103,7 @@ interface RenderOptions {
   permissions?: string[];
   tenants?: { id: string; name: string }[];
   layout?: ColumnLayout;
+  entryView?: SavedTableView;
 }
 
 describe('DataTableViews', () => {
@@ -181,6 +182,7 @@ describe('DataTableViews', () => {
       pending: signal(false),
       activeViewId: signal<string | null>(options.activeViewId ?? null),
       views: signal<TableViewsSnapshot | undefined>(snapshot),
+      entryView: signal<SavedTableView | undefined>(options.entryView),
       params: signal<WorkingStateParams>(options.params ?? {}),
       applyView: vi.fn(),
       markActive: vi.fn(),
@@ -504,6 +506,50 @@ describe('DataTableViews', () => {
       expect(workingState.applyView).toHaveBeenCalledWith(null);
       expect(toggle.reset).toHaveBeenCalledTimes(1);
       expect(toggle.applyLayout).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('the view a new session started from', () => {
+    it('applies its columns through the same path as a choice', async () => {
+      const { toggle, workingState } = await render({ entryView: VIEW_A });
+
+      expect(toggle.applyLayout).toHaveBeenCalledTimes(1);
+      expect(toggle.applyLayout).toHaveBeenCalledWith(VIEW_A.state.columns);
+      expect(workingState.applyView).not.toHaveBeenCalled();
+    });
+
+    it('warns about the dropped columns', async () => {
+      const probe = await render();
+      probe.toggle.applyLayout.mockReturnValue(['ghost']);
+      probe.workingState.entryView.set(VIEW_A);
+      await flush();
+
+      expect(toast.warning).toHaveBeenCalledWith('Some columns were ignored.');
+    });
+
+    it('applies the columns when the entry view is set after the first render', async () => {
+      const { toggle, workingState } = await render();
+      expect(toggle.applyLayout).not.toHaveBeenCalled();
+
+      workingState.entryView.set(VIEW_A);
+      await flush();
+
+      expect(toggle.applyLayout).toHaveBeenCalledWith(VIEW_A.state.columns);
+    });
+
+    it('leaves the toggle on the declared columns for a view saved without them', async () => {
+      const noColumns = view('n', { state: { filter: NAME_FILTER } });
+      const { toggle } = await render({ entryView: noColumns });
+
+      expect(toggle.applyLayout).not.toHaveBeenCalled();
+      expect(toggle.reset).not.toHaveBeenCalled();
+    });
+
+    it('does not touch the toggle when the session started from no view', async () => {
+      const { toggle } = await render();
+
+      expect(toggle.applyLayout).not.toHaveBeenCalled();
+      expect(toggle.reset).not.toHaveBeenCalled();
     });
   });
 

@@ -2,9 +2,11 @@ import {
   afterNextRender,
   Component,
   computed,
+  effect,
   inject,
   input,
   signal,
+  untracked,
   viewChild,
   type Signal,
 } from '@angular/core';
@@ -557,6 +559,13 @@ export class DataTableViews {
 
   constructor() {
     afterNextRender(() => this.rendered.set(true));
+
+    // A new session starts from the server's active view: the working state applied its filter and
+    // sort, and its columns are applied here, the owner of the column toggle, as a choice would.
+    effect(() => {
+      const columns = this.workingState().entryView()?.state.columns;
+      if (columns !== undefined) untracked(() => this.applyColumns(columns));
+    });
   }
 
   /** `filter · N visible columns · sorted by X`, each part in the account's language. */
@@ -595,7 +604,10 @@ export class DataTableViews {
   protected choose(view: SavedTableView): void {
     this.workingState().applyView(view);
     const columns = view.state.columns;
-    if (columns === undefined) return;
+    if (columns !== undefined) this.applyColumns(columns);
+  }
+
+  private applyColumns(columns: ColumnLayout): void {
     if (this.columnToggle().applyLayout(columns).length > 0) {
       toast.warning(this.transloco.translate('TableViews.UnknownColumnsDropped'));
     }
