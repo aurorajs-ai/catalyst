@@ -41,7 +41,7 @@ The selector SHALL list the views visible to the account for the list's `tableId
 
 #### Scenario: The stored default row is hidden
 
-- **GIVEN** the account has a stored default row for the list (its column state)
+- **GIVEN** the account has a stored default row for the list (its active view pointer)
 - **WHEN** it opens the selector
 - **THEN** that row appears in neither group
 
@@ -83,7 +83,13 @@ Choosing a stored view SHALL apply its filter and its sort to the list's working
 #### Scenario: The applied columns become the column state
 
 - **WHEN** the user chooses a view with a column layout
-- **THEN** that layout is persisted as the account's current column state of the list, as any column change is
+- **THEN** that layout becomes the column state of the list for the browser tab session, as any manual column change does; no column layout is saved on the server except inside a stored view
+
+#### Scenario: The active view's columns apply in a new session
+
+- **GIVEN** an account whose active view `A` holds a column layout
+- **WHEN** the user opens the list with no params in a new session
+- **THEN** the list's columns follow `A`'s column layout, through the same path as choosing `A`
 
 #### Scenario: View without columns
 
