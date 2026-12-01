@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@carlos'
 created_date: '2026-11-28T09:13:04Z'
-updated_date: '2026-12-01T17:58:00Z'
+updated_date: '2026-12-01T19:35:04Z'
 labels:
   - tier:complex
   - lane:frontier
@@ -29,7 +29,7 @@ Problema: el usuario no puede guardar, elegir, compartir ni gestionar configurac
 Evidencia: diseño de referencia de la exploración del 2026-11-27 (capturas: selector «Mis vistas» / «Del equipo», «Guardar vista actual…», «Guardar cambios en la vista», confirmación de eliminar); hoy el listado no tiene selector de vistas.
 Hecho cuando: cada listado generado ofrece el gestor de vistas sobre el backend de `tools/table-view` y aplica la vista elegida al estado de trabajo de la URL.
 
-Allowed new artifacts: componente gestor de vistas en `@aurora/components/data-table/` emitido en la plantilla del listado.
+Allowed new artifacts: componente gestor de vistas en `@aurora/components/data-table/` emitido en la plantilla del listado; puerto `DataTableViewsStore` con su adaptador de `tools` y el adaptador por defecto del scaffold (consentido el 2026-12-01).
 
 Test command: pnpm --filter aurora-front test --include=src/@aurora/**/*.spec.ts --watch=false
 
@@ -39,6 +39,10 @@ Files to touch:
 - frontend/src/@aurora/composables/
 - frontend/src/app/domains/admin/apps/
 - frontend/.claude/skills/catalyst-data-table-management/
+- backend/src/@app/tools/table-view/
+- backend/src/@api/tools/table-view/
+- blueprint/tools/table-view.module.yaml
+- blueprint/packages/tools.yaml
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria
@@ -64,3 +68,15 @@ Files to touch:
 - [ ] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-12-01T19:35:04Z
+
+---
+
+Exploración del 2026-12-01, decisiones del propietario: (1) puerto `DataTableViewsStore` consentido; (2) la «Vista predeterminada» es virtual e inmutable; la fila `isDefault` es el estado de tabla de la cuenta; (3) la vista activa forma parte del estado de la tabla: `view=<id>` en la URL y en la fila `isDefault` del servidor (alcance ampliado al backend, consentido); (4) búsqueda, ordenación, página y filtro manual solo duran la sesión (`sessionStorage`; revisa T-461 D7). Cambio OpenSpec: `add-table-views-manager`.
+
+---
+<!-- COMMENTS:END -->
