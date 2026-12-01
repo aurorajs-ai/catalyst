@@ -1,10 +1,11 @@
 ---
 id: T-463
 title: Gestionar vistas guardadas desde el listado
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@carlos'
 created_date: '2026-11-28T09:13:04Z'
-updated_date: '2026-11-28T09:13:16Z'
+updated_date: '2026-12-01T17:58:00Z'
 labels:
   - tier:complex
   - lane:frontier
