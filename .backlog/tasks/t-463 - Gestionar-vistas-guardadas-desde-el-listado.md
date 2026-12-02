@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@carlos'
 created_date: '2026-11-28T09:13:04Z'
-updated_date: '2026-12-02T00:08:50Z'
+updated_date: '2026-12-02T07:55:12Z'
 labels:
   - tier:complex
   - lane:frontier
@@ -101,6 +101,14 @@ created: 2026-12-02T00:08:50Z
 ---
 
 Comprobaciones del grupo 11 (2026-12-02): procesos con `/processes:check` — sin cambios (`processes:validate` y `manual:compile` en verde; el selector de vistas no cambia ningún paso). Reglas con `/business-rules:check` — actualizadas: BR-TOOLS-TABLE-VIEW-004 se deroga y se sustituye por la regla de la fila predeterminada que solo guarda la vista activa y por la regla de fijar la vista activa (pendientes de `/business-rules:promote` tras archivar); BR-TOOLS-TABLE-VIEW-001, -002, -003 y -005 se mantienen (solo cambian punteros «Implementa»); `br:validate` 0 errores, 0 avisos. Suites: backend 8812 tests (tras corregir `aurora-field-schemas.spec.ts`, que ya fallaba en `main` por T-462), frontend 4718/4718, CLI 5393/5393, e2e de table-view 19/19 (falló 1 de 13 ejecuciones justo tras la suite completa; no reproducido). Conformidad con la spec: todos los requisitos y escenarios implementados; hallazgos menores corregidos en 3b3fd970f.
+
+---
+
+created: 2026-12-02T07:55:12Z
+
+---
+
+Cierre de revisión y archivo (2026-12-02). Revisión de seguridad: sin hallazgos explotables. judgment-day (dos jueces + tres re-juicios): APPROVED; corregidos el enlace con una vista ajena que borraba el puntero del destinatario, el listado colgado si fallan las vistas, la marca de modificada tras ocultar y mostrar una columna, el e2e del puntero nulo y la vista propia tras recargar (cbb6c3270, fae59770b, f14c4f390). /code-review high: corregidas la elección hecha antes de que lleguen las vistas, «1 columna visible» y un JSDoc obsoleto; refutados por spec o decisión del propietario: página al elegir vista, columnas en la vuelta a la predeterminada, atrás/adelante y `?view` solo. Cambio archivado en `openspec/changes/archive/2026-12-02-add-table-views-manager/` con specs sincronizadas (8b8e61d1c). `/business-rules:promote`: BR-TOOLS-TABLE-VIEW-004 derogada; nuevas BR-TOOLS-TABLE-VIEW-006 y BR-TOOLS-TABLE-VIEW-007 activas; 002 y 005 repuntadas a 006 (30b234a9e).
 
 ---
 <!-- COMMENTS:END -->
