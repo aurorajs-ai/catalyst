@@ -64,7 +64,7 @@ describe('ToolsSetActiveTableViewHandler', () => {
     expect(setActiveService.main.mock.calls[0][0].activeViewId).toBeNull();
   });
 
-  it('limits the conflict update to the pointer and the update stamp, so existing columns survive', async () => {
+  it('limits the conflict update to the pointer and the update stamp', async () => {
     await handler.main({ tableId: 'iam.tag.list', viewId: VIEW_ID }, account(), handlerMeta);
 
     const meta = setActiveService.main.mock.calls[0][1];

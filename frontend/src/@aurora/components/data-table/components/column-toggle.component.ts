@@ -393,7 +393,7 @@ export class ColumnToggle<T> {
 
   /**
    * Applies a stored layout (a saved view's) to the table; the persistence effect then saves it
-   * as the account's layout, like any other change. Ids the table does not have are ignored and
+   * in the session layout, like any other change. Ids the table does not have are ignored and
    * returned. Declared sticky columns stay pinned (hard locks) and declared visibility holds for
    * the columns the layout does not name.
    */
