@@ -274,13 +274,25 @@ Deleting a view SHALL ask for confirmation. For a shared view the confirmation S
 
 ### Requirement: An active view that is no longer available falls back to «Vista predeterminada» with a notice
 
-When the account's own active view (from the session copy, the server, or chosen in this session) is not among the views visible to the account, the list SHALL clear its filter and sort, make «Vista predeterminada» the active view on the server and in the URL, and show a notice (`TableViews.ActiveViewUnavailable`). The column state is left as it is. A `view` that arrives in the URL of a link is not the account's own: see «A shared link names a view the recipient cannot see».
+When the account's own active view is not among the views visible to the account, the list SHALL clear its filter and sort, make «Vista predeterminada» the active view on the server and in the URL, and show a notice (`TableViews.ActiveViewUnavailable`). Columns are kept. A `view` in the URL is the account's own when it equals the account's active view on the server (e.g. after a reload); any other is a link's: see «A shared link names a view the recipient cannot see».
 
 #### Scenario: Active view deleted by another account
 
 - **GIVEN** the user's active view is a shared view that another account deleted
 - **WHEN** the user opens the list
 - **THEN** a notice says the view is no longer available, the filter and sort are cleared, the columns are kept, and «Vista predeterminada» is active
+
+#### Scenario: Active view deleted, then the page is reloaded
+
+- **GIVEN** the user chose a shared view `A` (the server holds it as active and the URL carries `view=A`) and its owner then deleted it
+- **WHEN** the user reloads the page
+- **THEN** the list falls back as in «Active view deleted by another account»: a notice, filter and sort cleared, and «Vista predeterminada» recorded as active on the server
+
+#### Scenario: Saved views fail to load
+
+- **GIVEN** the saved views of the list cannot be loaded
+- **WHEN** the list opens
+- **THEN** the notice `TableViews.ViewsUnavailable` («No se pudieron cargar las vistas guardadas.») is shown, the list stops waiting for the views and fetches with its current state
 
 #### Scenario: Active view no longer shared with the account
 

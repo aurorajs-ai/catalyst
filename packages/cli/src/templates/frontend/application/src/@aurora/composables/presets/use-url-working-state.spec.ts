@@ -1214,6 +1214,36 @@ describe('useUrlWorkingState', () => {
         });
       });
 
+      it('falls back when the URL view is the account active view (a reload)', () => {
+        const { binding, paginated, store, snapshot$ } = staleSetup();
+
+        load(snapshot$, { views: [], activeViewId: 'gone' });
+
+        expect(paginated.hydrate).toHaveBeenCalledWith({
+          ...DEFAULT_STATE,
+          sort: null,
+          filter: null,
+        });
+        expect(store.setActive).toHaveBeenCalledWith(TABLE_ID, null);
+        expect(binding.activeViewId()).toBeNull();
+        expect(toast.warning).toHaveBeenCalledWith('TableViews.ActiveViewUnavailable');
+      });
+
+      it('falls back when the view comes from the session copy and is the active one', () => {
+        const resolved = parseWorkingState({ view: 'gone', filter, sort: '-createdAt' }, METADATA);
+        const { paginated, store, snapshot$ } = withStore({ resolved, state: resolved.state });
+
+        load(snapshot$, { views: [], activeViewId: 'gone' });
+
+        expect(paginated.hydrate).toHaveBeenCalledWith({
+          ...DEFAULT_STATE,
+          sort: null,
+          filter: null,
+        });
+        expect(store.setActive).toHaveBeenCalledWith(TABLE_ID, null);
+        expect(toast.warning).toHaveBeenCalledWith('TableViews.ActiveViewUnavailable');
+      });
+
       it('drops a foreign view of an external link change and keeps its state', () => {
         const { binding, paginated, queryParamMap$, router, store, snapshot$ } = withStore();
         load(snapshot$, { views: [VIEW_A], activeViewId: null });

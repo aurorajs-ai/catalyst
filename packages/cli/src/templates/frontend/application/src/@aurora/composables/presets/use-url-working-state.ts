@@ -145,9 +145,9 @@ export function useUrlWorkingState(config: UrlWorkingStateConfig): UrlWorkingSta
   const views = signal<TableViewsSnapshot | undefined>(undefined);
   const entryView = signal<SavedTableView | undefined>(undefined);
   const awaitingActiveView = signal(config.resolved?.awaitsActiveView === true);
-  // True while the active id came from the URL of an incoming link: a view the account cannot see
-  // is then not its own, so the link's state stays and the server pointer is not touched.
-  let viewFromLink = false;
+  // The last view this session chose (`markActive`): its `setActive` may not be in a snapshot that
+  // was read before the mutation landed, so the server pointer alone cannot vouch for it.
+  let chosenViewId: string | null = null;
 
   const deferredRaw = signal<string | undefined>(config.resolved?.deferredFilterRaw);
   const pendingRelationIds = signal(config.resolved?.pendingRelationIds);
@@ -231,7 +231,7 @@ export function useUrlWorkingState(config: UrlWorkingStateConfig): UrlWorkingSta
   }
 
   function markActive(viewId: string | null): void {
-    viewFromLink = false;
+    chosenViewId = viewId;
     activeViewId.set(viewId);
     viewsStore.setActive(config.tableId, viewId);
   }
@@ -275,7 +275,6 @@ export function useUrlWorkingState(config: UrlWorkingStateConfig): UrlWorkingSta
     }
     if (viewsAvailable) {
       activeViewId.set(incoming.view ?? null);
-      viewFromLink = incoming.view !== undefined;
     }
     applyParams(incoming, 'link');
   };
@@ -288,8 +287,6 @@ export function useUrlWorkingState(config: UrlWorkingStateConfig): UrlWorkingSta
     if (!config.enabled() || subscribed) return;
     subscribed = true;
     untracked(() => {
-      // Read before the write effect updates the known URL: a `view` here belongs to the link.
-      viewFromLink = viewsAvailable && known().view !== undefined;
       const subscription = route.queryParamMap.subscribe(followQuery);
       destroyRef.onDestroy(() => subscription.unsubscribe());
     });
@@ -314,15 +311,14 @@ export function useUrlWorkingState(config: UrlWorkingStateConfig): UrlWorkingSta
 
   // Reacts to a snapshot, never to `activeViewId`: a view just saved is marked active before the
   // reload that contains it arrives, and must not read as missing. A view missing from the
-  // snapshot falls back to «Vista predeterminada» only when it is the account's own; one named by
-  // a link is just dropped from the URL.
+  // snapshot falls back to «Vista predeterminada» only when it is the account's own (its server
+  // pointer, or chosen in this session); any other id came from a link and is just dropped from
+  // the URL.
   effect(() => {
     const snapshot = views();
     if (snapshot === undefined || !config.enabled()) return;
     untracked(() => {
       const awaiting = awaitingActiveView();
-      const fromLink = viewFromLink;
-      viewFromLink = false;
       awaitingActiveView.set(false);
       const id = awaiting ? snapshot.activeViewId : activeViewId();
       if (id === null) {
@@ -330,7 +326,8 @@ export function useUrlWorkingState(config: UrlWorkingStateConfig): UrlWorkingSta
         return;
       }
       const view = snapshot.views.find((candidate) => candidate.id === id);
-      if (view === undefined && fromLink) {
+      const own = id === snapshot.activeViewId || id === chosenViewId;
+      if (view === undefined && !own) {
         activeViewId.set(null);
       } else if (view === undefined) {
         applyView(null);
