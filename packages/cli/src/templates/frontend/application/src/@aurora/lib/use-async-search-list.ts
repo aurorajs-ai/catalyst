@@ -1,7 +1,11 @@
 import { signal } from '@angular/core';
 import type { DocumentNode } from 'graphql';
 import { firstValueFrom } from 'rxjs';
-import { buildSearchWhere, buildSortOrder, DEFAULT_PAGE_SIZE } from '../components/data-table';
+// Leaf files, not the data-table barrel: `app.config.ts` reaches this file through `@aurora/lib`,
+// and the barrel would put the whole data table (and TanStack) in the initial bundle (~260 kB).
+import { buildSearchWhere } from '../components/data-table/lib/build-search-where';
+import { buildSortOrder } from '../components/data-table/lib/build-sort-order';
+import { DEFAULT_PAGE_SIZE } from '../components/data-table/types';
 import { useGraphqlPaginate } from '../composables/atoms/graphql/use-graphql-paginate';
 import type { WhereClause } from '../query-dsl';
 
