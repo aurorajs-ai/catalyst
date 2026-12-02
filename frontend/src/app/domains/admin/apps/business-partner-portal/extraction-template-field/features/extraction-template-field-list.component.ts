@@ -45,7 +45,7 @@ import {
 } from '@src/src/app/aurora.types';
 import { flexRenderComponent } from '@tanstack/angular-table';
 import { lastValueFrom } from 'rxjs';
-import { EXTRACTION_FIELD_LIST_CONFIG } from '../../extraction-field';
+import { EXTRACTION_FIELD_LIST_CONFIG } from '../../extraction-field/data-access';
 import { getExtractionFieldStandaloneColumns } from '../../extraction-field/extraction-field.columns';
 import { EXTRACTION_TEMPLATE_FIELD_DETAIL_CONFIG } from '../data-access/extraction-template-field.detail-config';
 import { EXTRACTION_TEMPLATE_FIELD_LIST_CONFIG } from '../data-access/extraction-template-field.list-config';

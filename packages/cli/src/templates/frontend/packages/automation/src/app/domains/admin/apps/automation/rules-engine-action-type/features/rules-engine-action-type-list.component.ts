@@ -40,7 +40,7 @@ import {
   type AutomationRulesEngineEntity,
 } from '@src/src/app/aurora.types';
 import { flexRenderComponent } from '@tanstack/angular-table';
-import { RULES_ENGINE_ENTITY_LIST_CONFIG } from '../../rules-engine-entity';
+import { RULES_ENGINE_ENTITY_LIST_CONFIG } from '../../rules-engine-entity/data-access';
 import { getRulesEngineEntityStandaloneColumns } from '../../rules-engine-entity/rules-engine-entity.columns';
 import { RULES_ENGINE_ACTION_TYPE_LIST_CONFIG } from '../data-access/rules-engine-action-type.list-config';
 import { getRulesEngineActionTypeStandaloneColumns } from '../rules-engine-action-type.columns';

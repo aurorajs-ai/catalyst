@@ -43,7 +43,7 @@ import {
 } from '@src/src/app/aurora.types';
 import { flexRenderComponent } from '@tanstack/angular-table';
 import { lastValueFrom } from 'rxjs';
-import { STATE_MACHINE_STATE_LIST_CONFIG } from '../../../automation/state-machine-state';
+import { STATE_MACHINE_STATE_LIST_CONFIG } from '../../../automation/state-machine-state/data-access';
 import { getStateMachineStateStandaloneColumns } from '../../../automation/state-machine-state/state-machine-state.columns';
 import { STATEFUL_ITEM_LIST_CONFIG } from '../data-access/stateful-item.list-config';
 import { getStatefulItemStandaloneColumns } from '../stateful-item.columns';

@@ -42,7 +42,7 @@ import { HlmSpinnerImports } from '@spartan-ng/helm/spinner';
 import { type ReportingReport, type ReportingReportCategory } from '@src/src/app/aurora.types';
 import { flexRenderComponent } from '@tanstack/angular-table';
 import { lastValueFrom } from 'rxjs';
-import { REPORT_CATEGORY_LIST_CONFIG } from '../../report-category';
+import { REPORT_CATEGORY_LIST_CONFIG } from '../../report-category/data-access';
 import { getReportCategoryStandaloneColumns } from '../../report-category/report-category.columns';
 import { REPORT_DETAIL_CONFIG } from '../data-access/report.detail-config';
 import { REPORT_LIST_CONFIG } from '../data-access/report.list-config';
