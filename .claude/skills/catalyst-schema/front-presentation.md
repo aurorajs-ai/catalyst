@@ -353,6 +353,26 @@ insertion order, new values at the end, bulk add on). A hand-written consumer se
 
 ---
 
+## Hide a property from the list — `widget.isListHidden`
+
+`widget.isListHidden: true` drops the property from the generated list columns: no column, and for
+a relation no `relation: { association }` column entry, so the list does not eager-load it for
+display. A many-to-many with a select widget (any type except `grid-select-multiple-elements`) is
+still eager-loaded by the list query in every detail mode: the list template adds every such
+many-to-many to its relations whatever `isListHidden` says. Detail and form are unaffected
+(`widget.isDetailHidden` is the counterpart for those).
+
+Use it on a to-many relation whose rows are many (each list row would carry the whole set), or on
+any field not worth a list column.
+
+```yaml
+- name: businessPartners
+  type: relationship
+  widget: { type: grid-select-multiple-elements, tab: businessPartners, isListHidden: true }
+```
+
+---
+
 ## List filters — which YAML type gets which filter
 
 Every list column the generator emits declares `filterable: true` plus a `filter: { type: … }`, or

@@ -575,7 +575,8 @@ export const getGridFieldsProperties = (props: Property[]): Property[] =>
     .filter(
       (p) =>
         p.name !== 'availableLangs' && p.name !== 'meta' && p.name !== 'id',
-    );
+    )
+    .filter((p) => !p.widget?.isListHidden);
 
 export const getFormDetailFieldsProperties = (props: Property[]): Property[] =>
   props
