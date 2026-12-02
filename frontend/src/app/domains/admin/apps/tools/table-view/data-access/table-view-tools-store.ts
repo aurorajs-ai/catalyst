@@ -48,8 +48,8 @@ export class TableViewToolsStore extends DataTableViewsStore {
   private readonly apollo = inject(Apollo);
 
   /**
-   * The default row is the account's own column state plus the active-view pointer: it becomes
-   * `activeViewId` and is never listed as a view.
+   * The default row only holds the account's active-view pointer: it becomes `activeViewId` and
+   * is never listed as a view.
    *
    * @rule BR-TOOLS-TABLE-VIEW-001
    */

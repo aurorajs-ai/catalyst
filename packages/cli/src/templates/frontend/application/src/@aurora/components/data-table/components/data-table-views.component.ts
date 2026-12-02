@@ -86,6 +86,7 @@ interface ViewSummary {
   readonly filters: readonly string[];
   /** Label of the sort column; `null` when the view has no sort. */
   readonly sortColumn: string | null;
+  readonly sortDescending: boolean;
   readonly columnCount: number;
 }
 
@@ -555,7 +556,8 @@ export class DataTableViews {
 
   protected readonly summary = computed<ViewSummary>(() => {
     const mode = this.dialogMode();
-    if (mode === null) return { filters: [], sortColumn: null, columnCount: 0 };
+    if (mode === null)
+      return { filters: [], sortColumn: null, sortDescending: false, columnCount: 0 };
     return this.summarize(
       mode.kind === 'create'
         ? buildViewState(this.workingState().params(), this.layout())
@@ -582,7 +584,9 @@ export class DataTableViews {
       t('TableViews.VisibleColumns', { count: summary.columnCount }),
       summary.sortColumn === null
         ? t('TableViews.NoSort')
-        : t('TableViews.SortBy', { column: summary.sortColumn }),
+        : t(summary.sortDescending ? 'TableViews.SortByDescending' : 'TableViews.SortBy', {
+            column: summary.sortColumn,
+          }),
     ].join(' · ');
   }
 
@@ -749,12 +753,18 @@ export class DataTableViews {
         : [];
 
     let sortColumn: string | null = null;
+    const sortDescending = state.sort?.startsWith('-') === true;
     if (state.sort !== undefined) {
-      const id = state.sort.startsWith('-') ? state.sort.slice(1) : state.sort;
+      const id = sortDescending ? state.sort.slice(1) : state.sort;
       sortColumn = columnLabels.get(id) ?? filterLabels.get(id) ?? id;
     }
 
-    return { filters, sortColumn, columnCount: this.visibleColumns(state.columns).length };
+    return {
+      filters,
+      sortColumn,
+      sortDescending,
+      columnCount: this.visibleColumns(state.columns).length,
+    };
   }
 
   /** Visible column ids in display order; declared visibility holds for the ones a layout omits. */

@@ -11,7 +11,7 @@ front:
   outlineIcon: lucideTableProperties
   solidIcon: lucideTableProperties
 description: |
-  Module storing the saved views of a list: a named combination of filter, sort and column layout that an account keeps for one table, personal or shared with a tenant. Rows are written only through the owner operations (list the visible views, create, update and delete an own view, save the default view's columns), all bound to the account of the token; every generated write is excluded and the administration screen is read-only, so the ownership rules cannot be bypassed from it. Visibility is a hand-written rule, not the generated tenant scope: an account sees its own personal views and the shared views of its direct tenants and their ancestors, and only with the read permission of the list, derived from the tableId. The YAML declares no tenant scope on purpose and none is inferred. Part of the `tools` BC.
+  Module storing the saved views of a list: a named combination of filter, sort and column layout that an account keeps for one table, personal or shared with a tenant. Rows are written only through the owner operations (list the visible views, create, update and delete an own view, set the active view), all bound to the account of the token; every generated write is excluded and the administration screen is read-only, so the ownership rules cannot be bypassed from it. Visibility is a hand-written rule, not the generated tenant scope: an account sees its own personal views and the shared views of its direct tenants and their ancestors, and only with the read permission of the list, derived from the tableId. The YAML declares no tenant scope on purpose and none is inferred. Part of the `tools` BC.
 aggregateProperties:
   - name: id
     type: id

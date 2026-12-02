@@ -155,7 +155,7 @@ The selector SHALL mark the active view as modified when the current filter, sor
 
 ### Requirement: «Guardar vista actual…» saves the current state as a new view
 
-«Guardar vista actual…» (`TableViews.SaveCurrent`) SHALL open a dialog that asks the name and shows a summary of what will be saved: the filter, the sort and the visible columns. The new view SHALL store the current filter, sort and column layout, never the search, page or page size, and SHALL become the active view.
+«Guardar vista actual…» (`TableViews.SaveCurrent`) SHALL open a dialog that asks the name and shows a summary of what will be saved: the filter, the sort (with its direction) and the number of visible columns. The new view SHALL store the current filter, sort and column layout, never the search, page or page size, and SHALL become the active view.
 
 #### Scenario: Save a personal view
 
@@ -165,7 +165,7 @@ The selector SHALL mark the active view as modified when the current filter, sor
 #### Scenario: The summary shows the content
 
 - **WHEN** the dialog opens over a list filtered by status and sorted by date descending
-- **THEN** the dialog describes that filter, that sort and the visible columns
+- **THEN** the dialog describes that filter, that sort with its direction and the number of visible columns
 
 #### Scenario: Name is required
 

@@ -179,7 +179,7 @@ Una cuenta edita y elimina solo las vistas que posee, y quien tenga `iam.sudo` a
 - `backend/src/@app/tools/table-view/application/delete-own/tools-delete-own-table-view.handler.ts:29-37` — misma restricción, 404 y permiso sobre el `tableId` almacenado.
 - `backend/src/@app/tools/table-view/domain/tools-table-view-errors.function.ts:56-71` — errores 400 / 404.
 - `blueprint/tools/table-view.module.yaml:102-111` — `excludedOperations` excluye `create`, `createBatch`, `delete`, `deleteById`, `getRaw`, `update`, `updateAndIncrement`, `updateById` y `upsert` (caso 12).
-- `backend/src/@api/tools/table-view/graphql/tools-table-view.graphql:143-152` — el bloque `Mutation` solo contiene `toolsCreateOwnTableView`, `toolsUpdateOwnTableView`, `toolsDeleteOwnTableView` y `toolsSaveDefaultColumnsTableView` (caso 12).
+- `backend/src/@api/tools/table-view/graphql/tools-table-view.graphql:150-160` — el bloque `Mutation` solo contiene las tres mutaciones del propietario (`toolsCreateOwnTableView`, `toolsUpdateOwnTableView`, `toolsDeleteOwnTableView`) y `toolsSetActiveTableView` (caso 12).
 
 ### Tests
 

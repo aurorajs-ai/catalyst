@@ -166,7 +166,7 @@ ${WIDGETS_DOC}export const auroraWidgetProviders: EnvironmentProviders[] = [...p
 `);
     });
 
-    it('generates aurora-port.providers.ts binding the anonymous current account, the localStorage layout store and no views store', () => {
+    it('generates aurora-port.providers.ts binding the anonymous current account, the sessionStorage layout store and no views store', () => {
       expect(files[PORTS]).to.equal(`${HEADER}import type { EnvironmentProviders, Provider } from '@angular/core';
 import { DataTableLayoutStore } from '@aurora/components/data-table/services/data-table-layout-store';
 import { DataTableViewsStore } from '@aurora/components/data-table/services/data-table-views-store';

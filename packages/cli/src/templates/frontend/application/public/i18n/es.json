@@ -188,6 +188,7 @@
     "NoFilters": "Sin filtros",
     "VisibleColumns": "{{count}} columnas visibles",
     "SortBy": "orden por {{column}}",
+    "SortByDescending": "orden por {{column}}, descendente",
     "NoSort": "sin ordenación"
   },
   "Unlink": "Desvincular",

@@ -280,8 +280,8 @@ filter control already receives) and optional `relationSources`. It renders noth
   the tenant selector only when `tenants().length > 1`, else the single tenant is sent
   (BR-TOOLS-TABLE-VIEW-002).
 - **Summary.** Filter through `describeFilterNode` with the same columns and relation sources the
-  filter control uses; sort by column label and direction; visible columns from the toggle's
-  current layout.
+  filter control uses; sort by column label and direction; the number of visible columns from the
+  toggle's current layout.
 - **Save.** «Guardar vista actual…»: `store.create(tableId, { name, isShared, tenantId,
   state: buildViewState(params, layout) })` → `reloadViews()` → `markActive(created.id)`.
   «Guardar cambios en la vista»: `store.update({ id, name, [isShared, tenantId]: owner only,

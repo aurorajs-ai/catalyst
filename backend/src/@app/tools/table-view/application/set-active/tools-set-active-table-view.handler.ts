@@ -46,7 +46,7 @@ export class ToolsSetActiveTableViewHandler {
         isShared: false,
         tenantId: null,
         isDefault: true,
-        // Insert value only: on conflict the row keeps its columns, filter and sort.
+        // Insert value only: the default row holds just the pointer, so a conflict updates nothing else.
         state: {},
         activeViewId: viewId ?? null,
       },
