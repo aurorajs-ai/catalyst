@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@carlos'
 created_date: '2026-11-28T09:13:04Z'
-updated_date: '2026-12-02T08:09:13Z'
+updated_date: '2026-12-02T08:30:29Z'
 labels:
   - tier:complex
   - lane:frontier
@@ -125,6 +125,14 @@ created: 2026-12-02T08:09:13Z
 ---
 
 PR abierta: aurorajs-ai/catalyst#813 (rama `task/T-463`). Docs: aurorajs-ai/docs#27.
+
+---
+
+created: 2026-12-02T08:30:29Z
+
+---
+
+Corrección (2026-12-02): el commit 6dc421a93 cambió el import del adaptador `TableViewToolsStore` al barrel `@aurora/components` para callar un aviso de `hr:lint-barrels`. Ese adaptador se registra en la raíz (`aurora-port.providers.ts`), así que el barrel metió todos los componentes en el bundle inicial: el job «Scaffold build check» de la PR #813 falló con 2,00 MB frente al presupuesto de 2 MB (en `main`, 1,68 MB). Revertido (3bc87f6b1) y explicado en un comentario (16f568dab); build local de 1,99 MB a 1,74 MB. El import por `@aurora/components/data-table/services/data-table-views-store` es válido según HR-BARRELS-005 (alias declarado en `frontend/tsconfig.json`): el aviso del lint es un falso positivo, de severidad `informational`. El punto 2 de la DoD queda así: Prettier aplicado; `hr:lint-barrels` sin violaciones bloqueantes.
 
 ---
 <!-- COMMENTS:END -->
