@@ -112,6 +112,22 @@ describe('frontend codegen — list relation filter sources', () => {
     });
   });
 
+  describe('list-config import path', () => {
+    it('imports a same-BC target list-config from its data-access sub-barrel, not the root barrel', () => {
+      const out = renderList('typed-filters');
+
+      expect(out).to.match(/import \{ TAG_LIST_CONFIG \} from '\.\.\/\.\.\/tag\/data-access'/);
+      expect(out).to.not.match(/_LIST_CONFIG \} from '\.\.\/\.\.\/(tag|section-id-display)'/);
+    });
+
+    it('imports a cross-BC target list-config from its data-access sub-barrel, not the root barrel', () => {
+      const out = renderList('cross-bc-filter');
+
+      expect(out).to.match(/import \{ COUNTRY_LIST_CONFIG \} from '\.\.\/\.\.\/\.\.\/common\/country\/data-access'/);
+      expect(out).to.not.match(/_LIST_CONFIG \} from '\.\.\/\.\.\/\.\.\/common\/country'/);
+    });
+  });
+
   describe('module without a foreign-key relation', () => {
     const out = renderList('json-column-search-eligibility');
 

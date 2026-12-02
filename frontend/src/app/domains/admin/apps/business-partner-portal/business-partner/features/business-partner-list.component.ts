@@ -45,9 +45,9 @@ import {
 } from '@src/src/app/aurora.types';
 import { flexRenderComponent } from '@tanstack/angular-table';
 import { lastValueFrom } from 'rxjs';
-import { POSITION_LIST_CONFIG } from '../../../fiscal/position';
+import { POSITION_LIST_CONFIG } from '../../../fiscal/position/data-access';
 import { getPositionStandaloneColumns } from '../../../fiscal/position/position.columns';
-import { TENANT_LIST_CONFIG } from '../../../iam/tenant';
+import { TENANT_LIST_CONFIG } from '../../../iam/tenant/data-access';
 import { getTenantStandaloneColumns } from '../../../iam/tenant/tenant.columns';
 import { getBusinessPartnerStandaloneColumns } from '../business-partner.columns';
 import { BUSINESS_PARTNER_LIST_CONFIG } from '../data-access/business-partner.list-config';

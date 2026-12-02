@@ -43,8 +43,8 @@ import {
 } from '@src/src/app/aurora.types';
 import { flexRenderComponent } from '@tanstack/angular-table';
 import { lastValueFrom } from 'rxjs';
-import { CUSTOM_FIELD_GROUP_LIST_CONFIG } from '../../custom-field-group';
 import { getCustomFieldGroupStandaloneColumns } from '../../custom-field-group/custom-field-group.columns';
+import { CUSTOM_FIELD_GROUP_LIST_CONFIG } from '../../custom-field-group/data-access';
 import { getCustomFieldDefinitionStandaloneColumns } from '../custom-field-definition.columns';
 import { CUSTOM_FIELD_DEFINITION_LIST_CONFIG } from '../data-access/custom-field-definition.list-config';
 import { CustomFieldDefinitionListActionsCell } from './custom-field-definition-list-actions-cell.component';

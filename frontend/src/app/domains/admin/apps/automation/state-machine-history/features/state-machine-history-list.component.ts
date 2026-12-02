@@ -40,7 +40,7 @@ import {
   type AutomationStateMachineMachine,
 } from '@src/src/app/aurora.types';
 import { flexRenderComponent } from '@tanstack/angular-table';
-import { STATE_MACHINE_MACHINE_LIST_CONFIG } from '../../state-machine-machine';
+import { STATE_MACHINE_MACHINE_LIST_CONFIG } from '../../state-machine-machine/data-access';
 import { getStateMachineMachineStandaloneColumns } from '../../state-machine-machine/state-machine-machine.columns';
 import { STATE_MACHINE_HISTORY_LIST_CONFIG } from '../data-access/state-machine-history.list-config';
 import { getStateMachineHistoryStandaloneColumns } from '../state-machine-history.columns';
