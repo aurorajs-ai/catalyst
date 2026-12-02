@@ -11,6 +11,12 @@ import { logManualSearchFailure } from './manual-search-log.js';
 const MAX_RESULTS = 20;
 /** Length of the excerpt of an open-screen section the engine did not match: its opening text. */
 const OPEN_SCREEN_EXCERPT_LENGTH = 180;
+/**
+ * Best hits of other screens placed before the open screen's unmatched sections. A long chapter
+ * (16 sections) filled the assistant's 10 slots, so a question about another screen never reached
+ * its answer. The assistant contract suite passes 39/39 with 2 and 3, and loses a question with 4.
+ */
+const OTHER_SCREEN_RESERVED_HITS = 2;
 
 export interface ManualSearchInput {
   lang: string;
@@ -95,8 +101,9 @@ export class ManualSearchHandler implements OnApplicationBootstrap {
 }
 
 /**
- * The open screen's hits, then its readable sections the query did not match (in manual order),
- * then every other hit: each group keeps its order.
+ * The open screen's hits, then the best hits of other screens (`OTHER_SCREEN_RESERVED_HITS`), then
+ * the open screen's readable sections the query did not match (in manual order), then every other
+ * hit: each group keeps its order.
  */
 function openScreenFirst(
   hits: ManualSearchResult[],
@@ -121,5 +128,11 @@ function openScreenFirst(
       route: section.route,
       excerpt: section.text.slice(0, OPEN_SCREEN_EXCERPT_LENGTH),
     }));
-  return [...openHits, ...unmatched, ...hits.filter((hit) => hit.route !== open)];
+  const otherHits = hits.filter((hit) => hit.route !== open);
+  return [
+    ...openHits,
+    ...otherHits.slice(0, OTHER_SCREEN_RESERVED_HITS),
+    ...unmatched,
+    ...otherHits.slice(OTHER_SCREEN_RESERVED_HITS),
+  ];
 }
