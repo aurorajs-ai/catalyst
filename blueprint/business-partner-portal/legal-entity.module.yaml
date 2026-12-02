@@ -402,6 +402,7 @@ aggregateProperties:
     widget:
       type: grid-select-multiple-elements
       tab: businessPartners
+      isListHidden: true
       detailSort: 21
   - name: meta
     type: jsonb
