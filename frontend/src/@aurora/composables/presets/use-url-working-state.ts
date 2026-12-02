@@ -231,6 +231,8 @@ export function useUrlWorkingState(config: UrlWorkingStateConfig): UrlWorkingSta
   }
 
   function markActive(viewId: string | null): void {
+    // A choice made before the snapshot arrives ends the wait: the server's view must not override it.
+    awaitingActiveView.set(false);
     chosenViewId = viewId;
     activeViewId.set(viewId);
     viewsStore.setActive(config.tableId, viewId);

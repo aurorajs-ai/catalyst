@@ -188,6 +188,7 @@
     "ShareHelp": "Visible to the users of your team. Only you can edit it.",
     "NoFilters": "No filters",
     "VisibleColumns": "{{count}} visible columns",
+    "VisibleColumn": "1 visible column",
     "SortBy": "sorted by {{column}}",
     "SortByDescending": "sorted by {{column}}, descending",
     "NoSort": "no sort"

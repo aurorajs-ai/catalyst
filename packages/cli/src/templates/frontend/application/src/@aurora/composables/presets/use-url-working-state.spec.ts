@@ -1362,6 +1362,20 @@ describe('useUrlWorkingState', () => {
         expect(store.setActive).not.toHaveBeenCalled();
       });
 
+      it('keeps a choice made before the snapshot arrives over the active view of the server', () => {
+        const { binding, paginated, snapshot$ } = newSession();
+
+        binding.applyView(null);
+        paginated.hydrate.mockClear();
+        paginated.refetch.mockClear();
+        load(snapshot$, { views: [VIEW_A], activeViewId: 'view-a' });
+
+        expect(binding.pending()).toBe(false);
+        expect(binding.activeViewId()).toBeNull();
+        expect(paginated.hydrate).not.toHaveBeenCalled();
+        expect(paginated.refetch).not.toHaveBeenCalled();
+      });
+
       it('falls back with the notice and one fetch when the active view is missing', () => {
         const { binding, paginated, store, snapshot$ } = newSession();
 
