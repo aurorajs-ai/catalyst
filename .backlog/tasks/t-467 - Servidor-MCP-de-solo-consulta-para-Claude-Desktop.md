@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@carlos'
 created_date: '2026-12-01T22:26:10Z'
-updated_date: '2026-12-02T06:41:43Z'
+updated_date: '2026-12-02T11:29:25Z'
 labels:
   - tier:complex
   - lane:frontier
@@ -45,8 +45,8 @@ Files to touch:
 - [ ] #2 /mcp responde 401 con puntero a metadatos RFC 9728, y Aurora publica metadatos de servidor de autorización con offline_access y client_id_metadata_document_supported
 - [ ] #3 /mcp rechaza tokens cuyo aud no es la URL del MCP
 - [ ] #4 list_resources, describe_resource y query_resource solo exponen módulos declarados en el YAML y respetan permisos y tenant de la cuenta
-- [ ] #5 Procesos y reglas de negocio de o-auth revisados: procesos con /processes:check, reglas con /business-rules:check — sin cambios | actualizados <ids>
-- [ ] #6 Manual de o-auth revisado con catalyst-user-manual (tarea, diff y capítulo) — sin cambios | actualizado <capítulos>
+- [x] #5 Procesos y reglas de negocio de o-auth revisados: procesos con /processes:check, reglas con /business-rules:check — sin cambios | actualizados <ids>
+- [x] #6 Manual de o-auth revisado con catalyst-user-manual (tarea, diff y capítulo) — sin cambios | actualizado <capítulos>
 - [ ] #7 Documentación técnica revisada con catalyst-docs-from-spec (tarea y diff) — sin cambios | actualizada <PR de docs>
 <!-- AC:END -->
 
@@ -57,3 +57,11 @@ Files to touch:
 - [ ] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Criterio #5 (2026-12-02): procesos sin cambios (`pnpm processes:validate` OK, `o-auth.register-application` sigue citando BR-OAUTH-AUTHCODE-006 hasta el promote). Reglas sin cambios en el catálogo (`pnpm br:validate` 0 errores); sin contradicciones no declaradas en proposal.md; añadida cita `@rule BR-OAUTH-AUTHCODE-006` en `OAuthAuthorizeHandler`.
+
+Criterio #6 (2026-12-02): manual actualizado: `blueprint/o-auth/manual/es/application.md` y `en/application.md` (límite de `code` a 255 y código = URL https del documento CIMD). `pnpm manual:compile` OK.
+<!-- SECTION:NOTES:END -->
