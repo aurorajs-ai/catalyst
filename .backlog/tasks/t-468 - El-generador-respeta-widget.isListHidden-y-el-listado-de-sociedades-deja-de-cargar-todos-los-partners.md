@@ -7,7 +7,7 @@ status: In Progress
 assignee:
   - '@carlos'
 created_date: '2026-12-01T23:55:53Z'
-updated_date: '2026-12-02T07:44:21Z'
+updated_date: '2026-12-02T07:50:36Z'
 labels:
   - tier:medium
   - lane:frontier
@@ -54,10 +54,10 @@ Files to touch:
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Scoped tests pass with the command declared in the task
-- [ ] #2 Prettier and barrels lint pass on the diff
-- [ ] #3 Every acceptance criterion is checked with evidence
-- [ ] #4 PR opened to main or to the parent branch
+- [x] #1 Scoped tests pass with the command declared in the task
+- [x] #2 Prettier and barrels lint pass on the diff
+- [x] #3 Every acceptance criterion is checked with evidence
+- [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
 
 ## Implementation Notes
@@ -68,4 +68,6 @@ AC1: list-hidden-property.test.ts 6 passing; sin el filtro, 2 failing (comprobad
 AC5 business-partner-portal — sin cambios: br:check marca BR-BPP-LEGAL-ENTITY-001..004 por ruta; solo 004 está activa (elegibilidad de ingesta) y quitar una columna del listado no la toca. processes:validate y manual:compile en verde; ningún proceso pasa por la columna retirada. AC6 framework — sin cambios: ninguna regla ni proceso cubre packages/cli. AC8 manual — sin cambios: el capítulo legal-entity (es/en) no describe las columnas del listado; la pestaña Partners del formulario sigue igual.
 
 AC7 documentación técnica — sin cambios: el sitio de docs no tiene una referencia de las claves de widget (solo nombra isDetailHidden de pasada en implement-grid-elements-manager); isListHidden ya está en el JSON Schema aurora-2.0.json y ahora la documenta la skill catalyst-schema (front-presentation.md).
+
+PR #812 abierta a main.
 <!-- SECTION:NOTES:END -->
