@@ -258,9 +258,11 @@ describe('ManualSearchHandler', () => {
         expect(result[1]?.id).toBe('other0');
       });
 
-      it('sends the sections of the open screen the query does not match, before every other hit', async () => {
+      it('sends the sections of the open screen the query does not match after the two best hits of other screens', async () => {
         engine.search.mockResolvedValue([
+          { id: 'accounts-a', excerpt: 'matched accounts-a' },
           { id: 'welcome', excerpt: 'welcome' },
+          { id: 'accounts-b', excerpt: 'matched accounts-b' },
           { id: 'roles-b', excerpt: 'matched roles-b' },
         ]);
 
@@ -271,8 +273,14 @@ describe('ManualSearchHandler', () => {
           route: '/iam/role',
         });
 
-        expect(result.map(({ id }) => id)).toEqual(['roles-b', 'roles-a', 'welcome']);
-        expect(result[1]).toEqual({
+        expect(result.map(({ id }) => id)).toEqual([
+          'roles-b',
+          'accounts-a',
+          'welcome',
+          'roles-a',
+          'accounts-b',
+        ]);
+        expect(result[3]).toEqual({
           id: 'roles-a',
           chapterId: 'chapter.roles-a',
           title: 'Title roles-a',
@@ -351,7 +359,7 @@ describe('ManualSearchHandler', () => {
           route: '/reporting/report/edit/1',
         });
 
-        expect(result.map(({ id }) => id)).toEqual(['report-b', 'report-a', 'hub-a']);
+        expect(result.map(({ id }) => id)).toEqual(['report-b', 'hub-a', 'report-a']);
       });
 
       it('logs a failed search when no word matches, even though the open screen sections are sent', async () => {
