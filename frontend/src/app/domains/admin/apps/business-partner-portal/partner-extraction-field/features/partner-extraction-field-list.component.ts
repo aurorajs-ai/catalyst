@@ -58,9 +58,9 @@ import {
 } from '@src/src/app/aurora.types';
 import { flexRenderComponent } from '@tanstack/angular-table';
 import { lastValueFrom } from 'rxjs';
-import { BUSINESS_PARTNER_LIST_CONFIG } from '../../business-partner';
 import { getBusinessPartnerStandaloneColumns } from '../../business-partner/business-partner.columns';
-import { EXTRACTION_FIELD_LIST_CONFIG } from '../../extraction-field';
+import { BUSINESS_PARTNER_LIST_CONFIG } from '../../business-partner/data-access';
+import { EXTRACTION_FIELD_LIST_CONFIG } from '../../extraction-field/data-access';
 import { getExtractionFieldStandaloneColumns } from '../../extraction-field/extraction-field.columns';
 import { PARTNER_EXTRACTION_FIELD_DETAIL_CONFIG } from '../data-access/partner-extraction-field.detail-config';
 import { PARTNER_EXTRACTION_FIELD_LIST_CONFIG } from '../data-access/partner-extraction-field.list-config';

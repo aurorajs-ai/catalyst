@@ -45,11 +45,11 @@ import {
 } from '@src/src/app/aurora.types';
 import { flexRenderComponent } from '@tanstack/angular-table';
 import { lastValueFrom } from 'rxjs';
-import { ADMINISTRATIVE_AREA_LEVEL_1_LIST_CONFIG } from '../../../common/administrative-area-level-1';
 import { getAdministrativeAreaLevel1StandaloneColumns } from '../../../common/administrative-area-level-1/administrative-area-level-1.columns';
-import { COUNTRY_LIST_CONFIG } from '../../../common/country';
+import { ADMINISTRATIVE_AREA_LEVEL_1_LIST_CONFIG } from '../../../common/administrative-area-level-1/data-access';
 import { getCountryStandaloneColumns } from '../../../common/country/country.columns';
-import { TAX_GROUP_LIST_CONFIG } from '../../tax-group';
+import { COUNTRY_LIST_CONFIG } from '../../../common/country/data-access';
+import { TAX_GROUP_LIST_CONFIG } from '../../tax-group/data-access';
 import { getTaxGroupStandaloneColumns } from '../../tax-group/tax-group.columns';
 import { TAX_LIST_CONFIG } from '../data-access/tax.list-config';
 import { getTaxStandaloneColumns } from '../tax.columns';

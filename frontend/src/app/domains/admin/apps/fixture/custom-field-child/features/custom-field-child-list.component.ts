@@ -51,8 +51,8 @@ import {
 } from '@src/src/app/aurora.types';
 import { flexRenderComponent } from '@tanstack/angular-table';
 import { lastValueFrom } from 'rxjs';
-import { CUSTOM_FIELD_PARENT_LIST_CONFIG } from '../../custom-field-parent';
 import { getCustomFieldParentStandaloneColumns } from '../../custom-field-parent/custom-field-parent.columns';
+import { CUSTOM_FIELD_PARENT_LIST_CONFIG } from '../../custom-field-parent/data-access';
 import {
   getCustomFieldChildEmbedColumns,
   getCustomFieldChildStandaloneColumns,
