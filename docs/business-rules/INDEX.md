@@ -2,10 +2,10 @@
 
 > Generado automáticamente. **No editar a mano**. Regenera con `pnpm br:generate`.
 
-- Generado: `2026-12-02T00:08:15.603Z`
-- Reglas totales: **367**
-  - Activas: 243
-  - Derogadas: 124
+- Generado: `2026-12-02T07:55:00.393Z`
+- Reglas totales: **369**
+  - Activas: 244
+  - Derogadas: 125
   - Propuestas: 0
 - Archivos: 43
 
@@ -378,5 +378,7 @@
 | `BR-TOOLS-TABLE-VIEW-001` | Una cuenta ve sus vistas personales y las compartidas de sus tenants directos o sus antecesores, solo con el permiso de lectura derivado del tableId | tools | table-view | `active` | `blocking` | 2026-12-01 | [link](../../blueprint/tools/business-rules/table-view.md) |
 | `BR-TOOLS-TABLE-VIEW-002` | Compartir exige el permiso global y un tenant directo del propietario | tools | table-view | `active` | `blocking` | 2026-12-01 | [link](../../blueprint/tools/business-rules/table-view.md) |
 | `BR-TOOLS-TABLE-VIEW-003` | Solo el propietario edita y elimina sus vistas; iam.sudo edita y elimina las compartidas ajenas y nunca las personales ajenas | tools | table-view | `active` | `blocking` | 2026-12-01 | [link](../../blueprint/tools/business-rules/table-view.md) |
-| `BR-TOOLS-TABLE-VIEW-004` | Hay una sola vista predeterminada personal por cuenta y tabla, y solo guarda columnas | tools | table-view | `active` | `blocking` | 2026-12-01 | [link](../../blueprint/tools/business-rules/table-view.md) |
+| `BR-TOOLS-TABLE-VIEW-004` | Hay una sola vista predeterminada personal por cuenta y tabla, y solo guarda columnas | tools | table-view | `derogated` | `blocking` | 2026-12-01 | [link](../../blueprint/tools/business-rules/table-view.md) |
 | `BR-TOOLS-TABLE-VIEW-005` | Al eliminar una cuenta se borran sus vistas personales y sus vistas compartidas quedan sin propietario | tools | table-view | `active` | `blocking` | 2026-12-01 | [link](../../blueprint/tools/business-rules/table-view.md) |
+| `BR-TOOLS-TABLE-VIEW-006` | Hay una sola vista predeterminada personal por cuenta y tabla, y solo guarda el puntero a la vista activa | tools | table-view | `active` | `blocking` | 2026-12-01 | [link](../../blueprint/tools/business-rules/table-view.md) |
+| `BR-TOOLS-TABLE-VIEW-007` | La vista activa de una cuenta para un tableId se fija solo desde la cuenta del token, con el permiso de lectura de la lista, y nunca afecta a otra cuenta | tools | table-view | `active` | `blocking` | 2026-12-01 | [link](../../blueprint/tools/business-rules/table-view.md) |
