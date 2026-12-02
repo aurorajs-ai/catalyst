@@ -3,11 +3,11 @@ id: T-468
 title: >-
   El generador respeta widget.isListHidden y el listado de sociedades deja de
   cargar todos los partners
-status: In Progress
+status: Done
 assignee:
   - '@carlos'
 created_date: '2026-12-01T23:55:53Z'
-updated_date: '2026-12-02T07:50:36Z'
+updated_date: '2026-12-02T08:08:29Z'
 labels:
   - tier:medium
   - lane:frontier
@@ -70,4 +70,35 @@ AC5 business-partner-portal — sin cambios: br:check marca BR-BPP-LEGAL-ENTITY-
 AC7 documentación técnica — sin cambios: el sitio de docs no tiene una referencia de las claves de widget (solo nombra isDetailHidden de pasada en implement-grid-elements-manager); isListHidden ya está en el JSON Schema aurora-2.0.json y ahora la documenta la skill catalyst-schema (front-presentation.md).
 
 PR #812 abierta a main.
+
+## Registro de ejecución
+
+- **Modo:** supervisada — cambio en packages/cli con medición en navegador que pedía login humano
+- **Resultado del intento 1:** Done
+- **Rondas de corrección:** 3 — revisor: judgment-day + code-review
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** 4 — tipo: otra (elección de vía, milestone y aprobación de correcciones de texto)
+- **Fallos de entorno:** otro — el navegador de medición se reinició y perdió la sesión
+- **Tiempo de ciclo:** 8h 12m (2026-12-01 23:55 → 2026-12-02 08:07, creación → merge)
+- **Fuente:** PR #812
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-12-02T08:08:29Z
+
+---
+
+PR mergeado: tarea completada.
+
+---
+
+created: 2026-12-02T08:08:29Z
+
+---
+
+rama task/T-468 NO borrada: conserva commits que no están en origin/main (posible push de rescate sobre una PR ya mergeada — T-6.3). Revísala a mano antes de borrarla.
+
+---
+<!-- COMMENTS:END -->
