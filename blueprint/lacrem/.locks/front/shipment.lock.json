@@ -37,7 +37,7 @@
       "path": "frontend/src/app/domains/admin/apps/lacrem/shipment/features/shipment-list-actions-cell.component.ts"
     },
     {
-      "integrity": "sha1:328ad5cf7e9983ad81ec1a7bfd66f5bd94c33874",
+      "integrity": "sha1:9a9c5ab4d69616f2c70779e60b28be3051c856b7",
       "path": "frontend/src/app/domains/admin/apps/lacrem/shipment/features/shipment-list.component.ts"
     },
     {

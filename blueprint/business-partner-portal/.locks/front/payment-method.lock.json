@@ -41,7 +41,7 @@
       "path": "frontend/src/app/domains/admin/apps/business-partner-portal/payment-method/features/payment-method-list-actions-cell.component.ts"
     },
     {
-      "integrity": "sha1:bbe3f15c74d218feecddf87dfc4077aaf1bd2e83",
+      "integrity": "sha1:967eca2571aa6bd8bc8e815fac001f8949878414",
       "path": "frontend/src/app/domains/admin/apps/business-partner-portal/payment-method/features/payment-method-list.component.ts"
     },
     {

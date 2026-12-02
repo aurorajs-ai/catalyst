@@ -41,7 +41,7 @@
       "path": "frontend/src/app/domains/admin/apps/iam/bounded-context/features/bounded-context-list-actions-cell.component.ts"
     },
     {
-      "integrity": "sha1:3bed33ce608063305bf4438ef47be19ec2dc863d",
+      "integrity": "sha1:716fa7521d8e470162cc1804b3235e19a26a7648",
       "path": "frontend/src/app/domains/admin/apps/iam/bounded-context/features/bounded-context-list.component.ts"
     },
     {

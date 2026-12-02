@@ -8,6 +8,7 @@ import {
   buildWorkingStateMetadata,
   ColumnToggle,
   DataTable,
+  DataTableViews,
   DEFAULT_PAGE_SIZE,
   getExportableColumns,
   getFilterableColumns,
@@ -57,6 +58,7 @@ import { PermissionListActionsCell } from './permission-list-actions-cell.compon
     NgIcon,
     ColumnToggle,
     DataTable,
+    DataTableViews,
     TableExport,
     TableFilters,
     TablePagination,
@@ -92,11 +94,22 @@ import { PermissionListActionsCell } from './permission-list-actions-cell.compon
 
       <!-- Toolbar -->
       <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-        <au-table-search
-          [placeholder]="t('FilterPlaceholder')"
-          [value]="paginated.search.value()"
-          (search)="paginated.setSearch($event)"
-        />
+        <div class="flex items-center gap-2">
+          <au-table-search
+            [placeholder]="t('FilterPlaceholder')"
+            [value]="paginated.search.value()"
+            (search)="paginated.setSearch($event)"
+          />
+          @if (mode() === 'standalone') {
+            <au-data-table-views
+              [tableId]="tableId()"
+              [workingState]="urlState"
+              [columnToggle]="columnToggle"
+              [columns]="filterableColumns()"
+              [relationSources]="relationFilterSources"
+            />
+          }
+        </div>
         <div class="flex items-center gap-2">
           <button
             hlmBtn
@@ -120,6 +133,7 @@ import { PermissionListActionsCell } from './permission-list-actions-cell.compon
             (filtersChange)="paginated.setFilters($event)"
           />
           <au-column-toggle
+            #columnToggle
             [tableId]="tableId()"
             [table]="paginated.table"
             [columns]="toggleableColumns()"
@@ -135,7 +149,7 @@ import { PermissionListActionsCell } from './permission-list-actions-cell.compon
       <!-- Table -->
       <au-data-table
         [table]="paginated.table"
-        [loading]="paginated.loading()"
+        [loading]="paginated.loading() || urlState.pending()"
         [emptyMessage]="t('iam.permission.NoPermissionsFound')"
         [surface]="surface()"
         data-tour="iam.permission.table"

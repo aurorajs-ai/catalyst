@@ -1,3 +1,4 @@
+import { DataTableViewsStore, NoDataTableViewsStore } from '@aurora/components';
 /**
  * T-2: `queryFindById` legitimately returns `null` both for "record does not exist" and for a
  * read that failed silently before this fix (see `graphql.spec.ts` — the fix lives at the toast
@@ -42,6 +43,7 @@ describe('accountDetailResolver', () => {
     TestBed.configureTestingModule({
       providers: [
         { provide: Apollo, useValue: { query } },
+        { provide: DataTableViewsStore, useClass: NoDataTableViewsStore },
         { provide: Router, useValue: { createUrlTree } },
         { provide: LangService, useValue: { load: () => Promise.resolve(), panel: () => [] } },
       ],
@@ -125,7 +127,12 @@ describe('accountListResolver working state', () => {
   beforeEach(() => {
     query.mockReset();
     query.mockReturnValue(of({ data: {} }));
-    TestBed.configureTestingModule({ providers: [{ provide: Apollo, useValue: { query } }] });
+    TestBed.configureTestingModule({
+      providers: [
+        { provide: Apollo, useValue: { query } },
+        { provide: DataTableViewsStore, useClass: NoDataTableViewsStore },
+      ],
+    });
   });
 
   async function runList(params: Record<string, string>) {

@@ -1,3 +1,4 @@
+import { DataTableViewsStore, NoDataTableViewsStore } from '@aurora/components';
 /**
  * T-4.3: `businessPartnerListResolver` builds its `query` with no `relations` node, so the list's
  * `tenant.name` column (declared in `business-partner.columns.ts` with
@@ -30,7 +31,10 @@ describe('businessPartnerListResolver', () => {
     query.mockReturnValue(of({ data: {} }));
 
     TestBed.configureTestingModule({
-      providers: [{ provide: Apollo, useValue: { query } }],
+      providers: [
+        { provide: Apollo, useValue: { query } },
+        { provide: DataTableViewsStore, useClass: NoDataTableViewsStore },
+      ],
     });
   });
 
@@ -73,7 +77,10 @@ describe('businessPartnerDetailResolver', () => {
     query.mockReturnValue(of({ data: {} }));
 
     TestBed.configureTestingModule({
-      providers: [{ provide: Apollo, useValue: { query } }],
+      providers: [
+        { provide: Apollo, useValue: { query } },
+        { provide: DataTableViewsStore, useClass: NoDataTableViewsStore },
+      ],
     });
   });
 

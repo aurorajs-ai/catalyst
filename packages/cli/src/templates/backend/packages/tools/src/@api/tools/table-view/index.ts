@@ -4,7 +4,7 @@
  */
 // 1 - export DTOs
 export { ToolsCreateOwnTableViewDto } from './dto/tools-create-own-table-view.dto.js';
-export { ToolsSaveDefaultColumnsDto } from './dto/tools-save-default-columns.dto.js';
+export { ToolsSetActiveTableViewDto } from './dto/tools-set-active-table-view.dto.js';
 export { ToolsTableViewDto } from './dto/tools-table-view.dto.js';
 export { ToolsUpdateOwnTableViewDto } from './dto/tools-update-own-table-view.dto.js';
 export { ToolsUpdateTableViewByIdDto } from './dto/tools-update-table-view-by-id.dto.js';
@@ -22,7 +22,7 @@ export {
   ToolsMaxTableViewController,
   ToolsMinTableViewController,
   ToolsPaginateTableViewsController,
-  ToolsSaveDefaultColumnsTableViewController,
+  ToolsSetActiveTableViewController,
   ToolsSumTableViewController,
   ToolsUpdateOwnTableViewController,
 };
@@ -39,7 +39,7 @@ export {
   ToolsMaxTableViewResolver,
   ToolsMinTableViewResolver,
   ToolsPaginateTableViewsResolver,
-  ToolsSaveDefaultColumnsTableViewResolver,
+  ToolsSetActiveTableViewResolver,
   ToolsSumTableViewResolver,
   ToolsUpdateOwnTableViewResolver,
 };
@@ -55,7 +55,7 @@ import { ToolsGetVisibleTableViewController } from './controllers/tools-get-visi
 import { ToolsMaxTableViewController } from './controllers/tools-max-table-view.controller.js';
 import { ToolsMinTableViewController } from './controllers/tools-min-table-view.controller.js';
 import { ToolsPaginateTableViewsController } from './controllers/tools-paginate-table-views.controller.js';
-import { ToolsSaveDefaultColumnsTableViewController } from './controllers/tools-save-default-columns-table-view.controller.js';
+import { ToolsSetActiveTableViewController } from './controllers/tools-set-active-table-view.controller.js';
 import { ToolsSumTableViewController } from './controllers/tools-sum-table-view.controller.js';
 import { ToolsUpdateOwnTableViewController } from './controllers/tools-update-own-table-view.controller.js';
 
@@ -70,7 +70,7 @@ import { ToolsGetVisibleTableViewResolver } from './resolvers/tools-get-visible-
 import { ToolsMaxTableViewResolver } from './resolvers/tools-max-table-view.resolver.js';
 import { ToolsMinTableViewResolver } from './resolvers/tools-min-table-view.resolver.js';
 import { ToolsPaginateTableViewsResolver } from './resolvers/tools-paginate-table-views.resolver.js';
-import { ToolsSaveDefaultColumnsTableViewResolver } from './resolvers/tools-save-default-columns-table-view.resolver.js';
+import { ToolsSetActiveTableViewResolver } from './resolvers/tools-set-active-table-view.resolver.js';
 import { ToolsSumTableViewResolver } from './resolvers/tools-sum-table-view.resolver.js';
 import { ToolsUpdateOwnTableViewResolver } from './resolvers/tools-update-own-table-view.resolver.js';
 
@@ -87,7 +87,7 @@ export const ToolsTableViewApiControllers = [
   ToolsCreateOwnTableViewController,
   ToolsUpdateOwnTableViewController,
   ToolsDeleteOwnTableViewController,
-  ToolsSaveDefaultColumnsTableViewController,
+  ToolsSetActiveTableViewController,
 ];
 
 export const ToolsTableViewApiResolvers = [
@@ -103,5 +103,5 @@ export const ToolsTableViewApiResolvers = [
   ToolsCreateOwnTableViewResolver,
   ToolsUpdateOwnTableViewResolver,
   ToolsDeleteOwnTableViewResolver,
-  ToolsSaveDefaultColumnsTableViewResolver,
+  ToolsSetActiveTableViewResolver,
 ];

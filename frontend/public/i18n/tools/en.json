@@ -394,6 +394,7 @@
     "TableView": "Table view",
     "TableViewDetails": "Table view details",
     "TableViewDetailsDescription": "Saved view of a list: filter, sort and columns.",
-    "NoTableViewsFound": "No table views found."
+    "NoTableViewsFound": "No table views found.",
+    "ActiveViewId": "Active view"
   }
 }

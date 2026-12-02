@@ -71,7 +71,7 @@ Toda operación sobre vistas exige el permiso de lectura del listado, derivado d
 - `backend/src/@app/tools/table-view/application/get-visible/tools-get-visible-table-view.handler.ts:29` — exige la lectura derivada del `tableId` antes de leer.
 - `backend/src/@app/tools/table-view/application/get-visible/tools-get-visible-table-view.handler.ts:32-48` — construye el `QueryStatement` desde el principal: ramas personal (`:37`) y compartida (`:40-44`, solo si hay tenants), tenants = directos (`account.tenants`) + `dAncestorTenants`; nada filtra después.
 - `backend/src/@app/tools/table-view/domain/tools-assert-table-view-read-permission.function.ts:11-20` y `.../tools-table-view-read-permission.function.ts:5-9` — valida el `tableId` (400) y lanza 403 sin `<bc>.<módulo>.get`; sin bypass de `iam.sudo`.
-- `backend/src/@app/tools/table-view/application/create-own/tools-create-own-table-view.handler.ts:37`, `.../update-own/tools-update-own-table-view.handler.ts:45`, `.../delete-own/tools-delete-own-table-view.handler.ts:35` y `.../save-default-columns/tools-save-default-columns-table-view.handler.ts:33` — la misma exigencia en el resto de operaciones (en update y delete sobre el `tableId` almacenado).
+- `backend/src/@app/tools/table-view/application/create-own/tools-create-own-table-view.handler.ts:37`, `.../update-own/tools-update-own-table-view.handler.ts:45` y `.../delete-own/tools-delete-own-table-view.handler.ts:35` — la misma exigencia en el resto de operaciones (en update y delete sobre el `tableId` almacenado).
 - `backend/src/@app/tools/table-view/domain/tools-table-view-account.types.ts:5-11` — el principal solo aporta `tenants` directos y `dAncestorTenants`; `tools` no importa nada de `@app/iam`.
 
 ### Tests
@@ -137,7 +137,7 @@ Una vista solo pasa a compartida si su propietario tiene el permiso global `tool
 
 - **BR-TOOLS-TABLE-VIEW-001** — quién ve lo compartido.
 - **BR-TOOLS-TABLE-VIEW-003** — `iam.sudo` no puede cambiar el reparto de una vista ajena.
-- **BR-TOOLS-TABLE-VIEW-004** — la vista predeterminada nunca se comparte.
+- **BR-TOOLS-TABLE-VIEW-006** — la vista predeterminada nunca se comparte.
 
 ---
 
@@ -179,7 +179,7 @@ Una cuenta edita y elimina solo las vistas que posee, y quien tenga `iam.sudo` a
 - `backend/src/@app/tools/table-view/application/delete-own/tools-delete-own-table-view.handler.ts:29-37` — misma restricción, 404 y permiso sobre el `tableId` almacenado.
 - `backend/src/@app/tools/table-view/domain/tools-table-view-errors.function.ts:56-71` — errores 400 / 404.
 - `blueprint/tools/table-view.module.yaml:102-111` — `excludedOperations` excluye `create`, `createBatch`, `delete`, `deleteById`, `getRaw`, `update`, `updateAndIncrement`, `updateById` y `upsert` (caso 12).
-- `backend/src/@api/tools/table-view/graphql/tools-table-view.graphql:143-152` — el bloque `Mutation` solo contiene `toolsCreateOwnTableView`, `toolsUpdateOwnTableView`, `toolsDeleteOwnTableView` y `toolsSaveDefaultColumnsTableView` (caso 12).
+- `backend/src/@api/tools/table-view/graphql/tools-table-view.graphql:150-160` — el bloque `Mutation` solo contiene las tres mutaciones del propietario (`toolsCreateOwnTableView`, `toolsUpdateOwnTableView`, `toolsDeleteOwnTableView`) y `toolsSetActiveTableView` (caso 12).
 
 ### Tests
 
@@ -202,7 +202,7 @@ Una cuenta edita y elimina solo las vistas que posee, y quien tenga `iam.sudo` a
 
 | Campo      | Valor                                                                                          |
 | ---------- | ---------------------------------------------------------------------------------------------- |
-| Estado     | `active`                                                                                       |
+| Estado     | `derogated`                                                                                    |
 | Severidad  | `blocking`                                                                                     |
 | Origen     | `openspec/changes/archive/2026-12-01-add-server-side-table-views/proposal.md`                  |
 
@@ -226,18 +226,13 @@ Guardar las columnas por defecto de un `tableId` crea o reemplaza la única vist
 
 ### Implementa
 
-- `backend/src/@app/tools/table-view/application/save-default-columns/tools-save-default-columns-table-view.handler.ts:33-58` — id determinista `uuid('tools.tableView.default:<cuenta>:<tableId>')` (`:37`), fila personal sin tenant con `isDefault: true` (`:44-49`), conserva `filter` y `sort` existentes y escribe `columns` (`:51-55`); valida `columns` en `:34`.
-- `backend/src/@app/tools/table-view/application/save-default-columns/tools-save-default-columns-table-view.service.ts:11-17` — `repository.upsert` (un solo `INSERT ... ON CONFLICT (id) DO UPDATE`); la tabla no tiene índice único parcial, la convergencia depende del id determinista.
 - `backend/src/@app/tools/table-view/application/update-own/tools-update-own-table-view.handler.ts:90` — la predeterminada no puede compartirse.
 - `backend/src/@app/tools/table-view/application/create-own/tools-create-own-table-view.handler.ts:53` — `isDefault: false` en toda creación normal.
-- `frontend/src/app/domains/admin/apps/tools/table-view/data-access/table-view-layout-tools-store.ts:29-62` — consumidor: carga la disposición desde la vista `isDefault` y guarda con la mutación de columnas por defecto (debounce de 500 ms).
 
 ### Tests
 
-- `backend/src/@app/tools/table-view/application/save-default-columns/tools-save-default-columns-table-view.handler.spec.ts` — `'stores one personal, untenanted default view of the token account in a single upsert'`, `'derives the same id for the same account and tableId, so concurrent saves meet on one row'`, `'derives another id for %s'`, `'keeps the filter and sort of the existing default view and replaces only the columns'`, `'returns the view read back after the save'`, `'refuses with a 403 without the read permission derived from the tableId and writes nothing'`.
 - `backend/src/@app/tools/table-view/application/update-own/tools-update-own-table-view.handler.spec.ts` — `'never turns the default view into a shared one'`, `'ignores a tableId, owner or default flag in the payload'`.
 - `backend/src/@app/tools/table-view/application/create-own/tools-create-own-table-view.handler.spec.ts` — `'takes the owner from the token whatever the payload says and never writes isDefault'`.
-- `backend/test/acceptance/tools/table-view.e2e-spec.ts` — `'two sequential default-column saves leave one default row with the last layout'`, `'two concurrent default-column saves leave exactly one default row'`.
 
 ### Reglas relacionadas
 
@@ -246,6 +241,9 @@ Guardar las columnas por defecto de un `tableId` crea o reemplaza la única vist
 
 ---
 
+### Derogación
+
+Derogada el 2026-12-02 a partir del cambio archivado `openspec/changes/archive/2026-12-02-add-table-views-manager/`. La regla se conserva como entrada histórica; su identificador no se reutiliza.
 ## BR-TOOLS-TABLE-VIEW-005 — Al eliminar una cuenta se borran sus vistas personales y sus vistas compartidas quedan sin propietario
 
 | Campo      | Valor                                                                                          |
@@ -300,7 +298,7 @@ iamDeleteAccountById  (@EmitEvent 'iam.account.deleted')
 
 - **BR-TOOLS-TABLE-VIEW-001** — la vista sin propietario sigue visible para su tenant.
 - **BR-TOOLS-TABLE-VIEW-003** — solo `iam.sudo` gestiona la vista sin propietario.
-- **BR-TOOLS-TABLE-VIEW-004** — la predeterminada se borra con las personales.
+- **BR-TOOLS-TABLE-VIEW-006** — la predeterminada se borra con las personales.
 
 ---
 
@@ -308,3 +306,91 @@ iamDeleteAccountById  (@EmitEvent 'iam.account.deleted')
 
 - ← **BR-IAM-ACCOUNT-023** (vive en `iam/business-rules/account.md`): `dAncestorTenants`, el snapshot de antecesores que lee BR-TOOLS-TABLE-VIEW-001, lo deriva y refresca iam.
 - ← **BR-IAM-ACCOUNT-015** (vive en `iam/business-rules/account.md`): `AuthenticatedAccount.tenants` (los tenants directos) es lo que BR-TOOLS-TABLE-VIEW-001 y -002 leen como tenants directos.
+
+---
+
+## BR-TOOLS-TABLE-VIEW-006 — Hay una sola vista predeterminada personal por cuenta y tabla, y solo guarda el puntero a la vista activa
+
+| Campo     | Valor                                                                     |
+| --------- | ------------------------------------------------------------------------- |
+| Estado    | `active`                                                                  |
+| Severidad | `blocking`                                                                |
+| Origen    | `openspec/changes/archive/2026-12-02-add-table-views-manager/proposal.md` |
+
+### Enunciado
+
+La vista predeterminada de una cuenta para un `tableId` es una fila personal, sin tenant y con `isDefault = true`, que guarda solo el puntero a la vista activa (`activeViewId`), sin columnas, filtro ni ordenación. Su id se deriva de forma determinista de la cuenta y el `tableId`, así que dos escrituras concurrentes convergen en una sola fila; nunca se comparte y ninguna otra operación crea una predeterminada ni convierte una vista en predeterminada.
+
+### Casos exhaustivos
+
+| #  | Escenario                                                        | Resultado                                                                                  |
+| -- | ---------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| 1  | Primera vez que la cuenta fija la vista activa de `iam.tag.list` | Una fila personal, sin tenant, `isDefault = true`, `state: {}`, con el puntero              |
+| 2  | Segunda vez, misma cuenta y `tableId`                            | La misma fila (mismo id); solo cambian `activeViewId` y `updatedAt`                         |
+| 3  | Dos escrituras concurrentes de la misma cuenta y `tableId`       | Exactamente una fila: el id determinista y `INSERT ... ON CONFLICT (id) DO UPDATE` convergen |
+| 4  | Otra cuenta, u otro `tableId`                                    | Id distinto: una predeterminada por cuenta y tabla                                          |
+| 5  | El propietario intenta compartir su vista predeterminada         | `400` (`toolsTableViewDefaultNotShareable`)                                                 |
+| 6  | Crear o editar con `isDefault` en el payload                     | Ignorado: `create-own` escribe `isDefault: false` y `update-own` no lee el campo            |
+| 7  | Una fila anterior que aún tiene `state.columns`                  | Se conserva tal cual; nada la lee                                                           |
+
+### Implementa
+
+- `backend/src/@app/tools/table-view/application/set-active/tools-set-active-table-view.handler.ts:38` — id determinista a partir de la cuenta y el `tableId`.
+- `backend/src/@app/tools/table-view/application/set-active/tools-set-active-table-view.handler.ts:45-51` — fila personal, sin tenant, `isDefault: true`, `state: {}`, con el puntero.
+- `backend/src/@app/tools/table-view/application/set-active/tools-set-active-table-view.handler.ts:57` — el conflicto solo actualiza `activeViewId` y `updatedAt`.
+- `backend/src/@app/tools/table-view/application/update-own/tools-update-own-table-view.handler.ts:97` — la predeterminada no puede compartirse.
+- `backend/src/@app/tools/table-view/application/create-own/tools-create-own-table-view.handler.ts:58` — `isDefault: false` en toda creación normal.
+
+### Tests
+
+- `backend/src/@app/tools/table-view/application/set-active/tools-set-active-table-view.handler.spec.ts` — `'upserts the default view of the token account once, personal and untenanted, with the pointer'`, `'limits the conflict update to the pointer and the update stamp'`.
+- `backend/src/@app/tools/table-view/application/update-own/tools-update-own-table-view.handler.spec.ts` — `'never turns the default view into a shared one'`, `'ignores a tableId, owner or default flag in the payload'`.
+- `backend/src/@app/tools/table-view/application/create-own/tools-create-own-table-view.handler.spec.ts` — `'takes the owner from the token whatever the payload says and never writes isDefault'`.
+- `backend/test/acceptance/tools/table-view.e2e-spec.ts` — `'two sequential sets leave one default row with the last pointer'`, `'two concurrent sets leave exactly one default row'`.
+
+### Reglas relacionadas
+
+- **BR-TOOLS-TABLE-VIEW-004** — derogada por esta regla: la predeterminada ya no guarda columnas.
+- **BR-TOOLS-TABLE-VIEW-007** — la única operación que escribe el puntero.
+- **BR-TOOLS-TABLE-VIEW-002** — la predeterminada queda fuera de lo compartible.
+- **BR-TOOLS-TABLE-VIEW-005** — al borrar la cuenta, su predeterminada se borra con sus vistas personales.
+
+---
+
+## BR-TOOLS-TABLE-VIEW-007 — La vista activa de una cuenta para un tableId se fija solo desde la cuenta del token, con el permiso de lectura de la lista, y nunca afecta a otra cuenta
+
+| Campo     | Valor                                                                     |
+| --------- | ------------------------------------------------------------------------- |
+| Estado    | `active`                                                                  |
+| Severidad | `blocking`                                                                |
+| Origen    | `openspec/changes/archive/2026-12-02-add-table-views-manager/proposal.md` |
+
+### Enunciado
+
+Fijar la vista activa de un `tableId` exige el permiso de lectura derivado del `tableId` (`iam.sudo` no exime) y escribe solo la vista predeterminada de la cuenta del token: del payload solo se leen `tableId` y `viewId`, nunca una cuenta ni otros campos. Un `viewId` nulo devuelve la cuenta a «Vista predeterminada» y conserva la fila.
+
+### Casos exhaustivos
+
+| #  | Escenario                                                     | Resultado                                                                 |
+| -- | ------------------------------------------------------------- | ------------------------------------------------------------------------- |
+| 1  | Con el permiso de lectura, `viewId = X`                       | El puntero de la cuenta del token pasa a X                                |
+| 2  | `viewId = null` sobre una fila que ya tiene puntero           | Puntero nulo; la fila se conserva                                         |
+| 3  | Sin el permiso de lectura del `tableId`, con `iam.sudo` o sin él | `403`; no se escribe                                                   |
+| 4  | `tableId` mal formado                                         | `400`; no se escribe                                                      |
+| 5  | El payload nombra otra cuenta u otros campos                  | Ignorados: la fila se construye campo a campo desde el token              |
+| 6  | Una cuenta fija su vista activa                               | La fila de otra cuenta no cambia: su id es distinto                       |
+
+### Implementa
+
+- `backend/src/@app/tools/table-view/application/set-active/tools-set-active-table-view.handler.ts:35` — permiso de lectura derivado del `tableId` y validación del `tableId`.
+- `backend/src/@app/tools/table-view/application/set-active/tools-set-active-table-view.handler.ts:38-51` — el id y la fila salen de la cuenta del token; del payload solo `tableId` y `viewId`.
+
+### Tests
+
+- `backend/src/@app/tools/table-view/application/set-active/tools-set-active-table-view.handler.spec.ts` — `'refuses with a 403 without the read permission of the list, iam.sudo included, and writes nothing'`, `'rejects a malformed tableId with a 400 and writes nothing'`.
+- `backend/test/acceptance/tools/table-view.e2e-spec.ts` — `'a null viewId clears the pointer and keeps the row'`, `'without the permission derived from the tableId set-active is a 403'`.
+
+### Reglas relacionadas
+
+- **BR-TOOLS-TABLE-VIEW-001** — el mismo permiso de lectura derivado del `tableId`.
+- **BR-TOOLS-TABLE-VIEW-006** — la fila que escribe.

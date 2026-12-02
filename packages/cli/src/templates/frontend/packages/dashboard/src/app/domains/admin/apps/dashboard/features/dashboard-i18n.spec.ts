@@ -83,6 +83,7 @@ class FakeCurrentAccount implements CurrentAccountService {
   readonly hasHiddenVerticalNavigation: Signal<boolean> = signal(false);
   readonly loaded: Signal<boolean> = signal(true);
   readonly accountId: Signal<string | null> = signal(null);
+  readonly tenants: Signal<readonly { id: string; name: string }[]> = signal([]);
   readonly avatarSrc: Signal<string | null> = signal(null);
   readonly initials: Signal<string> = signal('');
   hasPermission(): boolean {

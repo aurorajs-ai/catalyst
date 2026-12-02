@@ -33,7 +33,7 @@
       "path": "frontend/src/app/domains/admin/apps/business-partner-portal/supplier-document/features/supplier-document-list-actions-cell.component.ts"
     },
     {
-      "integrity": "sha1:b8a1e34b75fbff1664e8d718da8a2ffe2cb29479",
+      "integrity": "sha1:d551f538a25d06b2a2a77f3bd94150b845d56f3f",
       "path": "frontend/src/app/domains/admin/apps/business-partner-portal/supplier-document/features/supplier-document-list.component.ts"
     },
     {

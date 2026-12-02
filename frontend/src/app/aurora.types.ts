@@ -5329,7 +5329,7 @@ export type Mutation = {
   toolsReportAssistantActionAssistantConversation: Scalars['Boolean']['output'];
   toolsRunScriptsMigration: Scalars['Boolean']['output'];
   toolsRunScriptsProcedure: Scalars['Boolean']['output'];
-  toolsSaveDefaultColumnsTableView: ToolsTableView;
+  toolsSetActiveTableView: ToolsTableView;
   toolsTestConnectionFileStorage: ToolsFileStorageConnectionTestResult;
   toolsTestInboundConnectionMailbox: ToolsMailboxConnectionTestResult;
   toolsTestOutboundConnectionMailbox: ToolsMailboxConnectionTestResult;
@@ -6746,8 +6746,8 @@ export type MutationToolsRunScriptsProcedureArgs = {
   payload: ToolsUpdateProcedureByIdInput;
 };
 
-export type MutationToolsSaveDefaultColumnsTableViewArgs = {
-  payload: ToolsSaveDefaultColumnsInput;
+export type MutationToolsSetActiveTableViewArgs = {
+  payload: ToolsSetActiveTableViewInput;
 };
 
 export type MutationToolsTestConnectionFileStorageArgs = {
@@ -11317,6 +11317,7 @@ export type ToolsCreateProcedureInput = {
 };
 
 export type ToolsCreateTableViewInput = {
+  activeViewId?: InputMaybe<Scalars['ID']['input']>;
   id: Scalars['ID']['input'];
   isDefault: Scalars['GraphQLBoolean']['input'];
   isShared: Scalars['GraphQLBoolean']['input'];
@@ -11687,20 +11688,22 @@ export type ToolsReportAssistantActionInput = {
   openedActionId: Scalars['GraphQLString']['input'];
 };
 
-export type ToolsSaveDefaultColumnsInput = {
-  columns: Scalars['JSON']['input'];
+export type ToolsSetActiveTableViewInput = {
   tableId: Scalars['GraphQLString']['input'];
+  viewId?: InputMaybe<Scalars['ID']['input']>;
 };
 
 export type ToolsTableView = {
   __typename?: 'ToolsTableView';
+  /** Only meaningful on the default view: the id of the view the account last chose for this tableId, so a new session starts from it. A plain id with no relationship on purpose: a view can stop being visible without being deleted (unshared, moved), so the client resolves the pointer against the visible views and falls back to the default view; a foreign key would cover only one of those cases. Null means «Vista predeterminada». */
+  activeViewId?: Maybe<Scalars['ID']['output']>;
   /** Timestamp when the view was created. Set automatically on creation. */
   createdAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
   /** Legacy deletion timestamp required by the module contract. Not used: views are really deleted. */
   deletedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
-  /** Unique identifier of the view. UUID v4 format, generated automatically on creation. The default view of an account and table is the exception: its id is derived deterministically from both, so concurrent saves converge on one row. */
+  /** Unique identifier of the view. UUID v4 format, generated automatically on creation. The default view of an account and table is the exception: its id is derived deterministically from both, so concurrent writes converge on one row. */
   id: Scalars['ID']['output'];
-  /** Whether the view is the automatic personal view of the owner for the tableId, saved by the column toggle with the column layout only. Never writable through create or update; only the save-default-columns operation sets it. */
+  /** Whether the view is the automatic personal view of the owner for the tableId, holding only the pointer to the active view of the account. Never writable through create or update; only the set-active operation sets it. */
   isDefault: Scalars['GraphQLBoolean']['output'];
   /** Whether the view is shared with a tenant. A shared view requires the `tools.tableView.share` permission of its owner and a tenantId; a personal view carries no tenant. The default view is never shared. */
   isShared: Scalars['GraphQLBoolean']['output'];
@@ -12027,6 +12030,7 @@ export type ToolsUpdateProceduresInput = {
 };
 
 export type ToolsUpdateTableViewByIdInput = {
+  activeViewId?: InputMaybe<Scalars['ID']['input']>;
   id: Scalars['ID']['input'];
   isDefault?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
   isShared?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
@@ -12038,6 +12042,7 @@ export type ToolsUpdateTableViewByIdInput = {
 };
 
 export type ToolsUpdateTableViewsInput = {
+  activeViewId?: InputMaybe<Scalars['ID']['input']>;
   id?: InputMaybe<Scalars['ID']['input']>;
   isDefault?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
   isShared?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
@@ -29107,6 +29112,7 @@ export type IamMeAccountQuery = {
     email?: string | null;
     username: string;
     dPermissions: any;
+    tenants?: Array<{ __typename?: 'IamTenant'; id: string; name: string } | null> | null;
     user?: {
       __typename?: 'IamUser';
       id: string;
@@ -35634,6 +35640,7 @@ export type ToolsTableViewFieldsFragment = {
   tenantId?: string | null;
   isDefault: boolean;
   state: any;
+  activeViewId?: string | null;
   createdAt?: string | null;
   updatedAt?: string | null;
 };
@@ -35666,6 +35673,7 @@ export type ToolsGetTableViewsQuery = {
     tenantId?: string | null;
     isDefault: boolean;
     state: any;
+    activeViewId?: string | null;
     createdAt?: string | null;
     updatedAt?: string | null;
   } | null>;
@@ -35689,6 +35697,7 @@ export type ToolsFindTableViewByIdQuery = {
     tenantId?: string | null;
     isDefault: boolean;
     state: any;
+    activeViewId?: string | null;
     createdAt?: string | null;
     updatedAt?: string | null;
   } | null;
@@ -35712,6 +35721,7 @@ export type ToolsFindTableViewQuery = {
     tenantId?: string | null;
     isDefault: boolean;
     state: any;
+    activeViewId?: string | null;
     createdAt?: string | null;
     updatedAt?: string | null;
   } | null;
@@ -35734,6 +35744,7 @@ export type ToolsGetVisibleTableViewQuery = {
     tenantId?: string | null;
     isDefault: boolean;
     state: any;
+    activeViewId?: string | null;
     createdAt?: string | null;
     updatedAt?: string | null;
   } | null>;
@@ -35756,6 +35767,7 @@ export type ToolsCreateOwnTableViewMutation = {
     tenantId?: string | null;
     isDefault: boolean;
     state: any;
+    activeViewId?: string | null;
     createdAt?: string | null;
     updatedAt?: string | null;
   };
@@ -35778,6 +35790,7 @@ export type ToolsUpdateOwnTableViewMutation = {
     tenantId?: string | null;
     isDefault: boolean;
     state: any;
+    activeViewId?: string | null;
     createdAt?: string | null;
     updatedAt?: string | null;
   };
@@ -35792,13 +35805,13 @@ export type ToolsDeleteOwnTableViewMutation = {
   toolsDeleteOwnTableView: boolean;
 };
 
-export type ToolsSaveDefaultColumnsTableViewMutationVariables = Exact<{
-  payload: ToolsSaveDefaultColumnsInput;
+export type ToolsSetActiveTableViewMutationVariables = Exact<{
+  payload: ToolsSetActiveTableViewInput;
 }>;
 
-export type ToolsSaveDefaultColumnsTableViewMutation = {
+export type ToolsSetActiveTableViewMutation = {
   __typename?: 'Mutation';
-  toolsSaveDefaultColumnsTableView: {
+  toolsSetActiveTableView: {
     __typename?: 'ToolsTableView';
     id: string;
     rowId: number;
@@ -35809,6 +35822,7 @@ export type ToolsSaveDefaultColumnsTableViewMutation = {
     tenantId?: string | null;
     isDefault: boolean;
     state: any;
+    activeViewId?: string | null;
     createdAt?: string | null;
     updatedAt?: string | null;
   };

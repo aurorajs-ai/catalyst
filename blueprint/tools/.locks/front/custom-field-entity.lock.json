@@ -41,7 +41,7 @@
       "path": "frontend/src/app/domains/admin/apps/tools/custom-field-entity/features/custom-field-entity-list-actions-cell.component.ts"
     },
     {
-      "integrity": "sha1:8536e9f7b4350243057e9180797733491ea095bb",
+      "integrity": "sha1:f37ba7e624fbe7081144d7311f69fbf788a32555",
       "path": "frontend/src/app/domains/admin/apps/tools/custom-field-entity/features/custom-field-entity-list.component.ts"
     },
     {
