@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@carlos'
 created_date: '2026-11-28T09:13:04Z'
-updated_date: '2026-12-02T08:08:49Z'
+updated_date: '2026-12-02T08:09:13Z'
 labels:
   - tier:complex
   - lane:frontier
@@ -66,7 +66,7 @@ Files to touch:
 - [x] #1 Scoped tests pass with the command declared in the task
 - [x] #2 Prettier and barrels lint pass on the diff
 - [x] #3 Every acceptance criterion is checked with evidence
-- [ ] #4 PR opened to main or to the parent branch
+- [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
 
 ## Comments
@@ -117,6 +117,14 @@ created: 2026-12-02T08:08:49Z
 ---
 
 Evidencia de los criterios (2026-12-02), verificador de conformidad con la spec en contexto nuevo + jueces. Componente = `frontend/src/@aurora/components/data-table/components/data-table-views.component.ts`; binding = `frontend/src/@aurora/composables/presets/use-url-working-state.ts`. #1 grupos y predeterminada en «Mis vistas», activa marcada (componente :174-283; spec del componente). #2 nombre obligatorio, resumen de una línea con dirección de ordenación y número de columnas, compartir solo con `tools.tableView.share` (componente :339-407, :545-554). #3 selector de tenant solo con varios tenants directos (componente :374; `CurrentAccountService.tenants`). #4 mismo diálogo relleno y marca de modificada (componente :635-647; `lib/table-view-state.ts`). #5 confirmación y aviso en vista compartida (componente :432-461). #6 editar/eliminar solo propietario o iam.sudo en compartidas ajenas (componente :606-608). #7 elegir una vista aplica filtro, ordenación y columnas sin tocar búsqueda ni página (binding `applyView`; `column-toggle.applyLayout`). #8 filtro inválido descartado con aviso de vista y columnas desconocidas descartadas (binding `notify`/`applyParams`; `applyLayout`). #9 `frontend/.claude/skills/catalyst-data-table-management/SKILL.md` § Saved Views. #10 procesos sin cambios; reglas 004 derogada, 006 y 007 activas (30b234a9e). #11 aurorajs-ai/docs#27. #12 revisión visual del propietario en el piloto `iam/tag` (comentarios #2 y #3). DoD: tests acotados `src/@aurora/**` 2232/2232; Prettier aplicado por los escritores y `hr:lint-barrels` sin violaciones en los ficheros de la rama (6dc421a93; quedan violaciones previas en ficheros que la rama no toca).
+
+---
+
+created: 2026-12-02T08:09:13Z
+
+---
+
+PR abierta: aurorajs-ai/catalyst#813 (rama `task/T-463`). Docs: aurorajs-ai/docs#27.
 
 ---
 <!-- COMMENTS:END -->
