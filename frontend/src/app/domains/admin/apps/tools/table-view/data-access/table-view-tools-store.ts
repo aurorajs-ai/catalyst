@@ -2,13 +2,13 @@
 // Bound through `blueprint/packages/tools.yaml` `frontend.bindings`: the saved views of a list and the
 // account's active view live on the server, so they follow the account across browsers.
 import { Injectable, inject } from '@angular/core';
+import type { TableId } from '@aurora/components';
 import {
   DataTableViewsStore,
   type SavedTableView,
-  type TableId,
   type TableViewState,
   type TableViewsSnapshot,
-} from '@aurora/components';
+} from '@aurora/components/data-table/services/data-table-views-store';
 import { Apollo } from 'apollo-angular';
 import { map, type Observable } from 'rxjs';
 import {
