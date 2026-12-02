@@ -48,9 +48,9 @@ import {
 } from '@src/src/app/aurora.types';
 import { flexRenderComponent } from '@tanstack/angular-table';
 import { lastValueFrom } from 'rxjs';
-import { LANG_LIST_CONFIG } from '../../../common/lang';
+import { LANG_LIST_CONFIG } from '../../../common/lang/data-access';
 import { getLangStandaloneColumns } from '../../../common/lang/lang.columns';
-import { LEGAL_ENTITY_LIST_CONFIG } from '../../legal-entity';
+import { LEGAL_ENTITY_LIST_CONFIG } from '../../legal-entity/data-access';
 import { getLegalEntityStandaloneColumns } from '../../legal-entity/legal-entity.columns';
 import { LEGAL_ENTITY_CONTACT_DETAIL_CONFIG } from '../data-access/legal-entity-contact.detail-config';
 import { LEGAL_ENTITY_CONTACT_LIST_CONFIG } from '../data-access/legal-entity-contact.list-config';

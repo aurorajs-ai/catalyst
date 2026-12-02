@@ -59,11 +59,11 @@ import {
 } from '@src/src/app/aurora.types';
 import { flexRenderComponent } from '@tanstack/angular-table';
 import { lastValueFrom } from 'rxjs';
-import { POSITION_LIST_CONFIG } from '../../../fiscal/position';
+import { POSITION_LIST_CONFIG } from '../../../fiscal/position/data-access';
 import { getPositionStandaloneColumns } from '../../../fiscal/position/position.columns';
-import { LEGAL_ENTITY_LIST_CONFIG } from '../../legal-entity';
+import { LEGAL_ENTITY_LIST_CONFIG } from '../../legal-entity/data-access';
 import { getLegalEntityStandaloneColumns } from '../../legal-entity/legal-entity.columns';
-import { PAYMENT_METHOD_LIST_CONFIG } from '../../payment-method';
+import { PAYMENT_METHOD_LIST_CONFIG } from '../../payment-method/data-access';
 import { getPaymentMethodStandaloneColumns } from '../../payment-method/payment-method.columns';
 import { PURCHASE_INVOICE_HEADER_LIST_CONFIG } from '../data-access/purchase-invoice-header.list-config';
 import { reprocessPurchaseInvoice } from '../data-access/purchase-invoice-review.fetcher';

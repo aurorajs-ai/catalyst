@@ -41,9 +41,9 @@ import {
   type FiscalTax,
 } from '@src/src/app/aurora.types';
 import { flexRenderComponent } from '@tanstack/angular-table';
-import { TAX_LIST_CONFIG } from '../../../fiscal/tax';
+import { TAX_LIST_CONFIG } from '../../../fiscal/tax/data-access';
 import { getTaxStandaloneColumns } from '../../../fiscal/tax/tax.columns';
-import { PURCHASE_INVOICE_POSITION_LIST_CONFIG } from '../../purchase-invoice-position';
+import { PURCHASE_INVOICE_POSITION_LIST_CONFIG } from '../../purchase-invoice-position/data-access';
 import { getPurchaseInvoicePositionStandaloneColumns } from '../../purchase-invoice-position/purchase-invoice-position.columns';
 import { PURCHASE_INVOICE_POSITION_TAX_LIST_CONFIG } from '../data-access/purchase-invoice-position-tax.list-config';
 import { getPurchaseInvoicePositionTaxStandaloneColumns } from '../purchase-invoice-position-tax.columns';

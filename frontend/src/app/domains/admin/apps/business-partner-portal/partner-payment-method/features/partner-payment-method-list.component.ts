@@ -44,9 +44,9 @@ import {
 } from '@src/src/app/aurora.types';
 import { flexRenderComponent } from '@tanstack/angular-table';
 import { lastValueFrom } from 'rxjs';
-import { BUSINESS_PARTNER_LIST_CONFIG } from '../../business-partner';
 import { getBusinessPartnerStandaloneColumns } from '../../business-partner/business-partner.columns';
-import { PAYMENT_METHOD_LIST_CONFIG } from '../../payment-method';
+import { BUSINESS_PARTNER_LIST_CONFIG } from '../../business-partner/data-access';
+import { PAYMENT_METHOD_LIST_CONFIG } from '../../payment-method/data-access';
 import { getPaymentMethodStandaloneColumns } from '../../payment-method/payment-method.columns';
 import { PARTNER_PAYMENT_METHOD_LIST_CONFIG } from '../data-access/partner-payment-method.list-config';
 import { getPartnerPaymentMethodStandaloneColumns } from '../partner-payment-method.columns';

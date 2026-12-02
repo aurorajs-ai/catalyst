@@ -358,16 +358,17 @@
     }
   }
 
-  /* Target list-configs come from the target module barrel (HR-BARRELS-001),
-     same path the resolver uses. */
+  /* Target list-configs come from the target's data-access sub-barrel (HR-BARRELS-005 case 2),
+     never its root barrel: the root re-exports features/, so when the target detail embeds this
+     list the import closes a cycle (NG0919). */
   if (embedLoadsOptions) {
     const seenBarrels = new Set();
     for (const meta of embedOptionRels) {
       const targetBcKebab = it.fmt.toKebabCase(it.mappers.getBoundedContextNameFromPropertyRelationship(meta.targetModulePath) ?? '');
       const targetModKebab = it.fmt.toKebabCase(meta.targetMod);
       const barrelPath = targetBcKebab === bcKebab
-        ? `../../${targetModKebab}`
-        : `../../../${targetBcKebab}/${targetModKebab}`;
+        ? `../../${targetModKebab}/data-access`
+        : `../../../${targetBcKebab}/${targetModKebab}/data-access`;
       const key = barrelPath + '::' + meta.targetUpperSnake;
       if (seenBarrels.has(key)) continue;
       seenBarrels.add(key);
@@ -386,7 +387,7 @@
       const sameBc = targetBcKebab === bcKebab;
       const lcName = `${rel.targetUpperSnake}_LIST_CONFIG`;
       if (!isImported(lcName)) {
-        importsArray.push({ items: [lcName], path: sameBc ? `../../${targetModKebab}` : `../../../${targetBcKebab}/${targetModKebab}` });
+        importsArray.push({ items: [lcName], path: sameBc ? `../../${targetModKebab}/data-access` : `../../../${targetBcKebab}/${targetModKebab}/data-access` });
       }
       const colsName = `get${rel.targetPascal}StandaloneColumns`;
       if (!isImported(colsName)) {

@@ -47,12 +47,12 @@ import {
 } from '@src/src/app/aurora.types';
 import { flexRenderComponent } from '@tanstack/angular-table';
 import { lastValueFrom } from 'rxjs';
-import { ACCOUNT_LIST_CONFIG } from '../../../iam/account';
 import { getAccountStandaloneColumns } from '../../../iam/account/account.columns';
-import { TENANT_LIST_CONFIG } from '../../../iam/tenant';
+import { ACCOUNT_LIST_CONFIG } from '../../../iam/account/data-access';
+import { TENANT_LIST_CONFIG } from '../../../iam/tenant/data-access';
 import { getTenantStandaloneColumns } from '../../../iam/tenant/tenant.columns';
-import { BUSINESS_PARTNER_LIST_CONFIG } from '../../business-partner';
 import { getBusinessPartnerStandaloneColumns } from '../../business-partner/business-partner.columns';
+import { BUSINESS_PARTNER_LIST_CONFIG } from '../../business-partner/data-access';
 import { PARTNER_CONTACT_DETAIL_CONFIG } from '../data-access/partner-contact.detail-config';
 import { PARTNER_CONTACT_LIST_CONFIG } from '../data-access/partner-contact.list-config';
 import {
