@@ -4,7 +4,7 @@ title: Grafo de dependencias del tablero (generado, no editar)
 status: To Do
 assignee: []
 created_date: '2026-09-17T10:53:00Z'
-updated_date: '2026-12-02T00:07:35Z'
+updated_date: '2026-12-02T08:15:32Z'
 labels:
   - tier:minor
   - lane:frontier
@@ -43,7 +43,6 @@ LISTAS — sin dependencias abiertas
   T-458 [To Do] - Contexto de petición: actor, tenant y correlation-id en cualquier capa
   T-463 [In Progress] - Gestionar vistas guardadas desde el listado
   T-467 [In Progress] - Servidor MCP de solo consulta para Claude Desktop
-  T-468 [In Progress] - El generador respeta widget.isListHidden y el listado de sociedades deja de cargar todos los partners
 EN ESPERA
   T-341 [To Do] - Instalar el portal de proveedores en la aplicación de IAG7 y desplegarlo en su VM de Azure  espera a: T-341.1
   T-437 [To Do] - Clasificador de relevancia para el modo manos libres  espera a: T-436
