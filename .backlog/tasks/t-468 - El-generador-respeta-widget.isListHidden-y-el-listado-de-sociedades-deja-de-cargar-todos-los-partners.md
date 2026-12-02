@@ -7,7 +7,7 @@ status: In Progress
 assignee:
   - '@carlos'
 created_date: '2026-12-01T23:55:53Z'
-updated_date: '2026-12-01T23:56:01Z'
+updated_date: '2026-12-02T07:43:26Z'
 labels:
   - tier:medium
   - lane:frontier
@@ -42,10 +42,10 @@ Files to touch:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 getGridFieldsProperties excluye las propiedades con widget.isListHidden: true (test que falla sin el filtro)
-- [ ] #2 legal-entity.module.yaml declara isListHidden: true en businessPartners y el módulo regenerado no emite la columna businessPartners.tin ni la relación en la consulta del listado
-- [ ] #3 Medido en el navegador: la consulta del listado de sociedades baja de 25 MB a decenas de KB
-- [ ] #4 La skill catalyst-schema documenta widget.isListHidden (raíz y copia de plantilla)
+- [x] #1 getGridFieldsProperties excluye las propiedades con widget.isListHidden: true (test que falla sin el filtro)
+- [x] #2 legal-entity.module.yaml declara isListHidden: true en businessPartners y el módulo regenerado no emite la columna businessPartners.tin ni la relación en la consulta del listado
+- [x] #3 Medido en el navegador: la consulta del listado de sociedades baja de 25 MB a decenas de KB
+- [x] #4 La skill catalyst-schema documenta widget.isListHidden (raíz y copia de plantilla)
 - [ ] #5 Procesos y reglas de negocio de business-partner-portal revisados: procesos con /processes:check, reglas con /business-rules:check — sin cambios | actualizados <ids>
 - [ ] #6 Procesos y reglas de negocio de framework revisados: procesos con /processes:check, reglas con /business-rules:check — sin cambios | actualizados <ids>
 - [ ] #7 Documentación técnica revisada con catalyst-docs-from-spec (tarea y diff) — sin cambios | actualizada <PR de docs>
@@ -59,3 +59,9 @@ Files to touch:
 - [ ] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+AC1: list-hidden-property.test.ts 6 passing; sin el filtro, 2 failing (comprobado 2026-12-02). AC2: legal-entity.columns.ts regenerado sin la columna businessPartners.tin; la consulta del listado ya no pide businessPartners en relations. AC3: medido en Chrome (app del worktree, :4263) el 2026-12-02 — BusinessPartnerPortalPaginateLegalEntities 15,5 KB para 10 filas, antes 25,6 MB. AC4: sección widget.isListHidden en front-presentation.md (raíz y copia de plantilla, idénticas); aclara que una m2m con widget de selección sigue cargándose en el listado.
+<!-- SECTION:NOTES:END -->
