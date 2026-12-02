@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@carlos'
 created_date: '2026-12-01T22:26:10Z'
-updated_date: '2026-12-01T22:26:15Z'
+updated_date: '2026-12-02T06:41:43Z'
 labels:
   - tier:complex
   - lane:frontier
@@ -32,6 +32,10 @@ Files to touch:
 - backend/src/@app/o-auth/
 - backend/src/@api/o-auth/
 - backend/src/@aurora/modules/authentication/
+- backend/src/@aurora/modules/mcp/
+- blueprint/o-auth/
+- frontend/src/app/domains/auth/sign-in/
+- packages/core-back/src/modules/type-handlers/
 - packages/cli/
 <!-- SECTION:DESCRIPTION:END -->
 
