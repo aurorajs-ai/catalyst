@@ -83,7 +83,7 @@ The last URL working state of each route-owning table, `view` included, SHALL be
 
 #### Scenario: A shared link names a view the recipient cannot see
 
-- **GIVEN** a link carrying `view=<id>`, `filter` and `sort`, where `<id>` is not among the views visible to the recipient and is not the recipient's active view on the server
+- **GIVEN** a link carrying `view=<id>`, `filter` and `sort`, where `<id>` is not among the views visible to the recipient and is neither the recipient's active view on the server nor a view the recipient chose in this session
 - **WHEN** the recipient opens the link
 - **THEN** the link's filter and sort apply, `view` is dropped from the URL, no notice is shown, no extra fetch runs, and the recipient's active view on the server is untouched
 
