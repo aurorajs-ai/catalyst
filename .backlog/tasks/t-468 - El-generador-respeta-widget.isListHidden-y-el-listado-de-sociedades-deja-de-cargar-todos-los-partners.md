@@ -7,7 +7,7 @@ status: In Progress
 assignee:
   - '@carlos'
 created_date: '2026-12-01T23:55:53Z'
-updated_date: '2026-12-02T07:43:26Z'
+updated_date: '2026-12-02T07:44:21Z'
 labels:
   - tier:medium
   - lane:frontier
@@ -46,10 +46,10 @@ Files to touch:
 - [x] #2 legal-entity.module.yaml declara isListHidden: true en businessPartners y el módulo regenerado no emite la columna businessPartners.tin ni la relación en la consulta del listado
 - [x] #3 Medido en el navegador: la consulta del listado de sociedades baja de 25 MB a decenas de KB
 - [x] #4 La skill catalyst-schema documenta widget.isListHidden (raíz y copia de plantilla)
-- [ ] #5 Procesos y reglas de negocio de business-partner-portal revisados: procesos con /processes:check, reglas con /business-rules:check — sin cambios | actualizados <ids>
-- [ ] #6 Procesos y reglas de negocio de framework revisados: procesos con /processes:check, reglas con /business-rules:check — sin cambios | actualizados <ids>
-- [ ] #7 Documentación técnica revisada con catalyst-docs-from-spec (tarea y diff) — sin cambios | actualizada <PR de docs>
-- [ ] #8 Manual de business-partner-portal revisado con catalyst-user-manual (tarea, diff y capítulo) — sin cambios | actualizado <capítulos>
+- [x] #5 Procesos y reglas de negocio de business-partner-portal revisados: procesos con /processes:check, reglas con /business-rules:check — sin cambios | actualizados <ids>
+- [x] #6 Procesos y reglas de negocio de framework revisados: procesos con /processes:check, reglas con /business-rules:check — sin cambios | actualizados <ids>
+- [x] #7 Documentación técnica revisada con catalyst-docs-from-spec (tarea y diff) — sin cambios | actualizada <PR de docs>
+- [x] #8 Manual de business-partner-portal revisado con catalyst-user-manual (tarea, diff y capítulo) — sin cambios | actualizado <capítulos>
 <!-- AC:END -->
 
 ## Definition of Done
@@ -64,4 +64,8 @@ Files to touch:
 
 <!-- SECTION:NOTES:BEGIN -->
 AC1: list-hidden-property.test.ts 6 passing; sin el filtro, 2 failing (comprobado 2026-12-02). AC2: legal-entity.columns.ts regenerado sin la columna businessPartners.tin; la consulta del listado ya no pide businessPartners en relations. AC3: medido en Chrome (app del worktree, :4263) el 2026-12-02 — BusinessPartnerPortalPaginateLegalEntities 15,5 KB para 10 filas, antes 25,6 MB. AC4: sección widget.isListHidden en front-presentation.md (raíz y copia de plantilla, idénticas); aclara que una m2m con widget de selección sigue cargándose en el listado.
+
+AC5 business-partner-portal — sin cambios: br:check marca BR-BPP-LEGAL-ENTITY-001..004 por ruta; solo 004 está activa (elegibilidad de ingesta) y quitar una columna del listado no la toca. processes:validate y manual:compile en verde; ningún proceso pasa por la columna retirada. AC6 framework — sin cambios: ninguna regla ni proceso cubre packages/cli. AC8 manual — sin cambios: el capítulo legal-entity (es/en) no describe las columnas del listado; la pestaña Partners del formulario sigue igual.
+
+AC7 documentación técnica — sin cambios: el sitio de docs no tiene una referencia de las claves de widget (solo nombra isDetailHidden de pasada en implement-grid-elements-manager); isListHidden ya está en el JSON Schema aurora-2.0.json y ahora la documenta la skill catalyst-schema (front-presentation.md).
 <!-- SECTION:NOTES:END -->
