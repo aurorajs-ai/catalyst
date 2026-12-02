@@ -3,6 +3,8 @@
 // account's active view live on the server, so they follow the account across browsers.
 import { Injectable, inject } from '@angular/core';
 import type { TableId } from '@aurora/components';
+// The declared alias, not the `@aurora/components` barrel: this adapter is bound at the app root,
+// and a value import of the barrel puts every component in the initial bundle (+300 kB, T-463).
 import {
   DataTableViewsStore,
   type SavedTableView,
