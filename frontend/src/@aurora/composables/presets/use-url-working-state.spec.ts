@@ -4,7 +4,7 @@ import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute, convertToParamMap, Router, type ParamMap } from '@angular/router';
 import { TranslocoService } from '@jsverse/transloco';
 import { toast } from '@spartan-ng/brain/sonner';
-import { BehaviorSubject, EMPTY, Subject } from 'rxjs';
+import { BehaviorSubject, EMPTY, Subject, throwError } from 'rxjs';
 import { encodeFilterTree } from '../../components/data-table/lib/filter-tree-codec';
 import {
   buildWorkingStateMetadata,
@@ -1199,10 +1199,54 @@ describe('useUrlWorkingState', () => {
         return withStore({ url, resolved, state: resolved.state });
       }
 
-      it('clears filter and sort, records the default and shows the notice', () => {
-        const { binding, paginated, store, snapshot$ } = staleSetup();
+      it('keeps the filter and sort of a link that names a view the account cannot see', () => {
+        const { binding, paginated, router, store, snapshot$ } = staleSetup();
 
-        load(snapshot$, { views: [VIEW_A], activeViewId: 'gone' });
+        load(snapshot$, { views: [VIEW_A], activeViewId: 'view-a' });
+
+        expect(paginated.hydrate).not.toHaveBeenCalled();
+        expect(paginated.refetch).not.toHaveBeenCalled();
+        expect(store.setActive).not.toHaveBeenCalled();
+        expect(toast.warning).not.toHaveBeenCalled();
+        expect(binding.activeViewId()).toBeNull();
+        expect(navigatedParams(router, router.navigate.mock.calls.length - 1)).toMatchObject({
+          queryParams: { view: null, filter, sort: '-createdAt' },
+        });
+      });
+
+      it('drops a foreign view of an external link change and keeps its state', () => {
+        const { binding, paginated, queryParamMap$, router, store, snapshot$ } = withStore();
+        load(snapshot$, { views: [VIEW_A], activeViewId: null });
+
+        queryParamMap$.next(convertToParamMap(url));
+        TestBed.tick();
+        expect(paginated.refetch).toHaveBeenCalledTimes(1);
+        paginated.refetch.mockClear();
+
+        // The snapshot is only judged when it is read again.
+        binding.reloadViews();
+        load(snapshot$, { views: [VIEW_A], activeViewId: null });
+
+        expect(paginated.refetch).not.toHaveBeenCalled();
+        expect(store.setActive).not.toHaveBeenCalled();
+        expect(toast.warning).not.toHaveBeenCalled();
+        expect(binding.activeViewId()).toBeNull();
+        expect(navigatedParams(router, router.navigate.mock.calls.length - 1)).toMatchObject({
+          queryParams: { view: null, filter, sort: '-createdAt' },
+        });
+      });
+
+      it('clears filter and sort, records the default and notifies when an own view vanishes', () => {
+        const { binding, paginated, store, snapshot$ } = withStore();
+        load(snapshot$, { views: [VIEW_A], activeViewId: null });
+        binding.applyView(VIEW_A);
+        TestBed.tick();
+        store.setActive.mockClear();
+        paginated.hydrate.mockClear();
+        paginated.refetch.mockClear();
+
+        binding.reloadViews();
+        load(snapshot$, { views: [], activeViewId: null });
 
         expect(paginated.hydrate).toHaveBeenCalledWith({
           ...DEFAULT_STATE,
@@ -1298,6 +1342,25 @@ describe('useUrlWorkingState', () => {
         expect(store.setActive).toHaveBeenCalledWith(TABLE_ID, null);
         expect(toast.warning).toHaveBeenCalledWith('TableViews.ActiveViewUnavailable');
         expect(binding.activeViewId()).toBeNull();
+      });
+
+      it('warns, stops waiting and fetches once when the views fail to load', () => {
+        const store = {
+          available: true,
+          list: vi.fn(() => throwError(() => new Error('boom'))),
+          setActive: vi.fn(),
+        };
+        const resolved = { ...parseWorkingState({}, METADATA), awaitsActiveView: true };
+        const { binding, paginated } = setup({
+          resolved,
+          state: resolved.state,
+          viewsStore: store,
+        });
+
+        expect(binding.pending()).toBe(false);
+        expect(paginated.refetch).toHaveBeenCalledTimes(1);
+        expect(store.setActive).not.toHaveBeenCalled();
+        expect(toast.warning).toHaveBeenCalledWith('TableViews.ViewsUnavailable');
       });
 
       describe('entryView (the columns of the view the session started from)', () => {

@@ -81,6 +81,12 @@ The last URL working state of each route-owning table, `view` included, SHALL be
 - **WHEN** the user opens a link to `iam.tag.list` carrying a `filter` in a new session
 - **THEN** the link's filter is applied and `A`'s filter is not
 
+#### Scenario: A shared link names a view the recipient cannot see
+
+- **GIVEN** a link carrying `view=<id>`, `filter` and `sort`, where `<id>` is not among the views visible to the recipient
+- **WHEN** the recipient opens the link
+- **THEN** the link's filter and sort apply, `view` is dropped from the URL, no notice is shown, no extra fetch runs, and the recipient's active view on the server is untouched
+
 #### Scenario: A new session with the default view active
 
 - **GIVEN** an account that customised the columns of `iam.tag.list` in an earlier session and whose active view is «Vista predeterminada»

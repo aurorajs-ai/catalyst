@@ -452,9 +452,13 @@ describe('tools table views (e2e)', () => {
       });
 
       it('a null viewId clears the pointer and keeps the row', async () => {
+        await setActive(OWNER_P, OTHER_VIEW_ID);
+        expect(await pointerOf(OWNER_P)).toEqual([{ active_view_id: OTHER_VIEW_ID }]);
+
         await setActive(OWNER_P, null);
 
         expect(await pointerOf(OWNER_P)).toEqual([{ active_view_id: null }]);
+        expect(await defaultRows(OWNER_P)).toHaveLength(1);
       });
 
       it('get-visible returns the default row with its activeViewId', async () => {

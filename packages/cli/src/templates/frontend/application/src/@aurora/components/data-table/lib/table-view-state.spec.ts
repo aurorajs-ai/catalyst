@@ -110,6 +110,14 @@ describe('isViewModified', () => {
     expect(isViewModified(current, swapped, { ...reference, columns: two })).toBe(false);
   });
 
+  it('reads a visible entry as an absent one: only false is meaningful', () => {
+    const reset = layout({ columnVisibility: { x: true } });
+    const empty: TableViewState = { columns: layout({ columnVisibility: {} }) };
+
+    expect(isViewModified({}, reset, empty)).toBe(false);
+    expect(isViewModified({}, layout({ columnVisibility: { x: false } }), empty)).toBe(true);
+  });
+
   it('compares columns only when the reference has them', () => {
     const withoutColumns: TableViewState = { filter: FILTER, sort: '-name' };
 

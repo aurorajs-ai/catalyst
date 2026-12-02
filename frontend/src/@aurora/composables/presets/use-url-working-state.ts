@@ -145,6 +145,9 @@ export function useUrlWorkingState(config: UrlWorkingStateConfig): UrlWorkingSta
   const views = signal<TableViewsSnapshot | undefined>(undefined);
   const entryView = signal<SavedTableView | undefined>(undefined);
   const awaitingActiveView = signal(config.resolved?.awaitsActiveView === true);
+  // True while the active id came from the URL of an incoming link: a view the account cannot see
+  // is then not its own, so the link's state stays and the server pointer is not touched.
+  let viewFromLink = false;
 
   const deferredRaw = signal<string | undefined>(config.resolved?.deferredFilterRaw);
   const pendingRelationIds = signal(config.resolved?.pendingRelationIds);
@@ -228,6 +231,7 @@ export function useUrlWorkingState(config: UrlWorkingStateConfig): UrlWorkingSta
   }
 
   function markActive(viewId: string | null): void {
+    viewFromLink = false;
     activeViewId.set(viewId);
     viewsStore.setActive(config.tableId, viewId);
   }
@@ -236,7 +240,16 @@ export function useUrlWorkingState(config: UrlWorkingStateConfig): UrlWorkingSta
     viewsStore
       .list(config.tableId)
       .pipe(take(1), takeUntilDestroyed(destroyRef))
-      .subscribe((snapshot) => views.set(snapshot));
+      .subscribe({
+        next: (snapshot) => views.set(snapshot),
+        error: () => {
+          toast.warning(transloco.translate('TableViews.ViewsUnavailable'));
+          // A new session waits for the views: without them the list loads with its own state.
+          const awaiting = awaitingActiveView();
+          awaitingActiveView.set(false);
+          if (awaiting) void paginated.refetch();
+        },
+      });
   }
 
   // Notices of the entry parse, once, after the route has activated.
@@ -260,7 +273,10 @@ export function useUrlWorkingState(config: UrlWorkingStateConfig): UrlWorkingSta
       writeUrl(withView(params()));
       return;
     }
-    if (viewsAvailable) activeViewId.set(incoming.view ?? null);
+    if (viewsAvailable) {
+      activeViewId.set(incoming.view ?? null);
+      viewFromLink = incoming.view !== undefined;
+    }
     applyParams(incoming, 'link');
   };
 
@@ -272,6 +288,8 @@ export function useUrlWorkingState(config: UrlWorkingStateConfig): UrlWorkingSta
     if (!config.enabled() || subscribed) return;
     subscribed = true;
     untracked(() => {
+      // Read before the write effect updates the known URL: a `view` here belongs to the link.
+      viewFromLink = viewsAvailable && known().view !== undefined;
       const subscription = route.queryParamMap.subscribe(followQuery);
       destroyRef.onDestroy(() => subscription.unsubscribe());
     });
@@ -295,12 +313,16 @@ export function useUrlWorkingState(config: UrlWorkingStateConfig): UrlWorkingSta
   });
 
   // Reacts to a snapshot, never to `activeViewId`: a view just saved is marked active before the
-  // reload that contains it arrives, and must not read as missing.
+  // reload that contains it arrives, and must not read as missing. A view missing from the
+  // snapshot falls back to «Vista predeterminada» only when it is the account's own; one named by
+  // a link is just dropped from the URL.
   effect(() => {
     const snapshot = views();
     if (snapshot === undefined || !config.enabled()) return;
     untracked(() => {
       const awaiting = awaitingActiveView();
+      const fromLink = viewFromLink;
+      viewFromLink = false;
       awaitingActiveView.set(false);
       const id = awaiting ? snapshot.activeViewId : activeViewId();
       if (id === null) {
@@ -308,7 +330,9 @@ export function useUrlWorkingState(config: UrlWorkingStateConfig): UrlWorkingSta
         return;
       }
       const view = snapshot.views.find((candidate) => candidate.id === id);
-      if (view === undefined) {
+      if (view === undefined && fromLink) {
+        activeViewId.set(null);
+      } else if (view === undefined) {
         applyView(null);
         toast.warning(transloco.translate('TableViews.ActiveViewUnavailable'));
       } else if (awaiting) {
