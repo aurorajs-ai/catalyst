@@ -4,7 +4,7 @@ title: Grafo de dependencias del tablero (generado, no editar)
 status: To Do
 assignee: []
 created_date: '2026-09-17T10:53:00Z'
-updated_date: '2026-12-02T08:15:32Z'
+updated_date: '2026-12-02T08:56:21Z'
 labels:
   - tier:minor
   - lane:frontier
@@ -41,7 +41,6 @@ LISTAS — sin dependencias abiertas
   T-436 [To Do] - Métricas del canal de voz y batería comparativa en español
   T-455 [To Do] - Explorar la generación y el mantenimiento del BPMN 2.0 de cada proceso de negocio
   T-458 [To Do] - Contexto de petición: actor, tenant y correlation-id en cualquier capa
-  T-463 [In Progress] - Gestionar vistas guardadas desde el listado
   T-467 [In Progress] - Servidor MCP de solo consulta para Claude Desktop
 EN ESPERA
   T-341 [To Do] - Instalar el portal de proveedores en la aplicación de ACME y desplegarlo en su VM de Azure  espera a: T-341.1
