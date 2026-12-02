@@ -581,7 +581,9 @@ export class DataTableViews {
     const summary = this.summary();
     return [
       summary.filters.length > 0 ? summary.filters.join(', ') : t('TableViews.NoFilters'),
-      t('TableViews.VisibleColumns', { count: summary.columnCount }),
+      summary.columnCount === 1
+        ? t('TableViews.VisibleColumn')
+        : t('TableViews.VisibleColumns', { count: summary.columnCount }),
       summary.sortColumn === null
         ? t('TableViews.NoSort')
         : t(summary.sortDescending ? 'TableViews.SortByDescending' : 'TableViews.SortBy', {
@@ -590,7 +592,6 @@ export class DataTableViews {
     ].join(' · ');
   }
 
-  /** Leading icon of a row: a check when active, else the kind of view (team or personal). */
   /** The kind of the active view: default, team or personal. */
   protected kindIcon(): string {
     const view = this.activeView();
@@ -602,6 +603,7 @@ export class DataTableViews {
     return this.activeView() === null ? 'lucideCheck' : 'lucideLayoutList';
   }
 
+  /** Leading icon of a row: a check when active, else the kind of view (team or personal). */
   protected iconOf(view: SavedTableView, group: string): string {
     if (this.activeView()?.id === view.id) return 'lucideCheck';
     return group === 'team' ? 'lucideUsers' : 'lucideBookmark';

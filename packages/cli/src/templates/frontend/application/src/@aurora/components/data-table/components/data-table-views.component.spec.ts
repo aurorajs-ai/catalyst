@@ -39,6 +39,7 @@ const TRANSLATIONS = {
     Content: 'View content',
     NoFilters: 'No filters',
     VisibleColumns: '{{count}} visible columns',
+    VisibleColumn: '1 visible column',
     SortBy: 'sorted by {{column}}',
     SortByDescending: 'sorted by {{column}}, descending',
     NoSort: 'no sort',
@@ -641,6 +642,18 @@ describe('DataTableViews', () => {
       expect(line).toContain('acme');
       expect(line).toMatch(/ · 2 visible columns · sorted by Created at, descending$/);
       expect(text('[data-views-summary]')).toContain('View content');
+    });
+
+    it('uses the singular for a single visible column', async () => {
+      await render({
+        params,
+        layout: { ...DECLARED, columnVisibility: { status: false, name: false } },
+      });
+      await openMenu();
+
+      await click('[data-views-save-new]');
+
+      expect(text('[data-views-summary-line]')).toContain(' · 1 visible column · ');
     });
 
     it('names the sort column alone when the sort is ascending', async () => {
