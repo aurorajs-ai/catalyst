@@ -179,6 +179,7 @@
     "InvalidFilterDiscarded": "Filter discarded: the filter of the view was not valid and was not applied.",
     "UnknownColumnsDropped": "Some columns of the view no longer exist and were ignored.",
     "ActiveViewUnavailable": "The active view is no longer available. The default view was restored.",
+    "ViewsUnavailable": "Saved views could not be loaded.",
     "Saved": "View saved.",
     "SaveTitle": "Save view",
     "EditTitle": "Edit view",

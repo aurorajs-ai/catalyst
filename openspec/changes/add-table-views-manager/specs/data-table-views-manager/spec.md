@@ -274,7 +274,7 @@ Deleting a view SHALL ask for confirmation. For a shared view the confirmation S
 
 ### Requirement: An active view that is no longer available falls back to «Vista predeterminada» with a notice
 
-When the active view (from the URL, the session copy or the server) is not among the views visible to the account, the list SHALL clear its filter and sort, make «Vista predeterminada» the active view on the server and in the URL, and show a notice (`TableViews.ActiveViewUnavailable`). The column state is left as it is.
+When the account's own active view (from the session copy, the server, or chosen in this session) is not among the views visible to the account, the list SHALL clear its filter and sort, make «Vista predeterminada» the active view on the server and in the URL, and show a notice (`TableViews.ActiveViewUnavailable`). The column state is left as it is. A `view` that arrives in the URL of a link is not the account's own: see «A shared link names a view the recipient cannot see».
 
 #### Scenario: Active view deleted by another account
 

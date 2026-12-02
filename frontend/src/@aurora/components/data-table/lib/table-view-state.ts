@@ -22,10 +22,15 @@ function canonicalFilter(raw: string): string | null {
   return decoded.ok ? encodeFilterTree(decoded.json as FilterTree) : null;
 }
 
-/** Visibility keys are sorted: the same map written in another key order is the same layout. */
+/**
+ * Visibility keys are sorted and `true` entries dropped: a column is visible by default, so
+ * `{ x: true }` and `{}` are the same layout, whatever the key order.
+ */
 function serializeLayout(layout: ColumnLayout): string {
   const visibility = Object.fromEntries(
-    Object.entries(layout.columnVisibility).sort(([a], [b]) => a.localeCompare(b)),
+    Object.entries(layout.columnVisibility)
+      .filter(([, visible]) => visible === false)
+      .sort(([a], [b]) => a.localeCompare(b)),
   );
   return JSON.stringify([layout.columnPinning, visibility, layout.columnOrder]);
 }
