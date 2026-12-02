@@ -57,7 +57,7 @@
       "path": "frontend/src/app/domains/admin/apps/fixture/stateful-item/features/stateful-item-list-actions-cell.component.ts"
     },
     {
-      "integrity": "sha1:06189d753b6b6caa1a0cbb9ad23b6add3303badd",
+      "integrity": "sha1:799bbefa6ff56859f5c4f32ad7f3d989f1ca8204",
       "path": "frontend/src/app/domains/admin/apps/fixture/stateful-item/features/stateful-item-list.component.ts"
     },
     {

@@ -3870,6 +3870,7 @@ export interface ToolsCreateTableViewInput {
     tenantId?: Nullable<string>;
     isDefault: GraphQLBoolean;
     state: JSON;
+    activeViewId?: Nullable<string>;
 }
 
 export interface ToolsUpdateTableViewByIdInput {
@@ -3881,6 +3882,7 @@ export interface ToolsUpdateTableViewByIdInput {
     tenantId?: Nullable<string>;
     isDefault?: Nullable<GraphQLBoolean>;
     state?: Nullable<JSON>;
+    activeViewId?: Nullable<string>;
 }
 
 export interface ToolsCreateOwnTableViewInput {
@@ -3899,9 +3901,9 @@ export interface ToolsUpdateOwnTableViewInput {
     state?: Nullable<JSON>;
 }
 
-export interface ToolsSaveDefaultColumnsInput {
+export interface ToolsSetActiveTableViewInput {
     tableId: GraphQLString;
-    columns: JSON;
+    viewId?: Nullable<string>;
 }
 
 export interface ToolsUpdateTableViewsInput {
@@ -3913,6 +3915,7 @@ export interface ToolsUpdateTableViewsInput {
     tenantId?: Nullable<string>;
     isDefault?: Nullable<GraphQLBoolean>;
     state?: Nullable<JSON>;
+    activeViewId?: Nullable<string>;
 }
 
 export interface QueryStatementInput {
@@ -4622,7 +4625,7 @@ export interface IMutation {
     toolsCreateOwnTableView(payload: ToolsCreateOwnTableViewInput): ToolsTableView | Promise<ToolsTableView>;
     toolsUpdateOwnTableView(payload: ToolsUpdateOwnTableViewInput): ToolsTableView | Promise<ToolsTableView>;
     toolsDeleteOwnTableView(id: string): boolean | Promise<boolean>;
-    toolsSaveDefaultColumnsTableView(payload: ToolsSaveDefaultColumnsInput): ToolsTableView | Promise<ToolsTableView>;
+    toolsSetActiveTableView(payload: ToolsSetActiveTableViewInput): ToolsTableView | Promise<ToolsTableView>;
     manualReportSearchNoClick(lang: string, query: string): boolean | Promise<boolean>;
 }
 
@@ -6620,6 +6623,7 @@ export interface ToolsTableView {
     tenantId?: Nullable<string>;
     isDefault: GraphQLBoolean;
     state: JSON;
+    activeViewId?: Nullable<string>;
     createdAt?: Nullable<GraphQLISODateTime>;
     updatedAt?: Nullable<GraphQLISODateTime>;
     deletedAt?: Nullable<GraphQLISODateTime>;

@@ -1,9 +1,9 @@
 {
-  "generatedAt": "2026-12-01T17:34:36.900Z",
+  "generatedAt": "2026-12-02T07:55:00.393Z",
   "totalFiles": 43,
-  "totalRules": 367,
-  "activeRules": 243,
-  "derogatedRules": 124,
+  "totalRules": 369,
+  "activeRules": 244,
+  "derogatedRules": 125,
   "proposedRules": 0,
   "byId": {
     "BR-AUTOMATION-RULES-ENGINE-001": {
@@ -27711,13 +27711,81 @@
         "tools.tableView.share",
         "dAncestorTenants"
       ],
-      "state": "active",
+      "state": "derogated",
       "severity": "blocking",
       "last_updated": "2026-12-01"
     },
     "BR-TOOLS-TABLE-VIEW-005": {
       "id": "BR-TOOLS-TABLE-VIEW-005",
       "title": "Al eliminar una cuenta se borran sus vistas personales y sus vistas compartidas quedan sin propietario",
+      "filePath": "blueprint/tools/business-rules/table-view.md",
+      "bounded_contexts": [
+        "tools"
+      ],
+      "aggregates": [
+        "tools/table-view"
+      ],
+      "paths": [
+        "blueprint/tools/table-view.module.yaml",
+        "backend/src/@app/tools/table-view/**",
+        "backend/src/@api/tools/table-view/**",
+        "frontend/src/app/domains/admin/apps/tools/table-view/**"
+      ],
+      "keywords": [
+        "vista guardada",
+        "saved view",
+        "table view",
+        "tableView",
+        "tableId",
+        "vista compartida",
+        "shared view",
+        "vista predeterminada",
+        "default view",
+        "compartir vista",
+        "tools.tableView.share",
+        "dAncestorTenants"
+      ],
+      "state": "active",
+      "severity": "blocking",
+      "last_updated": "2026-12-01"
+    },
+    "BR-TOOLS-TABLE-VIEW-006": {
+      "id": "BR-TOOLS-TABLE-VIEW-006",
+      "title": "Hay una sola vista predeterminada personal por cuenta y tabla, y solo guarda el puntero a la vista activa",
+      "filePath": "blueprint/tools/business-rules/table-view.md",
+      "bounded_contexts": [
+        "tools"
+      ],
+      "aggregates": [
+        "tools/table-view"
+      ],
+      "paths": [
+        "blueprint/tools/table-view.module.yaml",
+        "backend/src/@app/tools/table-view/**",
+        "backend/src/@api/tools/table-view/**",
+        "frontend/src/app/domains/admin/apps/tools/table-view/**"
+      ],
+      "keywords": [
+        "vista guardada",
+        "saved view",
+        "table view",
+        "tableView",
+        "tableId",
+        "vista compartida",
+        "shared view",
+        "vista predeterminada",
+        "default view",
+        "compartir vista",
+        "tools.tableView.share",
+        "dAncestorTenants"
+      ],
+      "state": "active",
+      "severity": "blocking",
+      "last_updated": "2026-12-01"
+    },
+    "BR-TOOLS-TABLE-VIEW-007": {
+      "id": "BR-TOOLS-TABLE-VIEW-007",
+      "title": "La vista activa de una cuenta para un tableId se fija solo desde la cuenta del token, con el permiso de lectura de la lista, y nunca afecta a otra cuenta",
       "filePath": "blueprint/tools/business-rules/table-view.md",
       "bounded_contexts": [
         "tools"
@@ -28217,7 +28285,9 @@
       "BR-TOOLS-TABLE-VIEW-002",
       "BR-TOOLS-TABLE-VIEW-003",
       "BR-TOOLS-TABLE-VIEW-004",
-      "BR-TOOLS-TABLE-VIEW-005"
+      "BR-TOOLS-TABLE-VIEW-005",
+      "BR-TOOLS-TABLE-VIEW-006",
+      "BR-TOOLS-TABLE-VIEW-007"
     ]
   },
   "byAggregate": {
@@ -29348,7 +29418,9 @@
       "BR-TOOLS-TABLE-VIEW-002",
       "BR-TOOLS-TABLE-VIEW-003",
       "BR-TOOLS-TABLE-VIEW-004",
-      "BR-TOOLS-TABLE-VIEW-005"
+      "BR-TOOLS-TABLE-VIEW-005",
+      "BR-TOOLS-TABLE-VIEW-006",
+      "BR-TOOLS-TABLE-VIEW-007"
     ]
   },
   "byKeyword": {
@@ -41685,7 +41757,9 @@
       "BR-TOOLS-TABLE-VIEW-002",
       "BR-TOOLS-TABLE-VIEW-003",
       "BR-TOOLS-TABLE-VIEW-004",
-      "BR-TOOLS-TABLE-VIEW-005"
+      "BR-TOOLS-TABLE-VIEW-005",
+      "BR-TOOLS-TABLE-VIEW-006",
+      "BR-TOOLS-TABLE-VIEW-007"
     ],
     "antecesores de tenant": [
       "BR-IAM-ACCOUNT-001",
@@ -46148,77 +46222,99 @@
       "BR-TOOLS-TABLE-VIEW-002",
       "BR-TOOLS-TABLE-VIEW-003",
       "BR-TOOLS-TABLE-VIEW-004",
-      "BR-TOOLS-TABLE-VIEW-005"
+      "BR-TOOLS-TABLE-VIEW-005",
+      "BR-TOOLS-TABLE-VIEW-006",
+      "BR-TOOLS-TABLE-VIEW-007"
     ],
     "saved view": [
       "BR-TOOLS-TABLE-VIEW-001",
       "BR-TOOLS-TABLE-VIEW-002",
       "BR-TOOLS-TABLE-VIEW-003",
       "BR-TOOLS-TABLE-VIEW-004",
-      "BR-TOOLS-TABLE-VIEW-005"
+      "BR-TOOLS-TABLE-VIEW-005",
+      "BR-TOOLS-TABLE-VIEW-006",
+      "BR-TOOLS-TABLE-VIEW-007"
     ],
     "table view": [
       "BR-TOOLS-TABLE-VIEW-001",
       "BR-TOOLS-TABLE-VIEW-002",
       "BR-TOOLS-TABLE-VIEW-003",
       "BR-TOOLS-TABLE-VIEW-004",
-      "BR-TOOLS-TABLE-VIEW-005"
+      "BR-TOOLS-TABLE-VIEW-005",
+      "BR-TOOLS-TABLE-VIEW-006",
+      "BR-TOOLS-TABLE-VIEW-007"
     ],
     "tableview": [
       "BR-TOOLS-TABLE-VIEW-001",
       "BR-TOOLS-TABLE-VIEW-002",
       "BR-TOOLS-TABLE-VIEW-003",
       "BR-TOOLS-TABLE-VIEW-004",
-      "BR-TOOLS-TABLE-VIEW-005"
+      "BR-TOOLS-TABLE-VIEW-005",
+      "BR-TOOLS-TABLE-VIEW-006",
+      "BR-TOOLS-TABLE-VIEW-007"
     ],
     "tableid": [
       "BR-TOOLS-TABLE-VIEW-001",
       "BR-TOOLS-TABLE-VIEW-002",
       "BR-TOOLS-TABLE-VIEW-003",
       "BR-TOOLS-TABLE-VIEW-004",
-      "BR-TOOLS-TABLE-VIEW-005"
+      "BR-TOOLS-TABLE-VIEW-005",
+      "BR-TOOLS-TABLE-VIEW-006",
+      "BR-TOOLS-TABLE-VIEW-007"
     ],
     "vista compartida": [
       "BR-TOOLS-TABLE-VIEW-001",
       "BR-TOOLS-TABLE-VIEW-002",
       "BR-TOOLS-TABLE-VIEW-003",
       "BR-TOOLS-TABLE-VIEW-004",
-      "BR-TOOLS-TABLE-VIEW-005"
+      "BR-TOOLS-TABLE-VIEW-005",
+      "BR-TOOLS-TABLE-VIEW-006",
+      "BR-TOOLS-TABLE-VIEW-007"
     ],
     "shared view": [
       "BR-TOOLS-TABLE-VIEW-001",
       "BR-TOOLS-TABLE-VIEW-002",
       "BR-TOOLS-TABLE-VIEW-003",
       "BR-TOOLS-TABLE-VIEW-004",
-      "BR-TOOLS-TABLE-VIEW-005"
+      "BR-TOOLS-TABLE-VIEW-005",
+      "BR-TOOLS-TABLE-VIEW-006",
+      "BR-TOOLS-TABLE-VIEW-007"
     ],
     "vista predeterminada": [
       "BR-TOOLS-TABLE-VIEW-001",
       "BR-TOOLS-TABLE-VIEW-002",
       "BR-TOOLS-TABLE-VIEW-003",
       "BR-TOOLS-TABLE-VIEW-004",
-      "BR-TOOLS-TABLE-VIEW-005"
+      "BR-TOOLS-TABLE-VIEW-005",
+      "BR-TOOLS-TABLE-VIEW-006",
+      "BR-TOOLS-TABLE-VIEW-007"
     ],
     "default view": [
       "BR-TOOLS-TABLE-VIEW-001",
       "BR-TOOLS-TABLE-VIEW-002",
       "BR-TOOLS-TABLE-VIEW-003",
       "BR-TOOLS-TABLE-VIEW-004",
-      "BR-TOOLS-TABLE-VIEW-005"
+      "BR-TOOLS-TABLE-VIEW-005",
+      "BR-TOOLS-TABLE-VIEW-006",
+      "BR-TOOLS-TABLE-VIEW-007"
     ],
     "compartir vista": [
       "BR-TOOLS-TABLE-VIEW-001",
       "BR-TOOLS-TABLE-VIEW-002",
       "BR-TOOLS-TABLE-VIEW-003",
       "BR-TOOLS-TABLE-VIEW-004",
-      "BR-TOOLS-TABLE-VIEW-005"
+      "BR-TOOLS-TABLE-VIEW-005",
+      "BR-TOOLS-TABLE-VIEW-006",
+      "BR-TOOLS-TABLE-VIEW-007"
     ],
     "tools.tableview.share": [
       "BR-TOOLS-TABLE-VIEW-001",
       "BR-TOOLS-TABLE-VIEW-002",
       "BR-TOOLS-TABLE-VIEW-003",
       "BR-TOOLS-TABLE-VIEW-004",
-      "BR-TOOLS-TABLE-VIEW-005"
+      "BR-TOOLS-TABLE-VIEW-005",
+      "BR-TOOLS-TABLE-VIEW-006",
+      "BR-TOOLS-TABLE-VIEW-007"
     ]
   },
   "byPath": [
@@ -52956,7 +53052,9 @@
         "BR-TOOLS-TABLE-VIEW-002",
         "BR-TOOLS-TABLE-VIEW-003",
         "BR-TOOLS-TABLE-VIEW-004",
-        "BR-TOOLS-TABLE-VIEW-005"
+        "BR-TOOLS-TABLE-VIEW-005",
+        "BR-TOOLS-TABLE-VIEW-006",
+        "BR-TOOLS-TABLE-VIEW-007"
       ]
     },
     {
@@ -52966,7 +53064,9 @@
         "BR-TOOLS-TABLE-VIEW-002",
         "BR-TOOLS-TABLE-VIEW-003",
         "BR-TOOLS-TABLE-VIEW-004",
-        "BR-TOOLS-TABLE-VIEW-005"
+        "BR-TOOLS-TABLE-VIEW-005",
+        "BR-TOOLS-TABLE-VIEW-006",
+        "BR-TOOLS-TABLE-VIEW-007"
       ]
     },
     {
@@ -52976,7 +53076,9 @@
         "BR-TOOLS-TABLE-VIEW-002",
         "BR-TOOLS-TABLE-VIEW-003",
         "BR-TOOLS-TABLE-VIEW-004",
-        "BR-TOOLS-TABLE-VIEW-005"
+        "BR-TOOLS-TABLE-VIEW-005",
+        "BR-TOOLS-TABLE-VIEW-006",
+        "BR-TOOLS-TABLE-VIEW-007"
       ]
     },
     {
@@ -52986,7 +53088,9 @@
         "BR-TOOLS-TABLE-VIEW-002",
         "BR-TOOLS-TABLE-VIEW-003",
         "BR-TOOLS-TABLE-VIEW-004",
-        "BR-TOOLS-TABLE-VIEW-005"
+        "BR-TOOLS-TABLE-VIEW-005",
+        "BR-TOOLS-TABLE-VIEW-006",
+        "BR-TOOLS-TABLE-VIEW-007"
       ]
     }
   ]

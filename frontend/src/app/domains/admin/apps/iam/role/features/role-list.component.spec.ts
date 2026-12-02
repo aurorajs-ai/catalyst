@@ -1,6 +1,7 @@
 import '@angular/compiler';
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute, convertToParamMap, Router } from '@angular/router';
+import { DataTableViewsStore, NoDataTableViewsStore } from '@aurora/components';
 import { TranslocoService } from '@jsverse/transloco';
 import { toast } from '@spartan-ng/brain/sonner';
 import { type IamRole } from '@src/src/app/aurora.types';
@@ -35,6 +36,7 @@ describe('RoleListComponent permissions transfer', () => {
     TestBed.configureTestingModule({
       providers: [
         { provide: RolePermissionsTransfer, useValue: transfer },
+        { provide: DataTableViewsStore, useClass: NoDataTableViewsStore },
         {
           provide: ActivatedRoute,
           useValue: {

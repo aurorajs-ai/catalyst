@@ -19,7 +19,7 @@ import { ToolsGetTableViewsService } from './application/get/tools-get-table-vie
 import { ToolsMaxTableViewService } from './application/max/tools-max-table-view.service.js';
 import { ToolsMinTableViewService } from './application/min/tools-min-table-view.service.js';
 import { ToolsPaginateTableViewsService } from './application/paginate/tools-paginate-table-views.service.js';
-import { ToolsSaveDefaultColumnsTableViewService } from './application/save-default-columns/tools-save-default-columns-table-view.service.js';
+import { ToolsSetActiveTableViewService } from './application/set-active/tools-set-active-table-view.service.js';
 import { ToolsSumTableViewService } from './application/sum/tools-sum-table-view.service.js';
 import { ToolsUpdateOwnTableViewService } from './application/update-own/tools-update-own-table-view.service.js';
 
@@ -36,7 +36,7 @@ import { ToolsGetTableViewsHandler } from './application/get/tools-get-table-vie
 import { ToolsMaxTableViewHandler } from './application/max/tools-max-table-view.handler.js';
 import { ToolsMinTableViewHandler } from './application/min/tools-min-table-view.handler.js';
 import { ToolsPaginateTableViewsHandler } from './application/paginate/tools-paginate-table-views.handler.js';
-import { ToolsSaveDefaultColumnsTableViewHandler } from './application/save-default-columns/tools-save-default-columns-table-view.handler.js';
+import { ToolsSetActiveTableViewHandler } from './application/set-active/tools-set-active-table-view.handler.js';
 import { ToolsSumTableViewHandler } from './application/sum/tools-sum-table-view.handler.js';
 import { ToolsUpdateOwnTableViewHandler } from './application/update-own/tools-update-own-table-view.handler.js';
 
@@ -51,7 +51,7 @@ export {
   ToolsMaxTableViewService,
   ToolsMinTableViewService,
   ToolsPaginateTableViewsService,
-  ToolsSaveDefaultColumnsTableViewService,
+  ToolsSetActiveTableViewService,
   ToolsSumTableViewService,
   ToolsUpdateOwnTableViewService,
 };
@@ -68,7 +68,7 @@ export {
   ToolsMaxTableViewHandler,
   ToolsMinTableViewHandler,
   ToolsPaginateTableViewsHandler,
-  ToolsSaveDefaultColumnsTableViewHandler,
+  ToolsSetActiveTableViewHandler,
   ToolsSumTableViewHandler,
   ToolsUpdateOwnTableViewHandler,
 };
@@ -86,7 +86,7 @@ export const ToolsTableViewHandlers = [
   ToolsCreateOwnTableViewHandler,
   ToolsUpdateOwnTableViewHandler,
   ToolsDeleteOwnTableViewHandler,
-  ToolsSaveDefaultColumnsTableViewHandler,
+  ToolsSetActiveTableViewHandler,
 ];
 
 export const ToolsTableViewServices = [
@@ -101,6 +101,6 @@ export const ToolsTableViewServices = [
   ToolsCreateOwnTableViewService,
   ToolsUpdateOwnTableViewService,
   ToolsDeleteOwnTableViewService,
-  ToolsSaveDefaultColumnsTableViewService,
+  ToolsSetActiveTableViewService,
   ToolsTableViewAccountDeletedListener,
 ];

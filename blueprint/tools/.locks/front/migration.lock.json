@@ -41,7 +41,7 @@
       "path": "frontend/src/app/domains/admin/apps/tools/migration/features/migration-list-actions-cell.component.ts"
     },
     {
-      "integrity": "sha1:feeb20c23cfdfb4ddcf8a084eda31376279e84dd",
+      "integrity": "sha1:3dae3b67a31f232346baacc2b01385cc1c31ca78",
       "path": "frontend/src/app/domains/admin/apps/tools/migration/features/migration-list.component.ts"
     },
     {

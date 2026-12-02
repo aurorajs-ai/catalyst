@@ -11,7 +11,8 @@ export interface ColumnLayout {
 /**
  * Port: where the column layout of a list is kept between visits.
  *
- * The scaffold binds `LocalStorageDataTableLayoutStore`; a package binds its own adapter through
+ * The scaffold binds `SessionStorageDataTableLayoutStore` (the layout lasts for the browser tab
+ * session; only the active view travels across sessions); an application may bind its own through
  * `frontend.bindings` of its manifest (the last binding wins, Angular resolves a token to its last
  * provider). `load` may emit late (a remote store): the toggle applies the layout when it arrives.
  * No method throws: a store that cannot read answers `null`, one that cannot write drops the write.

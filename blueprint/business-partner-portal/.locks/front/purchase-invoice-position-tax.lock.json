@@ -41,7 +41,7 @@
       "path": "frontend/src/app/domains/admin/apps/business-partner-portal/purchase-invoice-position-tax/features/purchase-invoice-position-tax-list-actions-cell.component.ts"
     },
     {
-      "integrity": "sha1:3bda005f5333268e8738acb606e725dbbbd26a4e",
+      "integrity": "sha1:fcf50f9a9581e66acd7d88d3a4c351f5c74ab688",
       "path": "frontend/src/app/domains/admin/apps/business-partner-portal/purchase-invoice-position-tax/features/purchase-invoice-position-tax-list.component.ts"
     },
     {

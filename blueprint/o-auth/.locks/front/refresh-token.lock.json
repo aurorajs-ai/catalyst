@@ -33,7 +33,7 @@
       "path": "frontend/src/app/domains/admin/apps/o-auth/refresh-token/features/refresh-token-list-actions-cell.component.ts"
     },
     {
-      "integrity": "sha1:12eb823854bd4a6b0cfe98ef93750cd731329d2c",
+      "integrity": "sha1:83d382e52b268c6937760341e01c4cf3fa6ce0d5",
       "path": "frontend/src/app/domains/admin/apps/o-auth/refresh-token/features/refresh-token-list.component.ts"
     },
     {

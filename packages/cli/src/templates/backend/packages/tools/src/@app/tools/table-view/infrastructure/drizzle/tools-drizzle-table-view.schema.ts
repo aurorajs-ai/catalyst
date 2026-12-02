@@ -26,6 +26,7 @@ export const toolsTableViewTable = pgTable(
     tenantId: uuid('tenant_id'),
     isDefault: boolean('is_default').notNull().default(false),
     state: jsonb('state').notNull(),
+    activeViewId: uuid('active_view_id'),
     createdAt: timestamp('created_at', { mode: 'string', withTimezone: true }),
     updatedAt: timestamp('updated_at', { mode: 'string', withTimezone: true }),
     deletedAt: timestamp('deleted_at', { mode: 'string', withTimezone: true }),

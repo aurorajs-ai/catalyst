@@ -18,8 +18,8 @@ import {
   type ToolsGetVisibleTableViewQueryVariables,
   type ToolsPaginateTableViewsQuery,
   type ToolsPaginateTableViewsQueryVariables,
-  type ToolsSaveDefaultColumnsTableViewMutation,
-  type ToolsSaveDefaultColumnsTableViewMutationVariables,
+  type ToolsSetActiveTableViewMutation,
+  type ToolsSetActiveTableViewMutationVariables,
   type ToolsTableViewFieldsFragment,
   type ToolsUpdateOwnTableViewMutation,
   type ToolsUpdateOwnTableViewMutationVariables,
@@ -36,6 +36,7 @@ export const toolsTableViewFields: TypedDocumentNode<ToolsTableViewFieldsFragmen
     tenantId
     isDefault
     state
+    activeViewId
     createdAt
     updatedAt
   }
@@ -140,15 +141,19 @@ export const deleteOwnTableViewMutation: TypedDocumentNode<
     toolsDeleteOwnTableView(id: $id)
   }
 `;
-export const saveDefaultColumnsTableViewMutation: TypedDocumentNode<
-  ToolsSaveDefaultColumnsTableViewMutation,
-  ToolsSaveDefaultColumnsTableViewMutationVariables
+
+// #region customizations
+// Records the account's active view of a list in its default row (add-table-views-manager, D2).
+export const setActiveTableViewMutation: TypedDocumentNode<
+  ToolsSetActiveTableViewMutation,
+  ToolsSetActiveTableViewMutationVariables
 > = gql`
-  mutation ToolsSaveDefaultColumnsTableView($payload: ToolsSaveDefaultColumnsInput!) {
-    toolsSaveDefaultColumnsTableView(payload: $payload) {
+  mutation ToolsSetActiveTableView($payload: ToolsSetActiveTableViewInput!) {
+    toolsSetActiveTableView(payload: $payload) {
       id
       ...ToolsTableViewFields
     }
   }
   ${toolsTableViewFields}
 `;
+// #endregion

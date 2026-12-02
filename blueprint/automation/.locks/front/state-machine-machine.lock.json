@@ -57,7 +57,7 @@
       "path": "frontend/src/app/domains/admin/apps/automation/state-machine-machine/features/state-machine-machine-list-actions-cell.component.ts"
     },
     {
-      "integrity": "sha1:94608086fa99f9d37296df14216c2de07f2500c9",
+      "integrity": "sha1:bdcd6bfd3c0051bbbeb4bd2f776db0762b4ab2ba",
       "path": "frontend/src/app/domains/admin/apps/automation/state-machine-machine/features/state-machine-machine-list.component.ts"
     },
     {

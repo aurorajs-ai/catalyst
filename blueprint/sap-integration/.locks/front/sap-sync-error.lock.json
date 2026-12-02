@@ -41,7 +41,7 @@
       "path": "frontend/src/app/domains/admin/apps/sap-integration/sap-sync-error/features/sap-sync-error-list-actions-cell.component.ts"
     },
     {
-      "integrity": "sha1:f44d843dd719c83a911d4b059355a3855781f20e",
+      "integrity": "sha1:bc49b1c7bea0fa409fd70c7fd815cb9862f7ee10",
       "path": "frontend/src/app/domains/admin/apps/sap-integration/sap-sync-error/features/sap-sync-error-list.component.ts"
     },
     {
