@@ -3,11 +3,11 @@ id: T-470
 title: >-
   Cortar el ciclo de imports de las listas generadas con el barrel del módulo
   destino (NG0919)
-status: In Progress
+status: Done
 assignee:
   - '@carlos'
 created_date: '2026-12-02T21:54:44Z'
-updated_date: '2026-12-02T22:18:47Z'
+updated_date: '2026-12-02T22:35:48Z'
 labels:
   - tier:medium
   - lane:frontier
@@ -76,3 +76,15 @@ Evidencia de los criterios:
 - **Tiempo de ciclo:** desconocido
 - **Fuente:** PR #815
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-12-02T22:35:48Z
+
+---
+
+PR mergeado: tarea completada.
+
+---
+<!-- COMMENTS:END -->
