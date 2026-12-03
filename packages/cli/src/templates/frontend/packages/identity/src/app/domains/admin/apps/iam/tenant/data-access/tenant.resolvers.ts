@@ -20,7 +20,7 @@ import {
 } from '@aurora';
 import { type IamTenant } from '@src/src/app/aurora.types';
 import { forkJoin, map, of } from 'rxjs';
-import { TENANT_LIST_CONFIG } from '../../tenant';
+import { TENANT_LIST_CONFIG } from '../../tenant/data-access';
 import { getTenantStandaloneColumns } from '../tenant.columns';
 import { TENANT_DETAIL_CONFIG } from './tenant.detail-config';
 export const tenantListResolver: ResolveFn<{

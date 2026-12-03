@@ -24,8 +24,8 @@ import {
   type CommonCountry,
 } from '@src/src/app/aurora.types';
 import { forkJoin, map, of } from 'rxjs';
-import { ADMINISTRATIVE_AREA_LEVEL_1_LIST_CONFIG } from '../../administrative-area-level-1';
-import { COUNTRY_LIST_CONFIG } from '../../country';
+import { ADMINISTRATIVE_AREA_LEVEL_1_LIST_CONFIG } from '../../administrative-area-level-1/data-access';
+import { COUNTRY_LIST_CONFIG } from '../../country/data-access';
 import { getAdministrativeAreaLevel2StandaloneColumns } from '../administrative-area-level-2.columns';
 import { ADMINISTRATIVE_AREA_LEVEL_2_DETAIL_CONFIG } from './administrative-area-level-2.detail-config';
 import { ADMINISTRATIVE_AREA_LEVEL_2_LIST_CONFIG } from './administrative-area-level-2.list-config';

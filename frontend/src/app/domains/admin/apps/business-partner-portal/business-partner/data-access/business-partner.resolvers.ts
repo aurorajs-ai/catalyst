@@ -24,8 +24,8 @@ import {
   type FiscalPosition,
 } from '@src/src/app/aurora.types';
 import { forkJoin, map, of } from 'rxjs';
-import { POSITION_LIST_CONFIG } from '../../../fiscal/position';
-import { LEGAL_ENTITY_LIST_CONFIG } from '../../legal-entity';
+import { POSITION_LIST_CONFIG } from '../../../fiscal/position/data-access';
+import { LEGAL_ENTITY_LIST_CONFIG } from '../../legal-entity/data-access';
 import { getBusinessPartnerStandaloneColumns } from '../business-partner.columns';
 import { BUSINESS_PARTNER_DETAIL_CONFIG } from './business-partner.detail-config';
 import { BUSINESS_PARTNER_LIST_CONFIG } from './business-partner.list-config';

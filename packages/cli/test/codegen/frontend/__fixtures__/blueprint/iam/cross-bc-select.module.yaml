@@ -1,0 +1,29 @@
+boundedContextName: iam
+moduleName: cross-bc-select
+moduleNames: cross-bc-select
+aggregateName: IamCrossBcSelect
+hasOAuth: false
+hasTenant: false
+hasAuditing: false
+front:
+  displayField: title
+aggregateProperties:
+  - name: id
+    type: id
+    primaryKey: true
+    nullable: false
+  - name: title
+    type: varchar
+    nullable: false
+    maxLength: 120
+  - name: countryId
+    type: id
+    nullable: true
+    widget:
+      type: select
+    relationship:
+      type: many-to-one
+      aggregateName: CommonCountry
+      avoidConstraint: false
+      field: country
+      modulePath: common/country

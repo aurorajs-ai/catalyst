@@ -23,7 +23,7 @@ import {
   type BusinessPartnerPortalExtractionTemplateField,
 } from '@src/src/app/aurora.types';
 import { forkJoin, map, of } from 'rxjs';
-import { EXTRACTION_FIELD_LIST_CONFIG } from '../../extraction-field';
+import { EXTRACTION_FIELD_LIST_CONFIG } from '../../extraction-field/data-access';
 import { getExtractionTemplateFieldStandaloneColumns } from '../extraction-template-field.columns';
 import { EXTRACTION_TEMPLATE_FIELD_DETAIL_CONFIG } from './extraction-template-field.detail-config';
 import { EXTRACTION_TEMPLATE_FIELD_LIST_CONFIG } from './extraction-template-field.list-config';

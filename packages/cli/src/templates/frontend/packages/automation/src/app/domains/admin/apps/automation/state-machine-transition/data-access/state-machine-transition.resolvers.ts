@@ -24,8 +24,8 @@ import {
   type AutomationStateMachineTransition,
 } from '@src/src/app/aurora.types';
 import { forkJoin, map, of } from 'rxjs';
-import { STATE_MACHINE_MACHINE_LIST_CONFIG } from '../../state-machine-machine';
-import { STATE_MACHINE_STATE_LIST_CONFIG } from '../../state-machine-state';
+import { STATE_MACHINE_MACHINE_LIST_CONFIG } from '../../state-machine-machine/data-access';
+import { STATE_MACHINE_STATE_LIST_CONFIG } from '../../state-machine-state/data-access';
 import { getStateMachineTransitionStandaloneColumns } from '../state-machine-transition.columns';
 import { STATE_MACHINE_TRANSITION_DETAIL_CONFIG } from './state-machine-transition.detail-config';
 import { STATE_MACHINE_TRANSITION_LIST_CONFIG } from './state-machine-transition.list-config';
