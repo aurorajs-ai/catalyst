@@ -4,7 +4,7 @@ title: Grafo de dependencias del tablero (generado, no editar)
 status: To Do
 assignee: []
 created_date: '2026-09-17T10:53:00Z'
-updated_date: '2026-12-03T20:23:36Z'
+updated_date: '2026-12-03T20:53:07Z'
 labels:
   - tier:minor
   - lane:frontier
@@ -43,7 +43,6 @@ LISTAS — sin dependencias abiertas
   T-458 [To Do] - Contexto de petición: actor, tenant y correlation-id en cualquier capa
   T-467 [Blocked] - Servidor MCP de solo consulta para Claude Desktop
   T-469 [To Do] - El deploy sobrevive a un push forzado y upgrade actualiza los ficheros del pipeline
-  T-471 [In Progress] - Paso 1: la última base impresa decide si un anticipo es línea de la factura
   T-472 [To Do] - Propuesta formal del gestor de agentes versionados con batería de pruebas común
   T-474 [To Do] - Flag en el YAML para ocultar un módulo del menú de navegación
   T-475 [To Do] - Los proyectos generados validan sus catálogos en las pull requests
