@@ -4,7 +4,7 @@ title: Grafo de dependencias del tablero (generado, no editar)
 status: To Do
 assignee: []
 created_date: '2026-09-17T10:53:00Z'
-updated_date: '2026-12-03T19:17:35Z'
+updated_date: '2026-12-03T19:57:07Z'
 labels:
   - tier:minor
   - lane:frontier
@@ -46,6 +46,7 @@ LISTAS — sin dependencias abiertas
   T-471 [In Progress] - Paso 1: la última base impresa decide si un anticipo es línea de la factura
   T-472 [To Do] - Propuesta formal del gestor de agentes versionados con batería de pruebas común
   T-473 [In Progress] - Cortar el ciclo de imports de los resolvers generados con el barrel del módulo destino (NG0919)
+  T-474 [To Do] - Flag en el YAML para ocultar un módulo del menú de navegación
 EN ESPERA
   T-341 [To Do] - Instalar el portal de proveedores en la aplicación de IAG7 y desplegarlo en su VM de Azure  espera a: T-341.1
   T-437 [To Do] - Clasificador de relevancia para el modo manos libres  espera a: T-436
