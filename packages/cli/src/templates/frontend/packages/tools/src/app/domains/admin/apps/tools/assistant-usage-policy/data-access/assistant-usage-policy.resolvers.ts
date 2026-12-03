@@ -19,7 +19,7 @@ import {
 } from '@aurora';
 import { type IamRole, type ToolsAssistantUsagePolicy } from '@src/src/app/aurora.types';
 import { forkJoin, map, of } from 'rxjs';
-import { ROLE_LIST_CONFIG } from '../../../iam/role';
+import { ROLE_LIST_CONFIG } from '../../../iam/role/data-access';
 import { getAssistantUsagePolicyStandaloneColumns } from '../assistant-usage-policy.columns';
 import { ASSISTANT_USAGE_POLICY_DETAIL_CONFIG } from './assistant-usage-policy.detail-config';
 import { ASSISTANT_USAGE_POLICY_LIST_CONFIG } from './assistant-usage-policy.list-config';

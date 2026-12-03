@@ -23,7 +23,7 @@ import {
   type CommonLang,
 } from '@src/src/app/aurora.types';
 import { forkJoin, map, of } from 'rxjs';
-import { LANG_LIST_CONFIG } from '../../../common/lang';
+import { LANG_LIST_CONFIG } from '../../../common/lang/data-access';
 import { getLegalEntityContactStandaloneColumns } from '../legal-entity-contact.columns';
 import { LEGAL_ENTITY_CONTACT_DETAIL_CONFIG } from './legal-entity-contact.detail-config';
 import { LEGAL_ENTITY_CONTACT_LIST_CONFIG } from './legal-entity-contact.list-config';

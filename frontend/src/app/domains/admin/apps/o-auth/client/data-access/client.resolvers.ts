@@ -19,7 +19,7 @@ import {
 } from '@aurora';
 import { type OAuthApplication, type OAuthClient } from '@src/src/app/aurora.types';
 import { forkJoin, map, of } from 'rxjs';
-import { APPLICATION_LIST_CONFIG } from '../../application';
+import { APPLICATION_LIST_CONFIG } from '../../application/data-access';
 import { getClientStandaloneColumns } from '../client.columns';
 import { CLIENT_DETAIL_CONFIG } from './client.detail-config';
 import { CLIENT_LIST_CONFIG } from './client.list-config';

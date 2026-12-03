@@ -49,15 +49,14 @@
     const targetAggregate = it.mappers.getAggregateNameFromPropertyRelationship(targetModulePath) ?? p.relationship.aggregateName;
     const relSingular = it.fmt.toCamelCase(it.mappers.getRelationshipSingularName(p));
 
-    // Path relative from `<ownBc>/<ownMod>/data-access/` to the TARGET
-    // MODULE'S BARREL. When the target lives in the same BC, we go
-    // `../../<targetMod>`. When the target lives in a different BC,
-    // `../../../<targetBc>/<targetMod>`. Never use deep data-access paths for
-    // cross-module references (HR-BARRELS-001).
+    /* Path relative from `<ownBc>/<ownMod>/data-access/` to the TARGET module's
+       data-access sub-barrel (HR-BARRELS-005 case 2), never its root barrel: the root
+       re-exports features/, so when the target detail embeds this module the import
+       closes a runtime cycle (NG0919). */
     const sameBc = targetBcKebab === ownBcKebab;
     const listConfigPath = sameBc
-      ? `../../${targetModKebab}`
-      : `../../../${targetBcKebab}/${targetModKebab}`;
+      ? `../../${targetModKebab}/data-access`
+      : `../../../${targetBcKebab}/${targetModKebab}/data-access`;
 
     return {
       relSingular,

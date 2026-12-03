@@ -20,7 +20,7 @@ import {
 } from '@aurora';
 import { type IamBoundedContext, type IamPermission } from '@src/src/app/aurora.types';
 import { forkJoin, map, of } from 'rxjs';
-import { BOUNDED_CONTEXT_LIST_CONFIG } from '../../bounded-context';
+import { BOUNDED_CONTEXT_LIST_CONFIG } from '../../bounded-context/data-access';
 import { getPermissionStandaloneColumns } from '../permission.columns';
 import { PERMISSION_DETAIL_CONFIG } from './permission.detail-config';
 import { PERMISSION_LIST_CONFIG } from './permission.list-config';
