@@ -4,7 +4,7 @@ title: Grafo de dependencias del tablero (generado, no editar)
 status: To Do
 assignee: []
 created_date: '2026-09-17T10:53:00Z'
-updated_date: '2026-12-02T22:44:13Z'
+updated_date: '2026-12-03T11:41:27Z'
 labels:
   - tier:minor
   - lane:frontier
@@ -41,7 +41,7 @@ LISTAS — sin dependencias abiertas
   T-436 [To Do] - Métricas del canal de voz y batería comparativa en español
   T-455 [To Do] - Explorar la generación y el mantenimiento del BPMN 2.0 de cada proceso de negocio
   T-458 [To Do] - Contexto de petición: actor, tenant y correlation-id en cualquier capa
-  T-467 [In Progress] - Servidor MCP de solo consulta para Claude Desktop
+  T-467 [Blocked] - Servidor MCP de solo consulta para Claude Desktop
   T-469 [To Do] - El deploy sobrevive a un push forzado y upgrade actualiza los ficheros del pipeline
 EN ESPERA
   T-341 [To Do] - Instalar el portal de proveedores en la aplicación de IAG7 y desplegarlo en su VM de Azure  espera a: T-341.1
