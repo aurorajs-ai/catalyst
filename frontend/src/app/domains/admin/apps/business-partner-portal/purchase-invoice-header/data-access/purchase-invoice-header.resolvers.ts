@@ -26,9 +26,9 @@ import {
   type FiscalPosition,
 } from '@src/src/app/aurora.types';
 import { forkJoin, map, of } from 'rxjs';
-import { POSITION_LIST_CONFIG } from '../../../fiscal/position';
-import { LEGAL_ENTITY_LIST_CONFIG } from '../../legal-entity';
-import { PAYMENT_METHOD_LIST_CONFIG } from '../../payment-method';
+import { POSITION_LIST_CONFIG } from '../../../fiscal/position/data-access';
+import { LEGAL_ENTITY_LIST_CONFIG } from '../../legal-entity/data-access';
+import { PAYMENT_METHOD_LIST_CONFIG } from '../../payment-method/data-access';
 import { getPurchaseInvoiceHeaderStandaloneColumns } from '../purchase-invoice-header.columns';
 import { PURCHASE_INVOICE_HEADER_DETAIL_CONFIG } from './purchase-invoice-header.detail-config';
 import { PURCHASE_INVOICE_HEADER_LIST_CONFIG } from './purchase-invoice-header.list-config';

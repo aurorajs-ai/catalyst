@@ -24,8 +24,8 @@ import {
   type BusinessPartnerPortalPaymentMethod,
 } from '@src/src/app/aurora.types';
 import { forkJoin, map, of } from 'rxjs';
-import { BUSINESS_PARTNER_LIST_CONFIG } from '../../business-partner';
-import { PAYMENT_METHOD_LIST_CONFIG } from '../../payment-method';
+import { BUSINESS_PARTNER_LIST_CONFIG } from '../../business-partner/data-access';
+import { PAYMENT_METHOD_LIST_CONFIG } from '../../payment-method/data-access';
 import { getPartnerPaymentMethodStandaloneColumns } from '../partner-payment-method.columns';
 import { PARTNER_PAYMENT_METHOD_DETAIL_CONFIG } from './partner-payment-method.detail-config';
 import { PARTNER_PAYMENT_METHOD_LIST_CONFIG } from './partner-payment-method.list-config';

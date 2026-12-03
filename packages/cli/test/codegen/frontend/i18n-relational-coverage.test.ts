@@ -123,7 +123,7 @@ describe('frontend codegen — relational i18n coverage (judgment-day Fix 3)', (
         '/iam/label-with-relation/data-access/label-with-relation.detail-config.ts': DETAIL_CONFIG_STUB,
         '/iam/label-with-relation/data-access/label-with-relation.list-config.ts': LIST_CONFIG_STUB,
         '/iam/label-with-relation/label-with-relation.columns.ts': COLUMNS_STUB,
-        '/iam/permission.ts': PERMISSION_BARREL_STUB,
+        '/iam/permission/data-access.ts': PERMISSION_BARREL_STUB,
       },
       source: out,
     });
