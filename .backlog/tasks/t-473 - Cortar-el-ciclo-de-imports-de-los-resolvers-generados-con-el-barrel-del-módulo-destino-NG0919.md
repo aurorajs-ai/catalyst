@@ -7,7 +7,7 @@ status: In Progress
 assignee:
   - '@carlos'
 created_date: '2026-12-03T19:10:34Z'
-updated_date: '2026-12-03T19:10:38Z'
+updated_date: '2026-12-03T19:59:34Z'
 labels:
   - tier:medium
   - lane:frontier
@@ -42,17 +42,41 @@ Files to touch:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 La plantilla de resolvers emite el _LIST_CONFIG de otro módulo desde '<módulo>/data-access', con un test de la plantilla que falla sin el cambio
-- [ ] #2 Los resolvers generados de frontend/ y de las plantillas de paquetes importan el _LIST_CONFIG de otro módulo desde su sub-barrel data-access
-- [ ] #3 El detalle de un business partner en /business-partner-portal/business-partner abre sin NG0919, comprobado en el navegador
-- [ ] #4 Procesos y reglas de negocio de `cli` revisados: procesos con `/processes:check`, reglas con `/business-rules:check` — sin cambios | actualizados <ids>
-- [ ] #5 Documentación técnica revisada con `catalyst-docs-from-spec` (tarea y diff) — sin cambios | actualizada <PR de docs>
+- [x] #1 La plantilla de resolvers emite el _LIST_CONFIG de otro módulo desde '<módulo>/data-access', con un test de la plantilla que falla sin el cambio
+- [x] #2 Los resolvers generados de frontend/ y de las plantillas de paquetes importan el _LIST_CONFIG de otro módulo desde su sub-barrel data-access
+- [x] #3 El detalle de un business partner en /business-partner-portal/business-partner abre sin NG0919, comprobado en el navegador
+- [x] #4 Procesos y reglas de negocio de `cli` revisados: procesos con `/processes:check`, reglas con `/business-rules:check` — sin cambios | actualizados <ids>
+- [x] #5 Documentación técnica revisada con `catalyst-docs-from-spec` (tarea y diff) — sin cambios | actualizada <PR de docs>
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Scoped tests pass with the command declared in the task
-- [ ] #2 Prettier and barrels lint pass on the diff
-- [ ] #3 Every acceptance criterion is checked with evidence
-- [ ] #4 PR opened to main or to the parent branch
+- [x] #1 Scoped tests pass with the command declared in the task
+- [x] #2 Prettier and barrels lint pass on the diff
+- [x] #3 Every acceptance criterion is checked with evidence
+- [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Evidencia de los criterios:
+- #1: plantilla resolvers.ts.eta L52-59 (`<destino>/data-access`, mismo BC y otro BC); test nuevo resolver-list-config-import-path.test.ts:48,55, rojo sin el cambio (0 pasan, 2 fallan) y verde con él.
+- #2: 23 resolvers de frontend/ y 11 copias del espejo; ningún resolver importa ya el _LIST_CONFIG de otro módulo desde un barrel raíz. `node scripts/packager/publish.mjs` no deja deriva.
+- #3: el usuario editó un business partner en la app del worktree (:4222) sin NG0919 (2026-12-03).
+- #4: sin cambios. `cli` no tiene processes.yaml ni catálogo de reglas en blueprint/.
+- #5: sin cambios. La documentación no muestra imports de _LIST_CONFIG de otro módulo desde un barrel raíz.
+
+Suite completa de la CLI: 5403 pasan, 0 fallan.
+
+## Registro de ejecución
+
+- **Modo:** supervisada — criterio de comprobación visual en el navegador
+- **Resultado del intento 1:** Done
+- **Rondas de corrección:** 0 — revisor: judgment-day
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** 1 — tipo: otra
+- **Fallos de entorno:** ninguno
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #818
+<!-- SECTION:NOTES:END -->
