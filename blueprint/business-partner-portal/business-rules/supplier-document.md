@@ -3,7 +3,7 @@ bounded_contexts:
   - business-partner-portal
 aggregates:
   - business-partner-portal/supplier-document
-last_updated: 2026-11-23
+last_updated: 2026-12-03
 keywords:
   - supplier document
   - documento de proveedor
@@ -2754,7 +2754,7 @@ El proveedor usa la factura como una hoja en blanco y añade entradas informativ
 ### Tests
 
 - `backend/src/@app/business-partner-portal/anthropic/shared/functions/business-partner-portal-anthropic-build-step-one-request.function.spec.ts:'asks for an advance, deposit or payment that the printed tax base reflects as one more negative line (BR-BPP-SUPPLIER-DOCUMENT-030)'`
-- `backend/src/@app/business-partner-portal/anthropic/shared/functions/business-partner-portal-anthropic-build-step-one-request.function.spec.ts:'an advance, deposit or payment is a line only when the printed tax base reflects it (BR-BPP-SUPPLIER-DOCUMENT-038)' > 'states the printed base row as the only criterion, with no reading of the total'`
+- `backend/src/@app/business-partner-portal/anthropic/shared/functions/business-partner-portal-anthropic-build-step-one-request.function.spec.ts:'an advance, deposit or payment is a line only when the printed tax base reflects it (BR-BPP-SUPPLIER-DOCUMENT-038)' > 'makes the last printed base the criterion'`
 - `backend/src/@app/business-partner-portal/anthropic/shared/functions/business-partner-portal-anthropic-build-step-one-request.function.spec.ts:'an advance, deposit or payment is a line only when the printed tax base reflects it (BR-BPP-SUPPLIER-DOCUMENT-038)' > 'leaves out an entry that only reduces the amount to pay'`
 - `backend/src/@app/business-partner-portal/anthropic/shared/functions/business-partner-portal-anthropic-build-step-one-request.function.spec.ts:'an advance, deposit or payment is a line only when the printed tax base reflects it (BR-BPP-SUPPLIER-DOCUMENT-038)' > 'counts any base row of the tax summary, exempt rows included'`
 - `backend/src/@app/business-partner-portal/anthropic/shared/functions/business-partner-portal-anthropic-build-step-one-request.function.spec.ts:'an advance, deposit or payment is a line only when the printed tax base reflects it (BR-BPP-SUPPLIER-DOCUMENT-038)' > 'keeps a global discount or commission as a line, whatever the tax base shows'`
@@ -2769,6 +2769,7 @@ El proveedor usa la factura como una hoja en blanco y añade entradas informativ
 - **BR-BPP-SUPPLIER-DOCUMENT-030** — la deducción que la base imponible descuenta es una línea negativa; esta regla acota cuándo una entrada negativa es esa deducción.
 - **BR-BPP-SUPPLIER-DOCUMENT-036** — el resto de las instrucciones del prompt de sistema del paso 1 que la versión `step-one-v11` conserva (una entrada de anticipo o depósito lleva `printedCount` 1).
 - **BR-BPP-PURCHASE-INVOICE-HEADER-069** — cada cambio del prompt sube su versión.
+- **BR-BPP-SUPPLIER-DOCUMENT-044** — extiende esta regla: con varias bases impresas decide la última, y el importe a pagar nunca es el total final.
 
 ---
 
@@ -3181,3 +3182,50 @@ La petición del paso 1 ordena al modelo leer un descuento o una comisión globa
 - **BR-BPP-SUPPLIER-DOCUMENT-033** — extendida: los casos 19 a 21, 21b y 28 reparten el resto del redondeo a la línea mayor; esa parte ya no rige, los netos van a 4 decimales y no se mueve ningún resto. La decisión entre vías no cambia.
 - **BR-BPP-SUPPLIER-DOCUMENT-042** — extendida: la cuota de línea deja de redondearse a céntimos y se calcula a 4 decimales.
 - **BR-BPP-PURCHASE-INVOICE-HEADER-085** — la revisión aplica la misma escala a los valores de línea y suma el subtotal y el desglose con un solo redondeo a céntimos.
+
+---
+
+## BR-BPP-SUPPLIER-DOCUMENT-044 — Extiende BR-BPP-SUPPLIER-DOCUMENT-038: cuando la factura imprime varias bases, el prompt de sistema del paso 1 hace decidir a la última, la de los totales tras todas las operaciones; una deducción que solo esa base refleja es un anticipo ya facturado, y por tanto una línea, si un total impreso anterior menos los importes deducidos da el total final, comparando importes con impuesto con importes con impuesto y sin impuesto con sin impuesto; el importe a pagar o saldo pendiente no es el total final de la factura
+
+| Campo      | Valor |
+| ---------- | ----- |
+| Estado     | `active` |
+| Severidad  | `blocking` |
+| Origen     | Backlog T-471 (factura 6000022451 de Barceló, B07548696: el resumen de impuestos imprime una base de 2.700 que no deduce los depósitos y los totales una base de 702 que sí; el paso 1 tomaba 2.700, dejaba los depósitos fuera y la factura iba a revisión) |
+| Trigger en | business-partner-portal/supplier-document (paso 1 de la extracción) |
+| Efecto en  | business-partner-portal/supplier-document (las líneas de la lectura), purchase-invoice-header (comprobación de las líneas contra el subtotal) |
+
+### Enunciado
+
+La regla BR-BPP-SUPPLIER-DOCUMENT-038 decide si un anticipo, un depósito o un pago es una línea mirando la base imponible impresa. Una factura puede imprimir dos bases: la del resumen de impuestos, que no descuenta los depósitos, y más abajo la de los totales, que sí los descuenta. Con la regla 038 sola el modelo tomaba la primera, dejaba los depósitos fuera y la factura acababa en revisión. Por eso el prompt de sistema del paso 1 fija dos criterios. Primero: cuando la factura imprime varias bases, la ÚLTIMA pesa más, la de los totales tras todas las operaciones, y no un resumen de impuestos o un «SUBTOTAL» anteriores que no la deducen. Segundo: los importes deducidos son anticipos ya facturados, y por tanto líneas, si un total impreso anterior menos esos importes da el total final, comparando importes con impuesto con importes con impuesto e importes sin impuesto con importes sin impuesto, nunca unos con otros. El importe a pagar o saldo pendiente no es el total final de la factura: una entrada que solo aparece en un bloque de pagos o que solo resta el importe a pagar no es una línea, aunque el total impreso menos esa entrada dé el importe a pagar. Un descuento o una comisión global siguen siendo siempre una línea. La regla 038 sigue vigente y esta la extiende: con una sola base impresa nada cambia. Cada cambio del prompt sube la versión (BR-BPP-PURCHASE-INVOICE-HEADER-069): `step-one-v14`.
+
+### Casos exhaustivos
+
+| # | Lo que imprime la factura | Resultado |
+| - | ------------------------- | --------- |
+| 1 | Barceló 6000022451: resumen de impuestos con base 2.700 que no deduce los depósitos; más abajo «Total amounts» con base 702 que sí; depósitos de 594 y 1.603,80 (con impuesto incluido; −1.998 sin impuesto, −2.197,80 con impuesto); total impreso anterior 2.970 con impuesto y total final 772,20 | Son líneas negativas: la última base los refleja y 2.970 − 2.197,80 = 772,20, comparando con impuesto con importes con impuesto |
+| 2 | ASTORIA 450349: «Depósito Recibo» −1.632; base 1.978 al 10 %, total 2.175,80; solo aparece en «TOTAL PAGOS 1.632 → A PAGAR 543,80» | No es una línea: el importe a pagar no es el total final, así que 2.175,80 − 1.632 = 543,80 no lo convierte en línea |
+| 3 | Euroforum 105/26: «PAGO FACTURA DEPOSITO D24/26» −16.625 al 10 %; la base impresa 15.365 lo descuenta; «SUBTOTAL» 32.340 impreso antes de la deducción | Es una línea negativa: la base 15.365 lo refleja y el «SUBTOTAL» no es la base |
+| 4 | Factura con una sola base impresa que refleja el anticipo, o que no lo refleja | Sin cambio respecto a BR-BPP-SUPPLIER-DOCUMENT-038: línea negativa si la base lo refleja, informativo si no |
+| 5 | Un total anterior con impuesto al que se le restan importes sin impuesto (o al revés) para llegar al total final | La comparación no es válida: no prueba que sean anticipos ya facturados, y no son una línea por esa vía |
+| 6 | Una comisión o un descuento global, sea cual sea la base impresa | Sigue siendo una línea negativa, como en BR-BPP-SUPPLIER-DOCUMENT-038 |
+
+### Implementa
+
+- `backend/src/@app/business-partner-portal/anthropic/shared/functions/business-partner-portal-anthropic-build-step-one-request.function.ts` — la instrucción de la última base impresa, de la comprobación con el total anterior y del importe a pagar en el prompt de sistema, y la versión `step-one-v14`
+- `backend/src/@app/business-partner-portal/anthropic/shared/types/business-partner-portal-anthropic-step-one-answer.types.ts` — las descripciones de `subtotal` y de `amount` del esquema (la última base impresa), que también se envían al modelo
+
+### Tests
+
+- `backend/src/@app/business-partner-portal/anthropic/shared/functions/business-partner-portal-anthropic-build-step-one-request.function.spec.ts:'the last printed base and the amount to pay decide an advance or deposit (BR-BPP-SUPPLIER-DOCUMENT-044)' > 'gives the last printed base the most weight when the invoice prints several'`
+- `backend/src/@app/business-partner-portal/anthropic/shared/functions/business-partner-portal-anthropic-build-step-one-request.function.spec.ts:'the last printed base and the amount to pay decide an advance or deposit (BR-BPP-SUPPLIER-DOCUMENT-044)' > 'makes a deducted entry a line when an earlier printed total minus it gives the final total, tax-included with tax-included'`
+- `backend/src/@app/business-partner-portal/anthropic/shared/functions/business-partner-portal-anthropic-build-step-one-request.function.spec.ts:'the last printed base and the amount to pay decide an advance or deposit (BR-BPP-SUPPLIER-DOCUMENT-044)' > 'says the amount to pay or balance due is not the final total'`
+- `backend/src/@app/business-partner-portal/anthropic/shared/functions/business-partner-portal-anthropic-build-step-one-request.function.spec.ts:'the last printed base and the amount to pay decide an advance or deposit (BR-BPP-SUPPLIER-DOCUMENT-044)' > 'leaves out an entry that only the amount to pay subtracts, even when the total minus it equals the amount to pay'`
+- `backend/src/@app/business-partner-portal/anthropic/shared/functions/business-partner-portal-anthropic-build-step-one-request.function.spec.ts:'the last printed base and the amount to pay decide an advance or deposit (BR-BPP-SUPPLIER-DOCUMENT-044)' > 'no longer reads any printed base row as the criterion'`
+- `backend/src/@app/business-partner-portal/anthropic/shared/functions/business-partner-portal-anthropic-build-step-one-request.function.spec.ts:'pins the prompt version recorded in every reading'`
+
+### Reglas relacionadas
+
+- **BR-BPP-SUPPLIER-DOCUMENT-038** — extendida: la base que decide es la última impresa y el importe a pagar no es el total final; el resto de la regla 038 no cambia.
+- **BR-BPP-SUPPLIER-DOCUMENT-030** — la deducción que la base imponible descuenta es una línea negativa.
+- **BR-BPP-PURCHASE-INVOICE-HEADER-069** — cada cambio del prompt sube su versión.
