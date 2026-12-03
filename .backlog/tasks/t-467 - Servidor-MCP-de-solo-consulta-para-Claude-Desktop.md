@@ -1,11 +1,11 @@
 ---
 id: T-467
 title: Servidor MCP de solo consulta para Claude Desktop
-status: In Progress
+status: Blocked
 assignee:
   - '@carlos'
 created_date: '2026-12-01T22:26:10Z'
-updated_date: '2026-12-02T11:29:25Z'
+updated_date: '2026-12-03T11:33:14Z'
 labels:
   - tier:complex
   - lane:frontier
@@ -65,3 +65,15 @@ Criterio #5 (2026-12-02): procesos sin cambios (`pnpm processes:validate` OK, `o
 
 Criterio #6 (2026-12-02): manual actualizado: `blueprint/o-auth/manual/es/application.md` y `en/application.md` (límite de `code` a 255 y código = URL https del documento CIMD). `pnpm manual:compile` OK.
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-12-03T11:33:14Z
+
+---
+
+In Progress huérfano: sin lock en .backlog/.dispatch/locks/, sin slot en slots.json, sin carpeta de intento .backlog/.dispatch/T-467/, y con updated_date de hace 24.1h (umbral 24.0h). Si era una sesión interactiva viva, corrígelo a mano y refresca la tarea.
+
+---
+<!-- COMMENTS:END -->
