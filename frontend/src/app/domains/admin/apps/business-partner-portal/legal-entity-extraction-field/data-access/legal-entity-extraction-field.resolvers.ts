@@ -23,7 +23,7 @@ import {
   type BusinessPartnerPortalLegalEntityExtractionField,
 } from '@src/src/app/aurora.types';
 import { forkJoin, map, of } from 'rxjs';
-import { EXTRACTION_FIELD_LIST_CONFIG } from '../../extraction-field';
+import { EXTRACTION_FIELD_LIST_CONFIG } from '../../extraction-field/data-access';
 import { getLegalEntityExtractionFieldStandaloneColumns } from '../legal-entity-extraction-field.columns';
 import { LEGAL_ENTITY_EXTRACTION_FIELD_DETAIL_CONFIG } from './legal-entity-extraction-field.detail-config';
 import { LEGAL_ENTITY_EXTRACTION_FIELD_LIST_CONFIG } from './legal-entity-extraction-field.list-config';

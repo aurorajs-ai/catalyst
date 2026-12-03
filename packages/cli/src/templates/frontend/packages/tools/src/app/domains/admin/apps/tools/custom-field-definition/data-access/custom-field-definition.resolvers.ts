@@ -24,7 +24,7 @@ import {
 } from '@src/src/app/aurora.types';
 import { environment } from 'environments/environment';
 import { forkJoin, map, of } from 'rxjs';
-import { CUSTOM_FIELD_GROUP_LIST_CONFIG } from '../../custom-field-group';
+import { CUSTOM_FIELD_GROUP_LIST_CONFIG } from '../../custom-field-group/data-access';
 import { getCustomFieldDefinitionStandaloneColumns } from '../custom-field-definition.columns';
 import { CUSTOM_FIELD_DEFINITION_DETAIL_CONFIG } from './custom-field-definition.detail-config';
 import { CUSTOM_FIELD_DEFINITION_LIST_CONFIG } from './custom-field-definition.list-config';

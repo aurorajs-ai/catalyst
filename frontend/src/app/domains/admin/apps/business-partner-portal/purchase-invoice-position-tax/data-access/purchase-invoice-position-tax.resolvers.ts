@@ -23,7 +23,7 @@ import {
   type FiscalTax,
 } from '@src/src/app/aurora.types';
 import { forkJoin, map, of } from 'rxjs';
-import { TAX_LIST_CONFIG } from '../../../fiscal/tax';
+import { TAX_LIST_CONFIG } from '../../../fiscal/tax/data-access';
 import { getPurchaseInvoicePositionTaxStandaloneColumns } from '../purchase-invoice-position-tax.columns';
 import { PURCHASE_INVOICE_POSITION_TAX_DETAIL_CONFIG } from './purchase-invoice-position-tax.detail-config';
 import { PURCHASE_INVOICE_POSITION_TAX_LIST_CONFIG } from './purchase-invoice-position-tax.list-config';
