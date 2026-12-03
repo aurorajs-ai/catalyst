@@ -1,9 +1,11 @@
 ---
 id: T-471
 title: 'Paso 1: la última base impresa decide si un anticipo es línea de la factura'
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@carlos'
 created_date: '2026-12-03T17:25:31Z'
+updated_date: '2026-12-03T17:53:01Z'
 labels:
   - tier:medium
   - lane:frontier
