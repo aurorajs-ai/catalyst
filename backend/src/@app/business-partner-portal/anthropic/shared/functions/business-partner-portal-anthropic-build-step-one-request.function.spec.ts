@@ -104,7 +104,7 @@ describe('businessPartnerPortalAnthropicBuildStepOneRequest', () => {
 
   it('asks for an advance, deposit or payment that the printed tax base reflects as one more negative line (BR-BPP-SUPPLIER-DOCUMENT-030)', () => {
     expect(String(build().system)).toMatch(
-      /advance, deposit or payment entry that the printed tax base reflects[^.]*is one more entry of lines[^.]*NEGATIVE amount and unitPrice, quantity 1/,
+      /advance, deposit or payment entry that the last printed base reflects[^.]*is one more entry of lines[^.]*NEGATIVE amount and unitPrice, quantity 1/,
     );
   });
 
@@ -115,21 +115,18 @@ describe('businessPartnerPortalAnthropicBuildStepOneRequest', () => {
     };
 
     expect(properties.header.properties.subtotal.description).toMatch(
-      /after any discount or commission and any advance or deposit that the printed tax base deducts/,
+      /after any discount or commission and any advance or deposit that the last printed base deducts/,
     );
     expect(properties.lines.items.properties.amount.description).toMatch(
-      /negative for a global discount or commission and for an advance or deposit that the printed tax base deducts/,
+      /negative for a global discount or commission and for an advance or deposit that the last printed base deducts/,
     );
   });
 
   describe('an advance, deposit or payment is a line only when the printed tax base reflects it (BR-BPP-SUPPLIER-DOCUMENT-038)', () => {
-    it('states the printed base row as the only criterion, with no reading of the total', () => {
-      const system = String(build().system);
-
-      expect(system).toMatch(
-        /advance, deposit or payment entry is a line of the invoice only if a printed base row of the tax summary already reflects it/,
+    it('makes the last printed base the criterion', () => {
+      expect(String(build().system)).toMatch(
+        /advance, deposit or payment entry is a line of the invoice only if the LAST printed base already reflects it/,
       );
-      expect(system).not.toMatch(/printed total does/i);
     });
 
     it('leaves out an entry that only reduces the amount to pay', () => {
@@ -156,8 +153,38 @@ describe('businessPartnerPortalAnthropicBuildStepOneRequest', () => {
 
     it('defines the subtotal after the advance or deposit that the tax base deducts', () => {
       expect(String(build().system)).toMatch(
-        /subtotal is the taxable base[^.]*after any advance or deposit that the printed tax base deducts/,
+        /subtotal is the taxable base[^.]*after any advance or deposit that the last printed base deducts/,
       );
+    });
+  });
+
+  describe('the last printed base and the amount to pay decide an advance or deposit (BR-BPP-SUPPLIER-DOCUMENT-044)', () => {
+    it('gives the last printed base the most weight when the invoice prints several', () => {
+      expect(String(build().system)).toMatch(
+        /prints several bases, the LAST one weighs most[^.]*totals after all operations/,
+      );
+    });
+
+    it('makes a deducted entry a line when an earlier printed total minus it gives the final total, tax-included with tax-included', () => {
+      expect(String(build().system)).toMatch(
+        /earlier printed total minus the deducted amounts gives the final total[^.]*tax-included amounts with tax-included amounts and tax-excluded amounts with tax-excluded amounts/,
+      );
+    });
+
+    it('says the amount to pay or balance due is not the final total', () => {
+      expect(String(build().system)).toMatch(
+        /amount to pay or balance due is not the final total of the invoice/,
+      );
+    });
+
+    it('leaves out an entry that only the amount to pay subtracts, even when the total minus it equals the amount to pay', () => {
+      expect(String(build().system)).toMatch(
+        /entry that only a payments block or the amount to pay subtracts is not a line, even if the printed total minus that entry equals the amount to pay/,
+      );
+    });
+
+    it('no longer reads any printed base row as the criterion', () => {
+      expect(String(build().system)).not.toMatch(/if a printed base row of the tax summary/);
     });
   });
 
@@ -285,7 +312,7 @@ describe('businessPartnerPortalAnthropicBuildStepOneRequest', () => {
   });
 
   it('pins the prompt version recorded in every reading', () => {
-    expect(BUSINESS_PARTNER_PORTAL_ANTHROPIC_STEP_ONE_PROMPT_VERSION).toBe('step-one-v13');
+    expect(BUSINESS_PARTNER_PORTAL_ANTHROPIC_STEP_ONE_PROMPT_VERSION).toBe('step-one-v14');
   });
 
   it('asks every line for a non-nullable discountAmount and discountPercent (BR-BPP-SUPPLIER-DOCUMENT-039)', () => {

@@ -206,7 +206,7 @@ cabecera, sus lineas con los impuestos leidos, el desglose de impuestos y el vin
   `CONFIG_INVALID` y sin reintentos (BR-BPP-SUPPLIER-DOCUMENT-026). `ANTHROPIC_API_KEY` es obligatoria en
   el arranque. No se guarda ninguna confianza (BR-BPP-PURCHASE-INVOICE-HEADER-068): `extractedData` lleva
   los motivos de duda y una entrada por lectura de un modelo con su modelo y la version de su prompt
-  (`step-one-v13`, `step-two-v8`; BR-BPP-PURCHASE-INVOICE-HEADER-069).
+  (`step-one-v14`, `step-two-v8`; BR-BPP-PURCHASE-INVOICE-HEADER-069).
 - **Descuento de linea en el paso 2** (BR-BPP-PURCHASE-INVOICE-HEADER-083): la peticion del paso 2 lista cada
   posicion con cantidad, precio unitario, total e impuesto, y una posicion con descuento dice ademas que su
   precio unitario es el anterior al descuento de linea (`unit price 82.24 before a line discount of 15, total
