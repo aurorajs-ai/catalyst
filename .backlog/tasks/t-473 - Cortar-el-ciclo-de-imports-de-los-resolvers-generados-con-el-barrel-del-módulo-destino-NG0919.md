@@ -3,11 +3,11 @@ id: T-473
 title: >-
   Cortar el ciclo de imports de los resolvers generados con el barrel del módulo
   destino (NG0919)
-status: In Progress
+status: Done
 assignee:
   - '@carlos'
 created_date: '2026-12-03T19:10:34Z'
-updated_date: '2026-12-03T19:59:34Z'
+updated_date: '2026-12-03T20:17:59Z'
 labels:
   - tier:medium
   - lane:frontier
@@ -80,3 +80,15 @@ Suite completa de la CLI: 5403 pasan, 0 fallan.
 - **Tiempo de ciclo:** desconocido
 - **Fuente:** PR #818
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-12-03T20:17:59Z
+
+---
+
+PR mergeado: tarea completada.
+
+---
+<!-- COMMENTS:END -->
