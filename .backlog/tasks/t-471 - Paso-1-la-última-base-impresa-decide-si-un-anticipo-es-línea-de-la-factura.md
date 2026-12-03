@@ -1,11 +1,11 @@
 ---
 id: T-471
 title: 'Paso 1: la última base impresa decide si un anticipo es línea de la factura'
-status: In Progress
+status: Done
 assignee:
   - '@carlos'
 created_date: '2026-12-03T17:25:31Z'
-updated_date: '2026-12-03T20:22:08Z'
+updated_date: '2026-12-03T20:42:51Z'
 labels:
   - tier:medium
   - lane:frontier
@@ -83,4 +83,27 @@ Evidencia de los criterios (2026-12-03, rama task/T-471):
 #8 Manual: sin cambios; purchase-invoice-header.md:211 (es/en) sigue siendo cierto con v14.
 
 Revisión: judgment-day (1 juez + conformidad) y /code-review medium; verificados y corregidos 4 hallazgos (test de ASTORIA, nombre de test desfasado, JSDoc, CONTEXT.md v14); refutado el riesgo de TOTALS_MISMATCH en Barceló (desglose 702 en 5/5); la tensión de redacción del prompt queda como teórica sin incidente por decisión del dueño. Re-juicio: APPROVED. Lint de barrels: sin avisos en los ficheros del cambio (los avisos que existen ya estaban en main, en el frontend).
+
+## Registro de ejecución
+
+- **Modo:** supervisada — desconocido
+- **Resultado del intento 1:** desconocido
+- **Rondas de corrección:** desconocido — revisor: desconocido
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** desconocido — tipo: desconocido
+- **Fallos de entorno:** desconocido
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #819
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-12-03T20:42:51Z
+
+---
+
+PR mergeado: tarea completada.
+
+---
+<!-- COMMENTS:END -->
