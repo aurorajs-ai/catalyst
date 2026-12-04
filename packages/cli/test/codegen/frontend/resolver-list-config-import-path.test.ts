@@ -55,4 +55,13 @@ describe('frontend codegen — resolver list-config import path', () => {
     expect(out).to.match(/COUNTRY_LIST_CONFIG \} from '\.\.\/\.\.\/\.\.\/common\/country\/data-access'/);
     expect(out).to.not.match(/_LIST_CONFIG[^\n]*\} from '\.\.\/\.\.\/\.\.\/common\/country'/);
   });
+
+  // The own data-access barrel re-exports this resolver file, so importing through it is a self-cycle.
+  it('imports its own list-config for a self-referential relationship through the intra-module path', () => {
+    const out = renderResolvers('self-parent');
+
+    expect(out).to.match(/SELF_PARENT_LIST_CONFIG \} from '\.\/self-parent\.list-config'/);
+    expect(out.match(/import \{[^}]*\bSELF_PARENT_LIST_CONFIG\b[^}]*\} from/g)).to.have.lengthOf(1);
+    expect(out).to.not.match(/from '\.\.\/\.\.\/self-parent(\/data-access)?'/);
+  });
 });
