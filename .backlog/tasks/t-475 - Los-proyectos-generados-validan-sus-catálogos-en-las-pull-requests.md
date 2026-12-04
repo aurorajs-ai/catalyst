@@ -1,9 +1,11 @@
 ---
 id: T-475
 title: Los proyectos generados validan sus catálogos en las pull requests
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@carlos'
 created_date: '2026-12-03T20:16:03Z'
+updated_date: '2026-12-04T19:44:48Z'
 labels:
   - tier:medium
   - lane:frontier
@@ -16,6 +18,7 @@ references:
   - https://github.com/syscover/globex-pp-aurora/pull/38
   - https://github.com/syscover/globex-pp-aurora/pull/41
   - .github/workflows/business-rules-check.yml
+  - T-477
 priority: high
 type: enhancement
 ordinal: 348001
@@ -24,25 +27,26 @@ ordinal: 348001
 ## Description
 
 <!-- SECTION:DESCRIPTION:BEGIN -->
-Problema: un proyecto generado por el CLI no valida sus catálogos (reglas de negocio, procesos, manual) en CI. La plantilla del monorepo solo trae backlog-graph.yml (push a main) y la del pipeline solo deploy.yml (push a environments/**); ninguna se ejecuta en pull_request. La única protección es el pre-commit de Husky, que no ejecuta processes:validate ni manual:compile y no bloquea con avisos.
-Evidencia: globex (syscover/globex-pp-aurora), 2026-12-03. La PR #38 quitó dos rutas de production-planning.navigation.ts y actions.yaml seguía apuntando a ellas; nada lo comprobó. El build del backend de v0.3.2 en environments/quality falló en manual:compile («action "create-equipment-format" declares route ... which no navigation item has»): el frontend se desplegó y el backend no. Corregido en la PR #41. El paso manual:compile de .github/workflows/business-rules-check.yml de Catalyst lo habría parado en la PR #38. Además, br:validate termina con código 2 en globex por un aviso (BR-PROD-EVENT-004 cita una migración que no existe en ese repo).
-Medido: la plantilla monorepo/package.json tiene br:validate, br:generate, br:validate:citations, processes:validate y manual:compile; las dos plantillas de workflow usan Node 26; un fichero en monorepo/.github/workflows/ llega a un proyecto instalado por catalyst upgrade (aurora/scaffold de globex ya trae backlog-graph.yml). No es una parte de un workflow existente: ninguno corre en pull_request.
-Hecho cuando: una PR de un proyecto generado o actualizado con catalyst upgrade ejecuta las validaciones de catálogo de Catalyst y falla en el caso de la PR #38, y los proyectos con avisos previos tienen un camino decidido a verde.
+Problema: un proyecto generado por el CLI no valida sus catálogos (reglas de negocio, procesos, manual) en CI. La plantilla del monorepo solo trae backlog-graph.yml (push a main) y la del pipeline solo deploy.yml (push a environments/**); ninguna se ejecuta en pull_request. El pre-commit de Husky de la plantilla (tras T-477) valida br y hr solo cuando el commit cambia sus .md y busca ciclos con dpdm; no ejecuta processes:validate ni manual:compile, y --no-verify lo salta entero.
+Evidencia: globex (syscover/globex-pp-aurora), 2026-12-03. La PR #38 quitó dos rutas de production-planning.navigation.ts y actions.yaml seguía apuntando a ellas; nada lo comprobó. El build del backend de v0.3.2 en environments/quality falló en manual:compile («action "create-equipment-format" declares route ... which no navigation item has»): el frontend se desplegó y el backend no. Corregido en la PR #41. El paso manual:compile de .github/workflows/business-rules-check.yml de Catalyst lo habría parado en la PR #38.
+Medido (2026-12-04): la plantilla monorepo/package.json tiene br:validate, br:generate, br:validate:citations, processes:validate y manual:compile; las dos plantillas de workflow usan Node 26; un fichero en monorepo/.github/workflows/ llega a un proyecto instalado por catalyst upgrade (aurora/scaffold de globex ya trae backlog-graph.yml). globex da 0 errores y 0 avisos en br:validate (BR-PROD-EVENT-004 derogada en 41ebb7ea). Los paths de business-rules-check.yml de Catalyst no incluyen blueprint/*/actions.yaml, que manual:compile lee: una PR que solo cambia actions.yaml no dispara el workflow.
+Hecho cuando: una PR de un proyecto generado o actualizado con catalyst upgrade ejecuta las validaciones de catálogo de Catalyst y falla en el caso de la PR #38, también si la PR solo cambia actions.yaml.
 Artefactos nuevos permitidos: un workflow en packages/cli/src/templates/monorepo/.github/workflows/, solo tras el consentimiento explícito de la puerta de artefactos (explore: copia vs generalización de business-rules-check.yml).
 
 Test command: pnpm cli:test
 
 Files to touch:
 - packages/cli/src/templates/monorepo/.github/workflows/
+- .github/workflows/business-rules-check.yml
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
 - [ ] #1 La plantilla del monorepo incluye un workflow que en cada pull_request ejecuta br:validate, processes:validate, manual:compile, la comprobación de sincronía del índice (br:generate + diff sin marcas de tiempo) y br:validate:citations solo informativo
-- [ ] #2 Los paths del workflow cubren los ficheros que alimentan cada validación, incluidos los *.navigation.ts: reproducido el caso de la PR #38 de globex (acción guiada con ruta sin entrada de navegación), el workflow falla en la PR
+- [ ] #2 Los paths del workflow de la plantilla y de business-rules-check.yml de Catalyst cubren los ficheros que alimentan cada validación, incluidos los *.navigation.ts y blueprint/*/actions.yaml: reproducido el caso de la PR #38 de globex, el workflow falla en la PR, también si solo cambia actions.yaml
 - [ ] #3 El workflow usa la misma versión de Node que el resto de plantillas de workflow del scaffold (26)
 - [ ] #4 Un proyecto instalado recibe el workflow con catalyst upgrade por la rama aurora/scaffold, verificado sobre un proyecto real o un fixture
-- [ ] #5 Decidido y documentado cómo llega a verde un proyecto con avisos previos de br:validate (código 2), con globex y BR-PROD-EVENT-004 como caso medido
+- [ ] #5 Decidido y documentado si el workflow ejecuta también pnpm --filter aurora-front cycles (dpdm, T-477) para cubrir los commits hechos con --no-verify
 - [ ] #6 Consentimiento explícito del artefacto registrado en el explore antes de crear el workflow, con la evaluación copia vs generalización de business-rules-check.yml
 - [ ] #7 Procesos y reglas de negocio de cli revisados: procesos con /processes:check, reglas con /business-rules:check — sin cambios | actualizados <ids>
 - [ ] #8 Documentación técnica revisada con catalyst-docs-from-spec (tarea y diff) — sin cambios | actualizada <PR de docs>
