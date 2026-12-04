@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@carlos'
 created_date: '2026-12-03T20:16:03Z'
-updated_date: '2026-12-04T21:30:04Z'
+updated_date: '2026-12-04T21:46:49Z'
 labels:
   - tier:medium
   - lane:frontier
@@ -66,4 +66,6 @@ Files to touch:
 2026-12-04 · Puerta de artefactos (explore): consentimiento explícito del humano para el workflow de catálogo en la plantilla del monorepo. Decisión: ni copia a mano ni plantilla generalizada; se añade .github/workflows/business-rules-check.yml a la lista del espejo de scripts/packager/monorepo.mjs (la plantilla es espejo y cli-template-drift-check.yml impide que diverjan). El fichero de Catalyst se mantiene genérico (quitar la cita a openspec/changes/add-business-rules-system/design.md) y sus paths añaden blueprint/*/actions.yaml, docs/manual/** y frontend/public/i18n/**.
 
 Cambio OpenSpec: openspec/changes/ship-catalog-check-workflow-to-scaffold (rama task/T-475). Criterio #5 decidido: el workflow no ejecuta cycles (sin incidente; el pre-commit que lo ejecuta viaja idéntico a la plantilla). schema-drift-check.yml queda fuera, en T-478.
+
+Evidencia 3.1 (2026-12-04, worktree task/T-475): pnpm manual:compile sale con 0 (730 secciones). Con la ruta de la acción create-state-transition de blueprint/automation/actions.yaml cambiada a /automation/removed-route: 'action "create-state-transition" declares route "/automation/removed-route", which no navigation item has', exit 1. Fichero restaurado.
 <!-- SECTION:NOTES:END -->
