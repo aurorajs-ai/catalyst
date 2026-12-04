@@ -7,7 +7,7 @@ status: In Progress
 assignee:
   - '@carlos'
 created_date: '2026-12-04T10:12:24Z'
-updated_date: '2026-12-04T10:12:30Z'
+updated_date: '2026-12-04T10:31:59Z'
 labels:
   - tier:medium
   - lane:frontier
@@ -18,6 +18,7 @@ milestone: m-33
 dependencies: []
 references:
   - T-473
+  - https://github.com/aurorajs-ai/catalyst/pull/820
 priority: high
 type: bug
 ordinal: 350001
@@ -55,11 +56,11 @@ Files to touch:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 La plantilla de resolvers importa el _LIST_CONFIG de una relación del módulo consigo mismo desde './<módulo>.list-config', con un test de la plantilla que falla sin el cambio
-- [ ] #2 dpdm sobre frontend/src del monorepo, las plantillas de paquetes y una app nueva con identity no encuentra ningún ciclo
-- [ ] #3 dpdm entra como devDependency de versión exacta en frontend/package.json del monorepo y del scaffold, y en el lockfile
-- [ ] #4 El pre-commit compartido (monorepo y plantilla, idénticos) bloquea un commit que deja un ciclo en frontend/src, probado con un ciclo provocado
-- [ ] #5 La doc de HR-BARRELS-005 indica que los ciclos los detecta dpdm y cómo ejecutarlo
+- [x] #1 La plantilla de resolvers importa el _LIST_CONFIG de una relación del módulo consigo mismo desde './<módulo>.list-config', con un test de la plantilla que falla sin el cambio
+- [x] #2 dpdm sobre frontend/src del monorepo, las plantillas de paquetes y una app nueva con identity no encuentra ningún ciclo
+- [x] #3 dpdm entra como devDependency de versión exacta en frontend/package.json del monorepo y del scaffold, y en el lockfile
+- [x] #4 El pre-commit compartido (monorepo y plantilla, idénticos) bloquea un commit que deja un ciclo en frontend/src, probado con un ciclo provocado
+- [x] #5 La doc de HR-BARRELS-005 indica que los ciclos los detecta dpdm y cómo ejecutarlo
 - [ ] #6 Documentación técnica revisada con catalyst-docs-from-spec (tarea y diff) — sin cambios | actualizada <PR de docs>
 <!-- AC:END -->
 
@@ -70,3 +71,33 @@ Files to touch:
 - [ ] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+## Evidencia de los criterios
+
+- #1: `resolver-list-config-import-path.test.ts` (fixture `self-parent`) falla con la plantilla de `origin/main` («expected 2 to have a length of 1») y pasa con el cambio. Suite del CLI: 5404 en verde.
+- #2: `dpdm` da 0 ciclos en `frontend/src` (2084 ficheros), en `packages/cli/src/templates/frontend/packages` y en una app nueva (`catalyst new` + `catalyst add identity`, CLI de la rama).
+- #3: `dpdm: 4.3.0` en `frontend/package.json` y en `templates/frontend/application/package.json`; `pnpm-lock.yaml` registra `dpdm@4.3.0`.
+- #4: `sh .husky/pre-commit` con un ciclo provocado da exit 1; con `import type` da exit 0; sin `.ts` del frontend no ejecuta `cycles`. El hook del scaffold es idéntico.
+- #5: párrafo en la sección HR-BARRELS-005 de `blueprint/harness-rules/barrels.md`; `hr:validate` en verde.
+
+## Verificación
+
+- Conformidad con las specs: todos los requisitos y escenarios implementados.
+- judgment-day (un juez) y /code-review medium: 0 hallazgos verificados que bloqueen.
+- Riesgos aceptados, sin incidente (regla YAGNI): (1) `dpdm` analiza el árbol de trabajo y no el índice, igual que `hr:lint-barrels`; (2) dos módulos que se apuntan entre sí cerrarían un ciclo a través de sus barrels `data-access`; hoy no existe ese caso en el monorepo, en ACME ni en una app nueva; (3) el mensaje del hook dice «ciclo» también si falta `dpdm`; (4) un cambio que solo toca `frontend/tsconfig.json` no dispara la comprobación.
+- ACME hoy: 1 ciclo, el mismo del tenant, que se corta con `catalyst upgrade`.
+
+## Registro de ejecución
+
+- **Modo:** supervisada — toca `.husky/`, `package.json` y el lockfile, que ningún carril del despachador puede escribir
+- **Resultado del intento 1:** Done
+- **Rondas de corrección:** 0 — revisor: judgment-day
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** 1 — tipo: otra
+- **Fallos de entorno:** ninguno
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #820
+<!-- SECTION:NOTES:END -->
