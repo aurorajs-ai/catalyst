@@ -486,7 +486,7 @@ They are never written to `aurora.yaml`, a file or a log. `gh` must be authentic
 
 ## The encrypted file
 
-`provision` decrypts `<back.dir>/<dot_env_enc>` in memory and stores its variables as the backend's Coolify variables, together with the ones it derives: `OAUTH_PRIVATE_KEY`/`OAUTH_PUBLIC_KEY` (read from, or generated into, `<back.dir>/oauth-{private,public}.key`), `DATABASE_HOST/PORT/USER/PASSWORD/SCHEMA` when `back.database` is declared, and `REDIS_HOST/PORT/PASSWORD` when `back.redis: true`. The application holds exactly that union: a variable added by hand in the Coolify dashboard is removed on the next run.
+`provision` decrypts `<back.dir>/<dot_env_enc>` in memory and stores its variables as the backend's Coolify variables, together with the ones it derives: `OAUTH_PRIVATE_KEY`/`OAUTH_PUBLIC_KEY` (read from `<back.dir>/oauth-{private,public}.key`; when either file is missing and the backend application already holds `OAUTH_PRIVATE_KEY`, the run stops without writing a file or a variable, because a new pair would make every stored secret undecryptable, so run it from the checkout that holds the pair or copy the pair there; when the environment holds no key yet, the pair is generated into those files and uploaded), `DATABASE_HOST/PORT/USER/PASSWORD/SCHEMA` when `back.database` is declared, and `REDIS_HOST/PORT/PASSWORD` when `back.redis: true`. The application holds exactly that union: a variable added by hand in the Coolify dashboard is removed on the next run.
 
 Declaring a variable the CLI derives for that environment in the file is an error naming the key and the file. Without `back.database`, `DATABASE_*` are yours (an external database).
 

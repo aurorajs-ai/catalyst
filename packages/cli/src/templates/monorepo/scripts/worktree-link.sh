@@ -102,6 +102,16 @@ else
   echo "[worktree-link] ⚠️  $MAIN/backend/.keys no existe; el backend no arrancará sin claves OAuth."
 fi
 
+# Las claves que `catalyst provision` sube a Coolify. Sin ellas en el worktree, provision no
+# puede reutilizar el par del entorno y se niega a generar uno nuevo (invalidaría los secretos
+# ya cifrados). Opcionales: un proyecto sin despliegue no las tiene.
+for KEY in oauth-private.key oauth-public.key; do
+  if [ -e "$MAIN/backend/$KEY" ]; then
+    ln -sfn "$MAIN/backend/$KEY" "$W/backend/$KEY"
+    echo "[worktree-link] backend/$KEY -> main."
+  fi
+done
+
 if [ ! -e "$W/backend/.env" ] && [ -e "$MAIN/backend/.env" ]; then
   ln -sfn "$MAIN/backend/.env" "$W/backend/.env"
 fi

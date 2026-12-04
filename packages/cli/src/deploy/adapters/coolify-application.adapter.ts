@@ -3,6 +3,7 @@ import { randomBytes } from 'node:crypto';
 
 import type { CoolifyEnvironmentTarget } from '../domain/deployment-resolver.js';
 import type { Privilege } from '../domain/privilege.js';
+import type { MissingOauthKeys, OauthKeys, OauthSource } from '../domain/oauth-keys.js';
 import type { ApplicationPort, ApplicationResources, ApplicationResult } from '../ports/application.port.js';
 import type { CiCdPort } from '../ports/cicd.port.js';
 import type { LoggerPort } from '../ports/logger.port.js';
@@ -74,8 +75,8 @@ export interface CoolifyApplicationSecrets {
   deployKeys: Map<string, { fingerprint: string; privateKey: string }>;
   /** `CATALYST_GHCR_TOKEN`: a classic token with `read:packages`. */
   ghcrToken?: string;
-  /** The OAuth key pair per environment: each backend directory holds its own. */
-  oauth: Map<string, { privateKey: string; publicKey: string }>;
+  /** The OAuth key pair per environment (each backend directory holds its own), or the marker that it is missing locally. */
+  oauth: Map<string, OauthSource>;
   /** The read-only reporting role per environment that declares `REPORTS_DATABASE_USER` and `REPORTS_DATABASE_PASSWORD`. */
   reportsRole?: Map<string, ReportsRoleDeclaration>;
   /** The decrypted runtime variables per environment, already checked for CLI-owned keys. */
@@ -637,10 +638,13 @@ export class CoolifyApplicationAdapter implements ApplicationPort {
       throw new Error(`No runtime configuration was read for the environment ${environment.name}.`);
     }
 
-    const oauth = this.secrets.oauth.get(environment.name);
-    if (oauth === undefined) {
+    const source = this.secrets.oauth.get(environment.name);
+    if (source === undefined) {
       throw new Error(`No OAuth key pair was read for the environment ${environment.name}.`);
     }
+
+    const rows = (await this.api(run, 'GET', `applications/${backend.uuid}/envs`)) as EnvRow[];
+    const oauth = 'missing' in source ? this.oauthWhenMissingLocally(environment.name, source, rows) : source;
 
     const desired = desiredVariables({
       decrypted,
@@ -649,7 +653,6 @@ export class CoolifyApplicationAdapter implements ApplicationPort {
       redis: databases.redis,
       target: environment,
     });
-    const rows = (await this.api(run, 'GET', `applications/${backend.uuid}/envs`)) as EnvRow[];
     const diff = diffVariables(desired, rows);
 
     if (diff.upserts.length > 0) {
@@ -665,6 +668,25 @@ export class CoolifyApplicationAdapter implements ApplicationPort {
     run.items.push(...diff.items);
 
     return diff.items.length > 0;
+  }
+
+  /**
+   * Every stored secret is encrypted with the OAuth pair, so replacing the one the backend holds
+   * makes them all undecryptable. A pair absent from the laptop is therefore generated only when
+   * the backend has none; otherwise the run stops before any variable is written. The message
+   * carries paths, never key material.
+   */
+  private oauthWhenMissingLocally(environmentName: string, source: MissingOauthKeys, rows: EnvRow[]): OauthKeys {
+    const held = rows.some((row) => !row.is_preview && row.key === 'OAUTH_PRIVATE_KEY' && Boolean(row.value));
+    if (held) {
+      throw new Error(
+        `The environment ${environmentName} already holds OAuth keys in Coolify, but ${source.missing.paths.join(' and ')} ` +
+          'does not exist, and generating a new pair would make every stored secret undecryptable. ' +
+          'Run provision from the checkout that holds the key pair, or copy the pair to those paths.',
+      );
+    }
+
+    return source.missing.generate();
   }
 
   /**
