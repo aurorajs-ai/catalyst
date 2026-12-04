@@ -515,6 +515,7 @@ function arrange(
   options: {
     decrypted?: Record<string, string>;
     ghcrToken?: string | undefined;
+    oauth?: CoolifyApplicationSecrets['oauth'] extends Map<string, infer V> ? V : never;
     reportsRole?: ReportsRoleDeclaration;
     server?: FakeServer;
     sudoPassword?: string | undefined;
@@ -529,7 +530,7 @@ function arrange(
       ['prod', { fingerprint: CANDIDATE.fingerprint, privateKey: CANDIDATE.privateKey }],
     ]),
     ghcrToken: 'ghcrToken' in options ? options.ghcrToken : GHCR_TOKEN,
-    oauth: new Map([['prod', { privateKey: PEM_PRIVATE, publicKey: PEM_PUBLIC }]]),
+    oauth: new Map([['prod', options.oauth ?? { privateKey: PEM_PRIVATE, publicKey: PEM_PUBLIC }]]),
     reportsRole: options.reportsRole ? new Map([['prod', options.reportsRole]]) : undefined,
     runtime: new Map([['prod', options.decrypted ?? DECRYPTED]]),
     sudoPassword: 'sudoPassword' in options ? options.sudoPassword : SUDO_PASSWORD,
@@ -699,6 +700,67 @@ describe('CoolifyApplicationAdapter', () => {
       'REDIS_PASSWORD',
       'REDIS_PORT',
     ]);
+  });
+
+  describe('OAuth keys missing on the laptop', () => {
+    const MISSING_PATHS = ['/proj/backend/oauth-private.key', '/proj/backend/oauth-public.key'];
+    const GENERATED = { privateKey: 'GENERATED-PRIVATE-SECRET', publicKey: 'GENERATED-PUBLIC' };
+
+    function missing(): { generate: () => typeof GENERATED; generated: () => number; source: { missing: { generate: () => typeof GENERATED; paths: string[] } } } {
+      let calls = 0;
+      const generate = () => {
+        calls += 1;
+        return GENERATED;
+      };
+
+      return { generate, generated: () => calls, source: { missing: { generate, paths: MISSING_PATHS } } };
+    }
+
+    const oauthValue = (server: FakeServer, key: string): string | null | undefined => {
+      const backendId = backendOf(server).uuid as string;
+      return server.rows.get(backendId)?.find((row) => !row.is_preview && row.key === key)?.value;
+    };
+
+    it('refuses when the backend already holds the private key: no write, no variable changed, no secret in the error', async () => {
+      const server = new FakeServer();
+      await arrange({ server }).adapter.ensureApplications(makeTarget());
+      const before = JSON.stringify(server.rows.get(backendOf(server).uuid as string));
+      const bulkBefore = server.api.filter((call) => call.path.endsWith('/envs/bulk')).length;
+      const local = missing();
+      const rig = arrange({ oauth: local.source, server });
+
+      const message = await rejection(rig.adapter.ensureApplications(makeTarget()));
+
+      expect(message).to.include(MISSING_PATHS[0]).and.to.include(MISSING_PATHS[1]);
+      expect(message).to.match(/checkout|copy/);
+      expect(message).to.not.include(PEM_PRIVATE.trim().split('\n')[1]);
+      expect(message).to.not.include('GENERATED-PRIVATE-SECRET');
+      expect(local.generated()).to.equal(0);
+      expect(server.api.filter((call) => call.path.endsWith('/envs/bulk'))).to.have.length(bulkBefore);
+      expect(JSON.stringify(server.rows.get(backendOf(server).uuid as string))).to.equal(before);
+      expect(server.kinds()).to.include('revoke');
+    });
+
+    it('generates and uploads the pair when the backend holds no OAuth key yet', async () => {
+      const server = new FakeServer();
+      const local = missing();
+      const rig = arrange({ oauth: local.source, server });
+
+      await rig.adapter.ensureApplications(makeTarget());
+
+      expect(local.generated()).to.equal(1);
+      expect(oauthValue(server, 'OAUTH_PRIVATE_KEY')).to.equal(GENERATED.privateKey);
+      expect(oauthValue(server, 'OAUTH_PUBLIC_KEY')).to.equal(GENERATED.publicKey);
+    });
+
+    it('still uploads local keys over the remote ones (deliberate rotation)', async () => {
+      const server = new FakeServer();
+      await arrange({ oauth: { privateKey: 'OLD-PRIVATE', publicKey: 'OLD-PUBLIC' }, server }).adapter.ensureApplications(makeTarget());
+
+      await arrange({ server }).adapter.ensureApplications(makeTarget());
+
+      expect(oauthValue(server, 'OAUTH_PRIVATE_KEY')).to.equal(PEM_PRIVATE.replace(/\n+$/, ''));
+    });
   });
 
   describe('session token', () => {
