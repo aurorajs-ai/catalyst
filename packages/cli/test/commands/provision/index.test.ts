@@ -300,7 +300,7 @@ describe('provision', () => {
         decrypt: () => options.decrypted ?? 'APP_CORS_ORIGIN=https://app.example.com\n',
         env: env as NodeJS.ProcessEnv,
         generateDeployKey: (environment) => deployKeyFromSeed(Buffer.alloc(32, 1), environment),
-        readOauth: () => ({ generated: false, privateKey: 'PRIV', publicKey: 'PUB' }),
+        readOauth: () => ({ privateKey: 'PRIV', publicKey: 'PUB' }),
         resolveKeyFile: () => '/keys/age.txt',
       };
 
