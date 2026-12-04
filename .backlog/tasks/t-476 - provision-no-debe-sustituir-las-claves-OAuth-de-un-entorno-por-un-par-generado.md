@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@carlos'
 created_date: '2026-12-04T08:59:30Z'
-updated_date: '2026-12-04T08:59:36Z'
+updated_date: '2026-12-04T19:40:57Z'
 labels:
   - tier:medium
   - lane:frontier
@@ -14,6 +14,9 @@ labels:
   - bc:cli
 milestone: m-33
 dependencies: []
+references:
+  - https://github.com/aurorajs-ai/catalyst/pull/822
+  - https://github.com/aurorajs-ai/docs/pull/29
 priority: high
 type: bug
 ordinal: 349001
@@ -44,17 +47,32 @@ Files to touch:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Si faltan los ficheros locales de claves y el entorno ya tiene OAUTH_PRIVATE_KEY en Coolify, provision se para con un error que nombra la ruta que falta, sin escribir ficheros locales ni cambiar variables en Coolify; con un test que falla sin el cambio
-- [ ] #2 Si el entorno no tiene claves OAuth en Coolify (primer provision), provision genera el par, lo escribe en local y lo sube, como hoy
-- [ ] #3 scripts/worktree-link.sh enlaza backend/oauth-private.key y backend/oauth-public.key del checkout principal cuando existen, y su copia del espejo del scaffold queda igual
-- [ ] #4 Procesos y reglas de negocio de `cli` revisados: procesos con `/processes:check`, reglas con `/business-rules:check` — sin cambios | actualizados <ids>
-- [ ] #5 Documentación técnica revisada con `catalyst-docs-from-spec` (tarea y diff) — sin cambios | actualizada <PR de docs>
+- [x] #1 Si faltan los ficheros locales de claves y el entorno ya tiene OAUTH_PRIVATE_KEY en Coolify, provision se para con un error que nombra la ruta que falta, sin escribir ficheros locales ni cambiar variables en Coolify; con un test que falla sin el cambio — coolify-application.adapter.ts `oauthWhenMissingLocally`; tests «OAuth keys missing on the laptop» (sin bulk PATCH, filas idénticas, generate sin llamar; fila con valor null también rechaza)
+- [x] #2 Si el entorno no tiene claves OAuth en Coolify (primer provision), provision genera el par, lo escribe en local y lo sube, como hoy — oauth-keys.ts `generate()` (una vez por directorio, 'wx', 0600); tests de oauth-keys y «generates and uploads the pair»
+- [x] #3 scripts/worktree-link.sh enlaza backend/oauth-private.key y backend/oauth-public.key del checkout principal cuando existen, y su copia del espejo del scaffold queda igual — sin tocar lo que ya exista en el worktree; `cmp` idéntico y packager sin deriva
+- [x] #4 Procesos y reglas de negocio de `cli` revisados: procesos con `/processes:check`, reglas con `/business-rules:check` — sin cambios (no existe blueprint/cli: el CLI no tiene procesos ni reglas de negocio)
+- [x] #5 Documentación técnica revisada con `catalyst-docs-from-spec` (tarea y diff) — actualizada aurorajs-ai/docs#29 (reference/aurora-yaml-deployment, EN y ES; fusionada)
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Scoped tests pass with the command declared in the task
-- [ ] #2 Prettier and barrels lint pass on the diff
-- [ ] #3 Every acceptance criterion is checked with evidence
-- [ ] #4 PR opened to main or to the parent branch
+- [x] #1 Scoped tests pass with the command declared in the task
+- [x] #2 Prettier and barrels lint pass on the diff
+- [x] #3 Every acceptance criterion is checked with evidence
+- [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+## Registro de ejecución
+
+- **Modo:** supervisada — cambio en provision con credenciales de despliegue
+- **Resultado del intento 1:** Done
+- **Rondas de corrección:** 1 — revisor: judgment-day
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** 0
+- **Fallos de entorno:** ninguno
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #822
+<!-- SECTION:NOTES:END -->
