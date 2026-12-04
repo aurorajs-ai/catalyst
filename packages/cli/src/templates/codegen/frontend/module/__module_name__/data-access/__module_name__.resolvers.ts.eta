@@ -52,11 +52,15 @@
     /* Path relative from `<ownBc>/<ownMod>/data-access/` to the TARGET module's
        data-access sub-barrel (HR-BARRELS-005 case 2), never its root barrel: the root
        re-exports features/, so when the target detail embeds this module the import
-       closes a runtime cycle (NG0919). */
+       closes a runtime cycle (NG0919). A self-referential relationship imports its own
+       list-config by the intra-module path: its own data-access barrel re-exports this file. */
     const sameBc = targetBcKebab === ownBcKebab;
-    const listConfigPath = sameBc
-      ? `../../${targetModKebab}/data-access`
-      : `../../../${targetBcKebab}/${targetModKebab}/data-access`;
+    const sameModule = sameBc && targetModKebab === modKebab;
+    const listConfigPath = sameModule
+      ? `./${modKebab}.list-config`
+      : sameBc
+        ? `../../${targetModKebab}/data-access`
+        : `../../../${targetBcKebab}/${targetModKebab}/data-access`;
 
     return {
       relSingular,
