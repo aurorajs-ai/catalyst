@@ -677,11 +677,11 @@ export class CoolifyApplicationAdapter implements ApplicationPort {
    * carries paths, never key material.
    */
   private oauthWhenMissingLocally(environmentName: string, source: MissingOauthKeys, rows: EnvRow[]): OauthKeys {
-    const held = rows.some((row) => !row.is_preview && row.key === 'OAUTH_PRIVATE_KEY' && Boolean(row.value));
+    const held = rows.some((row) => !row.is_preview && row.key === 'OAUTH_PRIVATE_KEY');
     if (held) {
       throw new Error(
         `The environment ${environmentName} already holds OAuth keys in Coolify, but ${source.missing.paths.join(' and ')} ` +
-          'does not exist, and generating a new pair would make every stored secret undecryptable. ' +
+          `${source.missing.paths.length === 1 ? 'does' : 'do'} not exist, and generating a new pair would make every stored secret undecryptable. ` +
           'Run provision from the checkout that holds the key pair, or copy the pair to those paths.',
       );
     }

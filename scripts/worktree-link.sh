@@ -106,7 +106,8 @@ fi
 # puede reutilizar el par del entorno y se niega a generar uno nuevo (invalidaría los secretos
 # ya cifrados). Opcionales: un proyecto sin despliegue no las tiene.
 for KEY in oauth-private.key oauth-public.key; do
-  if [ -e "$MAIN/backend/$KEY" ]; then
+  # Lo que ya exista en el worktree (fichero real o symlink) no se toca.
+  if [ -e "$MAIN/backend/$KEY" ] && [ ! -e "$W/backend/$KEY" ] && [ ! -L "$W/backend/$KEY" ]; then
     ln -sfn "$MAIN/backend/$KEY" "$W/backend/$KEY"
     echo "[worktree-link] backend/$KEY -> main."
   fi

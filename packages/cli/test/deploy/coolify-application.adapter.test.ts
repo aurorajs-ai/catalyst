@@ -733,12 +733,38 @@ describe('CoolifyApplicationAdapter', () => {
 
       expect(message).to.include(MISSING_PATHS[0]).and.to.include(MISSING_PATHS[1]);
       expect(message).to.match(/checkout|copy/);
+      expect(message).to.include('do not exist');
       expect(message).to.not.include(PEM_PRIVATE.trim().split('\n')[1]);
       expect(message).to.not.include('GENERATED-PRIVATE-SECRET');
       expect(local.generated()).to.equal(0);
       expect(server.api.filter((call) => call.path.endsWith('/envs/bulk'))).to.have.length(bulkBefore);
       expect(JSON.stringify(server.rows.get(backendOf(server).uuid as string))).to.equal(before);
       expect(server.kinds()).to.include('revoke');
+    });
+
+    it('refuses when the private key row exists with a null value: nothing is generated', async () => {
+      const server = new FakeServer();
+      await arrange({ server }).adapter.ensureApplications(makeTarget());
+      for (const row of server.rows.get(backendOf(server).uuid as string) ?? []) {
+        if (!row.is_preview && row.key === 'OAUTH_PRIVATE_KEY') row.value = null as unknown as string;
+      }
+
+      const local = missing();
+      await rejection(arrange({ oauth: local.source, server }).adapter.ensureApplications(makeTarget()));
+
+      expect(local.generated()).to.equal(0);
+    });
+
+    it('names only the path that is actually missing', async () => {
+      const server = new FakeServer();
+      await arrange({ server }).adapter.ensureApplications(makeTarget());
+      const source = { missing: { generate: () => GENERATED, paths: [MISSING_PATHS[1]] } };
+
+      const message = await rejection(arrange({ oauth: source, server }).adapter.ensureApplications(makeTarget()));
+
+      expect(message).to.include(MISSING_PATHS[1]).and.to.not.include(MISSING_PATHS[0]);
+      expect(message).to.not.include(' and /proj');
+      expect(message).to.include('does not exist');
     });
 
     it('generates and uploads the pair when the backend holds no OAuth key yet', async () => {

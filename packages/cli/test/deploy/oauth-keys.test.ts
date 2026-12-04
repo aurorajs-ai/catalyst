@@ -58,4 +58,44 @@ describe('readOauthSource', () => {
     expect(readFileSync(join(dir, 'oauth-public.key'), 'utf8')).to.equal(pair.publicKey);
     expect(pair.privateKey).to.include('BEGIN RSA PRIVATE KEY');
   });
+
+  it('hands the same pair to every environment sharing the directory', () => {
+    const first = readOauthSource(dir);
+    const second = readOauthSource(dir);
+    if (!('missing' in first) || !('missing' in second)) throw new Error('expected a missing pair');
+
+    const a = first.missing.generate();
+    const b = second.missing.generate();
+
+    expect(b).to.deep.equal(a);
+    expect(readFileSync(join(dir, 'oauth-private.key'), 'utf8')).to.equal(a.privateKey);
+    expect(readFileSync(join(dir, 'oauth-public.key'), 'utf8')).to.equal(a.publicKey);
+  });
+
+  it('never overwrites a lone file: generate throws and the file keeps its content', () => {
+    writeFileSync(join(dir, 'oauth-private.key'), 'PRIV');
+    const source = readOauthSource(dir);
+    if (!('missing' in source)) throw new Error('expected a missing pair');
+
+    expect(() => source.missing.generate()).to.throw(/EEXIST/);
+    expect(readFileSync(join(dir, 'oauth-private.key'), 'utf8')).to.equal('PRIV');
+    expect(existsSync(join(dir, 'oauth-public.key'))).to.equal(false);
+  });
+
+  it('never writes a private key beside a lone public key it does not match', () => {
+    writeFileSync(join(dir, 'oauth-public.key'), 'PUB');
+    const source = readOauthSource(dir);
+    if (!('missing' in source)) throw new Error('expected a missing pair');
+
+    expect(() => source.missing.generate()).to.throw(/EEXIST/);
+    expect(existsSync(join(dir, 'oauth-private.key'))).to.equal(false);
+    expect(readFileSync(join(dir, 'oauth-public.key'), 'utf8')).to.equal('PUB');
+  });
+
+  it('names only the missing file when the other one exists', () => {
+    writeFileSync(join(dir, 'oauth-private.key'), 'PRIV');
+    const source = readOauthSource(dir);
+
+    expect('missing' in source && source.missing.paths).to.deep.equal([join(dir, 'oauth-public.key')]);
+  });
 });
