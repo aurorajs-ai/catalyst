@@ -4,7 +4,7 @@ title: Grafo de dependencias del tablero (generado, no editar)
 status: To Do
 assignee: []
 created_date: '2026-09-17T10:53:00Z'
-updated_date: '2026-12-04T20:17:49Z'
+updated_date: '2026-12-04T21:35:25Z'
 labels:
   - tier:minor
   - lane:frontier
@@ -51,4 +51,5 @@ EN ESPERA
   T-437 [To Do] - Clasificador de relevancia para el modo manos libres  espera a: T-436
   T-459 [To Do] - Auditoría de cambios de datos: AuditingWriter transaccional e inmutable  espera a: T-458
   T-460 [To Do] - Monitorización de mensajes con sistemas externos  espera a: T-458
+  T-478 [To Do] - Los proyectos generados comprueban en las pull requests que el esquema de Drizzle tiene su migración  espera a: T-475
 <!-- SECTION:DESCRIPTION:END -->
