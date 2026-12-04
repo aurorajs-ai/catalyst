@@ -21,7 +21,7 @@
       "path": "frontend/src/app/domains/admin/apps/iam/tenant/data-access/tenant.list-config.ts"
     },
     {
-      "integrity": "sha1:35925ed833ef3bef00629134b51799e7efe346e5",
+      "integrity": "sha1:c84effee7cd7977254cb5a28fbc6b2a13beb24c6",
       "path": "frontend/src/app/domains/admin/apps/iam/tenant/data-access/tenant.resolvers.ts"
     },
     {
