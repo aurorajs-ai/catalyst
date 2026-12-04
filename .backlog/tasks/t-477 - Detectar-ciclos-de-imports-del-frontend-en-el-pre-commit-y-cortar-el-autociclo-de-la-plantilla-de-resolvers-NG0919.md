@@ -7,7 +7,7 @@ status: Done
 assignee:
   - '@carlos'
 created_date: '2026-12-04T10:12:24Z'
-updated_date: '2026-12-04T19:32:38Z'
+updated_date: '2026-12-04T19:37:13Z'
 labels:
   - tier:medium
   - lane:frontier
@@ -68,10 +68,10 @@ Files to touch:
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Scoped tests pass with the command declared in the task
-- [ ] #2 Prettier and barrels lint pass on the diff
-- [ ] #3 Every acceptance criterion is checked with evidence
-- [ ] #4 PR opened to main or to the parent branch
+- [x] #1 Scoped tests pass with the command declared in the task
+- [x] #2 Prettier and barrels lint pass on the diff
+- [x] #3 Every acceptance criterion is checked with evidence
+- [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
 
 ## Implementation Notes
