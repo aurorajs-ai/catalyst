@@ -21,8 +21,8 @@
 
 The change touches `iam/tenant` only as an import path of a generated frontend data loader, not authentication or authorization wiring, so no security-review task is scheduled.
 
-- [ ] 4.1 SPEC CONFORMITY: a read-only verifier in fresh context walks every requirement and scenario of both delta specs and classifies each one as implemented, partial or missing, with file:line and the covering test or measurement. Any partial or missing item returns to implementation before 4.2.
-- [ ] 4.2 FINAL verification: `judgment-day` single-judge mode in fresh context over the diff, plus `/code-review medium` because the diff touches `packages/`. The judge also checks that the test of 1.1 fails when the template change is reverted. Fix verified findings.
+- [x] 4.1 SPEC CONFORMITY: a read-only verifier in fresh context walks every requirement and scenario of both delta specs and classifies each one as implemented, partial or missing, with file:line and the covering test or measurement. Any partial or missing item returns to implementation before 4.2.
+- [x] 4.2 FINAL verification: `judgment-day` single-judge mode in fresh context over the diff, plus `/code-review medium` because the diff touches `packages/`. The judge also checks that the test of 1.1 fails when the template change is reverted. Fix verified findings.
 
 ## Workflow follow-up
 
