@@ -3,11 +3,11 @@ id: T-477
 title: >-
   Detectar ciclos de imports del frontend en el pre-commit y cortar el autociclo
   de la plantilla de resolvers (NG0919)
-status: In Progress
+status: Done
 assignee:
   - '@carlos'
 created_date: '2026-12-04T10:12:24Z'
-updated_date: '2026-12-04T17:23:13Z'
+updated_date: '2026-12-04T19:32:38Z'
 labels:
   - tier:medium
   - lane:frontier
@@ -126,6 +126,14 @@ created: 2026-12-04T17:23:13Z
 ---
 
 Done escrito a mano revertido a In Progress: la rama task/T-477 existe pero GitHub no reporta su PR como mergeada (estado: OPEN).
+
+---
+
+created: 2026-12-04T19:32:38Z
+
+---
+
+PR mergeado: tarea completada.
 
 ---
 <!-- COMMENTS:END -->
