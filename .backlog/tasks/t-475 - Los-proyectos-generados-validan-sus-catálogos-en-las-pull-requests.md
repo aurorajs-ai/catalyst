@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@carlos'
 created_date: '2026-12-03T20:16:03Z'
-updated_date: '2026-12-04T19:44:48Z'
+updated_date: '2026-12-04T21:22:48Z'
 labels:
   - tier:medium
   - lane:frontier
@@ -59,3 +59,9 @@ Files to touch:
 - [ ] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+2026-12-04 · Puerta de artefactos (explore): consentimiento explícito del humano para el workflow de catálogo en la plantilla del monorepo. Decisión: ni copia a mano ni plantilla generalizada; se añade .github/workflows/business-rules-check.yml a la lista del espejo de scripts/packager/monorepo.mjs (la plantilla es espejo y cli-template-drift-check.yml impide que diverjan). El fichero de Catalyst se mantiene genérico (quitar la cita a openspec/changes/add-business-rules-system/design.md) y sus paths añaden blueprint/*/actions.yaml, docs/manual/** y frontend/public/i18n/**.
+<!-- SECTION:NOTES:END -->
