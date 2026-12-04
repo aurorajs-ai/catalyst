@@ -14,9 +14,12 @@ export interface OauthKeys {
  */
 export interface MissingOauthKeys {
   missing: {
-    /** Generates an RSA pair, writes it to `paths` (private key `0600`) and returns it. */
+    /**
+     * Generates an RSA pair, writes it to `paths` (private key `0600`) and returns it. When another
+     * environment sharing the directory already wrote the pair, returns that one. Never overwrites a file.
+     */
     generate(): OauthKeys;
-    /** The private and the public key file that were expected. */
+    /** The key files that do not exist (the private one, the public one, or both). */
     paths: string[];
   };
 }
@@ -35,6 +38,15 @@ export function readOauthSource(dir: string): OauthSource {
   return {
     missing: {
       generate() {
+        if (existsSync(privPath) && existsSync(pubPath)) {
+          return { privateKey: readFileSync(privPath, 'utf8'), publicKey: readFileSync(pubPath, 'utf8') };
+        }
+
+        // A lone file would end up paired with a different key: refuse before generating anything.
+        for (const path of [privPath, pubPath]) {
+          if (existsSync(path)) throw new Error(`EEXIST: ${path} exists but its pair does not`);
+        }
+
         const { privateKey, publicKey } = generateKeyPairSync('rsa', {
           modulusLength: 2048,
           privateKeyEncoding: { format: 'pem', type: 'pkcs1' },
@@ -42,13 +54,14 @@ export function readOauthSource(dir: string): OauthSource {
         });
 
         mkdirSync(dir, { recursive: true });
-        // The private key is born readable by its owner only.
-        writeFileSync(privPath, privateKey, { mode: 0o600 });
-        writeFileSync(pubPath, publicKey);
+        // 'wx': an existing file (a lone key, a symlink) throws instead of being replaced. The private
+        // key is born readable by its owner only.
+        writeFileSync(privPath, privateKey, { flag: 'wx', mode: 0o600 });
+        writeFileSync(pubPath, publicKey, { flag: 'wx' });
 
         return { privateKey, publicKey };
       },
-      paths: [privPath, pubPath],
+      paths: [privPath, pubPath].filter((path) => !existsSync(path)),
     },
   };
 }
