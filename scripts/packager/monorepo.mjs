@@ -22,9 +22,12 @@ async function copyMonorepo() {
       // callback are generic; the tasks under `.backlog/tasks/` belong to this repository.
       '.backlog/config.yml',
       '.claude/**',
-      // The graph workflow is generic (nothing catalyst-specific) and refreshes the `board:graph`
-      // holder `catalyst new` creates; the other workflows of this repository are its own CI.
+      // Only the workflows a project needs as they are travel; the rest test the packages of this
+      // repository. Both ship byte-equal, so they must stay generic: no path only this repository has.
+      // The graph workflow refreshes the `board:graph` holder `catalyst new` creates.
       '.github/workflows/backlog-graph.yml',
+      // The catalog check validates business rules, processes and the manual on every pull request.
+      '.github/workflows/business-rules-check.yml',
       '.husky/**',
       '.vscode/**',
       'blueprint/harness-rules-index.json',

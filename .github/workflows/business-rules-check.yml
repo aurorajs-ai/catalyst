@@ -1,13 +1,18 @@
-# Structural checks for the business-rules catalog. Backstop to the local
-# pre-commit hook (.husky/pre-commit). Validates frontmatter, detects
-# duplicate IDs, ensures the committed index is in sync with the source
-# markdown, and reports orphan/zombie citations.
+# Structural checks for the catalogs: business rules, business processes and
+# the user manual. Backstop to the local pre-commit hook (.husky/pre-commit),
+# which `--no-verify` skips. Validates frontmatter, detects duplicate IDs,
+# checks the process catalogs, compiles the manual, ensures the committed
+# index is in sync with the source markdown, and reports orphan/zombie
+# citations.
+#
+# The packager mirrors this file into every project the CLI generates
+# (scripts/packager/monorepo.mjs), so it must stay generic: nothing in it may
+# point at a file only this repository has.
 #
 # Semantic tension detection (pairwise analysis of contradictions between
 # rules) is NOT part of any automated job by design — it lives in the
 # /business-rules:audit slash command (script + LLM continuation) and runs
-# only when invoked from Claude Code. See Decision 12 in
-# openspec/changes/add-business-rules-system/design.md.
+# only when invoked from Claude Code.
 name: Business rules — structural check
 
 on:
@@ -22,9 +27,15 @@ on:
       - 'scripts/business-rules/**'
       - 'blueprint/*/processes.yaml'
       - 'scripts/processes/**'
+      # Inputs of `manual:compile`: the navigation tree and its labels, the
+      # guided actions, and the per-BC and general chapters and tours.
       - 'frontend/src/app/domains/admin/navigation-data.ts'
       - 'frontend/src/app/domains/admin/apps/*/*.navigation.ts'
+      - 'frontend/public/i18n/**'
+      - 'blueprint/*/actions.yaml'
       - 'blueprint/*/manual/**'
+      - 'docs/manual/**'
+      - 'scripts/manual/**'
       - 'package.json'
       - 'pnpm-lock.yaml'
       - '.github/workflows/business-rules-check.yml'
