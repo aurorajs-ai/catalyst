@@ -4,7 +4,7 @@ title: Grafo de dependencias del tablero (generado, no editar)
 status: To Do
 assignee: []
 created_date: '2026-09-17T10:53:00Z'
-updated_date: '2026-12-03T20:53:07Z'
+updated_date: '2026-12-04T09:09:09Z'
 labels:
   - tier:minor
   - lane:frontier
@@ -46,6 +46,7 @@ LISTAS — sin dependencias abiertas
   T-472 [To Do] - Propuesta formal del gestor de agentes versionados con batería de pruebas común
   T-474 [To Do] - Flag en el YAML para ocultar un módulo del menú de navegación
   T-475 [To Do] - Los proyectos generados validan sus catálogos en las pull requests
+  T-476 [In Progress] - provision no debe sustituir las claves OAuth de un entorno por un par generado
 EN ESPERA
   T-341 [To Do] - Instalar el portal de proveedores en la aplicación de ACME y desplegarlo en su VM de Azure  espera a: T-341.1
   T-437 [To Do] - Clasificador de relevancia para el modo manos libres  espera a: T-436
