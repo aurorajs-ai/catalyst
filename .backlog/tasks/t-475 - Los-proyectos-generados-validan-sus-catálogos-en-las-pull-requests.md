@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@carlos'
 created_date: '2026-12-03T20:16:03Z'
-updated_date: '2026-12-04T21:46:49Z'
+updated_date: '2026-12-04T21:52:23Z'
 labels:
   - tier:medium
   - lane:frontier
@@ -68,4 +68,6 @@ Files to touch:
 Cambio OpenSpec: openspec/changes/ship-catalog-check-workflow-to-scaffold (rama task/T-475). Criterio #5 decidido: el workflow no ejecuta cycles (sin incidente; el pre-commit que lo ejecuta viaja idéntico a la plantilla). schema-drift-check.yml queda fuera, en T-478.
 
 Evidencia 3.1 (2026-12-04, worktree task/T-475): pnpm manual:compile sale con 0 (730 secciones). Con la ruta de la acción create-state-transition de blueprint/automation/actions.yaml cambiada a /automation/removed-route: 'action "create-state-transition" declares route "/automation/removed-route", which no navigation item has', exit 1. Fichero restaurado.
+
+Evidencia 3.3 (2026-12-04): clon desechable de tradichem-production-planning (main f3dbfb15, aurora.lock.yaml cliVersion 5.3.1: identity, reporting, tools). node <worktree>/packages/cli/bin/run.js upgrade sale con 0; el commit a0169d6f 'chore(scaffold): catalyst-cli 5.3.2' de aurora/scaffold añade .github/workflows/business-rules-check.yml (94 líneas), idéntico byte a byte al de Catalyst tras el merge. En el clon: br:validate 0 (catálogo válido), processes:validate 0 (4 ficheros), manual:compile 0 (456 secciones), br:generate solo cambia generatedAt y la línea Generado (sincronía OK).
 <!-- SECTION:NOTES:END -->
