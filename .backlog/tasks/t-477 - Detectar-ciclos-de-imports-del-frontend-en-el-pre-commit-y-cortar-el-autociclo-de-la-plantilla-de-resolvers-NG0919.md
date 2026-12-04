@@ -7,7 +7,7 @@ status: Done
 assignee:
   - '@carlos'
 created_date: '2026-12-04T10:12:24Z'
-updated_date: '2026-12-04T17:12:48Z'
+updated_date: '2026-12-04T17:15:52Z'
 labels:
   - tier:medium
   - lane:frontier
@@ -19,6 +19,8 @@ dependencies: []
 references:
   - T-473
   - https://github.com/aurorajs-ai/catalyst/pull/820
+  - https://github.com/aurorajs-ai/catalyst/pull/821
+  - https://github.com/aurorajs-ai/docs/pull/28
 priority: high
 type: bug
 ordinal: 350001
@@ -61,7 +63,7 @@ Files to touch:
 - [x] #3 dpdm entra como devDependency de versión exacta en frontend/package.json del monorepo y del scaffold, y en el lockfile
 - [x] #4 El pre-commit compartido (monorepo y plantilla, idénticos) bloquea un commit que deja un ciclo en frontend/src, probado con un ciclo provocado
 - [x] #5 La doc de HR-BARRELS-005 indica que los ciclos los detecta dpdm y cómo ejecutarlo
-- [ ] #6 Documentación técnica revisada con catalyst-docs-from-spec (tarea y diff) — sin cambios | actualizada <PR de docs>
+- [x] #6 Documentación técnica revisada con catalyst-docs-from-spec (tarea y diff) — sin cambios | actualizada <PR de docs>
 <!-- AC:END -->
 
 ## Definition of Done
@@ -100,6 +102,12 @@ Files to touch:
 - **Fallos de entorno:** ninguno
 - **Tiempo de ciclo:** desconocido
 - **Fuente:** PR #820
+
+## Cierre tras el merge
+
+- Cambio de OpenSpec archivado en `openspec/changes/archive/2026-12-04-detect-frontend-import-cycles/`, con las specs sincronizadas: nueva `frontend-import-cycle-guard` y un requisito añadido a `frontend-module-generator` (PR #821).
+- Reglas de negocio: `sin cambios` (la propuesta declara None).
+- Documentación técnica (#6): actualizada en aurorajs-ai/docs#28, sección «Import cycles» de `concepts/frontend/aurora-import-surface` (EN y ES).
 <!-- SECTION:NOTES:END -->
 
 ## Comments
