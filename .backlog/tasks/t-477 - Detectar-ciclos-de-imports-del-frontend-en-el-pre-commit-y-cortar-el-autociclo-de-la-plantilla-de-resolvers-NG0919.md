@@ -3,11 +3,11 @@ id: T-477
 title: >-
   Detectar ciclos de imports del frontend en el pre-commit y cortar el autociclo
   de la plantilla de resolvers (NG0919)
-status: In Progress
+status: Done
 assignee:
   - '@carlos'
 created_date: '2026-12-04T10:12:24Z'
-updated_date: '2026-12-04T10:31:59Z'
+updated_date: '2026-12-04T17:12:48Z'
 labels:
   - tier:medium
   - lane:frontier
@@ -101,3 +101,15 @@ Files to touch:
 - **Tiempo de ciclo:** desconocido
 - **Fuente:** PR #820
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-12-04T17:12:48Z
+
+---
+
+PR mergeado: tarea completada.
+
+---
+<!-- COMMENTS:END -->
