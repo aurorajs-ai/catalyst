@@ -1,11 +1,11 @@
 ---
 id: T-476
 title: provision no debe sustituir las claves OAuth de un entorno por un par generado
-status: In Progress
+status: Done
 assignee:
   - '@carlos'
 created_date: '2026-12-04T08:59:30Z'
-updated_date: '2026-12-04T19:40:57Z'
+updated_date: '2026-12-04T20:02:42Z'
 labels:
   - tier:medium
   - lane:frontier
@@ -76,3 +76,15 @@ Files to touch:
 - **Tiempo de ciclo:** desconocido
 - **Fuente:** PR #822
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-12-04T20:02:42Z
+
+---
+
+PR mergeado: tarea completada.
+
+---
+<!-- COMMENTS:END -->
