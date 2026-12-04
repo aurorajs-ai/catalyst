@@ -104,3 +104,20 @@ EOF
     echo "✓ hr:lint-barrels: sin violaciones blocking en los ficheros staged."
   fi
 fi
+
+# Import cycles: a runtime cycle in frontend/src lets a standalone component reach another
+# component's `imports:` as undefined, and the screen breaks with NG0919 while tsc and the unit
+# tests stay green. hr:lint-barrels checks the SHAPE of each import; this checks the GRAPH.
+# Type-only imports are ignored (-T): they are erased before runtime.
+# Reproduce: pnpm --filter aurora-front cycles
+staged_front_ts=$(git diff --cached --name-only --diff-filter=ACMR | grep -E '^frontend/src/.*\.ts$' || true)
+
+if [ -n "$staged_front_ts" ]; then
+  echo "› cycles: buscando ciclos de imports en frontend/src…"
+  if ! pnpm --silent --filter aurora-front cycles; then
+    echo "✗ cycles: hay un ciclo de imports en frontend/src (riesgo de NG0919 en ejecución)."
+    echo "  Corta el ciclo en su origen (normalmente, un sub-barrel más estrecho) y vuelve a commitear."
+    exit 1
+  fi
+  echo "✓ cycles: sin ciclos de imports."
+fi
