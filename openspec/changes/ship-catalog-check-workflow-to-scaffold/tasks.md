@@ -15,12 +15,12 @@
 ## 3. Verify the behavior end to end
 
 - [x] 3.1 Reproduce the globex PR #38 case locally: in the worktree, make an action of a `blueprint/<bc>/actions.yaml` point at a route no navigation item has, run `pnpm manual:compile`, see the "which no navigation item has" error, and revert. Verify: the command output, recorded in the task notes.
-- [ ] 3.2 With the owner's explicit OK, open a throwaway draft pull request from `task/T-475` that changes only one `actions.yaml` route; see `Business rules — structural check` trigger and fail on `manual:compile`; close it and delete its branch. Verify: the run URL, recorded in the task notes.
+- [x] 3.2 With the owner's explicit OK, open a throwaway draft pull request from `task/T-475` that changes only one `actions.yaml` route; see `Business rules — structural check` trigger and fail on `manual:compile`; close it and delete its branch. Verify: the run URL, recorded in the task notes.
 - [x] 3.3 Run the worktree's CLI build (`node <worktree>/packages/cli/bin/run.js upgrade`) on a disposable clone of a real project or a project created with the previous CLI; confirm the `aurora/scaffold` merge adds `.github/workflows/business-rules-check.yml`, and that `br:validate`, `processes:validate` and `manual:compile` pass there. Verify: the file in the merged tree and the command outputs, recorded in the task notes.
 
 ## 4. Review gates
 
-- [ ] 4.1 SPEC CONFORMITY: a fresh-context, read-only verifier walks every requirement and scenario of `specs/scaffold-harness-runtime/spec.md` and classifies each as implemented, partial or missing, with file:line and the covering test or recorded evidence. Any partial or missing item goes back to implementation before 4.2.
+- [x] 4.1 SPEC CONFORMITY: a fresh-context, read-only verifier walks every requirement and scenario of `specs/scaffold-harness-runtime/spec.md` and classifies each as implemented, partial or missing, with file:line and the covering test or recorded evidence. Any partial or missing item goes back to implementation before 4.2.
 - [ ] 4.2 FINAL verification: `judgment-day` in single-judge mode, fresh context, with T-475's acceptance criteria as the checklist; fix every verified finding.
 
 ## Workflow follow-up
