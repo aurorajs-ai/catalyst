@@ -7,7 +7,7 @@ status: In Progress
 assignee:
   - '@carlos'
 created_date: '2026-12-04T21:27:26Z'
-updated_date: '2026-12-05T09:23:02Z'
+updated_date: '2026-12-05T12:51:50Z'
 labels:
   - tier:medium
   - lane:frontier
@@ -42,17 +42,35 @@ Files to touch:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 El espejo del packager copia schema-drift-check.yml a la plantilla del monorepo, y el fichero no cita documentos que solo existen en Catalyst
-- [ ] #2 En un proyecto generado o un fixture, una PR que cambia un *.schema.ts sin su migración hace fallar el workflow, y una PR con su migración lo pasa
-- [ ] #3 Un proyecto instalado recibe el workflow con catalyst upgrade por la rama aurora/scaffold
-- [ ] #4 Procesos y reglas de negocio de cli revisados: procesos con /processes:check, reglas con /business-rules:check — sin cambios | actualizados <ids>
+- [x] #1 El espejo del packager copia schema-drift-check.yml a la plantilla del monorepo, y el fichero no cita documentos que solo existen en Catalyst
+- [x] #2 En un proyecto generado o un fixture, una PR que cambia un *.schema.ts sin su migración hace fallar el workflow, y una PR con su migración lo pasa
+- [x] #3 Un proyecto instalado recibe el workflow con catalyst upgrade por la rama aurora/scaffold
+- [x] #4 Procesos y reglas de negocio de cli revisados: procesos con /processes:check, reglas con /business-rules:check — sin cambios | actualizados <ids>
 - [ ] #5 Documentación técnica revisada con catalyst-docs-from-spec (tarea y diff) — sin cambios | actualizada <PR de docs>
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Scoped tests pass with the command declared in the task
-- [ ] #2 Prettier and barrels lint pass on the diff
+- [x] #1 Scoped tests pass with the command declared in the task
+- [x] #2 Prettier and barrels lint pass on the diff
 - [ ] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Vía directa (decisión del propietario, 2026-12-05). Rama task/T-478, commits d8b349ea9 y 4d388931a.
+
+#1 scripts/packager/monorepo.mjs copia .github/workflows/schema-drift-check.yml; la plantilla lo trae byte a byte (test nuevo en monorepo-mirror-artifacts.test.mjs; test:packager 528/528). La cabecera ya no cita el design.md de harden-drizzle-migration-workflow, que solo existe en Catalyst, y avisa de que el fichero debe quedar genérico. Ruta añadida a cli-template-drift-check.yml y al README del packager.
+
+#2 Proyecto de `catalyst new` con el CLI de la rama (scratchpad), esquema de prueba en backend/src/@app/demo/thing/infrastructure/drizzle/: sin migración → db:check exit 1; tras db:generate --name init → exit 0; columna nueva sin migración → exit 1; tras db:generate --name add_code → exit 0. db:check es el único paso del workflow; todas las rutas de su filtro paths existen en un proyecto generado (verificado por el juez).
+
+#3 Copia desechable de globex-production-planning (cliVersion 5.3.1), `catalyst upgrade` con el CLI 5.3.2 de la rama: el render de aurora/scaffold deja .github/workflows/schema-drift-check.yml en el árbol, idéntico byte a byte. El commit del merge se paró en el hook commit-msg por falta de node_modules en la copia (npx --no commitlint), no por el upgrade.
+
+#4 cli no tiene blueprint/cli: sin procesos ni reglas propias. processes:validate 9 ficheros OK; br:validate 0 errores 0 avisos. Sin cambios.
+
+#5 Pendiente: docs/src/content/docs/{en,es}/guides/backend/manage-schema-migrations.md dice que `catalyst new` no trae un workflow para db:check; deja de ser verdad con este cambio.
+
+Verificación: judgment-day (1 juez, opus) APPROVED sin hallazgos, conformidad #1–#3 presente. /code-review medium: 2 nits; aplicado el aviso de genericidad en la cabecera (4d388931a); descartado añadir requisito a scaffold-harness-runtime (vía directa elegida). Prettier y lint de barrels: no aplican (el diff no toca backend/, frontend/ ni .ts).
+<!-- SECTION:NOTES:END -->
