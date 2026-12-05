@@ -3,10 +3,11 @@ id: T-478
 title: >-
   Los proyectos generados comprueban en las pull requests que el esquema de
   Drizzle tiene su migración
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@carlos'
 created_date: '2026-12-04T21:27:26Z'
-updated_date: '2026-12-04T21:27:30Z'
+updated_date: '2026-12-05T09:23:02Z'
 labels:
   - tier:medium
   - lane:frontier
