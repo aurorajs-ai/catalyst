@@ -1,9 +1,11 @@
 ---
 id: T-474
 title: Flag en el YAML para ocultar un módulo del menú de navegación
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@carlos'
 created_date: '2026-12-03T19:49:47Z'
+updated_date: '2026-12-05T09:10:03Z'
 labels:
   - tier:medium
   - lane:frontier
