@@ -23,11 +23,13 @@ async function copyMonorepo() {
       '.backlog/config.yml',
       '.claude/**',
       // Only the workflows a project needs as they are travel; the rest test the packages of this
-      // repository. Both ship byte-equal, so they must stay generic: no path only this repository has.
+      // repository. They ship byte-equal, so they must stay generic: no path only this repository has.
       // The graph workflow refreshes the `board:graph` holder `catalyst new` creates.
       '.github/workflows/backlog-graph.yml',
       // The catalog check validates business rules, processes and the manual on every pull request.
       '.github/workflows/business-rules-check.yml',
+      // The drift check fails a pull request that changes a `*.schema.ts` without its migration.
+      '.github/workflows/schema-drift-check.yml',
       '.husky/**',
       '.vscode/**',
       'blueprint/harness-rules-index.json',
