@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@carlos'
 created_date: '2026-12-03T20:16:03Z'
-updated_date: '2026-12-05T08:56:22Z'
+updated_date: '2026-12-05T08:58:21Z'
 labels:
   - tier:medium
   - lane:frontier
@@ -49,7 +49,7 @@ Files to touch:
 - [x] #5 Decidido y documentado si el workflow ejecuta también pnpm --filter aurora-front cycles (dpdm, T-477) para cubrir los commits hechos con --no-verify
 - [x] #6 Consentimiento explícito del artefacto registrado en el explore antes de crear el workflow, con la evaluación copia vs generalización de business-rules-check.yml
 - [x] #7 Procesos y reglas de negocio de cli revisados: procesos con /processes:check, reglas con /business-rules:check — sin cambios | actualizados <ids>
-- [ ] #8 Documentación técnica revisada con catalyst-docs-from-spec (tarea y diff) — sin cambios | actualizada <PR de docs>
+- [x] #8 Documentación técnica revisada con catalyst-docs-from-spec (tarea y diff) — sin cambios | actualizada <PR de docs>
 <!-- AC:END -->
 
 ## Definition of Done
@@ -78,4 +78,17 @@ Evidencia 3.3 (2026-12-04): clon desechable de globex-production-planning (main 
 4.2 judgment-day (un juez, criterios 1-6 de T-475): JUDGMENT APPROVED. 0 BLOCKER/CRITICAL/WARNING real. 1 WARNING (theoretical) en INFO: un proyecto sin blueprint/business-rules-index.json versionado fallaría processes:validate con ENOENT; sin incidente (globex lo tiene versionado, evidencia 3.3).
 
 Criterios: #1 business-rules-check.yml (br:validate, processes:validate, manual:compile, sincronía del índice, citations con || true). #2 paths de business-rules-check.yml, PR de prueba #823 (run 47499483758) y evidencia 3.1. #3 NODE_VERSION 26. #4 evidencia 3.3 (clon de globex, commit a0169d6f en aurora/scaffold). #5 sin cycles, en design.md y en la spec. #6 consentimiento en notas y design.md. #7 cli: /processes:check sin cambios (processes:validate y manual:compile en verde, sin ficheros de BC en el diff); /business-rules:check sin cambios (0 reglas impactadas). Prettier y lint de barrels: no aplican (el diff no toca backend/, frontend/ ni ficheros .ts).
+
+#8 documentación técnica actualizada: aurorajs-ai/docs#30 (business-rules-architecture, EN y ES). PR de la tarea: #824.
+
+## Registro de ejecución
+
+- **Modo:** supervisada — mode:supervised en el triaje; cambio en la plantilla del CLI con consentimiento de artefacto
+- **Resultado del intento 1:** Done
+- **Rondas de corrección:** 1 — revisor: judgment-day
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** 4 — tipo: otra
+- **Fallos de entorno:** ninguno
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #824
 <!-- SECTION:NOTES:END -->
