@@ -1,14 +1,22 @@
 import select from '@inquirer/select';
-import { Command, Flags } from '@oclif/core';
-import {
-  existsSync,
-  mkdirSync,
-  readdirSync,
-  readFileSync,
-  writeFileSync,
-} from 'node:fs';
-import { dirname, join, relative, resolve } from 'node:path';
+import { Command } from '@oclif/core';
+import { existsSync, readdirSync } from 'node:fs';
+import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+
+import type { PostMergeSteps } from '../../generator/handlers/post-merge.handler.js';
+
+import { SCAFFOLD_BRANCH } from '../../generator/domain/config.js';
+import { loadPackageSet } from '../../generator/domain/package-manifest-loader.js';
+import { fetchPackageSources, lockedSourceEntries } from '../../generator/domain/package-source-fetch.js';
+import { readProjectLockfile } from '../../generator/domain/project-lockfile-io.js';
+import {
+  lockedPackageNames,
+  PROJECT_LOCKFILE_FILE,
+  PROJECT_LOCKFILE_NOT_FOUND,
+} from '../../generator/domain/project-lockfile.js';
+import { getBaseTemplatesDir } from '../../generator/engine/template-engine.js';
+import { renderAndMergeProject } from '../../generator/handlers/upgrade.handler.js';
 
 /**
  * The pipeline sets, beside the compiled module: `dist/templates/pipeline` once built and
@@ -24,56 +32,104 @@ export function getPipelineTemplatesDir(): string {
   );
 }
 
-/** Every file under `dir`, dotfiles included, as paths relative to `dir`. */
-function listFiles(dir: string, base = dir): string[] {
-  return readdirSync(dir, { withFileTypes: true })
-    .flatMap((entry) => {
-      const path = join(dir, entry.name);
-      return entry.isDirectory() ? listFiles(path, base) : [relative(base, path)];
-    })
-    .sort();
-}
-
 export default class Pipeline extends Command {
-  static override description =
-    'Generate a deploy workflow and its supporting files from templates (interactive).';
-  static override examples = [
-    '<%= config.bin %> pipeline',
-    '<%= config.bin %> pipeline --force',
-  ];
-  static override flags = {
-    force: Flags.boolean({
-      char: 'f',
-      default: false,
-      description: 'Overwrite existing files of the set',
-    }),
-  };
+  // `oclif readme --multi` regenerates docs/pipeline.md from this text on every prepack: keep the
+  // command's documentation here, never in the generated file.
+  static override description = `Run it from the root of the project, on the branch that should receive the set. git must be on the PATH. It asks for the CI platform and the hosting platform (a prompt is skipped when only one option exists), then works like "catalyst add":
+
+1. It reads aurora.lock.yaml and refuses to run without it, or when the lockfile records a CLI version other than the running one: run "catalyst upgrade" first, because rendering at another version would upgrade the whole project as a side effect. It also refuses when the "${SCAFFOLD_BRANCH}" branch is missing.
+2. It records the chosen set in aurora.lock.yaml as "pipeline: <ci-platform>/<hosting-platform>" (for example "pipeline: github/coolify"), renders the scaffold, the locked packages and the set's files into a temporary directory, and commits that rendering on "${SCAFFOLD_BRANCH}" without touching the working tree.
+3. It runs "git merge --no-edit ${SCAFFOLD_BRANCH}" on the checked-out branch. The command never copies a file into the working tree: the merge does, and the merge commit is the record.
+
+From then on "catalyst upgrade" and "catalyst add" render the declared set too, so a template fix reaches the project through the three-way merge: a file you never changed takes the new content, a file you changed keeps your edits and receives only the set's own delta. A lockfile without the field renders no pipeline file; the CLI never infers a set from the files in the project.
+
+An existing file is merged, never overwritten, so the command has no overwrite flag. When you and the set change the same lines, the command exits non-zero, lists the conflicted files and leaves the merge in progress: resolve the markers, then "git add" and "git commit", or discard it with "git merge --abort".
+
+To adopt a project that already holds the files: run "catalyst upgrade" first if its lockfile is behind, then this command once. "${SCAFFOLD_BRANCH}" has no base for those files yet, so git merges them as two additions of the same path: files identical to the set merge cleanly, files that differ conflict once. After that commit "${SCAFFOLD_BRANCH}" holds the base and every later upgrade is a true three-way merge. Push "${SCAFFOLD_BRANCH}" together with the merged branch.
+
+To restore a pipeline file to its pristine rendering: git checkout ${SCAFFOLD_BRANCH} -- <path>
+To undo a conflicted run: git merge --abort
+To undo a completed run: git reset --hard ORIG_HEAD`;
+  static override examples = ['<%= config.bin %> pipeline'];
+  static override summary =
+    `Install a deploy workflow and its supporting files through the "${SCAFFOLD_BRANCH}" branch (interactive).`;
+
+  /** The install and codegen steps run after a clean merge; `undefined` runs the real ones. */
+  protected postMergeSteps(): PostMergeSteps | undefined {
+    return undefined;
+  }
 
   public async run(): Promise<void> {
-    const { flags } = await this.parse(Pipeline);
+    await this.parse(Pipeline);
 
     const from = await this.selectFrom();
     const to = await this.selectTo(from);
+    const set = `${from}/${to}`;
 
-    const setDir = resolve(getPipelineTemplatesDir(), from, to);
-    if (!existsSync(setDir)) {
-      this.error(`Template set not found: ${setDir}`);
+    if (!existsSync(resolve(getPipelineTemplatesDir(), from, to))) {
+      this.error(`Template set not found: ${set}`);
     }
 
-    const files = listFiles(setDir);
-    const existing = files.filter((file) => existsSync(resolve(file)));
+    const projectDir = process.cwd();
+    const lockfile = readProjectLockfile(projectDir);
 
-    if (existing.length > 0 && !flags.force) {
+    if (!lockfile) {
+      this.error(PROJECT_LOCKFILE_NOT_FOUND);
+    }
+
+    const cliVersion = this.config.version;
+
+    if (lockfile.cliVersion !== cliVersion) {
       this.error(
-        `These files already exist and nothing was written:\n${existing.map((file) => `  - ${file}`).join('\n')}\nUse --force to overwrite.`,
+        `${PROJECT_LOCKFILE_FILE} records catalyst-cli ${lockfile.cliVersion} but this is ${cliVersion}: run "catalyst upgrade" first. "catalyst pipeline" renders only at the version of the lockfile, so nothing was changed.`,
       );
     }
 
-    for (const file of files) {
-      const output = resolve(file);
-      mkdirSync(dirname(output), { recursive: true });
-      writeFileSync(output, readFileSync(join(setDir, file), 'utf8'), 'utf8');
-      this.log(`Generated: ${file}`);
+    const templatesDir = getBaseTemplatesDir();
+    // The render is the whole package set: every source entry is fetched before the first git write.
+    const fetched = fetchPackageSources(lockedSourceEntries(lockfile), cliVersion);
+
+    try {
+      const lockedNames = lockedPackageNames(lockfile);
+      const manifests = loadPackageSet(templatesDir, [...fetched.rootByName.values()])
+        .map((entry) => entry.manifest)
+        .filter((manifest) => lockedNames.includes(manifest.name));
+
+      const result = renderAndMergeProject({
+        cliVersion,
+        envPackages: [],
+        locked: lockfile.packages,
+        log: (message) => this.log(message),
+        manifests,
+        packageRoots: fetched.rootByName,
+        pipeline: set,
+        postMergeSteps: this.postMergeSteps(),
+        projectDir,
+        templatesDir,
+        tempPrefix: 'catalyst-pipeline-',
+      });
+
+      if (result.status === 'up-to-date') {
+        this.log('Nothing changed: the project already holds this rendering.');
+        return;
+      }
+
+      if (result.status === 'conflicts') {
+        this.error(
+          [
+            'The pipeline merge stopped on conflicts in:',
+            ...result.conflicts.map((path) => `  ${path}`),
+            'Resolve them, then "git add" and "git commit", or run "git merge --abort".',
+          ].join('\n'),
+          { exit: 1 },
+        );
+      }
+
+      this.log(
+        `Pipeline set "${set}" merged into the current branch. Undo it with "git reset --hard ORIG_HEAD".`,
+      );
+    } finally {
+      fetched.dispose();
     }
   }
 
