@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@carlos'
 created_date: '2026-12-03T19:49:47Z'
-updated_date: '2026-12-05T09:10:03Z'
+updated_date: '2026-12-05T14:59:02Z'
 labels:
   - tier:medium
   - lane:frontier
@@ -43,20 +43,37 @@ Files to touch:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Un módulo con `front.hideFromNavigation: true` no recibe entrada en `{bc}.navigation.ts` al ejecutar `catalyst generate`
-- [ ] #2 Un módulo sin el flag, o con `false`, mantiene el comportamiento actual (entrada añadida y backfill de permisos)
-- [ ] #3 Una entrada que ya existe en `{bc}.navigation.ts` no se borra al activar el flag
-- [ ] #4 El JSON Schema del YAML (`../schema/aurora-2.0.json`) acepta `front.hideFromNavigation` como boolean opcional
-- [ ] #5 Test en `generate-front-navigation.test.ts` que falla si se elimina la condición del flag
-- [ ] #6 La skill `catalyst-schema` documenta el flag
-- [ ] #7 Procesos y reglas de negocio de `cli` revisados: procesos con `/processes:check`, reglas con `/business-rules:check` — sin cambios | actualizados <ids>
+- [x] #1 Un módulo con `front.hideFromNavigation: true` no recibe entrada en `{bc}.navigation.ts` al ejecutar `catalyst generate`
+- [x] #2 Un módulo sin el flag, o con `false`, mantiene el comportamiento actual (entrada añadida y backfill de permisos)
+- [x] #3 Una entrada que ya existe en `{bc}.navigation.ts` no se borra al activar el flag
+- [x] #4 El JSON Schema del YAML (`../schema/aurora-2.0.json`) acepta `front.hideFromNavigation` como boolean opcional
+- [x] #5 Test en `generate-front-navigation.test.ts` que falla si se elimina la condición del flag
+- [x] #6 La skill `catalyst-schema` documenta el flag
+- [x] #7 Procesos y reglas de negocio de `cli` revisados: procesos con `/processes:check`, reglas con `/business-rules:check` — sin cambios | actualizados <ids>
 - [ ] #8 Documentación técnica revisada con `catalyst-docs-from-spec` (tarea y diff) — sin cambios | actualizada <PR de docs>
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Scoped tests pass with the command declared in the task
+- [x] #1 Scoped tests pass with the command declared in the task
 - [ ] #2 Prettier and barrels lint pass on the diff
 - [ ] #3 Every acceptance criterion is checked with evidence
-- [ ] #4 PR opened to main or to the parent branch
+- [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Evidencia de criterios (commit 49b6ad98b, rama task/T-474):
+- #1 y #3: code-writer.ts:957 `if (hideFromNavigation) return;` antes de leer o escribir el fichero; front.handler.ts:489 pasa `schema.front?.hideFromNavigation`.
+- #2: sin el flag o con false sigue el flujo actual; test generate-front-navigation.test.ts:399-411.
+- #4: aurora-2.0.json (repo schema, rama feat/front-hide-from-navigation, commit 1d813b1): `hideFromNavigation` boolean, default false, no requerido.
+- #5: bloque (10) de generate-front-navigation.test.ts:365-388; con la condición eliminada fallan 2 tests (comprobado).
+- #6: catalyst-schema/SKILL.md:230-232 y front-presentation.md:81-92; también catalyst-cli/SKILL.md:74 y :360.
+- #7: sin cambios — no existe blueprint/cli (sin processes.yaml ni reglas de negocio).
+- Tests: pnpm --dir packages/cli test → 5418 passing, 0 failing; lint exit 0.
+- Revisión: judgment-day (un juez) sin hallazgos graves; conformidad 1-6 presente.
+- #8 pendiente por decisión del usuario: la PR de docs se hace tras la fusión (modo B de catalyst-docs-from-spec); la guía afectada es configure-a-frontend-module.md.
+
+PR: aurorajs-ai/catalyst#827; JSON Schema: aurorajs-ai/schema#18. DoD #2: Prettier no está instalado en packages/cli y los cuatro ficheros TS ya divergían de Prettier en main (cientos de líneas); el diff no se reformateó.
+<!-- SECTION:NOTES:END -->
