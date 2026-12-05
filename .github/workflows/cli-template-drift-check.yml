@@ -30,6 +30,7 @@ on:
       - '.agents/**'
       - '.claude/**'
       - '.github/workflows/backlog-graph.yml'
+      - '.github/workflows/business-rules-check.yml'
       - '.husky/**'
       - '.vscode/**'
       - 'blueprint/*/business-rules/*.md'

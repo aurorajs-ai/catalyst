@@ -273,6 +273,18 @@ describe('the emitted multi-developer board files', () => {
     );
   });
 
+  // A project validates its catalogs on pull requests with the same workflow this repository uses;
+  // without it a broken `actions.yaml` route only surfaced in the deploy build (tradichem PR #38).
+  it("ships the catalog-check workflow byte-equal to this repository's own", () => {
+    const relative = path.join('.github', 'workflows', 'business-rules-check.yml');
+
+    assert.ok(fs.existsSync(path.join(TEMPLATE_DIR, relative)), `${relative} must be in the template`);
+    assert.equal(
+      fs.readFileSync(path.join(TEMPLATE_DIR, relative), 'utf8'),
+      fs.readFileSync(path.join(REPO_ROOT, relative), 'utf8'),
+    );
+  });
+
   it("ships an empty team roster, never this repository's developers", () => {
     const roster = fs.readFileSync(path.join(TEMPLATE_DIR, '.backlog', 'team.yaml'), 'utf8');
 
