@@ -4,7 +4,7 @@ title: Grafo de dependencias del tablero (generado, no editar)
 status: To Do
 assignee: []
 created_date: '2026-09-17T10:53:00Z'
-updated_date: '2026-12-04T21:35:25Z'
+updated_date: '2026-12-05T09:19:44Z'
 labels:
   - tier:minor
   - lane:frontier
@@ -44,7 +44,7 @@ LISTAS — sin dependencias abiertas
   T-467 [Blocked] - Servidor MCP de solo consulta para Claude Desktop
   T-469 [To Do] - El deploy sobrevive a un push forzado y upgrade actualiza los ficheros del pipeline
   T-472 [To Do] - Propuesta formal del gestor de agentes versionados con batería de pruebas común
-  T-474 [To Do] - Flag en el YAML para ocultar un módulo del menú de navegación
+  T-474 [In Progress] - Flag en el YAML para ocultar un módulo del menú de navegación
   T-475 [In Progress] - Los proyectos generados validan sus catálogos en las pull requests
 EN ESPERA
   T-341 [To Do] - Instalar el portal de proveedores en la aplicación de ACME y desplegarlo en su VM de Azure  espera a: T-341.1
