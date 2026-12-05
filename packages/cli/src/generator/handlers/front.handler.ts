@@ -486,6 +486,7 @@ async function addReferences(
       schema.moduleName,
       schema.moduleNames,
       schema.front?.outlineIcon,
+      schema.front?.hideFromNavigation,
     ),
   );
   await safeCodeWriterRun('generateFrontIconsProviders', () =>

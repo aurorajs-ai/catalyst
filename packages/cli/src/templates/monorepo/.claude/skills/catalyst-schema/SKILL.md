@@ -227,6 +227,9 @@ tables and mechanics are in [front-presentation.md](front-presentation.md).
   Identifier (`email`) or `'{code} - {name}'` template; default `name`.
 - **`front.dialogWidth`** takes a named token — `sm | md | lg | xl | full`, default `md` — never
   raw CSS. It is inert unless `front.detailMode: dialog`.
+- **`front.hideFromNavigation`** (boolean, default `false`): `true` skips the sidebar entry in
+  `<bc>.navigation.ts` — for a relation managed from its parent's detail. Generate never removes an
+  entry that already exists; delete it by hand.
 - **Form layout** — `widget.group` (section), `widget.span` (1–12 on a 12-column grid) and
   `widget.detailSort` (ordinal). ONE global sort drives everything: a group appears where its
   first field appears, and there is no group-level sort key. Give every field a `detailSort`.

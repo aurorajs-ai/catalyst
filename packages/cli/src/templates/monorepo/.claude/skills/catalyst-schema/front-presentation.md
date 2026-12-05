@@ -78,6 +78,19 @@ such check.
 
 ---
 
+## Front Config — `front.hideFromNavigation`
+
+```yaml
+front:
+  hideFromNavigation: true
+```
+
+Boolean, default `false`. When `true`, `catalyst generate` adds no sidebar entry for the module to
+`<bc>.navigation.ts` (routes are still generated). Use it for a relation managed from its parent's
+detail screen. An entry already in the file is left untouched — remove it by hand.
+
+---
+
 ## Front Config — `front.dialogWidth` (for `front.detailMode: dialog`)
 
 `front.dialogWidth` controls how wide the create/edit dialog opens. It is **only meaningful
