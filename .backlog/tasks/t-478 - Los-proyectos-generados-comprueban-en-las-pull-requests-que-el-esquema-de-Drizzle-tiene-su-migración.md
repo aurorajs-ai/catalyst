@@ -7,7 +7,7 @@ status: In Progress
 assignee:
   - '@carlos'
 created_date: '2026-12-04T21:27:26Z'
-updated_date: '2026-12-05T12:51:50Z'
+updated_date: '2026-12-05T14:47:36Z'
 labels:
   - tier:medium
   - lane:frontier
@@ -46,14 +46,14 @@ Files to touch:
 - [x] #2 En un proyecto generado o un fixture, una PR que cambia un *.schema.ts sin su migración hace fallar el workflow, y una PR con su migración lo pasa
 - [x] #3 Un proyecto instalado recibe el workflow con catalyst upgrade por la rama aurora/scaffold
 - [x] #4 Procesos y reglas de negocio de cli revisados: procesos con /processes:check, reglas con /business-rules:check — sin cambios | actualizados <ids>
-- [ ] #5 Documentación técnica revisada con catalyst-docs-from-spec (tarea y diff) — sin cambios | actualizada <PR de docs>
+- [x] #5 Documentación técnica revisada con catalyst-docs-from-spec (tarea y diff) — sin cambios | actualizada <PR de docs>
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
 - [x] #1 Scoped tests pass with the command declared in the task
 - [x] #2 Prettier and barrels lint pass on the diff
-- [ ] #3 Every acceptance criterion is checked with evidence
+- [x] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
 
@@ -73,4 +73,6 @@ Vía directa (decisión del propietario, 2026-12-05). Rama task/T-478, commits d
 #5 Pendiente: docs/src/content/docs/{en,es}/guides/backend/manage-schema-migrations.md dice que `catalyst new` no trae un workflow para db:check; deja de ser verdad con este cambio.
 
 Verificación: judgment-day (1 juez, opus) APPROVED sin hallazgos, conformidad #1–#3 presente. /code-review medium: 2 nits; aplicado el aviso de genericidad en la cabecera (4d388931a); descartado añadir requisito a scaffold-harness-runtime (vía directa elegida). Prettier y lint de barrels: no aplican (el diff no toca backend/, frontend/ ni .ts).
+
+#5 documentación técnica actualizada: aurorajs-ai/docs#31 (guides/backend/manage-schema-migrations, EN y ES: la sección de CI describe el workflow que trae el proyecto). pnpm build 224 páginas y check:links OK. Revisadas sin cambios: concepts/workflow/business-rules-architecture, concepts/workflow/installable-packages, guides/workflow/onboard-developer, reference/harness.
 <!-- SECTION:NOTES:END -->
