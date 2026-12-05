@@ -21,7 +21,7 @@
 ## 4. Review gates
 
 - [x] 4.1 SPEC CONFORMITY: a fresh-context, read-only verifier walks every requirement and scenario of `specs/scaffold-harness-runtime/spec.md` and classifies each as implemented, partial or missing, with file:line and the covering test or recorded evidence. Any partial or missing item goes back to implementation before 4.2.
-- [ ] 4.2 FINAL verification: `judgment-day` in single-judge mode, fresh context, with T-475's acceptance criteria as the checklist; fix every verified finding.
+- [x] 4.2 FINAL verification: `judgment-day` in single-judge mode, fresh context, with T-475's acceptance criteria as the checklist; fix every verified finding.
 
 ## Workflow follow-up
 
