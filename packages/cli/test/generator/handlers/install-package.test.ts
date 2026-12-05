@@ -12,6 +12,7 @@ import type { PostMergeSteps } from '../../../src/generator/handlers/post-merge.
 
 import { readProjectLockfile } from '../../../src/generator/domain/project-lockfile-io.js';
 import { installPackage } from '../../../src/generator/handlers/install-package.handler.js';
+import { upgradeProject } from '../../../src/generator/handlers/upgrade.handler.js';
 import {
   bootstrapScaffoldRepository,
   renderScaffold,
@@ -280,6 +281,21 @@ describe('installPackage — catalyst add through aurora/scaffold', () => {
       expect(calls).to.deep.equal([]);
       expect(lines.join('\n')).to.contain('pnpm install').and.to.contain('pnpm back:graphql:types');
     });
+  });
+
+  it('keeps the declared pipeline set and its lockfile field when it adds another package', () => {
+    createProject();
+    writeTree(templates, { 'pipeline/github/coolify/backend/Dockerfile': 'FROM node\n' });
+    fs.appendFileSync(join(project, 'aurora.lock.yaml'), 'pipeline: github/coolify\n');
+    git(project, 'commit', '-qam', 'chore: declare the pipeline set');
+    upgradeProject({ cliVersion: CLI_VERSION, postMergeSteps: NO_STEPS, projectDir: project, templatesDir: templates });
+    expect(fs.readFileSync(join(project, 'backend/Dockerfile'), 'utf8')).to.equal('FROM node\n');
+
+    add('alpha');
+
+    expect(fs.readFileSync(join(project, 'backend/Dockerfile'), 'utf8')).to.equal('FROM node\n');
+    expect(git(project, 'show', 'aurora/scaffold:backend/Dockerfile')).to.equal('FROM node');
+    expect(readProjectLockfile(project)?.pipeline).to.equal('github/coolify');
   });
 
   it('refuses when the CLI version differs from the lockfile, naming both and catalyst upgrade', () => {

@@ -55,6 +55,15 @@ describe('project lockfile', () => {
       );
     });
 
+    it('writes pipeline after packages only when present', () => {
+      expect(serializeProjectLockfile({ cliVersion: '2.1.0', packages: [{ name: 'tools' }], pipeline: 'github/coolify' })).to.equal(
+        'cliVersion: 2.1.0\npackages:\n  - tools\npipeline: github/coolify\n',
+      );
+      expect(serializeProjectLockfile({ cliVersion: '2.1.0', packages: [{ name: 'tools' }] })).to.equal(
+        'cliVersion: 2.1.0\npackages:\n  - tools\n',
+      );
+    });
+
     it('keeps the version a string even when it looks like a number', () => {
       const content = serializeProjectLockfile({ cliVersion: '2', packages: [] });
 
@@ -117,6 +126,29 @@ describe('project lockfile', () => {
 
     it('rejects an unknown field', () => {
       expect(() => parseProjectLockfile('cliVersion: 2.1.0\npackages: []\nextra: 1\n')).to.throw(/extra/);
+    });
+
+    it('reads pipeline as the declared set and leaves the key out when absent', () => {
+      expect(parseProjectLockfile('cliVersion: 2.1.0\npackages: []\npipeline: github/coolify\n')).to.deep.equal({
+        cliVersion: '2.1.0',
+        packages: [],
+        pipeline: 'github/coolify',
+      });
+      expect(parseProjectLockfile('cliVersion: 2.1.0\npackages: []\n')).to.not.have.property('pipeline');
+    });
+
+    for (const value of ['github', '""', 'a/b/c', '/coolify', 'github/', '1', '[github, coolify]']) {
+      it(`rejects pipeline: ${value}, naming the field`, () => {
+        expect(() => parseProjectLockfile(`cliVersion: 2.1.0\npackages: []\npipeline: ${value}\n`)).to.throw(
+          /pipeline/,
+        );
+      });
+    }
+
+    it('still rejects another unknown field when pipeline is present', () => {
+      expect(() =>
+        parseProjectLockfile('cliVersion: 2.1.0\npackages: []\npipeline: github/coolify\nextra: 1\n'),
+      ).to.throw(/extra/);
     });
   });
 

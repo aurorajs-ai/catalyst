@@ -90,11 +90,13 @@ function copySidecars(templatesDir: string, dest: string, manifest: PackageManif
 /**
  * Renders the scaffold plus the package set `manifests` into `dest`: the scaffold copy, each
  * package's declared paths, the composition files and the `package.json` of both halves generated
- * from the whole set, the navigation i18n fragments, the sidecars and the lockfile listing the set.
+ * from the whole set, the navigation i18n fragments, the sidecars, the pipeline set the lockfile declares
+ * (`pipeline`, `<ci>/<hosting>`; none when absent) and the lockfile listing the set.
  * A pure function of the templates, the set, the CLI version and the project name, so the same inputs render the same
  * bytes. `packageRoots` gives the template root of a package fetched from a repository (by name).
  * Shared by `catalyst add` and, with the locked set, `catalyst upgrade`. The lockfile is
- * written from `locked`, not from the manifests, so a `source` entry survives every render.
+ * written from `locked`, not from the manifests, so a `source` entry survives every render; `pipeline`
+ * is carried into it the same way. Throws naming a declared set the CLI does not ship.
  */
 export function renderProject(
   templatesDir: string,
@@ -104,6 +106,7 @@ export function renderProject(
   manifests: PackageManifest[],
   locked: LockedPackage[],
   packageRoots: ReadonlyMap<string, string> = new Map(),
+  pipeline?: string,
 ): void {
   const ordered = orderPackageManifests(manifests);
   // A package the CLI ships reads from `templatesDir`; a fetched one from the root it was cloned into.
@@ -155,5 +158,15 @@ export function renderProject(
     );
   }
 
-  writeProjectLockfile(dest, { cliVersion, packages: locked });
+  if (pipeline !== undefined) {
+    const setDir = join(templatesDir, 'pipeline', ...pipeline.split('/'));
+
+    if (!fs.existsSync(setDir)) {
+      throw new Error(`The lockfile declares pipeline set "${pipeline}", which this catalyst-cli does not ship.`);
+    }
+
+    copyDirRecursive(setDir, dest);
+  }
+
+  writeProjectLockfile(dest, { cliVersion, packages: locked, ...(pipeline === undefined ? {} : { pipeline }) });
 }
