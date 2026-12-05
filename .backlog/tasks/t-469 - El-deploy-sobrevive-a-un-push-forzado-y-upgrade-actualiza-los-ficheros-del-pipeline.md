@@ -3,9 +3,11 @@ id: T-469
 title: >-
   El deploy sobrevive a un push forzado y upgrade actualiza los ficheros del
   pipeline
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@carlos'
 created_date: '2026-12-02T14:33:49Z'
+updated_date: '2026-12-05T15:19:07Z'
 labels:
   - tier:complex
   - lane:frontier
