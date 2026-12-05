@@ -71,6 +71,7 @@ The list of meta-properties that live in YAML is non-trivial; consult [`catalyst
 | Human-readable label of a record | `front.displayField` |
 | Edit screen (full route vs dialog) | `front.detailMode: view | dialog` |
 | Whether the aggregate can be embedded inside another | `front.embedSupport: true` |
+| Keep a module out of the sidebar (managed from its parent) | `front.hideFromNavigation: true` |
 | Relationship rendering (combobox, grid select, async search) | `<property>.widget.type` |
 | Field length, nullability, validators | property attributes |
 | Pivot / many-to-many membership UX | (currently disabled — see CLAUDE.md) |
@@ -356,7 +357,7 @@ the **whole bounded context**:
 | File | Holds |
 | --- | --- |
 | `backend/src/@app/<bc>/<bc>.seed.ts` | permissions of every module in the BC |
-| `frontend/.../apps/<bc>/<bc>.navigation.ts` | sidebar entries of every module in the BC |
+| `frontend/.../apps/<bc>/<bc>.navigation.ts` | sidebar entries of every module in the BC, except those with `front.hideFromNavigation: true` |
 | `frontend/.../apps/<bc>/<bc>-icons.providers.ts` | icons of every module in the BC |
 
 Regenerating **one** module rewrites all three from a partial view — the generator only knows
