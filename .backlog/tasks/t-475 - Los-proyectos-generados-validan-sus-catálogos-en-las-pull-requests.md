@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@carlos'
 created_date: '2026-12-03T20:16:03Z'
-updated_date: '2026-12-05T08:58:21Z'
+updated_date: '2026-12-05T09:15:42Z'
 labels:
   - tier:medium
   - lane:frontier
@@ -91,4 +91,6 @@ Criterios: #1 business-rules-check.yml (br:validate, processes:validate, manual:
 - **Fallos de entorno:** ninguno
 - **Tiempo de ciclo:** desconocido
 - **Fuente:** PR #824
+
+Archivo: openspec/changes/archive/2026-12-05-ship-catalog-check-workflow-to-scaffold, specs sincronizadas en scaffold-harness-runtime (PR #825). business-rules:promote: sin cambios (el cambio no declara reglas). Docs: aurorajs-ai/docs#30.
 <!-- SECTION:NOTES:END -->
