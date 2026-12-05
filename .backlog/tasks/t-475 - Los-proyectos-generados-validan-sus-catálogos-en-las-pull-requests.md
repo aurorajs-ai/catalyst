@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@carlos'
 created_date: '2026-12-03T20:16:03Z'
-updated_date: '2026-12-05T08:37:56Z'
+updated_date: '2026-12-05T08:56:22Z'
 labels:
   - tier:medium
   - lane:frontier
@@ -42,13 +42,13 @@ Files to touch:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 La plantilla del monorepo incluye un workflow que en cada pull_request ejecuta br:validate, processes:validate, manual:compile, la comprobación de sincronía del índice (br:generate + diff sin marcas de tiempo) y br:validate:citations solo informativo
-- [ ] #2 Los paths del workflow de la plantilla y de business-rules-check.yml de Catalyst cubren los ficheros que alimentan cada validación, incluidos los *.navigation.ts y blueprint/*/actions.yaml: reproducido el caso de la PR #38 de tradichem, el workflow falla en la PR, también si solo cambia actions.yaml
-- [ ] #3 El workflow usa la misma versión de Node que el resto de plantillas de workflow del scaffold (26)
-- [ ] #4 Un proyecto instalado recibe el workflow con catalyst upgrade por la rama aurora/scaffold, verificado sobre un proyecto real o un fixture
-- [ ] #5 Decidido y documentado si el workflow ejecuta también pnpm --filter aurora-front cycles (dpdm, T-477) para cubrir los commits hechos con --no-verify
-- [ ] #6 Consentimiento explícito del artefacto registrado en el explore antes de crear el workflow, con la evaluación copia vs generalización de business-rules-check.yml
-- [ ] #7 Procesos y reglas de negocio de cli revisados: procesos con /processes:check, reglas con /business-rules:check — sin cambios | actualizados <ids>
+- [x] #1 La plantilla del monorepo incluye un workflow que en cada pull_request ejecuta br:validate, processes:validate, manual:compile, la comprobación de sincronía del índice (br:generate + diff sin marcas de tiempo) y br:validate:citations solo informativo
+- [x] #2 Los paths del workflow de la plantilla y de business-rules-check.yml de Catalyst cubren los ficheros que alimentan cada validación, incluidos los *.navigation.ts y blueprint/*/actions.yaml: reproducido el caso de la PR #38 de tradichem, el workflow falla en la PR, también si solo cambia actions.yaml
+- [x] #3 El workflow usa la misma versión de Node que el resto de plantillas de workflow del scaffold (26)
+- [x] #4 Un proyecto instalado recibe el workflow con catalyst upgrade por la rama aurora/scaffold, verificado sobre un proyecto real o un fixture
+- [x] #5 Decidido y documentado si el workflow ejecuta también pnpm --filter aurora-front cycles (dpdm, T-477) para cubrir los commits hechos con --no-verify
+- [x] #6 Consentimiento explícito del artefacto registrado en el explore antes de crear el workflow, con la evaluación copia vs generalización de business-rules-check.yml
+- [x] #7 Procesos y reglas de negocio de cli revisados: procesos con /processes:check, reglas con /business-rules:check — sin cambios | actualizados <ids>
 - [ ] #8 Documentación técnica revisada con catalyst-docs-from-spec (tarea y diff) — sin cambios | actualizada <PR de docs>
 <!-- AC:END -->
 
@@ -76,4 +76,6 @@ Evidencia 3.3 (2026-12-04): clon desechable de tradichem-production-planning (ma
 4.1 (verificador nuevo, solo lectura): R1, R2 y todos los escenarios IMPLEMENTED; R3 PARTIAL por dos entradas fuera de paths (frontend/src/app/project.composition.ts, que manual:compile y processes:validate leen vía projectNavigation, y scripts/_catalog-runtime/**, que importan los validadores). Añadidas en 535880b42 junto a la spec; test:packager 527/527.
 
 4.2 judgment-day (un juez, criterios 1-6 de T-475): JUDGMENT APPROVED. 0 BLOCKER/CRITICAL/WARNING real. 1 WARNING (theoretical) en INFO: un proyecto sin blueprint/business-rules-index.json versionado fallaría processes:validate con ENOENT; sin incidente (tradichem lo tiene versionado, evidencia 3.3).
+
+Criterios: #1 business-rules-check.yml (br:validate, processes:validate, manual:compile, sincronía del índice, citations con || true). #2 paths de business-rules-check.yml, PR de prueba #823 (run 47499483758) y evidencia 3.1. #3 NODE_VERSION 26. #4 evidencia 3.3 (clon de tradichem, commit a0169d6f en aurora/scaffold). #5 sin cycles, en design.md y en la spec. #6 consentimiento en notas y design.md. #7 cli: /processes:check sin cambios (processes:validate y manual:compile en verde, sin ficheros de BC en el diff); /business-rules:check sin cambios (0 reglas impactadas). Prettier y lint de barrels: no aplican (el diff no toca backend/, frontend/ ni ficheros .ts).
 <!-- SECTION:NOTES:END -->
