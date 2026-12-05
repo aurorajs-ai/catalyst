@@ -937,7 +937,9 @@ export class CodeWriter {
    * Append a NavItem for the current module inside `{bc}.navigation.ts` of the admin dashboard.
    * Idempotent — silently skips if the entry url already exists AND all permission fields are
    * already correct. No-op when the BC does not use the dashboard (file/variable/items array
-   * missing). When `outlineIcon` is provided it becomes the NavItem `icon`.
+   * missing). When `outlineIcon` is provided it becomes the NavItem `icon`. When
+   * `hideFromNavigation` is true the method returns before touching the file: nothing is added,
+   * backfilled or removed (an entry already present stays, the file is hand-editable).
    *
    * Permission backfill rules (add-if-missing, NEVER overwrite):
    *  - Group object → `permission: '<bc>.access'` (module-section visibility)
@@ -950,7 +952,10 @@ export class CodeWriter {
     moduleName: string,
     moduleNames: string,
     outlineIcon?: string,
+    hideFromNavigation?: boolean,
   ): Promise<void> {
+    if (hideFromNavigation) return;
+
     const bcKebab = toKebabCase(boundedContextName);
     const bcCamel = toCamelCase(boundedContextName);
     const modKebab = toKebabCase(moduleName);
