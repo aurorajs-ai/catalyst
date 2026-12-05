@@ -31,6 +31,7 @@ on:
       - '.claude/**'
       - '.github/workflows/backlog-graph.yml'
       - '.github/workflows/business-rules-check.yml'
+      - '.github/workflows/schema-drift-check.yml'
       - '.husky/**'
       - '.vscode/**'
       - 'blueprint/*/business-rules/*.md'
