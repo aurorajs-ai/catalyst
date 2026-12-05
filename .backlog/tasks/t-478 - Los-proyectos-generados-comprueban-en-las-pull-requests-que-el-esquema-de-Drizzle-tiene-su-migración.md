@@ -7,7 +7,7 @@ status: In Progress
 assignee:
   - '@carlos'
 created_date: '2026-12-04T21:27:26Z'
-updated_date: '2026-12-05T14:47:36Z'
+updated_date: '2026-12-05T14:47:55Z'
 labels:
   - tier:medium
   - lane:frontier
@@ -54,7 +54,7 @@ Files to touch:
 - [x] #1 Scoped tests pass with the command declared in the task
 - [x] #2 Prettier and barrels lint pass on the diff
 - [x] #3 Every acceptance criterion is checked with evidence
-- [ ] #4 PR opened to main or to the parent branch
+- [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
 
 ## Implementation Notes
@@ -75,4 +75,6 @@ Vía directa (decisión del propietario, 2026-12-05). Rama task/T-478, commits d
 Verificación: judgment-day (1 juez, opus) APPROVED sin hallazgos, conformidad #1–#3 presente. /code-review medium: 2 nits; aplicado el aviso de genericidad en la cabecera (4d388931a); descartado añadir requisito a scaffold-harness-runtime (vía directa elegida). Prettier y lint de barrels: no aplican (el diff no toca backend/, frontend/ ni .ts).
 
 #5 documentación técnica actualizada: aurorajs-ai/docs#31 (guides/backend/manage-schema-migrations, EN y ES: la sección de CI describe el workflow que trae el proyecto). pnpm build 224 páginas y check:links OK. Revisadas sin cambios: concepts/workflow/business-rules-architecture, concepts/workflow/installable-packages, guides/workflow/onboard-developer, reference/harness.
+
+PR de la tarea: aurorajs-ai/catalyst#826 (base main). Docs: aurorajs-ai/docs#31.
 <!-- SECTION:NOTES:END -->
