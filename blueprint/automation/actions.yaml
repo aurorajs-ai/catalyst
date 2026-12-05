@@ -1,5 +1,5 @@
 - id: create-state-transition
-  route: /automation/state-machine-transition
+  route: /automation/removed-route
   kind: create
   tourId: general.form
   label: { es: Crear una transición, en: Create a transition }
