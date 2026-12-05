@@ -27,9 +27,11 @@ on:
       - 'scripts/business-rules/**'
       - 'blueprint/*/processes.yaml'
       - 'scripts/processes/**'
+      - 'scripts/_catalog-runtime/**'
       # Inputs of `manual:compile`: the navigation tree and its labels, the
       # guided actions, and the per-BC and general chapters and tours.
       - 'frontend/src/app/domains/admin/navigation-data.ts'
+      - 'frontend/src/app/project.composition.ts'
       - 'frontend/src/app/domains/admin/apps/*/*.navigation.ts'
       - 'frontend/public/i18n/**'
       - 'blueprint/*/actions.yaml'

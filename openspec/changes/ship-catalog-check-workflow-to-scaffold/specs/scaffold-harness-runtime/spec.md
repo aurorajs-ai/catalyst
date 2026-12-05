@@ -40,7 +40,9 @@ template's other workflows (26). It MUST NOT run the frontend import-cycle check
 The `pull_request.paths` filter of `.github/workflows/business-rules-check.yml` MUST list every file
 that feeds one of its validations. Besides the business-rules sources and scripts, that includes
 `blueprint/*/processes.yaml`, `blueprint/*/actions.yaml`, `blueprint/*/manual/**`, `docs/manual/**`,
-`frontend/public/i18n/**`, `scripts/manual/**`, `frontend/src/app/domains/admin/navigation-data.ts` and
+`frontend/public/i18n/**`, `scripts/manual/**`, `scripts/_catalog-runtime/**` (the parser the
+validators import), `frontend/src/app/domains/admin/navigation-data.ts`,
+`frontend/src/app/project.composition.ts` (the navigation of the project's own bounded contexts) and
 `frontend/src/app/domains/admin/apps/*/*.navigation.ts`.
 
 #### Scenario: A removed navigation route still referenced by an action fails the pull request
