@@ -175,6 +175,22 @@ describe('pipeline', () => {
       expect(existsSync(join(project, 'backend/Dockerfile'))).to.equal(false);
     });
 
+    it('refuses a bare locked name the CLI does not ship, naming it, and writes nothing', async () => {
+      createProject();
+      writeFileSync(join(project, 'aurora.lock.yaml'), `cliVersion: ${version}\npackages:\n  - ghost-package\n`);
+      git(project, 'commit', '-qam', 'chore: lock a package the CLI does not ship');
+      const head = git(project, 'rev-parse', 'HEAD');
+      const tip = git(project, 'rev-parse', 'aurora/scaffold');
+
+      const { error } = await pipeline([], 'coolify');
+
+      expect(error?.message).to.contain('ghost-package');
+      expect(git(project, 'rev-parse', 'HEAD')).to.equal(head);
+      expect(git(project, 'rev-parse', 'aurora/scaffold')).to.equal(tip);
+      expect(git(project, 'status', '--porcelain')).to.equal('');
+      expect(existsSync(join(project, 'backend/Dockerfile'))).to.equal(false);
+    });
+
     it('adopts files committed with the exact template bytes without conflict', async () => {
       createProject();
       commitSetFiles();

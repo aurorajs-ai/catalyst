@@ -12,6 +12,7 @@ A new CLI generated with oclif
 * [Commands](#commands)
 * [Command Topics](#command-topics)
 * [Adopt an installed project](#adopt-an-installed-project)
+* [Adopt existing pipeline files](#adopt-existing-pipeline-files)
 * [Package kinds and solutions](#package-kinds-and-solutions)
 * [Leave a package the CLI no longer ships](#leave-a-package-the-cli-no-longer-ships)
 * [Install a framework solution from its repository](#install-a-framework-solution-from-its-repository)
@@ -68,7 +69,7 @@ USAGE
 * [`catalyst keys`](docs/keys.md) - Generate RSA private key and public key (defaults to ./backend/.keys)
 * [`catalyst new`](docs/new.md) - Create a new Aurora monorepo project.
 * [`catalyst origin`](docs/origin.md) - Manage `.origin` files emitted by `catalyst generate`
-* [`catalyst pipeline`](docs/pipeline.md) - Generate a deploy workflow and its supporting files from templates (interactive).
+* [`catalyst pipeline`](docs/pipeline.md) - Install a deploy workflow and its supporting files through the "aurora/scaffold" branch (interactive).
 * [`catalyst plugins`](docs/plugins.md) - List installed plugins.
 * [`catalyst provision`](docs/provision.md) - Provision Aurora project infrastructure (DNS + Hosting + CI/CD)
 * [`catalyst sheets`](docs/sheets.md) - Bidirectional sync between Aurora YAML schemas and Google Sheets
