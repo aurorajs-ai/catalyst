@@ -298,6 +298,29 @@ describe('github/coolify pipeline set', () => {
       });
     }
 
+    it('deploys both halves when the previous commit is absent from the checkout (force push)', () => {
+      const output = join(repo, '..', `${basename(repo)}.out`);
+      writeFileSync(output, '');
+      execFileSync('bash', ['-c', script], {
+        cwd: repo,
+        env: {
+          ...process.env,
+          AFTER: execFileSync('git', ['rev-parse', 'HEAD'], { cwd: repo, encoding: 'utf8' }).trim(),
+          BEFORE: 'a'.repeat(40),
+          GITHUB_OUTPUT: output,
+        },
+      });
+      const result = Object.fromEntries(
+        readFileSync(output, 'utf8')
+          .trim()
+          .split('\n')
+          .map((line) => line.split('=')),
+      );
+      rmSync(output, { force: true });
+
+      expect(result).to.deep.equal({ backend: 'true', frontend: 'true' });
+    });
+
     it('deploys neither half for a file no image builds from', () => {
       expect(detect('README.md')).to.deep.equal({ backend: 'false', frontend: 'false' });
     });
