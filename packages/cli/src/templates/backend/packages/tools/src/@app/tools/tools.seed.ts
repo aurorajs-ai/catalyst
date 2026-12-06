@@ -516,12 +516,6 @@ export const permissions = [
 
   /* #region tools.tableView */
   {
-    id: 'e6777745-519c-5aa5-8d01-c5819e46bfbc',
-    name: 'tools.tableView.access',
-    boundedContextId: '350811ee-8f03-5cec-b081-f31ed63ad9cb',
-    roleIds: [],
-  },
-  {
     id: 'c1eabdf3-3d9d-5be5-971c-1309b8abae4f',
     name: 'tools.tableView.get',
     boundedContextId: '350811ee-8f03-5cec-b081-f31ed63ad9cb',
