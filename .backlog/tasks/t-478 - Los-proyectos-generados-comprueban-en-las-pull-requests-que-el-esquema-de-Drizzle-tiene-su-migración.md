@@ -3,11 +3,11 @@ id: T-478
 title: >-
   Los proyectos generados comprueban en las pull requests que el esquema de
   Drizzle tiene su migración
-status: In Progress
+status: Done
 assignee:
   - '@carlos'
 created_date: '2026-12-04T21:27:26Z'
-updated_date: '2026-12-05T14:47:55Z'
+updated_date: '2026-12-05T15:12:19Z'
 labels:
   - tier:medium
   - lane:frontier
@@ -77,4 +77,27 @@ Verificación: judgment-day (1 juez, opus) APPROVED sin hallazgos, conformidad #
 #5 documentación técnica actualizada: aurorajs-ai/docs#31 (guides/backend/manage-schema-migrations, EN y ES: la sección de CI describe el workflow que trae el proyecto). pnpm build 224 páginas y check:links OK. Revisadas sin cambios: concepts/workflow/business-rules-architecture, concepts/workflow/installable-packages, guides/workflow/onboard-developer, reference/harness.
 
 PR de la tarea: aurorajs-ai/catalyst#826 (base main). Docs: aurorajs-ai/docs#31.
+
+## Registro de ejecución
+
+- **Modo:** supervisada — desconocido
+- **Resultado del intento 1:** desconocido
+- **Rondas de corrección:** desconocido — revisor: desconocido
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** desconocido — tipo: desconocido
+- **Fallos de entorno:** desconocido
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #826
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-12-05T15:12:18Z
+
+---
+
+PR mergeado: tarea completada.
+
+---
+<!-- COMMENTS:END -->
