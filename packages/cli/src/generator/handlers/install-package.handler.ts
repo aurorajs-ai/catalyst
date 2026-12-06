@@ -98,6 +98,7 @@ export function installPackage(options: InstallPackageOptions): InstallPackageRe
       log,
       manifests,
       packageRoots: fetched.rootByName,
+      pipeline: lockfile.pipeline,
       postMergeSteps: options.postMergeSteps,
       projectDir,
       templatesDir,

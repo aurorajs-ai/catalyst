@@ -7,7 +7,7 @@ status: In Progress
 assignee:
   - '@carlos'
 created_date: '2026-12-02T14:33:49Z'
-updated_date: '2026-12-05T15:19:07Z'
+updated_date: '2026-12-06T09:04:15Z'
 labels:
   - tier:complex
   - lane:frontier
@@ -40,17 +40,32 @@ Files to touch:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Con un BEFORE que no existe en el checkout, el job changes del deploy.yml de la plantilla despliega backend y frontend en vez de fallar
-- [ ] #2 catalyst upgrade actualiza los ficheros del pipeline de un proyecto con la plantilla de su versión del CLI, con merge a tres bandas que conserva los cambios propios del proyecto
-- [ ] #3 Un proyecto que nunca ejecutó catalyst pipeline no recibe ficheros de pipeline con upgrade
-- [ ] #4 Procesos y reglas de negocio de cli revisados: procesos con /processes:check, reglas con /business-rules:check — sin cambios | actualizados <ids>
-- [ ] #5 Documentación técnica revisada con catalyst-docs-from-spec (tarea y diff) — sin cambios | actualizada <PR de docs>
+- [x] #1 Con un BEFORE que no existe en el checkout, el job changes del deploy.yml de la plantilla despliega backend y frontend en vez de fallar
+- [x] #2 catalyst upgrade actualiza los ficheros del pipeline de un proyecto con la plantilla de su versión del CLI, con merge a tres bandas que conserva los cambios propios del proyecto
+- [x] #3 Un proyecto que nunca ejecutó catalyst pipeline no recibe ficheros de pipeline con upgrade
+- [x] #4 Procesos y reglas de negocio de cli revisados: procesos con /processes:check, reglas con /business-rules:check — sin cambios | actualizados <ids>
+- [x] #5 Documentación técnica revisada con catalyst-docs-from-spec (tarea y diff) — sin cambios | actualizada <PR de docs>
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Scoped tests pass with the command declared in the task
-- [ ] #2 Prettier and barrels lint pass on the diff
-- [ ] #3 Every acceptance criterion is checked with evidence
-- [ ] #4 PR opened to main or to the parent branch
+- [x] #1 Scoped tests pass with the command declared in the task
+- [x] #2 Prettier and barrels lint pass on the diff
+- [x] #3 Every acceptance criterion is checked with evidence
+- [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+- #4: sin cambios. No existe blueprint/cli/ (sin processes.yaml), business-rules-index.json no tiene reglas del BC cli y el diff no toca blueprint/.
+
+- #1: deploy.yml (job changes) despliega las dos mitades si git cat-file -e "$BEFORE^{commit}" falla; test coolify-set.test.ts «deploys both halves when the previous commit is absent from the checkout (force push)».
+- #2: lockfile pipeline: <ci>/<hosting>; renderProject renderiza el conjunto declarado y upgrade/add lo pasan; tests upgrade-project.test.ts «brings a template fix into a pipeline file the project never changed» y «keeps a project edit and a template edit of different hunks».
+- #3: sin el campo no se renderiza ningún fichero de pipeline; test «renders no pipeline file for a lockfile without the field, even when the project commits a workflow».
+- #5: actualizada https://github.com/aurorajs-ai/docs/pull/33 (EN/ES: deploy-to-coolify, coolify-deployment, installable-packages, install-and-upgrade-packages, package-manifest; referencia de pipeline/upgrade regenerada).
+- Verificación: pnpm cli:test 5438 passing; conformidad de specs completa; judgment-day APPROVED (2 jueces + rejuicio); /code-review high: 2 hallazgos corregidos (negativa de paquete no distribuido en pipeline, docs/ regenerado).
+- DoD #2: hr:lint-barrels sin avisos en ficheros del diff (101 avisos previos fuera del diff); packages/cli no tiene Prettier configurado como script.
+
+PR: https://github.com/aurorajs-ai/catalyst/pull/828 (docs: https://github.com/aurorajs-ai/docs/pull/33).
+<!-- SECTION:NOTES:END -->
