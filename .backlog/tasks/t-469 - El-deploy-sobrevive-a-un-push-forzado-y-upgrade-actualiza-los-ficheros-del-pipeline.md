@@ -3,11 +3,11 @@ id: T-469
 title: >-
   El deploy sobrevive a un push forzado y upgrade actualiza los ficheros del
   pipeline
-status: In Progress
+status: Done
 assignee:
   - '@carlos'
 created_date: '2026-12-02T14:33:49Z'
-updated_date: '2026-12-06T09:04:15Z'
+updated_date: '2026-12-06T10:33:28Z'
 labels:
   - tier:complex
   - lane:frontier
@@ -68,4 +68,27 @@ Files to touch:
 - DoD #2: hr:lint-barrels sin avisos en ficheros del diff (101 avisos previos fuera del diff); packages/cli no tiene Prettier configurado como script.
 
 PR: https://github.com/aurorajs-ai/catalyst/pull/828 (docs: https://github.com/aurorajs-ai/docs/pull/33).
+
+## Registro de ejecución
+
+- **Modo:** supervisada — desconocido
+- **Resultado del intento 1:** desconocido
+- **Rondas de corrección:** desconocido — revisor: desconocido
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** desconocido — tipo: desconocido
+- **Fallos de entorno:** desconocido
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #828
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-12-06T10:33:27Z
+
+---
+
+PR mergeado: tarea completada.
+
+---
+<!-- COMMENTS:END -->
