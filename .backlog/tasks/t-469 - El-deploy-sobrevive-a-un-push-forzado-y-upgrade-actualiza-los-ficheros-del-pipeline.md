@@ -7,7 +7,7 @@ status: In Progress
 assignee:
   - '@carlos'
 created_date: '2026-12-02T14:33:49Z'
-updated_date: '2026-12-06T09:03:51Z'
+updated_date: '2026-12-06T09:04:15Z'
 labels:
   - tier:complex
   - lane:frontier
@@ -52,7 +52,7 @@ Files to touch:
 - [x] #1 Scoped tests pass with the command declared in the task
 - [x] #2 Prettier and barrels lint pass on the diff
 - [x] #3 Every acceptance criterion is checked with evidence
-- [ ] #4 PR opened to main or to the parent branch
+- [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
 
 ## Implementation Notes
@@ -66,4 +66,6 @@ Files to touch:
 - #5: actualizada https://github.com/aurorajs-ai/docs/pull/33 (EN/ES: deploy-to-coolify, coolify-deployment, installable-packages, install-and-upgrade-packages, package-manifest; referencia de pipeline/upgrade regenerada).
 - Verificación: pnpm cli:test 5438 passing; conformidad de specs completa; judgment-day APPROVED (2 jueces + rejuicio); /code-review high: 2 hallazgos corregidos (negativa de paquete no distribuido en pipeline, docs/ regenerado).
 - DoD #2: hr:lint-barrels sin avisos en ficheros del diff (101 avisos previos fuera del diff); packages/cli no tiene Prettier configurado como script.
+
+PR: https://github.com/aurorajs-ai/catalyst/pull/828 (docs: https://github.com/aurorajs-ai/docs/pull/33).
 <!-- SECTION:NOTES:END -->
