@@ -8,6 +8,7 @@ hasTenant: false
 hasAuditing: false
 front:
   displayField: "{name}"
+  hideFromNavigation: true
   outlineIcon: lucideTableProperties
   solidIcon: lucideTableProperties
 description: |
