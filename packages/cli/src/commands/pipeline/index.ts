@@ -37,7 +37,7 @@ export default class Pipeline extends Command {
   // command's documentation here, never in the generated file.
   static override description = `Run it from the root of the project, on the branch that should receive the set. git must be on the PATH. It asks for the CI platform and the hosting platform (a prompt is skipped when only one option exists), then works like "catalyst add":
 
-1. It reads aurora.lock.yaml and refuses to run without it, or when the lockfile records a CLI version other than the running one: run "catalyst upgrade" first, because rendering at another version would upgrade the whole project as a side effect. It also refuses when the "${SCAFFOLD_BRANCH}" branch is missing.
+1. It reads aurora.lock.yaml and refuses to run without it, or when the lockfile records a CLI version other than the running one: run "catalyst upgrade" first, because rendering at another version would upgrade the whole project as a side effect. It also refuses when the lockfile locks by bare name a package the running CLI does not ship, and when the "${SCAFFOLD_BRANCH}" branch is missing.
 2. It records the chosen set in aurora.lock.yaml as "pipeline: <ci-platform>/<hosting-platform>" (for example "pipeline: github/coolify"), renders the scaffold, the locked packages and the set's files into a temporary directory, and commits that rendering on "${SCAFFOLD_BRANCH}" without touching the working tree.
 3. It runs "git merge --no-edit ${SCAFFOLD_BRANCH}" on the checked-out branch. The command never copies a file into the working tree: the merge does, and the merge commit is the record.
 
