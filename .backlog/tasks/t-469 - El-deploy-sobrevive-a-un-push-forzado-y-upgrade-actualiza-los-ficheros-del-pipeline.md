@@ -7,7 +7,7 @@ status: In Progress
 assignee:
   - '@carlos'
 created_date: '2026-12-02T14:33:49Z'
-updated_date: '2026-12-06T09:04:15Z'
+updated_date: '2026-12-06T10:32:51Z'
 labels:
   - tier:complex
   - lane:frontier
@@ -68,4 +68,6 @@ Files to touch:
 - DoD #2: hr:lint-barrels sin avisos en ficheros del diff (101 avisos previos fuera del diff); packages/cli no tiene Prettier configurado como script.
 
 PR: https://github.com/aurorajs-ai/catalyst/pull/828 (docs: https://github.com/aurorajs-ai/docs/pull/33).
+
+Archivo: openspec/changes/archive/2026-12-06-sync-pipeline-files-on-upgrade (specs sincronizadas: bc-package-installation +2, cli-app-deployment ~2, cli-scaffold-upgrade +1). /business-rules:promote: sin cambios (la propuesta no declara reglas). Docs: https://github.com/aurorajs-ai/docs/pull/33.
 <!-- SECTION:NOTES:END -->
