@@ -22,7 +22,8 @@ DESCRIPTION
 
   1. It reads aurora.lock.yaml and refuses to run without it, or when the lockfile records a CLI version other than the
   running one: run "catalyst upgrade" first, because rendering at another version would upgrade the whole project as a
-  side effect. It also refuses when the "aurora/scaffold" branch is missing.
+  side effect. It also refuses when the lockfile locks by bare name a package the running CLI does not ship, and when
+  the "aurora/scaffold" branch is missing.
   2. It records the chosen set in aurora.lock.yaml as "pipeline: <ci-platform>/<hosting-platform>" (for example
   "pipeline: github/coolify"), renders the scaffold, the locked packages and the set's files into a temporary directory,
   and commits that rendering on "aurora/scaffold" without touching the working tree.
