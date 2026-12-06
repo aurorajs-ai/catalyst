@@ -1,11 +1,11 @@
 ---
 id: T-474
 title: Flag en el YAML para ocultar un módulo del menú de navegación
-status: In Progress
+status: Done
 assignee:
   - '@carlos'
 created_date: '2026-12-03T19:49:47Z'
-updated_date: '2026-12-05T14:59:02Z'
+updated_date: '2026-12-05T15:21:20Z'
 labels:
   - tier:medium
   - lane:frontier
@@ -50,14 +50,14 @@ Files to touch:
 - [x] #5 Test en `generate-front-navigation.test.ts` que falla si se elimina la condición del flag
 - [x] #6 La skill `catalyst-schema` documenta el flag
 - [x] #7 Procesos y reglas de negocio de `cli` revisados: procesos con `/processes:check`, reglas con `/business-rules:check` — sin cambios | actualizados <ids>
-- [ ] #8 Documentación técnica revisada con `catalyst-docs-from-spec` (tarea y diff) — sin cambios | actualizada <PR de docs>
+- [x] #8 Documentación técnica revisada con `catalyst-docs-from-spec` (tarea y diff) — sin cambios | actualizada <PR de docs>
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
 - [x] #1 Scoped tests pass with the command declared in the task
 - [ ] #2 Prettier and barrels lint pass on the diff
-- [ ] #3 Every acceptance criterion is checked with evidence
+- [x] #3 Every acceptance criterion is checked with evidence
 - [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
 
@@ -76,4 +76,29 @@ Evidencia de criterios (commit 49b6ad98b, rama task/T-474):
 - #8 pendiente por decisión del usuario: la PR de docs se hace tras la fusión (modo B de catalyst-docs-from-spec); la guía afectada es configure-a-frontend-module.md.
 
 PR: aurorajs-ai/catalyst#827; JSON Schema: aurorajs-ai/schema#18. DoD #2: Prettier no está instalado en packages/cli y los cuatro ficheros TS ya divergían de Prettier en main (cientos de líneas); el diff no se reformateó.
+
+#8 actualizada: aurorajs-ai/docs#32 (guía configure-a-frontend-module paso 9 y enlace en embed-mode, EN y ES; pnpm build y check:links en verde).
+
+## Registro de ejecución
+
+- **Modo:** supervisada — desconocido
+- **Resultado del intento 1:** desconocido
+- **Rondas de corrección:** desconocido — revisor: desconocido
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** desconocido — tipo: desconocido
+- **Fallos de entorno:** desconocido
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #827
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-12-05T15:21:20Z
+
+---
+
+PR mergeado: tarea completada.
+
+---
+<!-- COMMENTS:END -->
