@@ -69,6 +69,8 @@ Files to touch:
 
 PR: https://github.com/aurorajs-ai/catalyst/pull/828 (docs: https://github.com/aurorajs-ai/docs/pull/33).
 
+Archivo: openspec/changes/archive/2026-12-06-sync-pipeline-files-on-upgrade (specs sincronizadas: bc-package-installation +2, cli-app-deployment ~2, cli-scaffold-upgrade +1). /business-rules:promote: sin cambios (la propuesta no declara reglas). Docs: https://github.com/aurorajs-ai/docs/pull/33.
+
 ## Registro de ejecución
 
 - **Modo:** supervisada — desconocido
