@@ -16,7 +16,7 @@ import {
   PROJECT_LOCKFILE_NOT_FOUND,
 } from '../../generator/domain/project-lockfile.js';
 import { getBaseTemplatesDir } from '../../generator/engine/template-engine.js';
-import { renderAndMergeProject } from '../../generator/handlers/upgrade.handler.js';
+import { assertLockedPackagesShipped, renderAndMergeProject } from '../../generator/handlers/upgrade.handler.js';
 
 /**
  * The pipeline sets, beside the compiled module: `dist/templates/pipeline` once built and
@@ -91,9 +91,11 @@ To undo a completed run: git reset --hard ORIG_HEAD`;
 
     try {
       const lockedNames = lockedPackageNames(lockfile);
-      const manifests = loadPackageSet(templatesDir, [...fetched.rootByName.values()])
-        .map((entry) => entry.manifest)
-        .filter((manifest) => lockedNames.includes(manifest.name));
+      const catalog = loadPackageSet(templatesDir, [...fetched.rootByName.values()]).map((entry) => entry.manifest);
+
+      assertLockedPackagesShipped(lockfile, catalog, cliVersion);
+
+      const manifests = catalog.filter((manifest) => lockedNames.includes(manifest.name));
 
       const result = renderAndMergeProject({
         cliVersion,

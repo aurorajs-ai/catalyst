@@ -14,6 +14,7 @@ import {
   lockedPackageNames,
   PROJECT_LOCKFILE_FILE,
   PROJECT_LOCKFILE_NOT_FOUND,
+  type ProjectLockfile,
 } from '../domain/project-lockfile.js';
 import {
   currentHead,
@@ -262,6 +263,23 @@ export interface UpgradeProjectOptions {
   templatesDir: string;
 }
 
+/** Fails, before any write, when the lockfile locks a package that no manifest of the running CLI (or fetched source) carries. */
+export function assertLockedPackagesShipped(
+  lockfile: ProjectLockfile,
+  catalog: PackageManifest[],
+  cliVersion: string,
+): void {
+  const unshipped = lockedPackageNames(lockfile).filter(
+    (name) => !catalog.some((manifest) => manifest.name === name),
+  );
+
+  if (unshipped.length > 0) {
+    throw new Error(
+      `${PROJECT_LOCKFILE_FILE} locks ${unshipped.map((name) => `"${name}"`).join(', ')}, which catalyst-cli ${cliVersion} no longer ships: nothing was changed. See "Install a framework solution from its repository" in the catalyst-cli README for a framework solution, or "Leave a package the CLI no longer ships" for a package the project takes over.`,
+    );
+  }
+}
+
 /**
  * `catalyst upgrade`: renders the scaffold, the pipeline set the lockfile declares (none when it
  * declares none) plus every package the lockfile lists, with the running
@@ -290,15 +308,8 @@ export function upgradeProject(options: UpgradeProjectOptions): UpgradeResult {
     const set = loadPackageSet(templatesDir, [...fetched.rootByName.values()]);
     const catalog = set.map((entry) => entry.manifest);
     const lockedNames = lockedPackageNames(lockfile);
-    const unshipped = lockedNames.filter(
-      (name) => !catalog.some((manifest) => manifest.name === name),
-    );
 
-    if (unshipped.length > 0) {
-      throw new Error(
-        `${PROJECT_LOCKFILE_FILE} locks ${unshipped.map((name) => `"${name}"`).join(', ')}, which catalyst-cli ${cliVersion} no longer ships: nothing was changed. See "Install a framework solution from its repository" in the catalyst-cli README for a framework solution, or "Leave a package the CLI no longer ships" for a package the project takes over.`,
-      );
-    }
+    assertLockedPackagesShipped(lockfile, catalog, cliVersion);
 
     const manifests = catalog.filter((manifest) => lockedNames.includes(manifest.name));
 
