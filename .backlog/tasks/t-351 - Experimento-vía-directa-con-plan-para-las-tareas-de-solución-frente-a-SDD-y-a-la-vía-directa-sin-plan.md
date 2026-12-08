@@ -3,10 +3,11 @@ id: T-351
 title: >-
   Experimento: vía directa con plan para las tareas de solución, frente a SDD y
   a la vía directa sin plan
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@carlos'
 created_date: '2026-11-02T09:19:00Z'
-updated_date: '2026-11-24T21:33:00Z'
+updated_date: '2026-12-08T08:41:35Z'
 labels:
   - tier:complex
   - lane:frontier
